@@ -4,83 +4,83 @@
   "processes": {
     "cross_cutting": {
       "candidate_count": 3,
-      "fingerprint": "4a10adc28a4d5ce5e6bc90b14249310cc279b826e742f7dcc6d6066671638553",
+      "fingerprint": "3f2ece10e9c0f63ff639e8cafd03be5ae6db3fa5e4735fc225f614dc1b78bde2",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/cross_cutting.md",
-      "output_sha256": "587715c67a00d1f3e2e35d58e6d12f89bd514bd291bf0776c33acc37ff9e9670",
-      "source_edges": 4,
-      "source_nodes": 3,
-      "status": "source_traced"
+      "output_sha256": "24cd606635f8687df9ea81468e65344e0532f9f04c4e4ac10828c92972863fdd",
+      "source_edges": 321,
+      "source_nodes": 295,
+      "status": "partial_source_traced"
     },
     "general_journal": {
       "candidate_count": 2,
-      "fingerprint": "cb9efdeaf25d9d96878592df47365de81e0d914941442d311db9f8c08720efc3",
+      "fingerprint": "faeaac90b609771d2721040476b440570dfa8fd7dcfa10709dcf52a987052f70",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/general_journal.md",
-      "output_sha256": "3776d3a22ede7038c92f075d24500b8e9453daed040bc563178845a2dbf4203e",
-      "source_edges": 0,
-      "source_nodes": 2,
-      "status": "source_traced"
+      "output_sha256": "e1f2ca1dc3e426abb6fefcfb3d9dc32134eb682def31f8a2c9cd885a54600b9c",
+      "source_edges": 693,
+      "source_nodes": 271,
+      "status": "partial_source_traced"
     },
     "p2b": {
       "candidate_count": 3,
-      "fingerprint": "e249d7fa8256eb6ac41c552266b1f7ac3669c34767d714d9ef9d7b9b7c2af1fe",
+      "fingerprint": "d227f4bc34d48bd69feebfdd2d52bc31d3722165bcaeea2d661944dfd1b76260",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/p2b.md",
-      "output_sha256": "e291d60dc6e0413fa39b50dca6a308b4dfc6f6b5dc5be000467a78329809c6e6",
-      "source_edges": 0,
-      "source_nodes": 3,
-      "status": "source_traced"
+      "output_sha256": "df50248db92e63902be636cb64b07887014161eae1cd4eed2c14664dddf44333",
+      "source_edges": 354,
+      "source_nodes": 130,
+      "status": "partial_source_traced"
     },
     "purchase_order": {
       "candidate_count": 4,
-      "fingerprint": "006d834dd62b38ea02caeb86bca491b4627ea8125659295682d6a5b9854bf3c3",
+      "fingerprint": "d86d21c201b7b7f3f92d09c19abe8f3d5f58cbb3a4ae3983a0392d4dae10f9fe",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/purchase_order.md",
-      "output_sha256": "42db88f0ecd63dc6dad3cf74d3dc362e64903789686fae8f6f673f42106f5a8b",
-      "source_edges": 2,
-      "source_nodes": 4,
-      "status": "source_traced"
+      "output_sha256": "23a20e41e15804bb245739dbfc0dbbaada0cf88071f063e1ef661bf77c734631",
+      "source_edges": 835,
+      "source_nodes": 350,
+      "status": "partial_source_traced_with_gaps"
     },
     "purchase_return": {
       "candidate_count": 2,
-      "fingerprint": "eb25187bb4e8e22458e2ee940c46c0b2e4d984191bfe7aec5b282c5ad168c9d5",
+      "fingerprint": "d273c85340b76d68a00b8f42027adf5b16f0425dd445204e26b665da5f70ab8e",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/purchase_return.md",
-      "output_sha256": "9bcb5cc8e95fead96cacf0ecd7ba7a13dd198d8320f4ce4f49ac340fd6a8ad24",
-      "source_edges": 2,
-      "source_nodes": 2,
-      "status": "source_traced"
+      "output_sha256": "10304b0d26d9b7f664572deb4e96fa6c7e86e41d09b7ac68d144ad2520035278",
+      "source_edges": 204,
+      "source_nodes": 148,
+      "status": "partial_source_traced"
     },
     "sales_order": {
       "candidate_count": 6,
-      "fingerprint": "f53c0c6b3ea66480838a003e5295a7e213bae0f5626c7ea4e95d713fb2bd1f8d",
+      "fingerprint": "7786cdf8c1ea19148e49b145258a3980d39d82498128aceb23a3c612b5781dbd",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/sales_order.md",
-      "output_sha256": "564bb4085176c3a0df92914f5a5eeab0d3d7a343747d00d4573a0a1b603df243",
-      "source_edges": 3,
-      "source_nodes": 6,
-      "status": "source_traced"
+      "output_sha256": "808f86fe760f3acf5c0de50312bbf560ff5ac994d53bb815c8394a9e2d4ef868",
+      "source_edges": 698,
+      "source_nodes": 350,
+      "status": "partial_source_traced_with_gaps"
     },
     "sales_return": {
       "candidate_count": 2,
-      "fingerprint": "30203d141195b91458aea8896e27d304894feef2e30e994f0897e4b8ca725e04",
+      "fingerprint": "9174492a4d4770e14296f79172982db46b9244e039b2c673ceb6dc4c57351632",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/sales_return.md",
-      "output_sha256": "c9ee986b63586c24c1a546b758814b8f3675991030fe13332a628bd3b3220679",
-      "source_edges": 1,
-      "source_nodes": 2,
-      "status": "source_traced"
+      "output_sha256": "c42c99fbf5f0b755c826f06022c1d2bb280ad04807ea5e9f8fd6c970b36b6f7a",
+      "source_edges": 187,
+      "source_nodes": 174,
+      "status": "partial_source_traced"
     },
     "warehouse": {
       "candidate_count": 4,
-      "fingerprint": "919f5427af0dd7a463d0f7bec9c87387bb799c7a2aadf82f03ced10664e04866",
+      "fingerprint": "becb0425d465d2eb24b66ffb7022c0d776614b0206e90926835227f00d56651d",
       "missing": [],
       "output": "reports/datascrip/business_process/reconstructed/warehouse.md",
-      "output_sha256": "ff938bddb231a9b1346afe6947d73fecfadf53fc27c6c4d0a204f7d2d2da071c",
-      "source_edges": 0,
-      "source_nodes": 4,
-      "status": "source_traced"
+      "output_sha256": "a98542988aec6372a39a4526268e5b4eb61432b5c53d56ee355603c85d0dbb36",
+      "source_edges": 187,
+      "source_nodes": 118,
+      "status": "partial_source_traced"
     }
   },
   "schema_version": 1,

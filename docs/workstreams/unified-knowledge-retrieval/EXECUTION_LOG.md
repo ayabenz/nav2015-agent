@@ -67,3 +67,10 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Exposed MCP list_reconstruction_artifacts and get_reconstruction_artifact; updated exact stdio tool contract and added tests/test_reconstruction_registry.py.
 - Focused run 48511976814 SUCCESS at commit 6ec4e461d8d0912205a2195a9e7d5ae8f5c7cfc1; NAV Agent Tests run 48511976991 still active at checkpoint.
 - Registry producer/version/generated_at and semantic source freshness checks remain to be completed; no candidate fingerprint edits.
+
+## 2026-12-10 — Provenance hardening
+- Reader now requires schema_version=1, 40-char source SHA, 64-char source ZIP SHA256, analysis and per-process fingerprints; missing or incompatible identities fail closed.
+- Registry exposes producer, schema version, process fingerprint, generated_at=null and freshness=source_identity_recorded_not_live_verified. No fabricated timestamp or source freshness assertion.
+- Added regression tests for missing source identity, unsupported schema and explicit provenance.
+- Commit 883823082f9b0c39cca00419b04136ab9730b9e4; focused MCP reader run 48513145012 SUCCESS and NAV Agent Tests 48513145016 SUCCESS.
+- Remaining: verify compatibility with active deployed source, live authenticated Railway tools/call, and Claude artifact-first behavior; no candidate fingerprint changes.

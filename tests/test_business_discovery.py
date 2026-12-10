@@ -287,6 +287,4 @@ def test_cross_object_call_expansion_requires_source_provenance(tmp_path):
     assert related["relation"] == "calls"
     assert related["source_file"] == "codeunit/Codeunit60124.txt"
     assert related["runtime_executed"] is False
-    assert candidate["callees"][1]["node"] == "Codeunit 99999.Missing" or any(
-        e["node"] == "Codeunit 99999.Missing" for e in candidate["callees"]
-    )
+    assert any(e["node"] == "Codeunit 99999.Missing" for e in candidate["callees"])

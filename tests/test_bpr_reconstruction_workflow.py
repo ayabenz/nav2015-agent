@@ -445,3 +445,45 @@ END;
 
 if __name__=="__main__":
     unittest.main()
+
+
+class RealDatascripStageZeroTests(unittest.TestCase):
+    """Source archive and candidate integrity gate; no tracing or report regeneration."""
+
+    def test_archive_candidates_and_source_lines(self):
+        root = Path(__file__).resolve().parents[1]
+        reports = root / "reports/datascrip/business_process"
+        archive = root / "data/input/datascrip/datascrip.zip"
+        manifest = json.loads((reports / "candidate_manifest.json").read_text())
+        summary = json.loads((reports / "candidate_inventory_summary.json").read_text())
+        candidates = manifest["candidates"]
+        self.assertEqual(len(candidates), 785)
+        for field in ("source_sha", "global_analysis_fingerprint", "analysis_fingerprint"):
+            self.assertEqual(manifest[field], summary[field])
+        with zipfile.ZipFile(archive) as z:
+            bad = z.testzip()
+            self.assertIsNone(bad, f"Corrupt ZIP member: {bad}")
+            names = [item.filename for item in z.infolist() if not item.is_dir()]
+            self.assertEqual(len(names), len(set(names)))
+            self.assertTrue(any(name.lower() == "codeunit/codeunit80.txt" for name in names))
+            self.assertTrue(any(name.lower() == "page/page42.txt" for name in names))
+            for name in names:
+                self.assertFalse(name.startswith("/") or ".." in Path(name).parts or "\\\\" in name)
+            source = z.read(next(name for name in names if name.lower() == "codeunit/codeunit80.txt"))
+            self.assertIn(b"OBJECT Codeunit 80", source)
+        for obj, record in candidates.items():
+            with self.subTest(object=obj):
+                self.assertEqual(record["status"], "completed")
+                for field in ("source_sha", "global_analysis_fingerprint", "analysis_fingerprint"):
+                    self.assertEqual(record[field], manifest[field])
+                path = reports / record["report"]
+                self.assertTrue(path.is_file(), str(path))
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(),
+                                 record["report_sha256"], str(path))
+
+    def test_published_bpr_source_line_validation_receipt(self):
+        root = Path(__file__).resolve().parents[1]
+        state = json.loads((root / "reports/datascrip/business_process/reconstruction_state.json").read_text())
+        self.assertGreaterEqual(len(state["processes"]), 8)
+        self.assertTrue(all(value.get("source_lines_verified", 0) > 0
+                            for value in state["processes"].values()))

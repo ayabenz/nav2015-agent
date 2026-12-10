@@ -114,3 +114,10 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Implemented typed Codeunit variable RUN/RUNMODAL dispatch based on C/AL variable declarations; BPR fingerprint version 7, candidate/global/analysis fingerprints unchanged.
 - BPR run 48482938779 SUCCESS. Sales Order nodes 488→687, Purchase Order 411→685, Warehouse 118→547, Sales Return 174→414, Purchase Return 148→381, General Journal 271→287; pending_nodes=0 across all eight.
 - Static coverage remains partial: variable declaration syntax variants, conditional control-flow semantics, indirect dispatch and runtime behavior not fully proven. Do not mark end-to-end reconstruction complete.
+
+## 2026-12-10 — Source-anchored semantic evidence classification
+- Added static evidence categories validation, transaction boundary, record insert/update/delete, state transition, conditional branch, and ledger reference to BPR source statements.
+- Generated per-category source-line summaries in reconstructed process reports; these are observations, not proof of runtime ordering or branch reachability.
+- BPR-only fingerprint version 8; source/candidate/global analysis fingerprints unchanged.
+- Focused BPR workflow 48483269605 completed SUCCESS; NAV full test suite was not required.
+- Remaining: semantic control-flow reachability, record-type binding, cross-object invocation accuracy, and complete business narrative.

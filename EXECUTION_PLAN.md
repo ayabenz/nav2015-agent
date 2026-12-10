@@ -1,0 +1,110 @@
+# EXECUTION_PLAN — Complete Datascrip Business Process Reconstruction
+
+**Active workstream:** Business Process Reconstruction (BPR)
+**Branch:** `datascrip`
+**Canonical deliverables:** `reports/datascrip/business_process/`
+**MCP workstream tracking (separate):** `docs/workstreams/unified-knowledge-retrieval/EXECUTION_{PLAN.md,STATE.json,LOG.md}`
+**Status:** IN PROGRESS. Source-only reconstruction is not NAV runtime proof.
+
+## Objective
+Reconstruct business processes in NAV 2015 Datascrip from actual C/AL object exports, dependency graph, existing candidate traces, business process reports, and validated artifacts. Produce source-cited, branch-aware, end-to-end explanations of how documents move, are approved, posted, reversed and reflected in journals/ledgers. Cover custom workflows (including P2B), not merely standard NAV names. Existing MCP implementation is **out of scope**; report integration gaps to its separate workstream without editing its execution tracking.
+
+## Non-negotiable constraints
+- Preserve existing source/analysis/candidate fingerprints. Change a fingerprint only if its own result-affecting input changes; never retrace 785 candidates merely to improve documentation.
+- Reuse existing candidate reports, source indexes, caches and artifacts; targeted incremental tracing only for demonstrable coverage gaps.
+- Every assertion must cite exact object type/ID, procedure and source line or immutable artifact provenance. Label source/graph/branch inference versus runtime proof. Never infer a successful posting from static CALL edges.
+- For `P2B`, derive meaning from source; do not assume abbreviation expansion. Include ownership, loan, WMS, approval and cancellation variants.
+- Record partial coverage and unknown dispatch paths. Fail closed on missing source or stale artifacts.
+- Root PLAN/STATE/LOG track **only this workstream**. Do not overwrite MCP workstream records.
+- Test narrowly first, then integration; verify actual results. Maintain reproducible checkpoints, commits and run IDs.
+
+## Acceptance contract per process
+- [ ] Object entrypoints (Page/Codeunit/Report/Table triggers), actions and business terminology aliases documented.
+- [ ] Document types, state transitions, approval/release/cancel/reopen conditions mapped.
+- [ ] Direct and alternative CALL chains, branch predicates and cross-object dispatch verified from C/AL.
+- [ ] Read/write table usage, journal creation, posting ledger effects, numbering and dimension validation documented.
+- [ ] Error paths, authorization, transaction/COMMIT boundaries, rollback uncertainty and idempotency risks mapped.
+- [ ] Custom Datascrip behavior distinguished from standard NAV behavior.
+- [ ] Every meaningful claim has source/procedure/line evidence and provenance; coverage and unknowns declared.
+- [ ] Focused tests or evidence-consistency checks pass, with results and workflow IDs recorded.
+A process is **verified static reconstruction** only when all applicable criteria are met; runtime validation is a separate optional evidence tier.
+
+## Stage 0 — Inventory and provenance baseline (P0)
+- [ ] 0.1 Confirm branch HEAD, artifact registry, source archive/cache, report and candidate paths, source/analysis fingerprints and coverage metrics.
+- [ ] 0.2 Inventory existing Sales Order, Warehouse, process-family and P2B reports; classify complete/partial/heuristic/stale.
+- [ ] 0.3 Identify original C/AL source access for each object and evidence line; verify candidate artifact provenance.
+- [ ] 0.4 Establish process registry with priorities, source anchors, dependencies, aliases, artifact links and gap statuses.
+- [ ] 0.5 Validate baseline with focused tests/checks without launching full candidate retrace.
+
+## Stage 1 — P0 Sales Order to Cash
+- [ ] 1.1 Sales Order creation/validation, dimensions, responsibility center, approval/release.
+- [ ] 1.2 Direct Sales-Post Codeunit 80 branches: ship, invoice, ship-and-invoice, credit-related paths where applicable.
+- [ ] 1.3 Warehouse Shipment/Pick/WMS path, shipment posting and handoff to Sales-Post.
+- [ ] 1.4 Item tracking, reservations, availability, item/warehouse/financial ledger and document-number effects.
+- [ ] 1.5 Failure/rollback, partial posting, custom Datascrip checks and complete source-cited reconstruction.
+- [ ] 1.6 Focused regression and consistency validation.
+
+## Stage 2 — P0 Purchase to Pay
+- [ ] 2.1 Purchase Order entry, release, approval, vendor/dimension validations.
+- [ ] 2.2 Direct and warehouse receipt, put-away and inbound WMS variants.
+- [ ] 2.3 Purchase invoice posting, receipt/invoice separation, item/value/vendor/G/L ledger effects.
+- [ ] 2.4 Vendor payment and application/settlement, exceptions, reversals and source citations.
+- [ ] 2.5 Focused regression and evidence validation.
+
+## Stage 3 — P0 Inventory and Warehouse
+- [ ] 3.1 Warehouse setup/location/bins, pick, shipment, receipt and put-away.
+- [ ] 3.2 Transfer Orders: create, ship, in-transit, receive, direct vs WMS.
+- [ ] 3.3 Item Journals: positive/negative adjustment, reclassification, counting and posting.
+- [ ] 3.4 Reservations, item tracking, ownership and ledger consistency.
+- [ ] 3.5 Custom WMS Codeunit 50051 and related object branches, errors, commits and tests.
+
+## Stage 4 — P0 Sales Return / Credit Memo
+- [ ] 4.1 Return Order entry, validation and authorization.
+- [ ] 4.2 Warehouse return receipt and direct return path.
+- [ ] 4.3 Credit Memo posting, item/value/customer/G/L effects.
+- [ ] 4.4 Item tracking, reversal, correction, edge cases and focused tests.
+
+## Stage 5 — P0 P2B and Ownership custom workflow
+- [ ] 5.1 Resolve actual P2B meaning, header/line schemas and document types from source.
+- [ ] 5.2 Page 50062 UI actions, permissions, requester/owner/warehouse workflow (Codeunit 50100, Tables 50055/50056).
+- [ ] 5.3 Approval, skip, rejection, release, cancellation, comment requirements and complete status state machine.
+- [ ] 5.4 Posting dispatch for Item Journal, Ownership Transfer, Transfer Order, WMS Transfer and Loan.
+- [ ] 5.5 Ledger/journal effects, duplicate-posting prevention, COMMIT/rollback and posted-document provenance.
+- [ ] 5.6 Cross-check Codeunit 50051 and downstream posting codeunits; validate all source line references.
+- [ ] 5.7 Replace partial P2B report with verified branch-aware reconstruction and focused tests.
+
+## Stage 6 — P1 Purchase Return
+- [ ] 6.1 Purchase Return Order, approval, receipt/shipment variants.
+- [ ] 6.2 Purchase Credit Memo, vendor/item/value/G/L entries.
+- [ ] 6.3 Corrections, exceptions, provenance and tests.
+
+## Stage 7 — P1 General Journal, Settlement and Costing
+- [ ] 7.1 General Journal posting, Gen. Journal Line terminology, balancing and dimensions.
+- [ ] 7.2 Customer/Vendor payment, application, unapplication and ledger settlement.
+- [ ] 7.3 Item Tracking and Reservation across sales/purchase/warehouse.
+- [ ] 7.4 Inventory Costing, Adjust Cost, Value Entry and G/L reconciliation.
+- [ ] 7.5 Exception paths, customizations and focused tests.
+
+## Stage 8 — P2 Cross-cutting processes
+- [ ] 8.1 Approval/Release and authorization across process families.
+- [ ] 8.2 Pricing, discounts, taxes and posting validations.
+- [ ] 8.3 Period Closing, inventory/financial close, reversal/correction.
+- [ ] 8.4 Custom business processes discovered from source inventory; classify priority by evidence and usage signals, not guesses.
+- [ ] 8.5 Focused tests and unresolved-case register.
+
+## Stage 9 — Cross-process verification and publication
+- [ ] 9.1 Cross-link process registry, source objects, procedure paths and ledger side effects; remove duplicate or contradictory explanations.
+- [ ] 9.2 Verify artifact/source fingerprint, commit SHA, freshness and completeness; reject stale/missing evidence.
+- [ ] 9.3 Test business-question-to-artifact mapping and terminology aliases as evidence checks; MCP code changes belong to separate workstream.
+- [ ] 9.4 Run focused tests first and relevant integration checks; no full pipeline unless changes warrant it.
+- [ ] 9.5 Publish canonical process catalog, source-backed gap report, coverage matrix and handoff to MCP workstream.
+- [ ] 9.6 Confirm all applicable acceptance criteria, record final commit and workflow IDs.
+
+## Priority and dependency rules
+- Execute Stage 0 first, then P0 stages 1–5, P1 stages 6–7, P2 stage 8, final validation Stage 9.
+- Independent process families may be analyzed in parallel, but publication requires provenance verification.
+- Current `sales_order_posting_reconstruction.md`, `warehouse_wms_process_reconstruction.md`, `process_family_reconstruction.md`, `p2b_reconstruction.md`, and `INDEX.md` are **inputs**, not automatically completed stages.
+- If source cannot be accessed, log exact blocker and continue with other independently verifiable subtasks; never mark a blocked acceptance item complete.
+
+## Completion definition
+All stage checklists completed or explicitly dispositioned with evidence-backed non-applicability, canonical process artifacts reviewed, focused/integration validation passed, coverage gaps recorded, and root STATE/LOG synchronized. No runtime-success claims without actual NAV execution.

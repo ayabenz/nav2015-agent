@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 29,
-    "percent": 42,
+    "verified_tasks": 30,
+    "percent": 43,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -1168,9 +1168,12 @@
       {
         "id": "M4.7",
         "title": "Discover unknown custom objects throughout actual Datascrip source.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Datascrip Discovery Index Smoke 48451557862 SUCCESS: dynamically selected real custom Codeunit 50000 Feedback Sales Delivery found with source file/line",
+          "Negative unrelated query returns no fabricated candidates; 4696 objects and incremental second pass zero changes"
+        ]
       },
       {
         "id": "M4.8",
@@ -1564,9 +1567,9 @@
     "workflow_commit_sha": "585ad6e8b5c3bf9f5dd07cd41bfaaa0c2ce3489c",
     "workflow_run_id": 48450603653,
     "focused_result": "SUCCESS focused discovery/resolver and real Datascrip smoke; 14 source-verified cross-object CALL relations, ghost nodes excluded",
-    "next_action": "Verify new real custom-object and negative-query smoke; close remaining M4.2 M4.3 M4.4 M4.7 M4.8 M4.10 M4.11.",
+    "next_action": "Close M4.2 M4.3 M4.4 M4.8 M4.10 M4.11 with independently verified acceptance",
     "workflow_removed_sha": "41804a8e8c8c8e1d8ec73c6b2b2426ff8f11c5e8",
-    "verified": 6,
+    "verified": 7,
     "full_run_id": 48441129805,
     "full_status": "success (pre-M4.13 changes)",
     "mutation_semantics": "generic WRITE is not INSERT/MODIFY/VALIDATE evidence",
@@ -1587,7 +1590,8 @@
     },
     "total": 13,
     "checklist_sync": "6/13 verified from prior focused and real-source CI; remaining 7 require evidence review or implementation",
-    "latest_smoke_run_id": 48451557862
+    "latest_smoke_run_id": 48451557862,
+    "latest_smoke_result": "SUCCESS real custom Codeunit 50000 and negative query, 14 source-verified relations, second index pass zero changes"
   },
   "fingerprint_isolation": {
     "status": "verified",

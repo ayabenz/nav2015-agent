@@ -2741,57 +2741,6 @@ Source: codeunit/Codeunit80.txt
 ### Codeunit 60 / object scope
 Source: codeunit/Codeunit60.txt
 - codeunit/Codeunit60.txt:19 [branch] `IF GET(SalesLine."Document Type",SalesLine."Document No.",SalesLine."Line No.") THEN;`
-- codeunit/Codeunit60.txt:47 [data_or_transaction] `SalesHeader.TESTFIELD("Customer Posting Group");`
-- codeunit/Codeunit60.txt:51 [data_or_transaction] `SalesLine2.SETRANGE("Document Type","Document Type");`
-- codeunit/Codeunit60.txt:52 [data_or_transaction] `SalesLine2.SETRANGE("Document No.","Document No.");`
-- codeunit/Codeunit60.txt:53 [data_or_transaction] `SalesLine2.SETRANGE("System-Created Entry",TRUE);`
-- codeunit/Codeunit60.txt:54 [data_or_transaction] `SalesLine2.SETRANGE(Type,SalesLine2.Type::"G/L Account");`
-- codeunit/Codeunit60.txt:55 [data_or_transaction] `SalesLine2.SETRANGE("No.",CustPostingGr."Service Charge Acc.");`
-- codeunit/Codeunit60.txt:56 [data_or_transaction, branch] `IF SalesLine2.FINDSET(TRUE,FALSE) THEN`
-- codeunit/Codeunit60.txt:57 [branch] `REPEAT`
-- codeunit/Codeunit60.txt:58 [data_or_transaction] `SalesLine2.VALIDATE("Unit Price",0);`
-- codeunit/Codeunit60.txt:62 [branch] `UNTIL SalesLine2.NEXT = 0;`
-- codeunit/Codeunit60.txt:65 [data_or_transaction] `SalesLine2.SETRANGE("Document Type","Document Type");`
-- codeunit/Codeunit60.txt:66 [data_or_transaction] `SalesLine2.SETRANGE("Document No.","Document No.");`
-- codeunit/Codeunit60.txt:67 [data_or_transaction] `SalesLine2.SETFILTER(Type,'<>0');`
-- codeunit/Codeunit60.txt:68 [branch] `IF SalesLine2.FINDFIRST THEN;`
-- codeunit/Codeunit60.txt:77 [branch] `IF NOT TemporaryHeader THEN`
-- codeunit/Codeunit60.txt:80 [branch] `IF SalesHeader."Posting Date" = 0D THEN`
-- codeunit/Codeunit60.txt:82 [branch] `ELSE`
-- codeunit/Codeunit60.txt:88 [branch] `IF CustInvDisc."Service Charge" <> 0 THEN BEGIN`
-- codeunit/Codeunit60.txt:89 [data_or_transaction] `CustPostingGr.TESTFIELD("Service Charge Acc.");`
-- codeunit/Codeunit60.txt:90 [branch] `IF SalesHeader."Currency Code" = '' THEN`
-- codeunit/Codeunit60.txt:92 [branch] `ELSE`
-- codeunit/Codeunit60.txt:94 [branch] `IF TemporaryHeader THEN`
-- codeunit/Codeunit60.txt:96 [branch] `IF NOT TempServiceChargeLine.ISEMPTY THEN BEGIN`
-- codeunit/Codeunit60.txt:99 [branch] `IF SalesHeader."Prices Including VAT" THEN`
-- codeunit/Codeunit60.txt:100 [data_or_transaction] `SalesLine2.VALIDATE(`
-- codeunit/Codeunit60.txt:105 [branch] `ELSE`
-- codeunit/Codeunit60.txt:106 [data_or_transaction] `SalesLine2.VALIDATE("Unit Price",CustInvDisc."Service Charge");`
-- codeunit/Codeunit60.txt:108 [branch] `END ELSE BEGIN`
-- codeunit/Codeunit60.txt:110 [data_or_transaction] `SalesLine2.SETRANGE("Document Type","Document Type");`
-- codeunit/Codeunit60.txt:111 [data_or_transaction] `SalesLine2.SETRANGE("Document No.","Document No.");`
-- codeunit/Codeunit60.txt:114 [branch] `IF TemporaryHeader THEN`
-- codeunit/Codeunit60.txt:119 [data_or_transaction] `SalesLine2.VALIDATE("No.",CustPostingGr."Service Charge Acc.");`
-- codeunit/Codeunit60.txt:121 [data_or_transaction] `SalesLine2.VALIDATE(Quantity,1);`
-- codeunit/Codeunit60.txt:125 [data_or_transaction] `SalesLine2.VALIDATE("Return Qty. to Receive",SalesLine2.Quantity)`
-- codeunit/Codeunit60.txt:126 [branch] `ELSE`
-- codeunit/Codeunit60.txt:127 [data_or_transaction] `SalesLine2.VALIDATE("Qty. to Ship",SalesLine2.Quantity);`
-- codeunit/Codeunit60.txt:128 [branch] `IF SalesHeader."Prices Including VAT" THEN`
-- codeunit/Codeunit60.txt:129 [data_or_transaction] `SalesLine2.VALIDATE(`
-- codeunit/Codeunit60.txt:134 [branch] `ELSE`
-- codeunit/Codeunit60.txt:135 [data_or_transaction] `SalesLine2.VALIDATE("Unit Price",CustInvDisc."Service Charge");`
-- codeunit/Codeunit60.txt:139 [branch] `END ELSE`
-- codeunit/Codeunit60.txt:140 [data_or_transaction, branch] `IF TempServiceChargeLine.FINDSET(FALSE,FALSE) THEN`
-- codeunit/Codeunit60.txt:141 [branch] `REPEAT`
-- codeunit/Codeunit60.txt:142 [branch] `IF (TempServiceChargeLine."Shipment No." = '') AND (TempServiceChargeLine."Qty. Shipped Not Invoiced" = 0) THEN BEGIN`
-- codeunit/Codeunit60.txt:144 [data_or_transaction] `SalesLine2.DELETE(TRUE);`
-- codeunit/Codeunit60.txt:146 [branch] `UNTIL TempServiceChargeLine.NEXT = 0;`
-- codeunit/Codeunit60.txt:148 [branch] `IF CustInvDiscRecExists(SalesHeader."Invoice Disc. Code") THEN BEGIN`
-- codeunit/Codeunit60.txt:149 [branch] `IF InvDiscBase <> ChargeBase THEN`
-- codeunit/Codeunit60.txt:155 [branch] `IF NOT TemporaryHeader THEN`
-- codeunit/Codeunit60.txt:173 [data_or_transaction] `CustInvDisc.SETRANGE(Code,InvDiscCode);`
-- codeunit/Codeunit60.txt:195 [branch] `IF NOT SalesSetup."Calc. Inv. Discount" THEN`
 
 ### Codeunit 90 / SetPostingDate
 Source: codeunit/Codeunit90.txt
@@ -3974,159 +3923,9 @@ Source: codeunit/Codeunit90.txt
 
 ### Codeunit 70 / object scope
 Source: codeunit/Codeunit70.txt
-- codeunit/Codeunit70.txt:48 [data_or_transaction] `PurchHeader.TESTFIELD("Vendor Posting Group");`
-- codeunit/Codeunit70.txt:52 [data_or_transaction] `PurchLine2.SETRANGE("Document Type","Document Type");`
-- codeunit/Codeunit70.txt:53 [data_or_transaction] `PurchLine2.SETRANGE("Document No.","Document No.");`
-- codeunit/Codeunit70.txt:54 [data_or_transaction] `PurchLine2.SETFILTER(Type,'<>0');`
-- codeunit/Codeunit70.txt:55 [data_or_transaction] `PurchLine2.SETRANGE("System-Created Entry",TRUE);`
-- codeunit/Codeunit70.txt:56 [data_or_transaction] `PurchLine2.SETRANGE(Type,PurchLine2.Type::"G/L Account");`
-- codeunit/Codeunit70.txt:57 [data_or_transaction] `PurchLine2.SETRANGE("No.",VendPostingGr."Service Charge Acc.");`
-- codeunit/Codeunit70.txt:58 [data_or_transaction, branch] `IF PurchLine2.FINDSET(TRUE,FALSE) THEN`
-- codeunit/Codeunit70.txt:59 [branch] `REPEAT`
-- codeunit/Codeunit70.txt:60 [data_or_transaction] `PurchLine2.VALIDATE("Direct Unit Cost",0);`
-- codeunit/Codeunit70.txt:64 [branch] `UNTIL PurchLine2.NEXT = 0;`
-- codeunit/Codeunit70.txt:67 [data_or_transaction] `PurchLine2.SETRANGE("Document Type","Document Type");`
-- codeunit/Codeunit70.txt:68 [data_or_transaction] `PurchLine2.SETRANGE("Document No.","Document No.");`
-- codeunit/Codeunit70.txt:69 [data_or_transaction] `PurchLine2.SETFILTER(Type,'<>0');`
-- codeunit/Codeunit70.txt:70 [data_or_transaction, branch] `IF PurchLine2.FIND('-') THEN;`
-- codeunit/Codeunit70.txt:79 [branch] `IF NOT TemporaryHeader THEN`
-- codeunit/Codeunit70.txt:82 [branch] `IF PurchHeader."Posting Date" = 0D THEN`
-- codeunit/Codeunit70.txt:84 [branch] `ELSE`
-- codeunit/Codeunit70.txt:90 [branch] `IF VendInvDisc."Service Charge" <> 0 THEN BEGIN`
-- codeunit/Codeunit70.txt:91 [data_or_transaction] `VendPostingGr.TESTFIELD("Service Charge Acc.");`
-- codeunit/Codeunit70.txt:92 [branch] `IF PurchHeader."Currency Code" = '' THEN`
-- codeunit/Codeunit70.txt:94 [branch] `ELSE`
-- codeunit/Codeunit70.txt:96 [branch] `IF TemporaryHeader THEN`
-- codeunit/Codeunit70.txt:98 [branch] `IF NOT TempServiceChargeLine.ISEMPTY THEN BEGIN`
-- codeunit/Codeunit70.txt:101 [branch] `IF PurchHeader."Prices Including VAT" THEN`
-- codeunit/Codeunit70.txt:102 [data_or_transaction] `PurchLine2.VALIDATE(`
-- codeunit/Codeunit70.txt:107 [branch] `ELSE`
-- codeunit/Codeunit70.txt:108 [data_or_transaction] `PurchLine2.VALIDATE("Direct Unit Cost",VendInvDisc."Service Charge");`
-- codeunit/Codeunit70.txt:110 [branch] `END ELSE BEGIN`
-- codeunit/Codeunit70.txt:112 [data_or_transaction] `PurchLine2.SETRANGE("Document Type","Document Type");`
-- codeunit/Codeunit70.txt:113 [data_or_transaction] `PurchLine2.SETRANGE("Document No.","Document No.");`
-- codeunit/Codeunit70.txt:114 [data_or_transaction] `PurchLine2.FIND('+');`
-- codeunit/Codeunit70.txt:116 [branch] `IF TemporaryHeader THEN`
-- codeunit/Codeunit70.txt:120 [data_or_transaction] `PurchLine2.VALIDATE("No.",VendPostingGr."Service Charge Acc.");`
-- codeunit/Codeunit70.txt:122 [data_or_transaction] `PurchLine2.VALIDATE(Quantity,1);`
-- codeunit/Codeunit70.txt:126 [data_or_transaction] `PurchLine2.VALIDATE("Return Qty. to Ship",PurchLine2.Quantity)`
-- codeunit/Codeunit70.txt:127 [branch] `ELSE`
-- codeunit/Codeunit70.txt:128 [data_or_transaction] `PurchLine2.VALIDATE("Qty. to Receive",PurchLine2.Quantity);`
-- codeunit/Codeunit70.txt:129 [branch] `IF PurchHeader."Prices Including VAT" THEN`
-- codeunit/Codeunit70.txt:130 [data_or_transaction] `PurchLine2.VALIDATE(`
-- codeunit/Codeunit70.txt:135 [branch] `ELSE`
-- codeunit/Codeunit70.txt:136 [data_or_transaction] `PurchLine2.VALIDATE("Direct Unit Cost",VendInvDisc."Service Charge");`
-- codeunit/Codeunit70.txt:141 [branch] `END ELSE`
-- codeunit/Codeunit70.txt:142 [data_or_transaction, branch] `IF TempServiceChargeLine.FINDSET(FALSE,FALSE) THEN`
-- codeunit/Codeunit70.txt:143 [branch] `REPEAT`
-- codeunit/Codeunit70.txt:144 [branch] `IF (TempServiceChargeLine."Receipt No." = '') AND (TempServiceChargeLine."Qty. Rcd. Not Invoiced (Base)" = 0) THEN BEGIN`
-- codeunit/Codeunit70.txt:146 [data_or_transaction] `PurchLine2.DELETE(TRUE);`
-- codeunit/Codeunit70.txt:148 [branch] `UNTIL TempServiceChargeLine.NEXT = 0;`
-- codeunit/Codeunit70.txt:150 [branch] `IF VendInvDiscRecExists(PurchHeader."Invoice Disc. Code") THEN BEGIN`
-- codeunit/Codeunit70.txt:151 [branch] `IF InvDiscBase <> ChargeBase THEN`
-- codeunit/Codeunit70.txt:157 [branch] `IF NOT TemporaryHeader THEN`
-- codeunit/Codeunit70.txt:174 [data_or_transaction] `VendInvDisc.SETRANGE(Code,InvDiscCode);`
-- codeunit/Codeunit70.txt:183 [branch] `IF NOT PurchSetup."Calc. Inv. Discount" THEN`
 
 ### Codeunit 7301 / object scope
 Source: codeunit/Codeunit7301.txt
-- codeunit/Codeunit7301.txt:42 [branch] `IF ("Qty. (Absolute)" = 0) AND ("Qty. (Base)" = 0) AND (NOT "Phys. Inventory") THEN`
-- codeunit/Codeunit7301.txt:45 [branch] `IF WhseEntryNo = 0 THEN BEGIN`
-- codeunit/Codeunit7301.txt:47 [branch] `IF GlobalWhseEntry.FINDLAST THEN`
-- codeunit/Codeunit7301.txt:51 [branch] `IF "From Bin Code" <> '' THEN BEGIN`
-- codeunit/Codeunit7301.txt:53 [branch] `IF "To Bin Code" <> '' THEN BEGIN`
-- codeunit/Codeunit7301.txt:58 [branch] `END ELSE`
-- codeunit/Codeunit7301.txt:78 [branch] `IF "Entry Type" <> "Entry Type"::Movement THEN BEGIN`
-- codeunit/Codeunit7301.txt:79 [branch] `IF Sign >= 0 THEN`
-- codeunit/Codeunit7301.txt:81 [branch] `ELSE`
-- codeunit/Codeunit7301.txt:83 [branch] `END ELSE`
-- codeunit/Codeunit7301.txt:99 [branch] `IF Location."Directed Put-away and Pick" THEN BEGIN`
-- codeunit/Codeunit7301.txt:100 [state_assignment] `WhseEntry.Quantity := "Qty. (Absolute)" * Sign;`
-- codeunit/Codeunit7301.txt:103 [branch] `END ELSE BEGIN`
-- codeunit/Codeunit7301.txt:104 [state_assignment] `WhseEntry.Quantity := "Qty. (Absolute, Base)" * Sign;`
-- codeunit/Codeunit7301.txt:127 [branch] `IF OnMovement AND ("Entry Type" = "Entry Type"::Movement) THEN BEGIN`
-- codeunit/Codeunit7301.txt:128 [branch] `IF "New Serial No." <> '' THEN`
-- codeunit/Codeunit7301.txt:130 [branch] `IF "New Lot No." <> '' THEN`
-- codeunit/Codeunit7301.txt:132 [branch] `IF ("New Expiration Date" <> "Expiration Date") AND (WhseEntry."Entry Type" = WhseEntry."Entry Type"::Movement) THEN`
-- codeunit/Codeunit7301.txt:142 [branch] `IF Sign > 0 THEN BEGIN`
-- codeunit/Codeunit7301.txt:143 [branch] `IF BinCode <> Location."Adjustment Bin Code" THEN BEGIN`
-- codeunit/Codeunit7301.txt:148 [branch] `ELSE`
-- codeunit/Codeunit7301.txt:149 [branch] `IF Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin" THEN`
-- codeunit/Codeunit7301.txt:152 [branch] `END ELSE BEGIN`
-- codeunit/Codeunit7301.txt:153 [branch] `IF BinCode <> Location."Adjustment Bin Code" THEN`
-- codeunit/Codeunit7301.txt:171 [branch] `IF WhseLNRequired THEN`
-- codeunit/Codeunit7301.txt:172 [data_or_transaction] `FromBinContent.SETRANGE("Lot No. Filter","Lot No.");`
-- codeunit/Codeunit7301.txt:173 [branch] `IF WhseSNRequired THEN`
-- codeunit/Codeunit7301.txt:174 [data_or_transaction] `FromBinContent.SETRANGE("Serial No. Filter","Serial No.");`
-- codeunit/Codeunit7301.txt:176 [data_or_transaction] `FromBinContent.CALCFIELDS("Quantity (Base)","Positive Adjmt. Qty. (Base)","Put-away Quantity (Base)");`
-- codeunit/Codeunit7301.txt:177 [branch] `IF FromBinContent."Quantity (Base)" + "Qty. (Base)" = 0 THEN BEGIN`
-- codeunit/Codeunit7301.txt:180 [data_or_transaction] `WhseEntry2.SETRANGE("Item No.","Item No.");`
-- codeunit/Codeunit7301.txt:181 [data_or_transaction] `WhseEntry2.SETRANGE("Bin Code","Bin Code");`
-- codeunit/Codeunit7301.txt:182 [data_or_transaction] `WhseEntry2.SETRANGE("Location Code","Location Code");`
-- codeunit/Codeunit7301.txt:183 [data_or_transaction] `WhseEntry2.SETRANGE("Variant Code","Variant Code");`
-- codeunit/Codeunit7301.txt:184 [data_or_transaction] `WhseEntry2.SETRANGE("Unit of Measure Code","Unit of Measure Code");`
-- codeunit/Codeunit7301.txt:185 [branch] `IF WhseLNRequired THEN`
-- codeunit/Codeunit7301.txt:186 [data_or_transaction] `WhseEntry2.SETRANGE("Lot No.","Lot No.");`
-- codeunit/Codeunit7301.txt:187 [branch] `IF WhseSNRequired THEN`
-- codeunit/Codeunit7301.txt:188 [data_or_transaction] `WhseEntry2.SETRANGE("Serial No.","Serial No.");`
-- codeunit/Codeunit7301.txt:192 [branch] `IF WhseEntry2."Qty. (Base)" + "Qty. (Base)" <> 0 THEN`
-- codeunit/Codeunit7301.txt:195 [data_or_transaction] `FromBinContent.SETRANGE("Lot No. Filter");`
-- codeunit/Codeunit7301.txt:196 [data_or_transaction] `FromBinContent.SETRANGE("Serial No. Filter");`
-- codeunit/Codeunit7301.txt:197 [data_or_transaction] `FromBinContent.CALCFIELDS("Quantity (Base)");`
-- codeunit/Codeunit7301.txt:198 [branch] `IF FromBinContent."Quantity (Base)" + "Qty. (Base)" = 0 THEN`
-- codeunit/Codeunit7301.txt:204 [branch] `END ELSE`
-- codeunit/Codeunit7301.txt:205 [branch] `IF FromBinContent."Quantity (Base)" + "Qty. (Base)" < 0 THEN BEGIN`
-- codeunit/Codeunit7301.txt:206 [data_or_transaction] `FromBinContent.CALCFIELDS(Quantity);`
-- codeunit/Codeunit7301.txt:207 [branch] `IF FromBinContent.Quantity + Quantity = 0 THEN`
-- codeunit/Codeunit7301.txt:209 [branch] `ELSE`
-- codeunit/Codeunit7301.txt:228 [state_assignment] `WhseJnlLine2.Quantity := 0;`
-- codeunit/Codeunit7301.txt:230 [branch] `IF WhseEntry2."Qty. (Base)" > ABS("Qty. (Base)") THEN BEGIN`
-- codeunit/Codeunit7301.txt:233 [branch] `END ELSE BEGIN`
-- codeunit/Codeunit7301.txt:258 [branch] `IF ItemTrackingCode.GET(Item."Item Tracking Code") THEN`
-- codeunit/Codeunit7301.txt:264 [branch] `IF WMSMgt.SerialNoOnInventory("Location Code","Item No.","Variant Code","Serial No.") THEN`
-- codeunit/Codeunit7301.txt:265 [data_or_transaction] `ERROR(Text001,"Serial No.");`
-- codeunit/Codeunit7301.txt:270 [data_or_transaction] `TESTFIELD("Expiration Date");`
-- codeunit/Codeunit7301.txt:272 [branch] `IF (ExistingExpDate <> 0D) AND ("Expiration Date" <> ExistingExpDate) THEN`
-- codeunit/Codeunit7301.txt:273 [data_or_transaction] `TESTFIELD("Expiration Date",ExistingExpDate)`
-- codeunit/Codeunit7301.txt:278 [branch] `IF Quantity > 0 THEN BEGIN`
-- codeunit/Codeunit7301.txt:279 [branch] `IF Bin.Empty THEN BEGIN`
-- codeunit/Codeunit7301.txt:283 [branch] `END ELSE BEGIN`
-- codeunit/Codeunit7301.txt:285 [data_or_transaction] `WhseEntry2.SETRANGE("Bin Code","Bin Code");`
-- codeunit/Codeunit7301.txt:286 [data_or_transaction] `WhseEntry2.SETRANGE("Location Code","Location Code");`
-- codeunit/Codeunit7301.txt:288 [branch] `IF WhseEntry2."Qty. (Base)" = 0 THEN BEGIN`
-- codeunit/Codeunit7301.txt:289 [branch] `IF NOT Bin.Empty THEN BEGIN`
-- codeunit/Codeunit7301.txt:293 [branch] `END ELSE`
-- codeunit/Codeunit7301.txt:294 [branch] `IF Bin.Empty THEN BEGIN`
-- codeunit/Codeunit7301.txt:324 [branch] `IF WhseIntegrationMgt.IsOpenShopFloorBin("Location Code","Bin Code") THEN BEGIN`
-- codeunit/Codeunit7301.txt:327 [branch] `END ELSE`
-- codeunit/Codeunit7301.txt:329 [branch] `IF NOT Location."Directed Put-away and Pick" THEN BEGIN`
-- codeunit/Codeunit7301.txt:330 [branch] `IF WMSMgt.CheckDefaultBin("Item No.","Variant Code","Location Code","Bin Code") THEN BEGIN`
-- codeunit/Codeunit7301.txt:331 [branch] `IF Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin" THEN BEGIN`
-- codeunit/Codeunit7301.txt:335 [branch] `END ELSE`
-- codeunit/Codeunit7301.txt:355 [data_or_transaction] `BinContent.SETRANGE(Default,TRUE);`
-- codeunit/Codeunit7301.txt:356 [data_or_transaction] `BinContent.SETRANGE("Location Code",LocationCode);`
-- codeunit/Codeunit7301.txt:357 [data_or_transaction] `BinContent.SETRANGE("Item No.",ItemNo);`
-- codeunit/Codeunit7301.txt:358 [data_or_transaction] `BinContent.SETRANGE("Variant Code",VariantCode);`
-- codeunit/Codeunit7301.txt:359 [branch] `IF BinContent.FINDFIRST THEN`
-- codeunit/Codeunit7301.txt:360 [branch] `IF BinContent."Bin Code" <> BinCode THEN BEGIN`
-- codeunit/Codeunit7301.txt:365 [branch] `IF BinContent."Bin Code" <> BinCode THEN BEGIN`
-- codeunit/Codeunit7301.txt:366 [data_or_transaction] `BinContent2.SETRANGE("Location Code",LocationCode);`
-- codeunit/Codeunit7301.txt:367 [data_or_transaction] `BinContent2.SETRANGE("Item No.",ItemNo);`
-- codeunit/Codeunit7301.txt:368 [data_or_transaction] `BinContent2.SETRANGE("Variant Code",VariantCode);`
-- codeunit/Codeunit7301.txt:369 [data_or_transaction] `BinContent2.SETRANGE("Bin Code",BinCode);`
-- codeunit/Codeunit7301.txt:381 [data_or_transaction] `BinContent.SETRANGE(Default,TRUE);`
-- codeunit/Codeunit7301.txt:382 [data_or_transaction] `BinContent.SETRANGE("Location Code",LocationCode);`
-- codeunit/Codeunit7301.txt:383 [data_or_transaction] `BinContent.SETRANGE("Item No.",ItemNo);`
-- codeunit/Codeunit7301.txt:384 [data_or_transaction] `BinContent.SETRANGE("Variant Code",VariantCode);`
-- codeunit/Codeunit7301.txt:385 [branch] `IF BinContent.FINDFIRST THEN BEGIN`
-- codeunit/Codeunit7301.txt:394 [branch] `IF WhseReg."No." = 0 THEN BEGIN`
-- codeunit/Codeunit7301.txt:396 [data_or_transaction, branch] `IF WhseReg.FIND('+') THEN`
-- codeunit/Codeunit7301.txt:398 [branch] `ELSE`
-- codeunit/Codeunit7301.txt:408 [branch] `END ELSE BEGIN`
-- codeunit/Codeunit7301.txt:413 [branch] `IF WhseEntryNo > WhseReg."To Entry No." THEN`
-- codeunit/Codeunit7301.txt:429 [branch] `IF Location.Code <> LocationCode THEN`
-- codeunit/Codeunit7301.txt:436 [branch] `IF Item.Description = Description2 THEN`
-- codeunit/Codeunit7301.txt:443 [branch] `IF Item."No." <> ItemNo THEN`
 
 ### Codeunit 60 / CalculateInvoiceDiscount
 Source: codeunit/Codeunit60.txt
@@ -4637,6 +4436,147 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 7301 / GetItemDescription: IF=1, CASE=0, diagnostics=[]
 - Codeunit 7301 / GetItem: IF=1, CASE=0, diagnostics=[]
 
+## Local callsite to callee record effects (static evidence only)
+- Codeunit 80:160 -> Codeunit 80.CreatePrepaymentLines -> Table 252.TESTFIELD (callee line 5467, not executed-path proof)
+- Codeunit 80:160 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5481, not executed-path proof)
+- Codeunit 80:160 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5483, not executed-path proof)
+- Codeunit 80:160 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5495, not executed-path proof)
+- Codeunit 80:160 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5498, not executed-path proof)
+- Codeunit 80:160 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5500, not executed-path proof)
+- Codeunit 80:160 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5504, not executed-path proof)
+- Codeunit 80:160 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5505, not executed-path proof)
+- Codeunit 80:213 -> Codeunit 80.CopyAndCheckItemCharge -> Table 37.TESTFIELD (callee line 4586, not executed-path proof)
+- Codeunit 80:213 -> Codeunit 80.CopyAndCheckItemCharge -> Table 37.TESTFIELD (callee line 4587, not executed-path proof)
+- Codeunit 80:213 -> Codeunit 80.CopyAndCheckItemCharge -> Table 37.TESTFIELD (callee line 4594, not executed-path proof)
+- Codeunit 80:255 -> Codeunit 80.CheckWarehouse -> Table 14.TESTFIELD (callee line 4849, not executed-path proof)
+- Codeunit 80:272 -> Codeunit 80.CheckWarehouse -> Table 14.TESTFIELD (callee line 4849, not executed-path proof)
+- Codeunit 80:972 -> Codeunit 80.PostJobContractLine -> Table 37.TESTFIELD (callee line 5872, not executed-path proof)
+- Codeunit 80:972 -> Codeunit 80.PostJobContractLine -> Table 37.TESTFIELD (callee line 5874, not executed-path proof)
+- Codeunit 80:972 -> Codeunit 80.PostJobContractLine -> Table 37.TESTFIELD (callee line 5875, not executed-path proof)
+- Codeunit 90:186 -> Codeunit 90.CreatePrepmtLines -> Table 252.TESTFIELD (callee line 5307, not executed-path proof)
+- Codeunit 90:186 -> Codeunit 90.CreatePrepmtLines -> None.VALIDATE (callee line 5322, not executed-path proof)
+- Codeunit 90:186 -> Codeunit 90.CreatePrepmtLines -> None.VALIDATE (callee line 5324, not executed-path proof)
+- Codeunit 90:186 -> Codeunit 90.CreatePrepmtLines -> None.VALIDATE (callee line 5336, not executed-path proof)
+- Codeunit 90:186 -> Codeunit 90.CreatePrepmtLines -> None.VALIDATE (callee line 5339, not executed-path proof)
+- Codeunit 90:186 -> Codeunit 90.CreatePrepmtLines -> None.VALIDATE (callee line 5340, not executed-path proof)
+- Codeunit 90:186 -> Codeunit 90.CreatePrepmtLines -> None.VALIDATE (callee line 5344, not executed-path proof)
+- Codeunit 90:186 -> Codeunit 90.CreatePrepmtLines -> None.VALIDATE (callee line 5345, not executed-path proof)
+- Codeunit 90:263 -> Codeunit 90.CopyAndCheckItemCharge -> Table 39.TESTFIELD (callee line 4477, not executed-path proof)
+- Codeunit 90:263 -> Codeunit 90.CopyAndCheckItemCharge -> Table 39.TESTFIELD (callee line 4485, not executed-path proof)
+- Codeunit 90:283 -> Codeunit 90.CheckWarehouse -> Table 14.TESTFIELD (callee line 4737, not executed-path proof)
+- Codeunit 90:300 -> Codeunit 90.CheckWarehouse -> Table 14.TESTFIELD (callee line 4737, not executed-path proof)
+- Codeunit 90:1081 -> Codeunit 90.InsertICGenJnlLine -> Table 38.TESTFIELD (callee line 5715, not executed-path proof)
+- Codeunit 90:1081 -> Codeunit 90.InsertICGenJnlLine -> Table 38.TESTFIELD (callee line 5716, not executed-path proof)
+- Codeunit 90:1081 -> Codeunit 90.InsertICGenJnlLine -> Table 39.TESTFIELD (callee line 5717, not executed-path proof)
+- Codeunit 90:1081 -> Codeunit 90.InsertICGenJnlLine -> None.VALIDATE (callee line 5722, not executed-path proof)
+- Codeunit 90:1081 -> Codeunit 90.InsertICGenJnlLine -> None.VALIDATE (callee line 5729, not executed-path proof)
+- Codeunit 90:1081 -> Codeunit 90.InsertICGenJnlLine -> None.VALIDATE (callee line 5730, not executed-path proof)
+- Codeunit 90:1081 -> Codeunit 90.InsertICGenJnlLine -> None.VALIDATE (callee line 5740, not executed-path proof)
+- Codeunit 90:1081 -> Codeunit 90.InsertICGenJnlLine -> None.VALIDATE (callee line 5741, not executed-path proof)
+- Codeunit 90:1081 -> Codeunit 90.InsertICGenJnlLine -> None.VALIDATE (callee line 5747, not executed-path proof)
+- Codeunit 90:1081 -> Codeunit 90.InsertICGenJnlLine -> None.VALIDATE (callee line 5748, not executed-path proof)
+- Codeunit 90:1081 -> Codeunit 90.InsertICGenJnlLine -> None.VALIDATE (callee line 5750, not executed-path proof)
+- Codeunit 90:1081 -> Codeunit 90.InsertICGenJnlLine -> None.VALIDATE (callee line 5787, not executed-path proof)
+- Codeunit 90:1144 -> Codeunit 90.PostItemChargePerRetShpt -> Table 6651.TESTFIELD (callee line 2694, not executed-path proof)
+- Codeunit 90:1149 -> Codeunit 90.PostItemChargePerSalesShpt -> Table 111.TESTFIELD (callee line 2894, not executed-path proof)
+- Codeunit 90:1154 -> Codeunit 90.PostItemChargePerRetRcpt -> Table 6661.TESTFIELD (callee line 2957, not executed-path proof)
+- Codeunit 90:1170 -> Codeunit 90.FillInvPostingBuffer -> Table 252.TESTFIELD (callee line 3187, not executed-path proof)
+- Codeunit 90:1170 -> Codeunit 90.FillInvPostingBuffer -> Table 252.TESTFIELD (callee line 3190, not executed-path proof)
+- Codeunit 90:1170 -> Codeunit 90.FillInvPostingBuffer -> Table 252.TESTFIELD (callee line 3261, not executed-path proof)
+- Codeunit 90:1170 -> Codeunit 90.FillInvPostingBuffer -> Table 252.TESTFIELD (callee line 3264, not executed-path proof)
+- Codeunit 90:1170 -> Codeunit 90.FillInvPostingBuffer -> Table 252.TESTFIELD (callee line 3336, not executed-path proof)
+- Codeunit 90:1170 -> Codeunit 90.FillInvPostingBuffer -> Table 252.TESTFIELD (callee line 3344, not executed-path proof)
+- Codeunit 80:2899 -> Codeunit 80.PostItemChargePerOrder -> Table 37.TESTFIELD (callee line 2934, not executed-path proof)
+- Codeunit 80:2899 -> Codeunit 80.PostItemChargePerOrder -> Table 37.TESTFIELD (callee line 2935, not executed-path proof)
+- Codeunit 80:3845 -> Codeunit 80.CreatePrepaymentLines -> Table 252.TESTFIELD (callee line 5467, not executed-path proof)
+- Codeunit 80:3845 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5481, not executed-path proof)
+- Codeunit 80:3845 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5483, not executed-path proof)
+- Codeunit 80:3845 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5495, not executed-path proof)
+- Codeunit 80:3845 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5498, not executed-path proof)
+- Codeunit 80:3845 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5500, not executed-path proof)
+- Codeunit 80:3845 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5504, not executed-path proof)
+- Codeunit 80:3845 -> Codeunit 80.CreatePrepaymentLines -> None.VALIDATE (callee line 5505, not executed-path proof)
+- Codeunit 80:3955 -> Codeunit 80.InvoiceRounding -> Table 4.TESTFIELD (callee line 3759, not executed-path proof)
+- Codeunit 80:3955 -> Codeunit 80.InvoiceRounding -> Table 92.TESTFIELD (callee line 3770, not executed-path proof)
+- Codeunit 80:4090 -> Codeunit 80.TestDeleteHeader -> Table 242.TESTFIELD (callee line 3998, not executed-path proof)
+- Codeunit 80:4770 -> Codeunit 80.CopyAndCheckItemCharge -> Table 37.TESTFIELD (callee line 4586, not executed-path proof)
+- Codeunit 80:4770 -> Codeunit 80.CopyAndCheckItemCharge -> Table 37.TESTFIELD (callee line 4587, not executed-path proof)
+- Codeunit 80:4770 -> Codeunit 80.CopyAndCheckItemCharge -> Table 37.TESTFIELD (callee line 4594, not executed-path proof)
+- Codeunit 60:17 -> Codeunit 60.CalculateInvoiceDiscount -> None.TESTFIELD (callee line 47, not executed-path proof)
+- Codeunit 60:17 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 58, not executed-path proof)
+- Codeunit 60:17 -> Codeunit 60.CalculateInvoiceDiscount -> Table 92.TESTFIELD (callee line 89, not executed-path proof)
+- Codeunit 60:17 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 100, not executed-path proof)
+- Codeunit 60:17 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 106, not executed-path proof)
+- Codeunit 60:17 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 119, not executed-path proof)
+- Codeunit 60:17 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 121, not executed-path proof)
+- Codeunit 60:17 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 125, not executed-path proof)
+- Codeunit 60:17 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 127, not executed-path proof)
+- Codeunit 60:17 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 129, not executed-path proof)
+- Codeunit 60:17 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 135, not executed-path proof)
+- Codeunit 60:17 -> Codeunit 60.CalculateInvoiceDiscount -> None.DELETE (callee line 144, not executed-path proof)
+- Codeunit 90:2464 -> Codeunit 90.PostItemChargePerOrder -> Table 39.TESTFIELD (callee line 2486, not executed-path proof)
+- Codeunit 90:3765 -> Codeunit 90.CreatePrepmtLines -> Table 252.TESTFIELD (callee line 5307, not executed-path proof)
+- Codeunit 90:3765 -> Codeunit 90.CreatePrepmtLines -> None.VALIDATE (callee line 5322, not executed-path proof)
+- Codeunit 90:3765 -> Codeunit 90.CreatePrepmtLines -> None.VALIDATE (callee line 5324, not executed-path proof)
+- Codeunit 90:3765 -> Codeunit 90.CreatePrepmtLines -> None.VALIDATE (callee line 5336, not executed-path proof)
+- Codeunit 90:3765 -> Codeunit 90.CreatePrepmtLines -> None.VALIDATE (callee line 5339, not executed-path proof)
+- Codeunit 90:3765 -> Codeunit 90.CreatePrepmtLines -> None.VALIDATE (callee line 5340, not executed-path proof)
+- Codeunit 90:3765 -> Codeunit 90.CreatePrepmtLines -> None.VALIDATE (callee line 5344, not executed-path proof)
+- Codeunit 90:3765 -> Codeunit 90.CreatePrepmtLines -> None.VALIDATE (callee line 5345, not executed-path proof)
+- Codeunit 90:3851 -> Codeunit 90.InvoiceRounding -> Table 4.TESTFIELD (callee line 3682, not executed-path proof)
+- Codeunit 90:3851 -> Codeunit 90.InvoiceRounding -> Table 93.TESTFIELD (callee line 3693, not executed-path proof)
+- Codeunit 90:3957 -> Codeunit 90.TestDeleteHeader -> Table 242.TESTFIELD (callee line 3867, not executed-path proof)
+- Codeunit 90:4648 -> Codeunit 90.CopyAndCheckItemCharge -> Table 39.TESTFIELD (callee line 4477, not executed-path proof)
+- Codeunit 90:4648 -> Codeunit 90.CopyAndCheckItemCharge -> Table 39.TESTFIELD (callee line 4485, not executed-path proof)
+- Codeunit 70:20 -> Codeunit 70.CalculateInvoiceDiscount -> None.TESTFIELD (callee line 48, not executed-path proof)
+- Codeunit 70:20 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 60, not executed-path proof)
+- Codeunit 70:20 -> Codeunit 70.CalculateInvoiceDiscount -> Table 93.TESTFIELD (callee line 91, not executed-path proof)
+- Codeunit 70:20 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 102, not executed-path proof)
+- Codeunit 70:20 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 108, not executed-path proof)
+- Codeunit 70:20 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 120, not executed-path proof)
+- Codeunit 70:20 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 122, not executed-path proof)
+- Codeunit 70:20 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 126, not executed-path proof)
+- Codeunit 70:20 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 128, not executed-path proof)
+- Codeunit 70:20 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 130, not executed-path proof)
+- Codeunit 70:20 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 136, not executed-path proof)
+- Codeunit 70:20 -> Codeunit 70.CalculateInvoiceDiscount -> None.DELETE (callee line 146, not executed-path proof)
+- Codeunit 60:185 -> Codeunit 60.CalculateInvoiceDiscount -> None.TESTFIELD (callee line 47, not executed-path proof)
+- Codeunit 60:185 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 58, not executed-path proof)
+- Codeunit 60:185 -> Codeunit 60.CalculateInvoiceDiscount -> Table 92.TESTFIELD (callee line 89, not executed-path proof)
+- Codeunit 60:185 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 100, not executed-path proof)
+- Codeunit 60:185 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 106, not executed-path proof)
+- Codeunit 60:185 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 119, not executed-path proof)
+- Codeunit 60:185 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 121, not executed-path proof)
+- Codeunit 60:185 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 125, not executed-path proof)
+- Codeunit 60:185 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 127, not executed-path proof)
+- Codeunit 60:185 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 129, not executed-path proof)
+- Codeunit 60:185 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 135, not executed-path proof)
+- Codeunit 60:185 -> Codeunit 60.CalculateInvoiceDiscount -> None.DELETE (callee line 144, not executed-path proof)
+- Codeunit 60:200 -> Codeunit 60.CalculateInvoiceDiscount -> None.TESTFIELD (callee line 47, not executed-path proof)
+- Codeunit 60:200 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 58, not executed-path proof)
+- Codeunit 60:200 -> Codeunit 60.CalculateInvoiceDiscount -> Table 92.TESTFIELD (callee line 89, not executed-path proof)
+- Codeunit 60:200 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 100, not executed-path proof)
+- Codeunit 60:200 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 106, not executed-path proof)
+- Codeunit 60:200 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 119, not executed-path proof)
+- Codeunit 60:200 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 121, not executed-path proof)
+- Codeunit 60:200 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 125, not executed-path proof)
+- Codeunit 60:200 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 127, not executed-path proof)
+- Codeunit 60:200 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 129, not executed-path proof)
+- Codeunit 60:200 -> Codeunit 60.CalculateInvoiceDiscount -> None.VALIDATE (callee line 135, not executed-path proof)
+- Codeunit 60:200 -> Codeunit 60.CalculateInvoiceDiscount -> None.DELETE (callee line 144, not executed-path proof)
+- Codeunit 70:188 -> Codeunit 70.CalculateInvoiceDiscount -> None.TESTFIELD (callee line 48, not executed-path proof)
+- Codeunit 70:188 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 60, not executed-path proof)
+- Codeunit 70:188 -> Codeunit 70.CalculateInvoiceDiscount -> Table 93.TESTFIELD (callee line 91, not executed-path proof)
+- Codeunit 70:188 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 102, not executed-path proof)
+- Codeunit 70:188 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 108, not executed-path proof)
+- Codeunit 70:188 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 120, not executed-path proof)
+- Codeunit 70:188 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 122, not executed-path proof)
+- Codeunit 70:188 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 126, not executed-path proof)
+- Codeunit 70:188 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 128, not executed-path proof)
+- Codeunit 70:188 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 130, not executed-path proof)
+- Codeunit 70:188 -> Codeunit 70.CalculateInvoiceDiscount -> None.VALIDATE (callee line 136, not executed-path proof)
+- Codeunit 70:188 -> Codeunit 70.CalculateInvoiceDiscount -> None.DELETE (callee line 146, not executed-path proof)
+
 ## Typed record operations (explicit receivers only)
 - codeunit/Codeunit80.txt:417 PurchOrderHeader.TESTFIELD => Table 38 (typed_record)
 - codeunit/Codeunit80.txt:421 PurchOrderHeader.TESTFIELD => Table 38 (typed_record)
@@ -4797,18 +4737,6 @@ Source: codeunit/Codeunit7301.txt
 - codeunit/Codeunit80.txt:5961 TempICGenJnlLine.VALIDATE => None (unresolved_record_receiver)
 - codeunit/Codeunit80.txt:6702 AsmHeader.TESTFIELD => Table 900 (typed_record)
 - codeunit/Codeunit80.txt:6791 SalesShptLine2.TESTFIELD => None (unresolved_record_receiver)
-- codeunit/Codeunit60.txt:47 SalesHeader.TESTFIELD => None (unresolved_record_receiver)
-- codeunit/Codeunit60.txt:58 SalesLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit60.txt:89 CustPostingGr.TESTFIELD => Table 92 (typed_record)
-- codeunit/Codeunit60.txt:100 SalesLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit60.txt:106 SalesLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit60.txt:119 SalesLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit60.txt:121 SalesLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit60.txt:125 SalesLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit60.txt:127 SalesLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit60.txt:129 SalesLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit60.txt:135 SalesLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit60.txt:144 SalesLine2.DELETE => None (unresolved_record_receiver)
 - codeunit/Codeunit90.txt:2486 PurchLine.TESTFIELD => Table 39 (typed_record)
 - codeunit/Codeunit90.txt:2694 ReturnShptLine.TESTFIELD => Table 6651 (typed_record)
 - codeunit/Codeunit90.txt:2894 SalesShptLine.TESTFIELD => Table 111 (typed_record)
@@ -4850,18 +4778,6 @@ Source: codeunit/Codeunit7301.txt
 - codeunit/Codeunit90.txt:5748 TempICGenJnlLine.VALIDATE => None (unresolved_record_receiver)
 - codeunit/Codeunit90.txt:5750 TempICGenJnlLine.VALIDATE => None (unresolved_record_receiver)
 - codeunit/Codeunit90.txt:5787 TempICGenJnlLine.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit70.txt:48 PurchHeader.TESTFIELD => None (unresolved_record_receiver)
-- codeunit/Codeunit70.txt:60 PurchLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit70.txt:91 VendPostingGr.TESTFIELD => Table 93 (typed_record)
-- codeunit/Codeunit70.txt:102 PurchLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit70.txt:108 PurchLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit70.txt:120 PurchLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit70.txt:122 PurchLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit70.txt:126 PurchLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit70.txt:128 PurchLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit70.txt:130 PurchLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit70.txt:136 PurchLine2.VALIDATE => None (unresolved_record_receiver)
-- codeunit/Codeunit70.txt:146 PurchLine2.DELETE => None (unresolved_record_receiver)
 - codeunit/Codeunit60.txt:47 SalesHeader.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit60.txt:58 SalesLine2.VALIDATE => None (unresolved_record_receiver)
 - codeunit/Codeunit60.txt:89 CustPostingGr.TESTFIELD => Table 92 (typed_record)
@@ -7416,7 +7332,7 @@ Source: codeunit/Codeunit7301.txt
 - L443 [conditional_branch] IF Item."No." <> ItemNo THEN
 
 ## Semantic evidence summary (static observations, not execution order)
-### Conditional Branch (1818)
+### Conditional Branch (1707)
 - page/Page42.txt:29 IF (UserMgt.GetSalesFilter() <> '') THEN BEGIN
 - page/Page42.txt:32 IF tmpFlag THEN SETFILTER("Shortcut Dimension 2 Code", UserMgt.GetUserKpcZone);
 - page/Page42.txt:103 IF "Responsibility Center" <> 'KPC DAERAH' THEN
@@ -7445,17 +7361,15 @@ Source: codeunit/Codeunit7301.txt
 - Further observations appear in source-level reconstruction above.
 ### Ledger Reference (1)
 - codeunit/Codeunit90.txt:2797 ItemApplnEntry.SETFILTER("Item Ledger Entry No.",'<>%1',TransRcptLine."Item Rcpt. Entry No.");
-### Record Delete (5)
-- codeunit/Codeunit60.txt:144 SalesLine2.DELETE(TRUE);
+### Record Delete (3)
 - codeunit/Codeunit90.txt:6292 DELETEALL(TRUE);
-- codeunit/Codeunit70.txt:146 PurchLine2.DELETE(TRUE);
 - codeunit/Codeunit60.txt:144 SalesLine2.DELETE(TRUE);
 - codeunit/Codeunit70.txt:146 PurchLine2.DELETE(TRUE);
 ### Record Insert (3)
 - codeunit/Codeunit80.txt:756 ReturnRcptHeader.INSERT(TRUE);
 - codeunit/Codeunit90.txt:709 PurchCrMemoHeader.INSERT(TRUE);
 - codeunit/Codeunit90.txt:3988 PurchCrMemoHeader.INSERT(TRUE);
-### Record Update (93)
+### Record Update (75)
 - page/Page42.txt:1070 VALIDATE("Shortcut Dimension 1 Code","Shortcut Dimension 1 Code");
 - codeunit/Codeunit80.txt:90 VALIDATE("Currency Code");
 - codeunit/Codeunit80.txt:94 VALIDATE("Document Date",PostingDate);
@@ -7482,7 +7396,7 @@ Source: codeunit/Codeunit7301.txt
 - codeunit/Codeunit80.txt:5898 TempICGenJnlLine.VALIDATE("Posting Date",SalesHeader."Posting Date");
 - codeunit/Codeunit80.txt:5905 TempICGenJnlLine.VALIDATE("Account Type",TempICGenJnlLine."Account Type"::"IC Partner");
 - Further observations appear in source-level reconstruction above.
-### State Transition (31)
+### State Transition (28)
 - page/Page42.txt:508 Status := Status::"Pending Prepayment";
 - codeunit/Codeunit80.txt:483 ICHandledInboxTransaction.Status := ICHandledInboxTransaction.Status::Posted;
 - codeunit/Codeunit90.txt:440 Status := PrevStatus;
@@ -7519,7 +7433,7 @@ Source: codeunit/Codeunit7301.txt
 - codeunit/Codeunit90.txt:450 ArchiveUnpostedOrder; // has a COMMIT;
 - codeunit/Codeunit80.txt:6082 COMMIT;
 - codeunit/Codeunit90.txt:5907 COMMIT;
-### Validation (388)
+### Validation (381)
 - page/Page42.txt:341 ERROR(TextErr03);
 - page/Page42.txt:347 ERROR('Kolom KTP/Passport No. tidak boleh kosong.');
 - page/Page42.txt:354 ERROR('Kolom VAT Registration No. tidak boleh kosong.');
@@ -7764,9 +7678,6 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 80:7813 → Codeunit 80.SendEmailFP (local)
 - Codeunit 80:7813 → Codeunit 80.CopyExternalDocumentLine (local)
 - Codeunit 60:17 → Codeunit 60.CalculateInvoiceDiscount (local)
-- Codeunit 60:148 → Codeunit 60.CustInvDiscRecExists (local)
-- Codeunit 60:185 → Codeunit 60.CalculateInvoiceDiscount (local)
-- Codeunit 60:200 → Codeunit 60.CalculateInvoiceDiscount (local)
 - Codeunit 90:2315 → Codeunit 90.CalcBaseQty (local)
 - Codeunit 90:2316 → Codeunit 90.CalcBaseQty (local)
 - Codeunit 90:2350 → Codeunit 90.GetLocation (local)
@@ -7880,26 +7791,6 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 90:6181 → Codeunit 90.GetCountryRegionCode (local)
 - Codeunit 90:6229 → Codeunit 90.InsertTempSKU (local)
 - Codeunit 70:20 → Codeunit 70.CalculateInvoiceDiscount (local)
-- Codeunit 70:150 → Codeunit 70.VendInvDiscRecExists (local)
-- Codeunit 70:188 → Codeunit 70.CalculateInvoiceDiscount (local)
-- Codeunit 7301:44 → Codeunit 7301.GetLocation (local)
-- Codeunit 7301:52 → Codeunit 7301.InitWhseEntry (local)
-- Codeunit 7301:54 → Codeunit 7301.InsertWhseEntry (local)
-- Codeunit 7301:56 → Codeunit 7301.InitWhseEntry (local)
-- Codeunit 7301:59 → Codeunit 7301.InitWhseEntry (local)
-- Codeunit 7301:61 → Codeunit 7301.InsertWhseEntry (local)
-- Codeunit 7301:94 → Codeunit 7301.GetBin (local)
-- Codeunit 7301:98 → Codeunit 7301.GetItemDescription (local)
-- Codeunit 7301:147 → Codeunit 7301.InsertToBinContent (local)
-- Codeunit 7301:150 → Codeunit 7301.UpdateDefaultBinContent (local)
-- Codeunit 7301:154 → Codeunit 7301.DeleteFromBinContent (local)
-- Codeunit 7301:193 → Codeunit 7301.RegisterRoundResidual (local)
-- Codeunit 7301:227 → Codeunit 7301.GetBin (local)
-- Codeunit 7301:257 → Codeunit 7301.GetItem (local)
-- Codeunit 7301:277 → Codeunit 7301.InsertWhseReg (local)
-- Codeunit 7301:309 → Codeunit 7301.GetBin (local)
-- Codeunit 7301:332 → Codeunit 7301.DeleteDefaultBinContent (local)
-- Codeunit 7301:435 → Codeunit 7301.GetItem (local)
 - Codeunit 60:148 → Codeunit 60.CustInvDiscRecExists (local)
 - Codeunit 60:185 → Codeunit 60.CalculateInvoiceDiscount (local)
 - Codeunit 60:200 → Codeunit 60.CalculateInvoiceDiscount (local)
@@ -7907,7 +7798,7 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 70:188 → Codeunit 70.CalculateInvoiceDiscount (local)
 
 ## Source-order evidence links
-- Adjacent source observations (not CFG or runtime reachability): 3095
+- Adjacent source observations (not CFG or runtime reachability): 2896
 
 ## Source traversal limitations
 - Traversal truncated: false
@@ -7915,16 +7806,16 @@ Source: codeunit/Codeunit7301.txt
 - Discovered procedures in loaded objects: 314
 - Visited procedures: 314
 - Pending nodes at cap: 0
-- Source statements line-verified: 3363
+- Source statements line-verified: 3162
 - Invalid source evidence: 0
 - Variable-typed and event-based dispatch may not resolve statically.
 
 ## Coverage metrics
 - Source nodes visited: 320
-- Source call edges: 3452
-- Source statements: 3363
+- Source call edges: 3230
+- Source statements: 3162
 - Unresolved source nodes: 0
 - Discovered procedures: 314
 - Visited procedures: 314
 - Pending at cap: 0
-- Source lines verified: 3363
+- Source lines verified: 3162

@@ -76,347 +76,9 @@ Every statement below is anchored to the original C/AL export. Reachability is s
 Source: codeunit/Codeunit50100.txt
 - codeunit/Codeunit50100.txt:20 [branch] `IF (STRPOS(StrGetServerName,'dtsnavision5')=0)AND(SMTPMailSetup."SMTP Server"='Venus') THEN`
 - codeunit/Codeunit50100.txt:21 [data_or_transaction] `ERROR('Server Mail ke Live..');`
-- codeunit/Codeunit50100.txt:162 [branch] `IF RespCenterHasNoLocation[LVi_Counter] <> '' THEN`
-- codeunit/Codeunit50100.txt:166 [branch] `IF (PRespCenter = LRespCode) AND (LVariantCode = PVariant) THEN`
-- codeunit/Codeunit50100.txt:175 [branch] `IF PRangeLocationCode = '' THEN`
-- codeunit/Codeunit50100.txt:178 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:188 [branch] `IF PRangeLocationCode<>'' THEN`
-- codeunit/Codeunit50100.txt:190 [branch] `ELSE  //END FDR 2 May 2011 {2}`
-- codeunit/Codeunit50100.txt:202 [branch] `IF PVariant THEN`
-- codeunit/Codeunit50100.txt:207 [branch] `IF PLocationCode = SELECTSTR(LVi_Counter,PVariantLocationCode) THEN`
-- codeunit/Codeunit50100.txt:211 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:212 [branch] `IF LRespCenter.GET(PRespCenter) THEN`
-- codeunit/Codeunit50100.txt:217 [branch] `IF PLocationCode = SELECTSTR(LVi_Counter,LRespCenter."P2B Location Code") THEN`
-- codeunit/Codeunit50100.txt:230 [branch] `IF Ps_VarString[LVi_Counter] = Ps_VarSeparator THEN`
-- codeunit/Codeunit50100.txt:254 [branch] `IF PRespCenter='DIVISI IV' THEN EXIT('104');`
-- codeunit/Codeunit50100.txt:255 [branch] `IF PRespCenter='DIVISI IX' THEN EXIT('109-A|109-B'); // BNY 26.10.07`
-- codeunit/Codeunit50100.txt:258 [data_or_transaction] `LRespCenter.SETFILTER(Code,PRespCenter);`
-- codeunit/Codeunit50100.txt:259 [branch] `IF LRespCenter.FINDFIRST THEN`
-- codeunit/Codeunit50100.txt:270 [branch] `CASE "Posting To" OF`
-- codeunit/Codeunit50100.txt:273 [data_or_transaction] `TESTFIELD("Journal Template Name");`
-- codeunit/Codeunit50100.txt:274 [data_or_transaction] `TESTFIELD("Journal Batch Name");`
-- codeunit/Codeunit50100.txt:275 [data_or_transaction] `TESTFIELD("Gen. Bus. Posting Group");`
-- codeunit/Codeunit50100.txt:279 [data_or_transaction] `TESTFIELD("From Location");`
-- codeunit/Codeunit50100.txt:280 [branch] `IF (LLocation.GET("From Location"))AND(LLocation.Ownership) THEN`
-- codeunit/Codeunit50100.txt:281 [data_or_transaction] `TESTFIELD("From Location Ownership");`
-- codeunit/Codeunit50100.txt:282 [data_or_transaction] `TESTFIELD("To Location");`
-- codeunit/Codeunit50100.txt:283 [branch] `IF (LLocation.GET("To Location"))AND(LLocation.Ownership) THEN`
-- codeunit/Codeunit50100.txt:284 [data_or_transaction] `TESTFIELD("To Location Ownership");`
-- codeunit/Codeunit50100.txt:285 [data_or_transaction] `TESTFIELD("Transit Location");`
-- codeunit/Codeunit50100.txt:289 [data_or_transaction] `TESTFIELD("From Location");`
-- codeunit/Codeunit50100.txt:290 [branch] `IF (LLocation.GET("From Location"))AND(LLocation.Ownership) THEN`
-- codeunit/Codeunit50100.txt:291 [data_or_transaction] `TESTFIELD("From Location Ownership");`
-- codeunit/Codeunit50100.txt:292 [data_or_transaction] `TESTFIELD("To Location");`
-- codeunit/Codeunit50100.txt:293 [branch] `IF (LLocation.GET("To Location"))AND(LLocation.Ownership) THEN`
-- codeunit/Codeunit50100.txt:294 [data_or_transaction] `TESTFIELD("To Location Ownership");`
-- codeunit/Codeunit50100.txt:295 [data_or_transaction] `TESTFIELD("Transit Location");`
-- codeunit/Codeunit50100.txt:296 [data_or_transaction] `TESTFIELD("Loan Type");`
-- codeunit/Codeunit50100.txt:297 [data_or_transaction] `TESTFIELD("Department Code");`
-- codeunit/Codeunit50100.txt:298 [data_or_transaction] `TESTFIELD("Salesperson Code");`
-- codeunit/Codeunit50100.txt:299 [data_or_transaction] `TESTFIELD("Loan Due Date");`
-- codeunit/Codeunit50100.txt:300 [branch] `IF "Loan Type"="Loan Type"::Customer THEN`
-- codeunit/Codeunit50100.txt:301 [data_or_transaction] `TESTFIELD("Loan-to Customer No.")`
-- codeunit/Codeunit50100.txt:312 [branch] `IF LRespCenter.GET(PRespCenter) THEN`
-- codeunit/Codeunit50100.txt:313 [branch] `IF LRespCenter."P2B Resp. Owner" THEN`
-- codeunit/Codeunit50100.txt:319 [branch] `IF PRespCenter = RespCenterOwner[LVi_Counter] THEN`
-- codeunit/Codeunit50100.txt:321 [branch] `IF LRespCenter.GET(PRespCenter) THEN`
-- codeunit/Codeunit50100.txt:368 [branch] `IF P2BHeader.Owner='' THEN EXIT(FALSE);`
-- codeunit/Codeunit50100.txt:369 [branch] `IF P2BHeader.Owner= P2BHeader.Requester THEN`
-- codeunit/Codeunit50100.txt:372 [branch] `IF IsDivisi(P2BHeader.Owner) OR IsDivisi(P2BHeader.Requester) THEN`
-- codeunit/Codeunit50100.txt:374 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:383 [branch] `IF LRespCtr."P2B Resp. Owner" THEN`
-- codeunit/Codeunit50100.txt:385 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:391 [branch] `IF PRespCenterOwner = GetUserP2BRespCenter(PUserID) THEN`
-- codeunit/Codeunit50100.txt:393 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:403 [branch] `IF (LevelUserID IN ['SALES ADMIN CIKARANG','SALES ADMIN PLG','SALES ADMIN 18BD','SALES ADMIN STR']) THEN`
-- codeunit/Codeunit50100.txt:405 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:415 [branch] `IF LRespCtr.GET(RespCtrCode) THEN`
-- codeunit/Codeunit50100.txt:418 [branch] `IF LRespCtr."P2B Job Title" = LRespCtr."P2B Job Title"::"Back Office" THEN`
-- codeunit/Codeunit50100.txt:420 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:423 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:437 [branch] `IF LRespCtr.GET(RespCtrCode) THEN`
-- codeunit/Codeunit50100.txt:442 [branch] `IF (LRespCtr."P2B Job Title" = LRespCtr."P2B Job Title"::KPC) AND (Rec_UserSetup."P2B Sub Dept. Filter" <> '') THEN`
-- codeunit/Codeunit50100.txt:444 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:447 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:463 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:472 [data_or_transaction] `LUserSetup.SETFILTER("User ID",PUserID);`
-- codeunit/Codeunit50100.txt:473 [branch] `IF LUserSetup.FINDFIRST THEN`
-- codeunit/Codeunit50100.txt:482 [data_or_transaction] `LUserSetup.SETRANGE("User ID",PUserID);`
-- codeunit/Codeunit50100.txt:483 [branch] `IF LUserSetup.FINDFIRST THEN`
-- codeunit/Codeunit50100.txt:493 [branch] `IF PVariant THEN`
-- codeunit/Codeunit50100.txt:498 [branch] `IF POwnershipCode = SELECTSTR(LVi_Counter,PVariantOwnershipCode) THEN`
-- codeunit/Codeunit50100.txt:502 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:503 [branch] `IF LRespCenter.GET(PRespCenter) THEN`
-- codeunit/Codeunit50100.txt:508 [branch] `IF POwnershipCode = SELECTSTR(LVi_Counter,LRespCenter."P2B Ownership Code") THEN`
-- codeunit/Codeunit50100.txt:530 [data_or_transaction] `LP2BLog.SETFILTER("Document No.","No.");`
-- codeunit/Codeunit50100.txt:531 [data_or_transaction] `LP2BLog.SETFILTER(Type,'STEP');`
-- codeunit/Codeunit50100.txt:532 [data_or_transaction, branch] `IF LP2BLog.FIND('+') THEN`
-- codeunit/Codeunit50100.txt:534 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:542 [state_assignment] `LP2BLog.Status := Status;`
-- codeunit/Codeunit50100.txt:552 [data_or_transaction] `LP2BLog.SETRANGE("P2B No.", "No.");`
-- codeunit/Codeunit50100.txt:553 [data_or_transaction] `LP2BLog.SETFILTER(Reason,'STEP');`
-- codeunit/Codeunit50100.txt:554 [branch] `IF LP2BLog.FINDLAST THEN`
-- codeunit/Codeunit50100.txt:556 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:565 [state_assignment] `LP2BLog.Status := Status;`
-- codeunit/Codeunit50100.txt:745 [branch] `REPEAT`
-- codeunit/Codeunit50100.txt:747 [branch] `IF PUserLevel = GlobalLevel[LVi_Counter] THEN`
-- codeunit/Codeunit50100.txt:750 [data_or_transaction] `UserSetup.SETFILTER("P2B Resp. Ctr. Filter",PRespCenter);`
-- codeunit/Codeunit50100.txt:751 [data_or_transaction] `UserSetup.SETFILTER("P2B User Level",'<>%1',GlobalLevel[LVi_Counter]);`
-- codeunit/Codeunit50100.txt:752 [branch] `IF UserSetup.FINDFIRST THEN`
-- codeunit/Codeunit50100.txt:755 [branch] `IF PAGE.RUNMODAL(119,UserSetup) = ACTION::LookupOK THEN`
-- codeunit/Codeunit50100.txt:761 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:763 [data_or_transaction] `ERROR('User ID P2B not defined for Global Level ' + GlobalLevel[LVi_Counter]);`
-- codeunit/Codeunit50100.txt:765 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:766 [data_or_transaction] `ERROR('User ID P2B not defined for Responsibility Center ' + PRespCenter);`
-- codeunit/Codeunit50100.txt:768 [branch] `UNTIL (LVi_Counter = ARRAYLEN(GlobalLevel)) OR (LVb_Found);`
-- codeunit/Codeunit50100.txt:769 [branch] `IF LVb_Found = FALSE THEN`
-- codeunit/Codeunit50100.txt:779 [branch] `IF PLevel = SupervisorLevel[LVi_Counter] THEN`
-- codeunit/Codeunit50100.txt:792 [branch] `IF SELECTSTR(LVi_Counter,PCurrentApprovals) = PUserID THEN`
-- codeunit/Codeunit50100.txt:808 [data_or_transaction] `WorkflowP2B.SETFILTER(Requester,PRespCenterCode);`
-- codeunit/Codeunit50100.txt:809 [data_or_transaction] `WorkflowP2B.SETFILTER("Sub Dept. Requester",PUserVariant);`
-- codeunit/Codeunit50100.txt:810 [branch] `IF WorkflowP2B.FINDSET THEN`
-- codeunit/Codeunit50100.txt:811 [branch] `REPEAT`
-- codeunit/Codeunit50100.txt:813 [branch] `IF LAppendData THEN`
-- codeunit/Codeunit50100.txt:816 [data_or_transaction] `TRANSFERFIELDS(WorkflowP2B);`
-- codeunit/Codeunit50100.txt:819 [branch] `UNTIL WorkflowP2B.NEXT = 0;`
-- codeunit/Codeunit50100.txt:827 [data_or_transaction] `TESTFIELD(Status,Status::Open);`
-- codeunit/Codeunit50100.txt:828 [data_or_transaction] `TESTFIELD("Document Type");`
-- codeunit/Codeunit50100.txt:829 [data_or_transaction] `TESTFIELD("Warehouse Code");`
-- codeunit/Codeunit50100.txt:830 [data_or_transaction] `TESTFIELD(Requester);`
-- codeunit/Codeunit50100.txt:831 [data_or_transaction] `TESTFIELD(Owner);`
-- codeunit/Codeunit50100.txt:832 [data_or_transaction] `TESTFIELD("User ID Requester");`
-- codeunit/Codeunit50100.txt:847 [data_or_transaction] `Rec_P2BWorkflowSetupLine.SETRANGE("P2B Workflow ID", Rec."P2B Workflow ID");`
-- codeunit/Codeunit50100.txt:848 [branch] `IF Rec_P2BWorkflowSetupLine.FINDSET THEN`
-- codeunit/Codeunit50100.txt:849 [branch] `REPEAT`
-- codeunit/Codeunit50100.txt:850 [branch] `IF Rec_P2BWorkflowSetupLine."User Level" <> '' THEN BEGIN`
-- codeunit/Codeunit50100.txt:861 [branch] `UNTIL Rec_P2BWorkflowSetupLine.NEXT = 0;`
-- codeunit/Codeunit50100.txt:867 [branch] `IF "Step 01" <> '' THEN`
-- codeunit/Codeunit50100.txt:872 [branch] `IF "Step 02" <> '' THEN`
-- codeunit/Codeunit50100.txt:877 [branch] `IF "Step 03" <> '' THEN`
-- codeunit/Codeunit50100.txt:882 [branch] `IF "Step 04" <> '' THEN`
-- codeunit/Codeunit50100.txt:887 [branch] `IF "Step 05" <> '' THEN`
-- codeunit/Codeunit50100.txt:892 [branch] `IF "Step 06" <> '' THEN`
-- codeunit/Codeunit50100.txt:897 [branch] `IF "Step 07" <> '' THEN`
-- codeunit/Codeunit50100.txt:902 [branch] `IF "Step 08" <> '' THEN`
-- codeunit/Codeunit50100.txt:907 [branch] `IF "Step 09" <> '' THEN`
-- codeunit/Codeunit50100.txt:912 [branch] `IF "Step 10" <> '' THEN`
-- codeunit/Codeunit50100.txt:918 [branch] `IF "Step 11" <> '' THEN`
-- codeunit/Codeunit50100.txt:923 [branch] `IF "Step 12" <> '' THEN`
-- codeunit/Codeunit50100.txt:928 [branch] `IF "Step 13" <> '' THEN`
-- codeunit/Codeunit50100.txt:933 [branch] `IF "Step 14" <> '' THEN`
-- codeunit/Codeunit50100.txt:938 [branch] `IF "Step 15" <> '' THEN`
-- codeunit/Codeunit50100.txt:943 [branch] `IF "Step 16" <> '' THEN`
-- codeunit/Codeunit50100.txt:948 [branch] `IF "Step 17" <> '' THEN`
-- codeunit/Codeunit50100.txt:953 [branch] `IF "Step 18" <> '' THEN`
-- codeunit/Codeunit50100.txt:958 [branch] `IF "Step 19" <> '' THEN`
-- codeunit/Codeunit50100.txt:963 [branch] `IF "Step 20" <> '' THEN`
-- codeunit/Codeunit50100.txt:985 [data_or_transaction] `TESTFIELD("Document Type");`
-- codeunit/Codeunit50100.txt:986 [data_or_transaction] `TESTFIELD("Warehouse Code");`
-- codeunit/Codeunit50100.txt:987 [data_or_transaction] `TESTFIELD(Requester);`
-- codeunit/Codeunit50100.txt:988 [data_or_transaction] `TESTFIELD(Owner);`
-- codeunit/Codeunit50100.txt:989 [data_or_transaction] `TESTFIELD("User ID Requester");`
-- codeunit/Codeunit50100.txt:991 [data_or_transaction] `WorkflowP2B.SETRANGE("Document Type","Document Type");`
-- codeunit/Codeunit50100.txt:992 [data_or_transaction] `WorkflowP2B.SETRANGE(Requester,Requester);`
-- codeunit/Codeunit50100.txt:993 [data_or_transaction] `WorkflowP2B.SETRANGE("Sub Dept. Requester",Variant);`
-- codeunit/Codeunit50100.txt:994 [data_or_transaction] `WorkflowP2B.SETRANGE(Owner,Owner);`
-- codeunit/Codeunit50100.txt:995 [data_or_transaction] `WorkflowP2B.SETRANGE("Sub Dept. Owner","Variant Owner");`
-- codeunit/Codeunit50100.txt:996 [data_or_transaction] `WorkflowP2B.SETRANGE(Confirmation, Confirmation);`
-- codeunit/Codeunit50100.txt:997 [data_or_transaction] `WorkflowP2B.SETRANGE("Warehouse Code","Warehouse Code");`
-- codeunit/Codeunit50100.txt:998 [branch] `IF WorkflowP2B.FINDFIRST THEN`
-- codeunit/Codeunit50100.txt:1007 [data_or_transaction] `WorkflowP2BLine.SETRANGE("P2B Workflow ID", WorkflowP2B."P2B Workflow ID");`
-- codeunit/Codeunit50100.txt:1008 [branch] `IF WorkflowP2BLine.FINDFIRST THEN BEGIN`
-- codeunit/Codeunit50100.txt:1009 [branch] `IF GVarOldStep = WorkflowP2BLine."User Level" THEN  //IF GVarOldStep = WorkflowP2B."Step 01" THEN`
-- codeunit/Codeunit50100.txt:1011 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:1013 [branch] `END ELSE`
-- codeunit/Codeunit50100.txt:1014 [data_or_transaction] `ERROR('Cannot find P2B Workflow Setup Line.');`
-- codeunit/Codeunit50100.txt:1016 [branch] `IF GVarStatus = GVarStatus::Open THEN`
-- codeunit/Codeunit50100.txt:1029 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:1030 [branch] `IF GVarStatus = GVarStatus::Release THEN`
-- codeunit/Codeunit50100.txt:1042 [branch] `IF ("Current Step" = '') OR ("Current Step" = 'FINISH') THEN`
-- codeunit/Codeunit50100.txt:1044 [state_assignment] `Status := Status::Approve;`
-- codeunit/Codeunit50100.txt:1051 [branch] `END ELSE`
-- codeunit/Codeunit50100.txt:1061 [branch] `IF GetNextStep("Current Step") <> '' THEN BEGIN`
-- codeunit/Codeunit50100.txt:1071 [branch] `END ELSE`
-- codeunit/Codeunit50100.txt:1081 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:1082 [branch] `IF GVarStatus = GVarStatus::Cancel THEN`
-- codeunit/Codeunit50100.txt:1094 [branch] `IF ("Posting To"="Posting To"::Loan)AND("Salesperson Code"<>'') THEN`
-- codeunit/Codeunit50100.txt:1097 [branch] `END ELSE`
-- codeunit/Codeunit50100.txt:1098 [data_or_transaction] `ERROR('Workflow P2B does not exist');`
-- codeunit/Codeunit50100.txt:1119 [branch] `IF LVi_Counter = 1 THEN`
-- codeunit/Codeunit50100.txt:1130 [branch] `IF Rec_UserSetup."Not Send P2B Notifikasi" THEN`
-- codeunit/Codeunit50100.txt:1132 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:1136 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:1138 [branch] `IF LVi_Counter = 2 THEN`
-- codeunit/Codeunit50100.txt:1141 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:1152 [branch] `CASE LVi_Counter OF`
-- codeunit/Codeunit50100.txt:1156 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:1157 [branch] `IF GTempStep[LVi_Counter] = GTempStep[GTempCounter] THEN`
-- codeunit/Codeunit50100.txt:1163 [branch] `ELSE`
-- codeunit/Codeunit50100.txt:1181 [branch] `IF CurrentStep = '' THEN`
-- codeunit/Codeunit50100.txt:1182 [data_or_transaction] `ERROR('The Current Step cannot be blank');`
-- codeunit/Codeunit50100.txt:1185 [data_or_transaction] `Rec_P2BWorkflowLine.SETRANGE("P2B Workflow ID", WorkflowP2B."P2B Workflow ID");`
-- codeunit/Codeunit50100.txt:1186 [data_or_transaction] `Rec_P2BWorkflowLine.SETRANGE("User Level", CurrentStep);`
-- codeunit/Codeunit50100.txt:1187 [branch] `IF Rec_P2BWorkflowLine.FINDFIRST THEN`
-- codeunit/Codeunit50100.txt:1191 [data_or_transaction] `Rec_P2BWorkflowLine.SETRANGE("P2B Workflow ID", WorkflowP2B."P2B Workflow ID");`
-- codeunit/Codeunit50100.txt:1192 [data_or_transaction] `Rec_P2BWorkflowLine.SETFILTER("Sequence No.", '<%1', Int_CurrentSeq);`
-- codeunit/Codeunit50100.txt:1193 [branch] `IF Rec_P2BWorkflowLine.FINDFIRST THEN BEGIN`
-- codeunit/Codeunit50100.txt:1196 [branch] `END ELSE`
-- codeunit/Codeunit50100.txt:1197 [data_or_transaction] `ERROR('The Current Step is the first step, there is no prior step');`
 
 ### Codeunit 50051 / object scope
 Source: codeunit/Codeunit50051.txt
-- codeunit/Codeunit50051.txt:30 [data_or_transaction] `Rec_OwnTransfer.SETRANGE("Journal Batch Name", Cod_CurrentOwnBatchName);`
-- codeunit/Codeunit50051.txt:45 [branch] `IF (Rec_US."Journal Template Filter" <> Rec_US."Journal Template Filter"::" ") THEN`
-- codeunit/Codeunit50051.txt:48 [data_or_transaction] `Rec_OJB.SETRANGE("Journal Template Filter" ,Rec_US."Journal Template Filter");`
-- codeunit/Codeunit50051.txt:52 [branch] `IF Rec_OJB.FINDFIRST THEN`
-- codeunit/Codeunit50051.txt:54 [branch] `ELSE`
-- codeunit/Codeunit50051.txt:69 [branch] `IF NOT CekPostOwnTransfer(Rec_OwnershipTransfer) THEN  //SH1`
-- codeunit/Codeunit50051.txt:72 [branch] `IF NOT DIALOG.CONFIRM(Text50000, TRUE) THEN`
-- codeunit/Codeunit50051.txt:79 [branch] `IF Rec_OLE.FINDLAST THEN`
-- codeunit/Codeunit50051.txt:81 [branch] `ELSE`
-- codeunit/Codeunit50051.txt:87 [branch] `REPEAT`
-- codeunit/Codeunit50051.txt:88 [branch] `IF Quantity <> 0 THEN`
-- codeunit/Codeunit50051.txt:91 [branch] `IF (Txt_DocNo <> "Document No.") THEN`
-- codeunit/Codeunit50051.txt:94 [branch] `IF (Rec_OJB."No. Series" <> '') THEN`
-- codeunit/Codeunit50051.txt:95 [data_or_transaction] `TESTFIELD("Document No.", CU_NSM.GetNextNo(Rec_OJB."No. Series",0D,FALSE));`
-- codeunit/Codeunit50051.txt:98 [branch] `IF "Transfer-from Owner" <> '' THEN BEGIN`
-- codeunit/Codeunit50051.txt:107 [state_assignment] `Rec_OLE.Quantity := -"Quantity (Base)";`
-- codeunit/Codeunit50051.txt:117 [branch] `END ELSE BEGIN`
-- codeunit/Codeunit50051.txt:126 [state_assignment] `Rec_OLE.Quantity := "Quantity (Base)";`
-- codeunit/Codeunit50051.txt:137 [branch] `IF (Rec_OJB."No. Series" <> '') THEN`
-- codeunit/Codeunit50051.txt:140 [branch] `UNTIL NEXT = 0;`
-- codeunit/Codeunit50051.txt:157 [branch] `REPEAT`
-- codeunit/Codeunit50051.txt:160 [data_or_transaction] `TESTFIELD("Item No.");`
-- codeunit/Codeunit50051.txt:161 [data_or_transaction] `TESTFIELD("Posting Date");`
-- codeunit/Codeunit50051.txt:162 [data_or_transaction] `TESTFIELD("Document No.");`
-- codeunit/Codeunit50051.txt:164 [data_or_transaction] `TESTFIELD("Location Code");`
-- codeunit/Codeunit50051.txt:167 [branch] `IF Rec_Location.Ownership THEN`
-- codeunit/Codeunit50051.txt:168 [data_or_transaction] `Rec_Location.TESTFIELD(Ownership,TRUE);`
-- codeunit/Codeunit50051.txt:170 [data_or_transaction] `TESTFIELD(Quantity);`
-- codeunit/Codeunit50051.txt:172 [data_or_transaction] `TESTFIELD(Owner);`
-- codeunit/Codeunit50051.txt:175 [branch] `IF ("Transfer-from Owner" <> '') AND ("Transfer-to Owner" <> '') THEN`
-- codeunit/Codeunit50051.txt:176 [data_or_transaction] `ERROR('Transfer-from Owner dan Transfer-to Owner hanya boleh diisi salah satu.');`
-- codeunit/Codeunit50051.txt:179 [branch] `IF "P2B Document No." <> '' THEN BEGIN`
-- codeunit/Codeunit50051.txt:182 [data_or_transaction] `Rec_OLE.SETRANGE("P2B Doc No.", "P2B Document No.");`
-- codeunit/Codeunit50051.txt:183 [branch] `IF Rec_OLE.FINDFIRST THEN`
-- codeunit/Codeunit50051.txt:184 [data_or_transaction] `ERROR('Ownership Ledger Entry dengan No. P2B %1 sudah pernah diposting.', "P2B Document No.");`
-- codeunit/Codeunit50051.txt:190 [branch] `IF "Transfer-from Owner" <> '' THEN`
-- codeunit/Codeunit50051.txt:192 [branch] `ELSE IF "Transfer-to Owner" <> '' THEN`
-- codeunit/Codeunit50051.txt:196 [data_or_transaction] `Rec_OwnershipTrans.SETRANGE("Journal Batch Name", "Journal Batch Name");`
-- codeunit/Codeunit50051.txt:197 [data_or_transaction] `Rec_OwnershipTrans.SETFILTER("Line No.", '<>%1', "Line No.");`
-- codeunit/Codeunit50051.txt:198 [data_or_transaction] `Rec_OwnershipTrans.SETRANGE("Item No.", "Item No.");`
-- codeunit/Codeunit50051.txt:199 [data_or_transaction] `Rec_OwnershipTrans.SETRANGE("Document No.", "Document No.");`
-- codeunit/Codeunit50051.txt:200 [data_or_transaction] `Rec_OwnershipTrans.SETRANGE("Posting Date", "Posting Date");`
-- codeunit/Codeunit50051.txt:201 [data_or_transaction] `Rec_OwnershipTrans.SETFILTER("Transfer-from Owner", '<>%1', '');`
-- codeunit/Codeunit50051.txt:202 [data_or_transaction] `Rec_OwnershipTrans.SETRANGE("Transfer-to Owner", '');`
-- codeunit/Codeunit50051.txt:203 [branch] `IF Rec_OwnershipTrans.FINDSET THEN`
-- codeunit/Codeunit50051.txt:204 [branch] `REPEAT`
-- codeunit/Codeunit50051.txt:206 [branch] `UNTIL Rec_OwnershipTrans.NEXT = 0;`
-- codeunit/Codeunit50051.txt:208 [data_or_transaction] `Rec_OwnershipTrans.SETRANGE("Transfer-from Owner", '');`
-- codeunit/Codeunit50051.txt:209 [data_or_transaction] `Rec_OwnershipTrans.SETFILTER("Transfer-to Owner", '<>%1', '');`
-- codeunit/Codeunit50051.txt:210 [branch] `IF Rec_OwnershipTrans.FINDSET THEN`
-- codeunit/Codeunit50051.txt:211 [branch] `REPEAT`
-- codeunit/Codeunit50051.txt:213 [branch] `UNTIL Rec_OwnershipTrans.NEXT = 0;`
-- codeunit/Codeunit50051.txt:215 [branch] `IF Dec_QtyFrom <> Dec_QtyTo THEN`
-- codeunit/Codeunit50051.txt:216 [data_or_transaction] `ERROR('Quantity must be Balance for Item %1 Doc No. %2 Posting Date %3',Rec_OwnershipTrans."Item No.",`
-- codeunit/Codeunit50051.txt:219 [branch] `UNTIL NEXT = 0;`
-- codeunit/Codeunit50051.txt:230 [branch] `IF pLocationCode = '' THEN`
-- codeunit/Codeunit50051.txt:231 [data_or_transaction] `ERROR('Location Code cannot be blank');`
-- codeunit/Codeunit50051.txt:234 [data_or_transaction] `tLoc.TESTFIELD(Ownership,TRUE);`
-- codeunit/Codeunit50051.txt:253 [data_or_transaction] `tWRL.SETRANGE("No.", tWRH."No.");`
-- codeunit/Codeunit50051.txt:254 [data_or_transaction, branch] `IF tWRL.FIND('-') THEN`
-- codeunit/Codeunit50051.txt:255 [branch] `REPEAT`
-- codeunit/Codeunit50051.txt:256 [branch] `IF (tWRL."Source Type" = 37) THEN //SALES LINE - RETURN RECEIPT`
-- codeunit/Codeunit50051.txt:259 [data_or_transaction] `tSL.SETRANGE("Document Type", tWRL."Source Subtype");`
-- codeunit/Codeunit50051.txt:260 [data_or_transaction] `tSL.SETRANGE("Document No.", tWRL."Source No.");`
-- codeunit/Codeunit50051.txt:261 [data_or_transaction] `tSL.SETRANGE("Line No.", tWRL."Source Line No.");`
-- codeunit/Codeunit50051.txt:262 [data_or_transaction, branch] `IF tSL.FIND('-') THEN`
-- codeunit/Codeunit50051.txt:264 [branch] `IF (tSL."Appl.-from Item Entry" <> 0) THEN`
-- codeunit/Codeunit50051.txt:267 [branch] `IF (tItem."Item Tracking Code" <> '') THEN`
-- codeunit/Codeunit50051.txt:270 [data_or_transaction] `tILE.SETRANGE("Entry No.", tSL."Appl.-from Item Entry");`
-- codeunit/Codeunit50051.txt:271 [data_or_transaction, branch] `IF tILE.FIND('-') THEN`
-- codeunit/Codeunit50051.txt:273 [branch] `IF (tILE."Lot No." = '') AND (tILE."Expiration Date" = 0D) THEN`
-- codeunit/Codeunit50051.txt:281 [data_or_transaction] `tRE.SETRANGE("Source Type", tWRL."Source Type");`
-- codeunit/Codeunit50051.txt:282 [data_or_transaction] `tRE.SETRANGE("Source Subtype", tWRL."Source Subtype");`
-- codeunit/Codeunit50051.txt:283 [data_or_transaction] `tRE.SETRANGE("Source ID", tWRL."Source No.");`
-- codeunit/Codeunit50051.txt:284 [data_or_transaction] `tRE.SETRANGE("Source Ref. No.", tWRL."Source Line No.");`
-- codeunit/Codeunit50051.txt:285 [data_or_transaction, branch] `IF tRE.FIND('-') THEN`
-- codeunit/Codeunit50051.txt:297 [branch] `UNTIL tWRL.NEXT = 0;`
-- codeunit/Codeunit50051.txt:312 [data_or_transaction] `WhsEmply.SETRANGE("User ID", CurrUserID);`
-- codeunit/Codeunit50051.txt:313 [data_or_transaction, branch] `IF WhsEmply.FINDSET(FALSE,FALSE) THEN`
-- codeunit/Codeunit50051.txt:314 [branch] `REPEAT`
-- codeunit/Codeunit50051.txt:315 [branch] `IF WhsEmply."Location Code" <> '' THEN`
-- codeunit/Codeunit50051.txt:317 [branch] `IF tempInteger > 0 THEN tempText += '|';`
-- codeunit/Codeunit50051.txt:321 [branch] `UNTIL WhsEmply.NEXT = 0;`
-- codeunit/Codeunit50051.txt:372 [branch] `IF tLocation.GET(pLocationCode) THEN; //T30.03`
-- codeunit/Codeunit50051.txt:379 [data_or_transaction] `ERROR('Owner cannot be blank');`
-- codeunit/Codeunit50051.txt:381 [branch] `IF NOT IsLocOwnership THEN`
-- codeunit/Codeunit50051.txt:387 [data_or_transaction] `tItem.SETRANGE("Location Filter", pLocationCode);`
-- codeunit/Codeunit50051.txt:388 [data_or_transaction] `tItem.CALCFIELDS(`
-- codeunit/Codeunit50051.txt:400 [branch] `ELSE`
-- codeunit/Codeunit50051.txt:406 [data_or_transaction] `tItem.SETRANGE("Location Filter", pLocationCode);`
-- codeunit/Codeunit50051.txt:407 [branch] `IF NOT SkipBlankOwner THEN`
-- codeunit/Codeunit50051.txt:408 [data_or_transaction] `tItem.SETRANGE("Owner Filter", pOwner);`
-- codeunit/Codeunit50051.txt:410 [data_or_transaction] `tItem.CALCFIELDS(`
-- codeunit/Codeunit50051.txt:425 [branch] `IF (pTransType = 1) THEN`
-- codeunit/Codeunit50051.txt:431 [branch] `IF (pTransType = 2) THEN`
-- codeunit/Codeunit50051.txt:440 [branch] `IF (pTransType = 3) THEN`
-- codeunit/Codeunit50051.txt:447 [data_or_transaction] `tIJL.SETFILTER("Journal Template Name",'<>%1&<>%2', 'PHYS. INVE', 'REVALUATIO');`
-- codeunit/Codeunit50051.txt:448 [data_or_transaction] `tIJL.SETRANGE("Entry Type", tIJL."Entry Type"::"Negative Adjmt.");`
-- codeunit/Codeunit50051.txt:449 [data_or_transaction] `tIJL.SETRANGE("Item No.", pItemNo);`
-- codeunit/Codeunit50051.txt:450 [data_or_transaction] `tIJL.SETRANGE("Location Code", pLocationCode);`
-- codeunit/Codeunit50051.txt:451 [branch] `IF IsLocOwnership THEN`
-- codeunit/Codeunit50051.txt:452 [branch] `IF NOT SkipBlankOwner THEN`
-- codeunit/Codeunit50051.txt:453 [data_or_transaction] `tIJL.SETRANGE(Owner, pOwner);`
-- codeunit/Codeunit50051.txt:459 [data_or_transaction] `tIJL.SETFILTER("Quantity (Base)",'>0');`
-- codeunit/Codeunit50051.txt:462 [branch] `IF tIJL.FINDFIRST THEN`
-- codeunit/Codeunit50051.txt:464 [branch] `IF tIJL.CALCSUMS("Quantity (Base)") THEN`
-- codeunit/Codeunit50051.txt:468 [branch] `IF (pTransType = 4) THEN`
-- codeunit/Codeunit50051.txt:477 [branch] `IF (pTransType = 5) THEN`
-- codeunit/Codeunit50051.txt:486 [data_or_transaction] `tIUoM.SETRANGE("Item No.", pItemNo);`
-- codeunit/Codeunit50051.txt:487 [data_or_transaction] `tIUoM.SETRANGE(Code, pUoMCode);`
-- codeunit/Codeunit50051.txt:488 [branch] `IF tIUoM.FINDFIRST THEN`
-- codeunit/Codeunit50051.txt:490 [branch] `ELSE`
-- codeunit/Codeunit50051.txt:491 [data_or_transaction] `ERROR('Unit of Measure Code invalid ...');`
-- codeunit/Codeunit50051.txt:495 [data_or_transaction] `tIUoM.SETRANGE("Item No.", pItemNo);`
-- codeunit/Codeunit50051.txt:496 [data_or_transaction] `tIUoM.SETRANGE(Code, pxUoMCode);`
-- codeunit/Codeunit50051.txt:497 [branch] `IF tIUoM.FINDFIRST THEN`
-- codeunit/Codeunit50051.txt:499 [branch] `ELSE`
-- codeunit/Codeunit50051.txt:500 [data_or_transaction] `ERROR('Unit of Measure Code invalid ...');`
-- codeunit/Codeunit50051.txt:506 [branch] `IF (pTransType = 6) THEN`
-- codeunit/Codeunit50051.txt:517 [branch] `IF ((Q_Base - Q_xBase) <= 0) THEN`
-- codeunit/Codeunit50051.txt:530 [branch] `ELSE`
-- codeunit/Codeunit50051.txt:543 [branch] `ELSE`
-- codeunit/Codeunit50051.txt:568 [branch] `IF (tItem."Allow Negative Availability") AND (pTransType = 1) THEN BEGIN`
-- codeunit/Codeunit50051.txt:577 [data_or_transaction] `tItem.CALCFIELDS("Qty. on Purch. Order"); //T37.02`
-- codeunit/Codeunit50051.txt:580 [branch] `IF vQtyAvailable >= 0 THEN`
-- codeunit/Codeunit50051.txt:582 [branch] `ELSE`
-- codeunit/Codeunit50051.txt:598 [data_or_transaction] `tDV.SETRANGE("Dimension Code",'OWNERSHIP');`
-- codeunit/Codeunit50051.txt:599 [branch] `IF PAGE.RUNMODAL(0,tDV) = ACTION::LookupOK THEN`
-- codeunit/Codeunit50051.txt:612 [branch] `IF NOT (tLoc[1].Ownership OR tLoc[2].Ownership) THEN`
-- codeunit/Codeunit50051.txt:613 [data_or_transaction] `ERROR(FORMAT(TxtErr001),pFromLocation, pToLocation);`
-- codeunit/Codeunit50051.txt:628 [data_or_transaction] `AllPurpTbl.SETRANGE(Table_Type, Tipe);`
-- codeunit/Codeunit50051.txt:629 [data_or_transaction] `AllPurpTbl.SETRANGE(Text50_1, DocNo);`
-- codeunit/Codeunit50051.txt:630 [branch] `IF AllPurpTbl.FINDLAST THEN`
-- codeunit/Codeunit50051.txt:670 [branch] `IF NOT (pintSize IN [1,2,3,4,5]) THEN`
-- codeunit/Codeunit50051.txt:671 [data_or_transaction] `ERROR(txcErrorSize);`
-- codeunit/Codeunit50051.txt:676 [branch] `IF pblnCheckDigit THEN BEGIN`
-- codeunit/Codeunit50051.txt:680 [data_or_transaction] `lrecTmpAPT.SETRANGE(Code10_1, FORMAT(pcodBarcode[lintCount1]));`
-- codeunit/Codeunit50051.txt:681 [data_or_transaction] `lrecTmpAPT.FIND('-');`
-- codeunit/Codeunit50051.txt:693 [data_or_transaction] `lrecTmpAPT.SETRANGE(Code10_1, '*');`
-- codeunit/Codeunit50051.txt:694 [data_or_transaction] `lrecTmpAPT.FIND('-');`
-- codeunit/Codeunit50051.txt:707 [data_or_transaction] `lrecTmpAPT.SETFILTER(Code10_1, '=%1', FORMAT(pcodBarcode[lintCount1]));`
-- codeunit/Codeunit50051.txt:708 [data_or_transaction] `lrecTmpAPT.FIND('-');`
-- codeunit/Codeunit50051.txt:718 [data_or_transaction] `lrecTmpAPT.SETRANGE(Code10_1, '*');`
-- codeunit/Codeunit50051.txt:719 [data_or_transaction] `lrecTmpAPT.FIND('-');`
-- codeunit/Codeunit50051.txt:745 [branch] `IF pblnVertical THEN BEGIN`
-- codeunit/Codeunit50051.txt:748 [branch] `END ELSE BEGIN`
-- codeunit/Codeunit50051.txt:782 [branch] `IF pblnVertical THEN BEGIN`
-- codeunit/Codeunit50051.txt:788 [branch] `IF ltxtByte = '1' THEN`
-- codeunit/Codeunit50051.txt:790 [branch] `ELSE`
-- codeunit/Codeunit50051.txt:804 [branch] `END ELSE BEGIN`
-- codeunit/Codeunit50051.txt:809 [branch] `IF ltxtByte = '1' THEN`
-- codeunit/Codeunit50051.txt:811 [branch] `ELSE`
 
 ### Page 50062 / object scope
 Source: page/Page50062.txt
@@ -454,14 +116,6 @@ Source: page/Page50062.txt
 - page/Page50062.txt:260 [branch] `ELSE`
 - page/Page50062.txt:261 [data_or_transaction] `SETFILTER("View Font Color",'<0');`
 - page/Page50062.txt:263 [data_or_transaction, branch] `IF NOT FIND('-') THEN`
-- page/Page50062.txt:450 [branch] `IF PermissionApprove THEN`
-- page/Page50062.txt:466 [data_or_transaction] `SETFILTER("View Font Color",'<0');`
-- page/Page50062.txt:472 [data_or_transaction] `UserSetup.SETRANGE("User ID",USERID);`
-- page/Page50062.txt:473 [branch] `IF UserSetup.FINDFIRST THEN`
-- page/Page50062.txt:480 [data_or_transaction] `UserSetup.SETRANGE("User ID",USERID);`
-- page/Page50062.txt:481 [branch] `IF UserSetup.FINDFIRST THEN`
-- page/Page50062.txt:488 [data_or_transaction] `UserSetup.SETRANGE("User ID",USERID);`
-- page/Page50062.txt:489 [branch] `IF UserSetup.FINDFIRST THEN`
 
 ### Codeunit 50100 / InitializeRespHasNoLocation
 Source: codeunit/Codeunit50100.txt
@@ -2366,9 +2020,155 @@ Source: page/Page50062.txt
 - Page 50062 / GetPermissionApprove: IF=1, CASE=0, diagnostics=[]
 - Page 50062 / GetPermissionSkipApprove: IF=1, CASE=0, diagnostics=[]
 
+## Local callsite to callee record effects (static evidence only)
+- Codeunit 50100:1045 -> Codeunit 50100.UpdateStatusP2BLine -> Table 50014.MODIFYALL (callee line 1345, not executed-path proof)
+- Codeunit 50100:3292 -> Codeunit 50100.CheckingLine -> Table 50014.TESTFIELD (callee line 3776, not executed-path proof)
+- Codeunit 50100:3293 -> Codeunit 50100.CheckingLine -> Table 50014.TESTFIELD (callee line 3776, not executed-path proof)
+- Codeunit 50100:3294 -> Codeunit 50100.CheckingLine -> Table 50014.TESTFIELD (callee line 3776, not executed-path proof)
+- Codeunit 50100:3299 -> Codeunit 50100.CheckingLine -> Table 50014.TESTFIELD (callee line 3776, not executed-path proof)
+- Codeunit 50100:3363 -> Codeunit 50100.UpdateStatusP2BLine -> Table 50014.MODIFYALL (callee line 1345, not executed-path proof)
+- Codeunit 50100:3398 -> Codeunit 50100.UpdateStatusP2BLine -> Table 50014.MODIFYALL (callee line 1345, not executed-path proof)
+- Codeunit 50100:3693 -> Codeunit 50100.CheckingLine -> Table 50014.TESTFIELD (callee line 3776, not executed-path proof)
+- Codeunit 50100:3715 -> Codeunit 50100.CheckingLine -> Table 50014.TESTFIELD (callee line 3776, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3811, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3812, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.INSERT (callee line 3813, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3815, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3817, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3818, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3819, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3820, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3821, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3824, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3825, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3826, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3827, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3828, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3829, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3830, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3834, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3837, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3838, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3842, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3845, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3846, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3847, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5740.VALIDATE (callee line 3848, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5741.VALIDATE (callee line 3861, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5741.VALIDATE (callee line 3862, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5741.VALIDATE (callee line 3863, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5741.VALIDATE (callee line 3866, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5741.VALIDATE (callee line 3867, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5741.VALIDATE (callee line 3869, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5741.VALIDATE (callee line 3871, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5741.VALIDATE (callee line 3872, not executed-path proof)
+- Codeunit 50100:3716 -> Codeunit 50100.PostingTransferOrderWMS -> Table 5741.VALIDATE (callee line 3873, not executed-path proof)
+- Codeunit 50100:3719 -> Codeunit 50100.PostingItemJournal -> Table 83.VALIDATE (callee line 3971, not executed-path proof)
+- Codeunit 50100:3719 -> Codeunit 50100.PostingItemJournal -> Table 83.VALIDATE (callee line 3980, not executed-path proof)
+- Codeunit 50100:3719 -> Codeunit 50100.PostingItemJournal -> Table 83.VALIDATE (callee line 3981, not executed-path proof)
+- Codeunit 50100:3719 -> Codeunit 50100.PostingItemJournal -> Table 83.VALIDATE (callee line 3982, not executed-path proof)
+- Codeunit 50100:3719 -> Codeunit 50100.PostingItemJournal -> Table 83.VALIDATE (callee line 3983, not executed-path proof)
+- Codeunit 50100:3719 -> Codeunit 50100.PostingItemJournal -> Table 83.VALIDATE (callee line 3984, not executed-path proof)
+- Codeunit 50100:3719 -> Codeunit 50100.PostingItemJournal -> Table 83.VALIDATE (callee line 3985, not executed-path proof)
+- Codeunit 50100:3719 -> Codeunit 50100.PostingItemJournal -> Table 83.VALIDATE (callee line 3987, not executed-path proof)
+- Codeunit 50100:3719 -> Codeunit 50100.PostingItemJournal -> Table 83.VALIDATE (callee line 3990, not executed-path proof)
+- Codeunit 50100:3719 -> Codeunit 50100.PostingItemJournal -> Table 83.VALIDATE (callee line 3992, not executed-path proof)
+- Codeunit 50100:3719 -> Codeunit 50100.PostingItemJournal -> Table 83.VALIDATE (callee line 3993, not executed-path proof)
+- Codeunit 50100:3719 -> Codeunit 50100.PostingItemJournal -> Table 83.VALIDATE (callee line 3994, not executed-path proof)
+- Codeunit 50100:3719 -> Codeunit 50100.PostingItemJournal -> Table 83.VALIDATE (callee line 3997, not executed-path proof)
+- Codeunit 50100:3719 -> Codeunit 50100.PostingItemJournal -> Table 83.VALIDATE (callee line 3998, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4147, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4148, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4181, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4182, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4183, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4184, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4186, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4187, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4196, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4197, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4205, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4206, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4207, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4208, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4210, not executed-path proof)
+- Codeunit 50100:3726 -> Codeunit 50100.PostingOwnerTransfer -> Table 50037.VALIDATE (callee line 4211, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4256, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4257, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4260, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.INSERT (callee line 4264, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4265, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4266, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4268, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4269, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4272, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4275, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4278, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4279, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4280, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4281, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4282, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4283, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4286, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4287, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4290, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4291, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4294, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4295, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5740.VALIDATE (callee line 4296, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5741.VALIDATE (callee line 4309, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5741.VALIDATE (callee line 4310, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5741.VALIDATE (callee line 4311, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5741.VALIDATE (callee line 4312, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5741.VALIDATE (callee line 4315, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5741.VALIDATE (callee line 4316, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5741.VALIDATE (callee line 4317, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5741.VALIDATE (callee line 4318, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5741.VALIDATE (callee line 4320, not executed-path proof)
+- Codeunit 50100:3728 -> Codeunit 50100.PostingTransferOrder -> Table 5741.VALIDATE (callee line 4321, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4388, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4389, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4390, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.INSERT (callee line 4392, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4393, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4394, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4395, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4396, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4398, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4400, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4402, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4403, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4405, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4406, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4408, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4412, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4415, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4416, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4417, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4418, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4419, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4420, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4421, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4424, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4428, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4431, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4432, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5740.VALIDATE (callee line 4435, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5741.VALIDATE (callee line 4449, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5741.VALIDATE (callee line 4450, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5741.VALIDATE (callee line 4451, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5741.VALIDATE (callee line 4452, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5741.VALIDATE (callee line 4455, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5741.VALIDATE (callee line 4456, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5741.VALIDATE (callee line 4457, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5741.VALIDATE (callee line 4458, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5741.VALIDATE (callee line 4460, not executed-path proof)
+- Codeunit 50100:3733 -> Codeunit 50100.PostingLoan -> Table 5741.VALIDATE (callee line 4461, not executed-path proof)
+- Codeunit 50100:3746 -> Codeunit 50100.UpdateStatusP2BLine -> Table 50014.MODIFYALL (callee line 1345, not executed-path proof)
+- Codeunit 50051:69 -> Codeunit 50051.CekPostOwnTransfer -> Table 14.TESTFIELD (callee line 168, not executed-path proof)
+- Codeunit 50051:596 -> Codeunit 50051.ValidateOwnerField -> Table 14.TESTFIELD (callee line 234, not executed-path proof)
+
 ## Typed record operations (explicit receivers only)
-- codeunit/Codeunit50051.txt:168 Rec_Location.TESTFIELD => None (unresolved_record_receiver)
-- codeunit/Codeunit50051.txt:234 tLoc.TESTFIELD => None (unresolved_record_receiver)
 - codeunit/Codeunit50100.txt:1345 LP2BLine.MODIFYALL => Table 50014 (typed_record)
 - codeunit/Codeunit50100.txt:3776 LP2BLine.TESTFIELD => Table 50014 (typed_record)
 - codeunit/Codeunit50100.txt:3811 LTrfHeader.VALIDATE => Table 5740 (typed_record)
@@ -3926,32 +3726,32 @@ Source: page/Page50062.txt
 - L489 [conditional_branch] IF UserSetup.FINDFIRST THEN
 
 ## Semantic evidence summary (static observations, not execution order)
-### Conditional Branch (972)
+### Conditional Branch (780)
 - codeunit/Codeunit50100.txt:20 IF (STRPOS(StrGetServerName,'dtsnavision5')=0)AND(SMTPMailSetup."SMTP Server"='Venus') THEN
+- page/Page50062.txt:27 IF Rec.COUNT = 0 THEN
+- page/Page50062.txt:39 IF PermissionPosting THEN
+- page/Page50062.txt:94 IF P2BLine.FINDFIRST THEN
+- page/Page50062.txt:97 IF P2BHeader.GET("No.") THEN
+- page/Page50062.txt:99 IF ((PermissionPosting) AND (P2BHeader.Status = P2BHeader.Status::Approve)) = FALSE THEN
+- page/Page50062.txt:102 IF P2BHeader.Status = P2BHeader.Status::Approve THEN
+- page/Page50062.txt:117 IF NOT CONFIRM('This process will cancel the transaction, continue?') THEN
+- page/Page50062.txt:120 IF P2BHeader.GET("No.") THEN
+- page/Page50062.txt:122 IF ((PermissionPosting) AND (P2BHeader.Status = P2BHeader.Status::Cancel)) = FALSE THEN
+- page/Page50062.txt:151 IF P2BLine.FINDFIRST THEN
+- page/Page50062.txt:157 IF P2BLine.FINDFIRST THEN
+- page/Page50062.txt:159 IF Item.GET(P2BLine."Item No.") THEN
+- page/Page50062.txt:160 IF Item.Blocked THEN
+- page/Page50062.txt:165 IF P2BHeader.GET("No.") THEN
+- page/Page50062.txt:176 IF NOT CONFIRM('This process will cancel the transaction, continue?') THEN
+- page/Page50062.txt:179 IF P2BHeader.GET("No.") THEN
+- page/Page50062.txt:181 IF ((PermissionPosting) AND (P2BHeader.Status = P2BHeader.Status::Cancel)) = FALSE THEN
+- page/Page50062.txt:258 IF gBol_Filter THEN
+- page/Page50062.txt:260 ELSE
+- page/Page50062.txt:263 IF NOT FIND('-') THEN
 - codeunit/Codeunit50100.txt:162 IF RespCenterHasNoLocation[LVi_Counter] <> '' THEN
 - codeunit/Codeunit50100.txt:166 IF (PRespCenter = LRespCode) AND (LVariantCode = PVariant) THEN
 - codeunit/Codeunit50100.txt:175 IF PRangeLocationCode = '' THEN
 - codeunit/Codeunit50100.txt:178 ELSE
-- codeunit/Codeunit50100.txt:188 IF PRangeLocationCode<>'' THEN
-- codeunit/Codeunit50100.txt:190 ELSE  //END FDR 2 May 2011 {2}
-- codeunit/Codeunit50100.txt:202 IF PVariant THEN
-- codeunit/Codeunit50100.txt:207 IF PLocationCode = SELECTSTR(LVi_Counter,PVariantLocationCode) THEN
-- codeunit/Codeunit50100.txt:211 ELSE
-- codeunit/Codeunit50100.txt:212 IF LRespCenter.GET(PRespCenter) THEN
-- codeunit/Codeunit50100.txt:217 IF PLocationCode = SELECTSTR(LVi_Counter,LRespCenter."P2B Location Code") THEN
-- codeunit/Codeunit50100.txt:230 IF Ps_VarString[LVi_Counter] = Ps_VarSeparator THEN
-- codeunit/Codeunit50100.txt:254 IF PRespCenter='DIVISI IV' THEN EXIT('104');
-- codeunit/Codeunit50100.txt:255 IF PRespCenter='DIVISI IX' THEN EXIT('109-A|109-B'); // BNY 26.10.07
-- codeunit/Codeunit50100.txt:259 IF LRespCenter.FINDFIRST THEN
-- codeunit/Codeunit50100.txt:270 CASE "Posting To" OF
-- codeunit/Codeunit50100.txt:280 IF (LLocation.GET("From Location"))AND(LLocation.Ownership) THEN
-- codeunit/Codeunit50100.txt:283 IF (LLocation.GET("To Location"))AND(LLocation.Ownership) THEN
-- codeunit/Codeunit50100.txt:290 IF (LLocation.GET("From Location"))AND(LLocation.Ownership) THEN
-- codeunit/Codeunit50100.txt:293 IF (LLocation.GET("To Location"))AND(LLocation.Ownership) THEN
-- codeunit/Codeunit50100.txt:300 IF "Loan Type"="Loan Type"::Customer THEN
-- codeunit/Codeunit50100.txt:312 IF LRespCenter.GET(PRespCenter) THEN
-- codeunit/Codeunit50100.txt:313 IF LRespCenter."P2B Resp. Owner" THEN
-- codeunit/Codeunit50100.txt:319 IF PRespCenter = RespCenterOwner[LVi_Counter] THEN
 - Further observations appear in source-level reconstruction above.
 ### Record Insert (3)
 - codeunit/Codeunit50100.txt:3813 LTrfHeader.INSERT(TRUE);
@@ -3984,12 +3784,7 @@ Source: page/Page50062.txt
 - codeunit/Codeunit50100.txt:3848 LTrfHeader.VALIDATE("Gen. Bus. Posting Group",Rec."Gen. Bus. Posting Group");
 - codeunit/Codeunit50100.txt:3861 LTrfLine.VALIDATE("Document No.",LTrfHeader."No.");
 - Further observations appear in source-level reconstruction above.
-### State Transition (18)
-- codeunit/Codeunit50100.txt:542 LP2BLog.Status := Status;
-- codeunit/Codeunit50100.txt:565 LP2BLog.Status := Status;
-- codeunit/Codeunit50100.txt:1044 Status := Status::Approve;
-- codeunit/Codeunit50051.txt:107 Rec_OLE.Quantity := -"Quantity (Base)";
-- codeunit/Codeunit50051.txt:126 Rec_OLE.Quantity := "Quantity (Base)";
+### State Transition (13)
 - page/Page50062.txt:104 Status := P2BHeader.Status::Approve;
 - codeunit/Codeunit50100.txt:542 LP2BLog.Status := Status;
 - codeunit/Codeunit50100.txt:565 LP2BLog.Status := Status;
@@ -4012,8 +3807,13 @@ Source: page/Page50062.txt
 - codeunit/Codeunit50100.txt:4218 COMMIT;
 - codeunit/Codeunit50100.txt:4301 COMMIT;
 - codeunit/Codeunit50100.txt:4441 COMMIT;
-### Validation (184)
+### Validation (130)
 - codeunit/Codeunit50100.txt:21 ERROR('Server Mail ke Live..');
+- page/Page50062.txt:95 ERROR('Please insert Item No.');
+- page/Page50062.txt:117 IF NOT CONFIRM('This process will cancel the transaction, continue?') THEN
+- page/Page50062.txt:152 ERROR('Please insert Item No.');
+- page/Page50062.txt:161 ERROR('Item '+ P2BLine."Item No." + ' blocked.');
+- page/Page50062.txt:176 IF NOT CONFIRM('This process will cancel the transaction, continue?') THEN
 - codeunit/Codeunit50100.txt:273 TESTFIELD("Journal Template Name");
 - codeunit/Codeunit50100.txt:274 TESTFIELD("Journal Batch Name");
 - codeunit/Codeunit50100.txt:275 TESTFIELD("Gen. Bus. Posting Group");
@@ -4033,65 +3833,9 @@ Source: page/Page50062.txt
 - codeunit/Codeunit50100.txt:299 TESTFIELD("Loan Due Date");
 - codeunit/Codeunit50100.txt:301 TESTFIELD("Loan-to Customer No.")
 - codeunit/Codeunit50100.txt:763 ERROR('User ID P2B not defined for Global Level ' + GlobalLevel[LVi_Counter]);
-- codeunit/Codeunit50100.txt:766 ERROR('User ID P2B not defined for Responsibility Center ' + PRespCenter);
-- codeunit/Codeunit50100.txt:827 TESTFIELD(Status,Status::Open);
-- codeunit/Codeunit50100.txt:828 TESTFIELD("Document Type");
-- codeunit/Codeunit50100.txt:829 TESTFIELD("Warehouse Code");
-- codeunit/Codeunit50100.txt:830 TESTFIELD(Requester);
 - Further observations appear in source-level reconstruction above.
 
 ## Cross-object and local dispatch edges
-- Codeunit 50100:204 → Codeunit 50100.GetCountSeparator (local)
-- Codeunit 50100:214 → Codeunit 50100.GetCountSeparator (local)
-- Codeunit 50100:372 → Codeunit 50100.IsDivisi (local)
-- Codeunit 50100:372 → Codeunit 50100.IsDivisi (local)
-- Codeunit 50100:391 → Codeunit 50100.GetUserP2BRespCenter (local)
-- Codeunit 50100:401 → Codeunit 50100.GetUserLevelP2B (local)
-- Codeunit 50100:414 → Codeunit 50100.GetUserP2BRespCenter (local)
-- Codeunit 50100:436 → Codeunit 50100.GetUserP2BRespCenter (local)
-- Codeunit 50100:453 → Codeunit 50100.GetUserLevelP2B (local)
-- Codeunit 50100:495 → Codeunit 50100.GetCountSeparator (local)
-- Codeunit 50100:505 → Codeunit 50100.GetCountSeparator (local)
-- Codeunit 50100:790 → Codeunit 50100.GetCountSeparator (local)
-- Codeunit 50100:833 → Codeunit 50100.ProcessWorkflow (local)
-- Codeunit 50100:1022 → Codeunit 50100.GetAllUserEmailInWorkflow (local)
-- Codeunit 50100:1032 → Codeunit 50100.IsOwner (local)
-- Codeunit 50100:1036 → Codeunit 50100.GetNextStep (local)
-- Codeunit 50100:1045 → Codeunit 50100.UpdateStatusP2BLine (local)
-- Codeunit 50100:1046 → Codeunit 50100.CreateLog (local)
-- Codeunit 50100:1049 → Codeunit 50100.SendEmail (local)
-- Codeunit 50100:1055 → Codeunit 50100.GetUserApprovalFromList (local)
-- Codeunit 50100:1061 → Codeunit 50100.GetNextStep (local)
-- Codeunit 50100:1065 → Codeunit 50100.GetUserApprovalFromList (local)
-- Codeunit 50100:1065 → Codeunit 50100.GetNextStep (local)
-- Codeunit 50100:1074 → Codeunit 50100.CreateLog (local)
-- Codeunit 50100:1077 → Codeunit 50100.SendEmail (local)
-- Codeunit 50100:1084 → Codeunit 50100.GetPriorStep (local)
-- Codeunit 50100:1087 → Codeunit 50100.CreateLog (local)
-- Codeunit 50100:1090 → Codeunit 50100.SendEmail (local)
-- Codeunit 50100:1095 → Codeunit 50100.SendEmailToSalesperson (local)
-- Codeunit 50100:1115 → Codeunit 50100.InitializeWorkflowStep (local)
-- Codeunit 50100:1122 → Codeunit 50100.SetGlobalTempLogEmail (local)
-- Codeunit 50100:1123 → Codeunit 50100.GetUserEmail (local)
-- Codeunit 50100:1124 → Codeunit 50100.GetUserName (local)
-- Codeunit 50100:1127 → Codeunit 50100.SetGlobalTempLogSequence (local)
-- Codeunit 50100:1131 → Codeunit 50100.SetGlobalTempLogEmailNotif (local)
-- Codeunit 50100:1133 → Codeunit 50100.SetGlobalTempLogEmailNotif (local)
-- Codeunit 50100:1139 → Codeunit 50100.GetUserApproval (local)
-- Codeunit 50100:1142 → Codeunit 50100.GetUserApproval (local)
-- Codeunit 50100:1148 → Codeunit 50100.ResetAllUserEmailInWorkflow (local)
-- Codeunit 50100:1154 → Codeunit 50100.CreateLogEmail (local)
-- Codeunit 50100:1154 → Codeunit 50100.GetUserEmail (local)
-- Codeunit 50100:1154 → Codeunit 50100.GetUserName (local)
-- Codeunit 50100:1159 → Codeunit 50100.CreateLogEmail (local)
-- Codeunit 50100:1160 → Codeunit 50100.GetUserEmail (local)
-- Codeunit 50100:1165 → Codeunit 50100.CreateLogEmail (local)
-- Codeunit 50100:1166 → Codeunit 50100.GetUserEmail (local)
-- Codeunit 50051:69 → Codeunit 50051.CekPostOwnTransfer (local)
-- Codeunit 50051:596 → Codeunit 50051.ValidateOwnerField (local)
-- Codeunit 50051:673 → Codeunit 50051.InitCode39 (local)
-- Codeunit 50051:729 → Codeunit 50051.CreateBMPHeader (local)
-- Codeunit 50051:732 → Codeunit 50051.CreateBarcodeDetail (local)
 - Codeunit 50100:204 → Codeunit 50100.GetCountSeparator (local)
 - Codeunit 50100:214 → Codeunit 50100.GetCountSeparator (local)
 - Codeunit 50100:372 → Codeunit 50100.IsDivisi (local)
@@ -4397,7 +4141,7 @@ Source: page/Page50062.txt
 - Codeunit 50051:732 → Codeunit 50051.CreateBarcodeDetail (local)
 
 ## Source-order evidence links
-- Adjacent source observations (not CFG or runtime reachability): 1708
+- Adjacent source observations (not CFG or runtime reachability): 1363
 
 ## Source traversal limitations
 - Traversal truncated: false
@@ -4405,16 +4149,16 @@ Source: page/Page50062.txt
 - Discovered procedures in loaded objects: 127
 - Visited procedures: 127
 - Pending nodes at cap: 0
-- Source statements line-verified: 1813
+- Source statements line-verified: 1467
 - Invalid source evidence: 0
 - Variable-typed and event-based dispatch may not resolve statically.
 
 ## Coverage metrics
 - Source nodes visited: 130
-- Source call edges: 2062
-- Source statements: 1813
+- Source call edges: 1666
+- Source statements: 1467
 - Unresolved source nodes: 0
 - Discovered procedures: 127
 - Visited procedures: 127
 - Pending at cap: 0
-- Source lines verified: 1813
+- Source lines verified: 1467

@@ -55,7 +55,8 @@
         48549971253,
         48550316952,
         48550665510,
-        48551144296
+        48551144296,
+        48551368460
       ],
       "evidence": [
         "reports/datascrip/business_process/sales_order_stage1_evidence.md: source-line anchored initial Page42, Codeunit80/82/5763 evidence and explicit unresolved branches; focused workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2. 1.1 remains open until approval/release callsites are verified.",
@@ -76,7 +77,8 @@
         "Stage1.1 source-static accepted: Page42 typed Codeunit414 receiver declarations at 331/523 and manual release/reopen callsites 512/525, target procedures 414:227/300, status writes 174/184 and 212/221. CI run 48549971253 passed 32/32. Evidence 7b92d18, plan b0b99a8.",
         "Stage1.2 direct posting branch matrix (Order ship/invoice/both, Return receive/invoice, Credit Memo, tax, number series, COMMIT) fdb5d50; original ZIP focused run 48550316952 passed 33/33; persistence/wrapper dispatch outstanding.",
         "Codeunit80 persistent posted document INSERT inventory: shipment 656/1430, invoice 832/1525, credit 871/1588, return 756/1512; custom wrapper IDs 50081 ship, 50082 invoice, 50084 print invoice. Focused CI 48550665510 34/34; docs db51ccc.",
-        "Stage1.2 completed: custom Codeunit50081 Ship true Invoice false -> SalesPost.RUN line100; 50082 Ship false Invoice true -> RUN line58; 50084 combined -> RUN line84; Codeunit80 persistent writes. CI 48551144296 35/35. Evidence e7138ba, plan 5963f0f. Stage1.3 initial WMS handoff evidence 88a2257."
+        "Stage1.2 completed: custom Codeunit50081 Ship true Invoice false -> SalesPost.RUN line100; 50082 Ship false Invoice true -> RUN line58; 50084 combined -> RUN line84; Codeunit80 persistent writes. CI 48551144296 35/35. Evidence e7138ba, plan 5963f0f. Stage1.3 initial WMS handoff evidence 88a2257.",
+        "Stage1.3 Warehouse Pick registration Codeunit7307:39-40,109,281,312-317; Warehouse shipment print wrapper 5765:23,41 -> Codeunit5763 -> SalesPost. CI 48551368460 36/36; evidence 9155176. Registered pick->shipment key linkage remains open."
       ]
     },
     {
@@ -167,13 +169,13 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.3 Warehouse Activity Pick/registered pick upstream chain and posted warehouse persistence",
-    "last_commit_sha": "88a2257d1d30b0799028a7ce5dbe1c1721c62d0d",
-    "last_workflow_run_id": 48551144296,
+    "active_subtask": "1.3 registered Warehouse Activity Line to Warehouse Shipment Line quantity/key linkage",
+    "last_commit_sha": "91551769662d505ecbfceea07767f80b6d96b47e",
+    "last_workflow_run_id": 48551368460,
     "last_failed_workflow_run_id": 48548088118
   },
   "existing_reports": [],
-  "next_action": "Stage1.2 completed at 5963f0f with 35/35 CI run 48551144296. Stage1.3 Warehouse Shipment->SalesPost and picked tracking documented 88a2257; trace upstream Warehouse Pick registration and posted shipment persistence, then 1.4–1.6.",
+  "next_action": "Stage1.3 source inventory identified Codeunit7307 Whse.-Activity-Register and Codeunit5765 -> 5763 -> SalesPost. CI 48551368460 36/36. Verify registered pick line -> shipment line keys/qty before accepting 1.3, then 1.4-1.6.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

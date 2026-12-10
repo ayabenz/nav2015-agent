@@ -1,5 +1,7 @@
 # Sales Order
 
+**Human-readable end-to-end reconstruction:** [Sales Order posting process narrative](sales_order_process_narrative.md) — source-cited Page42 → custom posting wrappers → Sales-Post → warehouse/ledgers, reservation ownership, partial posting and transaction/failure matrix. The sections below retain the machine-generated source traversal and coverage details.
+
 Status: PARTIAL SOURCE-LEVEL RECONSTRUCTION; full control-flow coverage and runtime verification pending.
 
 ## Provenance

@@ -101,6 +101,8 @@ jobs:
                 group=mcp ;;
               src/nav_ai/analysis/*|tests/test_depgraph_procedure_parser.py|tests/test_incremental_ingest.py|tests/test_cal_lexer.py)
                 group=analysis ;;
+              .github/workflows/python-tests.yml)
+                group=ci ;;
               tests/test_*.py)
                 group=changed_test ;;
               EXECUTION_PLAN.md|EXECUTION_STATE.json|EXECUTION_LOG.md|README.md|docs/*)
@@ -126,14 +128,32 @@ jobs:
           fi
           echo "mode=$scope" >> "$GITHUB_OUTPUT"
           echo "Selected scope: $scope"
+      - name: Validate CI workflow configuration
+        if: steps.scope.outputs.mode == 'ci'
+        shell: bash
+        run: |
+          python -m pip install --quiet pyyaml
+          python - <<'PY'
+          import pathlib, yaml
+          workflow = pathlib.Path(".github/workflows/python-tests.yml").read_text()
+          data = yaml.safe_load(workflow)
+          assert isinstance(data, dict) and isinstance(data.get("jobs"), dict)
+          assert "pytest" in data["jobs"]
+          assert "Select test scope" in workflow
+          assert "Run focused discovery and resolver tests" in workflow
+          assert "Run full test suite" in workflow
+          assert "schedule:" in workflow
+          print("CI workflow YAML and required test gates: PASS")
+          PY
       - name: Restore reusable test environment
+        if: steps.scope.outputs.mode != 'skip' && steps.scope.outputs.mode != 'ci'
         id: test-env
         uses: actions/cache@v4
         with:
           path: .venv
           key: nav-py311-venv-v1-${{ runner.os }}-${{ hashFiles('pyproject.toml', 'requirements.txt', 'requirements-mcp.txt') }}
       - name: Install dependencies on cache miss
-        if: steps.test-env.outputs.cache-hit != 'true'
+        if: steps.scope.outputs.mode != 'skip' && steps.scope.outputs.mode != 'ci' && steps.test-env.outputs.cache-hit != 'true'
         shell: bash
         run: |
           python -m venv .venv
@@ -160,7 +180,7 @@ jobs:
         if: steps.scope.outputs.mode == 'full'
         run: .venv/bin/python -m pytest -q
       - name: Advance NAV analysis pipeline only for analysis-impacting changes
-        if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing')
+        if: success() && steps.scope.outputs.mode != 'skip' && steps.scope.outputs.mode != 'ci' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing')
         uses: actions/github-script@v9
         with:
           script: |

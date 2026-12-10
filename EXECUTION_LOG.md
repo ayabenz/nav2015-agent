@@ -14,3 +14,9 @@
 
 ## Logging protocol
 For every future implementation append date, stage/subtask, baseline SHA, modified paths, commit SHA, focused test command and observed result, workflow run ID/status, fingerprint/cache impact, blockers and next checkpoint. Never mark acceptance criteria passed solely from documentation presence.
+
+## 2026-12-10 — Stage 1 Sales Order to Cash evidence consolidation
+- Read sales_order_posting_reconstruction.md and warehouse_wms_process_reconstruction.md. Combined Page 42, Codeunit 82/80/5763/7307/12/22 paths, branch and commit evidence into reports/datascrip/business_process/sales_order_stage1_evidence_matrix.md.
+- Artifact commit: 54a2b5664f87c439f701293a22033cd276e4a767. State checkpoint commit: 2700ea95b1a6a51550aeedf55b4fd2261ba9f75f.
+- Acceptance: Stage 1 0/6 fully verified; source archive direct verification and focused tests pending. Stage 0 remains 0/5. No workflow dispatched, no candidate retrace, no fingerprint changes.
+- Blockers: complete Codeunit 80 OnRun source and ledger correlation not independently verified. Next: acquire archived source and run focused checks; do not claim completion.

@@ -412,3 +412,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - CI 48556336988 failed: generated reconstructed/sales_order.md no longer retained manually inserted narrative link after workflow regeneration. Root cause: generated report is not a stable place for manually maintained content.
 - Fixed regression to verify standalone source-cited narrative and stable evidence-register link (commits 6fb9b11, cfe8556, 447a215); CI 48556537305 SUCCESS 44/44, job 149187188405.
 - Stage2.1 source inventory identifies Page50 release Codeunit415 at 190/195, reopen 241/243, custom approval and Codeunit439 approval paths, vendor/RC/dimension fields. Evidence 7bd5268. Stage2.1 not yet accepted.
+
+## 2026-12-10 — Stage2.1 release/vendor/dimension gates
+- Original ZIP focused CI 48557005579 SUCCESS 45/45 tests, job 149188843416.
+- Codeunit415 release/reopen statuses, approval-entry gates, prepayment COMMIT then ERROR; Table38 vendor posting groups/RC/shortcut dimensions; Table39 Location/Owner, negative quantity and custom CU_CWM.CekQuantity documented c07539b.
+- Stage2.1 remains open for custom approval state writes and Dept restriction reachability. Stage1 complete 6/6; Stage2 0/5; overall 11/51 (21.6%). No analyzer/source/fingerprint changes.

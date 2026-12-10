@@ -262,3 +262,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - First workflow 48492730809 FAILED due to test treating markdown list as string; fixed test and workflow 48492860713 SUCCESS at 1f91cb19e7fb77216cea9a6af39ee698647d4494.
 - Downloaded run 48492860713 artifact 16375737346 and verified Sales Order report: 0 None.* in bounded OnRun section; 5 incomplete entrypoints with unresolved_record_receiver gaps, 7 bounded-static entries.
 - BPR-only fingerprint v27. Candidate tracing fingerprints unchanged. Canonical MCP sales_order_posting_reconstruction.md retrieval still unverified.
+
+## 2026-12-10 — Corrected execution authority to root BPR plan
+- User clarified root EXECUTION_PLAN.md / EXECUTION_STATE.json / EXECUTION_LOG.md are authoritative for complete Datascrip BPR; docs/workstreams/unified-knowledge-retrieval tracks a separate MCP workstream only.
+- Audited root state: Stage 0 3/5, Stage 1 0/6, overall 3/51 (5.88%). Earlier 20% figure refers ONLY to MCP workstream, not BPR.
+- Restored active root checkpoint to Stage 0.3/0.5 provenance and focused validation; did not mark source or candidate digest checks verified.
+- Existing BPR reconstruction workflow performs focused unittest and incremental artifact generation; no workflow dispatched by tracking-only correction, no candidate retrace or fingerprint changes.

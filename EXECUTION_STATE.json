@@ -130,12 +130,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "Scoped OnRun traversal coverage diagnostics verified; real Datascrip Sales Order evidence acceptance pending",
-    "last_commit_sha": "66508a3218aa1b85c0c6b3cf57e2d2ea8169eae5",
-    "last_workflow_run_id": 48491665202
+    "active_subtask": "NAV OnRun=BEGIN trigger parsing verified; real Datascrip Sales Order source evidence acceptance pending",
+    "last_commit_sha": "fa2d2319db02af44314aafee7880ccfde9202e34",
+    "last_workflow_run_id": 48492310054
   },
   "existing_reports": [],
-  "next_action": "Validate source-anchored Sales Order paths against actual Datascrip C/AL and close acceptance criteria; continue MCP canonical artifact retrieval in its separate workstream.",
+  "next_action": "Inspect real Sales Order artifact and Codeunit 80 C/AL for OnRun trigger and callsite evidence; verify end-to-end acceptance rather than synthetic fixtures alone.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],
@@ -155,9 +155,9 @@
     "restored_inventory_files": 6
   },
   "latest_bpr_engine": {
-    "fingerprint_version": 25,
-    "workflow_run_id": 48491665202,
+    "fingerprint_version": 26,
+    "workflow_run_id": 48492310054,
     "conclusion": "success",
-    "scope": "entrypoint-scoped traversal gaps and incomplete diagnostics"
+    "scope": "NAV OnRun trigger parsing"
   }
 }

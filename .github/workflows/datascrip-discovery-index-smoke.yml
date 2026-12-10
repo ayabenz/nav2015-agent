@@ -17,6 +17,7 @@ jobs:
           sparse-checkout: |
             data/input/datascrip/datascrip.zip
             data/depgraph/datascrip/depgraph.db
+            reports/datascrip/business_process/candidate_manifest.json
             src
             pyproject.toml
           persist-credentials: false
@@ -55,6 +56,13 @@ jobs:
           export PYTHONPATH=src
           python - <<'PY'
           from nav_ai.business_discovery import discover_business_process
+          from pathlib import Path
+          manifest=Path('reports/datascrip/business_process/candidate_manifest.json')
+          assert manifest.is_file(), 'Candidate manifest not checked out'
+          inventory_check=discover_business_process('datascrip','posting',candidate_results_dir=str(manifest.parent),limit=5)
+          assert inventory_check['candidate_inventory']['status']=='validated',inventory_check['candidate_inventory']
+          assert inventory_check['candidate_inventory']['total']==785
+          print('VALIDATED_CANDIDATE_INVENTORY',inventory_check['candidate_inventory']['total'])
           related_total = 0
           for query in ('warehouse', 'posting', 'sales', 'inventory', 'insert'):
               result=discover_business_process('datascrip', query, limit=5)

@@ -32,10 +32,10 @@ def conditional_structure(lines, start, end):
         sys.path.insert(0, str(src_dir))
     from nav_ai.analysis.control_flow import analyze_control_flow
     # C/AL procedure declarations and VAR blocks are not executable statements.
-    begin = next((i for i in range(start,end) if re.match(r"^\\s*BEGIN\\b",lines[i],re.I)),None)
+    begin = next((i for i in range(start,end) if re.match(r"^\s*BEGIN\b",lines[i],re.I)),None)
     if begin is None:
         return {"if_count":0,"case_count":0,"diagnostics":["procedure_body_not_found"],"structure":"unavailable"}
-    source="\\n".join(lines[begin:end])
+    source="\n".join(lines[begin:end])
     result=analyze_control_flow(source,line_offset=begin)
     counts={"if":0,"case":0}
     def walk(value):

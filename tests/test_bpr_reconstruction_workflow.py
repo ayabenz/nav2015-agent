@@ -509,3 +509,32 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 self.assertIn(anchor.split(":")[0], evidence)
         self.assertIn("unverified", evidence.lower())
         self.assertIn("runtime", evidence.lower())
+
+
+    def test_sales_order_stage1_static_evidence_against_original_zip(self):
+        """Verify exact source line text, not merely a citation present in a report."""
+        import re
+        root = Path(__file__).resolve().parents[1]
+        archive = root / "data/input/datascrip/datascrip.zip"
+        report = (root / "reports/datascrip/business_process/reconstructed/sales_order.md").read_text()
+        evidence = (root / "reports/datascrip/business_process/sales_order_stage1_evidence.md").read_text()
+        anchors = {
+            "page/Page42.txt": [29, 339, 403, 2124, 2127, 2137, 2247],
+            "codeunit/Codeunit80.txt": [101, 109, 132, 151, 195, 215, 7772],
+            "codeunit/Codeunit82.txt": [50, 68, 75, 78, 81],
+            "codeunit/Codeunit5763.txt": [73, 77, 78, 85, 90, 105, 114, 117, 129, 150, 1205],
+        }
+        with zipfile.ZipFile(archive) as z:
+            for path, numbers in anchors.items():
+                source = z.read(path).decode("utf-8-sig", errors="replace").splitlines()
+                self.assertIn(path, evidence)
+                for number in numbers:
+                    with self.subTest(source=path, line=number):
+                        self.assertLessEqual(number, len(source))
+                        pattern = re.compile(
+                            r"^- " + re.escape(f"{path}:{number}") +
+                            r" \[[^\]]+\] `(.+)`$", re.MULTILINE
+                        )
+                        matches = pattern.findall(report)
+                        self.assertTrue(matches, f"Missing source evidence: {path}:{number}")
+                        self.assertEqual(matches[0], source[number - 1].strip()[:400])

@@ -83,3 +83,10 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Eight generated files under reports/datascrip/business_process/reconstructed/ and reconstruction_state.json confirmed in Git branch; initial reports showed only 2-6 source nodes each, so complete business-process coverage is NOT achieved.
 - Fixed C/AL PROCEDURE declarations with @number identifiers; corrected status to partial_source_traced so bounded traversal cannot be mistaken for fully verified reconstruction. Follow-up commit f963f29886a242759f5e02b5693ab949c8cc68ae; rerun not yet confirmed.
 - No candidate retracing; runtime deferred. Remaining work: full entrypoint/procedure graph coverage, variable-based dispatch, branch conditions, state/ledger semantics, source-line validation and publication gate.
+
+## 2026-12-10 — Fix shadowed procedure parser; expand source traversal
+- Confirmed workflow 48479956741 SUCCESS (NAV Agent Tests 48479956749 SUCCESS) for previous source-level implementation.
+- Discovered duplicate PROC regex declarations: corrected regex was immediately overwritten by old expression, silently disabling @number parsing. Removed shadowing definition.
+- Removed first-12-procedures restriction; all discovered procedures are queued subject to 350-node per-process cap, with source evidence and bounded local-call traversal.
+- BPR reconstruction fingerprint version incremented to 3; candidate tracing/global analysis fingerprints unchanged.
+- New GitHub Actions run 48480924689 triggered at commit 2ff448f199fd50503b1dc32f005f7df6421cfb4c, pending at last check. Do not claim new coverage metrics until run completes.

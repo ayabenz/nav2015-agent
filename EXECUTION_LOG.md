@@ -90,3 +90,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Removed first-12-procedures restriction; all discovered procedures are queued subject to 350-node per-process cap, with source evidence and bounded local-call traversal.
 - BPR reconstruction fingerprint version incremented to 3; candidate tracing/global analysis fingerprints unchanged.
 - New GitHub Actions run 48480924689 triggered at commit 2ff448f199fd50503b1dc32f005f7df6421cfb4c, pending at last check. Do not claim new coverage metrics until run completes.
+
+## 2026-12-10 — Isolate BPR-only CI changes from NAV full suite
+- Updated .github/workflows/python-tests.yml push and pull_request path filters with explicit negations for BPR runner, BPR source reconstruction, BPR unit tests, and BPR workflow YAML.
+- Updated NAV test scope classifier to ignore BPR-only paths in mixed commits; if only BPR paths remain it selects skip rather than full regression. BPR workflow continues to own focused unittest gate.
+- NAV Agent Tests run 48482399025 triggered by the CI workflow modification itself; this is expected and should use CI-only validation, not full pytest.
+- Full suite remains available by explicit manual full_suite=true, schedule, or broad/unclassified shared-code changes.

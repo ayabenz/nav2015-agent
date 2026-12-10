@@ -130,12 +130,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "Procedure-local Codeunit typed dispatch with shadowing verified; end-to-end Sales Order acceptance pending",
-    "last_commit_sha": "0c3ca03fcfb9b3ad1b8aec8832061d8215e481ce",
-    "last_workflow_run_id": 48489319133
+    "active_subtask": "Static cross-object inventory provenance corrected; Sales Order runtime-path and ledger causality remain unverified",
+    "last_commit_sha": "87ec5d7f92add93189f41d43d8c5ec86feee2514",
+    "last_workflow_run_id": 48489841741
   },
   "existing_reports": [],
-  "next_action": "Verify Sales Order source-anchored document state transitions, warehouse paths and ledger effects; resolve outstanding static source coverage and acceptance criteria.",
+  "next_action": "Identify and source-verify Codeunit.RUN entrypoints and reachable procedure chains; complete Sales Order acceptance without overclaiming ledger execution.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],
@@ -155,9 +155,9 @@
     "restored_inventory_files": 6
   },
   "latest_bpr_engine": {
-    "fingerprint_version": 21,
-    "workflow_run_id": 48489319133,
+    "fingerprint_version": 22,
+    "workflow_run_id": 48489841741,
     "conclusion": "success",
-    "scope": "procedure-local Codeunit variable shadowing"
+    "scope": "explicit static callee vs cross-object inventory evidence tiers"
   }
 }

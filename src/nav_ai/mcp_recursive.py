@@ -147,7 +147,7 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
                 "line_start": source["object_line_start"],
                 "line_end": source["object_line_end"],
                 "snippet_line_start": source["object_line_start"],
-                "snippet": "\\n".join(source_lines[:16])[:1200],
+                "snippet": "\n".join(source_lines[:16])[:1200],
                 "runtime_executed": False,
             }
         except (FileNotFoundError, ValueError, OSError, KeyError):

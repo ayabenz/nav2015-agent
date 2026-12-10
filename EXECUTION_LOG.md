@@ -291,3 +291,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Extended real ZIP line verification tests to Codeunit12 and Codeunit22, plus WMS and item journal callsites. Focused workflow 48532710583 SUCCESS at a8b43e7b213244f378174b8f67be9d5b69572ce4.
 - Stage 1 remains 0/6: source-line assertions do not establish full typed graph, all ledger inserts, release/reopen state transitions or transaction safety. Next checkpoint requires typed receiver and end-to-end ledger proof.
 - No candidate fingerprint changes or candidate retrace.
+
+## 2026-12-10 — Stage 1 exhaustive published source-citation integrity
+- Added test_sales_order_all_report_source_statements_against_zip to compare every emitted Sales Order source excerpt to original C/AL archive member, exact line and excerpt; replaces sampled-only confidence with exhaustive citation integrity validation.
+- Focused BPR workflow 48533016341 SUCCESS at 4f9455312c54c093bdc0512936381e3515161b9f. No source fingerprint or candidate tracing changes.
+- Stage 1 still 0/6: exhaustive citation accuracy does not establish complete call graph, business lifecycle, ledger side effects or transaction semantics. No unsupported completion claims.

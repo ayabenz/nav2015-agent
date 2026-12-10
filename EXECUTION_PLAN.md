@@ -17,7 +17,7 @@ Known gap: Claude did not consult sales_order_posting_reconstruction.md and trac
 - Record real SHA, run ID, acceptance evidence, and failure diagnostics in STATE/LOG; never mark a task complete from implementation alone.
 
 ## Stage 1 — Artifact and MCP access audit
-- [ ] 1.1 Locate sales_order_posting_reconstruction.md in repo, artifact store, deployment, and/or generated reports; record exact path, producer, consumer, digest.
+- [x] 1.1 Locate sales_order_posting_reconstruction.md in repo, artifact store, deployment, and/or generated reports; record exact path, producer, consumer, digest.
 - [x] 1.2 Inventory Global Analysis, Hardened, recursive checkpoints, graph, conditions, assignments, table usage, cycle and source indexes.
 - [x] 1.3 Audit current MCP tool definitions, tool descriptions, search routing, artifact packaging, permissions, stdio/HTTP parity.
 - [x] 1.4 Reproduce natural-language posting query and trace_process timeout with bounded diagnostics.
@@ -104,3 +104,5 @@ Stages 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10. Parallelize independent 
 Completed historical execution records: docs/archive/completed-execution-2026-12-10/. Do not treat archived checklists as active. This root plan is the active workstream.
 
 Stage 1.2 verification: run 48612585933 success; detailed lifecycle inventory ea4a67d; search index provision verified.
+
+Stage 1 audit closed (5/5): historical artifact provenance recovered; current canonical evidence compared; production invocation remains Stage 10 gate. Next: Stage 2 remaining registry gate.

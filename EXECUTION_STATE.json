@@ -1738,8 +1738,8 @@
     "head_sha": "ecaa0052badce85e05bad70c61f322dc002b1d06",
     "scope": "authenticated source-backed Sales-Post object discovery, identity, source, callees and WMS posting discovery",
     "pending": [
-      "M9.5 Sales-Post bounded recursive trace and checkpoint reuse",
-      "M9.6 genuine WMS source-backed entrypoint and explanation, no generic-post false positive"
+      "M9.5 demonstrate checkpoint reuse with repeated identical call (commit 632c5522)",
+      "M9.6 disambiguate warehouse shipment/receipt and prove WMS order-specific workflow from source, not generic CALL"
     ],
     "next_action": "Review run 48461671235 and report; correct source/index errors before marking acceptance",
     "fingerprints": "unchanged; no candidate retracing",
@@ -1747,6 +1747,37 @@
     "production_result": "SUCCESS 4 critical, 23 full, 6 stage9; artifact 16361213018 inspected",
     "sales_post": "Codeunit 80, source codeunit/Codeunit80.txt:1, source SHA 5b84b4169f16b0fb84f55e46cb6f0c317b199efd3f4e4ae6b42b03addd4bf198",
     "callees": 131,
-    "wms": "Existing generic posting fallback returned unrelated Codeunit 100/11 nodes; hardened semantic evidence gating in commit 29707c5b; CI pending"
+    "wms": "Existing generic posting fallback returned unrelated Codeunit 100/11 nodes; hardened semantic evidence gating in commit 29707c5b; CI pending",
+    "latest_success_run": 48463044291,
+    "latest_artifact": 16361732509,
+    "recursive_result": {
+      "target": "Codeunit 80",
+      "status": "success",
+      "max_depth": 0,
+      "visited_count": 152,
+      "frontier_count": 152,
+      "completed_depth": -1,
+      "truncated": false,
+      "checkpoint_identity": "1a9d7d1c4ccf5fb226860108693526d157f9c50e04607f77bc3c0217e849d4b4",
+      "checkpoint_reused": false,
+      "zero_work": false
+    },
+    "warehouse_discovery": {
+      "query": "warehouse posting",
+      "status": "found",
+      "ambiguous": true,
+      "top": [
+        "Codeunit 5760 Whse.-Post Receipt",
+        "Codeunit 5763 Whse.-Post Shipment"
+      ],
+      "note": "distinct receipt and shipment routes, requires contextual choice"
+    },
+    "wms_discovery": {
+      "query": "posting order gudang WMS",
+      "status": "found",
+      "candidate": "Codeunit 1012.Code",
+      "evidence": "CALL Codeunit 1012.PostWhseJnlLine",
+      "note": "static CALL evidence only, does not establish actual WMS order posting route"
+    }
   }
 }

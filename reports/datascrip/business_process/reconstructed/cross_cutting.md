@@ -8022,6 +8022,7 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 60:200 → Codeunit 60.CalculateInvoiceDiscount (local)
 - Codeunit 70:150 → Codeunit 70.VendInvDiscRecExists (local)
 - Codeunit 70:188 → Codeunit 70.CalculateInvoiceDiscount (local)
+- Codeunit 7301:243 → Codeunit 7301 (typed_variable)
 
 ## Source-order evidence links
 - Adjacent source observations (not CFG or runtime reachability): 2896
@@ -8038,7 +8039,7 @@ Source: codeunit/Codeunit7301.txt
 
 ## Coverage metrics
 - Source nodes visited: 320
-- Source call edges: 3230
+- Source call edges: 3231
 - Source statements: 3162
 - Unresolved source nodes: 0
 - Discovered procedures: 314

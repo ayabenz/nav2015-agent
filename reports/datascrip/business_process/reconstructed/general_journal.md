@@ -6954,6 +6954,7 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 22:4851 → Codeunit 22.GetLocation (local)
 - Codeunit 22:4880 → Codeunit 22.CheckRemainingQty (local)
 - Codeunit 22:4893 → Codeunit 22.CheckRemainingQty (local)
+- Codeunit 7301:243 → Codeunit 7301 (typed_variable)
 
 ## Source-order evidence links
 - Adjacent source observations (not CFG or runtime reachability): 1663
@@ -6970,7 +6971,7 @@ Source: codeunit/Codeunit7301.txt
 
 ## Coverage metrics
 - Source nodes visited: 287
-- Source call edges: 2206
+- Source call edges: 2207
 - Source statements: 1882
 - Unresolved source nodes: 0
 - Discovered procedures: 284

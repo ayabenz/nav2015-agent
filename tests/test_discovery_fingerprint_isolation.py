@@ -22,6 +22,7 @@ def test_discovery_only_changes_do_not_dispatch_candidate_analysis():
 
 
 def test_published_candidate_fingerprint_unchanged_by_discovery_indexer(monkeypatch):
+    """Compatibility anchors preserve published tracing identities exactly."""
     import importlib.util
     import hashlib
     script = Path(__file__).resolve().parents[1] / "scripts" / "verify_inventory_fingerprint.py"

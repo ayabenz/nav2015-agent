@@ -247,7 +247,6 @@ jobs:
                       'scripts/validate_extended_entrypoints.py',
                       'scripts/extended_entrypoint_validation_report.py',
                       'scripts/audit_codeunit_9180.py',
-                      'scripts/verify_inventory_fingerprint.py',
                       '.github/workflows/nav-extended-entrypoint-validation.yml',
                       '.github/workflows/datascrip-global-analysis.yml',
                       '.github/workflows/nav-incremental-analysis.yml',

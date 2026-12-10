@@ -177,3 +177,10 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Added focused synthetic regression for local PostLedger() -> GLEntry.INSERT(TRUE), Table 17 and no duplicate object-scope INSERT.
 - BPR-only fingerprint version 15; workflow 48486153818 completed SUCCESS for commit 821db763cadb86ed834e570e0dd04fad96d695b8.
 - Remaining acceptance incomplete: cross-object ledger causality, runtime uncertainty, full process-specific reconstruction and MCP canonical report retrieval.
+
+## 2026-12-10 — Cross-object Codeunit target Record inventory
+- Numeric/typed Codeunit dispatch edges now include source-verified target object Record operations, explicitly static inventory rather than proven execution.
+- Added focused synthetic regression for Codeunit 80 -> Codeunit 90 -> Record 17 INSERT.
+- BPR-only fingerprint v16, focused workflow 48486402179 SUCCESS for efa25e7ad0b1dd3b6afa067701d30655b354aad4.
+- Verified canonical sales_order.md contains cross-object dispatch, branch-associated and typed record sections; status remains PARTIAL SOURCE-LEVEL RECONSTRUCTION.
+- Still pending: path-aware posting semantics, ledger causality, process-specific acceptance, MCP retrieval. Do not mark complete.

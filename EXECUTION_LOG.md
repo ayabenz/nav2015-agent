@@ -454,3 +454,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - CI 48559974210 SUCCESS 56/56; CI 48560092307 SUCCESS 57/57; CI 48560224242 SUCCESS 58/58, job 149200248869.
 - Verified Page256 custom Dept434 AreaCode guard, Page256→CU225→CU13→CU12 payment/application, persisted vendor Table25, bank Table271, detailed vendor Table380 via CU12:2310-2322 and 3099-3123, partial/full conditions, CU227 unapply CU12:4092-4111, CU17 reversal. Evidence 28b6b3a; plan af498625.
 - Stage2 4/5, project 15/51 (29.4%). Next Stage2.5 focused regression/evidence consistency. Source/analyzer/fingerprints unchanged.
+
+## 2026-12-10 — Stage2.5 accepted; Stage2 5/5 complete; Stage3.1 active
+- CI 48560458056 FAILED due to test-only regex escaping in new evidence consistency check. Fixed via commit 85e37651. CI 48560571392 SUCCESS 59/59, job 149201476311.
+- Stage2 evidence register status verified source-static (28b4e56), root checklist 2.5 checked (fddeac9). Stage2 5/5; project 16/51 (31.4%).
+- Active Stage3.1 Warehouse setup/location/bins, pick/shipment/receipt/put-away. No NAV runtime posting proof; no source/analyzer/fingerprint modifications.

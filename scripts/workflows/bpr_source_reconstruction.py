@@ -12,6 +12,17 @@ VARIABLE_RUN = re.compile(r'\b([A-Za-z_][\w]*)\s*\.\s*RUN(?:MODAL)?\s*\(',re.I)
 VARIABLE_DECL = re.compile(r'^\s*([A-Za-z_][\w]*)@\d+\s*:\s*Codeunit\s+(\d+)\s*;',re.I)
 LOCALCALL = re.compile(r'(?<![\w.])([A-Za-z_][\w]*)\s*\(')
 IGNORE = {"IF","ERROR","TESTFIELD","VALIDATE","INSERT","MODIFY","DELETE","COMMIT","FIND","FINDSET","SETRANGE","SETFILTER","NEXT","COPY","STRSUBSTNO","FORMAT","EVALUATE","EXIT","ROUND","ABS","CALCDATE","MESSAGE","CONFIRM","CODEUNIT"}
+SEMANTIC_RULES = {
+    "validation": r"\b(?:TESTFIELD|ERROR|FIELDERROR|CONFIRM)\s*\(",
+    "transaction_boundary": r"\bCOMMIT\s*\(",
+    "record_insert": r"\bINSERT(?:TRUE)?\s*\(",
+    "record_update": r"\b(?:MODIFY|MODIFYALL|VALIDATE)\s*\(",
+    "record_delete": r"\b(?:DELETE|DELETEALL)\s*\(",
+    "state_transition": r"\b(?:Status|Document Type|Posting Date|Quantity)\b\s*:=",
+    "conditional_branch": r"\b(?:IF\b.*\bTHEN\b|CASE\b.*\bOF\b|ELSE\b)",
+    "ledger_reference": r"\b(?:G/L Entry|Item Ledger Entry|Value Entry|Cust\. Ledger Entry|Vendor Ledger Entry|VAT Entry)\b",
+}
+SEMANTIC_PATTERNS = {name: re.compile(pattern,re.I) for name,pattern in SEMANTIC_RULES.items()}
 def extract(archive, object_ids, max_nodes=250, max_lines=1200):
     with zipfile.ZipFile(archive) as z:
         entries={n.lower():n for n in z.namelist()}
@@ -73,7 +84,7 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                     if ASSIGN.search(line):kinds.append("state_assignment")
                     if CALL.search(line):kinds.append("codeunit_dispatch")
                     if kinds:
-                        statements.append({"line":i+1,"scope":scope,"kinds":kinds,"text":line[:400]})
+                        statements.append({"line":i+1,"scope":scope,"kinds":kinds,"semantic":[name for name,pattern in SEMANTIC_PATTERNS.items() if pattern.search(line)],"text":line[:400]})
                     for m in CALL.finditer(line):
                         if m.group(1):
                             target="Codeunit "+m.group(1)
@@ -117,6 +128,19 @@ def markdown(evidence):
         for s in node["statements"]:
             out.append("- "+node["source"]+":"+str(s["line"])+" ["+", ".join(s["kinds"])+"] `"+s["text"].replace("`","'")+"`")
         out.append("")
+    out+=["## Semantic evidence summary (static observations, not execution order)"]
+    categories={}
+    for node in evidence["nodes"]:
+        for statement in node["statements"]:
+            for category in statement["semantic"]:
+                categories.setdefault(category,[]).append((node["source"],statement["line"],statement["text"]))
+    for category in sorted(categories):
+        observations=categories[category]
+        out.append("### "+category.replace("_"," ").title()+" ("+str(len(observations))+")")
+        for path,line,statement in observations[:25]:
+            out.append("- "+path+":"+str(line)+" "+statement[:200])
+        if len(observations)>25:out.append("- Further observations appear in source-level reconstruction above.")
+    out.append("")
     out+=["## Cross-object and local dispatch edges"]
     for edge in evidence["edges"]:
         out.append("- "+edge["from"]+":"+str(edge["line"])+" → "+edge["to"]+" ("+edge["resolution"]+")")

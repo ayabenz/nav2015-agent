@@ -74,6 +74,10 @@ END;
         posting=next(n for n in evidence["nodes"] if n["procedure"]=="RunPosting")
         self.assertGreaterEqual(posting["control_flow"]["if_count"],1)
         self.assertEqual(posting["control_flow"]["structure"],"static_ast")
+        commits=[s for s in posting["statements"] if "transaction_boundary" in s["semantic"]]
+        self.assertTrue(commits)
+        self.assertEqual(commits[0]["branch_context"]["branch"],"if_true")
+        self.assertIn("Branch-associated source effects",report)
 
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")

@@ -97,7 +97,7 @@
       "id": 2,
       "name": "Purchase to Pay",
       "status": "in_progress",
-      "checked": 1,
+      "checked": 2,
       "total": 5,
       "commit_sha": null,
       "workflow_run_ids": [
@@ -107,13 +107,15 @@
         48557492177,
         48557900959,
         48558015272,
-        48558204701
+        48558204701,
+        48558463713
       ],
       "evidence": [
         "Stage2.1 Page50:195/243 CU415 release/reopen, custom approval 281-317 and Codeunit439 approval 455-466, vendor/RC/dimension fields; CI 48556537305 44/44, evidence 7bd5268.",
         "CI 48557005579 45/45; CU415 release/approval/prepayment COMMIT→ERROR, Table38 Buy-from/Pay-to vendor/RC/posting groups, Table39 negative quantity/Location/Owner/CU_CWM.CekQuantity and dimension guards; evidence c07539b.",
         "Stage2.1 accepted: Page50→CU50104 persisted Approval Now via PurchHdr.MODIFY 90/115/305/335, CU415 release/reopen/CheckDept and Table38/39 validation, CI 48557492177 47/47; evidence 1023c12, plan 3516fc5. Stage2.2 CU5761/5762→5760→CU90 initial path.",
-        "Stage2.2 CI 48557900959 48/48 and 48558015272 49/49: CU5760 posted receipt header INSERT :500, put-away CU7313.RUN :765, CU7307 posted line QtyPutAway MODIFY :588. CI 48558204701 50/50 critical custom CU5760 Receive TRUE :341 Invoice TRUE :346 → CU90, CU90 posted receipt/invoice writes; evidence cbfb9f9,6fd7c19. Exact PostedWhseRcptLine INSERT owner pending."
+        "Stage2.2 CI 48557900959 48/48 and 48558015272 49/49: CU5760 posted receipt header INSERT :500, put-away CU7313.RUN :765, CU7307 posted line QtyPutAway MODIFY :588. CI 48558204701 50/50 critical custom CU5760 Receive TRUE :341 Invoice TRUE :346 → CU90, CU90 posted receipt/invoice writes; evidence cbfb9f9,6fd7c19. Exact PostedWhseRcptLine INSERT owner pending.",
+        "Stage2.2 accepted: CU5760 WITH-scoped PostedWhseRcptLine Table7319 INSERT :547, WMS receipt posting policy guarded CU90.RUN, custom Receive/Invoice TRUE, CU7313 put-away/CU7307 registered qty; CI 48558463713 51/51, evidence 60525ae plan 32234e6."
       ]
     },
     {
@@ -188,19 +190,19 @@
     }
   ],
   "progress": {
-    "verified_subtasks": 12,
+    "verified_subtasks": 13,
     "total_subtasks": 51,
-    "percent": 23.5
+    "percent": 25.5
   },
   "checkpoint": {
     "active_stage": 2,
-    "active_subtask": "2.2 exact PostedWhseRcptLine persistence owner and branch-specific WMS Receive+Invoice outcome",
-    "last_commit_sha": "6fd7c190414b69071fc50b3f0f18281a2d59fb25",
-    "last_workflow_run_id": 48558204701,
+    "active_subtask": "2.3 purchase invoice posting, receipt/invoice separation, item/value/vendor/G/L ledger effects",
+    "last_commit_sha": "32234e6444a08870ca6caa8a91f4e089d6e681ef",
+    "last_workflow_run_id": 48558463713,
     "last_failed_workflow_run_id": 48548088118
   },
   "existing_reports": [],
-  "next_action": "CI 48557900959 48/48, 48558015272 49/49, 48558204701 50/50. Stage2.2 posted warehouse receipt header, source line, put-away registration evidence documented cbfb9f9 and 6fd7c19. Critical custom CU5760:341/346 Receive=TRUE Invoice=TRUE in warehouse PO path; verify PostedWhseRcptLine INSERT owner and branch outcomes before acceptance, then 2.3 purchase invoice.",
+  "next_action": "Stage2.2 source-static accepted CI 48558463713 51/51: CU5760 WITH PostedWhseRcptLine INSERT at 547 (Table7319), source linkage and CU7307 put-away; CU5760:346 custom Invoice TRUE, receipt policy conditional PurchPost.RUN. Evidence 60525ae plan 32234e6. Continue Stage2.3 invoice/receipt branch, Item/Value/Vendor/G/L ledger lineage.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "workstream": "unified-knowledge-retrieval-business-process-orchestration",
   "branch": "datascrip",
-  "status": "in_progress",
+  "status": "planned",
   "created_at": "2026-12-10",
   "updated_at": "2026-12-10",
   "baseline": {
@@ -14,14 +14,12 @@
   "stages": [
     {
       "id": 1,
-      "status": "in_progress",
+      "status": "pending",
       "checked": 0,
       "total": 5,
       "commit_sha": null,
       "workflow_run_ids": [],
-      "evidence": [
-        "Repository tree confirms reports/datascrip/business_process/sales_order_posting_reconstruction.md exists; production MCP exposure and digest unverified."
-      ]
+      "evidence": []
     },
     {
       "id": 2,
@@ -112,40 +110,16 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.1 artifact discovered; P2B candidate evidence documented; source and MCP producer/consumer verification pending",
+    "active_subtask": "1.1",
     "last_verified_commit_sha": null,
     "last_workflow_run_id": null
   },
-  "next_action": "Read actual P2B C/AL exports and verify posting dispatch, data mutations, source fingerprint; add focused MCP retrieval regression tests.",
+  "next_action": "Locate sales_order_posting_reconstruction.md and audit actual MCP artifact exposure before implementation.",
   "blockers": [],
   "invariants": {
     "no_candidate_retrace_for_retrieval_only": true,
     "focused_tests_first": true,
     "artifact_first": true,
     "fail_closed": true
-  },
-  "business_process_reconstruction": {
-    "status": "in_progress",
-    "priority": "P0",
-    "verified_subtasks": 0,
-    "total_subtasks": 10,
-    "source_anchor_report": "reports/datascrip/business_process/process_family_reconstruction.md",
-    "existing_artifacts": [
-      "sales_order_posting_reconstruction.md",
-      "warehouse_wms_process_reconstruction.md",
-      "process_family_reconstruction.md"
-    ],
-    "p2b": {
-      "status": "partial_static_reconstruction_written",
-      "anchors": [
-        "Codeunit 50100",
-        "Codeunit 50051",
-        "Page 50062"
-      ],
-      "meaning": "unverified",
-      "artifact": "reports/datascrip/business_process/p2b_reconstruction.md",
-      "validation": "source-export and MCP verification pending"
-    },
-    "index": "reports/datascrip/business_process/INDEX.md"
   }
 }

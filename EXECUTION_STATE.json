@@ -10,8 +10,8 @@
   "baseline": {
     "source_commit_sha": "unverified",
     "analysis_fingerprint": "unverified",
-    "candidate_inventory_expected": null,
-    "candidate_inventory_reused": false,
+    "candidate_inventory_expected": 785,
+    "candidate_inventory_reused": true,
     "source_archive_access": "pending",
     "runtime_validation_available": false
   },
@@ -125,11 +125,11 @@
   "checkpoint": {
     "active_stage": 0,
     "active_subtask": "0.1 fresh source and provenance baseline",
-    "last_commit_sha": null,
+    "last_commit_sha": "6a4e3960729190abb627941efc1aaec1da67df60",
     "last_workflow_run_id": null
   },
   "existing_reports": [],
-  "next_action": "Start fresh from source archive; build new inventory and source-backed reports. Do not use deleted report/candidate outputs as evidence.",
+  "next_action": "Start fresh business-process reconstruction from original C/AL source while reusing verified existing candidate traces and inventory; reconcile provenance before relying on historical source references.",
   "blockers": [],
   "invariants": {
     "mcp_tracking_isolated": true,
@@ -140,8 +140,10 @@
   },
   "reset": {
     "date": "2026-12-10",
-    "removed_report_files": 798,
-    "reason": "User requested deletion of all old business-process reports and complete fresh reconstruction",
-    "source_archive_preserved": true
+    "removed_report_files": 7,
+    "reason": "Only historical business-process reconstruction narratives removed; candidate traces and inventory preserved",
+    "source_archive_preserved": true,
+    "restored_candidate_files": 785,
+    "restored_inventory_files": 6
   }
 }

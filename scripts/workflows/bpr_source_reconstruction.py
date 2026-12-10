@@ -128,6 +128,16 @@ def markdown(evidence):
         for s in node["statements"]:
             out.append("- "+node["source"]+":"+str(s["line"])+" ["+", ".join(s["kinds"])+"] `"+s["text"].replace("`","'")+"`")
         out.append("")
+    out+=["## Procedure-local source order (not runtime execution order)"]
+    for node in evidence["nodes"]:
+        if not node["procedure"]:continue
+        events=[s for s in node["statements"] if s["semantic"]]
+        if not events:continue
+        out.append("### "+node["object"]+" / "+node["procedure"])
+        out.append("Source: "+node["source"])
+        for event in events:
+            out.append("- L"+str(event["line"])+" ["+", ".join(event["semantic"])+"] "+event["text"][:200])
+        out.append("")
     out+=["## Semantic evidence summary (static observations, not execution order)"]
     categories={}
     for node in evidence["nodes"]:

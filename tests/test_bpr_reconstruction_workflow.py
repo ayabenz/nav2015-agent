@@ -487,3 +487,25 @@ class RealDatascripStageZeroTests(unittest.TestCase):
         self.assertGreaterEqual(len(state["processes"]), 8)
         self.assertTrue(all(value.get("source_lines_verified", 0) > 0
                             for value in state["processes"].values()))
+
+
+    def test_sales_order_stage1_evidence_anchors_match_source_report(self):
+        import re
+        root = Path(__file__).resolve().parents[1]
+        report = (root / "reports/datascrip/business_process/reconstructed/sales_order.md").read_text()
+        evidence = (root / "reports/datascrip/business_process/sales_order_stage1_evidence.md").read_text()
+        anchors = [
+            "page/Page42.txt:29", "page/Page42.txt:339", "page/Page42.txt:403",
+            "page/Page42.txt:2247", "codeunit/Codeunit80.txt:7772",
+            "codeunit/Codeunit82.txt:50", "codeunit/Codeunit82.txt:81",
+            "codeunit/Codeunit80.txt:88", "codeunit/Codeunit80.txt:2682",
+            "codeunit/Codeunit5763.txt:73", "codeunit/Codeunit5763.txt:150",
+            "codeunit/Codeunit5763.txt:167", "codeunit/Codeunit5763.txt:180",
+            "codeunit/Codeunit5763.txt:1205",
+        ]
+        for anchor in anchors:
+            with self.subTest(anchor=anchor):
+                self.assertIn(anchor, report)
+                self.assertIn(anchor.split(":")[0], evidence)
+        self.assertIn("unverified", evidence.lower())
+        self.assertIn("runtime", evidence.lower())

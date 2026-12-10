@@ -1598,6 +1598,24 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("STAGE3_INSERT_PROC",n,repr([(i,lines[i-1].strip()) for i in range(n,min(n+75,len(lines)+1))]))
             self.assertGreaterEqual(len(hits),2)
 
+    def test_stage3_item_journal_posting_ledger_ownership_source_contract(self):
+        """Verify Item Journal UI, physical count, posting and real ledger writes."""
+        root=Path(__file__).resolve().parents[1]
+        anchors={
+            "page/Page40.txt":{44:'"Entry Type" >',275:'CODEUNIT.RUN(CODEUNIT::"Item Jnl.-Post",Rec)',288:'CODEUNIT.RUN(CODEUNIT::"Item Jnl.-Post+Print",Rec)'},
+            "table/Table83.txt":{217:'"Positive Adjmt.","Entry Type"::"Negative Adjmt."',218:'TESTFIELD("Phys. Inventory",FALSE)'},
+            "codeunit/Codeunit21.txt":{92:'Rec_Location.Ownership',93:'Location %1 harus isi Owner.',420:'"Positive Adjmt."',428:'"Negative Adjmt."'},
+            "codeunit/Codeunit23.txt":{268:'ItemJnlPostLine.RunWithCheck',544:'ItemJnlPostLine.RunWithCheck',100:'COMMIT;',189:'COMMIT;'},
+            "codeunit/Codeunit22.txt":{967:'InsertItemLedgEntry(',996:'InsertValueEntry(',1917:'PROCEDURE InsertItemLedgEntry@',1982:'ItemLedgEntry.INSERT;',2515:'PROCEDURE InsertValueEntry@',906:'ValueEntry.INSERT;',4846:'PROCEDURE InsertOwnership@',4852:'IF NOT Location.Ownership THEN EXIT',4856:'INVTADJMT',4891:'"Transfer Shipment"',4906:'"Transfer Receipt"',4911:'Ownership.INSERT;'},
+            "report/Report790.txt":{342:'"Positive Adjmt."',344:'"Negative Adjmt."',354:'"Qty. (Phys. Inventory)" := PhysInvQuantity',355:'"Phys. Inventory" := TRUE'},
+        }
+        with zipfile.ZipFile(root/"data/input/datascrip/datascrip.zip") as archive:
+            for member,checks in anchors.items():
+                lines=archive.read(member).decode("utf-8-sig",errors="replace").splitlines()
+                for n,fragment in checks.items():
+                    with self.subTest(member=member,line=n):
+                        self.assertIn(fragment.lower(),lines[n-1].lower())
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

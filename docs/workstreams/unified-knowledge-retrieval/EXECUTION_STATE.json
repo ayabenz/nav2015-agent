@@ -26,12 +26,16 @@
     {
       "id": 2,
       "status": "in_progress",
-      "checked": 0,
+      "checked": 2,
       "total": 4,
-      "commit_sha": null,
-      "workflow_run_ids": [],
+      "commit_sha": "032379753dc512df0874bb048b9419fa5a7b8c92",
+      "workflow_run_ids": [
+        48495018465,
+        48495018330
+      ],
       "evidence": [
-        "Implemented checksum-validated reconstruction reader and MCP get_business_process_reconstruction; focused tests committed but not yet run."
+        "Implemented checksum-validated reconstruction reader and MCP get_business_process_reconstruction; focused tests committed but not yet run.",
+        "Focused reader workflow 48495018465 SUCCESS and NAV Agent Tests 48495018330 SUCCESS at 032379753dc512df0874bb048b9419fa5a7b8c92; checked-in Sales Order artifact passed SHA-256 integration read."
       ]
     },
     {
@@ -114,15 +118,13 @@
   },
   "checkpoint": {
     "active_stage": 2,
-    "active_subtask": "Validate focused reader tests and MCP tool registration; verify deployment artifact availability",
-    "last_verified_commit_sha": null,
-    "last_implementation_commit_sha": "dce96a087b7fdf506da28fd58565d3d7e7c4c063",
-    "last_workflow_run_id": null
+    "active_subtask": "Verify deployed MCP runtime tool visibility and artifact filesystem; end-to-end Claude query smoke test",
+    "last_verified_commit_sha": "032379753dc512df0874bb048b9419fa5a7b8c92",
+    "last_workflow_run_id": 48495018465
   },
-  "next_action": "Run focused pytest tests/test_process_reconstruction_reader.py and MCP server registration tests; publish validated BPR artifacts to MCP deployment, then smoke test.",
+  "next_action": "Verify MCP deployment uses latest datascrip branch and exposes get_business_process_reconstruction; run live query and confirm canonical document priority.",
   "blockers": [
-    "No workflow run was triggered by these commits; test verification pending.",
-    "MCP deployment BPR artifact availability not established."
+    "Live MCP deployment visibility and Claude invocation not verified; repository CI tests do not prove deployment rollout."
   ],
   "invariants": {
     "no_candidate_retrace_for_retrieval_only": true,

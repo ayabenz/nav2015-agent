@@ -163,3 +163,10 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Added focused synthetic regression for GLEntry@1 : Record 17; and unresolved UnknownRec.MODIFY(TRUE).
 - BPR-only fingerprint version 13. Workflow 48485354299 completed SUCCESS at commit 03e4c9216128286b642bc59271ee0f4d237f9ed6.
 - No candidate tracing fingerprint changes or full NAV test run. Remaining: local variable scope, implicit Rec, cross-procedure record lineage and ledger posting causality.
+
+## 2026-12-10 — Record scope and implicit Table Rec
+- Separated global Record declarations from procedure-local declarations; local declarations shadow globals and do not leak to other procedures.
+- Resolved explicit Rec receiver to owning Table only for Table objects; no inference for Page/Codeunit Rec.
+- Added focused regression with Table 17, local Record 21 and unresolved receiver in sibling procedure.
+- BPR-only fingerprint version 14. Focused workflow 48485898916 completed SUCCESS on commit ab5f4161a3debd0ff3d841df7e02ae7cb39deaaa.
+- Candidate tracing fingerprints unchanged; full NAV suite not run. Remaining: cross-procedure lineage, page source table, ledger causality.

@@ -93,3 +93,17 @@ Original ZIP focused CI [48558687255](https://github.com/ayabenz/nav2015-agent/a
 - **Datascrip custom coupling:** The WMS purchase branch `Codeunit5760:340-346` sets Receive and Invoice true before `Codeunit90`; this differs from generic receipt-only assumptions. It still requires successful validation/posting for posted invoice persistence.
 
 **Open Stage2.3:** focused assertions for receipt-vs-invoice document type and ledger write guards, precise direct invoice vs WMS failure/commit boundaries, and end-to-end source-cited invoice narrative. Static source evidence does not establish runtime ledger balances.
+
+## Stage 2.3 — Accepted purchase invoice posting branch and transaction boundary
+
+Focused CI [48559286680](https://github.com/ayabenz/nav2015-agent/actions/runs/48559286680) passed **53/53** including explicit original-ZIP source-anchor assertions. Follow-up CI [48559410669](https://github.com/ayabenz/nav2015-agent/actions/runs/48559410669) passed **54/54**, confirming direct posting wrappers and COMMIT/error boundaries.
+
+**Direct user posting:** Codeunit91 `Purch.-Post (Yes/No)` maps selection to `Receive := Selection IN [1,3]`, `Invoice := Selection IN [2,3]` at `:53-54` (return branch Ship/Invoice at `:62-63`) and invokes `CODEUNIT.RUN(CODEUNIT::"Purch.-Post",PurchHeader)` at `:111`. Codeunit92 `Purch.-Post + Print` uses equivalent selection at `:52-53/60-61` and dispatch at `:110`. These allow receive-only, invoice-only, or receive+invoice, subject to source checks. Codeunit90 checks posting date at `:153`, custom approval completion at `:140` and vendor invoice number in a guarded path at `:347`; quantity and receipt matching described above.
+
+**WMS-specific override:** Codeunit5760 `:340-346` requests `Receive := TRUE` for Purchase Order and `Invoice := TRUE` for purchase-line source, propagating vendor invoice number `:352`; `:355-365` branches on Receipt Posting Policy with `IF PurchPost.RUN` versus direct `RUN`. Thus direct receipt-only remains possible while the Datascrip WMS PO path requests combined posting.
+
+**Persisted documents and ledger effects:** Codeunit90 `PurchRcptHeader.INSERT` `:565`, `PurchRcptLine.INSERT` `:1232`, guarded `PurchInvHeader.INSERT` `:623-659` and `PurchInvLine.INSERT` `:6261`; receipt matching `:1002-1007/1755-1759`, `Quantity Invoiced` update `:1697-1698`. Codeunit90→12 `GenJnlPostLine.RunWithCheck` `:1583/1639`→`PostVend` `12:189/861`→Table25 `VendLedgEntry.INSERT` `12:925` and Table17 `GlobalGLEntry.INSERT` `12:1248`. Codeunit90→22 `ItemJnlPostLine.RunWithCheck` `:2399/2555/2588/2607/3066`→Table32 `ItemLedgEntry.INSERT` `22:1982` and Table5802 `ValueEntry.INSERT` `22:906/2608`. Financial and inventory posting remain conditional on line type and flag, not guaranteed for every document.
+
+**Transaction/failure boundaries:** Codeunit90 contains explicit `COMMIT` at `:411/430/445/1913/1943/5907`, plus `ArchiveUnpostedOrder` at `:450` (noted as containing COMMIT). Warehouse Codeunit5760 has `COMMIT` at `:96/108`; it checks warehouse posting date `:86` and has guarded errors at `:70/78/148`. A failed later invoice or ledger operation cannot be described as universally rolling back all prior committed changes. No NAV runtime test of transactional behavior was executed.
+
+**Stage2.3 accepted (source-static)** with direct-vs-WMS posting options, conditional invoice/receipt persistence, receipt matching, ledger call chain and explicit transaction boundary evidence.

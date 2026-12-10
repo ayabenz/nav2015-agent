@@ -92,3 +92,9 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Refactored section search to reuse cached heading sections, report cache_hit, and retain bounded excerpts/line evidence.
 - Added cache-hit and digest-change invalidation regression. MCP Reconstruction Reader Tests 48517466407 SUCCESS at b389e859f4dce2d2dc12c5af38591c25916278a6. NAV Agent Tests 48517466462 still running at checkpoint.
 - No candidate fingerprint changes, no retracing, no persistent index artifact.
+
+## 2026-12-10 — CI full-suite trigger optimization
+- Modified .github/workflows/python-tests.yml push/PR path filters to exclude reconstruction reader/registry/search/index, Datascrip context and dedicated tests; these are covered by MCP Reconstruction Reader Tests workflow.
+- Select test scope now ignores retrieval-only changes when combined with other components; existing mcp_server.py remains in NAV focused MCP scope. Full suite remains available for scheduled/manual full_suite and critical unclassified changes.
+- Commit a845941a93daff20ee6ed2c6044f976f776717e4; NAV Agent Tests run 48518680888 validated workflow configuration SUCCESS, full test suite SKIPPED and downstream analysis dispatch SKIPPED.
+- No analysis fingerprint or candidate tracing changes.

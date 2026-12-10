@@ -429,3 +429,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - CU5760 posted warehouse receipt header INSERT 500, receipt source keys 493/515-550, put-away creation CU7313.RUN 765, CU7307 registered put-away posted receipt Qty Put Away MODIFY 588 documented cbfb9f9.
 - Critical Datascrip custom CU5760:341 Receive TRUE and :346 Invoice TRUE (commented out FALSE :345) before CU90 PurchPost.RUN; CU90 posted purchase receipt/invoice headers/lines and ledger dispatch inventoried, evidence 6fd7c19.
 - Stage2.2 still open for exact PostedWhseRcptLine INSERT owner and guarded invoice outcomes. Stage2 remains 1/5, project 12/51. No source/analyzer/fingerprint changes.
+
+## 2026-12-10 — Stage2.2 accepted, Stage2.3 active
+- CI 48558463713 SUCCESS 51/51. Discovered WITH PostedWhseRcptLine DO BEGIN at CU5760:518 and unqualified INSERT at :547; this persists non-temp Table7319 and resolves prior false-negative search.
+- CU5760:340-346 Purchase Order Receive TRUE, Invoice TRUE, and WhseSetup Receipt Posting Policy guarded success/error paths :355-365. Documented 60525ae; root plan 32234e6.
+- Stage2 now 2/5, project 13/51 (25.5%). Stage2.3 invoice and item/value/vendor/G/L ledger lineage next. No source/analyzer/fingerprint changes.

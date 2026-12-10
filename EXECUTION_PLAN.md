@@ -242,8 +242,8 @@ Acceptance: actionable structured outcomes rather than opaque errors.
 Acceptance: green affected suites, baseline/fingerprint invariants preserved.
 
 ### Master stage 8 — Railway Production Deployment (5)
-- [ ] M8.1 Build image with committed source, graph and valid indexes.
-- [ ] M8.2 Deploy approved changes to Railway nav2015-agent.
+- [x] M8.1 Build image with committed source, graph and valid indexes.
+- [x] M8.2 Deploy approved changes to Railway nav2015-agent.
 - [ ] M8.3 Verify startup, authenticated initialize, tools/list and discovery registration.
 - [ ] M8.4 Authenticated name/alias resolution and trace smoke calls.
 - [ ] M8.5 Review runtime logs, failures, latency and resources; fix regressions.

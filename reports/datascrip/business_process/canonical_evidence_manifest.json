@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "source_sha": "5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d",
+  "source_zip_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+  "analysis_fingerprint": "dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f",
+  "verification_run_id": 48606100047,
+  "artifacts": {
+    "sales_order": {
+      "path": "sales_order_stage1_evidence.md",
+      "git_blob_sha": "243ddac588b44640e95528840a000c0f7c67b1b2"
+    },
+    "purchase_order": {
+      "path": "purchase_order_stage2_evidence.md",
+      "git_blob_sha": "13e17f610d74add6cce882bd2230744cad30d61b"
+    },
+    "warehouse": {
+      "path": "warehouse_stage3_evidence.md",
+      "git_blob_sha": "d7ec620b06f6c5d9512e958835aadc7f5df2ff2f"
+    },
+    "sales_return": {
+      "path": "sales_return_stage4_evidence.md",
+      "git_blob_sha": "b2e1b036216968c5711a43aaad69143cf202e758"
+    },
+    "p2b": {
+      "path": "p2b_stage5_evidence.md",
+      "git_blob_sha": "89d8fd4c714fe4e38eb4cca8cce839aeae1a0eaa"
+    },
+    "purchase_return": {
+      "path": "purchase_return_stage6_evidence.md",
+      "git_blob_sha": "f46c6bf255d315117c24b3e7832296aaf8365d0a"
+    },
+    "general_journal": {
+      "path": "finance_costing_stage7_evidence.md",
+      "git_blob_sha": "6d28d662bd28dcd8c3a692eeacda3012b5ea64f8"
+    },
+    "cross_cutting": {
+      "path": "cross_cutting_stage8_evidence.md",
+      "git_blob_sha": "43605ba1fd2ac47e9f5c72e0153a053838ba5e5c"
+    }
+  }
+}

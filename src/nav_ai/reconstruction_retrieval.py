@@ -69,6 +69,11 @@ def retrieve_business_evidence(
                                 "reason": sections.get("reason", "section_index_unavailable"),
                                 "next_step": "inspect_source_or_targeted_trace"})
             continue
+        if sections.get("artifact_sha256") != verified["artifact_sha256"]:
+            diagnostics.append({"artifact_id": artifact_id, "status": "artifact_invalid",
+                                "reason": "section_digest_mismatch",
+                                "next_step": "revalidate_source_and_analysis"})
+            continue
         # Do not mix evidence from reports produced against different source/analysis identities.
         evidence.append({"artifact_id": artifact_id, "process": item["process"],
                          "artifact_sha256": verified["artifact_sha256"],

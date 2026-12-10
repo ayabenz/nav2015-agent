@@ -57,7 +57,9 @@
         48550665510,
         48551144296,
         48551368460,
-        48552036476
+        48552036476,
+        48552259955,
+        48552402407
       ],
       "evidence": [
         "reports/datascrip/business_process/sales_order_stage1_evidence.md: source-line anchored initial Page42, Codeunit80/82/5763 evidence and explicit unresolved branches; focused workflow 48531649798 SUCCESS at 9161cf87ac61717d0d67eba33c6e0b025db4c1f2. 1.1 remains open until approval/release callsites are verified.",
@@ -80,7 +82,8 @@
         "Codeunit80 persistent posted document INSERT inventory: shipment 656/1430, invoice 832/1525, credit 871/1588, return 756/1512; custom wrapper IDs 50081 ship, 50082 invoice, 50084 print invoice. Focused CI 48550665510 34/34; docs db51ccc.",
         "Stage1.2 completed: custom Codeunit50081 Ship true Invoice false -> SalesPost.RUN line100; 50082 Ship false Invoice true -> RUN line58; 50084 combined -> RUN line84; Codeunit80 persistent writes. CI 48551144296 35/35. Evidence e7138ba, plan 5963f0f. Stage1.3 initial WMS handoff evidence 88a2257.",
         "Stage1.3 Warehouse Pick registration Codeunit7307:39-40,109,281,312-317; Warehouse shipment print wrapper 5765:23,41 -> Codeunit5763 -> SalesPost. CI 48551368460 36/36; evidence 9155176. Registered pick->shipment key linkage remains open.",
-        "Stage1.3 completed registered Warehouse Activity Line INSERT 7307:383, WhseShptLine.GET key 7307:549, QtyPicked/QtyToShip/MODIFY 7307:550-568, shipment 5763:537-543,677-685, SalesPost 5763:385; CI 48552036476 37/37. Evidence 389b12f, plan d0dfaaf."
+        "Stage1.3 completed registered Warehouse Activity Line INSERT 7307:383, WhseShptLine.GET key 7307:549, QtyPicked/QtyToShip/MODIFY 7307:550-568, shipment 5763:537-543,677-685, SalesPost 5763:385; CI 48552036476 37/37. Evidence 389b12f, plan d0dfaaf.",
+        "Stage1.4 Codeunit80 typed ItemJnlPostLine CU22/GenJnlPostLine CU12 and downstream ledger INSERTs CI 48552259955 38/38; TrackingSpecification non-temporary MODIFY/INSERT 80:5151/5153 and serial/lot journal transfer 2734-2736 CI 48552402407 39/39; evidence 77f6f92,45ca515. ReservationEntry INSERT not proven."
       ]
     },
     {
@@ -171,13 +174,13 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "1.4 ReservationEntry and ItemTracking -> Codeunit22 Item Ledger / Value Entry / Codeunit12 GL/Cust ledger lineage",
-    "last_commit_sha": "d0dfaaf80a4f6de0a254b10a8ec03aa50916a4ee",
-    "last_workflow_run_id": 48552036476,
+    "active_subtask": "1.4 reservation management cross-object writes and item tracking branch acceptance",
+    "last_commit_sha": "45ca5153dae2f75723681ecaedd38d467a9b67fe",
+    "last_workflow_run_id": 48552402407,
     "last_failed_workflow_run_id": 48548088118
   },
   "existing_reports": [],
-  "next_action": "Stage1.3 completed source-static: Codeunit7307 pick->shipment key/qty lineage and Codeunit5763 posted shipment + SalesPost. CI 48552036476 37/37. Stage1.4 tracking/reservation/ledger/numbering next; then 1.5 rollback and 1.6 focused regression.",
+  "next_action": "Stage1.4 ledger typed dispatch 80→22/12 and persisted TrackingSpecification at 80:5151/5153 documented. CI 48552402407 39/39. Trace reservation management writes and explicitly classify absence/presence, then 1.5 rollback/partial posting and 1.6 regression.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

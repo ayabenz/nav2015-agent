@@ -35,7 +35,8 @@
       ],
       "evidence": [
         "Implemented checksum-validated reconstruction reader and MCP get_business_process_reconstruction; focused tests committed but not yet run.",
-        "Focused reader workflow 48495018465 SUCCESS and NAV Agent Tests 48495018330 SUCCESS at 032379753dc512df0874bb048b9419fa5a7b8c92; checked-in Sales Order artifact passed SHA-256 integration read."
+        "Focused reader workflow 48495018465 SUCCESS and NAV Agent Tests 48495018330 SUCCESS at 032379753dc512df0874bb048b9419fa5a7b8c92; checked-in Sales Order artifact passed SHA-256 integration read.",
+        "Railway production captivating-reflection/nav2015-agent configured datascrip Dockerfile; deployment 87275cb0-5a50-4ac0-bceb-dce4e882df43 SUCCESS at c4a46a65c7386128b220bd17be82bd2748d844d7; logs show server startup and POST / 200; Dockerfile COPY reports/ ./reports/."
       ]
     },
     {
@@ -118,13 +119,14 @@
   },
   "checkpoint": {
     "active_stage": 2,
-    "active_subtask": "Verify deployed MCP runtime tool visibility and artifact filesystem; end-to-end Claude query smoke test",
-    "last_verified_commit_sha": "032379753dc512df0874bb048b9419fa5a7b8c92",
-    "last_workflow_run_id": 48495018465
+    "active_subtask": "Live MCP tools/list and tools/call authenticated verification, then Claude posting-order smoke test",
+    "last_verified_commit_sha": "c4a46a65c7386128b220bd17be82bd2748d844d7",
+    "last_workflow_run_id": 48495018465,
+    "railway_deployment_id": "87275cb0-5a50-4ac0-bceb-dce4e882df43"
   },
-  "next_action": "Verify MCP deployment uses latest datascrip branch and exposes get_business_process_reconstruction; run live query and confirm canonical document priority.",
+  "next_action": "Verify live MCP tools/list includes get_business_process_reconstruction and invoke it for sales_order; verify Claude uses it before trace_process.",
   "blockers": [
-    "Live MCP deployment visibility and Claude invocation not verified; repository CI tests do not prove deployment rollout."
+    "Authenticated MCP tools/list and tools/call not yet verified; Railway logs show HTTP 200 but not specific tool behavior."
   ],
   "invariants": {
     "no_candidate_retrace_for_retrieval_only": true,

@@ -80,3 +80,9 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Updated get_datascrip_context guidance to read verified reconstructions first and trace only unresolved gaps. Added focused routing tests and stdio tool discovery expectation.
 - Focused MCP workflow 48514516396 SUCCESS at f07a0caaa3c2532b9f589bafc73de72b03dc38c2. NAV Agent Tests 48514516194 active at checkpoint.
 - Remaining: section-aware digest-bound retrieval, richer aliases, live source freshness, authenticated production Railway invocation, Claude query smoke.
+
+## 2026-12-10 — Section-aware retrieval and regression repair
+- Diagnosed NAV Agent Tests 48514516194 FAILURE: test_stage6_context_readiness_uses_actual_source_index asserted guidance still contained discover_business_process. Restored fallback guidance; no test suppression.
+- Implemented search_reconstruction_sections: verified artifact SHA256, heading-anchored excerpts with line numbers and bounded max_chars/limit; exposed as MCP tool. Normalized Sales-Post alias to match punctuation-stripped queries.
+- Focused MCP run 48516154704 SUCCESS and NAV Agent Tests 48516154764 SUCCESS at commit 729049626be41f382323eaeaee14f0818a57b13f.
+- Pending: incremental index, richer source reference search, live source freshness, production authenticated tool invocation and Claude behavior.

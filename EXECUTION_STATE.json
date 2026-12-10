@@ -145,13 +145,15 @@
         48561408094,
         48561660334,
         48562121537,
-        48562257378
+        48562257378,
+        48562477876
       ],
       "evidence": [
         "Stage3.1 initial CI 48560831253 60/60: Table14 location Require Pick/Put-away/Receive, Table7354 Bin/Zone, Table5766/5767 activities, CU5760/5763/7307/7313 handoffs, CU50051 custom inventory; evidence 6a26741; acceptance pending.",
         "Stage3.1 accepted: original-ZIP context CI 48561272323 61/61 and assertions CI 48561408094 62/62; Table14/7354/5766 setup gates, CU5760/5763 posting policies, CU7307 pick and posted receipt qty, CU7313 put-away; corrected Cross-Docking predicate; evidence 5081cfa, plan d3b7b8a.",
         "Stage3.2 initial source inventory CI 48561660334 63/63: Page5740, Table5740/5741, CU5704/5705, WMS CU5760/5763, custom Loan/P2B/Ownership; evidence 071c46a, in-transit ledger and posted writes pending.",
-        "Stage3.2 accepted CI 48562121537 64/64, 48562257378 65/65: CU5704/5705 posted transfer 5744–5747, in-transit journal CU22, WMS 5760/5763, COMMIT and partial quantity; evidence 3431b85 plan 511e61d."
+        "Stage3.2 accepted CI 48562121537 64/64, 48562257378 65/65: CU5704/5705 posted transfer 5744–5747, in-transit journal CU22, WMS 5760/5763, COMMIT and partial quantity; evidence 3431b85 plan 511e61d.",
+        "Stage3.3 initial CI 48562477876 66/66: Page40 adjustment-only UI, Table83 entry types, CU21 owner/physical checks, CU23 batch→CU22, Report790 count, CU22 value writer; evidence a38cfde; acceptance pending."
       ]
     },
     {
@@ -222,13 +224,13 @@
   },
   "checkpoint": {
     "active_stage": 3,
-    "active_subtask": "3.3 Item Journals: adjustment, transfer, physical inventory, ownership, item/value ledger posting",
-    "last_commit_sha": "511e61dc08af027b67c12de4c19be4805fc9cfab",
-    "last_workflow_run_id": 48562257378,
+    "active_subtask": "3.3 assert Item Journal ledger writer, physical inventory adjustment, ownership and transaction boundaries",
+    "last_commit_sha": "a38cfdef804d0e3f41ed0de7d95f6a30c8996df9",
+    "last_workflow_run_id": 48562477876,
     "last_failed_workflow_run_id": 48560458056
   },
   "existing_reports": [],
-  "next_action": "Stage3.2 accepted 65/65. Trace Stage3.3 Item Journal Page40/Codeunit22/23/Item Journal posting, adjustment and physical inventory with source ZIP assertions.",
+  "next_action": "Stage3.3 initial CI 48562477876 66/66. Locate CU22 Item Ledger Entry INSERT and Value Entry writes, CU21 owner check, CU23 RunWithCheck, Report790 adjustment, assert original ZIP anchors then accept.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],

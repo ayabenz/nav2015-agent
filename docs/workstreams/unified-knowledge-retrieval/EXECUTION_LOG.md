@@ -122,3 +122,9 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Added source_object_paths/candidate_paths extraction and source_line_verified=false in section search; pointers are not claimed as C/AL line citations.
 - Focused run 48529125642 FAILED due over-escaped path regex; corrected regex in bd4fd6b4e6ffae34ae71cf912dd40ecbac788bb0; run 48529300328 SUCCESS.
 - Stage 3 real-artifact end-to-end and live source compatibility remain to be verified; no candidate fingerprint changes.
+
+## 2026-12-10 — Stage 3 retrieval acceptance verified; Stage 4 active
+- Added checked-in real Sales Order artifact integration test: exact Indonesian query resolves datascrip:bpr:sales_order; registry checksum and indexed Codeunit 80 evidence verified, source_line_verified=false.
+- Focused MCP Reconstruction Reader Tests 48529678160 SUCCESS at 8ff5adfac711eb0231fbdc76f18de516b768523b.
+- Stage 3 marked completed 4/4 (retrieval acceptance); Stage 4 artifact-first retrieval activated. C/AL source-line proof remains Stage 6, authenticated Railway and Claude verification remain open.
+- No NAV full suite or candidate retrace triggered by this change.

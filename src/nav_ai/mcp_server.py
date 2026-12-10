@@ -1,6 +1,7 @@
 """MCP stdio server exposing the stable NAV Agent tool contract."""
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from mcp.server.mcpserver import MCPServer
@@ -19,7 +20,9 @@ def create_server() -> MCPServer:
         try:
             return call_tool(name, arguments)
         except ToolContractError as exc:
-            raise ValueError(str(exc)) from exc
+            # Preserve MCP isError semantics for invalid parameters while giving
+            # clients a machine-readable code and source-backed suggestions.
+            raise ValueError(json.dumps(exc.as_error(), ensure_ascii=False)) from exc
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_datascrip_context() -> dict[str, Any]:

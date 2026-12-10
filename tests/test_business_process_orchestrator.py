@@ -40,9 +40,12 @@ def test_source_inspection_is_bounded_and_uses_existing_reader(monkeypatch):
                                           max_source_reads=1)
     assert result["status"] == "success", result
     assert result["source_reads"] == 1
-    assert len(calls) == 1
-    assert calls[0][0] == "get_object_source"
-    assert calls[0][1]["max_chars"] == 4000
+    assert [name for name, _ in calls] == [
+        "discover_business_process", "analyze_business_process", "get_object_source"]
+    assert calls[1][1]["max_nodes"] == 40
+    assert calls[2][1]["max_chars"] == 4000
+    assert result["source_discovery"]["status"] == "success"
+    assert result["graph_analysis"]["status"] == "success"
     assert result["trace_executed"] is False
 
 

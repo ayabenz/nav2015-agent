@@ -130,12 +130,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "Cross-object guarded Record effect regression verified; full Sales Order reconstruction acceptance and MCP retrieval pending",
-    "last_commit_sha": "0ac2d179df5b4d747cce6e8a44f2042c96998428",
-    "last_workflow_run_id": 48488531971
+    "active_subtask": "CASE arm label type safety verified; Sales Order path coverage and MCP artifact retrieval remain",
+    "last_commit_sha": "445eb21d8084dc8c14a42b26818cef9d2335587a",
+    "last_workflow_run_id": 48488912266
   },
   "existing_reports": [],
-  "next_action": "Complete BPR Sales Order acceptance checklist using source-cited state transitions and ledger effects; coordinate separate unified-knowledge-retrieval workstream for MCP report discovery.",
+  "next_action": "Complete source-anchored Sales Order acceptance and coverage validation; MCP artifact access belongs to separate unified-knowledge-retrieval workstream.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],
@@ -155,9 +155,9 @@
     "restored_inventory_files": 6
   },
   "latest_bpr_engine": {
-    "fingerprint_version": 19,
-    "workflow_run_id": 48488045033,
+    "fingerprint_version": 20,
+    "workflow_run_id": 48488912266,
     "conclusion": "success",
-    "scope": "guarded callsite-to-callee Record effects static provenance"
+    "scope": "CASE branch label normalization"
   }
 }

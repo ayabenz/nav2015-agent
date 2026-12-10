@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 58,
-    "percent": 84,
+    "verified_tasks": 62,
+    "percent": 89,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -1448,30 +1448,38 @@
       {
         "id": "M9.1",
         "title": "Resolve Sales-Post by name, not manually supplied Codeunit 80.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Production authenticated run 48461671235 Stage9 PASS 6/6; discover_business_process query Sales-Post (no object ID) returns unambiguous Codeunit 80 score 102 source_name provenance."
+        ]
       },
       {
         "id": "M9.2",
         "title": "Verify canonical identity against actual Datascrip source/index.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Source-indexed identity Codeunit 80 name Sales-Post source_file codeunit/Codeunit80.txt line 1; get_object_details target Sales-Post resolved to Codeunit 80 in live production run 48461671235."
+        ]
       },
       {
         "id": "M9.3",
         "title": "Read object source with provenance.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "get_object_source target Sales-Post returned actual 1-35 source lines from datascrip.zip!/codeunit/Codeunit80.txt, source_sha256 5b84b4169f16b0fb84f55e46cb6f0c317b199efd3f4e4ae6b42b03addd4bf198, source_citation datascrip.zip!/codeunit/Codeunit80.txt:1-35; runtime_executed false."
+        ]
       },
       {
         "id": "M9.4",
         "title": "Retrieve callees and cross-object dependencies without name-format errors.",
-        "status": "gap_pending",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "find_callees target Sales-Post resolved Codeunit 80 and reported 131 directly indexed CALL targets, including Codeunit 11.DateNotAllowed and Codeunit 22.CollectValueEntryRelation; source-backed graph evidence, not runtime execution. Production run 48461671235 PASS."
+        ]
       },
       {
         "id": "M9.5",
@@ -1724,18 +1732,21 @@
   },
   "stage9_audit": {
     "status": "in_progress",
-    "verified": 0,
+    "verified": 4,
     "total": 6,
     "run_id": 48461671235,
     "head_sha": "ecaa0052badce85e05bad70c61f322dc002b1d06",
     "scope": "authenticated source-backed Sales-Post object discovery, identity, source, callees and WMS posting discovery",
     "pending": [
-      "Inspect Stage9 live report and source evidence",
-      "M9.1–M9.4 verify exact identity and citations",
-      "M9.5 bounded recursive trace and checkpoint reuse",
-      "M9.6 WMS source-backed process explanation"
+      "M9.5 Sales-Post bounded recursive trace and checkpoint reuse",
+      "M9.6 genuine WMS source-backed entrypoint and explanation, no generic-post false positive"
     ],
     "next_action": "Review run 48461671235 and report; correct source/index errors before marking acceptance",
-    "fingerprints": "unchanged; no candidate retracing"
+    "fingerprints": "unchanged; no candidate retracing",
+    "production_run_id": 48461671235,
+    "production_result": "SUCCESS 4 critical, 23 full, 6 stage9; artifact 16361213018 inspected",
+    "sales_post": "Codeunit 80, source codeunit/Codeunit80.txt:1, source SHA 5b84b4169f16b0fb84f55e46cb6f0c317b199efd3f4e4ae6b42b03addd4bf198",
+    "callees": 131,
+    "wms": "Existing generic posting fallback returned unrelated Codeunit 100/11 nodes; hardened semantic evidence gating in commit 29707c5b; CI pending"
   }
 }

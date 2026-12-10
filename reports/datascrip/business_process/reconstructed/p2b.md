@@ -2378,6 +2378,8 @@ Source: page/Page50062.txt
 
 ## Cross-object OnRun entrypoint source (static, not transitive reachability)
 
+## OnRun bounded local-call effects (static reachability only)
+
 ## Cross-object dispatch to target record inventory (not proven execution)
 
 ## Local callsite to callee record effects (static evidence only)

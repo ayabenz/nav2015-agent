@@ -4657,6 +4657,17 @@ Source: codeunit/Codeunit7301.txt
            (Item."Reserved Qty. on Inventory" > ABS("Reserved Qty. (Base)")))] (static containment, satisfiability unknown)
 - Codeunit 60:148 -> Codeunit 60.CustInvDiscRecExists [ambiguous branch association]
 - Codeunit 70:150 -> Codeunit 70.VendInvDiscRecExists [ambiguous branch association]
+- Codeunit 7301:52 -> Codeunit 7301.InitWhseEntry [(if_true: "From Bin Code" <> '')] (static containment, satisfiability unknown)
+- Codeunit 7301:54 -> Codeunit 7301.InsertWhseEntry [(if_true: "From Bin Code" <> '') AND (if_true: "To Bin Code" <> '')] (static containment, satisfiability unknown)
+- Codeunit 7301:56 -> Codeunit 7301.InitWhseEntry [(if_true: "From Bin Code" <> '') AND (if_true: "To Bin Code" <> '')] (static containment, satisfiability unknown)
+- Codeunit 7301:59 -> Codeunit 7301.InitWhseEntry [(if_false: "From Bin Code" <> '')] (static containment, satisfiability unknown)
+- Codeunit 7301:147 -> Codeunit 7301.InsertToBinContent [(if_true: Sign > 0) AND (if_true: BinCode <> Location."Adjustment Bin Code") AND (if_true: NOT ToBinContent.GET(
+                 "Location Code",BinCode,"Item No.","Variant Code","Unit of Measure Code"))] (static containment, satisfiability unknown)
+- Codeunit 7301:150 -> Codeunit 7301.UpdateDefaultBinContent [(if_true: Sign > 0) AND (if_true: BinCode <> Location."Adjustment Bin Code") AND (if_false: NOT ToBinContent.GET(
+                 "Location Code",BinCode,"Item No.","Variant Code","Unit of Measure Code")) AND (if_true: Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin")] (static containment, satisfiability unknown)
+- Codeunit 7301:154 -> Codeunit 7301.DeleteFromBinContent [(if_false: Sign > 0) AND (if_true: BinCode <> Location."Adjustment Bin Code")] (static containment, satisfiability unknown)
+- Codeunit 7301:193 -> Codeunit 7301.RegisterRoundResidual [(if_true: FromBinContent."Quantity (Base)" + "Qty. (Base)" = 0) AND (if_true: WhseEntry2."Qty. (Base)" + "Qty. (Base)" <> 0)] (static containment, satisfiability unknown)
+- Codeunit 7301:332 -> Codeunit 7301.DeleteDefaultBinContent [(if_true: NOT Location."Directed Put-away and Pick") AND (if_true: WMSMgt.CheckDefaultBin("Item No.","Variant Code","Location Code","Bin Code")) AND (if_true: Location."Default Bin Selection" = Location."Default Bin Selection"::"Last-Used Bin")] (static containment, satisfiability unknown)
 
 ## Cross-object OnRun entrypoint source (static, not transitive reachability)
 - Codeunit 80:454 -> Codeunit 60 [OnRun: not_found_or_unverified]
@@ -4666,6 +4677,15 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 90:2443 -> Codeunit 7301 [OnRun: not_found_or_unverified]
 - Codeunit 90:6067 -> Codeunit 7301 [OnRun: not_found_or_unverified]
 - Codeunit 7301:243 -> Codeunit 7301 [OnRun: not_found_or_unverified]
+
+## OnRun bounded local-call effects (static reachability only)
+- Codeunit 80:454 -> Codeunit 60 [coverage: entrypoint_not_verified]
+- Codeunit 90:425 -> Codeunit 70 [coverage: entrypoint_not_verified]
+- Codeunit 80:2878 -> Codeunit 7301 [coverage: entrypoint_not_verified]
+- Codeunit 90:2441 -> Codeunit 7301 [coverage: entrypoint_not_verified]
+- Codeunit 90:2443 -> Codeunit 7301 [coverage: entrypoint_not_verified]
+- Codeunit 90:6067 -> Codeunit 7301 [coverage: entrypoint_not_verified]
+- Codeunit 7301:243 -> Codeunit 7301 [coverage: entrypoint_not_verified]
 
 ## Cross-object dispatch to target record inventory (not proven execution)
 - Codeunit 80:454 -> Codeunit 60.calculateinvoicediscount -> Table 92.TESTFIELD (target line 89, inventory only)
@@ -8031,7 +8051,25 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 60:200 → Codeunit 60.CalculateInvoiceDiscount (local)
 - Codeunit 70:150 → Codeunit 70.VendInvDiscRecExists (local)
 - Codeunit 70:188 → Codeunit 70.CalculateInvoiceDiscount (local)
+- Codeunit 7301:44 → Codeunit 7301.GetLocation (local)
+- Codeunit 7301:52 → Codeunit 7301.InitWhseEntry (local)
+- Codeunit 7301:54 → Codeunit 7301.InsertWhseEntry (local)
+- Codeunit 7301:56 → Codeunit 7301.InitWhseEntry (local)
+- Codeunit 7301:59 → Codeunit 7301.InitWhseEntry (local)
+- Codeunit 7301:61 → Codeunit 7301.InsertWhseEntry (local)
+- Codeunit 7301:94 → Codeunit 7301.GetBin (local)
+- Codeunit 7301:98 → Codeunit 7301.GetItemDescription (local)
+- Codeunit 7301:147 → Codeunit 7301.InsertToBinContent (local)
+- Codeunit 7301:150 → Codeunit 7301.UpdateDefaultBinContent (local)
+- Codeunit 7301:154 → Codeunit 7301.DeleteFromBinContent (local)
+- Codeunit 7301:193 → Codeunit 7301.RegisterRoundResidual (local)
+- Codeunit 7301:227 → Codeunit 7301.GetBin (local)
 - Codeunit 7301:243 → Codeunit 7301 (typed_variable)
+- Codeunit 7301:257 → Codeunit 7301.GetItem (local)
+- Codeunit 7301:277 → Codeunit 7301.InsertWhseReg (local)
+- Codeunit 7301:309 → Codeunit 7301.GetBin (local)
+- Codeunit 7301:332 → Codeunit 7301.DeleteDefaultBinContent (local)
+- Codeunit 7301:435 → Codeunit 7301.GetItem (local)
 
 ## Source-order evidence links
 - Adjacent source observations (not CFG or runtime reachability): 2896
@@ -8048,7 +8086,7 @@ Source: codeunit/Codeunit7301.txt
 
 ## Coverage metrics
 - Source nodes visited: 320
-- Source call edges: 3231
+- Source call edges: 3249
 - Source statements: 3162
 - Unresolved source nodes: 0
 - Discovered procedures: 314

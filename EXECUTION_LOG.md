@@ -121,3 +121,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - BPR-only fingerprint version 8; source/candidate/global analysis fingerprints unchanged.
 - Focused BPR workflow 48483269605 completed SUCCESS; NAV full test suite was not required.
 - Remaining: semantic control-flow reachability, record-type binding, cross-object invocation accuracy, and complete business narrative.
+
+## 2026-12-10 — BPR parser regression tests
+- Added synthetic C/AL ZIP regression test covering numbered PROCEDURE declarations, typed Codeunit variable RUN dispatch, and exact source-line evidence verification.
+- Focused BPR workflow 48483562786 completed SUCCESS on commit dee180480cd180b1ed5ac6cd4cb7a938e966f8d2. NAV full suite not required.
+- No changes to candidate tracing or analysis fingerprints.
+- Semantic reconstruction remains partial; tests verify scanner behavior, not end-to-end posting semantics.

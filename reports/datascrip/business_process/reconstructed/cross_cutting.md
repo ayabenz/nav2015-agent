@@ -4689,32 +4689,8 @@ Source: codeunit/Codeunit70.txt
 - Codeunit 90:425 -> Codeunit 70 [OnRun: source_procedure_found]
 
 ## OnRun bounded local-call effects (static reachability only)
-- Codeunit 80:454 -> Codeunit 60 [coverage: bounded_static_local_graph, gaps: []]
-  - calculateinvoicediscount -> None.TESTFIELD @47 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @58 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.TESTFIELD @89 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @100 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @106 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @119 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @121 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @125 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @127 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @129 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @135 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.DELETE @144 (bounded local-call graph, not runtime execution)
-- Codeunit 90:425 -> Codeunit 70 [coverage: bounded_static_local_graph, gaps: []]
-  - calculateinvoicediscount -> None.TESTFIELD @48 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @60 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.TESTFIELD @91 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @102 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @108 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @120 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @122 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @126 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @128 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @130 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.VALIDATE @136 (bounded local-call graph, not runtime execution)
-  - calculateinvoicediscount -> None.DELETE @146 (bounded local-call graph, not runtime execution)
+- Codeunit 80:454 -> Codeunit 60 [coverage: incomplete, gaps: [{'procedure': '<multiple>', 'reason': 'unresolved_record_receiver', 'count': 12}]]
+- Codeunit 90:425 -> Codeunit 70 [coverage: incomplete, gaps: [{'procedure': '<multiple>', 'reason': 'unresolved_record_receiver', 'count': 12}]]
 
 ## Cross-object dispatch to target record inventory (not proven execution)
 

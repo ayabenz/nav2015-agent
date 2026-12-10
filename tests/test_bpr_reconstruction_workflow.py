@@ -1405,6 +1405,27 @@ class RealDatascripStageZeroTests(unittest.TestCase):
                 print("WAREHOUSE_STAGE3", member, lines[0], repr(hits[:55]))
                 self.assertTrue(lines)
 
+    def test_stage3_warehouse_branch_context_inventory(self):
+        """Collect exact branch and transaction boundaries from original Datascrip ZIP."""
+        root = Path(__file__).resolve().parents[1]
+        windows = {
+            "table/Table14.txt": [(78, 96), (96, 150), (156, 174)],
+            "table/Table7354.txt": [(10, 34), (72, 86), (130, 145)],
+            "table/Table5766.txt": [(45, 72), (170, 205)],
+            "codeunit/Codeunit5760.txt": [(70, 145), (330, 372), (490, 555), (735, 780)],
+            "codeunit/Codeunit5763.txt": [(70, 135), (340, 400), (530, 548), (670, 705)],
+            "codeunit/Codeunit7307.txt": [(270, 320), (365, 390), (540, 573), (578, 600)],
+            "codeunit/Codeunit7313.txt": [(40, 120), (200, 270)],
+        }
+        with zipfile.ZipFile(root / "data/input/datascrip/datascrip.zip") as archive:
+            for member, ranges in windows.items():
+                lines = archive.read(member).decode("utf-8-sig", errors="replace").splitlines()
+                for start, end in ranges:
+                    fragments = [f"{i}:{lines[i-1].strip()}" for i in range(start, min(end, len(lines))+1)
+                                 if lines[i-1].strip()]
+                    print("STAGE3_BRANCH_CONTEXT", member, f"{start}-{end}", " | ".join(fragments)[:10000])
+                self.assertTrue(lines)
+
     def test_sales_order_invoice_custom_rules_and_dimension_guard(self):
         """Assert source predicates for custom invoice controls and department mismatch."""
         root = Path(__file__).resolve().parents[1]

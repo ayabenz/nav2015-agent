@@ -88,8 +88,8 @@ A process is **verified static reconstruction** only when all applicable criteri
 ## Stage 8 — P2 Cross-cutting processes
 - [x] ~~8.1 Approval/Release and authorization across process families.~~
 - [x] ~~8.2 Pricing, discounts, taxes and posting validations.~~
-- [ ] 8.3 Period Closing, inventory/financial close, reversal/correction.
-- [ ] 8.4 Custom business processes discovered from source inventory; classify priority by evidence and usage signals, not guesses.
+- [x] ~~8.3 Period Closing, inventory/financial close, reversal/correction.~~
+- [x] ~~8.4 Custom business processes discovered from source inventory; classify priority by evidence and usage signals, not guesses.~~
 - [x] ~~8.5 Focused tests and unresolved-case register.~~
 
 ## Stage 9 — Cross-process verification and publication

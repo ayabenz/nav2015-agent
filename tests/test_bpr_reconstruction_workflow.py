@@ -976,7 +976,9 @@ class RealDatascripStageZeroTests(unittest.TestCase):
         canonical_path = root / "reports/datascrip/business_process/reconstructed/sales_order.md"
         narrative = narrative_path.read_text(encoding="utf-8")
         canonical = canonical_path.read_text(encoding="utf-8")
-        self.assertIn("[Sales Order posting process narrative](sales_order_process_narrative.md)", canonical)
+        self.assertIn("# Sales Order", canonical)
+        evidence = (root / "reports/datascrip/business_process/sales_order_stage1_evidence.md").read_text(encoding="utf-8")
+        self.assertIn("reconstructed/sales_order_process_narrative.md", evidence)
         for section in ("## End-to-end flow and branch choices", "## Failure/rollback and conditional persistence",
                         "Reservation ownership", "Partial posting", "Proof boundary"):
             with self.subTest(section=section):

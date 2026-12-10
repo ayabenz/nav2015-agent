@@ -423,3 +423,9 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Codeunit50104 custom approval state persisted via PurchHdr.MODIFY at 90/115/305/335; Page50 dispatch and Codeunit415 release/reopen/CheckDept, Table38/39 guards documented 1023c12.
 - Stage2.1 checked off in root plan 3516fc5. Stage2 1/5, project 12/51 (23.5%).
 - Stage2.2 source-static CU5761/5762→CU5760→CU90 receipt and conditional put-away initiated; posted warehouse receipt keys and put-away lifecycle outstanding. No source/analyzer/fingerprint changes.
+
+## 2026-12-10 — Stage2.2 inbound WMS receipt and custom receive+invoice coupling
+- CI 48557900959 SUCCESS 48/48, CI 48558015272 SUCCESS 49/49, CI 48558204701 SUCCESS 50/50.
+- CU5760 posted warehouse receipt header INSERT 500, receipt source keys 493/515-550, put-away creation CU7313.RUN 765, CU7307 registered put-away posted receipt Qty Put Away MODIFY 588 documented cbfb9f9.
+- Critical Datascrip custom CU5760:341 Receive TRUE and :346 Invoice TRUE (commented out FALSE :345) before CU90 PurchPost.RUN; CU90 posted purchase receipt/invoice headers/lines and ledger dispatch inventoried, evidence 6fd7c19.
+- Stage2.2 still open for exact PostedWhseRcptLine INSERT owner and guarded invoice outcomes. Stage2 remains 1/5, project 12/51. No source/analyzer/fingerprint changes.

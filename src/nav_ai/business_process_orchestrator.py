@@ -68,7 +68,14 @@ def orchestrate_business_process(
             if not references and not any(t.casefold() in body.casefold() for t in
                                        ("posting", "warehouse", "journal", "ledger", "approval", "commit")):
                 continue
+            observations = []
+            for line in body.splitlines():
+                if _BRANCH.search(line) or _COMMIT.search(line) or _LEDGER.search(line):
+                    observations.append(line.strip()[:300])
+                    if len(observations) == 6:
+                        break
             step = {"process": entry["process"], "phase": section["heading"],
+                    "static_observations": observations,
                     "artifact_id": artifact_id, "artifact_sha256": entry["artifact_sha256"],
                     "report_line_start": section["line_start"],
                     "report_line_end": section["line_end"],

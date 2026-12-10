@@ -122,3 +122,31 @@ def test_generic_write_does_not_claim_specific_mutation(tmp_path):
     for term in ("insert", "modify", "validation"):
         result = discover_business_process("datascrip", term, str(tmp_path))
         assert not any(c["identity"] == "Codeunit 60123.XQ7" for c in result["candidates"])
+
+
+def test_explicit_indexed_insert_and_modify_are_distinct(tmp_path):
+    """Only operation-specific graph evidence can answer operation-specific queries."""
+    search = tmp_path / "search" / "datascrip"
+    search.mkdir(parents=True)
+    with sqlite3.connect(search / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
+        db.executemany("INSERT INTO symbols VALUES (?,?,?,?,?,?,?)", [
+            ("procedure", "X1", "Codeunit", 60123, "Opaque", "codeunit/Codeunit60123.txt", 10),
+            ("procedure", "X2", "Codeunit", 60123, "Opaque", "codeunit/Codeunit60123.txt", 20),
+        ])
+    graph = tmp_path / "depgraph" / "datascrip"
+    graph.mkdir(parents=True)
+    with sqlite3.connect(graph / "depgraph.db") as db:
+        db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
+        db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
+        db.executemany("INSERT INTO table_usage VALUES (?,?,?,?,?)", [
+            ("Codeunit 60123.X1", "Codeunit 60123", "Table 36", "INSERT", 1),
+            ("Codeunit 60123.X2", "Codeunit 60123", "Table 36", "MODIFY", 1),
+        ])
+    inserted = discover_business_process("datascrip", "insert", str(tmp_path))
+    modified = discover_business_process("datascrip", "modify", str(tmp_path))
+    assert [c["identity"] for c in inserted["candidates"]] == ["Codeunit 60123.X1"]
+    assert [c["identity"] for c in modified["candidates"]] == ["Codeunit 60123.X2"]
+    for result in (inserted, modified):
+        assert result["candidates"][0]["behavior_evidence"]["operation_specificity"] == "explicit"
+        assert result["candidates"][0]["behavior_evidence"]["runtime_executed"] is False

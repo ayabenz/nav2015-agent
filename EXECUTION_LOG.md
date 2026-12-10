@@ -535,3 +535,11 @@
 - `c8fa91f9` fixed integer bounds validation for max_depth, max_nodes and limit (reject booleans).
 - GitHub Actions commit-run lookup returned no push workflow runs for latest commit; focused/integration/production tests **not yet verified**. Stage 7 remains 4/8 verified, 7.5 committed but pending tests.
 - Candidate baseline 785 and analysis fingerprints untouched; no tracing requested.
+
+
+### 2026-12-10 — Stage 7 MCP focused CI checkpoint
+- Authenticated HTTP test added in `ad9a1f32`.
+- NAV Agent Tests run 48470493425 SUCCESS: 48 focused MCP tests passed in 6.83 seconds; workflow explicitly skipped all downstream analysis because NAV analysis inputs unchanged.
+- Broad regression run 48470493405 still in progress at focused checkpoint/evidence step on latest inspection; not marked passed.
+- Railway deployment 6509775d SUCCESS for prior checkpoint commit afc4ba98; not an authenticated functional smoke for the new tool.
+- Stage 7 acceptance remains 4/8 verified until regression, real-source and production evidence available.

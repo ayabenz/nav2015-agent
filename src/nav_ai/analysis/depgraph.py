@@ -37,7 +37,7 @@ IDENT_RE = re.compile(r'"([^"]+)"|([A-Za-z_]\w*)')
 CALL_RE = re.compile(r'(?<![\w."])("[^"]+"|\w+)\.(\w+)')
 KIND = {"record": "Table", "codeunit": "Codeunit", "page": "Page", "report": "Report",
         "xmlport": "XMLport", "query": "Query", "database": "Table"}
-WRITES = {"INSERT", "MODIFY", "DELETE", "MODIFYALL", "DELETEALL", "RENAME"}
+WRITES = {"INSERT", "MODIFY", "DELETE", "MODIFYALL", "DELETEALL", "RENAME", "VALIDATE"}
 READS = {"GET", "FIND", "FINDFIRST", "FINDLAST", "FINDSET", "NEXT", "SETRANGE", "SETFILTER",
          "CALCFIELDS", "CALCSUMS", "COUNT", "ISEMPTY", "SETCURRENTKEY", "SETRECFILTER"}
 
@@ -172,7 +172,8 @@ def scan(key, block, idx):
             for tt, tid in varmap.get(var.strip('"').lower(), ()):
                 mu = meth.upper()
                 if tt == "Table" and mu in WRITES:
-                    use(src, f"Table {tid}", "WRITE")
+                    if mu != "VALIDATE":
+                        use(src, f"Table {tid}", "WRITE")
                     # Preserve aggregate WRITE for existing consumers while
                     # indexing the precise C/AL operation for discovery.
                     use(src, f"Table {tid}", mu)

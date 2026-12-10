@@ -31,3 +31,19 @@ def test_missing_artifact_has_no_fabricated_coverage(tmp_path):
 def test_unknown_artifact_rejected():
     result = evidence_provenance("datascrip:bpr:nonexistent", ROOT)
     assert result["status"] == "invalid_artifact_id"
+
+
+def test_source_citation_line_span_checks_are_bounded():
+    from nav_ai.evidence_provenance import verify_source_citations
+    result = verify_source_citations("datascrip:bpr:sales_order", ROOT, max_citations=5)
+    assert result["status"] in ("success", "partial"), result
+    assert 0 < result["checked"] <= 5
+    assert result["source_statement_verified"] is False
+    assert result["runtime_verified"] is False
+    assert all(item["status"] in ("line_span_exists", "line_span_missing", "invalid_reference")
+               for item in result["citations"])
+
+
+def test_source_citation_invalid_budget():
+    from nav_ai.evidence_provenance import verify_source_citations
+    assert verify_source_citations("datascrip:bpr:sales_order", ROOT, max_citations=0)["status"] == "invalid_limit"

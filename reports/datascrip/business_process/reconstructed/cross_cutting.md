@@ -4637,6 +4637,252 @@ Source: codeunit/Codeunit7301.txt
 - Codeunit 7301 / GetItemDescription: IF=1, CASE=0, diagnostics=[]
 - Codeunit 7301 / GetItem: IF=1, CASE=0, diagnostics=[]
 
+## Branch-associated source effects (static containment, not executed paths)
+- page/Page42.txt:1808 [if_true @1807] CurrPage.EDITABLE = FALSE => ERROR(Text000);
+- page/Page42.txt:1920 [if_true @1919] (recCurrExch."VAT Relational Exch Rate Amt" = 0) => ERROR('Kurs VAT masih kosong');
+- page/Page42.txt:1924 [if_true @1923] ("KMK No." = '') OR ("KMK Date" = 0D) => ERROR('KMK No. atau KMK Date masih kosong');
+- page/Page42.txt:1968 [if_true @1967] "Code Transaction" <> '04' => ERROR(TextErr01,'<=','04');
+- page/Page42.txt:1973 [if_true @1972] "Code Transaction" <> '03' => ERROR(TextErr01,'>','03');
+- page/Page42.txt:1986 [if_true @1984] tSL.FINDFIRST => ERROR('Item No. masih kosong pada line no '+FORMAT(tSL."Line No."));
+- page/Page42.txt:1998 [if_true @1996] tSL.FINDFIRST => ERROR('Resource No. masih kosong pada line no '+FORMAT(tSL."Line No."));
+- page/Page42.txt:2009 [if_true @2007] tSL.FINDFIRST => ERROR('Tidak Bisa Proses Invoice Karena Insentif Tambahan Pada Baris '+FORMAT(tSL."Line No.")+', Quantity to Invoice-nya 0.');
+- page/Page42.txt:2021 [if_true @2019] tSL.FINDFIRST => ERROR('"Qty. to Invoice" tidak boleh lebih dari "Qty. Shipped". (Line No. : '+FORMAT(tSL."Line No.")+')');
+- page/Page42.txt:2029 [if_true @2028] ApprovalMgt.TestSalesPrepayment(Rec) => ERROR(STRSUBSTNO(Text001,"Document Type","No."))
+- page/Page42.txt:2032 [if_true @2031] ApprovalMgt.TestSalesPayment(Rec) => ERROR(STRSUBSTNO(Text002,"Document Type","No."))
+- page/Page42.txt:2094 [if_true @2092] tSL.FINDFIRST => ERROR('Item No. masih kosong pada line no '+FORMAT(tSL."Line No."));
+- page/Page42.txt:2106 [if_true @2104] tSL.FINDFIRST => ERROR('Resource No. masih kosong pada line no '+FORMAT(tSL."Line No."));
+- page/Page42.txt:2121 [if_true @2120] Vsalesperson.FINDFIRST => ERROR('Status Sales Person '+Vsalesperson.Code+', Blocked');
+- page/Page42.txt:2129 [if_true @2128] ApprovalMgt.TestSalesPrepayment(Rec) => ERROR(STRSUBSTNO(Text001,"Document Type","No."))
+- page/Page42.txt:2132 [if_true @2131] ApprovalMgt.TestSalesPayment(Rec) => ERROR(STRSUBSTNO(Text002,"Document Type","No."))
+- page/Page42.txt:2150 [if_true @2148] LCustomer.GET(PCode) => IF CONFIRM('Kode transaksi di Master Customer akan diupdate juga. Lanjutkan ?') THEN
+- page/Page42.txt:2157 [if_false @2148] LCustomer.GET(PCode) => ERROR('Customer tidak ditemukan ... ');
+- page/Page42.txt:2175 [if_true @2174] NOT ItemVariantTransaksi.GET('',PCode) => ERROR('Kode Transaksi salah ... ');
+- page/Page42.txt:2181 [if_true @2180] NOT ItemVariantStatus.GET('',PCode) => ERROR('Kode Status salah ... ');
+- page/Page42.txt:2234 [if_true @2230] tSL.FINDFIRST => ERROR('Proses tidak dapat digunakan, karena sedang dalam proses CUT OFF Akhir tahun');
+- page/Page42.txt:2248 [if_true @2247] ("Shortcut Dimension 1 Code" = '') => ERROR('Dept. Code masih kosong');
+- page/Page42.txt:2261 [if_true @2250] NOT ("No." IN ['371-16-01582']) => ERROR('Dept Code kepala 4 baru digunakan mulai 2 Jan 2017');}
+- page/Page42.txt:2271 [if_true @2250] NOT ("No." IN ['371-16-01582']) => ERROR('Dept Code kepala 3 sudah tidak boleh digunakan mulai 2 Jan 2017');
+- page/Page42.txt:2282 [if_true @2250] NOT ("No." IN ['371-16-01582']) => ERROR('Dept Code %1 hanya bisa dipakai di tahun 2018',recSalesHeader."Shortcut Dimension 1 Code");
+- page/Page42.txt:2291 [if_true @2287] ("Posting Date" > 010119D)
+                AND
+                ("Shortcut Dimension 1 Code" IN ['411 => ERROR('Dept Code %1 hanya bisa dipakai di tahun 2018',"Shortcut Dimension 1 Code");
+- page/Page42.txt:2297 [if_true @2293] ("Posting Date" > 010117D)
+                AND
+                (("Shortcut Dimension 1 Code" >= '301 => ERROR('Dept Code kepala 3 sudah tidak boleh digunakan mulai 2 Jan 2017');
+- page/Page42.txt:2333 [if_true @2332] ("Tipe Franco" = "Tipe Franco"::Jabodetabek) OR ("Tipe Franco" = "Tipe Franco"::"Franco Jkt") => ERROR('Maaf, Tipe Franco Jabodetabek dan Franco JKT tidak boleh dipilih');
+- page/Page42.txt:2336 [if_true @2335] ("Ship-to Post Code" = '00000') => ERROR('Ship to Post Code %1 tidak diperbolehkan ',"Ship-to Post Code");
+- page/Page42.txt:2377 [if_true @2360] SalesLine.FINDFIRST => ERROR('Item ' + FORMAT(SalesLine."No.")
+- page/Page42.txt:2383 [if_true @2360] SalesLine.FINDFIRST => ERROR('Item ' + FORMAT(SalesLine."No.")
+- page/Page42.txt:2390 [if_true @2360] SalesLine.FINDFIRST => ERROR('Item ' + FORMAT(SalesLine."No.")
+- page/Page42.txt:2402 [if_true @2399] tblItem.GET(SalesLine."No.") => ERROR('Item ' + FORMAT(SalesLine."No.")
+- page/Page42.txt:2416 [if_true @2410] tblItem.GET(SalesLine."No.") => ERROR('Item ' + FORMAT(SalesLine."No.")
+- page/Page42.txt:2422 [if_true @2410] tblItem.GET(SalesLine."No.") => ERROR('Item ' + FORMAT(SalesLine."No.")
+- page/Page42.txt:2429 [if_true @2426] tblItem."Item Category Code" IN [
+                          '104-91000'
+                         ] => ERROR('Item ' + FORMAT(SalesLine."No.")
+- page/Page42.txt:2441 [if_true @2437] SalesLine."Location Code" IN ['CKGx'] => ERROR('Item ' + FORMAT(SalesLine."No.")
+- page/Page42.txt:2449 [if_true @2446] tblItem.GET(SalesLine."No.") => ERROR('Item ' + FORMAT(SalesLine."No.")
+- page/Page42.txt:2460 [if_true @2446] tblItem.GET(SalesLine."No.") => ERROR('Item ' + FORMAT(SalesLine."No.")
+- page/Page42.txt:2469 [if_true @2466] tblItem."Item Category Code" IN [
+                           '104-91000'
+                          ] => ERROR('Item ' + FORMAT(SalesLine."No.")
+- codeunit/Codeunit80.txt:2849 [if_true @2848] CheckApplFromItemEntry AND (NOT IsServiceItem) => TESTFIELD("Appl.-from Item Entry");
+- codeunit/Codeunit80.txt:2892 [if_true @2890] TempItemChargeAssgntSales.FINDSET => TESTFIELD("Allow Item Charge Assignment");
+- codeunit/Codeunit80.txt:3070 [if_true @3067] NOT SalesShptLine.GET(
+           TempItemChargeAssgntSales."Applies-to Doc. No.",TempItemChargeAssg => ERROR(Text013);
+- codeunit/Codeunit80.txt:3083 [if_true @3079] NOT ItemTrackingMgt.CollectItemEntryRelation(TempItemLedgEntry,
+             DATABASE::"Sales Shipme => ERROR(Text040);
+- codeunit/Codeunit80.txt:3130 [if_true @3127] NOT ReturnRcptLine.GET(
+           TempItemChargeAssgntSales."Applies-to Doc. No.",TempItemChargeAss => ERROR(Text013);
+- codeunit/Codeunit80.txt:3143 [if_true @3139] NOT ItemTrackingMgt.CollectItemEntryRelation(TempItemLedgEntry,
+             DATABASE::"Return Recei => ERROR(Text040);
+- codeunit/Codeunit80.txt:3353 [if_true @3350] (InvPostingBuffer[1].Amount <> 0) OR
+           (InvPostingBuffer[1]."Amount (ACY)" <> 0) => GenPostingSetup.TESTFIELD("Sales Inv. Disc. Account");
+- codeunit/Codeunit80.txt:3379 [if_true @3376] (InvPostingBuffer[1].Amount <> 0) OR
+           (InvPostingBuffer[1]."Amount (ACY)" <> 0) => GenPostingSetup.TESTFIELD("Sales Line Disc. Account");
+- codeunit/Codeunit80.txt:3406 [if_true @3405] SalesLine."Document Type" IN [SalesLine."Document Type"::"Return Order",SalesLine."Document Type"::" => GenPostingSetup.TESTFIELD("Sales Credit Memo Account");
+- codeunit/Codeunit80.txt:3414 [if_false @3405] SalesLine."Document Type" IN [SalesLine."Document Type"::"Return Order",SalesLine."Document Type"::" => GenPostingSetup.TESTFIELD("Sales Account");
+- codeunit/Codeunit80.txt:3465 [if_true @3450] InvPostingBuffer[2].FIND => InvPostingBuffer[2].Quantity :=
+- codeunit/Codeunit80.txt:3770 [if_true @3768] InvoiceRoundingAmount <> 0 => CustPostingGr.TESTFIELD("Invoice Rounding Account");
+- codeunit/Codeunit80.txt:3780 [if_false @3775] UseTempData => VALIDATE(Type,Type::"G/L Account");
+- codeunit/Codeunit80.txt:3782 [if_true @3768] InvoiceRoundingAmount <> 0 => VALIDATE("No.",CustPostingGr."Invoice Rounding Account");
+- codeunit/Codeunit80.txt:3783 [if_true @3768] InvoiceRoundingAmount <> 0 => VALIDATE(Quantity,1);
+- codeunit/Codeunit80.txt:3785 [if_true @3784] "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"] => VALIDATE("Return Qty. to Receive",Quantity)
+- codeunit/Codeunit80.txt:3787 [if_false @3784] "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"] => VALIDATE("Qty. to Ship",Quantity);
+- codeunit/Codeunit80.txt:3789 [if_true @3788] SalesHeader."Prices Including VAT" => VALIDATE("Unit Price",InvoiceRoundingAmount)
+- codeunit/Codeunit80.txt:3791 [if_false @3788] SalesHeader."Prices Including VAT" => VALIDATE(
+- codeunit/Codeunit80.txt:3797 [if_true @3768] InvoiceRoundingAmount <> 0 => VALIDATE("Amount Including VAT",InvoiceRoundingAmount);
+- codeunit/Codeunit80.txt:4059 [if_true @4058] ("Prepayment No. Series" <> '') AND ("Prepayment No." <> '') => TESTFIELD("Document Type","Document Type"::Order);
+- codeunit/Codeunit80.txt:4073 [if_true @4072] ("Prepmt. Cr. Memo No. Series" <> '') AND ("Prepmt. Cr. Memo No." <> '') => TESTFIELD("Document Type","Document Type"::Order);
+- codeunit/Codeunit80.txt:4166 [if_true @4162] BlanketOrderSalesLine.GET(
+             BlanketOrderSalesLine."Document Type"::"Blanket Order",Sales => BlanketOrderSalesLine.TESTFIELD(Type,SalesLine.Type);
+- codeunit/Codeunit80.txt:4167 [if_true @4162] BlanketOrderSalesLine.GET(
+             BlanketOrderSalesLine."Document Type"::"Blanket Order",Sales => BlanketOrderSalesLine.TESTFIELD("No.",SalesLine."No.");
+- codeunit/Codeunit80.txt:4168 [if_true @4162] BlanketOrderSalesLine.GET(
+             BlanketOrderSalesLine."Document Type"::"Blanket Order",Sales => BlanketOrderSalesLine.TESTFIELD("Sell-to Customer No.",SalesLine."Sell-to Customer No.");
+- codeunit/Codeunit80.txt:4319 [if_true @4318] SalesHeader."Shortcut Dimension 1 Code" <> SalesLine2."Shortcut Dimension 1 Code" => ERROR('Check %1 dimension in line no. %2',SalesHeader.FIELDNAME("Shortcut Dimension 1 Code"),SalesLine2."Line No."); //T28.02
+- codeunit/Codeunit80.txt:4328 [if_true @4327] NOT DimMgt.CheckDimIDComb(SalesHeader."Dimension Set ID") => ERROR(
+- codeunit/Codeunit80.txt:4334 [if_true @4333] NOT DimMgt.CheckDimIDComb(SalesLine."Dimension Set ID") => ERROR(
+- codeunit/Codeunit80.txt:4354 [if_true @4353] NOT DimMgt.CheckDimValuePosting(TableIDArr,NumberArr,SalesHeader."Dimension Set ID") => ERROR(
+- codeunit/Codeunit80.txt:4363 [if_true @4362] NOT DimMgt.CheckDimValuePosting(TableIDArr,NumberArr,SalesLine2."Dimension Set ID") => ERROR(
+- codeunit/Codeunit80.txt:4441 [if_true @4438] NOT
+                     SalesShptLine.GET(SalesOrderInvLine2."Shipment No.",SalesOrderInvLine2."Shi => ERROR(Text013);
+- codeunit/Codeunit80.txt:4449 [if_true @4446] NOT
+                     ReturnRcptLine.GET(SalesOrderInvLine2."Return Receipt No.",SalesOrderInvLin => ERROR(Text037);
+- codeunit/Codeunit80.txt:4586 [if_true @4585] SalesLine2."Qty. to Invoice" <> 0 => SalesLine.TESTFIELD("Job No.",'');
+- codeunit/Codeunit80.txt:4587 [if_true @4585] SalesLine2."Qty. to Invoice" <> 0 => SalesLine2.TESTFIELD("Job Contract Entry No.",0);
+- codeunit/Codeunit80.txt:4594 [if_true @4588] (SalesLine2."Qty. to Ship" + SalesLine2."Return Qty. to Receive" <> 0) AND
+             ((SalesHeade => SalesLine2.TESTFIELD("Line Amount");
+- codeunit/Codeunit80.txt:4614 [if_true @4611] ABS(SalesLine2."Qty. to Assign" + SalesLine2."Qty. Assigned") >
+             ABS(SalesLine2."Qty. to => ERROR(Text032,
+- codeunit/Codeunit80.txt:4634 [if_true @4633] SalesLine3.Quantity = SalesLine3."Quantity Invoiced" => ERROR(Text034,SalesLine3.TABLECAPTION,
+- codeunit/Codeunit80.txt:4648 [if_true @4645] (SalesLine2."Qty. to Assign" + SalesLine2."Qty. Assigned") <
+             (SalesLine2."Qty. to Invoi => ERROR(Text052,SalesLine2."No.");
+- codeunit/Codeunit80.txt:4670 [if_true @4669] QtyNeeded > 0 => ERROR(Text053,SalesLine2."No.");
+- codeunit/Codeunit80.txt:4699 [if_true @4698] InvoiceEverything AND AssignError => ERROR(Text033);
+- codeunit/Codeunit80.txt:4849 [if_true @4848] Location."Directed Put-away and Pick" => Location.TESTFIELD("Adjustment Bin Code");
+- codeunit/Codeunit80.txt:4852 [if_true @4851] ShowError => ERROR(
+- codeunit/Codeunit80.txt:5057 [if_true @5056] TrackingQtyToHandle <> SalesLineQtyToHandle => ERROR(STRSUBSTNO(Text046,ErrorFieldCaption));
+- codeunit/Codeunit80.txt:5282 [if_true @5281] TempTrackingSpecification2."Quantity (Base)" / QtyToBeShippedBase < 0 => ERROR(Text043);
+- codeunit/Codeunit80.txt:5331 [if_true @5330] -TempTrackingSpecification2."Quantity (Base)" / QtyToBeShippedBase < 0 => ERROR(Text043);
+- codeunit/Codeunit80.txt:5340 [if_true @5339] RemainingQuantity <> 0 => ERROR(Text044);
+- codeunit/Codeunit80.txt:5431 [if_true @5425] FIND('-') => VALIDATE("Qty. to Invoice","Qty. Shipped Not Invoiced");
+- codeunit/Codeunit80.txt:5467 [if_true @5463] ("Gen. Bus. Posting Group" <> GenPostingSetup."Gen. Bus. Posting Group") OR
+                 ("Gen.  => GenPostingSetup.TESTFIELD("Sales Prepayments Account");
+- codeunit/Codeunit80.txt:5481 [if_true @5476] TempLineFound => TempPrepmtSalesLine.VALIDATE(
+- codeunit/Codeunit80.txt:5483 [if_true @5476] TempLineFound => TempPrepmtSalesLine.VALIDATE("VAT Difference",VATDifference - "Prepmt VAT Diff. to Deduct");
+- codeunit/Codeunit80.txt:5495 [if_true @5494] CompleteFunctionality => TempPrepmtSalesLine.VALIDATE(Type,TempPrepmtSalesLine.Type::"G/L Account")
+- codeunit/Codeunit80.txt:5498 [if_false @5476] TempLineFound => TempPrepmtSalesLine.VALIDATE("No.",GenPostingSetup."Sales Prepayments Account");
+- codeunit/Codeunit80.txt:5500 [if_false @5476] TempLineFound => TempPrepmtSalesLine.VALIDATE(Quantity,-1);
+- codeunit/Codeunit80.txt:5504 [if_false @5476] TempLineFound => TempPrepmtSalesLine.VALIDATE("Unit Price","Prepmt Amt to Deduct");
+- codeunit/Codeunit80.txt:5505 [if_false @5476] TempLineFound => TempPrepmtSalesLine.VALIDATE("VAT Difference",-"Prepmt VAT Diff. to Deduct");
+- codeunit/Codeunit80.txt:5872 [if_true @5869] (SalesHeader."Document Type" <> SalesHeader."Document Type"::Invoice) AND
+         (SalesHeader."Doc => SalesLine.TESTFIELD("Job Contract Entry No.",0);
+- codeunit/Codeunit80.txt:5923 [if_true @5922] Vend.FINDFIRST => TempICGenJnlLine.VALIDATE("Bal. Gen. Bus. Posting Group",Vend."Gen. Bus. Posting Group");
+- codeunit/Codeunit80.txt:5924 [if_true @5922] Vend.FINDFIRST => TempICGenJnlLine.VALIDATE("Bal. VAT Bus. Posting Group",Vend."VAT Bus. Posting Group");
+- codeunit/Codeunit80.txt:6031 [if_true @6030] TempTotalSalesLine."Prepmt Amt to Deduct" > MaxAmtToDeduct => ERROR(STRSUBSTNO(Text050,SalesLine2.FIELDCAPTION("Prepmt Amt to Deduct"),MaxAmtToDeduct));
+- codeunit/Codeunit80.txt:6036 [if_true @6033] (TempTotalSalesLine."Qty. to Invoice" = SalesLine2.Quantity - SalesLine2."Quantity Invoiced") AND
+   => ERROR(STRSUBSTNO(Text051,SalesLine2.FIELDCAPTION("Prepmt Amt to Deduct"),MaxAmtToDeduct));
+- codeunit/Codeunit80.txt:6082 [if_true @6080] NOT SalesLine.ISEMPTY => COMMIT;
+- codeunit/Codeunit80.txt:6702 [if_true @6694] SalesLine.AsmToOrderExists(AsmHeader) => AsmHeader.TESTFIELD("Remaining Quantity (Base)",0);
+- codeunit/Codeunit80.txt:6907 [if_true @6903] NOT CONFIRM(
+               Text062Qst,FALSE,FIELDCAPTION("No."),Item."No.",FIELDCAPTION("Location C => ERROR('');
+- codeunit/Codeunit80.txt:7775 [if_true @7774] (sls_header."Shortcut Dimension 1 Code" = '') => ERROR('Dept. Code masih kosong');
+- codeunit/Codeunit80.txt:7788 [if_true @7787] recSalesHeader.COUNT > 0 => ERROR('Dept Code kepala 4 baru digunakan mulai 2 Jan 2017');
+- codeunit/Codeunit80.txt:7797 [if_true @7796] recSalesHeader.COUNT > 0 => ERROR('Dept Code kepala 3 sudah tidak boleh digunakan mulai 2 Jan 2017');
+- codeunit/Codeunit90.txt:2381 [if_true @2380] CheckApplToItemEntry AND (NOT IsServiceItem) => TESTFIELD("Appl.-to Item Entry");
+- codeunit/Codeunit90.txt:2457 [if_true @2455] TempItemChargeAssgntPurch.FIND('-') => TESTFIELD("Allow Item Charge Assignment");
+- codeunit/Codeunit90.txt:2632 [if_true @2629] NOT PurchRcptLine.GET(
+           TempItemChargeAssgntPurch."Applies-to Doc. No.",TempItemChargeAssg => ERROR(Text014);
+- codeunit/Codeunit90.txt:2669 [if_false @2648] TempItemLedgEntry.FINDSET => ERROR(Text042)
+- codeunit/Codeunit90.txt:2734 [if_false @2713] TempItemLedgEntry.FINDSET => ERROR(Text042)
+- codeunit/Codeunit90.txt:2872 [if_false @2851] TempItemLedgEntry.FINDSET => ERROR(Text042);
+- codeunit/Codeunit90.txt:2893 [if_true @2890] NOT SalesShptLine.GET(
+           TempItemChargeAssgntPurch."Applies-to Doc. No.",TempItemChargeAssg => ERROR(Text042);
+- codeunit/Codeunit90.txt:2931 [if_false @2910] TempItemLedgEntry.FINDSET => ERROR(Text042)
+- codeunit/Codeunit90.txt:2956 [if_true @2953] NOT ReturnRcptLine.GET(
+           TempItemChargeAssgntPurch."Applies-to Doc. No.",TempItemChargeAss => ERROR(Text042);
+- codeunit/Codeunit90.txt:2993 [if_false @2972] TempItemLedgEntry.FINDSET => ERROR(Text042)
+- codeunit/Codeunit90.txt:3187 [if_true @3184] (InvPostingBuffer[1].Amount <> 0) OR
+           (InvPostingBuffer[1]."Amount (ACY)" <> 0) => GenPostingSetup.TESTFIELD("Purch. Inv. Disc. Account");
+- codeunit/Codeunit90.txt:3190 [if_true @3189] DeprBook."Subtract Disc. in Purch. Inv." => GenPostingSetup.TESTFIELD("Purch. FA Disc. Account");
+- codeunit/Codeunit90.txt:3261 [if_true @3258] (InvPostingBuffer[1].Amount <> 0) OR
+           (InvPostingBuffer[1]."Amount (ACY)" <> 0) => GenPostingSetup.TESTFIELD("Purch. Line Disc. Account");
+- codeunit/Codeunit90.txt:3264 [if_true @3263] DeprBook."Subtract Disc. in Purch. Inv." => GenPostingSetup.TESTFIELD("Purch. FA Disc. Account");
+- codeunit/Codeunit90.txt:3336 [if_true @3334] PurchLine."Document Type" IN [PurchLine."Document Type"::"Return Order",PurchLine."Document Type"::" => GenPostingSetup.TESTFIELD("Purch. Credit Memo Account");
+- codeunit/Codeunit90.txt:3344 [if_false @3334] PurchLine."Document Type" IN [PurchLine."Document Type"::"Return Order",PurchLine."Document Type"::" => GenPostingSetup.TESTFIELD("Purch. Account");
+- codeunit/Codeunit90.txt:3389 [if_true @3373] InvPostingBuffer[2].FIND => InvPostingBuffer[2].Quantity :=
+- codeunit/Codeunit90.txt:3693 [if_true @3691] InvoiceRoundingAmount <> 0 => VendPostingGr.TESTFIELD("Invoice Rounding Account");
+- codeunit/Codeunit90.txt:3703 [if_false @3698] UseTempData => VALIDATE(Type,Type::"G/L Account");
+- codeunit/Codeunit90.txt:3705 [if_true @3691] InvoiceRoundingAmount <> 0 => VALIDATE("No.",VendPostingGr."Invoice Rounding Account");
+- codeunit/Codeunit90.txt:3706 [if_true @3691] InvoiceRoundingAmount <> 0 => VALIDATE(Quantity,1);
+- codeunit/Codeunit90.txt:3708 [if_true @3707] "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"] => VALIDATE("Return Qty. to Ship",Quantity)
+- codeunit/Codeunit90.txt:3710 [if_false @3707] "Document Type" IN ["Document Type"::"Return Order","Document Type"::"Credit Memo"] => VALIDATE("Qty. to Receive",Quantity);
+- codeunit/Codeunit90.txt:3712 [if_true @3711] PurchHeader."Prices Including VAT" => VALIDATE("Direct Unit Cost",InvoiceRoundingAmount)
+- codeunit/Codeunit90.txt:3714 [if_false @3711] PurchHeader."Prices Including VAT" => VALIDATE(
+- codeunit/Codeunit90.txt:3720 [if_true @3691] InvoiceRoundingAmount <> 0 => VALIDATE("Amount Including VAT",InvoiceRoundingAmount);
+- codeunit/Codeunit90.txt:3926 [if_true @3925] ("Prepayment No. Series" <> '') AND ("Prepayment No." <> '') => TESTFIELD("Document Type","Document Type"::Order);
+- codeunit/Codeunit90.txt:3940 [if_true @3939] ("Prepmt. Cr. Memo No. Series" <> '') AND ("Prepmt. Cr. Memo No." <> '') => TESTFIELD("Document Type","Document Type"::Order);
+- codeunit/Codeunit90.txt:3988 [if_true @3987] PurchCrMemoHeader."No." <> '' => PurchCrMemoHeader.INSERT(TRUE);
+- codeunit/Codeunit90.txt:4032 [if_true @4028] BlanketOrderPurchLine.GET(
+             BlanketOrderPurchLine."Document Type"::"Blanket Order",Purch => BlanketOrderPurchLine.TESTFIELD(Type,PurchLine.Type);
+- codeunit/Codeunit90.txt:4033 [if_true @4028] BlanketOrderPurchLine.GET(
+             BlanketOrderPurchLine."Document Type"::"Blanket Order",Purch => BlanketOrderPurchLine.TESTFIELD("No.",PurchLine."No.");
+- codeunit/Codeunit90.txt:4034 [if_true @4028] BlanketOrderPurchLine.GET(
+             BlanketOrderPurchLine."Document Type"::"Blanket Order",Purch => BlanketOrderPurchLine.TESTFIELD("Buy-from Vendor No.",PurchLine."Buy-from Vendor No.");
+- codeunit/Codeunit90.txt:4217 [if_true @4216] NOT DimMgt.CheckDimIDComb(PurchHeader."Dimension Set ID") => ERROR(
+- codeunit/Codeunit90.txt:4223 [if_true @4222] NOT DimMgt.CheckDimIDComb(PurchLine."Dimension Set ID") => ERROR(
+- codeunit/Codeunit90.txt:4243 [if_true @4242] NOT DimMgt.CheckDimValuePosting(TableIDArr,NumberArr,PurchHeader."Dimension Set ID") => ERROR(
+- codeunit/Codeunit90.txt:4254 [if_true @4253] NOT DimMgt.CheckDimValuePosting(TableIDArr,NumberArr,PurchLine2."Dimension Set ID") => ERROR(
+- codeunit/Codeunit90.txt:4332 [if_true @4329] NOT
+                     PurchRcptLine.GET(PurchOrderInvLine2."Receipt No.",PurchOrderInvLine2."Rece => ERROR(Text014);
+- codeunit/Codeunit90.txt:4340 [if_true @4337] NOT
+                     ReturnShptLine.GET(PurchOrderInvLine2."Return Shipment No.",PurchOrderInvLi => ERROR(Text040);
+- codeunit/Codeunit90.txt:4477 [if_true @4476] PurchLine2."Qty. to Invoice" <> 0 => PurchLine2.TESTFIELD("Job No.",'');
+- codeunit/Codeunit90.txt:4485 [if_true @4478] PurchHeader.Invoice AND
+             (PurchLine2."Qty. to Receive" + PurchLine2."Return Qty. to Ship => PurchLine2.TESTFIELD("Line Amount");
+- codeunit/Codeunit90.txt:4505 [if_true @4502] ABS(PurchLine2."Qty. to Assign" + PurchLine2."Qty. Assigned") >
+             ABS(PurchLine2."Qty. to => ERROR(Text036,
+- codeunit/Codeunit90.txt:4525 [if_true @4524] PurchLine3.Quantity = PurchLine3."Quantity Invoiced" => ERROR(Text038,PurchLine3.TABLECAPTION,
+- codeunit/Codeunit90.txt:4541 [if_true @4538] (PurchLine2."Qty. to Assign" + PurchLine2."Qty. Assigned") <
+             (PurchLine2."Qty. to Invoi => ERROR(Text059,PurchLine2."No.");
+- codeunit/Codeunit90.txt:4563 [if_true @4562] QtyNeeded > 0 => ERROR(Text060,PurchLine2."No.");
+- codeunit/Codeunit90.txt:4592 [if_true @4591] InvoiceEverything AND AssignError => ERROR(Text037);
+- codeunit/Codeunit90.txt:4737 [if_true @4736] Location."Directed Put-away and Pick" => Location.TESTFIELD("Adjustment Bin Code");
+- codeunit/Codeunit90.txt:4740 [if_true @4739] ShowError => ERROR(
+- codeunit/Codeunit90.txt:4946 [if_true @4945] TrackingQtyToHandle <> PurchLineQtyToHandle => ERROR(STRSUBSTNO(Text046,ErrorFieldCaption));
+- codeunit/Codeunit90.txt:5177 [if_true @5176] TempTrackingSpecification."Quantity (Base)" / QtyToBeShippedBase < 0 => ERROR(Text043);
+- codeunit/Codeunit90.txt:5186 [if_true @5185] RemainingQuantity <> 0 => ERROR(Text044);
+- codeunit/Codeunit90.txt:5267 [if_true @5261] FIND('-') => VALIDATE("Qty. to Invoice","Qty. Rcd. Not Invoiced");
+- codeunit/Codeunit90.txt:5307 [if_true @5303] ("Gen. Bus. Posting Group" <> GenPostingSetup."Gen. Bus. Posting Group") OR
+                 ("Gen.  => GenPostingSetup.TESTFIELD("Purch. Prepayments Account");
+- codeunit/Codeunit90.txt:5322 [if_true @5317] TempLineFound => TempPrepmtPurchLine.VALIDATE(
+- codeunit/Codeunit90.txt:5324 [if_true @5317] TempLineFound => TempPrepmtPurchLine.VALIDATE("VAT Difference",VATDifference - "Prepmt VAT Diff. to Deduct");
+- codeunit/Codeunit90.txt:5336 [if_true @5335] CompleteFunctionality => TempPrepmtPurchLine.VALIDATE(Type,TempPrepmtPurchLine.Type::"G/L Account")
+- codeunit/Codeunit90.txt:5339 [if_false @5317] TempLineFound => TempPrepmtPurchLine.VALIDATE("No.",GenPostingSetup."Purch. Prepayments Account");
+- codeunit/Codeunit90.txt:5340 [if_false @5317] TempLineFound => TempPrepmtPurchLine.VALIDATE(Quantity,-1);
+- codeunit/Codeunit90.txt:5344 [if_false @5317] TempLineFound => TempPrepmtPurchLine.VALIDATE("Direct Unit Cost","Prepmt Amt to Deduct");
+- codeunit/Codeunit90.txt:5345 [if_false @5317] TempLineFound => TempPrepmtPurchLine.VALIDATE("VAT Difference",-"Prepmt VAT Diff. to Deduct");
+- codeunit/Codeunit90.txt:5747 [if_true @5746] Cust.FINDFIRST => TempICGenJnlLine.VALIDATE("Bal. Gen. Bus. Posting Group",Cust."Gen. Bus. Posting Group");
+- codeunit/Codeunit90.txt:5748 [if_true @5746] Cust.FINDFIRST => TempICGenJnlLine.VALIDATE("Bal. VAT Bus. Posting Group",Cust."VAT Bus. Posting Group");
+- codeunit/Codeunit90.txt:5856 [if_true @5855] TempTotalPurchLine."Prepmt Amt to Deduct" > MaxAmtToDeduct => ERROR(STRSUBSTNO(Text050,PurchLine2.FIELDCAPTION("Prepmt Amt to Deduct"),MaxAmtToDeduct));
+- codeunit/Codeunit90.txt:5861 [if_true @5858] (TempTotalPurchLine."Qty. to Invoice" = PurchLine2.Quantity - PurchLine2."Quantity Invoiced") AND
+   => ERROR(STRSUBSTNO(Text051,PurchLine2.FIELDCAPTION("Prepmt Amt to Deduct"),MaxAmtToDeduct));
+- codeunit/Codeunit90.txt:5907 [if_true @5905] NOT PurchLine.ISEMPTY => COMMIT;
+- codeunit/Codeunit90.txt:5952 [if_true @5937] ReservationEntry3.FIND('-') => ReservationEntry2.Quantity := ReservationEntry2.Quantity * -1;
+- codeunit/Codeunit90.txt:6061 [if_true @6059] PostJobConsumptionBeforePurch OR (JobNo <> '') => Quantity := -Quantity;
+- codeunit/Codeunit90.txt:6234 [if_true @6230] NOT CONFIRM(
+               Text061Qst,FALSE,FIELDCAPTION("No."),Item."No.",FIELDCAPTION("Location C => ERROR('');
+- codeunit/Codeunit60.txt:58 [if_true @56] SalesLine2.FINDSET(TRUE,FALSE) => SalesLine2.VALIDATE("Unit Price",0);
+- codeunit/Codeunit60.txt:89 [if_true @88] CustInvDisc."Service Charge" <> 0 => CustPostingGr.TESTFIELD("Service Charge Acc.");
+- codeunit/Codeunit60.txt:100 [if_true @99] SalesHeader."Prices Including VAT" => SalesLine2.VALIDATE(
+- codeunit/Codeunit60.txt:106 [if_false @99] SalesHeader."Prices Including VAT" => SalesLine2.VALIDATE("Unit Price",CustInvDisc."Service Charge");
+- codeunit/Codeunit60.txt:119 [if_false @96] NOT TempServiceChargeLine.ISEMPTY => SalesLine2.VALIDATE("No.",CustPostingGr."Service Charge Acc.");
+- codeunit/Codeunit60.txt:121 [if_false @96] NOT TempServiceChargeLine.ISEMPTY => SalesLine2.VALIDATE(Quantity,1);
+- codeunit/Codeunit60.txt:125 [if_true @122] SalesLine2."Document Type" IN
+               [SalesLine2."Document Type"::"Return Order",SalesLine2. => SalesLine2.VALIDATE("Return Qty. to Receive",SalesLine2.Quantity)
+- codeunit/Codeunit60.txt:127 [if_false @122] SalesLine2."Document Type" IN
+               [SalesLine2."Document Type"::"Return Order",SalesLine2. => SalesLine2.VALIDATE("Qty. to Ship",SalesLine2.Quantity);
+- codeunit/Codeunit60.txt:129 [if_true @128] SalesHeader."Prices Including VAT" => SalesLine2.VALIDATE(
+- codeunit/Codeunit60.txt:135 [if_false @128] SalesHeader."Prices Including VAT" => SalesLine2.VALIDATE("Unit Price",CustInvDisc."Service Charge");
+- codeunit/Codeunit70.txt:60 [if_true @58] PurchLine2.FINDSET(TRUE,FALSE) => PurchLine2.VALIDATE("Direct Unit Cost",0);
+- codeunit/Codeunit70.txt:91 [if_true @90] VendInvDisc."Service Charge" <> 0 => VendPostingGr.TESTFIELD("Service Charge Acc.");
+- codeunit/Codeunit70.txt:102 [if_true @101] PurchHeader."Prices Including VAT" => PurchLine2.VALIDATE(
+- codeunit/Codeunit70.txt:108 [if_false @101] PurchHeader."Prices Including VAT" => PurchLine2.VALIDATE("Direct Unit Cost",VendInvDisc."Service Charge");
+- codeunit/Codeunit70.txt:120 [if_false @98] NOT TempServiceChargeLine.ISEMPTY => PurchLine2.VALIDATE("No.",VendPostingGr."Service Charge Acc.");
+- codeunit/Codeunit70.txt:122 [if_false @98] NOT TempServiceChargeLine.ISEMPTY => PurchLine2.VALIDATE(Quantity,1);
+- codeunit/Codeunit70.txt:126 [if_true @123] PurchLine2."Document Type" IN
+               [PurchLine2."Document Type"::"Return Order",PurchLine2. => PurchLine2.VALIDATE("Return Qty. to Ship",PurchLine2.Quantity)
+- codeunit/Codeunit70.txt:128 [if_false @123] PurchLine2."Document Type" IN
+               [PurchLine2."Document Type"::"Return Order",PurchLine2. => PurchLine2.VALIDATE("Qty. to Receive",PurchLine2.Quantity);
+- codeunit/Codeunit70.txt:130 [if_true @129] PurchHeader."Prices Including VAT" => PurchLine2.VALIDATE(
+- codeunit/Codeunit70.txt:136 [if_false @129] PurchHeader."Prices Including VAT" => PurchLine2.VALIDATE("Direct Unit Cost",VendInvDisc."Service Charge");
+- codeunit/Codeunit7301.txt:100 [if_true @99] Location."Directed Put-away and Pick" => WhseEntry.Quantity := "Qty. (Absolute)" * Sign;
+- codeunit/Codeunit7301.txt:104 [if_false @99] Location."Directed Put-away and Pick" => WhseEntry.Quantity := "Qty. (Absolute, Base)" * Sign;
+- codeunit/Codeunit7301.txt:265 [if_true @264] WMSMgt.SerialNoOnInventory("Location Code","Item No.","Variant Code","Serial No.") => ERROR(Text001,"Serial No.");
+- codeunit/Codeunit7301.txt:270 [if_true @267] ItemTrackingCode."Man. Expir. Date Entry Reqd." AND ("Entry Type" = "Entry Type"::"Positive Adjmt.") => TESTFIELD("Expiration Date");
+- codeunit/Codeunit7301.txt:273 [if_true @272] (ExistingExpDate <> 0D) AND ("Expiration Date" <> ExistingExpDate) => TESTFIELD("Expiration Date",ExistingExpDate)
+
 ## Procedure-local source order (not runtime execution order)
 ### Page 42 / Post
 Source: page/Page42.txt

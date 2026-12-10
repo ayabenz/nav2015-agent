@@ -2366,6 +2366,87 @@ Source: page/Page50062.txt
 - Page 50062 / GetPermissionApprove: IF=1, CASE=0, diagnostics=[]
 - Page 50062 / GetPermissionSkipApprove: IF=1, CASE=0, diagnostics=[]
 
+## Branch-associated source effects (static containment, not executed paths)
+- codeunit/Codeunit50100.txt:281 [if_true @280] (LLocation.GET("From Location"))AND(LLocation.Ownership) => TESTFIELD("From Location Ownership");
+- codeunit/Codeunit50100.txt:284 [if_true @283] (LLocation.GET("To Location"))AND(LLocation.Ownership) => TESTFIELD("To Location Ownership");
+- codeunit/Codeunit50100.txt:291 [if_true @290] (LLocation.GET("From Location"))AND(LLocation.Ownership) => TESTFIELD("From Location Ownership");
+- codeunit/Codeunit50100.txt:294 [if_true @293] (LLocation.GET("To Location"))AND(LLocation.Ownership) => TESTFIELD("To Location Ownership");
+- codeunit/Codeunit50100.txt:301 [if_true @300] "Loan Type"="Loan Type"::Customer => TESTFIELD("Loan-to Customer No.")
+- codeunit/Codeunit50100.txt:763 [if_true @752] UserSetup.FINDFIRST => ERROR('User ID P2B not defined for Global Level ' + GlobalLevel[LVi_Counter]);
+- codeunit/Codeunit50100.txt:766 [if_false @752] UserSetup.FINDFIRST => ERROR('User ID P2B not defined for Responsibility Center ' + PRespCenter);
+- codeunit/Codeunit50100.txt:1014 [if_false @1008] WorkflowP2BLine.FINDFIRST => ERROR('Cannot find P2B Workflow Setup Line.');
+- codeunit/Codeunit50100.txt:1044 [if_true @1042] ("Current Step" = '') OR ("Current Step" = 'FINISH') => Status := Status::Approve;
+- codeunit/Codeunit50100.txt:1098 [if_false @998] WorkflowP2B.FINDFIRST => ERROR('Workflow P2B does not exist');
+- codeunit/Codeunit50100.txt:1182 [if_true @1181] CurrentStep = '' => ERROR('The Current Step cannot be blank');
+- codeunit/Codeunit50100.txt:1197 [if_false @1193] Rec_P2BWorkflowLine.FINDFIRST => ERROR('The Current Step is the first step, there is no prior step');
+- codeunit/Codeunit50100.txt:1345 [if_true @1344] LP2BLine.FINDSET => LP2BLine.MODIFYALL(Status,Opt_Status);
+- codeunit/Codeunit50100.txt:1867 [if_false @1864] PResult = 'EMAIL' => ERROR('Tidak ada user approval dalam list informasi document P2B');
+- codeunit/Codeunit50100.txt:2141 [if_false @2138] PResult = 'EMAIL' => ERROR('Tidak ada user approval dalam list informasi document P2B');
+- codeunit/Codeunit50100.txt:2571 [if_false @2568] Rec_UserSetup."P2B User Email" <> '' => ERROR(Text50000,PUserID);
+- codeunit/Codeunit50100.txt:2573 [if_false @2567] Rec_UserSetup.GET(PUserID) => ERROR(Text50001,PUserID);
+- codeunit/Codeunit50100.txt:2757 [if_true @2756] LVi_CountUserLevel > 3 => ERROR('Maximum Level in Step is 3');
+- codeunit/Codeunit50100.txt:2800 [if_true @2799] LVb_Found = FALSE => ERROR('User Level in STEP ' + LVs_UserLevel + ' is not defined');       //T24.07
+- codeunit/Codeunit50100.txt:2858 [if_true @2827] UserSetup.COUNT > 1 => ERROR('Transaction Aborted ... ');
+- codeunit/Codeunit50100.txt:2893 [if_false @2827] UserSetup.COUNT > 1 => ERROR('User does not exist.');
+- codeunit/Codeunit50100.txt:2896 [if_false @2808] UserSetup.FINDFIRST => ERROR('User Level : ' + LVs_UserLevel + ' not defined ');
+- codeunit/Codeunit50100.txt:3063 [if_false @3060] Rec_UserSetup."P2B User Email" <> '' => ERROR(Text50000,PUserID);
+- codeunit/Codeunit50100.txt:3071 [if_false @3068] Rec_Salesperson."E-Mail" <> '' => ERROR(Text50002,PUserID);
+- codeunit/Codeunit50100.txt:3073 [if_false @3067] Rec_Salesperson.FINDFIRST => ERROR(Text50001,PUserID);
+- codeunit/Codeunit50100.txt:3313 [if_true @3309] NOT ExistCurrentApproval(USERID,"LP2B Header"."Current Approval"+"LP2B Header"."Current Approval2"+" => ERROR('This document has been approved by other person..');
+- codeunit/Codeunit50100.txt:3342 [if_true @3341] "Flag Consumables/Inventaris" = "Flag Consumables/Inventaris"::"Consumables-Inventaris" => TESTFIELD("Consumables/Inventaris");
+- codeunit/Codeunit50100.txt:3355 [if_true @3354] Rec."Flag Fisik" = Rec."Flag System" => ERROR('Pilih salah satu, Proses sistem atau Fisik..');
+- codeunit/Codeunit50100.txt:3383 [if_true @3381] NOT ExistCurrentApproval(USERID,"Current Approval"+"Current Approval2"+"Current Approval3"+"Current  => ERROR('This document has been approved by other person..');
+- codeunit/Codeunit50100.txt:3438 [if_true @3437] LocationCode <> LP2BLine."Location Code" => ERROR('Only 1 WMS location allowed..')
+- codeunit/Codeunit50100.txt:3441 [if_true @3441] WMS AND NonWMS => IF WMS AND NonWMS THEN ERROR('Only 1 Type of Location Allowed..');
+- codeunit/Codeunit50100.txt:3444 [if_false @3431] LLocation.FINDFIRST => ERROR('Location Code %1 Line %2 is not Valid',LP2BLine."Location Code",LP2BLine."Line No.");
+- codeunit/Codeunit50100.txt:3697 [if_true @3695] NOT ExistCurrentApproval(USERID,"Current Approval"+"Current Approval2"+"Current Approval3"+"Current  => ERROR('This document has been approved by other person..');
+- codeunit/Codeunit50100.txt:3702 [if_true @3701] "Loan Type"="Loan Type"::Customer => TESTFIELD("Loan-to Customer No.")
+- codeunit/Codeunit50100.txt:3704 [if_true @3703] "Loan Type"="Loan Type"::Department => TESTFIELD(Rec."Purchaser Code");
+- codeunit/Codeunit50100.txt:3769 [if_true @3763] LP2BLine.FINDSET => ERROR('Quantity Item No : ' + LP2BLine."Item No." + ' must be more than 0 ...');
+- codeunit/Codeunit50100.txt:3772 [if_true @3763] LP2BLine.FINDSET => ERROR('Location Item No : ' + LP2BLine."Item No." + ' must be fill ...');
+- codeunit/Codeunit50100.txt:3776 [if_true @3763] LP2BLine.FINDSET => LP2BLine.TESTFIELD(Owner);
+- codeunit/Codeunit50100.txt:3817 [if_true @3816] "From Location Ownership" <> '' => LTrfHeader.VALIDATE("From Location Ownership","From Location Ownership");
+- codeunit/Codeunit50100.txt:3869 [if_true @3868] LP2BLine.Owner <> '' => LTrfLine.VALIDATE(Owner,LP2BLine.Owner)
+- codeunit/Codeunit50100.txt:3871 [if_true @3870] LTrfHeader."From Location Ownership" <> '' => LTrfLine.VALIDATE(Owner,LTrfHeader."From Location Ownership");
+- codeunit/Codeunit50100.txt:3949 [if_true @3948] LP2BLine.Status = LP2BLine.Status::Close => ERROR('%1 belum terposting..',LOldItemJnlLine."Document No.")
+- codeunit/Codeunit50100.txt:3951 [if_true @3950] LP2BLine.Status=LP2BLine.Status::Release => ERROR('%1 gagal Posting, Item Journal No. %2 harap dihapus terlebih dahulu..',
+- codeunit/Codeunit50100.txt:3954 [if_false @3950] LP2BLine.Status=LP2BLine.Status::Release => ERROR('Hubungi MIS untuk pengecekan Error 1...');
+- codeunit/Codeunit50100.txt:3987 [if_true @3987] LP2BLine.Owner<>'' => IF LP2BLine.Owner<>'' THEN LItemJnlLine.VALIDATE(Owner, LP2BLine.Owner);
+- codeunit/Codeunit50100.txt:4093 [if_false @4085] LLocation.FINDFIRST => ERROR('Location Code %1 not Found...',LocationCode);
+- codeunit/Codeunit50100.txt:4128 [if_true @4127] LP2BLine.Status=LP2BLine.Status::Close => ERROR('%1 belum terposting..',LOldOwnTransfer."Document No.")
+- codeunit/Codeunit50100.txt:4130 [if_true @4129] LP2BLine.Status=LP2BLine.Status::Release => ERROR('%1 gagal Posting, Item Journal No. %2 harap dihapus terlebih dahulu..',
+- codeunit/Codeunit50100.txt:4133 [if_false @4129] LP2BLine.Status=LP2BLine.Status::Release => ERROR('Hubungi MIS untuk pengecekan Error 2...');
+- codeunit/Codeunit50100.txt:4320 [if_true @4319] LP2BLine.Owner <> '' => LTrfLine.VALIDATE(Owner,LP2BLine.Owner);
+- codeunit/Codeunit50100.txt:4402 [if_true @4401] "Loan-to Customer No."<> '' => LTrfHeader.VALIDATE("Loan-to Customer No.","Loan-to Customer No.");
+- codeunit/Codeunit50100.txt:4405 [if_true @4404] "Area Code"<>'' => LTrfHeader.VALIDATE("Shortcut Dimension 2 Code","Area Code");
+- codeunit/Codeunit50100.txt:4408 [if_true @4407] "Purchaser Code"<>'' => LTrfHeader.VALIDATE("Purchaser Code","Purchaser Code");
+- codeunit/Codeunit50100.txt:4412 [if_true @4411] "Ship-to Code" <> '' => LTrfHeader.VALIDATE("Ship-to Code","Ship-to Code");
+- codeunit/Codeunit50100.txt:4460 [if_true @4459] LP2BLine.Owner <> '' => LTrfLine.VALIDATE(Owner,LP2BLine.Owner);
+- codeunit/Codeunit50100.txt:4597 [if_true @4595] xJumlah = FormCommentSheet.GETRECORDCOUNT => ERROR('Comment Line perlu ditambahkan sebelum Cancel... ');
+- codeunit/Codeunit50100.txt:4604 [if_false @4594] FormCommentSheet.RUNMODAL = ACTION::OK => ERROR('Cancel dibatalkan..');
+- codeunit/Codeunit50100.txt:4965 [if_true @4964] (p2bh."Department Code" = '') => ERROR('Dept. Code masih kosong');
+- codeunit/Codeunit50100.txt:4975 [if_true @4974] p2b_header.COUNT > 0 => ERROR('Dept Code kepala 3 sudah tidak boleh digunakan mulai 2 Jan 2017');
+- codeunit/Codeunit50051.txt:95 [if_true @94] (Rec_OJB."No. Series" <> '') => TESTFIELD("Document No.", CU_NSM.GetNextNo(Rec_OJB."No. Series",0D,FALSE));
+- codeunit/Codeunit50051.txt:107 [if_true @98] "Transfer-from Owner" <> '' => Rec_OLE.Quantity := -"Quantity (Base)";
+- codeunit/Codeunit50051.txt:126 [if_false @98] "Transfer-from Owner" <> '' => Rec_OLE.Quantity := "Quantity (Base)";
+- codeunit/Codeunit50051.txt:168 [if_true @167] Rec_Location.Ownership => Rec_Location.TESTFIELD(Ownership,TRUE);
+- codeunit/Codeunit50051.txt:176 [if_true @175] ("Transfer-from Owner" <> '') AND ("Transfer-to Owner" <> '') => ERROR('Transfer-from Owner dan Transfer-to Owner hanya boleh diisi salah satu.');
+- codeunit/Codeunit50051.txt:184 [if_true @183] Rec_OLE.FINDFIRST => ERROR('Ownership Ledger Entry dengan No. P2B %1 sudah pernah diposting.', "P2B Document No.");
+- codeunit/Codeunit50051.txt:216 [if_true @215] Dec_QtyFrom <> Dec_QtyTo => ERROR('Quantity must be Balance for Item %1 Doc No. %2 Posting Date %3',Rec_OwnershipTrans."Item No.",
+- codeunit/Codeunit50051.txt:231 [if_true @230] pLocationCode = '' => ERROR('Location Code cannot be blank');
+- codeunit/Codeunit50051.txt:379 [if_true @375] IsLocOwnership
+        AND (pOwner = '' )
+        AND NOT SkipBlankOwner => ERROR('Owner cannot be blank');
+- codeunit/Codeunit50051.txt:491 [if_false @488] tIUoM.FINDFIRST => ERROR('Unit of Measure Code invalid ...');
+- codeunit/Codeunit50051.txt:500 [if_false @497] tIUoM.FINDFIRST => ERROR('Unit of Measure Code invalid ...');
+- codeunit/Codeunit50051.txt:613 [if_true @612] NOT (tLoc[1].Ownership OR tLoc[2].Ownership) => ERROR(FORMAT(TxtErr001),pFromLocation, pToLocation);
+- codeunit/Codeunit50051.txt:671 [if_true @670] NOT (pintSize IN [1,2,3,4,5]) => ERROR(txcErrorSize);
+- codeunit/Codeunit50051.txt:1284 [if_true @1280] IsLocOwnership
+        AND (pOwner = '' )
+        AND NOT SkipBlankOwner => ERROR('Owner cannot be blank');
+- codeunit/Codeunit50051.txt:1372 [if_false @1369] tIUoM.FIND('-') => ERROR('Unit of Measure Code invalid ...');
+- codeunit/Codeunit50051.txt:1381 [if_false @1378] tIUoM.FIND('-') => ERROR('Unit of Measure Code invalid ...');
+
 ## Procedure-local source order (not runtime execution order)
 ### Codeunit 50100 / IsRespCenterHasNoLocation
 Source: codeunit/Codeunit50100.txt

@@ -171,7 +171,11 @@ def scan(key, block, idx):
         for var, meth in CALL_RE.findall(code_body):
             for tt, tid in varmap.get(var.strip('"').lower(), ()):
                 mu = meth.upper()
-                if tt == "Table" and mu in WRITES: use(src, f"Table {tid}", "WRITE")
+                if tt == "Table" and mu in WRITES:
+                    use(src, f"Table {tid}", "WRITE")
+                    # Preserve aggregate WRITE for existing consumers while
+                    # indexing the precise C/AL operation for discovery.
+                    use(src, f"Table {tid}", mu)
                 elif tt == "Table" and mu in READS: use(src, f"Table {tid}", "READ")
                 tp = idx.pn.get((tt, tid), {}).get(meth.lower())
                 if tp: add(src, f"{tt} {tid}.{tp[0]}", "CALL")

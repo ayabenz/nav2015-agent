@@ -79,6 +79,23 @@ END;
         self.assertEqual(commits[0]["branch_context"]["branch"],"if_true")
         self.assertIn("Branch-associated source effects",report)
 
+    def test_typed_record_lineage(self):
+        from bpr_source_reconstruction import extract, markdown
+        with zipfile.ZipFile(self.archive,"w") as z:
+            z.writestr("codeunit/Codeunit80.txt", """OBJECT Codeunit 80 Sales-Post
+  GLEntry@1 : Record 17;
+PROCEDURE Post@1();
+BEGIN
+  GLEntry.INSERT(TRUE);
+  UnknownRec.MODIFY(TRUE);
+END;
+""")
+        evidence=extract(self.archive,["Codeunit 80"])
+        operations=[op for node in evidence["nodes"] for stmt in node["statements"] for op in stmt["record_operations"]]
+        self.assertTrue(any(op["table"]=="Table 17" and op["resolution"]=="typed_record" for op in operations))
+        self.assertTrue(any(op["table"] is None and op["resolution"]=="unresolved_record_receiver" for op in operations))
+        self.assertIn("Table 17","\\n".join(markdown(evidence)))
+
     def test_candidate_tamper_fails_closed(self):
         (self.root/"candidates/Codeunit_80.md").write_text("tampered")
         with self.assertRaisesRegex(ValueError,"checksum"):

@@ -56,3 +56,10 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - GitHub commit lookup confirmed candidate manifest source_sha 5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d resolves to an existing commit (2026-12-09).
 - Updated stage0_candidate_baseline.md to distinguish Git commit existence from archive-content checksum verification.
 - No ZIP extraction, SHA-256 rehash or automated tests performed; 0.1, 0.3 and 0.5 remain incomplete. Stage 0 remains 2/5.
+
+## 2026-12-10 — Stage 0 source archive identity verification
+- Compared original archive at manifest source commit 5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d against current branch Git tree: both Git blob SHA 7264aa4b9c93a48d8a076349be4081e6f3ba4a60, size 13,974,879 bytes; batch_state source_archive_sha also identical. PASS: original ZIP bytes are identical at the Git object level.
+- Verified all 785 candidate report paths and manifest-summary/source/global/analysis fingerprint consistency previously; no retrace required.
+- Updated Stage 0 checklist to 0.1/0.2/0.4 complete (3/5 = 60%). Corrected per-stage subtask totals in execution state to agree with execution plan (51 overall).
+- Tests: Git metadata/integrity assertions PASS; ZIP extraction, candidate SHA256 rehash, C/AL source-line inspection and focused Python tests NOT RUN (GitHub connector does not expose ZIP binary to local runner; local container cannot resolve github.com).
+- No GitHub workflow dispatched and no analyzer code/fingerprint modified. Stage 0.3 and 0.5 remain open.

@@ -12,8 +12,8 @@ _PATTERNS = {
     "sales_return": (r"sales return", r"retur penjualan", r"return sales"),
     "purchase_return": (r"purchase return", r"retur pembelian", r"return purchase"),
     "general_journal": (r"general journal", r"gen journal", r"jurnal umum"),
-    "p2b": (r"p2b", r"purchase.to.bill"),
-    "cross_cutting": (r"cross.cutting", r"lintas proses"),
+    "p2b": (r"p2b", r"purchase to bill"),
+    "cross_cutting": (r"cross cutting", r"lintas proses"),
 }
 
 
@@ -40,8 +40,10 @@ def search_reconstructions(query: str, results_dir: str = "reports/datascrip/bus
                         "coverage_status": item.get("coverage_status"),
                         "freshness": item.get("freshness"),
                         "next_tool": "get_reconstruction_artifact" if item["status"] == "success" else None})
+    related_paths = {"sales_order", "warehouse"} <= {process for process, _ in matches}
     return {"status": "success", "query": query, "results": results,
-            "ambiguous": len(matches) > 1,
+            "ambiguous": len(matches) > 1 and not related_paths,
+            "related_paths": ["sales_order", "warehouse"] if related_paths else [],
             "trace_required": not any(x["status"] == "success" for x in results),
             "evidence_policy": "persisted_static_source_only",
             "guidance": "Read the verified artifact before tracing; distinguish alternate posting paths and unresolved coverage."}
@@ -78,11 +80,32 @@ def search_reconstruction_sections(
         if score:
             sections.append((score, section["line_start"], section["line_end"], heading, body, section["object_references"], section["procedure_references"]))
     sections.sort(key=lambda item: (-item[0], item[1]))
-    results = [{"heading": heading, "line_start": start, "line_end": end,
-                "score": score, "excerpt": body[:max_chars],
-                "truncated": len(body) > max_chars,
-                "object_references": references, "procedure_references": procedures}
-               for score, start, end, heading, body, references, procedures in sections[:limit]]
+    results = []
+    for score, start, end, heading, body, references, procedures in sections[:limit]:
+        # Preserve exact report line positions for a bounded, match-centered excerpt.
+        lines = body.splitlines(keepends=True)
+        match_line = next((i for i, line in enumerate(lines)
+                           if i > 0 and any(token in line.casefold() for token in tokens)), 0)
+        snippet_start = max(0, match_line - 1)
+        snippet = ""
+        snippet_end = snippet_start
+        for i in range(snippet_start, len(lines)):
+            if len(snippet) + len(lines[i]) > max_chars:
+                if not snippet:
+                    snippet = lines[i][:max_chars]
+                    snippet_end = i
+                break
+            snippet += lines[i]
+            snippet_end = i
+        results.append({"heading": heading, "line_start": start, "line_end": end,
+                        "excerpt_line_start": start + snippet_start,
+                        "excerpt_line_end": start + snippet_end,
+                        "score": score, "excerpt": snippet,
+                        "truncated": snippet_start > 0 or snippet_end < len(lines) - 1
+                                     or len(snippet) < len(lines[snippet_end]),
+                        "object_references": references,
+                        "procedure_references": procedures,
+                        "citation_type": "reconstruction_report_line_not_source_line"})
     return {"status": "success", "artifact_id": artifact_id,
             "artifact_sha256": indexed["artifact_sha256"],
             "source_sha": indexed["source_sha"], "cache_hit": indexed["cache_hit"],

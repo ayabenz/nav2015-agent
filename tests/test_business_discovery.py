@@ -79,3 +79,27 @@ def test_opaque_behavior_requires_indexed_source(tmp_path):
     result = discover_business_process("datascrip", "insert", str(tmp_path))
     assert result["status"] == "index_missing"
     assert not result["candidates"]
+
+
+def test_discovery_fingerprint_isolated_and_selective(tmp_path):
+    """WHAT: Hash source/graph indexes only; WHY: no candidate retrace."""
+    from nav_ai.business_discovery import discovery_index_fingerprint
+    baseline = discovery_index_fingerprint("datascrip", str(tmp_path))
+    assert baseline["candidate_fingerprint_modified"] is False
+    assert baseline["artifacts"]["symbols"] is None
+    search = tmp_path / "search" / "datascrip"
+    search.mkdir(parents=True)
+    db_file = search / "search.db"
+    with sqlite3.connect(db_file) as db:
+        db.execute("CREATE TABLE symbols(name TEXT)")
+        db.execute("INSERT INTO symbols VALUES ('XQ7')")
+    indexed = discovery_index_fingerprint("datascrip", str(tmp_path))
+    assert indexed["fingerprint"] != baseline["fingerprint"]
+    unrelated = tmp_path / "candidate_manifest.json"
+    unrelated.write_text("changed")
+    assert discovery_index_fingerprint("datascrip", str(tmp_path)) == indexed
+    with sqlite3.connect(db_file) as db:
+        db.execute("INSERT INTO symbols VALUES ('XQ8')")
+    changed = discovery_index_fingerprint("datascrip", str(tmp_path))
+    assert changed["fingerprint"] != indexed["fingerprint"]
+    assert changed["artifacts"]["dependency_graph"] is None

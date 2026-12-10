@@ -826,8 +826,8 @@
   "datascrip_mcp_master_plan": {
     "source": "EXECUTION_PLAN_DATASCRIP_MCP_RESOLVER.txt v1.0 (2026-12-10)",
     "total_tasks": 69,
-    "verified_tasks": 40,
-    "percent": 57,
+    "verified_tasks": 42,
+    "percent": 60,
     "verification_policy": "Existing verified stages retain their original status; master acceptance requires individual code/test/production evidence mapping before marking verified.",
     "status": "active",
     "stage_order": [
@@ -1280,16 +1280,23 @@
       {
         "id": "M5.5",
         "title": "Verify valid checkpoint reuse, zero-work repetition and incremental depth/node extension.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Recursive Tracing Regression 48454213642 SUCCESS: focused checkpoint and evidence 36 passed; tests/test_recursive_dispatch.py verifies persistent checkpoint reuse, zero-work, extension and integrity.",
+          "MCP recursive focused 78 passed; tests/test_mcp_recursive.py source SHA and zero-work reuse."
+        ]
       },
       {
         "id": "M5.6",
         "title": "Verify candidate inventory, fingerprints and checkpoint compatibility.",
-        "status": "needs_evidence_review",
-        "verified": false,
-        "evidence": []
+        "status": "verified",
+        "verified": true,
+        "evidence": [
+          "Recursive Tracing Regression 48454213642 SUCCESS: 78 focused MCP, 36 checkpoint/evidence, 586 other passed and 2 skipped.",
+          "tests/test_recursive_dispatch.py checkpoint identity excludes traversal budgets but includes semantic inputs and validates checkpoint integrity; tests/test_candidate_fingerprint_contract.py verifies candidate fingerprint isolation.",
+          "No candidate retracing was triggered by Stage5 changes; existing candidate inventory baseline remains 785 (not rebuilt in this run)."
+        ]
       },
       {
         "id": "M6.1",
@@ -1627,19 +1634,16 @@
     "next_action": "Continue Stage 4 real Datascrip discovery index verification; do not retrace candidates for index-only changes"
   },
   "stage5_audit": {
-    "status": "in_progress",
+    "status": "verified",
     "implementation_sha": "bdc6836724b41918bde0a331a1c326284d881a20",
     "focused_mcp_run_id": 48454213296,
     "recursive_regression_run_id": 48454213642,
     "focused_mcp_result": "SUCCESS",
-    "recursive_regression_result": "in_progress: focused MCP passed; checkpoint/evidence suite running",
-    "next_action": "Wait for 48454213642, repair any failed regression, then verify M5.1–M5.6 and update master checklist; preserve candidate fingerprints",
-    "verified": 4,
+    "recursive_regression_result": "SUCCESS: 78 MCP + 36 checkpoint/evidence + 586 other passed, 2 skipped",
+    "next_action": "Proceed to master Stage6 Structured Errors & AI Guidance; preserve candidate fingerprints and 785 candidate baseline",
+    "verified": 6,
     "total": 6,
-    "remaining": [
-      "M5.5",
-      "M5.6"
-    ],
+    "remaining": [],
     "note": "Python worker-thread timeout is cooperative at Python trace events; native blocking calls may overrun until returning."
   }
 }

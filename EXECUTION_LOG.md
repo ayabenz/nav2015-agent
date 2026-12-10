@@ -172,3 +172,10 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage 3.5 canonical PROCESS_REGISTRY alias discovery verified: runs 48629198924 and 48629222601 SUCCESS at 7dd39a1 and 8ee06c4.
 - Stage 4.5 digest-consistent artifact-first retrieval and fail-closed mismatch regression verified: runs 48629421015 and 48629537152 SUCCESS at d82c4c4 and e85d861.
 - Stages 2/3/4 closed; Stage 5 active. No source or candidate fingerprint modifications; no candidate retrace. Production Claude behavior still unverified.
+
+## 2026-12-11 — Stage 5 canonical-first orchestrator verified
+- Added src/nav_ai/business_process_orchestrator.py and read-only MCP orchestrate_business_process; existing retrieve_business_evidence remains available. Bounded static phase summaries, artifact/report provenance, explicit unverified source pointers, condition/mutation/COMMIT/ledger mentions and unresolved reachability/runtime claims.
+- Optional inspect_source composes existing discover_business_process, analyze_business_process (max_depth 2, max_nodes 40) and get_object_source (max_chars 4000, max 5 reads); no new tracing engine. Source report export line numbers deliberately not treated as object-relative source reader offsets.
+- Fixed MCP stdio tool-list contract after run 48630033454 failed (45 passed, 1 failed); corrected in 99973d7. Added focused orchestrator CI coverage and fair allocation for ambiguous Sales Order/WMS.
+- MCP focused 48630430051 SUCCESS; graph composition 48630595602 SUCCESS; final MCP 48630802177 SUCCESS and NAV Agent Tests 48630801888 SUCCESS at 8bda432.
+- Stage 5 completed as bounded static orchestration. Original C/AL source-line verification, typed ledger write proof, runtime execution and authenticated Claude production consumption NOT claimed; these remain Stage 6/9/10. Candidate fingerprint untouched; no retracing.

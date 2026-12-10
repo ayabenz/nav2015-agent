@@ -30,6 +30,7 @@ jobs:
           sparse-checkout: |
             src/nav_ai/object_resolver.py
             src/nav_ai/business_discovery.py
+            src/nav_ai/candidate_results.py
             src/nav_ai/business_process_analysis.py
             src/nav_ai/__init__.py
             tests/test_object_resolver.py

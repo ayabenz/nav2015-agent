@@ -344,3 +344,8 @@ For every future implementation append date, stage/subtask, baseline SHA, modifi
 - Workflow run 48545677472 SUCCESS, job 149149062707, `Ran 29 tests in 1.281s`.
 - Source ZIP typed record INSERT candidates: Codeunit22 Table32 lines 1982,3822; Table5802 lines 906,2608,3887; Codeunit12 Table17 line1248; Table21 line845.
 - Evidence commit 3fd122b3841fa9c4eeecb3a083604482f8b350b3. Object-level inventory only, not proof of path execution; Stage 1 remains 0/6.
+
+## 2026-12-10 — Stage 1.1 release/reopen state-machine regression
+- Added 24 exact original-C/AL Codeunit414 release/reopen/approval/prepayment witness assertions, commit b147a8a.
+- Run 48548088118 failed 1/30 tests because line 236 is `IF "End User Information" = '' THEN`, not `MAS JKT`; source anchor assertion corrected in commit 2ce79ab.
+- Workflow 48548173116 queued at checkpoint; Stage 1.1 acceptance remains open pending UI action->414 callsite verification and successful CI.

@@ -97,8 +97,8 @@ def _trace_timeout(seconds: int):
     def expired(_signum, _frame):
         raise TimeoutError("Recursive trace exceeded wall-clock time budget")
     previous = signal.getsignal(signal.SIGALRM)
-    previous_timer = signal.setitimer(signal.ITIMER_REAL, seconds)
     signal.signal(signal.SIGALRM, expired)
+    previous_timer = signal.setitimer(signal.ITIMER_REAL, seconds)
     try:
         yield
     finally:

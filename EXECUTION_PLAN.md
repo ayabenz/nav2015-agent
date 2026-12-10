@@ -216,13 +216,13 @@ Evidence: docs/datascrip-mcp-stage3-resolver-integration.md; src/nav_ai/agent_co
 Acceptance: source-grounded business entrypoints without user IDs or unrelated candidate retracing.
 
 Stage 4 checklist: **13/13 VERIFIED**. Real Datascrip source+graph+785-candidate fusion smoke 48452428412 SUCCESS; NAV Agent Tests 48452428377 SUCCESS (697 passed, 2 skipped). M4.1–M4.13 independently mapped to source, regressions and observed run evidence. No candidate retracing; static CALL edges do not prove runtime execution.nding independent acceptance: M4.2, M4.3, M4.4, M4.8, M4.10, M4.11. Source and graph smoke 48450603653 SUCCESS; focused discovery CI 48450672003 SUCCESS; custom Codeunit 50000 and negative-query smoke 48451557862 SUCCESS.\n\n### Master stage 5 — Intelligent Recursive Tracing (6)
-- [ ] M5.1 Resolve canonical entry point and optional procedure before tracing.
-- [ ] M5.2 Trace source-backed procedure and cross-object edges.
-- [ ] M5.3 Attach object/file, line range, source SHA and relevant snippets.
-- [ ] M5.4 Enforce max_depth/max_nodes/max_chars, cycles and timeouts.
+- [x] M5.1 Resolve canonical entry point and optional procedure before tracing.
+- [x] M5.2 Trace source-backed procedure and cross-object edges.
+- [x] M5.3 Attach object/file, line range, source SHA and relevant snippets.
+- [x] M5.4 Enforce max_depth/max_nodes/max_chars, cycles and timeouts.
 - [ ] M5.5 Verify valid checkpoint reuse, zero-work repetition and incremental depth/node extension.
 - [ ] M5.6 Verify candidate inventory, fingerprints and checkpoint compatibility.
-Acceptance: deterministic bounded traces without unnecessary candidate rerun.
+Stage 5 checklist: **4/6 verified** via focused MCP CI 48454213296. Pending checkpoint reuse and candidate/fingerprint compatibility evidence from Recursive Tracing Regression 48454213642. Worker-thread timeout uses cooperative Python trace hooks; blocking native calls may overrun until returning.\nAcceptance: deterministic bounded traces without unnecessary candidate rerun.
 
 ### Master stage 6 — Structured Errors & AI Guidance (5)
 - [ ] M6.1 Typed INVALID_TARGET/NOT_FOUND/AMBIGUOUS_TARGET/INDEX_UNAVAILABLE errors with remediation.

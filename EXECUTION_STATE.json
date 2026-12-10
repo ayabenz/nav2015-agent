@@ -130,12 +130,12 @@
   },
   "checkpoint": {
     "active_stage": 1,
-    "active_subtask": "Local callsite to callee Record effect provenance verified; remaining end-to-end ledger causality and MCP retrieval",
-    "last_commit_sha": "821db763cadb86ed834e570e0dd04fad96d695b8",
-    "last_workflow_run_id": 48486153818
+    "active_subtask": "Cross-object Codeunit dispatch to target Record inventory verified; end-to-end posting path and MCP report retrieval remain",
+    "last_commit_sha": "efa25e7ad0b1dd3b6afa067701d30655b354aad4",
+    "last_workflow_run_id": 48486402179
   },
   "existing_reports": [],
-  "next_action": "Verify and expand cross-object dispatch lineage and evidence-backed ledger causality, then ensure MCP retrieves canonical reconstructed business process reports. Complete acceptance criteria for all process stages.",
+  "next_action": "Implement executable-path-aware call chain filtering, ledger table identity and MCP retrieval of canonical reports; verify all stage acceptance criteria.",
   "blockers": [
     "Runtime validation unavailable; source-only evidence is not proof of executed posting path."
   ],
@@ -155,9 +155,9 @@
     "restored_inventory_files": 6
   },
   "latest_bpr_engine": {
-    "fingerprint_version": 15,
-    "workflow_run_id": 48486153818,
+    "fingerprint_version": 16,
+    "workflow_run_id": 48486402179,
     "conclusion": "success",
-    "scope": "local callsite-to-callee record effects and object scope deduplication"
+    "scope": "numeric/typed Codeunit dispatch to target record operation inventory"
   }
 }

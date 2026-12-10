@@ -50,7 +50,12 @@ jobs:
                   assert result.get("status") == "success", result
               call(3,"trace_process_recursive",{"company":"datascrip","target":"Codeunit 80","max_depth":1,"max_nodes":10,"timeout_seconds":10})
               details=call(4,"get_procedure_details",{"company":"datascrip","target":"Codeunit 80.PostItemJnlLine"})
-              assert details.get("status") == "success", details
+              assert details.get("status") == "answered", details.get("error")
+              evidence = details["result"]["evidence"]
+              assert evidence["node"] == "Codeunit 80.PostItemJnlLine"
+              assert evidence["source_resolution"] == "resolved"
+              assert evidence["source_citation"] and evidence["source_snippet"]
+              assert evidence["callers"] and evidence["callees"]
               for i in (5,6):
                   call(i,"trace_process_recursive",{"company":"datascrip","target":"Codeunit 80.PostItemJnlLine","max_depth":1,"max_nodes":20,"timeout_seconds":10})
           PY

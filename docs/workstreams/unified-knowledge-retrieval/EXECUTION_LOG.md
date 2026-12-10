@@ -45,3 +45,9 @@ For each change append: timestamp, stage/subtask, source baseline SHA, modified 
 - Confirmed published files exist in datascrip: reports/datascrip/business_process/reconstruction_state.json and reconstructed/sales_order.md.
 - Added real repository artifact integration test; run 48495018465 SUCCESS; NAV Agent Tests 48495018330 SUCCESS at 032379753dc512df0874bb048b9419fa5a7b8c92.
 - Still pending: actual MCP deployment rollout, tool discovery in Claude, canonical sales_order_posting_reconstruction.md location, and live query behavior.
+
+## 2026-12-10 — Railway deployment verification
+- Identified Railway project captivating-reflection (aef54bff-13b8-4e79-a3f2-71d13557010c), service nav2015-agent (63f5fbb7-b0e0-4398-9e09-a98854a8ed21), production environment de699456-3058-43af-a356-def7c48477ef.
+- Production config uses ayabenz/nav2015-agent branch datascrip, Dockerfile builder; Dockerfile copies reports/ into /app/reports and starts authenticated Streamable HTTP MCP.
+- Railway deployment 87275cb0-5a50-4ac0-bceb-dce4e882df43 SUCCESS at commit c4a46a65c7386128b220bd17be82bd2748d844d7. Logs show MCP startup and POST / 200 responses.
+- No authenticated tools/list or tools/call inspection yet; HTTP 200 alone does not verify reader invocation or Claude artifact-first behavior. Do not mark end-to-end acceptance complete.

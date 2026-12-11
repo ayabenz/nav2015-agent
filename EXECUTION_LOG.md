@@ -247,3 +247,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Fixed graph CALL traversal duplicate frontier and cycles so a complete traversal at max_nodes does not falsely report partial; added explicit observed graph entry-point ratio and unresolved graph target count (2df0b55, 81fc4f5). Unresolved graph target count is NOT unresolved dynamic-call count.
 - Source citation verification now rejects non-UTF-8 canonical reports and reports `partial` if citation checks truncated (945cd50, bd6a39b). Focused CI pending.
 - Production Datascrip graph generation and dynamic-call classification still outstanding; no candidate fingerprint or tracing changes.
+
+## 2026-12-11 — Explicit batch CI gates
+- MCP reader push trigger narrowed to `ci/test-batch.json` (4be57dc); manual workflow_dispatch retained.
+- NAV Agent push trigger on datascrip narrowed to `ci/test-batch.json` and reads `nav_scope` (analysis/discovery/mcp/recursive/full) from marker (8d28e79). Scheduled full regression, manual dispatch and pull_request retained.
+- First Stage 6 batch marker created at e19a615 with nav_scope=analysis; MCP reader suite runs in same batch. Tests must be checked before acceptance. No candidate retracing or fingerprint changes.

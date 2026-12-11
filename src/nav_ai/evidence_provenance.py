@@ -181,14 +181,15 @@ def verify_source_claim(artifact_id: str, source_path: str, start_line: int,
     if match["status"] != "line_span_exists" or match["source_excerpt_truncated"]:
         return {"status": "unresolved", "reason": "source_span_unavailable",
                 "claim_verified": False}
-    # Token evidence is syntactic; the caller must separately prove the
-    # receiver/table identity and reachable control-flow path.
-    token_found = expected_operation in {x.upper() for x in match["operation_tokens"]}
+    # Match the requested subspan, never a token elsewhere in a wider citation.
+    excerpt_lines = match["source_excerpt"].splitlines()
+    subspan = "\\n".join(excerpt_lines[start_line - match["start"]:end_line - match["start"] + 1])
+    token_found = bool(re.search(r"(?i)\\b" + re.escape(expected_operation) + r"\\b", subspan))
     return {"status": "success" if token_found else "unresolved",
             "claim_verified": token_found,
             "verification_scope": "cited_source_operation_token_only",
             "source_path": match["path"], "start_line": start_line,
             "end_line": end_line, "operation": expected_operation,
-            "source_excerpt": match["source_excerpt"],
+            "source_excerpt": subspan,
             "table_write_verified": False, "reachable_path_verified": False,
             "runtime_verified": False}

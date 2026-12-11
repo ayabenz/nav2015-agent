@@ -77,7 +77,7 @@ def _extract_source_citation_refs(report_text: str) -> list[tuple[str, int, int]
 
 def verify_source_citations(artifact_id: str,
                             results_dir: str = "reports/datascrip/business_process",
-                            max_citations: int = 40) -> dict:
+                            max_citations: int = 40, *, data_dir: str | None = None) -> dict:
     """Verify cited archive member and exact line span; never infer statement semantics."""
     if type(max_citations) is not int or not 1 <= max_citations <= 1000:
         return {"status": "invalid_limit"}
@@ -86,9 +86,10 @@ def verify_source_citations(artifact_id: str,
         return provenance
     root = Path(results_dir)
     repo = root.resolve().parents[2] if len(root.resolve().parents) >= 3 else None
-    if repo is None or not (repo / "pyproject.toml").is_file():
+    if data_dir is None and (repo is None or not (repo / "pyproject.toml").is_file()):
         return {"status": "source_unavailable", "reason": "repository_root_unavailable"}
-    archive_path = repo / "data/input/datascrip/datascrip.zip"
+    archive_path = (Path(data_dir) / "input/datascrip/datascrip.zip" if data_dir is not None
+                    else repo / "data/input/datascrip/datascrip.zip")
     artifact = get_reconstruction_artifact(artifact_id, results_dir)
     # Read the complete checksum-validated report, not the default 24k preview.
     report_path = root / artifact["uri"]

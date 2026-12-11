@@ -35,10 +35,13 @@ def analyze_var_parameter_mutations(
     begin = next((i for i, line in enumerate(raw_lines) if line.strip().upper() == "BEGIN"), None)
     if begin is None:
         raise ValueError(f"Procedure {procedure_name!r} has no BEGIN block")
-    body = "\n".join(raw_lines[begin:])
-    tree = analyze_control_flow(body, source_file=source_file,
-                                line_offset=procedure["line_start"] + begin - 1)
-    flow = analyze_assignment_flow(tree["nodes"], source_file, call_effects=call_effects)
+    # No VAR formals means no observable mutation summary; avoid unused flow.
+    flow = {"events": []}
+    if var_parameters:
+        body = "\n".join(raw_lines[begin:])
+        tree = analyze_control_flow(body, source_file=source_file,
+                                    line_offset=procedure["line_start"] + begin - 1)
+        flow = analyze_assignment_flow(tree["nodes"], source_file, call_effects=call_effects)
     summaries = []
     for parameter in var_parameters:
         name = parameter["name"]

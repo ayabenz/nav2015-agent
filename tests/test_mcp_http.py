@@ -453,3 +453,27 @@ def test_real_datascrip_mcp_warehouse_ambiguity_and_bounded_source_reads(monkeyp
     assert result["source_reads"] <= 1, result
     assert result["trace_executed"] is False, result
     assert result["runtime_verified"] is False, result
+
+
+def test_real_datascrip_mcp_unknown_process_fails_closed(monkeypatch):
+    """Unknown business question must not fabricate canonical artifacts or trace."""
+    import json
+    from pathlib import Path
+    monkeypatch.chdir(Path(__file__).resolve().parents[1])
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "unknown-process-ci-token")
+    with TestClient(create_http_app()) as client:
+        response = client.post("/", headers={
+            "Authorization": "Bearer unknown-process-ci-token",
+            "Content-Type": "application/json", "Accept": "application/json"}, json={
+                "jsonrpc": "2.0", "id": 39, "method": "tools/call",
+                "params": {"name": "orchestrate_business_process", "arguments": {
+                    "query": "unknown private workflow", "company": "datascrip",
+                    "max_steps": 3, "max_source_reads": 1, "inspect_source": True}}})
+    assert response.status_code == 200, response.text
+    tool = response.json()["result"]
+    assert not tool.get("isError"), tool
+    result = tool.get("structuredContent") or json.loads(tool["content"][0]["text"])
+    assert result["status"] == "unresolved", result
+    assert result["steps"] == [], result
+    assert result["trace_executed"] is False, result
+    assert result["runtime_verified"] is False, result

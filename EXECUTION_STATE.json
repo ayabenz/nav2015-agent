@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "docker_provenance_guard_pending",
+      "status": "restore_gate_test_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -454,10 +454,13 @@
       "manifest_test_commit": "c86220d3b95f3cb26926a564fc797f3f1b52b228",
       "manifest_batch_commit": "df86572084c8d3ff0b36f06f3002c8d3c7e1caaf",
       "manifest_regression_run": 48744014726,
-      "docker_guard_commit": "a63eb49c931cc8ce9eae4d46c92d34d019f5cb4a"
+      "docker_guard_commit": "a63eb49c931cc8ce9eae4d46c92d34d019f5cb4a",
+      "restore_gate_commit": "3c9e8fffbb48b6c55585f89aeccc9f7c9ceea6b6",
+      "restore_gate_test_commit": "34a3c1a2e7703f445e33bc4bac49af47b456b9e9",
+      "restore_gate_batch_commit": "c67eeff47012121411455d052334dc9a65d7692a"
     }
   },
-  "next_action": "Validate Docker build guard and production artifact availability, then publication/restore inline gates and semantic claim proof.",
+  "next_action": "Inspect focused reader run for actual restore gate tests; fix failures, verify publication gate, then deliver source-bound graph into Docker deployment without retracing candidates.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

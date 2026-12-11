@@ -296,7 +296,8 @@
         48845235109,
         48845646370,
         48846067635,
-        48846435495
+        48846435495,
+        48846975024
       ],
       "evidence": [
         "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
@@ -320,7 +321,8 @@
         "Sequential CI 48845235109 SUCCESS for reader attestation boundary. Added source-file object identity validation and regression, batch 71 pending.",
         "Sequential CI 48845646370 SUCCESS for source object identity validation. Added fail-closed invalid attestation classification and regression; batch 72 pending.",
         "Sequential CI 48846067635 SUCCESS for invalid source attestation failure classification. Added fail-closed answer_ready/answer_gate for mandatory evidence; batch 73 pending.",
-        "Sequential CI 48846435495 SUCCESS for mandatory answer gate. Consolidated Stage 9.8 tests as first workflow gate, followed by reader and MCP integration in one job; batch 74 pending."
+        "Sequential CI 48846435495 SUCCESS for mandatory answer gate. Consolidated Stage 9.8 tests as first workflow gate, followed by reader and MCP integration in one job; batch 74 pending.",
+        "Consolidated Stage 9.8 sequential CI 48846975024 SUCCESS. Added fail-closed empty attested reader regression; next validation should batch additional changes."
       ]
     },
     {
@@ -586,7 +588,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Verify consolidated CI batch 74; complete outstanding Stage 9.8 intent policy and MCP enforcement without per-change CI dispatch.",
+  "next_action": "Batch Stage 9.8 remaining evidence enforcement changes and run one consolidated validation; verify empty attested reader regression.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -604,7 +606,7 @@
     "stage9_evidence_lifecycle_ci_run": 48808299696,
     "stage9_evidence_lifecycle_ci_status": "success"
   },
-  "stage9_latest_verified_ci_run": 48846435495,
+  "stage9_latest_verified_ci_run": 48846975024,
   "stage9_latest_verified_ci_status": "success",
   "stage9_mcp_guidance_commit": "a582a2bafa42c698a14027b156c3297936bba873"
 }

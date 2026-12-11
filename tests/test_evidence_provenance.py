@@ -47,3 +47,12 @@ def test_source_citation_line_span_checks_are_bounded():
 def test_source_citation_invalid_budget():
     from nav_ai.evidence_provenance import verify_source_citations
     assert verify_source_citations("datascrip:bpr:sales_order", ROOT, max_citations=0)["status"] == "invalid_limit"
+
+
+def test_missing_source_citations_fail_closed(monkeypatch):
+    from nav_ai import evidence_provenance as module
+    monkeypatch.setattr(module, "_SOURCE_CITATION", __import__("re").compile(r"NO_MATCH_EXPECTED_123"))
+    result = module.verify_source_citations("datascrip:bpr:sales_order", ROOT)
+    assert result["status"] == "unresolved"
+    assert result["reason"] == "no_source_citations"
+    assert result["source_statement_verified"] is False

@@ -71,7 +71,7 @@ Acceptance: stale artifact rejected; retrieval-only edits preserve existing cand
 Acceptance: tool contracts and transport parity tests; no duplicate or breaking API.
 
 ## Stage 8 — Resumable Targeted Tracing
-- [ ] 8.1 Profile trace_process timeout; distinguish transport timeout, graph expansion, I/O, payload and missing indexes.
+- [x] 8.1 Profile trace_process timeout; distinguish transport timeout, graph expansion, I/O, payload and missing indexes. Real CALL lookup uses SQLite ix_e_src (EXPLAIN QUERY PLAN); depth-2 cold 53.228s, resumed 42.975s, graph expansion 53.193s/42.937s, source identity ~0.026s and response ~0.000006s; graph expansion dominates. CI graph 48708720572, NAV 48708720649, MCP 48708720646 SUCCESS.
 - [x] 8.2 Reuse existing incremental traversal/checkpoint engine; add bounded response and continuation token if needed. Existing SHA-bound checkpoint reused; partial_timeout reports verified checkpoint and bounded continuation without fabricated graph edges. Focused MCP and NAV tests passed.
 - [ ] 8.3 Ensure global depth/node/time budgets, deterministic dedup, cycle detection and partial result provenance.
 - [x] 8.4 Verify resume equals fresh analysis on controlled fixtures and real target where accessible. Real Codeunit 80.PostItemJnlLine CALL-connected target: 13 direct CALL edges, 46 reachable nodes, depth 1, resume_equals_cold=true, repeat_zero_work=true, graph workflow 48708272494 SUCCESS. Controlled fixture parity already covered by tests/test_recursive_dispatch.py.

@@ -293,11 +293,17 @@
   },
   "checkpoint": {
     "active_stage": 8,
-    "active_subtask": "8.3 explicit cycle/node/time/partial provenance regression pending",
+    "active_subtask": "8.1 performance follow-up: source header index benchmark pending; 8.3 pending",
     "last_verified_commit_sha": "3ac36fe6ddc2f51f31ffb45569d8f6d953f6bce3",
-    "last_workflow_run_id": 48708720572
+    "last_workflow_run_id": 48708720572,
+    "pending_commit_sha": "24d28f2dd8bb4506e3e31ce43e8a98893b920098",
+    "pending_workflow_run_ids": [
+      48710032248,
+      48710032264,
+      48710032213
+    ]
   },
-  "next_action": "Implement and run Stage 8.3 cycle, node/time budget, deterministic dedup and partial provenance focused tests. Preserve source/candidate fingerprints; then Stage 9.",
+  "next_action": "Inspect batch 48710032248/48710032264/48710032213; compare real trace timing, parity, source provenance and candidate fingerprint; fix failures before 8.3. source_audit.py is a recursive checkpoint identity dependency; prior recursive checkpoint compatibility not assumed.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

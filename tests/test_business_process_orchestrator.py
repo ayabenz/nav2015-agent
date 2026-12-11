@@ -1043,3 +1043,24 @@ def test_targeted_trace_policy_never_traces_source_only_or_report_only(monkeypat
     assert report["targeted_trace"]["status"] == "report_only"
     assert report["targeted_trace"]["policy"]["attempt_count"] == 0
     assert "trace_process_recursive" not in calls
+
+
+
+def test_trace_evidence_never_promotes_static_edges_to_runtime_proof():
+    result = orchestrate_business_process("posting order", ROOT, max_steps=8)
+    trace = result["targeted_trace"]
+    assert trace["policy"]["max_targets"] == 1
+    assert trace["policy"]["max_depth"] == 2
+    assert trace["policy"]["max_nodes"] == 40
+    assert trace["policy"]["timeout_seconds"] == 10
+    assert trace["policy"]["attempt_count"] <= 1
+    for step in result["steps"]:
+        evidence = step.get("trace_evidence")
+        if evidence:
+            assert evidence["evidence_class"] == "bounded_static_call_graph"
+            assert evidence["procedure_gap_resolved"] is False
+            assert evidence["semantic_verified"] is False
+            assert evidence["runtime_verified"] is False
+            if evidence["call_edges"]:
+                assert step["evidence_coverage"]["trace_evidence_class"] == "inferred_call_edges"
+                assert step["evidence_coverage"]["claim_semantics_verified"] is False

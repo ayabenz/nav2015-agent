@@ -544,3 +544,32 @@ def test_assignment_branch_state_isolation():
     analyze_assignment_flow(nodes)
     alternatives = nodes[-1]["assignment_context"]["alternatives"]
     assert [a["known_assignments"][0]["expression"] for a in alternatives] == ["2", "1"]
+
+
+def test_exact_result_cache_parity_and_corruption(tmp_path, monkeypatch):
+    import nav_ai.recursive_dispatch as dispatch
+    calls = []
+    def fake_trace(graph, start, roots, company, data_dir, **kwargs):
+        calls.append(1)
+        return {"evidence": [{"arguments": ["original"]}],
+            "traversal_checkpoint": {"schema_version": 1, "identity": kwargs["checkpoint_identity"],
+            "start": start, "depth_by_node": {start: 0}, "parent_by_node": {},
+            "expanded_nodes": [], "frontier": [start], "visited_count": 1, "completed_depth": -1,
+            "requested_max_depth": kwargs["max_depth"], "node_budget": kwargs["max_nodes"]}}
+    monkeypatch.setattr(dispatch, "trace_recursive", fake_trace)
+    def run():
+        return dispatch.trace_recursive_persistent(None, "Codeunit 80", [], "demo", tmp_path,
+            checkpoint_dir=tmp_path, source_fingerprint="source", candidate_fingerprint="candidate",
+            graph_digest="graph", max_depth=2, max_nodes=10)
+    first = run()
+    first["evidence"][0]["arguments"].append("mutation")
+    second = run()
+    assert len(calls) == 1
+    assert second["evidence"] == [{"arguments": ["original"]}]
+    assert second["traversal_checkpoint"] == first["traversal_checkpoint"]
+    assert second["recursive_traversal_zero_work"]
+    cache = next(tmp_path.rglob("*.result.json"))
+    cache.write_text("corrupted")
+    third = run()
+    assert len(calls) == 2
+    assert third == second

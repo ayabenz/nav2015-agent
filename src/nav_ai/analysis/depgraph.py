@@ -16,7 +16,7 @@ Classification criteria (no dependency on Modified=Yes or object ID):
 - Procedure changed on standard object    -> CHANGED
 """
 from __future__ import annotations
-import argparse, hashlib, json, re, sqlite3
+import argparse, hashlib, json, re, sqlite3, zipfile
 from collections import Counter, defaultdict, deque
 from pathlib import Path
 import pandas as pd
@@ -403,7 +403,8 @@ def write_graph_manifest(graph_db_path, source_zip_path, manifest_path=None):
     """
     graph = Path(graph_db_path)
     source = Path(source_zip_path)
-    if not graph.is_file() or not source.is_file() or source.suffix.lower() != ".zip":
+    if (not graph.is_file() or not source.is_file() or source.suffix.lower() != ".zip"
+            or not zipfile.is_zipfile(source)):
         raise ValueError("graph database and explicit source ZIP must exist")
     digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
     manifest = {"schema_version": 1, "source_zip_sha256": digest(source),

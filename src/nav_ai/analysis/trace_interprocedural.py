@@ -9,7 +9,7 @@ from copy import deepcopy
 import time
 from typing import Any
 
-from .interprocedural import analyze_direct_call_bindings, build_caller_var_effect_map
+from .interprocedural import analyze_direct_call_bindings, build_caller_var_effect_map, _object
 from .var_mutation import analyze_var_parameter_mutations
 
 
@@ -37,6 +37,12 @@ def analyze_trace_call_edges(
     edge_info: list[dict[str, Any]] = []
     parsed_source_cache: dict[tuple[str, int], tuple[dict[str, Any], str]] = {}
     parsed_call_cache: dict[tuple[str, int], list[tuple[Any, list[str]]]] = {}
+    mutation_parsed = {}
+    def parsed_for(source):
+        key = (source['source_path'], source['raw_block'])
+        if key not in mutation_parsed:
+            mutation_parsed[key] = _object(source['raw_block'], source['source_path'])[0]
+        return mutation_parsed[key]
     analysis_started = time.monotonic()
 
     def report(message: str) -> None:
@@ -133,7 +139,8 @@ def analyze_trace_call_edges(
             continue
         try:
             compute = lambda: analyze_var_parameter_mutations(
-                source["raw_block"], info["procedure"], source["source_path"]
+                source["raw_block"], info["procedure"], source["source_path"],
+                _parsed=parsed_for(source),
             )
             summaries[node] = memoize("var_local", [source, info["procedure"]], compute) if memoize else compute()
         except (ValueError, KeyError, OSError) as exc:
@@ -197,7 +204,7 @@ def analyze_trace_call_edges(
             try:
                 updated[node] = analyze_var_parameter_mutations(
                     source["raw_block"], info["procedure"], source["source_path"],
-                    call_effects=call_effects,
+                    call_effects=call_effects, _parsed=parsed_for(source),
                 )
             except (ValueError, KeyError, OSError):
                 continue

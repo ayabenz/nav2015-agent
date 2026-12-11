@@ -71,7 +71,7 @@ def orchestrate_business_process(
     direct_source = None
     if intent == "object_or_source" and inspect_source and max_source_reads > 0:
         explicit_object = re.search(
-            r"(?i)\\b(codeunit|page|table|report|xmlport|query)\\s*[-#:]?\\s*(\\d{1,8})\\b",
+            r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*(\d{1,8})\b",
             query)
         if explicit_object:
             target = f"{explicit_object.group(1).capitalize()} {int(explicit_object.group(2))}"
@@ -87,7 +87,7 @@ def orchestrate_business_process(
                 "verification_scope": "source_reader_unverified",
                 "runtime_verified": False,
             }
-    inspected = set()
+    inspected = {direct_source["target"]} if direct_source else set()
     citation_checks = {}
     consumed_citations = []
     process_budget = max(1, max_steps // max(1, len(discovery.get("evidence", []))))

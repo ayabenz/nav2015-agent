@@ -362,3 +362,13 @@ def test_graph_duplicate_call_edges_do_not_inflate_truncation(tmp_path):
     assert result["entry_point_coverage_ratio"] == 1.0
     assert result["unresolved_graph_target_count"] == 1
     assert result["unresolved_dynamic_calls"] is None
+
+
+def test_truncated_citation_check_never_reports_full_success():
+    from nav_ai.evidence_provenance import verify_source_citations
+    result = verify_source_citations("datascrip:bpr:sales_order", ROOT, max_citations=1)
+    assert result["checked"] == 1
+    assert result["total_citations"] >= result["checked"]
+    if result["truncated"]:
+        assert result["status"] == "partial"
+        assert result["source_statement_verified"] is False

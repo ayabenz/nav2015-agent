@@ -420,9 +420,23 @@ def orchestrate_business_process(
             "missing": inspect_source and not bool(consumed_citations),
         },
     }
-    for item in evidence_sources.values():
-        item["failed"] = item["attempted"] and not item["retrieved"] and not item["missing"]
+    # Failure is a recorded tool/verification error, not a synonym for absence.
+    graph_tool_failed = bool(
+        isinstance(graph_analysis, dict)
+        and graph_analysis.get("status") in ("error", "failed", "unavailable"))
+    source_verification_failed = any(
+        status in ("error", "failed", "unavailable")
+        for status in citation_checks.values())
+    for name, item in evidence_sources.items():
+        item["failed"] = bool(item["attempted"] and (
+            (name == "dependency_graph" and graph_tool_failed and not item["consumed"])
+            or (name == "source_objects" and source_verification_failed
+                and not item["consumed"])))
         item["irrelevant"] = not item["attempted"]
+        # Missing and stale are mutually exclusive classifications; a failed
+        # retrieval is surfaced separately rather than silently called missing.
+        if item["stale"] or item["failed"]:
+            item["missing"] = False
     claim_coverage = {
         kind: {
             "reported": sum(c["kind"] == kind for s in steps for c in s["claims"]),

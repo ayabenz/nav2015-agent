@@ -270,3 +270,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Added `verify_cited_record_receiver`: requires successful digest-bound canonical citation operation verification, reads exact ZIP member, confirms receiver.operation on the cited line span and a unique Record numeric table ID declaration from the same source object. Explicitly reports table_write_verified=false, reachable_path_verified=false, runtime_verified=false (49a5cc0).
 - Added regressions for uncited claims, receiver mismatch and conflicting declarations (4e4fda8).
 - Focused batch 6a6c2c6: NAV 48690343527 SUCCESS, MCP 48690343563 SUCCESS. This is static source evidence, not end-to-end business-flow or runtime proof; Stage 6.2 remains open pending broader provenance acceptance.
+
+## 2026-12-11 — Stage 6 dynamic calls and graph identity memory batch
+- Added bounded static `classify_cal_dynamic_calls` for C/AL CODEUNIT/PAGE/REPORT/XMLPORT RUN and RUNMODAL; masks comments/literals, separates literal numeric targets from unresolved expression targets, returns unknown unresolved total on truncation. This is syntax-level inventory, not full dynamic-call coverage (d0576f1, 5368f11, 54d21be).
+- Added synthetic tests for numeric/expression calls, false positives and truncation (8a7db68).
+- Replaced whole-file read hashing for ZIP and graph manifest verification/production with chunked SHA256 (c6b733e, 4f5c682).
+- Batch 7377965: NAV 48694628839 SUCCESS; MCP 48694628797 SUCCESS. Actual Datascrip graph production and source-wide dynamic-call census still pending; Stage 6.3 remains unchecked. Candidate fingerprint unchanged.

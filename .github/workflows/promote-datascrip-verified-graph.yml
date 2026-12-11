@@ -1,0 +1,99 @@
+name: Promote Verified Datascrip Graph to Deployment
+on:
+  workflow_dispatch:
+    inputs:
+      graph_validation_run_id:
+        description: "Successful Datascrip Graph Validation Batch run ID"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: datascrip-verified-graph-promotion
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: datascrip
+          fetch-depth: 1
+          persist-credentials: true
+      - name: Verify source run identity and success
+        uses: actions/github-script@v7
+        env:
+          SOURCE_RUN_ID: ${{ inputs.graph_validation_run_id }}
+        with:
+          script: |
+            const id = Number(process.env.SOURCE_RUN_ID);
+            if (!Number.isSafeInteger(id) || id <= 0) throw new Error('Invalid run ID');
+            const {data: run} = await github.rest.actions.getWorkflowRun({
+              owner: context.repo.owner, repo: context.repo.repo, run_id: id
+            });
+            if (run.name !== 'Datascrip Graph Validation Batch'
+                || run.conclusion !== 'success'
+                || run.head_branch !== 'datascrip') {
+              throw new Error('Graph artifact must originate from successful Datascrip graph validation on datascrip');
+            }
+            core.info('Verified source workflow run ' + id + ' at ' + run.head_sha);
+      - name: Download validated graph artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: datascrip-graph-validation-${{ inputs.graph_validation_run_id }}
+          run-id: ${{ inputs.graph_validation_run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: graph-evidence
+      - name: Verify artifact integrity and current source identity
+        run: |
+          python - <<'PY'
+          import hashlib, json, sqlite3, zipfile
+          from pathlib import Path
+          artifact = Path('graph-evidence')
+          graph = artifact / 'depgraph.db'
+          manifest_path = artifact / 'depgraph_manifest.json'
+          source = Path('data/input/datascrip/datascrip.zip')
+          canonical = Path('reports/datascrip/business_process/canonical_evidence_manifest.json')
+          if not all(p.is_file() for p in (graph, manifest_path, source, canonical)):
+              raise SystemExit('Missing graph, provenance, source or canonical manifest')
+          if not zipfile.is_zipfile(source):
+              raise SystemExit('Source archive is not a ZIP')
+          digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          record = json.loads(manifest_path.read_text(encoding='utf-8'))
+          expected = json.loads(canonical.read_text(encoding='utf-8'))['source_zip_sha256']
+          if (record.get('schema_version') != 1
+                  or record.get('source_zip_sha256') != expected
+                  or digest(source) != expected
+                  or record.get('graph_sha256') != digest(graph)):
+              raise SystemExit('Graph artifact does not match canonical source')
+          with sqlite3.connect(f'file:{graph.resolve()}?mode=ro', uri=True) as db:
+              if db.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
+                  raise SystemExit('Graph SQLite integrity check failed')
+              required = {'objects', 'procedures', 'edges', 'table_usage', 'custom_to_standard'}
+              tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+              if not required.issubset(tables):
+                  raise SystemExit('Graph required tables missing')
+          if graph.stat().st_size >= 95 * 1024 * 1024:
+              raise SystemExit('Graph exceeds safe Git blob size; use external artifact storage')
+          print('Verified source-bound graph for Docker promotion')
+          PY
+      - name: Promote exact verified graph and manifest to Git tree
+        run: |
+          set -euo pipefail
+          mkdir -p data/depgraph/datascrip
+          cp graph-evidence/depgraph.db data/depgraph/datascrip/depgraph.db
+          cp graph-evidence/depgraph_manifest.json data/depgraph/datascrip/depgraph_manifest.json
+          git add -f data/depgraph/datascrip/depgraph.db data/depgraph/datascrip/depgraph_manifest.json
+          if git diff --cached --quiet; then
+            echo "Verified graph already present; no commit necessary"
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'data: promote verified source-bound Datascrip graph'
+          git push origin HEAD:datascrip

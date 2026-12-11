@@ -1,8 +1,7 @@
 {
-  "batch_id": "performance-interproc-35",
+  "batch_id": "performance-parsed-cache-36",
   "nav_scopes": [
-    "recursive",
-    "analysis"
+    "recursive"
   ],
   "candidate_retrace": false
 }

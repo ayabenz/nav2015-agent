@@ -715,3 +715,21 @@ def test_mandatory_retrieval_summary_tracks_each_evidence_stage():
     assert set(summary["retrieved"]) <= set(summary["attempted"])
     assert set(summary["unmet"]) == {
         name for name in req["mandatory"] if req["assessment"][name] != "consumed"}
+
+
+
+def test_direct_source_empty_success_does_not_satisfy_retrieval(monkeypatch):
+    from nav_ai import agent_contract
+    original = agent_contract.call_tool
+
+    def empty_reader(name, arguments):
+        if name == "get_object_source":
+            return {"status": "success"}
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", empty_reader)
+    result = orchestrate_business_process("lihat source Codeunit 80", ROOT,
+                                          max_source_reads=1)
+    assert result["direct_source"]["reader"]["status"] == "success"
+    assert result["evidence_source_status"]["source_objects"]["retrieved"] is False
+    assert result["evidence_requirements"]["mandatory_satisfied"] is False

@@ -1,0 +1,41 @@
+"""Select explicit NAV test groups without repeating shared test files."""
+import json
+from pathlib import Path
+
+GROUPS = {
+    "source": ["test_source_audit.py"],
+    "recursive_dispatch": ["test_recursive_dispatch.py"],
+    "mcp_recursive": ["test_mcp_recursive.py"],
+    "recursive": ["test_recursive_dispatch.py", "test_mcp_recursive.py"],
+    "discovery": ["test_object_resolver.py", "test_object_resolver_datascrip.py",
+                  "test_business_discovery.py", "test_business_discovery_stage6.py",
+                  "test_business_process_analysis.py", "test_discovery_stage5.py"],
+    "mcp": ["test_mcp_server.py", "test_mcp_http.py", "test_mcp_recursive.py",
+            "test_mcp_candidate_results.py", "test_remote_mcp.py", "test_agent_tools.py"],
+    "analysis": ["test_depgraph_procedure_parser.py", "test_incremental_ingest.py",
+                 "test_cal_lexer.py", "test_entrypoint_call_mapping.py", "test_source_discovery.py"],
+    "selector": ["test_nav_test_batch_selector.py"],
+}
+
+
+def select(batch):
+    scopes = batch.get("nav_scopes", [batch.get("nav_scope")])
+    if not isinstance(scopes, list) or not scopes or any(
+        not isinstance(scope, str) or scope not in {*GROUPS, "full", "skip"}
+        for scope in scopes
+    ):
+        raise ValueError("Invalid NAV test scopes")
+    if "full" in scopes or "skip" in scopes:
+        if len(set(scopes)) != 1:
+            raise ValueError("full and skip must be exclusive")
+        return scopes[0], []
+    return "selected", sorted({f"tests/{name}" for scope in scopes for name in GROUPS[scope]})
+
+
+if __name__ == "__main__":
+    mode, files = select(json.loads(Path("ci/test-batch.json").read_text()))
+    for file in files:
+        if not Path(file).is_file():
+            raise FileNotFoundError(file)
+    print(f"mode={mode}")
+    print("test_files=" + " ".join(files))

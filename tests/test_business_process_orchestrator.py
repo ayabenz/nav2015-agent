@@ -372,3 +372,24 @@ def test_real_datascrip_stale_archive_and_missing_report_are_not_silently_replac
     assert missing["status"] == "unresolved", missing
     assert missing["steps"] == [], missing
     assert missing["trace_executed"] is False
+
+
+def test_stage9_focused_cold_warm_canonical_archive_cache_metrics():
+    """Measure real artifact identity cache reuse without changing source fingerprint."""
+    from time import perf_counter
+    from nav_ai.reconstruction_registry import _archive_digest, get_reconstruction_artifact
+    _archive_digest.cache_clear()
+    started = perf_counter()
+    cold = get_reconstruction_artifact("datascrip:bpr:sales_order", ROOT, 1000)
+    cold_ms = (perf_counter() - started) * 1000
+    info_cold = _archive_digest.cache_info()
+    started = perf_counter()
+    warm = get_reconstruction_artifact("datascrip:bpr:sales_order", ROOT, 1000)
+    warm_ms = (perf_counter() - started) * 1000
+    info_warm = _archive_digest.cache_info()
+    assert cold["status"] == warm["status"] == "success"
+    assert cold["artifact_sha256"] == warm["artifact_sha256"]
+    assert info_warm.hits > info_cold.hits, (info_cold, info_warm)
+    assert cold_ms >= 0 and warm_ms >= 0
+    print(f"stage9 canonical archive cold_ms={cold_ms:.3f} warm_ms={warm_ms:.3f} "
+          f"cache_hits={info_warm.hits-info_cold.hits}")

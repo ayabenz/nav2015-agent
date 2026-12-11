@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "procedure_root_pending",
+      "status": "source_identity_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -378,7 +378,7 @@
       ],
       "failed_run": 48733916994,
       "pending_commits": [
-        "35da83655001d700cf30a51b8a6053e908555c68"
+        "3d16ff07bf07e86343a79025a5882be34f48f68a"
       ],
       "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e",
       "verified_runs": [
@@ -405,10 +405,16 @@
         "08e28f7ffb7241ea2d27969a19f8eb2782a570cc",
         "e8810911ca738cec47899c115ccf0738e76e4f23",
         "01a9851d1f3969542c0b5baac6e426684652dfd0"
+      ],
+      "procedure_root_run": 48734797839,
+      "source_identity_commits": [
+        "ad1e3ae3768d4c82560eb2d8ea7c7485f49c65c9",
+        "47c630cf6de1191747aa9adc09ae41ac46ed6446",
+        "bc6e1aa52d7675c9f0e8bda61099cdf06c6dab46"
       ]
     }
   },
-  "next_action": "Verify procedure root batch; align actual source archive and graph identity; refine claim coverage before tracing.",
+  "next_action": "Verify source identity batch; validate graph provenance independently, then claim coverage and conditional tracing.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

@@ -136,12 +136,15 @@
     {
       "id": 6,
       "status": "in_progress",
-      "checked": 0,
+      "checked": 1,
       "total": 4,
-      "commit_sha": null,
-      "workflow_run_ids": [],
+      "commit_sha": "2f7db03a4b772bb813a554f0b2784d17b29d360c",
+      "workflow_run_ids": [
+        48678312175
+      ],
       "evidence": [
-        "Stage 6.1 independent source, candidate semantic, artifact digest and retrieval-index identity implemented at 1c11962; focused CI pending at 27bab99."
+        "Stage 6.1 independent source, candidate semantic, artifact digest and retrieval-index identity implemented at 1c11962; focused CI pending at 27bab99.",
+        "Stage 6.1 independent retrieval digest and candidate fingerprint identity validated by focused MCP run 48678312175 SUCCESS. Citation regex fix and no-citations fail-closed regression also passed; Stage 6.2 semantic per-claim verification remains open."
       ]
     },
     {
@@ -191,17 +194,17 @@
     "verified_stages": 5,
     "total_stages": 10,
     "percent": 50,
-    "verified_subtasks": 24,
+    "verified_subtasks": 25,
     "total_subtasks": 47,
-    "subtask_percent": 51
+    "subtask_percent": 53
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.1 focused CI verification; then 6.2 per-claim source line proof",
-    "last_verified_commit_sha": "8bda432918862da9f580060c5bc374af08bf6ff4",
-    "last_workflow_run_id": 48630802177
+    "active_subtask": "6.2 verify per-claim C/AL source statement semantics and typed write evidence",
+    "last_verified_commit_sha": "2f7db03a4b772bb813a554f0b2784d17b29d360c",
+    "last_workflow_run_id": 48678312175
   },
-  "next_action": "Check focused MCP CI at 27bab99, fix failures; only then close 6.1. Continue source-line verification 6.2.",
+  "next_action": "Finish Stage 6.2 semantic source statement verification, 6.3 coverage, 6.4 selective invalidation and cold/warm equivalence; do not claim complete Stage 6 until tests pass.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

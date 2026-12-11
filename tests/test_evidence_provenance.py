@@ -325,3 +325,17 @@ def test_graph_identity_fails_when_actual_source_changes(tmp_path):
     assert graph_reachability_coverage(
         ["Codeunit 80"], str(graph), source_zip_sha256=manifest["source_zip_sha256"],
         graph_manifest_path=str(manifest_path))["status"] == "invalid_identity"
+
+
+def test_graph_producer_rejects_invalid_zip(tmp_path):
+    import sqlite3
+    import pytest
+    from nav_ai.analysis.depgraph import write_graph_manifest
+    graph = tmp_path / "graph.db"
+    source = tmp_path / "source.zip"
+    with sqlite3.connect(graph) as db:
+        db.execute("CREATE TABLE objects(node TEXT)")
+    source.write_bytes(b"not a zip archive")
+    with pytest.raises(ValueError, match="source ZIP"):
+        write_graph_manifest(graph, source)
+    assert not (tmp_path / "depgraph_manifest.json").exists()

@@ -56,10 +56,20 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                     "explain_condition", "trace_process", "trace_process_recursive", "search_object_source", "get_trace_status", "list_candidate_results", "get_candidate_result",
                     "run_code_intelligence", "investigate_nav_issue", "list_specialized_agents",
                     "get_datascrip_context", "get_business_process_reconstruction",
-                    "list_reconstruction_artifacts", "get_reconstruction_artifact",
+                    "list_reconstruction_artifacts", "get_reconstruction_artifact", "get_analysis_coverage",
                     "search_business_knowledge", "search_reconstruction_sections",
                     "retrieve_business_evidence", "orchestrate_business_process",
                 }
+                coverage_tool = next(tool for tool in listed.tools if tool.name == "get_analysis_coverage")
+                assert coverage_tool.input_schema["properties"]["max_citations"]
+                invalid_coverage = await session.call_tool(
+                    "get_analysis_coverage", {"process": "not_a_process"})
+                assert not invalid_coverage.is_error
+                assert invalid_coverage.structured_content["status"] == "invalid_process"
+                limited_coverage = await session.call_tool(
+                    "get_analysis_coverage", {"max_citations": 0})
+                assert not limited_coverage.is_error
+                assert limited_coverage.structured_content["status"] == "invalid_limit"
                 reconstruction = await session.call_tool(
                     "get_business_process_reconstruction",
                     {"process": "sales_order", "max_chars": 1200},

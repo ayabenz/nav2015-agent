@@ -173,6 +173,16 @@ def analyze_trace_call_edges(
                     })
         return enriched
 
+    # Reuse effect maps while the exact callee summary is unchanged.
+    # Keep references in the cache to prevent identity reuse after replacement.
+    effect_cache = {}
+    def effects_for(binding, summary):
+        key = (id(binding), id(summary))
+        if key not in effect_cache:
+            enriched = binding_with_summary(binding, summary)
+            effect_cache[key] = (binding, summary, enriched, build_caller_var_effect_map(enriched))
+        return effect_cache[key][2:]
+
     def compose_one_round() -> dict[str, dict[int, list[dict[str, Any]]]]:
         effects_by_caller: dict[str, dict[int, list[dict[str, Any]]]] = {}
         for edge in edge_info:
@@ -181,8 +191,7 @@ def analyze_trace_call_edges(
             callee_summary = summaries.get(edge["dst"])
             if not callee_summary or not edge.get("binding"):
                 continue
-            enriched = binding_with_summary(edge["binding"], callee_summary)
-            effect_map = build_caller_var_effect_map(enriched)
+            _, effect_map = effects_for(edge["binding"], callee_summary)
             if not effect_map:
                 continue
             caller_effects = effects_by_caller.setdefault(edge["src"], {})
@@ -225,9 +234,8 @@ def analyze_trace_call_edges(
         if binding:
             callee_summary = summaries.get(edge["dst"])
             if callee_summary:
-                enriched = binding_with_summary(binding, callee_summary)
-                result["call_binding"] = enriched
-                effect_map = build_caller_var_effect_map(enriched)
+                enriched, effect_map = effects_for(binding, callee_summary)
+                result["call_binding"] = deepcopy(enriched)
                 result["caller_state_effect_map"] = {
                     str(line): effects for line, effects in effect_map.items()
                 }
@@ -237,7 +245,7 @@ def analyze_trace_call_edges(
                     else "no_matching_direct_call"
                 )
             else:
-                result["call_binding"] = binding
+                result["call_binding"] = deepcopy(binding)
                 result["status"] = "callee_summary_unavailable"
         if result["status"] not in {"analyzed", "object_entrypoint"}:
             unresolved += 1

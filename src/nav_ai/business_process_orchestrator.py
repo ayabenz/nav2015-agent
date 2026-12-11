@@ -438,8 +438,10 @@ def orchestrate_business_process(
     direct_reader_status = (
         direct_reader.get("status") if isinstance(direct_reader, dict) else None)
     direct_reader_retrieved = bool(
-        direct_reader and direct_reader_status not in
-        ("unavailable", "error", "failed", "not_found", "unresolved"))
+        isinstance(direct_reader, dict)
+        and direct_reader_status in ("success", "ok")
+        and any(direct_reader.get(field) for field in
+                ("source", "content", "lines", "text", "result")))
     evidence_sources = {
         "canonical_catalog": {
             "attempted": True,

@@ -969,3 +969,15 @@ def test_empty_successful_attested_source_reader_fails_closed(monkeypatch):
     assert result["answer_gate"]["status"] == "no_usable_evidence"
     assert result["evidence_requirements"]["assessment"]["source_objects"] == "failed"
     assert result["evidence_source_status"]["source_objects"]["missing"] is False
+
+
+
+def test_rule_and_data_flow_queries_require_graph_and_source_evidence():
+    for query in ("aturan posting order", "data flow posting order"):
+        result = orchestrate_business_process(query, ROOT, inspect_source=False)
+        assert result["evidence_requirements"]["intent"] == "impact"
+        assert result["evidence_requirements"]["mandatory"] == [
+            "canonical_catalog", "dependency_graph", "source_objects"]
+        assert result["answer_ready"] is False
+        assert "dependency_graph" in result["evidence_requirements"]["retrieval_summary"]["unmet"]
+        assert "source_objects" in result["evidence_requirements"]["retrieval_summary"]["unmet"]

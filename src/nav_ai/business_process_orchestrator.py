@@ -325,7 +325,11 @@ def orchestrate_business_process(
             "runtime_verified": False,
         }
 
-    trace_plan = {"status": "not_needed", "targets": [], "attempts": []}
+    trace_plan = {"status": "not_needed", "targets": [], "attempts": [],
+                  "reused_verified_graph_evidence": sum(
+                      bool(step["graph_evidence"]) and
+                      "procedure_correlation_missing" not in step["evidence_coverage"]["gaps"]
+                      for step in steps) if graph_identity["graph_source_verified"] else 0}
     if not inspect_source:
         trace_plan["status"] = "report_only"
     elif intent == "object_or_source":
@@ -415,6 +419,8 @@ def orchestrate_business_process(
             for step in steps),
         "attempt_count": len(trace_plan["attempts"]),
         "checkpoint_reuse": "not_implemented",
+        "verified_graph_evidence_reused": trace_plan["reused_verified_graph_evidence"],
+        "verified_graph_evidence_reuse_is_trace_checkpoint": False,
         "reason": trace_plan["status"],
         "runtime_verified": False,
     }

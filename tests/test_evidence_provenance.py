@@ -196,3 +196,30 @@ def test_source_claim_does_not_borrow_operation_from_other_cited_line(monkeypatc
     assert accepted["status"] == "success"
     assert accepted["source_excerpt"].strip() == "Entry.INSERT;"
     assert accepted["runtime_verified"] is False
+
+
+def test_read_only_graph_reachability_is_bounded_and_source_unverified(tmp_path):
+    import sqlite3
+    from nav_ai.evidence_provenance import graph_reachability_coverage
+    db_path = tmp_path / "depgraph.db"
+    with sqlite3.connect(db_path) as db:
+        db.execute("CREATE TABLE objects(node TEXT)")
+        db.execute("CREATE TABLE procedures(node TEXT)")
+        db.execute("CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT)")
+        db.executemany("INSERT INTO objects VALUES(?)", [("Codeunit 80",), ("Codeunit 81",)])
+        db.executemany("INSERT INTO procedures VALUES(?)", [
+            ("Codeunit 80.Run",), ("Codeunit 81.Post",)])
+        db.executemany("INSERT INTO edges VALUES(?,?,?)", [
+            ("Codeunit 80", "Codeunit 80.Run", "CALL"),
+            ("Codeunit 80.Run", "Codeunit 81.Post", "CALL"),
+            ("Codeunit 81.Post", "Codeunit 80.Run", "CALL"),
+            ("Codeunit 80", "Codeunit 81", "REF")])
+    result = graph_reachability_coverage(["Codeunit 80"], str(db_path))
+    assert result["status"] == "success", result
+    assert result["reachable_nodes"] == 3
+    assert result["reachable_procedures"] == 2
+    assert result["graph_source_verified"] is False
+    assert result["runtime_verified"] is False
+    assert graph_reachability_coverage(["Codeunit 999"], str(db_path))["status"] == "unresolved"
+    assert graph_reachability_coverage(["Codeunit 80"], str(db_path), max_nodes=1)["status"] == "partial"
+    assert graph_reachability_coverage(["Codeunit 80"], str(tmp_path / "missing.db"))["status"] == "graph_unavailable"

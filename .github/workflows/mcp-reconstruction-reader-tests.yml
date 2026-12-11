@@ -4,7 +4,7 @@ on:
   push:
     branches: [datascrip]
     paths:
-      - 'ci/test-batch.json'
+      - 'ci/mcp-reader-test-batch.json'
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
           from pathlib import Path
           enabled = True
           if os.environ["EVENT_NAME"] == "push":
-              enabled = json.loads(Path("ci/test-batch.json").read_text()).get("mcp_reader_validation", True)
+              enabled = json.loads(Path("ci/mcp-reader-test-batch.json").read_text()).get("mcp_reader_validation", True)
               if not isinstance(enabled, bool):
                   raise ValueError("mcp_reader_validation must be boolean")
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:

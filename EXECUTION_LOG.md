@@ -318,3 +318,6 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 ## 2026-12-11 — Stage 8.4 nontrivial real Datascrip graph parity verified
 - Graph batch 48708272494 SUCCESS: selected actual CALL-connected Codeunit 80.PostItemJnlLine (13 direct CALL edges), visited 46 nodes, depth 1, resumed traversal identical to cold, repeated checkpoint zero-work. Timing initial depth1 9.59s, resume depth2 29.89s, cold depth2 37.14s, repeat 3.57s. Graph source remains SHA-bound and runtime_verified=false. MCP batch 48708272499 SUCCESS; NAV 48708272477 in progress at last inspection.
 - Corrected two smoke-script escaped newline syntax errors that caused graph runs 48707747292 and 48707954976 to fail; no source/fingerprint changes. Stage 8.2 and 8.4 marked complete; 8.1/8.3 remain open.
+
+## 2026-12-11 — Stage 8.1 graph-index profiling validation pending
+- Added read-only SQLite PRAGMA index_list(edges) and EXPLAIN QUERY PLAN for indexed CALL src lookup to real Datascrip trace smoke (bb0390b). Fails closed if planner does not use index. New focused batch bf030b7: graph 48708720572 and NAV 48708720649 in progress; MCP 48708720646 SUCCESS at last inspection. Stage 8.1 remains open pending graph plan artifact and full timing profile; 8.3 remains open pending explicit cycle/budget/partial provenance assertions.

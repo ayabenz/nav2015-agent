@@ -239,9 +239,9 @@
     {
       "id": 8,
       "status": "in_progress",
-      "checked": 2,
+      "checked": 3,
       "total": 4,
-      "commit_sha": "8f94624d32f2b95f770b7882cd11e24c666610a1",
+      "commit_sha": "3ac36fe6ddc2f51f31ffb45569d8f6d953f6bce3",
       "workflow_run_ids": [
         48707065728,
         48707065721,
@@ -250,10 +250,14 @@
         48707954976,
         48708272494,
         48708272499,
-        48708272477
+        48708272477,
+        48708720572,
+        48708720649,
+        48708720646
       ],
       "evidence": [
-        "Real CALL-connected Datascrip graph target Codeunit 80.PostItemJnlLine: 13 direct CALL edges, 46 visited nodes, depth 1, resume_equals_cold true, repeat_zero_work true. Graph workflow 48708272494 SUCCESS. Initial 1-node smoke insufficient; subsequent syntax errors corrected. Timings resumed 29.89s vs cold 37.14s; repeated 3.57s. Timeout returns verified checkpoint or no-evidence partial response; NAV focused CI latest 48708272477 pending."
+        "Real CALL-connected Datascrip graph target Codeunit 80.PostItemJnlLine: 13 direct CALL edges, 46 visited nodes, depth 1, resume_equals_cold true, repeat_zero_work true. Graph workflow 48708272494 SUCCESS. Initial 1-node smoke insufficient; subsequent syntax errors corrected. Timings resumed 29.89s vs cold 37.14s; repeated 3.57s. Timeout returns verified checkpoint or no-evidence partial response; NAV focused CI latest 48708272477 pending.",
+        "Stage 8.1 graph index plan verified from job 149726357543: SEARCH edges USING INDEX ix_e_src (src=?); 13 CALL edges, 46 visited, resume_equals_cold=true. Cold 53.228s (graph 53.193s), resumed 42.975s (graph 42.937s), source identity ~0.026s, response ~6 microseconds. Graph 48708720572, NAV 48708720649, MCP 48708720646 all SUCCESS. Runtime not verified."
       ]
     },
     {
@@ -283,17 +287,17 @@
     "verified_stages": 6,
     "total_stages": 10,
     "percent": 60,
-    "verified_subtasks": 33,
+    "verified_subtasks": 34,
     "total_subtasks": 47,
-    "subtask_percent": 70
+    "subtask_percent": 72
   },
   "checkpoint": {
     "active_stage": 8,
-    "active_subtask": "8.1 graph CALL indexed query-plan profiling; 8.3 cycle/budget provenance tests pending",
-    "last_verified_commit_sha": "8f94624d32f2b95f770b7882cd11e24c666610a1",
-    "last_workflow_run_id": 48708272494
+    "active_subtask": "8.3 explicit cycle/node/time/partial provenance regression pending",
+    "last_verified_commit_sha": "3ac36fe6ddc2f51f31ffb45569d8f6d953f6bce3",
+    "last_workflow_run_id": 48708720572
   },
-  "next_action": "Check graph workflow 48708720572 and NAV 48708720649; inspect real graph index plan and resume/cold artifact. MCP 48708720646 success. If passed mark Stage 8.1 only after evaluating phase timing and index evidence; then add explicit Stage 8.3 cycle/node/time/partial provenance regression. No candidate retracing.",
+  "next_action": "Implement and run Stage 8.3 cycle, node/time budget, deterministic dedup and partial provenance focused tests. Preserve source/candidate fingerprints; then Stage 9.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

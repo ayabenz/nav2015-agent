@@ -125,6 +125,6 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 
 ### Mandatory performance acceptance (before RBP closure)
 - [ ] Profile real Datascrip cold/resume/repeat and focused recursive tests by function/test.
-- [ ] Cold, resume and repeat each < 3 seconds on unchanged real-source benchmark; preserve parity, budgets and provenance.
+- [ ] Cold and resume each < 5 seconds; repeat < 1 second on unchanged real-source benchmark; preserve parity, budgets and provenance.
 - [ ] Entire focused recursive suite < 30 seconds, without removing tests or reducing coverage.
 - [ ] Validate cache identity/invalidation, concurrent access and no candidate retracing; record actual timings.

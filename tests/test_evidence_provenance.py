@@ -56,3 +56,27 @@ def test_missing_source_citations_fail_closed(monkeypatch):
     assert result["status"] == "unresolved"
     assert result["reason"] == "no_source_citations"
     assert result["source_statement_verified"] is False
+
+
+def test_conservative_coverage_does_not_invent_reachability():
+    from nav_ai.evidence_provenance import evidence_coverage
+    result = evidence_coverage("datascrip:bpr:sales_order", ROOT)
+    assert result["status"] == "success", result
+    assert result["observed_entry_point_references"] > 0
+    assert result["reachable_procedures"] is None
+    assert result["entry_point_coverage_ratio"] is None
+    assert result["coverage_class"] == "report_reference_counts_only"
+
+
+def test_citation_uses_full_verified_artifact_not_preview(monkeypatch):
+    from nav_ai import evidence_provenance as module
+    original = module.get_reconstruction_artifact
+    def truncated(*args, **kwargs):
+        result = original(*args, **kwargs)
+        if result["status"] == "success":
+            result["content"] = ""
+        return result
+    monkeypatch.setattr(module, "get_reconstruction_artifact", truncated)
+    result = module.verify_source_citations("datascrip:bpr:sales_order", ROOT, max_citations=3)
+    assert result["status"] in ("success", "partial"), result
+    assert result["checked"] == 3

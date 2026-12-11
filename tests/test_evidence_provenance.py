@@ -257,3 +257,32 @@ def test_graph_manifest_binds_snapshot_to_explicit_source_digest(tmp_path):
                                        graph_manifest_path=str(manifest_path))["status"] == "graph_stale"
     assert graph_reachability_coverage(["Codeunit 80"], str(db_path),
                                        source_zip_sha256=source_digest)["status"] == "invalid_identity"
+
+
+def test_depgraph_producer_manifest_roundtrip_and_tamper(tmp_path):
+    import sqlite3
+    import zipfile
+    from nav_ai.analysis.depgraph import write_graph_manifest
+    from nav_ai.evidence_provenance import graph_reachability_coverage
+    graph = tmp_path / "depgraph.db"
+    source = tmp_path / "datascrip.zip"
+    with zipfile.ZipFile(source, "w") as z:
+        z.writestr("codeunit/Codeunit80.txt", "OBJECT Codeunit 80 Test")
+    with sqlite3.connect(graph) as db:
+        db.execute("CREATE TABLE objects(node TEXT)")
+        db.execute("CREATE TABLE procedures(node TEXT)")
+        db.execute("CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT)")
+        db.execute("INSERT INTO objects VALUES('Codeunit 80')")
+    manifest = write_graph_manifest(graph, source)
+    result = graph_reachability_coverage(
+        ["Codeunit 80"], str(graph),
+        source_zip_sha256=manifest["source_zip_sha256"],
+        graph_manifest_path=str(tmp_path / "depgraph_manifest.json"))
+    assert result["status"] == "success", result
+    assert result["graph_source_verified"] is True
+    with sqlite3.connect(graph) as db:
+        db.execute("INSERT INTO objects VALUES('Codeunit 81')")
+    assert graph_reachability_coverage(
+        ["Codeunit 80"], str(graph),
+        source_zip_sha256=manifest["source_zip_sha256"],
+        graph_manifest_path=str(tmp_path / "depgraph_manifest.json"))["status"] == "graph_stale"

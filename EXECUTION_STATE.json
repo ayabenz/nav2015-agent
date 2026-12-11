@@ -212,11 +212,16 @@
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.2 semantic receiver/table and per-claim source verification; 6.3 actual graph reachability coverage",
+    "active_subtask": "6.2 per-claim source and receiver proof; 6.3 graph-based coverage",
     "last_verified_commit_sha": "1d926244d690cad66ef13569ef04cee8e42d52a9",
-    "last_workflow_run_id": 48680124233
+    "last_workflow_run_id": 48680124233,
+    "pending_commit_sha": "44a9cd5a2a579f3ff3e43e40439a02a56d5d0330",
+    "pending_workflow_run_ids": [
+      48681987473,
+      48681987413
+    ]
   },
-  "next_action": "Verify typed source receiver and graph-backed reachable call paths before closing 6.2; implement graph-based coverage for 6.3; keep fingerprint unchanged.",
+  "next_action": "Verify MCP 48681987473; NAV 48681987413 succeeded. Then implement actual graph-backed reachability using existing nav_ai.analysis.depgraph (not report prose); preserve candidate fingerprint and no full retracing.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

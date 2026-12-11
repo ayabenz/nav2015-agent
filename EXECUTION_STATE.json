@@ -286,7 +286,8 @@
         48837097979,
         48837417116,
         48841631130,
-        48842010798
+        48842010798,
+        48842583295
       ],
       "evidence": [
         "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
@@ -300,7 +301,8 @@
         "Stage 9.8 source-only no-trace CI 48811131288 SUCCESS and direct object reader CI 48837097979 SUCCESS. Direct reader failures now separated from retrieved evidence; follow-up focused CI pending.",
         "Direct reader failure semantics regression CI 48837417116 SUCCESS; source-only response status now distinguishes successful bounded retrieval from verified mandatory source consumption, focused CI pending.",
         "CI 48841631130 SUCCESS after retrieved_not_consumed assessment precedence fix. Added evidence_completeness fail-closed response contract; follow-up CI pending.",
-        "CI 48842010798 SUCCESS for mandatory evidence completeness. Sequential CI 48842377134 still in progress at last check. Added retrieval_summary and regression, queued batch 64."
+        "CI 48842010798 SUCCESS for mandatory evidence completeness. Sequential CI 48842377134 still in progress at last check. Added retrieval_summary and regression, queued batch 64.",
+        "Sequential focused and integration CI 48842583295 SUCCESS; source-only reader now requires actual payload before counting retrieval; new focused+integration CI pending."
       ]
     },
     {
@@ -566,7 +568,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Verify sequential CI runs 48842377134 and batch 64, fix failures; then complete mandatory evidence policy and real Datascrip integration without fingerprint changes.",
+  "next_action": "Verify CI for source payload sequence batch 65; then continue Stage 9 mandatory source evidence enforcement and integration.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -584,7 +586,7 @@
     "stage9_evidence_lifecycle_ci_run": 48808299696,
     "stage9_evidence_lifecycle_ci_status": "success"
   },
-  "stage9_latest_verified_ci_run": 48842010798,
+  "stage9_latest_verified_ci_run": 48842583295,
   "stage9_latest_verified_ci_status": "success",
   "stage9_mcp_guidance_commit": "a582a2bafa42c698a14027b156c3297936bba873"
 }

@@ -331,3 +331,6 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Identified repeated whole-export scans in source_audit._resolve_cached on every new object. Graph log shows first neighbor expansion ~9s and cold pre-interprocedural phase ~46.6s.
 - Added revision-stamped header index, retaining all matching export locations, original full-member digest and ambiguity checks (cb096ad). Added multi-object ZIP/cache reuse/ambiguity regression (fe15d25). Batch 24d28f2: graph 48710032248, NAV 48710032264, MCP 48710032213 pending. No measured speedup claimed yet.
 - Source audit is included in recursive checkpoint engine digest, so old recursive checkpoint identity may change. Candidate fingerprint preservation must be verified independently; no candidate retrace requested.
+
+## 2026-12-11 — Granular CI test selection
+- NAV batch selector supports nav_scopes, legacy nav_scope, deduplication, explicit skip/full, strict validation. Commits 44ee13d, 2724c29, df54603. Initial batch 5816ec8 superseded by cddd7df to disable unrelated MCP reader tests (5eeac23) and graph validation. Previous NAV run 48710032264 succeeded. New batch validation pending; PR/manual scope selection unchanged. No analysis engine edits.

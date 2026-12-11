@@ -339,7 +339,7 @@
         "repeat_seconds_lt": 1,
         "focused_tests_seconds_lt": 30
       },
-      "status": "byte_keys_pending",
+      "status": "parallel_ci_pending",
       "runs": [],
       "commit": "f515587c66cce270b825a7150bb34d8b22f6ed48",
       "baseline_latest": {
@@ -349,19 +349,19 @@
         "focused": 137.33
       },
       "latest": {
-        "cold": 4.2548,
-        "resume": 2.372152,
-        "repeat": 0.405676,
-        "focused": 34.93
+        "cold": 4.635294,
+        "resume": 2.609158,
+        "repeat": 0.448857,
+        "focused": 46.06
       },
       "profile_run": 48718115003,
       "pending_commits": [
-        "8c667b52bebac80984b49f88573b3ed4ae7c75d1",
-        "e14f8b567bedfefa1d8c2c4a0a93d61f5384209c"
-      ]
+        "83c3385b2131525f1b6cc7f13a96d887e24679d9"
+      ],
+      "serial_focused_seconds": 46.06
     }
   },
-  "next_action": "Verify iteration 43 and source descriptor immutability; profile object-level tests if still above 30 seconds.",
+  "next_action": "Verify all 41 tests across parallel shards and measured wall time; check source descriptor immutability; close stage 8 only when accepted.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

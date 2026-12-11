@@ -223,3 +223,37 @@ def test_read_only_graph_reachability_is_bounded_and_source_unverified(tmp_path)
     assert graph_reachability_coverage(["Codeunit 999"], str(db_path))["status"] == "unresolved"
     assert graph_reachability_coverage(["Codeunit 80"], str(db_path), max_nodes=1)["status"] == "partial"
     assert graph_reachability_coverage(["Codeunit 80"], str(tmp_path / "missing.db"))["status"] == "graph_unavailable"
+
+
+def test_graph_manifest_binds_snapshot_to_explicit_source_digest(tmp_path):
+    import hashlib
+    import json
+    import sqlite3
+    from nav_ai.evidence_provenance import graph_reachability_coverage
+    db_path = tmp_path / "graph.db"
+    with sqlite3.connect(db_path) as db:
+        db.execute("CREATE TABLE objects(node TEXT)")
+        db.execute("CREATE TABLE procedures(node TEXT)")
+        db.execute("CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT)")
+        db.execute("INSERT INTO objects VALUES('Codeunit 80')")
+    source_digest = "a" * 64
+    manifest_path = tmp_path / "graph_manifest.json"
+    manifest = {"schema_version": 1, "source_zip_sha256": source_digest,
+                "graph_sha256": hashlib.sha256(db_path.read_bytes()).hexdigest()}
+    manifest_path.write_text(json.dumps(manifest))
+    verified = graph_reachability_coverage(["Codeunit 80"], str(db_path),
+                                            source_zip_sha256=source_digest,
+                                            graph_manifest_path=str(manifest_path))
+    assert verified["status"] == "success", verified
+    assert verified["graph_source_verified"] is True
+    assert verified["coverage_class"] == "source_digest_bound_dependency_graph"
+    assert graph_reachability_coverage(["Codeunit 80"], str(db_path),
+                                       source_zip_sha256="b" * 64,
+                                       graph_manifest_path=str(manifest_path))["status"] == "graph_stale"
+    with sqlite3.connect(db_path) as db:
+        db.execute("INSERT INTO objects VALUES('Codeunit 81')")
+    assert graph_reachability_coverage(["Codeunit 80"], str(db_path),
+                                       source_zip_sha256=source_digest,
+                                       graph_manifest_path=str(manifest_path))["status"] == "graph_stale"
+    assert graph_reachability_coverage(["Codeunit 80"], str(db_path),
+                                       source_zip_sha256=source_digest)["status"] == "invalid_identity"

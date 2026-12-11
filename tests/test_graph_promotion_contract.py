@@ -14,5 +14,5 @@ def test_promotion_requires_successful_source_workflow_and_current_archive():
     assert "record.get('graph_sha256') != digest(graph)" in workflow
     assert "PRAGMA integrity_check" in workflow
     assert "git add -f data/depgraph/datascrip/depgraph.db data/depgraph/datascrip/depgraph_manifest.json" in workflow
-    assert "git push origin HEAD:datascrip" in workflow
+    assert "git rebase origin/datascrip" in workflow\n    assert "git push origin HEAD:datascrip" in workflow
     assert "ci/graph-promotion-batch.json" in workflow\n    assert "  workflow_dispatch:" in workflow

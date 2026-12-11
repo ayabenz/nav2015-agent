@@ -17,7 +17,8 @@ OUTPUT = Path("artifacts/datascrip-graph-validation/trace_resume_coverage.json")
 def main() -> None:
     if not SOURCE.is_file() or not GRAPH.is_file():
         raise RuntimeError("real source ZIP or verified graph artifact unavailable")
-    # Select a real procedure with CALL edges. A zero-edge target cannot prove\n    # incremental graph traversal equivalence. Prefer Codeunit 80 when possible.
+    # Select a real procedure with CALL edges. A zero-edge target cannot prove
+    # incremental graph traversal equivalence. Prefer Codeunit 80 when possible.
     with sqlite3.connect(f"file:{GRAPH}?mode=ro", uri=True) as conn:
         row = conn.execute(
             "SELECT p.node, COUNT(*) AS calls FROM procedures p "
@@ -77,7 +78,8 @@ def main() -> None:
             "graph": "source_digest_bound_artifact",
             "depth_1": initial["completed_depth"],
             "depth_2": resumed["completed_depth"],
-            "visited_count": resumed["visited_count"],\n            "graph_call_edges_for_target": row[1],
+            "visited_count": resumed["visited_count"],
+            "graph_call_edges_for_target": row[1],
             "resume_equals_cold": True,
             "repeat_zero_work": True,
             "timing_seconds": measurements,
@@ -89,7 +91,8 @@ def main() -> None:
             "runtime_verified": False,
         }
         OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-        OUTPUT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        OUTPUT.write_text(json.dumps(report, indent=2, sort_keys=True) + "
+", encoding="utf-8")
         print(json.dumps(report, indent=2, sort_keys=True), flush=True)
 
 

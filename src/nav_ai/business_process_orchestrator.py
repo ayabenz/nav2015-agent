@@ -168,13 +168,20 @@ def orchestrate_business_process(
     # Fall back to explicit report references, never invent an entrypoint.
     graph_fallback = None
     if inspect_source and not graph_processes and steps and not discovery.get("ambiguous"):
-        from .business_process_analysis import analyze_indexed_roots
+        from .business_process_analysis import analyze_indexed_roots, resolve_indexed_procedure_roots
         import sqlite3
         roots = list(dict.fromkeys(p["object"] for step in steps
                                    for p in step["source_pointers"]
                                    if p["source_line_verified"]))[:3]
         if roots:
             try:
+                procedure_roots = []
+                for step in steps:
+                    objects = list(dict.fromkeys(p["object"] for p in step["source_pointers"]
+                                                 if p["source_line_verified"]))
+                    procedure_roots.extend(resolve_indexed_procedure_roots(
+                        company, data_dir, objects, step["procedure_references"]))
+                roots = list(dict.fromkeys(procedure_roots + roots))[:3]
                 graph_fallback = analyze_indexed_roots(
                     company, [{"identity": root, "source_evidence": []} for root in roots],
                     data_dir, max_depth=2, max_nodes=40)

@@ -765,7 +765,14 @@ def orchestrate_business_process(
         "claim_citations": claim_citations[:120],
         "claim_coverage_by_kind": claim_coverage,
         "source_consumption_status": {
-            key: value.get("status", "unresolved") for key, value in evidence_sources.items()
+            key: ("consumed" if value.get("consumed")
+                  else "stale" if value.get("stale")
+                  else "failed" if value.get("failed")
+                  else "retrieved" if value.get("retrieved")
+                  else "missing" if value.get("missing")
+                  else "irrelevant" if not value.get("attempted")
+                  else "unresolved")
+            for key, value in evidence_sources.items()
         },
         "dependency_graph_provenance": graph_identity,
         "trace_status": trace_plan["status"],

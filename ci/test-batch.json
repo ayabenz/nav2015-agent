@@ -1,9 +1,9 @@
 {
-  "batch_id": "stage8-real-procedure-parity-20261211-19",
+  "batch_id": "stage8-real-call-connected-parity-20261211-20",
   "nav_scope": "recursive",
-  "purpose": "Retry real source-bound procedure-level resume/cold parity after object root budget mismatch",
+  "purpose": "Prove nontrivial real CALL-connected Datascrip graph resume/cold parity and timing",
   "candidate_retrace": false,
   "graph_validation": true,
-  "graph_reuse_run_id": 48706146440,
+  "graph_reuse_run_id": 48707065728,
   "trace_validation": true
 }

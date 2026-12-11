@@ -368,7 +368,7 @@ def classify_cal_dynamic_calls(source: str, max_sites: int = 500) -> dict:
     clean = _cal_executable_code(source)
     # Preserve source line numbers and exclude comments/quoted strings.
     pattern = re.compile(
-        r"(?i)\b(?:(CODEUNIT|PAGE|REPORT|XMLPORT)\s*\.\s*)?"
+        r"(?i)(?<![A-Za-z_0-9.])(?:(CODEUNIT|PAGE|REPORT|XMLPORT)\s*\.\s*)?"
         r"(RUNMODAL|RUN)\s*\(\s*([^,;()\n]+)")
     sites = []
     count = 0

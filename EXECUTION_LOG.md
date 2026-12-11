@@ -584,3 +584,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage 9.11 ACCEPTED: consolidated CI 48858277726 SUCCESS (previous graph reuse CI 48857666786 SUCCESS). Fingerprint-scoped process-local trace checkpoint cache 0b77a8e; regression 73cd351; evidence remains static, no runtime proof. Checklist f94bd54, state 4600655. Stage 9.12 active. No candidate fingerprint changes.
 
 - Stage 9.12 ACCEPTED: consolidated CI 48860083519 SUCCESS after fixing source lifecycle flags KeyError (failed CI 48859756613). Checklist fdf8886, state 93bad4a. Stage 9.13 started: MCP orchestration description updated fb331c2, requires regression and server-side policy audit.
+
+- Stage 9.13 ACCEPTED: consolidated CI 48861095178 SUCCESS, server-side answer gate e5fd47f and regression 50a64ae; checklist a826f20, state 9b4da3c. Stage 9.14 active: audit existing trace checkpoint scope and retrieval timing before performance modifications; no new candidate tracing.

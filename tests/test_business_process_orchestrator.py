@@ -132,6 +132,10 @@ def test_canonical_graph_fallback_consumes_indexed_edges(monkeypatch, tmp_path):
     source = tmp_path / "input/datascrip/datascrip.zip"
     source.parent.mkdir(parents=True)
     source.symlink_to(Path(ROOT).parents[2] / "data/input/datascrip/datascrip.zip")
+    import shutil
+    archive = tmp_path / "input/datascrip/datascrip.zip"
+    archive.parent.mkdir(parents=True)
+    shutil.copyfile(Path(ROOT).parents[2] / "data/input/datascrip/datascrip.zip", archive)
     graph = tmp_path / "depgraph/datascrip/depgraph.db"
     graph.parent.mkdir(parents=True)
     with sqlite3.connect(graph) as db:
@@ -176,3 +180,19 @@ def test_selected_source_archive_mismatch_is_rejected(tmp_path):
     result = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path))
     assert result["steps"] == []
     assert any(x["reason"] == "artifact_stale" for x in result["unresolved"])
+
+
+def test_cross_company_canonical_evidence_rejected():
+    result = orchestrate_business_process("posting order", ROOT, company="other")
+    assert result["reason"] == "canonical_company_mismatch"
+    assert not result["steps"]
+
+
+def test_requested_source_archive_mismatch_rejected(tmp_path):
+    archive = tmp_path / "input/datascrip/datascrip.zip"
+    archive.parent.mkdir(parents=True)
+    archive.write_bytes(b"not the canonical source archive")
+    result = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path))
+    assert result["status"] == "unresolved"
+    assert not result["steps"]
+    assert any(gap.get("reason") == "artifact_stale" for gap in result["unresolved"])

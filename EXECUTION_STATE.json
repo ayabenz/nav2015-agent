@@ -299,7 +299,7 @@
     "active_stage": 8,
     "active_subtask": "8.3 global traversal budgets and provenance",
     "last_verified_commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
-    "last_workflow_run_id": 48710778564,
+    "last_workflow_run_id": 48711922014,
     "ci_optimization": {
       "commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
       "workflow_run_ids": [
@@ -311,9 +311,10 @@
       "previous_batch_verified": "14 passed; heavy tests and downstream skipped",
       "expected": "selector only; manual and PR event validation outstanding"
     },
-    "pending_commit_sha": "148c158fe6c26914ca73210baae663cd5e47366a",
+    "pending_commit_sha": "b98c5c9848b0d5c237f2fa1109dce41d9357692d",
     "pending_workflow_run_ids": [
-      48711922014
+      48712257983,
+      48712270001
     ],
     "ci_trigger_isolation": {
       "status": "trigger_isolation_verified",
@@ -332,7 +333,7 @@
       "status": "pending_focused_mcp_test"
     }
   },
-  "next_action": "Wait for 48711922014 before triggering mcp_recursive-only batch to avoid concurrency cancellation; verify cycle and graph parity; fingerprint deferred.",
+  "next_action": "Verify final timeout/cycle and graph parity batches; close 8.3 only if pass and deadline limitation documented; fingerprint deferred.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

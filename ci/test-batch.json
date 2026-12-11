@@ -1,6 +1,7 @@
 {
-  "batch_id": "stage6-dynamic-calls-streamed-digests-20261211-08",
+  "batch_id": "stage6-real-datascrip-graph-20261211-09",
   "nav_scope": "analysis",
-  "purpose": "Dynamic C/AL invocation classification and memory bounded source graph hashing",
-  "candidate_retrace": false
+  "purpose": "Generate source-bound graph from actual Datascrip ZIP and classify source-wide dynamic calls",
+  "candidate_retrace": false,
+  "graph_validation": true
 }

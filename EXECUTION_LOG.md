@@ -444,3 +444,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Docker guard focused regressions added 13fbfb7 (matching source/graph, source tamper, graph tamper, legacy unbound), wired e504ffc, dispatched 700ed82. Result pending. Railway service config verified read-only; production verified graph promotion still missing.
 
 - Docker guard run 48746691749 SUCCESS (114 passed/17.02s). b2f318b adds manual-only verified graph promotion workflow: verifies successful source graph batch run, current canonical ZIP digest, artifact graph SHA and SQLite integrity, size limit; commits exact verified DB+manifest for Docker on datascrip. 604e4d1 adds workflow contract test; 1456992 dispatches reader batch. Promotion not dispatched and production not verified; git tree graph still legacy until promotion.
+
+- Promotion contract CI 48750975999 failed solely on literal escaped newline assertion (114 passed, 1 failed); corrected test in 542a1f8, triggered rerun batch 2e8b26f. Await retry; actual graph promotion and Railway deploy remain unverified.

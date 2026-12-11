@@ -522,14 +522,14 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             [checkpoint_identity, kind, inputs], ensure_ascii=False, default=str
         ).encode("utf-8")).hexdigest()
         if key in local_cache:
-            return deepcopy(local_cache[key])
+            return local_cache[key] if kind == 'direct_binding' else deepcopy(local_cache[key])
         # Fresh values belong to this invocation; snapshot only the cache copy.
         # Prior checkpoint values are already isolated from this invocation.
         if key in prior_local:
             local_cache[key] = prior_local[key]
-            return deepcopy(prior_local[key])
+            return prior_local[key] if kind == 'direct_binding' else deepcopy(prior_local[key])
         result = compute()
-        local_cache[key] = deepcopy(result)
+        local_cache[key] = result if kind == 'direct_binding' else deepcopy(result)
         return result
 
 

@@ -1,8 +1,9 @@
 {
-  "batch_id": "stage8-recursive-timeout-checkpoint-20261211-17",
+  "batch_id": "stage8-real-trace-parity-20261211-18",
   "nav_scope": "recursive",
-  "purpose": "Verify bounded recursive timeout returns prior checkpoint and continuation without claiming nonexistent evidence",
+  "purpose": "Validate real Datascrip Codeunit 80 resume versus cold and bounded timing diagnostics without graph rebuild",
   "candidate_retrace": false,
-  "graph_validation": false,
-  "graph_reuse_run_id": 48696407532
+  "graph_validation": true,
+  "graph_reuse_run_id": 48696650288,
+  "trace_validation": true
 }

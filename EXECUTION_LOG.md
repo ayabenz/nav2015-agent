@@ -193,3 +193,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Fixed source citation verification to inspect the entire checksum-validated canonical report instead of the registry's default 24k-character preview (338f877).
 - Added evidence_coverage with explicit report-observed object/procedure/path/dynamic mentions; unknown graph reachability and coverage ratio remain null rather than fabricated (e4268ab, 6b6b510).
 - Added tests for conservative coverage and full-report citations (8ed2d7), plus cold/warm index equivalence, unrelated retrieval-file stability and tamper invalidation (042dc0b). CI for final commit pending. Stage 6.2 semantic claim validation, 6.3 real graph reachability and 6.4 selective invalidation gates remain open until validated.
+
+## 2026-12-11 — Stage 6.2 source excerpt proof strengthening
+- Commit f860baf adds re-verification of source ZIP digest immediately before source citation inspection, actual bounded C/AL line excerpts and operation token observations; explicitly does not claim semantic or runtime proof.
+- Tests added 7d61865 and corrected through 4ba027f for excerpt bounds and archive changed after provenance validation.
+- Stage 6.2 still open pending focused CI and per-claim interpretation; 6.3 actual graph reachability remains open. No candidate fingerprint changes or retracing.

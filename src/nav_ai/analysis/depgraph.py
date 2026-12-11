@@ -16,7 +16,7 @@ Classification criteria (no dependency on Modified=Yes or object ID):
 - Procedure changed on standard object    -> CHANGED
 """
 from __future__ import annotations
-import argparse, re, sqlite3
+import argparse, hashlib, json, re, sqlite3
 from collections import Counter, defaultdict, deque
 from pathlib import Path
 import pandas as pd
@@ -396,6 +396,27 @@ def reach(edges, start, reverse, kinds=("CALL",)):
     seen.discard(start)
     return sorted(seen)
 
+def write_graph_manifest(graph_db_path, source_zip_path, manifest_path=None):
+    """Write provenance only for an explicitly supplied, existing ZIP input.
+
+    This records identity; it does not prove graph completeness or runtime paths.
+    """
+    graph = Path(graph_db_path)
+    source = Path(source_zip_path)
+    if not graph.is_file() or not source.is_file() or source.suffix.lower() != ".zip":
+        raise ValueError("graph database and explicit source ZIP must exist")
+    digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+    manifest = {"schema_version": 1, "source_zip_sha256": digest(source),
+                "graph_sha256": digest(graph),
+                "source_zip_path": str(source.resolve()),
+                "graph_path": str(graph.resolve()),
+                "producer": "nav_ai.analysis.depgraph.write_graph_manifest"}
+    output = Path(manifest_path) if manifest_path else graph.with_name("depgraph_manifest.json")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    return manifest
+
+
 def main():
     ap = argparse.ArgumentParser()
     #ap.add_argument("--original",help="Original (standard) NAV export TXT",default="data/input/original")
@@ -403,6 +424,7 @@ def main():
     ap.add_argument("--diff", required=True, help="Semantic Source Diff report (.xlsx)")
     #ap.add_argument("--db", default="data/depgraph/depgraph.db")
     ap.add_argument("--excel", default="NAV_Dependency_Report.xlsx")
+    ap.add_argument("--source-zip", default=None, help="Explicit source ZIP for graph provenance manifest; omit to leave graph unbound")
     ap.add_argument("--impact", action="append", default=[], help='node, e.g. "Codeunit 80.PostItemJnlLine": transitive dependents')
     ap.add_argument("--kinds", default="CALL", help="edge kinds followed by --impact (default CALL; add REF for loose navigation links)")
     args = ap.parse_args()
@@ -423,6 +445,8 @@ def main():
     res = analyze(n.load_original(original_dir), n.load_company(company_dir), changed_objs, added, changed)
     Path(excel_path).parent.mkdir(parents=True, exist_ok=True)
     write_db(db_path, res); write_excel(excel_path, res)
+    if args.source_zip:
+        write_graph_manifest(db_path, args.source_zip)
     print(f"objects {len(res['objects'])}  procedures {len(res['procs'])}  edges {len(res['edges'])}  "
           f"table-usage {len(res['usage'])}  custom->standard {len(res['c2s'])}")
     print(f"DB: {db_path}\nExcel: {excel_path}")

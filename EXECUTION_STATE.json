@@ -278,11 +278,11 @@
   },
   "checkpoint": {
     "active_stage": 8,
-    "active_subtask": "8.3/8.4 nontrivial real CALL graph resume/cold parity pending workflow 48707954976",
+    "active_subtask": "8.3/8.4 verify CALL-connected real graph parity, run 48708272494 in progress",
     "last_verified_commit_sha": "b4df3fed1760290e3825a4d73aa6386b37ace305",
     "last_workflow_run_id": 48707065728
   },
-  "next_action": "Check workflow 48707954976 and NAV 48707955133. If graph failed inspect job logs and repair; if passed inspect trace_resume_coverage.json for >1 visited nodes and depth>=1, resume/cold parity. Do not claim Stage 8 complete from single-node trace.",
+  "next_action": "Wait for 48708272494 and 48708272477; inspect graph trace_resume_coverage.json and assert visited_count>1, depth>=1, resume_equals_cold, repeat_zero_work. On failure inspect job logs and repair. MCP 48708272499 passed. Do not mark 8.3/8.4 complete without actual CALL-connected parity.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

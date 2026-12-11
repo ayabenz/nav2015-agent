@@ -417,6 +417,31 @@ def orchestrate_business_process(
         }
         for kind in ("branch", "validation", "exception", "transaction", "mutation", "ledger")
     }
+    # Citation register preserves the distinction between source-backed tokens and
+    # unverified business semantics. Never manufacture branch or ledger proof.
+    claim_citations = []
+    seen_claim_citations = set()
+    for step in steps:
+        for claim in step["claims"]:
+            for span in claim["source_token_spans"]:
+                identity = (step["artifact_id"], claim["kind"], span["path"],
+                            span["start"], span["end"])
+                if identity in seen_claim_citations:
+                    continue
+                seen_claim_citations.add(identity)
+                claim_citations.append({
+                    "artifact_id": step["artifact_id"],
+                    "artifact_sha256": step["artifact_sha256"],
+                    "report_line_start": step["report_line_start"],
+                    "report_line_end": step["report_line_end"],
+                    "kind": claim["kind"],
+                    "source_path": span["path"],
+                    "source_line_start": span["start"],
+                    "source_line_end": span["end"],
+                    "verification_scope": "excerpt_token_only",
+                    "semantic_verified": False,
+                    "runtime_verified": False,
+                })
     return {"status": "success" if steps else "unresolved",
             "query": query, "steps": steps, "source_reads": source_reads,
             "source_discovery": source_discovery, "graph_analysis": graph_analysis,
@@ -435,6 +460,8 @@ def orchestrate_business_process(
                                    "fallback_reads_attempted": source_reads}},
             "evidence_source_status": evidence_sources,
             "claim_coverage_by_kind": claim_coverage,
+            "claim_citations": claim_citations[:120],
+            "claim_citations_truncated": len(claim_citations) > 120,
             "multi_source_present": bool(steps and consumed_citations and graph_consumed),
             "multi_source_complete": False,
             "coverage": {"phases_with_gaps": sum(bool(s["evidence_coverage"]["gaps"]) for s in steps),

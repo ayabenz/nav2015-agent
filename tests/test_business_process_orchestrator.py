@@ -1005,3 +1005,19 @@ def test_evidence_fusion_preserves_process_identity_and_static_provenance():
         assert entry["classification"] == "potential_narrative_disagreement"
         assert entry["confirmed_semantic_contradiction"] is False
         assert len(entry["observations"]) >= 2
+
+
+
+def test_claim_coverage_exposes_explicit_unverified_gaps():
+    result = orchestrate_business_process("jelaskan alur posting order di datascrip",
+                                          ROOT, inspect_source=False)
+    coverage = result["claim_coverage_by_kind"]
+    assert set(("entrypoint", "branch", "validation", "ledger", "transaction",
+                "exception")).issubset(coverage)
+    for kind, item in coverage.items():
+        assert item["semantically_verified"] == 0, (kind, item)
+        assert item["runtime_verified"] is False, (kind, item)
+        assert item["gap"] in ("semantic_verification_missing",
+                               "source_correlation_missing", "claim_not_observed")
+        assert item["status"] in ("token_correlated_not_semantically_verified",
+                                  "reported_without_source_correlation", "not_observed")

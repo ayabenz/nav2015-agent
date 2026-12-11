@@ -172,7 +172,9 @@
         48688061242,
         48688061296,
         48690343527,
-        48690343563
+        48690343563,
+        48694628839,
+        48694628797
       ],
       "evidence": [
         "Stage 6.1 independent source, candidate semantic, artifact digest and retrieval-index identity implemented at 1c11962; focused CI pending at 27bab99.",
@@ -190,7 +192,8 @@
         "Batch-only push CI validated at 9377849: NAV 48686601921 SUCCESS (focused analysis, full skipped), MCP 48686601923 SUCCESS. Batch manifest ci/test-batch.json is trigger.",
         "C/AL operation token lexical filtering excludes comments/strings, focused MCP retry 48687352879 and NAV analysis 48687352464 SUCCESS at e34b7d9; prior MCP 48687180332 failed on regex and fixture escapes, fixed. Typed record receiver and runtime semantics still open.",
         "Static C/AL Record receiver/type ID helper validated: MCP 48688061242 and NAV 48688061296 SUCCESS at 00719b8; prior MCP 48687907568 fixture escaped newline failure fixed. Source-backed claim and actual Datascrip graph remain open.",
-        "Canonical ZIP cited C/AL Record receiver static identity verified in focused tests at 6a6c2c6, NAV 48690343527 and MCP 48690343563 SUCCESS; runtime, path and real graph coverage still open."
+        "Canonical ZIP cited C/AL Record receiver static identity verified in focused tests at 6a6c2c6, NAV 48690343527 and MCP 48690343563 SUCCESS; runtime, path and real graph coverage still open.",
+        "Dynamic RUN/RUNMODAL source syntax classifier and streamed SHA256 graph identity checks validated at 7377965: NAV 48694628839 SUCCESS, MCP 48694628797 SUCCESS. Actual Datascrip graph and source-wide dynamic census not produced."
       ]
     },
     {
@@ -246,11 +249,11 @@
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.2 provenance chain closure; 6.3 real Datascrip graph and unresolved dynamic calls",
-    "last_verified_commit_sha": "6a6c2c6f0f266cb88ac2d4adb8882b48ed4adfd8",
-    "last_workflow_run_id": 48690343563
+    "active_subtask": "6.3 produce actual source-bound Datascrip graph and source-wide dynamic-call census",
+    "last_verified_commit_sha": "7377965b7d9ba0e855265e40c9b31e0c6a8717a3",
+    "last_workflow_run_id": 48694628797
   },
-  "next_action": "Produce actual Datascrip graph and digest manifest from ZIP, measure source dynamic calls and missing artifacts; finish Stage 6.2 provenance acceptance without claiming runtime verification.",
+  "next_action": "Produce graph from real data/input/datascrip/datascrip.zip with source-bound manifest; run source-wide bounded dynamic call scan and calculate missing artifact/entry point coverage. Do not claim 6.3 complete from synthetic tests.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

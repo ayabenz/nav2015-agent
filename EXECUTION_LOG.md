@@ -198,3 +198,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Commit f860baf adds re-verification of source ZIP digest immediately before source citation inspection, actual bounded C/AL line excerpts and operation token observations; explicitly does not claim semantic or runtime proof.
 - Tests added 7d61865 and corrected through 4ba027f for excerpt bounds and archive changed after provenance validation.
 - Stage 6.2 still open pending focused CI and per-claim interpretation; 6.3 actual graph reachability remains open. No candidate fingerprint changes or retracing.
+
+## 2026-12-11 — Stage 6.2 source excerpt correction
+- Fixed source excerpt joining to actual newline and operation-token matching to single-backslash regex word boundaries (c83e1bd).
+- Added grounded regression on real canonical citation inspection and explicit unverified runtime semantics (dd311c5).
+- Focused CI for latest commit pending; Stage 6.2 and 6.3 remain open, candidate fingerprint unchanged.

@@ -595,3 +595,42 @@ def test_source_only_query_skips_irrelevant_graph_tool(monkeypatch):
     assert "trace_process_recursive" not in called
     assert result["targeted_trace"]["status"] == "source_only_no_recursive_trace"
     assert result["runtime_verified"] is False
+
+
+
+def test_source_only_explicit_object_reads_directly_with_bounded_budget(monkeypatch):
+    from nav_ai import agent_contract
+    calls = []
+    original = agent_contract.call_tool
+
+    def tracked(name, arguments):
+        calls.append((name, arguments))
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", tracked)
+    result = orchestrate_business_process(
+        "lihat source Codeunit 80", ROOT, max_source_reads=1)
+    assert result["direct_source"]["target"] == "Codeunit 80"
+    assert result["direct_source"]["runtime_verified"] is False
+    assert result["source_reads"] <= 1
+    assert any(name == "get_object_source" and args["target"] == "Codeunit 80"
+               for name, args in calls)
+    assert not any(name in ("analyze_business_process", "trace_process_recursive")
+                   for name, _ in calls)
+
+
+def test_source_only_zero_source_budget_skips_direct_read(monkeypatch):
+    from nav_ai import agent_contract
+    called = []
+    original = agent_contract.call_tool
+
+    def tracked(name, arguments):
+        called.append(name)
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", tracked)
+    result = orchestrate_business_process(
+        "lihat source Codeunit 80", ROOT, max_source_reads=0)
+    assert result["direct_source"] is None
+    assert result["source_reads"] == 0
+    assert "get_object_source" not in called

@@ -530,3 +530,17 @@ def test_call_overlap_sweep_preserves_qualified_and_bare_calls():
     calls = [(m.group("receiver"), m.group("procedure"), args)
              for m, args in _calls("A.DoWork(1); B.Reset; C.DoWork(2);")]
     assert calls == [("A", "DoWork", ["1"]), ("C", "DoWork", ["2"]), ("B", "Reset", [])]
+
+
+def test_assignment_branch_state_isolation():
+    from nav_ai.analysis.assignment_flow import analyze_assignment_flow
+    nodes = [
+        {"type": "statement", "source": "X := 1;", "line_start": 1},
+        {"type": "if", "condition": "Flag",
+         "true_branch": {"type": "statement", "source": "X := 2;", "line_start": 2},
+         "false_branch": {"type": "statement", "source": "Y := 3;", "line_start": 3}},
+        {"type": "if", "condition": "X = 1", "true_branch": [], "false_branch": []},
+    ]
+    analyze_assignment_flow(nodes)
+    alternatives = nodes[-1]["assignment_context"]["alternatives"]
+    assert [a["known_assignments"][0]["expression"] for a in alternatives] == ["2", "1"]

@@ -327,7 +327,23 @@ def orchestrate_business_process(
                              and type(payload.get("visited_count")) is int
                              and 0 < payload["visited_count"] <= 40
                              and payload.get("status") != "partial_timeout")
-                    edges = payload.get("call_edges", []) if valid else []
+                    raw_edges = payload.get("call_edges", []) if valid else []
+                    edges = []
+                    reachable = {targets[0]}
+                    if isinstance(raw_edges, list):
+                        pending = [e for e in raw_edges[:24] if isinstance(e, dict)
+                                   and isinstance(e.get("src"), str)
+                                   and isinstance(e.get("dst"), str)
+                                   and type(e.get("src_depth")) is int
+                                   and type(e.get("dst_depth")) is int
+                                   and 0 <= e["src_depth"] <= 2
+                                   and 0 <= e["dst_depth"] <= 2]
+                        for _ in range(3):
+                            for edge in pending:
+                                if edge["src"] in reachable and edge not in edges:
+                                    edges.append(edge)
+                                    reachable.add(edge["dst"])
+                    trace_plan["status"] = "consumed" if edges else "unresolved"
                     step["trace_evidence"] = {"target": targets[0],
                                               "call_edges": edges[:24],
                                               "status": "consumed" if edges else "unresolved",

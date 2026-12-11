@@ -775,3 +775,31 @@ def test_retrieved_unconsumed_source_is_not_simultaneously_missing(monkeypatch):
     assert source["missing"] is False
     assert result["evidence_requirements"]["assessment"]["source_objects"] == "retrieved_not_consumed"
     assert result["evidence_completeness"] == "partial"
+
+
+
+def test_direct_reader_provenance_can_satisfy_source_only_mandatory_evidence(monkeypatch):
+    from nav_ai import agent_contract
+    original = agent_contract.call_tool
+
+    def verified_reader(name, arguments):
+        if name == "get_object_source":
+            return {
+                "status": "success", "tool_name": "get_object_source",
+                "result": {
+                    "target": "Codeunit 80", "source": "1: OBJECT Codeunit 80",
+                    "source_file": "codeunit/Codeunit80.txt",
+                    "source_sha256": "a" * 64,
+                    "line_start": 1, "line_end": 1,
+                    "source_citation": "codeunit/Codeunit80.txt:1-1",
+                    "runtime_executed": False,
+                },
+            }
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", verified_reader)
+    result = orchestrate_business_process("Codeunit 80", ROOT)
+    assert result["evidence_requirements"]["mandatory_satisfied"] is True
+    assert result["evidence_requirements"]["assessment"]["source_objects"] == "consumed"
+    assert result["evidence_completeness"] == "complete"
+    assert result["runtime_verified"] is False

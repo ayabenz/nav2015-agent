@@ -303,14 +303,15 @@
       48710032213
     ],
     "ci_optimization": {
-      "commit_sha": "cddd7df0ffe03835a95a718132af14ad15af04e7",
+      "commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
       "workflow_run_ids": [
-        48710575323,
-        48710575376,
-        48710575491
+        48710778441,
+        48710778564,
+        48710778505
       ],
       "status": "pending",
-      "expected": "source and selector only; MCP reader and graph skip"
+      "previous_batch_verified": "14 passed; heavy tests and downstream skipped",
+      "expected": "selector only; manual and PR event validation outstanding"
     }
   },
   "next_action": "Inspect batch 48710032248/48710032264/48710032213; compare real trace timing, parity, source provenance and candidate fingerprint; fix failures before 8.3. source_audit.py is a recursive checkpoint identity dependency; prior recursive checkpoint compatibility not assumed.",

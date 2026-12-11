@@ -293,7 +293,8 @@
         48843943263,
         48844243749,
         48844886668,
-        48845235109
+        48845235109,
+        48845646370
       ],
       "evidence": [
         "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
@@ -314,7 +315,8 @@
         "Sequential CI 48843943263 SUCCESS for source evidence state consistency. Added validated direct source provenance consumption and test; batch 68 pending.",
         "Sequential CI 48844243749 SUCCESS for direct source provenance consumption. Added absolute excerpt line-number validation and regression; batch 69 pending.",
         "Sequential CI 48844886668 SUCCESS for absolute source line verification. Added reader_attested vs independent_hash_verified distinction; batch 70 pending.",
-        "Sequential CI 48845235109 SUCCESS for reader attestation boundary. Added source-file object identity validation and regression, batch 71 pending."
+        "Sequential CI 48845235109 SUCCESS for reader attestation boundary. Added source-file object identity validation and regression, batch 71 pending.",
+        "Sequential CI 48845646370 SUCCESS for source object identity validation. Added fail-closed invalid attestation classification and regression; batch 72 pending."
       ]
     },
     {
@@ -580,7 +582,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Verify sequential CI batch 71; fix failures; continue Stage 9.8 source provenance and mandatory evidence enforcement.",
+  "next_action": "Verify sequential CI batch 72, repair any failures, and continue Stage 9.8 intent-specific evidence enforcement.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -598,7 +600,7 @@
     "stage9_evidence_lifecycle_ci_run": 48808299696,
     "stage9_evidence_lifecycle_ci_status": "success"
   },
-  "stage9_latest_verified_ci_run": 48845235109,
+  "stage9_latest_verified_ci_run": 48845646370,
   "stage9_latest_verified_ci_status": "success",
   "stage9_mcp_guidance_commit": "a582a2bafa42c698a14027b156c3297936bba873"
 }

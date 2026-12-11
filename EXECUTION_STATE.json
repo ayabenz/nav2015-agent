@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "publication_gate_test_pending",
+      "status": "docker_guard_test_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -461,10 +461,15 @@
       "restore_gate_run": 48746051269,
       "restore_gate_result": "107 passed in 18.14s",
       "publication_test_commit": "1001b3e7b2767d33a2607fabb0bd1b9714a62b2d",
-      "publication_batch_commit": "5346812babd8360eeb0449aa7ec675ffa3359415"
+      "publication_batch_commit": "5346812babd8360eeb0449aa7ec675ffa3359415",
+      "publication_gate_run": 48746228949,
+      "publication_gate_result": "110 passed in 18.12s",
+      "docker_guard_test_commit": "13fbfb7b8e42bcada2efb35d0d05601ebb479dc4",
+      "docker_guard_batch_commit": "700ed82faa300956e10eca211a415e04bbfa8a9f",
+      "production_graph_promotion": "blocked_no_verified_graph_in_git_tree"
     }
   },
-  "next_action": "Inspect publication gate CI result; repair if needed, then resolve verified graph artifact promotion to Docker without candidate retracing.",
+  "next_action": "Inspect focused Docker guard CI result; design verified CI artifact promotion to Railway GitHub Docker build, avoiding retroactive manifest and candidate retracing.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

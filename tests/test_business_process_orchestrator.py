@@ -272,7 +272,8 @@ def test_targeted_trace_payload_consumption(monkeypatch, tmp_path):
         if name == "trace_process_recursive":
             assert args["max_nodes"] == 40
             return {"status": "success", "result": {"target": target,
-                    "visited_count": 2, "call_edges": [{"src": target, "dst": "Codeunit 12.Run"}]}}
+                    "visited_count": 2, "call_edges": [{"src": target, "dst": "Codeunit 12.Run", "src_depth": 0, "dst_depth": 1},
+                    {"src": "Codeunit 999.Other", "dst": "Codeunit 998.Run", "src_depth": 0, "dst_depth": 1}]}}
         return {"status": "success", "result": {"processes": []}}
     monkeypatch.setattr(agent_contract, "call_tool", invoke)
     result = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path), max_steps=20)
@@ -280,3 +281,6 @@ def test_targeted_trace_payload_consumption(monkeypatch, tmp_path):
     assert calls.count("trace_process_recursive") == 1
     assert result["trace_executed"]
     assert any(s.get("trace_evidence", {}).get("status") == "consumed" for s in result["steps"])
+    edges = [e for s in result["steps"] for e in s.get("trace_evidence", {}).get("call_edges", [])]
+    assert len(edges) == 1
+    assert edges[0]["src"] == target

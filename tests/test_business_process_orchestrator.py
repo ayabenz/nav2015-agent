@@ -879,3 +879,28 @@ def test_direct_reader_rejects_citation_from_different_nav_object(monkeypatch):
     assert result["evidence_source_status"]["source_objects"]["retrieved"] is True
     assert result["evidence_source_status"]["source_objects"]["consumed"] is False
     assert result["evidence_completeness"] == "partial"
+
+
+
+def test_invalid_attested_reader_is_verification_failure(monkeypatch):
+    from nav_ai import agent_contract
+    original = agent_contract.call_tool
+
+    def invalid_attestation(name, arguments):
+        if name == "get_object_source":
+            return {"status": "success", "tool_name": "get_object_source",
+                    "result": {"target": "Codeunit 80",
+                               "source": "1: OBJECT Codeunit 80",
+                               "source_file": "codeunit/Codeunit90.txt",
+                               "source_sha256": "a" * 64,
+                               "line_start": 1, "line_end": 1,
+                               "source_citation": "codeunit/Codeunit90.txt:1-1",
+                               "runtime_executed": False}}
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", invalid_attestation)
+    result = orchestrate_business_process("Codeunit 80", ROOT)
+    assert result["evidence_source_status"]["source_objects"]["failed"] is True
+    assert result["evidence_source_status"]["source_objects"]["missing"] is False
+    assert result["evidence_requirements"]["assessment"]["source_objects"] == "failed"
+    assert result["evidence_requirements"]["next_actions"][0]["action"] == "retry_source_tool"

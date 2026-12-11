@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "connected_trace_pending",
+      "status": "trace_gap_fixture_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -376,9 +376,9 @@
         "991914d65a7f861abe57de48c3d7baeac1c8d314",
         "055ddccd9ff62384d4df3f22fab6049613b0c8fb"
       ],
-      "failed_run": 48734993058,
+      "failed_run": 48737596990,
       "pending_commits": [
-        "842b43314eca729406239b03e91501702f356c39"
+        "722fcac21198ef814e1f73c509e0e7e834ac085a"
       ],
       "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e",
       "verified_runs": [
@@ -446,7 +446,7 @@
       ]
     }
   },
-  "next_action": "Verify non-vacuous positive test, tighten actual shortest-path depth validation and integrate real recursive engine fixture.",
+  "next_action": "Verify corrected fixture and BFS depth batch; integrate actual recursive engine; validate graph pipeline.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

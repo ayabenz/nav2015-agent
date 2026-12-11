@@ -86,3 +86,27 @@ def test_source_reader_supports_cp1252_inside_zip(tmp_path):
 def test_source_reader_rejects_procedure_target_for_object_audit(tmp_path):
     with pytest.raises(ValueError):
         audit_object("demo", "Codeunit 80.PostItemJnlLine", _data(tmp_path))
+
+
+def test_export_header_index_reuses_scan_and_preserves_multi_object_provenance(tmp_path):
+    from nav_ai.source_audit import _export_header_index
+    import hashlib
+
+    root = tmp_path / "input" / "demo"
+    root.mkdir(parents=True)
+    second = _SOURCE.replace("Codeunit 80 Sales-Post", "Codeunit 81 Sales-Post-Second")
+    payload = (_SOURCE + second).encode("utf-8")
+    with zipfile.ZipFile(root / "export.zip", "w") as archive:
+        archive.writestr("arbitrary/multi.txt", payload)
+        archive.writestr("unrelated.txt", _SOURCE.replace("Codeunit 80", "Codeunit 82"))
+    before = _export_header_index.cache_info()
+    first = get_object_source("demo", "Codeunit 80", tmp_path)
+    other = get_object_source("demo", "Codeunit 81", tmp_path)
+    after = _export_header_index.cache_info()
+    assert after.misses - before.misses == 1
+    assert after.hits - before.hits == 1
+    assert first["source_sha256"] == other["source_sha256"] == hashlib.sha256(payload).hexdigest()
+    assert other["object_line_start"] == len(_SOURCE.splitlines()) + 1
+    (root / "duplicate.txt").write_text(second.replace("Sales-Post-Second", "Conflicting"), encoding="utf-8")
+    with pytest.raises(ValueError, match="ambiguous"):
+        get_object_source("demo", "Codeunit 81", tmp_path)

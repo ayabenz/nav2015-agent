@@ -296,7 +296,7 @@ def test_targeted_trace_payload_consumption(monkeypatch, tmp_path):
     assert edges[0]["src"] == target
 
 
-def test_real_recursive_engine_returns_root_connected_edges(tmp_path):
+def test_real_recursive_engine_returns_root_connected_edges(tmp_path, monkeypatch):
     import sqlite3
     from nav_ai.mcp_recursive import trace_process_recursive
     root = Path(ROOT).parents[2].resolve()
@@ -321,3 +321,38 @@ def test_real_recursive_engine_returns_root_connected_edges(tmp_path):
     assert any(e["src"] == row[0] and e["src_depth"] == 0
                for e in result["call_edges"])
     assert result["runtime_executed"] is False
+
+    # Reuse the actual engine checkpoint, but force a retrieval gap in a copied
+    # report section to exercise the orchestration policy deterministically.
+    from nav_ai import agent_contract, business_process_analysis
+    from nav_ai import business_process_orchestrator as orchestrator
+    from nav_ai.analysis.depgraph import write_graph_manifest
+    write_graph_manifest(graph, source)
+    original_index = orchestrator.indexed_sections
+    def indexed_with_gap(*args, **kwargs):
+        import copy
+        indexed = copy.deepcopy(original_index(*args, **kwargs))
+        for section in indexed.get("sections", []):
+            if "codeunit/Codeunit80.txt:" in section["body"]:
+                section["procedure_references"] = [row[0].split(".", 1)[1]]
+        return indexed
+    monkeypatch.setattr(orchestrator, "indexed_sections", indexed_with_gap)
+    monkeypatch.setattr(business_process_analysis, "analyze_indexed_roots",
+                        lambda *a, **kw: {"processes": []})
+    original_call = agent_contract.call_tool
+    calls = []
+    def invoke(name, args):
+        calls.append(name)
+        if name == "trace_process_recursive":
+            return original_call(name, args)
+        return {"status": "success", "result": {"processes": []}}
+    monkeypatch.setattr(agent_contract, "call_tool", invoke)
+    package = orchestrate_business_process("posting order", ROOT,
+                                           data_dir=str(tmp_path), max_steps=20)
+    assert calls.count("trace_process_recursive") == 1, package["targeted_trace"]
+    assert package["trace_executed"], package["targeted_trace"]
+    consumed = [s["trace_evidence"] for s in package["steps"]
+                if s.get("trace_evidence", {}).get("status") == "consumed"]
+    assert consumed
+    assert consumed[0]["target"] == row[0]
+    assert consumed[0]["call_edges"]

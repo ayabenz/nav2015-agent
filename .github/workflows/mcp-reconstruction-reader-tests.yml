@@ -58,6 +58,42 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m pytest -q -s tests/test_mcp_server.py::test_mcp_stdio_discovers_and_invokes_nav_tools tests/test_mcp_http.py::test_http_artifact_first_sales_order_tools_list_and_call tests/test_mcp_http.py::test_authenticated_graph_attestation_reports_verified_and_mismatch tests/test_mcp_http.py::test_real_datascrip_mcp_orchestration_consumes_promoted_graph_and_canonical_source tests/test_mcp_http.py::test_real_datascrip_direct_and_warehouse_posting_source_line_evidence tests/test_mcp_http.py::test_real_datascrip_mcp_warehouse_ambiguity_and_bounded_source_reads tests/test_mcp_http.py::test_real_datascrip_mcp_unknown_process_fails_closed tests/test_mcp_http.py::test_real_datascrip_canonical_aliases_and_bounded_large_artifact tests/test_mcp_http.py::test_real_datascrip_dynamic_dispatch_and_partial_claims_are_not_runtime_proof tests/test_mcp_http.py::test_real_datascrip_mcp_natural_language_citations_are_bounded_and_source_backed tests/test_mcp_http.py::test_real_datascrip_mcp_canonical_aliases_are_consumed
+      - name: Stage 9.14 cold and warm real Datascrip benchmark
+        if: steps.scope.outputs.enabled == 'true' && success()
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          import json
+          import time
+          from nav_ai.business_process_orchestrator import orchestrate_business_process
+          results = []
+          for i in range(2):
+              start = time.perf_counter()
+              payload = orchestrate_business_process(
+                  "posting sales order", inspect_source=True,
+                  max_steps=4, max_source_reads=1)
+              elapsed = round((time.perf_counter() - start) * 1000, 3)
+              assert payload["status"] in ("success", "unresolved")
+              assert "retrieval_performance" in payload
+              results.append({
+                  "run": "cold" if i == 0 else "warm",
+                  "elapsed_ms": elapsed,
+                  "bytes": len(json.dumps(payload, default=str).encode()),
+                  "per_source_ms": payload["retrieval_performance"]["source_timings_ms"],
+                  "checkpoint_hits": payload["retrieval_performance"]["trace_checkpoint_hits"],
+                  "evidence_status": payload["evidence_completeness"],
+              })
+          print(json.dumps(results, indent=2))
+          with open("rbp-stage9-14-benchmark.json", "w") as f:
+              json.dump(results, f, indent=2)
+          PY
+      - name: Upload Stage 9.14 benchmark evidence
+        if: steps.scope.outputs.enabled == 'true' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rbp-stage9-14-benchmark
+          path: rbp-stage9-14-benchmark.json
       - name: Verify MCP registration source
         if: steps.scope.outputs.enabled == 'true'
         run: |

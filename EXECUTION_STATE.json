@@ -310,9 +310,15 @@
       "status": "batch_verified",
       "previous_batch_verified": "14 passed; heavy tests and downstream skipped",
       "expected": "selector only; manual and PR event validation outstanding"
-    }
+    },
+    "pending_commit_sha": "6cd4dc41425340c7a8fe54e1acf09321c88a9e6a",
+    "pending_workflow_run_ids": [
+      48711183201,
+      48711183319,
+      48711183204
+    ]
   },
-  "next_action": "Implement stage 8.3; PR/manual live CI event validation outstanding (connector lacks dispatch); verify candidate fingerprint independently.",
+  "next_action": "Validate 8.3 budget batch; finish time/cycle/provenance tests; independent candidate fingerprint verification deferred to final RBP acceptance per user.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

@@ -591,6 +591,7 @@ def test_source_only_query_skips_irrelevant_graph_tool(monkeypatch):
     monkeypatch.setattr(agent_contract, "call_tool", tracked)
     result = orchestrate_business_process("lihat source Codeunit 80", ROOT)
     assert result["evidence_requirements"]["intent"] == "object_or_source"
+    assert "discover_business_process" not in called
     assert "analyze_business_process" not in called
     assert "trace_process_recursive" not in called
     assert result["targeted_trace"]["status"] == "source_only_no_recursive_trace"

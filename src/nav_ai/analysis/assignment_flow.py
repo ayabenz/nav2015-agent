@@ -178,6 +178,11 @@ def analyze_assignment_flow(
         compacted_path_count += len(states) - len(merged_states)
         return merged_states
 
+    def fork(state):
+        # Assignment facts and path entries are immutable during traversal.
+        # Only the containers are modified by subsequent statements.
+        return {**state, "values": dict(state["values"]), "path": list(state["path"])}
+
     def walk(node: Any, states: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if node is None:
             return states
@@ -301,7 +306,7 @@ def analyze_assignment_flow(
             }
             true_states, false_states = [], []
             for state in states:
-                t, f = deepcopy(state), deepcopy(state)
+                t, f = fork(state), fork(state)
                 t["path"].append({"if": node.get("condition", ""), "outcome": True})
                 f["path"].append({"if": node.get("condition", ""), "outcome": False})
                 true_states.append(t)
@@ -319,7 +324,7 @@ def analyze_assignment_flow(
             branched = []
             for state in states:
                 for predicate, body in arms:
-                    branch = deepcopy(state)
+                    branch = fork(state)
                     branch["path"].append({"case": predicate})
                     branched.extend(walk(body, [branch]))
             return compact(branched or states)

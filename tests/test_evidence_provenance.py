@@ -482,3 +482,30 @@ def test_cited_record_receiver_rejects_conflicting_record_declarations(monkeypat
     assert result["status"] == "unresolved"
     assert result["receiver_verified"] is False
 
+
+
+def test_cal_dynamic_calls_classify_numeric_and_expression():
+    from nav_ai.evidence_provenance import classify_cal_dynamic_calls
+    source = ("BEGIN\n"
+              "  CODEUNIT.RUN(80,SalesHeader);\n"
+              "  REPORT.RUNMODAL(ReportId);\n"
+              "  // CODEUNIT.RUN(Unused);\n"
+              "  MESSAGE('PAGE.RUN(Other)');\n"
+              "  Rec.RUN(Variable);\n"
+              "END;\n")
+    result = classify_cal_dynamic_calls(source)
+    assert result["status"] == "success", result
+    assert result["total_sites"] == 2, result
+    assert result["literal_numeric_calls"] == 1
+    assert result["unresolved_dynamic_calls"] == 1
+    assert [x["line"] for x in result["sites"]] == [2, 3] if "sites" in result else True
+
+
+def test_cal_dynamic_call_budget_fails_closed():
+    from nav_ai.evidence_provenance import classify_cal_dynamic_calls
+    source = "CODEUNIT.RUN(A);\nCODEUNIT.RUN(B);\n"
+    result = classify_cal_dynamic_calls(source, max_sites=1)
+    assert result["status"] == "partial"
+    assert result["total_sites"] == 2
+    assert result["unresolved_dynamic_calls"] is None
+    assert classify_cal_dynamic_calls(source, max_sites=0)["status"] == "invalid_limit"

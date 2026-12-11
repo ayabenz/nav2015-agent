@@ -104,3 +104,15 @@ def test_graph_missing_payload_is_not_consumed(monkeypatch):
     assert result["evidence_consumption"]["dependency_graph"]["status"] == "partial"
     assert result["multi_source_complete"] is False
     assert {"reason": "no_correlated_dependency_graph_evidence"} in result["unresolved"]
+
+
+def test_phase_coverage_does_not_equate_source_presence_with_semantics():
+    result = orchestrate_business_process("posting order", ROOT, inspect_source=False)
+    assert result["coverage"]["complete_process_coverage"] is False
+    assert result["coverage"]["claim_semantics_verified"] is False
+    assert result["coverage"]["phases_with_gaps"] == len(result["steps"])
+    for step in result["steps"]:
+        coverage = step["evidence_coverage"]
+        assert "source_span_missing" in coverage["gaps"]
+        assert "graph_object_correlation_missing" in coverage["gaps"]
+        assert coverage["claim_semantics_verified"] is False

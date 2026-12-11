@@ -348,3 +348,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage 8.3 isolated graph 48711440378 passed parity; NAV 48711434880 failed 2/70 (old root guard and repeated Codeunit 90 frontier). Removed guard and preserved frontier order; same exhausted node budget remains truncated. Fix commits edebb6c/bbb7ccc; recursive-only retry 148c158 pending.
 
 - Global MCP deadline now covers preview and serialization; propagate TimeoutError before OSError and reject oversized timeout checkpoints (39f82c2, ec50952). Regression 4e9f6ae pending; wait for NAV 48711922014 to avoid concurrency cancellation. Thread-native blocking calls and timeout recovery remain limitations.
+
+- NAV 48711922014 passed 35 tests in 118.87s; no downstream analysis. Added cycle/duplicate regression a649a0a; final NAV 8f48a50 and graph b98c5c9 (reuse 48711440378) pending: [{"id":48712257983,"name":"NAV Agent Tests","status":"in_progress"},{"id":48712270001,"name":"Datascrip Graph Validation Batch","status":"in_progress"}]

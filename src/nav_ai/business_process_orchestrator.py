@@ -637,8 +637,12 @@ def orchestrate_business_process(
     for step in steps:
         for claim in step["claims"]:
             for span in claim["source_token_spans"]:
-                key = (claim["kind"], span["path"].casefold(), span["start"], span["end"])
+                key = (step["process"], claim["kind"], span["path"].casefold(),
+                       span["start"], span["end"])
                 item = {
+                    "canonical_process": step["process"],
+                    "object_references": step["object_references"],
+                    "procedure_references": step["procedure_references"],
                     "kind": claim["kind"],
                     "source_path": span["path"], "start": span["start"], "end": span["end"],
                     "artifact_id": step["artifact_id"],
@@ -655,16 +659,18 @@ def orchestrate_business_process(
         unique = list({(x["artifact_id"], x["report_line_start"], x["observation"]): x
                        for x in items}.values())
         evidence_fusion["deduplicated"].append({
-            "kind": key[0], "source_path": unique[0]["source_path"],
-            "start": key[2], "end": key[3],
+            "canonical_process": key[0], "kind": key[1],
+            "source_path": unique[0]["source_path"],
+            "start": key[3], "end": key[4],
             "provenance": unique[:8],
             "provenance_truncated": len(unique) > 8,
             "semantic_verified": False,
         })
         if len({x["observation"] for x in unique}) > 1:
             evidence_fusion["conflicts"].append({
-                "kind": key[0], "source_path": unique[0]["source_path"],
-                "start": key[2], "end": key[3],
+                "canonical_process": key[0], "kind": key[1],
+                "source_path": unique[0]["source_path"],
+                "start": key[3], "end": key[4],
                 "reason": "different_report_observations_same_source_span",
                 "requires_semantic_review": True,
             })

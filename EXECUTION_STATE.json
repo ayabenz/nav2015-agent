@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "canonical_graph_fallback_pending",
+      "status": "fallback_fixture_revalidation_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -376,9 +376,9 @@
         "991914d65a7f861abe57de48c3d7baeac1c8d314",
         "055ddccd9ff62384d4df3f22fab6049613b0c8fb"
       ],
-      "failed_run": 48732372300,
+      "failed_run": 48733916994,
       "pending_commits": [
-        "b7503a97a0a651b0f1a70cf007e95ee2c8f2ef7b"
+        "30721d2b6d21c56608a00198e30011f99036954c"
       ],
       "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e",
       "verified_runs": [
@@ -398,7 +398,8 @@
       "fallback_commits": [
         "65c71e6841b8eec41a8846359a66277acb4c7d13",
         "fa12e0f9ae57ff383d2723f23d233328bed4daaa"
-      ]
+      ],
+      "fixture_fix": "9f4f9496b5c36589da900e596f6b7eef89366f2b"
     }
   },
   "next_action": "Verify fallback batch, add real graph fixture and procedure-root resolution, align actual source identity before conditional trace.",

@@ -31,17 +31,26 @@ def analyze_business_process(company: str, query: str, data_dir: str = "data",
     }
     if discovery["status"] != "found":
         return result
+    return analyze_indexed_roots(company, discovery["candidates"], data_dir,
+                                 max_depth=max_depth, max_nodes=max_nodes, result=result)
+
+
+def analyze_indexed_roots(company, candidates, data_dir, *, max_depth=2, max_nodes=40, result=None):
+    """Read bounded indexed reachability from explicit, already resolved roots."""
+    if result is None:
+        result = {"status": "found", "processes": [], "runtime_executed": False,
+                  "evidence_policy": "indexed_static_reachability"}
     graph_path = Path(data_dir) / "depgraph" / company / "depgraph.db"
     if not graph_path.is_file():
         result["status"] = "partial"
         result["reason"] = "dependency_graph_missing"
         result["processes"] = [{"root": x["identity"], "source_evidence": x["source_evidence"],
                                 "steps": [], "table_usage": [], "truncated": False}
-                               for x in discovery["candidates"]]
+                               for x in candidates]
         return result
 
     with sqlite3.connect(f"file:{graph_path.resolve().as_posix()}?mode=ro", uri=True) as graph:
-        for candidate in discovery["candidates"]:
+        for candidate in candidates:
             root = candidate["identity"]
             queue = deque([(root, 0)])
             visited = set()

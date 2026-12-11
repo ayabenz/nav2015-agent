@@ -532,6 +532,10 @@ def orchestrate_business_process(
     source_verification_failed = any(
         status in ("error", "failed", "unavailable")
         for status in citation_checks.values()) or direct_reader_status in ("error", "failed", "unavailable")
+    # A reader that returned source text but failed identity/span verification
+    # is a verification failure, not a successful evidence consumption.
+    if direct_reader_retrieved and not direct_reader_verified:
+        source_verification_failed = True
     for name, item in evidence_sources.items():
         item["failed"] = bool(item["attempted"] and (
             (name == "dependency_graph" and graph_tool_failed and not item["consumed"])

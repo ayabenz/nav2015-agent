@@ -329,7 +329,7 @@ def orchestrate_business_process(
                              and payload.get("status") != "partial_timeout")
                     raw_edges = payload.get("call_edges", []) if valid else []
                     edges = []
-                    reachable = {targets[0]}
+                    reachable = {targets[0]: 0}
                     if isinstance(raw_edges, list):
                         pending = [e for e in raw_edges[:24] if isinstance(e, dict)
                                    and isinstance(e.get("src"), str)
@@ -338,11 +338,14 @@ def orchestrate_business_process(
                                    and type(e.get("dst_depth")) is int
                                    and 0 <= e["src_depth"] <= 2
                                    and 0 <= e["dst_depth"] <= 2]
-                        for _ in range(3):
+                        for depth in range(2):
                             for edge in pending:
-                                if edge["src"] in reachable and edge not in edges:
-                                    edges.append(edge)
-                                    reachable.add(edge["dst"])
+                                if reachable.get(edge["src"]) == depth:
+                                    reachable.setdefault(edge["dst"], depth + 1)
+                        edges = [edge for edge in pending
+                                 if reachable.get(edge["src"]) == edge["src_depth"]
+                                 and reachable.get(edge["dst"]) == edge["dst_depth"]]
+                        edges = list({(e["src"], e["dst"]): e for e in edges}.values())
                     trace_plan["status"] = "consumed" if edges else "unresolved"
                     step["trace_evidence"] = {"target": targets[0],
                                               "call_edges": edges[:24],

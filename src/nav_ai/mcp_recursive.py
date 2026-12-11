@@ -191,6 +191,8 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
                         "snippet": "\n".join(source_lines[:16])[:1200],
                         "runtime_executed": False,
                     }
+                except TimeoutError:
+                    raise
                 except (FileNotFoundError, ValueError, OSError, KeyError):
                     result["entrypoint_source_unavailable"] = True
             phases["source_preview_and_response"] = round(time.monotonic() - phase_started, 6)
@@ -201,9 +203,12 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
     except TimeoutError:
         phases[current_phase] = round(time.monotonic() - phase_started, 6)
         saved = None
-        if checkpoint_ref is not None:
+        if checkpoint_ref is not None and reuse_checkpoint:
             directory, identity, checkpoint_target = checkpoint_ref
             saved = load_recursive_checkpoint(directory, identity, checkpoint_target)
+            if saved and (saved["visited_count"] > max_nodes or
+                          max(saved["depth_by_node"].values(), default=0) > max_depth):
+                saved = None
         return {
             "target": target, "status": "partial_timeout",
             "runtime_executed": False, "timeout_enforced": True,

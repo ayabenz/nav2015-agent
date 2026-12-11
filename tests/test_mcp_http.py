@@ -423,5 +423,5 @@ def test_real_datascrip_direct_and_warehouse_posting_source_line_evidence():
         assert "SalesPost.RUN" in source_line("Codeunit50081", 100)
         # Warehouse path is a separate entrypoint, converging on Sales-Post.
         assert "SalesPost.RUN" in source_line("Codeunit5763", 390)
-        assert "WhseShptLine.GET" in source_line("Codeunit7307", 550)
+        assert "WhseShptLine.GET" in source_line("Codeunit7307", 549)
         assert "INSERT" in source_line("Codeunit80", 656)

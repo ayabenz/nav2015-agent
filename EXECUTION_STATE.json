@@ -322,9 +322,17 @@
       "reader_run": 48711445155,
       "legacy_manifest": "ci/test-batch.json",
       "previous_nav_cancelled": 48711183201
+    },
+    "timeout_fix": {
+      "commits": [
+        "39f82c23414abd95b89e34138aee5e72f9ab81fa",
+        "ec50952a73b9dfec580e5d443fdade810ab089ab",
+        "4e9f6ae91be6b6269e1df8815468cbc8fa34a629"
+      ],
+      "status": "pending_focused_mcp_test"
     }
   },
-  "next_action": "Verify recursive-only retry; validate time/cycle and final real graph after fixes; fingerprint deferred.",
+  "next_action": "Wait for 48711922014 before triggering mcp_recursive-only batch to avoid concurrency cancellation; verify cycle and graph parity; fingerprint deferred.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

@@ -304,6 +304,8 @@ def orchestrate_business_process(
     trace_plan = {"status": "not_needed", "targets": [], "attempts": []}
     if not inspect_source:
         trace_plan["status"] = "report_only"
+    elif intent == "object_or_source":
+        trace_plan["status"] = "source_only_no_recursive_trace"
     elif discovery.get("ambiguous"):
         trace_plan["status"] = "ambiguous"
     elif not graph_identity["graph_source_verified"]:

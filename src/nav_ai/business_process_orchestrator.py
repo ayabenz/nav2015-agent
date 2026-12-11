@@ -359,6 +359,21 @@ def orchestrate_business_process(
                     trace_plan["attempts"].append({"target": targets[0], "status": "failed",
                                                    "reason": type(exc).__name__})
                 break
+    trace_plan["policy"] = {
+        "requires_inspect_source": True,
+        "requires_unambiguous_canonical_process": True,
+        "requires_verified_graph_identity": True,
+        "requires_actionable_procedure_gap": True,
+        "max_targets": 1, "max_depth": 2, "max_nodes": 40,
+        "timeout_seconds": 10,
+        "eligible_phase_count": sum(
+            "procedure_correlation_missing" in step["evidence_coverage"]["gaps"]
+            and any(p["source_line_verified"] for p in step["source_pointers"])
+            for step in steps),
+        "attempt_count": len(trace_plan["attempts"]),
+        "reason": trace_plan["status"],
+        "runtime_verified": False,
+    }
     if inspect_source and not graph_consumed:
         unresolved.append({"reason": "no_correlated_dependency_graph_evidence"})
     if inspect_source and not consumed_citations:

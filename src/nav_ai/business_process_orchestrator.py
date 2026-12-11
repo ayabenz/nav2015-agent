@@ -616,7 +616,12 @@ def orchestrate_business_process(
         "continuation": "narrow_query_or_increase_max_steps_within_limits",
         "runtime_verified": False,
     }
-    return {"status": "success" if steps else "unresolved",
+    # Source-only requests can be answered by the bounded object reader even
+    # without a matching RBP artifact. Do not imply verified business claims.
+    direct_source_available = bool(
+        intent == "object_or_source" and direct_reader_retrieved)
+    response_status = "success" if steps or direct_source_available else "unresolved"
+    return {"status": response_status,
             "query": query, "steps": steps, "source_reads": source_reads,
             "direct_source": direct_source,
             "source_discovery": source_discovery, "graph_analysis": graph_analysis,

@@ -29,12 +29,14 @@ jobs:
           from pathlib import Path
           manifest = json.loads(Path('ci/test-batch.json').read_text())
           enabled = manifest.get('graph_validation', False) is True
+          trace_validation = manifest.get("trace_validation", False) is True
           reuse_run_id = manifest.get("graph_reuse_run_id")
           if reuse_run_id is not None and (type(reuse_run_id) is not int or reuse_run_id <= 0):
               raise ValueError("invalid graph_reuse_run_id")
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
               out.write(f"enabled={'true' if enabled else 'false'}\n")
               out.write(f"reuse_run_id={reuse_run_id or ''}\n")
+              out.write(f"trace_validation={'true' if trace_validation else 'false'}\n")
           print(f"Graph validation enabled: {enabled}")
           PY
       - name: Reuse prior verified Datascrip graph artifact
@@ -59,6 +61,11 @@ jobs:
         env:
           PYTHONPATH: src
         run: python scripts/verify_datascrip_claims_batch.py
+      - name: Verify real Datascrip recursive resume equals cold trace
+        if: steps.scope.outputs.enabled == 'true' && steps.scope.outputs.trace_validation == 'true'
+        env:
+          PYTHONPATH: src
+        run: python scripts/verify_datascrip_trace_resume_batch.py
       - name: Upload graph and coverage evidence
         if: steps.scope.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4

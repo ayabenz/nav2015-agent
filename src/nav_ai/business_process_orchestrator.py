@@ -442,6 +442,49 @@ def orchestrate_business_process(
                     "semantic_verified": False,
                     "runtime_verified": False,
                 })
+    # Classify cross-report observations without treating different wording as
+    # an implementation conflict. A conflict requires the same cited source span
+    # and claim kind with incompatible observed text; preserve both provenances.
+    evidence_fusion = {"deduplicated": [], "conflicts": [], "unresolved": []}
+    fused = {}
+    for step in steps:
+        for claim in step["claims"]:
+            for span in claim["source_token_spans"]:
+                key = (claim["kind"], span["path"].casefold(), span["start"], span["end"])
+                item = {
+                    "kind": claim["kind"],
+                    "source_path": span["path"], "start": span["start"], "end": span["end"],
+                    "artifact_id": step["artifact_id"],
+                    "report_line_start": step["report_line_start"],
+                    "observation": claim["report_observation"],
+                    "semantic_verified": False,
+                }
+                fused.setdefault(key, []).append(item)
+            if not claim["source_token_spans"]:
+                evidence_fusion["unresolved"].append({
+                    "artifact_id": step["artifact_id"], "kind": claim["kind"],
+                    "reason": "no_verified_source_token_span"})
+    for key, items in fused.items():
+        unique = list({(x["artifact_id"], x["report_line_start"], x["observation"]): x
+                       for x in items}.values())
+        evidence_fusion["deduplicated"].append({
+            "kind": key[0], "source_path": unique[0]["source_path"],
+            "start": key[2], "end": key[3],
+            "provenance": unique[:8],
+            "provenance_truncated": len(unique) > 8,
+            "semantic_verified": False,
+        })
+        if len({x["observation"] for x in unique}) > 1:
+            evidence_fusion["conflicts"].append({
+                "kind": key[0], "source_path": unique[0]["source_path"],
+                "start": key[2], "end": key[3],
+                "reason": "different_report_observations_same_source_span",
+                "requires_semantic_review": True,
+            })
+    for name in evidence_fusion:
+        limit = 120 if name == "deduplicated" else 40
+        evidence_fusion[name + "_truncated"] = len(evidence_fusion[name]) > limit
+        evidence_fusion[name] = evidence_fusion[name][:limit]
     return {"status": "success" if steps else "unresolved",
             "query": query, "steps": steps, "source_reads": source_reads,
             "source_discovery": source_discovery, "graph_analysis": graph_analysis,
@@ -460,6 +503,7 @@ def orchestrate_business_process(
                                    "fallback_reads_attempted": source_reads}},
             "evidence_source_status": evidence_sources,
             "claim_coverage_by_kind": claim_coverage,
+            "evidence_fusion": evidence_fusion,
             "claim_citations": claim_citations[:120],
             "claim_citations_truncated": len(claim_citations) > 120,
             "multi_source_present": bool(steps and consumed_citations and graph_consumed),

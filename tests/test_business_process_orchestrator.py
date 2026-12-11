@@ -24,6 +24,8 @@ def test_warehouse_variant_and_budget():
     assert result["related_paths"] == ["sales_order", "warehouse"]
     assert len(result["steps"]) <= 3
     assert result["ambiguous"] is True
+    assert result["answer_ready"] is False
+    assert result["answer_gate"]["status"] == "ambiguous_canonical_process"
     assert {step["process"] for step in result["steps"]} == {"sales_order", "warehouse"}
 
 

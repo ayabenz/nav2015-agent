@@ -212,6 +212,18 @@ jobs:
                   tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
               if not required.issubset(tables):
                   raise SystemExit(f"Incomplete schema: {name}")
+          graph_manifest_path = Path("data/depgraph/datascrip/depgraph_manifest.json")
+          if graph_manifest_path.exists():
+              graph_manifest = json.loads(graph_manifest_path.read_text(encoding="utf-8"))
+              source = Path("data/input/datascrip/datascrip.zip")
+              with source.open("rb") as stream:
+                  source_digest = hashlib.file_digest(stream, "sha256").hexdigest()
+              if (graph_manifest.get("schema_version") != 1
+                      or graph_manifest.get("graph_sha256") != manifest["artifacts"]["dependency_graph"]["sha256"]
+                      or graph_manifest.get("source_zip_sha256") != source_digest):
+                  raise SystemExit("Restored graph provenance mismatch")
+          else:
+              print("Legacy graph cache: source provenance unbound; do not promote to verified.")
           print("Incremental Analysis indexes validated for current source fingerprint.")
           PY
 

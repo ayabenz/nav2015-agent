@@ -184,3 +184,7 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Implemented independent retrieval-index digest from canonical artifact digest and section metadata at 1c11962; candidate semantic/source fingerprints remain untouched. Added focused tests at 6960f75 and CI path filters at 27bab99; run 48659499166 was in progress when last checked.
 - Added bounded original ZIP member and cited line-span existence checks at 270b799, with regression tests at 4377d34. This verifies only existence of line spans, NOT the semantic content of C/AL statements or execution of ledger writes.
 - Stage 6 remains active pending focused CI and stronger per-claim source proof. No candidate retracing or full suite requested.
+
+## 2026-12-11 — Stage 6 focused CI failure and correction
+- Runs 48659603711 and 48659603696 FAILED: source citation test reported zero matches; 55/56 focused and 4/5 NAV changed tests passed. Root cause: doubled escapes in _SOURCE_CITATION raw regex, not a source archive or fingerprint change.
+- Corrected regex at 3f0f3ea; fail-closed no-source-citations diagnostic at 0412bb1; regression at 2f7db03. Focused CI on latest commit pending. Stage 6 acceptance remains open until verified.

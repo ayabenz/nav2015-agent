@@ -88,7 +88,7 @@ Acceptance: cited, bounded, coverage-aware answer; correct fallbacks; no regress
 
 ## Stage 10 — Production Gate and Closure
 - [ ] 10.1 Production MCP smoke (stdio/HTTP as deployed) with real artifact discovery and source verification.
-- [ ] 10.2 Confirm fingerprint unchanged for retrieval-only code; 785 candidate inventory remains intact/reusable.
+- [ ] 10.2 Confirm fingerprint unchanged for retrieval-only code; 785 candidate inventory remains intact/reusable. Perform independent fingerprint verification after RBP implementation is finished, during final acceptance (user decision 2026-12-11).
 - [ ] 10.3 Confirm no unwanted Global Analysis/Hardened retrigger; record run IDs and measured cost.
 - [ ] 10.4 Update documentation, STATE, LOG and final verification matrix; close only after all gates pass.
 - [ ] 10.5 Verify deployed MCP client actually consumes canonical RBP evidence and source-backed steps in its answer; capture tool-call/response evidence and distinguish server integration from client behavior. If client access is unavailable, retain explicit blocker.

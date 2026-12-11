@@ -346,3 +346,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Separate NAV, graph and MCP reader manifests and workflow paths. NAV-only commit 3057839 triggered only 48711434880; graph-only 5d266fd triggered only 48711440378; reader-only 56ded8a triggered only 48711445155 (success, tests disabled). Previous NAV 48711183201 cancelled; graph 48711183204 succeeded. New NAV/graph results pending. Legacy shared manifest retained for history; use dedicated manifests going forward.
 
 - Stage 8.3 isolated graph 48711440378 passed parity; NAV 48711434880 failed 2/70 (old root guard and repeated Codeunit 90 frontier). Removed guard and preserved frontier order; same exhausted node budget remains truncated. Fix commits edebb6c/bbb7ccc; recursive-only retry 148c158 pending.
+
+- Global MCP deadline now covers preview and serialization; propagate TimeoutError before OSError and reject oversized timeout checkpoints (39f82c2, ec50952). Regression 4e9f6ae pending; wait for NAV 48711922014 to avoid concurrency cancellation. Thread-native blocking calls and timeout recovery remain limitations.

@@ -201,7 +201,9 @@ def verify_source_claim(artifact_id: str, source_path: str, start_line: int,
 
 
 def graph_reachability_coverage(entry_points: list[str], graph_db_path: str,
-                                max_nodes: int = 5000) -> dict:
+                                max_nodes: int = 5000,
+                                source_zip_sha256: str | None = None,
+                                graph_manifest_path: str | None = None) -> dict:
     """Compute bounded CALL reachability from an existing depgraph SQLite snapshot.
 
     Graph snapshot identity is not automatically tied to canonical source; do
@@ -217,6 +219,24 @@ def graph_reachability_coverage(entry_points: list[str], graph_db_path: str,
     path = Path(graph_db_path)
     if not path.is_file():
         return {"status": "graph_unavailable", "graph_source_verified": False}
+    # An explicit digest-bound graph manifest is required before interpreting
+    # the snapshot as belonging to the canonical source.
+    graph_source_verified = False
+    if source_zip_sha256 is not None or graph_manifest_path is not None:
+        if (not isinstance(source_zip_sha256, str)
+                or not re.fullmatch(r"[a-f0-9]{64}", source_zip_sha256)
+                or not isinstance(graph_manifest_path, str)):
+            return {"status": "invalid_identity", "graph_source_verified": False}
+        try:
+            manifest = json.loads(Path(graph_manifest_path).read_text(encoding="utf-8"))
+            if (manifest.get("schema_version") != 1
+                    or manifest.get("source_zip_sha256") != source_zip_sha256
+                    or manifest.get("graph_sha256") != hashlib.sha256(path.read_bytes()).hexdigest()):
+                return {"status": "graph_stale", "reason": "graph_identity_mismatch",
+                        "graph_source_verified": False}
+        except (OSError, ValueError, TypeError, AttributeError):
+            return {"status": "graph_invalid", "graph_source_verified": False}
+        graph_source_verified = True
     try:
         # Read-only connection: never mutate candidate inventory or graph.
         with sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True) as db:
@@ -234,7 +254,7 @@ def graph_reachability_coverage(entry_points: list[str], graph_db_path: str,
     if missing_seeds:
         return {"status": "unresolved", "reason": "entry_points_missing_from_graph",
                 "missing_entry_points": missing_seeds,
-                "graph_source_verified": False}
+                "graph_source_verified": graph_source_verified}
     queue = deque(seeds)
     reached = set()
     while queue and len(reached) < max_nodes:
@@ -251,6 +271,7 @@ def graph_reachability_coverage(entry_points: list[str], graph_db_path: str,
             "unresolved_graph_targets": sorted({dst for src in reached
                                                 for dst in edges.get(src, ())
                                                 if dst not in known})[:100],
-            "truncated": bool(queue), "graph_source_verified": False,
-            "coverage_class": "unbound_dependency_graph_snapshot",
+            "truncated": bool(queue), "graph_source_verified": graph_source_verified,
+            "coverage_class": ("source_digest_bound_dependency_graph" if graph_source_verified
+                               else "unbound_dependency_graph_snapshot"),
             "runtime_verified": False}

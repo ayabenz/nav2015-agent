@@ -476,3 +476,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage9.3 actual Datascrip ZIP C/AL source line verification CI 48760007588 SUCCESS 118 passed/16.98s; marked plan 9.3 checked commit 30076ec; progress 38/57. Stage9.4 real HTTP MCP ambiguous warehouse query bounded steps/reads and zero trace test commit 6e33805, run 48760596332 in progress.
 
 - Stage9.4 real MCP ambiguous warehouse query CI 48760596332 SUCCESS 119 passed/17.51s. Added real HTTP unknown process fail-closed regression with zero tracing (43e6449), CI 48760869922 in progress; remaining Stage9.4 scenarios pending.
+
+- Stage9.4 unknown process fail-closed real MCP CI 48760869922 SUCCESS 120 passed/14.63s. Added real canonical custom NAV alias and 1000-character paginated large-artifact regression commit 39290ce, focused run 48761906941 pending. Dynamic dispatch and partial-coverage checks still required.

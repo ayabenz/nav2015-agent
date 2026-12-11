@@ -1,8 +1,7 @@
 {
-  "batch_id": "performance-predicate-token-38",
+  "batch_id": "performance-cache-39",
   "nav_scopes": [
-    "recursive",
-    "analysis"
+    "recursive"
   ],
   "candidate_retrace": false
 }

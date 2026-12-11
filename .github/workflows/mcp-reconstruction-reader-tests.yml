@@ -4,24 +4,7 @@ on:
   push:
     branches: [datascrip]
     paths:
-      - 'src/nav_ai/process_reconstruction_reader.py'
-      - 'src/nav_ai/reconstruction_registry.py'
-      - 'src/nav_ai/reconstruction_search.py'
-      - 'src/nav_ai/reconstruction_index.py'
-      - 'src/nav_ai/reconstruction_retrieval.py'
-      - 'src/nav_ai/business_process_orchestrator.py'
-      - 'src/nav_ai/evidence_provenance.py'
-      - 'src/nav_ai/datascrip_context.py'
-      - 'src/nav_ai/mcp_server.py'
-      - 'tests/test_process_reconstruction_reader.py'
-      - 'tests/test_reconstruction_registry.py'
-      - 'tests/test_reconstruction_search.py'
-      - 'tests/test_reconstruction_retrieval.py'
-      - 'tests/test_business_process_orchestrator.py'
-      - 'tests/test_evidence_provenance.py'
-      - 'tests/test_mcp_server.py'
-      - 'tests/test_mcp_http.py'
-      - '.github/workflows/mcp-reconstruction-reader-tests.yml'
+      - 'ci/test-batch.json'
   workflow_dispatch:
 
 permissions:

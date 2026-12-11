@@ -499,6 +499,16 @@ def orchestrate_business_process(
                else "not_attempted")
         for name in ("canonical_catalog", "rbp", "dependency_graph", "source_objects")
     }
+    evidence_requirements["retrieval_summary"] = {
+        "attempted": [name for name in mandatory_evidence
+                      if evidence_sources[name]["attempted"]],
+        "retrieved": [name for name in mandatory_evidence
+                      if evidence_sources[name]["retrieved"]],
+        "consumed": [name for name in mandatory_evidence
+                     if evidence_sources[name]["consumed"]],
+        "unmet": [name for name in mandatory_evidence
+                  if evidence_requirements["assessment"][name] != "consumed"],
+    }
     evidence_requirements["mandatory_satisfied"] = all(
         evidence_requirements["assessment"][name] == "consumed"
         for name in mandatory_evidence)

@@ -456,12 +456,11 @@ def test_real_datascrip_recursive_source_and_checkpoint(target, tmp_path):
     assert match["object_line_start"] <= match["object_line_end"]
     assert target.casefold() in match["preview"].casefold()
     # Preserve real production checkpoints by isolating this test's writable data.
-    import shutil
     isolated = tmp_path / "data"
     (isolated / "input" / "datascrip").mkdir(parents=True)
     (isolated / "depgraph" / "datascrip").mkdir(parents=True)
-    shutil.copyfile(source_zip, isolated / "input" / "datascrip" / "datascrip.zip")
-    shutil.copyfile(graph, isolated / "depgraph" / "datascrip" / "depgraph.db")
+    (isolated / "input" / "datascrip" / "datascrip.zip").symlink_to(source_zip)
+    (isolated / "depgraph" / "datascrip" / "depgraph.db").symlink_to(graph)
     def run(depth, nodes):
         return trace_process_recursive("datascrip", target, isolated,
             max_depth=depth, max_nodes=nodes, include_source=True)

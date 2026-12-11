@@ -136,9 +136,9 @@
     {
       "id": 6,
       "status": "in_progress",
-      "checked": 2,
+      "checked": 3,
       "total": 4,
-      "commit_sha": "2f7db03a4b772bb813a554f0b2784d17b29d360c",
+      "commit_sha": "4259967a23006be7a2bad7c2219b8aa8a63bda45",
       "workflow_run_ids": [
         48678312175,
         48679086860,
@@ -174,7 +174,16 @@
         48690343527,
         48690343563,
         48694628839,
-        48694628797
+        48694628797,
+        48694905240,
+        48694905248,
+        48694905270,
+        48695497362,
+        48695497419,
+        48695497353,
+        48695737169,
+        48695737211,
+        48695737303
       ],
       "evidence": [
         "Stage 6.1 independent source, candidate semantic, artifact digest and retrieval-index identity implemented at 1c11962; focused CI pending at 27bab99.",
@@ -193,7 +202,8 @@
         "C/AL operation token lexical filtering excludes comments/strings, focused MCP retry 48687352879 and NAV analysis 48687352464 SUCCESS at e34b7d9; prior MCP 48687180332 failed on regex and fixture escapes, fixed. Typed record receiver and runtime semantics still open.",
         "Static C/AL Record receiver/type ID helper validated: MCP 48688061242 and NAV 48688061296 SUCCESS at 00719b8; prior MCP 48687907568 fixture escaped newline failure fixed. Source-backed claim and actual Datascrip graph remain open.",
         "Canonical ZIP cited C/AL Record receiver static identity verified in focused tests at 6a6c2c6, NAV 48690343527 and MCP 48690343563 SUCCESS; runtime, path and real graph coverage still open.",
-        "Dynamic RUN/RUNMODAL source syntax classifier and streamed SHA256 graph identity checks validated at 7377965: NAV 48694628839 SUCCESS, MCP 48694628797 SUCCESS. Actual Datascrip graph and source-wide dynamic census not produced."
+        "Dynamic RUN/RUNMODAL source syntax classifier and streamed SHA256 graph identity checks validated at 7377965: NAV 48694628839 SUCCESS, MCP 48694628797 SUCCESS. Actual Datascrip graph and source-wide dynamic census not produced.",
+        "Real Datascrip ZIP graph verified: 4696 objects, 20293 procedures, 77482 edges; source SHA d448bd... verified against canonical; all 34 canonical registry entry objects across 8 families present, no missing canonical evidence artifacts; 75 RUN/RUNMODAL syntax sites (26 numeric, 49 unresolved expression), graph batch 48695737169 SUCCESS, NAV 48695737211 SUCCESS, MCP 48695737303 SUCCESS. P2B registered seeds have no discovered CALL reachability beyond seeds; runtime/trigger coverage not claimed. Reused SHA-bound graph from 48694905240."
       ]
     },
     {
@@ -243,17 +253,17 @@
     "verified_stages": 5,
     "total_stages": 10,
     "percent": 50,
-    "verified_subtasks": 26,
+    "verified_subtasks": 27,
     "total_subtasks": 47,
-    "subtask_percent": 55
+    "subtask_percent": 57
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.3 produce actual source-bound Datascrip graph and source-wide dynamic-call census",
-    "last_verified_commit_sha": "7377965b7d9ba0e855265e40c9b31e0c6a8717a3",
-    "last_workflow_run_id": 48694628797
+    "active_subtask": "6.2 per-claim provenance chain closure using actual Datascrip source citations",
+    "last_verified_commit_sha": "4259967a23006be7a2bad7c2219b8aa8a63bda45",
+    "last_workflow_run_id": 48695737169
   },
-  "next_action": "Produce graph from real data/input/datascrip/datascrip.zip with source-bound manifest; run source-wide bounded dynamic call scan and calculate missing artifact/entry point coverage. Do not claim 6.3 complete from synthetic tests.",
+  "next_action": "Verify representative real canonical source-cited operations and typed receiver identities, ensure claims link source archive, object, procedure, line and branch; close Stage 6.2 only with actual evidence. Then begin Stage 7 MCP API/tool routing. Keep candidate fingerprint unchanged.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

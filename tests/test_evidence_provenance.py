@@ -339,3 +339,26 @@ def test_graph_producer_rejects_invalid_zip(tmp_path):
     with pytest.raises(ValueError, match="source ZIP"):
         write_graph_manifest(graph, source)
     assert not (tmp_path / "depgraph_manifest.json").exists()
+
+
+def test_graph_duplicate_call_edges_do_not_inflate_truncation(tmp_path):
+    import sqlite3
+    from nav_ai.evidence_provenance import graph_reachability_coverage
+    graph = tmp_path / "graph.db"
+    with sqlite3.connect(graph) as db:
+        db.execute("CREATE TABLE objects(node TEXT)")
+        db.execute("CREATE TABLE procedures(node TEXT)")
+        db.execute("CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT)")
+        db.executemany("INSERT INTO objects VALUES(?)", [("Codeunit 80",), ("Codeunit 81",)])
+        db.executemany("INSERT INTO edges VALUES(?,?,?)", [
+            ("Codeunit 80", "Codeunit 81", "CALL"),
+            ("Codeunit 80", "Codeunit 81", "CALL"),
+            ("Codeunit 81", "Codeunit 80", "CALL"),
+            ("Codeunit 80", "Missing.Dynamic", "CALL")])
+    result = graph_reachability_coverage(["Codeunit 80"], str(graph), max_nodes=2)
+    assert result["status"] == "success", result
+    assert result["truncated"] is False
+    assert result["reachable_nodes"] == 2
+    assert result["entry_point_coverage_ratio"] == 1.0
+    assert result["unresolved_graph_target_count"] == 1
+    assert result["unresolved_dynamic_calls"] is None

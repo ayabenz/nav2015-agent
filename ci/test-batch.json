@@ -1,0 +1,6 @@
+{
+  "batch_id": "stage6-provenance-graph-20261211-01",
+  "nav_scope": "analysis",
+  "purpose": "Validate accumulated Stage 6 source provenance, graph coverage and C/AL evidence changes in one batch",
+  "candidate_retrace": false
+}

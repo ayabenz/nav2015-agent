@@ -701,3 +701,17 @@ def test_unresolved_source_only_has_unresolved_evidence_completeness(monkeypatch
     else:
         assert result["status"] == "unresolved"
         assert result["evidence_completeness"] == "unresolved"
+
+
+
+def test_mandatory_retrieval_summary_tracks_each_evidence_stage():
+    result = orchestrate_business_process("posting order", ROOT, inspect_source=False)
+    req = result["evidence_requirements"]
+    summary = req["retrieval_summary"]
+    assert set(summary) == {"attempted", "retrieved", "consumed", "unmet"}
+    assert set(summary["attempted"]) == {"canonical_catalog", "rbp"}
+    assert {"dependency_graph", "source_objects"} <= set(summary["unmet"])
+    assert set(summary["consumed"]) <= set(summary["retrieved"])
+    assert set(summary["retrieved"]) <= set(summary["attempted"])
+    assert set(summary["unmet"]) == {
+        name for name in req["mandatory"] if req["assessment"][name] != "consumed"}

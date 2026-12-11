@@ -270,7 +270,7 @@
     {
       "id": 9,
       "status": "in_progress",
-      "checked": 6,
+      "checked": 7,
       "total": 15,
       "commit_sha": null,
       "workflow_run_ids": [
@@ -330,7 +330,8 @@
         "Stage 9.8 sequential CI 48847685300 SUCCESS. Canonical ambiguity now blocks answer readiness; batch 76 pending.",
         "Sequential CI 48848951883 SUCCESS. Stage 9.8 policy audit fixes: MCP answer gate guidance, rule/data-flow intent mapping and regression; batch 77 dispatched, verification pending.",
         "9.8 ACCEPTED: consolidated CI 48850202702 SUCCESS; intent-specific mandatory evidence, separate attempted/retrieved/consumed/missing/stale/irrelevant/failed statuses, fail-closed answer gate, MCP instruction, direct source-only routing and graph/source rule/data-flow routing. Further semantic fusion and claim coverage remain 9.9/9.10.",
-        "Sequence correction: Stage 9.6 and 9.7 remain unchecked; 9.9 implementation started prematurely and remains unverified. Resume acceptance audit in numerical order."
+        "Sequence correction: Stage 9.6 and 9.7 remain unchecked; 9.9 implementation started prematurely and remains unverified. Resume acceptance audit in numerical order.",
+        "9.6 ACCEPTED: CI 48850202702 SUCCESS for MCP HTTP JSON-RPC canonical posting order, real Datascrip graph/source citations, direct vs warehouse source lines, alias resolution, bounded source reads and fail-closed unknown process. Existing focused test coverage verified; no new pipeline required."
       ]
     },
     {
@@ -596,7 +597,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Resume Stage 9.6 E2E MCP regression acceptance audit, then Stage 9.7 orchestration acceptance; do not advance 9.9 until both validated.",
+  "next_action": "Audit and close Stage 9.7 orchestration: canonical/intent resolution, server-side tool registration, backwards compatibility, no duplicate entrypoint; then resume 9.9.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

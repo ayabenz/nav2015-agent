@@ -60,6 +60,8 @@ def _bounded_trace(trace, *, include_source, max_chars):
     checkpoint = trace.get("traversal_checkpoint", {})
     result = {
         "target": trace.get("start"), "runtime_executed": False,
+        "budget_provenance": trace.get("recursive_budget_provenance"),
+        "partial_reason": checkpoint.get("partial_reason"),
         "recursive_checkpoint_identity": trace.get("recursive_checkpoint_identity"),
         "recursive_checkpoint_reused": trace.get("recursive_checkpoint_reused", False),
         "recursive_traversal_zero_work": trace.get("recursive_traversal_zero_work", False),
@@ -191,6 +193,7 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
                 "reuse_checkpoint": True, "max_depth": max_depth,
                 "max_nodes": max_nodes,
             } if saved is not None else None,
+            "partial_reason": "time_budget",
             "graph_reachability_verified": False,
             "runtime_verified": False,
         }

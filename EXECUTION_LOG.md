@@ -297,3 +297,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 ## 2026-12-11 — Stage 7.4 exact Indonesian natural-language MCP discovery
 - Added exact question `jelaskan alur posting order di datascrip` to MCP stdio (1546164) and authenticated local HTTP (36ee2c9) tool-call regressions; no filename or object ID required. Both assert canonical datascrip:bpr:sales_order and trace_required=false.
 - Focused batch 980ee13: MCP 48697229242 SUCCESS, NAV 48697229351 SUCCESS, graph workflow 48697229206 SUCCESS with graph_validation=false. Stage 7.4 verified. Stage 7.3 production packaging/authenticated deployment and Stage 10.5 actual Claude client remain open.
+
+## 2026-12-11 — Railway production deployment inspection (Stage 7.3 pending)
+- Railway project captivating-reflection, production service nav2015-agent sources ayabenz/nav2015-agent branch datascrip. Dockerfile copies source, data and reports and builds missing symbol search index. Railway production config uses uvicorn nav_ai.mcp_http:create_http_app with NAV_MCP_BEARER_TOKEN configured (variable name observed, value not accessed).
+- Deployment 59796ed2-d7f8-4a0e-ab71-6509c5958a66 SUCCESS at commit e6ad614; startup logs confirm StreamableHTTP session manager, Uvicorn ready and POST / HTTP 200 requests. These logs do NOT establish authenticated tools/list/tool-call responses or current latest MCP code deployment. Local authenticated HTTP and stdio parity tests passed separately.
+- Railway auto-deploys individual datascrip commits even though GitHub focused test CI is batch-gated; production build/deploy batching is not yet configured. Do not change production deployment policy without evaluating consequences.
+- Stage 7.3 remains open pending authenticated production tool-call verification and deployed commit alignment; Stage 10.5 actual Claude client behavior also remains unverified.

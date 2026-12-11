@@ -35,9 +35,6 @@ def orchestrate_business_process(
         company = "datascrip"
     if not isinstance(company, str) or not company.strip():
         return {"status": "company_required"}
-    if not isinstance(company, str) or company.casefold() != "datascrip":
-        return {"status": "unresolved", "reason": "canonical_company_mismatch",
-                "steps": [], "trace_executed": False}
     if company.casefold() != "datascrip":
         return {"status": "unresolved", "reason": "canonical_company_mismatch",
                 "steps": [], "trace_executed": False, "runtime_verified": False}
@@ -256,6 +253,28 @@ def orchestrate_business_process(
             gaps.append("graph_object_correlation_missing")
         if procedures and not procedure_matches:
             gaps.append("procedure_correlation_missing")
+        # Token presence is a retrieval signal, not semantic verification.
+        claim_patterns = {
+            "branch": re.compile(r"(?i)\b(IF|CASE|ELSE|WHEN)\b"),
+            "validation": re.compile(r"(?i)\b(TESTFIELD|VALIDATE)\b"),
+            "exception": re.compile(r"(?i)\b(ERROR|FIELDERROR)\b"),
+            "transaction": _COMMIT,
+            "mutation": _MUTATION,
+            "ledger": _LEDGER,
+        }
+        claims = []
+        for observation in step["static_observations"]:
+            for kind, pattern in claim_patterns.items():
+                if not pattern.search(observation):
+                    continue
+                supporting = [p["target"] for p in step["source_inspection"]
+                              if p.get("source_line_verified") and
+                              pattern.search(p.get("source_excerpt", ""))]
+                claims.append({"kind": kind, "report_observation": observation,
+                               "source_token_matches": sorted(set(supporting)),
+                               "status": "token_correlated" if supporting else "unresolved",
+                               "semantic_verified": False})
+        step["claims"] = claims
         step["evidence_coverage"] = {
             "source_spans_verified": verified_count,
             "source_spans_requested": len(step["source_pointers"]),
@@ -293,10 +312,12 @@ def orchestrate_business_process(
                 "source_objects": {"status": "span_verified" if consumed_citations else "unresolved",
                                    "artifact_checks": citation_checks, "citations": consumed_citations,
                                    "fallback_reads_attempted": source_reads}},
-            "multi_source_complete": bool(steps and consumed_citations and graph_consumed
-                                          and graph_identity["graph_source_verified"]),
+            "multi_source_present": bool(steps and consumed_citations and graph_consumed),
+            "multi_source_complete": False,
             "coverage": {"phases_with_gaps": sum(bool(s["evidence_coverage"]["gaps"]) for s in steps),
                          "phases_returned": len(steps),
+                         "claims_returned": sum(len(s["claims"]) for s in steps),
+                         "claims_semantically_verified": 0,
                          "claim_semantics_verified": False,
                          "complete_process_coverage": False},
             "trace_executed": False, "runtime_verified": False,

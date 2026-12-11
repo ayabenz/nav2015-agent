@@ -65,7 +65,7 @@ def test_conservative_coverage_does_not_invent_reachability():
     assert result["observed_entry_point_references"] > 0
     assert result["reachable_procedures"] is None
     assert result["entry_point_coverage_ratio"] is None
-    assert result["coverage_class"] == "report_reference_counts_only"
+    assert result["coverage_class"] == "report_reference_counts_and_registry_presence_only"\n    assert isinstance(result["missing_artifacts"], list)\n    assert result["missing_artifact_count"] == len(result["missing_artifacts"])
 
 
 def test_citation_uses_full_verified_artifact_not_preview(monkeypatch):

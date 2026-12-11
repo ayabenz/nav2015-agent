@@ -904,3 +904,44 @@ def test_invalid_attested_reader_is_verification_failure(monkeypatch):
     assert result["evidence_source_status"]["source_objects"]["missing"] is False
     assert result["evidence_requirements"]["assessment"]["source_objects"] == "failed"
     assert result["evidence_requirements"]["next_actions"][0]["action"] == "retry_source_tool"
+
+
+
+def test_source_only_unverified_payload_cannot_pass_answer_gate(monkeypatch):
+    from nav_ai import agent_contract
+    original = agent_contract.call_tool
+
+    def legacy_reader(name, arguments):
+        if name == "get_object_source":
+            return {"status": "success", "source": "OBJECT Codeunit 80"}
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", legacy_reader)
+    result = orchestrate_business_process("Codeunit 80", ROOT)
+    assert result["status"] == "success"
+    assert result["answer_ready"] is False
+    assert result["answer_gate"]["status"] == "mandatory_evidence_unmet"
+    assert result["answer_gate"]["mandatory_unmet"][0]["source"] == "source_objects"
+
+
+def test_verified_source_only_payload_passes_answer_gate(monkeypatch):
+    from nav_ai import agent_contract
+    original = agent_contract.call_tool
+
+    def attested_reader(name, arguments):
+        if name == "get_object_source":
+            return {"status": "success", "tool_name": "get_object_source",
+                    "result": {"target": "Codeunit 80",
+                               "source": "1: OBJECT Codeunit 80",
+                               "source_file": "codeunit/Codeunit80.txt",
+                               "source_sha256": "a" * 64,
+                               "line_start": 1, "line_end": 1,
+                               "source_citation": "codeunit/Codeunit80.txt:1-1",
+                               "runtime_executed": False}}
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", attested_reader)
+    result = orchestrate_business_process("Codeunit 80", ROOT)
+    assert result["answer_ready"] is True
+    assert result["answer_gate"]["status"] == "ready"
+    assert result["answer_gate"]["runtime_verified"] is False

@@ -556,3 +556,37 @@ def test_real_datascrip_mcp_natural_language_citations_are_bounded_and_source_ba
                for citation in evidence["source_objects"]["citations"]), result
     assert result["runtime_verified"] is False
     assert result["multi_source_complete"] is False
+
+
+
+def test_real_datascrip_mcp_canonical_aliases_are_consumed(monkeypatch):
+    """Standard NAV and custom aliases resolve through actual MCP orchestration."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(root)
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "alias-consumption-ci-token")
+    headers = {"Authorization": "Bearer alias-consumption-ci-token",
+               "Content-Type": "application/json", "Accept": "application/json"}
+    with TestClient(create_http_app()) as client:
+        for index, (alias, process) in enumerate((
+            ("Gen. Journal Line", "general_journal"),
+            ("Purch.-Post", "purchase_order"),
+            ("owner transfer", "p2b"),
+        ), start=60):
+            response = client.post("/", headers=headers, json={
+                "jsonrpc": "2.0", "id": index, "method": "tools/call",
+                "params": {"name": "orchestrate_business_process", "arguments": {
+                    "query": alias, "company": "datascrip",
+                    "max_steps": 4, "max_source_reads": 0,
+                    "inspect_source": False}}})
+            assert response.status_code == 200, (alias, response.text)
+            tool = response.json()["result"]
+            assert not tool.get("isError"), (alias, tool)
+            result = tool.get("structuredContent") or json.loads(tool["content"][0]["text"])
+            assert result["status"] == "success", (alias, result)
+            consumed = result["evidence_consumption"]
+            assert f"datascrip:bpr:{process}" in consumed["canonical_catalog"]["artifact_ids"], (alias, result)
+            assert consumed["rbp"]["sections"], (alias, result)
+            assert result["trace_executed"] is False, (alias, result)
+            assert result["runtime_verified"] is False, (alias, result)

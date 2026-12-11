@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "promotion_contract_fix_pending",
+      "status": "verified_graph_promotion_running",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -474,10 +474,14 @@
       "promotion_contract_failed_run": 48750975999,
       "promotion_contract_failure": "one newline assertion mismatch; 114 passed",
       "promotion_contract_fix_commit": "542a1f8208846fdb940f76b05c18d0538fc6254e",
-      "promotion_contract_retry_commit": "2e8b26fc456fb0a3d12786a56233a136c8faf0e1"
+      "promotion_contract_retry_commit": "2e8b26fc456fb0a3d12786a56233a136c8faf0e1",
+      "promotion_contract_success_run": 48751197883,
+      "promotion_contract_result": "115 passed in 11.67s",
+      "promotion_run": 48751570669,
+      "promotion_dispatch_commit": "f13d1cd327538e4690a151420b235cbd7e4dcd85"
     }
   },
-  "next_action": "Inspect retry CI; dispatch promotion workflow using successful verified graph run 48743806339 through GitHub Actions, verify resulting DB+manifest in Git tree and Railway Docker build.",
+  "next_action": "Inspect graph promotion run 48751570669, fix any failure; verify Git tree manifest and Railway Docker deployment graph identity; run focused tests.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

@@ -256,7 +256,7 @@ def _export_header_index(root_text: str, stamp: tuple[tuple[str, int, int], ...]
         for number, raw in enumerate(stream, 1):
             if number == 1:
                 raw = raw.removeprefix(b'\xef\xbb\xbf')
-            if not raw.lstrip().lower().startswith(b'object '):
+            if not raw.lstrip()[:6].lower() == b'object':
                 continue
             header = _OBJECT_HEADER.match(raw.decode('cp1252', errors='replace'))
             if header:

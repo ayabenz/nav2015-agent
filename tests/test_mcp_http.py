@@ -477,3 +477,25 @@ def test_real_datascrip_mcp_unknown_process_fails_closed(monkeypatch):
     assert result["steps"] == [], result
     assert result["trace_executed"] is False, result
     assert result["runtime_verified"] is False, result
+
+
+def test_real_datascrip_canonical_aliases_and_bounded_large_artifact():
+    """Use real canonical artifacts for custom NAV aliases and pagination."""
+    from pathlib import Path
+    from nav_ai.reconstruction_search import search_reconstructions
+    from nav_ai.reconstruction_registry import get_reconstruction_artifact
+    root = Path(__file__).resolve().parents[1] / "reports/datascrip/business_process"
+    for alias, process in (("Gen. Journal Line", "general_journal"),
+                           ("Purch.-Post", "purchase_order"),
+                           ("owner transfer", "p2b")):
+        result = search_reconstructions(alias, str(root))
+        assert any(x["process"] == process and x["status"] == "success"
+                   for x in result["results"]), (alias, result)
+    first = get_reconstruction_artifact("datascrip:bpr:sales_order", str(root), 1000)
+    assert first["status"] == "success", first
+    assert first["truncated"] is True, first
+    assert first["next_offset"] == 1000, first
+    second = get_reconstruction_artifact("datascrip:bpr:sales_order", str(root), 1000, 1000)
+    assert second["status"] == "success", second
+    assert second["offset"] == 1000 and second["content"] != first["content"], second
+    assert first["artifact_sha256"] == second["artifact_sha256"]

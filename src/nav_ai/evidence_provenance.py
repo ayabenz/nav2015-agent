@@ -203,7 +203,8 @@ def verify_source_claim(artifact_id: str, source_path: str, start_line: int,
 def graph_reachability_coverage(entry_points: list[str], graph_db_path: str,
                                 max_nodes: int = 5000,
                                 source_zip_sha256: str | None = None,
-                                graph_manifest_path: str | None = None) -> dict:
+                                graph_manifest_path: str | None = None,
+                                source_zip_path: str | None = None) -> dict:
     """Compute bounded CALL reachability from an existing depgraph SQLite snapshot.
 
     Graph snapshot identity is not automatically tied to canonical source; do
@@ -222,15 +223,19 @@ def graph_reachability_coverage(entry_points: list[str], graph_db_path: str,
     # An explicit digest-bound graph manifest is required before interpreting
     # the snapshot as belonging to the canonical source.
     graph_source_verified = False
-    if source_zip_sha256 is not None or graph_manifest_path is not None:
+    if source_zip_sha256 is not None or graph_manifest_path is not None or source_zip_path is not None:
         if (not isinstance(source_zip_sha256, str)
                 or not re.fullmatch(r"[a-f0-9]{64}", source_zip_sha256)
-                or not isinstance(graph_manifest_path, str)):
+                or not isinstance(graph_manifest_path, str)
+                or not isinstance(source_zip_path, str)):
+
             return {"status": "invalid_identity", "graph_source_verified": False}
         try:
             manifest = json.loads(Path(graph_manifest_path).read_text(encoding="utf-8"))
+            actual_source_digest = hashlib.sha256(Path(source_zip_path).read_bytes()).hexdigest()
             if (manifest.get("schema_version") != 1
                     or manifest.get("source_zip_sha256") != source_zip_sha256
+                    or actual_source_digest != source_zip_sha256
                     or manifest.get("graph_sha256") != hashlib.sha256(path.read_bytes()).hexdigest()):
                 return {"status": "graph_stale", "reason": "graph_identity_mismatch",
                         "graph_source_verified": False}
@@ -268,6 +273,8 @@ def graph_reachability_coverage(entry_points: list[str], graph_db_path: str,
     return {"status": "partial" if queue else "success",
             "entry_points": seeds, "reachable_nodes": len(reached),
             "reachable_procedures": sum(node in reached for node in known if "." in node),
+            "unresolved_dynamic_calls": None,
+            "dynamic_call_coverage_status": "not_measured_by_depgraph",
             "unresolved_graph_targets": sorted({dst for src in reached
                                                 for dst in edges.get(src, ())
                                                 if dst not in known})[:100],

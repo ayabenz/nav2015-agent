@@ -261,18 +261,23 @@ def graph_reachability_coverage(entry_points: list[str], graph_db_path: str,
                 "missing_entry_points": missing_seeds,
                 "graph_source_verified": graph_source_verified}
     queue = deque(seeds)
+    scheduled = set(seeds)
     reached = set()
     while queue and len(reached) < max_nodes:
         node = queue.popleft()
-        if node in reached:
-            continue
         reached.add(node)
         for target in sorted(edges.get(node, ())):
-            if target in known and target not in reached:
+            if target in known and target not in scheduled:
+                scheduled.add(target)
                 queue.append(target)
+    # The remaining queue is precisely the frontier not yet visited.
     return {"status": "partial" if queue else "success",
             "entry_points": seeds, "reachable_nodes": len(reached),
             "reachable_procedures": sum(node in reached for node in known if "." in node),
+            "reachable_known_entry_points": len(set(seeds) & reached),
+            "entry_point_coverage_ratio": len(set(seeds) & reached) / len(seeds),
+            "unresolved_graph_target_count": len({dst for src in reached
+                                                   for dst in edges.get(src, ()) if dst not in known}),
             "unresolved_dynamic_calls": None,
             "dynamic_call_coverage_status": "not_measured_by_depgraph",
             "unresolved_graph_targets": sorted({dst for src in reached

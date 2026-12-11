@@ -132,6 +132,7 @@ def test_canonical_graph_fallback_consumes_indexed_edges(monkeypatch, tmp_path):
     graph = tmp_path / "depgraph/datascrip/depgraph.db"
     graph.parent.mkdir(parents=True)
     with sqlite3.connect(graph) as db:
+        db.execute("CREATE TABLE procedures(node TEXT,object_node TEXT)")
         db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT)")
         db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INTEGER)")
         db.execute("INSERT INTO edges VALUES (?, ?, 'CALL')", (root, root + ".Fixture"))
@@ -143,3 +144,17 @@ def test_canonical_graph_fallback_consumes_indexed_edges(monkeypatch, tmp_path):
     assert any(root + ".Fixture" in c["nodes"] for c in
                result["evidence_consumption"]["dependency_graph"]["correlations"])
     assert result["trace_executed"] is False
+
+
+def test_procedure_root_resolution_requires_exact_indexed_object(tmp_path):
+    import sqlite3
+    from nav_ai.business_process_analysis import resolve_indexed_procedure_roots
+    path = tmp_path / "depgraph/datascrip/depgraph.db"
+    path.parent.mkdir(parents=True)
+    with sqlite3.connect(path) as db:
+        db.execute("CREATE TABLE procedures(node TEXT,object_node TEXT)")
+        db.executemany("INSERT INTO procedures VALUES (?,?)", [
+            ("Codeunit 80.Post", "Codeunit 80"),
+            ("Codeunit 90.Post", "Codeunit 90")])
+    assert resolve_indexed_procedure_roots("datascrip", tmp_path, ["Codeunit 80"],
+                                          ["post", "Missing"]) == ["Codeunit 80.Post"]

@@ -16,6 +16,11 @@ _COMMIT = re.compile(r"(?i)\bCOMMIT\b")
 _MUTATION = re.compile(r"(?i)\b(?:INSERT|MODIFY|DELETE|RENAME|VALIDATE)\b|:=")
 _LEDGER = re.compile(r"(?i)\b(?:ledger|value entry|G/L entry|item entry|customer entry|vendor entry)\b")
 
+# Process-local bounded trace checkpoints. Only validated successful results are
+# reused, scoped to the verified source and graph digests.
+_TRACE_CHECKPOINTS: dict[tuple, dict] = {}
+_TRACE_CHECKPOINT_LIMIT = 32
+
 
 def orchestrate_business_process(
     query: str,
@@ -355,10 +360,21 @@ def orchestrate_business_process(
                 trace_plan["targets"] = targets
                 trace_plan["status"] = "attempted"
                 try:
-                    response = call_tool("trace_process_recursive", {
-                        "company": company, "target": targets[0], "data_dir": data_dir,
-                        "max_depth": 2, "max_nodes": 40, "timeout_seconds": 10,
-                        "max_chars": 4000})
+                    import copy
+                    checkpoint_key = (
+                        company.casefold(), str(Path(data_dir).resolve()),
+                        manifest["source_zip_sha256"], manifest["graph_sha256"],
+                        targets[0], 2, 40,
+                    )
+                    cached = _TRACE_CHECKPOINTS.get(checkpoint_key)
+                    if cached is not None:
+                        response = copy.deepcopy(cached)
+                        trace_plan["checkpoint_hits"] = trace_plan.get("checkpoint_hits", 0) + 1
+                    else:
+                        response = call_tool("trace_process_recursive", {
+                            "company": company, "target": targets[0], "data_dir": data_dir,
+                            "max_depth": 2, "max_nodes": 40, "timeout_seconds": 10,
+                            "max_chars": 4000})
                     payload = response.get("result") or {}
                     valid = (response.get("status") == "success" and isinstance(payload, dict)
                              and payload.get("target") == targets[0]
@@ -384,6 +400,10 @@ def orchestrate_business_process(
                                  if reachable.get(edge["src"]) == edge["src_depth"]
                                  and reachable.get(edge["dst"]) == edge["dst_depth"]]
                         edges = list({(e["src"], e["dst"]): e for e in edges}.values())
+                    if cached is None and valid and edges:
+                        if len(_TRACE_CHECKPOINTS) >= _TRACE_CHECKPOINT_LIMIT:
+                            _TRACE_CHECKPOINTS.pop(next(iter(_TRACE_CHECKPOINTS)))
+                        _TRACE_CHECKPOINTS[checkpoint_key] = copy.deepcopy(response)
                     trace_plan["status"] = "consumed" if edges else "unresolved"
                     step["trace_evidence"] = {"target": targets[0],
                                               "call_edges": edges[:24],
@@ -418,7 +438,9 @@ def orchestrate_business_process(
             and any(p["source_line_verified"] for p in step["source_pointers"])
             for step in steps),
         "attempt_count": len(trace_plan["attempts"]),
-        "checkpoint_reuse": "not_implemented",
+        "checkpoint_reuse": "verified_fingerprint_scoped_process_cache",
+        "checkpoint_hits": trace_plan.get("checkpoint_hits", 0),
+        "checkpoint_persistence": "process_local_only",
         "verified_graph_evidence_reused": trace_plan["reused_verified_graph_evidence"],
         "verified_graph_evidence_reuse_is_trace_checkpoint": False,
         "reason": trace_plan["status"],

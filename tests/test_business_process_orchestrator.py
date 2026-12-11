@@ -214,3 +214,15 @@ def test_claim_presence_never_promotes_semantic_verification():
     assert all(not c["semantic_verified"] for c in claims)
     assert all(c["status"] in ("token_correlated", "unresolved") for c in claims)
     assert result["multi_source_complete"] is False
+
+
+def test_claim_token_spans_are_cited_and_not_semantic_proof():
+    result = orchestrate_business_process("posting order", ROOT, max_steps=20)
+    for step in result["steps"]:
+        spans = {(p["source_path"], p["line_start"], p["line_end"])
+                 for p in step["source_pointers"] if p["source_line_verified"]}
+        for claim in step["claims"]:
+            assert claim["verification_scope"] == "excerpt_token_only"
+            assert not claim["semantic_verified"]
+            assert all((p["path"], p["start"], p["end"]) in spans
+                       for p in claim["source_token_spans"])

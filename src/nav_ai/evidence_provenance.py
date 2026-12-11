@@ -356,6 +356,43 @@ def verify_source_claim(artifact_id: str, source_path: str, start_line: int,
             "runtime_verified": False}
 
 
+
+def classify_cal_dynamic_calls(source: str, max_sites: int = 500) -> dict:
+    """Inventory dynamic invocation syntax without inventing resolved targets.
+
+    This is source-text evidence only, not graph reachability or runtime proof.
+    Static numeric targets are separated from expressions requiring resolution.
+    """
+    if not isinstance(source, str) or type(max_sites) is not int or not 1 <= max_sites <= 10000:
+        return {"status": "invalid_limit"}
+    clean = _cal_executable_code(source)
+    # Preserve source line numbers and exclude comments/quoted strings.
+    pattern = re.compile(
+        r"(?i)\b(?:(CODEUNIT|PAGE|REPORT|XMLPORT)\s*\.\s*)?"
+        r"(RUNMODAL|RUN)\s*\(\s*([^,;()\n]+)")
+    sites = []
+    count = 0
+    for match in pattern.finditer(clean):
+        count += 1
+        if len(sites) >= max_sites:
+            continue
+        target = match.group(3).strip()
+        numeric = bool(re.fullmatch(r"\d+", target))
+        sites.append({"line": clean.count("\n", 0, match.start()) + 1,
+                      "kind": (match.group(1) or "implicit").upper(),
+                      "invocation": match.group(2).upper(),
+                      "target": target, "classification": "literal_numeric" if numeric else "expression_unresolved"})
+    return {"status": "partial" if count > max_sites else "success",
+            "total_sites": count, "checked": len(sites),
+            "truncated": count > max_sites,
+            "literal_numeric_calls": sum(x["classification"] == "literal_numeric" for x in sites),
+            "unresolved_dynamic_calls": sum(x["classification"] == "expression_unresolved" for x in sites)
+                                        if count <= max_sites else None,
+            "coverage_class": "static_source_syntax_only",
+            "runtime_verified": False}
+
+
+
 def graph_reachability_coverage(entry_points: list[str], graph_db_path: str,
                                 max_nodes: int = 5000,
                                 source_zip_sha256: str | None = None,

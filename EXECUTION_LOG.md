@@ -464,3 +464,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Real Datascrip source+graph MCP JSON-RPC integration run 48753736689 SUCCESS 117 passed/18.21s. Strengthened same test to exact Stage9 Indonesian query 'jelaskan alur posting order di datascrip' (b4a58c2); focused CI run 48754156884 in progress. Production remote MCP consumption remains unverified.
 
 - Exact Stage 9.1 Indonesian posting-order query through real Datascrip MCP JSON-RPC passed in run 48754156884 (117 passed/21.07s). Checked 9.1 in root plan commit 20937d3, state 36/57 (63%). Production network bearer-authenticated consumption not yet demonstrated.
+
+- Strengthened real Datascrip MCP JSON-RPC acceptance: exact sales_order canonical artifact IDs, RBP section IDs and trace_executed=false (821a27f). Focused CI run 48754797891 in progress. No fingerprint-sensitive code changed.

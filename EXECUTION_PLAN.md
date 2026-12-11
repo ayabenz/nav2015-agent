@@ -72,9 +72,9 @@ Acceptance: tool contracts and transport parity tests; no duplicate or breaking 
 
 ## Stage 8 — Resumable Targeted Tracing
 - [ ] 8.1 Profile trace_process timeout; distinguish transport timeout, graph expansion, I/O, payload and missing indexes.
-- [ ] 8.2 Reuse existing incremental traversal/checkpoint engine; add bounded response and continuation token if needed.
+- [x] 8.2 Reuse existing incremental traversal/checkpoint engine; add bounded response and continuation token if needed. Existing SHA-bound checkpoint reused; partial_timeout reports verified checkpoint and bounded continuation without fabricated graph edges. Focused MCP and NAV tests passed.
 - [ ] 8.3 Ensure global depth/node/time budgets, deterministic dedup, cycle detection and partial result provenance.
-- [ ] 8.4 Verify resume equals fresh analysis on controlled fixtures and real target where accessible.
+- [x] 8.4 Verify resume equals fresh analysis on controlled fixtures and real target where accessible. Real Codeunit 80.PostItemJnlLine CALL-connected target: 13 direct CALL edges, 46 reachable nodes, depth 1, resume_equals_cold=true, repeat_zero_work=true, graph workflow 48708272494 SUCCESS. Controlled fixture parity already covered by tests/test_recursive_dispatch.py.
 Acceptance: no total evidence loss on timeout; no unnecessary candidate retracing.
 
 ## Stage 9 — Query and Regression Validation

@@ -144,3 +144,30 @@ def test_source_excerpt_operations_are_not_runtime_proof():
             assert isinstance(citation["source_excerpt"], str)
             assert isinstance(citation["operation_tokens"], list)
             assert citation["source_statement_verified"] is False
+
+
+def test_source_claim_rejects_unreferenced_and_invalid_operations():
+    from nav_ai.evidence_provenance import verify_source_claim
+    assert verify_source_claim("datascrip:bpr:sales_order",
+                               "codeunit/Codeunit80.txt", 1, 2, "EXECUTE", ROOT)["status"] == "invalid_claim"
+    result = verify_source_claim("datascrip:bpr:sales_order",
+                                 "codeunit/Codeunit999999.txt", 1, 2, "INSERT", ROOT)
+    assert result["status"] == "unresolved"
+    assert result["claim_verified"] is False
+
+
+def test_source_claim_is_static_only():
+    from nav_ai.evidence_provenance import verify_source_claim, verify_source_citations
+    citations = verify_source_citations("datascrip:bpr:sales_order", ROOT, max_citations=200)
+    assert citations["status"] in ("success", "partial"), citations
+    assert not citations["truncated"], "Explicit coverage cap requires larger verified manifest"
+    first = next(c for c in citations["citations"] if c["status"] == "line_span_exists")
+    result = verify_source_claim("datascrip:bpr:sales_order", first["path"],
+                                 first["start"], first["end"], "COMMIT", ROOT)
+    assert result["status"] in ("success", "unresolved"), result
+    if result["status"] == "success":
+        assert result["claim_verified"] is True
+        assert result["verification_scope"] == "cited_source_operation_token_only"
+        assert result["table_write_verified"] is False
+        assert result["reachable_path_verified"] is False
+        assert result["runtime_verified"] is False

@@ -160,7 +160,9 @@
         48685719660,
         48685719674,
         48686125765,
-        48686125693
+        48686125693,
+        48686601921,
+        48686601923
       ],
       "evidence": [
         "Stage 6.1 independent source, candidate semantic, artifact digest and retrieval-index identity implemented at 1c11962; focused CI pending at 27bab99.",
@@ -174,7 +176,8 @@
         "Depgraph opt-in manifest producer and reader roundtrip passed MCP 48684369846 at c9a3957; sole-company-ZIP guard passed NAV 48684404666 at 0beca16. Actual Datascrip graph binding and dynamic-call coverage remain unverified.",
         "Actual source ZIP digest revalidation on graph read passed NAV 48685643486 and MCP 48685643514 at 7f6cc96; malformed ZIP producer guard pending CI.",
         "Producer rejects non-ZIP source archive; focused MCP 48685719660 and NAV 48685719674 passed at 607157f.",
-        "Graph CALL deduplication, entry-point coverage and unresolved target accounting; citation truncation and invalid encoding fail-closed passed MCP 48686125765 and NAV 48686125693 at bd6a39b."
+        "Graph CALL deduplication, entry-point coverage and unresolved target accounting; citation truncation and invalid encoding fail-closed passed MCP 48686125765 and NAV 48686125693 at bd6a39b.",
+        "Batch-only push CI validated at 9377849: NAV 48686601921 SUCCESS (focused analysis, full skipped), MCP 48686601923 SUCCESS. Batch manifest ci/test-batch.json is trigger."
       ]
     },
     {
@@ -230,11 +233,11 @@
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.2 typed receiver proof; 6.3 actual Datascrip graph production and dynamic call classification",
-    "last_verified_commit_sha": "bd6a39b83cfa9edc160026cd72e19d871e190b4b",
-    "last_workflow_run_id": 48686125765
+    "active_subtask": "6.2 source claim receiver; 6.3 real graph and dynamic calls; batch CI enabled",
+    "last_verified_commit_sha": "9377849543d724ec1ee5dccf9e834d99e4c1a0c5",
+    "last_workflow_run_id": 48686601923
   },
-  "next_action": "Produce actual Datascrip depgraph with source-bound manifest; classify dynamic call sites from source; finish typed table receiver source claims. No candidate retracing.",
+  "next_action": "Implement Stage 6.2 and 6.3 changes across commits without push CI; update ci/test-batch.json once at batch boundary to run NAV focused scope and MCP suite. Do not change candidate fingerprint or retrace.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

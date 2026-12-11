@@ -159,7 +159,28 @@ jobs:
         if: steps.scope.outputs.mode == 'selected'
         env:
           TEST_FILES: ${{ steps.scope.outputs.test_files }}
-        run: .venv/bin/python -m pytest -q --durations=20 $TEST_FILES
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ " $TEST_FILES " == *" tests/test_recursive_dispatch.py "* && " $TEST_FILES " == *" tests/test_mcp_recursive.py "* ]]; then
+            # Independent real-source cases have separate tmp_path checkpoints.
+            # Keep all other selected tests in a third shard; propagate every failure.
+            start=$SECONDS
+            .venv/bin/python -m pytest -q --durations=20 tests/test_recursive_dispatch.py -k 'test_real_datascrip_recursive_source_and_checkpoint and 80' > /tmp/nav-cu80.log 2>&1 &
+            p80=$!
+            .venv/bin/python -m pytest -q --durations=20 tests/test_recursive_dispatch.py -k 'test_real_datascrip_recursive_source_and_checkpoint and 90' > /tmp/nav-cu90.log 2>&1 &
+            p90=$!
+            .venv/bin/python -m pytest -q --durations=20 $TEST_FILES -k 'not test_real_datascrip_recursive_source_and_checkpoint' > /tmp/nav-other.log 2>&1 &
+            prest=$!
+            status=0
+            wait "$p80" || status=1
+            wait "$p90" || status=1
+            wait "$prest" || status=1
+            cat /tmp/nav-cu80.log /tmp/nav-cu90.log /tmp/nav-other.log
+            echo "Focused parallel wall seconds: $((SECONDS-start))"
+            exit "$status"
+          fi
+          .venv/bin/python -m pytest -q --durations=20 $TEST_FILES
       - name: Run focused recursive dispatch tests
         if: steps.scope.outputs.mode == 'recursive'
         run: .venv/bin/python -m pytest -q tests/test_recursive_dispatch.py tests/test_mcp_recursive.py

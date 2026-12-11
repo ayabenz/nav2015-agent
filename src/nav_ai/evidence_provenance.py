@@ -169,6 +169,55 @@ def evidence_coverage(artifact_id: str,
             "runtime_verified": False}
 
 
+
+def _cal_executable_code(source: str) -> str:
+    """Mask C/AL quoted literals and comments without shifting source positions."""
+    out = list(source)
+    state = "code"
+    i = 0
+    while i < len(source):
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < len(source) else ""
+        if state == "code":
+            if ch == "'" or ch == '"':
+                state = "single" if ch == "'" else "double"
+                out[i] = " "
+            elif ch == "/" and nxt in ("/", "*"):
+                state = "line" if nxt == "/" else "block"
+                out[i] = out[i + 1] = " "
+                i += 1
+            elif ch == "{":
+                state = "brace"
+                out[i] = " "
+        elif state in ("single", "double"):
+            quote = "'" if state == "single" else '"'
+            out[i] = "\\n" if ch == "\\n" else " "
+            if ch == quote:
+                if nxt == quote:
+                    out[i + 1] = " "
+                    i += 1
+                else:
+                    state = "code"
+        elif state == "line":
+            if ch == "\\n":
+                state = "code"
+            else:
+                out[i] = " "
+        elif state == "block":
+            out[i] = "\\n" if ch == "\\n" else " "
+            if ch == "*" and nxt == "/":
+                out[i + 1] = " "
+                i += 1
+                state = "code"
+        elif state == "brace":
+            out[i] = "\\n" if ch == "\\n" else " "
+            if ch == "}":
+                state = "code"
+        i += 1
+    return "".join(out)
+
+
+
 def verify_source_claim(artifact_id: str, source_path: str, start_line: int,
                         end_line: int, expected_operation: str,
                         results_dir: str = "reports/datascrip/business_process") -> dict:

@@ -182,6 +182,30 @@ def orchestrate_business_process(
                                        "root": process["root"],
                                        "nodes": [n["node"] for n in nodes]})
         step["graph_evidence"] = matches
+        # Coverage is per phase, not a global count of consulted sources.
+        procedures = {p.casefold() for p in step["procedure_references"]}
+        procedure_matches = sorted({n["node"] for m in matches for n in m["matched_nodes"]
+                                    if "." in n["node"] and
+                                    n["node"].rsplit(".", 1)[1].casefold() in procedures})
+        verified_count = sum(p["source_line_verified"] for p in step["source_pointers"])
+        gaps = []
+        if not verified_count:
+            gaps.append("source_span_missing")
+        elif verified_count < len(step["source_pointers"]):
+            gaps.append("source_span_partial")
+        if not matches:
+            gaps.append("graph_object_correlation_missing")
+        if procedures and not procedure_matches:
+            gaps.append("procedure_correlation_missing")
+        step["evidence_coverage"] = {
+            "source_spans_verified": verified_count,
+            "source_spans_requested": len(step["source_pointers"]),
+            "procedure_matches": procedure_matches,
+            "gaps": gaps,
+            "claim_semantics_verified": False,
+            "runtime_verified": False,
+        }
+
     if inspect_source and not graph_consumed:
         unresolved.append({"reason": "no_correlated_dependency_graph_evidence"})
     if inspect_source and not consumed_citations:
@@ -210,6 +234,10 @@ def orchestrate_business_process(
                                    "artifact_checks": citation_checks, "citations": consumed_citations,
                                    "fallback_reads_attempted": source_reads}},
             "multi_source_complete": bool(steps and consumed_citations and graph_consumed),
+            "coverage": {"phases_with_gaps": sum(bool(s["evidence_coverage"]["gaps"]) for s in steps),
+                         "phases_returned": len(steps),
+                         "claim_semantics_verified": False,
+                         "complete_process_coverage": False},
             "trace_executed": False, "runtime_verified": False,
             "ambiguous": discovery.get("ambiguous", False),
             "related_paths": discovery.get("related_paths", []),

@@ -94,3 +94,23 @@ def analyze_indexed_roots(company, candidates, data_dir, *, max_depth=2, max_nod
                 "visited_count": len(visited), "truncated": truncated,
             })
     return result
+
+
+def resolve_indexed_procedure_roots(company, data_dir, objects, procedures, limit=3):
+    """Resolve explicit object/procedure pairs against the actual procedure index."""
+    path = Path(data_dir) / "depgraph" / company / "depgraph.db"
+    if not path.is_file() or not objects or not procedures:
+        return []
+    roots = []
+    with sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True) as graph:
+        for obj in objects:
+            for procedure in procedures:
+                node = f"{obj}.{procedure}"
+                rows = graph.execute(
+                    "SELECT node FROM procedures WHERE node = ? COLLATE NOCASE AND object_node = ? COLLATE NOCASE LIMIT 2",
+                    (node, obj)).fetchall()
+                if len(rows) == 1 and rows[0][0] not in roots:
+                    roots.append(rows[0][0])
+                if len(roots) >= limit:
+                    return roots
+    return roots

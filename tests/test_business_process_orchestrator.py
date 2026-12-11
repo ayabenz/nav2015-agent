@@ -1091,3 +1091,37 @@ def test_structured_evidence_package_is_bounded_and_static():
     assert len(package["unresolved"]) <= 40
     assert package["continuation"] == result["response_index"]["continuation"]
     assert all("artifact_id" in phase and "gaps" in phase for phase in package["phases"])
+
+
+
+def test_trace_checkpoint_reuse_and_fingerprint_invalidation():
+    from nav_ai import business_process_orchestrator as module
+    module._TRACE_CHECKPOINTS.clear()
+    try:
+        key = ("datascrip", "/data", "source-digest-a", "graph-digest-a",
+               "Codeunit 80.Post", 2, 40)
+        response = {"status": "success", "result": {"call_edges": [{"src": "a", "dst": "b"}]}}
+        module._trace_checkpoint_put(key, response)
+        response["result"]["call_edges"].clear()
+        cached = module._trace_checkpoint_get(key)
+        assert len(cached["result"]["call_edges"]) == 1
+        cached["result"]["call_edges"].clear()
+        assert len(module._trace_checkpoint_get(key)["result"]["call_edges"]) == 1
+        assert module._trace_checkpoint_get(key[:2] + ("source-digest-b",) + key[3:]) is None
+        assert module._trace_checkpoint_get(key[:3] + ("graph-digest-b",) + key[4:]) is None
+    finally:
+        module._TRACE_CHECKPOINTS.clear()
+
+
+def test_trace_checkpoint_eviction_is_bounded(monkeypatch):
+    from nav_ai import business_process_orchestrator as module
+    module._TRACE_CHECKPOINTS.clear()
+    monkeypatch.setattr(module, "_TRACE_CHECKPOINT_LIMIT", 2)
+    try:
+        for i in range(3):
+            module._trace_checkpoint_put(("datascrip", "source", i), {"value": i})
+        assert len(module._TRACE_CHECKPOINTS) == 2
+        assert module._trace_checkpoint_get(("datascrip", "source", 0)) is None
+        assert module._trace_checkpoint_get(("datascrip", "source", 2)) == {"value": 2}
+    finally:
+        module._TRACE_CHECKPOINTS.clear()

@@ -226,3 +226,24 @@ def test_claim_token_spans_are_cited_and_not_semantic_proof():
             assert not claim["semantic_verified"]
             assert all((p["path"], p["start"], p["end"]) in spans
                        for p in claim["source_token_spans"])
+
+
+def test_unbound_graph_never_triggers_recursive_trace(monkeypatch):
+    from nav_ai import agent_contract
+    calls = []
+    original = agent_contract.call_tool
+    def spy(name, args):
+        calls.append(name)
+        return original(name, args)
+    monkeypatch.setattr(agent_contract, "call_tool", spy)
+    result = orchestrate_business_process("posting order", ROOT)
+    if not result["evidence_consumption"]["dependency_graph"]["provenance"]["graph_source_verified"]:
+        assert result["targeted_trace"]["status"] == "graph_identity_unverified"
+        assert "trace_process_recursive" not in calls
+        assert result["trace_executed"] is False
+
+
+def test_report_only_never_traces():
+    result = orchestrate_business_process("posting order", ROOT, inspect_source=False)
+    assert result["targeted_trace"]["status"] == "report_only"
+    assert result["targeted_trace"]["attempts"] == []

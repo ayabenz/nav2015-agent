@@ -260,3 +260,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Batch marker 5f26605 requests NAV focused analysis and MCP reader suite. CI result pending. Typed record receiver, target table and runtime semantics remain unverified.
 
 - Batch 5f26605: NAV 48687180282 SUCCESS; MCP 48687180332 FAILED (2 regressions: incorrectly escaped regex word boundaries and fixture newline literals). Fixed source 488eec and fixture 153274b; rerun batch e34b7d9 pending. Stage 6.2 not yet accepted.
+
+## 2026-12-11 — Stage 6.2 typed C/AL Record receiver batch
+- Added conservative `inspect_cal_record_operation` helper: identifies explicit `Record <numeric table ID>` declarations for a unique executable receiver call; returns unresolved for undeclared, ambiguous or multiple calls. Static-only evidence: table_write_verified and runtime_verified remain false. Commits 6ebd3a1, ee4274f, 56c5e56.
+- First batch 9356e68: MCP 48687907568 FAILED (fixtures accidentally contained literal backslash-n, so declarations were not on separate lines); NAV run 48687907811. Fixed fixture 08f54e8.
+- Retry batch 00719b8: MCP 48688061242 SUCCESS and NAV 48688061296 SUCCESS. Production source-backed receiver proof and actual Datascrip depgraph remain Stage 6.2/6.3 open. Candidate fingerprint unaffected.

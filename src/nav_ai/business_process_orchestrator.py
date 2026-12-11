@@ -165,6 +165,25 @@ def orchestrate_business_process(
     # Contract success is transport success, not evidence availability.
     graph_payload = (graph_analysis or {}).get("result", graph_analysis) or {}
     graph_processes = graph_payload.get("processes", [])
+    # Fall back to explicit report references, never invent an entrypoint.
+    graph_fallback = None
+    if inspect_source and not graph_processes and steps and not discovery.get("ambiguous"):
+        from .business_process_analysis import analyze_indexed_roots
+        import sqlite3
+        roots = list(dict.fromkeys(p["object"] for step in steps
+                                   for p in step["source_pointers"]
+                                   if p["source_line_verified"]))[:3]
+        if roots:
+            try:
+                graph_fallback = analyze_indexed_roots(
+                    company, [{"identity": root, "source_evidence": []} for root in roots],
+                    data_dir, max_depth=2, max_nodes=40)
+                graph_processes = graph_fallback.get("processes", [])
+                # A seeded object alone is not evidence of indexed reachability.
+                graph_processes = [p for p in graph_processes
+                                   if p.get("visited_count", 0) > 1 or p.get("table_usage")]
+            except (OSError, sqlite3.Error, ValueError) as exc:
+                graph_fallback = {"status": "unavailable", "reason": type(exc).__name__}
     graph_consumed = []
     for step in steps:
         objects = {p["object"].casefold() for p in step["source_pointers"]}
@@ -221,6 +240,7 @@ def orchestrate_business_process(
     return {"status": "success" if steps else "unresolved",
             "query": query, "steps": steps, "source_reads": source_reads,
             "source_discovery": source_discovery, "graph_analysis": graph_analysis,
+            "graph_fallback": graph_fallback,
             "evidence_consumption": {
                 "canonical_catalog": {"status": discovery["status"],
                                       "artifact_ids": sorted({s["artifact_id"] for s in steps})},

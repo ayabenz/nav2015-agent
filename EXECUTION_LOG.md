@@ -462,3 +462,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Explicit runtime attestation test included in focused CI 48753451612 SUCCESS 116 passed/13.10s. Added actual JSON-RPC MCP integration test against committed real Datascrip source, canonical RBP and promoted graph (8f9b00a), added CI node (c61fd1e), dispatched batch b034c20, run 48753736689 in progress. This tests deployed-equivalent repo data, not production bearer-authenticated network call.
 
 - Real Datascrip source+graph MCP JSON-RPC integration run 48753736689 SUCCESS 117 passed/18.21s. Strengthened same test to exact Stage9 Indonesian query 'jelaskan alur posting order di datascrip' (b4a58c2); focused CI run 48754156884 in progress. Production remote MCP consumption remains unverified.
+
+- Exact Stage 9.1 Indonesian posting-order query through real Datascrip MCP JSON-RPC passed in run 48754156884 (117 passed/21.07s). Checked 9.1 in root plan commit 20937d3, state 36/57 (63%). Production network bearer-authenticated consumption not yet demonstrated.

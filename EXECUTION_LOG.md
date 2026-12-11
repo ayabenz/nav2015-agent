@@ -454,3 +454,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Railway production deploy 196f4e8e-d004-4898-9371-665922272fad SUCCESS on graph promotion commit d07ad20; build log confirms Docker graph provenance verified. Added opt-in authenticated runtime graph attestation in MCP HTTP 91d143f, tamper/auth regression 0f29071, dispatched focused CI 1a88a2e (run 48752221209 queued). Runtime health and actual MCP tool-call consumption remain unverified.
 
 - Runtime attestation CI 48752221209 failed during collection: test_graph_promotion_contract.py line 17 contained literal escaped newline in runner checkout. Branch currently has corrected Python line split; rerun dispatched via 82ca8f7, run 48752605031 in progress. Production graph build remains verified, live MCP consumption pending.
+
+- Runtime attestation focused CI 48752605031 SUCCESS 115 passed in 19.14s; Railway production deployment f1002e55-730a-4aee-b979-0fab623a39e8 SUCCESS at b37788e. Verified source-bound graph in Docker, authenticated opt-in runtime attestation covered by tests. Production MCP tool-call consumption remains unverified; do not mark acceptance complete.

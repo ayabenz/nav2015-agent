@@ -386,4 +386,15 @@ def test_real_datascrip_mcp_orchestration_consumes_promoted_graph_and_canonical_
     assert consumed["dependency_graph"]["provenance"]["status"] == "verified", result
     assert consumed["dependency_graph"]["provenance"]["graph_source_verified"] is True, result
     assert consumed["source_objects"]["citations"], result
+    # Verify that direct Sales-Post and Warehouse Shipment evidence is not conflated.
+    from nav_ai.reconstruction_registry import get_reconstruction_artifact
+    narrative = get_reconstruction_artifact(
+        "datascrip:bpr:sales_order:narrative",
+        "reports/datascrip/business_process", 12000)
+    assert narrative["status"] == "success", narrative
+    body = narrative.get("content", narrative.get("text", ""))
+    assert body, narrative
+    assert "Codeunit80" in body and "Codeunit5763" in body, narrative
+    assert "SalesPost.RUN(SalesHeader)" in body, narrative
+    assert "Warehouse path (alternative entrypoint)" in body, narrative
     assert result["runtime_verified"] is False

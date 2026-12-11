@@ -252,3 +252,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - MCP reader push trigger narrowed to `ci/test-batch.json` (4be57dc); manual workflow_dispatch retained.
 - NAV Agent push trigger on datascrip narrowed to `ci/test-batch.json` and reads `nav_scope` (analysis/discovery/mcp/recursive/full) from marker (8d28e79). Scheduled full regression, manual dispatch and pull_request retained.
 - First Stage 6 batch marker created at e19a615 with nav_scope=analysis; MCP reader suite runs in same batch. Tests must be checked before acceptance. No candidate retracing or fingerprint changes.
+
+- Initial NAV workflow edit 8d28e79 produced invalid YAML (unindented Python heredoc); fixed in feda7c3 and added ci directory to sparse checkout in f20bbbb to prevent unintended full-suite fallback. Re-triggered explicit batch at 9377849: NAV 48686601921, MCP 48686601923. Pending final result.

@@ -214,3 +214,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Focused CI pending. Stage 6.2 and 6.3 not marked complete; no candidate fingerprint change or retracing.
 
 - CI NAV 48680832470 failed 1/15 focused tests: exact subspan INSERT regex used doubled raw-string word-boundary escapes; fixed at d7ab4c7. MCP 48680832461 also checked separately. Reverification pending; no acceptance checklist marked prematurely.
+
+- MCP 48680916541 failed 1/66 because subspan joined with literal backslash-n, so regex matched adjacent line; corrected to real newline at 6b368fa. Recheck focused CI pending.

@@ -1,9 +1,9 @@
 {
-  "batch_id": "stage8-real-trace-parity-20261211-18",
+  "batch_id": "stage8-real-procedure-parity-20261211-19",
   "nav_scope": "recursive",
-  "purpose": "Validate real Datascrip Codeunit 80 resume versus cold and bounded timing diagnostics without graph rebuild",
+  "purpose": "Retry real source-bound procedure-level resume/cold parity after object root budget mismatch",
   "candidate_retrace": false,
   "graph_validation": true,
-  "graph_reuse_run_id": 48696650288,
+  "graph_reuse_run_id": 48706146440,
   "trace_validation": true
 }

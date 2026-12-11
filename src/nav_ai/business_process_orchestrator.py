@@ -44,6 +44,8 @@ def orchestrate_business_process(
         intent = "impact"
     elif re.search(r"(?i)\b(source|kode|code|procedure|fungsi|function|object|objek)\b", lowered_query):
         intent = "object_or_source"
+    elif re.fullmatch(r"(?i)\s*(?:codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\s*", query):
+        intent = "object_or_source"
     discovery = retrieve_business_evidence(query, results_dir, limit=8)
     if discovery["status"] not in ("success", "unresolved"):
         return discovery

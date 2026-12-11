@@ -1,8 +1,8 @@
 {
-  "batch_id": "stage6-shorthand-citation-coverage-20261211-13",
+  "batch_id": "stage6-source-citations-final-20261211-14",
   "nav_scope": "analysis",
-  "purpose": "Resolve canonical NAV shorthand object citations and report exact source span verification gaps",
+  "purpose": "Verify all 170 source spans across eight canonical families and corrected no-citations regression",
   "candidate_retrace": false,
   "graph_validation": true,
-  "graph_reuse_run_id": 48695737169
+  "graph_reuse_run_id": 48696407532
 }

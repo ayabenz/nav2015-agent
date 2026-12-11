@@ -231,3 +231,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Added optional source_zip_sha256 + graph_manifest_path to read-only CALL graph coverage (a3a85a8). Both graph SHA256 and source ZIP digest must match explicit manifest before graph_source_verified=true; absent manifest retains unbound status.
 - Added regression for matched identity, mismatched source, changed SQLite, missing identity argument (edffd45). Focused CI pending. This is snapshot identity evidence, not NAV runtime execution proof.
 - Remaining: verify real Datascrip graph snapshot producer/manifest, unresolved dynamic-call coverage, typed per-claim table receiver. No candidate fingerprint change or retracing.
+
+## 2026-12-11 — Stage 6.3 depgraph manifest producer
+- Added optional `--source-zip` producer manifest with SHA256 of finished SQLite graph and explicitly provided ZIP (`a5a43f9`), fixed manifest newline (`55c1d9e`), and producer-to-reader roundtrip/tamper test (`c9a3957`).
+- Added guard to require the specified source ZIP is the sole company input (no extra TXT/ZIP) before emitting a source-bound manifest (`0beca16`); avoid falsely binding arbitrary ZIPs.
+- Stage 6.3 still open: actual Datascrip graph must be produced and bound; dynamic-call unresolved count still unknown. CI pending; no candidate retrace or fingerprint changes.

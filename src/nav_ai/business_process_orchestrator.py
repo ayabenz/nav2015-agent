@@ -450,11 +450,24 @@ def orchestrate_business_process(
                 ("source", "content", "lines", "text")))
     # A source excerpt is consumed only when the source reader supplies
     # independently checkable file, hash and absolute line-range provenance.
+    def _numbered_excerpt_matches_span(payload: dict) -> bool:
+        excerpt = payload.get("source")
+        start, end = payload.get("line_start"), payload.get("line_end")
+        if not isinstance(excerpt, str) or not excerpt.strip():
+            return False
+        if type(start) is not int or type(end) is not int or start < 1 or end < start:
+            return False
+        lines = excerpt.splitlines()
+        if len(lines) != end - start + 1:
+            return False
+        return all(line.startswith(f"{number}: ") for number, line in
+                   zip(range(start, end + 1), lines))
+
     direct_reader_verified = bool(
         direct_reader_retrieved
         and direct_reader.get("tool_name") == "get_object_source"
         and isinstance(direct_payload.get("source"), str)
-        and direct_payload.get("source")
+        and _numbered_excerpt_matches_span(direct_payload)
         and isinstance(direct_payload.get("source_sha256"), str)
         and re.fullmatch(r"[0-9a-fA-F]{64}", direct_payload["source_sha256"])
         and isinstance(direct_payload.get("source_file"), str)

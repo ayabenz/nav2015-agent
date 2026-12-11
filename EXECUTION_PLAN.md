@@ -73,7 +73,7 @@ Acceptance: tool contracts and transport parity tests; no duplicate or breaking 
 ## Stage 8 — Resumable Targeted Tracing
 - [x] 8.1 Profile trace_process timeout; distinguish transport timeout, graph expansion, I/O, payload and missing indexes. Real CALL lookup uses SQLite ix_e_src (EXPLAIN QUERY PLAN); depth-2 cold 53.228s, resumed 42.975s, graph expansion 53.193s/42.937s, source identity ~0.026s and response ~0.000006s; graph expansion dominates. CI graph 48708720572, NAV 48708720649, MCP 48708720646 SUCCESS.
 - [x] 8.2 Reuse existing incremental traversal/checkpoint engine; add bounded response and continuation token if needed. Existing SHA-bound checkpoint reused; partial_timeout reports verified checkpoint and bounded continuation without fabricated graph edges. Focused MCP and NAV tests passed.
-- [ ] 8.3 Ensure global depth/node/time budgets, deterministic dedup, cycle detection and partial result provenance.
+- [x] 8.3 Ensure global depth/node/time budgets, deterministic dedup, cycle detection and partial result provenance. Final NAV 48730878803 (41 passed, 26s parallel), graph 48730885288 (cold 4.797209s, resume 2.832724s, repeat .441561s; parity and zero work true). Timeout is cooperative for Python execution, not a hard interrupt of blocking native calls.
 - [x] 8.4 Verify resume equals fresh analysis on controlled fixtures and real target where accessible. Real Codeunit 80.PostItemJnlLine CALL-connected target: 13 direct CALL edges, 46 reachable nodes, depth 1, resume_equals_cold=true, repeat_zero_work=true, graph workflow 48708272494 SUCCESS. Controlled fixture parity already covered by tests/test_recursive_dispatch.py.
 Acceptance: no total evidence loss on timeout; no unnecessary candidate retracing.
 
@@ -129,7 +129,7 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 
 ## Stage 8 performance gate — user target 2026-12-11
 - [x] Profile cold/resume/repeat on real Datascrip CALL-connected target, including function-level timings. Graph 48730191264.
-- [ ] Implement identity-bound exact-budget result cache, single checkpoint read and conditional writes; verify cache integrity, invalidation and parity.
+- [x] Implement identity-bound exact-budget result cache, single checkpoint read and conditional writes; verify cache integrity, invalidation and parity. Final recursive suite 48730878803.
 - [x] Optimize cold and resumed analysis without reducing evidence or budgets; real graph parity verified 48730191264.
 - [x] Verify cold and resume strictly below 5 seconds and repeat strictly below 1 second on the existing real benchmark; record target, depth, nodes, timings and limitations. Do not claim universal latency for arbitrary graph sizes.
 
@@ -137,4 +137,4 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - [x] Profile real Datascrip cold/resume/repeat and focused recursive tests by function/test (graph 48730191264, NAV 48730187767).
 - [x] Cold and resume each < 5 seconds; repeat < 1 second on unchanged real-source benchmark; preserve parity, budgets and provenance (48730191264: 4.635294/2.609158/0.448857s, parity and zero work true).
 - [x] Entire focused recursive suite wall-clock < 30 seconds, without removing tests or reducing coverage; independent CI shards allowed, report serial and parallel timings separately. NAV 48730655173: 1+1+39 passed, 19s parallel wall time; prior serial 46.06s. Downstream analysis skipped.
-- [ ] Validate cache identity/invalidation, concurrent access and no candidate retracing; record actual timings.
+- [x] Validate cache identity/invalidation, concurrent access and no candidate retracing; record actual timings. NAV 48730878803 explicitly skipped downstream analysis; independent candidate fingerprint verification remains Stage 10.2.

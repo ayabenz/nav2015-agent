@@ -590,3 +590,22 @@ def test_real_datascrip_mcp_canonical_aliases_are_consumed(monkeypatch):
             assert consumed["rbp"]["sections"], (alias, result)
             assert result["trace_executed"] is False, (alias, result)
             assert result["runtime_verified"] is False, (alias, result)
+
+
+
+def test_mcp_orchestrator_server_policy_fails_closed_independently_of_client(monkeypatch):
+    from nav_ai import business_process_orchestrator
+    from nav_ai.mcp_server import create_server
+
+    def fake_orchestrate(*args, **kwargs):
+        return {"status": "success", "answer_ready": True,
+                "answer_gate": {"ready": False, "mandatory_unmet": ["source_objects"]}}
+
+    monkeypatch.setattr(business_process_orchestrator, "orchestrate_business_process",
+                        fake_orchestrate)
+    server = create_server()
+    # Inspect registered MCP tools through the public tool manager contract.
+    tool = server._tool_manager.get_tool("orchestrate_business_process")
+    result = tool.fn("posting order")
+    assert result["answer_ready"] is False
+    assert result["server_evidence_policy"] == "incomplete_evidence_fail_closed"

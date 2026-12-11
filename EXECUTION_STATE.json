@@ -238,12 +238,23 @@
     },
     {
       "id": 8,
-      "status": "pending",
-      "checked": 0,
+      "status": "in_progress",
+      "checked": 2,
       "total": 4,
-      "commit_sha": null,
-      "workflow_run_ids": [],
-      "evidence": []
+      "commit_sha": "8f94624d32f2b95f770b7882cd11e24c666610a1",
+      "workflow_run_ids": [
+        48707065728,
+        48707065721,
+        48707065753,
+        48707747292,
+        48707954976,
+        48708272494,
+        48708272499,
+        48708272477
+      ],
+      "evidence": [
+        "Real CALL-connected Datascrip graph target Codeunit 80.PostItemJnlLine: 13 direct CALL edges, 46 visited nodes, depth 1, resume_equals_cold true, repeat_zero_work true. Graph workflow 48708272494 SUCCESS. Initial 1-node smoke insufficient; subsequent syntax errors corrected. Timings resumed 29.89s vs cold 37.14s; repeated 3.57s. Timeout returns verified checkpoint or no-evidence partial response; NAV focused CI latest 48708272477 pending."
+      ]
     },
     {
       "id": 9,
@@ -272,17 +283,17 @@
     "verified_stages": 6,
     "total_stages": 10,
     "percent": 60,
-    "verified_subtasks": 31,
+    "verified_subtasks": 33,
     "total_subtasks": 47,
-    "subtask_percent": 66
+    "subtask_percent": 70
   },
   "checkpoint": {
     "active_stage": 8,
-    "active_subtask": "8.3/8.4 verify CALL-connected real graph parity, run 48708272494 in progress",
-    "last_verified_commit_sha": "b4df3fed1760290e3825a4d73aa6386b37ace305",
-    "last_workflow_run_id": 48707065728
+    "active_subtask": "8.1 timeout phase/index profiling and 8.3 budgets/cycles/partial provenance",
+    "last_verified_commit_sha": "8f94624d32f2b95f770b7882cd11e24c666610a1",
+    "last_workflow_run_id": 48708272494
   },
-  "next_action": "Wait for 48708272494 and 48708272477; inspect graph trace_resume_coverage.json and assert visited_count>1, depth>=1, resume_equals_cold, repeat_zero_work. On failure inspect job logs and repair. MCP 48708272499 passed. Do not mark 8.3/8.4 complete without actual CALL-connected parity.",
+  "next_action": "Inspect NAV 48708272477 final status. Finish 8.1 graph timing and index profile; 8.3 deterministic cycles, budget and partial provenance tests, then close Stage 8 only on focused CI success. Stage 7.3 production authenticated deployment still open.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

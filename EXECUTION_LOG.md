@@ -309,3 +309,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Implemented partial_timeout response on deadline with verified prior checkpoint counts and a bounded continuation descriptor, or explicit checkpoint_available=false when no checkpoint exists (f678a52). No graph edge is fabricated. Tests for both cases added (49f2e3f).
 - Focused batch 66185e1: MCP Reconstruction Reader 48698204864 SUCCESS; graph validation 48698204937 SUCCESS (graph_validation=false); NAV recursive focused workflow 48698204833 still in_progress at checkpoint. No fingerprint or candidate tracing changes.
 - Remaining: NAV recursive run completion, resume-vs-fresh fixture parity, real target profile, and production authenticated transport verification.
+
+## 2026-12-11 — Stage 8 real graph traversal parity hardening
+- Batch b4df3fe: NAV 48707065753, MCP 48707065721 and graph 48707065728 SUCCESS. Actual Codeunit 80.AdjustFinalInvWith100PctPrepmt produced 1 visited node and zero CALL edges; resumed 1.73s vs cold 13.59s. This proves checkpoint reuse but not nontrivial graph traversal.
+- Strengthened real graph smoke to select a procedure with CALL edges and assert visited_count>1 and depth>=1 (269a496). First batch 172d4a0 graph 48707747292 FAILED on a script SyntaxError (literal backslash-n inserted in assertion); NAV and MCP otherwise passed. Fixed script syntax e103594.
+- Focused rerun 6afcfc0: MCP 48707955131 SUCCESS; graph 48707954976 and NAV 48707955133 still in_progress at this checkpoint. Do not mark nontrivial parity complete until graph artifact verified. Candidate fingerprint and source ZIP unchanged.

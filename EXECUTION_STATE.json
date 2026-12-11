@@ -215,11 +215,16 @@
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.2 receiver semantics; 6.3 canonical graph snapshot identity and dynamic call coverage",
+    "active_subtask": "6.2 per-claim typed table receiver; 6.3 source-bound graph coverage and unresolved dynamic calls",
     "last_verified_commit_sha": "67246510d044e58ae7bddd290ce9c552582ec93a",
-    "last_workflow_run_id": 48682143694
+    "last_workflow_run_id": 48682143694,
+    "pending_commit_sha": "edffd45e3224c76caad6d4d6536e5edbdc6315c6",
+    "pending_workflow_run_ids": [
+      48682351466,
+      48682351500
+    ]
   },
-  "next_action": "Bind graph snapshot to source ZIP identity and report missing dynamic calls, then verify focused tests; do not mark Stage 6.3 complete until canonical graph provenance verified.",
+  "next_action": "Verify graph identity MCP/NAV CI, then connect actual graph producer manifest and measure unresolved dynamic calls; source claim receiver typing still open. No candidate retracing.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

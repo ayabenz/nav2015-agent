@@ -306,6 +306,11 @@ def analyze_record_filter_paths(
                 "meaning": "IF predicate performs a lookup with filters on this possible source path",
             })
 
+    def fork(state):
+        # Filter details are replaced, never edited in place during traversal.
+        return {**state, "filters": {k: dict(v) for k, v in state["filters"].items()},
+                "path": list(state["path"])}
+
     def walk(node: Any, states: list[dict[str, Any]]) -> list[dict[str, Any]]:
         nonlocal next_path_id
         if node is None:
@@ -378,7 +383,7 @@ def analyze_record_filter_paths(
             true_states, false_states = [], []
             for state in states:
                 process_condition_lookup(condition, line, state)
-                true_state, false_state = deepcopy(state), deepcopy(state)
+                true_state, false_state = fork(state), fork(state)
                 true_state["path"].append({"if": condition, "outcome": True})
                 false_state["path"].append({"if": condition, "outcome": False})
                 true_states.append(true_state)
@@ -399,7 +404,7 @@ def analyze_record_filter_paths(
             branched = []
             for state in states:
                 for predicate, body in outcomes:
-                    branch_state = deepcopy(state)
+                    branch_state = fork(state)
                     branch_state["path"].append({"case": predicate})
                     branched.extend(walk(body, [branch_state]))
             return compact(branched)

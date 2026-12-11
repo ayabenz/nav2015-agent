@@ -388,6 +388,26 @@ def orchestrate_business_process(
         unresolved.append({"reason": "no_verified_canonical_steps"})
     # Source-consumption accounting distinguishes retrieval from corroboration.
     # These states are evidence facts, not a claim that runtime paths were executed.
+    # Declare the evidence obligations for the selected question, independent of
+    # what the retrieval happened to return. This is a policy manifest, not proof.
+    intent = "business_process"
+    lowered_query = query.casefold()
+    if re.search(r"(?i)\\b(impact|dependency|dependensi|dampak|dipakai|references)\\b", lowered_query):
+        intent = "impact"
+    elif re.search(r"(?i)\\b(source|kode|code|procedure|fungsi|function|object|objek)\\b", lowered_query):
+        intent = "object_or_source"
+    mandatory_evidence = {
+        "business_process": ("canonical_catalog", "rbp", "dependency_graph", "source_objects"),
+        "impact": ("canonical_catalog", "dependency_graph", "source_objects"),
+        "object_or_source": ("source_objects",),
+    }[intent]
+    evidence_requirements = {
+        "intent": intent,
+        "mandatory": list(mandatory_evidence),
+        "policy": "canonical_first_for_business_process",
+        "evidence_is_static": True,
+        "runtime_verified": False,
+    }
     evidence_sources = {
         "canonical_catalog": {
             "attempted": True,
@@ -548,6 +568,7 @@ def orchestrate_business_process(
                                    "artifact_checks": citation_checks, "citations": consumed_citations,
                                    "fallback_reads_attempted": source_reads}},
             "evidence_source_status": evidence_sources,
+            "evidence_requirements": evidence_requirements,
             "claim_coverage_by_kind": claim_coverage,
             "evidence_fusion": evidence_fusion,
             "response_index": response_index,

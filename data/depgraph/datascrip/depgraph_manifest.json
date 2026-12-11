@@ -1,0 +1,8 @@
+{
+  "graph_path": "/home/runner/work/nav2015-agent/nav2015-agent/artifacts/datascrip-graph-validation/depgraph.db",
+  "graph_sha256": "ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6",
+  "producer": "nav_ai.analysis.depgraph.write_graph_manifest",
+  "schema_version": 1,
+  "source_zip_path": "/home/runner/work/nav2015-agent/nav2015-agent/data/input/datascrip/datascrip.zip",
+  "source_zip_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86"
+}

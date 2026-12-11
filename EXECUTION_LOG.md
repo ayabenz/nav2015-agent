@@ -341,3 +341,6 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 
 ## 2026-12-11 — Stage 8.3 global traversal budgets
 - Fixed root and smaller resume budget overflow, deterministic neighbor dedup and partial provenance (536be30, 349906d, c625565). Added regression 40dcd77. Batch 6cd4dc4 runs 48711183201, 48711183319, 48711183204 pending. Independent candidate fingerprint verification deferred to final RBP acceptance per user; engine checkpoint identity may change. Time/cycle validation outstanding.
+
+## 2026-12-11 — Isolated CI triggers
+- Separate NAV, graph and MCP reader manifests and workflow paths. NAV-only commit 3057839 triggered only 48711434880; graph-only 5d266fd triggered only 48711440378; reader-only 56ded8a triggered only 48711445155 (success, tests disabled). Previous NAV 48711183201 cancelled; graph 48711183204 succeeded. New NAV/graph results pending. Legacy shared manifest retained for history; use dedicated manifests going forward.

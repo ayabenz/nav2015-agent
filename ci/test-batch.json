@@ -1,7 +1,7 @@
 {
-  "batch_id": "stage8-real-call-connected-parity-20261211-21",
+  "batch_id": "stage8-call-connected-parity-20261211-22",
   "nav_scope": "recursive",
-  "purpose": "Rerun corrected CALL-connected real Datascrip resume/cold trace parity",
+  "purpose": "Retry corrected syntax and verify actual CALL-connected graph resume versus cold",
   "candidate_retrace": false,
   "graph_validation": true,
   "graph_reuse_run_id": 48707065728,

@@ -321,3 +321,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 
 ## 2026-12-11 — Stage 8.1 graph-index profiling validation pending
 - Added read-only SQLite PRAGMA index_list(edges) and EXPLAIN QUERY PLAN for indexed CALL src lookup to real Datascrip trace smoke (bb0390b). Fails closed if planner does not use index. New focused batch bf030b7: graph 48708720572 and NAV 48708720649 in progress; MCP 48708720646 SUCCESS at last inspection. Stage 8.1 remains open pending graph plan artifact and full timing profile; 8.3 remains open pending explicit cycle/budget/partial provenance assertions.
+
+## 2026-12-11 — Stage 8.1 graph profiling verified
+- Inspected completed graph job 149726357543 from run 48708720572: SQLite `EXPLAIN QUERY PLAN` reports `SEARCH edges USING INDEX ix_e_src (src=?)`; edge indexes ix_e_do, ix_e_so, ix_e_dst, ix_e_src present.
+- Actual Datascrip `Codeunit 80.PostItemJnlLine`: 13 direct CALL edges, 46 visited nodes; resume_equals_cold=true, repeat_zero_work=true. Cold depth2 53.228173s (graph expansion 53.192652s); resumed depth2 42.974534s (graph expansion 42.937311s); source/graph identity ~0.026s and source preview/response ~6 microseconds. Dominant cost is graph expansion, not SQLite unindexed src lookup or response serialization. Transport timeout not separately proven in production.
+- Graph 48708720572 SUCCESS, NAV 48708720649 SUCCESS, MCP 48708720646 SUCCESS. Artifact 16484383456, head bf030b786b552ca7535cb0f0471d30f47b97a6a2. Stage 8.1 marked complete; 8.3 cycle/budget/partial provenance focused regression pending. No source/candidate fingerprint change or candidate retrace.

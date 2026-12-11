@@ -62,6 +62,7 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             .github
+            ci
             src
             tests
             scripts

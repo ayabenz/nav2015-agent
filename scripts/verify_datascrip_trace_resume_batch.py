@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import json
+import cProfile
+import pstats
+import io
 import sqlite3
 import tempfile
 import time
@@ -80,6 +83,19 @@ def main() -> None:
                     "dispatch_evidence_count", "dispatch_unresolved_count"):
             assert resumed[key] == cold[key], (key, resumed[key], cold[key])
         assert resumed.get("call_edges") == cold.get("call_edges")
+        # Separate profiling pass: never include profiler overhead in benchmark timings.
+        profile_data = prepare("profile")
+        profiler = cProfile.Profile()
+        profiler.enable()
+        try:
+            run("profile_only", profile_data, 2)
+        finally:
+            profiler.disable()
+        measurements.pop("profile_only", None)
+        for sort_key in ("cumulative", "tottime"):
+            stream = io.StringIO()
+            pstats.Stats(profiler, stream=stream).strip_dirs().sort_stats(sort_key).print_stats(35)
+            print("FUNCTION PROFILE", sort_key, stream.getvalue(), flush=True)
         report = {
             "target": target, "source": "real_datascrip_zip",
             "graph": "source_digest_bound_artifact",

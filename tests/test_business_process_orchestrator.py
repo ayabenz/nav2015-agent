@@ -1049,7 +1049,9 @@ def test_targeted_trace_policy_never_traces_source_only_or_report_only(monkeypat
 def test_trace_evidence_never_promotes_static_edges_to_runtime_proof():
     result = orchestrate_business_process("posting order", ROOT, max_steps=8)
     trace = result["targeted_trace"]
-    assert trace["policy"]["checkpoint_reuse"] == "not_implemented"
+    assert trace["policy"]["checkpoint_reuse"] == "verified_fingerprint_scoped_process_cache"
+    assert trace["policy"]["checkpoint_persistence"] == "process_local_only"
+    assert trace["policy"]["checkpoint_hits"] >= 0
     assert trace["policy"]["verified_graph_evidence_reuse_is_trace_checkpoint"] is False
     assert trace["policy"]["verified_graph_evidence_reused"] >= 0
     assert trace["policy"]["max_targets"] == 1

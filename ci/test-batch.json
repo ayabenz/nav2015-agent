@@ -1,6 +1,6 @@
 {
-  "batch_id": "stage6-provenance-graph-20261211-02",
+  "batch_id": "stage6-cal-operation-masking-20261211-03",
   "nav_scope": "analysis",
-  "purpose": "Batch regression after CI gate validation: NAV analysis plus MCP artifact reader",
+  "purpose": "Batch Stage 6 C/AL source claim lexer and graph focused regressions",
   "candidate_retrace": false
 }

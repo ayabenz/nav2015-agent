@@ -401,7 +401,7 @@ def test_cal_operation_mask_preserves_actual_insert_after_comments():
 
 def test_cal_receiver_static_record_table_id():
     from nav_ai.evidence_provenance import inspect_cal_record_operation
-    source = "VAR\\n  SalesHeader : Record 36;\\nBEGIN\\n  SalesHeader.INSERT(TRUE);\\nEND;\\n"
+    source = "VAR\n  SalesHeader : Record 36;\nBEGIN\n  SalesHeader.INSERT(TRUE);\nEND;\n"
     result = inspect_cal_record_operation(source, "INSERT", "SalesHeader")
     assert result["status"] == "success", result
     assert result["table_id"] == 36
@@ -412,19 +412,19 @@ def test_cal_receiver_static_record_table_id():
 
 def test_cal_receiver_refuses_undeclared_or_ambiguous_records():
     from nav_ai.evidence_provenance import inspect_cal_record_operation
-    assert inspect_cal_record_operation("BEGIN\\n  Rec.INSERT;\\nEND;", "INSERT")["status"] == "unresolved"
-    ambiguous = "VAR\\n  Rec : Record 36;\\n  Rec : Record 37;\\nBEGIN\\n  Rec.INSERT;\\nEND;"
+    assert inspect_cal_record_operation("BEGIN\n  Rec.INSERT;\nEND;", "INSERT")["status"] == "unresolved"
+    ambiguous = "VAR\n  Rec : Record 36;\n  Rec : Record 37;\nBEGIN\n  Rec.INSERT;\nEND;"
     assert inspect_cal_record_operation(ambiguous, "INSERT", "Rec")["status"] == "unresolved"
-    multi = "VAR\\n  A : Record 36;\\n  B : Record 37;\\nBEGIN\\n  A.INSERT; B.INSERT;\\nEND;"
+    multi = "VAR\n  A : Record 36;\n  B : Record 37;\nBEGIN\n  A.INSERT; B.INSERT;\nEND;"
     assert inspect_cal_record_operation(multi, "INSERT")["status"] == "unresolved"
 
 
 def test_cal_receiver_ignores_comment_and_literal_calls():
     from nav_ai.evidence_provenance import inspect_cal_record_operation
-    source = ("VAR\\n  Rec : Record 36;\\nBEGIN\\n"
-              "  // Rec.INSERT;\\n"
-              "  MESSAGE('Rec.INSERT');\\n"
-              "  Rec.MODIFY;\\nEND;")
+    source = ("VAR\n  Rec : Record 36;\nBEGIN\n"
+              "  // Rec.INSERT;\n"
+              "  MESSAGE('Rec.INSERT');\n"
+              "  Rec.MODIFY;\nEND;")
     assert inspect_cal_record_operation(source, "INSERT")["status"] == "unresolved"
     result = inspect_cal_record_operation(source, "MODIFY", "Rec")
     assert result["status"] == "success"

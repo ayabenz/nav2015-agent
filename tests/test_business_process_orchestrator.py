@@ -7,7 +7,7 @@ ROOT = str(Path(__file__).resolve().parents[1] / "reports/datascrip/business_pro
 
 
 def test_sales_order_orchestrates_verified_canonical_report():
-    result = orchestrate_business_process("jelaskan alur posting order di datascrip", ROOT)
+    result = orchestrate_business_process("jelaskan alur posting order di datascrip", ROOT, inspect_source=False)
     assert result["status"] == "success", result
     assert result["trace_executed"] is False
     assert result["source_reads"] == 0
@@ -19,7 +19,7 @@ def test_sales_order_orchestrates_verified_canonical_report():
 
 
 def test_warehouse_variant_and_budget():
-    result = orchestrate_business_process("posting order WMS", ROOT, max_steps=3)
+    result = orchestrate_business_process("posting order WMS", ROOT, max_steps=3, inspect_source=False)
     assert result["status"] == "success", result
     assert result["related_paths"] == ["sales_order", "warehouse"]
     assert len(result["steps"]) <= 3
@@ -36,6 +36,9 @@ def test_source_inspection_is_bounded_and_uses_existing_reader(monkeypatch):
         return {"status": "success", "source": "static example"}
 
     monkeypatch.setattr(agent_contract, "call_tool", fake_call)
+    from nav_ai import evidence_provenance
+    monkeypatch.setattr(evidence_provenance, "verify_source_citations",
+                        lambda *a, **kw: {"status": "source_unavailable"})
     result = orchestrate_business_process("posting order", ROOT, company="datascrip",
                                           inspect_source=True, max_steps=8,
                                           max_source_reads=1)
@@ -53,7 +56,7 @@ def test_source_inspection_is_bounded_and_uses_existing_reader(monkeypatch):
 def test_invalid_limits_and_company():
     assert orchestrate_business_process("posting order", ROOT, max_steps=0)["status"] == "invalid_limit"
     assert orchestrate_business_process("posting order", ROOT, max_source_reads=-1)["status"] == "invalid_limit"
-    assert orchestrate_business_process("posting order", ROOT, inspect_source=True)["status"] == "company_required"
+    assert orchestrate_business_process("posting order", ROOT, company="", inspect_source=True)["status"] == "company_required"
 
 
 def test_missing_canonical_artifact_fails_closed(tmp_path):
@@ -61,3 +64,16 @@ def test_missing_canonical_artifact_fails_closed(tmp_path):
     assert result["status"] == "unresolved"
     assert result["steps"] == []
     assert result["trace_executed"] is False
+
+
+def test_default_orchestration_consumes_real_cited_source():
+    result = orchestrate_business_process("jelaskan alur posting order di datascrip", ROOT)
+    assert result["status"] == "success", result
+    manifest = result["evidence_consumption"]
+    assert manifest["canonical_catalog"]["artifact_ids"] == ["datascrip:bpr:sales_order"]
+    assert manifest["rbp"]["sections"]
+    assert manifest["dependency_graph"]["status"] != "not_requested"
+    assert manifest["source_objects"]["citations"], result
+    assert any(p["source_line_verified"] for step in result["steps"]
+               for p in step["source_pointers"])
+    assert result["runtime_verified"] is False

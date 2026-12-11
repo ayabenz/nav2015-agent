@@ -132,3 +132,40 @@ def test_archive_digest_mismatch_fails_closed(monkeypatch):
     assert result["status"] == "artifact_stale"
     assert result["reason"] == "source_archive_checksum_mismatch"
     assert result["source_statement_verified"] is False
+
+
+def test_source_excerpt_preserves_newlines_and_operation_tokens(monkeypatch):
+    from nav_ai import evidence_provenance as module
+    from nav_ai import reconstruction_registry
+    import io
+    import zipfile
+
+    source = "OBJECT Codeunit 80\\nBEGIN\\n  CustomerLedgerEntry.INSERT;\\n  COMMIT;\\nEND\\n"
+    archive_bytes = io.BytesIO()
+    with zipfile.ZipFile(archive_bytes, "w") as archive:
+        archive.writestr("codeunit/Codeunit80.txt", source)
+    # This test isolates the source line reader using a real ZIP, while the
+    # canonical artifact and provenance checks stay independently covered.
+    original_zip = module.zipfile.ZipFile
+    class FixtureZip:
+        def __init__(self, *args, **kwargs):
+            self.inner = original_zip(io.BytesIO(archive_bytes.getvalue()))
+        def __enter__(self):
+            return self.inner.__enter__()
+        def __exit__(self, *args):
+            return self.inner.__exit__(*args)
+    provenance = module.evidence_provenance("datascrip:bpr:sales_order", ROOT)
+    artifact = module.get_reconstruction_artifact("datascrip:bpr:sales_order", ROOT)
+    assert provenance["status"] == artifact["status"] == "success"
+    monkeypatch.setattr(module, "evidence_provenance", lambda *args: provenance)
+    monkeypatch.setattr(module, "get_reconstruction_artifact", lambda *args: artifact)
+    monkeypatch.setattr(module, "_SOURCE_CITATION", __import__("re").compile(r"codeunit/Codeunit80\\.txt:2-4"))
+    monkeypatch.setattr(reconstruction_registry, "_archive_digest", lambda *args: provenance["source_zip_sha256"])
+    monkeypatch.setattr(module.zipfile, "ZipFile", FixtureZip)
+    result = module.verify_source_citations("datascrip:bpr:sales_order", ROOT, max_citations=1)
+    assert result["status"] == "success", result
+    citation = result["citations"][0]
+    assert "\\n" in citation["source_excerpt"]
+    assert "INSERT" in citation["operation_tokens"]
+    assert "COMMIT" in citation["operation_tokens"]
+    assert citation["source_statement_verified"] is False

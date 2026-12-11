@@ -383,7 +383,7 @@ def classify_cal_dynamic_calls(source: str, max_sites: int = 500) -> dict:
                       "invocation": match.group(2).upper(),
                       "target": target, "classification": "literal_numeric" if numeric else "expression_unresolved"})
     return {"status": "partial" if count > max_sites else "success",
-            "total_sites": count, "checked": len(sites),
+            "total_sites": count, "checked": len(sites), "sites": sites,
             "truncated": count > max_sites,
             "literal_numeric_calls": sum(x["classification"] == "literal_numeric" for x in sites),
             "unresolved_dynamic_calls": sum(x["classification"] == "expression_unresolved" for x in sites)

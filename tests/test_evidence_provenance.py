@@ -431,3 +431,54 @@ def test_cal_receiver_ignores_comment_and_literal_calls():
     assert result["table_id"] == 36
 
 
+
+def test_cited_record_receiver_requires_canonical_citation(monkeypatch):
+    from nav_ai import evidence_provenance as module
+    denied = module.verify_cited_record_receiver(
+        "datascrip:bpr:sales_order", "codeunit/Codeunit80.txt",
+        1, 1, "INSERT", "SalesHeader", ROOT)
+    assert denied["status"] in ("unresolved", "source_unavailable")
+    assert denied["receiver_verified"] is False
+
+
+def test_cited_record_receiver_validates_receiver_on_exact_line(monkeypatch):
+    from nav_ai import evidence_provenance as module
+    monkeypatch.setattr(module, "verify_source_claim",
+                        lambda *args, **kwargs: {"status": "success", "claim_verified": True})
+    class Archive:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read(self, path):
+            assert path == "codeunit/Codeunit80.txt"
+            return b"VAR\n  SalesHeader : Record 36;\nBEGIN\n  SalesHeader.INSERT(TRUE);\nEND;\n"
+    monkeypatch.setattr(module.zipfile, "ZipFile", lambda *args: Archive())
+    result = module.verify_cited_record_receiver(
+        "datascrip:bpr:sales_order", "codeunit/Codeunit80.txt",
+        4, 4, "INSERT", "SalesHeader", ROOT)
+    assert result["status"] == "success", result
+    assert result["receiver_verified"] is True
+    assert result["table_id"] == 36
+    assert result["table_write_verified"] is False
+    denied = module.verify_cited_record_receiver(
+        "datascrip:bpr:sales_order", "codeunit/Codeunit80.txt",
+        4, 4, "INSERT", "OtherReceiver", ROOT)
+    assert denied["status"] == "unresolved"
+    assert denied["receiver_verified"] is False
+
+
+def test_cited_record_receiver_rejects_conflicting_record_declarations(monkeypatch):
+    from nav_ai import evidence_provenance as module
+    monkeypatch.setattr(module, "verify_source_claim",
+                        lambda *args, **kwargs: {"status": "success", "claim_verified": True})
+    class Archive:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read(self, path):
+            return b"VAR\n  Rec : Record 36;\n  Rec : Record 37;\nBEGIN\n  Rec.MODIFY;\nEND;\n"
+    monkeypatch.setattr(module.zipfile, "ZipFile", lambda *args: Archive())
+    result = module.verify_cited_record_receiver(
+        "datascrip:bpr:sales_order", "codeunit/Codeunit80.txt",
+        5, 5, "MODIFY", "Rec", ROOT)
+    assert result["status"] == "unresolved"
+    assert result["receiver_verified"] is False
+

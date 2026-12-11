@@ -675,3 +675,29 @@ def test_source_only_success_does_not_claim_mandatory_evidence_complete(monkeypa
     assert result["evidence_requirements"]["mandatory_satisfied"] is False
     assert result["evidence_requirements"]["assessment"]["source_objects"] == "retrieved_not_consumed"
     assert result["runtime_verified"] is False
+
+
+
+def test_evidence_completeness_is_separate_from_tool_status():
+    partial = orchestrate_business_process("posting order", ROOT, inspect_source=False)
+    assert partial["status"] == "success"
+    assert partial["evidence_completeness"] == "partial"
+    assert partial["evidence_requirements"]["mandatory_satisfied"] is False
+
+
+def test_unresolved_source_only_has_unresolved_evidence_completeness(monkeypatch):
+    from nav_ai import agent_contract
+    original = agent_contract.call_tool
+
+    def unavailable(name, arguments):
+        if name == "get_object_source":
+            return {"status": "unavailable"}
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", unavailable)
+    result = orchestrate_business_process("lihat source Codeunit 80", ROOT)
+    if result["steps"]:
+        assert result["evidence_completeness"] == "partial"
+    else:
+        assert result["status"] == "unresolved"
+        assert result["evidence_completeness"] == "unresolved"

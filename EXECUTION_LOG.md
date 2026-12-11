@@ -456,3 +456,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Runtime attestation CI 48752221209 failed during collection: test_graph_promotion_contract.py line 17 contained literal escaped newline in runner checkout. Branch currently has corrected Python line split; rerun dispatched via 82ca8f7, run 48752605031 in progress. Production graph build remains verified, live MCP consumption pending.
 
 - Runtime attestation focused CI 48752605031 SUCCESS 115 passed in 19.14s; Railway production deployment f1002e55-730a-4aee-b979-0fab623a39e8 SUCCESS at b37788e. Verified source-bound graph in Docker, authenticated opt-in runtime attestation covered by tests. Production MCP tool-call consumption remains unverified; do not mark acceptance complete.
+
+- Audit revealed prior focused CI 48752605031 (115 passed) omitted newly added runtime graph attestation test. Added explicit pytest node to focused workflow 0d3cd27, dispatched batch 75310c3, run 48753451612 in progress. Prior success not accepted as attestation test proof.

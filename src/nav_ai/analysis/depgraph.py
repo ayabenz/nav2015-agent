@@ -406,7 +406,12 @@ def write_graph_manifest(graph_db_path, source_zip_path, manifest_path=None):
     if (not graph.is_file() or not source.is_file() or source.suffix.lower() != ".zip"
             or not zipfile.is_zipfile(source)):
         raise ValueError("graph database and explicit source ZIP must exist")
-    digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+    def digest(path):
+        result = hashlib.sha256()
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                result.update(chunk)
+        return result.hexdigest()
     manifest = {"schema_version": 1, "source_zip_sha256": digest(source),
                 "graph_sha256": digest(graph),
                 "source_zip_path": str(source.resolve()),

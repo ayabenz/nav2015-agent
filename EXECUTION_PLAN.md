@@ -59,7 +59,7 @@ Acceptance: all supported posting paths identified or explicitly unresolved; no 
 ## Stage 6 — Freshness, Provenance, Coverage
 - [x] 6.1 Define independent source, semantic candidate, artifact, and retrieval-index identities.
 - [ ] 6.2 Validate provenance chain and per-claim source line references.
-- [ ] 6.3 Compute coverage for discovered entry points, reachable procedures, unresolved dynamic calls, and missing artifacts.
+- [x] 6.3 Compute **source-static** coverage for canonical registry entry objects, reachable procedures, RUN/RUNMODAL dynamic-call sites, and missing canonical artifacts (graph batch 48695737169; 34/34 registered entry objects, 8/8 process families, 0 missing canonical artifacts; 49 expression targets unresolved). This does not prove runtime/action-trigger reachability or complete indirect dispatch classification.
 - [x] 6.4 Implement selective invalidation and cold/warm equivalence tests.
 Acceptance: stale artifact rejected; retrieval-only edits preserve existing candidate fingerprint and inventory.
 

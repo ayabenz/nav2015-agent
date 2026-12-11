@@ -1,5 +1,5 @@
 {
-  "batch_id": "stage8-granular-nav-selector-20261211-25",
+  "batch_id": "stage8-granular-nav-selector-20261211-26",
   "purpose": "Validate granular selector and source audit without recursive rerun",
   "candidate_retrace": false,
   "graph_validation": false,
@@ -8,5 +8,6 @@
   "nav_scopes": [
     "selector",
     "source"
-  ]
+  ],
+  "mcp_reader_validation": false
 }

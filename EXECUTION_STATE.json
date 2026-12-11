@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "source_identity_pending",
+      "status": "graph_provenance_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -376,9 +376,9 @@
         "991914d65a7f861abe57de48c3d7baeac1c8d314",
         "055ddccd9ff62384d4df3f22fab6049613b0c8fb"
       ],
-      "failed_run": 48733916994,
+      "failed_run": 48734993058,
       "pending_commits": [
-        "41c960575880588f66b2d7c345d06ba937a05016"
+        "b24aa1196e66cca7665574261e21f0226ff7201f"
       ],
       "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e",
       "verified_runs": [
@@ -412,10 +412,15 @@
         "ec4a2a0a247348186ff9a5405b732e390538933b",
         "e06e5c3e7ee9e3ac34e47095f9d963ca9b28e0b4"
       ],
-      "procedure_root_verified_run": 48734797839
+      "procedure_root_verified_run": 48734797839,
+      "graph_provenance_commits": [
+        "f93f367673fd4cb1595f883f700d63375601cb1b",
+        "4ea9be936ac662b20246b300305e653274210852",
+        "bc8ff7f2a323eccbfee12a78fab92e1c458b3b71"
+      ]
     }
   },
-  "next_action": "Verify source identity batch; verify graph provenance and claim-level gaps; enable bounded conditional trace only after identity gate.",
+  "next_action": "Verify combined batch, ensure real graph manifest produced by trusted build, then claim coverage and conditional trace.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

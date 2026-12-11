@@ -552,7 +552,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Stage 9.6 branch/ledger citation tests; Stage 9.7-9.15 server-side intent policy, evidence fusion, tracing gates, performance and real integration. Stage 9.8/9.10 partial evidence lifecycle verified in CI 48808299696.",
+  "next_action": "Stage 9.13 MCP guidance focused CI d72b19be30b0a9f9263dbf109764a6a9e014425f pending; Stage 9.7-9.15 remaining acceptance and production Claude integration.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -569,5 +569,8 @@
     "stage9_6_alias_ci_run": 48807999213,
     "stage9_evidence_lifecycle_ci_run": 48808299696,
     "stage9_evidence_lifecycle_ci_status": "success"
-  }
+  },
+  "stage9_latest_verified_ci_run": 48809169409,
+  "stage9_latest_verified_ci_status": "success",
+  "stage9_mcp_guidance_commit": "a582a2bafa42c698a14027b156c3297936bba873"
 }

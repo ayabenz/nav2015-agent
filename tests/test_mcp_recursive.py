@@ -206,6 +206,8 @@ def test_recursive_timeout_returns_verified_prior_checkpoint_and_continuation(tm
     assert response["visited_count"] == 2
     assert response["continuation"]["reuse_checkpoint"] is True
     assert response["runtime_verified"] is False
+    assert response["timed_out_phase"] == "graph_expansion"
+    assert response["phase_seconds"]["source_and_graph_identity"] >= 0
 
 
 def test_recursive_timeout_without_checkpoint_does_not_invent_evidence(tmp_path, monkeypatch):
@@ -224,3 +226,4 @@ def test_recursive_timeout_without_checkpoint_does_not_invent_evidence(tmp_path,
     assert response["checkpoint_available"] is False
     assert response["continuation"] is None
     assert response["visited_count"] == 0
+    assert response["timed_out_phase"] == "graph_expansion"

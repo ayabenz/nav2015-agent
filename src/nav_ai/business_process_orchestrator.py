@@ -481,7 +481,7 @@ def orchestrate_business_process(
                 "reason": "different_report_observations_same_source_span",
                 "requires_semantic_review": True,
             })
-    for name in evidence_fusion:
+    for name in ("deduplicated", "conflicts", "unresolved"):
         limit = 120 if name == "deduplicated" else 40
         evidence_fusion[name + "_truncated"] = len(evidence_fusion[name]) > limit
         evidence_fusion[name] = evidence_fusion[name][:limit]

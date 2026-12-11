@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "claim_span_pending",
+      "status": "conditional_trace_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -378,7 +378,7 @@
       ],
       "failed_run": 48734993058,
       "pending_commits": [
-        "bb939cc481580f036a816f14e9f2d7d468f34ac2"
+        "538d1b3949fe99d96669f06ed9c1d0329e84ce07"
       ],
       "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e",
       "verified_runs": [
@@ -427,10 +427,15 @@
       "claim_span_commits": [
         "2a78b88a2162de7d506743ada492756ee33ea89a",
         "fe918dace7f19adf9360f9826ffe546cc36a0772"
+      ],
+      "claim_span_run": 48736856731,
+      "trace_commits": [
+        "a0271722f531936f67f0d807b5b60e81bcd1183c",
+        "b8a40e700782916fd18a6d103326ed8bf40380d5"
       ]
     }
   },
-  "next_action": "Verify claim span batch; implement actionable bounded trace policy with provenance gate. Excerpt lexical context and full semantic proof remain unresolved.",
+  "next_action": "Verify guardrail batch; add positive targeted trace fixture and consume returned edges, distinguish transport success from actual execution; validate graph build provenance.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

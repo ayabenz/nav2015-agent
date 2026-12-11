@@ -313,12 +313,19 @@
     },
     "pending_commit_sha": "6cd4dc41425340c7a8fe54e1acf09321c88a9e6a",
     "pending_workflow_run_ids": [
-      48711183201,
-      48711183319,
-      48711183204
-    ]
+      48711434880,
+      48711440378
+    ],
+    "ci_trigger_isolation": {
+      "status": "trigger_isolation_verified",
+      "nav_run": 48711434880,
+      "graph_run": 48711440378,
+      "reader_run": 48711445155,
+      "legacy_manifest": "ci/test-batch.json",
+      "previous_nav_cancelled": 48711183201
+    }
   },
-  "next_action": "Validate 8.3 budget batch; finish time/cycle/provenance tests; independent candidate fingerprint verification deferred to final RBP acceptance per user.",
+  "next_action": "Verify isolated NAV and graph batches; finish stage 8.3; fingerprint verification deferred.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

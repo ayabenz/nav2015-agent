@@ -474,8 +474,8 @@ def orchestrate_business_process(
         and direct_payload["source_file"]
         and re.search(
             rf"(?i)(?:^|/){direct_source['target'].split()[0]}/"
-            rf"{direct_source['target'].split()[0]}{direct_source['target'].split()[1]}\\.txt$",
-            direct_payload["source_file"].replace("\\\\", "/"))
+            rf"{direct_source['target'].split()[0]}{direct_source['target'].split()[1]}[.]txt$",
+            direct_payload["source_file"].replace(chr(92), "/"))
         and isinstance(direct_payload.get("line_start"), int)
         and isinstance(direct_payload.get("line_end"), int)
         and 1 <= direct_payload["line_start"] <= direct_payload["line_end"]

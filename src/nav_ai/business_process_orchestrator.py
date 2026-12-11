@@ -700,13 +700,17 @@ def orchestrate_business_process(
         else "unresolved")
     # Transport success means a tool returned usable material, not that an
     # answer may assert a complete process or impact analysis.
+    ambiguous_process = bool(
+        intent != "object_or_source" and discovery.get("ambiguous", False))
     answer_ready = bool(
         response_status == "success"
-        and evidence_requirements["mandatory_satisfied"])
+        and evidence_requirements["mandatory_satisfied"]
+        and not ambiguous_process)
     answer_gate = {
         "ready": answer_ready,
         "status": ("ready" if answer_ready else
-                   "mandatory_evidence_unmet" if response_status == "success"
+                   "ambiguous_canonical_process" if ambiguous_process
+                   else "mandatory_evidence_unmet" if response_status == "success"
                    else "no_usable_evidence"),
         "intent": intent,
         "mandatory_unmet": evidence_requirements["mandatory_unmet"],

@@ -334,7 +334,9 @@
     },
     "performance": {
       "targets": {
-        "trace_seconds_lt": 3,
+        "cold_seconds_lt": 5,
+        "resume_seconds_lt": 5,
+        "repeat_seconds_lt": 1,
         "focused_tests_seconds_lt": 30
       },
       "status": "function_profile_pending",

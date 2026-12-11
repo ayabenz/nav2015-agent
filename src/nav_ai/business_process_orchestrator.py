@@ -55,7 +55,8 @@ def orchestrate_business_process(
     if inspect_source:
         from .agent_contract import ToolContractError, call_tool
         for tool_name, arguments in (
-            ("discover_business_process", {"company": company, "query": query, "data_dir": data_dir}),
+            *((("discover_business_process", {"company": company, "query": query, "data_dir": data_dir}),)
+              if intent != "object_or_source" else ()),
             *((("analyze_business_process", {"company": company, "query": query, "data_dir": data_dir,
                                            "max_depth": 2, "max_nodes": 40, "limit": 3}),)
               if intent != "object_or_source" else ()),

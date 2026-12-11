@@ -371,6 +371,52 @@ def orchestrate_business_process(
         unresolved.append({"reason": "source_read_budget_reached"})
     if not steps:
         unresolved.append({"reason": "no_verified_canonical_steps"})
+    # Source-consumption accounting distinguishes retrieval from corroboration.
+    # These states are evidence facts, not a claim that runtime paths were executed.
+    evidence_sources = {
+        "canonical_catalog": {
+            "attempted": True,
+            "retrieved": bool(discovery.get("evidence")),
+            "consumed": bool(steps),
+            "stale": any(x.get("reason") in ("artifact_digest_changed", "artifact_stale")
+                         for x in unresolved),
+            "missing": not bool(discovery.get("evidence")),
+        },
+        "rbp": {
+            "attempted": bool(discovery.get("evidence")),
+            "retrieved": bool(discovery.get("evidence")),
+            "consumed": bool(steps),
+            "stale": any(x.get("reason") in ("artifact_digest_changed", "artifact_stale")
+                         for x in unresolved),
+            "missing": not bool(steps),
+        },
+        "dependency_graph": {
+            "attempted": inspect_source,
+            "retrieved": bool(graph_processes),
+            "consumed": bool(graph_consumed),
+            "stale": graph_identity["status"] in ("stale", "invalid"),
+            "missing": inspect_source and not bool(graph_processes),
+        },
+        "source_objects": {
+            "attempted": inspect_source,
+            "retrieved": bool(consumed_citations) or source_reads > 0,
+            "consumed": bool(consumed_citations),
+            "stale": any(status == "artifact_stale" for status in citation_checks.values()),
+            "missing": inspect_source and not bool(consumed_citations),
+        },
+    }
+    for item in evidence_sources.values():
+        item["failed"] = item["attempted"] and not item["retrieved"] and not item["missing"]
+        item["irrelevant"] = not item["attempted"]
+    claim_coverage = {
+        kind: {
+            "reported": sum(c["kind"] == kind for s in steps for c in s["claims"]),
+            "token_correlated": sum(c["kind"] == kind and c["status"] == "token_correlated"
+                                    for s in steps for c in s["claims"]),
+            "semantically_verified": 0,
+        }
+        for kind in ("branch", "validation", "exception", "transaction", "mutation", "ledger")
+    }
     return {"status": "success" if steps else "unresolved",
             "query": query, "steps": steps, "source_reads": source_reads,
             "source_discovery": source_discovery, "graph_analysis": graph_analysis,
@@ -387,6 +433,8 @@ def orchestrate_business_process(
                 "source_objects": {"status": "span_verified" if consumed_citations else "unresolved",
                                    "artifact_checks": citation_checks, "citations": consumed_citations,
                                    "fallback_reads_attempted": source_reads}},
+            "evidence_source_status": evidence_sources,
+            "claim_coverage_by_kind": claim_coverage,
             "multi_source_present": bool(steps and consumed_citations and graph_consumed),
             "multi_source_complete": False,
             "coverage": {"phases_with_gaps": sum(bool(s["evidence_coverage"]["gaps"]) for s in steps),

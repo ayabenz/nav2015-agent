@@ -509,3 +509,17 @@ def test_cal_dynamic_call_budget_fails_closed():
     assert result["total_sites"] == 2
     assert result["unresolved_dynamic_calls"] is None
     assert classify_cal_dynamic_calls(source, max_sites=0)["status"] == "invalid_limit"
+
+
+def test_explicit_nav_shorthand_source_citations_are_normalized():
+    from nav_ai.evidence_provenance import _extract_source_citation_refs
+    refs = _extract_source_citation_refs(
+        "Page50:26 and Codeunit415:224-228 and "
+        "codeunit/Codeunit82.txt:81; bare :37 is not evidence; "
+        "XMLport50000:17-18; Page50:26")
+    assert refs == [
+        ("page/Page50.txt", 26, 26),
+        ("codeunit/Codeunit415.txt", 224, 228),
+        ("codeunit/Codeunit82.txt", 81, 81),
+        ("xmlport/XMLport50000.txt", 17, 18),
+    ]

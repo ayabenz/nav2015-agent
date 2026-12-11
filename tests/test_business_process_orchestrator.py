@@ -945,3 +945,23 @@ def test_verified_source_only_payload_passes_answer_gate(monkeypatch):
     assert result["answer_ready"] is True
     assert result["answer_gate"]["status"] == "ready"
     assert result["answer_gate"]["runtime_verified"] is False
+
+
+
+def test_empty_successful_attested_source_reader_fails_closed(monkeypatch):
+    from nav_ai import agent_contract
+    original = agent_contract.call_tool
+
+    def empty_reader(name, arguments):
+        if name == "get_object_source":
+            return {"status": "success", "tool_name": "get_object_source",
+                    "result": {"target": "Codeunit 80", "source": ""}}
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", empty_reader)
+    result = orchestrate_business_process("Codeunit 80", ROOT)
+    assert result["status"] == "unresolved"
+    assert result["answer_ready"] is False
+    assert result["answer_gate"]["status"] == "no_usable_evidence"
+    assert result["evidence_requirements"]["assessment"]["source_objects"] == "failed"
+    assert result["evidence_source_status"]["source_objects"]["missing"] is False

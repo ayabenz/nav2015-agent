@@ -377,23 +377,23 @@ def test_truncated_citation_check_never_reports_full_success():
 def test_cal_operation_mask_rejects_comments_and_strings():
     from nav_ai.evidence_provenance import _cal_executable_code
     source = (
-        "// Entry.INSERT;\\n"
-        "Message('INSERT');\\n"
-        "{ Entry.INSERT; }\\n"
-        "/* Entry.INSERT; */\\n"
-        "Entry.MODIFY;\\n"
-        "Message('escaped ''INSERT'' literal');\\n"
+        "// Entry.INSERT;\n"
+        "Message('INSERT');\n"
+        "{ Entry.INSERT; }\n"
+        "/* Entry.INSERT; */\n"
+        "Entry.MODIFY;\n"
+        "Message('escaped ''INSERT'' literal');\n"
     )
     masked = _cal_executable_code(source)
     assert "INSERT" not in masked
     assert "Entry.MODIFY" in masked
-    assert masked.count("\\n") == source.count("\\n")
+    assert masked.count("\n") == source.count("\n")
     assert len(masked) == len(source)
 
 
 def test_cal_operation_mask_preserves_actual_insert_after_comments():
     from nav_ai.evidence_provenance import _cal_executable_code
-    source = "/* INSERT */\\nEntry.INSERT(TRUE); // MODIFY\\n"
+    source = "/* INSERT */\nEntry.INSERT(TRUE); // MODIFY\n"
     masked = _cal_executable_code(source)
     assert "Entry.INSERT(TRUE)" in masked
     assert "MODIFY" not in masked

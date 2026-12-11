@@ -1,8 +1,8 @@
 {
-  "batch_id": "stage6-complete-static-coverage-20261211-11",
+  "batch_id": "stage6-canonical-source-citation-audit-20261211-12",
   "nav_scope": "analysis",
-  "purpose": "Verify eight canonical entry families, missing artifact inventory and explicit static coverage limits",
+  "purpose": "Audit all eight canonical RBP source citations against real Datascrip archive and static COMMIT observation",
   "candidate_retrace": false,
   "graph_validation": true,
-  "graph_reuse_run_id": 48695497362
+  "graph_reuse_run_id": 48695737169
 }

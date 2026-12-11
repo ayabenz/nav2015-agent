@@ -270,7 +270,7 @@
     {
       "id": 9,
       "status": "in_progress",
-      "checked": 5,
+      "checked": 6,
       "total": 15,
       "commit_sha": null,
       "workflow_run_ids": [
@@ -299,7 +299,8 @@
         48846435495,
         48846975024,
         48847685300,
-        48848951883
+        48848951883,
+        48850202702
       ],
       "evidence": [
         "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
@@ -327,7 +328,8 @@
         "Consolidated Stage 9.8 sequential CI 48846975024 SUCCESS. Added fail-closed empty attested reader regression; next validation should batch additional changes.",
         "Stage 9.8 batched source reader failure and evidence_consumption consistency fixes; sequential CI batch 75 pending.",
         "Stage 9.8 sequential CI 48847685300 SUCCESS. Canonical ambiguity now blocks answer readiness; batch 76 pending.",
-        "Sequential CI 48848951883 SUCCESS. Stage 9.8 policy audit fixes: MCP answer gate guidance, rule/data-flow intent mapping and regression; batch 77 dispatched, verification pending."
+        "Sequential CI 48848951883 SUCCESS. Stage 9.8 policy audit fixes: MCP answer gate guidance, rule/data-flow intent mapping and regression; batch 77 dispatched, verification pending.",
+        "9.8 ACCEPTED: consolidated CI 48850202702 SUCCESS; intent-specific mandatory evidence, separate attempted/retrieved/consumed/missing/stale/irrelevant/failed statuses, fail-closed answer gate, MCP instruction, direct source-only routing and graph/source rule/data-flow routing. Further semantic fusion and claim coverage remain 9.9/9.10."
       ]
     },
     {
@@ -593,7 +595,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Verify batch 77, then audit 9.8 acceptance and mark complete only if all required policies verified.",
+  "next_action": "Stage 9.9: implement evidence fusion by canonical process/object/procedure/source span, conflicts and provenance; run focused then consolidated CI.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -611,7 +613,7 @@
     "stage9_evidence_lifecycle_ci_run": 48808299696,
     "stage9_evidence_lifecycle_ci_status": "success"
   },
-  "stage9_latest_verified_ci_run": 48848951883,
+  "stage9_latest_verified_ci_run": 48850202702,
   "stage9_latest_verified_ci_status": "success",
   "stage9_mcp_guidance_commit": "a582a2bafa42c698a14027b156c3297936bba873"
 }

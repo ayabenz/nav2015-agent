@@ -171,6 +171,7 @@ jobs:
           path: |
             data/search/datascrip/search.db
             data/depgraph/datascrip/depgraph.db
+            data/depgraph/datascrip/depgraph_manifest.json
             data/analysis-index-manifest.json
           key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ steps.fingerprint.outputs.analyzer }}
           restore-keys: |
@@ -336,7 +337,7 @@ jobs:
 
       - name: Rebuild dependency graph and impact database when downstream cache is not reusable
         if: steps.downstream_validation.outputs.reuse != 'true'
-        run: python -m nav_ai.analysis.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx
+        run: python -m nav_ai.analysis.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx --source-zip data/input/datascrip/datascrip.zip
  
       - name: Build conservative object-level incremental impact plan
         run: |
@@ -414,6 +415,7 @@ jobs:
           path: |
             data/search/datascrip/search.db
             data/depgraph/datascrip/depgraph.db
+            data/depgraph/datascrip/depgraph_manifest.json
             data/analysis-index-manifest.json
           key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ steps.fingerprint.outputs.analyzer }}-${{ github.run_id }}
 
@@ -424,6 +426,7 @@ jobs:
           path: |
             data/search/datascrip/search.db
             data/depgraph/datascrip/depgraph.db
+            data/depgraph/datascrip/depgraph_manifest.json
             data/analysis-index-manifest.json
           if-no-files-found: error
           retention-days: 90

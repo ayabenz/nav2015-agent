@@ -80,3 +80,28 @@ def test_citation_uses_full_verified_artifact_not_preview(monkeypatch):
     result = module.verify_source_citations("datascrip:bpr:sales_order", ROOT, max_citations=3)
     assert result["status"] in ("success", "partial"), result
     assert result["checked"] == 3
+
+
+def test_cold_warm_index_equivalence_and_selective_invalidation(tmp_path):
+    from nav_ai.reconstruction_index import _CACHE, indexed_sections
+    from tests.test_process_reconstruction_reader import _fixture
+    root, report = _fixture(tmp_path, "# Sales Order\\n## Posting order\\nCodeunit 80\\n")
+    artifact_id = "datascrip:bpr:sales_order"
+    _CACHE.clear()
+    cold = indexed_sections(artifact_id, str(root))
+    warm = indexed_sections(artifact_id, str(root))
+    assert cold["status"] == warm["status"] == "success"
+    assert cold["cache_hit"] is False
+    assert warm["cache_hit"] is True
+    assert cold["sections"] == warm["sections"]
+    assert cold["artifact_sha256"] == warm["artifact_sha256"]
+    # A retrieval-unrelated file does not alter canonical report identity.
+    (root / "unrelated_retrieval_note.txt").write_text("index-only change")
+    unchanged = indexed_sections(artifact_id, str(root))
+    assert unchanged["status"] == "success"
+    assert unchanged["cache_hit"] is True
+    assert unchanged["artifact_sha256"] == cold["artifact_sha256"]
+    # Tampering must fail closed, even with a populated warm cache.
+    report.write_text("tampered")
+    rejected = indexed_sections(artifact_id, str(root))
+    assert rejected["status"] != "success"

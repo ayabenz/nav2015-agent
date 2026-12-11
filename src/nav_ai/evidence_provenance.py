@@ -218,6 +218,47 @@ def _cal_executable_code(source: str) -> str:
 
 
 
+
+def inspect_cal_record_operation(source: str, operation: str,
+                                 receiver: str | None = None) -> dict:
+    """Static receiver evidence only: no reachability or runtime assertion.
+
+    C/AL global/local VAR declarations are searched conservatively. A receiver
+    must be explicitly declared as Record <number> to identify a target table.
+    """
+    allowed = {"INSERT", "MODIFY", "DELETE", "RENAME", "VALIDATE", "TESTFIELD"}
+    if operation not in allowed:
+        return {"status": "invalid_operation", "table_write_verified": False}
+    clean = _cal_executable_code(source)
+    call_re = re.compile(r"(?i)\\b([A-Za-z_][A-Za-z_0-9]*)\\s*\\.\\s*"
+                         + re.escape(operation) + r"\\s*(?:\\(|;)")
+    calls = [m for m in call_re.finditer(clean)
+             if receiver is None or m.group(1).casefold() == receiver.casefold()]
+    if not calls:
+        return {"status": "unresolved", "reason": "receiver_call_not_found",
+                "table_write_verified": False}
+    declarations = {}
+    for match in re.finditer(
+            r"(?im)^\\s*([A-Za-z_][A-Za-z_0-9]*)\\s*:\\s*Record\\s+(\\d+)\\b",
+            clean):
+        declarations.setdefault(match.group(1).casefold(), set()).add(int(match.group(2)))
+    resolved = []
+    for call in calls:
+        name = call.group(1)
+        targets = declarations.get(name.casefold(), set())
+        resolved.append({"receiver": name, "table_id": next(iter(targets)) if len(targets) == 1 else None,
+                         "declaration_unique": len(targets) == 1})
+    if len(resolved) != 1 or not resolved[0]["declaration_unique"]:
+        return {"status": "unresolved", "reason": "ambiguous_or_untyped_receiver",
+                "matches": resolved, "table_write_verified": False}
+    return {"status": "success", "receiver": resolved[0]["receiver"],
+            "table_id": resolved[0]["table_id"],
+            "verification_scope": "static_record_declaration_and_call_only",
+            "table_write_verified": False, "reachable_path_verified": False,
+            "runtime_verified": False}
+
+
+
 def verify_source_claim(artifact_id: str, source_path: str, start_line: int,
                         end_line: int, expected_operation: str,
                         results_dir: str = "reports/datascrip/business_process") -> dict:

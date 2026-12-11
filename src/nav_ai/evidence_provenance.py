@@ -75,9 +75,14 @@ def verify_source_citations(artifact_id: str,
         return {"status": "artifact_invalid", "reason": "read_failed"}
     if hashlib.sha256(report_bytes).hexdigest() != provenance["artifact_sha256"]:
         return {"status": "artifact_invalid", "reason": "checksum_mismatch"}
+    try:
+        report_text = report_bytes.decode("utf-8")
+    except UnicodeDecodeError:
+        return {"status": "artifact_invalid", "reason": "invalid_report_encoding",
+                "source_statement_verified": False, "runtime_verified": False}
     references = list(dict.fromkeys((m.group(1), int(m.group(2)),
                                       int(m.group(3) or m.group(2)))
-                      for m in _SOURCE_CITATION.finditer(report_bytes.decode("utf-8"))))
+                      for m in _SOURCE_CITATION.finditer(report_text)))
     if not references:
         return {"status": "unresolved", "reason": "no_source_citations",
                 "artifact_id": artifact_id, "checked": 0, "total_citations": 0,
@@ -115,7 +120,9 @@ def verify_source_citations(artifact_id: str,
                                "source_statement_verified": False})
     except (OSError, zipfile.BadZipFile, KeyError, UnicodeError):
         return {"status": "source_unavailable", "reason": "source_archive_unreadable"}
-    return {"status": "success" if all(x["status"] == "line_span_exists" for x in checks) else "partial",
+    return {"status": ("success" if len(references) <= max_citations and
+                       all(x["status"] == "line_span_exists" for x in checks)
+                       else "partial"),
             "artifact_id": artifact_id, "checked": len(checks),
             "total_citations": len(references), "truncated": len(references) > max_citations,
             "citations": checks, "source_statement_verified": False,

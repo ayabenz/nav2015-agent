@@ -17,15 +17,18 @@ OUTPUT = Path("artifacts/datascrip-graph-validation/trace_resume_coverage.json")
 def main() -> None:
     if not SOURCE.is_file() or not GRAPH.is_file():
         raise RuntimeError("real source ZIP or verified graph artifact unavailable")
-    # A whole Codeunit 80 may have more procedure roots than a 150-node budget.
-    # Select a real graph-backed procedure for bounded, comparable traversal.
+    # Select a real procedure with CALL edges. A zero-edge target cannot prove\n    # incremental graph traversal equivalence. Prefer Codeunit 80 when possible.
     with sqlite3.connect(f"file:{GRAPH}?mode=ro", uri=True) as conn:
         row = conn.execute(
-            "SELECT node FROM procedures WHERE object_node = ? "
-            "ORDER BY CASE WHEN name = 'OnRun' THEN 0 ELSE 1 END, node LIMIT 1",
-            ("Codeunit 80",)).fetchone()
+            "SELECT p.node, COUNT(*) AS calls FROM procedures p "
+            "JOIN edges e ON e.src = p.node AND e.kind = 'CALL' "
+            "GROUP BY p.node "
+            "HAVING calls >= 1 "
+            "ORDER BY CASE WHEN p.object_node = 'Codeunit 80' THEN 0 ELSE 1 END, "
+            "calls DESC, p.node LIMIT 1"
+        ).fetchone()
     if row is None:
-        raise RuntimeError("Codeunit 80 has no graph-backed procedure")
+        raise RuntimeError("no graph-backed procedure has a CALL edge")
     target = row[0]
     with tempfile.TemporaryDirectory(prefix="datascrip-trace-") as tmp:
         root = Path(tmp)
@@ -62,7 +65,7 @@ def main() -> None:
         assert repeated["recursive_checkpoint_reused"]
         assert repeated["recursive_traversal_zero_work"]
         assert repeated["recursive_newly_expanded_nodes"] == 0
-        assert not cold["recursive_checkpoint_reused"]
+        assert not cold["recursive_checkpoint_reused"]\n        assert resumed["visited_count"] > 1, "target has no reachable CALL edges"\n        assert resumed["completed_depth"] >= 1, "graph expansion did not reach CALL target"
         for key in ("visited_count", "completed_depth", "call_edges_count",
                     "dispatch_evidence_count", "dispatch_unresolved_count"):
             assert resumed[key] == cold[key], (key, resumed[key], cold[key])
@@ -72,7 +75,7 @@ def main() -> None:
             "graph": "source_digest_bound_artifact",
             "depth_1": initial["completed_depth"],
             "depth_2": resumed["completed_depth"],
-            "visited_count": resumed["visited_count"],
+            "visited_count": resumed["visited_count"],\n            "graph_call_edges_for_target": row[1],
             "resume_equals_cold": True,
             "repeat_zero_work": True,
             "timing_seconds": measurements,

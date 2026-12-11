@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "runtime_attestation_retry_pending",
+      "status": "runtime_attestation_ci_passed_live_mcp_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -480,7 +480,7 @@
       "promotion_run": 48751685879,
       "promotion_dispatch_commit": "f13d1cd327538e4690a151420b235cbd7e4dcd85",
       "promotion_commit": "d07ad20dddd58360fe709b566a6cf0eb8b7de2a3",
-      "railway_deployment": "196f4e8e-d004-4898-9371-665922272fad",
+      "railway_deployment": "f1002e55-730a-4aee-b979-0fab623a39e8",
       "railway_deployment_status": "SUCCESS",
       "railway_docker_provenance": "verified",
       "graph_sha256": "ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6",
@@ -488,10 +488,11 @@
       "runtime_attestation_commit": "0f290715d3c6b09168ea62cf0f47440e3508a6e1",
       "runtime_attestation_failed_run": 48752221209,
       "runtime_attestation_retry_run": 48752605031,
-      "runtime_attestation_retry_commit": "82ca8f78426f3fbface1bb03a456bd29c1756e2e"
+      "runtime_attestation_retry_commit": "82ca8f78426f3fbface1bb03a456bd29c1756e2e",
+      "runtime_attestation_result": "115 passed in 19.14s"
     }
   },
-  "next_action": "Inspect focused CI retry 48752605031; verify authenticated runtime graph attestation and live MCP source/graph tool call in production.",
+  "next_action": "Establish authorized production MCP authenticated tool invocation (bearer secret unavailable via OAuth), verify dependency_graph consumed with source spans and canonical RBP; then update Stage9 acceptance.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

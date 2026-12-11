@@ -293,3 +293,7 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Audited existing tool contract in MCP_API_AUDIT.md (cc42e8f): canonical-first search_business_knowledge, retrieve_business_evidence, orchestrate_business_process, paginated get_reconstruction_artifact, existing analyze_business_process; no duplicate aliases introduced.
 - Added read-only get_analysis_coverage with bounded source citation counts, invalid-process/limit rejection and explicit source-static/runtime caveats (53b4135). Added stdio discovery/schema tests (059215b) and authenticated local HTTP parity tests (c28f9df).
 - Batch 53cd9b0: MCP 48697049252 SUCCESS, NAV 48697049253 SUCCESS; graph workflow 48697049186 SUCCESS with graph_validation=false (no expensive graph rebuild). Stage 7.1 and 7.2 complete; production deployment and natural-language discovery remain open.
+
+## 2026-12-11 — Stage 7.4 exact Indonesian natural-language MCP discovery
+- Added exact question `jelaskan alur posting order di datascrip` to MCP stdio (1546164) and authenticated local HTTP (36ee2c9) tool-call regressions; no filename or object ID required. Both assert canonical datascrip:bpr:sales_order and trace_required=false.
+- Focused batch 980ee13: MCP 48697229242 SUCCESS, NAV 48697229351 SUCCESS, graph workflow 48697229206 SUCCESS with graph_validation=false. Stage 7.4 verified. Stage 7.3 production packaging/authenticated deployment and Stage 10.5 actual Claude client remain open.

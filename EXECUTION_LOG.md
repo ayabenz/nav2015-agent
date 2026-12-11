@@ -207,3 +207,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 ## 2026-12-11 — Stage 6.2 bounded claim-to-source operation evidence
 - Added verify_source_claim with explicit source citation matching and fail-closed uncited/invalid operation claims (d3ae656); source operation presence is not proof of table receiver, reachable path or NAV runtime.
 - Added focused regression tests and bounded citation cap handling (f93233d, 1d92624). Pending CI verification, Stage 6.2/6.3 remain open. No tracing or candidate fingerprint changes.
+
+## 2026-12-11 — Stage 6.2 exact line proof and 6.3 missing-artifact inventory
+- Changed static operation claim verification to use only requested cited subspan, avoiding false positives from adjacent lines (237accc); added regression (7708e9c).
+- Added missing canonical artifact inventory/count from verified reconstruction registry, keeping reachable procedure and dynamic-call graph metrics unknown (94f424c, 27666c1).
+- Focused CI pending. Stage 6.2 and 6.3 not marked complete; no candidate fingerprint change or retracing.

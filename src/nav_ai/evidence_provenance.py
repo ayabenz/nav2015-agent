@@ -70,6 +70,11 @@ def verify_source_citations(artifact_id: str,
     references = list(dict.fromkeys((m.group(1), int(m.group(2)),
                                       int(m.group(3) or m.group(2)))
                       for m in _SOURCE_CITATION.finditer(artifact["content"])))
+    if not references:
+        return {"status": "unresolved", "reason": "no_source_citations",
+                "artifact_id": artifact_id, "checked": 0, "total_citations": 0,
+                "truncated": False, "citations": [],
+                "source_statement_verified": False, "runtime_verified": False}
     checks = []
     try:
         with zipfile.ZipFile(archive_path) as archive:

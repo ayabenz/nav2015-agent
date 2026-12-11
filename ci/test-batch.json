@@ -1,7 +1,7 @@
 {
-  "batch_id": "stage8-real-call-connected-parity-20261211-20",
+  "batch_id": "stage8-real-call-connected-parity-20261211-21",
   "nav_scope": "recursive",
-  "purpose": "Prove nontrivial real CALL-connected Datascrip graph resume/cold parity and timing",
+  "purpose": "Rerun corrected CALL-connected real Datascrip resume/cold trace parity",
   "candidate_retrace": false,
   "graph_validation": true,
   "graph_reuse_run_id": 48707065728,

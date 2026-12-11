@@ -1,13 +1,12 @@
 {
-  "batch_id": "stage8-granular-nav-selector-20261211-26",
-  "purpose": "Validate granular selector and source audit without recursive rerun",
+  "batch_id": "stage8-granular-pr-manual-20261211-27",
+  "purpose": "Validate dependency union and manual scope selection",
   "candidate_retrace": false,
   "graph_validation": false,
   "graph_reuse_run_id": 48708720572,
   "trace_validation": false,
   "nav_scopes": [
-    "selector",
-    "source"
+    "selector"
   ],
   "mcp_reader_validation": false
 }

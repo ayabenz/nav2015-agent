@@ -369,7 +369,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "stage9_3_real_cal_line_ci_pending",
+      "status": "stage9_3_cal_line_retry_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -513,10 +513,14 @@
       "stage9_3_narrative_ci_run": 48759240182,
       "stage9_3_narrative_ci_result": "117 passed in 17.66s",
       "stage9_3_line_test_commit": "6bc5b2353c7ef770a48e1de0cd2e72d0277c5aa6",
-      "stage9_3_line_ci_run": 48759658806
+      "stage9_3_line_ci_run": 48759658806,
+      "stage9_3_line_failed_run": 48759658806,
+      "stage9_3_line_failure": "CU7307 WhseShptLine.GET asserted at line 550, actual line 550 is Qty. Picked (Base) assignment",
+      "stage9_3_line_fix_commit": "a83ed772155c4ea1bfbafe0f312aeb96fc56c333",
+      "stage9_3_line_retry_run": 48760007588
     }
   },
-  "next_action": "Inspect CI 48759658806 real C/AL line assertions, correct mismatched source references and rerun; mark 9.3 only after success.",
+  "next_action": "Inspect focused CI 48760007588; correct remaining source line assertion failures and rerun; close Stage9.3 only after verified.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

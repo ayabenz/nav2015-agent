@@ -490,3 +490,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage9.5 focused suite CI 48804104238 SUCCESS 124 passed/24.14s. Corrected CI pytest capture to tee-sys (79115c1) so cold/warm latency and cache hit measurements are visible; follow-up CI 48804557244 pending. Stage9.5-9.15 not yet complete.
 
 - Stage9.5 CI 48804557244 123 passed/1 failed MCP stdio fileno under pytest tee-sys; measured cold 10.749ms warm 0.606ms, cache hit +1. Changed focused CI to pytest -s commit 8043307; retry 48804924601 pending. No full suite, fingerprint unchanged.
+
+- Stage9.5 CLOSED: focused CI 48804924601 124 passed/16.70s; real cold 9.476ms warm 0.340ms cache hit +1, 27.9x single-run ratio. Root plan marked checked commit da03b13. Stage9.6 active.

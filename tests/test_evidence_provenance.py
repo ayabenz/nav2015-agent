@@ -105,3 +105,25 @@ def test_cold_warm_index_equivalence_and_selective_invalidation(tmp_path):
     report.write_text("tampered")
     rejected = indexed_sections(artifact_id, str(root))
     assert rejected["status"] != "success"
+
+
+def test_citation_excerpts_are_real_and_not_semantic_proof():
+    from nav_ai.evidence_provenance import verify_source_citations
+    result = verify_source_citations("datascrip:bpr:sales_order", ROOT, max_citations=5)
+    assert result["status"] in ("success", "partial"), result
+    for item in result["citations"]:
+        if item["status"] == "line_span_exists":
+            assert isinstance(item["source_excerpt"], str)
+            assert len(item["source_excerpt"]) <= 2000
+            assert item["source_statement_verified"] is False
+            assert isinstance(item["operation_tokens"], list)
+
+
+def test_archive_digest_mismatch_fails_closed(monkeypatch):
+    from nav_ai import evidence_provenance as module
+    from nav_ai import reconstruction_registry
+    monkeypatch.setattr(reconstruction_registry, "_archive_digest", lambda *args: "0" * 64)
+    result = module.verify_source_citations("datascrip:bpr:sales_order", ROOT)
+    assert result["status"] == "artifact_stale"
+    assert result["reason"] == "source_archive_checksum_mismatch"
+    assert result["source_statement_verified"] is False

@@ -393,6 +393,16 @@ def classify_cal_dynamic_calls(source: str, max_sites: int = 500) -> dict:
 
 
 
+
+def _sha256_file_streamed(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+
 def graph_reachability_coverage(entry_points: list[str], graph_db_path: str,
                                 max_nodes: int = 5000,
                                 source_zip_sha256: str | None = None,
@@ -425,11 +435,11 @@ def graph_reachability_coverage(entry_points: list[str], graph_db_path: str,
             return {"status": "invalid_identity", "graph_source_verified": False}
         try:
             manifest = json.loads(Path(graph_manifest_path).read_text(encoding="utf-8"))
-            actual_source_digest = hashlib.sha256(Path(source_zip_path).read_bytes()).hexdigest()
+            actual_source_digest = _sha256_file_streamed(Path(source_zip_path))
             if (manifest.get("schema_version") != 1
                     or manifest.get("source_zip_sha256") != source_zip_sha256
                     or actual_source_digest != source_zip_sha256
-                    or manifest.get("graph_sha256") != hashlib.sha256(path.read_bytes()).hexdigest()):
+                    or manifest.get("graph_sha256") != _sha256_file_streamed(path)):
                 return {"status": "graph_stale", "reason": "graph_identity_mismatch",
                         "graph_source_verified": False}
         except (OSError, ValueError, TypeError, AttributeError):

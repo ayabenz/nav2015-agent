@@ -251,10 +251,14 @@ def _export_header_index(root_text: str, stamp: tuple[tuple[str, int, int], ...]
     root = Path(root_text)
     index = {}
     def register(stream, location):
-        encoding = None
+        # Header keywords and IDs are ASCII in both supported encodings.
+        # Decode only potential headers; avoid Python per-byte work on body lines.
         for number, raw in enumerate(stream, 1):
-            line, encoding = _decode_line(raw, number, encoding)
-            header = _OBJECT_HEADER.match(line)
+            if number == 1:
+                raw = raw.removeprefix(b'\xef\xbb\xbf')
+            if not raw.lstrip().lower().startswith(b'object '):
+                continue
+            header = _OBJECT_HEADER.match(raw.decode('cp1252', errors='replace'))
             if header:
                 key = (header.group(1).casefold(), int(header.group(2)))
                 locations = index.setdefault(key, [])

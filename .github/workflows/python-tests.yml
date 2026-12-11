@@ -159,7 +159,7 @@ jobs:
         if: steps.scope.outputs.mode == 'selected'
         env:
           TEST_FILES: ${{ steps.scope.outputs.test_files }}
-        run: .venv/bin/python -m pytest -q $TEST_FILES
+        run: .venv/bin/python -m pytest -q --durations=20 $TEST_FILES
       - name: Run focused recursive dispatch tests
         if: steps.scope.outputs.mode == 'recursive'
         run: .venv/bin/python -m pytest -q tests/test_recursive_dispatch.py tests/test_mcp_recursive.py
@@ -176,7 +176,7 @@ jobs:
         if: steps.scope.outputs.mode == 'changed_test'
         env:
           TEST_FILES: ${{ steps.scope.outputs.test_files }}
-        run: .venv/bin/python -m pytest -q $TEST_FILES
+        run: .venv/bin/python -m pytest -q --durations=20 $TEST_FILES
       - name: Run full test suite
         if: steps.scope.outputs.mode == 'full'
         run: .venv/bin/python -m pytest -q

@@ -439,11 +439,33 @@ def orchestrate_business_process(
     direct_reader = direct_source["reader"] if direct_source else None
     direct_reader_status = (
         direct_reader.get("status") if isinstance(direct_reader, dict) else None)
+    direct_payload = (
+        direct_reader.get("result") if isinstance(direct_reader, dict)
+        and isinstance(direct_reader.get("result"), dict) else direct_reader)
     direct_reader_retrieved = bool(
         isinstance(direct_reader, dict)
         and direct_reader_status in ("success", "ok")
-        and any(direct_reader.get(field) for field in
-                ("source", "content", "lines", "text", "result")))
+        and isinstance(direct_payload, dict)
+        and any(direct_payload.get(field) for field in
+                ("source", "content", "lines", "text")))
+    # A source excerpt is consumed only when the source reader supplies
+    # independently checkable file, hash and absolute line-range provenance.
+    direct_reader_verified = bool(
+        direct_reader_retrieved
+        and direct_reader.get("tool_name") == "get_object_source"
+        and isinstance(direct_payload.get("source"), str)
+        and direct_payload.get("source")
+        and isinstance(direct_payload.get("source_sha256"), str)
+        and re.fullmatch(r"[0-9a-fA-F]{64}", direct_payload["source_sha256"])
+        and isinstance(direct_payload.get("source_file"), str)
+        and direct_payload["source_file"]
+        and isinstance(direct_payload.get("line_start"), int)
+        and isinstance(direct_payload.get("line_end"), int)
+        and 1 <= direct_payload["line_start"] <= direct_payload["line_end"]
+        and direct_payload.get("source_citation") ==
+        f'{direct_payload.get("source_file")}:{direct_payload.get("line_start")}-{direct_payload.get("line_end")}'
+        and direct_payload.get("target") == direct_source["target"]
+        and direct_payload.get("runtime_executed") is False)
     evidence_sources = {
         "canonical_catalog": {
             "attempted": True,
@@ -471,7 +493,7 @@ def orchestrate_business_process(
         "source_objects": {
             "attempted": inspect_source,
             "retrieved": bool(consumed_citations) or direct_reader_retrieved,
-            "consumed": bool(consumed_citations),
+            "consumed": bool(consumed_citations) or direct_reader_verified,
             "stale": any(status == "artifact_stale" for status in citation_checks.values()),
             "missing": inspect_source and not (bool(consumed_citations) or direct_reader_retrieved),
         },

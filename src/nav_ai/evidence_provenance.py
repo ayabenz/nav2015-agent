@@ -104,7 +104,7 @@ def verify_source_citations(artifact_id: str,
                 snippet = "\n".join(lines[start - 1:end]) if span_exists else ""
                 # Presence of source statements is distinct from proof of report interpretation.
                 operation_tokens = sorted(set(re.findall(
-                    r"(?i)\\b(?:INSERT|MODIFY|DELETE|RENAME|VALIDATE|COMMIT|ERROR|TESTFIELD)\\b",
+                    r"(?i)\b(?:INSERT|MODIFY|DELETE|RENAME|VALIDATE|COMMIT|ERROR|TESTFIELD)\b",
                     snippet)), key=str.casefold)
                 checks.append({"path": member, "start": start, "end": end,
                                "status": "line_span_exists" if span_exists else "line_span_missing",
@@ -154,4 +154,41 @@ def evidence_coverage(artifact_id: str,
             "entry_point_coverage_ratio": None,
             "missing_artifacts": None,
             "coverage_class": "report_reference_counts_only",
+            "runtime_verified": False}
+
+
+def verify_source_claim(artifact_id: str, source_path: str, start_line: int,
+                        end_line: int, expected_operation: str,
+                        results_dir: str = "reports/datascrip/business_process") -> dict:
+    """Verify an explicitly cited C/AL operation, never infer runtime execution."""
+    allowed = {"INSERT", "MODIFY", "DELETE", "RENAME", "VALIDATE",
+               "COMMIT", "ERROR", "TESTFIELD"}
+    if expected_operation not in allowed or type(start_line) is not int or type(end_line) is not int:
+        return {"status": "invalid_claim", "claim_verified": False}
+    if not 1 <= start_line <= end_line:
+        return {"status": "invalid_claim", "claim_verified": False}
+    result = verify_source_citations(artifact_id, results_dir, max_citations=200)
+    if result["status"] not in ("success", "partial") or result.get("truncated"):
+        return {"status": "unresolved", "reason": "incomplete_source_citations",
+                "claim_verified": False}
+    matched = [item for item in result["citations"]
+               if item["path"].casefold() == source_path.casefold()
+               and item["start"] <= start_line and item["end"] >= end_line]
+    if not matched:
+        return {"status": "unresolved", "reason": "claim_not_cited",
+                "claim_verified": False}
+    match = matched[0]
+    if match["status"] != "line_span_exists" or match["source_excerpt_truncated"]:
+        return {"status": "unresolved", "reason": "source_span_unavailable",
+                "claim_verified": False}
+    # Token evidence is syntactic; the caller must separately prove the
+    # receiver/table identity and reachable control-flow path.
+    token_found = expected_operation in {x.upper() for x in match["operation_tokens"]}
+    return {"status": "success" if token_found else "unresolved",
+            "claim_verified": token_found,
+            "verification_scope": "cited_source_operation_token_only",
+            "source_path": match["path"], "start_line": start_line,
+            "end_line": end_line, "operation": expected_operation,
+            "source_excerpt": match["source_excerpt"],
+            "table_write_verified": False, "reachable_path_verified": False,
             "runtime_verified": False}

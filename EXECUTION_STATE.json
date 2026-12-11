@@ -253,11 +253,15 @@
         48708272477,
         48708720572,
         48708720649,
-        48708720646
+        48708720646,
+        48710032248,
+        48710032264,
+        48710032213
       ],
       "evidence": [
         "Real CALL-connected Datascrip graph target Codeunit 80.PostItemJnlLine: 13 direct CALL edges, 46 visited nodes, depth 1, resume_equals_cold true, repeat_zero_work true. Graph workflow 48708272494 SUCCESS. Initial 1-node smoke insufficient; subsequent syntax errors corrected. Timings resumed 29.89s vs cold 37.14s; repeated 3.57s. Timeout returns verified checkpoint or no-evidence partial response; NAV focused CI latest 48708272477 pending.",
-        "Stage 8.1 graph index plan verified from job 149726357543: SEARCH edges USING INDEX ix_e_src (src=?); 13 CALL edges, 46 visited, resume_equals_cold=true. Cold 53.228s (graph 53.193s), resumed 42.975s (graph 42.937s), source identity ~0.026s, response ~6 microseconds. Graph 48708720572, NAV 48708720649, MCP 48708720646 all SUCCESS. Runtime not verified."
+        "Stage 8.1 graph index plan verified from job 149726357543: SEARCH edges USING INDEX ix_e_src (src=?); 13 CALL edges, 46 visited, resume_equals_cold=true. Cold 53.228s (graph 53.193s), resumed 42.975s (graph 42.937s), source identity ~0.026s, response ~6 microseconds. Graph 48708720572, NAV 48708720649, MCP 48708720646 all SUCCESS. Runtime not verified.",
+        "Source header index optimization real graph 48710032248 SUCCESS: cold 11.725105s, resume 4.951249s, repeat 3.696731s; 46 nodes, 48 traced CALL edges, resume_equals_cold and repeat_zero_work true. CI selector 48710778564 11 passed in 0.03s; no downstream analysis. PR/manual live events not exercised."
       ]
     },
     {
@@ -293,15 +297,9 @@
   },
   "checkpoint": {
     "active_stage": 8,
-    "active_subtask": "8.1 performance follow-up: source header index benchmark pending; 8.3 pending",
-    "last_verified_commit_sha": "3ac36fe6ddc2f51f31ffb45569d8f6d953f6bce3",
-    "last_workflow_run_id": 48708720572,
-    "pending_commit_sha": "24d28f2dd8bb4506e3e31ce43e8a98893b920098",
-    "pending_workflow_run_ids": [
-      48710032248,
-      48710032264,
-      48710032213
-    ],
+    "active_subtask": "8.3 global traversal budgets and provenance",
+    "last_verified_commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
+    "last_workflow_run_id": 48710778564,
     "ci_optimization": {
       "commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
       "workflow_run_ids": [
@@ -309,12 +307,12 @@
         48710778564,
         48710778505
       ],
-      "status": "pending",
+      "status": "batch_verified",
       "previous_batch_verified": "14 passed; heavy tests and downstream skipped",
       "expected": "selector only; manual and PR event validation outstanding"
     }
   },
-  "next_action": "Inspect batch 48710032248/48710032264/48710032213; compare real trace timing, parity, source provenance and candidate fingerprint; fix failures before 8.3. source_audit.py is a recursive checkpoint identity dependency; prior recursive checkpoint compatibility not assumed.",
+  "next_action": "Implement stage 8.3; PR/manual live CI event validation outstanding (connector lacks dispatch); verify candidate fingerprint independently.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

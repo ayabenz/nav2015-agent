@@ -677,6 +677,9 @@ def orchestrate_business_process(
                 "source_path": unique[0]["source_path"],
                 "start": key[3], "end": key[4],
                 "reason": "different_report_observations_same_source_span",
+                "classification": "potential_narrative_disagreement",
+                "confirmed_semantic_contradiction": False,
+                "observations": list(dict.fromkeys(x["observation"] for x in unique))[:8],
                 "requires_semantic_review": True,
             })
     for name in ("deduplicated", "conflicts", "unresolved"):

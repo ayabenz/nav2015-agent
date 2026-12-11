@@ -162,6 +162,32 @@ def orchestrate_business_process(
             process_steps += 1
         if len(steps) >= max_steps:
             break
+    # Contract success is transport success, not evidence availability.
+    graph_payload = (graph_analysis or {}).get("result", graph_analysis) or {}
+    graph_processes = graph_payload.get("processes", [])
+    graph_consumed = []
+    for step in steps:
+        objects = {p["object"].casefold() for p in step["source_pointers"]}
+        objects.update(str(x).casefold() for x in step["object_references"])
+        matches = []
+        for process in graph_processes:
+            nodes = [n for n in process.get("steps", [])
+                     if n["node"].split(".", 1)[0].casefold() in objects]
+            if nodes:
+                matches.append({"root": process["root"], "matched_nodes": nodes,
+                                "truncated": process.get("truncated", False),
+                                "evidence_class": "indexed_static_reachability"})
+                graph_consumed.append({"artifact_id": step["artifact_id"],
+                                       "report_line_start": step["report_line_start"],
+                                       "root": process["root"],
+                                       "nodes": [n["node"] for n in nodes]})
+        step["graph_evidence"] = matches
+    if inspect_source and not graph_consumed:
+        unresolved.append({"reason": "no_correlated_dependency_graph_evidence"})
+    if inspect_source and not consumed_citations:
+        unresolved.append({"reason": "no_verified_source_spans"})
+    if not inspect_source:
+        unresolved.append({"reason": "report_only_requested"})
     if len(steps) >= max_steps:
         unresolved.append({"reason": "step_budget_reached"})
     if inspect_source and source_reads >= max_source_reads:
@@ -177,11 +203,13 @@ def orchestrate_business_process(
                 "rbp": {"status": "consumed" if steps else "unresolved",
                         "sections": [{"artifact_id": s["artifact_id"], "line_start": s["report_line_start"],
                                       "line_end": s["report_line_end"]} for s in steps]},
-                "dependency_graph": {"status": (graph_analysis or {}).get("status", "not_requested"),
-                                     "roots": [p["root"] for p in (graph_analysis or {}).get("processes", [])]},
+                "dependency_graph": {"status": "consumed" if graph_consumed else graph_payload.get("status", "not_requested"),
+                                     "roots": [p["root"] for p in graph_processes],
+                                     "correlations": graph_consumed},
                 "source_objects": {"status": "span_verified" if consumed_citations else "unresolved",
                                    "artifact_checks": citation_checks, "citations": consumed_citations,
                                    "fallback_reads_attempted": source_reads}},
+            "multi_source_complete": bool(steps and consumed_citations and graph_consumed),
             "trace_executed": False, "runtime_verified": False,
             "ambiguous": discovery.get("ambiguous", False),
             "related_paths": discovery.get("related_paths", []),

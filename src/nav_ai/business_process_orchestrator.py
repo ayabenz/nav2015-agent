@@ -35,6 +35,9 @@ def orchestrate_business_process(
         company = "datascrip"
     if inspect_source and (not isinstance(company, str) or not company.strip()):
         return {"status": "company_required"}
+    if not isinstance(company, str) or company.casefold() != "datascrip":
+        return {"status": "unresolved", "reason": "canonical_company_mismatch",
+                "steps": [], "trace_executed": False}
     discovery = retrieve_business_evidence(query, results_dir, limit=8)
     if discovery["status"] not in ("success", "unresolved"):
         return discovery
@@ -70,7 +73,7 @@ def orchestrate_business_process(
             continue
         if inspect_source and company.casefold() == "datascrip":
             from .evidence_provenance import verify_source_citations
-            verification = verify_source_citations(artifact_id, results_dir, max_citations=40)
+            verification = verify_source_citations(artifact_id, results_dir, max_citations=40, data_dir=data_dir)
             citation_checks[artifact_id] = verification.get("status", "unavailable")
             if verification.get("status") == "artifact_stale":
                 unresolved.append({"artifact_id": artifact_id, "reason": "artifact_stale"})

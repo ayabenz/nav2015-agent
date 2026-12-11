@@ -568,3 +568,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage 9.8 batched validation: empty attested source fails closed (`7fa43a2`, `c2bcc67`); source evidence consumption now distinguishes `span_verified`, `reader_attested`, `failed`, and `retrieved_not_consumed` (`34790c4`, `08ee414`). Sequential CI batch 75 triggered (`2c0ad5f`), awaiting result. No candidate/source fingerprint changes.
 
 - Stage 9.8 consolidated CI 48847685300 SUCCESS. Added canonical ambiguity fail-closed answer gate (`f33e582`) and regression (`3bfadb9`), batch 76 (`159de05`) pending. Source fingerprint unchanged.
+
+- Stage 9.8 acceptance audit: prior consolidated CI 48848951883 SUCCESS. Added explicit MCP complete-answer gate guidance (`4a90ed4`), rule/data-flow intent policy (`fd9ca36`), regression (`11e5873`). Triggered consolidated validation batch 77 (`97acf4c`); result pending. Stage 9.8 not closed until validated. Fingerprint unchanged.

@@ -21,6 +21,28 @@ _LEDGER = re.compile(r"(?i)\b(?:ledger|value entry|G/L entry|item entry|customer
 # reused, scoped to the verified source and graph digests.
 _TRACE_CHECKPOINTS: dict[tuple, dict] = {}
 _TRACE_CHECKPOINT_LIMIT = 32
+_TRACE_CACHE_METRICS = {"hits": 0, "misses": 0, "evictions": 0}
+
+
+def _trace_checkpoint_get(key: tuple) -> dict | None:
+    """Return a defensive copy; keys include verified source and graph hashes."""
+    import copy
+    cached = _TRACE_CHECKPOINTS.get(key)
+    if cached is None:
+        _TRACE_CACHE_METRICS["misses"] += 1
+        return None
+    _TRACE_CACHE_METRICS["hits"] += 1
+    return copy.deepcopy(cached)
+
+
+def _trace_checkpoint_put(key: tuple, response: dict) -> None:
+    """Bound memory; never persist a trace across fingerprint changes."""
+    import copy
+    if key not in _TRACE_CHECKPOINTS and len(_TRACE_CHECKPOINTS) >= _TRACE_CHECKPOINT_LIMIT:
+        _TRACE_CHECKPOINTS.pop(next(iter(_TRACE_CHECKPOINTS)))
+        _TRACE_CACHE_METRICS["evictions"] += 1
+    _TRACE_CHECKPOINTS[key] = copy.deepcopy(response)
+
 
 
 def orchestrate_business_process(
@@ -56,7 +78,6 @@ def orchestrate_business_process(
         intent = "object_or_source"
     orchestration_started = time.perf_counter()
     source_timings_ms = {}
-    source_timings_ms["retrieval_strategy"] = "sequential_due_to_shared_index_and_graph_state"
     discovery_started = time.perf_counter()
     discovery = retrieve_business_evidence(query, results_dir, limit=8)
     source_timings_ms["canonical_retrieval"] = round(
@@ -370,15 +391,14 @@ def orchestrate_business_process(
                 trace_plan["targets"] = targets
                 trace_plan["status"] = "attempted"
                 try:
-                    import copy
                     checkpoint_key = (
                         company.casefold(), str(Path(data_dir).resolve()),
                         manifest["source_zip_sha256"], manifest["graph_sha256"],
                         targets[0], 2, 40,
                     )
-                    cached = _TRACE_CHECKPOINTS.get(checkpoint_key)
+                    cached = _trace_checkpoint_get(checkpoint_key)
                     if cached is not None:
-                        response = copy.deepcopy(cached)
+                        response = cached
                         trace_plan["checkpoint_hits"] = trace_plan.get("checkpoint_hits", 0) + 1
                     else:
                         response = call_tool("trace_process_recursive", {
@@ -411,9 +431,7 @@ def orchestrate_business_process(
                                  and reachable.get(edge["dst"]) == edge["dst_depth"]]
                         edges = list({(e["src"], e["dst"]): e for e in edges}.values())
                     if cached is None and valid and edges:
-                        if len(_TRACE_CHECKPOINTS) >= _TRACE_CHECKPOINT_LIMIT:
-                            _TRACE_CHECKPOINTS.pop(next(iter(_TRACE_CHECKPOINTS)))
-                        _TRACE_CHECKPOINTS[checkpoint_key] = copy.deepcopy(response)
+                        _trace_checkpoint_put(checkpoint_key, response)
                     trace_plan["status"] = "consumed" if edges else "unresolved"
                     step["trace_evidence"] = {"target": targets[0],
                                               "call_edges": edges[:24],

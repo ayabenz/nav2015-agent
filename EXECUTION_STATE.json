@@ -339,19 +339,8 @@
         "repeat_seconds_lt": 1,
         "focused_tests_seconds_lt": 30
       },
-      "status": "predicate_token_pending",
-      "runs": [
-        {
-          "id": 48721914465,
-          "name": "NAV Agent Tests",
-          "status": "in_progress"
-        },
-        {
-          "id": 48721919837,
-          "name": "Datascrip Graph Validation Batch",
-          "status": "in_progress"
-        }
-      ],
+      "status": "focused_acceptance_pending",
+      "runs": [],
       "commit": "f515587c66cce270b825a7150bb34d8b22f6ed48",
       "baseline_latest": {
         "cold": 15.03223,
@@ -360,16 +349,16 @@
         "focused": 137.33
       },
       "latest": {
-        "cold": 5.71297,
-        "resume": 3.541287,
-        "repeat": 0.399921,
+        "cold": 4.621207,
+        "resume": 2.738302,
+        "repeat": 0.345679,
         "focused": 66.38,
-        "broad_tests": 42.71
+        "broad_tests": 44.17
       },
       "profile_run": 48718115003
     }
   },
-  "next_action": "Verify predicate and token cache parity; add isolation and exact result cache regression; focused acceptance and cold benchmark.",
+  "next_action": "Verify focused-only timing and graph parity; verify branch/cache alias isolation; close performance only after all acceptance checks.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

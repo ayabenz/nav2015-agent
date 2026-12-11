@@ -586,3 +586,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage 9.12 ACCEPTED: consolidated CI 48860083519 SUCCESS after fixing source lifecycle flags KeyError (failed CI 48859756613). Checklist fdf8886, state 93bad4a. Stage 9.13 started: MCP orchestration description updated fb331c2, requires regression and server-side policy audit.
 
 - Stage 9.13 ACCEPTED: consolidated CI 48861095178 SUCCESS, server-side answer gate e5fd47f and regression 50a64ae; checklist a826f20, state 9b4da3c. Stage 9.14 active: audit existing trace checkpoint scope and retrieval timing before performance modifications; no new candidate tracing.
+
+- Stage 9.14 benchmark CI 48862856330 SUCCESS. Real Datascrip cold 1697.807ms/64266 bytes; warm 1594.076ms/64265 bytes. Canonical retrieval 20.313/3.693ms; graph analysis 17.707/17.078ms; checkpoint hits 0/0. Stage 9.14 remains open: safe parallelism, identity-bound cache reuse and selective invalidation not yet demonstrated. State 1cc1fdd; no candidate fingerprint changes.

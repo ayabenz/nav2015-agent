@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "real_trace_budget_pending",
+      "status": "real_orchestration_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -378,7 +378,7 @@
       ],
       "failed_run": 48737596990,
       "pending_commits": [
-        "4161ddf3610e6a19dd07517fdd6fef198076269c"
+        "c7fd10e3b7c02e6d71e353d5381779d6ea953a52"
       ],
       "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e",
       "verified_runs": [
@@ -445,10 +445,12 @@
         "6e3b06a60f7a119e2e099cc7376fafced398dc7b"
       ],
       "connected_trace_run": 48738169505,
-      "real_trace_test_commit": "94ce60685a93e06e7bd77f4d90d5401226c152ac"
+      "real_trace_test_commit": "94ce60685a93e06e7bd77f4d90d5401226c152ac",
+      "real_trace_run": 48742070074,
+      "real_orchestration_commit": "960d19de95b446be6449336ad51595cd2b664539"
     }
   },
-  "next_action": "Verify real engine budget test; integrate actual engine through orchestrator positive path and validate trusted graph manifest pipeline.",
+  "next_action": "Verify actual orchestration batch; validate graph manifest build/persistence and semantic coverage.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

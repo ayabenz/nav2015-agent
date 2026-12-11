@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "claim_coverage_pending",
+      "status": "claim_span_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -378,7 +378,7 @@
       ],
       "failed_run": 48734993058,
       "pending_commits": [
-        "525049bf4e31337945c1fe3ea91b2725fa03ecdd"
+        "bb939cc481580f036a816f14e9f2d7d468f34ac2"
       ],
       "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e",
       "verified_runs": [
@@ -422,10 +422,15 @@
       "claim_commits": [
         "1c8fa1634c43aecfd3d2f935fce9d445b9cd4964",
         "1e56851ae093b52401e668e19df4edf47bb8ee94"
+      ],
+      "claim_coverage_run": 48736585453,
+      "claim_span_commits": [
+        "2a78b88a2162de7d506743ada492756ee33ea89a",
+        "fe918dace7f19adf9360f9826ffe546cc36a0772"
       ]
     }
   },
-  "next_action": "Verify claim batch; inspect semantic claim verifier and implement bounded actionable trace policy; trusted build wiring still pending actual validation.",
+  "next_action": "Verify claim span batch; implement actionable bounded trace policy with provenance gate. Excerpt lexical context and full semantic proof remain unresolved.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

@@ -230,8 +230,8 @@ def inspect_cal_record_operation(source: str, operation: str,
     if operation not in allowed:
         return {"status": "invalid_operation", "table_write_verified": False}
     clean = _cal_executable_code(source)
-    call_re = re.compile(r"(?i)\\b([A-Za-z_][A-Za-z_0-9]*)\\s*\\.\\s*"
-                         + re.escape(operation) + r"\\s*(?:\\(|;)")
+    call_re = re.compile(r"(?i)\b([A-Za-z_][A-Za-z_0-9]*)\s*\.\s*"
+                         + re.escape(operation) + r"\s*(?:\(|;)")
     calls = [m for m in call_re.finditer(clean)
              if receiver is None or m.group(1).casefold() == receiver.casefold()]
     if not calls:
@@ -239,7 +239,7 @@ def inspect_cal_record_operation(source: str, operation: str,
                 "table_write_verified": False}
     declarations = {}
     for match in re.finditer(
-            r"(?im)^\\s*([A-Za-z_][A-Za-z_0-9]*)\\s*:\\s*Record\\s+(\\d+)\\b",
+            r"(?im)^\s*([A-Za-z_][A-Za-z_0-9]*)\s*:\s*Record\s+(\d+)\b",
             clean):
         declarations.setdefault(match.group(1).casefold(), set()).add(int(match.group(2)))
     resolved = []

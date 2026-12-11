@@ -64,8 +64,8 @@ Acceptance: all supported posting paths identified or explicitly unresolved; no 
 Acceptance: stale artifact rejected; retrieval-only edits preserve existing candidate fingerprint and inventory.
 
 ## Stage 7 — MCP API and Tool Routing
-- [ ] 7.1 Audit existing tool names before introducing search_knowledge/get_business_process/get_analysis_artifact/get_analysis_coverage/analyze_business_process.
-- [ ] 7.2 Expose minimal backward-compatible APIs with bounded output, pagination, clear descriptions and schema validation.
+- [x] 7.1 Audit existing tool names before introducing search_knowledge/get_business_process/get_analysis_artifact/get_analysis_coverage/analyze_business_process. Reuse existing search, canonical retrieval, artifact and analysis tools; add only missing coverage tool (MCP_API_AUDIT.md).
+- [x] 7.2 Expose minimal backward-compatible APIs with bounded output, pagination, clear descriptions and schema validation. Existing paginated get_reconstruction_artifact retained; new get_analysis_coverage returns bounded source-static citation counts and rejects invalid process/limit. MCP stdio and authenticated HTTP focused tests passed 48697049252 and NAV 48697049253.
 - [ ] 7.3 Ensure stdio and HTTP parity and authenticated production deployment packaging.
 - [ ] 7.4 Make business-process discovery usable without user-provided filenames or object IDs.
 Acceptance: tool contracts and transport parity tests; no duplicate or breaking API.

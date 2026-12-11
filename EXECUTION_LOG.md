@@ -486,3 +486,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage9.4 focused CI 48803748386 SUCCESS 123 passed/15.32s. Marked Stage9.4 checked in root plan (d25adc6); overall 39/57. Stage9.5 now active for focused regression, latency and cache reuse measurements.
 
 - Stage9.5 cold/warm canonical archive cache reuse timing test added commit 1549a13; focused CI 48804104238 pending. Requires measured output before 9.5 acceptance; no full suite.
+
+- Stage9.5 focused suite CI 48804104238 SUCCESS 124 passed/24.14s. Corrected CI pytest capture to tee-sys (79115c1) so cold/warm latency and cache hit measurements are visible; follow-up CI 48804557244 pending. Stage9.5-9.15 not yet complete.

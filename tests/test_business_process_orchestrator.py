@@ -634,3 +634,23 @@ def test_source_only_zero_source_budget_skips_direct_read(monkeypatch):
     assert result["direct_source"] is None
     assert result["source_reads"] == 0
     assert "get_object_source" not in called
+
+
+
+def test_failed_direct_reader_does_not_count_as_retrieved_source(monkeypatch):
+    from nav_ai import agent_contract
+    original = agent_contract.call_tool
+
+    def failed_reader(name, arguments):
+        if name == "get_object_source":
+            return {"status": "unavailable", "reason": "fixture"}
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", failed_reader)
+    result = orchestrate_business_process("lihat source Codeunit 80", ROOT,
+                                          max_source_reads=1)
+    assert result["direct_source"]["reader"]["status"] == "unavailable"
+    assert result["source_reads"] == 1
+    assert result["evidence_source_status"]["source_objects"]["failed"] is True
+    assert result["evidence_requirements"]["mandatory_satisfied"] is False
+    assert result["evidence_requirements"]["assessment"]["source_objects"] == "failed"

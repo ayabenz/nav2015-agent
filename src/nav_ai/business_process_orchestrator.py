@@ -729,9 +729,16 @@ def orchestrate_business_process(
                 "dependency_graph": {"status": "consumed" if graph_consumed else graph_payload.get("status", "not_requested"),
                                      "roots": [p["root"] for p in graph_processes],
                                      "correlations": graph_consumed, "provenance": graph_identity},
-                "source_objects": {"status": "span_verified" if consumed_citations else "unresolved",
-                                   "artifact_checks": citation_checks, "citations": consumed_citations,
-                                   "fallback_reads_attempted": source_reads}},
+                "source_objects": {
+                    "status": ("span_verified" if consumed_citations
+                               else "reader_attested" if direct_reader_verified
+                               else "failed" if evidence_sources["source_objects"]["failed"]
+                               else "retrieved_not_consumed" if direct_reader_retrieved
+                               else "unresolved"),
+                    "artifact_checks": citation_checks,
+                    "citations": consumed_citations,
+                    "direct_source_provenance": direct_source_provenance,
+                    "fallback_reads_attempted": source_reads}},
             "evidence_source_status": evidence_sources,
             "evidence_requirements": evidence_requirements,
             "claim_coverage_by_kind": claim_coverage,

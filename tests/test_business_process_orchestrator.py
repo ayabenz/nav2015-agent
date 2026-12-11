@@ -902,6 +902,7 @@ def test_invalid_attested_reader_is_verification_failure(monkeypatch):
     result = orchestrate_business_process("Codeunit 80", ROOT)
     assert result["evidence_source_status"]["source_objects"]["failed"] is True
     assert result["evidence_source_status"]["source_objects"]["missing"] is False
+    assert result["evidence_consumption"]["source_objects"]["status"] == "failed"
     assert result["evidence_requirements"]["assessment"]["source_objects"] == "failed"
     assert result["evidence_requirements"]["next_actions"][0]["action"] == "retry_source_tool"
 
@@ -945,6 +946,7 @@ def test_verified_source_only_payload_passes_answer_gate(monkeypatch):
     assert result["answer_ready"] is True
     assert result["answer_gate"]["status"] == "ready"
     assert result["answer_gate"]["runtime_verified"] is False
+    assert result["evidence_consumption"]["source_objects"]["status"] == "reader_attested"
 
 
 

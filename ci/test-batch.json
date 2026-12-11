@@ -1,6 +1,6 @@
 {
-  "batch_id": "stage6-canonical-cited-receiver-20261211-07",
+  "batch_id": "stage6-dynamic-calls-streamed-digests-20261211-08",
   "nav_scope": "analysis",
-  "purpose": "Canonical ZIP cited Record receiver and exact line static proof",
+  "purpose": "Dynamic C/AL invocation classification and memory bounded source graph hashing",
   "candidate_retrace": false
 }

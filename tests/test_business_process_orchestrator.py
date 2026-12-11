@@ -563,3 +563,16 @@ def test_source_only_evidence_policy_marks_nonmandatory_sources_irrelevant():
     assert req["assessment"]["rbp"] == "irrelevant"
     assert req["assessment"]["dependency_graph"] == "irrelevant"
     assert req["mandatory_satisfied"] is False
+
+
+
+def test_mandatory_evidence_recovery_actions_are_source_specific():
+    result = orchestrate_business_process("posting order", ROOT, inspect_source=False)
+    requirements = result["evidence_requirements"]
+    actions = {item["source"]: item for item in requirements["next_actions"]}
+    assert set(actions) == {item["source"] for item in requirements["mandatory_unmet"]}
+    assert actions["dependency_graph"]["action"] == "resolve_graph_provenance"
+    assert actions["source_objects"]["action"] == "inspect_verified_source_spans"
+    assert all(item["reason"] == requirements["assessment"][item["source"]]
+               for item in actions.values())
+    assert result["trace_executed"] is False

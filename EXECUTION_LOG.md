@@ -570,3 +570,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage 9.8 consolidated CI 48847685300 SUCCESS. Added canonical ambiguity fail-closed answer gate (`f33e582`) and regression (`3bfadb9`), batch 76 (`159de05`) pending. Source fingerprint unchanged.
 
 - Stage 9.8 acceptance audit: prior consolidated CI 48848951883 SUCCESS. Added explicit MCP complete-answer gate guidance (`4a90ed4`), rule/data-flow intent policy (`fd9ca36`), regression (`11e5873`). Triggered consolidated validation batch 77 (`97acf4c`); result pending. Stage 9.8 not closed until validated. Fingerprint unchanged.
+
+- Stage 9.8 CLOSED after consolidated CI 48850202702 SUCCESS (policy, source statuses, answer gate and MCP transport). Checklist `29ac6c5`, state `c9e8222`. Stage 9.9 started: evidence fusion keyed by canonical process plus claim kind/source span; retains object and procedure provenance (`2625e96`). New fusion change awaits focused validation. No source/candidate fingerprint change.

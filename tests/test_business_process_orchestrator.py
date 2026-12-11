@@ -129,6 +129,9 @@ def test_canonical_graph_fallback_consumes_indexed_edges(monkeypatch, tmp_path):
         r"(?i)(codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt:\d+",
         section["body"]))
     root = f"{match.group(1).capitalize()} {match.group(2)}"
+    source = tmp_path / "input/datascrip/datascrip.zip"
+    source.parent.mkdir(parents=True)
+    source.symlink_to(Path(ROOT).parents[2] / "data/input/datascrip/datascrip.zip")
     graph = tmp_path / "depgraph/datascrip/depgraph.db"
     graph.parent.mkdir(parents=True)
     with sqlite3.connect(graph) as db:
@@ -158,3 +161,18 @@ def test_procedure_root_resolution_requires_exact_indexed_object(tmp_path):
             ("Codeunit 90.Post", "Codeunit 90")])
     assert resolve_indexed_procedure_roots("datascrip", tmp_path, ["Codeunit 80"],
                                           ["post", "Missing"]) == ["Codeunit 80.Post"]
+
+
+def test_cross_company_canonical_evidence_is_rejected():
+    result = orchestrate_business_process("posting order", ROOT, company="other")
+    assert result["reason"] == "canonical_company_mismatch"
+    assert result["steps"] == []
+
+
+def test_selected_source_archive_mismatch_is_rejected(tmp_path):
+    source = tmp_path / "input/datascrip/datascrip.zip"
+    source.parent.mkdir(parents=True)
+    source.write_bytes(b"wrong archive")
+    result = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path))
+    assert result["steps"] == []
+    assert any(x["reason"] == "artifact_stale" for x in result["unresolved"])

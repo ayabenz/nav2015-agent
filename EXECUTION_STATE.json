@@ -304,7 +304,8 @@
         48851576260,
         48851935705,
         48853820750,
-        48855895533
+        48855895533,
+        48856443197
       ],
       "evidence": [
         "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
@@ -341,7 +342,8 @@
         "Stage 9.9 fusion canonical-scoped provenance batch 78 CI 48851576260 SUCCESS; conflict classification regression batch 79 pending.",
         "9.9 ACCEPTED: CI 48851576260 and 48851935705 SUCCESS. Fusion by canonical process/kind/source span with object/procedure provenance; unresolved explicit; conflicts classified potential narrative disagreement, never confirmed semantic/runtime proof.",
         "9.10 ACCEPTED: CI 48853820750 SUCCESS after updating legacy coverage assertion; explicit entrypoint/branch/validation/ledger/transaction/exception gaps, no semantic/runtime proof inflation.",
-        "Stage 9.11 no-trace gate regression CI 48855895533 SUCCESS; bounded static trace evidence merge 8d7ed1a and regression 167d660 batch83 pending."
+        "Stage 9.11 no-trace gate regression CI 48855895533 SUCCESS; bounded static trace evidence merge 8d7ed1a and regression 167d660 batch83 pending.",
+        "9.11 bounded trace evidence merge CI 48856443197 SUCCESS. Checkpoint reuse NOT IMPLEMENTED, explicitly disclosed in trace policy ed28bbc; 9.11 remains open."
       ]
     },
     {
@@ -607,7 +609,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Verify Stage 9.11 batch83, inspect checkpoint reuse contract and do not close stage until acceptance.",
+  "next_action": "Implement verified checkpoint reuse or existing graph checkpoint lookup for Stage 9.11; run consolidated CI before closing.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -625,7 +627,7 @@
     "stage9_evidence_lifecycle_ci_run": 48808299696,
     "stage9_evidence_lifecycle_ci_status": "success"
   },
-  "stage9_latest_verified_ci_run": 48855895533,
+  "stage9_latest_verified_ci_run": 48856443197,
   "stage9_latest_verified_ci_status": "success",
   "stage9_mcp_guidance_commit": "a582a2bafa42c698a14027b156c3297936bba873"
 }

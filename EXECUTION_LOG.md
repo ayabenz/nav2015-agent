@@ -254,3 +254,7 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - First Stage 6 batch marker created at e19a615 with nav_scope=analysis; MCP reader suite runs in same batch. Tests must be checked before acceptance. No candidate retracing or fingerprint changes.
 
 - Initial NAV workflow edit 8d28e79 produced invalid YAML (unindented Python heredoc); fixed in feda7c3 and added ci directory to sparse checkout in f20bbbb to prevent unintended full-suite fallback. Re-triggered explicit batch at 9377849: NAV 48686601921, MCP 48686601923. Pending final result.
+
+## 2026-12-11 — Stage 6 C/AL source-claim lexical proof batch
+- Added `_cal_executable_code` to mask C/AL comments and quoted literals before accepting an operation token (955df4b, a056891, 650762e); avoids treating a commented INSERT or a quoted error message as executable operation evidence. Added focused regressions (a6798b3).
+- Batch marker 5f26605 requests NAV focused analysis and MCP reader suite. CI result pending. Typed record receiver, target table and runtime semantics remain unverified.

@@ -68,6 +68,25 @@ def orchestrate_business_process(
                 source_discovery = result
             else:
                 graph_analysis = result
+    direct_source = None
+    if intent == "object_or_source" and inspect_source and max_source_reads > 0:
+        explicit_object = re.search(
+            r"(?i)\\b(codeunit|page|table|report|xmlport|query)\\s*[-#:]?\\s*(\\d{1,8})\\b",
+            query)
+        if explicit_object:
+            target = f"{explicit_object.group(1).capitalize()} {int(explicit_object.group(2))}"
+            source_reads += 1
+            try:
+                direct_source = call_tool("get_object_source", {
+                    "company": company, "target": target, "data_dir": data_dir,
+                    "start_line": 1, "max_chars": 4000})
+            except (ToolContractError, ValueError, OSError) as exc:
+                direct_source = {"status": "unavailable", "reason": type(exc).__name__}
+            direct_source = {
+                "target": target, "reader": direct_source,
+                "verification_scope": "source_reader_unverified",
+                "runtime_verified": False,
+            }
     inspected = set()
     citation_checks = {}
     consumed_citations = []
@@ -591,6 +610,7 @@ def orchestrate_business_process(
     }
     return {"status": "success" if steps else "unresolved",
             "query": query, "steps": steps, "source_reads": source_reads,
+            "direct_source": direct_source,
             "source_discovery": source_discovery, "graph_analysis": graph_analysis,
             "graph_fallback": graph_fallback,
             "evidence_consumption": {

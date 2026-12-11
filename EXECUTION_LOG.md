@@ -432,3 +432,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Graph validation batch 30cef0b: source-bound real Datascrip graph + canonical source citation checks, reuse existing verified artifact 48730191264, trace_validation disabled. CI run not yet observed; result pending. Publication/restore workflow inline gates not yet directly tested; Docker artifact persistence still open.
 
 - Graph run 48743806339 still in_progress at last poll. c86220d adds source/graph manifest tamper and missing/nonzip regression tests; 3fa4816 wires them into focused MCP reader workflow; df86572 dispatches reader batch. Neither test result is confirmed yet. Production Docker artifact delivery unresolved.
+
+- 48743806339 graph batch succeeded, SHA256-verified source-bound graph reused, canonical registry coverage complete (not runtime). 48744014726 MCP Reader 102 passed 15.03s incl manifest tamper tests. a63eb49 adds Docker build-time manifest mismatch rejection and explicit legacy unbound diagnostic; Docker build not yet executed, artifact not persisted to repository automatically. Publication/restore inline gates still require dedicated validation.

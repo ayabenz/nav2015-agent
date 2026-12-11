@@ -5,6 +5,7 @@ Read-only with respect to source, candidate inventory, and semantic fingerprint.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import zipfile
 from pathlib import Path
@@ -23,6 +24,16 @@ def main() -> None:
     source = Path(args.source_zip)
     if not source.is_file() or not zipfile.is_zipfile(source):
         parser.error("real Datascrip source ZIP unavailable")
+    canonical_path = Path("reports/datascrip/business_process/canonical_evidence_manifest.json")
+    if not canonical_path.is_file():
+        parser.error("canonical source identity manifest unavailable")
+    canonical = json.loads(canonical_path.read_text(encoding="utf-8"))
+    digest = hashlib.sha256()
+    with source.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    if digest.hexdigest() != canonical.get("source_zip_sha256"):
+        raise RuntimeError("source ZIP digest differs from canonical evidence manifest")
     out = Path(args.output_dir)
     out.mkdir(parents=True, exist_ok=True)
     if not Path(args.baseline).exists() or not Path(args.diff).is_file():
@@ -56,7 +67,8 @@ def main() -> None:
     if dynamic["truncated_members"]:
         dynamic["unresolved_dynamic_calls"] = None
 
-    summary = {"source_zip_sha256": manifest["source_zip_sha256"],
+    summary = {"canonical_source_identity_verified": True,
+               "source_zip_sha256": manifest["source_zip_sha256"],
                "graph_sha256": manifest["graph_sha256"],
                "graph_objects": len(graph["objects"]),
                "graph_procedures": len(graph["procs"]),

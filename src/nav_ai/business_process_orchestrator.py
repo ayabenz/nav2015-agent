@@ -431,6 +431,14 @@ def orchestrate_business_process(
         "evidence_is_static": True,
         "runtime_verified": False,
     }
+    # A reader attempt is not evidence retrieval, and reader output is not
+    # independently verified source-span consumption.
+    direct_reader = direct_source["reader"] if direct_source else None
+    direct_reader_status = (
+        direct_reader.get("status") if isinstance(direct_reader, dict) else None)
+    direct_reader_retrieved = bool(
+        direct_reader and direct_reader_status not in
+        ("unavailable", "error", "failed", "not_found", "unresolved"))
     evidence_sources = {
         "canonical_catalog": {
             "attempted": True,
@@ -457,7 +465,7 @@ def orchestrate_business_process(
         },
         "source_objects": {
             "attempted": inspect_source,
-            "retrieved": bool(consumed_citations) or source_reads > 0,
+            "retrieved": bool(consumed_citations) or direct_reader_retrieved,
             "consumed": bool(consumed_citations),
             "stale": any(status == "artifact_stale" for status in citation_checks.values()),
             "missing": inspect_source and not bool(consumed_citations),
@@ -469,7 +477,7 @@ def orchestrate_business_process(
         and graph_analysis.get("status") in ("error", "failed", "unavailable"))
     source_verification_failed = any(
         status in ("error", "failed", "unavailable")
-        for status in citation_checks.values())
+        for status in citation_checks.values()) or direct_reader_status in ("error", "failed", "unavailable")
     for name, item in evidence_sources.items():
         item["failed"] = bool(item["attempted"] and (
             (name == "dependency_graph" and graph_tool_failed and not item["consumed"])

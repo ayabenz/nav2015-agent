@@ -510,3 +510,16 @@ def test_bounded_response_index_exposes_partial_continuation_without_overclaim()
     assert index["partial"] is True
     assert index["continuation"] == "narrow_query_or_increase_max_steps_within_limits"
     assert index["runtime_verified"] is False
+
+
+
+def test_evidence_source_lifecycle_has_exclusive_stale_failed_missing_classification():
+    result = orchestrate_business_process("posting order", ROOT)
+    assert result["status"] == "success"
+    for source in result["evidence_source_status"].values():
+        assert all(type(source[k]) is bool for k in
+                   ("attempted", "retrieved", "consumed", "stale",
+                    "missing", "failed", "irrelevant"))
+        assert not (source["stale"] and source["missing"])
+        assert not (source["failed"] and source["missing"])
+        assert source["attempted"] != source["irrelevant"]

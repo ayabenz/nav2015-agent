@@ -1,6 +1,6 @@
 {
-  "batch_id": "stage6-cal-operation-masking-20261211-04",
+  "batch_id": "stage6-typed-receiver-20261211-05",
   "nav_scope": "analysis",
-  "purpose": "Rerun focused C/AL masking regressions after fixing escaped fixture newlines and regex boundaries",
+  "purpose": "Batch Stage 6 static C/AL Record receiver table ID regression",
   "candidate_retrace": false
 }

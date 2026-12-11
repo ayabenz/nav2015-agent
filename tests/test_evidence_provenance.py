@@ -52,6 +52,7 @@ def test_source_citation_invalid_budget():
 def test_missing_source_citations_fail_closed(monkeypatch):
     from nav_ai import evidence_provenance as module
     monkeypatch.setattr(module, "_SOURCE_CITATION", __import__("re").compile(r"NO_MATCH_EXPECTED_123"))
+    monkeypatch.setattr(module, "_SHORTHAND_SOURCE_CITATION", __import__("re").compile(r"NO_MATCH_EXPECTED_123"))
     result = module.verify_source_citations("datascrip:bpr:sales_order", ROOT)
     assert result["status"] == "unresolved"
     assert result["reason"] == "no_source_citations"

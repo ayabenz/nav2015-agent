@@ -144,13 +144,16 @@
         48679086860,
         48679086853,
         48679371794,
-        48679371805
+        48679371805,
+        48679599416,
+        48679599452
       ],
       "evidence": [
         "Stage 6.1 independent source, candidate semantic, artifact digest and retrieval-index identity implemented at 1c11962; focused CI pending at 27bab99.",
         "Stage 6.1 independent retrieval digest and candidate fingerprint identity validated by focused MCP run 48678312175 SUCCESS. Citation regex fix and no-citations fail-closed regression also passed; Stage 6.2 semantic per-claim verification remains open.",
         "6.4 selective invalidation and cold/warm equivalence tested: digest-bound cache hit/miss, unrelated-file stability, fail-closed tamper. MCP 48679086860 and NAV 48679086853 SUCCESS at 042dc0b.",
-        "Source archive digest recheck, bounded actual C/AL excerpt, token observations and changed-archive regression passed MCP 48679371794 and NAV 48679371805 at 4ba027f; semantic claim verification remains open."
+        "Source archive digest recheck, bounded actual C/AL excerpt, token observations and changed-archive regression passed MCP 48679371794 and NAV 48679371805 at 4ba027f; semantic claim verification remains open.",
+        "C/AL excerpt newline and operation token regex corrections verified at dd311c5: MCP 48679599416 SUCCESS, NAV 48679599452 SUCCESS; no claim semantics asserted."
       ]
     },
     {
@@ -206,11 +209,11 @@
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.2 per-claim semantic verification; 6.3 actual graph reachability coverage",
-    "last_verified_commit_sha": "4ba027f89d4bf06e2c765bbdde84ed36408e9669",
-    "last_workflow_run_id": 48679371794
+    "active_subtask": "6.2 per-claim source semantic validation; 6.3 real graph reachability",
+    "last_verified_commit_sha": "dd311c5975d14c0b20f2074fedcc3f9e6c479016",
+    "last_workflow_run_id": 48679599416
   },
-  "next_action": "Implement per-claim semantic evidence and real graph reachability coverage without retracing; do not mark 6.2 or 6.3 complete until focused tests pass.",
+  "next_action": "Continue per-claim C/AL semantic verification and graph-backed entrypoint/reachability/dynamic-call/missing-artifact coverage; do not mark 6.2/6.3 complete without focused CI.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

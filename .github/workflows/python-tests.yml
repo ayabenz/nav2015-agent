@@ -12,32 +12,9 @@ on:
   schedule:
     - cron: '0 2 * * 0'
   push:
-    branches: [datascrip, feature/incremental-source-depth-tracing]
+    branches: [datascrip]
     paths:
-      - "src/**"
-      - "!src/nav_ai/process_reconstruction_reader.py"
-      - "!src/nav_ai/reconstruction_registry.py"
-      - "!src/nav_ai/reconstruction_search.py"
-      - "!src/nav_ai/reconstruction_index.py"
-      - "!src/nav_ai/reconstruction_retrieval.py"
-      - "!src/nav_ai/datascrip_context.py"
-      - "tests/**"
-      - "!tests/test_process_reconstruction_reader.py"
-      - "!tests/test_reconstruction_registry.py"
-      - "!tests/test_reconstruction_search.py"
-      - "!tests/test_reconstruction_retrieval.py"
-      - "!tests/test_bpr_reconstruction_workflow.py"
-      - "scripts/**"
-      - "!scripts/workflows/reconstruct_business_process.py"
-      - "!scripts/workflows/bpr_source_reconstruction.py"
-      - "pyproject.toml"
-      - "requirements.txt"
-      - "requirements-mcp.txt"
-      - ".github/workflows/**"
-      - "!.github/workflows/mcp-reconstruction-reader-tests.yml"
-      - "!.github/workflows/ukr-stage1-audit.yml"
-      - "!.github/workflows/datascrip-business-process-reconstruction.yml"
-      - ".github/actions/**"
+      - "ci/test-batch.json"
   pull_request:
     branches: [datascrip]
     paths:
@@ -107,6 +84,19 @@ jobs:
           echo "mode=full" >> "$GITHUB_OUTPUT"
           if [[ "$EVENT_NAME" == schedule || "$FULL_REQUESTED" == true ]]; then
             echo "Full regression explicitly scheduled/requested"
+            exit 0
+          fi
+          if [[ "$EVENT_NAME" == push && -f ci/test-batch.json ]]; then
+            batch_scope="$(python - <<'PY'
+import json
+from pathlib import Path
+scope = json.loads(Path("ci/test-batch.json").read_text())["nav_scope"]
+assert scope in ("analysis", "discovery", "mcp", "recursive", "full"), scope
+print(scope)
+PY
+)"
+            echo "mode=$batch_scope" >> "$GITHUB_OUTPUT"
+            echo "Explicit test batch scope: $batch_scope"
             exit 0
           fi
           if [[ "$EVENT_NAME" == workflow_dispatch ]]; then

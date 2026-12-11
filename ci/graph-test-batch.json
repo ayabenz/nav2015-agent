@@ -1,9 +1,9 @@
 {
-  "batch_id": "performance-predicate-token-graph-38",
+  "batch_id": "performance-cache-graph-39",
   "purpose": "Validate global root and resumed budgets",
   "candidate_retrace": false,
   "graph_validation": true,
-  "graph_reuse_run_id": 48721630727,
+  "graph_reuse_run_id": 48721919837,
   "trace_validation": true,
   "nav_scopes": [
     "recursive",

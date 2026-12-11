@@ -458,3 +458,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Runtime attestation focused CI 48752605031 SUCCESS 115 passed in 19.14s; Railway production deployment f1002e55-730a-4aee-b979-0fab623a39e8 SUCCESS at b37788e. Verified source-bound graph in Docker, authenticated opt-in runtime attestation covered by tests. Production MCP tool-call consumption remains unverified; do not mark acceptance complete.
 
 - Audit revealed prior focused CI 48752605031 (115 passed) omitted newly added runtime graph attestation test. Added explicit pytest node to focused workflow 0d3cd27, dispatched batch 75310c3, run 48753451612 in progress. Prior success not accepted as attestation test proof.
+
+- Explicit runtime attestation test included in focused CI 48753451612 SUCCESS 116 passed/13.10s. Added actual JSON-RPC MCP integration test against committed real Datascrip source, canonical RBP and promoted graph (8f9b00a), added CI node (c61fd1e), dispatched batch b034c20, run 48753736689 in progress. This tests deployed-equivalent repo data, not production bearer-authenticated network call.

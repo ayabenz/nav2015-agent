@@ -373,7 +373,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "stage9_5_cache_metrics_ci_pending",
+      "status": "stage9_5_latency_visibility_ci_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -539,10 +539,13 @@
       "stage9_4_stale_ci_run": 48803748386,
       "stage9_4_stale_ci_result": "123 passed in 15.32s",
       "stage9_5_metrics_test_commit": "1549a1366c9fdd56597e4815bac8eef0000d5d7d",
-      "stage9_5_metrics_ci_run": 48804104238
+      "stage9_5_metrics_ci_run": 48804104238,
+      "stage9_5_metrics_ci_result": "124 passed in 24.14s",
+      "stage9_5_visibility_commit": "79115c1c458dffe95d94231f1bd5504f0ad02c41",
+      "stage9_5_visibility_ci_run": 48804557244
     }
   },
-  "next_action": "Inspect CI 48804104238 cold/warm archive cache metrics, then collect integration latency and finalize Stage9.5 only with measurements.",
+  "next_action": "Read measured cold/warm timings and cache hits from CI 48804557244; continue Stage9.5 then Stage9.6-9.15 without claiming completion prematurely.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

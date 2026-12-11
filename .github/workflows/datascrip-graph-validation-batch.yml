@@ -54,6 +54,11 @@ jobs:
         env:
           PYTHONPATH: src
         run: python scripts/verify_datascrip_graph_batch.py
+      - name: Verify all canonical source citation spans
+        if: steps.scope.outputs.enabled == 'true'
+        env:
+          PYTHONPATH: src
+        run: python scripts/verify_datascrip_claims_batch.py
       - name: Upload graph and coverage evidence
         if: steps.scope.outputs.enabled == 'true'
         uses: actions/upload-artifact@v4

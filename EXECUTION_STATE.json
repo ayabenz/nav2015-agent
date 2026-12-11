@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "graph_restore_gate_pending",
+      "status": "real_graph_validation_dispatched",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -448,10 +448,11 @@
       "real_orchestration_commit": "960d19de95b446be6449336ad51595cd2b664539",
       "real_orchestration_run": 48742252233,
       "graph_publish_gate_commit": "7deef594c843c347c282c456c8e505ab5424ec72",
-      "graph_restore_gate_commit": "e1d7631fc077624141ef4d8f79d64afdb6b63430"
+      "graph_restore_gate_commit": "e1d7631fc077624141ef4d8f79d64afdb6b63430",
+      "graph_validation_commit": "30cef0b38c2f4aa5f7aec2461a056b69c0712e8d"
     }
   },
-  "next_action": "Validate publication and restore gates in focused tests; establish verified graph artifact persistence into Docker build without retroactive manifest or candidate retracing.",
+  "next_action": "Inspect graph validation workflow for 30cef0b; add focused tests for graph publication/restore gates, validate deployment persistence, no candidate retracing.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

@@ -33,8 +33,22 @@ from .branch_effects import summarize_all_branch_effects
 def _json_cache_safe(value: Any) -> bool:
     """Persist only values whose JSON roundtrip preserves Python semantics."""
     try:
-        return json.loads(json.dumps(value, allow_nan=False)) == value
-    except (TypeError, ValueError, OverflowError):
+        # Exact JSON-native containers need no encode/decode roundtrip.
+        # Reject tuples, non-string keys, non-finite floats and custom subclasses.
+        import math
+        def native(v):
+            t = type(v)
+            if t is str or t is int or t is bool or v is None:
+                return True
+            if t is float:
+                return math.isfinite(v)
+            if t is list:
+                return all(native(x) for x in v)
+            if t is dict:
+                return all(type(k) is str and native(x) for k, x in v.items())
+            return False
+        return native(value)
+    except (TypeError, ValueError, OverflowError, RecursionError):
         return False
 
 

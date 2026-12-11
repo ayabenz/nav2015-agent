@@ -31,6 +31,13 @@ def main() -> None:
     if row is None:
         raise RuntimeError("no graph-backed procedure has a CALL edge")
     target = row[0]
+    with sqlite3.connect(f"file:{GRAPH}?mode=ro", uri=True) as conn:
+        edge_indexes = [row[1] for row in conn.execute("PRAGMA index_list(edges)")]
+        edge_plan = [str(row[3]) for row in conn.execute(
+            "EXPLAIN QUERY PLAN SELECT dst FROM edges WHERE src = ? AND kind = 'CALL'",
+            (target,))]
+        if not any("INDEX" in detail.upper() for detail in edge_plan):
+            raise RuntimeError(f"graph CALL traversal missing indexed src lookup: {edge_plan}")
     with tempfile.TemporaryDirectory(prefix="datascrip-trace-") as tmp:
         root = Path(tmp)
         def prepare(name: str) -> Path:
@@ -80,6 +87,9 @@ def main() -> None:
             "depth_2": resumed["completed_depth"],
             "visited_count": resumed["visited_count"],
             "graph_call_edges_for_target": row[1],
+            "graph_edge_indexes": edge_indexes,
+            "graph_call_query_plan": edge_plan,
+            "graph_indexed_src_lookup_verified": True,
             "resume_equals_cold": True,
             "repeat_zero_work": True,
             "timing_seconds": measurements,

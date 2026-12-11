@@ -276,7 +276,7 @@ def test_targeted_trace_payload_consumption(monkeypatch, tmp_path):
         return {"status": "success", "result": {"processes": []}}
     monkeypatch.setattr(agent_contract, "call_tool", invoke)
     result = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path), max_steps=20)
-    if any("procedure_correlation_missing" in s["evidence_coverage"]["gaps"] for s in result["steps"]):
-        assert calls.count("trace_process_recursive") == 1
-        assert result["trace_executed"]
-        assert any(s.get("trace_evidence", {}).get("status") == "consumed" for s in result["steps"])
+    assert any("procedure_correlation_missing" in s["evidence_coverage"]["gaps"] for s in result["steps"])
+    assert calls.count("trace_process_recursive") == 1
+    assert result["trace_executed"]
+    assert any(s.get("trace_evidence", {}).get("status") == "consumed" for s in result["steps"])

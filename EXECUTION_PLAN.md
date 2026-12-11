@@ -118,13 +118,13 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Preserve semantic candidate fingerprint and inventory; batch CI does not dispatch candidate tracing for retrieval-only edits.
 
 ## Stage 8 performance gate — user target 2026-12-11
-- [ ] Profile cold/resume/repeat on real Datascrip CALL-connected target, including function-level timings.
+- [x] Profile cold/resume/repeat on real Datascrip CALL-connected target, including function-level timings. Graph 48730191264.
 - [ ] Implement identity-bound exact-budget result cache, single checkpoint read and conditional writes; verify cache integrity, invalidation and parity.
-- [ ] Optimize cold and resumed analysis without reducing evidence or budgets.
-- [ ] Verify cold and resume strictly below 5 seconds and repeat strictly below 1 second on the existing real benchmark; record target, depth, nodes, timings and limitations. Do not claim universal latency for arbitrary graph sizes.
+- [x] Optimize cold and resumed analysis without reducing evidence or budgets; real graph parity verified 48730191264.
+- [x] Verify cold and resume strictly below 5 seconds and repeat strictly below 1 second on the existing real benchmark; record target, depth, nodes, timings and limitations. Do not claim universal latency for arbitrary graph sizes.
 
 ### Mandatory performance acceptance (before RBP closure)
 - [x] Profile real Datascrip cold/resume/repeat and focused recursive tests by function/test (graph 48730191264, NAV 48730187767).
 - [x] Cold and resume each < 5 seconds; repeat < 1 second on unchanged real-source benchmark; preserve parity, budgets and provenance (48730191264: 4.635294/2.609158/0.448857s, parity and zero work true).
-- [ ] Entire focused recursive suite wall-clock < 30 seconds, without removing tests or reducing coverage; independent CI shards allowed, report serial and parallel timings separately.
+- [x] Entire focused recursive suite wall-clock < 30 seconds, without removing tests or reducing coverage; independent CI shards allowed, report serial and parallel timings separately. NAV 48730655173: 1+1+39 passed, 19s parallel wall time; prior serial 46.06s. Downstream analysis skipped.
 - [ ] Validate cache identity/invalidation, concurrent access and no candidate retracing; record actual timings.

@@ -338,3 +338,6 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 ## 2026-12-11 — PR/manual CI scope optimization
 - Previous batch 48710575323: 14 passed in 0.08s, cached environment, recursive/full skipped, downstream analysis skipped. Reader 48710575376 and graph 48710575491 heavy steps skipped.
 - Added changed-file dependency union (53db4cd), PR diff and manual opt-in analysis (9914587), manual scope CLI (b5b0c62), regression tests (6318588). Selector-only batch 5837db1 pending. Unknown executable changes remain full fallback. Actual PR/manual event not yet exercised.
+
+## 2026-12-11 — Stage 8.3 global traversal budgets
+- Fixed root and smaller resume budget overflow, deterministic neighbor dedup and partial provenance (536be30, 349906d, c625565). Added regression 40dcd77. Batch 6cd4dc4 runs 48711183201, 48711183319, 48711183204 pending. Independent candidate fingerprint verification deferred to final RBP acceptance per user; engine checkpoint identity may change. Time/cycle validation outstanding.

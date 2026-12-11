@@ -124,8 +124,8 @@ def evidence_coverage(artifact_id: str,
         procedures.update(section["procedure_references"])
         source_paths.update(section["source_object_paths"])
         body = section["body"]
-        dynamic_mentions += len(re.findall(r"(?i)\\b(?:RUN|RUNMODAL|CODEUNIT\\.RUN)\\s*\\(", body))
-        unresolved += len(re.findall(r"(?i)\\b(?:unresolved|unverified|not proven|unknown)\\b", body))
+        dynamic_mentions += len(re.findall(r"(?i)\b(?:RUN|RUNMODAL|CODEUNIT\.RUN)\s*\(", body))
+        unresolved += len(re.findall(r"(?i)\b(?:unresolved|unverified|not proven|unknown)\b", body))
     return {"status": "success", "artifact_id": artifact_id,
             "artifact_sha256": provenance["artifact_sha256"],
             "retrieval_index_fingerprint": provenance["retrieval_index_fingerprint"],

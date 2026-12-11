@@ -302,7 +302,7 @@
   },
   "checkpoint": {
     "active_stage": 9,
-    "active_subtask": "9.8–9.9 actual graph evidence correlation",
+    "active_subtask": "9.10 phase evidence coverage",
     "last_verified_commit_sha": "e13baf87cf0f922bc9f106a9a0f8f632a5e6f43e",
     "last_workflow_run_id": 48730885288,
     "ci_optimization": {
@@ -364,13 +364,13 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "graph_correlation_pending",
+      "status": "phase_coverage_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
       "depends_on": "Stage 8 final validation",
       "policy": "current canonical RBP only; source-backed claims; no unnecessary tracing",
-      "pending_commit": "8ea6ff89f21159c0d34bbc86707ad99ecdd133d4",
+      "pending_commit": "1b33c295220da09262850a15809a79b750f397e8",
       "implementation_commits": [
         "e663b30e214cfc636d6ea7e57730be18bb982113",
         "991914d65a7f861abe57de48c3d7baeac1c8d314",
@@ -378,7 +378,7 @@
       ],
       "failed_run": 48732372300,
       "pending_commits": [
-        "8ea6ff89f21159c0d34bbc86707ad99ecdd133d4"
+        "1b33c295220da09262850a15809a79b750f397e8"
       ],
       "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e",
       "verified_runs": [
@@ -388,10 +388,15 @@
       "graph_correlation_commits": [
         "af472342755b2db13e53683a7a8bc2e442fbdd43",
         "be1b02156d426672ecf750a684bb84ce29385c66"
+      ],
+      "graph_correlation_run": 48733250087,
+      "phase_coverage_commits": [
+        "f2d385a426eaee07b7db330a24500fb34cf1c47f",
+        "441e06646f618ea68fab1b1f945a6b9f4c1eb94d"
       ]
     }
   },
-  "next_action": "Verify graph correlation batch; implement canonical-root graph fallback and claim-level coverage; real graph integration required.",
+  "next_action": "Verify coverage batch; implement canonical-root graph fallback and actual source identity alignment; refine claim-level gaps before enabling tracing.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

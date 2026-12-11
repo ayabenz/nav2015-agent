@@ -321,7 +321,19 @@ def orchestrate_business_process(
                         "company": company, "target": targets[0], "data_dir": data_dir,
                         "max_depth": 2, "max_nodes": 40, "timeout_seconds": 10,
                         "max_chars": 4000})
+                    payload = response.get("result") or {}
+                    valid = (response.get("status") == "success" and isinstance(payload, dict)
+                             and payload.get("target") == targets[0]
+                             and type(payload.get("visited_count")) is int
+                             and 0 < payload["visited_count"] <= 40
+                             and payload.get("status") != "partial_timeout")
+                    edges = payload.get("call_edges", []) if valid else []
+                    step["trace_evidence"] = {"target": targets[0],
+                                              "call_edges": edges[:24],
+                                              "status": "consumed" if edges else "unresolved",
+                                              "runtime_verified": False}
                     trace_plan["attempts"].append({"target": targets[0], "result": response,
+                                                   "payload_validated": valid,
                                                    "artifact_id": step["artifact_id"],
                                                    "report_line_start": step["report_line_start"]})
                 except (ToolContractError, OSError, ValueError, TimeoutError) as exc:
@@ -364,7 +376,7 @@ def orchestrate_business_process(
                          "claims_semantically_verified": 0,
                          "claim_semantics_verified": False,
                          "complete_process_coverage": False},
-            "trace_executed": any(a.get("result", {}).get("status") == "success"
+            "trace_executed": any(a.get("payload_validated", False)
                                   for a in trace_plan["attempts"]),
             "targeted_trace": trace_plan, "runtime_verified": False,
             "ambiguous": discovery.get("ambiguous", False),

@@ -143,7 +143,8 @@ def analyze_trace_call_edges(
 
     def binding_with_summary(binding: dict[str, Any],
                              summary: dict[str, Any]) -> dict[str, Any]:
-        enriched = deepcopy(binding)
+        # Only call-site effect lists are replaced; other binding fields are read-only.
+        enriched = {**binding, "call_sites": [dict(site) for site in binding.get("call_sites", [])]}
         effects = {
             item["parameter"].casefold(): item
             for item in summary.get("var_parameters", [])

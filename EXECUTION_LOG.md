@@ -240,3 +240,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 ## 2026-12-11 — Stage 6.3 live source archive revalidation
 - Reader previously trusted manifest source digest without checking actual source ZIP at read time; added required `source_zip_path` and SHA256 comparison against manifest and expected digest (822089b). Graph source proof fails closed if ZIP changes or path omitted.
 - Added source-mutation regression and updated graph manifest roundtrip tests (7f6cc96). Dynamic calls explicitly remain `None` with `not_measured_by_depgraph`; do not fabricate a count. Focused CI pending; no candidate retrace or fingerprint changes.
+
+- Producer now validates actual ZIP format before writing manifest (a465101), with non-ZIP regression (607157f). Focused CI for final commit pending.

@@ -1,9 +1,9 @@
 {
-  "batch_id": "performance-effect-reuse-graph-41",
+  "batch_id": "performance-exact-cache-graph-42",
   "purpose": "Validate global root and resumed budgets",
   "candidate_retrace": false,
   "graph_validation": true,
-  "graph_reuse_run_id": 48728942014,
+  "graph_reuse_run_id": 48729426008,
   "trace_validation": true,
   "nav_scopes": [
     "recursive",

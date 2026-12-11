@@ -200,11 +200,16 @@
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.2 verify per-claim C/AL source statement semantics and typed write evidence",
+    "active_subtask": "6.2 semantic per-claim source proof; 6.3 graph reachability; 6.4 selective invalidation CI",
     "last_verified_commit_sha": "2f7db03a4b772bb813a554f0b2784d17b29d360c",
-    "last_workflow_run_id": 48678312175
+    "last_workflow_run_id": 48678312175,
+    "pending_commit_sha": "042dc0bf19ace954873de79e329f4c130619e62c",
+    "pending_workflow_run_ids": [
+      48679086860,
+      48679086853
+    ]
   },
-  "next_action": "Finish Stage 6.2 semantic source statement verification, 6.3 coverage, 6.4 selective invalidation and cold/warm equivalence; do not claim complete Stage 6 until tests pass.",
+  "next_action": "Inspect focused MCP 48679086860 and NAV 48679086853, fix any failures; verify source statements against ZIP and actual graph reachability before marking 6.2/6.3 complete. Do not change candidate fingerprint.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

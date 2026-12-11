@@ -116,3 +116,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - [x] Validate batch execution: NAV 48686601921 SUCCESS (focused analysis, full skipped); MCP 48686601923 SUCCESS at 9377849.
 - [ ] For each subsequent implementation batch, change the marker once after related code/test changes, inspect both workflow conclusions and update state/log. Never count unverified changes as completed.
 - Preserve semantic candidate fingerprint and inventory; batch CI does not dispatch candidate tracing for retrieval-only edits.
+
+## Stage 8 performance gate — user target 2026-12-11
+- [ ] Profile cold/resume/repeat on real Datascrip CALL-connected target, including function-level timings.
+- [ ] Implement identity-bound exact-budget result cache, single checkpoint read and conditional writes; verify cache integrity, invalidation and parity.
+- [ ] Optimize cold and resumed analysis without reducing evidence or budgets.
+- [ ] Verify each cold/resume/repeat operation strictly below 3 seconds on the existing real benchmark; record target, depth, nodes, timings and limitations. Do not claim universal latency for arbitrary graph sizes.

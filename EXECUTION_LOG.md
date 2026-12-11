@@ -582,3 +582,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage 9.10 ACCEPTED: consolidated CI 48853820750 SUCCESS; checklist `99385a1`, state `20584f0`. Stage 9.11 trace gating audit: existing policy requires source inspection, unambiguous canonical process, verified graph, actionable procedure gap, bounded single root/depth2/nodes40/10s. Added no-trace source-only/report-only regression `b88e9d2`; batch 82 `545f390` pending. Checkpoint reuse/merge not yet accepted.
 
 - Stage 9.11 ACCEPTED: consolidated CI 48858277726 SUCCESS (previous graph reuse CI 48857666786 SUCCESS). Fingerprint-scoped process-local trace checkpoint cache 0b77a8e; regression 73cd351; evidence remains static, no runtime proof. Checklist f94bd54, state 4600655. Stage 9.12 active. No candidate fingerprint changes.
+
+- Stage 9.12 ACCEPTED: consolidated CI 48860083519 SUCCESS after fixing source lifecycle flags KeyError (failed CI 48859756613). Checklist fdf8886, state 93bad4a. Stage 9.13 started: MCP orchestration description updated fb331c2, requires regression and server-side policy audit.

@@ -67,9 +67,17 @@ def verify_source_citations(artifact_id: str,
         return {"status": "source_unavailable", "reason": "repository_root_unavailable"}
     archive_path = repo / "data/input/datascrip/datascrip.zip"
     artifact = get_reconstruction_artifact(artifact_id, results_dir)
+    # Read the complete checksum-validated report, not the default 24k preview.
+    report_path = root / artifact["uri"]
+    try:
+        report_bytes = report_path.read_bytes()
+    except OSError:
+        return {"status": "artifact_invalid", "reason": "read_failed"}
+    if hashlib.sha256(report_bytes).hexdigest() != provenance["artifact_sha256"]:
+        return {"status": "artifact_invalid", "reason": "checksum_mismatch"}
     references = list(dict.fromkeys((m.group(1), int(m.group(2)),
                                       int(m.group(3) or m.group(2)))
-                      for m in _SOURCE_CITATION.finditer(artifact["content"])))
+                      for m in _SOURCE_CITATION.finditer(report_bytes.decode("utf-8"))))
     if not references:
         return {"status": "unresolved", "reason": "no_source_citations",
                 "artifact_id": artifact_id, "checked": 0, "total_citations": 0,
@@ -90,7 +98,7 @@ def verify_source_citations(artifact_id: str,
                 checks.append({"path": member, "start": start, "end": end,
                                "status": "line_span_exists" if end <= line_count else "line_span_missing",
                                "source_statement_verified": False})
-    except (OSError, zipfile.BadZipFile, KeyError):
+    except (OSError, zipfile.BadZipFile, KeyError, UnicodeError):
         return {"status": "source_unavailable", "reason": "source_archive_unreadable"}
     return {"status": "success" if all(x["status"] == "line_span_exists" for x in checks) else "partial",
             "artifact_id": artifact_id, "checked": len(checks),

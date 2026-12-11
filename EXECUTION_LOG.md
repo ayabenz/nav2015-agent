@@ -488,3 +488,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage9.5 cold/warm canonical archive cache reuse timing test added commit 1549a13; focused CI 48804104238 pending. Requires measured output before 9.5 acceptance; no full suite.
 
 - Stage9.5 focused suite CI 48804104238 SUCCESS 124 passed/24.14s. Corrected CI pytest capture to tee-sys (79115c1) so cold/warm latency and cache hit measurements are visible; follow-up CI 48804557244 pending. Stage9.5-9.15 not yet complete.
+
+- Stage9.5 CI 48804557244 123 passed/1 failed MCP stdio fileno under pytest tee-sys; measured cold 10.749ms warm 0.606ms, cache hit +1. Changed focused CI to pytest -s commit 8043307; retry 48804924601 pending. No full suite, fingerprint unchanged.

@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import zipfile
 from pathlib import Path
 
@@ -76,19 +77,40 @@ def main() -> None:
                "dynamic_calls": dynamic,
                "runtime_verified": False,
                "graph_source_verified": False}
-    # Graph identity must be checked by the same read-only consumer used by MCP.
-    # Pick an existing graph node, never fabricate an entry point.
-    seeds = sorted({row[0] for row in graph["objects"]})
-    if not seeds:
-        raise RuntimeError("no object nodes in generated graph")
-    result = graph_reachability_coverage(
-        [seeds[0]], str(db), source_zip_sha256=manifest["source_zip_sha256"],
-        graph_manifest_path=str(out / "depgraph_manifest.json"),
-        source_zip_path=str(source))
-    if result["status"] not in ("success", "partial") or not result["graph_source_verified"]:
-        raise RuntimeError(f"generated graph provenance invalid: {result}")
+    # Canonical process registry is the authoritative set of named entry objects.
+    registry_path = Path("reports/datascrip/business_process/PROCESS_REGISTRY.md")
+    if not registry_path.is_file():
+        raise RuntimeError("canonical process registry missing")
+    groups = {}
+    for line in registry_path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("| "):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) < 4 or cells[0] in ("Key", "---"):
+            continue
+        raw = cells[3]
+        found = []
+        for token in re.finditer(r"(?i)\b(Page|Table|CU)\s*(\d+(?:/\d+)*)", raw):
+            kind = "Codeunit" if token.group(1).lower() == "cu" else token.group(1).title()
+            found.extend(f"{kind} {number}" for number in token.group(2).split("/"))
+        if found:
+            groups[cells[0]] = sorted(set(found))
+    if len(groups) != len(canonical.get("artifacts", {})):
+        raise RuntimeError("canonical process registry does not cover all evidence families")
+    coverage = {}
+    for family, seeds in sorted(groups.items()):
+        result = graph_reachability_coverage(
+            seeds, str(db), source_zip_sha256=manifest["source_zip_sha256"],
+            graph_manifest_path=str(out / "depgraph_manifest.json"),
+            source_zip_path=str(source), max_nodes=5000)
+        if result["status"] not in ("success", "partial") or not result["graph_source_verified"]:
+            raise RuntimeError(f"canonical entry-point coverage invalid for {family}: {result}")
+        coverage[family] = result
     summary["graph_source_verified"] = True
-    summary["graph_probe"] = result
+    summary["canonical_entry_point_coverage"] = coverage
+    summary["registered_entry_point_count"] = sum(len(seeds) for seeds in groups.values())
+    summary["registered_entry_point_missing"] = 0
+    summary["coverage_scope"] = "canonical_registry_entry_objects_only_not_runtime_paths"
     (out / "coverage_summary.json").write_text(
         json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2, sort_keys=True))

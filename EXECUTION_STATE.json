@@ -156,7 +156,9 @@
         48684369846,
         48684404666,
         48685643486,
-        48685643514
+        48685643514,
+        48685719660,
+        48685719674
       ],
       "evidence": [
         "Stage 6.1 independent source, candidate semantic, artifact digest and retrieval-index identity implemented at 1c11962; focused CI pending at 27bab99.",
@@ -168,7 +170,8 @@
         "Read-only CALL graph snapshot traversal, cycles, missing entrypoint and bounds passed MCP 48682143694 and NAV 48682143917 at 6724651; graph source identity and dynamic calls remain unverified.",
         "Optional source+graph digest-bound manifest fail-closed tests passed NAV 48682351466 and MCP 48682351500 at edffd45; no actual production graph producer manifest yet.",
         "Depgraph opt-in manifest producer and reader roundtrip passed MCP 48684369846 at c9a3957; sole-company-ZIP guard passed NAV 48684404666 at 0beca16. Actual Datascrip graph binding and dynamic-call coverage remain unverified.",
-        "Actual source ZIP digest revalidation on graph read passed NAV 48685643486 and MCP 48685643514 at 7f6cc96; malformed ZIP producer guard pending CI."
+        "Actual source ZIP digest revalidation on graph read passed NAV 48685643486 and MCP 48685643514 at 7f6cc96; malformed ZIP producer guard pending CI.",
+        "Producer rejects non-ZIP source archive; focused MCP 48685719660 and NAV 48685719674 passed at 607157f."
       ]
     },
     {
@@ -224,16 +227,11 @@
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.2 typed receiver; 6.3 actual graph production and unresolved dynamic calls",
-    "last_verified_commit_sha": "7f6cc96bd30d57a6ee9d0fac6084efed5264da92",
-    "last_workflow_run_id": 48685643514,
-    "pending_commit_sha": "607157f2f9d5ae87d6401ffc62c05b32fb46af59",
-    "pending_workflow_run_ids": [
-      48685719660,
-      48685719674
-    ]
+    "active_subtask": "6.2 typed receiver; 6.3 real Datascrip graph production and unresolved dynamic calls",
+    "last_verified_commit_sha": "607157f2f9d5ae87d6401ffc62c05b32fb46af59",
+    "last_workflow_run_id": 48685719660
   },
-  "next_action": "Verify malformed ZIP guard focused CI; produce real Datascrip graph and source-bound manifest, compute unresolved dynamic call coverage; do not alter candidate fingerprint.",
+  "next_action": "Produce actual Datascrip graph and manifest from existing ZIP, validate dynamic calls from source and graph, and verify table receiver claims; avoid retracing candidate inventory.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

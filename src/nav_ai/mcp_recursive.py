@@ -140,9 +140,9 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
                 company, target, data_dir, analyze_conditions=analyze_conditions,
                 resolve_object_dispatch=resolve_object_dispatch)
             if resolve_object_dispatch:
-            checkpoint_ref = (data_dir / "recursive_checkpoints" / company,
-                              checkpoint_identity, target)
-        with sqlite3.connect(f"file:{graph_path.resolve()}?mode=ro", uri=True) as graph:
+                checkpoint_ref = (data_dir / "recursive_checkpoints" / company,
+                                  checkpoint_identity, target)
+            with sqlite3.connect(f"file:{graph_path.resolve()}?mode=ro", uri=True) as graph:
                 graph.row_factory = sqlite3.Row
                 if resolve_object_dispatch:
                     result = trace_recursive_persistent(
@@ -152,16 +152,13 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
                         graph_digest=graph_fp, max_depth=max_depth, max_nodes=max_nodes,
                         reuse_checkpoint=reuse_checkpoint, analyze_conditions=analyze_conditions)
                 else:
-                    # The existing non-dispatch tracer preserves the historical semantics.
                     from .analysis.source_discovery import trace_call_graph
                     result = trace_call_graph(graph, target, [str(root)],
-                        max_depth=max_depth, max_nodes=max_nodes, analyze_conditions=analyze_conditions)
+                        max_depth=max_depth, max_nodes=max_nodes,
+                        analyze_conditions=analyze_conditions)
                     result["recursive_checkpoint_reused"] = False
                     result["recursive_traversal_zero_work"] = False
     except TimeoutError:
-        # A hard deadline may interrupt graph expansion before its next atomic
-        # checkpoint save. Return only an already verified checkpoint; never
-        # fabricate traversed edges or claim a successful complete trace.
         saved = None
         if checkpoint_ref is not None:
             directory, identity, checkpoint_target = checkpoint_ref

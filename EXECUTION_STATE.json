@@ -278,11 +278,11 @@
   },
   "checkpoint": {
     "active_stage": 8,
-    "active_subtask": "8.2 timeout recovery implemented; NAV recursive CI pending, 8.1 profiling and 8.3/8.4 still open",
-    "last_verified_commit_sha": "66185e1c5d3cd925b03d0def53e3220e38cfe920",
-    "last_workflow_run_id": 48698204864
+    "active_subtask": "8.3/8.4 nontrivial real CALL graph resume/cold parity pending workflow 48707954976",
+    "last_verified_commit_sha": "b4df3fed1760290e3825a4d73aa6386b37ace305",
+    "last_workflow_run_id": 48707065728
   },
-  "next_action": "Wait for NAV recursive workflow 48698204833; diagnose any failures and rerun focused batch if needed. Then validate resume equals fresh on fixtures and profile real Datascrip target; preserve candidate fingerprint.",
+  "next_action": "Check workflow 48707954976 and NAV 48707955133. If graph failed inspect job logs and repair; if passed inspect trace_resume_coverage.json for >1 visited nodes and depth>=1, resume/cold parity. Do not claim Stage 8 complete from single-node trace.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

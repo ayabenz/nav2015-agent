@@ -339,8 +339,11 @@
         "repeat_seconds_lt": 1,
         "focused_tests_seconds_lt": 30
       },
-      "status": "parallel_ci_pending",
-      "runs": [],
+      "status": "final_safe_cache_pending",
+      "runs": [
+        48730655173,
+        48730191264
+      ],
       "commit": "f515587c66cce270b825a7150bb34d8b22f6ed48",
       "baseline_latest": {
         "cold": 15.03223,
@@ -352,16 +355,17 @@
         "cold": 4.635294,
         "resume": 2.609158,
         "repeat": 0.448857,
-        "focused": 46.06
+        "focused": 19
       },
       "profile_run": 48718115003,
       "pending_commits": [
-        "83c3385b2131525f1b6cc7f13a96d887e24679d9"
+        "1d5b6763c398dd454298433a68c018674d6d2167",
+        "4c3417671f338f3d77a42931957c8ab73d8bec81"
       ],
       "serial_focused_seconds": 46.06
     }
   },
-  "next_action": "Verify all 41 tests across parallel shards and measured wall time; check source descriptor immutability; close stage 8 only when accepted.",
+  "next_action": "Verify final safe-cache graph and parallel NAV runs; close stage 8.3 after budget/provenance and cache checks; proceed stage 9.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

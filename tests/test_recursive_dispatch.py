@@ -486,3 +486,31 @@ def test_real_datascrip_recursive_source_and_checkpoint(target, tmp_path):
     status = get_trace_status("datascrip", target, isolated)
     assert status["available"] is True
     assert status["visited_count"] == extended["visited_count"]
+
+
+def test_global_cycle_and_duplicate_edges_are_bounded(tmp_path):
+    from nav_ai.analysis.source_discovery import trace_call_graph
+    with sqlite3.connect(":memory:") as graph:
+        graph.row_factory = sqlite3.Row
+        graph.executescript("""
+        CREATE TABLE objects(node TEXT, type TEXT, id INTEGER, name TEXT);
+        CREATE TABLE procedures(node TEXT, object_node TEXT, name TEXT, line INTEGER, is_local INTEGER, origin TEXT);
+        CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT);
+        CREATE TABLE table_usage(src TEXT, table_node TEXT, table_name TEXT, usage TEXT, count INTEGER, new_vs_original INTEGER, src_object TEXT);
+        INSERT INTO objects VALUES ('Codeunit 80','Codeunit',80,'Cycle');
+        INSERT INTO procedures VALUES ('Codeunit 80.A','Codeunit 80','A',1,0,'CUSTOM'),
+          ('Codeunit 80.B','Codeunit 80','B',2,0,'CUSTOM');
+        INSERT INTO edges VALUES ('Codeunit 80.A','Codeunit 80.B','CALL'),
+          ('Codeunit 80.A','Codeunit 80.B','CALL'), ('Codeunit 80.B','Codeunit 80.A','CALL');
+        """)
+        result = trace_call_graph(graph, "Codeunit 80.A", [str(tmp_path)],
+            max_depth=10, max_nodes=2, checkpoint_identity="cycle")
+        checkpoint = result["traversal_checkpoint"]
+        assert checkpoint["depth_by_node"] == {"Codeunit 80.A": 0, "Codeunit 80.B": 1}
+        assert checkpoint["visited_count"] == 2
+        assert not checkpoint["frontier"]
+        assert not checkpoint["truncated"]
+        assert checkpoint["parent_by_node"] == {"Codeunit 80.B": "Codeunit 80.A"}
+        resumed = trace_call_graph(graph, "Codeunit 80.A", [str(tmp_path)],
+            max_depth=10, max_nodes=2, checkpoint_identity="cycle", checkpoint=checkpoint)
+        assert resumed["traversal_checkpoint"]["expanded_nodes"] == checkpoint["expanded_nodes"]

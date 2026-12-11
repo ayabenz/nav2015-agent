@@ -1,9 +1,12 @@
 {
-  "batch_id": "stage8-source-header-index-20261211-24",
-  "nav_scope": "recursive",
-  "purpose": "Validate source header index optimization and real trace parity/timing",
+  "batch_id": "stage8-granular-nav-selector-20261211-25",
+  "purpose": "Validate granular selector and source audit without recursive rerun",
   "candidate_retrace": false,
-  "graph_validation": true,
+  "graph_validation": false,
   "graph_reuse_run_id": 48708720572,
-  "trace_validation": true
+  "trace_validation": false,
+  "nav_scopes": [
+    "selector",
+    "source"
+  ]
 }

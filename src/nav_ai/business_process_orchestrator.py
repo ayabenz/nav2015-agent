@@ -479,6 +479,16 @@ def orchestrate_business_process(
         f'{direct_payload.get("source_file")}:{direct_payload.get("line_start")}-{direct_payload.get("line_end")}'
         and direct_payload.get("target") == direct_source["target"]
         and direct_payload.get("runtime_executed") is False)
+    direct_source_provenance = {
+        "status": ("reader_attested" if direct_reader_verified
+                   else "unverified" if direct_reader_retrieved
+                   else "unavailable"),
+        "reader_sha256_present": bool(
+            isinstance(direct_payload, dict)
+            and isinstance(direct_payload.get("source_sha256"), str)),
+        "independent_hash_verified": False,
+        "runtime_verified": False,
+    }
     evidence_sources = {
         "canonical_catalog": {
             "attempted": True,
@@ -681,6 +691,7 @@ def orchestrate_business_process(
             "evidence_completeness": evidence_completeness,
             "query": query, "steps": steps, "source_reads": source_reads,
             "direct_source": direct_source,
+            "direct_source_provenance": direct_source_provenance,
             "source_discovery": source_discovery, "graph_analysis": graph_analysis,
             "graph_fallback": graph_fallback,
             "evidence_consumption": {

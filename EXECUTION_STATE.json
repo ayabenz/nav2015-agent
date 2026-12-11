@@ -378,7 +378,7 @@
       ],
       "failed_run": 48733916994,
       "pending_commits": [
-        "3d16ff07bf07e86343a79025a5882be34f48f68a"
+        "41c960575880588f66b2d7c345d06ba937a05016"
       ],
       "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e",
       "verified_runs": [
@@ -408,13 +408,14 @@
       ],
       "procedure_root_run": 48734797839,
       "source_identity_commits": [
-        "ad1e3ae3768d4c82560eb2d8ea7c7485f49c65c9",
-        "47c630cf6de1191747aa9adc09ae41ac46ed6446",
-        "bc6e1aa52d7675c9f0e8bda61099cdf06c6dab46"
-      ]
+        "91afef10c8cc556c807e4f4035a910954020bfcf",
+        "ec4a2a0a247348186ff9a5405b732e390538933b",
+        "e06e5c3e7ee9e3ac34e47095f9d963ca9b28e0b4"
+      ],
+      "procedure_root_verified_run": 48734797839
     }
   },
-  "next_action": "Verify source identity batch; validate graph provenance independently, then claim coverage and conditional tracing.",
+  "next_action": "Verify source identity batch; verify graph provenance and claim-level gaps; enable bounded conditional trace only after identity gate.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

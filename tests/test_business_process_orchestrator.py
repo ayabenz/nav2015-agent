@@ -855,3 +855,27 @@ def test_direct_source_provenance_does_not_claim_independent_hash_verification(m
         "status": "reader_attested", "reader_sha256_present": True,
         "independent_hash_verified": False, "runtime_verified": False}
     assert result["evidence_completeness"] == "complete"
+
+
+
+def test_direct_reader_rejects_citation_from_different_nav_object(monkeypatch):
+    from nav_ai import agent_contract
+    original = agent_contract.call_tool
+
+    def mismatched_object(name, arguments):
+        if name == "get_object_source":
+            return {"status": "success", "tool_name": "get_object_source",
+                    "result": {"target": "Codeunit 80",
+                               "source": "1: OBJECT Codeunit 80",
+                               "source_file": "codeunit/Codeunit90.txt",
+                               "source_sha256": "a" * 64,
+                               "line_start": 1, "line_end": 1,
+                               "source_citation": "codeunit/Codeunit90.txt:1-1",
+                               "runtime_executed": False}}
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", mismatched_object)
+    result = orchestrate_business_process("Codeunit 80", ROOT)
+    assert result["evidence_source_status"]["source_objects"]["retrieved"] is True
+    assert result["evidence_source_status"]["source_objects"]["consumed"] is False
+    assert result["evidence_completeness"] == "partial"

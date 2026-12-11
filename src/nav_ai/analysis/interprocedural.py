@@ -145,6 +145,11 @@ def _record_types(parsed: dict[str, Any], block: str) -> dict[str, str]:
     return result
 
 
+@lru_cache(maxsize=16)
+def _cached_mask(source: str) -> str:
+    return _mask_non_code(source)
+
+
 def _unqualified_procedure_calls(source: str, procedure_name: str) -> list[dict[str, Any]]:
     """Find exact unqualified calls to a same-object C/AL procedure."""
     token = procedure_name.strip('"')
@@ -152,7 +157,7 @@ def _unqualified_procedure_calls(source: str, procedure_name: str) -> list[dict[
         rf'(?<![\w.@"])("?{re.escape(token)}"?) (?![\w@"])'.replace(" ", ""),
         re.I,
     )
-    masked = _mask_non_code(source)
+    masked = _cached_mask(source)
     results: list[dict[str, Any]] = []
     for match in pattern.finditer(masked):
         line_start = masked.rfind("\n", 0, match.start()) + 1

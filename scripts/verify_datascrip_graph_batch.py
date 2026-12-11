@@ -135,6 +135,24 @@ def main() -> None:
     summary["registered_entry_point_count"] = sum(len(seeds) for seeds in groups.values())
     summary["registered_entry_point_missing"] = 0
     summary["coverage_scope"] = "canonical_registry_entry_objects_only_not_runtime_paths"
+    evidence_root = canonical_path.parent
+    missing_artifacts = []
+    for family, entry in sorted(canonical.get("artifacts", {}).items()):
+        for label, artifact in (("evidence", entry),
+                                ("narrative", entry.get("narrative", {}))):
+            if not artifact:
+                continue
+            relative = artifact.get("path")
+            if not isinstance(relative, str) or not relative or not (evidence_root / relative).is_file():
+                missing_artifacts.append({"family": family, "kind": label, "path": relative})
+    summary["missing_canonical_artifacts"] = missing_artifacts
+    summary["canonical_artifact_coverage_complete"] = not missing_artifacts
+    summary["static_coverage_caveats"] = [
+        "Registry entry objects existing in graph does not prove action/trigger reachability.",
+        "Dynamic invocation census recognizes RUN/RUNMODAL syntax, not every indirect dispatch.",
+        "P2B graph reachability and business semantics require separate source-level proof.",
+        "No NAV runtime verification."
+    ]
     (out / "coverage_summary.json").write_text(
         json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2, sort_keys=True))

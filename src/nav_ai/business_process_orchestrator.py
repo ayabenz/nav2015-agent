@@ -384,7 +384,16 @@ def orchestrate_business_process(
                     step["trace_evidence"] = {"target": targets[0],
                                               "call_edges": edges[:24],
                                               "status": "consumed" if edges else "unresolved",
+                                              "evidence_class": "bounded_static_call_graph",
+                                              "procedure_gap_resolved": False,
+                                              "semantic_verified": False,
                                               "runtime_verified": False}
+                    if edges:
+                        step["evidence_coverage"]["trace_call_edges_correlated"] = len(edges)
+                        step["evidence_coverage"]["trace_evidence_class"] = "inferred_call_edges"
+                        # A call edge does not prove procedure semantics or close
+                        # a source-correlation gap without independent evidence.
+                        step["evidence_coverage"]["claim_semantics_verified"] = False
                     trace_plan["attempts"].append({"target": targets[0], "result": response,
                                                    "payload_validated": valid,
                                                    "artifact_id": step["artifact_id"],

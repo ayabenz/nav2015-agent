@@ -134,11 +134,17 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
                             reuse_checkpoint=True, max_chars=16000, timeout_seconds=60):
     checkpoint_ref = None
     started = time.monotonic()
+    phases = {}
+    phase_started = started
+    current_phase = "source_and_graph_identity"
     try:
         with _trace_timeout(timeout_seconds):
             root, graph_path, source_fp, graph_fp, candidate_fp, checkpoint_identity = _identity(
                 company, target, data_dir, analyze_conditions=analyze_conditions,
                 resolve_object_dispatch=resolve_object_dispatch)
+            phases[current_phase] = round(time.monotonic() - phase_started, 6)
+            phase_started = time.monotonic()
+            current_phase = "graph_expansion"
             if resolve_object_dispatch:
                 checkpoint_ref = (data_dir / "recursive_checkpoints" / company,
                                   checkpoint_identity, target)
@@ -159,6 +165,7 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
                     result["recursive_checkpoint_reused"] = False
                     result["recursive_traversal_zero_work"] = False
     except TimeoutError:
+        phases[current_phase] = round(time.monotonic() - phase_started, 6)
         saved = None
         if checkpoint_ref is not None:
             directory, identity, checkpoint_target = checkpoint_ref
@@ -170,6 +177,8 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
                                   is threading.main_thread() and hasattr(signal, "setitimer")
                                   else "python_trace"),
             "elapsed_seconds": round(time.monotonic() - started, 3),
+            "timed_out_phase": current_phase,
+            "phase_seconds": phases,
             "checkpoint_available": saved is not None,
             "recursive_checkpoint_identity": checkpoint_ref[1] if checkpoint_ref else None,
             "visited_count": saved["visited_count"] if saved else 0,
@@ -183,6 +192,8 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
             "graph_reachability_verified": False,
             "runtime_verified": False,
         }
+    phases[current_phase] = round(time.monotonic() - phase_started, 6)
+    phase_started = time.monotonic()
     result["start"] = target
     result["timeout_enforced"] = True
     result["timeout_mechanism"] = ("posix_signal" if threading.current_thread() is threading.main_thread() and hasattr(signal, "setitimer") else "python_trace")
@@ -205,7 +216,11 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
             }
         except (FileNotFoundError, ValueError, OSError, KeyError):
             result["entrypoint_source_unavailable"] = True
-    return _bounded_trace(result, include_source=include_source, max_chars=max_chars)
+    phases["source_preview_and_response"] = round(time.monotonic() - phase_started, 6)
+    bounded = _bounded_trace(result, include_source=include_source, max_chars=max_chars)
+    bounded["phase_seconds"] = phases
+    bounded["elapsed_seconds"] = round(time.monotonic() - started, 6)
+    return bounded
 
 
 def get_trace_status(company: str, target: str, data_dir: Path, *,

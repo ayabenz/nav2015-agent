@@ -270,16 +270,18 @@
     {
       "id": 9,
       "status": "in_progress",
-      "checked": 1,
+      "checked": 2,
       "total": 15,
       "commit_sha": null,
       "workflow_run_ids": [
-        48754156884
+        48754156884,
+        48754797891
       ],
       "evidence": [
         "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
         "Plan 96adcdbe: mandatory multi-source evidence orchestration, consumption proof and Claude production acceptance; implementation pending.",
-        "9.1 exact Indonesian query exercised via actual MCP JSON-RPC over real Datascrip graph/source: run 48754156884 SUCCESS 117 passed."
+        "9.1 exact Indonesian query exercised via actual MCP JSON-RPC over real Datascrip graph/source: run 48754156884 SUCCESS 117 passed.",
+        "9.2 canonical RBP selected automatically with exact artifact ID and trace_executed=false; CI 48754797891 SUCCESS 117 passed."
       ]
     },
     {
@@ -299,9 +301,9 @@
     "verified_stages": 7,
     "total_stages": 10,
     "percent": 70,
-    "verified_subtasks": 36,
+    "verified_subtasks": 37,
     "total_subtasks": 57,
-    "subtask_percent": 63
+    "subtask_percent": 65
   },
   "checkpoint": {
     "active_stage": 9,
@@ -367,7 +369,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "stage9_canonical_selection_ci_pending",
+      "status": "stage9_2_verified_stage9_3_active",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -503,10 +505,11 @@
       "exact_query_ci_run": 48754156884,
       "exact_query_ci_result": "117 passed in 21.07s",
       "canonical_selection_test_commit": "821a27f8b7655198dd4ef3d3b91212557df1a160",
-      "canonical_selection_ci_run": 48754797891
+      "canonical_selection_ci_run": 48754797891,
+      "canonical_selection_ci_result": "117 passed in 21.36s"
     }
   },
-  "next_action": "Inspect CI 48754797891: exact canonical sales_order selection and no tracing; if passing close Stage9.2 and continue 9.3 source branch proof.",
+  "next_action": "Stage 9.3: validate Codeunit 80/5763 and direct/warehouse posting branch citations against real source; then 9.4-9.15.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

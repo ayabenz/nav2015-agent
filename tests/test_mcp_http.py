@@ -425,3 +425,31 @@ def test_real_datascrip_direct_and_warehouse_posting_source_line_evidence():
         assert "SalesPost.RUN" in source_line("Codeunit5763", 390)
         assert "WhseShptLine.GET" in source_line("Codeunit7307", 549)
         assert "INSERT" in source_line("Codeunit80", 656)
+
+
+def test_real_datascrip_mcp_warehouse_ambiguity_and_bounded_source_reads(monkeypatch):
+    """Real HTTP MCP query must preserve both canonical posting paths and budgets."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(root)
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "warehouse-ci-token")
+    with TestClient(create_http_app()) as client:
+        response = client.post("/", headers={
+            "Authorization": "Bearer warehouse-ci-token",
+            "Content-Type": "application/json", "Accept": "application/json"}, json={
+                "jsonrpc": "2.0", "id": 38, "method": "tools/call",
+                "params": {"name": "orchestrate_business_process", "arguments": {
+                    "query": "posting order WMS", "company": "datascrip",
+                    "max_steps": 3, "max_source_reads": 1, "inspect_source": True}}})
+    assert response.status_code == 200, response.text
+    tool = response.json()["result"]
+    assert not tool.get("isError"), tool
+    result = tool.get("structuredContent") or json.loads(tool["content"][0]["text"])
+    assert result["status"] == "success", result
+    assert result["ambiguous"] is True, result
+    assert result["related_paths"] == ["sales_order", "warehouse"], result
+    assert len(result["steps"]) <= 3, result
+    assert result["source_reads"] <= 1, result
+    assert result["trace_executed"] is False, result
+    assert result["runtime_verified"] is False, result

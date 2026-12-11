@@ -221,3 +221,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - 6b368fa MCP run 48681033110 FAILED: source-subspan regression fixture encoded literal \\n, not real newline. Fixed fixture at 44a9cd5; focused MCP rerun pending.
 - NAV run 48681033129 FAILED in pre-existing `tests/test_bpr_reconstruction_workflow.py::RealDatascripStageZeroTests::test_purchase_to_pay_stage2_regression_evidence_consistency`: expects legacy root plan checklist syntax `- [x] ~~2.1 `, while active root plan is Unified Knowledge Retrieval stages. This is independent of source claim matching. Do not alter candidate fingerprint or legacy business evidence to satisfy obsolete formatting.
 - Stage 6.2 and 6.3 remain open; only claim exact-line regression is in scope for immediate rerun.
+
+## 2026-12-11 — Stage 6.3 dependency graph coverage implementation
+- Exact-line citation fixture corrected at 44a9cd5; MCP 48681987473 and NAV 48681987413 SUCCESS.
+- Added bounded read-only CALL graph reachability from existing depgraph SQLite snapshot (579b463), with cycle-safe traversal, missing seed rejection and explicit graph_source_verified=false; tests with synthetic graph (6724651).
+- Stage 6.3 not complete: snapshot-to-canonical-source identity and dynamic call coverage remain unverified. Focused CI for 6724651 pending; candidate fingerprint untouched.

@@ -448,3 +448,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Promotion contract CI 48750975999 failed solely on literal escaped newline assertion (114 passed, 1 failed); corrected test in 542a1f8, triggered rerun batch 2e8b26f. Await retry; actual graph promotion and Railway deploy remain unverified.
 
 - Promotion contract rerun 48751197883 SUCCESS 115 passed/11.67s. Batch-triggered verified graph promotion implemented 49fbf80/47c9edd, contract updated 99c5838, dispatched f13d1cd using successful graph validation run 48743806339; promotion run 48751570669 in progress. Deployment unverified.
+
+- Graph promotion run 48751685879 SUCCESS, promoted commit d07ad20dddd58360fe709b566a6cf0eb8b7de2a3; Git tree contains graph manifest source ZIP sha256 d448bdc... and graph sha256 ec213357... . Railway deployment 196f4e8e-d004-4898-9371-665922272fad SUCCESS on exact commit d07ad20; build logs show 'Docker graph provenance: verified' and symbol index rebuilt. Production container verified at Docker build level; authenticated MCP tool-call consumption not yet verified.

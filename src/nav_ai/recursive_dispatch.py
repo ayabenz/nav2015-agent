@@ -191,6 +191,7 @@ class LazyDispatchIndex:
         self.procedures = {row[0] for row in graph.execute("SELECT node FROM procedures")}
         self.objects = {row[0] for row in graph.execute("SELECT node FROM objects")}
         self.sources = {}
+        self.onrun_entries = {}
         self.expanded = {}
         self.evidence = []
         self.unresolved = []
@@ -256,6 +257,8 @@ class LazyDispatchIndex:
         return results
 
     def onrun(self, owner):
+        if owner in self.onrun_entries:
+            return self.onrun_entries[owner]
         source = self.source(owner)
         entries = discover_entrypoint_bodies(source_items=[
             (source["source_file"], source["source_file"], source["object_text"])
@@ -263,6 +266,7 @@ class LazyDispatchIndex:
         runs = [e for e in entries if e["trigger"].casefold() == "onrun"]
         if len(runs) != 1:
             raise ValueError("OnRun missing or ambiguous")
+        self.onrun_entries[owner] = runs[0]
         return runs[0]
 
     def neighbors(self, node):

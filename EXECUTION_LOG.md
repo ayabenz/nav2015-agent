@@ -430,3 +430,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Located .github/workflows/datascrip-global-analysis.yml. e1d7631 validates restored graph manifest if present, explicitly permits legacy unbound cache. Dockerfile copies repository data/ and rebuilds only symbol index; cache restore alone cannot supply production graph manifest. Actual publication/restore tests and verified artifact persistence remain pending. No retroactive provenance generated.
 
 - Graph validation batch 30cef0b: source-bound real Datascrip graph + canonical source citation checks, reuse existing verified artifact 48730191264, trace_validation disabled. CI run not yet observed; result pending. Publication/restore workflow inline gates not yet directly tested; Docker artifact persistence still open.
+
+- Graph run 48743806339 still in_progress at last poll. c86220d adds source/graph manifest tamper and missing/nonzip regression tests; 3fa4816 wires them into focused MCP reader workflow; df86572 dispatches reader batch. Neither test result is confirmed yet. Production Docker artifact delivery unresolved.

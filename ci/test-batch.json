@@ -1,8 +1,8 @@
 {
-  "batch_id": "stage6-source-citations-final-20261211-14",
-  "nav_scope": "analysis",
-  "purpose": "Verify all 170 source spans across eight canonical families and corrected no-citations regression",
+  "batch_id": "stage7-mcp-coverage-api-20261211-15",
+  "nav_scope": "mcp",
+  "purpose": "Stage 7 MCP coverage API discovery, stdio and authenticated HTTP parity",
   "candidate_retrace": false,
-  "graph_validation": true,
+  "graph_validation": false,
   "graph_reuse_run_id": 48696407532
 }

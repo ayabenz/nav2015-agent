@@ -1,0 +1,9 @@
+{
+  "batch_id": "isolated-nav-20261211",
+  "nav_scopes": [
+    "selector",
+    "recursive",
+    "analysis"
+  ],
+  "candidate_retrace": false
+}

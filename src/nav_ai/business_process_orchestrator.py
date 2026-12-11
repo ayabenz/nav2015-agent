@@ -697,8 +697,23 @@ def orchestrate_business_process(
         "complete" if evidence_requirements["mandatory_satisfied"]
         else "partial" if response_status == "success"
         else "unresolved")
+    # Transport success means a tool returned usable material, not that an
+    # answer may assert a complete process or impact analysis.
+    answer_ready = bool(
+        response_status == "success"
+        and evidence_requirements["mandatory_satisfied"])
+    answer_gate = {
+        "ready": answer_ready,
+        "status": ("ready" if answer_ready else
+                   "mandatory_evidence_unmet" if response_status == "success"
+                   else "no_usable_evidence"),
+        "intent": intent,
+        "mandatory_unmet": evidence_requirements["mandatory_unmet"],
+        "runtime_verified": False,
+    }
     return {"status": response_status,
             "evidence_completeness": evidence_completeness,
+            "answer_ready": answer_ready, "answer_gate": answer_gate,
             "query": query, "steps": steps, "source_reads": source_reads,
             "direct_source": direct_source,
             "direct_source_provenance": direct_source_provenance,

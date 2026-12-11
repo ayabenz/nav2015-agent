@@ -518,3 +518,41 @@ def test_real_datascrip_dynamic_dispatch_and_partial_claims_are_not_runtime_proo
     assert all(claim["verification_scope"] == "excerpt_token_only"
                for step in result["steps"] for claim in step["claims"])
     assert result["trace_executed"] is False
+
+
+def test_real_datascrip_mcp_natural_language_citations_are_bounded_and_source_backed(monkeypatch):
+    """End-to-end MCP response must cite canonical report, real source, and graph provenance."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(root)
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "canonical-e2e-ci-token")
+    with TestClient(create_http_app()) as client:
+        response = client.post("/", headers={
+            "Authorization": "Bearer canonical-e2e-ci-token",
+            "Content-Type": "application/json", "Accept": "application/json"}, json={
+                "jsonrpc": "2.0", "id": 42, "method": "tools/call",
+                "params": {"name": "orchestrate_business_process", "arguments": {
+                    "query": "jelaskan alur posting order di datascrip",
+                    "company": "datascrip", "max_steps": 8,
+                    "max_source_reads": 2, "inspect_source": True}}})
+    assert response.status_code == 200, response.text
+    tool = response.json()["result"]
+    assert not tool.get("isError"), tool
+    result = tool.get("structuredContent") or json.loads(tool["content"][0]["text"])
+    assert result["status"] == "success", result
+    assert result["steps"] and len(result["steps"]) <= 8, result
+    assert result["source_reads"] <= 2, result
+    evidence = result["evidence_consumption"]
+    assert evidence["canonical_catalog"]["artifact_ids"] == ["datascrip:bpr:sales_order"], result
+    assert evidence["rbp"]["sections"], result
+    assert evidence["dependency_graph"]["provenance"]["graph_source_verified"] is True, result
+    assert evidence["source_objects"]["citations"], result
+    assert all(step["artifact_id"] == "datascrip:bpr:sales_order"
+               and step["artifact_sha256"] and step["report_line_start"] > 0
+               and step["report_line_end"] >= step["report_line_start"]
+               for step in result["steps"]), result
+    assert all(citation["path"] and citation["start"] > 0
+               for citation in evidence["source_objects"]["citations"]), result
+    assert result["runtime_verified"] is False
+    assert result["multi_source_complete"] is False

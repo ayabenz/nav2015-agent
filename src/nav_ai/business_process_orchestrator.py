@@ -602,8 +602,19 @@ def orchestrate_business_process(
                                     for s in steps for c in s["claims"]),
             "semantically_verified": 0,
         }
-        for kind in ("branch", "validation", "exception", "transaction", "mutation", "ledger")
+        for kind in ("entrypoint", "branch", "validation", "exception",
+                     "transaction", "mutation", "ledger")
     }
+    for kind, coverage in claim_coverage.items():
+        coverage["status"] = ("token_correlated_not_semantically_verified"
+                              if coverage["token_correlated"]
+                              else "reported_without_source_correlation"
+                              if coverage["reported"] else "not_observed")
+        coverage["gap"] = ("semantic_verification_missing"
+                           if coverage["token_correlated"]
+                           else "source_correlation_missing"
+                           if coverage["reported"] else "claim_not_observed")
+        coverage["runtime_verified"] = False
     # Citation register preserves the distinction between source-backed tokens and
     # unverified business semantics. Never manufacture branch or ledger proof.
     claim_citations = []

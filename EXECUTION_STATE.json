@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "fallback_fixture_revalidation_pending",
+      "status": "procedure_root_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -378,7 +378,7 @@
       ],
       "failed_run": 48733916994,
       "pending_commits": [
-        "30721d2b6d21c56608a00198e30011f99036954c"
+        "35da83655001d700cf30a51b8a6053e908555c68"
       ],
       "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e",
       "verified_runs": [
@@ -399,10 +399,16 @@
         "65c71e6841b8eec41a8846359a66277acb4c7d13",
         "fa12e0f9ae57ff383d2723f23d233328bed4daaa"
       ],
-      "fixture_fix": "9f4f9496b5c36589da900e596f6b7eef89366f2b"
+      "fixture_fix": "9f4f9496b5c36589da900e596f6b7eef89366f2b",
+      "fallback_verified_run": 48734540441,
+      "procedure_root_commits": [
+        "08e28f7ffb7241ea2d27969a19f8eb2782a570cc",
+        "e8810911ca738cec47899c115ccf0738e76e4f23",
+        "01a9851d1f3969542c0b5baac6e426684652dfd0"
+      ]
     }
   },
-  "next_action": "Verify fallback batch, add real graph fixture and procedure-root resolution, align actual source identity before conditional trace.",
+  "next_action": "Verify procedure root batch; align actual source archive and graph identity; refine claim coverage before tracing.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

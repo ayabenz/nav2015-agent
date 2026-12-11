@@ -1,4 +1,5 @@
 {
   "graph_validation_run_id": 48743806339,
-  "reason": "promote successful source-bound graph validated against current canonical source"
+  "reason": "retry successful verified graph artifact promotion after concurrent branch push race",
+  "retry": 2
 }

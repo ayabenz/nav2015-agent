@@ -442,6 +442,14 @@ def main():
         changed_objs, added, changed = co, ca | pa, cc | pc
     else:
         changed_objs, added, changed = parse_diff(diff_path)
+    if args.source_zip:
+        source = Path(args.source_zip).resolve()
+        company = Path(company_dir).resolve()
+        # A digest must identify the *actual* company input, not an arbitrary ZIP.
+        if (not company.is_dir() or source not in set(company.rglob("*.zip"))
+                or len(list(company.rglob("*.zip"))) != 1
+                or any(company.rglob("*.txt"))):
+            ap.error("--source-zip requires the sole company ZIP input with no additional TXT sources")
     res = analyze(n.load_original(original_dir), n.load_company(company_dir), changed_objs, added, changed)
     Path(excel_path).parent.mkdir(parents=True, exist_ok=True)
     write_db(db_path, res); write_excel(excel_path, res)

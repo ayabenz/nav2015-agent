@@ -102,7 +102,15 @@ def build_source_catalog(
 
     def scan(source_labels: set[str] | None, only_keys: set[tuple[str, int]] | None) -> None:
         for root in source_roots:
-            for display_path, source_label, text in _iter_source_texts(root, source_labels):
+            effective_labels = source_labels
+            if source_labels is None and only_keys is not None and Path(root).is_dir():
+                from ..source_audit import _export_header_index, _tree_stamp
+                index = _export_header_index(str(Path(root).resolve()), _tree_stamp(Path(root)))
+                effective_labels = {
+                    member if member is not None else Path(path).name
+                    for key in only_keys for path, member in index.get(key, ())
+                }
+            for display_path, source_label, text in _iter_source_texts(root, effective_labels):
                 identity_key = (display_path.casefold(), source_label.casefold())
                 if identity_key in seen:
                     continue

@@ -1,9 +1,7 @@
 {
-  "batch_id": "performance-source-32",
+  "batch_id": "performance-focused-symlink-33",
   "nav_scopes": [
-    "recursive",
-    "source",
-    "analysis"
+    "recursive"
   ],
   "candidate_retrace": false
 }

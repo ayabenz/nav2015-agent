@@ -227,3 +227,25 @@ def test_recursive_timeout_without_checkpoint_does_not_invent_evidence(tmp_path,
     assert response["continuation"] is None
     assert response["visited_count"] == 0
     assert response["timed_out_phase"] == "graph_expansion"
+
+
+def test_preview_timeout_is_not_swallowed(tmp_path, monkeypatch):
+    import sqlite3
+    from nav_ai import mcp_recursive
+    graph = tmp_path / "graph.db"
+    sqlite3.connect(graph).close()
+    monkeypatch.setattr(mcp_recursive, "_identity",
+        lambda *a, **kw: (tmp_path, graph, "source", "graph", "candidate", "identity"))
+    monkeypatch.setattr(mcp_recursive, "trace_recursive_persistent",
+        lambda *a, **kw: {})
+    monkeypatch.setattr(mcp_recursive, "_resolve_object",
+        lambda *a: (_ for _ in ()).throw(TimeoutError("preview deadline")))
+    monkeypatch.setattr(mcp_recursive, "load_recursive_checkpoint",
+        lambda *a: {"visited_count": 99, "depth_by_node": {"root": 0}})
+    result = mcp_recursive.trace_process_recursive(
+        "demo", "Codeunit 80", tmp_path, include_source=True, max_nodes=1)
+    assert result["status"] == "partial_timeout"
+    assert result["timed_out_phase"] == "source_preview_and_response"
+    assert result["partial_reason"] == "time_budget"
+    assert result["visited_count"] == 0
+    assert not result["checkpoint_available"]

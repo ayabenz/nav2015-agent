@@ -379,8 +379,10 @@ def test_real_datascrip_mcp_orchestration_consumes_promoted_graph_and_canonical_
     result = tool.get("structuredContent") or json.loads(tool["content"][0]["text"])
     assert result["status"] == "success", result
     consumed = result["evidence_consumption"]
-    assert consumed["canonical_catalog"]["artifact_ids"], result
+    assert consumed["canonical_catalog"]["artifact_ids"] == ["datascrip:bpr:sales_order"], result
     assert consumed["rbp"]["sections"], result
+    assert {section["artifact_id"] for section in consumed["rbp"]["sections"]} == {"datascrip:bpr:sales_order"}, result
+    assert result["trace_executed"] is False, result
     assert consumed["dependency_graph"]["provenance"]["status"] == "verified", result
     assert consumed["dependency_graph"]["provenance"]["graph_source_verified"] is True, result
     assert consumed["source_objects"]["citations"], result

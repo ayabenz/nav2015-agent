@@ -1,9 +1,9 @@
 {
-  "batch_id": "performance-interproc-graph-35",
+  "batch_id": "performance-parsed-cache-graph-36",
   "purpose": "Validate global root and resumed budgets",
   "candidate_retrace": false,
   "graph_validation": true,
-  "graph_reuse_run_id": 48718468818,
+  "graph_reuse_run_id": 48718844870,
   "trace_validation": true,
   "nav_scopes": [
     "recursive",

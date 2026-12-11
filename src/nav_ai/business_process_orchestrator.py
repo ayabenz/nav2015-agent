@@ -142,7 +142,10 @@ def orchestrate_business_process(
                             "target": pointer["object"], "source_line_verified": True,
                             "source_excerpt": citation["source_excerpt"],
                             "source_statement_verified": False,
-                            "operation_tokens": citation["operation_tokens"]})
+                            "operation_tokens": citation["operation_tokens"],
+                            "source_path": citation["path"], "start": citation["start"],
+                            "end": citation["end"],
+                            "source_excerpt_truncated": citation["source_excerpt_truncated"]})
                         continue
                     target = pointer["object"]
                     if target in inspected or source_reads >= max_source_reads:
@@ -262,16 +265,22 @@ def orchestrate_business_process(
             "mutation": _MUTATION,
             "ledger": _LEDGER,
         }
+        from .evidence_provenance import _cal_executable_code
         claims = []
         for observation in step["static_observations"]:
             for kind, pattern in claim_patterns.items():
                 if not pattern.search(observation):
                     continue
-                supporting = [p["target"] for p in step["source_inspection"]
+                supporting = [{"object": p["target"], "path": p["source_path"],
+                               "start": p["start"], "end": p["end"]}
+                              for p in step["source_inspection"]
                               if p.get("source_line_verified") and
-                              pattern.search(p.get("source_excerpt", ""))]
+                              not p.get("source_excerpt_truncated", True) and
+                              pattern.search(_cal_executable_code(p.get("source_excerpt", "")))]
                 claims.append({"kind": kind, "report_observation": observation,
-                               "source_token_matches": sorted(set(supporting)),
+                               "source_token_matches": sorted({p["object"] for p in supporting}),
+                               "source_token_spans": supporting,
+                               "verification_scope": "excerpt_token_only",
                                "status": "token_correlated" if supporting else "unresolved",
                                "semantic_verified": False})
         step["claims"] = claims

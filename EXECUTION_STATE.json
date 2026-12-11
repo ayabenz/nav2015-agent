@@ -238,10 +238,10 @@
     },
     {
       "id": 8,
-      "status": "in_progress",
-      "checked": 3,
+      "status": "completed",
+      "checked": 4,
       "total": 4,
-      "commit_sha": "3ac36fe6ddc2f51f31ffb45569d8f6d953f6bce3",
+      "commit_sha": "e13baf87cf0f922bc9f106a9a0f8f632a5e6f43e",
       "workflow_run_ids": [
         48707065728,
         48707065721,
@@ -256,17 +256,20 @@
         48708720646,
         48710032248,
         48710032264,
-        48710032213
+        48710032213,
+        48730878803,
+        48730885288
       ],
       "evidence": [
         "Real CALL-connected Datascrip graph target Codeunit 80.PostItemJnlLine: 13 direct CALL edges, 46 visited nodes, depth 1, resume_equals_cold true, repeat_zero_work true. Graph workflow 48708272494 SUCCESS. Initial 1-node smoke insufficient; subsequent syntax errors corrected. Timings resumed 29.89s vs cold 37.14s; repeated 3.57s. Timeout returns verified checkpoint or no-evidence partial response; NAV focused CI latest 48708272477 pending.",
         "Stage 8.1 graph index plan verified from job 149726357543: SEARCH edges USING INDEX ix_e_src (src=?); 13 CALL edges, 46 visited, resume_equals_cold=true. Cold 53.228s (graph 53.193s), resumed 42.975s (graph 42.937s), source identity ~0.026s, response ~6 microseconds. Graph 48708720572, NAV 48708720649, MCP 48708720646 all SUCCESS. Runtime not verified.",
-        "Source header index optimization real graph 48710032248 SUCCESS: cold 11.725105s, resume 4.951249s, repeat 3.696731s; 46 nodes, 48 traced CALL edges, resume_equals_cold and repeat_zero_work true. CI selector 48710778564 11 passed in 0.03s; no downstream analysis. PR/manual live events not exercised."
+        "Source header index optimization real graph 48710032248 SUCCESS: cold 11.725105s, resume 4.951249s, repeat 3.696731s; 46 nodes, 48 traced CALL edges, resume_equals_cold and repeat_zero_work true. CI selector 48710778564 11 passed in 0.03s; no downstream analysis. PR/manual live events not exercised.",
+        "Final safe cache: 41 passed, 26s parallel; graph cold 4.797209/resume 2.832724/repeat .441561; parity and zero work true; downstream skipped. Cooperative timeout cannot interrupt blocking native calls."
       ]
     },
     {
       "id": 9,
-      "status": "pending",
+      "status": "in_progress",
       "checked": 0,
       "total": 15,
       "commit_sha": null,
@@ -290,18 +293,18 @@
     }
   ],
   "progress": {
-    "verified_stages": 6,
+    "verified_stages": 7,
     "total_stages": 10,
-    "percent": 60,
-    "verified_subtasks": 34,
+    "percent": 70,
+    "verified_subtasks": 35,
     "total_subtasks": 57,
-    "subtask_percent": 60
+    "subtask_percent": 61
   },
   "checkpoint": {
-    "active_stage": 8,
-    "active_subtask": "8.3 global traversal budgets and provenance",
-    "last_verified_commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
-    "last_workflow_run_id": 48711922014,
+    "active_stage": 9,
+    "active_subtask": "9.1 and 9.7 audit actual high-level tool and query path",
+    "last_verified_commit_sha": "e13baf87cf0f922bc9f106a9a0f8f632a5e6f43e",
+    "last_workflow_run_id": 48730885288,
     "ci_optimization": {
       "commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
       "workflow_run_ids": [
@@ -313,11 +316,8 @@
       "previous_batch_verified": "14 passed; heavy tests and downstream skipped",
       "expected": "selector only; manual and PR event validation outstanding"
     },
-    "pending_commit_sha": "b98c5c9848b0d5c237f2fa1109dce41d9357692d",
-    "pending_workflow_run_ids": [
-      48712257983,
-      48712270001
-    ],
+    "pending_commit_sha": null,
+    "pending_workflow_run_ids": [],
     "ci_trigger_isolation": {
       "status": "trigger_isolation_verified",
       "nav_run": 48711434880,
@@ -332,7 +332,7 @@
         "ec50952a73b9dfec580e5d443fdade810ab089ab",
         "4e9f6ae91be6b6269e1df8815468cbc8fa34a629"
       ],
-      "status": "pending_focused_mcp_test"
+      "status": "verified_focused"
     },
     "performance": {
       "targets": {
@@ -341,10 +341,10 @@
         "repeat_seconds_lt": 1,
         "focused_tests_seconds_lt": 30
       },
-      "status": "final_safe_cache_pending",
+      "status": "verified",
       "runs": [
-        48730655173,
-        48730191264
+        48730878803,
+        48730885288
       ],
       "commit": "f515587c66cce270b825a7150bb34d8b22f6ed48",
       "baseline_latest": {
@@ -354,16 +354,13 @@
         "focused": 137.33
       },
       "latest": {
-        "cold": 4.635294,
-        "resume": 2.609158,
-        "repeat": 0.448857,
-        "focused": 19
+        "cold": 4.797209,
+        "resume": 2.832724,
+        "repeat": 0.441561,
+        "focused": 26
       },
       "profile_run": 48718115003,
-      "pending_commits": [
-        "1d5b6763c398dd454298433a68c018674d6d2167",
-        "4c3417671f338f3d77a42931957c8ab73d8bec81"
-      ],
+      "pending_commits": [],
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
@@ -375,7 +372,7 @@
       "policy": "current canonical RBP only; source-backed claims; no unnecessary tracing"
     }
   },
-  "next_action": "Verify final safe-cache graph and parallel NAV runs; close stage 8.3 after budget/provenance and cache checks; proceed stage 9.",
+  "next_action": "Audit high-level MCP tool and existing orchestration; implement mandatory multi-source evidence policy and instrumented regression tests.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

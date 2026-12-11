@@ -653,7 +653,10 @@ def orchestrate_business_process(
                 fused.setdefault(key, []).append(item)
             if not claim["source_token_spans"]:
                 evidence_fusion["unresolved"].append({
+                    "canonical_process": step["process"],
                     "artifact_id": step["artifact_id"], "kind": claim["kind"],
+                    "object_references": step["object_references"],
+                    "procedure_references": step["procedure_references"],
                     "reason": "no_verified_source_token_span"})
     for key, items in fused.items():
         unique = list({(x["artifact_id"], x["report_line_start"], x["observation"]): x
@@ -664,7 +667,9 @@ def orchestrate_business_process(
             "start": key[3], "end": key[4],
             "provenance": unique[:8],
             "provenance_truncated": len(unique) > 8,
+            "evidence_class": "source_token_correlated_report",
             "semantic_verified": False,
+            "runtime_verified": False,
         })
         if len({x["observation"] for x in unique}) > 1:
             evidence_fusion["conflicts"].append({

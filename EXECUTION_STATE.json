@@ -152,7 +152,9 @@
         48682143694,
         48682143917,
         48682351466,
-        48682351500
+        48682351500,
+        48684369846,
+        48684404666
       ],
       "evidence": [
         "Stage 6.1 independent source, candidate semantic, artifact digest and retrieval-index identity implemented at 1c11962; focused CI pending at 27bab99.",
@@ -162,7 +164,8 @@
         "C/AL excerpt newline and operation token regex corrections verified at dd311c5: MCP 48679599416 SUCCESS, NAV 48679599452 SUCCESS; no claim semantics asserted.",
         "Stage 6.2 static claim source operation check passed MCP 48680124233 and NAV 48680124178 at 1d92624; target table, graph reachability and runtime still unverified.",
         "Read-only CALL graph snapshot traversal, cycles, missing entrypoint and bounds passed MCP 48682143694 and NAV 48682143917 at 6724651; graph source identity and dynamic calls remain unverified.",
-        "Optional source+graph digest-bound manifest fail-closed tests passed NAV 48682351466 and MCP 48682351500 at edffd45; no actual production graph producer manifest yet."
+        "Optional source+graph digest-bound manifest fail-closed tests passed NAV 48682351466 and MCP 48682351500 at edffd45; no actual production graph producer manifest yet.",
+        "Depgraph opt-in manifest producer and reader roundtrip passed MCP 48684369846 at c9a3957; sole-company-ZIP guard passed NAV 48684404666 at 0beca16. Actual Datascrip graph binding and dynamic-call coverage remain unverified."
       ]
     },
     {
@@ -218,11 +221,11 @@
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.2 typed source receiver semantics; 6.3 actual graph manifest producer and unresolved dynamic calls",
-    "last_verified_commit_sha": "edffd45e3224c76caad6d4d6536e5edbdc6315c6",
-    "last_workflow_run_id": 48682351500
+    "active_subtask": "6.2 typed receiver proof; 6.3 production graph generation and unresolved dynamic calls",
+    "last_verified_commit_sha": "0beca167f31cbef44bc16413115ca370d1bfd962",
+    "last_workflow_run_id": 48684404666
   },
-  "next_action": "Implement graph producer manifest bound to actual Datascrip source archive, then verify unresolved dynamic-call accounting. Preserve fingerprint and do not rerun candidate tracing.",
+  "next_action": "Produce and verify real Datascrip depgraph with sole ZIP manifest; measure unresolved dynamic calls from actual graph/source, not report mentions. No candidate retrace.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

@@ -141,6 +141,10 @@ def evidence_coverage(artifact_id: str,
         body = section["body"]
         dynamic_mentions += len(re.findall(r"(?i)\b(?:RUN|RUNMODAL|CODEUNIT\.RUN)\s*\(", body))
         unresolved += len(re.findall(r"(?i)\b(?:unresolved|unverified|not proven|unknown)\b", body))
+    from .reconstruction_registry import list_reconstructions
+    registry = list_reconstructions(results_dir)
+    missing = [item["artifact_id"] for item in registry["artifacts"]
+               if item["status"] != "success"]
     return {"status": "success", "artifact_id": artifact_id,
             "artifact_sha256": provenance["artifact_sha256"],
             "retrieval_index_fingerprint": provenance["retrieval_index_fingerprint"],
@@ -152,8 +156,9 @@ def evidence_coverage(artifact_id: str,
             "reachable_procedures": None,
             "unresolved_dynamic_calls": None,
             "entry_point_coverage_ratio": None,
-            "missing_artifacts": None,
-            "coverage_class": "report_reference_counts_only",
+            "missing_artifacts": missing,
+            "missing_artifact_count": len(missing),
+            "coverage_class": "report_reference_counts_and_registry_presence_only",
             "runtime_verified": False}
 
 

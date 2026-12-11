@@ -9,6 +9,14 @@ on:
         description: Run full regression instead of focused tests
         type: boolean
         default: false
+      advance_analysis:
+        description: Explicitly advance NAV analysis after tests
+        type: boolean
+        default: false
+      nav_scopes:
+        description: Comma-separated test scopes (empty uses latest batch)
+        type: string
+        default: ''
   schedule:
     - cron: '0 2 * * 0'
   push:
@@ -79,6 +87,8 @@ jobs:
           BEFORE_SHA: ${{ github.event.before }}
           EVENT_NAME: ${{ github.event_name }}
           FULL_REQUESTED: ${{ inputs.full_suite || false }}
+          MANUAL_SCOPES: ${{ inputs.nav_scopes || '' }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -92,62 +102,23 @@ jobs:
             exit 0
           fi
           if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
-            echo "Manual run without full_suite: discovery-focused smoke tests"
-            echo "mode=discovery" >> "$GITHUB_OUTPUT"
+            if [[ -n "$MANUAL_SCOPES" ]]; then
+              python scripts/select_nav_test_batch.py --scopes "$MANUAL_SCOPES" >> "$GITHUB_OUTPUT"
+            else
+              python scripts/select_nav_test_batch.py >> "$GITHUB_OUTPUT"
+            fi
             exit 0
           fi
-          if [[ "$EVENT_NAME" != push || ! "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ || "$BEFORE_SHA" =~ ^0+$ ]]; then
+          if [[ "$EVENT_NAME" == pull_request ]]; then
+            BEFORE_SHA="$PR_BASE"
+          fi
+          if [[ ! "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ || "$BEFORE_SHA" =~ ^0+$ ]]; then
             exit 0
           fi
           if ! git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
             git -c protocol.version=2 fetch --no-tags --depth=1 origin "$BEFORE_SHA" || exit 0
           fi
-          mapfile -d '' changed < <(git diff --name-only -z "$BEFORE_SHA" "$GITHUB_SHA")
-          if (( ${#changed[@]} == 0 )); then exit 0; fi
-          scope=''
-          for file in "${changed[@]}"; do
-            case "$file" in
-              scripts/workflows/reconstruct_business_process.py|scripts/workflows/bpr_source_reconstruction.py|tests/test_bpr_reconstruction_workflow.py|.github/workflows/datascrip-business-process-reconstruction.yml)
-                continue ;;
-            esac
-            group=''
-            case "$file" in
-              src/nav_ai/process_reconstruction_reader.py|src/nav_ai/reconstruction_registry.py|src/nav_ai/reconstruction_search.py|src/nav_ai/reconstruction_index.py|src/nav_ai/reconstruction_retrieval.py|src/nav_ai/datascrip_context.py|tests/test_process_reconstruction_reader.py|tests/test_reconstruction_registry.py|tests/test_reconstruction_search.py|tests/test_reconstruction_retrieval.py|.github/workflows/mcp-reconstruction-reader-tests.yml|.github/workflows/ukr-stage1-audit.yml)
-                continue ;;
-              src/nav_ai/recursive_dispatch.py|tests/test_recursive_dispatch.py) group=recursive ;;
-              src/nav_ai/object_resolver.py|src/nav_ai/business_discovery.py|src/nav_ai/business_process_analysis.py|tests/test_object_resolver.py|tests/test_object_resolver_datascrip.py|tests/test_business_discovery.py|tests/test_business_discovery_stage6.py|tests/test_business_process_analysis.py|tests/test_discovery_stage5.py)
-                group=discovery ;;
-              src/nav_ai/mcp*.py|tests/test_mcp*.py|tests/test_remote_mcp.py|tests/test_agent_tools.py)
-                group=mcp ;;
-              src/nav_ai/analysis/*|tests/test_depgraph_procedure_parser.py|tests/test_incremental_ingest.py|tests/test_cal_lexer.py)
-                group=analysis ;;
-              .github/workflows/python-tests.yml)
-                group=ci ;;
-              tests/test_*.py)
-                group=changed_test ;;
-              EXECUTION_PLAN.md|EXECUTION_STATE.json|EXECUTION_LOG.md|README.md|docs/*)
-                continue ;;
-              *)
-                echo "Unclassified or critical change ($file): full regression"
-                exit 0 ;;
-            esac
-            if [[ -n "$scope" && "$scope" != "$group" ]]; then
-              echo "Multiple component groups changed: full regression"
-              exit 0
-            fi
-            scope="$group"
-          done
-          [[ -n "$scope" ]] || { echo "mode=skip" >> "$GITHUB_OUTPUT"; exit 0; }
-          if [[ "$scope" == changed_test ]]; then
-            tests=()
-            for file in "${changed[@]}"; do
-              [[ "$file" == tests/test_*.py ]] || continue
-              tests+=("$file")
-            done
-            echo "test_files=${tests[*]}" >> "$GITHUB_OUTPUT"
-          fi
-          echo "mode=$scope" >> "$GITHUB_OUTPUT"
-          echo "Selected scope: $scope"
+          git diff --name-only -z "$BEFORE_SHA" "$GITHUB_SHA" | python scripts/select_nav_test_batch.py --changed >> "$GITHUB_OUTPUT"
       - name: Validate CI workflow configuration
         if: steps.scope.outputs.mode == 'ci'
         shell: bash
@@ -168,7 +139,6 @@ jobs:
           for event in ("pull_request",):
               paths = triggers[event]["paths"]
               assert paths.index("!.github/workflows/ukr-stage1-audit.yml") > paths.index(".github/workflows/**")
-          assert "|.github/workflows/ukr-stage1-audit.yml)" in workflow
           print("CI workflow YAML and required test gates: PASS")
           PY
       - name: Restore reusable test environment
@@ -211,7 +181,7 @@ jobs:
         if: steps.scope.outputs.mode == 'full'
         run: .venv/bin/python -m pytest -q
       - name: Advance NAV analysis pipeline only for analysis-impacting changes
-        if: success() && steps.scope.outputs.mode != 'skip' && steps.scope.outputs.mode != 'ci' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing')
+        if: success() && steps.scope.outputs.mode != 'skip' && steps.scope.outputs.mode != 'ci' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.advance_analysis)) && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing')
         uses: actions/github-script@v9
         with:
           script: |

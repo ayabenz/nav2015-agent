@@ -172,6 +172,7 @@ jobs:
           path: |
             data/search/datascrip/search.db
             data/depgraph/datascrip/depgraph.db
+            data/depgraph/datascrip/depgraph_manifest.json
             data/analysis-index-manifest.json
           key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.source_fingerprint }}-${{ steps.fingerprint.outputs.analyzer_fingerprint }}-latest
           restore-keys: |

@@ -245,6 +245,43 @@ def _resolve_from_directory_cache(root: Path, target_kind: str, target_id: int):
     return matches[0]
 
 
+@lru_cache(maxsize=8)
+def _export_header_index(root_text: str, stamp: tuple[tuple[str, int, int], ...]):
+    """Index every object header once per source revision, including multi-object exports."""
+    root = Path(root_text)
+    index = {}
+    def register(stream, location):
+        encoding = None
+        for number, raw in enumerate(stream, 1):
+            line, encoding = _decode_line(raw, number, encoding)
+            header = _OBJECT_HEADER.match(line)
+            if header:
+                key = (header.group(1).casefold(), int(header.group(2)))
+                locations = index.setdefault(key, [])
+                if location not in locations:
+                    locations.append(location)
+    for path in sorted(root.rglob("*.txt")):
+        try:
+            with path.open("rb") as stream:
+                register(stream, (str(path), None))
+        except OSError:
+            continue
+    for archive in sorted(root.rglob("*.zip")):
+        try:
+            with zipfile.ZipFile(archive) as zf:
+                for member in zf.namelist():
+                    if not member.casefold().endswith(".txt"):
+                        continue
+                    try:
+                        with zf.open(member) as stream:
+                            register(stream, (str(archive), member))
+                    except (KeyError, OSError, RuntimeError):
+                        continue
+        except (OSError, zipfile.BadZipFile):
+            continue
+    return index
+
+
 @lru_cache(maxsize=32)
 def _resolve_cached(root_text: str, target_kind: str, target_id: int,
                     stamp: tuple[tuple[str, int, int], ...]):
@@ -256,29 +293,21 @@ def _resolve_cached(root_text: str, target_kind: str, target_id: int,
     if directory_cached is not None:
         return directory_cached
     matches: list[dict[str, Any]] = []
-    for path in sorted(root.rglob("*.txt")):
+    locations = _export_header_index(root_text, stamp).get((target_kind, target_id), ())
+    for path_text, member in locations:
+        path = Path(path_text)
         try:
-            with path.open("rb") as stream:
-                matches.extend(_scan_stream(
-                    stream, path.relative_to(root).as_posix(), target_kind, target_id
-                ))
-        except OSError:
-            continue
-
-    for archive in sorted(root.rglob("*.zip")):
-        try:
-            with zipfile.ZipFile(archive) as zf:
-                for member in zf.namelist():
-                    if not member.casefold().endswith(".txt"):
-                        continue
-                    try:
-                        with zf.open(member) as stream:
-                            matches.extend(_scan_stream(
-                                stream, archive.name + "!/" + member, target_kind, target_id
-                            ))
-                    except (KeyError, OSError, RuntimeError):
-                        continue
-        except (OSError, zipfile.BadZipFile):
+            if member is None:
+                with path.open("rb") as stream:
+                    matches.extend(_scan_stream(
+                        stream, path.relative_to(root).as_posix(), target_kind, target_id
+                    ))
+            else:
+                with zipfile.ZipFile(path) as zf, zf.open(member) as stream:
+                    matches.extend(_scan_stream(
+                        stream, path.name + "!/" + member, target_kind, target_id
+                    ))
+        except (KeyError, OSError, RuntimeError, zipfile.BadZipFile):
             continue
 
     if not matches:

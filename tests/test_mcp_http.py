@@ -291,6 +291,15 @@ def test_http_artifact_first_sales_order_tools_list_and_call(monkeypatch):
             tool["name"] for tool in listed.json()["result"]["tools"]}
         assert "get_analysis_coverage" in {
             tool["name"] for tool in listed.json()["result"]["tools"]}
+        discovery_response = client.post("/", headers=headers, json={
+            "jsonrpc": "2.0", "id": 74, "method": "tools/call",
+            "params": {"name": "search_business_knowledge",
+                       "arguments": {"query": "jelaskan alur posting order di datascrip"}}})
+        assert discovery_response.status_code == 200
+        discovered = discovery_response.json()["result"]["structuredContent"]
+        assert discovered["status"] == "success"
+        assert discovered["results"][0]["artifact_id"] == "datascrip:bpr:sales_order"
+        assert discovered["trace_required"] is False
         coverage_response = client.post("/", headers=headers, json={
             "jsonrpc": "2.0", "id": 73, "method": "tools/call",
             "params": {"name": "get_analysis_coverage",

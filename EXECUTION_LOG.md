@@ -466,3 +466,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Exact Stage 9.1 Indonesian posting-order query through real Datascrip MCP JSON-RPC passed in run 48754156884 (117 passed/21.07s). Checked 9.1 in root plan commit 20937d3, state 36/57 (63%). Production network bearer-authenticated consumption not yet demonstrated.
 
 - Strengthened real Datascrip MCP JSON-RPC acceptance: exact sales_order canonical artifact IDs, RBP section IDs and trace_executed=false (821a27f). Focused CI run 48754797891 in progress. No fingerprint-sensitive code changed.
+
+- Stage 9.2 canonical automatic RBP retrieval and zero unnecessary tracing verified CI 48754797891 SUCCESS 117 passed/21.36s; plan marked checked f4fdf9c, state 37/57. Stage 9.3 added direct/warehouse posting branch narrative regression against real registered source-cited artifact (63bdaf5), focused run 48759240182 in progress.

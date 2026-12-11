@@ -259,6 +259,64 @@ def inspect_cal_record_operation(source: str, operation: str,
 
 
 
+
+def verify_cited_record_receiver(artifact_id: str, source_path: str,
+                                 start_line: int, end_line: int,
+                                 operation: str, receiver: str,
+                                 results_dir: str = "reports/datascrip/business_process") -> dict:
+    """Bind static Record typing to the digest-checked canonical ZIP and citation.
+
+    Only source-level receiver identity is verified. This is not evidence that
+    the business flow reaches the operation or that NAV executed a table write.
+    """
+    if (not isinstance(receiver, str)
+            or not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", receiver)):
+        return {"status": "invalid_claim", "receiver_verified": False}
+    cited = verify_source_claim(artifact_id, source_path, start_line, end_line,
+                                operation, results_dir)
+    if cited.get("status") != "success":
+        return {"status": "unresolved", "reason": "source_operation_unverified",
+                "receiver_verified": False, "source_claim": cited}
+    root = Path(results_dir).resolve()
+    if len(root.parents) < 3 or not (root.parents[2] / "pyproject.toml").is_file():
+        return {"status": "source_unavailable", "receiver_verified": False}
+    archive_path = root.parents[2] / "data/input/datascrip/datascrip.zip"
+    try:
+        with zipfile.ZipFile(archive_path) as archive:
+            # The citation verifier has already validated archive identity and
+            # the cited line span; never select an archive member by guesswork.
+            source = archive.read(source_path).decode("utf-8-sig")
+    except (OSError, KeyError, UnicodeError, zipfile.BadZipFile):
+        return {"status": "source_unavailable", "receiver_verified": False}
+    lines = source.splitlines()
+    if end_line > len(lines):
+        return {"status": "unresolved", "reason": "line_out_of_range",
+                "receiver_verified": False}
+    clean = _cal_executable_code(source)
+    executable_lines = clean.splitlines()
+    requested = "\n".join(executable_lines[start_line - 1:end_line])
+    call = re.search(r"(?i)\b" + re.escape(receiver) + r"\s*\.\s*"
+                     + re.escape(operation) + r"\s*(?:\(|;)", requested)
+    if not call:
+        return {"status": "unresolved", "reason": "receiver_not_on_cited_lines",
+                "receiver_verified": False}
+    # Resolve the Record declaration from the same source object. Conservative
+    # duplicate handling rejects conflicting table IDs.
+    declarations = {int(m.group(1)) for m in re.finditer(
+        r"(?im)^\s*" + re.escape(receiver) + r"\s*:\s*Record\s+(\d+)\b", clean)}
+    if len(declarations) != 1:
+        return {"status": "unresolved", "reason": "record_declaration_ambiguous_or_missing",
+                "receiver_verified": False}
+    return {"status": "success", "receiver_verified": True,
+            "receiver": receiver, "table_id": next(iter(declarations)),
+            "operation": operation, "source_path": source_path,
+            "start_line": start_line, "end_line": end_line,
+            "verification_scope": "canonical_source_cited_record_declaration_and_call",
+            "table_write_verified": False, "reachable_path_verified": False,
+            "runtime_verified": False}
+
+
+
 def verify_source_claim(artifact_id: str, source_path: str, start_line: int,
                         end_line: int, expected_operation: str,
                         results_dir: str = "reports/datascrip/business_process") -> dict:

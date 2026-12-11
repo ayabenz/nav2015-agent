@@ -523,7 +523,12 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         ).encode("utf-8")).hexdigest()
         if key in local_cache:
             return deepcopy(local_cache[key])
-        result = deepcopy(prior_local[key]) if key in prior_local else compute()
+        # Fresh values belong to this invocation; snapshot only the cache copy.
+        # Prior checkpoint values are already isolated from this invocation.
+        if key in prior_local:
+            local_cache[key] = prior_local[key]
+            return deepcopy(prior_local[key])
+        result = compute()
         local_cache[key] = deepcopy(result)
         return result
 

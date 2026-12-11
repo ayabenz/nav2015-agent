@@ -414,6 +414,7 @@ def orchestrate_business_process(
             and any(p["source_line_verified"] for p in step["source_pointers"])
             for step in steps),
         "attempt_count": len(trace_plan["attempts"]),
+        "checkpoint_reuse": "not_implemented",
         "reason": trace_plan["status"],
         "runtime_verified": False,
     }

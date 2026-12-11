@@ -294,3 +294,30 @@ def test_targeted_trace_payload_consumption(monkeypatch, tmp_path):
     edges = [e for s in result["steps"] for e in s.get("trace_evidence", {}).get("call_edges", [])]
     assert len(edges) == 1
     assert edges[0]["src"] == target
+
+
+def test_real_recursive_engine_returns_root_connected_edges(tmp_path):
+    import sqlite3
+    from nav_ai.mcp_recursive import trace_process_recursive
+    root = Path(ROOT).parents[2].resolve()
+    source = tmp_path / "input/datascrip/datascrip.zip"
+    graph = tmp_path / "depgraph/datascrip/depgraph.db"
+    source.parent.mkdir(parents=True)
+    graph.parent.mkdir(parents=True)
+    source.symlink_to(root / "data/input/datascrip/datascrip.zip")
+    graph.symlink_to(root / "data/depgraph/datascrip/depgraph.db")
+    with sqlite3.connect(f"file:{graph}?mode=ro", uri=True) as db:
+        row = db.execute("SELECT p.node FROM procedures p JOIN edges e "
+                         "ON e.src=p.node AND e.kind='CALL' "
+                         "WHERE p.object_node='Codeunit 80' "
+                         "GROUP BY p.node ORDER BY COUNT(*) ASC, p.node LIMIT 1").fetchone()
+    assert row is not None
+    result = trace_process_recursive("datascrip", row[0], tmp_path,
+                                     max_depth=2, max_nodes=40,
+                                     timeout_seconds=10, max_chars=4000)
+    assert result.get("status") != "partial_timeout", result
+    assert result["target"] == row[0]
+    assert 1 < result["visited_count"] <= 40
+    assert any(e["src"] == row[0] and e["src_depth"] == 0
+               for e in result["call_edges"])
+    assert result["runtime_executed"] is False

@@ -222,7 +222,22 @@ jobs:
                               reason = f"{name} required tables missing"
                               break
                   if valid:
-                      reason = "fingerprint, checksums, SQLite integrity and required tables verified"
+                      graph_manifest_path = Path("data/depgraph/datascrip/depgraph_manifest.json")
+                      source_zip = Path("data/input/datascrip/datascrip.zip")
+                      if not graph_manifest_path.is_file() or not source_zip.is_file():
+                          valid = False
+                          reason = "source-bound graph manifest or source ZIP missing"
+                      else:
+                          graph_manifest = json.loads(graph_manifest_path.read_text(encoding="utf-8"))
+                          source_sha = hashlib.sha256(source_zip.read_bytes()).hexdigest()
+                          if (graph_manifest.get("schema_version") != 1
+                                  or graph_manifest.get("source_zip_sha256") != source_sha
+                                  or graph_manifest.get("graph_sha256") !=
+                                  manifest["artifacts"]["dependency_graph"]["sha256"]):
+                              valid = False
+                              reason = "source-bound graph manifest checksum mismatch"
+                  if valid:
+                      reason = "fingerprint, checksums, graph provenance, SQLite integrity and required tables verified"
               except Exception as exc:
                   valid = False
                   reason = f"validation error: {exc}"

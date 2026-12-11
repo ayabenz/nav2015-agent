@@ -1,9 +1,9 @@
 {
-  "batch_id": "stage8-real-graph-index-profile-20261211-23",
+  "batch_id": "stage8-source-header-index-20261211-24",
   "nav_scope": "recursive",
-  "purpose": "Profile indexed CALL graph lookup on real Datascrip and repeat nontrivial resume/cold parity",
+  "purpose": "Validate source header index optimization and real trace parity/timing",
   "candidate_retrace": false,
   "graph_validation": true,
-  "graph_reuse_run_id": 48708272494,
+  "graph_reuse_run_id": 48708720572,
   "trace_validation": true
 }

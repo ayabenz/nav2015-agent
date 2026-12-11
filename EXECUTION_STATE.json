@@ -371,7 +371,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "stage9_3_verified_stage9_4_ambiguity_ci_pending",
+      "status": "stage9_4_unknown_process_ci_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -521,10 +521,14 @@
       "stage9_3_line_fix_commit": "a83ed772155c4ea1bfbafe0f312aeb96fc56c333",
       "stage9_3_line_retry_run": 48760007588,
       "stage9_3_line_retry_result": "118 passed in 16.98s",
-      "stage9_4_ambiguity_ci_run": 48760596332
+      "stage9_4_ambiguity_ci_run": 48760596332,
+      "stage9_4_warehouse_ci_run": 48760596332,
+      "stage9_4_warehouse_ci_result": "119 passed in 17.51s",
+      "stage9_4_unknown_test_commit": "43e644905f691dda31cae25713dc928d7016d663",
+      "stage9_4_unknown_ci_run": 48760869922
     }
   },
-  "next_action": "Inspect CI 48760596332 real warehouse ambiguous MCP query, bounded steps/reads, no tracing; continue 9.4 missing/stale/custom/partial checks.",
+  "next_action": "Inspect CI 48760869922; validate missing/stale/custom/oversized/dynamic/partial cases before marking 9.4.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

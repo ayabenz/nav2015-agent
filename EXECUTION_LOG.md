@@ -494,3 +494,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage9.5 CLOSED: focused CI 48804924601 124 passed/16.70s; real cold 9.476ms warm 0.340ms cache hit +1, 27.9x single-run ratio. Root plan marked checked commit da03b13. Stage9.6 active.
 
 - Stage9.6 real MCP HTTP end-to-end Indonesian natural-language canonical selection and structured report/source/graph citations test added commit 8699401; focused CI 48806567081 pending. Stage9.5 previously closed 40/57.
+
+- Stage9.6 HTTP MCP canonical multi-source citation regression workflow 48806567081: focused-reader-tests completed SUCCESS (all job steps green). Test asserts exact Indonesian query, canonical artifact ID, RBP report spans, source citations, verified graph provenance, bounded reads/steps, static-only classification; branch/ledger claim-specific citation and standard/custom alias through MCP still require explicit Stage9.6 acceptance. No full suite or candidate retrace initiated by this checkpoint.

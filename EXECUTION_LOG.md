@@ -303,3 +303,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Deployment 59796ed2-d7f8-4a0e-ab71-6509c5958a66 SUCCESS at commit e6ad614; startup logs confirm StreamableHTTP session manager, Uvicorn ready and POST / HTTP 200 requests. These logs do NOT establish authenticated tools/list/tool-call responses or current latest MCP code deployment. Local authenticated HTTP and stdio parity tests passed separately.
 - Railway auto-deploys individual datascrip commits even though GitHub focused test CI is batch-gated; production build/deploy batching is not yet configured. Do not change production deployment policy without evaluating consequences.
 - Stage 7.3 remains open pending authenticated production tool-call verification and deployed commit alignment; Stage 10.5 actual Claude client behavior also remains unverified.
+
+## 2026-12-11 — Stage 8 timeout recovery implementation, validation pending
+- Existing mcp_recursive.py already enforced POSIX signal or Python-thread tracing timeouts, used recursive_dispatch atomic SHA-verified checkpoints, and bounded response size. A timeout raised TimeoutError to the MCP tool caller without exposing an existing saved checkpoint.
+- Implemented partial_timeout response on deadline with verified prior checkpoint counts and a bounded continuation descriptor, or explicit checkpoint_available=false when no checkpoint exists (f678a52). No graph edge is fabricated. Tests for both cases added (49f2e3f).
+- Focused batch 66185e1: MCP Reconstruction Reader 48698204864 SUCCESS; graph validation 48698204937 SUCCESS (graph_validation=false); NAV recursive focused workflow 48698204833 still in_progress at checkpoint. No fingerprint or candidate tracing changes.
+- Remaining: NAV recursive run completion, resume-vs-fresh fixture parity, real target profile, and production authenticated transport verification.

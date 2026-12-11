@@ -236,3 +236,7 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Added optional `--source-zip` producer manifest with SHA256 of finished SQLite graph and explicitly provided ZIP (`a5a43f9`), fixed manifest newline (`55c1d9e`), and producer-to-reader roundtrip/tamper test (`c9a3957`).
 - Added guard to require the specified source ZIP is the sole company input (no extra TXT/ZIP) before emitting a source-bound manifest (`0beca16`); avoid falsely binding arbitrary ZIPs.
 - Stage 6.3 still open: actual Datascrip graph must be produced and bound; dynamic-call unresolved count still unknown. CI pending; no candidate retrace or fingerprint changes.
+
+## 2026-12-11 — Stage 6.3 live source archive revalidation
+- Reader previously trusted manifest source digest without checking actual source ZIP at read time; added required `source_zip_path` and SHA256 comparison against manifest and expected digest (822089b). Graph source proof fails closed if ZIP changes or path omitted.
+- Added source-mutation regression and updated graph manifest roundtrip tests (7f6cc96). Dynamic calls explicitly remain `None` with `not_measured_by_depgraph`; do not fabricate a count. Focused CI pending; no candidate retrace or fingerprint changes.

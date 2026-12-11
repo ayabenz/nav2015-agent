@@ -1,7 +1,8 @@
 {
-  "batch_id": "performance-parsed-cache-36",
+  "batch_id": "performance-state-fork-37",
   "nav_scopes": [
-    "recursive"
+    "recursive",
+    "analysis"
   ],
   "candidate_retrace": false
 }

@@ -3,7 +3,7 @@ on:
   push:
     branches: [datascrip]
     paths:
-      - ci/test-batch.json
+      - ci/graph-test-batch.json
   workflow_dispatch:
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
           python - <<'PY'
           import json, os
           from pathlib import Path
-          manifest = json.loads(Path('ci/test-batch.json').read_text())
+          manifest = json.loads(Path('ci/graph-test-batch.json').read_text())
           enabled = manifest.get('graph_validation', False) is True
           trace_validation = manifest.get("trace_validation", False) is True
           reuse_run_id = manifest.get("graph_reuse_run_id")

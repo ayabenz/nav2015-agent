@@ -172,3 +172,25 @@ def test_source_claim_is_static_only():
         assert result["table_write_verified"] is False
         assert result["reachable_path_verified"] is False
         assert result["runtime_verified"] is False
+
+
+def test_source_claim_does_not_borrow_operation_from_other_cited_line(monkeypatch):
+    from nav_ai import evidence_provenance as module
+    original = module.verify_source_citations
+    def citations(*args, **kwargs):
+        return {"status": "success", "truncated": False,
+                "citations": [{"path": "codeunit/Codeunit80.txt", "start": 5, "end": 7,
+                               "status": "line_span_exists",
+                               "source_excerpt": "BEGIN\\n  Entry.INSERT;\\nEND;",
+                               "source_excerpt_truncated": False,
+                               "operation_tokens": ["INSERT"]}]}
+    monkeypatch.setattr(module, "verify_source_citations", citations)
+    denied = module.verify_source_claim("datascrip:bpr:sales_order",
+                                         "codeunit/Codeunit80.txt", 5, 5, "INSERT", ROOT)
+    assert denied["status"] == "unresolved"
+    assert denied["claim_verified"] is False
+    accepted = module.verify_source_claim("datascrip:bpr:sales_order",
+                                           "codeunit/Codeunit80.txt", 6, 6, "INSERT", ROOT)
+    assert accepted["status"] == "success"
+    assert accepted["source_excerpt"].strip() == "Entry.INSERT;"
+    assert accepted["runtime_verified"] is False

@@ -500,6 +500,23 @@ def orchestrate_business_process(
         limit = 120 if name == "deduplicated" else 40
         evidence_fusion[name + "_truncated"] = len(evidence_fusion[name]) > limit
         evidence_fusion[name] = evidence_fusion[name][:limit]
+    # A compact, stable response index lets clients request narrower follow-up
+    # evidence without mistaking truncated payloads for complete coverage.
+    response_index = {
+        "canonical_artifact_ids": sorted({step["artifact_id"] for step in steps}),
+        "phase_count": len(steps),
+        "source_citation_count": len(consumed_citations),
+        "claim_citation_count": len(claim_citations),
+        "fusion_entry_count": len(fused),
+        "unresolved_count": len(unresolved),
+        "partial": (len(claim_citations) > 120
+                    or len(fused) > 120
+                    or any(evidence_fusion[k + "_truncated"]
+                           for k in ("conflicts", "unresolved"))
+                    or len(steps) >= max_steps),
+        "continuation": "narrow_query_or_increase_max_steps_within_limits",
+        "runtime_verified": False,
+    }
     return {"status": "success" if steps else "unresolved",
             "query": query, "steps": steps, "source_reads": source_reads,
             "source_discovery": source_discovery, "graph_analysis": graph_analysis,
@@ -519,6 +536,7 @@ def orchestrate_business_process(
             "evidence_source_status": evidence_sources,
             "claim_coverage_by_kind": claim_coverage,
             "evidence_fusion": evidence_fusion,
+            "response_index": response_index,
             "claim_citations": claim_citations[:120],
             "claim_citations_truncated": len(claim_citations) > 120,
             "multi_source_present": bool(steps and consumed_citations and graph_consumed),

@@ -393,3 +393,36 @@ def test_stage9_focused_cold_warm_canonical_archive_cache_metrics():
     assert cold_ms >= 0 and warm_ms >= 0
     print(f"stage9 canonical archive cold_ms={cold_ms:.3f} warm_ms={warm_ms:.3f} "
           f"cache_hits={info_warm.hits-info_cold.hits}")
+
+
+
+def test_evidence_source_status_and_claim_coverage_are_not_runtime_proof():
+    result = orchestrate_business_process("posting order", ROOT, max_steps=8)
+    assert result["status"] == "success"
+    sources = result["evidence_source_status"]
+    assert set(sources) == {"canonical_catalog", "rbp", "dependency_graph", "source_objects"}
+    for source in sources.values():
+        assert set(source) == {"attempted", "retrieved", "consumed",
+                               "stale", "missing", "failed", "irrelevant"}
+        assert all(type(value) is bool for value in source.values())
+        assert not (source["consumed"] and not source["retrieved"])
+    assert sources["canonical_catalog"]["consumed"]
+    assert sources["rbp"]["consumed"]
+    assert sources["source_objects"]["consumed"]
+    assert sources["dependency_graph"]["consumed"]
+    claims = result["claim_coverage_by_kind"]
+    assert set(claims) == {"branch", "validation", "exception",
+                           "transaction", "mutation", "ledger"}
+    assert sum(item["reported"] for item in claims.values()) >= result["coverage"]["claims_returned"]
+    assert all(item["semantically_verified"] == 0 for item in claims.values())
+    assert result["runtime_verified"] is False
+
+
+def test_report_only_evidence_policy_marks_graph_and_source_irrelevant():
+    result = orchestrate_business_process("posting order", ROOT, inspect_source=False)
+    sources = result["evidence_source_status"]
+    assert sources["rbp"]["consumed"]
+    assert sources["dependency_graph"]["irrelevant"]
+    assert sources["source_objects"]["irrelevant"]
+    assert not sources["source_objects"]["attempted"]
+    assert result["trace_executed"] is False

@@ -93,6 +93,13 @@ def _bounded_trace(trace, *, include_source, max_chars):
         result.pop("call_edges", None)
         result["call_edges_omitted"] = True
     if len(json.dumps(result, ensure_ascii=False, default=str)) > max_chars:
+        # Optional profiling metadata must not displace checkpoint identity or evidence counts.
+        result.pop("phase_seconds", None)
+        result["profiling_omitted"] = True
+    if len(json.dumps(result, ensure_ascii=False, default=str)) > max_chars:
+        result.pop("budget_provenance", None)
+        result["budget_provenance_omitted"] = True
+    if len(json.dumps(result, ensure_ascii=False, default=str)) > max_chars:
         raise ValueError("Trace summary exceeds response budget")
     return result
 

@@ -398,3 +398,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Phase coverage 48733658095: 88 passed 2.60s. Refactored indexed graph traversal (65c71e6), added fallback from verified canonical object pointers (fa12e0f), excludes seeded-only graph results; max 3 roots, depth 2, 40 nodes per root. Batch b7503a97a0a651b0f1a70cf007e95ee2c8f2ef7b pending. Object roots are not proven entrypoints; procedure-root and real graph validation pending.
 
 - Fallback batch 48733916994: 87 passed, 1 failed because missing-graph test used actual graph and fallback consumed evidence. 9f4f949 isolates data_dir and adds explicit SQLite CALL fixture; rerun 30721d2b6d21c56608a00198e30011f99036954c pending. Source identity alignment remains open; fixture uses canonical repository source with temporary graph intentionally.
+
+- Fallback fixture revalidation 48734540441: 89 passed 3.62s. Added exact object/procedure index lookup and procedure-first fallback (08e28f7, e881091, 01a9851); batch 35da83655001d700cf30a51b8a6053e908555c68 pending. Section co-occurrence is not proof of procedure ownership of cited span or actual entrypoint; identity alignment pending.

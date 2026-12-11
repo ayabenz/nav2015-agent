@@ -622,7 +622,14 @@ def orchestrate_business_process(
     direct_source_available = bool(
         intent == "object_or_source" and direct_reader_retrieved)
     response_status = "success" if steps or direct_source_available else "unresolved"
+    # A successful tool response must not be mistaken for complete mandatory
+    # evidence. Consumers can fail closed without parsing narrative warnings.
+    evidence_completeness = (
+        "complete" if evidence_requirements["mandatory_satisfied"]
+        else "partial" if response_status == "success"
+        else "unresolved")
     return {"status": response_status,
+            "evidence_completeness": evidence_completeness,
             "query": query, "steps": steps, "source_reads": source_reads,
             "direct_source": direct_source,
             "source_discovery": source_discovery, "graph_analysis": graph_analysis,

@@ -177,6 +177,20 @@ def test_recursive_trace_resumes_real_engine(tmp_path):
         assert same["recursive_checkpoint_reused"]
         assert same["recursive_traversal_zero_work"]
         assert same["recursive_newly_expanded_nodes"] == 0
+        smaller = persistent(0, 1)
+        assert not smaller["recursive_checkpoint_reused"]
+        assert smaller["traversal_checkpoint"]["visited_count"] == 1
+        assert smaller["recursive_budget_provenance"]["partial_reason"] == "depth_budget"
+        assert persistent(3, 3)["recursive_checkpoint_reused"]
+        limited = trace_recursive(graph, "Codeunit 81", [str(root)], "demo", tmp_path,
+            max_depth=2, max_nodes=1, checkpoint_identity="root-budget")
+        assert limited["traversal_checkpoint"]["visited_count"] == 1
+        assert limited["traversal_checkpoint"]["omitted_root_count"] > 0
+        assert limited["traversal_checkpoint"]["partial_reason"] == "node_budget"
+        expanded = trace_recursive(graph, "Codeunit 81", [str(root)], "demo", tmp_path,
+            max_depth=2, max_nodes=10, checkpoint=limited["traversal_checkpoint"],
+            checkpoint_identity="root-budget")
+        assert expanded["traversal_checkpoint"]["depth_by_node"] == object_trace["traversal_checkpoint"]["depth_by_node"]
         changed_source = trace_recursive_persistent(
             graph, "Codeunit 80.Start", [str(root)], "demo", tmp_path,
             checkpoint_dir=tmp_path / "checkpoints", source_fingerprint="changed-source",

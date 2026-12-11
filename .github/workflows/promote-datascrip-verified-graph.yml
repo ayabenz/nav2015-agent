@@ -112,4 +112,15 @@ jobs:
           fi
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m 'data: promote verified source-bound Datascrip graph'
-          git push origin HEAD:datascrip
+          for attempt in 1 2 3 4; do
+            git fetch origin datascrip
+            git rebase origin/datascrip
+            if git push origin HEAD:datascrip; then
+              echo 'Verified graph promoted to datascrip'
+              exit 0
+            fi
+            echo "Push race on attempt $attempt; retrying against latest datascrip"
+            sleep 2
+          done
+          echo 'Graph promotion push retries exhausted' >&2
+          exit 1

@@ -1076,6 +1076,11 @@ def test_structured_evidence_package_is_bounded_and_static():
     result = orchestrate_business_process("posting order", ROOT)
     package = result["structured_evidence"]
     assert package["runtime_verified"] is False
+    assert package["claim_coverage_by_kind"] == result["claim_coverage_by_kind"]
+    assert package["source_consumption_status"]
+    assert "dependency_graph_provenance" in package
+    assert len(package["transaction_boundaries"]) <= 24
+    assert len(package["ledger_effects"]) <= 24
     assert package["canonical_artifact_ids"] == result["response_index"]["canonical_artifact_ids"]
     assert len(package["source_citations"]) <= 120
     assert len(package["claim_citations"]) <= 120

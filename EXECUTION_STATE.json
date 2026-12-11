@@ -270,7 +270,7 @@
     {
       "id": 9,
       "status": "in_progress",
-      "checked": 4,
+      "checked": 5,
       "total": 15,
       "commit_sha": null,
       "workflow_run_ids": [
@@ -285,7 +285,8 @@
         "9.1 exact Indonesian query exercised via actual MCP JSON-RPC over real Datascrip graph/source: run 48754156884 SUCCESS 117 passed.",
         "9.2 canonical RBP selected automatically with exact artifact ID and trace_executed=false; CI 48754797891 SUCCESS 117 passed.",
         "9.3 verified real Datascrip C/AL source lines for direct and warehouse posting: CI 48760007588 SUCCESS 118 passed.",
-        "9.4 ambiguity, unknown, custom aliases, pagination, dynamic/partial, stale and missing source tests verified by focused CI 48803748386 123 passed."
+        "9.4 ambiguity, unknown, custom aliases, pagination, dynamic/partial, stale and missing source tests verified by focused CI 48803748386 123 passed.",
+        "9.5 CI 48804924601 124 passed/16.70s, cold 9.476ms warm 0.340ms cache hit +1."
       ]
     },
     {
@@ -305,9 +306,9 @@
     "verified_stages": 7,
     "total_stages": 10,
     "percent": 70,
-    "verified_subtasks": 39,
+    "verified_subtasks": 40,
     "total_subtasks": 57,
-    "subtask_percent": 68
+    "subtask_percent": 70
   },
   "checkpoint": {
     "active_stage": 9,
@@ -373,7 +374,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "stage9_5_stdio_capture_retry_pending",
+      "status": "stage9_5_verified_stage9_6_active",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -545,10 +546,11 @@
       "stage9_5_visibility_ci_run": 48804557244,
       "stage9_5_visibility_ci_result": "123 passed 1 failed MCP stdio fileno with tee-sys; cold 10.749ms warm 0.606ms hits 1",
       "stage9_5_capture_fix_commit": "80433075b4303f44242143d5919568feb9efb606",
-      "stage9_5_capture_retry_run": 48804924601
+      "stage9_5_capture_retry_run": 48804924601,
+      "stage9_5_capture_retry_result": "124 passed in 16.70s; cold 9.476ms warm 0.340ms cache hit 1"
     }
   },
-  "next_action": "Inspect CI 48804924601; close 9.5 only if focused suite passes, then implement and verify Stage9.6-9.15.",
+  "next_action": "Stage9.6 real MCP end-to-end canonical selection and structured source/branch/ledger citations tests.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

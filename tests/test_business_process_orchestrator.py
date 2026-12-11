@@ -1069,3 +1069,16 @@ def test_trace_evidence_never_promotes_static_edges_to_runtime_proof():
             if evidence["call_edges"]:
                 assert step["evidence_coverage"]["trace_evidence_class"] == "inferred_call_edges"
                 assert step["evidence_coverage"]["claim_semantics_verified"] is False
+
+
+
+def test_structured_evidence_package_is_bounded_and_static():
+    result = orchestrate_business_process("posting order", ROOT)
+    package = result["structured_evidence"]
+    assert package["runtime_verified"] is False
+    assert package["canonical_artifact_ids"] == result["response_index"]["canonical_artifact_ids"]
+    assert len(package["source_citations"]) <= 120
+    assert len(package["claim_citations"]) <= 120
+    assert len(package["unresolved"]) <= 40
+    assert package["continuation"] == result["response_index"]["continuation"]
+    assert all("artifact_id" in phase and "gaps" in phase for phase in package["phases"])

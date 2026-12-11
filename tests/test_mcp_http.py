@@ -352,3 +352,36 @@ def test_authenticated_graph_attestation_reports_verified_and_mismatch(monkeypat
         unauthorized = client.get("/", headers={
             "x-nav-mcp-health-check": "1", "x-nav-mcp-graph-attestation": "1"})
         assert unauthorized.status_code == 401
+
+
+def test_real_datascrip_mcp_orchestration_consumes_promoted_graph_and_canonical_source(monkeypatch):
+    """Exercise actual JSON-RPC MCP tool call against committed Datascrip evidence."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    assert (root / "data/depgraph/datascrip/depgraph_manifest.json").is_file()
+    monkeypatch.chdir(root)
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "real-source-ci-token")
+    headers = {"Authorization": "Bearer real-source-ci-token",
+               "Content-Type": "application/json", "Accept": "application/json"}
+    with TestClient(create_http_app()) as client:
+        response = client.post("/", headers=headers, json={
+            "jsonrpc": "2.0", "id": 37, "method": "tools/call",
+            "params": {"name": "orchestrate_business_process", "arguments": {
+                "query": "jelaskan alur posting sales order di datascrip",
+                "company": "datascrip", "max_steps": 5, "max_source_reads": 1,
+                "inspect_source": True}}})
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert "error" not in payload, payload
+    tool = payload["result"]
+    assert not tool.get("isError"), tool
+    result = tool.get("structuredContent") or json.loads(tool["content"][0]["text"])
+    assert result["status"] == "success", result
+    consumed = result["evidence_consumption"]
+    assert consumed["canonical_catalog"]["artifact_ids"], result
+    assert consumed["rbp"]["sections"], result
+    assert consumed["dependency_graph"]["provenance"]["status"] == "verified", result
+    assert consumed["dependency_graph"]["provenance"]["graph_source_verified"] is True, result
+    assert consumed["source_objects"]["citations"], result
+    assert result["runtime_verified"] is False

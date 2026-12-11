@@ -428,8 +428,11 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     for node in missing_roots[:max(0, max_nodes - len(depth_by_node))]:
         depth_by_node[node] = 0
         queue.append(node)
-    queue = deque(sorted(set(queue), key=lambda node: (depth_by_node[node], node)))
+    if missing_roots:
+        queue = deque(sorted(set(queue), key=lambda node: (depth_by_node[node], node)))
     truncated = any(node not in depth_by_node for node in starts)
+    if checkpoint and checkpoint.get("truncated") and max_nodes == checkpoint.get("node_budget"):
+        truncated = True
     unresolved_call_targets: set[tuple[str, str]] = set()
     object_dispatch_targets: set[tuple[str, str]] = set()
     # Reconstruct diagnostics for previously expanded nodes without traversing

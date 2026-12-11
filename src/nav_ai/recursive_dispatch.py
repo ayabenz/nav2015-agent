@@ -404,8 +404,6 @@ def trace_recursive(graph, start, source_roots, company, data_dir, *,
     provider = LazyDispatchIndex(graph, company, data_dir)
     roots = graph.execute("SELECT COUNT(*) FROM procedures WHERE object_node=? COLLATE NOCASE", (start,)).fetchone()[0]
     is_object = graph.execute("SELECT 1 FROM objects WHERE node=? COLLATE NOCASE", (start,)).fetchone()
-    if is_object and roots + 2 > max_nodes:
-        raise ValueError("Node budget smaller than object root set; use a procedure target or increase max_nodes")
     # Existing traversal rejects objects without indexed procedures or CALL roots.
     # Supply a read-only SQL overlay for the root eligibility check only.
     traversal_graph = graph

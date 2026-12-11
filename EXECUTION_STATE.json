@@ -332,7 +332,8 @@
         "9.8 ACCEPTED: consolidated CI 48850202702 SUCCESS; intent-specific mandatory evidence, separate attempted/retrieved/consumed/missing/stale/irrelevant/failed statuses, fail-closed answer gate, MCP instruction, direct source-only routing and graph/source rule/data-flow routing. Further semantic fusion and claim coverage remain 9.9/9.10.",
         "Sequence correction: Stage 9.6 and 9.7 remain unchecked; 9.9 implementation started prematurely and remains unverified. Resume acceptance audit in numerical order.",
         "9.6 ACCEPTED: CI 48850202702 SUCCESS for MCP HTTP JSON-RPC canonical posting order, real Datascrip graph/source citations, direct vs warehouse source lines, alias resolution, bounded source reads and fail-closed unknown process. Existing focused test coverage verified; no new pipeline required.",
-        "9.7 ACCEPTED: registered single orchestrate_business_process MCP entrypoint coexists with discover_business_process/analyze_business_process for backwards compatibility; intent resolution and canonical-first retrieval run server-side. HTTP MCP tests passed in CI 48850202702. 9.9 fusion change 2625e96 remains unverified."
+        "9.7 ACCEPTED: registered single orchestrate_business_process MCP entrypoint coexists with discover_business_process/analyze_business_process for backwards compatibility; intent resolution and canonical-first retrieval run server-side. HTTP MCP tests passed in CI 48850202702. 9.9 fusion change 2625e96 remains unverified.",
+        "Stage 9.9 fusion changes 2625e96 and b97c603, regression 6096e1f, consolidated batch 78 dd20b33 pending. Do not mark complete before CI."
       ]
     },
     {
@@ -598,7 +599,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Stage 9.9: verify canonical-process-scoped fusion, object/procedure provenance, conflict classifications; run focused then consolidated CI.",
+  "next_action": "Verify Stage 9.9 consolidated batch 78, inspect failures, then finish conflict and provenance acceptance before checking 9.9.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

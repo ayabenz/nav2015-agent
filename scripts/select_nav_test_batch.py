@@ -32,8 +32,48 @@ def select(batch):
     return "selected", sorted({f"tests/{name}" for scope in scopes for name in GROUPS[scope]})
 
 
+def select_changed(paths):
+    """Union known dependency groups; fail safe for unknown executable inputs."""
+    scopes, tests = set(), set()
+    exact = {
+        "src/nav_ai/source_audit.py": ("source", "recursive", "mcp"),
+        "src/nav_ai/recursive_dispatch.py": ("recursive",),
+        "src/nav_ai/mcp_recursive.py": ("mcp_recursive",),
+        "scripts/select_nav_test_batch.py": ("selector",),
+        ".github/workflows/python-tests.yml": ("selector",),
+        "src/nav_ai/object_resolver.py": ("discovery", "mcp"),
+        "src/nav_ai/business_discovery.py": ("discovery",),
+        "src/nav_ai/business_process_analysis.py": ("discovery",),
+    }
+    for path in filter(None, paths):
+        if path in exact:
+            scopes.update(exact[path])
+        elif path.startswith("tests/test_") and path.endswith(".py"):
+            if not Path(path).is_file():
+                return "full", []
+            tests.add(path)
+        elif path.startswith("src/nav_ai/mcp") and path.endswith(".py"):
+            scopes.add("mcp")
+        elif path.startswith("docs/") or path in {
+            "README.md", "EXECUTION_PLAN.md", "EXECUTION_STATE.json", "EXECUTION_LOG.md"
+        }:
+            continue
+        else:
+            return "full", []
+    if scopes:
+        _, files = select({"nav_scopes": sorted(scopes)})
+        tests.update(files)
+    return ("selected", sorted(tests)) if tests else ("skip", [])
+
+
 if __name__ == "__main__":
-    mode, files = select(json.loads(Path("ci/test-batch.json").read_text()))
+    import sys
+    if sys.argv[1:] == ["--changed"]:
+        mode, files = select_changed(sys.stdin.read().split("\0"))
+    elif not sys.argv[1:]:
+        mode, files = select(json.loads(Path("ci/test-batch.json").read_text()))
+    else:
+        raise ValueError("Unknown selector arguments")
     for file in files:
         if not Path(file).is_file():
             raise FileNotFoundError(file)

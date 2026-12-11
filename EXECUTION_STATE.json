@@ -270,7 +270,7 @@
     {
       "id": 9,
       "status": "in_progress",
-      "checked": 12,
+      "checked": 13,
       "total": 15,
       "commit_sha": null,
       "workflow_run_ids": [
@@ -310,7 +310,8 @@
         48858277726,
         48859411838,
         48859756613,
-        48860083519
+        48860083519,
+        48861095178
       ],
       "evidence": [
         "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
@@ -350,7 +351,8 @@
         "Stage 9.11 no-trace gate regression CI 48855895533 SUCCESS; bounded static trace evidence merge 8d7ed1a and regression 167d660 batch83 pending.",
         "9.11 bounded trace evidence merge CI 48856443197 SUCCESS. Checkpoint reuse NOT IMPLEMENTED, explicitly disclosed in trace policy ed28bbc; 9.11 remains open.",
         "9.11 ACCEPTED: consolidated CI 48858277726 SUCCESS. Bounded trace policy, static evidence merge, verified graph reuse, fingerprint-scoped process-local checkpoint cache; no persistent checkpoint across restarts.",
-        "9.12 ACCEPTED: CI 48860083519 SUCCESS after lifecycle status fix ab6a421; structured bounded evidence package includes citations, claim coverage, graph provenance, transaction/ledger observations and continuation. Prior run 48859756613 failed KeyError status and was fixed."
+        "9.12 ACCEPTED: CI 48860083519 SUCCESS after lifecycle status fix ab6a421; structured bounded evidence package includes citations, claim coverage, graph provenance, transaction/ledger observations and continuation. Prior run 48859756613 failed KeyError status and was fixed.",
+        "9.13 ACCEPTED: consolidated CI 48861095178 SUCCESS. MCP tool description prioritizes structured evidence; server independently fail-closes answer_ready when answer_gate.ready is not true; regression verified."
       ]
     },
     {
@@ -616,7 +618,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Stage 9.13: improve MCP server instructions/tool descriptions and enforce server-side evidence policy, focused regression and consolidated CI.",
+  "next_action": "Stage 9.14: instrument per-source timing, safe evidence caching and selective invalidation; benchmark cold/warm response and ensure fingerprint invariance.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -634,7 +636,7 @@
     "stage9_evidence_lifecycle_ci_run": 48808299696,
     "stage9_evidence_lifecycle_ci_status": "success"
   },
-  "stage9_latest_verified_ci_run": 48860083519,
+  "stage9_latest_verified_ci_run": 48861095178,
   "stage9_latest_verified_ci_status": "success",
   "stage9_mcp_guidance_commit": "a582a2bafa42c698a14027b156c3297936bba873"
 }

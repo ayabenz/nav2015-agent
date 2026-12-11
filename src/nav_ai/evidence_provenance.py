@@ -188,7 +188,7 @@ def verify_source_claim(artifact_id: str, source_path: str, start_line: int,
                 "claim_verified": False}
     # Match the requested subspan, never a token elsewhere in a wider citation.
     excerpt_lines = match["source_excerpt"].splitlines()
-    subspan = "\\n".join(excerpt_lines[start_line - match["start"]:end_line - match["start"] + 1])
+    subspan = "\n".join(excerpt_lines[start_line - match["start"]:end_line - match["start"] + 1])
     token_found = bool(re.search(r"(?i)\b" + re.escape(expected_operation) + r"\b", subspan))
     return {"status": "success" if token_found else "unresolved",
             "claim_verified": token_found,

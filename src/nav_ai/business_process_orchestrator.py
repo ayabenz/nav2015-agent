@@ -457,6 +457,24 @@ def orchestrate_business_process(
         # retrieval is surfaced separately rather than silently called missing.
         if item["stale"] or item["failed"]:
             item["missing"] = False
+    evidence_requirements["assessment"] = {
+        name: ("irrelevant" if name not in mandatory_evidence
+               else "stale" if evidence_sources[name]["stale"]
+               else "failed" if evidence_sources[name]["failed"]
+               else "consumed" if evidence_sources[name]["consumed"]
+               else "missing" if evidence_sources[name]["missing"]
+               else "retrieved_not_consumed" if evidence_sources[name]["retrieved"]
+               else "not_attempted")
+        for name in ("canonical_catalog", "rbp", "dependency_graph", "source_objects")
+    }
+    evidence_requirements["mandatory_satisfied"] = all(
+        evidence_requirements["assessment"][name] == "consumed"
+        for name in mandatory_evidence)
+    evidence_requirements["mandatory_unmet"] = [
+        {"source": name, "status": evidence_requirements["assessment"][name]}
+        for name in mandatory_evidence
+        if evidence_requirements["assessment"][name] != "consumed"
+    ]
     claim_coverage = {
         kind: {
             "reported": sum(c["kind"] == kind for s in steps for c in s["claims"]),

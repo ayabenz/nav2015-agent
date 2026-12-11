@@ -413,7 +413,7 @@ def test_evidence_source_status_and_claim_coverage_are_not_runtime_proof():
     assert sources["source_objects"]["consumed"]
     assert sources["dependency_graph"]["consumed"]
     claims = result["claim_coverage_by_kind"]
-    assert set(claims) == {"branch", "validation", "exception",
+    assert set(claims) == {"entrypoint", "branch", "validation", "exception",
                            "transaction", "mutation", "ledger"}
     assert sum(item["reported"] for item in claims.values()) >= result["coverage"]["claims_returned"]
     assert all(item["semantically_verified"] == 0 for item in claims.values())

@@ -392,9 +392,9 @@ def orchestrate_business_process(
     # what the retrieval happened to return. This is a policy manifest, not proof.
     intent = "business_process"
     lowered_query = query.casefold()
-    if re.search(r"(?i)\\b(impact|dependency|dependensi|dampak|dipakai|references)\\b", lowered_query):
+    if re.search(r"(?i)\b(impact|dependency|dependensi|dampak|dipakai|references)\b", lowered_query):
         intent = "impact"
-    elif re.search(r"(?i)\\b(source|kode|code|procedure|fungsi|function|object|objek)\\b", lowered_query):
+    elif re.search(r"(?i)\b(source|kode|code|procedure|fungsi|function|object|objek)\b", lowered_query):
         intent = "object_or_source"
     mandatory_evidence = {
         "business_process": ("canonical_catalog", "rbp", "dependency_graph", "source_objects"),

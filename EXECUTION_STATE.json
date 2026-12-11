@@ -268,22 +268,24 @@
       "id": 9,
       "status": "pending",
       "checked": 0,
-      "total": 6,
+      "total": 15,
       "commit_sha": null,
       "workflow_run_ids": [],
       "evidence": [
-        "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested."
+        "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
+        "Plan 96adcdbe: mandatory multi-source evidence orchestration, consumption proof and Claude production acceptance; implementation pending."
       ]
     },
     {
       "id": 10,
       "status": "pending",
       "checked": 0,
-      "total": 5,
+      "total": 6,
       "commit_sha": null,
       "workflow_run_ids": [],
       "evidence": [
-        "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested."
+        "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
+        "Plan 96adcdbe: mandatory multi-source evidence orchestration, consumption proof and Claude production acceptance; implementation pending."
       ]
     }
   ],
@@ -292,8 +294,8 @@
     "total_stages": 10,
     "percent": 60,
     "verified_subtasks": 34,
-    "total_subtasks": 47,
-    "subtask_percent": 72
+    "total_subtasks": 57,
+    "subtask_percent": 60
   },
   "checkpoint": {
     "active_stage": 8,
@@ -363,6 +365,14 @@
         "4c3417671f338f3d77a42931957c8ab73d8bec81"
       ],
       "serial_focused_seconds": 46.06
+    },
+    "multi_source_orchestration": {
+      "status": "planned",
+      "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
+      "stage9_tasks": "9.7–9.15",
+      "stage10_tasks": "10.6",
+      "depends_on": "Stage 8 final validation",
+      "policy": "current canonical RBP only; source-backed claims; no unnecessary tracing"
     }
   },
   "next_action": "Verify final safe-cache graph and parallel NAV runs; close stage 8.3 after budget/provenance and cache checks; proceed stage 9.",

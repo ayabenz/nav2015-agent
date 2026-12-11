@@ -132,10 +132,6 @@ def test_canonical_graph_fallback_consumes_indexed_edges(monkeypatch, tmp_path):
     source = tmp_path / "input/datascrip/datascrip.zip"
     source.parent.mkdir(parents=True)
     source.symlink_to(Path(ROOT).parents[2] / "data/input/datascrip/datascrip.zip")
-    import shutil
-    archive = tmp_path / "input/datascrip/datascrip.zip"
-    archive.parent.mkdir(parents=True)
-    shutil.copyfile(Path(ROOT).parents[2] / "data/input/datascrip/datascrip.zip", archive)
     graph = tmp_path / "depgraph/datascrip/depgraph.db"
     graph.parent.mkdir(parents=True)
     with sqlite3.connect(graph) as db:

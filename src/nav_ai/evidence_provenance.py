@@ -198,3 +198,59 @@ def verify_source_claim(artifact_id: str, source_path: str, start_line: int,
             "source_excerpt": subspan,
             "table_write_verified": False, "reachable_path_verified": False,
             "runtime_verified": False}
+
+
+def graph_reachability_coverage(entry_points: list[str], graph_db_path: str,
+                                max_nodes: int = 5000) -> dict:
+    """Compute bounded CALL reachability from an existing depgraph SQLite snapshot.
+
+    Graph snapshot identity is not automatically tied to canonical source; do
+    not promote these metrics to verified canonical coverage without that proof.
+    """
+    import sqlite3
+    from collections import deque
+    if (not isinstance(entry_points, list) or not entry_points
+            or len(entry_points) > 100 or any(not isinstance(p, str) or not p.strip()
+                                               for p in entry_points)
+            or type(max_nodes) is not int or not 1 <= max_nodes <= 50000):
+        return {"status": "invalid_limit", "graph_source_verified": False}
+    path = Path(graph_db_path)
+    if not path.is_file():
+        return {"status": "graph_unavailable", "graph_source_verified": False}
+    try:
+        # Read-only connection: never mutate candidate inventory or graph.
+        with sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True) as db:
+            db.execute("PRAGMA query_only=ON")
+            db.execute("SELECT src, dst, kind FROM edges LIMIT 1").fetchall()
+            known = {row[0] for row in db.execute("SELECT node FROM procedures")}
+            known.update(row[0] for row in db.execute("SELECT node FROM objects"))
+            edges = {}
+            for src, dst in db.execute("SELECT src, dst FROM edges WHERE kind='CALL'"):
+                edges.setdefault(src, set()).add(dst)
+    except (sqlite3.Error, OSError, ValueError):
+        return {"status": "graph_invalid", "graph_source_verified": False}
+    seeds = sorted(set(entry_points))
+    missing_seeds = sorted(set(seeds) - known)
+    if missing_seeds:
+        return {"status": "unresolved", "reason": "entry_points_missing_from_graph",
+                "missing_entry_points": missing_seeds,
+                "graph_source_verified": False}
+    queue = deque(seeds)
+    reached = set()
+    while queue and len(reached) < max_nodes:
+        node = queue.popleft()
+        if node in reached:
+            continue
+        reached.add(node)
+        for target in sorted(edges.get(node, ())):
+            if target in known and target not in reached:
+                queue.append(target)
+    return {"status": "partial" if queue else "success",
+            "entry_points": seeds, "reachable_nodes": len(reached),
+            "reachable_procedures": sum(node in reached for node in known if "." in node),
+            "unresolved_graph_targets": sorted({dst for src in reached
+                                                for dst in edges.get(src, ())
+                                                if dst not in known})[:100],
+            "truncated": bool(queue), "graph_source_verified": False,
+            "coverage_class": "unbound_dependency_graph_snapshot",
+            "runtime_verified": False}

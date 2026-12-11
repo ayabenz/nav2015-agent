@@ -339,7 +339,7 @@
         "repeat_seconds_lt": 1,
         "focused_tests_seconds_lt": 30
       },
-      "status": "effect_reuse_pending",
+      "status": "exact_cache_pending",
       "runs": [],
       "commit": "f515587c66cce270b825a7150bb34d8b22f6ed48",
       "baseline_latest": {
@@ -349,19 +349,19 @@
         "focused": 137.33
       },
       "latest": {
-        "cold": 3.983149,
-        "resume": 2.397135,
-        "repeat": 0.366527,
-        "focused": 50.28
+        "cold": 3.614174,
+        "resume": 2.246487,
+        "repeat": 0.406621,
+        "focused": 49.54
       },
       "profile_run": 48718115003,
       "pending_commits": [
-        "8a21871072cdddb595dd02cfd76bcc96f5b28df2",
-        "9740df72dcdbf29be82fbc45c894082f3babca3c"
+        "a4e8515e310a1d3f98eea169e93b0fe5e58f7bbc",
+        "c76b8782e3fd3acb9fa761090536dbfc9a605445"
       ]
     }
   },
-  "next_action": "Verify iteration 41, profile object-level tests separately, add cache alias and exact-result regression; enforce thresholds.",
+  "next_action": "Verify exact cache regression and memo key parity; profile object-level tests and enforce thresholds.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

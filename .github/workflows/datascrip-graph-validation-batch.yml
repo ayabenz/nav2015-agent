@@ -29,10 +29,23 @@ jobs:
           from pathlib import Path
           manifest = json.loads(Path('ci/test-batch.json').read_text())
           enabled = manifest.get('graph_validation', False) is True
+          reuse_run_id = manifest.get("graph_reuse_run_id")
+          if reuse_run_id is not None and (type(reuse_run_id) is not int or reuse_run_id <= 0):
+              raise ValueError("invalid graph_reuse_run_id")
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
               out.write(f"enabled={'true' if enabled else 'false'}\n")
+              out.write(f"reuse_run_id={reuse_run_id or ''}\n")
           print(f"Graph validation enabled: {enabled}")
           PY
+      - name: Reuse prior verified Datascrip graph artifact
+        if: steps.scope.outputs.enabled == 'true' && steps.scope.outputs.reuse_run_id != ''
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: datascrip-graph-validation-${{ steps.scope.outputs.reuse_run_id }}
+          run-id: ${{ steps.scope.outputs.reuse_run_id }}
+          github-token: ${{ github.token }}
+          path: artifacts/datascrip-graph-validation/
       - name: Install graph dependencies
         if: steps.scope.outputs.enabled == 'true'
         run: python -m pip install -e . pandas openpyxl

@@ -399,6 +399,13 @@ jobs:
                       raise SystemExit(f"Missing tables in {path}: {sorted(required - tables)}")
                   count = sum(db.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0] for table in required)
               artifacts[name] = {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "source_fingerprint": fingerprint, "validated_tables": sorted(required), "row_count": count}
+          from nav_ai.evidence_provenance import _sha256_file_streamed
+          graph_manifest_path = Path("data/depgraph/datascrip/depgraph_manifest.json")
+          graph_manifest = json.loads(graph_manifest_path.read_text(encoding="utf-8"))
+          if (graph_manifest.get("schema_version") != 1
+                  or graph_manifest.get("graph_sha256") != artifacts["dependency_graph"]["sha256"]
+                  or graph_manifest.get("source_zip_sha256") != _sha256_file_streamed(Path("data/input/datascrip/datascrip.zip"))):
+              raise SystemExit("Generated graph provenance does not match actual graph and source ZIP")
           manifest = {"schema_version": 1, "company": "datascrip", "source_fingerprint": fingerprint, "analyzer_fingerprint": analyzer_fingerprint, "artifacts": artifacts}
           Path("data/analysis-index-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           print(json.dumps(manifest, indent=2))

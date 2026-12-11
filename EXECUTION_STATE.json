@@ -219,12 +219,17 @@
     {
       "id": 7,
       "status": "in_progress",
-      "checked": 0,
+      "checked": 2,
       "total": 4,
-      "commit_sha": null,
-      "workflow_run_ids": [],
+      "commit_sha": "53cd9b0d9130636a1ecf1e731e7ad40164229073",
+      "workflow_run_ids": [
+        48697049252,
+        48697049253,
+        48697049186
+      ],
       "evidence": [
-        "Backward-compatible MCP get_business_process_reconstruction registered; actual stdio and authenticated local HTTP tools/list/tools/call tested in CI. Production invocation not yet verified."
+        "Backward-compatible MCP get_business_process_reconstruction registered; actual stdio and authenticated local HTTP tools/list/tools/call tested in CI. Production invocation not yet verified.",
+        "Stage 7.1 tool audit MCP_API_AUDIT.md: existing canonical-first search/retrieval/artifact/analysis APIs reused; only missing get_analysis_coverage added, bounded citation counts and fail-closed invalid inputs. Stage 7.2 stdio and authenticated local HTTP registration parity passed MCP 48697049252 and NAV 48697049253 at 53cd9b0. Graph validation workflow 48697049186 skipped expensive graph by graph_validation=false."
       ]
     },
     {
@@ -263,17 +268,17 @@
     "verified_stages": 6,
     "total_stages": 10,
     "percent": 60,
-    "verified_subtasks": 28,
+    "verified_subtasks": 30,
     "total_subtasks": 47,
-    "subtask_percent": 60
+    "subtask_percent": 64
   },
   "checkpoint": {
     "active_stage": 7,
-    "active_subtask": "7.1 audit existing MCP tool names and routes before API changes",
-    "last_verified_commit_sha": "6bb03fc98808496711de2f7b31bc58307be57b38",
-    "last_workflow_run_id": 48696650288
+    "active_subtask": "7.3 production packaging/authenticated transport parity; 7.4 natural-language discovery without object IDs",
+    "last_verified_commit_sha": "53cd9b0d9130636a1ecf1e731e7ad40164229073",
+    "last_workflow_run_id": 48697049252
   },
-  "next_action": "Audit MCP tool registry for existing search_knowledge/get_business_process/get_analysis_artifact/get_analysis_coverage/analyze_business_process aliases, avoid duplicates, then implement Stage 7.2 focused APIs with bounded output and stdio/HTTP parity.",
+  "next_action": "Verify deployed MCP packaging and authenticated production transport where accessible; add natural-language canonical discovery tests without filenames/object IDs, including exact Indonesian posting-order query. Do not conflate local HTTP parity with production Claude consumption.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

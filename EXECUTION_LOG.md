@@ -203,3 +203,7 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Fixed source excerpt joining to actual newline and operation-token matching to single-backslash regex word boundaries (c83e1bd).
 - Added grounded regression on real canonical citation inspection and explicit unverified runtime semantics (dd311c5).
 - Focused CI for latest commit pending; Stage 6.2 and 6.3 remain open, candidate fingerprint unchanged.
+
+## 2026-12-11 — Stage 6.2 bounded claim-to-source operation evidence
+- Added verify_source_claim with explicit source citation matching and fail-closed uncited/invalid operation claims (d3ae656); source operation presence is not proof of table receiver, reachable path or NAV runtime.
+- Added focused regression tests and bounded citation cap handling (f93233d, 1d92624). Pending CI verification, Stage 6.2/6.3 remain open. No tracing or candidate fingerprint changes.

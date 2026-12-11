@@ -77,3 +77,30 @@ def test_default_orchestration_consumes_real_cited_source():
     assert any(p["source_line_verified"] for step in result["steps"]
                for p in step["source_pointers"])
     assert result["runtime_verified"] is False
+
+
+def test_graph_contract_payload_is_correlated_not_transport_success(monkeypatch):
+    from nav_ai import agent_contract
+    def fake_call(name, arguments):
+        if name == "analyze_business_process":
+            return {"status": "success", "result": {"status": "found", "processes": [
+                {"root": "Codeunit 80", "steps": [{"node": "Codeunit 80.Post", "depth": 0}],
+                 "truncated": False}]}}
+        return {"status": "success", "result": {"status": "found"}}
+    monkeypatch.setattr(agent_contract, "call_tool", fake_call)
+    result = orchestrate_business_process("posting order", ROOT, max_steps=20)
+    graph = result["evidence_consumption"]["dependency_graph"]
+    assert graph["roots"] == ["Codeunit 80"]
+    assert graph["status"] == "consumed", result
+    assert any("Codeunit 80.Post" in c["nodes"] for c in graph["correlations"])
+    assert any(step["graph_evidence"] for step in result["steps"])
+
+
+def test_graph_missing_payload_is_not_consumed(monkeypatch):
+    from nav_ai import agent_contract
+    monkeypatch.setattr(agent_contract, "call_tool", lambda *a, **kw:
+                        {"status": "success", "result": {"status": "partial", "processes": []}})
+    result = orchestrate_business_process("posting order", ROOT)
+    assert result["evidence_consumption"]["dependency_graph"]["status"] == "partial"
+    assert result["multi_source_complete"] is False
+    assert {"reason": "no_correlated_dependency_graph_evidence"} in result["unresolved"]

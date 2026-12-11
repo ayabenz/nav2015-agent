@@ -733,3 +733,25 @@ def test_direct_source_empty_success_does_not_satisfy_retrieval(monkeypatch):
     assert result["direct_source"]["reader"]["status"] == "success"
     assert result["evidence_source_status"]["source_objects"]["retrieved"] is False
     assert result["evidence_requirements"]["mandatory_satisfied"] is False
+
+
+
+def test_bare_nav_object_identity_routes_to_source_without_graph(monkeypatch):
+    from nav_ai import agent_contract
+    original = agent_contract.call_tool
+    called = []
+
+    def tracked(name, arguments):
+        called.append(name)
+        if name == "get_object_source":
+            return {"status": "success", "source": "OBJECT Codeunit 80"}
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", tracked)
+    result = orchestrate_business_process("Codeunit 80", ROOT)
+    assert result["evidence_requirements"]["intent"] == "object_or_source"
+    assert result["direct_source"]["target"] == "Codeunit 80"
+    assert result["status"] == "success"
+    assert "analyze_business_process" not in called
+    assert "discover_business_process" not in called
+    assert "trace_process_recursive" not in called

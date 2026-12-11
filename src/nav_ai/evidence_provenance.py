@@ -50,13 +50,36 @@ def evidence_provenance(artifact_id: str, results_dir: str = "reports/datascrip/
 _SOURCE_CITATION = re.compile(
     r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+\d+\.txt):(\d+)(?:-(\d+))?"
 )
+# Older canonical evidence registers cite NAV object/line shorthand such as
+# Codeunit415:224 and Page50:26-37. Resolve only explicit object IDs; bare
+# ":37" inherits no context and is deliberately not promoted to evidence.
+_SHORTHAND_SOURCE_CITATION = re.compile(
+    r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*(\d+):(\d+)(?:[-–](\d+))?"
+)
+
+
+def _extract_source_citation_refs(report_text: str) -> list[tuple[str, int, int]]:
+    matches = []
+    for m in _SOURCE_CITATION.finditer(report_text):
+        matches.append((m.start(), m.group(1), int(m.group(2)),
+                        int(m.group(3) or m.group(2))))
+    for m in _SHORTHAND_SOURCE_CITATION.finditer(report_text):
+        kind, object_id = m.group(1).lower(), m.group(2)
+        member = f"{kind}/{kind.title()}{object_id}.txt"
+        if kind == "xmlport":
+            member = f"xmlport/XMLport{object_id}.txt"
+        matches.append((m.start(), member, int(m.group(3)),
+                        int(m.group(4) or m.group(3))))
+    return list(dict.fromkeys((path, start, end)
+                              for _, path, start, end in sorted(matches)))
+
 
 
 def verify_source_citations(artifact_id: str,
                             results_dir: str = "reports/datascrip/business_process",
                             max_citations: int = 40) -> dict:
     """Verify cited archive member and exact line span; never infer statement semantics."""
-    if type(max_citations) is not int or not 1 <= max_citations <= 200:
+    if type(max_citations) is not int or not 1 <= max_citations <= 1000:
         return {"status": "invalid_limit"}
     provenance = evidence_provenance(artifact_id, results_dir)
     if provenance["status"] != "success":
@@ -80,9 +103,7 @@ def verify_source_citations(artifact_id: str,
     except UnicodeDecodeError:
         return {"status": "artifact_invalid", "reason": "invalid_report_encoding",
                 "source_statement_verified": False, "runtime_verified": False}
-    references = list(dict.fromkeys((m.group(1), int(m.group(2)),
-                                      int(m.group(3) or m.group(2)))
-                      for m in _SOURCE_CITATION.finditer(report_text)))
+    references = _extract_source_citation_refs(report_text)
     if not references:
         return {"status": "unresolved", "reason": "no_source_citations",
                 "artifact_id": artifact_id, "checked": 0, "total_citations": 0,

@@ -1,5 +1,9 @@
 name: Promote Verified Datascrip Graph to Deployment
 on:
+  push:
+    branches: [datascrip]
+    paths:
+      - ci/graph-promotion-batch.json
   workflow_dispatch:
     inputs:
       graph_validation_run_id:
@@ -31,7 +35,7 @@ jobs:
           SOURCE_RUN_ID: ${{ inputs.graph_validation_run_id }}
         with:
           script: |
-            const id = Number(process.env.SOURCE_RUN_ID);
+            const id = Number(process.env.SOURCE_RUN_ID || require('fs').readFileSync('ci/graph-promotion-batch.json', 'utf8') && JSON.parse(require('fs').readFileSync('ci/graph-promotion-batch.json', 'utf8')).graph_validation_run_id);
             if (!Number.isSafeInteger(id) || id <= 0) throw new Error('Invalid run ID');
             const {data: run} = await github.rest.actions.getWorkflowRun({
               owner: context.repo.owner, repo: context.repo.repo, run_id: id
@@ -42,11 +46,23 @@ jobs:
               throw new Error('Graph artifact must originate from successful Datascrip graph validation on datascrip');
             }
             core.info('Verified source workflow run ' + id + ' at ' + run.head_sha);
+      - name: Resolve exact graph validation run
+        id: graph_run
+        env:
+          INPUT_RUN_ID: ${{ inputs.graph_validation_run_id }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          run_id = os.environ.get('INPUT_RUN_ID') or json.loads(Path('ci/graph-promotion-batch.json').read_text())['graph_validation_run_id']
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'run_id={int(run_id)}\\n')
+          PY
       - name: Download validated graph artifact
         uses: actions/download-artifact@v4
         with:
-          name: datascrip-graph-validation-${{ inputs.graph_validation_run_id }}
-          run-id: ${{ inputs.graph_validation_run_id }}
+          name: datascrip-graph-validation-${{ steps.graph_run.outputs.run_id }}
+          run-id: ${{ steps.graph_run.outputs.run_id }}
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
           path: graph-evidence

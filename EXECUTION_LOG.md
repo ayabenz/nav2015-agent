@@ -258,3 +258,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 ## 2026-12-11 — Stage 6 C/AL source-claim lexical proof batch
 - Added `_cal_executable_code` to mask C/AL comments and quoted literals before accepting an operation token (955df4b, a056891, 650762e); avoids treating a commented INSERT or a quoted error message as executable operation evidence. Added focused regressions (a6798b3).
 - Batch marker 5f26605 requests NAV focused analysis and MCP reader suite. CI result pending. Typed record receiver, target table and runtime semantics remain unverified.
+
+- Batch 5f26605: NAV 48687180282 SUCCESS; MCP 48687180332 FAILED (2 regressions: incorrectly escaped regex word boundaries and fixture newline literals). Fixed source 488eec and fixture 153274b; rerun batch e34b7d9 pending. Stage 6.2 not yet accepted.

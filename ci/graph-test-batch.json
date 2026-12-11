@@ -1,12 +1,11 @@
 {
-  "batch_id": "final-safe-cache-graph-45",
-  "purpose": "Validate global root and resumed budgets",
+  "batch_id": "stage9-provenance-real-graph-46",
+  "purpose": "Validate actual source-bound graph manifest and canonical source citations; reuse verified artifact",
   "candidate_retrace": false,
   "graph_validation": true,
   "graph_reuse_run_id": 48730191264,
-  "trace_validation": true,
+  "trace_validation": false,
   "nav_scopes": [
-    "recursive",
     "analysis"
   ],
   "mcp_reader_validation": false

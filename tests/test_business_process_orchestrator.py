@@ -1002,3 +1002,6 @@ def test_evidence_fusion_preserves_process_identity_and_static_provenance():
     for entry in fusion["conflicts"]:
         assert entry["canonical_process"] in ("sales_order", "warehouse")
         assert entry["requires_semantic_review"] is True
+        assert entry["classification"] == "potential_narrative_disagreement"
+        assert entry["confirmed_semantic_contradiction"] is False
+        assert len(entry["observations"]) >= 2

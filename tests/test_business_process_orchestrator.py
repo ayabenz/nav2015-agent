@@ -755,3 +755,23 @@ def test_bare_nav_object_identity_routes_to_source_without_graph(monkeypatch):
     assert "analyze_business_process" not in called
     assert "discover_business_process" not in called
     assert "trace_process_recursive" not in called
+
+
+
+def test_retrieved_unconsumed_source_is_not_simultaneously_missing(monkeypatch):
+    from nav_ai import agent_contract
+    original = agent_contract.call_tool
+
+    def source_reader(name, arguments):
+        if name == "get_object_source":
+            return {"status": "success", "source": "OBJECT Codeunit 80"}
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", source_reader)
+    result = orchestrate_business_process("Codeunit 80", ROOT)
+    source = result["evidence_source_status"]["source_objects"]
+    assert source["retrieved"] is True
+    assert source["consumed"] is False
+    assert source["missing"] is False
+    assert result["evidence_requirements"]["assessment"]["source_objects"] == "retrieved_not_consumed"
+    assert result["evidence_completeness"] == "partial"

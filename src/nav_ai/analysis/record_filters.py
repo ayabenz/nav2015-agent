@@ -221,8 +221,11 @@ def analyze_record_filter_paths(
         compacted_path_count += len(states) - len(merged_states)
         return merged_states
 
+    token_cache = {}
     def scan_statement(source: str, line_start: int, state: dict[str, Any]) -> None:
-        tokens = tokenize(source)
+        if source not in token_cache:
+            token_cache[source] = tokenize(source)
+        tokens = token_cache[source]
         i = 0
         while i + 2 < len(tokens):
             if tokens[i]["kind"] != "WORD" or tokens[i + 1]["value"] != "." or tokens[i + 2]["kind"] != "WORD":

@@ -56,6 +56,7 @@ def orchestrate_business_process(
         intent = "object_or_source"
     orchestration_started = time.perf_counter()
     source_timings_ms = {}
+    source_timings_ms["retrieval_strategy"] = "sequential_due_to_shared_index_and_graph_state"
     discovery_started = time.perf_counter()
     discovery = retrieve_business_evidence(query, results_dir, limit=8)
     source_timings_ms["canonical_retrieval"] = round(

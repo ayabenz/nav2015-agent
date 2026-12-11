@@ -566,3 +566,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Consolidated Stage 9.8 CI 48846975024 SUCCESS: orchestrator regressions, remaining reader regressions, and MCP transport/Datascrip integration all passed in one job. Hardened empty-success `get_object_source` envelopes to fail evidence verification (`7fa43a27f27085c25a987d17b31faf595853ef57`), regression (`c2bcc67705c668cff67fe1e5d767bfc040eef1a1`). New regression is not yet CI-verified; defer workflow dispatch until meaningful batch is accumulated. Fingerprint unchanged.
 
 - Stage 9.8 batched validation: empty attested source fails closed (`7fa43a2`, `c2bcc67`); source evidence consumption now distinguishes `span_verified`, `reader_attested`, `failed`, and `retrieved_not_consumed` (`34790c4`, `08ee414`). Sequential CI batch 75 triggered (`2c0ad5f`), awaiting result. No candidate/source fingerprint changes.
+
+- Stage 9.8 consolidated CI 48847685300 SUCCESS. Added canonical ambiguity fail-closed answer gate (`f33e582`) and regression (`3bfadb9`), batch 76 (`159de05`) pending. Source fingerprint unchanged.

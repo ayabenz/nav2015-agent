@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "railway_verified_graph_deployed",
+      "status": "runtime_graph_attestation_test_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -483,10 +483,12 @@
       "railway_deployment": "196f4e8e-d004-4898-9371-665922272fad",
       "railway_deployment_status": "SUCCESS",
       "railway_docker_provenance": "verified",
-      "graph_sha256": "ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6"
+      "graph_sha256": "ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6",
+      "runtime_attestation_test_run": 48752221209,
+      "runtime_attestation_commit": "0f290715d3c6b09168ea62cf0f47440e3508a6e1"
     }
   },
-  "next_action": "Validate authenticated MCP live graph identity/consumption on Railway and update Stage 9/10 acceptance; continue semantic claim coverage.",
+  "next_action": "Verify CI run 48752221209; use authenticated opt-in health attestation against Railway, then test actual MCP business tool call and evidence consumption.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

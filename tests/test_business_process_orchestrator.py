@@ -450,3 +450,26 @@ def test_claim_citation_register_is_deduplicated_bounded_and_source_backed():
         assert citation["semantic_verified"] is False
         assert citation["runtime_verified"] is False
     assert result["runtime_verified"] is False
+
+
+
+def test_evidence_fusion_preserves_provenance_and_marks_potential_conflicts():
+    result = orchestrate_business_process("posting order", ROOT, max_steps=20)
+    assert result["status"] == "success", result
+    fusion = result["evidence_fusion"]
+    assert len(fusion["deduplicated"]) <= 120
+    assert len(fusion["conflicts"]) <= 40
+    assert len(fusion["unresolved"]) <= 40
+    assert all(type(fusion[name + "_truncated"]) is bool
+               for name in ("deduplicated", "conflicts", "unresolved"))
+    keys = [(item["kind"], item["source_path"].casefold(),
+             item["start"], item["end"]) for item in fusion["deduplicated"]]
+    assert len(keys) == len(set(keys))
+    for item in fusion["deduplicated"]:
+        assert item["provenance"]
+        assert item["semantic_verified"] is False
+        assert all(p["artifact_id"].startswith("datascrip:bpr:")
+                   and p["report_line_start"] > 0 for p in item["provenance"])
+    assert all(conflict["requires_semantic_review"]
+               for conflict in fusion["conflicts"])
+    assert result["runtime_verified"] is False

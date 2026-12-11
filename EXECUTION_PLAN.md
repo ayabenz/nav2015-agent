@@ -80,7 +80,7 @@ Acceptance: no total evidence loss on timeout; no unnecessary candidate retracin
 ## Stage 9 — Query and Regression Validation
 - [x] 9.1 Test exact query "jelaskan alur posting order di datascrip" through MCP. Verified real Datascrip JSON-RPC tool-call integration, CI 48754156884 (117 passed).
 - [x] 9.2 Verify reconstruction is retrieved automatically when present and compatible. Exact canonical artifact and no unnecessary tracing verified by real Datascrip MCP JSON-RPC CI 48754797891 (117 passed).
-- [ ] 9.3 Verify Codeunit 80/5763 and direct/warehouse posting branches against actual source evidence.
+- [x] 9.3 Verify Codeunit 80/5763 and direct/warehouse posting branches against actual source evidence. Actual ZIP C/AL line assertions, CI 48760007588 SUCCESS 118 passed.
 - [ ] 9.4 Test ambiguous query, missing/stale reconstruction, custom object, oversized source, dynamic dispatch and partial coverage.
 - [ ] 9.5 Run focused suite, targeted integration, and regression checks; capture latency and cache reuse metrics.
 - [ ] 9.6 End-to-end MCP regression: demonstrate automatic canonical RBP selection from natural-language queries (including exact Indonesian posting-order query), standard/custom aliases, actual source reads for evidence gaps, and structured source/procedure/branch/ledger citations. Assert canonical artifact IDs and evidence consumption, not merely tool availability.

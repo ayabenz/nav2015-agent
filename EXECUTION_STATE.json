@@ -339,7 +339,7 @@
         "repeat_seconds_lt": 1,
         "focused_tests_seconds_lt": 30
       },
-      "status": "focused_acceptance_pending",
+      "status": "path_invariants_pending",
       "runs": [],
       "commit": "f515587c66cce270b825a7150bb34d8b22f6ed48",
       "baseline_latest": {
@@ -349,16 +349,19 @@
         "focused": 137.33
       },
       "latest": {
-        "cold": 4.621207,
-        "resume": 2.738302,
-        "repeat": 0.345679,
-        "focused": 66.38,
-        "broad_tests": 44.17
+        "cold": 5.100166,
+        "resume": 3.010039,
+        "repeat": 0.417412,
+        "focused": 39.07
       },
-      "profile_run": 48718115003
+      "profile_run": 48718115003,
+      "pending_commits": [
+        "a7278490dd932781364cbd5d5d7b4734e5b0a249",
+        "e8db9ef0ea9dc56916dd25af13210ade27c16cbf"
+      ]
     }
   },
-  "next_action": "Verify focused-only timing and graph parity; verify branch/cache alias isolation; close performance only after all acceptance checks.",
+  "next_action": "Verify iteration 40 timing and branch regression; remaining cache alias and exact-result regression; enforce thresholds.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

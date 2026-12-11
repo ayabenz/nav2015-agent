@@ -513,3 +513,20 @@ def test_global_cycle_and_duplicate_edges_are_bounded(tmp_path):
         resumed = trace_call_graph(graph, "Codeunit 80.A", [str(tmp_path)],
             max_depth=10, max_nodes=2, checkpoint_identity="cycle", checkpoint=checkpoint)
         assert resumed["traversal_checkpoint"]["expanded_nodes"] == checkpoint["expanded_nodes"]
+
+
+def test_json_native_checkpoint_cache_validation():
+    from nav_ai.analysis.source_discovery import _json_cache_safe
+    assert _json_cache_safe({"facts": [None, True, 1, 1.5, "text", {"path": []}]})
+    for value in [(1, 2), {1: "value"}, {"bad": float("nan")}, {"bad": float("inf")}]:
+        assert not _json_cache_safe(value)
+    cyclic = []
+    cyclic.append(cyclic)
+    assert not _json_cache_safe(cyclic)
+
+
+def test_call_overlap_sweep_preserves_qualified_and_bare_calls():
+    from nav_ai.analysis.interprocedural import _calls
+    calls = [(m.group("receiver"), m.group("procedure"), args)
+             for m, args in _calls("A.DoWork(1); B.Reset; C.DoWork(2);")]
+    assert calls == [("A", "DoWork", ["1"]), ("C", "DoWork", ["2"]), ("B", "Reset", [])]

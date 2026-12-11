@@ -80,8 +80,17 @@ def create_server() -> MCPServer:
     ) -> dict[str, Any]:
         """FIRST for NAV/Datascrip business-process questions, including custom NAV aliases: resolve canonical process and checksum-verified RBP, then correlate dependency graph and cited C/AL source spans. Enforce answer_gate.ready before presenting a complete answer; if false, report mandatory_unmet and next_actions instead of claiming complete coverage. Read structured_evidence, evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; preserve artifact IDs, line citations, source provenance, continuation/partial flags and unresolved gaps; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
         from .business_process_orchestrator import orchestrate_business_process as orchestrate
-        return orchestrate(query, results_dir, company, data_dir, inspect_source,
-                           max_steps, max_source_reads)
+        result = orchestrate(query, results_dir, company, data_dir, inspect_source,
+                             max_steps, max_source_reads)
+        # Server-side guard: the MCP client must not infer completeness from
+        # transport success or an optimistic model instruction.
+        gate = result.get("answer_gate")
+        if not isinstance(gate, dict) or gate.get("ready") is not True:
+            result["answer_ready"] = False
+            result["server_evidence_policy"] = "incomplete_evidence_fail_closed"
+        else:
+            result["server_evidence_policy"] = "mandatory_evidence_gate_passed"
+        return result
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_reconstruction_artifacts(

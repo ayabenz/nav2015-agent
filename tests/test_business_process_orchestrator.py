@@ -356,3 +356,19 @@ def test_real_recursive_engine_returns_root_connected_edges(tmp_path, monkeypatc
     assert consumed
     assert consumed[0]["target"] == row[0]
     assert consumed[0]["call_edges"]
+
+
+def test_real_datascrip_stale_archive_and_missing_report_are_not_silently_replaced(tmp_path):
+    """An incompatible source archive or missing canonical root cannot yield a plausible process."""
+    archive = tmp_path / "input/datascrip/datascrip.zip"
+    archive.parent.mkdir(parents=True)
+    archive.write_bytes(b"not-the-canonical-datascrip-archive")
+    stale = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path))
+    assert stale["status"] == "unresolved", stale
+    assert stale["steps"] == [], stale
+    assert any(gap.get("reason") == "artifact_stale" for gap in stale["unresolved"]), stale
+    assert stale["trace_executed"] is False
+    missing = orchestrate_business_process("posting order", str(tmp_path / "missing-report"))
+    assert missing["status"] == "unresolved", missing
+    assert missing["steps"] == [], missing
+    assert missing["trace_executed"] is False

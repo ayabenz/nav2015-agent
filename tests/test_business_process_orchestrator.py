@@ -152,7 +152,8 @@ def test_canonical_graph_fallback_consumes_indexed_edges(monkeypatch, tmp_path):
     from nav_ai.analysis.depgraph import write_graph_manifest
     write_graph_manifest(graph, source)
     verified = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path), max_steps=20)
-    assert verified["multi_source_complete"] is True
+    assert verified["multi_source_present"] is True
+    assert verified["multi_source_complete"] is False
     graph.with_name("depgraph_manifest.json").write_text("{}")
     stale = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path), max_steps=20)
     assert stale["multi_source_complete"] is False
@@ -202,3 +203,14 @@ def test_requested_source_archive_mismatch_rejected(tmp_path):
     assert result["status"] == "unresolved"
     assert not result["steps"]
     assert any(gap.get("reason") == "artifact_stale" for gap in result["unresolved"])
+
+
+def test_claim_presence_never_promotes_semantic_verification():
+    result = orchestrate_business_process("posting order", ROOT, max_steps=20)
+    claims = [claim for step in result["steps"] for claim in step["claims"]]
+    assert claims
+    assert result["coverage"]["claims_returned"] == len(claims)
+    assert result["coverage"]["claims_semantically_verified"] == 0
+    assert all(not c["semantic_verified"] for c in claims)
+    assert all(c["status"] in ("token_correlated", "unresolved") for c in claims)
+    assert result["multi_source_complete"] is False

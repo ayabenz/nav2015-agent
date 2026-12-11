@@ -75,6 +75,8 @@ def _bounded_trace(trace, *, include_source, max_chars):
         "entrypoint_source_unavailable": trace.get("entrypoint_source_unavailable", False),
         "timeout_enforced": trace.get("timeout_enforced", False),
         "timeout_mechanism": trace.get("timeout_mechanism"),
+        "phase_seconds": trace.get("phase_seconds", {}),
+        "elapsed_seconds": trace.get("elapsed_seconds"),
     }
     if include_source:
         result["source_evidence"] = trace.get("dispatch_evidence", [])[:12]
@@ -217,10 +219,9 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
         except (FileNotFoundError, ValueError, OSError, KeyError):
             result["entrypoint_source_unavailable"] = True
     phases["source_preview_and_response"] = round(time.monotonic() - phase_started, 6)
-    bounded = _bounded_trace(result, include_source=include_source, max_chars=max_chars)
-    bounded["phase_seconds"] = phases
-    bounded["elapsed_seconds"] = round(time.monotonic() - started, 6)
-    return bounded
+    result["phase_seconds"] = phases
+    result["elapsed_seconds"] = round(time.monotonic() - started, 6)
+    return _bounded_trace(result, include_source=include_source, max_chars=max_chars)
 
 
 def get_trace_status(company: str, target: str, data_dir: Path, *,

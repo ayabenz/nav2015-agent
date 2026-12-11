@@ -534,7 +534,8 @@ def orchestrate_business_process(
         for status in citation_checks.values()) or direct_reader_status in ("error", "failed", "unavailable")
     # A malformed attested reader payload is a verification failure.
     # Legacy readers without the contract envelope remain unconsumed, not failed.
-    if (direct_reader_retrieved
+    if (isinstance(direct_reader, dict)
+            and direct_reader_status in ("success", "ok")
             and direct_reader.get("tool_name") == "get_object_source"
             and not direct_reader_verified):
         source_verification_failed = True

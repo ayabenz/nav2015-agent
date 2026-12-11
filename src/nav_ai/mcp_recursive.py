@@ -168,6 +168,36 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
                         analyze_conditions=analyze_conditions)
                     result["recursive_checkpoint_reused"] = False
                     result["recursive_traversal_zero_work"] = False
+            phases[current_phase] = round(time.monotonic() - phase_started, 6)
+            phase_started = time.monotonic()
+            current_phase = "source_preview_and_response"
+            result["start"] = target
+            result["timeout_enforced"] = True
+            result["timeout_mechanism"] = ("posix_signal" if threading.current_thread() is threading.main_thread() and hasattr(signal, "setitimer") else "python_trace")
+            if include_source:
+                # Resolve the exact original object, not a graph-only inferred node.
+                # The excerpt is explicitly static source evidence, never execution.
+                object_target = target.split(".", 1)[0]
+                try:
+                    source = _resolve_object(data_dir, company, object_target)
+                    source_lines = source["object_text"].splitlines()
+                    result["entrypoint_source"] = {
+                        "object_identity": object_target,
+                        "source_file": source["source_file"],
+                        "source_sha256": source["source_sha256"],
+                        "line_start": source["object_line_start"],
+                        "line_end": source["object_line_end"],
+                        "snippet_line_start": source["object_line_start"],
+                        "snippet": "\n".join(source_lines[:16])[:1200],
+                        "runtime_executed": False,
+                    }
+                except (FileNotFoundError, ValueError, OSError, KeyError):
+                    result["entrypoint_source_unavailable"] = True
+            phases["source_preview_and_response"] = round(time.monotonic() - phase_started, 6)
+            result["phase_seconds"] = phases
+            result["elapsed_seconds"] = round(time.monotonic() - started, 6)
+            return _bounded_trace(result, include_source=include_source, max_chars=max_chars)
+
     except TimeoutError:
         phases[current_phase] = round(time.monotonic() - phase_started, 6)
         saved = None
@@ -197,34 +227,6 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
             "graph_reachability_verified": False,
             "runtime_verified": False,
         }
-    phases[current_phase] = round(time.monotonic() - phase_started, 6)
-    phase_started = time.monotonic()
-    result["start"] = target
-    result["timeout_enforced"] = True
-    result["timeout_mechanism"] = ("posix_signal" if threading.current_thread() is threading.main_thread() and hasattr(signal, "setitimer") else "python_trace")
-    if include_source:
-        # Resolve the exact original object, not a graph-only inferred node.
-        # The excerpt is explicitly static source evidence, never execution.
-        object_target = target.split(".", 1)[0]
-        try:
-            source = _resolve_object(data_dir, company, object_target)
-            source_lines = source["object_text"].splitlines()
-            result["entrypoint_source"] = {
-                "object_identity": object_target,
-                "source_file": source["source_file"],
-                "source_sha256": source["source_sha256"],
-                "line_start": source["object_line_start"],
-                "line_end": source["object_line_end"],
-                "snippet_line_start": source["object_line_start"],
-                "snippet": "\n".join(source_lines[:16])[:1200],
-                "runtime_executed": False,
-            }
-        except (FileNotFoundError, ValueError, OSError, KeyError):
-            result["entrypoint_source_unavailable"] = True
-    phases["source_preview_and_response"] = round(time.monotonic() - phase_started, 6)
-    result["phase_seconds"] = phases
-    result["elapsed_seconds"] = round(time.monotonic() - started, 6)
-    return _bounded_trace(result, include_source=include_source, max_chars=max_chars)
 
 
 def get_trace_status(company: str, target: str, data_dir: Path, *,

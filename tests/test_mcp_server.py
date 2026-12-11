@@ -60,6 +60,13 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                     "search_business_knowledge", "search_reconstruction_sections",
                     "retrieve_business_evidence", "orchestrate_business_process",
                 }
+                natural_query = await session.call_tool(
+                    "search_business_knowledge",
+                    {"query": "jelaskan alur posting order di datascrip"})
+                assert not natural_query.is_error
+                assert natural_query.structured_content["status"] == "success"
+                assert natural_query.structured_content["results"][0]["artifact_id"] == "datascrip:bpr:sales_order"
+                assert natural_query.structured_content["trace_required"] is False
                 coverage_tool = next(tool for tool in listed.tools if tool.name == "get_analysis_coverage")
                 assert coverage_tool.input_schema["properties"]["max_citations"]
                 invalid_coverage = await session.call_tool(

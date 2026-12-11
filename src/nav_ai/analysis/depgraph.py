@@ -413,7 +413,7 @@ def write_graph_manifest(graph_db_path, source_zip_path, manifest_path=None):
                 "producer": "nav_ai.analysis.depgraph.write_graph_manifest"}
     output = Path(manifest_path) if manifest_path else graph.with_name("depgraph_manifest.json")
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return manifest
 
 

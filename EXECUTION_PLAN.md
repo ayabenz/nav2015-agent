@@ -109,3 +109,10 @@ Stage 1 audit closed (5/5): historical artifact provenance recovered; current ca
 
 ## Active artifact policy — user decision
 Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current source-cited evidence registers and integrated narratives as active evidence; generated reconstructions/candidates supplementary. Historical sales_order_posting_reconstruction.md excluded from active retrieval and fallback. Validate current source identity and digest; no retracing solely for registration. Implement and verify in Stage 2/3.5/4.5.
+
+## Focused CI batch execution policy (2026-12-11)
+- [x] Gate datascrip push-triggered MCP Reconstruction Reader and NAV Agent Tests on explicit `ci/test-batch.json` changes; keep manual dispatch and NAV scheduled/full and PR checks.
+- [x] NAV batch scope read from `nav_scope` in batch manifest (`analysis`, `discovery`, `mcp`, `recursive`, `full`).
+- [x] Validate batch execution: NAV 48686601921 SUCCESS (focused analysis, full skipped); MCP 48686601923 SUCCESS at 9377849.
+- [ ] For each subsequent implementation batch, change the marker once after related code/test changes, inspect both workflow conclusions and update state/log. Never count unverified changes as completed.
+- Preserve semantic candidate fingerprint and inventory; batch CI does not dispatch candidate tracing for retrieval-only edits.

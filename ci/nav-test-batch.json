@@ -1,7 +1,9 @@
 {
-  "batch_id": "performance-profile-cache-31",
+  "batch_id": "performance-source-32",
   "nav_scopes": [
-    "recursive"
+    "recursive",
+    "source",
+    "analysis"
   ],
   "candidate_retrace": false
 }

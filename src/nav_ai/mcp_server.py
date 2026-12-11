@@ -103,6 +103,36 @@ def create_server() -> MCPServer:
         return fetch(artifact_id, results_dir, max_chars, offset)
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_analysis_coverage(
+        process: str = "sales_order",
+        results_dir: str = "reports/datascrip/business_process",
+        max_citations: int = 200,
+    ) -> dict[str, Any]:
+        """Get bounded, checksum-verified source citation coverage for one canonical Datascrip process. This is source-static evidence, NOT graph reachability or NAV runtime execution."""
+        from .process_reconstruction_reader import KNOWN_PROCESSES
+        from .evidence_provenance import verify_source_citations
+        if process not in KNOWN_PROCESSES:
+            return {"status": "invalid_process", "available_processes": sorted(KNOWN_PROCESSES)}
+        if type(max_citations) is not int or not 1 <= max_citations <= 200:
+            return {"status": "invalid_limit", "max_citations_limit": 200}
+        artifact_id = f"datascrip:bpr:{process}"
+        result = verify_source_citations(artifact_id, results_dir, max_citations=max_citations)
+        spans = result.get("citations", [])
+        valid = sum(item.get("status") == "line_span_exists" for item in spans)
+        return {
+            "status": result["status"], "artifact_id": artifact_id,
+            "checked": result.get("checked", 0),
+            "total_citations": result.get("total_citations"),
+            "verified_source_spans": valid,
+            "unverified_source_spans": len(spans) - valid,
+            "truncated": result.get("truncated"),
+            "coverage_scope": "canonical_source_citation_spans_only",
+            "source_statement_verified": False,
+            "graph_reachability_verified": False,
+            "runtime_verified": False,
+        }
+
+    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_business_process_reconstruction(
         process: str = "sales_order",
         results_dir: str = "reports/datascrip/business_process",

@@ -203,11 +203,12 @@
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.2 semantic C/AL claim verification; 6.3 real graph reachability and missing-artifact coverage",
+    "active_subtask": "6.2 validate actual source excerpts and per-claim semantics; 6.3 graph coverage",
     "last_verified_commit_sha": "042dc0bf19ace954873de79e329f4c130619e62c",
-    "last_workflow_run_id": 48679086860
+    "last_workflow_run_id": 48679086860,
+    "pending_commit_sha": "4ba027f89d4bf06e2c765bbdde84ed36408e9669"
   },
-  "next_action": "Stage 6.2 verify per-claim semantics and typed write against source; Stage 6.3 measure actual graph entry points, reachable procedures, dynamic calls and missing artifacts. No candidate retracing.",
+  "next_action": "Wait for focused CI on 4ba027f, fix failures, then implement typed per-claim source verification and graph reachability coverage. Keep Stage 6.2/6.3 open until evidence verified.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

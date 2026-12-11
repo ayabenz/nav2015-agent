@@ -60,7 +60,7 @@ Acceptance: all supported posting paths identified or explicitly unresolved; no 
 - [x] 6.1 Define independent source, semantic candidate, artifact, and retrieval-index identities.
 - [ ] 6.2 Validate provenance chain and per-claim source line references.
 - [ ] 6.3 Compute coverage for discovered entry points, reachable procedures, unresolved dynamic calls, and missing artifacts.
-- [ ] 6.4 Implement selective invalidation and cold/warm equivalence tests.
+- [x] 6.4 Implement selective invalidation and cold/warm equivalence tests.
 Acceptance: stale artifact rejected; retrieval-only edits preserve existing candidate fingerprint and inventory.
 
 ## Stage 7 — MCP API and Tool Routing

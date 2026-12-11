@@ -96,11 +96,11 @@ def test_graph_contract_payload_is_correlated_not_transport_success(monkeypatch)
     assert any(step["graph_evidence"] for step in result["steps"])
 
 
-def test_graph_missing_payload_is_not_consumed(monkeypatch):
+def test_graph_missing_payload_is_not_consumed(monkeypatch, tmp_path):
     from nav_ai import agent_contract
     monkeypatch.setattr(agent_contract, "call_tool", lambda *a, **kw:
                         {"status": "success", "result": {"status": "partial", "processes": []}})
-    result = orchestrate_business_process("posting order", ROOT)
+    result = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path))
     assert result["evidence_consumption"]["dependency_graph"]["status"] == "partial"
     assert result["multi_source_complete"] is False
     assert {"reason": "no_correlated_dependency_graph_evidence"} in result["unresolved"]
@@ -116,3 +116,30 @@ def test_phase_coverage_does_not_equate_source_presence_with_semantics():
         assert "source_span_missing" in coverage["gaps"]
         assert "graph_object_correlation_missing" in coverage["gaps"]
         assert coverage["claim_semantics_verified"] is False
+
+
+def test_canonical_graph_fallback_consumes_indexed_edges(monkeypatch, tmp_path):
+    import sqlite3
+    from nav_ai import agent_contract
+    from nav_ai import evidence_provenance
+    from nav_ai.reconstruction_index import indexed_sections
+    import re
+    sections = indexed_sections("datascrip:bpr:sales_order", ROOT)["sections"]
+    match = next(m for section in sections for m in re.finditer(
+        r"(?i)(codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt:\d+",
+        section["body"]))
+    root = f"{match.group(1).capitalize()} {match.group(2)}"
+    graph = tmp_path / "depgraph/datascrip/depgraph.db"
+    graph.parent.mkdir(parents=True)
+    with sqlite3.connect(graph) as db:
+        db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT)")
+        db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INTEGER)")
+        db.execute("INSERT INTO edges VALUES (?, ?, 'CALL')", (root, root + ".Fixture"))
+    monkeypatch.setattr(agent_contract, "call_tool", lambda *a, **kw:
+                        {"status": "success", "result": {"status": "partial", "processes": []}})
+    result = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path), max_steps=20)
+    assert result["graph_fallback"] is not None
+    assert result["evidence_consumption"]["dependency_graph"]["status"] == "consumed", result
+    assert any(root + ".Fixture" in c["nodes"] for c in
+               result["evidence_consumption"]["dependency_graph"]["correlations"])
+    assert result["trace_executed"] is False

@@ -505,7 +505,7 @@ def save_recursive_checkpoint(directory: Path, identity: str, target: str, check
     try:
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
             temp = Path(stream.name)
-            json.dump({"sha256": digest, "checkpoint": checkpoint}, stream, sort_keys=True)
+            stream.write(json.dumps({"sha256": digest, "checkpoint": checkpoint}, sort_keys=True, separators=(",", ":")))
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temp, path)
@@ -557,7 +557,7 @@ def trace_recursive_persistent(graph, start, source_roots, company, data_dir, *,
                     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
                         temp = Path(stream.name)
                         try:
-                            json.dump(envelope, stream, sort_keys=True)
+                            stream.write(json.dumps(envelope, sort_keys=True, separators=(",", ":")))
                             stream.flush()
                             os.replace(temp, cache_path)
                         finally:

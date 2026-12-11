@@ -1,7 +1,7 @@
 {
-  "batch_id": "stage7-natural-language-mcp-discovery-20261211-16",
-  "nav_scope": "mcp",
-  "purpose": "Exact Indonesian posting-order query through stdio and authenticated local HTTP MCP canonical discovery",
+  "batch_id": "stage8-recursive-timeout-checkpoint-20261211-17",
+  "nav_scope": "recursive",
+  "purpose": "Verify bounded recursive timeout returns prior checkpoint and continuation without claiming nonexistent evidence",
   "candidate_retrace": false,
   "graph_validation": false,
   "graph_reuse_run_id": 48696407532

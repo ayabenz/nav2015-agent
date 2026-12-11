@@ -38,6 +38,12 @@ def orchestrate_business_process(
     if company.casefold() != "datascrip":
         return {"status": "unresolved", "reason": "canonical_company_mismatch",
                 "steps": [], "trace_executed": False, "runtime_verified": False}
+    intent = "business_process"
+    lowered_query = query.casefold()
+    if re.search(r"(?i)\b(impact|dependency|dependensi|dampak|dipakai|references)\b", lowered_query):
+        intent = "impact"
+    elif re.search(r"(?i)\b(source|kode|code|procedure|fungsi|function|object|objek)\b", lowered_query):
+        intent = "object_or_source"
     discovery = retrieve_business_evidence(query, results_dir, limit=8)
     if discovery["status"] not in ("success", "unresolved"):
         return discovery
@@ -50,8 +56,9 @@ def orchestrate_business_process(
         from .agent_contract import ToolContractError, call_tool
         for tool_name, arguments in (
             ("discover_business_process", {"company": company, "query": query, "data_dir": data_dir}),
-            ("analyze_business_process", {"company": company, "query": query, "data_dir": data_dir,
-                                          "max_depth": 2, "max_nodes": 40, "limit": 3}),
+            *((("analyze_business_process", {"company": company, "query": query, "data_dir": data_dir,
+                                           "max_depth": 2, "max_nodes": 40, "limit": 3}),)
+              if intent != "object_or_source" else ()),
         ):
             try:
                 result = call_tool(tool_name, arguments)
@@ -173,7 +180,8 @@ def orchestrate_business_process(
     graph_processes = graph_payload.get("processes", [])
     # Fall back to explicit report references, never invent an entrypoint.
     graph_fallback = None
-    if inspect_source and not graph_processes and steps and not discovery.get("ambiguous"):
+    if (inspect_source and intent != "object_or_source" and not graph_processes
+            and steps and not discovery.get("ambiguous")):
         from .business_process_analysis import analyze_indexed_roots, resolve_indexed_procedure_roots
         import sqlite3
         roots = list(dict.fromkeys(p["object"] for step in steps
@@ -390,12 +398,6 @@ def orchestrate_business_process(
     # These states are evidence facts, not a claim that runtime paths were executed.
     # Declare the evidence obligations for the selected question, independent of
     # what the retrieval happened to return. This is a policy manifest, not proof.
-    intent = "business_process"
-    lowered_query = query.casefold()
-    if re.search(r"(?i)\b(impact|dependency|dependensi|dampak|dipakai|references)\b", lowered_query):
-        intent = "impact"
-    elif re.search(r"(?i)\b(source|kode|code|procedure|fungsi|function|object|objek)\b", lowered_query):
-        intent = "object_or_source"
     mandatory_evidence = {
         "business_process": ("canonical_catalog", "rbp", "dependency_graph", "source_objects"),
         "impact": ("canonical_catalog", "dependency_graph", "source_objects"),

@@ -763,6 +763,26 @@ def orchestrate_business_process(
                    for s in steps[:max_steps]],
         "source_citations": consumed_citations[:120],
         "claim_citations": claim_citations[:120],
+        "claim_coverage_by_kind": claim_coverage,
+        "source_consumption_status": {
+            key: value["status"] for key, value in evidence_sources.items()
+        },
+        "dependency_graph_provenance": graph_identity,
+        "trace_status": trace_plan["status"],
+        "transaction_boundaries": [
+            {"artifact_id": s["artifact_id"], "report_line_start": s["report_line_start"],
+             "claims": [claim for claim in s["claims"]
+                        if claim.get("kind") == "transaction"][:12]}
+            for s in steps if any(claim.get("kind") == "transaction"
+                                  for claim in s["claims"])
+        ][:24],
+        "ledger_effects": [
+            {"artifact_id": s["artifact_id"], "report_line_start": s["report_line_start"],
+             "claims": [claim for claim in s["claims"]
+                        if claim.get("kind") == "ledger"][:12]}
+            for s in steps if any(claim.get("kind") == "ledger"
+                                  for claim in s["claims"])
+        ][:24],
         "conflicts": evidence_fusion["conflicts"],
         "unresolved": unresolved[:40],
         "unresolved_truncated": len(unresolved) > 40,

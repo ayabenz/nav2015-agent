@@ -151,6 +151,16 @@ def test_canonical_graph_fallback_consumes_indexed_edges(monkeypatch, tmp_path):
     assert any(root + ".Fixture" in c["nodes"] for c in
                result["evidence_consumption"]["dependency_graph"]["correlations"])
     assert result["trace_executed"] is False
+    assert result["multi_source_complete"] is False
+    assert result["evidence_consumption"]["dependency_graph"]["provenance"]["status"] == "unbound"
+    from nav_ai.analysis.depgraph import write_graph_manifest
+    write_graph_manifest(graph, source)
+    verified = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path), max_steps=20)
+    assert verified["multi_source_complete"] is True
+    graph.with_name("depgraph_manifest.json").write_text("{}")
+    stale = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path), max_steps=20)
+    assert stale["multi_source_complete"] is False
+    assert not stale["evidence_consumption"]["dependency_graph"]["correlations"]
 
 
 def test_procedure_root_resolution_requires_exact_indexed_object(tmp_path):

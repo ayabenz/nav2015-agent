@@ -148,7 +148,9 @@
         48679599416,
         48679599452,
         48680124233,
-        48680124178
+        48680124178,
+        48682143694,
+        48682143917
       ],
       "evidence": [
         "Stage 6.1 independent source, candidate semantic, artifact digest and retrieval-index identity implemented at 1c11962; focused CI pending at 27bab99.",
@@ -156,7 +158,8 @@
         "6.4 selective invalidation and cold/warm equivalence tested: digest-bound cache hit/miss, unrelated-file stability, fail-closed tamper. MCP 48679086860 and NAV 48679086853 SUCCESS at 042dc0b.",
         "Source archive digest recheck, bounded actual C/AL excerpt, token observations and changed-archive regression passed MCP 48679371794 and NAV 48679371805 at 4ba027f; semantic claim verification remains open.",
         "C/AL excerpt newline and operation token regex corrections verified at dd311c5: MCP 48679599416 SUCCESS, NAV 48679599452 SUCCESS; no claim semantics asserted.",
-        "Stage 6.2 static claim source operation check passed MCP 48680124233 and NAV 48680124178 at 1d92624; target table, graph reachability and runtime still unverified."
+        "Stage 6.2 static claim source operation check passed MCP 48680124233 and NAV 48680124178 at 1d92624; target table, graph reachability and runtime still unverified.",
+        "Read-only CALL graph snapshot traversal, cycles, missing entrypoint and bounds passed MCP 48682143694 and NAV 48682143917 at 6724651; graph source identity and dynamic calls remain unverified."
       ]
     },
     {
@@ -212,16 +215,11 @@
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.2 per-claim receiver semantics; 6.3 graph snapshot identity and dynamic calls",
-    "last_verified_commit_sha": "44a9cd5a2a579f3ff3e43e40439a02a56d5d0330",
-    "last_workflow_run_id": 48681987473,
-    "pending_commit_sha": "67246510d044e58ae7bddd290ce9c552582ec93a",
-    "pending_workflow_run_ids": [
-      48682143694,
-      48682143917
-    ]
+    "active_subtask": "6.2 receiver semantics; 6.3 canonical graph snapshot identity and dynamic call coverage",
+    "last_verified_commit_sha": "67246510d044e58ae7bddd290ce9c552582ec93a",
+    "last_workflow_run_id": 48682143694
   },
-  "next_action": "Verify MCP 48682143694 and NAV 48682143917, fix failures; bind graph SQLite snapshot to canonical source identity and compute dynamic-call coverage before closing 6.3.",
+  "next_action": "Bind graph snapshot to source ZIP identity and report missing dynamic calls, then verify focused tests; do not mark Stage 6.3 complete until canonical graph provenance verified.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

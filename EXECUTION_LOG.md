@@ -212,3 +212,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Changed static operation claim verification to use only requested cited subspan, avoiding false positives from adjacent lines (237accc); added regression (7708e9c).
 - Added missing canonical artifact inventory/count from verified reconstruction registry, keeping reachable procedure and dynamic-call graph metrics unknown (94f424c, 27666c1).
 - Focused CI pending. Stage 6.2 and 6.3 not marked complete; no candidate fingerprint change or retracing.
+
+- CI NAV 48680832470 failed 1/15 focused tests: exact subspan INSERT regex used doubled raw-string word-boundary escapes; fixed at d7ab4c7. MCP 48680832461 also checked separately. Reverification pending; no acceptance checklist marked prematurely.

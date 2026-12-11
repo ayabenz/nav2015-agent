@@ -369,7 +369,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "stage9_2_verified_stage9_3_active",
+      "status": "stage9_3_direct_warehouse_branch_ci_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -506,10 +506,13 @@
       "exact_query_ci_result": "117 passed in 21.07s",
       "canonical_selection_test_commit": "821a27f8b7655198dd4ef3d3b91212557df1a160",
       "canonical_selection_ci_run": 48754797891,
-      "canonical_selection_ci_result": "117 passed in 21.36s"
+      "canonical_selection_ci_result": "117 passed in 21.36s",
+      "stage9_2_verified_run": 48754797891,
+      "stage9_3_test_commit": "63bdaf5a55c3520d4b2e73ffdc1436584c45cc4a",
+      "stage9_3_ci_run": 48759240182
     }
   },
-  "next_action": "Stage 9.3: validate Codeunit 80/5763 and direct/warehouse posting branch citations against real source; then 9.4-9.15.",
+  "next_action": "Inspect CI 48759240182 and fix any direct/warehouse source narrative test failures; then verify line-level Codeunit80/5763 evidence and Stage9.3.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

@@ -216,3 +216,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - CI NAV 48680832470 failed 1/15 focused tests: exact subspan INSERT regex used doubled raw-string word-boundary escapes; fixed at d7ab4c7. MCP 48680832461 also checked separately. Reverification pending; no acceptance checklist marked prematurely.
 
 - MCP 48680916541 failed 1/66 because subspan joined with literal backslash-n, so regex matched adjacent line; corrected to real newline at 6b368fa. Recheck focused CI pending.
+
+## 2026-12-11 — Stage 6.2 focused CI failure triage
+- 6b368fa MCP run 48681033110 FAILED: source-subspan regression fixture encoded literal \\n, not real newline. Fixed fixture at 44a9cd5; focused MCP rerun pending.
+- NAV run 48681033129 FAILED in pre-existing `tests/test_bpr_reconstruction_workflow.py::RealDatascripStageZeroTests::test_purchase_to_pay_stage2_regression_evidence_consistency`: expects legacy root plan checklist syntax `- [x] ~~2.1 `, while active root plan is Unified Knowledge Retrieval stages. This is independent of source claim matching. Do not alter candidate fingerprint or legacy business evidence to satisfy obsolete formatting.
+- Stage 6.2 and 6.3 remain open; only claim exact-line regression is in scope for immediate rerun.

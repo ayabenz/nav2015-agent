@@ -293,6 +293,41 @@ def orchestrate_business_process(
             "runtime_verified": False,
         }
 
+    trace_plan = {"status": "not_needed", "targets": [], "attempts": []}
+    if not inspect_source:
+        trace_plan["status"] = "report_only"
+    elif discovery.get("ambiguous"):
+        trace_plan["status"] = "ambiguous"
+    elif not graph_identity["graph_source_verified"]:
+        trace_plan["status"] = "graph_identity_unverified"
+    else:
+        from .business_process_analysis import resolve_indexed_procedure_roots
+        import sqlite3
+        for step in steps:
+            if "procedure_correlation_missing" not in step["evidence_coverage"]["gaps"]:
+                continue
+            objects = list(dict.fromkeys(p["object"] for p in step["source_pointers"]
+                                         if p["source_line_verified"]))
+            try:
+                targets = resolve_indexed_procedure_roots(company, data_dir, objects,
+                                                          step["procedure_references"], limit=1)
+            except (sqlite3.Error, OSError, ValueError):
+                continue
+            if targets:
+                trace_plan["targets"] = targets
+                trace_plan["status"] = "attempted"
+                try:
+                    response = call_tool("trace_process_recursive", {
+                        "company": company, "target": targets[0], "data_dir": data_dir,
+                        "max_depth": 2, "max_nodes": 40, "timeout_seconds": 10,
+                        "max_chars": 4000})
+                    trace_plan["attempts"].append({"target": targets[0], "result": response,
+                                                   "artifact_id": step["artifact_id"],
+                                                   "report_line_start": step["report_line_start"]})
+                except (ToolContractError, OSError, ValueError, TimeoutError) as exc:
+                    trace_plan["attempts"].append({"target": targets[0], "status": "failed",
+                                                   "reason": type(exc).__name__})
+                break
     if inspect_source and not graph_consumed:
         unresolved.append({"reason": "no_correlated_dependency_graph_evidence"})
     if inspect_source and not consumed_citations:
@@ -329,7 +364,9 @@ def orchestrate_business_process(
                          "claims_semantically_verified": 0,
                          "claim_semantics_verified": False,
                          "complete_process_coverage": False},
-            "trace_executed": False, "runtime_verified": False,
+            "trace_executed": any(a.get("result", {}).get("status") == "success"
+                                  for a in trace_plan["attempts"]),
+            "targeted_trace": trace_plan, "runtime_verified": False,
             "ambiguous": discovery.get("ambiguous", False),
             "related_paths": discovery.get("related_paths", []),
             "diagnostics": discovery.get("diagnostics", []),

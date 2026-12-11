@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "default_source_graph_pending",
+      "status": "tight_response_regression_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -375,10 +375,16 @@
         "e663b30e214cfc636d6ea7e57730be18bb982113",
         "991914d65a7f861abe57de48c3d7baeac1c8d314",
         "055ddccd9ff62384d4df3f22fab6049613b0c8fb"
-      ]
+      ],
+      "failed_run": 48732372300,
+      "pending_commits": [
+        "1e329cd6a1d040624470b93900fb7e004165cb09",
+        "c570e11767a972034d7dc51de60768e7f5d46510"
+      ],
+      "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e"
     }
   },
-  "next_action": "Verify reader workflow; inspect actual graph availability, source spans and response budgets; implement claim-level gap evaluator and conditional tracing.",
+  "next_action": "Verify MCP reader and recursive regression batches; then implement actual graph consumption and coverage-driven trace.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

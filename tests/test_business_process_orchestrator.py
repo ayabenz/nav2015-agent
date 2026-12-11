@@ -247,3 +247,36 @@ def test_report_only_never_traces():
     result = orchestrate_business_process("posting order", ROOT, inspect_source=False)
     assert result["targeted_trace"]["status"] == "report_only"
     assert result["targeted_trace"]["attempts"] == []
+
+
+def test_targeted_trace_payload_consumption(monkeypatch, tmp_path):
+    import sqlite3
+    from nav_ai import agent_contract, business_process_analysis
+    from nav_ai.analysis.depgraph import write_graph_manifest
+    source = tmp_path / "input/datascrip/datascrip.zip"
+    source.parent.mkdir(parents=True)
+    source.symlink_to(Path(ROOT).parents[2] / "data/input/datascrip/datascrip.zip")
+    graph = tmp_path / "depgraph/datascrip/depgraph.db"
+    graph.parent.mkdir(parents=True)
+    with sqlite3.connect(graph) as db:
+        db.execute("CREATE TABLE fixture(id INTEGER)")
+    write_graph_manifest(graph, source)
+    target = "Codeunit 80.Post"
+    monkeypatch.setattr(business_process_analysis, "resolve_indexed_procedure_roots",
+                        lambda *a, **kw: [target])
+    monkeypatch.setattr(business_process_analysis, "analyze_indexed_roots",
+                        lambda *a, **kw: {"processes": []})
+    calls = []
+    def invoke(name, args):
+        calls.append(name)
+        if name == "trace_process_recursive":
+            assert args["max_nodes"] == 40
+            return {"status": "success", "result": {"target": target,
+                    "visited_count": 2, "call_edges": [{"src": target, "dst": "Codeunit 12.Run"}]}}
+        return {"status": "success", "result": {"processes": []}}
+    monkeypatch.setattr(agent_contract, "call_tool", invoke)
+    result = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path), max_steps=20)
+    if any("procedure_correlation_missing" in s["evidence_coverage"]["gaps"] for s in result["steps"]):
+        assert calls.count("trace_process_recursive") == 1
+        assert result["trace_executed"]
+        assert any(s.get("trace_evidence", {}).get("status") == "consumed" for s in result["steps"])

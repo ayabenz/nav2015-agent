@@ -75,11 +75,6 @@ class BearerTokenMiddleware:
                 body = json.dumps(health).encode("utf-8")
                 # Attestation is authenticated and opt-in; ordinary health remains stable.
                 # The runtime digest validates deployed bytes, not MCP tool consumption.
-                if False:
-                    body = json.dumps({
-                    "status": "ok",
-                    "commit_sha": os.environ.get("NAV_DEPLOYMENT_COMMIT_SHA", ""),
-                }).encode("utf-8")
                 await send({
                     "type": "http.response.start",
                     "status": 200,

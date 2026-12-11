@@ -282,10 +282,11 @@
     "last_verified_commit_sha": "980ee136f51a6c55a123b143fe191484f7b1b3cc",
     "last_workflow_run_id": 48697229242
   },
-  "next_action": "Inspect Railway deployment configuration and actual MCP production service; verify authenticated deployed tools/list and canonical query if access permits. Keep Stage 7.3 and 10.5 open if production credentials/client unavailable.",
+  "next_action": "Stage 7.3: establish safe production-authenticated MCP smoke and verify deployed commit/tool schema without disclosing token; then Stage 8 targeted tracing. If production credential path unavailable, retain explicit blocker and continue independent non-production work.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
-    "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."
+    "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
+    "Railway production service is live and POST traffic observed, but authenticated tools/list/tools/call cannot be verified through current connector without a production-authenticated request path; latest deployed commit alignment unverified. Railway auto-deploys each datascrip commit despite batch CI."
   ],
   "invariants": {
     "no_candidate_retrace_for_retrieval_only": true,

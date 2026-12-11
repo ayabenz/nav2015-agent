@@ -122,3 +122,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - [ ] Implement identity-bound exact-budget result cache, single checkpoint read and conditional writes; verify cache integrity, invalidation and parity.
 - [ ] Optimize cold and resumed analysis without reducing evidence or budgets.
 - [ ] Verify each cold/resume/repeat operation strictly below 3 seconds on the existing real benchmark; record target, depth, nodes, timings and limitations. Do not claim universal latency for arbitrary graph sizes.
+
+### Mandatory performance acceptance (before RBP closure)
+- [ ] Profile real Datascrip cold/resume/repeat and focused recursive tests by function/test.
+- [ ] Cold, resume and repeat each < 3 seconds on unchanged real-source benchmark; preserve parity, budgets and provenance.
+- [ ] Entire focused recursive suite < 30 seconds, without removing tests or reducing coverage.
+- [ ] Validate cache identity/invalidation, concurrent access and no candidate retracing; record actual timings.

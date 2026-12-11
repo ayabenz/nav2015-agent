@@ -322,7 +322,8 @@
         "Sequential CI 48845646370 SUCCESS for source object identity validation. Added fail-closed invalid attestation classification and regression; batch 72 pending.",
         "Sequential CI 48846067635 SUCCESS for invalid source attestation failure classification. Added fail-closed answer_ready/answer_gate for mandatory evidence; batch 73 pending.",
         "Sequential CI 48846435495 SUCCESS for mandatory answer gate. Consolidated Stage 9.8 tests as first workflow gate, followed by reader and MCP integration in one job; batch 74 pending.",
-        "Consolidated Stage 9.8 sequential CI 48846975024 SUCCESS. Added fail-closed empty attested reader regression; next validation should batch additional changes."
+        "Consolidated Stage 9.8 sequential CI 48846975024 SUCCESS. Added fail-closed empty attested reader regression; next validation should batch additional changes.",
+        "Stage 9.8 batched source reader failure and evidence_consumption consistency fixes; sequential CI batch 75 pending."
       ]
     },
     {
@@ -588,7 +589,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Batch Stage 9.8 remaining evidence enforcement changes and run one consolidated validation; verify empty attested reader regression.",
+  "next_action": "Check CI batch 75 and fix any regression; continue Stage 9.8 evidence policy enforcement.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

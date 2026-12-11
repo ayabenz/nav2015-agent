@@ -197,11 +197,14 @@ def analyze_assignment_flow(
         if kind == "block":
             return walk(node.get("children", []), states)
         if kind == "statement":
+            statement_line = int(node.get("line_start", 1))
+            statement_source = str(node.get("source", ""))
+            mapped_effects = (call_effects or {}).get(statement_line, [])
+            has_call = bool(_CALL.search(statement_source))
+            explicit_assignment = _assignment(statement_source, statement_line, source_file)
+            known_record_call = has_call and _is_known_record_method_call(statement_source)
             for state in states:
-                statement_line = int(node.get("line_start", 1))
-                statement_source = str(node.get("source", ""))
-                mapped_effects = (call_effects or {}).get(statement_line, [])
-                if mapped_effects and _CALL.search(statement_source):
+                if mapped_effects and has_call:
                     # A recognized call may mutate VAR arguments. Invalidate prior
                     # facts first, then restore only the explicit effects mapped from
                     # the selected callee; all other state remains unknown.
@@ -242,7 +245,7 @@ def analyze_assignment_flow(
                             "path": list(state["path"]),
                         })
                     continue
-                assignment = _assignment(statement_source, statement_line, source_file)
+                assignment = explicit_assignment
                 if assignment:
                     if _CALL.search(assignment["expression"]):
                         invalidated = list(state["values"])
@@ -258,11 +261,11 @@ def analyze_assignment_flow(
                             })
                     state["values"][assignment["target_key"]] = assignment
                     events.append({**assignment, "path": list(state["path"])})
-                elif _CALL.search(str(node.get("source", ""))):
+                elif has_call:
                     statement_source = str(node.get("source", ""))
                     # Built-in Record methods do not mutate unrelated scalar locals.
                     # Unknown/custom procedure calls remain conservative invalidators.
-                    if _is_known_record_method_call(statement_source):
+                    if known_record_call:
                         continue
                     # C/AL procedures can mutate VAR parameters; without signatures,
                     # invalidate all known values rather than preserve stale facts.
@@ -280,10 +283,10 @@ def analyze_assignment_flow(
             return states
         if kind == "if":
             alternatives = []
+            condition = str(node.get("condition", ""))
+            condition_references = _expression_references(condition)
             for state in states:
                 refs = []
-                condition = str(node.get("condition", ""))
-                condition_references = _expression_references(condition)
                 for name in condition_references:
                     key = _key(name)
                     value = state["values"].get(key)

@@ -1,9 +1,9 @@
 {
-  "batch_id": "performance-byte-keys-graph-43",
+  "batch_id": "final-safe-cache-graph-45",
   "purpose": "Validate global root and resumed budgets",
   "candidate_retrace": false,
   "graph_validation": true,
-  "graph_reuse_run_id": 48729679098,
+  "graph_reuse_run_id": 48730191264,
   "trace_validation": true,
   "nav_scopes": [
     "recursive",

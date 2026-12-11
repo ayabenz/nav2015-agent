@@ -33,11 +33,14 @@ def orchestrate_business_process(
         return {"status": "invalid_limit"}
     if company is None:
         company = "datascrip"
-    if inspect_source and (not isinstance(company, str) or not company.strip()):
+    if not isinstance(company, str) or not company.strip():
         return {"status": "company_required"}
     if not isinstance(company, str) or company.casefold() != "datascrip":
         return {"status": "unresolved", "reason": "canonical_company_mismatch",
                 "steps": [], "trace_executed": False}
+    if company.casefold() != "datascrip":
+        return {"status": "unresolved", "reason": "canonical_company_mismatch",
+                "steps": [], "trace_executed": False, "runtime_verified": False}
     discovery = retrieve_business_evidence(query, results_dir, limit=8)
     if discovery["status"] not in ("success", "unresolved"):
         return discovery

@@ -473,3 +473,26 @@ def test_evidence_fusion_preserves_provenance_and_marks_potential_conflicts():
     assert all(conflict["requires_semantic_review"]
                for conflict in fusion["conflicts"])
     assert result["runtime_verified"] is False
+
+
+
+def test_targeted_trace_policy_is_bounded_and_auditable():
+    result = orchestrate_business_process("posting order", ROOT, max_steps=8)
+    policy = result["targeted_trace"]["policy"]
+    assert policy["max_targets"] == 1
+    assert policy["max_depth"] == 2
+    assert policy["max_nodes"] == 40
+    assert policy["timeout_seconds"] == 10
+    assert policy["attempt_count"] == len(result["targeted_trace"]["attempts"])
+    assert policy["eligible_phase_count"] <= len(result["steps"])
+    assert policy["reason"] == result["targeted_trace"]["status"]
+    assert policy["runtime_verified"] is False
+
+
+def test_report_only_trace_policy_does_not_attempt_tracing():
+    result = orchestrate_business_process("posting order", ROOT, inspect_source=False)
+    policy = result["targeted_trace"]["policy"]
+    assert policy["reason"] == "report_only"
+    assert policy["eligible_phase_count"] == 0
+    assert policy["attempt_count"] == 0
+    assert result["trace_executed"] is False

@@ -101,7 +101,7 @@ def verify_source_citations(artifact_id: str,
                 with archive.open(member) as stream:
                     lines = stream.read().decode("utf-8-sig", errors="replace").splitlines()
                 span_exists = end <= len(lines)
-                snippet = "\\n".join(lines[start - 1:end]) if span_exists else ""
+                snippet = "\n".join(lines[start - 1:end]) if span_exists else ""
                 # Presence of source statements is distinct from proof of report interpretation.
                 operation_tokens = sorted(set(re.findall(
                     r"(?i)\\b(?:INSERT|MODIFY|DELETE|RENAME|VALIDATE|COMMIT|ERROR|TESTFIELD)\\b",

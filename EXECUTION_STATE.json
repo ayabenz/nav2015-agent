@@ -270,7 +270,7 @@
     {
       "id": 9,
       "status": "in_progress",
-      "checked": 7,
+      "checked": 8,
       "total": 15,
       "commit_sha": null,
       "workflow_run_ids": [
@@ -331,7 +331,8 @@
         "Sequential CI 48848951883 SUCCESS. Stage 9.8 policy audit fixes: MCP answer gate guidance, rule/data-flow intent mapping and regression; batch 77 dispatched, verification pending.",
         "9.8 ACCEPTED: consolidated CI 48850202702 SUCCESS; intent-specific mandatory evidence, separate attempted/retrieved/consumed/missing/stale/irrelevant/failed statuses, fail-closed answer gate, MCP instruction, direct source-only routing and graph/source rule/data-flow routing. Further semantic fusion and claim coverage remain 9.9/9.10.",
         "Sequence correction: Stage 9.6 and 9.7 remain unchecked; 9.9 implementation started prematurely and remains unverified. Resume acceptance audit in numerical order.",
-        "9.6 ACCEPTED: CI 48850202702 SUCCESS for MCP HTTP JSON-RPC canonical posting order, real Datascrip graph/source citations, direct vs warehouse source lines, alias resolution, bounded source reads and fail-closed unknown process. Existing focused test coverage verified; no new pipeline required."
+        "9.6 ACCEPTED: CI 48850202702 SUCCESS for MCP HTTP JSON-RPC canonical posting order, real Datascrip graph/source citations, direct vs warehouse source lines, alias resolution, bounded source reads and fail-closed unknown process. Existing focused test coverage verified; no new pipeline required.",
+        "9.7 ACCEPTED: registered single orchestrate_business_process MCP entrypoint coexists with discover_business_process/analyze_business_process for backwards compatibility; intent resolution and canonical-first retrieval run server-side. HTTP MCP tests passed in CI 48850202702. 9.9 fusion change 2625e96 remains unverified."
       ]
     },
     {
@@ -597,7 +598,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Audit and close Stage 9.7 orchestration: canonical/intent resolution, server-side tool registration, backwards compatibility, no duplicate entrypoint; then resume 9.9.",
+  "next_action": "Stage 9.9: verify canonical-process-scoped fusion, object/procedure provenance, conflict classifications; run focused then consolidated CI.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

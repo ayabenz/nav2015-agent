@@ -1021,3 +1021,25 @@ def test_claim_coverage_exposes_explicit_unverified_gaps():
                                "source_correlation_missing", "claim_not_observed")
         assert item["status"] in ("token_correlated_not_semantically_verified",
                                   "reported_without_source_correlation", "not_observed")
+
+
+
+def test_targeted_trace_policy_never_traces_source_only_or_report_only(monkeypatch):
+    from nav_ai import agent_contract
+    calls = []
+    original = agent_contract.call_tool
+
+    def observed_call(name, arguments):
+        calls.append(name)
+        if name == "trace_process_recursive":
+            raise AssertionError("recursive tracing must not run")
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", observed_call)
+    source = orchestrate_business_process("Codeunit 80", ROOT, inspect_source=True)
+    assert source["targeted_trace"]["status"] == "source_only_no_recursive_trace"
+    assert source["targeted_trace"]["policy"]["attempt_count"] == 0
+    report = orchestrate_business_process("posting order", ROOT, inspect_source=False)
+    assert report["targeted_trace"]["status"] == "report_only"
+    assert report["targeted_trace"]["policy"]["attempt_count"] == 0
+    assert "trace_process_recursive" not in calls

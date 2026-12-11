@@ -65,7 +65,9 @@ def main() -> None:
         assert repeated["recursive_checkpoint_reused"]
         assert repeated["recursive_traversal_zero_work"]
         assert repeated["recursive_newly_expanded_nodes"] == 0
-        assert not cold["recursive_checkpoint_reused"]\n        assert resumed["visited_count"] > 1, "target has no reachable CALL edges"\n        assert resumed["completed_depth"] >= 1, "graph expansion did not reach CALL target"
+        assert not cold["recursive_checkpoint_reused"]
+        assert resumed["visited_count"] > 1, "target has no reachable CALL edges"
+        assert resumed["completed_depth"] >= 1, "graph expansion did not reach CALL target"
         for key in ("visited_count", "completed_depth", "call_edges_count",
                     "dispatch_evidence_count", "dispatch_unresolved_count"):
             assert resumed[key] == cold[key], (key, resumed[key], cold[key])

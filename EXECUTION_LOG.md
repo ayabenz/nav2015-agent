@@ -492,3 +492,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage9.5 CI 48804557244 123 passed/1 failed MCP stdio fileno under pytest tee-sys; measured cold 10.749ms warm 0.606ms, cache hit +1. Changed focused CI to pytest -s commit 8043307; retry 48804924601 pending. No full suite, fingerprint unchanged.
 
 - Stage9.5 CLOSED: focused CI 48804924601 124 passed/16.70s; real cold 9.476ms warm 0.340ms cache hit +1, 27.9x single-run ratio. Root plan marked checked commit da03b13. Stage9.6 active.
+
+- Stage9.6 real MCP HTTP end-to-end Indonesian natural-language canonical selection and structured report/source/graph citations test added commit 8699401; focused CI 48806567081 pending. Stage9.5 previously closed 40/57.

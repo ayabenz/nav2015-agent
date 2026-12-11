@@ -553,11 +553,13 @@ def trace_recursive_persistent(graph, start, source_roots, company, data_dir, *,
                     save_recursive_checkpoint(checkpoint_dir, identity, start, current)
                 try:
                     payload = json.dumps(result, sort_keys=True, separators=(",", ":"))
-                    envelope = {"sha256": hashlib.sha256(payload.encode()).hexdigest(), "result": result}
+                    if json.loads(payload) != result:
+                        raise ValueError("Result is not JSON roundtrip safe")
+                    digest = hashlib.sha256(payload.encode()).hexdigest()
                     with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
                         temp = Path(stream.name)
                         try:
-                            stream.write(json.dumps(envelope, sort_keys=True, separators=(",", ":")))
+                            stream.write('{"sha256":"' + digest + '","result":' + payload + '}')
                             stream.flush()
                             os.replace(temp, cache_path)
                         finally:

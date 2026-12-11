@@ -552,7 +552,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Inspect CI 48806567081; complete Stage9.6 with standard/custom alias MCP and branch/ledger citations, then Stage9.7-9.15.",
+  "next_action": "Stage 9.6 branch/ledger citation tests; Stage 9.7-9.15 server-side intent policy, evidence fusion, tracing gates, performance and real integration. Stage 9.8/9.10 partial evidence lifecycle verified in CI 48808299696.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -564,5 +564,10 @@
     "artifact_first": true,
     "fail_closed": true
   },
-  "active_artifact_policy": "Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current source-cited evidence registers and integrated narratives as active evidence; generated reconstructions/candidates supplementary. Historical sales_order_posting_reconstruction.md excluded from active retrieval and fallback. Validate current source identity and digest; no retracing solely for registration. Implement and verify in Stage 2/3.5/4.5."
+  "active_artifact_policy": "Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current source-cited evidence registers and integrated narratives as active evidence; generated reconstructions/candidates supplementary. Historical sales_order_posting_reconstruction.md excluded from active retrieval and fallback. Validate current source identity and digest; no retracing solely for registration. Implement and verify in Stage 2/3.5/4.5.",
+  "multi_source_orchestration": {
+    "stage9_6_alias_ci_run": 48807999213,
+    "stage9_evidence_lifecycle_ci_run": 48808299696,
+    "stage9_evidence_lifecycle_ci_status": "success"
+  }
 }

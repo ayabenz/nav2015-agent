@@ -188,7 +188,7 @@ jobs:
           .venv/bin/python -m pip install -r requirements-mcp.txt pyyaml
       - name: Run focused recursive dispatch tests
         if: steps.scope.outputs.mode == 'recursive'
-        run: .venv/bin/python -m pytest -q tests/test_recursive_dispatch.py
+        run: .venv/bin/python -m pytest -q tests/test_recursive_dispatch.py tests/test_mcp_recursive.py
       - name: Run focused discovery and resolver tests
         if: steps.scope.outputs.mode == 'discovery'
         run: .venv/bin/python -m pytest -q tests/test_object_resolver.py tests/test_object_resolver_datascrip.py tests/test_business_discovery.py tests/test_business_discovery_stage6.py tests/test_business_process_analysis.py tests/test_discovery_stage5.py

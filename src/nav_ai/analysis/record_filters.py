@@ -222,6 +222,12 @@ def analyze_record_filter_paths(
         return merged_states
 
     token_cache = {}
+    field_cache = {}
+    def resolve_field(receiver, field_name):
+        key = (receiver, field_name)
+        if key not in field_cache:
+            field_cache[key] = resolve_condition(f'{receiver}."{field_name}"', variables, tables)
+        return field_cache[key]
     def scan_statement(source: str, line_start: int, state: dict[str, Any]) -> None:
         if source not in token_cache:
             token_cache[source] = tokenize(source)
@@ -267,7 +273,7 @@ def analyze_record_filter_paths(
                         record_filters.pop(field_key, None)
                         operation = "SETRANGE_CLEAR"
                     else:
-                        resolved = resolve_condition(f'{receiver}."{field_name}"', variables, tables)
+                        resolved = resolve_field(receiver, field_name)
                         field_resolution = resolved["field_references"][0] if resolved["field_references"] else None
                         detail = {
                             "operation": method, "record_variable": receiver,
@@ -345,9 +351,7 @@ def analyze_record_filter_paths(
                     elif operation == "SETRANGE_CLEAR" and field_name:
                         record_filters.pop(field_name.casefold(), None)
                     elif operation in {"SETRANGE", "SETFILTER"} and field_name:
-                        resolved = resolve_condition(
-                            f'{receiver}."{field_name}"', variables, tables
-                        )
+                        resolved = resolve_field(receiver, field_name)
                         detail = {
                             "operation": operation,
                             "record_variable": receiver,

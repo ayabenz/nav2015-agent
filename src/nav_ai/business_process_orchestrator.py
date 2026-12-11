@@ -473,7 +473,7 @@ def orchestrate_business_process(
             "retrieved": bool(consumed_citations) or direct_reader_retrieved,
             "consumed": bool(consumed_citations),
             "stale": any(status == "artifact_stale" for status in citation_checks.values()),
-            "missing": inspect_source and not bool(consumed_citations),
+            "missing": inspect_source and not (bool(consumed_citations) or direct_reader_retrieved),
         },
     }
     # Failure is a recorded tool/verification error, not a synonym for absence.

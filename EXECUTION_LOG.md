@@ -484,3 +484,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage9.4 real partial claim semantic proof CI 48762368699 SUCCESS 122 passed/23.95s. Added explicit real Datascrip stale source archive and missing canonical report fail-closed tests commit 8820297, focused CI 48803748386 pending. No full suite or fingerprint-affecting changes.
 
 - Stage9.4 focused CI 48803748386 SUCCESS 123 passed/15.32s. Marked Stage9.4 checked in root plan (d25adc6); overall 39/57. Stage9.5 now active for focused regression, latency and cache reuse measurements.
+
+- Stage9.5 cold/warm canonical archive cache reuse timing test added commit 1549a13; focused CI 48804104238 pending. Requires measured output before 9.5 acceptance; no full suite.

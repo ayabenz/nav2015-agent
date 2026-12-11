@@ -1,6 +1,6 @@
 {
-  "batch_id": "stage6-typed-receiver-20261211-06",
+  "batch_id": "stage6-canonical-cited-receiver-20261211-07",
   "nav_scope": "analysis",
-  "purpose": "Retry typed C/AL receiver regression with real newlines in fixtures",
+  "purpose": "Canonical ZIP cited Record receiver and exact line static proof",
   "candidate_retrace": false
 }

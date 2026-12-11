@@ -262,6 +262,16 @@ def test_targeted_trace_payload_consumption(monkeypatch, tmp_path):
         db.execute("CREATE TABLE fixture(id INTEGER)")
     write_graph_manifest(graph, source)
     target = "Codeunit 80.Post"
+    from nav_ai import business_process_orchestrator as orchestrator
+    original_index = orchestrator.indexed_sections
+    def indexed_with_gap(*args, **kwargs):
+        import copy
+        result = copy.deepcopy(original_index(*args, **kwargs))
+        for section in result.get("sections", []):
+            if "codeunit/Codeunit80.txt:" in section["body"]:
+                section["procedure_references"] = ["Post"]
+        return result
+    monkeypatch.setattr(orchestrator, "indexed_sections", indexed_with_gap)
     monkeypatch.setattr(business_process_analysis, "resolve_indexed_procedure_roots",
                         lambda *a, **kw: [target])
     monkeypatch.setattr(business_process_analysis, "analyze_indexed_roots",

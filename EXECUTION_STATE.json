@@ -227,11 +227,16 @@
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.2 typed receiver; 6.3 real Datascrip graph production and unresolved dynamic calls",
+    "active_subtask": "6.2 claim receiver provenance; 6.3 real graph and dynamic call coverage",
     "last_verified_commit_sha": "607157f2f9d5ae87d6401ffc62c05b32fb46af59",
-    "last_workflow_run_id": 48685719660
+    "last_workflow_run_id": 48685719660,
+    "pending_commit_sha": "bd6a39b83cfa9edc160026cd72e19d871e190b4b",
+    "pending_workflow_run_ids": [
+      48686125765,
+      48686125693
+    ]
   },
-  "next_action": "Produce actual Datascrip graph and manifest from existing ZIP, validate dynamic calls from source and graph, and verify table receiver claims; avoid retracing candidate inventory.",
+  "next_action": "Verify both focused runs; classify unresolved dynamic calls from real source and bind real Datascrip graph to ZIP. Stage 6.2 and 6.3 remain open.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

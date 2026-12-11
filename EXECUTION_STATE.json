@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "conditional_trace_pending",
+      "status": "trace_consumption_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -378,7 +378,7 @@
       ],
       "failed_run": 48734993058,
       "pending_commits": [
-        "538d1b3949fe99d96669f06ed9c1d0329e84ce07"
+        "583e1e8be3a0f9ff1b4aa74fc03e8cf869c20977"
       ],
       "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e",
       "verified_runs": [
@@ -432,10 +432,15 @@
       "trace_commits": [
         "a0271722f531936f67f0d807b5b60e81bcd1183c",
         "b8a40e700782916fd18a6d103326ed8bf40380d5"
+      ],
+      "guardrail_run": 48737070546,
+      "consumption_commits": [
+        "a338222a56246f925422526e0d2b2d63b55edba7",
+        "4adec09e75b0fc34492b3df52450e8f604ab90f4"
       ]
     }
   },
-  "next_action": "Verify guardrail batch; add positive targeted trace fixture and consume returned edges, distinguish transport success from actual execution; validate graph build provenance.",
+  "next_action": "Verify batch; make positive fixture unconditional and validate actual edge schema/reachability and real trace integration.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

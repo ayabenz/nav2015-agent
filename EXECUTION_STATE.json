@@ -289,11 +289,11 @@
   },
   "checkpoint": {
     "active_stage": 8,
-    "active_subtask": "8.1 timeout phase/index profiling and 8.3 budgets/cycles/partial provenance",
+    "active_subtask": "8.1 graph CALL indexed query-plan profiling; 8.3 cycle/budget provenance tests pending",
     "last_verified_commit_sha": "8f94624d32f2b95f770b7882cd11e24c666610a1",
     "last_workflow_run_id": 48708272494
   },
-  "next_action": "Inspect NAV 48708272477 final status. Finish 8.1 graph timing and index profile; 8.3 deterministic cycles, budget and partial provenance tests, then close Stage 8 only on focused CI success. Stage 7.3 production authenticated deployment still open.",
+  "next_action": "Check graph workflow 48708720572 and NAV 48708720649; inspect real graph index plan and resume/cold artifact. MCP 48708720646 success. If passed mark Stage 8.1 only after evaluating phase timing and index evidence; then add explicit Stage 8.3 cycle/node/time/partial provenance regression. No candidate retracing.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

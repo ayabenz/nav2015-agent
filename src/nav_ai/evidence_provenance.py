@@ -85,6 +85,11 @@ def verify_source_citations(artifact_id: str,
                 "source_statement_verified": False, "runtime_verified": False}
     checks = []
     try:
+        # Reject a changed source archive before examining any cited statement.
+        from .reconstruction_registry import _archive_digest, _archive_identity
+        if _archive_digest(archive_path, _archive_identity(archive_path)) != provenance["source_zip_sha256"]:
+            return {"status": "artifact_stale", "reason": "source_archive_checksum_mismatch",
+                    "artifact_id": artifact_id, "source_statement_verified": False}
         with zipfile.ZipFile(archive_path) as archive:
             names = set(archive.namelist())
             for member, start, end in references[:max_citations]:
@@ -94,9 +99,19 @@ def verify_source_citations(artifact_id: str,
                                    "status": "invalid_reference"})
                     continue
                 with archive.open(member) as stream:
-                    line_count = sum(1 for _ in stream)
+                    lines = stream.read().decode("utf-8-sig", errors="replace").splitlines()
+                span_exists = end <= len(lines)
+                snippet = "\\n".join(lines[start - 1:end]) if span_exists else ""
+                # Presence of source statements is distinct from proof of report interpretation.
+                operation_tokens = sorted(set(re.findall(
+                    r"(?i)\\b(?:INSERT|MODIFY|DELETE|RENAME|VALIDATE|COMMIT|ERROR|TESTFIELD)\\b",
+                    snippet)), key=str.casefold)
                 checks.append({"path": member, "start": start, "end": end,
-                               "status": "line_span_exists" if end <= line_count else "line_span_missing",
+                               "status": "line_span_exists" if span_exists else "line_span_missing",
+                               "source_excerpt": snippet[:2000] if span_exists else None,
+                               "source_excerpt_truncated": len(snippet) > 2000,
+                               "operation_tokens": operation_tokens,
+                               "source_statement_present": bool(snippet.strip()) if span_exists else False,
                                "source_statement_verified": False})
     except (OSError, zipfile.BadZipFile, KeyError, UnicodeError):
         return {"status": "source_unavailable", "reason": "source_archive_unreadable"}

@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "real_orchestration_pending",
+      "status": "graph_publish_gate_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -377,9 +377,7 @@
         "055ddccd9ff62384d4df3f22fab6049613b0c8fb"
       ],
       "failed_run": 48737596990,
-      "pending_commits": [
-        "c7fd10e3b7c02e6d71e353d5381779d6ea953a52"
-      ],
+      "pending_commits": [],
       "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e",
       "verified_runs": [
         48732780044,
@@ -447,10 +445,12 @@
       "connected_trace_run": 48738169505,
       "real_trace_test_commit": "94ce60685a93e06e7bd77f4d90d5401226c152ac",
       "real_trace_run": 48742070074,
-      "real_orchestration_commit": "960d19de95b446be6449336ad51595cd2b664539"
+      "real_orchestration_commit": "960d19de95b446be6449336ad51595cd2b664539",
+      "real_orchestration_run": 48742252233,
+      "graph_publish_gate_commit": "7deef594c843c347c282c456c8e505ab5424ec72"
     }
   },
-  "next_action": "Verify actual orchestration batch; validate graph manifest build/persistence and semantic coverage.",
+  "next_action": "Validate graph publication gate via focused fixture, inspect global workflow actual path and deployment packaging; do not force candidate retracing.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

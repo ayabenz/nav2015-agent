@@ -540,13 +540,18 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             if isinstance(item, dict) and 'raw_block' in item and 'source_path' in item:
                 identity = id(item)
                 if identity not in source_key_cache:
-                    source_key_cache[identity] = (item, json.dumps(item, ensure_ascii=False, default=str))
+                    source_key_cache[identity] = (item, json.dumps(item, ensure_ascii=False, default=str).encode('utf-8'))
                 parts.append(source_key_cache[identity][1])
             else:
-                parts.append(json.dumps(item, ensure_ascii=False, default=str))
+                parts.append(json.dumps(item, ensure_ascii=False, default=str).encode('utf-8'))
         prefix = json.dumps([checkpoint_identity, kind], ensure_ascii=False, default=str)[:-1]
-        encoded = prefix + ', [' + ', '.join(parts) + ']]'
-        key = hashlib.sha256(encoded.encode('utf-8')).hexdigest()
+        digest = hashlib.sha256((prefix + ', [').encode('utf-8'))
+        for index, part in enumerate(parts):
+            if index:
+                digest.update(b', ')
+            digest.update(part)
+        digest.update(b']]')
+        key = digest.hexdigest()
         if key in local_cache:
             return local_cache[key] if kind == 'direct_binding' else deepcopy(local_cache[key])
         # Fresh values belong to this invocation; snapshot only the cache copy.

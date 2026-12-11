@@ -197,6 +197,33 @@ def orchestrate_business_process(
                                    if p.get("visited_count", 0) > 1 or p.get("table_usage")]
             except (OSError, sqlite3.Error, ValueError) as exc:
                 graph_fallback = {"status": "unavailable", "reason": type(exc).__name__}
+    # Existing graphs without a manifest remain useful hints, not source-bound proof.
+    from pathlib import Path
+    import json
+    from .reconstruction_registry import _archive_digest, _archive_identity
+    graph_identity = {"status": "not_requested", "graph_source_verified": False}
+    if inspect_source:
+        graph_path = Path(data_dir) / "depgraph" / company / "depgraph.db"
+        manifest_path = graph_path.with_name("depgraph_manifest.json")
+        expected = {e["source_zip_sha256"] for e in discovery.get("evidence", [])}
+        graph_identity["status"] = "unbound" if graph_path.is_file() else "missing"
+        if manifest_path.is_file():
+            try:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                archive = Path(data_dir) / "input" / company / "datascrip.zip"
+                verified = (len(expected) == 1 and manifest.get("schema_version") == 1
+                            and manifest.get("source_zip_sha256") in expected
+                            and _archive_digest(archive, _archive_identity(archive)) in expected
+                            and manifest.get("graph_sha256") ==
+                            _archive_digest(graph_path, _archive_identity(graph_path)))
+                graph_identity = {"status": "verified" if verified else "stale",
+                                  "graph_source_verified": verified}
+            except (OSError, ValueError, TypeError, AttributeError):
+                graph_identity["status"] = "invalid"
+        if graph_identity["status"] in ("stale", "invalid"):
+            graph_processes = []
+        if not graph_identity["graph_source_verified"]:
+            unresolved.append({"reason": "graph_provenance_" + graph_identity["status"]})
     graph_consumed = []
     for step in steps:
         objects = {p["object"].casefold() for p in step["source_pointers"]}
@@ -262,11 +289,12 @@ def orchestrate_business_process(
                                       "line_end": s["report_line_end"]} for s in steps]},
                 "dependency_graph": {"status": "consumed" if graph_consumed else graph_payload.get("status", "not_requested"),
                                      "roots": [p["root"] for p in graph_processes],
-                                     "correlations": graph_consumed},
+                                     "correlations": graph_consumed, "provenance": graph_identity},
                 "source_objects": {"status": "span_verified" if consumed_citations else "unresolved",
                                    "artifact_checks": citation_checks, "citations": consumed_citations,
                                    "fallback_reads_attempted": source_reads}},
-            "multi_source_complete": bool(steps and consumed_citations and graph_consumed),
+            "multi_source_complete": bool(steps and consumed_citations and graph_consumed
+                                          and graph_identity["graph_source_verified"]),
             "coverage": {"phases_with_gaps": sum(bool(s["evidence_coverage"]["gaps"]) for s in steps),
                          "phases_returned": len(steps),
                          "claim_semantics_verified": False,

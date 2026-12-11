@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from functools import lru_cache
 from typing import Any
 
 from .parser import parse_nav_text, split_objects
@@ -98,8 +99,16 @@ def _calls(source: str):
         if depth == 0:
             qualified_spans.add((match.start(), match.end()))
             yield match, _split_args(source[match.end():i - 1])
+    # Qualified and no-argument patterns begin at receiver boundaries.
+    # Preserve overlapping-span exclusion using a sorted interval sweep.
+    spans = sorted(qualified_spans)
+    span_index = 0
+    span_end = -1
     for match in _CALL_NO_ARGS.finditer(masked):
-        if any(start <= match.start() < end for start, end in qualified_spans):
+        while span_index < len(spans) and spans[span_index][0] <= match.start():
+            span_end = max(span_end, spans[span_index][1])
+            span_index += 1
+        if match.start() < span_end:
             continue
         yield match, []
 
@@ -311,6 +320,7 @@ def analyze_direct_call_bindings(
 
 
 
+@lru_cache(maxsize=8192)
 def _simple_boolean_condition(condition: str, formal: str) -> bool | None:
     """Return True for a positive formal predicate, False for its negation."""
     text = re.sub(r"\s+", "", condition).casefold()

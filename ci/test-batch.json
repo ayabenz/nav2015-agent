@@ -1,7 +1,7 @@
 {
-  "batch_id": "stage6-canonical-source-citation-audit-20261211-12",
+  "batch_id": "stage6-shorthand-citation-coverage-20261211-13",
   "nav_scope": "analysis",
-  "purpose": "Audit all eight canonical RBP source citations against real Datascrip archive and static COMMIT observation",
+  "purpose": "Resolve canonical NAV shorthand object citations and report exact source span verification gaps",
   "candidate_retrace": false,
   "graph_validation": true,
   "graph_reuse_run_id": 48695737169

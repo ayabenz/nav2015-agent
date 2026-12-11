@@ -475,6 +475,22 @@ def orchestrate_business_process(
         for name in mandatory_evidence
         if evidence_requirements["assessment"][name] != "consumed"
     ]
+    # Make unmet mandatory sources actionable without converting static
+    # observations into proof or silently falling back to a single source.
+    evidence_requirements["next_actions"] = [
+        {
+            "source": item["source"],
+            "action": (
+                "refresh_source_identity" if item["status"] == "stale"
+                else "retry_source_tool" if item["status"] == "failed"
+                else "inspect_verified_source_spans" if item["source"] == "source_objects"
+                else "resolve_graph_provenance" if item["source"] == "dependency_graph"
+                else "retrieve_compatible_canonical_artifact"
+            ),
+            "reason": item["status"],
+        }
+        for item in evidence_requirements["mandatory_unmet"]
+    ]
     claim_coverage = {
         kind: {
             "reported": sum(c["kind"] == kind for s in steps for c in s["claims"]),

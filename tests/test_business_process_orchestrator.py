@@ -539,3 +539,27 @@ def test_intent_specific_evidence_requirement_manifest():
         assert result["evidence_requirements"]["intent"] == intent
         assert set(result["evidence_requirements"]["mandatory"]) == mandatory
         assert result["evidence_requirements"]["runtime_verified"] is False
+
+
+
+def test_mandatory_evidence_assessment_does_not_claim_unattempted_sources():
+    result = orchestrate_business_process("posting order", ROOT, inspect_source=False)
+    req = result["evidence_requirements"]
+    assert req["intent"] == "business_process"
+    assert req["mandatory_satisfied"] is False
+    assert req["assessment"]["dependency_graph"] == "not_attempted"
+    assert req["assessment"]["source_objects"] == "not_attempted"
+    assert {"dependency_graph", "source_objects"} <= {
+        item["source"] for item in req["mandatory_unmet"]}
+    assert req["runtime_verified"] is False
+
+
+def test_source_only_evidence_policy_marks_nonmandatory_sources_irrelevant():
+    result = orchestrate_business_process("lihat source Codeunit 80", ROOT,
+                                          inspect_source=False)
+    req = result["evidence_requirements"]
+    assert req["intent"] == "object_or_source"
+    assert req["assessment"]["canonical_catalog"] == "irrelevant"
+    assert req["assessment"]["rbp"] == "irrelevant"
+    assert req["assessment"]["dependency_graph"] == "irrelevant"
+    assert req["mandatory_satisfied"] is False

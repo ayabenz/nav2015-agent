@@ -226,3 +226,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Exact-line citation fixture corrected at 44a9cd5; MCP 48681987473 and NAV 48681987413 SUCCESS.
 - Added bounded read-only CALL graph reachability from existing depgraph SQLite snapshot (579b463), with cycle-safe traversal, missing seed rejection and explicit graph_source_verified=false; tests with synthetic graph (6724651).
 - Stage 6.3 not complete: snapshot-to-canonical-source identity and dynamic call coverage remain unverified. Focused CI for 6724651 pending; candidate fingerprint untouched.
+
+## 2026-12-11 — Stage 6.3 graph-to-source digest binding
+- Added optional source_zip_sha256 + graph_manifest_path to read-only CALL graph coverage (a3a85a8). Both graph SHA256 and source ZIP digest must match explicit manifest before graph_source_verified=true; absent manifest retains unbound status.
+- Added regression for matched identity, mismatched source, changed SQLite, missing identity argument (edffd45). Focused CI pending. This is snapshot identity evidence, not NAV runtime execution proof.
+- Remaining: verify real Datascrip graph snapshot producer/manifest, unresolved dynamic-call coverage, typed per-claim table receiver. No candidate fingerprint change or retracing.

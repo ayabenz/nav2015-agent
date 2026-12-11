@@ -1,6 +1,6 @@
 {
-  "batch_id": "stage6-cal-operation-masking-20261211-03",
+  "batch_id": "stage6-cal-operation-masking-20261211-04",
   "nav_scope": "analysis",
-  "purpose": "Batch Stage 6 C/AL source claim lexer and graph focused regressions",
+  "purpose": "Rerun focused C/AL masking regressions after fixing escaped fixture newlines and regex boundaries",
   "candidate_retrace": false
 }

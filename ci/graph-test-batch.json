@@ -1,9 +1,9 @@
 {
-  "batch_id": "performance-path-invariants-graph-40",
+  "batch_id": "performance-effect-reuse-graph-41",
   "purpose": "Validate global root and resumed budgets",
   "candidate_retrace": false,
   "graph_validation": true,
-  "graph_reuse_run_id": 48722249527,
+  "graph_reuse_run_id": 48728942014,
   "trace_validation": true,
   "nav_scopes": [
     "recursive",

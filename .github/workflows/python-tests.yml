@@ -88,9 +88,7 @@ jobs:
             exit 0
           fi
           if [[ "$EVENT_NAME" == push && -f ci/test-batch.json ]]; then
-            batch_scope="$(python -c 'import json; from pathlib import Path; scope=json.loads(Path("ci/test-batch.json").read_text())["nav_scope"]; assert scope in ("analysis","discovery","mcp","recursive","full"), scope; print(scope)')"
-            echo "mode=$batch_scope" >> "$GITHUB_OUTPUT"
-            echo "Explicit test batch scope: $batch_scope"
+            python scripts/select_nav_test_batch.py >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
@@ -166,7 +164,8 @@ jobs:
           assert "Run full test suite" in workflow
           assert "schedule:" in workflow
           triggers = data.get("on", data.get(True))
-          for event in ("push", "pull_request"):
+          assert triggers["push"]["paths"] == ["ci/test-batch.json"]
+          for event in ("pull_request",):
               paths = triggers[event]["paths"]
               assert paths.index("!.github/workflows/ukr-stage1-audit.yml") > paths.index(".github/workflows/**")
           assert "|.github/workflows/ukr-stage1-audit.yml)" in workflow
@@ -186,6 +185,11 @@ jobs:
           python -m venv .venv
           .venv/bin/python -m pip install -e ".[dev]"
           .venv/bin/python -m pip install -r requirements-mcp.txt pyyaml
+      - name: Run selected test batch
+        if: steps.scope.outputs.mode == 'selected'
+        env:
+          TEST_FILES: ${{ steps.scope.outputs.test_files }}
+        run: .venv/bin/python -m pytest -q $TEST_FILES
       - name: Run focused recursive dispatch tests
         if: steps.scope.outputs.mode == 'recursive'
         run: .venv/bin/python -m pytest -q tests/test_recursive_dispatch.py tests/test_mcp_recursive.py

@@ -277,12 +277,12 @@
     "subtask_percent": 66
   },
   "checkpoint": {
-    "active_stage": 7,
-    "active_subtask": "7.3 authenticated production deployment packaging and stdio/HTTP parity",
-    "last_verified_commit_sha": "980ee136f51a6c55a123b143fe191484f7b1b3cc",
-    "last_workflow_run_id": 48697229242
+    "active_stage": 8,
+    "active_subtask": "8.2 timeout recovery implemented; NAV recursive CI pending, 8.1 profiling and 8.3/8.4 still open",
+    "last_verified_commit_sha": "66185e1c5d3cd925b03d0def53e3220e38cfe920",
+    "last_workflow_run_id": 48698204864
   },
-  "next_action": "Stage 7.3: establish safe production-authenticated MCP smoke and verify deployed commit/tool schema without disclosing token; then Stage 8 targeted tracing. If production credential path unavailable, retain explicit blocker and continue independent non-production work.",
+  "next_action": "Wait for NAV recursive workflow 48698204833; diagnose any failures and rerun focused batch if needed. Then validate resume equals fresh on fixtures and profile real Datascrip target; preserve candidate fingerprint.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

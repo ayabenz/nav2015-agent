@@ -105,3 +105,38 @@ def verify_source_citations(artifact_id: str,
             "total_citations": len(references), "truncated": len(references) > max_citations,
             "citations": checks, "source_statement_verified": False,
             "runtime_verified": False}
+
+
+def evidence_coverage(artifact_id: str,
+                      results_dir: str = "reports/datascrip/business_process") -> dict:
+    """Measure explicit report references; unknown graph reachability remains unknown."""
+    provenance = evidence_provenance(artifact_id, results_dir)
+    if provenance["status"] != "success":
+        return provenance
+    sections = indexed_sections(artifact_id, results_dir)["sections"]
+    entry_points = set()
+    procedures = set()
+    source_paths = set()
+    dynamic_mentions = 0
+    unresolved = 0
+    for section in sections:
+        entry_points.update(section["object_references"])
+        procedures.update(section["procedure_references"])
+        source_paths.update(section["source_object_paths"])
+        body = section["body"]
+        dynamic_mentions += len(re.findall(r"(?i)\\b(?:RUN|RUNMODAL|CODEUNIT\\.RUN)\\s*\\(", body))
+        unresolved += len(re.findall(r"(?i)\\b(?:unresolved|unverified|not proven|unknown)\\b", body))
+    return {"status": "success", "artifact_id": artifact_id,
+            "artifact_sha256": provenance["artifact_sha256"],
+            "retrieval_index_fingerprint": provenance["retrieval_index_fingerprint"],
+            "observed_entry_point_references": len(entry_points),
+            "observed_procedure_references": len(procedures),
+            "observed_source_object_paths": len(source_paths),
+            "observed_dynamic_call_mentions": dynamic_mentions,
+            "unresolved_language_mentions": unresolved,
+            "reachable_procedures": None,
+            "unresolved_dynamic_calls": None,
+            "entry_point_coverage_ratio": None,
+            "missing_artifacts": None,
+            "coverage_class": "report_reference_counts_only",
+            "runtime_verified": False}

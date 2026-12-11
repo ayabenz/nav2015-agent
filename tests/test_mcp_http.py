@@ -368,7 +368,7 @@ def test_real_datascrip_mcp_orchestration_consumes_promoted_graph_and_canonical_
         response = client.post("/", headers=headers, json={
             "jsonrpc": "2.0", "id": 37, "method": "tools/call",
             "params": {"name": "orchestrate_business_process", "arguments": {
-                "query": "jelaskan alur posting sales order di datascrip",
+                "query": "jelaskan alur posting order di datascrip",
                 "company": "datascrip", "max_steps": 5, "max_source_reads": 1,
                 "inspect_source": True}}})
     assert response.status_code == 200, response.text

@@ -531,10 +531,22 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     cache_version_valid = (checkpoint or {}).get("analysis_cache_version") == 2
     prior_local = (checkpoint or {}).get("local_analysis_cache", {}) if cache_version_valid else {}
     local_cache = {}
+    source_key_cache = {}
     def memoize_local(kind, inputs, compute):
-        key = hashlib.sha256(json.dumps(
-            [checkpoint_identity, kind, inputs], ensure_ascii=False, default=str
-        ).encode("utf-8")).hexdigest()
+        # Source descriptors are immutable within this traversal. Cache their
+        # serialized representation, preserving the original digest byte-for-byte.
+        parts = []
+        for item in inputs:
+            if isinstance(item, dict) and 'raw_block' in item and 'source_path' in item:
+                identity = id(item)
+                if identity not in source_key_cache:
+                    source_key_cache[identity] = (item, json.dumps(item, ensure_ascii=False, default=str))
+                parts.append(source_key_cache[identity][1])
+            else:
+                parts.append(json.dumps(item, ensure_ascii=False, default=str))
+        prefix = json.dumps([checkpoint_identity, kind], ensure_ascii=False, default=str)[:-1]
+        encoded = prefix + ', [' + ', '.join(parts) + ']]'
+        key = hashlib.sha256(encoded.encode('utf-8')).hexdigest()
         if key in local_cache:
             return local_cache[key] if kind == 'direct_binding' else deepcopy(local_cache[key])
         # Fresh values belong to this invocation; snapshot only the cache copy.

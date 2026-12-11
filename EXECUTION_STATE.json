@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "runtime_attestation_ci_passed_live_mcp_pending",
+      "status": "attestation_test_added_to_ci_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -489,10 +489,12 @@
       "runtime_attestation_failed_run": 48752221209,
       "runtime_attestation_retry_run": 48752605031,
       "runtime_attestation_retry_commit": "82ca8f78426f3fbface1bb03a456bd29c1756e2e",
-      "runtime_attestation_result": "115 passed in 19.14s"
+      "runtime_attestation_result": "115 passed in 19.14s",
+      "attestation_test_inclusion_commit": "0d3cd27c020ca4b36da2a26b558782c4ed6d9c46",
+      "attestation_ci_run": 48753451612
     }
   },
-  "next_action": "Establish authorized production MCP authenticated tool invocation (bearer secret unavailable via OAuth), verify dependency_graph consumed with source spans and canonical RBP; then update Stage9 acceptance.",
+  "next_action": "Inspect CI 48753451612 including attestation test; fix failures, then prove live MCP production graph consumption or document bearer access blocker.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

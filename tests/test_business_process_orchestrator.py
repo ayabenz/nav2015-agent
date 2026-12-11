@@ -523,3 +523,19 @@ def test_evidence_source_lifecycle_has_exclusive_stale_failed_missing_classifica
         assert not (source["stale"] and source["missing"])
         assert not (source["failed"] and source["missing"])
         assert source["attempted"] != source["irrelevant"]
+
+
+
+def test_intent_specific_evidence_requirement_manifest():
+    cases = [
+        ("jelaskan alur posting order di datascrip", "business_process",
+         {"canonical_catalog", "rbp", "dependency_graph", "source_objects"}),
+        ("apa dampak perubahan Sales-Post", "impact",
+         {"canonical_catalog", "dependency_graph", "source_objects"}),
+        ("lihat source Codeunit 80", "object_or_source", {"source_objects"}),
+    ]
+    for query, intent, mandatory in cases:
+        result = orchestrate_business_process(query, ROOT, inspect_source=False)
+        assert result["evidence_requirements"]["intent"] == intent
+        assert set(result["evidence_requirements"]["mandatory"]) == mandatory
+        assert result["evidence_requirements"]["runtime_verified"] is False

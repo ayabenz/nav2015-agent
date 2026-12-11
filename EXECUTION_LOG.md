@@ -468,3 +468,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Strengthened real Datascrip MCP JSON-RPC acceptance: exact sales_order canonical artifact IDs, RBP section IDs and trace_executed=false (821a27f). Focused CI run 48754797891 in progress. No fingerprint-sensitive code changed.
 
 - Stage 9.2 canonical automatic RBP retrieval and zero unnecessary tracing verified CI 48754797891 SUCCESS 117 passed/21.36s; plan marked checked f4fdf9c, state 37/57. Stage 9.3 added direct/warehouse posting branch narrative regression against real registered source-cited artifact (63bdaf5), focused run 48759240182 in progress.
+
+- Stage 9.3 narrative direct/warehouse posting branch test CI 48759240182 SUCCESS 117 passed/17.66s. Added actual Datascrip ZIP C/AL source line-level assertions for Codeunits 50082, 50081, 5763, 7307, 80 (6bc5b23), registered focused test (d8eaae8), run 48759658806 pending; do not mark Stage9.3 until line evidence verified.

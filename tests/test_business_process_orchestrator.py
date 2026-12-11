@@ -496,3 +496,17 @@ def test_report_only_trace_policy_does_not_attempt_tracing():
     assert policy["eligible_phase_count"] == 0
     assert policy["attempt_count"] == 0
     assert result["trace_executed"] is False
+
+
+
+def test_bounded_response_index_exposes_partial_continuation_without_overclaim():
+    result = orchestrate_business_process("posting order", ROOT, max_steps=2)
+    index = result["response_index"]
+    assert index["canonical_artifact_ids"]
+    assert index["phase_count"] == len(result["steps"])
+    assert index["claim_citation_count"] >= len(result["claim_citations"])
+    assert index["source_citation_count"] == len(
+        result["evidence_consumption"]["source_objects"]["citations"])
+    assert index["partial"] is True
+    assert index["continuation"] == "narrow_query_or_increase_max_steps_within_limits"
+    assert index["runtime_verified"] is False

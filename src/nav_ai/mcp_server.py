@@ -78,7 +78,7 @@ def create_server() -> MCPServer:
         max_steps: int = 8,
         max_source_reads: int = 2,
     ) -> dict[str, Any]:
-        """Preferred tool for NAV business-process questions: combine canonical RBP, indexed CALL graph and actual cited C/AL spans by default. Inspect evidence_consumption and unresolved gaps; cite artifact and source spans. Static evidence, not runtime proof; use targeted recursive tracing only for remaining relevant gaps."""
+        """FIRST for NAV/Datascrip business-process questions, including custom NAV aliases: resolve canonical process and checksum-verified RBP, then correlate dependency graph and cited C/AL source spans. Read evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
         from .business_process_orchestrator import orchestrate_business_process as orchestrate
         return orchestrate(query, results_dir, company, data_dir, inspect_source,
                            max_steps, max_source_reads)

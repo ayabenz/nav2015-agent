@@ -14,17 +14,21 @@ def analyze_var_parameter_mutations(
     procedure_name: str,
     source_file: str = "<callee>",
     call_effects: dict[int, list[dict[str, Any]]] | None = None,
+    *, _parsed: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Summarize explicit assignments to VAR parameters in one procedure.
 
     This is a source summary, not a complete side-effect analysis. It does not
     execute expressions, resolve nested calls, or infer database writes.
     """
-    objects = split_objects(callee_source)
-    if len(objects) != 1:
-        raise ValueError(f"{source_file}: expected exactly one NAV object, found {len(objects)}")
-    _, block = objects[0]
-    parsed = parse_nav_text(block, source_file)
+    if _parsed is None:
+        objects = split_objects(callee_source)
+        if len(objects) != 1:
+            raise ValueError(f"{source_file}: expected exactly one NAV object, found {len(objects)}")
+        _, block = objects[0]
+        parsed = parse_nav_text(block, source_file)
+    else:
+        parsed = _parsed
     matches = [p for p in parsed.get("procedures", [])
                if p["name"].casefold() == procedure_name.casefold()]
     if len(matches) != 1:

@@ -31,6 +31,7 @@ def analyze_trace_filter_edges(
     tables = tables or {}
     source_cache: dict[str, dict[str, Any]] = {}
     contexts: dict[str, dict[str, Any]] = {}
+    parsed_objects = {}
     edge_info: list[dict[str, Any]] = []
 
     def context_for(node: str) -> dict[str, Any]:
@@ -45,7 +46,9 @@ def analyze_trace_filter_edges(
         source = source_cache[object_node]
         context: dict[str, Any] = {"object_node": object_node, "procedure": procedure_name, "source": source}
         if source.get("status") == "resolved":
-            parsed, _ = _object(source["raw_block"], source["source_path"])
+            if object_node not in parsed_objects:
+                parsed_objects[object_node] = _object(source["raw_block"], source["source_path"])
+            parsed, _ = parsed_objects[object_node]
             matches = [p for p in parsed.get("procedures", [])
                        if p["name"].casefold() == procedure_name.casefold()]
             if len(matches) == 1:

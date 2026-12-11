@@ -494,8 +494,8 @@ def orchestrate_business_process(
                else "stale" if evidence_sources[name]["stale"]
                else "failed" if evidence_sources[name]["failed"]
                else "consumed" if evidence_sources[name]["consumed"]
-               else "missing" if evidence_sources[name]["missing"]
                else "retrieved_not_consumed" if evidence_sources[name]["retrieved"]
+               else "missing" if evidence_sources[name]["missing"]
                else "not_attempted")
         for name in ("canonical_catalog", "rbp", "dependency_graph", "source_objects")
     }

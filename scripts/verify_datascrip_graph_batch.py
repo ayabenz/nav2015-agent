@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import re
+import sqlite3
 import zipfile
 from pathlib import Path
 
@@ -39,16 +40,40 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     if not Path(args.baseline).exists() or not Path(args.diff).is_file():
         parser.error("original baseline or semantic diff unavailable")
-    changed, added, modified = depgraph.parse_diff(args.diff)
-    original = depgraph.n.load_original(args.baseline)
-    company = depgraph.n.load_company(source)
-    if not company:
-        raise RuntimeError("source ZIP contained no parsed NAV objects")
-    graph = depgraph.analyze(original, company, changed, added, modified)
     db = out / "depgraph.db"
-    depgraph.write_db(str(db), graph)
-    manifest = depgraph.write_graph_manifest(db, source, out / "depgraph_manifest.json")
-
+    manifest_file = out / "depgraph_manifest.json"
+    reuse = False
+    if db.is_file() and manifest_file.is_file():
+        try:
+            prior = json.loads(manifest_file.read_text(encoding="utf-8"))
+            graph_digest = hashlib.sha256()
+            with db.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    graph_digest.update(chunk)
+            reuse = (prior.get("schema_version") == 1
+                     and prior.get("source_zip_sha256") == canonical["source_zip_sha256"]
+                     and prior.get("graph_sha256") == graph_digest.hexdigest())
+        except (OSError, ValueError, TypeError):
+            reuse = False
+    if reuse:
+        manifest = prior
+        print("Reusing SHA256-verified source-bound graph artifact", flush=True)
+    else:
+        print("Building source-bound graph from real Datascrip source", flush=True)
+        changed, added, modified = depgraph.parse_diff(args.diff)
+        original = depgraph.n.load_original(args.baseline)
+        company = depgraph.n.load_company(source)
+        if not company:
+            raise RuntimeError("source ZIP contained no parsed NAV objects")
+        graph = depgraph.analyze(original, company, changed, added, modified)
+        depgraph.write_db(str(db), graph)
+        manifest = depgraph.write_graph_manifest(db, source, manifest_file)
+    with sqlite3.connect(f"file:{db.resolve().as_posix()}?mode=ro", uri=True) as conn:
+        graph_counts = {
+            "graph_objects": conn.execute("SELECT COUNT(*) FROM objects").fetchone()[0],
+            "graph_procedures": conn.execute("SELECT COUNT(*) FROM procedures").fetchone()[0],
+            "graph_edges": conn.execute("SELECT COUNT(*) FROM edges").fetchone()[0],
+        }
     dynamic = {"source_members": 0, "total_sites": 0, "literal_numeric_calls": 0,
                "unresolved_dynamic_calls": 0, "truncated_members": []}
     with zipfile.ZipFile(source) as archive:
@@ -71,9 +96,8 @@ def main() -> None:
     summary = {"canonical_source_identity_verified": True,
                "source_zip_sha256": manifest["source_zip_sha256"],
                "graph_sha256": manifest["graph_sha256"],
-               "graph_objects": len(graph["objects"]),
-               "graph_procedures": len(graph["procs"]),
-               "graph_edges": len(graph["edges"]),
+               **graph_counts,
+               "graph_reused": reuse,
                "dynamic_calls": dynamic,
                "runtime_verified": False,
                "graph_source_verified": False}

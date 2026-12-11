@@ -123,8 +123,10 @@ def test_archive_digest_mismatch_fails_closed(monkeypatch):
     from nav_ai import evidence_provenance as module
     from nav_ai import reconstruction_registry
     verified = module.evidence_provenance("datascrip:bpr:sales_order", ROOT)
-    assert verified["status"] == "success"
+    artifact = module.get_reconstruction_artifact("datascrip:bpr:sales_order", ROOT)
+    assert verified["status"] == artifact["status"] == "success"
     monkeypatch.setattr(module, "evidence_provenance", lambda *args: verified)
+    monkeypatch.setattr(module, "get_reconstruction_artifact", lambda *args: artifact)
     monkeypatch.setattr(reconstruction_registry, "_archive_digest", lambda *args: "0" * 64)
     result = module.verify_source_citations("datascrip:bpr:sales_order", ROOT)
     assert result["status"] == "artifact_stale"

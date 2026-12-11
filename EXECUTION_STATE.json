@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "phase_coverage_pending",
+      "status": "canonical_graph_fallback_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -378,7 +378,7 @@
       ],
       "failed_run": 48732372300,
       "pending_commits": [
-        "1b33c295220da09262850a15809a79b750f397e8"
+        "b7503a97a0a651b0f1a70cf007e95ee2c8f2ef7b"
       ],
       "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e",
       "verified_runs": [
@@ -393,10 +393,15 @@
       "phase_coverage_commits": [
         "f2d385a426eaee07b7db330a24500fb34cf1c47f",
         "441e06646f618ea68fab1b1f945a6b9f4c1eb94d"
+      ],
+      "phase_coverage_run": 48733658095,
+      "fallback_commits": [
+        "65c71e6841b8eec41a8846359a66277acb4c7d13",
+        "fa12e0f9ae57ff383d2723f23d233328bed4daaa"
       ]
     }
   },
-  "next_action": "Verify coverage batch; implement canonical-root graph fallback and actual source identity alignment; refine claim-level gaps before enabling tracing.",
+  "next_action": "Verify fallback batch, add real graph fixture and procedure-root resolution, align actual source identity before conditional trace.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

@@ -522,17 +522,44 @@ def trace_recursive_persistent(graph, start, source_roots, company, data_dir, *,
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        checkpoint = load_recursive_checkpoint(checkpoint_dir, identity, start) if reuse_checkpoint else None
-        if checkpoint is not None and (checkpoint["visited_count"] > max_nodes or
-                max(checkpoint["depth_by_node"].values()) > max_depth):
-            checkpoint = None
-        result = trace_recursive(graph, start, source_roots, company, data_dir,
-            max_depth=max_depth, max_nodes=max_nodes, checkpoint=checkpoint,
-            checkpoint_identity=identity, **analysis_options)
         previous = load_recursive_checkpoint(checkpoint_dir, identity, start)
-        if previous is None or (max_depth >= previous.get("requested_max_depth", 0)
-                                and max_nodes >= previous.get("node_budget", 0)):
-            save_recursive_checkpoint(checkpoint_dir, identity, start, result["traversal_checkpoint"])
+        checkpoint = previous if reuse_checkpoint else None
+        if checkpoint is not None and (max_depth < checkpoint["requested_max_depth"] or
+                max_nodes < checkpoint["node_budget"]):
+            checkpoint = None
+        cache_path = path.with_name(path.stem + f".{max_depth}.{max_nodes}.result.json")
+        result = None
+        if checkpoint is not None and cache_path.is_file():
+            try:
+                envelope = json.loads(cache_path.read_text(encoding="utf-8"))
+                cached = envelope["result"]
+                digest = hashlib.sha256(json.dumps(cached, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+                if envelope["sha256"] == digest and cached["traversal_checkpoint"] == checkpoint:
+                    result = cached
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+        if result is None:
+            result = trace_recursive(graph, start, source_roots, company, data_dir,
+                max_depth=max_depth, max_nodes=max_nodes, checkpoint=checkpoint,
+                checkpoint_identity=identity, **analysis_options)
+            current = result["traversal_checkpoint"]
+            if previous is None or (max_depth >= previous.get("requested_max_depth", 0)
+                                    and max_nodes >= previous.get("node_budget", 0)):
+                if current != previous:
+                    save_recursive_checkpoint(checkpoint_dir, identity, start, current)
+                try:
+                    payload = json.dumps(result, sort_keys=True, separators=(",", ":"))
+                    envelope = {"sha256": hashlib.sha256(payload.encode()).hexdigest(), "result": result}
+                    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+                        temp = Path(stream.name)
+                        try:
+                            json.dump(envelope, stream, sort_keys=True)
+                            stream.flush()
+                            os.replace(temp, cache_path)
+                        finally:
+                            temp.unlink(missing_ok=True)
+                except (OSError, TypeError, ValueError):
+                    pass
     result["recursive_checkpoint_identity"] = identity
     result["recursive_budget_provenance"] = {"source_fingerprint": source_fingerprint,
         "graph_digest": graph_digest, "checkpoint_identity": identity,

@@ -74,11 +74,11 @@ def create_server() -> MCPServer:
         results_dir: str = "reports/datascrip/business_process",
         company: str | None = None,
         data_dir: str = "data",
-        inspect_source: bool = False,
+        inspect_source: bool = True,
         max_steps: int = 8,
         max_source_reads: int = 2,
     ) -> dict[str, Any]:
-        """Compose canonical RBP process phases, conditional branch/transaction/ledger mentions and bounded original NAV source inspections. Static evidence; no automatic tracing."""
+        """Preferred tool for NAV business-process questions: combine canonical RBP, indexed CALL graph and actual cited C/AL spans by default. Inspect evidence_consumption and unresolved gaps; cite artifact and source spans. Static evidence, not runtime proof; use targeted recursive tracing only for remaining relevant gaps."""
         from .business_process_orchestrator import orchestrate_business_process as orchestrate
         return orchestrate(query, results_dir, company, data_dir, inspect_source,
                            max_steps, max_source_reads)
@@ -156,7 +156,7 @@ def create_server() -> MCPServer:
     def analyze_business_process(company: str, query: str, data_dir: str = "data",
                                  max_depth: int = 3, max_nodes: int = 100,
                                  limit: int = 5) -> dict[str, Any]:
-        """Analyze bounded static CALL flow and table usage for source-backed business entrypoints; never claim runtime execution."""
+        """Analyze bounded static CALL flow and table usage for source-backed business entrypoints. For business-process explanations prefer orchestrate_business_process, which combines reports, graph and source. Never claim runtime execution."""
         return invoke("analyze_business_process", {"company": company, "query": query,
                                                    "data_dir": data_dir, "max_depth": max_depth,
                                                    "max_nodes": max_nodes, "limit": limit})

@@ -22,7 +22,7 @@ on:
   push:
     branches: [datascrip]
     paths:
-      - "ci/test-batch.json"
+      - "ci/nav-test-batch.json"
   pull_request:
     branches: [datascrip]
     paths:
@@ -97,7 +97,7 @@ jobs:
             echo "Full regression explicitly scheduled/requested"
             exit 0
           fi
-          if [[ "$EVENT_NAME" == push && -f ci/test-batch.json ]]; then
+          if [[ "$EVENT_NAME" == push && -f ci/nav-test-batch.json ]]; then
             python scripts/select_nav_test_batch.py >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -135,7 +135,7 @@ jobs:
           assert "Run full test suite" in workflow
           assert "schedule:" in workflow
           triggers = data.get("on", data.get(True))
-          assert triggers["push"]["paths"] == ["ci/test-batch.json"]
+          assert triggers["push"]["paths"] == ["ci/nav-test-batch.json"]
           for event in ("pull_request",):
               paths = triggers[event]["paths"]
               assert paths.index("!.github/workflows/ukr-stage1-audit.yml") > paths.index(".github/workflows/**")

@@ -334,3 +334,7 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 
 ## 2026-12-11 — Granular CI test selection
 - NAV batch selector supports nav_scopes, legacy nav_scope, deduplication, explicit skip/full, strict validation. Commits 44ee13d, 2724c29, df54603. Initial batch 5816ec8 superseded by cddd7df to disable unrelated MCP reader tests (5eeac23) and graph validation. Previous NAV run 48710032264 succeeded. New batch validation pending; PR/manual scope selection unchanged. No analysis engine edits.
+
+## 2026-12-11 — PR/manual CI scope optimization
+- Previous batch 48710575323: 14 passed in 0.08s, cached environment, recursive/full skipped, downstream analysis skipped. Reader 48710575376 and graph 48710575491 heavy steps skipped.
+- Added changed-file dependency union (53db4cd), PR diff and manual opt-in analysis (9914587), manual scope CLI (b5b0c62), regression tests (6318588). Selector-only batch 5837db1 pending. Unknown executable changes remain full fallback. Actual PR/manual event not yet exercised.

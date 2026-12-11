@@ -499,3 +499,22 @@ def test_real_datascrip_canonical_aliases_and_bounded_large_artifact():
     assert second["status"] == "success", second
     assert second["offset"] == 1000 and second["content"] != first["content"], second
     assert first["artifact_sha256"] == second["artifact_sha256"]
+
+
+def test_real_datascrip_dynamic_dispatch_and_partial_claims_are_not_runtime_proof():
+    """Real source-derived graph cannot prove dynamic dispatch or runtime branches."""
+    from pathlib import Path
+    from nav_ai.business_process_orchestrator import orchestrate_business_process
+    root = str(Path(__file__).resolve().parents[1] / "reports/datascrip/business_process")
+    result = orchestrate_business_process("posting order", root, max_steps=20)
+    assert result["status"] == "success", result
+    assert result["runtime_verified"] is False
+    assert result["multi_source_complete"] is False
+    assert result["coverage"]["complete_process_coverage"] is False
+    assert result["coverage"]["claims_semantically_verified"] == 0
+    assert result["coverage"]["claims_returned"] > 0
+    assert all(not claim["semantic_verified"] for step in result["steps"]
+               for claim in step["claims"])
+    assert all(claim["verification_scope"] == "excerpt_token_only"
+               for step in result["steps"] for claim in step["claims"])
+    assert result["trace_executed"] is False

@@ -37,12 +37,11 @@ def analyze_trace_call_edges(
     edge_info: list[dict[str, Any]] = []
     parsed_source_cache: dict[tuple[str, int], tuple[dict[str, Any], str]] = {}
     parsed_call_cache: dict[tuple[str, int], list[tuple[Any, list[str]]]] = {}
-    mutation_parsed = {}
     def parsed_for(source):
-        key = (source['source_path'], source['raw_block'])
-        if key not in mutation_parsed:
-            mutation_parsed[key] = _object(source['raw_block'], source['source_path'])[0]
-        return mutation_parsed[key]
+        key = (source['source_path'], hash(source['raw_block']))
+        if key not in parsed_source_cache:
+            parsed_source_cache[key] = _object(source['raw_block'], source['source_path'])
+        return parsed_source_cache[key][0]
     analysis_started = time.monotonic()
 
     def report(message: str) -> None:

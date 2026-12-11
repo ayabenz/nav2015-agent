@@ -426,3 +426,27 @@ def test_report_only_evidence_policy_marks_graph_and_source_irrelevant():
     assert sources["source_objects"]["irrelevant"]
     assert not sources["source_objects"]["attempted"]
     assert result["trace_executed"] is False
+
+
+
+def test_claim_citation_register_is_deduplicated_bounded_and_source_backed():
+    result = orchestrate_business_process("posting order", ROOT, max_steps=20)
+    assert result["status"] == "success", result
+    citations = result["claim_citations"]
+    assert len(citations) <= 120
+    assert isinstance(result["claim_citations_truncated"], bool)
+    keys = [(c["artifact_id"], c["kind"], c["source_path"],
+             c["source_line_start"], c["source_line_end"]) for c in citations]
+    assert len(keys) == len(set(keys))
+    source_spans = {(c["path"], c["start"], c["end"]) for c in
+                    result["evidence_consumption"]["source_objects"]["citations"]}
+    for citation in citations:
+        assert citation["kind"] in result["claim_coverage_by_kind"]
+        assert (citation["source_path"], citation["source_line_start"],
+                citation["source_line_end"]) in source_spans
+        assert citation["artifact_sha256"]
+        assert citation["report_line_start"] > 0
+        assert citation["verification_scope"] == "excerpt_token_only"
+        assert citation["semantic_verified"] is False
+        assert citation["runtime_verified"] is False
+    assert result["runtime_verified"] is False

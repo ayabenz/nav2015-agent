@@ -364,15 +364,21 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "planned",
+      "status": "default_source_graph_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
       "depends_on": "Stage 8 final validation",
-      "policy": "current canonical RBP only; source-backed claims; no unnecessary tracing"
+      "policy": "current canonical RBP only; source-backed claims; no unnecessary tracing",
+      "pending_commit": "66f2f47c498d30d10b0db3b431fe651499883afc",
+      "implementation_commits": [
+        "e663b30e214cfc636d6ea7e57730be18bb982113",
+        "991914d65a7f861abe57de48c3d7baeac1c8d314",
+        "055ddccd9ff62384d4df3f22fab6049613b0c8fb"
+      ]
     }
   },
-  "next_action": "Audit high-level MCP tool and existing orchestration; implement mandatory multi-source evidence policy and instrumented regression tests.",
+  "next_action": "Verify reader workflow; inspect actual graph availability, source spans and response budgets; implement claim-level gap evaluator and conditional tracing.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

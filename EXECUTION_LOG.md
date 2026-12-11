@@ -580,3 +580,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage 9.10 CI 48853517273 FAILED: 56 passed, 1 failed; legacy exact claim_coverage key assertion omitted new entrypoint category. Updated regression contract (`b7b365e`), triggered batch 81 (`640a2c3`) pending verification. No production failure or source fingerprint change.
 
 - Stage 9.10 ACCEPTED: consolidated CI 48853820750 SUCCESS; checklist `99385a1`, state `20584f0`. Stage 9.11 trace gating audit: existing policy requires source inspection, unambiguous canonical process, verified graph, actionable procedure gap, bounded single root/depth2/nodes40/10s. Added no-trace source-only/report-only regression `b88e9d2`; batch 82 `545f390` pending. Checkpoint reuse/merge not yet accepted.
+
+- Stage 9.11 ACCEPTED: consolidated CI 48858277726 SUCCESS (previous graph reuse CI 48857666786 SUCCESS). Fingerprint-scoped process-local trace checkpoint cache 0b77a8e; regression 73cd351; evidence remains static, no runtime proof. Checklist f94bd54, state 4600655. Stage 9.12 active. No candidate fingerprint changes.

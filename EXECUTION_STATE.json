@@ -136,15 +136,18 @@
     {
       "id": 6,
       "status": "in_progress",
-      "checked": 1,
+      "checked": 2,
       "total": 4,
       "commit_sha": "2f7db03a4b772bb813a554f0b2784d17b29d360c",
       "workflow_run_ids": [
-        48678312175
+        48678312175,
+        48679086860,
+        48679086853
       ],
       "evidence": [
         "Stage 6.1 independent source, candidate semantic, artifact digest and retrieval-index identity implemented at 1c11962; focused CI pending at 27bab99.",
-        "Stage 6.1 independent retrieval digest and candidate fingerprint identity validated by focused MCP run 48678312175 SUCCESS. Citation regex fix and no-citations fail-closed regression also passed; Stage 6.2 semantic per-claim verification remains open."
+        "Stage 6.1 independent retrieval digest and candidate fingerprint identity validated by focused MCP run 48678312175 SUCCESS. Citation regex fix and no-citations fail-closed regression also passed; Stage 6.2 semantic per-claim verification remains open.",
+        "6.4 selective invalidation and cold/warm equivalence tested: digest-bound cache hit/miss, unrelated-file stability, fail-closed tamper. MCP 48679086860 and NAV 48679086853 SUCCESS at 042dc0b."
       ]
     },
     {
@@ -194,22 +197,17 @@
     "verified_stages": 5,
     "total_stages": 10,
     "percent": 50,
-    "verified_subtasks": 25,
+    "verified_subtasks": 26,
     "total_subtasks": 47,
-    "subtask_percent": 53
+    "subtask_percent": 55
   },
   "checkpoint": {
     "active_stage": 6,
-    "active_subtask": "6.2 semantic per-claim source proof; 6.3 graph reachability; 6.4 selective invalidation CI",
-    "last_verified_commit_sha": "2f7db03a4b772bb813a554f0b2784d17b29d360c",
-    "last_workflow_run_id": 48678312175,
-    "pending_commit_sha": "042dc0bf19ace954873de79e329f4c130619e62c",
-    "pending_workflow_run_ids": [
-      48679086860,
-      48679086853
-    ]
+    "active_subtask": "6.2 semantic C/AL claim verification; 6.3 real graph reachability and missing-artifact coverage",
+    "last_verified_commit_sha": "042dc0bf19ace954873de79e329f4c130619e62c",
+    "last_workflow_run_id": 48679086860
   },
-  "next_action": "Inspect focused MCP 48679086860 and NAV 48679086853, fix any failures; verify source statements against ZIP and actual graph reachability before marking 6.2/6.3 complete. Do not change candidate fingerprint.",
+  "next_action": "Stage 6.2 verify per-claim semantics and typed write against source; Stage 6.3 measure actual graph entry points, reachable procedures, dynamic calls and missing artifacts. No candidate retracing.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

@@ -391,6 +391,12 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
     expanded_nodes: set[str] = set()
     queue = deque()
     resumed_from_depth = 0
+    # A smaller request must never expose a larger persisted traversal.
+    if checkpoint is not None and (
+        len(checkpoint.get("depth_by_node", {})) > max_nodes
+        or any(depth > max_depth for depth in checkpoint.get("depth_by_node", {}).values())
+    ):
+        checkpoint = None
     if checkpoint is not None:
         if not checkpoint_identity or checkpoint.get("identity") != checkpoint_identity:
             raise ValueError("Traversal checkpoint identity mismatch; a fresh trace is required")
@@ -411,16 +417,25 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             )
     else:
         for node in starts:
+            if len(depth_by_node) >= max_nodes:
+                break
             if node not in depth_by_node:
                 depth_by_node[node] = 0
                 queue.append(node)
-    truncated = False
+    # A root set can itself exceed the global node budget. Resume adds
+    # missing roots before descendants, preserving deterministic BFS order.
+    missing_roots = [node for node in starts if node not in depth_by_node]
+    for node in missing_roots[:max(0, max_nodes - len(depth_by_node))]:
+        depth_by_node[node] = 0
+        queue.append(node)
+    queue = deque(sorted(set(queue), key=lambda node: (depth_by_node[node], node)))
+    truncated = any(node not in depth_by_node for node in starts)
     unresolved_call_targets: set[tuple[str, str]] = set()
     object_dispatch_targets: set[tuple[str, str]] = set()
     # Reconstruct diagnostics for previously expanded nodes without traversing
     # their descendants again. Otherwise resume silently loses unresolved calls.
     for node in expanded_nodes:
-        for target in adjacency.get(node, []):
+        for target in sorted(set(adjacency.get(node, []))):
             if target not in procedure_nodes:
                 if target in known_object_nodes:
                     object_dispatch_targets.add((node, target))
@@ -430,7 +445,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         f"CALL GRAPH START: {start_label}; roots={len(starts)}; "
         f"max_depth={max_depth}; max_nodes={max_nodes}"
     )
-    while queue:
+    while queue and not truncated:
         node = queue.popleft()
         current_object = node.rsplit(".", 1)[0] if "." in node else node
         log_object_discovered(current_object, f"CALL depth {depth_by_node[node]}")
@@ -484,6 +499,8 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         "truncated": truncated,
         "requested_max_depth": max_depth,
         "node_budget": max_nodes,
+        "omitted_root_count": sum(node not in depth_by_node for node in starts),
+        "partial_reason": "node_budget" if truncated else ("depth_budget" if queue else None),
     }
 
     cache_version_valid = (checkpoint or {}).get("analysis_cache_version") == 2

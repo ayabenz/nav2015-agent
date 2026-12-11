@@ -576,3 +576,21 @@ def test_mandatory_evidence_recovery_actions_are_source_specific():
     assert all(item["reason"] == requirements["assessment"][item["source"]]
                for item in actions.values())
     assert result["trace_executed"] is False
+
+
+
+def test_source_only_query_skips_irrelevant_graph_tool(monkeypatch):
+    from nav_ai import agent_contract
+    called = []
+    original = agent_contract.call_tool
+
+    def tracked(name, arguments):
+        called.append(name)
+        return original(name, arguments)
+
+    monkeypatch.setattr(agent_contract, "call_tool", tracked)
+    result = orchestrate_business_process("lihat source Codeunit 80", ROOT)
+    assert result["evidence_requirements"]["intent"] == "object_or_source"
+    assert "analyze_business_process" not in called
+    assert "trace_process_recursive" not in called
+    assert result["runtime_verified"] is False

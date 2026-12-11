@@ -78,7 +78,7 @@ Acceptance: tool contracts and transport parity tests; no duplicate or breaking 
 Acceptance: no total evidence loss on timeout; no unnecessary candidate retracing.
 
 ## Stage 9 — Query and Regression Validation
-- [ ] 9.1 Test exact query "jelaskan alur posting order di datascrip" through MCP.
+- [x] 9.1 Test exact query "jelaskan alur posting order di datascrip" through MCP. Verified real Datascrip JSON-RPC tool-call integration, CI 48754156884 (117 passed).
 - [ ] 9.2 Verify reconstruction is retrieved automatically when present and compatible.
 - [ ] 9.3 Verify Codeunit 80/5763 and direct/warehouse posting branches against actual source evidence.
 - [ ] 9.4 Test ambiguous query, missing/stale reconstruction, custom object, oversized source, dynamic dispatch and partial coverage.

@@ -460,3 +460,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Audit revealed prior focused CI 48752605031 (115 passed) omitted newly added runtime graph attestation test. Added explicit pytest node to focused workflow 0d3cd27, dispatched batch 75310c3, run 48753451612 in progress. Prior success not accepted as attestation test proof.
 
 - Explicit runtime attestation test included in focused CI 48753451612 SUCCESS 116 passed/13.10s. Added actual JSON-RPC MCP integration test against committed real Datascrip source, canonical RBP and promoted graph (8f9b00a), added CI node (c61fd1e), dispatched batch b034c20, run 48753736689 in progress. This tests deployed-equivalent repo data, not production bearer-authenticated network call.
+
+- Real Datascrip source+graph MCP JSON-RPC integration run 48753736689 SUCCESS 117 passed/18.21s. Strengthened same test to exact Stage9 Indonesian query 'jelaskan alur posting order di datascrip' (b4a58c2); focused CI run 48754156884 in progress. Production remote MCP consumption remains unverified.

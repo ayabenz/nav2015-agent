@@ -339,17 +339,17 @@
         "repeat_seconds_lt": 1,
         "focused_tests_seconds_lt": 30
       },
-      "status": "function_profile_pending",
+      "status": "profile_hotspot_fixes_pending",
       "runs": [
         {
-          "id": 48718115003,
-          "name": "Datascrip Graph Validation Batch",
+          "id": 48718463559,
+          "name": "NAV Agent Tests",
           "status": "in_progress"
         },
         {
-          "id": 48718149501,
-          "name": "NAV Agent Tests",
-          "status": "queued"
+          "id": 48718468818,
+          "name": "Datascrip Graph Validation Batch",
+          "status": "in_progress"
         }
       ],
       "commit": "f515587c66cce270b825a7150bb34d8b22f6ed48",
@@ -360,14 +360,15 @@
         "focused": 137.33
       },
       "latest": {
-        "cold": 13.400947,
-        "resume": 8.893604,
-        "repeat": 0.464427,
-        "broad_tests": 125.46
-      }
+        "cold": 11.361098,
+        "resume": 7.594263,
+        "repeat": 0.419842,
+        "focused": 100.19
+      },
+      "profile_run": 48718115003
     }
   },
-  "next_action": "Read cProfile cumulative and exclusive timings; optimize measured hotspots; verify focused suite and parity.",
+  "next_action": "Verify bulk JSON/header changes; optimize deepcopy and interprocedural analysis based on profile; verify exact cache and focused acceptance.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

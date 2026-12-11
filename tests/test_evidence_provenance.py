@@ -183,7 +183,7 @@ def test_source_claim_does_not_borrow_operation_from_other_cited_line(monkeypatc
         return {"status": "success", "truncated": False,
                 "citations": [{"path": "codeunit/Codeunit80.txt", "start": 5, "end": 7,
                                "status": "line_span_exists",
-                               "source_excerpt": "BEGIN\\n  Entry.INSERT;\\nEND;",
+                               "source_excerpt": "BEGIN\n  Entry.INSERT;\nEND;",
                                "source_excerpt_truncated": False,
                                "operation_tokens": ["INSERT"]}]}
     monkeypatch.setattr(module, "verify_source_citations", citations)

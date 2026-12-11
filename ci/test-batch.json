@@ -1,8 +1,8 @@
 {
-  "batch_id": "stage6-canonical-entrypoint-coverage-20261211-10",
+  "batch_id": "stage6-complete-static-coverage-20261211-11",
   "nav_scope": "analysis",
-  "purpose": "Validate all canonical process entry objects against SHA256 verified graph artifact without full graph rebuild",
+  "purpose": "Verify eight canonical entry families, missing artifact inventory and explicit static coverage limits",
   "candidate_retrace": false,
   "graph_validation": true,
-  "graph_reuse_run_id": 48694905240
+  "graph_reuse_run_id": 48695497362
 }

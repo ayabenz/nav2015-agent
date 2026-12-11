@@ -6,6 +6,7 @@ never triggers candidate traversal or a new tracing engine.
 from __future__ import annotations
 
 import re
+import time
 
 from .reconstruction_retrieval import retrieve_business_evidence
 from .reconstruction_index import indexed_sections
@@ -53,7 +54,12 @@ def orchestrate_business_process(
         intent = "impact"
     elif re.fullmatch(r"(?i)\s*(?:codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\s*", query):
         intent = "object_or_source"
+    orchestration_started = time.perf_counter()
+    source_timings_ms = {}
+    discovery_started = time.perf_counter()
     discovery = retrieve_business_evidence(query, results_dir, limit=8)
+    source_timings_ms["canonical_retrieval"] = round(
+        (time.perf_counter() - discovery_started) * 1000, 3)
     if discovery["status"] not in ("success", "unresolved"):
         return discovery
     steps = []
@@ -70,10 +76,13 @@ def orchestrate_business_process(
                                            "max_depth": 2, "max_nodes": 40, "limit": 3}),)
               if intent != "object_or_source" else ()),
         ):
+            tool_started = time.perf_counter()
             try:
                 result = call_tool(tool_name, arguments)
             except (ToolContractError, ValueError, OSError) as exc:
                 result = {"status": "unavailable", "reason": type(exc).__name__}
+            source_timings_ms[tool_name] = round(
+                (time.perf_counter() - tool_started) * 1000, 3)
             if tool_name == "discover_business_process":
                 source_discovery = result
             else:
@@ -858,6 +867,12 @@ def orchestrate_business_process(
             "claim_coverage_by_kind": claim_coverage,
             "evidence_fusion": evidence_fusion,
             "response_index": response_index,
+            "retrieval_performance": {
+                "elapsed_ms": round((time.perf_counter() - orchestration_started) * 1000, 3),
+                "source_timings_ms": source_timings_ms,
+                "trace_checkpoint_hits": trace_plan.get("checkpoint_hits", 0),
+                "runtime_verified": False,
+            },
             "structured_evidence": structured_evidence,
             "claim_citations": claim_citations[:120],
             "claim_citations_truncated": len(claim_citations) > 120,

@@ -48,7 +48,7 @@ def evidence_provenance(artifact_id: str, results_dir: str = "reports/datascrip/
 
 
 _SOURCE_CITATION = re.compile(
-    r"(?i)\\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+\\d+\\.txt):(\\d+)(?:-(\\d+))?"
+    r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+\d+\.txt):(\d+)(?:-(\d+))?"
 )
 
 

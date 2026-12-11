@@ -73,7 +73,7 @@ if __name__ == "__main__":
     elif len(sys.argv) == 3 and sys.argv[1] == "--scopes":
         mode, files = select({"nav_scopes": [scope.strip() for scope in sys.argv[2].split(",")]})
     elif not sys.argv[1:]:
-        mode, files = select(json.loads(Path("ci/test-batch.json").read_text()))
+        mode, files = select(json.loads(Path("ci/nav-test-batch.json").read_text()))
     else:
         raise ValueError("Unknown selector arguments")
     for file in files:

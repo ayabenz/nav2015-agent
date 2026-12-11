@@ -21,7 +21,7 @@ def _decode_line(raw_line: bytes, line_number: int, encoding: str | None) -> tup
     codec = "utf-8-sig" if line_number == 1 else "utf-8"
     try:
         decoded = raw_line.decode(codec)
-        if encoding is None and any(byte >= 128 for byte in raw_line):
+        if encoding is None and not raw_line.isascii():
             encoding = "utf-8-sig" if codec == "utf-8-sig" else "utf-8"
         return decoded, encoding
     except UnicodeDecodeError:

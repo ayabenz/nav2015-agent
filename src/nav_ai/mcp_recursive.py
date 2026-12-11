@@ -132,26 +132,60 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
                             max_depth=5, max_nodes=5000, analyze_conditions=False,
                             include_source=False, resolve_object_dispatch=True,
                             reuse_checkpoint=True, max_chars=16000, timeout_seconds=60):
-    with _trace_timeout(timeout_seconds):
-        root, graph_path, source_fp, graph_fp, candidate_fp, _ = _identity(
-            company, target, data_dir, analyze_conditions=analyze_conditions,
-            resolve_object_dispatch=resolve_object_dispatch)
-        with sqlite3.connect(f"file:{graph_path.resolve()}?mode=ro", uri=True) as graph:
-            graph.row_factory = sqlite3.Row
+    checkpoint_ref = None
+    started = time.monotonic()
+    try:
+        with _trace_timeout(timeout_seconds):
+            root, graph_path, source_fp, graph_fp, candidate_fp, checkpoint_identity = _identity(
+                company, target, data_dir, analyze_conditions=analyze_conditions,
+                resolve_object_dispatch=resolve_object_dispatch)
             if resolve_object_dispatch:
-                result = trace_recursive_persistent(
-                    graph, target, [str(root)], company, data_dir,
-                    checkpoint_dir=data_dir / "recursive_checkpoints" / company,
-                    source_fingerprint=source_fp, candidate_fingerprint=candidate_fp,
-                    graph_digest=graph_fp, max_depth=max_depth, max_nodes=max_nodes,
-                    reuse_checkpoint=reuse_checkpoint, analyze_conditions=analyze_conditions)
-            else:
-                # The existing non-dispatch tracer preserves the historical semantics.
-                from .analysis.source_discovery import trace_call_graph
-                result = trace_call_graph(graph, target, [str(root)],
-                    max_depth=max_depth, max_nodes=max_nodes, analyze_conditions=analyze_conditions)
-                result["recursive_checkpoint_reused"] = False
-                result["recursive_traversal_zero_work"] = False
+            checkpoint_ref = (data_dir / "recursive_checkpoints" / company,
+                              checkpoint_identity, target)
+        with sqlite3.connect(f"file:{graph_path.resolve()}?mode=ro", uri=True) as graph:
+                graph.row_factory = sqlite3.Row
+                if resolve_object_dispatch:
+                    result = trace_recursive_persistent(
+                        graph, target, [str(root)], company, data_dir,
+                        checkpoint_dir=data_dir / "recursive_checkpoints" / company,
+                        source_fingerprint=source_fp, candidate_fingerprint=candidate_fp,
+                        graph_digest=graph_fp, max_depth=max_depth, max_nodes=max_nodes,
+                        reuse_checkpoint=reuse_checkpoint, analyze_conditions=analyze_conditions)
+                else:
+                    # The existing non-dispatch tracer preserves the historical semantics.
+                    from .analysis.source_discovery import trace_call_graph
+                    result = trace_call_graph(graph, target, [str(root)],
+                        max_depth=max_depth, max_nodes=max_nodes, analyze_conditions=analyze_conditions)
+                    result["recursive_checkpoint_reused"] = False
+                    result["recursive_traversal_zero_work"] = False
+    except TimeoutError:
+        # A hard deadline may interrupt graph expansion before its next atomic
+        # checkpoint save. Return only an already verified checkpoint; never
+        # fabricate traversed edges or claim a successful complete trace.
+        saved = None
+        if checkpoint_ref is not None:
+            directory, identity, checkpoint_target = checkpoint_ref
+            saved = load_recursive_checkpoint(directory, identity, checkpoint_target)
+        return {
+            "target": target, "status": "partial_timeout",
+            "runtime_executed": False, "timeout_enforced": True,
+            "timeout_mechanism": ("posix_signal" if threading.current_thread()
+                                  is threading.main_thread() and hasattr(signal, "setitimer")
+                                  else "python_trace"),
+            "elapsed_seconds": round(time.monotonic() - started, 3),
+            "checkpoint_available": saved is not None,
+            "recursive_checkpoint_identity": checkpoint_ref[1] if checkpoint_ref else None,
+            "visited_count": saved["visited_count"] if saved else 0,
+            "completed_depth": saved["completed_depth"] if saved else -1,
+            "frontier_count": len(saved["frontier"]) if saved else 0,
+            "continuation": {
+                "tool": "trace_process_recursive", "target": target,
+                "reuse_checkpoint": True, "max_depth": max_depth,
+                "max_nodes": max_nodes,
+            } if saved is not None else None,
+            "graph_reachability_verified": False,
+            "runtime_verified": False,
+        }
     result["start"] = target
     result["timeout_enforced"] = True
     result["timeout_mechanism"] = ("posix_signal" if threading.current_thread() is threading.main_thread() and hasattr(signal, "setitimer") else "python_trace")

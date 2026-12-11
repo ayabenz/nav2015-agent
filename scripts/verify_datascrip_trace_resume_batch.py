@@ -91,8 +91,7 @@ def main() -> None:
             "runtime_verified": False,
         }
         OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-        OUTPUT.write_text(json.dumps(report, indent=2, sort_keys=True) + "
-", encoding="utf-8")
+        OUTPUT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         print(json.dumps(report, indent=2, sort_keys=True), flush=True)
 
 

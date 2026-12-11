@@ -752,6 +752,24 @@ def orchestrate_business_process(
         "continuation": "narrow_query_or_increase_max_steps_within_limits",
         "runtime_verified": False,
     }
+    # Stable bounded evidence package for clients that cannot consume the full
+    # orchestrator payload. IDs and citations are retained for follow-up reads.
+    structured_evidence = {
+        "canonical_artifact_ids": response_index["canonical_artifact_ids"],
+        "phases": [{"artifact_id": s["artifact_id"],
+                    "report_line_start": s["report_line_start"],
+                    "report_line_end": s["report_line_end"],
+                    "gaps": s["evidence_coverage"]["gaps"][:16]}
+                   for s in steps[:max_steps]],
+        "source_citations": consumed_citations[:120],
+        "claim_citations": claim_citations[:120],
+        "conflicts": evidence_fusion["conflicts"],
+        "unresolved": unresolved[:40],
+        "unresolved_truncated": len(unresolved) > 40,
+        "partial": response_index["partial"] or len(unresolved) > 40,
+        "continuation": response_index["continuation"],
+        "runtime_verified": False,
+    }
     # Source-only requests can be answered by the bounded object reader even
     # without a matching RBP artifact. Do not imply verified business claims.
     direct_source_available = bool(
@@ -813,6 +831,7 @@ def orchestrate_business_process(
             "claim_coverage_by_kind": claim_coverage,
             "evidence_fusion": evidence_fusion,
             "response_index": response_index,
+            "structured_evidence": structured_evidence,
             "claim_citations": claim_citations[:120],
             "claim_citations_truncated": len(claim_citations) > 120,
             "multi_source_present": bool(steps and consumed_citations and graph_consumed),

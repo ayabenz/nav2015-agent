@@ -188,3 +188,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 ## 2026-12-11 — Stage 6 focused CI failure and correction
 - Runs 48659603711 and 48659603696 FAILED: source citation test reported zero matches; 55/56 focused and 4/5 NAV changed tests passed. Root cause: doubled escapes in _SOURCE_CITATION raw regex, not a source archive or fingerprint change.
 - Corrected regex at 3f0f3ea; fail-closed no-source-citations diagnostic at 0412bb1; regression at 2f7db03. Focused CI on latest commit pending. Stage 6 acceptance remains open until verified.
+
+## 2026-12-11 — Stage 6 coverage and selective invalidation implementation
+- Fixed source citation verification to inspect the entire checksum-validated canonical report instead of the registry's default 24k-character preview (338f877).
+- Added evidence_coverage with explicit report-observed object/procedure/path/dynamic mentions; unknown graph reachability and coverage ratio remain null rather than fabricated (e4268ab, 6b6b510).
+- Added tests for conservative coverage and full-report citations (8ed2d7), plus cold/warm index equivalence, unrelated retrieval-file stability and tamper invalidation (042dc0b). CI for final commit pending. Stage 6.2 semantic claim validation, 6.3 real graph reachability and 6.4 selective invalidation gates remain open until validated.

@@ -135,10 +135,10 @@
     },
     {
       "id": 6,
-      "status": "in_progress",
-      "checked": 3,
+      "status": "completed",
+      "checked": 4,
       "total": 4,
-      "commit_sha": "4259967a23006be7a2bad7c2219b8aa8a63bda45",
+      "commit_sha": "6bb03fc98808496711de2f7b31bc58307be57b38",
       "workflow_run_ids": [
         48678312175,
         48679086860,
@@ -183,7 +183,16 @@
         48695497353,
         48695737169,
         48695737211,
-        48695737303
+        48695737303,
+        48696094887,
+        48696094596,
+        48696095780,
+        48696407532,
+        48696407433,
+        48696407787,
+        48696650288,
+        48696650220,
+        48696650919
       ],
       "evidence": [
         "Stage 6.1 independent source, candidate semantic, artifact digest and retrieval-index identity implemented at 1c11962; focused CI pending at 27bab99.",
@@ -203,7 +212,8 @@
         "Static C/AL Record receiver/type ID helper validated: MCP 48688061242 and NAV 48688061296 SUCCESS at 00719b8; prior MCP 48687907568 fixture escaped newline failure fixed. Source-backed claim and actual Datascrip graph remain open.",
         "Canonical ZIP cited C/AL Record receiver static identity verified in focused tests at 6a6c2c6, NAV 48690343527 and MCP 48690343563 SUCCESS; runtime, path and real graph coverage still open.",
         "Dynamic RUN/RUNMODAL source syntax classifier and streamed SHA256 graph identity checks validated at 7377965: NAV 48694628839 SUCCESS, MCP 48694628797 SUCCESS. Actual Datascrip graph and source-wide dynamic census not produced.",
-        "Real Datascrip ZIP graph verified: 4696 objects, 20293 procedures, 77482 edges; source SHA d448bd... verified against canonical; all 34 canonical registry entry objects across 8 families present, no missing canonical evidence artifacts; 75 RUN/RUNMODAL syntax sites (26 numeric, 49 unresolved expression), graph batch 48695737169 SUCCESS, NAV 48695737211 SUCCESS, MCP 48695737303 SUCCESS. P2B registered seeds have no discovered CALL reachability beyond seeds; runtime/trigger coverage not claimed. Reused SHA-bound graph from 48694905240."
+        "Real Datascrip ZIP graph verified: 4696 objects, 20293 procedures, 77482 edges; source SHA d448bd... verified against canonical; all 34 canonical registry entry objects across 8 families present, no missing canonical evidence artifacts; 75 RUN/RUNMODAL syntax sites (26 numeric, 49 unresolved expression), graph batch 48695737169 SUCCESS, NAV 48695737211 SUCCESS, MCP 48695737303 SUCCESS. P2B registered seeds have no discovered CALL reachability beyond seeds; runtime/trigger coverage not claimed. Reused SHA-bound graph from 48694905240.",
+        "Canonical citation parser resolves full-path and shorthand NAV source references; 170/170 source line spans verified across 8 canonical evidence families, including Codeunit82 COMMIT line81, from real ZIP with canonical SHA; final graph 48696650288 SUCCESS, NAV 48696650220 SUCCESS, MCP 48696650919 SUCCESS at 6bb03fc. Prior graph 48696094887 failed because 7 reports used shorthand; prior MCP 48696407787 failed outdated fail-closed test; both corrected. Source-static only; semantic interpretation and runtime remain unverified."
       ]
     },
     {
@@ -250,20 +260,20 @@
     }
   ],
   "progress": {
-    "verified_stages": 5,
+    "verified_stages": 6,
     "total_stages": 10,
-    "percent": 50,
-    "verified_subtasks": 27,
+    "percent": 60,
+    "verified_subtasks": 28,
     "total_subtasks": 47,
-    "subtask_percent": 57
+    "subtask_percent": 60
   },
   "checkpoint": {
-    "active_stage": 6,
-    "active_subtask": "6.2 per-claim provenance chain closure using actual Datascrip source citations",
-    "last_verified_commit_sha": "4259967a23006be7a2bad7c2219b8aa8a63bda45",
-    "last_workflow_run_id": 48695737169
+    "active_stage": 7,
+    "active_subtask": "7.1 audit existing MCP tool names and routes before API changes",
+    "last_verified_commit_sha": "6bb03fc98808496711de2f7b31bc58307be57b38",
+    "last_workflow_run_id": 48696650288
   },
-  "next_action": "Verify representative real canonical source-cited operations and typed receiver identities, ensure claims link source archive, object, procedure, line and branch; close Stage 6.2 only with actual evidence. Then begin Stage 7 MCP API/tool routing. Keep candidate fingerprint unchanged.",
+  "next_action": "Audit MCP tool registry for existing search_knowledge/get_business_process/get_analysis_artifact/get_analysis_coverage/analyze_business_process aliases, avoid duplicates, then implement Stage 7.2 focused APIs with bounded output and stdio/HTTP parity.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified."

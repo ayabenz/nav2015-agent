@@ -22,7 +22,7 @@ def orchestrate_business_process(
     results_dir: str = "reports/datascrip/business_process",
     company: str | None = None,
     data_dir: str = "data",
-    inspect_source: bool = False,
+    inspect_source: bool = True,
     max_steps: int = 8,
     max_source_reads: int = 2,
 ) -> dict:
@@ -31,6 +31,8 @@ def orchestrate_business_process(
         return {"status": "invalid_limit"}
     if type(max_source_reads) is not int or not 0 <= max_source_reads <= 5:
         return {"status": "invalid_limit"}
+    if company is None:
+        company = "datascrip"
     if inspect_source and (not isinstance(company, str) or not company.strip()):
         return {"status": "company_required"}
     discovery = retrieve_business_evidence(query, results_dir, limit=8)
@@ -57,6 +59,8 @@ def orchestrate_business_process(
             else:
                 graph_analysis = result
     inspected = set()
+    citation_checks = {}
+    consumed_citations = []
     process_budget = max(1, max_steps // max(1, len(discovery.get("evidence", []))))
     for entry in discovery.get("evidence", []):
         artifact_id = entry["artifact_id"]
@@ -64,6 +68,18 @@ def orchestrate_business_process(
         if indexed["status"] != "success" or indexed["artifact_sha256"] != entry["artifact_sha256"]:
             unresolved.append({"artifact_id": artifact_id, "reason": "artifact_digest_changed"})
             continue
+        if inspect_source and company.casefold() == "datascrip":
+            from .evidence_provenance import verify_source_citations
+            verification = verify_source_citations(artifact_id, results_dir, max_citations=40)
+            citation_checks[artifact_id] = verification.get("status", "unavailable")
+            if verification.get("status") == "artifact_stale":
+                unresolved.append({"artifact_id": artifact_id, "reason": "artifact_stale"})
+                continue
+            verified_spans = {(c["path"].casefold(), c["start"], c["end"]): c
+                              for c in verification.get("citations", [])
+                              if c["status"] == "line_span_exists"}
+        else:
+            verified_spans = {}
         # Index headings preserve order; avoid treating report prose as proven CFG.
         process_steps = 0
         for section in indexed["sections"]:
@@ -113,6 +129,18 @@ def orchestrate_business_process(
             if inspect_source:
                 from .agent_contract import ToolContractError, call_tool
                 for pointer in references:
+                    citation = verified_spans.get((pointer["source_path"].casefold(),
+                                                   pointer["line_start"], pointer["line_end"]))
+                    if citation is not None:
+                        pointer["source_line_verified"] = True
+                        consumed_citations.append({"artifact_id": artifact_id, "path": citation["path"],
+                                                   "start": citation["start"], "end": citation["end"]})
+                        step["source_inspection"].append({
+                            "target": pointer["object"], "source_line_verified": True,
+                            "source_excerpt": citation["source_excerpt"],
+                            "source_statement_verified": False,
+                            "operation_tokens": citation["operation_tokens"]})
+                        continue
                     target = pointer["object"]
                     if target in inspected or source_reads >= max_source_reads:
                         continue
@@ -143,6 +171,17 @@ def orchestrate_business_process(
     return {"status": "success" if steps else "unresolved",
             "query": query, "steps": steps, "source_reads": source_reads,
             "source_discovery": source_discovery, "graph_analysis": graph_analysis,
+            "evidence_consumption": {
+                "canonical_catalog": {"status": discovery["status"],
+                                      "artifact_ids": sorted({s["artifact_id"] for s in steps})},
+                "rbp": {"status": "consumed" if steps else "unresolved",
+                        "sections": [{"artifact_id": s["artifact_id"], "line_start": s["report_line_start"],
+                                      "line_end": s["report_line_end"]} for s in steps]},
+                "dependency_graph": {"status": (graph_analysis or {}).get("status", "not_requested"),
+                                     "roots": [p["root"] for p in (graph_analysis or {}).get("processes", [])]},
+                "source_objects": {"status": "span_verified" if consumed_citations else "unresolved",
+                                   "artifact_checks": citation_checks, "citations": consumed_citations,
+                                   "fallback_reads_attempted": source_reads}},
             "trace_executed": False, "runtime_verified": False,
             "ambiguous": discovery.get("ambiguous", False),
             "related_paths": discovery.get("related_paths", []),

@@ -525,6 +525,9 @@ def trace_recursive_persistent(graph, start, source_roots, company, data_dir, *,
     with path.with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         checkpoint = load_recursive_checkpoint(checkpoint_dir, identity, start) if reuse_checkpoint else None
+        if checkpoint is not None and (checkpoint["visited_count"] > max_nodes or
+                max(checkpoint["depth_by_node"].values()) > max_depth):
+            checkpoint = None
         result = trace_recursive(graph, start, source_roots, company, data_dir,
             max_depth=max_depth, max_nodes=max_nodes, checkpoint=checkpoint,
             checkpoint_identity=identity, **analysis_options)
@@ -533,6 +536,11 @@ def trace_recursive_persistent(graph, start, source_roots, company, data_dir, *,
                                 and max_nodes >= previous.get("node_budget", 0)):
             save_recursive_checkpoint(checkpoint_dir, identity, start, result["traversal_checkpoint"])
     result["recursive_checkpoint_identity"] = identity
+    result["recursive_budget_provenance"] = {"source_fingerprint": source_fingerprint,
+        "graph_digest": graph_digest, "checkpoint_identity": identity,
+        "max_depth": max_depth, "max_nodes": max_nodes,
+        "partial_reason": result["traversal_checkpoint"].get("partial_reason"),
+        "runtime_verified": False}
     result["recursive_checkpoint_reused"] = checkpoint is not None
     current = result["traversal_checkpoint"]
     previous_expanded = set(checkpoint.get("expanded_nodes", [])) if checkpoint else set()

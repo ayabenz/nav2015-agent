@@ -321,3 +321,34 @@ def test_http_artifact_first_sales_order_tools_list_and_call(monkeypatch):
         assert artifact["artifact_sha256"]
         assert artifact["runtime_verified"] is False
         assert artifact["truncated"] is True
+
+
+def test_authenticated_graph_attestation_reports_verified_and_mismatch(monkeypatch, tmp_path):
+    import hashlib
+    import json
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "attestation-secret")
+    graph = tmp_path / "data/depgraph/datascrip/depgraph.db"
+    source = tmp_path / "data/input/datascrip/datascrip.zip"
+    graph.parent.mkdir(parents=True)
+    source.parent.mkdir(parents=True)
+    graph.write_bytes(b"verified graph")
+    source.write_bytes(b"verified source")
+    digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+    graph.with_name("depgraph_manifest.json").write_text(json.dumps({
+        "schema_version": 1, "graph_sha256": digest(graph),
+        "source_zip_sha256": digest(source)}))
+    headers = {"Authorization": "Bearer attestation-secret",
+               "x-nav-mcp-health-check": "1", "x-nav-mcp-graph-attestation": "1"}
+    with TestClient(create_http_app()) as client:
+        verified = client.get("/", headers=headers)
+        assert verified.status_code == 200
+        assert verified.json()["graph_attestation"] == {
+            "status": "verified", "graph_sha256": digest(graph),
+            "source_zip_sha256": digest(source)}
+        source.write_bytes(b"tampered")
+        mismatch = client.get("/", headers=headers)
+        assert mismatch.json()["graph_attestation"]["status"] == "mismatch"
+        unauthorized = client.get("/", headers={
+            "x-nav-mcp-health-check": "1", "x-nav-mcp-graph-attestation": "1"})
+        assert unauthorized.status_code == 401

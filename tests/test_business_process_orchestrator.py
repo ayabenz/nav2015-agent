@@ -981,3 +981,24 @@ def test_rule_and_data_flow_queries_require_graph_and_source_evidence():
         assert result["answer_ready"] is False
         assert "dependency_graph" in result["evidence_requirements"]["retrieval_summary"]["unmet"]
         assert "source_objects" in result["evidence_requirements"]["retrieval_summary"]["unmet"]
+
+
+
+def test_evidence_fusion_preserves_process_identity_and_static_provenance():
+    result = orchestrate_business_process("posting order WMS", ROOT, inspect_source=False)
+    assert result["status"] == "success"
+    fusion = result["evidence_fusion"]
+    assert all(entry["canonical_process"] in ("sales_order", "warehouse")
+               for entry in fusion["deduplicated"] + fusion["unresolved"])
+    for entry in fusion["deduplicated"]:
+        assert entry["evidence_class"] == "source_token_correlated_report"
+        assert entry["semantic_verified"] is False
+        assert entry["runtime_verified"] is False
+        assert entry["provenance"]
+        for provenance in entry["provenance"]:
+            assert provenance["canonical_process"] == entry["canonical_process"]
+            assert "object_references" in provenance
+            assert "procedure_references" in provenance
+    for entry in fusion["conflicts"]:
+        assert entry["canonical_process"] in ("sales_order", "warehouse")
+        assert entry["requires_semantic_review"] is True

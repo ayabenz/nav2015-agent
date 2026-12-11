@@ -242,3 +242,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Added source-mutation regression and updated graph manifest roundtrip tests (7f6cc96). Dynamic calls explicitly remain `None` with `not_measured_by_depgraph`; do not fabricate a count. Focused CI pending; no candidate retrace or fingerprint changes.
 
 - Producer now validates actual ZIP format before writing manifest (a465101), with non-ZIP regression (607157f). Focused CI for final commit pending.
+
+## 2026-12-11 — Stage 6 coverage and citation correctness
+- Fixed graph CALL traversal duplicate frontier and cycles so a complete traversal at max_nodes does not falsely report partial; added explicit observed graph entry-point ratio and unresolved graph target count (2df0b55, 81fc4f5). Unresolved graph target count is NOT unresolved dynamic-call count.
+- Source citation verification now rejects non-UTF-8 canonical reports and reports `partial` if citation checks truncated (945cd50, bd6a39b). Focused CI pending.
+- Production Datascrip graph generation and dynamic-call classification still outstanding; no candidate fingerprint or tracing changes.

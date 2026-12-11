@@ -364,7 +364,7 @@
       "serial_focused_seconds": 46.06
     },
     "multi_source_orchestration": {
-      "status": "trusted_graph_build_wiring_pending",
+      "status": "claim_coverage_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
       "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
@@ -378,8 +378,7 @@
       ],
       "failed_run": 48734993058,
       "pending_commits": [
-        "53a932ec7d488fce22c206aa35305bf4f30d6248",
-        "d8a47515bfa0222481357ea59b9ed27c83837129"
+        "525049bf4e31337945c1fe3ea91b2725fa03ecdd"
       ],
       "fix_commit": "c10e53963de872ba15afb90be8d4e618364f183e",
       "verified_runs": [
@@ -419,10 +418,14 @@
         "4ea9be936ac662b20246b300305e653274210852",
         "bc8ff7f2a323eccbfee12a78fab92e1c458b3b71"
       ],
-      "graph_provenance_run": 48735231944
+      "graph_provenance_run": 48735231944,
+      "claim_commits": [
+        "1c8fa1634c43aecfd3d2f935fce9d445b9cd4964",
+        "1e56851ae093b52401e668e19df4edf47bb8ee94"
+      ]
     }
   },
-  "next_action": "Validate workflow wiring and existing cache compatibility; do not force graph rebuild or candidate retracing merely to label old graph. Implement claim-level coverage.",
+  "next_action": "Verify claim batch; inspect semantic claim verifier and implement bounded actionable trace policy; trusted build wiring still pending actual validation.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

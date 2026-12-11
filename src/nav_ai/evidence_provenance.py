@@ -191,7 +191,7 @@ def _cal_executable_code(source: str) -> str:
                 out[i] = " "
         elif state in ("single", "double"):
             quote = "'" if state == "single" else '"'
-            out[i] = "\\n" if ch == "\\n" else " "
+            out[i] = "\n" if ch == "\n" else " "
             if ch == quote:
                 if nxt == quote:
                     out[i + 1] = " "
@@ -199,18 +199,18 @@ def _cal_executable_code(source: str) -> str:
                 else:
                     state = "code"
         elif state == "line":
-            if ch == "\\n":
+            if ch == "\n":
                 state = "code"
             else:
                 out[i] = " "
         elif state == "block":
-            out[i] = "\\n" if ch == "\\n" else " "
+            out[i] = "\n" if ch == "\n" else " "
             if ch == "*" and nxt == "/":
                 out[i + 1] = " "
                 i += 1
                 state = "code"
         elif state == "brace":
-            out[i] = "\\n" if ch == "\\n" else " "
+            out[i] = "\n" if ch == "\n" else " "
             if ch == "}":
                 state = "code"
         i += 1

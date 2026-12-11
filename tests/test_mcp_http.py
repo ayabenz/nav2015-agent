@@ -398,3 +398,30 @@ def test_real_datascrip_mcp_orchestration_consumes_promoted_graph_and_canonical_
     assert "SalesPost.RUN(SalesHeader)" in body, narrative
     assert "Warehouse path (alternative entrypoint)" in body, narrative
     assert result["runtime_verified"] is False
+
+
+def test_real_datascrip_direct_and_warehouse_posting_source_line_evidence():
+    """Check branch-specific cited C/AL lines in the real source archive, not narrative text alone."""
+    import zipfile
+    from pathlib import Path
+    source_zip = Path(__file__).resolve().parents[1] / "data/input/datascrip/datascrip.zip"
+    assert source_zip.is_file()
+    with zipfile.ZipFile(source_zip) as archive:
+        def source_line(object_name, number):
+            lines = archive.read("codeunit/" + object_name + ".txt").decode(
+                "utf-8-sig", errors="replace").splitlines()
+            assert len(lines) >= number, (object_name, number, len(lines))
+            return lines[number - 1].strip()
+
+        # Direct posting: flags are checked in CU80; distinct custom wrappers
+        # explicitly select invoice-only versus ship-only before invoking Sales-Post.
+        assert "Ship" in source_line("Codeunit50082", 43)
+        assert "Invoice" in source_line("Codeunit50082", 44)
+        assert "SalesPost.RUN" in source_line("Codeunit50082", 58)
+        assert "Ship" in source_line("Codeunit50081", 50)
+        assert "Invoice" in source_line("Codeunit50081", 51)
+        assert "SalesPost.RUN" in source_line("Codeunit50081", 100)
+        # Warehouse path is a separate entrypoint, converging on Sales-Post.
+        assert "SalesPost.RUN" in source_line("Codeunit5763", 390)
+        assert "WhseShptLine.GET" in source_line("Codeunit7307", 550)
+        assert "INSERT" in source_line("Codeunit80", 656)

@@ -45,7 +45,38 @@ class BearerTokenMiddleware:
             )
             if health_check:
                 import json
-                body = json.dumps({
+                health = {
+                    "status": "ok",
+                    "commit_sha": os.environ.get("NAV_DEPLOYMENT_COMMIT_SHA", ""),
+                }
+                if headers.get(b"x-nav-mcp-graph-attestation") == b"1":
+                    import hashlib
+                    from pathlib import Path
+                    graph = Path("data/depgraph/datascrip/depgraph.db")
+                    source = Path("data/input/datascrip/datascrip.zip")
+                    manifest = graph.with_name("depgraph_manifest.json")
+                    attestation = {"status": "unbound", "graph_sha256": None,
+                                   "source_zip_sha256": None}
+                    try:
+                        if graph.is_file() and source.is_file() and manifest.is_file():
+                            record = json.loads(manifest.read_text(encoding="utf-8"))
+                            digest = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+                            attestation["graph_sha256"] = digest(graph)
+                            attestation["source_zip_sha256"] = digest(source)
+                            if (record.get("schema_version") == 1
+                                    and record.get("graph_sha256") == attestation["graph_sha256"]
+                                    and record.get("source_zip_sha256") == attestation["source_zip_sha256"]):
+                                attestation["status"] = "verified"
+                            else:
+                                attestation["status"] = "mismatch"
+                    except (OSError, ValueError, TypeError):
+                        attestation["status"] = "invalid"
+                    health["graph_attestation"] = attestation
+                body = json.dumps(health).encode("utf-8")
+                # Attestation is authenticated and opt-in; ordinary health remains stable.
+                # The runtime digest validates deployed bytes, not MCP tool consumption.
+                if False:
+                    body = json.dumps({
                     "status": "ok",
                     "commit_sha": os.environ.get("NAV_DEPLOYMENT_COMMIT_SHA", ""),
                 }).encode("utf-8")

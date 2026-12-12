@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Proceed with source-backed Stage 11 via GitHub repository artifacts and CI; do not block on Claude client usage limit.",
+  "next_action": "Audit Stage 11.3-11.5 against existing verified original-ZIP report evidence before launching any new trace or CI.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -872,6 +872,22 @@
       "stage11_static_acceptance": "active",
       "nav_runtime": "NOT_AVAILABLE_without_nonproduction_environment",
       "plan_commit": "01fcdca3cce310a063d3fdf6fada40044c14d38c"
+    },
+    "stage11_source_artifact_reuse_20261212": {
+      "status": "stage11_1_2_source_static_complete",
+      "subtasks_total": 8,
+      "subtasks_completed": 2,
+      "source_evidence": "reports/datascrip/business_process/sales_order_stage1_evidence.md",
+      "prior_ci": [
+        "48550665510:34/34",
+        "48551144296:35/35"
+      ],
+      "custom_ship_wrapper": "Codeunit 50081",
+      "source_call_chain": "Page42:2137 -> Codeunit50081:50-51,100 -> Codeunit80",
+      "graph_edge_verified": "not separately established",
+      "runtime_verified": false,
+      "claude_client": "deferred_usage_limit",
+      "plan_commit": "6abf68e57628b9ea7da8c9d7257e3de9998a14e3"
     }
   }
 }

@@ -28,3 +28,19 @@
 | Datascrip dimensions CU80:4319–4363 and CU414:109–124 | Missing or invalid dimensions raise errors | Posting/release blocked for the reached guard, subject to earlier commits. |
 
 **Proof boundary:** This is a **source-cited business-process map**. It establishes named object identities, dispatch callsites, persisted write statements and conditional guards. It does not prove actual data values, whether every optional branch executes, the precise committed row set after a particular NAV runtime exception, or live posting success. The source-wide evidence and regression tests are recorded in the linked evidence register.
+
+## Stage 11 evidence-correlation clarification (2026-12-12)
+
+This section distinguishes source-static process evidence from the **bounded MCP reader's current per-phase retrieval correlation**. It does not change the underlying source archive or claim NAV runtime verification.
+
+| Evidence topic | Original-source verified witness | Interpretation of MCP gap |
+|---|---|---|
+| Page42 Ship action | `P42:2137` dispatches custom `Codeunit50081`; `CU50081:50-51,100` sets Ship/Invoice flags and calls SalesPost/Codeunit80 | Graph fallback currently roots at CU82, CU80, CU5763, not CU50081; missing `Page 42` graph correlation is a bounded retrieval/coverage gap, **not** evidence that Page42 uses CU82. |
+| Warehouse pick and shipment | `CU7307:377-383,549-568` registered pick key/quantity updates; `CU5763:74-79,385,537-543,677-702` shipment handoff; `CU5763:1205-1209` department guard | A `CU5763.CheckDeptMAS` depth-zero root proves indexed procedure identity, **not** that every Sales Order posting path invokes it. |
+| Item/value ledger | `CU80:2564,2853/3004/3031/3046/3244` typed CU22 calls; `CU22:1982` Item Ledger Entry INSERT and `CU22:2608` Value Entry INSERT | MCP `ledger 0/6` token correlation is a reader/report grouping limitation; typed persistent INSERT witnesses exist in the original source. No unconditional ledger effect is claimed. |
+| Customer/G/L ledger | `CU80:2562,4296/5977/6244/6365/7475/7529` typed CU12 calls; `CU12:845` Customer Ledger Entry INSERT and `CU12:1248` G/L Entry INSERT | Missing `Codeunit 12` in bounded graph does not invalidate the typed source callsites; it remains a graph-correlation gap, not a runtime negative finding. |
+| Reservation | `CU6502:334/341/356`, `CU5706:326/358`, `CU6500:767/823/878/927` persisted reservation writes; `CU6500:436` temporary insert | Do not claim unconditional persistent Reservation Entry creation during Sales Order posting. |
+
+The 12 report sections used by the MCP reader include structural headings and interpretation sections; `source_span_missing` on a heading is not the same as missing executable evidence. Five sections were flagged in the fourth Claude production test, including the Page42 graph-correlation gap. The seven potential `evidence_fusion.conflicts` are **unconfirmed** and cannot be called contradictions without examining their individual source and report statements. In particular, any observation combining `CU80:2738-2766` with CU22/CU12 claims must be split by owning source object rather than attributed to a single CU80 span.
+
+**Validation scope:** source locations and typed callsites are reused from `../sales_order_stage1_evidence.md`, supported by original ZIP CI 48551144296 (35/35), 48552036476 (37/37), 48552259955 (38/38), and 48553930433 (41/41). New runtime/semantic validation has not been performed. `complete_process_coverage=false`, `claims_semantically_verified=0`, and `runtime_verified=false` remain the correct MCP production flags until separately demonstrated.

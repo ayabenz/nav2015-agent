@@ -22,3 +22,11 @@ CU50051:59 PostingOwnershipTransfer, :69 CekPostOwnTransfer; CU22:4911 ownership
 
 ## 5.7 Validation
 77/77 discovery CI 48578969980; 78/78 focused source contract CI 48579426587. Static source anchors and branch conditions checked; no NAV runtime claims. No analysis fingerprint or candidate retracing changes.
+
+## 5.8 Manual ledger handoff — bounded source witness
+
+Codeunit50100:3991 creates Item Journal Line; the automatic Item Jnl.-Post invocation at :4034 is commented. The separate manual Page40:275 posting action invokes Codeunit241, whose typed Codeunit23 declaration :42 and RUN :60 lead to Codeunit23 typed Codeunit22 :48 and RunWithCheck :268/:544. Codeunit22 persistent Item Ledger/Value Entry writers :1982/:2608 are conditional downstream paths. P2B Close or Posted Doc No. alone does not prove that manual action occurred.
+
+Ownership generation similarly leaves Codeunit50100:4223 PostingOwnershipTransfer commented. The actual manual Page50152:58 action calls cWMS_Mgt.PostingOwnershipTransfer; its variable is Codeunit50051 (:160). Codeunit50051:59-144 checks CekPostOwnTransfer :69, permits dialog cancellation :72-73, locks non-temporary Record50035 :61/:75, and processes nonzero quantity :88. Transfer-from owner gets negative base quantity :107 and INSERT :116; the alternate branch gets positive base quantity :126 and INSERT :135. Both preserve P2B reference :115/:134; processed ownership-transfer lines are deleted :141. These are ownership ledger writes, not proof of a simultaneous Item Ledger or G/L write.
+
+Graph confirms Page50152 → Codeunit50051.PostingOwnershipTransfer and Codeunit50051 WRITE usage of Table50035. Graph absence of direct automatic P2B posting is consistent with the commented callsites, but source is authoritative. Manual selection, runtime concurrency, downstream cost/account amounts and whole-transaction rollback remain unverified.

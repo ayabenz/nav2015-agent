@@ -33,3 +33,11 @@ Keep runtime_verified=false and complete_process_coverage=false. The full projec
 - Structural, historical and explicit disclaimer sections retain original report citations but no longer inflate process phase/gap/claim counts. Unknown prose remains counted; classification is not execution proof.
 - Focused local suite: 145 passed. Real local MCP suite: 15 passed. Remote CI pending for this batch.
 - Next: verify CI, then bounded Sales Return undo receipt, Purchase receipt INSERT, P2B ledger handoff and custom WMS source paths; then controlled incremental/full equivalence. Runtime remains unverified.
+
+## Stage 13.4 — four bounded source paths (2026-12-12)
+
+- Stage13.3 CI 49001723579 on 279b83e6c6e87e1f1c5ace58dd9d939576cf4cf4 succeeded; structural context is excluded from phase/gap/claim counts, with original report citations retained.
+- Added original-ZIP and pinned-graph contracts for Sales Return undo receipt, WITH-scoped warehouse receipt INSERT, P2B manual journal/ownership handoffs, and custom WMS persistent ownership writes. Missing exact Page6661 graph edge is explicitly retained as a graph limitation.
+- New source assertion exposed legacy Purchase callsite anchors pointing at continuation lines: corrected 1210/1285 to 1209/1284 after reading original source. Initial suite 149 passed/1 failed; corrected source+reader suite 77 passed; MCP 15 passed. Orchestrator 73 passed before the isolated anchor correction.
+- Updated four canonical reports and all affected manifest blob hashes; no source ZIP, analyzer, or inventory outputs changed. Remote batch CI pending.
+- Next: verify this CI, then controlled incremental/full equivalence. Runtime remains unverified.

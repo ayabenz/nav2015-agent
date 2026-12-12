@@ -1403,7 +1403,7 @@
       "recursive_replacement_status": "success"
     },
     "legacy_dispatch_hold": {
-      "status": "implemented_pending_ci",
+      "status": "verified_ci",
       "commit_sha": "8f6fba9ee94b3729296931629bb881262ee2973e",
       "manual_recovery_retained": true
     },
@@ -1419,6 +1419,14 @@
       "test_commit_sha": "ae6c59760a8caa2f4aff88070d34fc2ab8fd3aed",
       "retention_days": 14,
       "automatic_reuse_verified": false
+    },
+    "publication_regression": {
+      "status": "fix_pending_ci",
+      "failed_runs": [
+        49022282287,
+        49022516044
+      ],
+      "fix_commit": "ffac6d89f91f8b7242db33dcca35ecaa173500d8"
     }
   }
 }

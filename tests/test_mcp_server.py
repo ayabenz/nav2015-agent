@@ -269,6 +269,7 @@ def test_real_datascrip_stdio_orchestration_evidence_parity():
             result = getattr(response, "structuredContent", None)
             if not result:
                 result = json.loads(response.content[0].text)
+            assert next(iter(result)) == "answer_contract"
             contract = result["answer_contract"]
             assert contract["ready"] is result["answer_gate"]["ready"]
             assert contract["presentation"] == (

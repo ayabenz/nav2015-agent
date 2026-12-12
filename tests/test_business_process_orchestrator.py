@@ -1205,3 +1205,14 @@ def test_graph_correlation_diagnostics_are_hints_not_evidence():
     assert diagnostics["unmatched_canonical_objects"] == diagnostics["canonical_objects"]
     assert result["answer_gate"]["ready"] is False
     assert result["trace_executed"] is False
+
+
+def test_answer_gate_distinguishes_evidence_readiness_from_process_coverage():
+    result = orchestrate_business_process(
+        "jelaskan alur posting order di datascrip", ROOT, inspect_source=False)
+    gate = result["answer_gate"]
+    assert gate["scope"] == "mandatory_evidence_readiness_not_complete_process_coverage"
+    assert gate["complete_process_coverage"] is False
+    assert gate["claims_semantically_verified"] == 0
+    assert gate["response_partial"] is True
+    assert "report_only_requested" in gate["unresolved_reasons"]

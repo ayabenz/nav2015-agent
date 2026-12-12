@@ -664,3 +664,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 ## 2026-12-12 — Stage 10.2 independent fingerprint gate initiated
 - Added focused MCP CI step `python scripts/verify_inventory_fingerprint.py --expected dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f` in commit d739d909bd088b05cc5022dec9f9c916fcd45354. This uses tracked Git tree identities and does not retrace candidates.
 - Triggered via ci/mcp-reader-test-batch.json commit 9cde68dce80b2abce80f88517980c738ef345160. GitHub run not yet visible at last check. Baseline fingerprint and 785 candidate count not yet independently verified; stage 10.2 remains open.
+
+## 2026-12-12 — Stage 10.2 independent fingerprint gate FAILED (investigation)
+- Focused CI run 48938603203 failed at `Verify unchanged Global Analysis fingerprint (no retracing)`; expected dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f, computed 83263ce40fd3751135226f76a8d75195a91ac043d6fa9380083c272b6ae61510.
+- Comparison of last recorded verified checkpoint a6a517ed8fb2b117e1b272426b5b9136a85da1d3 against fingerprint CI trigger 9cde68dce80b2abce80f88517980c738ef345160: 23 commits, no changed files under src/nav_ai/analysis/, pyproject.toml or either source ZIP in the compare result. This narrows cause to earlier baseline drift or fingerprint contract/history, not these 23 retrieval-only commits; not sufficient to prove original 785-candidate identity.
+- Do not overwrite expected baseline, invalidate candidate inventory, or dispatch tracing without resolving historical fingerprint provenance. Stage 10.2 remains blocked; reader tests were skipped by fail-fast fingerprint gate.

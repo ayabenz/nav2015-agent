@@ -650,3 +650,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - MCP Reconstruction Reader Tests run 48936989531, job 150512583957, SUCCESS. Logs: 65 orchestrator passed in 26.61s; 92 reader passed in 2.42s; 14 MCP integration passed in 13.23s (171 tests total).
 - Cold/warm benchmark and registration verification steps also succeeded; benchmark artifact 16601186154 uploaded. Expected missing-target error appears in integration logs but suite passed.
 - Verified graph provenance consumption guard in focused CI. Stage 10.7.3 production correlation/Claude confirmation remains pending, as do Stage 10.2 independent fingerprint and 10.5/10.6/10.7.5 production gates. No candidate retracing was requested by this batch.
+
+## 2026-12-12 — Stage 10.7.3 production deployment verification
+- Railway project captivating-reflection, production service nav2015-agent, latest successful deployment 69073c8a-9fa5-474c-a4c7-5759c914ba3a at code commit 1d02d907ff20ff9c630bbba0b6c06654031a6c81 (graph provenance guard). Subsequent CI/docs commits SKIPPED; no redundant deployment needed.
+- Service configured from ayabenz/nav2015-agent branch datascrip with uvicorn HTTP MCP; live domain nav2015-agent-production.up.railway.app.
+- Focused CI run 48936989531 SUCCESS (171 passed). Production authenticated tools/call, Claude final answer and independent fingerprint/785 inventory still unverified. Do not close 10.5, 10.6, 10.7.5 or Stage 10.

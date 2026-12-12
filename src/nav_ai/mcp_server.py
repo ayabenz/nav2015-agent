@@ -90,6 +90,27 @@ def create_server() -> MCPServer:
             result["server_evidence_policy"] = "incomplete_evidence_fail_closed"
         else:
             result["server_evidence_policy"] = "mandatory_evidence_gate_passed"
+        # Compact first-class contract for clients that skip nested manifests.
+        requirements = result.get("evidence_requirements")
+        if not isinstance(requirements, dict):
+            requirements = {}
+        consumption = result.get("evidence_consumption")
+        if not isinstance(consumption, dict):
+            consumption = {}
+        ready = result["server_evidence_policy"] == "mandatory_evidence_gate_passed"
+        result["answer_contract"] = {
+            "ready": ready,
+            "presentation": "evidence_backed" if ready else "partial_evidence_only",
+            "mandatory_unmet": gate.get("mandatory_unmet", []) if isinstance(gate, dict) else [],
+            "next_actions": requirements.get("next_actions", []),
+            "evidence_consumption": {
+                key: {"status": value.get("status", "unknown")}
+                if isinstance(value, dict) else {"status": "unknown"}
+                for key, value in consumption.items()
+            },
+            "trace_executed": result.get("trace_executed"),
+            "runtime_verified": False,
+        }
         return result
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))

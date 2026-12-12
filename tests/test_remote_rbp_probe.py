@@ -22,3 +22,21 @@ def test_probe_does_not_turn_missing_credentials_into_success(tmp_path,monkeypat
     probe.main()
     import json
     assert json.loads((tmp_path/'result.json').read_text())['status']=='blocked'
+
+
+def test_deployment_wait_retries_transition_gateway_error(monkeypatch):
+    sequence = iter([{'commit_sha':'old'}, probe.urllib.error.HTTPError('https://example.invalid',502,'transition',{},None), {'commit_sha':'expected'}])
+    sleeps=[]
+    monkeypatch.setattr(probe.time,'sleep',sleeps.append)
+    def fetch(**kwargs):
+        item=next(sequence)
+        if isinstance(item,Exception):raise item
+        return item
+    assert probe.await_deployment(fetch,'expected',3)['commit_sha']=='expected'
+    assert sleeps==[15,15]
+
+
+def test_deployment_wait_never_retries_auth_failure(monkeypatch):
+    monkeypatch.setattr(probe.time,'sleep',lambda _:pytest.fail('must not retry credentials'))
+    def fetch(**kwargs):raise probe.urllib.error.HTTPError('https://example.invalid',401,'auth',{},None)
+    with pytest.raises(probe.urllib.error.HTTPError):probe.await_deployment(fetch,'expected',3)

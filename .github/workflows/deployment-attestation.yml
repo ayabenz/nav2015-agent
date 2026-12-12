@@ -22,7 +22,9 @@ jobs:
         env:
           NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
           DEPLOYMENT_HEALTH_ATTEMPTS: '16'
-        run: python scripts/probe_remote_rbp.py
+        run: |
+          export TARGET_DEPLOYMENT_COMMIT_SHA="$(python -c "import json; print(json.load(open('ci/deployment-attestation-batch.json'))['expected_deployment_sha'])")"
+          python scripts/probe_remote_rbp.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

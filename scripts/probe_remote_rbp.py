@@ -37,6 +37,19 @@ def evaluate(payload):
             'server_evidence_policy':result.get('server_evidence_policy')}
 
 
+def await_deployment(fetch, expected, attempts):
+    for attempt in range(attempts):
+        try:
+            health = fetch(health=True)
+        except urllib.error.HTTPError as exc:
+            if exc.code not in (502, 503, 504) or attempt == attempts - 1:
+                raise
+        else:
+            if not expected or health.get('commit_sha') == expected or attempt == attempts - 1:
+                return health
+        time.sleep(15)
+
+
 def main():
     output=Path(os.environ.get('REMOTE_RBP_REPORT','remote-rbp-probe.json'))
     token=os.environ.get('NAV_MCP_BEARER_TOKEN','')
@@ -57,16 +70,11 @@ def main():
             'elapsed_seconds':round(time.monotonic()-start,4),'response_sha256':hashlib.sha256(raw).hexdigest()})
         return result
     try:
-        expected=os.environ.get('GITHUB_SHA')
-        attempts=max(1,min(20,int(os.environ.get('DEPLOYMENT_HEALTH_ATTEMPTS','1'))))
-        for attempt in range(attempts):
-            health=call(health=True)
-            if not expected or health.get('commit_sha')==expected or attempt==attempts-1:
-                break
-            time.sleep(15)
-        report['observed_deployment']={k:health.get(k) for k in ('status','commit_sha','version')}
-        expected=os.environ.get('GITHUB_SHA')
+        expected=os.environ.get('TARGET_DEPLOYMENT_COMMIT_SHA') or os.environ.get('GITHUB_SHA')
         report['expected_commit_sha']=expected
+        attempts=max(1,min(20,int(os.environ.get('DEPLOYMENT_HEALTH_ATTEMPTS','1'))))
+        health=await_deployment(call, expected, attempts)
+        report['observed_deployment']={k:health.get(k) for k in ('status','commit_sha','version')}
         report['deployment_matches_tested_commit']=bool(expected and health.get('commit_sha')==expected)
         if attempts > 1 and not report['deployment_matches_tested_commit']:
             raise ValueError('Deployment did not reach tested commit')

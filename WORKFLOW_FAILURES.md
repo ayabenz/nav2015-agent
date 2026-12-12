@@ -144,3 +144,7 @@ A historical failure remains recorded. It is considered superseded only when a l
 - Original Query7150 columns used id/indentation/Column/name export layout, absent from the old synthetic-only parser. Explicit names now resolve; automatic unnamed columns remain unverified.
 - Direct-ZIP validator omitted source digest (null). It now records the SHA256 of the actual archive; the audit requires equality with promoted graph source identity.
 - Repaired suite before final lexical hardening: 1066 passed, 2 skipped, 6931 subtests passed. Final suite and independent CI pending.
+
+## Stage14 deployment probe transition — 49006701894
+
+30 tests passed, but health probe hit HTTP502 during Railway replacement (17:56:14Z; deployment SUCCESS17:56:16Z). Added bounded retry only for502/503/504 during identity polling;401 is never retried. Explicit expected deployed SHA separates unchanged app revision from probe-only Git commits. Subsequent verification pending.

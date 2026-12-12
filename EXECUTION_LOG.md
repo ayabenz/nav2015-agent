@@ -870,3 +870,14 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Original ZIP workflow 48990413102 SUCCESS: Page50168 batch OnAction:53 directly calls UpdateTTF; UpdateTTF:302-311 typed Codeunit50000 RUN. Nearby CONFIRM is commented out. This closes batch source reachability, not runtime behavior.
 - Added focused test for action trigger and inactive confirmation. Initial workflow 48990530118 failed due to an incorrectly escaped **test regex**, not source behavior; corrected test and workflow **48990603670 SUCCESS, 10/10**.
 - Stage12.3 checked complete for bounded source evidence; graph correlation, cross-object risks and source/graph attestation remain Stage12.4. No NAV runtime testing, fingerprint changes or candidate retracing.
+
+
+## 2026-12-12 — RBP Stage 12 static closure
+- Stage 12.4–12.8 closed for bounded source-static/MCP scope. Source/graph probe 48992410485 SUCCESS (14/14); final reader workflow 48993149555 SUCCESS (71 orchestrator, 94 reader, 15 MCP integration tests). Updated Feedback evidence under existing `cross_cutting` key; canonical manifest/report blob identity synchronized. Eight canonical IDs and candidate inventory 785/785 preserved; no candidate retrace or full suite.
+- Source ZIP identity, Page50168.UpdateTTF → Codeunit50000 CALL and typed Table37/110/111 usage were verified. Page130/142 direct calls are source-cited but not upgraded to graph CALLs. Repeated shipment/undo effects and caller transaction/runtime behavior remain unknown; keep `runtime_verified=false`.
+- Earlier focused failures were test defects: fixture access across test classes (48992325909), a bounded excerpt assertion (48992680546), and a literal escaped newline (48992842731). Corrected tests passed in the final 48993149555 workflow. No source or candidate fingerprint changes.
+
+## 2026-12-12 — Stage 10.12 graph roots and source-read accounting
+- Added `test_stage10_12_graph_roots_are_stable_and_span_verification_is_not_direct_read` and triggered workflow 48994027951; SUCCESS. Results: 72 orchestrator tests, 94 focused reader tests, 15 MCP transport/integration tests. Fingerprint gates passed, candidate inventory remained 785/785, and benchmark artifact upload passed.
+- Two identical local calls produced roots Codeunit 82.Code, Codeunit 80.PostItemJnlLine, and Codeunit 5763.CheckDeptMAS with equal graph-fallback shapes. Verified report citation spans yielded `source_objects.status=span_verified`; `source_reads=0` and `fallback_reads_attempted=0` indicate no direct source-reader fallback. Independent direct source hash verification and runtime verification remain false. Root equality does not establish a cross-object call path.
+- Stage 10 remains in progress: authenticated production MCP and final client evidence gates remain open. No production deployment identity or NAV runtime result is inferred from local CI.

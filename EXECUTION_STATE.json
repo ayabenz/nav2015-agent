@@ -218,8 +218,8 @@
     },
     {
       "id": 7,
-      "status": "in_progress",
-      "checked": 3,
+      "status": "completed",
+      "checked": 4,
       "total": 4,
       "commit_sha": "980ee136f51a6c55a123b143fe191484f7b1b3cc",
       "workflow_run_ids": [
@@ -233,7 +233,8 @@
       "evidence": [
         "Backward-compatible MCP get_business_process_reconstruction registered; actual stdio and authenticated local HTTP tools/list/tools/call tested in CI. Production invocation not yet verified.",
         "Stage 7.1 tool audit MCP_API_AUDIT.md: existing canonical-first search/retrieval/artifact/analysis APIs reused; only missing get_analysis_coverage added, bounded citation counts and fail-closed invalid inputs. Stage 7.2 stdio and authenticated local HTTP registration parity passed MCP 48697049252 and NAV 48697049253 at 53cd9b0. Graph validation workflow 48697049186 skipped expensive graph by graph_validation=false.",
-        "Stage 7.4 exact Indonesian posting-order query 'jelaskan alur posting order di datascrip' discovered datascrip:bpr:sales_order with trace_required=false in real MCP stdio and authenticated local HTTP tests, MCP 48697229242 and NAV 48697229351 SUCCESS at 980ee13. No filenames or object IDs supplied. Production Claude client not verified."
+        "Stage 7.4 exact Indonesian posting-order query 'jelaskan alur posting order di datascrip' discovered datascrip:bpr:sales_order with trace_required=false in real MCP stdio and authenticated local HTTP tests, MCP 48697229242 and NAV 48697229351 SUCCESS at 980ee13. No filenames or object IDs supplied. Production Claude client not verified.",
+        "7.3 ACCEPTED: CI 48917278453 SUCCESS real Datascrip MCP stdio/HTTP evidence contract; Railway production nav2015-agent service live on datascrip branch, deployment 7d054a8e-fc33-46df-a551-61b0c05922a4 SUCCESS 2026-12-12T02:12:33Z. Authenticated remote production smoke remains Stage 10.1."
       ]
     },
     {
@@ -382,16 +383,16 @@
     }
   ],
   "progress": {
-    "verified_stages": 8,
+    "verified_stages": 9,
     "total_stages": 10,
-    "percent": 80,
-    "verified_subtasks": 50,
+    "percent": 90,
+    "verified_subtasks": 51,
     "total_subtasks": 57,
-    "subtask_percent": 88
+    "subtask_percent": 89
   },
   "checkpoint": {
-    "active_stage": 7,
-    "active_subtask": "Audit remaining Stage 7 acceptance, then Stage 10",
+    "active_stage": 10,
+    "active_subtask": "10.1 production smoke and 10.2 independent fingerprint verification",
     "last_verified_commit_sha": "e106b282a4b0a101100b235ad34fd5070eb3c0d7",
     "last_workflow_run_id": 48917278453,
     "ci_optimization": {
@@ -631,7 +632,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Stage 9 completed. Resume unfinished Stage 7 (3/4), then Stage 10 (0/6), without redoing verified Stage 9.",
+  "next_action": "Stage 10 production acceptance: smoke deployed MCP with auth, independent fingerprint/candidate count, workflow trigger audit, documentation, Claude client proof. Do not conflate Railway deployment success with authenticated remote smoke.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

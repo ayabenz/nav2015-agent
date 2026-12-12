@@ -51,3 +51,17 @@ def test_hardened_direct_push_and_controlled_rebase_contract():
     assert 'if ! git merge-base --is-ancestor "$remote" HEAD; then' in publication
     assert 'git rebase "$remote"' in publication
     assert 'git push --force' not in publication
+
+
+def test_verified_aggregate_retained_before_publication():
+    root = Path(__file__).resolve().parents[1]
+    workflow = (root / '.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text()
+    start = workflow.index('Preserve verified aggregate for snapshot replanning')
+    end = workflow.index('Commit candidate registry and reports')
+    assert workflow.index('Record verified publication digests') < start < end
+    step = workflow[start:end]
+    assert 'candidate_manifest.json' in step
+    assert 'candidate_zero_work_receipt.json' in step
+    assert 'candidates/' in step
+    assert 'github.run_attempt' in step
+    assert 'if-no-files-found: error' in step

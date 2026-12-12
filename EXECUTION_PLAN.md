@@ -96,6 +96,7 @@ Acceptance: no total evidence loss on timeout; no unnecessary candidate retracin
 Acceptance: cited, bounded, coverage-aware answer; correct fallbacks; no regression.
 
 ## Stage 10 — Production Gate and Closure
+- [x] 10.10 Handle Claude-observed explicit `Codeunit 5763, `CheckDeptMAS`` report notation without inferring call edges. CI 48957047861 SUCCESS (176 tests); Railway 4af33132 SUCCESS. Exact report parsing in Claude production remains to be reverified.
 - [x] 10.9 Fix second Claude production acceptance false `txt` procedure extraction and distinguish eligible procedure gaps without indexed roots; CI 48956007804 SUCCESS (176 tests), Railway 54b49330 SUCCESS. Claude re-test and organic positive tracing remain open.
 - [x] 10.8 Remediate Claude final acceptance invalid_limit (max_source_reads=8) and improve explicit qualified NAV procedure reference extraction; CI 48954632660 SUCCESS (176 tests), Railway 08ddaa8e SUCCESS. Client re-test remains open; do not infer procedure gaps from narrative mentions.
 - [ ] 10.1 Production MCP smoke (stdio/HTTP as deployed) with real artifact discovery and source verification.

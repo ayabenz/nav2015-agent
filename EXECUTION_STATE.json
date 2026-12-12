@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "All currently executable positive targeted-trace integration checks passed. External Claude production positive invocation requires a naturally eligible procedure_correlation_missing scenario; do not manufacture gap in production. Stage 10 closure blocked by actual client evidence and authenticated production smoke.",
+  "next_action": "External access blocker: authenticated production MCP HTTP smoke and Claude production positive tracing (only if naturally eligible); Stage 10 cannot close based on injected-gap CI alone. Review STAGE10_PRODUCTION_ACCEPTANCE.md.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -754,6 +754,15 @@
       "timeout_seconds": 10,
       "inventory": "785/785",
       "production_client_positive": "blocked_no_eligible_gap_in_observed_claude_session"
+    },
+    "stage10_acceptance_matrix": {
+      "path": "reports/datascrip/business_process/STAGE10_PRODUCTION_ACCEPTANCE.md",
+      "status": "documented_not_closed",
+      "authenticated_production_smoke": "unverified",
+      "claude_positive_trace": "not_applicable_in_observed_production_queries",
+      "claude_multi_source": "partially_verified",
+      "ci_positive_trace": "verified_with_injected_gap_and_real_engine",
+      "ci_run": 48952186159
     }
   }
 }

@@ -1151,3 +1151,16 @@ def test_independent_discovery_and_graph_reads_execute_concurrently(monkeypatch)
     assert set(observed) == {"discover_business_process", "analyze_business_process"}
     assert result["retrieval_performance"]["source_timings_ms"]["discover_business_process"] >= 0
     assert result["retrieval_performance"]["source_timings_ms"]["analyze_business_process"] >= 0
+
+
+
+def test_graph_correlation_diagnostics_are_hints_not_evidence():
+    result = orchestrate_business_process(
+        "jelaskan alur posting order di datascrip", ROOT, inspect_source=False)
+    diagnostics = result["graph_correlation_diagnostics"]
+    assert diagnostics["hint_only"] is True
+    assert diagnostics["correlation_method"] == "exact_casefolded_object_identity"
+    assert diagnostics["matching_object_count"] == 0
+    assert diagnostics["unmatched_canonical_objects"] == diagnostics["canonical_objects"]
+    assert result["answer_gate"]["ready"] is False
+    assert result["trace_executed"] is False

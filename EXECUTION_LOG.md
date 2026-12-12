@@ -947,3 +947,5 @@ Repaired real source callsite masking, explicit Query layout and archive provena
 ### Stage14 independent CI and deployment identity follow-up
 
 CI49005932443 SUCCESS: 70 focused tests; complete suite1,071 passed,0 skipped,6,931 subtests. Full source audit byte-identical; artifact16630092408. Remote probe passed authenticated health/initialize/list/two orchestrations (5.788s,5.2776s), artifact16629979717, but health returned empty commit. Railway platform independently confirms deployment9396f3cd-be6e-4471-9e2d-bae62c469b95 SUCCESS on d280e39. Corrected HTTP health to use Railway-provided commit when explicit override is absent; four precedence/fallback regressions added. Separate focused CI checks exact deployed SHA, avoiding another full-source rerun for this adapter-only change.
+
+Stage14 CI compatibility review: include the authoritative archived Purchase checklist in both sparse-checkout full-suite workflows; otherwise the repaired historical-evidence test cannot access its fixture. No test assertion weakened.

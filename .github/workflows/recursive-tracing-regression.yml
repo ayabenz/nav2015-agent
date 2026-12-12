@@ -36,6 +36,7 @@ jobs:
             scripts
             data
             reports/datascrip/business_process
+            completed/business-process-reconstruction
           sparse-checkout-cone-mode: true
       - uses: actions/setup-python@v7
         with:

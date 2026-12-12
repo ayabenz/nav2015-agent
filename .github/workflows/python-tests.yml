@@ -76,6 +76,7 @@ jobs:
             scripts
             data
             reports/datascrip/business_process
+            completed/business-process-reconstruction
           sparse-checkout-cone-mode: true
       - name: Set up Python
         uses: actions/setup-python@v7

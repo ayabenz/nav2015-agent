@@ -912,6 +912,21 @@ jobs:
           (base / "candidate_zero_work_receipt.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
           PY
 
+      - name: Preserve verified aggregate for snapshot replanning
+        if: inputs.candidate_ids == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidate-aggregate-snapshot-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            reports/datascrip/business_process/candidate_manifest.json
+            reports/datascrip/business_process/candidates/
+            reports/datascrip/business_process/candidate_inventory_summary.json
+            reports/datascrip/business_process/candidate_inventory_summary.md
+            reports/datascrip/business_process/candidate_summary_cache.json
+            reports/datascrip/business_process/candidate_zero_work_receipt.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Commit candidate registry and reports
         if: inputs.candidate_ids == ''
         run: |

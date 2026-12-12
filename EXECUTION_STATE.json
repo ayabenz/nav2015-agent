@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "External access blocker: authenticated production MCP HTTP smoke and Claude production positive tracing (only if naturally eligible); Stage 10 cannot close based on injected-gap CI alone. Review STAGE10_PRODUCTION_ACCEPTANCE.md.",
+  "next_action": "Retest Claude production exact max_steps=12/max_source_reads=8 after successful Railway deployment; verify no invalid_limit and inspect explicit procedure references. Organic targeted trace remains NOT APPLICABLE unless eligible verified gap occurs.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -763,6 +763,18 @@
       "claude_multi_source": "partially_verified",
       "ci_positive_trace": "verified_with_injected_gap_and_real_engine",
       "ci_run": 48952186159
+    },
+    "stage10_claude_20261212": {
+      "client_test": "failed_invalid_limit_max_source_reads_8",
+      "diagnostic_max_source_reads_5": "success",
+      "fix_commit": "5211c90aa768404faf9222e1eac29fd96bc8c804",
+      "focused_ci_run": 48954632660,
+      "focused_ci_job": 150569617092,
+      "tests_passed": 176,
+      "railway_deployment": "08ddaa8e-5dd6-49e7-830a-263c17d0ffcb",
+      "railway_status": "SUCCESS",
+      "production_retest": "pending",
+      "organic_procedure_gap": "not_observed"
     }
   }
 }

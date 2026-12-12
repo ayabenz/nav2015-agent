@@ -858,7 +858,12 @@ def orchestrate_business_process(
             "semantic_verified": False,
             "runtime_verified": False,
         })
-        if len({x["observation"] for x in unique}) > 1:
+        # Within one canonical artifact, adjacent bullet observations can share
+        # token spans without disagreeing. Reserve cross-report conflict review
+        # for distinct artifact IDs; keep all same-artifact observations in
+        # deduplicated provenance for audit without false conflict alerts.
+        if (len({x["artifact_id"] for x in unique}) > 1
+                and len({x["observation"] for x in unique}) > 1):
             evidence_fusion["conflicts"].append({
                 "canonical_process": key[0], "kind": key[1],
                 "source_path": unique[0]["source_path"],

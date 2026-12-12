@@ -848,3 +848,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Eight static process families registered; 527 custom objects lexically triaged (20 P1, 308 P2, 199 P3), not 527 reconstructed processes.
 - New audit `reports/datascrip/business_process/STAGE12_COVERAGE_AUDIT.md`; suggested first source audit Feedback Sales Delivery CU50000/CU50002, with custom WMS, Sales Return undo and P2B ledger as alternatives. Candidate not yet source-validated.
 - Stage 12.1 accepted as repository document/identity audit, **no CI executed** and no source/candidate fingerprint change. Next 12.2 source-backed prioritization.
+
+## 2026-12-12 — Stage 12.2 priority selection
+- Reviewed Stage 8 unresolved U8-05 feedback path, CU50000 FBCancel:58 and Pages130/142/50168 references; compared custom inventory CU50000 (P2, 3 refs, 6 write signals), CU50002 (P2, 0 refs, 3 write signals), custom WMS, Sales Return undo and P2B.
+- Selected Feedback Sales Delivery/Undo for bounded Stage 12.3 source inspection. No source-level execution or graph edge claim until original ZIP callsites checked.
+- Updated coverage audit, plan and state; no CI executed, no fingerprint change.

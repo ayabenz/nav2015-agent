@@ -20,6 +20,11 @@ on:
       - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
       - '.github/workflows/knowledge-lifecycle-validation.yml'
   workflow_dispatch:
+    inputs:
+      acceptance:
+        description: 'Run mandatory full regression for step/stage acceptance'
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -32,16 +37,42 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: python -m pip install -e '.[dev,mcp]' PyYAML
       - name: Fetch pinned legacy fingerprint contract
         run: git fetch --no-tags --depth=1 origin b6801976db50092b5548ca308b5fa12d99509928
+      - name: Determine regression scope
+        id: scope
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          python - <<'PY'
+          import os, subprocess, json
+          from pathlib import Path
+          before = os.environ.get('BEFORE', '')
+          full, reason = True, 'manual_or_unknown_change'
+          # Only explicitly reviewed orchestration-only changes may skip full regression.
+          safe = {'scripts/workflows/knowledge_trigger.py', 'scripts/workflows/plan_knowledge_run.py',
+                  'tests/test_knowledge_trigger.py'}
+          if os.environ['EVENT'] == 'push' and before and set(before) != {'0'}:
+              try:
+                  changed = subprocess.check_output(['git','diff','--name-only','-z',before,'HEAD']).decode().strip('\x00').split('\x00')
+                  full = not bool(changed and all(p in safe for p in changed))
+                  reason = 'focused_orchestration_only' if not full else 'high_risk_or_unclassified'
+              except subprocess.CalledProcessError:
+                  pass
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+              out.write('full=' + str(full).lower() + '\n')
+          Path('regression-scope.json').write_text(json.dumps({'full_required':full,'reason':reason}))
+          PY
       - name: Verify lifecycle and differential contracts
         run: python -m pytest -q tests/test_knowledge_*.py tests/test_incremental_full_equivalence.py tests/test_incremental_impact_plan.py tests/test_plan_candidate_matrix.py tests/test_merge_candidate_results.py tests/test_mcp_http.py tests/test_mcp_server.py tests/test_reconstruction_registry.py tests/test_process_reconstruction_reader.py --junitxml=lifecycle-tests.xml
       - name: Full integration regression
+        if: steps.scope.outputs.full == 'true'
         run: python -m pytest -q --junitxml=full-lifecycle-tests.xml
       - name: Audit historical candidate integrity and preserve analyzer identities
         run: |
@@ -141,6 +172,7 @@ jobs:
         with:
           name: knowledge-lifecycle-validation-${{ github.run_id }}
           path: |
+            regression-scope.json
             lifecycle-tests.xml
             full-lifecycle-tests.xml
             lifecycle-audit.json

@@ -33,3 +33,11 @@ Workflow **48990065748 SUCCESS**, source context printed from original ZIP; focu
 **High-priority static risk:** `Codeunit50000.FBCancel:65` tests the separate global `SalesShptHeader` variable rather than the local `TableSSH` loaded from `RecSSH`; no assignment to `SalesShptHeader` occurs within `FBCancel:58-96`. This is a potential incorrect-record idempotency guard, **not** proof of a runtime defect. Both Feedback and Cancel add to `SalesLine."Qty. Feedback"`, whereas Undo resets it to zero. No COMMIT was observed in inspected CU50000/50002 OnRun and FBCancel spans; do not infer transaction behavior in callers or triggers.
 
 **Remaining evidence gates:** prove Page50168 action-to-`UpdateTTF` trigger; verify graph provenance/correlation, source line associations and ambiguity routing. Do not close Stage12.3 yet.
+
+## Stage 12.3 action reachability closure (2026-12-12)
+
+Original ZIP workflow **48990413102 SUCCESS** confirmed `Page50168:43-55` batch action `OnAction` calls `UpdateTTF` directly at :53; the nearby `IF CONFIRM(...)` at :52 is **commented out**, not an active confirmation gate. `UpdateTTF:296-311` copies page filters to Record110, iterates `FINDSET`, and invokes typed `Codeunit50000.RUN` at :309. This establishes a bounded source-static action → local procedure → Codeunit50000 path, **not** actual user execution or production permissions.
+
+**Graph provenance limitation:** The focused repository graph-manifest name probe found no JSON file matching `*graph*manifest*.json` under `reports/datascrip`. This is **not proof of absence of the dependency graph**: existing graph may be promoted elsewhere or served through MCP. Stage 12.4 must query the actual graph artifact/API and classify source-backed edges as graph-backed or source-only. Do not claim a verified graph edge yet.
+
+**Stage 12.3 acceptance:** original ZIP identity, three distinct direct UI actions, batch action-to-CU50000 dispatch, header/line writes, and key status guards are source-verified. Remaining graph correlation and semantic risk classification are Stage 12.4; no need to re-trace candidate inventory or execute NAV runtime.

@@ -162,6 +162,39 @@ def test_canonical_graph_fallback_consumes_indexed_edges(monkeypatch, tmp_path):
     assert not stale["evidence_consumption"]["dependency_graph"]["correlations"]
 
 
+def test_unrelated_query_roots_trigger_canonical_graph_fallback(monkeypatch, tmp_path):
+    import sqlite3
+    from nav_ai import agent_contract
+    from nav_ai.reconstruction_index import indexed_sections
+    import re
+    sections = indexed_sections("datascrip:bpr:sales_order", ROOT)["sections"]
+    match = next(m for section in sections for m in re.finditer(
+        r"(?i)(codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\\d+)\\.txt:\\d+",
+        section["body"]))
+    root = f"{match.group(1).capitalize()} {match.group(2)}"
+    source = tmp_path / "input/datascrip/datascrip.zip"
+    source.parent.mkdir(parents=True)
+    source.symlink_to(Path(ROOT).parents[2] / "data/input/datascrip/datascrip.zip")
+    graph = tmp_path / "depgraph/datascrip/depgraph.db"
+    graph.parent.mkdir(parents=True)
+    with sqlite3.connect(graph) as db:
+        db.execute("CREATE TABLE procedures(node TEXT,object_node TEXT)")
+        db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT)")
+        db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INTEGER)")
+        db.execute("INSERT INTO edges VALUES (?, ?, 'CALL')", (root, root + ".Fixture"))
+    monkeypatch.setattr(agent_contract, "call_tool", lambda *a, **kw:
+                        {"status": "success", "result": {"status": "partial", "processes": [
+                            {"root": "Codeunit 100.CheckGLAcc",
+                             "steps": [{"node": "Codeunit 100.CheckGLAcc"}]}
+                        ]}})
+    result = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path),
+                                          max_steps=20)
+    assert result["graph_fallback"] is not None
+    assert result["graph_correlation_diagnostics"]["matching_object_count"] > 0
+    assert result["evidence_consumption"]["dependency_graph"]["status"] == "consumed"
+    assert result["trace_executed"] is False
+
+
 def test_procedure_root_resolution_requires_exact_indexed_object(tmp_path):
     import sqlite3
     from nav_ai.business_process_analysis import resolve_indexed_procedure_roots

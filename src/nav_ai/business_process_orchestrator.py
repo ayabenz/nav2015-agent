@@ -333,6 +333,14 @@ def orchestrate_business_process(
         for process in graph_processes for n in process.get("steps", [])
         if n.get("node")
     }
+    indexed_root_object_set = {
+        str(process.get("root", "")).split(".", 1)[0]
+        for process in graph_processes if process.get("root")
+    }
+    matched_root_objects = sorted(obj for obj in canonical_object_set
+                                  if obj.casefold() in {
+                                      root.casefold() for root in indexed_root_object_set
+                                  })
     indexed_identity_set = {obj.casefold() for obj in indexed_node_object_set}
     matching_canonical = {obj for obj in canonical_object_set
                           if obj.casefold() in indexed_identity_set}
@@ -344,6 +352,10 @@ def orchestrate_business_process(
         "indexed_node_objects": sorted(indexed_node_object_set)[:30],
         "canonical_object_total": len(canonical_object_set),
         "indexed_node_object_total": len(indexed_node_object_set),
+        "indexed_root_objects": sorted(indexed_root_object_set)[:30],
+        "matching_root_objects": matched_root_objects[:30],
+        "matching_root_object_count": len(matched_root_objects),
+        "root_identity_is_reachability_proof": False,
         "provenance_status": graph_identity["status"],
         "correlation_method": "exact_casefolded_object_identity",
         "hint_only": True,

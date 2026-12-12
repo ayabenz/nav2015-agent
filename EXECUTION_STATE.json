@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Stage 11.5 audit report phase gaps and narrative conflicts; 11.6 focused regressions and 11.7 update primary reconstruction, preserving fingerprint.",
+  "next_action": "Audit seven evidence_fusion conflict records with exact source observations and write focused regressions; do not assume unconfirmed conflicts are semantic contradictions.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -905,6 +905,18 @@
       ],
       "bounded_graph_codeunit12_root": "unmatched_but_source_typed_callsite_exists",
       "runtime_verified": false
+    },
+    "stage11_source_narrative_20261212": {
+      "status": "stage11_3_4_7_complete_static_scope",
+      "subtasks_completed": 5,
+      "subtasks_total": 8,
+      "updated_narrative_commit": "07e1d04fe3f49d65d86299b6ee8bd35b40656da8",
+      "pending": [
+        "11.5 seven conflict audit and report phase grouping",
+        "11.6 focused regression testing",
+        "11.8 NAV runtime external environment NOT AVAILABLE"
+      ],
+      "fingerprint_changed": false
     }
   }
 }

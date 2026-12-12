@@ -7,6 +7,7 @@ on:
       - 'scripts/workflows/knowledge_generation.py'
       - 'scripts/workflows/knowledge_reconciliation.py'
       - 'scripts/workflows/knowledge_trigger.py'
+      - 'scripts/workflows/plan_knowledge_run.py'
       - 'scripts/workflows/build_knowledge_generation.py'
       - 'scripts/workflows/restore_generation_graph.py'
       - 'src/nav_ai/knowledge_snapshot.py'
@@ -52,6 +53,16 @@ jobs:
           actual = json.loads(Path('lifecycle-audit.json').read_text())
           assert actual['current_identities'] == baseline['current_identities']
           assert actual['candidates'] == baseline['candidates']
+          PY
+      - name: Verify pinned orchestration decision
+        run: |
+          python scripts/workflows/plan_knowledge_run.py --baseline reports/datascrip/runtime_validation/stage15/baseline.json --policy ci/knowledge-lifecycle-policy.json --output orchestration-receipt.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          receipt = json.loads(Path('orchestration-receipt.json').read_text())
+          assert receipt['decision']['action'] == 'noop'
+          assert receipt['production_dispatched'] is False
           PY
       - name: Exercise real-source graph bundle restoration
         run: |
@@ -101,3 +112,4 @@ jobs:
             lifecycle-audit.json
             generation-receipt.json
             graph-restore-receipt.json
+            orchestration-receipt.json

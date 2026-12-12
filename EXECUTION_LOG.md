@@ -655,3 +655,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Railway project captivating-reflection, production service nav2015-agent, latest successful deployment 69073c8a-9fa5-474c-a4c7-5759c914ba3a at code commit 1d02d907ff20ff9c630bbba0b6c06654031a6c81 (graph provenance guard). Subsequent CI/docs commits SKIPPED; no redundant deployment needed.
 - Service configured from ayabenz/nav2015-agent branch datascrip with uvicorn HTTP MCP; live domain nav2015-agent-production.up.railway.app.
 - Focused CI run 48936989531 SUCCESS (171 passed). Production authenticated tools/call, Claude final answer and independent fingerprint/785 inventory still unverified. Do not close 10.5, 10.6, 10.7.5 or Stage 10.
+
+## 2026-12-12 — Stage 10 production runtime startup evidence
+- Railway deploy logs for deployment 69073c8a-9fa5-474c-a4c7-5759c914ba3a show Uvicorn started, StreamableHTTP session manager started, application startup complete, listening on port 8080.
+- Verified scope: deployment commit and runtime startup only. No authenticated production MCP tools/call or Claude client evidence was obtained. Stage 10.1, 10.5, 10.6, 10.7.5 remain open.
+- Stage 10.2 remains open: baseline fingerprint dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f and 785 candidates are recorded but not independently reverified in this continuation. Do not trigger hardened tracing for retrieval-only changes.

@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Investigate graph root shift and source read policy without changing analysis fingerprint; preserve PASS for Claude evidence integration, leave Stage 10 production positive tracing and direct authenticated smoke open.",
+  "next_action": "Complete deployed authenticated MCP smoke and organic positive trace acceptance; optionally compare repeated same-deployment graph_fallback roots to verify deterministic selection. Do not equate graph root with call reachability.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -817,6 +817,13 @@
       "production_positive_trace": "open",
       "production_direct_authenticated_smoke": "open",
       "graph_root_shift": "requires_investigation"
+    },
+    "stage10_12_code_audit_20261212": {
+      "status": "completed_code_inspection",
+      "graph_root_shift": "bounded fallback prioritizes indexed procedure roots before verified source object roots; change in procedure extraction can change root selection",
+      "source_reads_zero": "expected when all source pointers are citation-span verified; direct reads only for unmatched citations or explicit object queries",
+      "fingerprint_changed": false,
+      "production_same_deployment_root_stability": "not_verified"
     }
   }
 }

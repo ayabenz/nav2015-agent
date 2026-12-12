@@ -660,3 +660,7 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Railway deploy logs for deployment 69073c8a-9fa5-474c-a4c7-5759c914ba3a show Uvicorn started, StreamableHTTP session manager started, application startup complete, listening on port 8080.
 - Verified scope: deployment commit and runtime startup only. No authenticated production MCP tools/call or Claude client evidence was obtained. Stage 10.1, 10.5, 10.6, 10.7.5 remain open.
 - Stage 10.2 remains open: baseline fingerprint dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f and 785 candidates are recorded but not independently reverified in this continuation. Do not trigger hardened tracing for retrieval-only changes.
+
+## 2026-12-12 — Stage 10.2 independent fingerprint gate initiated
+- Added focused MCP CI step `python scripts/verify_inventory_fingerprint.py --expected dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f` in commit d739d909bd088b05cc5022dec9f9c916fcd45354. This uses tracked Git tree identities and does not retrace candidates.
+- Triggered via ci/mcp-reader-test-batch.json commit 9cde68dce80b2abce80f88517980c738ef345160. GitHub run not yet visible at last check. Baseline fingerprint and 785 candidate count not yet independently verified; stage 10.2 remains open.

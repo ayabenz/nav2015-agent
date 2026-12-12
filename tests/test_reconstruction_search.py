@@ -151,3 +151,45 @@ def test_checked_in_sales_order_artifact_end_to_end():
     assert all(row["source_line_verified"] is False for row in evidence["results"])
     assert all(row["citation_type"] == "reconstruction_report_line_not_source_line"
                for row in evidence["results"])
+
+
+def test_feedback_routes_to_existing_cross_cutting_artifact_and_preserves_wms_ambiguity():
+    from pathlib import Path
+    repo = Path(__file__).resolve().parents[1]
+    root = repo / "reports/datascrip/business_process"
+
+    result = search_reconstructions("Feedback Sales Delivery batch", str(root))
+    assert result["status"] == "success"
+    assert result["results"][0]["process"] == "cross_cutting"
+    assert result["results"][0]["artifact_id"] == "datascrip:bpr:cross_cutting"
+    assert result["results"][0]["status"] == "success"
+    assert result["trace_required"] is False
+    assert len([x for x in result["results"] if x["process"] == "cross_cutting"]) == 1
+
+    ambiguous = search_reconstructions("Feedback Sales Delivery WMS", str(root))
+    assert {x["process"] for x in ambiguous["results"]} == {"cross_cutting", "warehouse"}
+    assert ambiguous["ambiguous"] is True
+    assert ambiguous["trace_required"] is False
+
+
+def test_feedback_graph_citation_is_report_line_evidence_not_source_line_proof():
+    from pathlib import Path
+    from nav_ai.reconstruction_search import search_reconstruction_sections
+
+    repo = Path(__file__).resolve().parents[1]
+    root = repo / "reports/datascrip/business_process"
+    result = search_reconstruction_sections(
+        "Feedback Cancel FBCancel Codeunit 50000",
+        artifact_id="datascrip:bpr:cross_cutting",
+        results_dir=str(root),
+        limit=20,
+    )
+    assert result["status"] == "success"
+    assert result["artifact_id"] == "datascrip:bpr:cross_cutting"
+    assert result["results"]
+    rows = [row for row in result["results"] if "FBCancel" in row["excerpt"]]
+    assert rows
+    assert any("codeunit/Codeunit50000.txt" in row["excerpt"] for row in rows)
+    assert all(row["source_line_verified"] is False for row in result["results"])
+    assert all(row["citation_type"] == "reconstruction_report_line_not_source_line"
+               for row in result["results"])

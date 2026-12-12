@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Wait for GitHub workflow 48968014029, inspect test outcome and logs; if failure repair and rerun. Seven conflict observations still not recovered.",
+  "next_action": "Stage 11.5 obtain and individually audit seven conflict observation pairs; Stage 11.8 NAV runtime remains NOT AVAILABLE without authorized nonproduction environment.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -936,6 +936,21 @@
       "tests_verified": false,
       "subtasks_completed": 5,
       "subtasks_total": 8
+    },
+    "stage11_6_focused_ci_pass_20261212": {
+      "status": "PASS",
+      "subtasks_completed": 6,
+      "subtasks_total": 8,
+      "workflow_run_id": 48968146262,
+      "workflow_conclusion": "success",
+      "orchestrator_tests": 70,
+      "reader_tests": 92,
+      "mcp_integration_tests": 14,
+      "total_passed": 176,
+      "previous_failure_run_id": 48968014029,
+      "previous_failure": "narrative manifest checksum mismatch",
+      "manifest_repair_commit": "d9a4314ac2cebbf73f9c01167a7540d8075835b8",
+      "fingerprint_changed": false
     }
   }
 }

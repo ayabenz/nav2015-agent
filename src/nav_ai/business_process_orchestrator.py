@@ -867,6 +867,14 @@ def orchestrate_business_process(
                 "classification": "potential_narrative_disagreement",
                 "confirmed_semantic_contradiction": False,
                 "observations": list(dict.fromkeys(x["observation"] for x in unique))[:8],
+                "observation_provenance": [
+                    {"observation": x["observation"], "artifact_id": x["artifact_id"],
+                     "report_line_start": x["report_line_start"],
+                     "source_path": x["source_path"], "source_line_start": x["start"],
+                     "source_line_end": x["end"]}
+                    for x in unique[:8]
+                ],
+                "observation_provenance_truncated": len(unique) > 8,
                 "requires_semantic_review": True,
             })
     for name in ("deduplicated", "conflicts", "unresolved"):

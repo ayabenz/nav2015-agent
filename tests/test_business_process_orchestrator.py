@@ -1273,5 +1273,5 @@ def test_index_qualified_procedure_references_are_explicit_and_bounded(tmp_path,
     from nav_ai import reconstruction_index
     report = '### Phase\nCodeunit 80.CheckDeptMAS; Page 42.Release; posting and shipping.\n'
     assert set(reconstruction_index.re.findall(
-        r'\\b(?:Codeunit|Page|Table|Report|XMLport|Query)\\s*\\d{1,8}\\.([A-Za-z_][A-Za-z_0-9]*)\\b',
+        r'\b(?:Codeunit|Page|Table|Report|XMLport|Query)\s*\d{1,8}\.([A-Za-z_][A-Za-z_0-9]*)\b',
         report, flags=reconstruction_index.re.IGNORECASE)) == {'CheckDeptMAS', 'Release'}

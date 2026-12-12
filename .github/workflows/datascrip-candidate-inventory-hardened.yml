@@ -1029,6 +1029,14 @@ jobs:
         with:
           name: candidate-analysis-indexes-${{ github.run_id }}
           path: candidate-analysis-indexes
+      - name: Restore exact source archive selected by candidate planning
+        env:
+          SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$SOURCE_COMMIT_SHA"
+          git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
+          test -s data/input/datascrip/datascrip.zip
       - name: Bind staged dependency graph to verified index inputs
         if: needs.prepare.outputs.zero_work_verified != 'true'
         run: python scripts/workflows/restore_generation_graph.py candidate-analysis-indexes

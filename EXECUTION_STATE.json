@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Audit seven evidence_fusion conflict records with exact source observations and write focused regressions; do not assume unconfirmed conflicts are semantic contradictions.",
+  "next_action": "Recover exact seven evidence_fusion.conflicts via repository-backed reproducible local run or saved MCP response; inspect individual observation pairs; run focused regressions.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -917,6 +917,15 @@
         "11.8 NAV runtime external environment NOT AVAILABLE"
       ],
       "fingerprint_changed": false
+    },
+    "stage11_5_conflict_mechanism_audit_20261212": {
+      "status": "partial",
+      "mechanism": "different report observations same process/kind/source span => potential narrative disagreement, not confirmed semantic contradiction",
+      "seven_records": "not available in current repository audit",
+      "audit_document": "reports/datascrip/business_process/STAGE11_CONFLICT_AUDIT.md",
+      "commit": "6c785efd9ca8987d1b15659bf2e819330fb7b21e",
+      "subtasks_completed": 5,
+      "subtasks_total": 8
     }
   }
 }

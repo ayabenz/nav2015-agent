@@ -691,3 +691,49 @@ def test_real_datascrip_stale_source_and_missing_catalog_fail_closed_at_mcp(monk
             assert result["answer_ready"] is False, result
             assert result["server_evidence_policy"] == "incomplete_evidence_fail_closed", result
             assert result["trace_executed"] is False, result
+
+
+def test_real_datascrip_mcp_feedback_answer_selection_and_report_citations(monkeypatch):
+    """HTTP MCP selects the existing canonical Feedback extension and keeps ambiguity explicit."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(root)
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "feedback-stage12-ci-token")
+    headers = {"Authorization": "Bearer feedback-stage12-ci-token",
+               "Content-Type": "application/json", "Accept": "application/json"}
+    with TestClient(create_http_app()) as client:
+        response = client.post("/", headers=headers, json={
+            "jsonrpc": "2.0", "id": 131, "method": "tools/call",
+            "params": {"name": "orchestrate_business_process", "arguments": {
+                "query": "Feedback Sales Delivery batch",
+                "company": "datascrip", "inspect_source": True,
+                "max_steps": 5, "max_source_reads": 2}}})
+        assert response.status_code == 200, response.text
+        tool = response.json()["result"]
+        assert not tool.get("isError"), tool
+        result = tool.get("structuredContent") or json.loads(tool["content"][0]["text"])
+        assert result["status"] == "success", result
+        catalog_ids = result["evidence_consumption"]["canonical_catalog"]["artifact_ids"]
+        assert "datascrip:bpr:cross_cutting" in catalog_ids, result
+        sections = result["evidence_consumption"]["rbp"]["sections"]
+        assert any(x["artifact_id"] == "datascrip:bpr:cross_cutting"
+                   and 0 < x["line_start"] <= x["line_end"] for x in sections), result
+        assert result["trace_executed"] is False, result
+        assert result["runtime_verified"] is False
+
+        ambiguous_response = client.post("/", headers=headers, json={
+            "jsonrpc": "2.0", "id": 132, "method": "tools/call",
+            "params": {"name": "orchestrate_business_process", "arguments": {
+                "query": "Feedback Sales Delivery WMS",
+                "company": "datascrip", "inspect_source": False,
+                "max_steps": 3, "max_source_reads": 0}}})
+        assert ambiguous_response.status_code == 200, ambiguous_response.text
+        ambiguous_tool = ambiguous_response.json()["result"]
+        assert not ambiguous_tool.get("isError"), ambiguous_tool
+        ambiguous = ambiguous_tool.get("structuredContent") or json.loads(
+            ambiguous_tool["content"][0]["text"])
+        assert ambiguous["ambiguous"] is True, ambiguous
+        ambiguous_ids = ambiguous["evidence_consumption"]["canonical_catalog"]["artifact_ids"]
+        assert {"datascrip:bpr:cross_cutting", "datascrip:bpr:warehouse"} <= set(ambiguous_ids), ambiguous
+        assert ambiguous["runtime_verified"] is False

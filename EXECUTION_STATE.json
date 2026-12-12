@@ -1346,6 +1346,32 @@
       "preserve_active_generation_and_artifacts": true,
       "rollback_required": true,
       "full_rebuild_if_unproved": true
+    },
+    "lean_implementation_gate": {
+      "priority": "P0",
+      "status": "pending",
+      "mandatory": true,
+      "reuse_existing_components": true,
+      "essential": [
+        "evidence_based_semantic_identity",
+        "manifest_dependency_registry",
+        "deterministic_dry_run",
+        "idempotent_checkpoint_resume",
+        "immutable_snapshot_concurrency_and_stale_promotion_guard",
+        "bounded_failure_recovery",
+        "isolated_differential_and_integrity_validation",
+        "minimal_build_receipt_and_summary",
+        "protect_active_previous_inflight_artifacts"
+      ],
+      "deferred": [
+        "dedicated_CAS_migration",
+        "standalone_dependency_graph_service",
+        "adaptive_sharding",
+        "custom_dashboard",
+        "automatic_garbage_collection",
+        "advanced_cost_optimization"
+      ],
+      "new_infrastructure_by_default": false
     }
   }
 }

@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Proceed to next planned source-static RBP/MCP workstream; do not gate on deferred Stage 11.8. Preserve explicit runtime_verified=false.",
+  "next_action": "Proceed with next planned static RBP/MCP workstream; do not run NAV runtime validation unless user reopens it and authorized environment is available.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -976,6 +976,16 @@
       "latest_focused_test_result": "177/177 PASS",
       "plan_commit": "f7021221cec64fd24060bbf89422ca9deb07e7b6",
       "external_follow_up": "NAV 2015 non-production runtime scenario validation when environment becomes available"
+    },
+    "stage11_static_scope_closed_runtime_deferred_20261212": {
+      "status": "CLOSED_STATIC_SCOPE",
+      "completed_static_subtasks": 7,
+      "total_static_subtasks": 7,
+      "optional_runtime_subtask": "DEFERRED_BY_USER",
+      "runtime_verified": false,
+      "complete_process_coverage": false,
+      "focused_workflow_run_id": 48969243622,
+      "focused_tests_passed": 177
     }
   }
 }

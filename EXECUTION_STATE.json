@@ -394,8 +394,8 @@
   "checkpoint": {
     "active_stage": 10,
     "active_subtask": "10.1 authenticated production MCP smoke; 10.2 independent fingerprint/candidate verification; 10.7.3 actual graph correlation; 10.7.5 Claude client evidence",
-    "last_verified_commit_sha": "1e6d92715c7fcfe1c8050bd0389c4c022fb4bdf9",
-    "last_workflow_run_id": 48931739524,
+    "last_verified_commit_sha": "0e25fb585e78e686773a67ac9828c0cb1aadf9b5",
+    "last_workflow_run_id": 48933187875,
     "ci_optimization": {
       "commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
       "workflow_run_ids": [
@@ -639,14 +639,17 @@
         "88801f55c2553b292f9b105c7fd62b643ebe3ebd"
       ],
       "latest_diagnostics_commit": "1e6d92715c7fcfe1c8050bd0389c4c022fb4bdf9",
-      "latest_ci_run": 48931739524,
-      "latest_ci_status": "success_170_passed",
-      "railway_deployment": "d1317e65-821d-4a38-9cdb-7e1cb8cf4864",
+      "latest_ci_run": 48933187875,
+      "latest_ci_status": "success_171_passed",
+      "railway_deployment": "83cfab45-8a00-4191-9be3-6ed2d6b625b6",
       "production_claude_evidence": "unverified",
-      "graph_correlation": "unverified"
+      "graph_correlation": "generic Codeunit 100 roots uncorrelated; bounded canonical indexed fallback implemented; production retest pending",
+      "claude_client_evidence": "user-supplied production Claude answer: canonical sales_order consumed, ready=false obeyed, partial response, Codeunit 100 roots unrelated",
+      "claude_gate_compliance": "observed_for_one_sales_order_case",
+      "graph_fix_commit": "0e25fb585e78e686773a67ac9828c0cb1aadf9b5"
     }
   },
-  "next_action": "Capture authenticated production MCP orchestrate response and actual Claude client answer; inspect graph_correlation_diagnostics, verify manifest/fingerprint and 785 candidates independently. No source tracing unless evidence gap requires it.",
+  "next_action": "Re-run Claude production posting order and inspect new canonical graph fallback; keep graph gate closed if no verified graph correlation. Independent fingerprint/785 candidate count and authenticated remote smoke remain pending.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

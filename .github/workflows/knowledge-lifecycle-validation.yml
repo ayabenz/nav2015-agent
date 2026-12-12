@@ -67,11 +67,46 @@ jobs:
           PY
       - name: Verify lifecycle and differential contracts
         run: python -m pytest -q tests/test_knowledge_*.py tests/test_incremental_full_equivalence.py tests/test_incremental_impact_plan.py tests/test_plan_candidate_matrix.py tests/test_merge_candidate_results.py tests/test_mcp_http.py tests/test_mcp_server.py tests/test_reconstruction_registry.py tests/test_process_reconstruction_reader.py --junitxml=lifecycle-tests.xml
-      - name: Full integration regression
+      - name: Calculate exact regression cache identity
+        id: regression-key
         if: steps.scope.outputs.full == 'true'
+        run: |
+          PYTHONPATH=scripts/workflows python -c 'import regression_receipt as r; print("fingerprint="+r.fingerprint())' >> "$GITHUB_OUTPUT"
+      - name: Restore exact full regression evidence
+        if: steps.scope.outputs.full == 'true' && github.event_name != 'workflow_dispatch'
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            full-lifecycle-tests.xml
+            full-regression-receipt.json
+          key: full-regression-v1-${{ steps.regression-key.outputs.fingerprint }}
+      - name: Verify restored full regression evidence
+        id: regression-reuse
+        if: steps.scope.outputs.full == 'true'
+        env:
+          EXPECTED: ${{ steps.regression-key.outputs.fingerprint }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json, os
+          from pathlib import Path
+          import regression_receipt as r
+          reuse = False
+          try:
+              reuse = os.environ['EVENT'] != 'workflow_dispatch' and r.reusable(
+                  json.loads(Path('full-regression-receipt.json').read_text()),
+                  'full-lifecycle-tests.xml', os.environ['EXPECTED'])
+          except (OSError, ValueError, TypeError, AttributeError):
+              pass
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write('reuse=' + str(reuse).lower() + '\n')
+          Path('regression-reuse.json').write_text(json.dumps({'reused': reuse, 'fingerprint': os.environ['EXPECTED']}))
+          PY
+      - name: Full integration regression
+        if: steps.scope.outputs.full == 'true' && steps.regression-reuse.outputs.reuse != 'true'
         run: python -m pytest -q --junitxml=full-lifecycle-tests.xml
       - name: Record full regression evidence
-        if: steps.scope.outputs.full == 'true'
+        if: steps.scope.outputs.full == 'true' && steps.regression-reuse.outputs.reuse != 'true'
         run: python scripts/workflows/regression_receipt.py full-lifecycle-tests.xml full-regression-receipt.json
       - name: Audit historical candidate integrity and preserve analyzer identities
         run: |
@@ -161,6 +196,14 @@ jobs:
               'scope': 'isolated_checkpoint_recovery_not_remote_deployment',
               'verified_files': files, 'checkpoint': resumed.value})
           PY
+      - name: Save verified full regression evidence
+        if: success() && steps.scope.outputs.full == 'true' && steps.regression-reuse.outputs.reuse != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            full-lifecycle-tests.xml
+            full-regression-receipt.json
+          key: full-regression-v1-${{ steps.regression-key.outputs.fingerprint }}
       - name: Publish validation summary
         if: always()
         run: |
@@ -172,6 +215,7 @@ jobs:
           name: knowledge-lifecycle-validation-${{ github.run_id }}
           path: |
             regression-scope.json
+            regression-reuse.json
             lifecycle-tests.xml
             full-lifecycle-tests.xml
             full-regression-receipt.json

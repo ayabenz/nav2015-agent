@@ -40,3 +40,27 @@ Do not alter source analysis fingerprint inputs, trigger full Global Analysis/Ha
 - [ ] Confirm graph fallback roots are repeatable across two same-deployment identical requests, or document the varying inputs if they are not.
 
 **Current closure:** OPEN pending authorized production-client evidence. Do not equate the Claude fourth test PASS with all Stage 10 gates PASS.
+
+## Final production client closure evidence — 2026-12-12 17:32 WIB
+
+**Decision: PASS — scoped Stage 10 MCP integration acceptance.** Evidence: user-supplied fresh Claude client session, two identical authenticated-connector production calls, both `status=success`, 31 exposed Nav2015 tools (client discovery equivalent, not raw JSON-RPC `tools/list`), server `Nav2015-agent-production`, contract `1.1.0`. Explicit HTTP auth status and deployment build ID were not exposed; successful calls imply client authorization but do not independently prove the exact Railway build identity.
+
+- Both calls produced identical `graph_fallback`, `graph_correlation_diagnostics`, `targeted_trace`, `answer_gate`, `steps`, and `evidence_fusion`; only retrieval timings varied. Roots: `Codeunit 82.Code` (visited 5, truncated), `Codeunit 80.PostItemJnlLine` (visited 40, truncated), `Codeunit 5763.CheckDeptMAS` (visited 1, not truncated). These roots do not prove a cross-object call path.
+- Mandatory canonical catalog, 12-section RBP, graph, and 36 verified source citation spans consumed. `CheckDeptMAS` is correctly indexed on Codeunit 5763; source statement semantic verification remains false. `source_reads=0` is expected citation-first behavior; direct source hash verification remains unavailable within orchestration.
+- `targeted_trace.eligible_phase_count=0`, `attempt_count=0`, `status=not_needed`; positive organic tracing is NOT APPLICABLE in observed production calls and is **not** claimed PASS. CI positive targeted-trace regression remains separate.
+- `answer_gate.ready=true` means mandatory evidence ready, not full process coverage. `complete_process_coverage=false`, `claims_semantically_verified=0`, `runtime_verified=false`, 5/12 phases with gaps, ledger 0/6 token correlations, 7 potential narrative conflicts unconfirmed. User-facing final reconstruction remains partial.
+- Claude reported server elapsed values as 9.503 and 5.443 (unit ambiguity in its presentation; do not interpret these as milliseconds without raw payload), total wall time ~1 minute estimate.
+
+### Scoped closure decisions
+
+| Gate | Decision | Notes |
+|---|---|---|
+| 10.1 Production MCP client smoke | PASS (client-level) | Two successful calls, tool discovery via client; no independent raw HTTP auth handshake or build ID |
+| 10.2 Historical fingerprint/inventory | PASS | Previously verified CI 785/785; no new analysis rerun |
+| 10.5 Multi-source consumption | PASS (static evidence) | Four sources consumed; no runtime or semantic proof |
+| 10.6 Negative trace and answer gate | PASS | No trace on budget-only gap; answer scope explicit |
+| 10.7.7 Organic positive targeted trace | NOT APPLICABLE | Eligible phase count zero, no attempt; CI positive regression distinct |
+| Same-deployment graph determinism | PASS (client observation) | Two identical calls, roots and graph diagnostics identical; build ID not exposed |
+| Full process reconstruction | OPEN, outside scoped integration closure | 5 phase gaps, ledger correlations, call path, semantic and runtime verification |
+
+**Stage 10 scoped integration closure: ACCEPTED.** Follow-on RBP quality and runtime verification remain open and must not be silently marked complete. Further investigation: Page 42 → custom `Sales-Post (Y/N) Ship` call path, Codeunit 12 graph correlation, ledger insert effects, 7 potential narrative conflicts, discovery noise, and nonproduction NAV runtime validation.

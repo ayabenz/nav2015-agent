@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Stage 10.2 closed: invariance and inventory integrity CI 48939162813 success. Remaining Stage 10 requires authenticated production MCP smoke and real Claude client tool/answer evidence; client access unavailable in this session.",
+  "next_action": "Stage 10.7: investigate unrelated Codeunit 100 graph root at max_steps=1, validate source/graph relevance and a positive eligible targeted-tracing case; Claude production confirms budget continuation and no-trace when ineligible, but not positive trace execution. Do not retrace candidates.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -710,5 +710,28 @@
   },
   "stage9_latest_verified_ci_run": 48917278453,
   "stage9_latest_verified_ci_status": "success",
-  "stage9_mcp_guidance_commit": "a582a2bafa42c698a14027b156c3297936bba873"
+  "stage9_mcp_guidance_commit": "a582a2bafa42c698a14027b156c3297936bba873",
+  "checkpoints": {
+    "stage10_7_claude_production": {
+      "status": "partial_acceptance_verified",
+      "source": "user_supplied_claude_tool_output",
+      "catalog_rbp_graph_source_consumed": true,
+      "canonical_graph_object_matches": "8/8",
+      "answer_gate_scoped": true,
+      "budget_continuation_verified": true,
+      "trace_no_gap_verified": true,
+      "positive_targeted_trace_production": "not_applicable_eligible_phase_count_0",
+      "unrelated_graph_root_in_single_step": "Codeunit 100",
+      "remaining": [
+        "production_positive_targeted_trace_with_eligible_gap",
+        "investigate_single_step_unrelated_graph_root",
+        "stage10_final_acceptance"
+      ],
+      "latest_focused_ci_run": 48940885265,
+      "latest_focused_ci_job": 150525304325,
+      "focused_tests_passed": 174,
+      "railway_deployment": "4e7e3bc2-b992-4453-8905-6d49c294e1f0",
+      "runtime_verified": false
+    }
+  }
 }

@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Retest Claude production exact max_steps=12/max_source_reads=8 after successful Railway deployment; verify no invalid_limit and inspect explicit procedure references. Organic targeted trace remains NOT APPLICABLE unless eligible verified gap occurs.",
+  "next_action": "Repeat Claude production exact max_steps=12,max_source_reads=8 after deployment cca247fa; confirm no false procedure 'txt', inspect trace status unresolved_no_indexed_procedure_target if gaps remain without indexed roots. Do not force tracing.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -775,6 +775,20 @@
       "railway_status": "SUCCESS",
       "production_retest": "pending",
       "organic_procedure_gap": "not_observed"
+    },
+    "stage10_claude_second_20261212": {
+      "client_test": "partial_pass_procedure_txt_false_positive",
+      "max_source_reads_8": "passed",
+      "elapsed_ms": 7073.279,
+      "eligible_phase_count": 8,
+      "trace_attempt_count": 0,
+      "fix_commit": "cca247fa24f083fc99101faf80b7867aec44e622",
+      "ci_run": 48956007804,
+      "ci_job": 150574047603,
+      "tests_passed": 176,
+      "railway_deployment": "54b49330-181c-40b1-9e13-08d56a11d235",
+      "railway_status": "SUCCESS",
+      "production_retest": "pending"
     }
   }
 }

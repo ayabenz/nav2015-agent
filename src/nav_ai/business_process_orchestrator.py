@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from .reconstruction_retrieval import retrieve_business_evidence
 from .reconstruction_index import indexed_sections
@@ -91,20 +92,34 @@ def orchestrate_business_process(
     graph_analysis = None
     if inspect_source:
         from .agent_contract import ToolContractError, call_tool
-        for tool_name, arguments in (
-            *((("discover_business_process", {"company": company, "query": query, "data_dir": data_dir}),)
-              if intent != "object_or_source" else ()),
-            *((("analyze_business_process", {"company": company, "query": query, "data_dir": data_dir,
-                                           "max_depth": 2, "max_nodes": 40, "limit": 3}),)
-              if intent != "object_or_source" else ()),
-        ):
-            tool_started = time.perf_counter()
+
+        def _retrieve_independent_tool(tool_name, arguments):
+            started = time.perf_counter()
             try:
                 result = call_tool(tool_name, arguments)
             except (ToolContractError, ValueError, OSError) as exc:
                 result = {"status": "unavailable", "reason": type(exc).__name__}
-            source_timings_ms[tool_name] = round(
-                (time.perf_counter() - tool_started) * 1000, 3)
+            return result, round((time.perf_counter() - started) * 1000, 3)
+
+        tool_requests = (
+            ("discover_business_process",
+             {"company": company, "query": query, "data_dir": data_dir}),
+            ("analyze_business_process",
+             {"company": company, "query": query, "data_dir": data_dir,
+              "max_depth": 2, "max_nodes": 40, "limit": 3}),
+        ) if intent != "object_or_source" else ()
+        if len(tool_requests) == 2:
+            # Both tools are read-only and have independent inputs. Do not share
+            # a database connection across workers; call_tool owns each call.
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                futures = [pool.submit(_retrieve_independent_tool, name, args)
+                           for name, args in tool_requests]
+                tool_results = [future.result() for future in futures]
+        else:
+            tool_results = [_retrieve_independent_tool(name, args)
+                            for name, args in tool_requests]
+        for (tool_name, _), (result, elapsed_ms) in zip(tool_requests, tool_results):
+            source_timings_ms[tool_name] = elapsed_ms
             if tool_name == "discover_business_process":
                 source_discovery = result
             else:

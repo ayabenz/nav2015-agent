@@ -57,9 +57,12 @@ def orchestrate_business_process(
 ) -> dict:
     """Compose verified canonical reports and optional bounded source reads."""
     if type(max_steps) is not int or not 1 <= max_steps <= 20:
-        return {"status": "invalid_limit"}
-    if type(max_source_reads) is not int or not 0 <= max_source_reads <= 5:
-        return {"status": "invalid_limit"}
+        return {"status": "invalid_limit", "parameter": "max_steps", "received": max_steps,
+                "minimum": 1, "maximum": 20, "next_actions": ["set_max_steps_between_1_and_20"]}
+    if type(max_source_reads) is not int or not 0 <= max_source_reads <= 8:
+        return {"status": "invalid_limit", "parameter": "max_source_reads",
+                "received": max_source_reads, "minimum": 0, "maximum": 8,
+                "next_actions": ["set_max_source_reads_between_0_and_8"]}
     if company is None:
         company = "datascrip"
     if not isinstance(company, str) or not company.strip():

@@ -1,4 +1,5 @@
 {
-  "batch_id": "stage11-five-phase-gap-diagnostics-20261212",
-  "mcp_reader_validation": true
+  "batch_id": "stage12-feedback-mcp-validation-20261212",
+  "mcp_reader_validation": true,
+  "feedback_routing": true
 }

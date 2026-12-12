@@ -699,3 +699,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Added CI gate comparing current Global Analysis fingerprint with historical retrieval checkpoint a6a517ed8fb2b117e1b272426b5b9136a85da1d3 by running the same verifier in two separate Git worktrees. This is distinct from persisted candidate `analysis_fingerprint` and avoids incorrect cross-kind comparisons.
 - Gate code commit 7ff17df14b3dc64b8616f79b00945287ae2fa414, trigger commit 4bc91385a4dd67af406787fd00ef193499f368b7. Workflow run not yet visible at last check. Candidate inventory 785/785 remains independently verified by previous CI 48938974959.
 - The current analyzer differs from the historical inventory producer; source-backed historical artifacts must continue to be treated according to provenance and stale checks. No candidate retracing dispatched.
+
+## 2026-12-12 — Stage 10.2 closed (scoped acceptance)
+- CI run 48939162813 job 150519686390 SUCCESS. Independent Git worktree Global Analysis fingerprints at retrieval baseline a6a517ed and current HEAD both 83263ce40fd3751135226f76a8d75195a91ac043d6fa9380083c272b6ae61510.
+- Persisted candidate inventory: analysis fingerprint dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f, 785/785 completed, 0 remaining; 65+92+14=171 focused tests passed.
+- Stage 10.2 acceptance (retrieval-only invariance + inventory integrity) verified. Historical candidate semantic equivalence to current analyzer is NOT asserted; stale/provenance guards must remain fail-closed. No tracing dispatched.
+- Stage 10 remains open because authenticated deployed MCP smoke and Claude client evidence-consumption/end-to-end behavior are not verified with current access.

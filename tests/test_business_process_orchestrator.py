@@ -1216,3 +1216,16 @@ def test_answer_gate_distinguishes_evidence_readiness_from_process_coverage():
     assert gate["claims_semantically_verified"] == 0
     assert gate["response_partial"] is True
     assert "report_only_requested" in gate["unresolved_reasons"]
+
+
+def test_step_budget_is_reader_continuation_not_recursive_trace():
+    result = orchestrate_business_process(
+        "jelaskan alur posting order di datascrip", ROOT,
+        inspect_source=False, max_steps=1)
+    continuation = result["targeted_trace"]["coverage_continuation"]
+    assert continuation["required"] is True
+    assert "step_budget_reached" in continuation["reasons"]
+    assert continuation["action"] == "increase_bounded_reader_budget_or_narrow_query"
+    assert continuation["recursive_trace_for_budget_only"] is False
+    assert result["trace_executed"] is False
+    assert result["answer_gate"]["complete_process_coverage"] is False

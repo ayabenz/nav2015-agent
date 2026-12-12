@@ -232,3 +232,18 @@ Acceptance scope is **static NAV C/AL reconstruction**, not production NAV execu
 - **CLOSED — STATIC EVIDENCE SCOPE ONLY**: 11.1–11.7 complete; focused workflow 48969243622 SUCCESS (177/177). User explicitly deferred optional runtime validation 11.8. Static-scope acceptance is 7/7; overall historical checklist remains 7/8 with 11.8 deferred, not passed.
 - Preserve source fingerprint and canonical artifacts. No assertion of NAV runtime success, end-to-end posting correctness, semantic coverage completeness, or `complete_process_coverage=true`.
 - Next work may proceed to the next approved static RBP/MCP workstream without waiting for runtime access; runtime remains an independent future validation gate.
+
+## Stage 12 — RBP Coverage Expansion & MCP Evidence Integration (started 2026-12-12)
+
+Scope: **static-source and MCP integration only**; optional NAV runtime tests deferred by user. Reuse canonical registry, verified reports, graph and original C/AL source. Do not modify source/candidate fingerprints or rerun 785 candidate inventory without actual dependency changes. No automatic full-suite runs.
+
+- [x] 12.1 Audit eight canonical process families and all eight manifest evidence blob SHAs, compare their source-static gaps with 527-object lexical custom inventory, record coverage matrix and priority candidates. Evidence: `reports/datascrip/business_process/STAGE12_COVERAGE_AUDIT.md`; Git report blob identity checks performed; **no CI executed** for this documentation-only audit.
+- [ ] 12.2 Prioritize the next Datascrip process based on unresolved evidence, business relevance and source-callsite feasibility. Leading candidate: Feedback Sales Delivery/Undo CU50000/CU50002 (provisional; source evidence required).
+- [ ] 12.3 Reconstruct the selected process by catalog → existing RBP report → compatible dependency graph → original C/AL → bounded trace only if necessary. Do not treat lexical references as confirmed call paths.
+- [ ] 12.4 Verify typed object-qualified graph/source correlation, branches, persistent writes and COMMIT/error boundaries; retain explicit gaps.
+- [ ] 12.5 Register canonical evidence/narrative and integrate MCP business-question resolver without breaking existing eight-family routing.
+- [ ] 12.6 Add focused source and MCP regressions; execute relevant CI, verify results and source identity without full pipeline.
+- [ ] 12.7 Verify MCP answer selection and source citations for representative and ambiguous questions; do not claim NAV runtime success.
+- [ ] 12.8 Update final coverage matrix, canonical index/registry/manifest and handoff; preserve digest consistency and execution checkpoints.
+
+**Stage 12.1 result:** Eight canonical families all have checked-in static reports and matching manifest blob identities. This does **not** establish complete process or custom-object coverage. The 527 custom objects remain lexical triage only (P1 20, P2 308, P3 199). Stage 12.2 is the next active task; runtime NAV is not a blocker.

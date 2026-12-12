@@ -970,3 +970,8 @@ P0 planned, 0/12 accepted. User prioritized selective candidate rebuild and veri
 ### Stage 15 migration guardrail — 2026-12-13
 
 User-approved mandatory P0 Fingerprint Preservation & Backward-Compatible Migration gate added to existing 12 steps. Baseline capture, legacy provenance, historical candidate compatibility audit, additive identities, unexpected-drift dispatch block, isolated validation, rollback and delayed automatic production activation are required. Planning only; no implementation or rebuild dispatched. See EXECUTION_PLAN.md.
+
+
+### Stage 15 lean scope decision — 2026-12-13
+
+User requested essential improvements only, avoiding overengineering. Mandatory lean guardrails integrated into existing 12 steps; reuse existing manifests, planner, Hardened and GitHub Actions. Dry run, idempotent recovery, concurrency safety, differential/integrity gates and minimal receipts required. Dedicated CAS migration, separate graph service, adaptive sharding, custom dashboard, automatic GC and advanced cost optimization deferred pending measured need. Planning only; see EXECUTION_PLAN.md. Stage15 remains 0/12.

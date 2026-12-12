@@ -609,3 +609,46 @@ def test_mcp_orchestrator_server_policy_fails_closed_independently_of_client(mon
     result = tool.fn("posting order")
     assert result["answer_ready"] is False
     assert result["server_evidence_policy"] == "incomplete_evidence_fail_closed"
+
+
+
+def test_real_datascrip_instrumented_evidence_spans_and_server_gate(monkeypatch):
+    """Actual MCP transport must return consumed evidence, not merely tool success."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(root)
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "evidence-ci-token")
+    headers = {"Authorization": "Bearer evidence-ci-token",
+               "Content-Type": "application/json", "Accept": "application/json"}
+    with TestClient(create_http_app()) as client:
+        response = client.post("/", headers=headers, json={
+            "jsonrpc": "2.0", "id": 115, "method": "tools/call",
+            "params": {"name": "orchestrate_business_process", "arguments": {
+                "query": "jelaskan alur posting order di datascrip",
+                "company": "datascrip", "inspect_source": True,
+                "max_steps": 5, "max_source_reads": 1}}})
+    assert response.status_code == 200, response.text
+    envelope = response.json()
+    assert "error" not in envelope, envelope
+    tool = envelope["result"]
+    assert not tool.get("isError"), tool
+    result = tool.get("structuredContent") or json.loads(tool["content"][0]["text"])
+    consumed = result["evidence_consumption"]
+    assert consumed["canonical_catalog"]["artifact_ids"], result
+    sections = consumed["rbp"]["sections"]
+    assert sections and all(s["artifact_id"] and 0 < s["line_start"] <= s["line_end"]
+                            for s in sections), result
+    graph = consumed["dependency_graph"]
+    assert graph["provenance"]["status"] == "verified", result
+    assert graph["correlations"], result
+    citations = consumed["source_objects"]["citations"]
+    assert citations, result
+    assert result["trace_executed"] is False, result
+    assert result["runtime_verified"] is False
+    assert result["server_evidence_policy"] in (
+        "mandatory_evidence_gate_passed", "incomplete_evidence_fail_closed")
+    assert result["answer_ready"] is (result["answer_gate"]["ready"] is True)
+    if result["answer_ready"]:
+        assert not result["answer_gate"]["mandatory_unmet"]
+    assert result["retrieval_performance"]["elapsed_ms"] >= 0

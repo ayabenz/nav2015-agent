@@ -337,13 +337,22 @@ def orchestrate_business_process(
         str(process.get("root", "")).split(".", 1)[0]
         for process in graph_processes if process.get("root")
     }
+    # NAV object identity is type + numeric ID; optional whitespace is not semantic.
+    # This normalization is only a correlation hint, never reachability proof.
+    def _correlation_identity(value: str) -> str:
+        match = re.fullmatch(
+            r"\s*(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*(\d{1,8})\s*",
+            value, flags=re.IGNORECASE)
+        if match:
+            return f"{match.group(1).casefold()}:{int(match.group(2))}"
+        return value.strip().casefold()
+
+    root_identities = {_correlation_identity(root) for root in indexed_root_object_set}
     matched_root_objects = sorted(obj for obj in canonical_object_set
-                                  if obj.casefold() in {
-                                      root.casefold() for root in indexed_root_object_set
-                                  })
-    indexed_identity_set = {obj.casefold() for obj in indexed_node_object_set}
+                                  if _correlation_identity(obj) in root_identities)
+    indexed_identity_set = {_correlation_identity(obj) for obj in indexed_node_object_set}
     matching_canonical = {obj for obj in canonical_object_set
-                          if obj.casefold() in indexed_identity_set}
+                          if _correlation_identity(obj) in indexed_identity_set}
     unmatched_canonical = canonical_object_set - matching_canonical
     graph_correlation_diagnostics = {
         "indexed_process_count": len(graph_processes),
@@ -357,7 +366,7 @@ def orchestrate_business_process(
         "matching_root_object_count": len(matched_root_objects),
         "root_identity_is_reachability_proof": False,
         "provenance_status": graph_identity["status"],
-        "correlation_method": "exact_casefolded_object_identity",
+        "correlation_method": "nav_type_numeric_id_or_casefolded_object_identity",
         "hint_only": True,
         "unmatched_canonical_objects": sorted(unmatched_canonical)[:30],
         "matching_object_count": len(matching_canonical),

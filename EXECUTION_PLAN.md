@@ -102,6 +102,12 @@ Acceptance: cited, bounded, coverage-aware answer; correct fallbacks; no regress
 - [ ] 10.4 Update documentation, STATE, LOG and final verification matrix; close only after all gates pass.
 - [ ] 10.5 Verify deployed MCP client actually consumes canonical RBP evidence and source-backed steps in its answer; capture tool-call/response evidence and distinguish server integration from client behavior. If client access is unavailable, retain explicit blocker.
 - [ ] 10.6 Verify real Claude production multi-source behavior: capture high-level tool invocation, server evidence-consumption manifest and final answer citations across relevant catalog/RBP/graph/source; demonstrate both sufficient-evidence no-trace and targeted-gap tracing cases, measure end-to-end latency separately from engine/CI. If client access is unavailable, keep gate open.
+- [ ] 10.7 Production Evidence Enforcement Hardening (new workstream; do not close 10.5/10.6 on unit tests alone):
+  - [ ] 10.7.1 Reproduce Claude sales_order: graph retrieved_not_consumed, answer_gate.ready=false, manifest ignored; diagnose graph correlation without inventing proof.
+  - [ ] 10.7.2 Provide compact first-class answer contract and evidence-consumption summary in MCP orchestration response; incomplete gate must be explicitly marked partial, with mandatory_unmet and next_actions.
+  - [ ] 10.7.3 Fix actionable graph correlation while retaining fail-closed source identity and conditional targeted tracing.
+  - [ ] 10.7.4 Focused unit/integration tests and authenticated stdio/HTTP parity; run batch CI once, preserve fingerprint and 785 candidates.
+  - [ ] 10.7.5 Redeploy and verify Claude production reads manifest and honors gate; capture client tool/answer evidence.
 Acceptance: all checks green and verified with commit SHA/workflow IDs; otherwise explicit blocker and resumable checkpoint.
 
 ## Canonical RBP integration

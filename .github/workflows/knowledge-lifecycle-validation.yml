@@ -7,6 +7,7 @@ on:
       - 'scripts/workflows/knowledge_generation.py'
       - 'scripts/workflows/knowledge_reconciliation.py'
       - 'scripts/workflows/knowledge_trigger.py'
+      - 'scripts/workflows/regression_receipt.py'
       - 'scripts/workflows/plan_knowledge_run.py'
       - 'scripts/workflows/build_knowledge_generation.py'
       - 'scripts/workflows/restore_generation_graph.py'
@@ -20,11 +21,6 @@ on:
       - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
       - '.github/workflows/knowledge-lifecycle-validation.yml'
   workflow_dispatch:
-    inputs:
-      acceptance:
-        description: 'Run mandatory full regression for step/stage acceptance'
-        type: boolean
-        default: true
 permissions:
   contents: read
 concurrency:
@@ -74,6 +70,9 @@ jobs:
       - name: Full integration regression
         if: steps.scope.outputs.full == 'true'
         run: python -m pytest -q --junitxml=full-lifecycle-tests.xml
+      - name: Record full regression evidence
+        if: steps.scope.outputs.full == 'true'
+        run: python scripts/workflows/regression_receipt.py full-lifecycle-tests.xml full-regression-receipt.json
       - name: Audit historical candidate integrity and preserve analyzer identities
         run: |
           python scripts/workflows/knowledge_lifecycle.py audit --output lifecycle-audit.json
@@ -175,6 +174,7 @@ jobs:
             regression-scope.json
             lifecycle-tests.xml
             full-lifecycle-tests.xml
+            full-regression-receipt.json
             lifecycle-audit.json
             generation-receipt.json
             graph-restore-receipt.json

@@ -327,6 +327,14 @@ def orchestrate_business_process(
         "correlation_method": "exact_casefolded_object_identity",
         "hint_only": True,
     }
+    graph_correlation_diagnostics["unmatched_canonical_objects"] = sorted(
+        set(graph_correlation_diagnostics["canonical_objects"])
+        - set(graph_correlation_diagnostics["indexed_node_objects"])
+    )[:30]
+    graph_correlation_diagnostics["matching_object_count"] = len(
+        {obj.casefold() for obj in graph_correlation_diagnostics["canonical_objects"]}
+        & {obj.casefold() for obj in graph_correlation_diagnostics["indexed_node_objects"]}
+    )
     graph_consumed = []
     for step in steps:
         objects = {p["object"].casefold() for p in step["source_pointers"]}

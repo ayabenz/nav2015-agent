@@ -96,6 +96,7 @@ Acceptance: no total evidence loss on timeout; no unnecessary candidate retracin
 Acceptance: cited, bounded, coverage-aware answer; correct fallbacks; no regression.
 
 ## Stage 10 — Production Gate and Closure
+- [x] 10.9 Fix second Claude production acceptance false `txt` procedure extraction and distinguish eligible procedure gaps without indexed roots; CI 48956007804 SUCCESS (176 tests), Railway 54b49330 SUCCESS. Claude re-test and organic positive tracing remain open.
 - [x] 10.8 Remediate Claude final acceptance invalid_limit (max_source_reads=8) and improve explicit qualified NAV procedure reference extraction; CI 48954632660 SUCCESS (176 tests), Railway 08ddaa8e SUCCESS. Client re-test remains open; do not infer procedure gaps from narrative mentions.
 - [ ] 10.1 Production MCP smoke (stdio/HTTP as deployed) with real artifact discovery and source verification.
 - [x] 10.2 Verify retrieval-only fingerprint invariance and persisted 785-candidate inventory integrity. CI 48939162813 SUCCESS: Global Analysis fingerprint 83263ce40fd3751135226f76a8d75195a91ac043d6fa9380083c272b6ae61510 identical at checkpoint a6a517ed and current HEAD; inventory analysis fingerprint dac7f527 and 785/785 completed; 171 focused tests passed. Historical inventory is preserved and available as source-static evidence; do not claim current-analyzer semantic equivalence without producer identity match or reanalysis. This distinction remains enforced by existing stale/provenance gates.

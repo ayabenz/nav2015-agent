@@ -89,3 +89,8 @@ Keep runtime_verified=false and complete_process_coverage=false. The full projec
 - Existing incomplete-coverage, parser/schema mismatch and source-member addition/deletion fail-closed rules are unchanged. No wider selective reuse enabled; no full 785-candidate rerun. Remote CI pending.
 
 Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap prose and linked Warehouse custom validation to accepted evidence. Updated manifest and regression: 78 source/reader tests passed. Final incremental suite: 58 passed.
+
+
+## Stage 15 planning — 2026-12-13
+
+P0 planned, 0/12 accepted. User prioritized selective candidate rebuild and verified cross-fingerprint reuse as mandatory gates for automatic end-to-end knowledge base rebuild. See EXECUTION_PLAN.md Stage 15. Existing Stage14 acceptance remains unchanged; no implementation, workflow dispatch or fingerprint change performed by this planning update. Next: 15.1 audit existing fingerprint and reuse contracts.

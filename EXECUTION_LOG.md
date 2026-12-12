@@ -836,3 +836,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage 11 static source/MCP scope (11.1–11.7) is accepted as complete. Latest relevant CI 48969243622 SUCCESS, 177/177 focused tests; seven fusion false positives audited and five phase flags classified.
 - Deferred runtime validation moved to non-blocking external follow-up. Preserve `runtime_verified=false`, `complete_process_coverage=false`, and semantic uncertainty; continue next static workstream without changing source fingerprint or retracing candidates.
 - Plan closure commit f7021221; state checkpoint commit d6e2057e.
+
+## 2026-12-12 — Stage 11 static closure; runtime deferred by user
+- User explicitly requested skipping NAV runtime tests for now. Optional 11.8 marked DEFERRED (not passed); Stage 11 static acceptance 11.1–11.7 closed 7/7 based on workflow 48969243622 SUCCESS, 177/177 focused tests.
+- Retain `runtime_verified=false` and `complete_process_coverage=false`; no NAV runtime test performed and no change to source fingerprint or candidate inventory.
+- Future NAV runtime verification requires an authorized non-production environment and test fixtures, and may be resumed independently of the static RBP/MCP workstream.

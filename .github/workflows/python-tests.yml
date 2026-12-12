@@ -209,6 +209,12 @@ jobs:
         with:
           script: |
             const isManual = context.eventName === 'workflow_dispatch';
+            // Stage 15 migration: automatic production dispatch is fail-closed.
+            // Explicit operator dispatch retains the existing manual recovery path.
+            if (!isManual && context.ref === 'refs/heads/datascrip') {
+              core.notice('Automatic production analysis is held until Stage 15 migration acceptance and gated trigger integration.');
+              return;
+            }
             const productionBootstrap = context.ref === 'refs/heads/datascrip' && context.payload.head_commit?.message?.startsWith('Bootstrap independent datascrip production pipeline');
             let changedFiles = [];
             let analysisInputs = [];

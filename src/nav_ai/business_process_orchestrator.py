@@ -932,6 +932,12 @@ def orchestrate_business_process(
         "intent": intent,
         "mandatory_unmet": evidence_requirements["mandatory_unmet"],
         "runtime_verified": False,
+        "scope": "mandatory_evidence_readiness_not_complete_process_coverage",
+        "complete_process_coverage": False,
+        "response_partial": bool(response_index["partial"] or unresolved),
+        "unresolved_reasons": sorted({str(item.get("reason")) for item in unresolved
+                                      if isinstance(item, dict) and item.get("reason")})[:24],
+        "claims_semantically_verified": 0,
     }
     return {"status": response_status,
             "evidence_completeness": evidence_completeness,

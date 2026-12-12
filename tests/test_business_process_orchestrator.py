@@ -1276,3 +1276,10 @@ def test_index_qualified_procedure_references_are_explicit_and_bounded(tmp_path,
     report += 'Codeunit5763.txt:1205-1209; Codeunit 5763.CheckDeptMAS.\n'
     assert set(reconstruction_index.re.findall(
         pattern, report, flags=reconstruction_index.re.IGNORECASE)) == {'CheckDeptMAS', 'Release'}
+    comma_pattern = r'\b(?:Codeunit|Page|Table|Report|XMLport|Query)\s*\d{1,8}\s*,\s*`([A-Za-z_][A-Za-z_0-9]*)`'
+    assert reconstruction_index.re.findall(
+        comma_pattern, 'Codeunit 5763, `CheckDeptMAS` (Codeunit5763.txt:1205-1209)',
+        flags=reconstruction_index.re.IGNORECASE) == ['CheckDeptMAS']
+    assert reconstruction_index.re.findall(
+        comma_pattern, 'Codeunit5763.txt:1205-1209',
+        flags=reconstruction_index.re.IGNORECASE) == []

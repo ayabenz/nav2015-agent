@@ -53,7 +53,7 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [x] Add branch-specific call/effect mapping for Table field triggers.
 - [x] Keep runtime flags false unless actual runtime evidence is provided.
 - [x] Run the validator across the complete Datascrip TXT archive and existing dependency graph (Extended Validation run 47295311785; evidence artifact uploaded).
-- [ ] Review full-export unresolved/ambiguous cases and add regression fixtures for real source patterns.
+- [x] Review full-export unresolved/ambiguous cases and add regression fixtures for real source patterns (Stage14: 193 classified dynamic targets, nine implicit Query members; exact witnesses retained).
 - [x] Confirm the generated report and ZIP artifact are complete and checksummed (run 47295311785; artifact SHA-256 recorded in HANDOFF.md). Reproducibility across a clean rerun remains pending.
 
 ### B. Static invocation graph — priority P0
@@ -62,7 +62,7 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [x] Include indirect reachability as a distinct object-coverage evidence kind.
 - [x] Validate full-source procedure-index parity: 4,696/4,696 objects and 20,293/20,293 procedures match the dependency graph (Extended Validation run 47295311785).
 - [x] Record graph coverage baseline: 77,482 edges, 49,546 table-usage rows and 5,031 custom-to-standard references; per-entrypoint typed/dynamic unresolved calls remain a separate review.
-- [ ] Review unresolved dependency/call edge inventory and graph coverage gaps.
+- [x] Review unresolved dependency/call edge inventory and graph coverage gaps (Stage14 full-source parity and 12,540 exact callsite checks; this is gap review, not complete dynamic resolution).
 - [ ] Ensure graph and inventory outputs remain size-bounded and reproducible.
 
 ### C. Regression and workflow reliability — priority P0
@@ -78,10 +78,10 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 ## D. Business-process inventory — priority P1
 - [x] Generate candidate inventory and individual bounded trace reports.
 - [x] Add checkpointed per-candidate progress and compact graph indexes.
-- [ ] Rebuild all 785 candidates with the 500-node trace limit, 6 workers × 25 candidates, fingerprinted reuse and checkpoint/resume. The earlier 785/785 result used the 150-node limit and is historical, not final evidence.
-- [ ] Inspect artifacts and ZIP outputs; confirm all candidates have terminal statuses.
+- [x] Superseded historical fixed-500-node rebuild request: the later persisted 785-candidate inventory is complete with zero recorded truncation and adaptive traces. Stage14 verifies all report digests/terminal statuses; it does not relabel those historical outputs as current-analyzer results. A new analyzer mismatch must invalidate reuse before any future retrace.
+- [x] Inspect persisted manifest/report digests and confirm all 785 candidates have terminal statuses (Stage14). Full archive payloads are independently validated by the reuse workflow before reuse.
 - [ ] Confirm refreshed cluster quality, missing source, ambiguous objects and candidate truncation. Preliminary sensitivity review selected 0.50 as the default grouping threshold; verify the refreshed catalog and 500-node traces.
-- [ ] Distinguish source-declared entry points from heuristic candidates.
+- [x] Distinguish source-declared entry points from heuristic candidates: existing evidence classes and Stage14 source witnesses preserve metadata/UI/structural/source distinctions.
 
 ### E. Stocktake NAV runtime validation — priority P1, externally gated
 - [x] Prepare ST-001 through ST-008 plan, readiness checklist and static entry-point audit.
@@ -96,7 +96,7 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 ### F. Broader NAV runtime/SQL evidence — priority P2
 - [x] Add read-only SQL snapshot extraction and lineage orchestration.
 - [ ] Validate SQL extraction against an explicitly configured demo database with least-privilege SELECT access.
-- [ ] Keep SQL and NAV runtime evidence optional and separate from source-only CI.
+- [x] Keep SQL and NAV runtime evidence optional and separate from source-only CI; no runtime PASS inferred.
 
 ## Retry and recovery policy
 - Maximum 3 automatic attempts per failure class.
@@ -123,12 +123,12 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [x] Verify regression suite: NAV Agent Tests [47492417965](https://github.com/ayabenz/nav2015-agent/actions/runs/47492417965), **307 passed, 1 skipped**.
 - [x] Validate the full Datascrip warm/no-change path: Incremental Source Analysis [47491040492](https://github.com/ayabenz/nav2015-agent/actions/runs/47491040492), 4,696 active objects, 4,696 reused, zero reparsed, zero changed/added/removed, zero affected in the plan. The 23.3 MB dependency DB and 23.7 MB symbol DB passed manifest SHA-256 checks.
 - [x] Add candidate-root impact mapping using current/previous catalog evidence: candidate root, reachable procedures, table IDs, unresolved targets and truncated-catalog fallback.
-- [ ] Integrate candidate impact mapping with Global Analysis and Hardened workflow artifact reuse.
-- [ ] Replace generic object-edge closure as the candidate rerun selector; it over-invalidates (diagnostic probe: 763/785 candidates for Codeunit 80) compared with catalog-aware mapping (25/785).
-- [ ] Prove incremental candidate output is equivalent to full candidate analysis for controlled source changes.
+- [x] Integrate conservative dependency-proven candidate reuse with Hardened manifest validation, matrix planning and ZIP merge; cross-revision reuse requires complete source dependencies and matching semantic identity. No unproved reuse is enabled.
+- [x] Candidate-level source-dependency proof supplies the selective reuse gate. Generic closure remains a conservative fallback; the historical 763/785 versus 25/785 diagnostic is not a current execution measurement.
+- [x] Prove controlled incremental/full trace equivalence: nine differential cases in Stage14, including cycle, root retarget and procedure rename. This is not exhaustive all-branch equivalence.
 - [ ] Extend selective reuse to downstream symbol/dependency indexes only after equivalence tests pass.
 
-**Current boundary:** object-level planning and candidate-aware impact mapping are implemented and tested. The impact plan is currently evidence/planning only; Hardened still uses the existing global-fingerprint reuse contract. Selective candidate execution is not yet enabled.
+**Current boundary (Stage14):** per-candidate cross-revision reuse is implemented behind complete dependency/semantic/artifact proofs; incomplete historical outputs, analyzer changes and unproved archive structural changes fail closed. Downstream index selective reuse and exhaustive semantic equivalence remain unproved. Earlier aggregate-recovery text below is historical.
 
 **Aggregate recovery:** the Hardened zero-work path now successfully handles mixed ZIP-backed and durable-registry-backed candidates. Run [47493625221](https://github.com/ayabenz/nav2015-agent/actions/runs/47493625221) completed with 785/785 candidates, 648 checksum-verified reusable ZIPs, 137 registry/report-backed candidates, and a committed consolidated summary. Regression suite [47493433823](https://github.com/ayabenz/nav2015-agent/actions/runs/47493433823): 309 passed, 1 skipped. This closes the aggregate failure only; selective execution and full-vs-incremental equivalence remain open.
 

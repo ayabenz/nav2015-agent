@@ -57,11 +57,19 @@ def main():
             'elapsed_seconds':round(time.monotonic()-start,4),'response_sha256':hashlib.sha256(raw).hexdigest()})
         return result
     try:
-        health=call(health=True)
+        expected=os.environ.get('GITHUB_SHA')
+        attempts=max(1,min(20,int(os.environ.get('DEPLOYMENT_HEALTH_ATTEMPTS','1'))))
+        for attempt in range(attempts):
+            health=call(health=True)
+            if not expected or health.get('commit_sha')==expected or attempt==attempts-1:
+                break
+            time.sleep(15)
         report['observed_deployment']={k:health.get(k) for k in ('status','commit_sha','version')}
         expected=os.environ.get('GITHUB_SHA')
         report['expected_commit_sha']=expected
         report['deployment_matches_tested_commit']=bool(expected and health.get('commit_sha')==expected)
+        if attempts > 1 and not report['deployment_matches_tested_commit']:
+            raise ValueError('Deployment did not reach tested commit')
         initialized=call({'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2024-11-05','capabilities':{},'clientInfo':{'name':'nav-rbp-probe','version':'1'}}})
         report['server_info']=initialized.get('result',{}).get('serverInfo')
         listed=call({'jsonrpc':'2.0','id':2,'method':'tools/list','params':{}})

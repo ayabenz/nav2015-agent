@@ -434,9 +434,9 @@
     "subtask_percentage_withheld": "Original task counts and later scoped acceptance/deferred items have different denominators"
   },
   "checkpoint": {
-    "active_stage": null,
-    "active_subtask": "Ordered Stage13 follow-up complete. Broader project: inventory unresolved/dynamic coverage gaps before expanding reuse; NAV runtime requires matching authorized environment.",
-    "last_verified_commit_sha": "8549cc99645fd3463d910873621e685deec6063f",
+    "active_stage": 14,
+    "active_subtask": "14.5 source reproducibility and remote probe running",
+    "last_verified_commit_sha": "d280e39bf2257531b945d9bc3eeeac97c1336786",
     "last_workflow_run_id": 49002532263,
     "ci_optimization": {
       "commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
@@ -450,7 +450,9 @@
       "expected": "selector only; manual and PR event validation outstanding"
     },
     "pending_commit_sha": null,
-    "pending_workflow_run_ids": [],
+    "pending_workflow_run_ids": [
+      49005932443
+    ],
     "ci_trigger_isolation": {
       "status": "trigger_isolation_verified",
       "nav_run": 48711434880,
@@ -1156,13 +1158,13 @@
     },
     {
       "id": "A04",
-      "status": "limitation",
-      "task": "Conflict hints do not verify semantic consistency or detect same-artifact contradictions"
+      "status": "partial_bounded_scope_accepted",
+      "task": "Same-artifact opposing Boolean quotes on identical source lines detected conservatively; general semantic consistency remains unproved"
     },
     {
       "id": "A05",
       "status": "partial_bounded_scope_accepted",
-      "task": "Four targeted source paths and six controlled equivalence cases accepted in Stage13; broader candidate/branch/dynamic coverage and exhaustive equivalence remain open",
+      "task": "Stage14 current-source inventory, real masking/Query fixes and nine differential cases implemented; broader data-dependent branch coverage and exhaustive equivalence remain unproved",
       "verification_run_id": 49002532263
     },
     {
@@ -1216,6 +1218,14 @@
       "subtests_passed": 6931,
       "previously_skipped_focused_passed": 2
     },
-    "audit": "reports/datascrip/runtime_validation/stage14/coverage-audit.json"
+    "audit": "reports/datascrip/runtime_validation/stage14/coverage-audit.json",
+    "workflow_run_id": 49005932443,
+    "reconstruction_workflow_run_id": 49005932445,
+    "reconstruction_result": {
+      "status": "success",
+      "tests_passed": 87,
+      "processes_reused": 8,
+      "reports_changed": 0
+    }
   }
 }

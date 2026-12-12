@@ -737,3 +737,16 @@ def test_real_datascrip_mcp_feedback_answer_selection_and_report_citations(monke
         ambiguous_ids = ambiguous["evidence_consumption"]["canonical_catalog"]["artifact_ids"]
         assert {"datascrip:bpr:cross_cutting", "datascrip:bpr:warehouse"} <= set(ambiguous_ids), ambiguous
         assert ambiguous["runtime_verified"] is False
+
+
+@pytest.mark.parametrize("override,railway,expected", [("", "railway-sha", "railway-sha"), (None, "railway-sha", "railway-sha"), ("explicit-sha", "railway-sha", "explicit-sha"), (None, "", "")])
+def test_health_uses_platform_identity_without_overriding_explicit_build(monkeypatch, override, railway, expected):
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "health-secret")
+    monkeypatch.delenv("NAV_DEPLOYMENT_COMMIT_SHA", raising=False)
+    if override is not None:
+        monkeypatch.setenv("NAV_DEPLOYMENT_COMMIT_SHA", override)
+    monkeypatch.setenv("RAILWAY_GIT_COMMIT_SHA", railway)
+    with TestClient(create_http_app()) as client:
+        response = client.get("/", headers={"Authorization":"Bearer health-secret", "x-nav-mcp-health-check":"1"})
+    assert response.status_code == 200
+    assert response.json()["commit_sha"] == expected

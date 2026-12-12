@@ -47,7 +47,7 @@ class BearerTokenMiddleware:
                 import json
                 health = {
                     "status": "ok",
-                    "commit_sha": os.environ.get("NAV_DEPLOYMENT_COMMIT_SHA", ""),
+                    "commit_sha": os.environ.get("NAV_DEPLOYMENT_COMMIT_SHA") or os.environ.get("RAILWAY_GIT_COMMIT_SHA", ""),
                 }
                 if headers.get(b"x-nav-mcp-graph-attestation") == b"1":
                     import hashlib

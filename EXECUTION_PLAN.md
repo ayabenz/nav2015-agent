@@ -152,3 +152,13 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - [x] Cold and resume each < 5 seconds; repeat < 1 second on unchanged real-source benchmark; preserve parity, budgets and provenance (48730191264: 4.635294/2.609158/0.448857s, parity and zero work true).
 - [x] Entire focused recursive suite wall-clock < 30 seconds, without removing tests or reducing coverage; independent CI shards allowed, report serial and parallel timings separately. NAV 48730655173: 1+1+39 passed, 19s parallel wall time; prior serial 46.06s. Downstream analysis skipped.
 - [x] Validate cache identity/invalidation, concurrent access and no candidate retracing; record actual timings. NAV 48730878803 explicitly skipped downstream analysis; independent candidate fingerprint verification remains Stage 10.2.
+
+## Stage 10 — Scoped MCP Integration Closure (2026-12-12)
+
+- [x] Authenticated Claude production client exposed Nav2015 tools and executed two identical `orchestrate_business_process` calls successfully; raw HTTP auth handshake/build ID not exposed.
+- [x] Deterministic graph roots and evidence response across both calls; root identity is not call-path reachability proof.
+- [x] Canonical catalog, RBP, dependency graph, 36 source citation spans and `CheckDeptMAS` procedure references consumed.
+- [x] No forced recursive tracing when `eligible_phase_count=0`; positive organic production trace marked NOT APPLICABLE (CI positive regression remains PASS).
+- [x] Scope limits disclosed: incomplete coverage, zero semantic claims verified, no NAV runtime verification.
+- [x] **Stage 10 MCP integration acceptance CLOSED (scoped).** Evidence matrix: `reports/datascrip/business_process/STAGE10_PRODUCTION_ACCEPTANCE.md`.
+- [ ] **Separate follow-on RBP quality workstream:** investigate Page 42 → `Sales-Post (Y/N) Ship` call path, Codeunit 12, 5 remaining phase gaps, ledger effect 0/6, seven narrative conflicts, and runtime verification in non-production NAV. Do not label these integration failures or claim full reconstruction complete.

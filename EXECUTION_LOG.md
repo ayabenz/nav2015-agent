@@ -797,3 +797,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - User reports Claude usage limit. Claude production corroboration is DEFERRED, not a failing acceptance test and not a blocker for repository-backed static evidence.
 - Continue Stage 11.1–11.7 with GitHub source, indexed artifacts and focused CI; Stage 11.8 NAV runtime remains independently NOT AVAILABLE without an authorized nonproduction NAV environment.
 - No source code, graph data or analysis fingerprint changes in this checkpoint.
+
+## 2026-12-12 — Stage 11.1–11.2 source-backed resolution completed
+- Inspected current `reports/datascrip/business_process/sales_order_stage1_evidence.md` (not just the Claude transcript). Existing original-ZIP CI 48550665510 (34/34) and 48551144296 (35/35) had already identified custom `Sales-Post (Y/N) Ship` as Codeunit 50081, not Codeunit 82, and verified Page42:2137 → Codeunit50081:50-51/100 → Codeunit80 SalesPost source-static dispatch.
+- Also documented invoice Codeunit50082 and combined/print Codeunit50084 as distinct routes. The current graph roots omit Codeunit50081 and do not independently verify this exact CALL edge; source callsite is stronger than root-name inference, runtime remains unverified.
+- Stage 11.1 and 11.2 checked off, reusing previously verified CI without rerun. No fingerprint changes or code changes.

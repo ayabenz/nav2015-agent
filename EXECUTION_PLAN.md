@@ -2,10 +2,18 @@
 Date: 2026-12-10
 Repository: ayabenz/nav2015-agent
 Target branch: datascrip
-Status: IN PROGRESS — prior Stage 3/4 acceptance verified; canonical RBP integration extends both stages; Stage 1 audit active
+Status: bounded RBP/MCP acceptance complete; broader Nav2015 project and coverage follow-ups remain in progress.
 Scope: MCP Datascrip; artifact-first, source-verified, trace-on-demand.
 Primary regression query: "jelaskan alur posting order di datascrip".
-Known gap: Claude did not consult sales_order_posting_reconstruction.md and trace_process timed out. File location and actual MCP accessibility remain unverified; do not assume the artifact exists at repository root.
+Historical initiating symptom: Claude did not consult the reconstruction and trace_process timed out. Stage 1 recorded provenance/diagnostics; current canonical retrieval and tracing acceptance are documented below.
+
+## Current audited decision — 2026-12-12
+
+Authoritative current audit: [RBP end-to-end audit](reports/datascrip/business_process/RBP_END_TO_END_AUDIT_20261212.md). Stages 1–9 are accepted within their documented static/CI scope; Stage 10 is accepted under the recorded client-level scope decision; 10.12 passed; Stage 11 static work is 7/7 and Stage 12 is 8/8. Stage 11.8 is deferred, not passed. Original broad production gates below are historical requirements with narrower accepted decisions explicitly recorded later.
+
+The full Nav2015 project is still in progress. Open static work includes canonical narrative consolidation, executable-phase classification, remaining family call/undo/ledger paths and broader incremental-equivalence/coverage work. Independent production build/HTTP/latency evidence and NAV/SQL runtime validation remain unverified or deferred. No global completion percentage is asserted.
+
+Next bounded task: consolidate superseded assertions in canonical reports/narrative, synchronize manifest digests and validate focused citation/reader/MCP behavior. Preserve historical source evidence, source/candidate fingerprints and the existing 785-candidate inventory.
 
 ## Non-negotiable invariants
 - Reuse current source resolver, terminology resolver, candidate registry, graph, checkpoints, and 785-candidate inventory; no parallel tracing engine.
@@ -95,7 +103,7 @@ Acceptance: no total evidence loss on timeout; no unnecessary candidate retracin
 - [x] 9.15 Run instrumented multi-source integration/regression tests against real Datascrip artifacts and source: assert actual catalog/RBP/graph/source reads AND consumed evidence IDs/spans; sufficient-evidence zero trace, insufficient-evidence targeted trace, conflicting/missing/stale sources, ambiguous/custom aliases, bounded partial results, cache invalidation and transport parity. No mocked-only acceptance.
 Acceptance: cited, bounded, coverage-aware answer; correct fallbacks; no regression.
 
-## Stage 10 — Production Gate and Closure
+## Stage 10 — Original production gates (historical; scoped decision below governs current acceptance)
 - [x] 10.11 Fourth Claude production retest PASS for canonical/RBP/graph/source span evidence, explicit CheckDeptMAS indexing, valid max_source_reads=8, and negative tracing policy (eligible_phase_count=0). This does not close direct authenticated smoke, organic positive tracing, or full coverage gates.
 - [x] 10.12 Investigate observed graph root shift and distinguish source citation span verification from direct source reads. CI 48994027951 SUCCESS: 72 orchestrator, 94 reader, and 15 MCP stdio/HTTP tests. Two identical local calls returned the same three graph roots; report citation spans were verified while `source_reads=0`, `fallback_reads_attempted=0`, and independent direct source hash verification remained false. This proves repeatability for identical local inputs and clarifies read accounting; it does not prove root reachability or production deployment identity.
 - [x] 10.10 Handle Claude-observed explicit `Codeunit 5763, `CheckDeptMAS`` report notation without inferring call edges. CI 48957047861 SUCCESS (176 tests); Railway 4af33132 SUCCESS. Exact report parsing in Claude production remains to be reverified.
@@ -119,7 +127,7 @@ Acceptance: cited, bounded, coverage-aware answer; correct fallbacks; no regress
 Acceptance: all checks green and verified with commit SHA/workflow IDs; otherwise explicit blocker and resumable checkpoint.
 
 ## Canonical RBP integration
-Completed RBP is an upstream evidence workstream, not a new tracing engine. Use reports/datascrip/business_process/INDEX.md, PROCESS_REGISTRY.md, canonical_evidence_manifest.json and FINAL_COVERAGE_AND_MCP_HANDOFF.md. Archived RBP execution records: completed/business-process-reconstruction/. Generated reconstructed reports remain supplementary. The canonical manifest was published at 1d1edefdb1dd99e446a5412525050695f3eba481; MCP consumption is not yet verified. Complete the new Stage 3/4 gates before claiming Stage 5 canonical orchestration acceptance. Do not repeat previously verified tests except relevant regression checks.
+Completed RBP is an upstream evidence workstream, not a new tracing engine. Use reports/datascrip/business_process/INDEX.md, PROCESS_REGISTRY.md, canonical_evidence_manifest.json and FINAL_COVERAGE_AND_MCP_HANDOFF.md. Archived RBP execution records: completed/business-process-reconstruction/. Generated reconstructed reports remain supplementary. The canonical manifest was published at 1d1edefdb1dd99e446a5412525050695f3eba481; MCP consumption was subsequently verified within the scoped integration acceptance. Stage 3/4/5 acceptance and later real MCP regressions below supersede the earlier integration-pending checkpoint. Do not repeat previously verified tests except relevant regression checks.
 
 ## Execution order
 Stages 1 -> 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 -> 9 -> 10. Parallelize independent tests only when safe. No completion percentage based on unchecked tasks.
@@ -161,9 +169,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - [x] No forced recursive tracing when `eligible_phase_count=0`; positive organic production trace marked NOT APPLICABLE (CI positive regression remains PASS).
 - [x] Scope limits disclosed: incomplete coverage, zero semantic claims verified, no NAV runtime verification.
 - [x] **Stage 10 MCP integration acceptance CLOSED (scoped).** Evidence matrix: `reports/datascrip/business_process/STAGE10_PRODUCTION_ACCEPTANCE.md`.
-- [ ] **Separate follow-on RBP quality workstream:** investigate Page 42 → `Sales-Post (Y/N) Ship` call path, Codeunit 12, 5 remaining phase gaps, ledger effect 0/6, seven narrative conflicts, and runtime verification in non-production NAV. Do not label these integration failures or claim full reconstruction complete.
+- Follow-on work was addressed within Stage 11's bounded static scope below: custom Page42 call path, ledger source witnesses and gap/conflict audit. Complete branch/graph coverage remains unproven; NAV runtime verification is deferred.
 
-## Stage 11 — RBP Evidence Quality and Call-Path Verification (ACTIVE)
+## Stage 11 — RBP Evidence Quality and Call-Path Verification (STATIC SCOPE COMPLETE)
 
 Acceptance scope is **static NAV C/AL reconstruction**, not production NAV execution. Stage 10 integration remains closed. No fingerprint change or inventory retracing for report/index-only work.
 
@@ -176,12 +184,12 @@ Acceptance scope is **static NAV C/AL reconstruction**, not production NAV execu
 - [x] 11.7 Produce an updated source-cited Sales Order posting RBP report and coverage matrix. Clearly disclose unverified semantic claims, branch reachability, and runtime behavior; no claim of complete_process_coverage without evidence.
 - [~] 11.8 DEFERRED (user decision, 2026-12-12): optional external NAV non-production runtime validation; no NAV runtime test executed. Excluded from Stage 11 static-scope closure; retain `runtime_verified=false` and `complete_process_coverage=false`. Reopen only when an authorized non-production NAV environment and test fixtures are available.
 
-**Current blocker:** source archive/index and actual production tool outputs must be accessed to validate object IDs and call edges; user-supplied Claude summary is not itself call-edge evidence. Next step is source-backed object resolution, not a new global trace.
+**Historical pre-validation blocker:** archive/index access was required before source-backed object resolution. Subsequent evidence and successful workflows below resolved the static scope; runtime validation remains deferred.
 
 ### Stage 11 execution without Claude (2026-12-12)
 
 - [x] Remove Claude client availability as a prerequisite for static Stage 11 source/registry/graph inspection. Use GitHub repository files, indexed artifacts, focused local/CI tests where available.
-- [ ] Stage 11.1–11.7 remain source-backed acceptance requirements; verify from repository and indexed evidence rather than treating Claude transcript as primary evidence.
+- Historical requirement, now accepted by the closure evidence below: Stage 11.1–11.7 require repository/source evidence rather than a Claude summary alone.
 - [ ] Claude production corroboration: **DEFERRED — client usage limit**, optional follow-up, not PASS/FAIL and not a blocker for repository-verifiable work.
 - [ ] Stage 11.8 runtime NAV: **NOT AVAILABLE until authorized nonproduction NAV environment exists**; independent of static reconstruction.
 - [ ] If the required archive or index cannot be accessed via available repository tools, record the exact access blocker and continue other independently verifiable subtasks; never invent object IDs or call edges.
@@ -211,7 +219,7 @@ Acceptance scope is **static NAV C/AL reconstruction**, not production NAV execu
 - [x] Extended `tests/test_business_process_orchestrator.py` to assert object/source span provenance and conservative conflict classification. Commit 9db176e7.
 - [x] First CI 48968014029 FAILED: orchestrator 70/70 passed; reader 91/92 because Stage 11.7 modified the canonical narrative without updating its manifest Git blob SHA. Repaired manifest narrative blob SHA `a05c9fbdc78802f63c9f9a8882260fefc2ac3351` (commit d9a4314a); analysis fingerprint and source ZIP digest unchanged.
 - [x] Rerun **48968146262 SUCCESS**: 70 orchestrator + 92 reader + 14 MCP integration = **176/176 passed**. CI marker commit 5babe2a. No candidate inventory or Global Analysis rerun; do not imply newly verified 785/785 from this focused workflow.
-- [ ] Stage 11.5 still requires individual review of the seven exact production conflict observation pairs; new response provenance supports this audit but does not retrospectively supply their contents.
+- Historical checkpoint superseded by Stage 11.5 acceptance below: seven exact conflict pairs required individual review; all seven were subsequently reproduced and classified.
 
 ### Stage 11.5 acceptance — 2026-12-12
 
@@ -244,6 +252,6 @@ Scope: **static-source and MCP integration only**; optional NAV runtime tests de
 - [x] 12.5 Add the Feedback extension to the existing cross-cutting canonical evidence and aliases; update the canonical manifest blob SHA. Preserve the original eight process keys; no ninth family.
 - [x] 12.6 Add source, resolver, citation, and HTTP MCP regressions. Focused source probe 48992410485: 14/14; final MCP reader workflow 48993149555: Stage9.8 orchestrator regressions 71 passed, focused reader regressions 94 passed, MCP stdio/HTTP integration 15 passed. Fingerprint and persisted inventory gates passed; no full suite or candidate retrace.
 - [x] 12.7 Verify representative Feedback selection/citations and explicit ambiguity when WMS is also queried through real authenticated local HTTP MCP calls in workflow 48993149555. Static evidence only; `trace_executed=false` and `runtime_verified=false`.
-- [x] 12.8 Update the coverage audit, canonical registry/manifest, index, state, log, status and handoff. Preserve exact report digest consistency and record remaining Stage10 production/client gates separately.
+- [x] 12.8 Update the coverage audit, canonical registry/manifest, index, state, log, status and handoff. Preserve exact report digest consistency and record production-attestation limits and deferred runtime work separately from accepted client integration.
 
 **Stage 12 result:** complete for bounded source-static and MCP integration scope (8/8). Feedback Sales Delivery/Undo/Cancel is an extension under the existing `cross_cutting` artifact. Graph/source identity and the batch CALL are verified; page direct calls are source-cited. Repeated shipment semantics, runtime execution, permissions, hidden dispatch, and caller transaction effects remain unverified. The eight canonical keys and candidate fingerprint remain unchanged; 785/785 inventory identity is preserved.

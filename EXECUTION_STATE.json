@@ -499,7 +499,7 @@
     "multi_source_orchestration": {
       "status": "stage9_6_e2e_citations_ci_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
-      "stage9_tasks": "9.7\u20139.15",
+      "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
       "depends_on": "Stage 8 final validation",
       "policy": "current canonical RBP only; source-backed claims; no unnecessary tracing",
@@ -1091,18 +1091,18 @@
       "focused_source_tests_passed": 10,
       "source_archive_sha256_verified": true,
       "verified_dispatch": [
-        "Page130\u2192Codeunit50000",
-        "Page130\u2192Codeunit50002",
-        "Page130\u2192Codeunit50000.FBCancel",
-        "Page142\u2192Codeunit50000",
-        "Page142\u2192Codeunit50002",
-        "Page142\u2192Codeunit50000.FBCancel"
+        "Page130→Codeunit50000",
+        "Page130→Codeunit50002",
+        "Page130→Codeunit50000.FBCancel",
+        "Page142→Codeunit50000",
+        "Page142→Codeunit50002",
+        "Page142→Codeunit50000.FBCancel"
       ],
       "report": "reports/datascrip/business_process/feedback_sales_delivery_stage12_evidence.md",
       "graph_correlation_verified": false,
       "batch_branch_verified": true,
       "runtime_verified": false,
-      "batch_typed_dispatch": "Page50168.UpdateTTF:302-311\u2192Codeunit50000",
+      "batch_typed_dispatch": "Page50168.UpdateTTF:302-311→Codeunit50000",
       "cancel_guard_risk": "Codeunit50000.FBCancel:65 references SalesShptHeader instead of local TableSSH",
       "batch_action_trigger_verified": true
     }
@@ -1242,5 +1242,22 @@
     "deployment_verification_run_id": 49006924522,
     "sparse_regression_run_id": 49006795028,
     "verification_receipt": "reports/datascrip/runtime_validation/stage14/verification-receipt.json"
+  },
+  "documentation_update": {
+    "date": "2026-12-13",
+    "task": "README user guide refresh",
+    "status": "verified",
+    "baseline_commit": "6cdf006",
+    "commit_sha": null,
+    "commit_reference": "Commit containing this documentation_update; resolve with git log -1 -- README.md",
+    "workflow_run_ids": [],
+    "validation": [
+      "All local Markdown links resolve",
+      "All 31 registered MCP tools documented",
+      "All 26 PowerShell blocks are single-line",
+      "Five CLI help smoke checks passed; search index and depgraph help additionally checked",
+      "git diff --check passed"
+    ],
+    "next_action": "No remaining README task; preserve Stage14 acceptance and runtime-deferred boundaries"
   }
 }

@@ -953,3 +953,10 @@ Stage14 CI compatibility review: include the authoritative archived Purchase che
 ### Stage14 final acceptance — 2026-12-13
 
 All6 scoped gates accepted. Fullsource49005932443 SUCCESS1,071 tests/0 skipped/6,931 subtests; sparse49006795028 SUCCESS1,074 tests/1 opt-in skip; liveidentity49006924522 SUCCESS32 tests and exact ef1c7a3 SHA plus consumed graph/source evidence. Failed transitionprobe49006701894 superseded; old recursive49006701913 auto-cancelled by corrected sparse checkout. Plan/state/status/master/handoff reconciled and exact evidence persisted. Runtime and general semantic/index-reuse limitations remain explicit; no whole-project completion claim.
+
+
+## README user guide refresh — 2026-12-13
+
+Replaced obsolete Phase-1 README with Indonesian user documentation grounded in current source and Stage14 checkpoint. Includes 31 MCP tools, CLI purpose/prerequisites, 26 single-line PowerShell examples, installation, graph/reconstruction architecture, glossary, evidence semantics, deployment, incremental limits, troubleshooting, and document navigation. Corrected stale claims that MCP/AI sessions were not implemented and removed malformed literal newline table rows.
+
+Validation: all local Markdown links resolve; AST registration comparison covers 31/31 MCP tools; 26/26 PowerShell blocks single-line; five CLI help smoke checks plus search-index/depgraph help passed; git diff --check passed. First uninstalled module probe required PYTHONPATH=src, then passed. No source/analyzer/data changes, no full inventory or full-suite rerun justified. Baseline 6cdf006; documentation commit is discoverable with git log -1 -- README.md. No workflow dispatched for this docs-only task.

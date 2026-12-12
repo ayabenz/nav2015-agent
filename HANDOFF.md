@@ -1,3 +1,9 @@
+## README documentation checkpoint — 2026-12-13
+
+User-guide refresh complete and locally validated: all 31 MCP tools, CLI setup/examples, glossary, evidence boundaries, current Stage14 summary, workflow/cache operations and troubleshooting. Local links and 26 single-line PowerShell blocks validated; CLI help checks and whitespace check passed. Documentation-only change; no pipeline dispatched. Existing Stage14 acceptance and runtime-deferred limits below remain unchanged. Commit: resolve with `git log -1 -- README.md`. No remaining action for this README request.
+
+---
+
 ## Current checkpoint — Stage14 accepted (2026-12-13)
 
 Stage14 **6/6 scoped gates complete**. Full-source CI [49005932443](https://github.com/ayabenz/nav2015-agent/actions/runs/49005932443): 1,071 passed, 0 skipped, 6,931 subtests; byte-identical audit for 4,696 objects, 20,293 procedures and 12,540 callsites. All 785 historical candidate report digests/terminal statuses verified. Source fixes, 14 explicit Query references, same-artifact Boolean review and nine differential cases accepted.

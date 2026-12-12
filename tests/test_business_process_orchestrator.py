@@ -527,6 +527,18 @@ def test_evidence_fusion_preserves_provenance_and_marks_potential_conflicts():
                    and p["report_line_start"] > 0 for p in item["provenance"])
     assert all(conflict["requires_semantic_review"]
                for conflict in fusion["conflicts"])
+    for conflict in fusion["conflicts"]:
+        assert conflict["confirmed_semantic_contradiction"] is False
+        assert conflict["classification"] == "potential_narrative_disagreement"
+        assert type(conflict["observation_provenance_truncated"]) is bool
+        assert 1 <= len(conflict["observation_provenance"]) <= 8
+        for provenance in conflict["observation_provenance"]:
+            assert provenance["observation"] in conflict["observations"]
+            assert provenance["artifact_id"].startswith("datascrip:bpr:")
+            assert provenance["report_line_start"] > 0
+            assert provenance["source_path"] == conflict["source_path"]
+            assert provenance["source_line_start"] == conflict["start"]
+            assert provenance["source_line_end"] == conflict["end"]
     assert result["runtime_verified"] is False
 
 

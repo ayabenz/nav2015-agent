@@ -960,3 +960,8 @@ All6 scoped gates accepted. Fullsource49005932443 SUCCESS1,071 tests/0 skipped/6
 Replaced obsolete Phase-1 README with Indonesian user documentation grounded in current source and Stage14 checkpoint. Includes 31 MCP tools, CLI purpose/prerequisites, 26 single-line PowerShell examples, installation, graph/reconstruction architecture, glossary, evidence semantics, deployment, incremental limits, troubleshooting, and document navigation. Corrected stale claims that MCP/AI sessions were not implemented and removed malformed literal newline table rows.
 
 Validation: all local Markdown links resolve; AST registration comparison covers 31/31 MCP tools; 26/26 PowerShell blocks single-line; five CLI help smoke checks plus search-index/depgraph help passed; git diff --check passed. First uninstalled module probe required PYTHONPATH=src, then passed. No source/analyzer/data changes, no full inventory or full-suite rerun justified. Baseline 6cdf006; documentation commit is discoverable with git log -1 -- README.md. No workflow dispatched for this docs-only task.
+
+
+## Stage 15 planning — 2026-12-13
+
+P0 planned, 0/12 accepted. User prioritized selective candidate rebuild and verified cross-fingerprint reuse as mandatory gates for automatic end-to-end knowledge base rebuild. See EXECUTION_PLAN.md Stage 15. Existing Stage14 acceptance remains unchanged; no implementation, workflow dispatch or fingerprint change performed by this planning update. Next: 15.1 audit existing fingerprint and reuse contracts.

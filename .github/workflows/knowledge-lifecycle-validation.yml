@@ -53,6 +53,37 @@ jobs:
           assert actual['current_identities'] == baseline['current_identities']
           assert actual['candidates'] == baseline['candidates']
           PY
+      - name: Exercise real-source graph bundle restoration
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json
+          from pathlib import Path
+          import shutil
+          from knowledge_lifecycle import digest, calculate_source_fingerprint, calculate_analyzer_fingerprint
+          from restore_generation_graph import restore
+          relative = Path('data/depgraph/datascrip/depgraph.db')
+          original = json.loads(relative.with_name('depgraph_manifest.json').read_text())
+          assert original['graph_sha256'] == digest(relative.read_bytes())
+          assert original['source_zip_sha256'] == digest(Path('data/input/datascrip/datascrip.zip').read_bytes())
+          # Exercise restoration using a local fixture from the verified historical graph.
+          # This is not an attestation of a newly produced Incremental Analysis bundle.
+          bundle = Path('/tmp/knowledge-graph-fixture')
+          target = bundle / relative
+          target.parent.mkdir(parents=True, exist_ok=True)
+          shutil.copyfile(relative, target)
+          source = calculate_source_fingerprint()
+          manifest = {'schema_version': 1, 'company': 'datascrip',
+                      'source_fingerprint': source, 'analyzer_fingerprint': calculate_analyzer_fingerprint(),
+                      'artifacts': {'dependency_graph': {'source_fingerprint': source, 'sha256': original['graph_sha256']}}}
+          (bundle / 'data/analysis-index-manifest.json').write_text(json.dumps(manifest))
+          root = Path('/tmp/knowledge-graph-restore')
+          archive = root / 'data/input/datascrip/datascrip.zip'
+          archive.parent.mkdir(parents=True, exist_ok=True)
+          shutil.copyfile('data/input/datascrip/datascrip.zip', archive)
+          restore(bundle, root)
+          assert digest((root / relative).read_bytes()) == original['graph_sha256']
+          Path('graph-restore-receipt.json').write_text(json.dumps({'status':'passed','scope':'historical_real_source_fixture_not_producer_attestation','graph_sha256':original['graph_sha256']}))
+          PY
       - name: Build and consume a real-source staged generation
         run: python scripts/workflows/build_knowledge_generation.py --reconcile --store /tmp/knowledge-generations --receipt generation-receipt.json
       - name: Publish validation summary
@@ -69,3 +100,4 @@ jobs:
             full-lifecycle-tests.xml
             lifecycle-audit.json
             generation-receipt.json
+            graph-restore-receipt.json

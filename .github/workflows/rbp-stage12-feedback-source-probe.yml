@@ -1,0 +1,48 @@
+name: RBP Stage 12 Feedback Source Probe
+
+on:
+  push:
+    branches: [datascrip]
+    paths:
+      - 'ci/rbp-stage12-feedback-probe.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Inspect original ZIP source for Feedback and Undo
+        run: |
+          python - <<'PY'
+          import hashlib, json, re, zipfile
+          from pathlib import Path
+          p = Path("data/input/datascrip/datascrip.zip")
+          expected = "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86"
+          digest = hashlib.sha256(p.read_bytes()).hexdigest()
+          assert digest == expected, (digest, expected)
+          ids = {("codeunit",50000),("codeunit",50002),("page",130),("page",142),("page",50168)}
+          with zipfile.ZipFile(p) as z:
+              for name in z.namelist():
+                  norm = name.replace("\\","/").lower()
+                  match = re.search(r"(?:^|/)(codeunit|page)(\d+)\.txt$", norm)
+                  if not match or (match.group(1),int(match.group(2))) not in ids:
+                      continue
+                  lines = z.read(name).decode("utf-8-sig",errors="replace").splitlines()
+                  print("STAGE12_OBJECT=" + json.dumps({"path":name,"line_count":len(lines),"header":lines[:5]},ensure_ascii=False))
+                  if int(match.group(2)) in (50000,50002):
+                      for i,line in enumerate(lines,1):
+                          if re.search(r"PROCEDURE|OnRun\(|OnAction\(|\.RUN\b|\.INSERT\b|\.MODIFY\b|\.DELETE\b|\bCOMMIT\b|\bERROR\b|FBCancel|Feedback|Undo|Sales",line,re.I):
+                              print("STAGE12_LINE=" + json.dumps({"object":name,"line":i,"text":line[:230]},ensure_ascii=False))
+                  else:
+                      for i,line in enumerate(lines,1):
+                          if re.search(r"Feedback|FBCancel|Undo|50000|50002",line,re.I):
+                              for k in range(max(1,i-3),min(len(lines),i+3)+1):
+                                  print("STAGE12_LINE=" + json.dumps({"object":name,"line":k,"text":lines[k-1][:230]},ensure_ascii=False))
+          PY

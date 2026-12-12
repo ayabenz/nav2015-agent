@@ -370,15 +370,20 @@ def orchestrate_business_process(
         "hint_only": True,
         "unmatched_canonical_objects": sorted(unmatched_canonical)[:30],
         "matching_object_count": len(matching_canonical),
+        "canonical_graph_relevant": bool(matching_canonical),
+        "unrelated_indexed_roots": sorted(root for root in indexed_root_object_set
+                                         if _correlation_identity(root) not in
+                                         {_correlation_identity(x) for x in canonical_object_set})[:12],
+        "unrelated_root_is_process_evidence": False,
     }
     graph_consumed = []
     for step in steps:
-        objects = {p["object"].casefold() for p in step["source_pointers"]}
-        objects.update(str(x).casefold() for x in step["object_references"])
+        objects = {_correlation_identity(p["object"]) for p in step["source_pointers"]}
+        objects.update(_correlation_identity(str(x)) for x in step["object_references"])
         matches = []
         for process in graph_processes:
             nodes = [n for n in process.get("steps", [])
-                     if n["node"].split(".", 1)[0].casefold() in objects]
+                     if _correlation_identity(n["node"].split(".", 1)[0]) in objects]
             if nodes:
                 matches.append({"root": process["root"], "matched_nodes": nodes,
                                 "truncated": process.get("truncated", False),

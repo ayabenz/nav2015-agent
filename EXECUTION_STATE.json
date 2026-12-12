@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Stage 11.5 obtain and individually audit seven conflict observation pairs; Stage 11.8 NAV runtime remains NOT AVAILABLE without authorized nonproduction environment.",
+  "next_action": "Stage 11.8 requires authorized NAV 2015 nonproduction runtime environment and test fixtures; mark BLOCKED_EXTERNAL, not PASS. Continue other static reconstruction work separately.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -951,6 +951,19 @@
       "previous_failure": "narrative manifest checksum mismatch",
       "manifest_repair_commit": "d9a4314ac2cebbf73f9c01167a7540d8075835b8",
       "fingerprint_changed": false
+    },
+    "stage11_5_seven_conflicts_five_gaps_verified_20261212": {
+      "status": "PASS_STATIC_AUDIT",
+      "subtasks_completed": 7,
+      "subtasks_total": 8,
+      "production_equivalent_reproduction_run": 48968889051,
+      "seven_conflicts": "7 same-artifact observation overlap false positives, 0 confirmed semantic contradictions",
+      "fix_validation_run": 48969077399,
+      "phase_gap_validation_run": 48969243622,
+      "focused_tests_passed": 177,
+      "phase_gap_classification": "4 structural non-executable, 1 Page42 graph-correlation gap with 4/4 verified source spans",
+      "audit_document": "reports/datascrip/business_process/STAGE11_CONFLICT_AUDIT.md",
+      "runtime_verified": false
     }
   }
 }

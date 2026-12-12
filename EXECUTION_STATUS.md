@@ -104,3 +104,8 @@ User-approved mandatory P0 Fingerprint Preservation & Backward-Compatible Migrat
 ### Stage 15 lean scope decision — 2026-12-13
 
 User requested essential improvements only, avoiding overengineering. Mandatory lean guardrails integrated into existing 12 steps; reuse existing manifests, planner, Hardened and GitHub Actions. Dry run, idempotent recovery, concurrency safety, differential/integrity gates and minimal receipts required. Dedicated CAS migration, separate graph service, adaptive sharding, custom dashboard, automatic GC and advanced cost optimization deferred pending measured need. Planning only; see EXECUTION_PLAN.md. Stage15 remains 0/12.
+
+
+## Stage 15 integrated CI follow-up — 2026-12-13
+
+Integrated lifecycle CI 49018651660 on 9dbc655 SUCCESS: 107 focused, 1111 full passed, 1 skipped, 6931 subtests; 785 historical digests and fingerprint preservation passed; staged generation 58b23df009b98d5988291d8138ff99b2981e041cda9f2db58507c6d106df3d78 consumed. Recursive CI 49018651674 failed only on missing Stage14 receipt in sparse checkout (135+41+934 passed). Fixed sparse checkout in both recursive and NAV Agent Tests workflows (f90fc7b, d62d0ab), without weakening tests. Replacement recursive run 49020239005 in progress at inspection. Stage15 remains 4/12; 15.2–15.4 now independently corroborated; 15.5 integration acceptance and production triggers remain gated.

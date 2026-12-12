@@ -20,6 +20,19 @@ jobs:
           fetch-depth: 1
       - name: Run focused original ZIP source regression
         run: python -m unittest discover -s tests -p 'test_stage12_feedback_source.py' -v
+      - name: Stage 12 bounded branch and batch context
+        run: |
+          python - <<'PY'
+          import json,zipfile
+          from pathlib import Path
+          paths={"codeunit/Codeunit50000.txt":[(10,50),(58,100)],"codeunit/Codeunit50002.txt":[(10,51)],"page/Page50168.txt":[(45,145),(265,353)]}
+          with zipfile.ZipFile("data/input/datascrip/datascrip.zip") as z:
+              for name, spans in paths.items():
+                  lines=z.read(name).decode("utf-8-sig",errors="replace").splitlines()
+                  for start,end in spans:
+                      for n in range(start,min(end,len(lines))+1):
+                          print("STAGE12_CONTEXT="+json.dumps({"object":name,"line":n,"text":lines[n-1][:240]},ensure_ascii=False))
+          PY
       - name: Inspect original ZIP source for Feedback and Undo
         run: |
           python - <<'PY'

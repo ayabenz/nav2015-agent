@@ -138,5 +138,29 @@ class FeedbackGraphCorrelationTests(unittest.TestCase):
             ).fetchall()
             self.assertTrue(calls, "expected typed RUN edge Page50168.UpdateTTF -> Codeunit 50000")
 
+    def test_feedback_graph_correlates_typed_persistent_write_tables(self):
+        import sqlite3
+        with sqlite3.connect(f"file:{self.graph_path.as_posix()}?mode=ro", uri=True) as db:
+            writes = {row[0] for row in db.execute(
+                "SELECT DISTINCT table_node FROM table_usage "
+                "WHERE src_object = ? COLLATE NOCASE AND usage = 'WRITE'",
+                ("Codeunit 50000",),
+            )}
+            self.assertTrue({"Table 37", "Table 110", "Table 111"} <= writes,
+                            f"missing typed Feedback write tables: {sorted(writes)}")
+
+    def test_inspected_feedback_branches_have_no_local_commit_or_error_token(self):
+        for path, span in (
+            ("codeunit/Codeunit50000.txt", (16, 47)),
+            ("codeunit/Codeunit50000.txt", (58, 95)),
+            ("codeunit/Codeunit50002.txt", (16, 48)),
+        ):
+            lines = self.source[path].splitlines()
+            text = "\\n".join(lines[span[0] - 1:span[1]])
+            text = re.sub(r"(?m)//.*$", "", text)
+            self.assertNotRegex(text, r"(?i)\\b(?:COMMIT|ERROR)\\s*(?:\\(|;)",
+                                f"unexpected local transaction/error token in {path}:{span[0]}-{span[1]}")
+
+
 if __name__ == "__main__":
     unittest.main()

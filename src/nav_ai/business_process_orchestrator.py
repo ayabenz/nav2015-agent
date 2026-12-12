@@ -199,6 +199,9 @@ def orchestrate_business_process(
                     if len(observations) == 6:
                         break
             step = {"process": entry["process"], "phase": section["heading"],
+                    "section_kind": section.get("section_kind", "unclassified"),
+                    "counts_as_process_phase": section.get("counts_as_process_phase", True),
+                    "section_classification_reason": section.get("section_classification_reason", "legacy_section"),
                     "static_observations": observations,
                     "artifact_id": artifact_id, "artifact_sha256": entry["artifact_sha256"],
                     "report_line_start": section["line_start"],
@@ -411,6 +414,9 @@ def orchestrate_business_process(
             gaps.append("graph_object_correlation_missing")
         if procedures and not procedure_matches:
             gaps.append("procedure_correlation_missing")
+        report_context_gaps = []
+        if not step["counts_as_process_phase"]:
+            report_context_gaps, gaps = gaps, []
         # Token presence is a retrieval signal, not semantic verification.
         claim_patterns = {
             "branch": re.compile(r"(?i)\b(IF|CASE|ELSE|WHEN)\b"),
@@ -422,7 +428,7 @@ def orchestrate_business_process(
         }
         from .evidence_provenance import _cal_executable_code
         claims = []
-        for observation in step["static_observations"]:
+        for observation in (step["static_observations"] if step["counts_as_process_phase"] else []):
             for kind, pattern in claim_patterns.items():
                 if not pattern.search(observation):
                     continue
@@ -444,6 +450,8 @@ def orchestrate_business_process(
             "source_spans_requested": len(step["source_pointers"]),
             "procedure_matches": procedure_matches,
             "gaps": gaps,
+            "report_context_diagnostics": report_context_gaps,
+            "counts_as_process_phase": step["counts_as_process_phase"],
             "claim_semantics_verified": False,
             "runtime_verified": False,
         }
@@ -888,9 +896,13 @@ def orchestrate_business_process(
         evidence_fusion[name] = evidence_fusion[name][:limit]
     # A compact, stable response index lets clients request narrower follow-up
     # evidence without mistaking truncated payloads for complete coverage.
+    process_phases = [s for s in steps if s["counts_as_process_phase"]]
+    context_sections = [s for s in steps if not s["counts_as_process_phase"]]
     response_index = {
         "canonical_artifact_ids": sorted({step["artifact_id"] for step in steps}),
-        "phase_count": len(steps),
+        "phase_count": len(process_phases),
+        "report_section_count": len(steps),
+        "context_section_count": len(context_sections),
         "source_citation_count": len(consumed_citations),
         "claim_citation_count": len(claim_citations),
         "fusion_entry_count": len(fused),
@@ -911,7 +923,12 @@ def orchestrate_business_process(
                     "report_line_start": s["report_line_start"],
                     "report_line_end": s["report_line_end"],
                     "gaps": s["evidence_coverage"]["gaps"][:16]}
-                   for s in steps[:max_steps]],
+                   for s in process_phases[:max_steps]],
+        "context_sections": [{"artifact_id": s["artifact_id"],
+                              "report_line_start": s["report_line_start"],
+                              "report_line_end": s["report_line_end"],
+                              "section_kind": s["section_kind"]}
+                             for s in context_sections[:max_steps]],
         "source_citations": consumed_citations[:120],
         "claim_citations": claim_citations[:120],
         "claim_coverage_by_kind": claim_coverage,
@@ -1029,8 +1046,11 @@ def orchestrate_business_process(
             "claim_citations_truncated": len(claim_citations) > 120,
             "multi_source_present": bool(steps and consumed_citations and graph_consumed),
             "multi_source_complete": False,
-            "coverage": {"phases_with_gaps": sum(bool(s["evidence_coverage"]["gaps"]) for s in steps),
-                         "phases_returned": len(steps),
+            "coverage": {"phases_with_gaps": sum(bool(s["evidence_coverage"]["gaps"]) for s in process_phases),
+                         "phases_returned": len(process_phases),
+                         "report_sections_returned": len(steps),
+                         "context_sections_returned": len(context_sections),
+                         "phase_classification_scope": "report_structure_not_execution_proof",
                          "claims_returned": sum(len(s["claims"]) for s in steps),
                          "claims_semantically_verified": 0,
                          "claim_semantics_verified": False,

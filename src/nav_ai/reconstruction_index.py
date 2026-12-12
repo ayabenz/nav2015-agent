@@ -15,6 +15,40 @@ _CACHE: OrderedDict[tuple[str, str], tuple[dict, ...]] = OrderedDict()
 _MAX_CACHED_ARTIFACTS = 8
 
 
+def classify_report_section(heading: str, body: str) -> dict:
+    """Classify report structure, never infer executable NAV semantics.
+
+    Unknown prose remains a phase candidate so missing citations are not hidden.
+    Source witnesses under an acceptance heading remain evidence-bearing.
+    """
+    title = heading.lstrip("# ").casefold()
+    content = body.partition("\n")[2].strip()
+    citation = bool(re.search(
+        r"(?i)(?:Codeunit|Page|Table|Report|XMLport|Query|CU|P)\s*\d+(?:\.txt)?:\d+",
+        content))
+    context_titles = {
+        "interpretation and non-claims", "provenance and interpretation",
+        "accepted static scope and remaining coverage limits",
+        "unresolved acceptance gates", "coverage gaps that prevent full acceptance",
+        "limits beyond bounded static acceptance",
+    }
+    if not content:
+        kind, reason = "structural", "heading_without_body"
+    elif title in context_titles:
+        kind, reason = "context", "explicit_scope_or_disclaimer_heading"
+    elif heading.startswith("# ") and not citation:
+        kind, reason = "structural", "report_title_and_metadata"
+    elif title.startswith(("historical checkpoint", "historical status", "execution history")):
+        kind, reason = "history", "explicit_historical_heading"
+    elif citation:
+        kind, reason = "source_evidence", "source_location_mentioned_not_semantics"
+    else:
+        kind, reason = "unclassified", "retain_unknown_process_prose"
+    return {"section_kind": kind, "section_classification_reason": reason,
+            "counts_as_process_phase": kind in ("source_evidence", "unclassified"),
+            "classification_scope": "report_structure_not_execution_proof"}
+
+
 def indexed_sections(artifact_id: str, results_dir: str) -> dict:
     verified = get_reconstruction_artifact(artifact_id, results_dir, 1000)
     if verified["status"] != "success":
@@ -66,6 +100,7 @@ def indexed_sections(artifact_id: str, results_dir: str) -> dict:
             r"(?m)^Candidate:\s*(candidates/[A-Za-z0-9_.-]+\.md)\s*$", body,
         )))
         sections.append({"heading": heading, "line_start": start + 1, "line_end": end,
+                         **classify_report_section(heading, body),
                          "body": body, "object_references": references,
                          "procedure_references": procedures,
                          "source_object_paths": source_paths,

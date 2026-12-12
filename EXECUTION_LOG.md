@@ -894,3 +894,10 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 ## Stage13.1–13.2 canonical consolidation — local validation
 - Reconciled superseded Sales Order/warehouse/cross-cutting claims and seven-conflict narrative against already verified witnesses; manifest blob identities updated atomically with reports.
 - Focused registry/search/retrieval/provenance/orchestrator: 142 passed, 20.79s. Subsequent exact workflow MCP selection: 15 passed, 9.17s. No new runtime claims. CI pending.
+
+## Stage 13.3 — report section classification (2026-12-12)
+
+- Prior consolidation CI 49001189816 on dba21c428727205513d22793fae3fb2600f2b058 succeeded: 72 orchestrator + 95 reader + 15 MCP tests.
+- Structural, historical and explicit disclaimer sections retain original report citations but no longer inflate process phase/gap/claim counts. Unknown prose remains counted; classification is not execution proof.
+- Focused local suite: 145 passed. Real local MCP suite: 15 passed. Remote CI pending for this batch.
+- Next: verify CI, then bounded Sales Return undo receipt, Purchase receipt INSERT, P2B ledger handoff and custom WMS source paths; then controlled incremental/full equivalence. Runtime remains unverified.

@@ -260,8 +260,8 @@ Scope: **static-source and MCP integration only**; optional NAV runtime tests de
 ## Stage 13 — Ordered audit remediation (authorized 2026-12-12)
 
 Acceptance order: each gate must pass before the next implementation batch.
-- [ ] 13.1 Consolidate superseded canonical assertions while retaining source witnesses and true gaps.
-- [ ] 13.2 Synchronize manifest, pass focused reader/citation tests then real MCP integration.
+- [x] 13.1 Consolidate superseded canonical assertions while retaining source witnesses and true gaps.
+- [x] 13.2 Synchronize manifest, pass focused reader/citation tests then real MCP integration.
 - [ ] 13.3 Classify structural/history/disclaimer sections separately from executable process coverage, preserving report citations and unknowns.
 - [ ] 13.4 Verify bounded source/graph paths for Sales Return undo receipt, Purchase posted receipt line INSERT, P2B ledger handoff and custom WMS; publish verified paths or explicit unresolved branches and test original-source anchors.
 - [ ] 13.5 Prove incremental/full equivalence for controlled source changes using existing planner/tracer; keep selective reuse disabled wherever proof is insufficient.

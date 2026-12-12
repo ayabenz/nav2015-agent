@@ -6,6 +6,20 @@ from nav_ai.business_process_orchestrator import orchestrate_business_process
 ROOT = str(Path(__file__).resolve().parents[1] / "reports/datascrip/business_process")
 
 
+def test_structural_sections_do_not_inflate_real_process_gaps():
+    result = orchestrate_business_process("posting Sales Order di Datascrip", ROOT, max_steps=12)
+    phases = [s for s in result["steps"] if s["counts_as_process_phase"]]
+    context = [s for s in result["steps"] if not s["counts_as_process_phase"]]
+    assert phases and context
+    assert result["coverage"]["phases_returned"] == len(phases)
+    assert result["coverage"]["report_sections_returned"] == len(phases) + len(context)
+    assert result["coverage"]["phases_with_gaps"] == sum(bool(s["evidence_coverage"]["gaps"]) for s in phases)
+    assert all(s["claims"] == [] and s["evidence_coverage"]["gaps"] == [] for s in context)
+    assert len(result["structured_evidence"]["context_sections"]) == len(context)
+    assert result["coverage"]["complete_process_coverage"] is False
+    assert result["runtime_verified"] is False
+
+
 def test_sales_order_orchestrates_verified_canonical_report():
     result = orchestrate_business_process("jelaskan alur posting order di datascrip", ROOT, inspect_source=False)
     assert result["status"] == "success", result
@@ -123,11 +137,15 @@ def test_phase_coverage_does_not_equate_source_presence_with_semantics():
     result = orchestrate_business_process("posting order", ROOT, inspect_source=False)
     assert result["coverage"]["complete_process_coverage"] is False
     assert result["coverage"]["claim_semantics_verified"] is False
-    assert result["coverage"]["phases_with_gaps"] == len(result["steps"])
+    assert result["coverage"]["phases_with_gaps"] == sum(s["counts_as_process_phase"] for s in result["steps"])
     for step in result["steps"]:
         coverage = step["evidence_coverage"]
-        assert "source_span_missing" in coverage["gaps"]
-        assert "graph_object_correlation_missing" in coverage["gaps"]
+        if step["counts_as_process_phase"]:
+            assert "source_span_missing" in coverage["gaps"]
+            assert "graph_object_correlation_missing" in coverage["gaps"]
+        else:
+            assert coverage["gaps"] == []
+            assert step["claims"] == []
         assert coverage["claim_semantics_verified"] is False
 
 
@@ -582,7 +600,8 @@ def test_bounded_response_index_exposes_partial_continuation_without_overclaim()
     result = orchestrate_business_process("posting order", ROOT, max_steps=2)
     index = result["response_index"]
     assert index["canonical_artifact_ids"]
-    assert index["phase_count"] == len(result["steps"])
+    assert index["phase_count"] == sum(s["counts_as_process_phase"] for s in result["steps"])
+    assert index["report_section_count"] == len(result["steps"])
     assert index["claim_citation_count"] >= len(result["claim_citations"])
     assert index["source_citation_count"] == len(
         result["evidence_consumption"]["source_objects"]["citations"])

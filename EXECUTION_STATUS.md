@@ -26,3 +26,10 @@ Latest implementation snapshot f53d5fcbd8eb470e9bd4d61c168bd736db6ed2d8: [489940
 4. Obtain independent production attestation only if required beyond accepted client-level scope. NAV/SQL runtime tests remain externally gated.
 
 Keep runtime_verified=false and complete_process_coverage=false. The full project completion percentage is intentionally unspecified.
+
+## Stage 13.3 — report section classification (2026-12-12)
+
+- Prior consolidation CI 49001189816 on dba21c428727205513d22793fae3fb2600f2b058 succeeded: 72 orchestrator + 95 reader + 15 MCP tests.
+- Structural, historical and explicit disclaimer sections retain original report citations but no longer inflate process phase/gap/claim counts. Unknown prose remains counted; classification is not execution proof.
+- Focused local suite: 145 passed. Real local MCP suite: 15 passed. Remote CI pending for this batch.
+- Next: verify CI, then bounded Sales Return undo receipt, Purchase receipt INSERT, P2B ledger handoff and custom WMS source paths; then controlled incremental/full equivalence. Runtime remains unverified.

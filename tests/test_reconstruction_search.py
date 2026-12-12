@@ -2,6 +2,32 @@ from nav_ai.reconstruction_search import search_reconstructions
 from tests.test_process_reconstruction_reader import _fixture
 
 
+def test_section_classification_keeps_witnesses_and_unknowns_visible():
+    from nav_ai.reconstruction_index import indexed_sections
+    from nav_ai.reconstruction_index import classify_report_section as classify
+    assert not classify("# Posting", "# Posting\nStatic export metadata.")["counts_as_process_phase"]
+    assert not classify("## Warehouse", "## Warehouse\n\n")["counts_as_process_phase"]
+    assert not classify("## Interpretation and non-claims", "## Interpretation and non-claims\nNo runtime posting proof.")["counts_as_process_phase"]
+    assert not classify("## Historical checkpoint", "## Historical checkpoint\nPrior posting status.")["counts_as_process_phase"]
+    evidence = classify("## Acceptance evidence", "## Acceptance evidence\ncodeunit/Codeunit80.txt:101-105 validates dates.")
+    assert evidence["section_kind"] == "source_evidence"
+    assert evidence["counts_as_process_phase"] is True
+    assert classify("## Unknown posting path", "## Unknown posting path\nPosting has missing source evidence.")["counts_as_process_phase"] is True
+
+
+def test_real_report_context_has_original_line_citations():
+    from pathlib import Path
+    from nav_ai.reconstruction_index import indexed_sections
+    root = Path("reports/datascrip/business_process")
+    result = indexed_sections("datascrip:bpr:sales_order", str(root))
+    lines = (root / "sales_order_stage1_evidence.md").read_text().splitlines()
+    contexts = [s for s in result["sections"] if not s["counts_as_process_phase"]]
+    assert contexts
+    for section in contexts:
+        assert lines[section["line_start"] - 1] == section["heading"]
+    assert any(s["counts_as_process_phase"] and "Page 42: shipping action" in s["heading"] for s in result["sections"])
+
+
 def test_current_canonical_evidence_does_not_serve_superseded_gaps():
     """Read through the production registry so stale digest or old prose fails."""
     from nav_ai.reconstruction_registry import get_reconstruction_artifact

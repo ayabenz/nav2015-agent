@@ -296,3 +296,10 @@ Do not mark the project complete until all source-only acceptance criteria, full
 - Incremental Source Analysis [47322940634](https://github.com/ayabenz/nav2015-agent/actions/runs/47322940634) is already in progress for the new analyzer fingerprint. It has completed ingestion and symbol indexing and is rebuilding semantic diff. This run was auto-triggered by the existing fingerprint contract; do not start another.
 - Autonomous Runner [47323284337](https://github.com/ayabenz/nav2015-agent/actions/runs/47323284337) is queued. Continue by inspecting that existing run and the Incremental Analysis handoff; verify whether it dispatches production Global Analysis. Do not manually dispatch a duplicate.
 - Full production Global Analysis and its artifact are still unverified. Do not mark this integration end-to-end VERIFIED until the production run completes and its manifest/artifact validates.
+
+## Stage 13.3 — report section classification (2026-12-12)
+
+- Prior consolidation CI 49001189816 on dba21c428727205513d22793fae3fb2600f2b058 succeeded: 72 orchestrator + 95 reader + 15 MCP tests.
+- Structural, historical and explicit disclaimer sections retain original report citations but no longer inflate process phase/gap/claim counts. Unknown prose remains counted; classification is not execution proof.
+- Focused local suite: 145 passed. Real local MCP suite: 15 passed. Remote CI pending for this batch.
+- Next: verify CI, then bounded Sales Return undo receipt, Purchase receipt INSERT, P2B ledger handoff and custom WMS source paths; then controlled incremental/full equivalence. Runtime remains unverified.

@@ -1170,20 +1170,22 @@
   ],
   "ordered_audit_remediation": {
     "status": "in_progress",
-    "checked": 0,
+    "checked": 2,
     "total": 5,
-    "active_step": "13.1-13.2 local validation passed; CI pending",
+    "active_step": "13.3 report section classification",
     "steps": {
-      "1": "pending",
-      "2": "pending",
-      "3": "pending",
+      "1": "completed",
+      "2": "completed",
+      "3": "local_validation_passed_ci_pending",
       "4": "pending",
       "5": "pending"
     },
     "runtime_verified": false,
     "local_validation": {
-      "focused_passed": 142,
+      "focused_passed": 145,
       "mcp_passed": 15
-    }
+    },
+    "ci_run_id": 49001189816,
+    "commit_sha": "dba21c428727205513d22793fae3fb2600f2b058"
   }
 }

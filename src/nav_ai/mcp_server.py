@@ -110,6 +110,7 @@ def create_server() -> MCPServer:
             },
             "trace_executed": result.get("trace_executed"),
             "runtime_verified": False,
+            "graph_correlation_diagnostics": result.get("graph_correlation_diagnostics", {}),
         }
         # Put the actionable contract first: clients often inspect only the
         # beginning of large orchestration responses. Preserve every field.

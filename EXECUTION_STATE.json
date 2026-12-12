@@ -381,6 +381,41 @@
         "Plan 96adcdbe: mandatory multi-source evidence orchestration, consumption proof and Claude production acceptance; implementation pending.",
         "10.3 ACCEPTED: GitHub push workflow lookup for 515361ee, d76e5546, bd11298a, 1e5a9918 returned zero runs; no observed Global Analysis/Hardened retrigger. Railway previously rebuilt documentation-only pushes (50897ff3 SUCCESS); corrected watchPatterns and read back. Exact billed cost unavailable; no claim of zero Railway cost. Git compare e106b28..datascrip shows only EXECUTION_PLAN/STATE/LOG modifications (8 commits), no source/fingerprint-input changes in this interval; independent baseline fingerprint hash remains 10.2 open."
       ]
+    },
+    {
+      "id": 11,
+      "status": "completed",
+      "checked": 7,
+      "total": 7,
+      "commit_sha": null,
+      "workflow_run_ids": [
+        48969243622
+      ],
+      "evidence": [
+        "Stage 11 static evidence scope (11.1-11.7) closed; focused CI 48969243622 SUCCESS, 177/177 tests. Stage 11.8 NAV runtime was explicitly deferred by user and remains NOT RUN.",
+        "Preserve runtime_verified=false and complete_process_coverage=false; no production/runtime claim."
+      ]
+    },
+    {
+      "id": 12,
+      "status": "completed",
+      "checked": 8,
+      "total": 8,
+      "commit_sha": "9e635b52a34626482b08800ef0fcdcbb93aafb22",
+      "workflow_run_ids": [
+        48990413102,
+        48990603670,
+        48992410485,
+        48993149555
+      ],
+      "evidence": [
+        "12.1-12.2 canonical gap audit and evidence-based Feedback Sales Delivery/Undo selection; no source/candidate fingerprint change.",
+        "12.3 original ZIP source path/branch reconstruction verified; source probe 48990603670 SUCCESS, 10/10 tests.",
+        "12.4 graph manifest bound to exact ZIP and graph SHA; Page50168.UpdateTTF CALL to Codeunit50000 and write usage Tables37/110/111 verified; 48992410485 SUCCESS, 14/14 tests. Direct Page130/142 calls remain source evidence.",
+        "12.5-12.6 canonical cross_cutting evidence updated with digest synchronization and Feedback aliases; eight registry keys retained; focused orchestrator 71, reader 94, MCP stdio/HTTP 15 passed in 48993149555.",
+        "12.7 actual HTTP MCP representative Feedback selection/citations and WMS ambiguity passed; trace_executed=false, runtime_verified=false.",
+        "12.8 coverage audit, canonical index/registry/manifest, state, status, log and handoff checkpoints updated; no full suite or candidate retrace."
+      ]
     }
   ],
   "progress": {

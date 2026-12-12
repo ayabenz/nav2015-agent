@@ -66,7 +66,7 @@ Acceptance: stale artifact rejected; retrieval-only edits preserve existing cand
 ## Stage 7 — MCP API and Tool Routing
 - [x] 7.1 Audit existing tool names before introducing search_knowledge/get_business_process/get_analysis_artifact/get_analysis_coverage/analyze_business_process. Reuse existing search, canonical retrieval, artifact and analysis tools; add only missing coverage tool (MCP_API_AUDIT.md).
 - [x] 7.2 Expose minimal backward-compatible APIs with bounded output, pagination, clear descriptions and schema validation. Existing paginated get_reconstruction_artifact retained; new get_analysis_coverage returns bounded source-static citation counts and rejects invalid process/limit. MCP stdio and authenticated HTTP focused tests passed 48697049252 and NAV 48697049253.
-- [ ] 7.3 Ensure stdio and HTTP parity and authenticated production deployment packaging.
+- [x] 7.3 Ensure stdio and HTTP parity and authenticated production deployment packaging.
 - [x] 7.4 Make business-process discovery usable without user-provided filenames or object IDs. Exact Indonesian posting-order question resolved to canonical datascrip:bpr:sales_order with no tracing via MCP stdio and authenticated local HTTP (MCP 48697229242, NAV 48697229351). Production Claude client consumption remains separate Stage 10.5 gate.
 Acceptance: tool contracts and transport parity tests; no duplicate or breaking API.
 

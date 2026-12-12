@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Recover exact seven evidence_fusion.conflicts via repository-backed reproducible local run or saved MCP response; inspect individual observation pairs; run focused regressions.",
+  "next_action": "Wait for GitHub workflow 48968014029, inspect test outcome and logs; if failure repair and rerun. Seven conflict observations still not recovered.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -924,6 +924,16 @@
       "seven_records": "not available in current repository audit",
       "audit_document": "reports/datascrip/business_process/STAGE11_CONFLICT_AUDIT.md",
       "commit": "6c785efd9ca8987d1b15659bf2e819330fb7b21e",
+      "subtasks_completed": 5,
+      "subtasks_total": 8
+    },
+    "stage11_6_conflict_provenance_ci_20261212": {
+      "status": "CI_IN_PROGRESS",
+      "code_commit": "225de24c2e8eac2d3eb80bc9e79095352f1970fc",
+      "test_commit": "9db176e7c6046e135246436bdb0c6f5cbc937d8b",
+      "batch_commit": "b070be072d2539b3da16d1759fadc08fa1149e6a",
+      "workflow_run_id": 48968014029,
+      "tests_verified": false,
       "subtasks_completed": 5,
       "subtasks_total": 8
     }

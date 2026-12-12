@@ -111,7 +111,12 @@ def test_candidate_inventory_requires_exact_global_analysis_fingerprint():
     assert "const artifactName = \"nav-datascrip-global-\" + expectedFingerprint" in workflow
     aggregate = workflow.split("  aggregate:", 1)[1].split("  finalize:", 1)[0]
     assert "ref: ${{ inputs.expected_commit_sha || github.sha }}" in aggregate
-    assert 'rebase "origin/$target_branch"' in aggregate
+    assert 'remote="$(git rev-parse "origin/$target_branch")"' in aggregate
+    assert 'git merge-base --is-ancestor "$snapshot" "$remote"' in aggregate
+    assert 'git diff --quiet "$snapshot" "$remote"' in aggregate
+    assert 'if ! git merge-base --is-ancestor "$remote" HEAD; then' in aggregate
+    assert 'git rebase "$remote"' in aggregate
+    assert 'git push --force' not in aggregate
 
 
 def test_global_and_candidate_workflows_share_exclusive_concurrency():

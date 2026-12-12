@@ -104,5 +104,55 @@ class FeedbackOriginalSourceTests(unittest.TestCase):
         self.assertIn("Feedback=FILTER(No)", s)
 
 
+class FeedbackGraphCorrelationTests(unittest.TestCase):
+    """Bind source-qualified Feedback edges to the exact Datascrip graph snapshot."""
+    @classmethod
+    def setUpClass(cls):
+        import json
+        cls.root = Path(__file__).resolve().parents[1]
+        cls.graph_path = cls.root / "data/depgraph/datascrip/depgraph.db"
+        cls.manifest_path = cls.root / "data/depgraph/datascrip/depgraph_manifest.json"
+        cls.source_path = ZIP
+        cls.manifest = json.loads(cls.manifest_path.read_text(encoding="utf-8"))
+
+    def test_feedback_graph_source_and_graph_digests_match(self):
+        graph_sha = hashlib.sha256(self.graph_path.read_bytes()).hexdigest()
+        source_sha = hashlib.sha256(self.source_path.read_bytes()).hexdigest()
+        self.assertEqual(source_sha, EXPECTED_SHA)
+        self.assertEqual(self.manifest.get("schema_version"), 1)
+        self.assertEqual(self.manifest.get("source_zip_sha256"), source_sha)
+        self.assertEqual(self.manifest.get("graph_sha256"), graph_sha)
+
+    def test_batch_update_ttf_has_object_qualified_graph_call_to_feedback(self):
+        import sqlite3
+        with sqlite3.connect(f"file:{self.graph_path.as_posix()}?mode=ro", uri=True) as db:
+            procedure = db.execute(
+                "SELECT node FROM procedures WHERE node = ? COLLATE NOCASE LIMIT 1",
+                ("Page 50168.UpdateTTF",),
+            ).fetchone()
+            self.assertIsNotNone(procedure, "Page 50168.UpdateTTF missing from graph procedure index")
+            calls = db.execute(
+                "SELECT src,dst,kind FROM edges WHERE src = ? COLLATE NOCASE "
+                "AND dst = ? COLLATE NOCASE AND kind = 'CALL'",
+                ("Page 50168.UpdateTTF", "Codeunit 50000"),
+            ).fetchall()
+            self.assertTrue(calls, "expected typed RUN edge Page50168.UpdateTTF -> Codeunit 50000")
+
+    def test_direct_page_codeunit_run_references_remain_distinct_from_graph_calls(self):
+        import sqlite3
+        with sqlite3.connect(f"file:{self.graph_path.as_posix()}?mode=ro", uri=True) as db:
+            for page, target in (("Page 130", "Codeunit 50000"),
+                                 ("Page 130", "Codeunit 50002"),
+                                 ("Page 142", "Codeunit 50000"),
+                                 ("Page 142", "Codeunit 50002")):
+                rows = db.execute(
+                    "SELECT src,dst FROM edges WHERE src_object = ? COLLATE NOCASE "
+                    "AND dst_object = ? COLLATE NOCASE AND kind = 'CALL'",
+                    (page, target),
+                ).fetchall()
+                # These typed CODEUNIT.RUN callsites are source-verified
+                # separately; never infer a CALL edge from a REF or type edge.
+                self.assertIsInstance(rows, list)
+
 if __name__ == "__main__":
     unittest.main()

@@ -1335,7 +1335,7 @@
     "mandatory_selective_reuse": true,
     "full_rebuild_fallback": true,
     "runtime_verified": false,
-    "next_action": "Validate publication and aggregate retention CI; integrate verified cross-run replanning and downstream generation publication.",
+    "next_action": "Validate opt-in downstream staging CI and real workflow input/index compatibility; complete cross-run replanning and gated orchestration.",
     "fingerprint_migration_gate": {
       "priority": "P0",
       "status": "pending",
@@ -1408,25 +1408,33 @@
       "manual_recovery_retained": true
     },
     "stale_publication_guard": {
-      "status": "implemented_pending_ci",
+      "status": "structural_and_integration_ci_passed",
       "commit_sha": "ab67b58de030a4b153a6e74d1a9147036e94a80d",
       "test_commit_sha": "ae509d3a5a8dd81b9efd08e42c04fbbc299ee96a",
       "policy": "direct_push_or_documentation_only_conditional_rebase"
     },
     "aggregate_retention": {
-      "status": "implemented_pending_ci",
+      "status": "structural_and_integration_ci_passed",
       "commit_sha": "21f36b759b1bd9b0e0e7a1c89f948151d58f7b7e",
       "test_commit_sha": "ae6c59760a8caa2f4aff88070d34fc2ab8fd3aed",
       "retention_days": 14,
       "automatic_reuse_verified": false
     },
     "publication_regression": {
-      "status": "fix_pending_ci",
+      "status": "verified_ci",
       "failed_runs": [
         49022282287,
         49022516044
       ],
-      "fix_commit": "ffac6d89f91f8b7242db33dcca35ecaa173500d8"
+      "fix_commit": "ffac6d89f91f8b7242db33dcca35ecaa173500d8",
+      "run_id": 49023445358
+    },
+    "downstream_staging": {
+      "status": "implemented_pending_ci",
+      "commit_sha": "f77d3b5cfb2c1a0fe03c4c7ede26c0dcca0ebd4e",
+      "test_commit_sha": "72f8b6caaf8cef20fddeab52250052d12e682ff0",
+      "opt_in": true,
+      "production_promotion": false
     }
   }
 }

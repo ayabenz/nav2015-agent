@@ -1229,3 +1229,16 @@ def test_step_budget_is_reader_continuation_not_recursive_trace():
     assert continuation["recursive_trace_for_budget_only"] is False
     assert result["trace_executed"] is False
     assert result["answer_gate"]["complete_process_coverage"] is False
+
+
+def test_real_datascrip_source_budget_continuation_does_not_force_trace():
+    result = orchestrate_business_process(
+        "jelaskan alur posting order di datascrip", ROOT,
+        inspect_source=True, max_steps=1)
+    continuation = result["targeted_trace"]["coverage_continuation"]
+    assert continuation["required"] is True
+    assert "step_budget_reached" in continuation["reasons"]
+    assert continuation["recursive_trace_for_budget_only"] is False
+    assert result["answer_gate"]["response_partial"] is True
+    assert result["answer_gate"]["complete_process_coverage"] is False
+    assert result["targeted_trace"]["policy"]["attempt_count"] <= 1

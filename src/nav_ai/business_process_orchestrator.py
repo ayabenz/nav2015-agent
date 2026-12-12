@@ -307,6 +307,26 @@ def orchestrate_business_process(
             graph_processes = []
         if not graph_identity["graph_source_verified"]:
             unresolved.append({"reason": "graph_provenance_" + graph_identity["status"]})
+    # Report why retrieved graph evidence cannot satisfy a canonical step.
+    # Diagnostics are hints only; they never count as graph consumption.
+    graph_correlation_diagnostics = {
+        "indexed_process_count": len(graph_processes),
+        "indexed_roots": [p.get("root") for p in graph_processes][:12],
+        "canonical_objects": sorted({
+            str(obj) for step in steps
+            for obj in ([p.get("object") for p in step["source_pointers"]]
+                        + list(step["object_references"]))
+            if obj
+        })[:30],
+        "indexed_node_objects": sorted({
+            str(n.get("node", "")).split(".", 1)[0]
+            for process in graph_processes for n in process.get("steps", [])
+            if n.get("node")
+        })[:30],
+        "provenance_status": graph_identity["status"],
+        "correlation_method": "exact_casefolded_object_identity",
+        "hint_only": True,
+    }
     graph_consumed = []
     for step in steps:
         objects = {p["object"].casefold() for p in step["source_pointers"]}
@@ -877,6 +897,7 @@ def orchestrate_business_process(
             "direct_source_provenance": direct_source_provenance,
             "source_discovery": source_discovery, "graph_analysis": graph_analysis,
             "graph_fallback": graph_fallback,
+            "graph_correlation_diagnostics": graph_correlation_diagnostics,
             "evidence_consumption": {
                 "canonical_catalog": {"status": discovery["status"],
                                       "artifact_ids": sorted({s["artifact_id"] for s in steps})},

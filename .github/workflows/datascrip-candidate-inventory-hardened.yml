@@ -942,22 +942,31 @@ jobs:
               git fetch --no-tags --unshallow origin "$GITHUB_SHA"
             fi
             git fetch --no-tags origin "+refs/heads/$target_branch:refs/remotes/origin/$target_branch"
-            # A successful rebase alone cannot prove analysis-input compatibility.
-            # Until the lifecycle planner proves cross-snapshot publication safety,
-            # allow only documentation checkpoint changes since the pinned snapshot.
+            # Compare the immutable input tree, not the generated output commit.
             snapshot="${{ inputs.expected_commit_sha || github.sha }}"
-            if ! git merge-base --is-ancestor "$snapshot" "origin/$target_branch"; then
+            remote="$(git rev-parse "origin/$target_branch")"
+            if ! git merge-base --is-ancestor "$snapshot" "$remote"; then
               echo "::error::Pinned snapshot is not an ancestor of the target branch."
               exit 1
             fi
-            if ! git diff --quiet "$snapshot" "origin/$target_branch" -- . ':(exclude)EXECUTION_PLAN.md' ':(exclude)EXECUTION_STATE.json' ':(exclude)EXECUTION_STATUS.md' ':(exclude)EXECUTION_LOG.md' ':(exclude)MASTER_PLAN.md' ':(exclude)README.md'; then
-              echo "::error::Target inputs changed since the pinned snapshot; refusing stale inventory publication."
-              exit 1
+            if [ "$snapshot" = "$remote" ]; then
+              echo "Publication decision: direct push (unchanged input snapshot)."
+            else
+              # Exact equality of all non-documentation blobs proves preservation
+              # of the existing fingerprint inputs AND candidate artifact inputs.
+              # Equal global fingerprints alone would not prove artifact compatibility.
+              if ! git diff --quiet "$snapshot" "$remote" -- . ':(exclude)EXECUTION_PLAN.md' ':(exclude)EXECUTION_STATE.json' ':(exclude)EXECUTION_STATUS.md' ':(exclude)EXECUTION_LOG.md' ':(exclude)MASTER_PLAN.md' ':(exclude)README.md'; then
+                echo "::error::Target inputs changed since the pinned snapshot; refusing stale inventory publication. Replan against the latest snapshot."
+                exit 1
+              fi
+              echo "Publication decision: controlled rebase (documentation-only input difference)."
             fi
-            if ! git rebase "origin/$target_branch"; then
-              git rebase --abort || true
-              echo "::error::Inventory commit conflicts with origin/$target_branch; refusing to overwrite remote changes."
-              exit 1
+            if ! git merge-base --is-ancestor "$remote" HEAD; then
+              if ! git rebase "$remote"; then
+                git rebase --abort || true
+                echo "::error::Inventory commit conflicts with origin/$target_branch; refusing to overwrite remote changes."
+                exit 1
+              fi
             fi
             if git push origin "HEAD:refs/heads/$target_branch"; then
               pushed=true

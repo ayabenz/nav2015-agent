@@ -103,6 +103,18 @@ jobs:
           for query, steps, inspect in (("posting Sales Order di Datascrip", 12, True), ("posting order", 20, False)):
               result = orchestrate_business_process(query, company="datascrip", inspect_source=inspect, max_steps=steps, max_source_reads=8 if inspect else 0)
               conflicts = result.get("evidence_fusion", {}).get("conflicts", [])
+              if inspect:
+                  print("STAGE11_PHASE_GAPS=" + json.dumps([
+                      {"artifact_id": step.get("artifact_id"),
+                       "report_line_start": step.get("report_line_start"),
+                       "report_line_end": step.get("report_line_end"),
+                       "gaps": step.get("evidence_coverage", {}).get("gaps", []),
+                       "source_spans_verified": step.get("evidence_coverage", {}).get("source_spans_verified"),
+                       "source_spans_requested": step.get("evidence_coverage", {}).get("source_spans_requested"),
+                       "procedure_matches": step.get("evidence_coverage", {}).get("procedure_matches")}
+                      for step in result.get("steps", [])
+                      if step.get("evidence_coverage", {}).get("gaps")
+                  ], ensure_ascii=False, sort_keys=True))
               print("STAGE11_FUSION_AUDIT=" + json.dumps({
                   "query": query, "max_steps": steps, "inspect_source": inspect, "status": result.get("status"),
                   "conflict_count": len(conflicts),

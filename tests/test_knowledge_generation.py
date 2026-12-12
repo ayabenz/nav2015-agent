@@ -1,0 +1,68 @@
+import json
+import sys
+from pathlib import Path
+import pytest
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts/workflows'))
+from knowledge_generation import GenerationStore, BuildCheckpoint
+from knowledge_lifecycle import digest
+
+
+def stage(tmp_path, store, content='one'):
+    source=tmp_path/'input';source.mkdir(exist_ok=True)
+    (source/'report.md').write_text(content)
+    (source/'source.txt').write_text('source '+content)
+    files={p.name:digest(p.read_bytes()) for p in source.iterdir()}
+    dependencies={'report.md':{'source.txt':files['source.txt']},'source.txt':{}}
+    generation=store.stage(source,snapshot=content,files=files,dependencies=dependencies)
+    return generation,dict(generation=generation,snapshot=content,status='passed',authenticated_mcp=True,integrity=True)
+
+
+def test_atomic_promotion_pin_rollback_and_stale_writer(tmp_path):
+    store=GenerationStore(tmp_path/'store')
+    first,receipt=stage(tmp_path,store)
+    initial=store.state(); active=store.promote(first,expected_state=initial,verification=receipt)
+    pinned,manifest=store.pin()
+    second,receipt2=stage(tmp_path,store,'two')
+    next_state=store.promote(second,expected_state=active,verification=receipt2)
+    assert (pinned/'report.md').read_text()=='one'
+    assert (store.pin()[0]/'report.md').read_text()=='two'
+    with pytest.raises(ValueError,match='stale'):store.promote(first,expected_state=active,verification=receipt)
+    rollback=store.rollback(expected_state=next_state)
+    assert rollback['active']==first
+    with pytest.raises(ValueError,match='stale'):store.promote(second,expected_state=active,verification=receipt2)
+
+
+def test_dedup_and_tamper_rejection_preserve_active(tmp_path):
+    store=GenerationStore(tmp_path/'store')
+    first,receipt=stage(tmp_path,store)
+    assert stage(tmp_path,store)[0]==first
+    state=store.promote(first,expected_state=store.state(),verification=receipt)
+    second,receipt2=stage(tmp_path,store,'two')
+    (store.root/'generations'/second/'report.md').write_text('corrupt')
+    with pytest.raises(ValueError,match='checksum'):store.promote(second,expected_state=state,verification=receipt2)
+    assert store.state()==state
+    assert store.pin()[1]['snapshot']=='one'
+
+
+def test_mixed_dependencies_and_unverified_deployment_rejected(tmp_path):
+    store=GenerationStore(tmp_path/'store')
+    first,receipt=stage(tmp_path,store)
+    receipt['authenticated_mcp']=False
+    with pytest.raises(ValueError,match='verification'):store.promote(first,expected_state=store.state(),verification=receipt)
+    source=tmp_path/'input';files={'report.md':digest((source/'report.md').read_bytes())}
+    with pytest.raises(ValueError,match='mixed'):store.stage(source,snapshot='bad',files=files,dependencies={'report.md':{'missing.txt':'x'}})
+    assert store.state()['active'] is None
+
+
+def test_checkpoint_resume_integrity_and_retry_bounds(tmp_path):
+    (tmp_path/'output').write_text('done'); files={'output':digest(b'done')}
+    path=tmp_path/'checkpoint.json'; cp=BuildCheckpoint(path,'snapshot')
+    cp.complete('global',files,tmp_path)
+    assert BuildCheckpoint(path,'snapshot').reusable('global',tmp_path)
+    (tmp_path/'output').write_text('corrupt')
+    assert not cp.reusable('global',tmp_path)
+    with pytest.raises(ValueError,match='snapshot'):BuildCheckpoint(path,'other')
+    assert cp.failure('global','network',transient=True)
+    assert cp.failure('global','network',transient=True)
+    assert not cp.failure('global','network',transient=True)
+    assert not cp.failure('global','semantic')

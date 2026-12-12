@@ -975,3 +975,7 @@ User-approved mandatory P0 Fingerprint Preservation & Backward-Compatible Migrat
 ### Stage 15 lean scope decision — 2026-12-13
 
 User requested essential improvements only, avoiding overengineering. Mandatory lean guardrails integrated into existing 12 steps; reuse existing manifests, planner, Hardened and GitHub Actions. Dry run, idempotent recovery, concurrency safety, differential/integrity gates and minimal receipts required. Dedicated CAS migration, separate graph service, adaptive sharding, custom dashboard, automatic GC and advanced cost optimization deferred pending measured need. Planning only; see EXECUTION_PLAN.md. Stage15 remains 0/12.
+
+## Stage 15 migration started — 2026-12-13
+
+User authorized implementation. Recorded baseline at 1ed7036; current Global identity fd1c45c6 differs from historical reports, so no historical compatibility is assumed. All 785 report digests/terminal statuses verified. Added read-only candidate decision plan and immutable-generation/checkpoint primitives. 42 focused tests passed locally. Production integration and end-to-end acceptance remain pending; automatic production dispatch remains disabled. Git CLI push lacks credentials; publish via connected GitHub API.

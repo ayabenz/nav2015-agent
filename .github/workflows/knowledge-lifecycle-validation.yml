@@ -1,0 +1,52 @@
+name: Knowledge Lifecycle Validation
+on:
+  push:
+    branches: [datascrip]
+    paths:
+      - 'scripts/workflows/knowledge_lifecycle.py'
+      - 'scripts/workflows/knowledge_generation.py'
+      - 'tests/test_knowledge_*.py'
+      - '.github/workflows/knowledge-lifecycle-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: knowledge-lifecycle-validation-datascrip
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev,mcp]' PyYAML
+      - name: Verify lifecycle and differential contracts
+        run: python -m pytest -q tests/test_knowledge_lifecycle.py tests/test_knowledge_generation.py tests/test_incremental_full_equivalence.py tests/test_incremental_impact_plan.py --junitxml=lifecycle-tests.xml
+      - name: Audit historical candidate integrity and preserve analyzer identities
+        run: |
+          python scripts/workflows/knowledge_lifecycle.py audit --output lifecycle-audit.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          baseline = json.loads(Path('reports/datascrip/runtime_validation/stage15/baseline.json').read_text())
+          actual = json.loads(Path('lifecycle-audit.json').read_text())
+          assert actual['current_identities'] == baseline['current_identities']
+          assert actual['candidates'] == baseline['candidates']
+          PY
+      - name: Publish validation summary
+        if: always()
+        run: |
+          echo '## Stage 15 migration validation' >> "$GITHUB_STEP_SUMMARY"
+          echo 'See checksummed baseline and lifecycle test receipts. Production rebuild remains gated; validation does not promote a generation.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: knowledge-lifecycle-validation-${{ github.run_id }}
+          path: |
+            lifecycle-tests.xml
+            lifecycle-audit.json

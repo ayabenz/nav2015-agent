@@ -85,6 +85,13 @@ class FeedbackOriginalSourceTests(unittest.TestCase):
         for witness in ('PROCEDURE UpdateTTF', 'cuFeedbackSalesDelivery@1004 : Codeunit 50000;', 'lRec_SalesShipH.COPYFILTERS(Rec);', 'cuFeedbackSalesDelivery.RUN(lRec_SalesShipH);'):
             self.assertIn(witness, s)
 
+    def test_batch_action_calls_update_ttf_without_active_confirm(self):
+        s = self.source['page/Page50168.txt']
+        action = s.split('OnAction=VAR', 1)[1].split('END;', 1)[0]
+        self.assertIn('UpdateTTF;', action)
+        self.assertIn('//  IF CONFIRM(Text50000', action)
+        self.assertNotIn('IF CONFIRM(Text50000,FALSE,lVar_Changes,Rec.COUNT) THEN\n', action)
+
     def test_cancel_guard_uses_distinct_global_header(self):
         s = self.source['codeunit/Codeunit50000.txt']
         cancel = s.split('PROCEDURE FBCancel@1', 1)[1].split('    END;', 1)[0]

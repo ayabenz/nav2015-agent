@@ -106,7 +106,7 @@ Acceptance: cited, bounded, coverage-aware answer; correct fallbacks; no regress
   - [ ] 10.7.1 Reproduce Claude sales_order: graph retrieved_not_consumed, answer_gate.ready=false, manifest ignored; diagnose graph correlation without inventing proof.
   - [ ] 10.7.2 Provide compact first-class answer contract and evidence-consumption summary in MCP orchestration response; incomplete gate must be explicitly marked partial, with mandatory_unmet and next_actions.
   - [ ] 10.7.3 Fix actionable graph correlation while retaining fail-closed source identity and conditional targeted tracing.
-  - [ ] 10.7.4 Focused unit/integration tests and authenticated stdio/HTTP parity; run batch CI once, preserve fingerprint and 785 candidates.
+  - [x] 10.7.4 Focused unit/integration tests and authenticated stdio/HTTP parity; MCP Reconstruction Reader Tests run 48930261595 SUCCESS (64 orchestrator + 92 reader + 14 MCP integration = 170 passed), commit 32247d7. No candidate tracing dispatched; independent fingerprint/count verification remains 10.2.
   - [ ] 10.7.5 Redeploy and verify Claude production reads manifest and honors gate; capture client tool/answer evidence.
 Acceptance: all checks green and verified with commit SHA/workflow IDs; otherwise explicit blocker and resumable checkpoint.
 

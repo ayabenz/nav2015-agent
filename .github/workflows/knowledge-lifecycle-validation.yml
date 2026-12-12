@@ -14,6 +14,8 @@ on:
       - 'src/nav_ai/reconstruction_registry.py'
       - 'scripts/workflows/plan_candidate_matrix.py'
       - 'tests/test_knowledge_*.py'
+      - 'tests/test_inventory_fingerprint_contract.py'
+      - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
       - '.github/workflows/knowledge-lifecycle-validation.yml'
   workflow_dispatch:
 permissions:

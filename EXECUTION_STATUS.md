@@ -114,3 +114,8 @@ Integrated lifecycle CI 49018651660 on 9dbc655 SUCCESS: 107 focused, 1111 full p
 ## Stage 15 dispatch safety follow-up — 2026-12-13
 
 Replacement recursive CI 49020239005 SUCCESS (135+41+935 = 1111 passed, 1 skipped, 6931 subtests). Audit found legacy NAV Agent Tests automatic push dispatch could bypass the disabled Stage15 policy. Added explicit fail-closed production push hold (8f6fba9), regression assertion (2fc1e9c), and sparse policy checkout (fdd2609). Explicit manual recovery path retained. New CI pending; this is a temporary safety hold, not completed trigger integration. Stage15 remains 4/12; Hardened downstream publication and automatic orchestration acceptance open.
+
+
+## Stage 15 stale publication guard — 2026-12-13
+
+Stage15 Hardened publication audit: rebase success did not prove pinned input compatibility. Added conservative ancestry and tree-diff guard before every publication rebase/push (2e0985d); only explicit planning/checkpoint documentation paths may differ. Other changes block publication pending a fresh compatible run. Added structural regression assertion (e5efa96); CI pending. Existing manual recovery retained; no production run dispatched. Stage15 remains 4/12. Downstream staging publication and full orchestration acceptance still open.

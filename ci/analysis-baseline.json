@@ -1,0 +1,6 @@
+{
+  "reason": "Stage14 repairs actual callsite line offsets, preserves comment line counts and parses explicit NAV Query columns",
+  "previous_global_analysis_fingerprint": "83263ce40fd3751135226f76a8d75195a91ac043d6fa9380083c272b6ae61510",
+  "global_analysis_fingerprint": "fd1c45c61bdd74e9a124a830e60fbd15b4822e96c24c1fa0a24bad01ad87955c",
+  "analyzer_fingerprint": "dcb6c1512206091a5c7f9a9fd5e4f6bdb8c5ce27c420b7222843fbbbaaf889c5"
+}

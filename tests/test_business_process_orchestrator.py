@@ -530,6 +530,8 @@ def test_evidence_fusion_preserves_provenance_and_marks_potential_conflicts():
     result = orchestrate_business_process("posting order", ROOT, max_steps=20)
     assert result["status"] == "success", result
     fusion = result["evidence_fusion"]
+    assert fusion["semantic_review_scope"] == "single_line_opposing_boolean_quotes_only"
+    assert isinstance(fusion["literal_disagreements"], list)
     assert len(fusion["deduplicated"]) <= 120
     assert len(fusion["conflicts"]) <= 40
     assert len(fusion["unresolved"]) <= 40

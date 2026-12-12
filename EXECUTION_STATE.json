@@ -751,7 +751,7 @@
       "complete_process_coverage": false
     }
   },
-  "next_action": "Ordered Stage13 follow-up complete. Broader project: inventory unresolved/dynamic coverage gaps before expanding reuse; NAV runtime requires matching authorized environment.",
+  "next_action": "Complete full-source audit, reproduce in CI, inspect authenticated remote probe, reconcile remaining external work",
   "blockers": [
     "NAV nonproduction runtime and SQL demo validation require an authorized matching environment and fixtures; 11.8 remains deferred, not passed."
   ],
@@ -1202,5 +1202,20 @@
       "benchmark": "passed",
       "fingerprint_preservation": "passed"
     }
+  },
+  "autonomous_remaining_work": {
+    "status": "in_progress",
+    "checked": 4,
+    "total": 6,
+    "active_step": "14.5 independent CI and deployed read-only probe pending",
+    "baseline_commit": "88377563f8ba35a8ca0f78a11ef02291e65bb19a",
+    "runtime_verified": false,
+    "local_tests": {
+      "passed": 1069,
+      "skipped": 2,
+      "subtests_passed": 6931,
+      "previously_skipped_focused_passed": 2
+    },
+    "audit": "reports/datascrip/runtime_validation/stage14/coverage-audit.json"
   }
 }

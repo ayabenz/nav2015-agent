@@ -66,7 +66,10 @@ jobs:
           current="$(python scripts/verify_inventory_fingerprint.py --kind global)"
           echo "Retrieval baseline Global Analysis fingerprint: $baseline"
           echo "Current Global Analysis fingerprint: $current"
-          test "$baseline" = "$current"
+          # Stage14 intentionally repaired analyzer citations and Query metadata.
+          # Subsequent retrieval-only changes must preserve that accepted baseline.
+          expected="$(python -c "import json; print(json.load(open('ci/analysis-baseline.json'))['global_analysis_fingerprint'])")"
+          test "$expected" = "$current"
       - name: Verify persisted candidate inventory identity and completeness (no retracing)
         if: steps.scope.outputs.enabled == 'true'
         shell: bash

@@ -890,6 +890,11 @@ def orchestrate_business_process(
                 "observation_provenance_truncated": len(unique) > 8,
                 "requires_semantic_review": True,
             })
+    from .literal_disagreements import literal_disagreements
+    literal_reviews = literal_disagreements([item for items in fused.values() for item in items])
+    evidence_fusion["literal_disagreements"] = literal_reviews[:40]
+    evidence_fusion["literal_disagreements_truncated"] = len(literal_reviews) > 40
+    evidence_fusion["semantic_review_scope"] = "single_line_opposing_boolean_quotes_only"
     for name in ("deduplicated", "conflicts", "unresolved"):
         limit = 120 if name == "deduplicated" else 40
         evidence_fusion[name + "_truncated"] = len(evidence_fusion[name]) > limit

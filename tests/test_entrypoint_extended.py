@@ -473,3 +473,76 @@ def test_dynamic_run_balances_nested_calls_and_quoted_parentheses(tmp_path):
     assert nested["argument_count"] == 1
     assert nested["caller_object"] == "Codeunit 50080"
     assert nested["line"] is not None
+
+
+def test_run_and_typed_call_citations_point_to_actual_source_lines(tmp_path):
+    source = tmp_path / 'line-citations.txt'
+    content = '''OBJECT Codeunit 50002 Subscriber
+  CODE
+    VAR
+      Worker : Codeunit 50001;
+    PROCEDURE Execute();
+    BEGIN
+      // ignored call: Worker.DoWork;
+      MESSAGE('a');
+      Worker.DoWork;
+      CODEUNIT.RUN(50001);
+    END;
+'''
+    source.write_text(content)
+    result = discover_extended_entrypoints([str(source)], _graph())
+    typed = next(x for x in result['typed_variable_calls'] if x['method'] == 'DoWork')
+    dynamic = next(x for x in result['dynamic_run_targets'] if x['expression'] == '50001')
+    assert typed['line'] == 9
+    assert dynamic['line'] == 10
+    assert 'Worker.DoWork;' in content.splitlines()[typed['line'] - 1]
+    assert 'CODEUNIT.RUN' in content.splitlines()[dynamic['line'] - 1]
+
+
+def test_original_query_explicit_columns_are_catalogued_but_implicit_names_are_not():
+    import zipfile
+    from pathlib import Path
+    from nav_ai.analysis.entrypoint_extended import build_entrypoint_source_catalog
+    root = Path(__file__).resolve().parents[1]
+    with zipfile.ZipFile(root / 'data/input/datascrip/datascrip.zip') as archive:
+        items = [(name, name, archive.read(name).decode('utf-8-sig'))
+                 for name in ('query/Query7150.txt', 'query/Query1311.txt')]
+    _, queries = build_entrypoint_source_catalog(items)
+    assert {'costamountactual', 'costamountexpected', 'invoicedquantity'} <= queries[7150]
+    assert 'analysisarea' not in queries[7150]  # Filter, not Column
+    assert 'sum_sales_lcy' not in queries[1311]  # Empty name needs platform naming rules
+
+
+def test_multiline_comments_do_not_shift_typed_or_run_citations(tmp_path):
+    source = tmp_path / 'comments.txt'
+    content = '''OBJECT Codeunit 50002 Subscriber
+  CODE
+    VAR
+      Worker : Codeunit 50001;
+    PROCEDURE Execute();
+    BEGIN
+      { ignored multi-line
+        Worker.DoWork;
+        CODEUNIT.RUN(50004);
+      }
+      Worker.DoWork;
+      CODEUNIT.RUN(50001);
+    END;
+'''
+    source.write_text(content)
+    result = discover_extended_entrypoints([str(source)], _graph())
+    assert [x['line'] for x in result['typed_variable_calls']] == [11]
+    assert [x['line'] for x in result['dynamic_run_targets']] == [12]
+
+
+def test_original_apostrophe_in_comment_does_not_hide_or_shift_calls():
+    import zipfile
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    member = 'codeunit/Codeunit1317.txt'
+    with zipfile.ZipFile(root / 'data/input/datascrip/datascrip.zip') as archive:
+        text = archive.read(member).decode('utf-8-sig')
+    result = discover_extended_entrypoints([], _graph(), source_items=[(member, member, text)])
+    call = next(r for r in result['dynamic_run_targets'] if r['expression']=='PAGE::"Item Ledger Entries"')
+    assert call['line'] == 183
+    assert 'PAGE.RUN' in text.splitlines()[call['line']-1]

@@ -48,7 +48,7 @@ def comparable(result):
         'unresolved_call_targets', 'object_dispatch_targets', 'truncated')}
 
 
-@pytest.mark.parametrize('change', ['leaf', 'unrelated', 'edge_retarget', 'addition', 'deletion'])
+@pytest.mark.parametrize('change', ['leaf', 'unrelated', 'edge_retarget', 'addition', 'deletion', 'cycle', 'root_retarget', 'procedure_rename'])
 def test_controlled_incremental_outputs_equal_fresh_full(tmp_path, change):
     source = tmp_path / 'source'; source.mkdir()
     initial = {1: export(1, 2), 2: export(2, 3), 3: export(3), 4: export(4)}
@@ -66,6 +66,9 @@ def test_controlled_incremental_outputs_equal_fresh_full(tmp_path, change):
     elif change == 'unrelated': current[4] = export(4, body="ERROR('changed isolated');")
     elif change == 'edge_retarget': current[2] = export(2, 4)
     elif change == 'addition': current.update({2: export(2, 5), 5: export(5)})
+    elif change == 'cycle': current[3] = export(3, 1)
+    elif change == 'root_retarget': current[1] = export(1, 4)
+    elif change == 'procedure_rename': current[3] = export(3).replace('PROCEDURE Execute@1', 'PROCEDURE Renamed@1')
     else:
         del current[3]
         (source / 'Codeunit3.txt').unlink()
@@ -82,7 +85,8 @@ def test_controlled_incremental_outputs_equal_fresh_full(tmp_path, change):
     assert plan['requires_full_analysis'] is False
     affected = set(plan['affected_current_objects'])
     expected = {'leaf': {1, 2, 3}, 'unrelated': {4}, 'edge_retarget': {1, 2},
-                'addition': {1, 2, 5}, 'deletion': {1, 2}}[change]
+                'addition': {1, 2, 5}, 'deletion': {1, 2}, 'cycle': {1, 2, 3},
+                'root_retarget': {1}, 'procedure_rename': {1, 2, 3}}[change]
     assert affected == {f'Codeunit {n}' for n in expected}
     changed_labels = {f'Codeunit{n}.txt' for n in set(initial) | set(current)
                       if initial.get(n) != current.get(n)}

@@ -160,7 +160,7 @@ def _snapshot(source: Path, object_cache: Path | None = None) -> tuple[list[tupl
         procedure_object_count=len(procedures),
         source_read_seconds=round(read_seconds, 3), source_archive_reads=0 if object_cache else 1,
         source_cache_used=bool(object_cache))
-    return items, objects, procedures, markers, {"txt_member_count": txt_member_count, "source_cache_used": bool(object_cache), "source_sha256": cache_metadata.get("source_sha256")}
+    return items, objects, procedures, markers, {"txt_member_count": txt_member_count, "source_cache_used": bool(object_cache), "source_sha256": cache_metadata.get("source_sha256") if object_cache else hashlib.sha256(source.read_bytes()).hexdigest()}
 
 
 

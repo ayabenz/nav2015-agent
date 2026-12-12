@@ -1,3 +1,11 @@
+## Stage14 checkpoint — 2026-12-13
+
+Four of six Stage14 gates verified locally; independent CI and deployed evidence are next. Current source: 4,696 objects / 20,293 procedures / 12,540 exact callsite lines, zero mismatches. All 785 historical candidate reports pass integrity/terminal checks. 193 dynamic targets and nine implicit Query members remain explicitly unverified. Complete suite: 1,069 passed, two skipped; both skipped integration tests subsequently enabled and passed. See [Stage14 evidence](reports/datascrip/runtime_validation/stage14/README.md). New analyzer identity is explicitly versioned; old candidate identity remains historical. Runtime is not verified.
+
+Earlier checkpoint sections below are historical.
+
+---
+
 # NAV 2015 Datascrip Agent — Master Plan
 
 ## Current checkpoint — ordered audit remediation accepted (2026-12-12)

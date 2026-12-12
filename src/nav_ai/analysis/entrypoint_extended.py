@@ -42,30 +42,24 @@ OBJECT_DISPATCH_METHODS = {
 }
 
 
+def _blank_preserving_lines(match: re.Match[str]) -> str:
+    return "".join("\n" if char == "\n" else " " for char in match.group(0))
+
+
+# Consume whole lexical tokens so an apostrophe inside a // comment cannot
+# swallow subsequent executable lines as a string literal.
+_MASK_TOKENS = re.compile(r"//[^\n]*|\{[^{}]*\}|'(?:[^']|'')*'|\"(?:[^\"]|\"\")*\"")
+
+
 def _mask(text: str) -> str:
-    text = re.sub(r"'(?:[^']|'')*'", " ", text)
-    text = re.sub(r"//[^\n]*", " ", text)
-    return re.sub(r"\{[^{}]*\}", " ", text)
-
-
+    return _MASK_TOKENS.sub(
+        lambda m: m.group(0) if m.group(0).startswith('"') else _blank_preserving_lines(m), text)
 
 
 def _mask_comments_preserve_strings(text: str) -> str:
-    """Remove C/AL comments while retaining quoted RUN object names."""
-    literals: list[str] = []
-
-    def preserve(match: re.Match[str]) -> str:
-        literals.append(match.group(0))
-        return f"\x00LITERAL{len(literals) - 1}\x00"
-
-    text = re.sub(r"'(?:[^']|'')*'", preserve, text)
-    text = re.sub(r'"(?:[^"]|"")*"', preserve, text)
-    text = re.sub(r"//[^\n]*", " ", text)
-    text = re.sub(r"\{[^{}]*\}", " ", text)
-    for index, literal in enumerate(literals):
-        text = text.replace(f"\x00LITERAL{index}\x00", literal)
-    return text
-
+    """Mask comments without losing newlines or consuming quoted object names."""
+    return _MASK_TOKENS.sub(
+        lambda m: _blank_preserving_lines(m) if m.group(0).startswith(("//", "{")) else m.group(0), text)
 
 
 def _iter_run_calls(text: str) -> list[tuple[str, list[str], int]]:
@@ -142,12 +136,17 @@ def build_entrypoint_source_catalog(source_items: list[tuple[str, str, str]]) ->
                         in_elements = section_match.group(1).strip().upper() == "ELEMENTS"
                         continue
                     if in_elements:
-                        column_match = re.match(
-                            r'^\s*\{\s*\d+\s*;\s*;\s*([^;]+?)\s*;\s*Column\s*;',
-                            query_line, re.I,
-                        )
-                        if column_match:
-                            columns.add(column_match.group(1).strip().strip('"').casefold())
+                        # NAV TXT: { id ; indentation ; Column ; explicit name ;
+                        parts = query_line.strip().lstrip("{").split(";")
+                        if len(parts) >= 5 and parts[0].strip().isdigit():
+                            name = ""
+                            if parts[2].strip().casefold() == "column":
+                                name = parts[3].strip().strip('"')
+                            elif parts[3].strip().casefold() == "column":
+                                # Preserve the previously supported named export layout.
+                                name = parts[2].strip().strip('"')
+                            if name:
+                                columns.add(name.casefold())
                 query_catalog[object_id] = columns
     return table_catalog, query_catalog
 
@@ -439,7 +438,7 @@ def discover_extended_entrypoints(
                             "caller_object": node, "caller_scope": scope_name, "run_kind": kind,
                             "expression": expr, "arguments": run_arguments,
                             "argument_count": len(run_arguments),
-                            "line": offset + scope_start_line + run_source.count("\\n", 0, run_start) + 1,
+                            "line": offset + scope_start_line + run_source.count("\n", 0, run_start) + 1,
                             "resolved_target": resolved,
                             "resolution_evidence": evidence, "unresolved_reason": reason,
                             "source": display, "runtime_executed": False,
@@ -494,7 +493,7 @@ def discover_extended_entrypoints(
                                 "target_procedure": target_node,
                                 "resolution": resolution, "method_semantics": method_semantics,
                                 "source": display,
-                                "line": offset + scope_start_line + clean.count("\\n", 0, call.start()) + 1,
+                                "line": offset + scope_start_line + clean.count("\n", 0, call.start()) + 1,
                                 "runtime_executed": False,
                             })
                 # Job Queue contracts: identify standard Job Queue Entry consumers and

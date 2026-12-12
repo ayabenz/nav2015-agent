@@ -1,0 +1,67 @@
+name: Static Coverage Closure Validation
+on:
+  push:
+    branches: [datascrip]
+    paths: ['ci/static-closure-batch.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install full test dependencies
+        run: python -m pip install -e '.[mcp,dev]' PyYAML
+      - name: Focused evidence and incremental regressions
+        run: python -m pytest -q tests/test_entrypoint_extended.py tests/test_static_coverage_audit.py tests/test_literal_disagreements.py tests/test_incremental_full_equivalence.py tests/test_incremental_source_tracing.py
+      - name: Complete repository test suite
+        run: NAV_RUN_FULL_DATASCRIP_TRACE=1 python -m pytest -q --junitxml=full-suite.xml
+      - name: Reproduce current full-source validation
+        run: python scripts/validate_extended_entrypoints.py --source data/input/datascrip/datascrip.zip --graph-db data/depgraph/datascrip/depgraph.db --output-dir validation
+      - name: Audit exact source callsites and candidate gaps
+        run: |
+          python scripts/audit_static_coverage.py --validation-dir validation --output coverage-audit.json
+          cmp coverage-audit.json reports/datascrip/runtime_validation/stage14/coverage-audit.json
+      - name: Verify accepted analyzer identity
+        run: |
+          python scripts/verify_inventory_fingerprint.py --kind global > actual-fingerprint.txt
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          expected = json.loads(Path('ci/analysis-baseline.json').read_text())
+          assert Path('actual-fingerprint.txt').read_text().strip() == expected['global_analysis_fingerprint']
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: static-closure-evidence
+          path: |
+            validation/
+            coverage-audit.json
+            full-suite.xml
+            actual-fingerprint.txt
+          retention-days: 30
+  remote-evidence:
+    needs: static-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read authenticated deployed MCP evidence when configured
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+          MCP_URL: https://nav2015-agent-production.up.railway.app/
+        run: python scripts/probe_remote_rbp.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remote-rbp-evidence
+          path: remote-rbp-probe.json
+          retention-days: 30

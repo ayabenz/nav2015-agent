@@ -1356,7 +1356,7 @@ class RealDatascripStageZeroTests(unittest.TestCase):
     def test_purchase_to_pay_stage2_regression_evidence_consistency(self):
         """Guard all four accepted purchase-to-pay subtasks against missing source evidence."""
         root = Path(__file__).resolve().parents[1]
-        plan = (root / "EXECUTION_PLAN.md").read_text(encoding="utf-8")
+        plan = (root / "completed/business-process-reconstruction/EXECUTION_PLAN.md").read_text(encoding="utf-8")
         evidence = (root / "reports/datascrip/business_process/purchase_order_stage2_evidence.md").read_text(encoding="utf-8")
         for number in ("2.1", "2.2", "2.3", "2.4"):
             with self.subTest(subtask=number):

@@ -931,3 +931,15 @@ This completes the ordered audit follow-up, not the whole Nav2015 project. Remai
 Earlier checkpoint sections below are historical.
 
 ---
+
+## 2026-12-13 Stage14 autonomous continuation
+
+Authorized scope: complete remaining repository-verifiable work without user action; NAV/SQL execution remains externally gated. Baseline HEAD 88377563f8ba35a8ca0f78a11ef02291e65bb19a; latest remote CI 49002532263 was successful. Current source ZIP has 4696 per-object members; historical extended validation ZIP used old AllObjects source identity and is not reused as current evidence.
+
+Current repairs: actual newline offsets and newline-preserving lexical masks; comment apostrophe regression on original CU1317; explicit Query column export layout (original Query7150); direct-ZIP validation SHA256; historical purchase acceptance test path. Added conservative same-line boolean disagreement review (including same artifact), with semantic/runtime proof deliberately false. Expanded real parser/graph/planner differential tests to cycle/root-target/procedure-rename scenarios. Existing validator/planner/merger reuse gates remain enabled only with compatible semantic fingerprints and source dependency proofs; no blanket cross-version reuse or new cache engine.
+
+Full baseline suite: 1055 passed, 2 skipped, 4 failed historical-plan subtests. Corrected-path focused case passes all 25 subtests. Intermediate full suite: 1066 passed, 2 skipped, 6931 subtests passed. Final lexical version/full-source callsite audit and CI are pending. Independent remote evidence probe uses existing GitHub secret, records observed deployment identity, actual HTTP status and measured request latency; absent credential remains a blocker, not a test pass.
+
+### Stage14 local verification — 2026-12-13
+
+Repaired real source callsite masking, explicit Query layout and archive provenance; all 12,540 source-line checks pass. Full suite 1,069 passed/2 skipped/6,931 subtests; both skipped Datascrip tests now pass against ZIP source with optional symbols. Added conservative literal disagreements, nine differential cases, reproducible candidate/gap audit, accepted analyzer baseline and independent CI/remote probe. Gates14.1–14.4 accepted locally;14.5–14.6 pending remote CI and checkpoint reconciliation.

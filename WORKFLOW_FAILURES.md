@@ -136,3 +136,11 @@ A historical failure remains recorded. It is considered superseded only when a l
 - Stage 12 reader run 48992680546 failed because an assertion expected a citation pointer within a shorter bounded excerpt; expanded the inspected excerpt while retaining exact source-path assertion.
 - Stage 12 reader run 48992842731 failed from an incorrectly escaped literal newline in a test assertion. Corrected the literal. Final focused MCP reader workflow 48993149555 passed (71 orchestrator, 94 reader, 15 MCP integration tests).
 - Stage 10.12 workflow 48994027951 passed all steps, including 72 orchestrator, 94 reader, and 15 MCP integration tests. No failures on this run. These test-only failures do not indicate source/graph behavior defects; all were superseded by successful focused validation.
+
+## 2026-12-13 Stage14 local validation repairs
+
+- Full suite at the pre-Stage14 baseline: 1055 passed, 2 skipped, four failing purchase subtests. Root cause: historical Purchase reconstruction contract read the new MCP execution plan instead of completed/business-process-reconstruction/EXECUTION_PLAN.md. Corrected the path; all four historical acceptance checks pass without deleting assertions.
+- Original source callsite audit exposed incorrect literal newline counting, multiline comment line loss, and an apostrophe in Codeunit1317's comment consuming subsequent source as a string. Added exact-line fixture and real-source regressions; lexical masking now preserves line positions and comment/string boundaries.
+- Original Query7150 columns used id/indentation/Column/name export layout, absent from the old synthetic-only parser. Explicit names now resolve; automatic unnamed columns remain unverified.
+- Direct-ZIP validator omitted source digest (null). It now records the SHA256 of the actual archive; the audit requires equality with promoted graph source identity.
+- Repaired suite before final lexical hardening: 1066 passed, 2 skipped, 6931 subtests passed. Final suite and independent CI pending.

@@ -267,3 +267,12 @@ Acceptance order: each gate must pass before the next implementation batch.
 - [x] 13.5 Prove incremental/full equivalence for controlled source changes using existing planner/tracer; keep selective reuse disabled wherever proof is insufficient.
 
 No NAV runtime tests without a matching authorized environment. Do not rebuild the full 785-candidate inventory for these bounded changes.
+
+## Stage 14 — Remaining autonomous static work (2026-12-13)
+
+- [x] 14.1 Revalidate current full-source entrypoint/graph coverage; publish reproducible unresolved inventory and candidate quality review with exact identities.
+- [x] 14.2 Review unresolved source patterns, resolve safe static cases or explicitly classify required data; add real-source regressions.
+- [x] 14.3 Add conservative same-artifact contradiction checks with source/scope provenance; avoid claiming general semantic proof.
+- [x] 14.4 Extend incremental/full differential proof and verify existing artifact reuse workflow integration; retain fail-closed boundaries.
+- [ ] 14.5 Run complete current test suite, fix regressions, verify final CI and source reproducibility evidence.
+- [ ] 14.6 Reconcile master checkpoints, record remaining external blockers and exact uncompleted work.

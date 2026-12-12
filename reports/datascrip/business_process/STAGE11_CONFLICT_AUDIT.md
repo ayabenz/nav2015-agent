@@ -24,3 +24,21 @@ Status: **PARTIAL — exact seven production conflict records not independently 
 - [ ] Run focused regression tests for conflicts and object-qualified correlation, verify results, and update the coverage matrix.
 
 Claude production corroboration is deferred due to usage limit; it is **not required** if the seven records can be reproduced from repository-backed inputs. Do not mark Stage 11.5 complete on this audit alone.
+
+## Reproduced production-equivalent seven records — 2026-12-12
+
+Focused GitHub Actions run **48968889051 SUCCESS** reproduced **7/7** conflict records with `query="posting Sales Order di Datascrip"`, `company="datascrip"`, `inspect_source=true`, `max_steps=12`, `max_source_reads=8`; same run with a report-only alternative query had zero. All seven records reference only **one canonical artifact** (`datascrip:bpr:sales_order`), so they are not independent cross-report contradictions:
+
+| # | Source span | Claim | Observed reason and classification |
+|---|---|---|---|
+| 1 | `Codeunit5763:105-114` | transaction | Different bullets describe first COMMIT, second COMMIT, and their combined transaction risk. **Complementary**, not contradictory. |
+| 2 | `Codeunit5763:117-129` | transaction | First/second COMMIT bullets share an overlapping report observation group. **Complementary**, not contradictory. |
+| 3 | `Codeunit80:2738-2766` | mutation | One report bullet group mentions CU80 journal sign, CU22 item/value setup, and CU12 journal setup. **Cross-object observation attribution**, not contradictory. |
+| 4 | `Codeunit80:2775` | mutation | Same three mixed-object bullets correlated to a CU80 assignment. **Cross-object observation attribution**, not contradictory. |
+| 5 | `Codeunit22:137-141` | mutation | Same mixed-object bullet group correlated to CU22 RunWithCheck. **Cross-object observation attribution**, not contradictory. |
+| 6 | `Codeunit22:163-205` | mutation | Same mixed-object bullet group correlated to CU22 Code initialization. **Cross-object observation attribution**, not contradictory. |
+| 7 | `Codeunit12:124-170` | mutation | Same mixed-object bullet group correlated to CU12 journal validation. **Cross-object observation attribution**, not contradictory. |
+
+No semantic contradiction was demonstrated in these seven records. Their observations and exact source/report provenance were extracted from GitHub Actions job `150614939125` (run 48968889051), not inferred from the Claude summary. The original source-static ledger and warehouse witnesses remain separately documented in `sales_order_stage1_evidence.md`.
+
+**Fix:** require observations from **distinct artifact IDs** before generating a cross-report `potential_narrative_disagreement`; preserve within-artifact observations in `deduplicated[].provenance` without a false conflict flag. This prevents these seven false positives while preserving the ability to flag potential cross-artifact disagreements. A focused regression now asserts zero conflicts for the production-equivalent query; test result must be verified before marking Stage 11.5 complete.

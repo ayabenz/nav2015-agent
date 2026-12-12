@@ -30,3 +30,12 @@ def test_legacy_production_dispatch_held_during_migration():
     block = workflow.split(guard, 1)[1].split('}', 1)[0]
     assert 'return;' in block
     assert workflow.index(guard) < workflow.index('github.rest.actions.createWorkflowDispatch')
+
+
+def test_hardened_publication_checks_pinned_snapshot_before_rebase():
+    root = Path(__file__).resolve().parents[1]
+    workflow = (root / '.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text()
+    publication = workflow.split('Commit candidate registry and reports', 1)[1]
+    assert publication.index('git merge-base --is-ancestor') < publication.index('git rebase')
+    assert publication.index('git diff --quiet "$snapshot"') < publication.index('git push origin')
+    assert 'refusing stale inventory publication' in publication

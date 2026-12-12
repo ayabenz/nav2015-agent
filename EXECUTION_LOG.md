@@ -859,3 +859,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Source evidence report `feedback_sales_delivery_stage12_evidence.md` records persisted Table110/111/37 field updates and distinguishes Cancel from Undo. Batch Page50168 remains a separate unverified branch; repeated increments, graph correlation and runtime effects remain open.
 - Added `tests/test_stage12_feedback_source.py` (7 original-ZIP focused unittest cases) and lightweight CI workflow `rbp-stage12-feedback-source-probe.yml`. First test run 48989747860 failed due to literal escaped newline in workflow YAML; fixed YAML and reran **48989814551 SUCCESS, 7/7**. No full suite, no candidate retracing, no source fingerprint changes.
 - Stage 12.3 is PARTIAL pending graph, complete guards and batch semantics. Do not mark complete.
+
+## 2026-12-12 — Stage 12.3 batch/guard deeper source validation
+- Workflow 48990065748 SUCCESS inspected full original-ZIP CU50000/CU50002 branch contexts and Page50168 UpdateTTF. **Correction to earlier bounded report:** Page50168:302 declares Codeunit50000; UpdateTTF:304-311 loops filtered Record110 and calls `cuFeedbackSalesDelivery.RUN` at :309. Full action trigger reachability still unverified.
+- CU50000.FBCancel:65 compares global SalesShptHeader instead of local TableSSH/RecSSH, potential incorrect-record guard and duplicate increments; **static risk only**, not proven runtime defect.
+- Added two focused regression tests. Workflow **48990148650 SUCCESS, 9/9**. No source/fingerprint changes, full suite, candidate retracing or NAV runtime tests.
+- Stage 12.3 still partial pending graph and action trigger; Stage12.4 pending.

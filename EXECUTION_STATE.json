@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Repeat Claude production exact max_steps=12,max_source_reads=8 after deployment cca247fa; confirm no false procedure 'txt', inspect trace status unresolved_no_indexed_procedure_target if gaps remain without indexed roots. Do not force tracing.",
+  "next_action": "Retest Claude production and inspect whether the actual RBP report syntax 'Codeunit 5763, `CheckDeptMAS`' is indexed. If not, inspect literal report text and add grounded format-specific parser; do not force tracing or claim full coverage.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -787,6 +787,19 @@
       "ci_job": 150574047603,
       "tests_passed": 176,
       "railway_deployment": "54b49330-181c-40b1-9e13-08d56a11d235",
+      "railway_status": "SUCCESS",
+      "production_retest": "pending"
+    },
+    "stage10_claude_third_20261212": {
+      "client_test": "partial_pass_checkdeptmas_not_extracted",
+      "max_source_reads_8": "passed",
+      "eligible_phase_count": 0,
+      "trace_attempt_count": 0,
+      "fix_commit": "4cca7e1eab524892b1d12b61f96450931d6855da",
+      "ci_run": 48957047861,
+      "ci_job": 150577391373,
+      "tests_passed": 176,
+      "railway_deployment": "4af33132-ea08-47a6-bdda-c2f25e2ec195",
       "railway_status": "SUCCESS",
       "production_retest": "pending"
     }

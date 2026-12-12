@@ -43,6 +43,9 @@ jobs:
         run: python -m pip install -e '.[mcp]' pytest
       # One batch trigger runs both gates sequentially in the same checkout
       # and Python environment. Integration never runs after focused failure.
+      - name: Verify unchanged Global Analysis fingerprint (no retracing)
+        if: steps.scope.outputs.enabled == 'true'
+        run: python scripts/verify_inventory_fingerprint.py --expected dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f
       - name: Stage 9.8 mandatory evidence and source provenance regressions
         if: steps.scope.outputs.enabled == 'true'
         env:

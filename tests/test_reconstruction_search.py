@@ -189,7 +189,8 @@ def test_feedback_graph_citation_is_report_line_evidence_not_source_line_proof()
     assert result["results"]
     rows = [row for row in result["results"] if "FBCancel" in row["excerpt"]]
     assert rows
-    assert any(any("Codeunit50000.txt" in path for path in row["source_object_paths"])\n               for row in rows)
+    assert any(any("Codeunit50000.txt" in path for path in row["source_object_paths"])
+               for row in rows)
     assert all(row["source_line_verified"] is False for row in result["results"])
     assert all(row["citation_type"] == "reconstruction_report_line_not_source_line"
                for row in result["results"])

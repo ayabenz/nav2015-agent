@@ -100,11 +100,11 @@ jobs:
           python - <<'PY'
           import json
           from nav_ai.business_process_orchestrator import orchestrate_business_process
-          for query, steps in (("jelaskan alur posting order di datascrip", 12), ("posting order", 20)):
-              result = orchestrate_business_process(query, inspect_source=False, max_steps=steps)
+          for query, steps, inspect in (("posting Sales Order di Datascrip", 12, True), ("posting order", 20, False)):
+              result = orchestrate_business_process(query, company="datascrip", inspect_source=inspect, max_steps=steps, max_source_reads=8 if inspect else 0)
               conflicts = result.get("evidence_fusion", {}).get("conflicts", [])
               print("STAGE11_FUSION_AUDIT=" + json.dumps({
-                  "query": query, "max_steps": steps, "status": result.get("status"),
+                  "query": query, "max_steps": steps, "inspect_source": inspect, "status": result.get("status"),
                   "conflict_count": len(conflicts),
                   "conflicts_truncated": result.get("evidence_fusion", {}).get("conflicts_truncated"),
                   "conflicts": conflicts,

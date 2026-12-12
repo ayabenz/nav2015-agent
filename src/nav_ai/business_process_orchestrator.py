@@ -474,6 +474,13 @@ def orchestrate_business_process(
                                                           step["procedure_references"], limit=1)
             except (sqlite3.Error, OSError, ValueError):
                 continue
+            if not targets:
+                trace_plan.setdefault("unresolved_eligible_gaps", []).append({
+                    "artifact_id": step["artifact_id"],
+                    "report_line_start": step["report_line_start"],
+                    "reason": "no_indexed_procedure_target",
+                    "procedure_references": step["procedure_references"][:12],
+                })
             if targets:
                 trace_plan["targets"] = targets
                 trace_plan["status"] = "attempted"
@@ -541,6 +548,8 @@ def orchestrate_business_process(
                     trace_plan["attempts"].append({"target": targets[0], "status": "failed",
                                                    "reason": type(exc).__name__})
                 break
+    if trace_plan["status"] == "not_needed" and trace_plan.get("unresolved_eligible_gaps"):
+        trace_plan["status"] = "unresolved_no_indexed_procedure_target"
     trace_plan["policy"] = {
         "requires_inspect_source": True,
         "requires_unambiguous_canonical_process": True,

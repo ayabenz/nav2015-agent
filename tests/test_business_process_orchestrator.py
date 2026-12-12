@@ -1307,3 +1307,36 @@ def test_index_qualified_procedure_references_are_explicit_and_bounded(tmp_path,
     assert reconstruction_index.re.findall(
         comma_pattern, 'Codeunit5763.txt:1205-1209',
         flags=reconstruction_index.re.IGNORECASE) == []
+
+
+def test_stage10_12_graph_roots_are_stable_and_span_verification_is_not_direct_read():
+    """Separate verified report spans from get_object_source calls and pin current roots."""
+    query = "posting Sales Order di Datascrip"
+    results = [
+        orchestrate_business_process(query, ROOT, company="datascrip",
+                                     inspect_source=True, max_steps=12,
+                                     max_source_reads=8)
+        for _ in range(2)
+    ]
+    expected_roots = [
+        "Codeunit 82.Code",
+        "Codeunit 80.PostItemJnlLine",
+        "Codeunit 5763.CheckDeptMAS",
+    ]
+    shapes = []
+    for result in results:
+        assert result["status"] == "success", result
+        graph = result["evidence_consumption"]["dependency_graph"]
+        assert graph["status"] == "consumed", graph
+        assert graph["roots"] == expected_roots, graph
+        shapes.append([(item["root"], item["visited_count"], item["truncated"])
+                       for item in result["graph_fallback"]["processes"]])
+        source = result["evidence_consumption"]["source_objects"]
+        assert source["status"] == "span_verified", source
+        assert source["citations"], source
+        assert source["fallback_reads_attempted"] == 0, source
+        assert result["source_reads"] == 0
+        assert result["direct_source"] is None
+        assert result["direct_source_provenance"]["independent_hash_verified"] is False
+        assert result["runtime_verified"] is False
+    assert shapes[0] == shapes[1]

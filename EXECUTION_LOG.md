@@ -823,3 +823,10 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - First workflow 48968014029 failed in `test_real_integrated_narrative_registered_and_indexed`: orchestrator 70 passed, reader 91 passed/1 failed because the Stage 11.7 edited canonical narrative's Git blob SHA was stale in `canonical_evidence_manifest.json`.
 - Fixed manifest narrative Git blob SHA to `a05c9fbdc78802f63c9f9a8882260fefc2ac3351` (commit d9a4314a), preserving original source ZIP checksum and analysis fingerprint. Triggered focused rerun at commit 5babe2a.
 - Workflow **48968146262 SUCCESS**: 70 orchestrator tests (16.14s), 92 reader tests (1.78s), 14 MCP integration tests (8.20s): **176/176 passed**. Stage 11.6 accepted; Stage 11.5 exact seven-pair semantic audit remains pending, Stage 11.8 runtime environment unavailable.
+
+## 2026-12-12 — Stage 11.5 seven conflicts and five phase gaps closed (static audit)
+- Workflow 48968735472 initially showed 0 conflicts with a non-production report-only query; corrected diagnostic to exact production query `posting Sales Order di Datascrip`, inspect_source=true, max_steps=12, max_source_reads=8.
+- Workflow 48968889051 SUCCESS reproduced 7/7 potential conflicts with full provenance. All were same-artifact overlapping observation bullets: 2 CU5763 COMMIT descriptions and 5 CU80/CU22/CU12 mixed-object groupings. No semantic contradiction confirmed.
+- Commit 4d1a7ef1 limits conflict flagging to distinct artifact IDs, retaining deduplicated provenance; commit d909f473 adds production-equivalent regression. Workflow 48969077399 SUCCESS: 71+92+14=177/177 tests, conflict count now 0.
+- Workflow 48969243622 SUCCESS: 177/177 tests and five phase gap diagnostics: four structural sections without source pointers, one Page42 shipping section with 4/4 verified source spans but bounded graph correlation missing. Audited and documented in STAGE11_CONFLICT_AUDIT.md.
+- Stage 11.5 accepted for static evidence quality. Stage 11 overall 7/8: optional 11.8 NAV nonproduction runtime validation remains externally blocked; no runtime or complete process coverage claims. Source ZIP and fingerprint unchanged.

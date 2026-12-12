@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Complete deployed authenticated MCP smoke and organic positive trace acceptance; optionally compare repeated same-deployment graph_fallback roots to verify deterministic selection. Do not equate graph root with call reachability.",
+  "next_action": "User to run one bounded Claude production smoke prompt, provide tool outputs/redacted result; verify tools/list, tools/call, two same-deployment roots, citation evidence, organic eligibility, then close Stage 10 only if all applicable gates pass.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -824,6 +824,16 @@
       "source_reads_zero": "expected when all source pointers are citation-span verified; direct reads only for unmatched citations or explicit object queries",
       "fingerprint_changed": false,
       "production_same_deployment_root_stability": "not_verified"
+    },
+    "stage10_final_external_smoke_20261212": {
+      "status": "blocked_external_authorized_client",
+      "acceptance_matrix_commit": "a8b24eb8182c4199e136254519afceb7adcf0f66",
+      "production_url": "https://nav2015-agent-production.up.railway.app",
+      "direct_network_probe": "DNS resolution unavailable in this execution container",
+      "claude_production_fourth": "PASS limited evidence gate",
+      "positive_trace": "NOT_APPLICABLE for current query",
+      "authenticated_tools_list_and_call": "awaiting Claude authorized client",
+      "graph_same_deployment_repeat": "awaiting Claude authorized client"
     }
   }
 }

@@ -817,3 +817,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Extended `tests/test_business_process_orchestrator.py` existing fusion regression with per-observation artifact/report/source-span assertions (commit 9db176e7).
 - Updated focused CI marker `ci/mcp-reader-test-batch.json` (commit b070be07); workflow 48968014029 `MCP Reconstruction Reader Tests`, job 150612146133 was IN_PROGRESS on last check. No PASS claim before conclusion. Retrieval-only code change; no source fingerprint or candidate trace changes.
 - Seven original production conflict observation pairs remain unavailable in the saved Claude transcript, which only records the count. New response provenance will make future local/production reproduction auditable.
+
+## 2026-12-12 — Stage 11.6 focused regression PASS after manifest repair
+- Commit 225de24c adds bounded per-observation artifact/report/source provenance to potential `evidence_fusion.conflicts`; commit 9db176e7 extends focused regression assertions.
+- First workflow 48968014029 failed in `test_real_integrated_narrative_registered_and_indexed`: orchestrator 70 passed, reader 91 passed/1 failed because the Stage 11.7 edited canonical narrative's Git blob SHA was stale in `canonical_evidence_manifest.json`.
+- Fixed manifest narrative Git blob SHA to `a05c9fbdc78802f63c9f9a8882260fefc2ac3351` (commit d9a4314a), preserving original source ZIP checksum and analysis fingerprint. Triggered focused rerun at commit 5babe2a.
+- Workflow **48968146262 SUCCESS**: 70 orchestrator tests (16.14s), 92 reader tests (1.78s), 14 MCP integration tests (8.20s): **176/176 passed**. Stage 11.6 accepted; Stage 11.5 exact seven-pair semantic audit remains pending, Stage 11.8 runtime environment unavailable.

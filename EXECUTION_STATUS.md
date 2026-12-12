@@ -144,3 +144,8 @@ Lifecycle CI 49023445358 SUCCESS: 111 focused, 1115 full passed, 1 skipped, 6931
 ## Stage 15 graph restoration validation — 2026-12-13
 
 CI 49023963040 passed (112 focused, 1116 full, 1 skipped, 6931 subtests). Graph restoration ae93be6/b9a8f30 now verifies pinned source/analyzer, checksum, SQLite integrity and schema before staging. Five regression cases added 8ac07c7; lifecycle CI now triggers on restore script and exercises --reconcile (43390bb). Actual Hardened graph bundle and zero-work paths remain unproved. No production dispatch; Stage15 remains 4/12.
+
+
+## Stage 15 consolidated validation — 2026-12-13
+
+CI 49026162736 passed: 117 focused, 1121 full, 1 skipped, 6931 subtests; graph restoration tests and reconciliation passed. User requested one workflow where possible. Existing Knowledge Lifecycle Validation now additionally exercises historical real-source graph fixture restoration and uploads scoped receipt (6f7c254). Fixture is not actual producer attestation; actual Hardened bundle, zero-work, cross-run reuse, orchestration and remote acceptance remain open. Production disabled; 4/12.

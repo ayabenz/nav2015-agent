@@ -1409,9 +1409,9 @@
     },
     "stale_publication_guard": {
       "status": "implemented_pending_ci",
-      "commit_sha": "2e0985d3bb443b7cffdcec3ddf08707f96523981",
-      "test_commit_sha": "e5efa96239cbc9af36f772d6856b02d7d5720dfa",
-      "policy": "pinned_ancestor_and_documentation_only_tree_diff"
+      "commit_sha": "ab67b58de030a4b153a6e74d1a9147036e94a80d",
+      "test_commit_sha": "ae509d3a5a8dd81b9efd08e42c04fbbc299ee96a",
+      "policy": "direct_push_or_documentation_only_conditional_rebase"
     }
   }
 }

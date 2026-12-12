@@ -371,8 +371,8 @@
     },
     {
       "id": 10,
-      "status": "in_progress",
-      "checked": 2,
+      "status": "accepted_scoped",
+      "checked": 6,
       "total": 6,
       "commit_sha": "edba6e515774fe8b2757be9ba9f9bb2048c75df4",
       "workflow_run_ids": [
@@ -382,8 +382,11 @@
         "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
         "Plan 96adcdbe: mandatory multi-source evidence orchestration, consumption proof and Claude production acceptance; implementation pending.",
         "10.3 ACCEPTED: GitHub push workflow lookup for 515361ee, d76e5546, bd11298a, 1e5a9918 returned zero runs; no observed Global Analysis/Hardened retrigger. Railway previously rebuilt documentation-only pushes (50897ff3 SUCCESS); corrected watchPatterns and read back. Exact billed cost unavailable; no claim of zero Railway cost. Git compare e106b28..datascrip shows only EXECUTION_PLAN/STATE/LOG modifications (8 commits), no source/fingerprint-input changes in this interval; independent baseline fingerprint hash remains 10.2 open.",
-        "Stage 10.12 PASS: CI 48994027951 SUCCESS, 72 orchestrator + 94 reader + 15 MCP tests. Two identical local orchestration calls returned stable graph roots; citation span verification is distinct from direct reader calls. No reachability, direct source hash, deployment identity, or runtime claim."
-      ]
+        "Stage 10.12 PASS: CI 48994027951 SUCCESS, 72 orchestrator + 94 reader + 15 MCP tests. Two identical local orchestration calls returned stable graph roots; citation span verification is distinct from direct reader calls. No reachability, direct source hash, deployment identity, or runtime claim.",
+        "2026-12-12 end-to-end audit: original broad gate checklist is historical; later scoped acceptance governs. Two client calls and four evidence sources recorded; organic positive trace N/A; 10.12 CI verified. See RBP_END_TO_END_AUDIT_20261212.md."
+      ],
+      "count_basis": "Six checked decisions in Stage 10 Scoped MCP Integration Closure, not all original production requirements",
+      "acceptance_scope": "Recorded client-level integration; independent raw HTTP/build identity and precise end-to-end timing remain unverified"
     },
     {
       "id": 11,
@@ -422,17 +425,18 @@
     }
   ],
   "progress": {
-    "verified_stages": 9,
-    "total_stages": 10,
-    "percent": 90,
-    "verified_subtasks": 53,
-    "total_subtasks": 57,
-    "subtask_percent": 93
+    "audited_stages": 12,
+    "total_stages": 12,
+    "audit_percent": 100,
+    "accepted_scoped_stages": 12,
+    "project_completion_percent": null,
+    "scope": "All 12 RBP/MCP stage records audited; bounded acceptance does not equal exhaustive Nav2015 completion",
+    "subtask_percentage_withheld": "Original task counts and later scoped acceptance/deferred items have different denominators"
   },
   "checkpoint": {
-    "active_stage": 10,
-    "active_subtask": "10.1 authenticated production MCP smoke; remaining Stage 10 client acceptance; 10.12 root determinism/source-span accounting verified",
-    "last_verified_commit_sha": "edba6e515774fe8b2757be9ba9f9bb2048c75df4",
+    "active_stage": null,
+    "active_subtask": "Audit complete; next bounded static work is canonical narrative/history consolidation (A02)",
+    "last_verified_commit_sha": "f53d5fcbd8eb470e9bd4d61c168bd736db6ed2d8",
     "last_workflow_run_id": 48994027951,
     "ci_optimization": {
       "commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
@@ -726,13 +730,30 @@
       "retrieval_baseline_global_fingerprint": "83263ce40fd3751135226f76a8d75195a91ac043d6fa9380083c272b6ae61510",
       "retrieval_only_invariance_verified": true,
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
+    },
+    "audit": {
+      "status": "completed",
+      "report": "reports/datascrip/business_process/RBP_END_TO_END_AUDIT_20261212.md",
+      "baseline_commit": "eadbc0f0d181087247e461e0ce0c642044ffd0c3",
+      "report_commit": "32bd4aee6e4cf5123d879c9e70a8383c73fb5a08",
+      "stage_records_reviewed": 12,
+      "canonical_blob_matches": 9,
+      "canonical_blob_checks": 9,
+      "selected_workflow_records_checked": 15,
+      "latest_test_counts": {
+        "orchestrator": 72,
+        "reader": 94,
+        "mcp": 15
+      },
+      "feedback_source_tests": 14,
+      "new_tests_run": false,
+      "runtime_verified": false,
+      "complete_process_coverage": false
     }
   },
-  "next_action": "Continue Stage 10 production/client closure only when an authorized authenticated MCP client path is available; retain runtime_verified=false. Static RBP workstreams through Stage 12 are complete.",
+  "next_action": "A02: consolidate superseded canonical report/narrative assertions, preserve source evidence, synchronize canonical manifest and validate focused reader/citation/MCP behavior; continue static backlog independently of deferred NAV runtime.",
   "blockers": [
-    "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
-    "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
-    "Railway production service is live and POST traffic observed, but authenticated tools/list/tools/call cannot be verified through current connector without a production-authenticated request path; latest deployed commit alignment unverified. Railway auto-deploys each datascrip commit despite batch CI."
+    "NAV nonproduction runtime and SQL demo validation require an authorized matching environment and fixtures; 11.8 remains deferred, not passed."
   ],
   "invariants": {
     "no_candidate_retrace_for_retrieval_only": true,
@@ -1086,20 +1107,65 @@
       "batch_action_trigger_verified": true
     }
   },
-  "stage10": {
-    "id": 10,
-    "status": "in_progress",
-    "checked": 2,
-    "total": 6,
-    "commit_sha": "edba6e515774fe8b2757be9ba9f9bb2048c75df4",
-    "workflow_run_ids": [
-      48994027951
-    ],
-    "evidence": [
-      "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
-      "Plan 96adcdbe: mandatory multi-source evidence orchestration, consumption proof and Claude production acceptance; implementation pending.",
-      "10.3 ACCEPTED: GitHub push workflow lookup for 515361ee, d76e5546, bd11298a, 1e5a9918 returned zero runs; no observed Global Analysis/Hardened retrigger. Railway previously rebuilt documentation-only pushes (50897ff3 SUCCESS); corrected watchPatterns and read back. Exact billed cost unavailable; no claim of zero Railway cost. Git compare e106b28..datascrip shows only EXECUTION_PLAN/STATE/LOG modifications (8 commits), no source/fingerprint-input changes in this interval; independent baseline fingerprint hash remains 10.2 open.",
-      "10.12 PASS (bounded local regression): CI 48994027951 SUCCESS; 72 orchestrator, 94 reader, 15 MCP integration tests. Identical calls yielded stable roots Codeunit 82.Code, Codeunit 80.PostItemJnlLine, Codeunit 5763.CheckDeptMAS. Citation spans are independently span-verified; source_reads=0 and fallback_reads_attempted=0 mean no direct get_object_source fallback, while direct source hash verification and runtime verification remain false."
+  "audit_previous_reporting": {
+    "progress": {
+      "verified_stages": 9,
+      "total_stages": 10,
+      "percent": 90,
+      "verified_subtasks": 53,
+      "total_subtasks": 57,
+      "subtask_percent": 93
+    },
+    "stage10": {
+      "id": 10,
+      "status": "in_progress",
+      "checked": 2,
+      "total": 6,
+      "commit_sha": "edba6e515774fe8b2757be9ba9f9bb2048c75df4",
+      "workflow_run_ids": [
+        48994027951
+      ],
+      "evidence": [
+        "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
+        "Plan 96adcdbe: mandatory multi-source evidence orchestration, consumption proof and Claude production acceptance; implementation pending.",
+        "10.3 ACCEPTED: GitHub push workflow lookup for 515361ee, d76e5546, bd11298a, 1e5a9918 returned zero runs; no observed Global Analysis/Hardened retrigger. Railway previously rebuilt documentation-only pushes (50897ff3 SUCCESS); corrected watchPatterns and read back. Exact billed cost unavailable; no claim of zero Railway cost. Git compare e106b28..datascrip shows only EXECUTION_PLAN/STATE/LOG modifications (8 commits), no source/fingerprint-input changes in this interval; independent baseline fingerprint hash remains 10.2 open.",
+        "Stage 10.12 PASS: CI 48994027951 SUCCESS, 72 orchestrator + 94 reader + 15 MCP tests. Two identical local orchestration calls returned stable graph roots; citation span verification is distinct from direct reader calls. No reachability, direct source hash, deployment identity, or runtime claim."
+      ]
+    },
+    "next_action": "Continue Stage 10 production/client closure only when an authorized authenticated MCP client path is available; retain runtime_verified=false. Static RBP workstreams through Stage 12 are complete.",
+    "blockers": [
+      "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
+      "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
+      "Railway production service is live and POST traffic observed, but authenticated tools/list/tools/call cannot be verified through current connector without a production-authenticated request path; latest deployed commit alignment unverified. Railway auto-deploys each datascrip commit despite batch CI."
     ]
-  }
+  },
+  "workstream_acceptance": "complete_with_explicit_scope_limits",
+  "project_status": "in_progress",
+  "open_work": [
+    {
+      "id": "A02",
+      "status": "open_static",
+      "task": "Consolidate historical assertions in retrieval-visible canonical reports and narrative; update manifest and run focused regressions"
+    },
+    {
+      "id": "A03",
+      "status": "open_static",
+      "task": "Separate structural/history sections from executable phase coverage"
+    },
+    {
+      "id": "A04",
+      "status": "limitation",
+      "task": "Conflict hints do not verify semantic consistency or detect same-artifact contradictions"
+    },
+    {
+      "id": "A05",
+      "status": "open_static",
+      "task": "Remaining family paths and broader candidate coverage/incremental-equivalence evidence"
+    },
+    {
+      "id": "A06",
+      "status": "external_unverified",
+      "task": "Optional independent deployment identity, raw HTTP and precise client latency evidence; NAV runtime deferred"
+    }
+  ]
 }

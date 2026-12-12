@@ -255,7 +255,18 @@ def orchestrate_business_process(
     graph_processes = graph_payload.get("processes", [])
     # Fall back to explicit report references, never invent an entrypoint.
     graph_fallback = None
-    if (inspect_source and intent != "object_or_source" and not graph_processes
+    canonical_graph_objects = {
+        str(obj).casefold() for step in steps
+        for obj in ([p.get("object") for p in step["source_pointers"]]
+                    + list(step["object_references"])) if obj
+    }
+    initial_graph_correlated = any(
+        str(node.get("node", "")).split(".", 1)[0].casefold() in canonical_graph_objects
+        for process in graph_processes for node in process.get("steps", [])
+    )
+    # Generic query roots (e.g. Codeunit 100) are not Sales Order evidence.
+    # Re-seed bounded indexed lookup from verified canonical source pointers.
+    if (inspect_source and intent != "object_or_source" and not initial_graph_correlated
             and steps and not discovery.get("ambiguous")):
         from .business_process_analysis import analyze_indexed_roots, resolve_indexed_procedure_roots
         import sqlite3

@@ -119,3 +119,8 @@ Replacement recursive CI 49020239005 SUCCESS (135+41+935 = 1111 passed, 1 skippe
 ## Stage 15 stale publication guard — 2026-12-13
 
 Stage15 Hardened publication audit: rebase success did not prove pinned input compatibility. Added conservative ancestry and tree-diff guard before every publication rebase/push (2e0985d); only explicit planning/checkpoint documentation paths may differ. Other changes block publication pending a fresh compatible run. Added structural regression assertion (e5efa96); CI pending. Existing manual recovery retained; no production run dispatched. Stage15 remains 4/12. Downstream staging publication and full orchestration acceptance still open.
+
+
+## Stage 15 conditional publication — 2026-12-13
+
+User-approved fingerprint-aware Hardened publication: direct push when pinned snapshot equals remote; conditional rebase only for proven documentation-only tree differences and only when remote is not already ancestor of HEAD. All other changes fail closed pending replanning. No force push. Implementation ab67b58, structural regression ae509d3; CI pending. Granular cross-snapshot compatibility and automatic replanning remain open; no production rebuild dispatched.

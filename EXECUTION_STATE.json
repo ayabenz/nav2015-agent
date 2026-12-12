@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Resolve Page 42 custom Sales-Post (Y/N) Ship actual object identity from source/registry and verify CALL edges; then Codeunit 12/22 ledger evidence, conflicts, focused tests.",
+  "next_action": "Proceed with source-backed Stage 11 via GitHub repository artifacts and CI; do not block on Claude client usage limit.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -865,6 +865,13 @@
       "blocking_dependency": "source-backed NAV object alias and CALL-edge evidence",
       "fingerprint_policy": "preserve historical 785/785 and analysis fingerprint",
       "plan_commit": "0e007f8e81c607b54a8555d912657899a228f102"
+    },
+    "stage11_claude_deferred_20261212": {
+      "status": "continue_repository_first",
+      "claude_client": "DEFERRED_usage_limit",
+      "stage11_static_acceptance": "active",
+      "nav_runtime": "NOT_AVAILABLE_without_nonproduction_environment",
+      "plan_commit": "01fcdca3cce310a063d3fdf6fada40044c14d38c"
     }
   }
 }

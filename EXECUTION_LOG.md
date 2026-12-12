@@ -841,3 +841,10 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - User explicitly requested skipping NAV runtime tests for now. Optional 11.8 marked DEFERRED (not passed); Stage 11 static acceptance 11.1–11.7 closed 7/7 based on workflow 48969243622 SUCCESS, 177/177 focused tests.
 - Retain `runtime_verified=false` and `complete_process_coverage=false`; no NAV runtime test performed and no change to source fingerprint or candidate inventory.
 - Future NAV runtime verification requires an authorized non-production environment and test fixtures, and may be resumed independently of the static RBP/MCP workstream.
+
+## 2026-12-12 — Stage 12.1 canonical coverage audit
+- Read INDEX.md, PROCESS_REGISTRY.md, canonical_evidence_manifest.json, all eight canonical evidence reports, FINAL_COVERAGE_AND_MCP_HANDOFF.md and custom_inventory_stage8_triage.md.
+- Verified **8/8 canonical report Git blob SHAs** match manifest. No claim of newly verified source C/AL lines or NAV runtime.
+- Eight static process families registered; 527 custom objects lexically triaged (20 P1, 308 P2, 199 P3), not 527 reconstructed processes.
+- New audit `reports/datascrip/business_process/STAGE12_COVERAGE_AUDIT.md`; suggested first source audit Feedback Sales Delivery CU50000/CU50002, with custom WMS, Sales Return undo and P2B ledger as alternatives. Candidate not yet source-validated.
+- Stage 12.1 accepted as repository document/identity audit, **no CI executed** and no source/candidate fingerprint change. Next 12.2 source-backed prioritization.

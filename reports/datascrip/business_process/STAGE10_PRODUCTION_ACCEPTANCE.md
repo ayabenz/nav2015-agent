@@ -23,3 +23,20 @@ Updated: 2026-12-12. Branch: `datascrip`. This document distinguishes tests, act
 ## Engineering safeguards
 
 Do not alter source analysis fingerprint inputs, trigger full Global Analysis/Hardened, force a recursive trace on a budget-only gap, or present CI's injected-gap scenario as actual Claude production evidence. The `Codeunit 100` generic lookup root is not Sales Order reachability evidence. `answer_gate.ready` is mandatory-evidence readiness, not complete semantic or runtime coverage.
+
+## Fourth Claude production test (2026-12-12 16:32 WIB)
+
+- Client reports `status=success` for `orchestrate_business_process(query='posting Sales Order di Datascrip', inspect_source=true, max_steps=12, max_source_reads=8)`, 7951.808 ms server elapsed, no `invalid_limit`.
+- Canonical catalog, 12 RBP sections, dependency graph and 36 verified citation spans consumed; CheckDeptMAS extracted and correlated to Codeunit 5763 root. Root depth zero is **not** a verified posting call edge.
+- `answer_gate.ready=true`, `complete_process_coverage=false`, `claims_semantically_verified=0`, `runtime_verified=false`; `source_reads=0` is expected citation-first behavior, not a direct source read. Five of 12 phases retain gaps.
+- `targeted_trace.eligible_phase_count=0`, `attempt_count=0`, `status=not_needed`; production positive tracing is **NOT APPLICABLE to this query**, not PASS. CI positive regression remains distinct.
+- Bounded graph fallback prioritizes indexed procedure roots then verified source object roots, capped at three; changed procedure extraction can change root selection without changing the analysis fingerprint. Determinism across repeated requests on one deployment is not yet verified.
+
+## Remaining independent closure gates
+
+- [ ] **10.1** Authenticated Railway production MCP `tools/list` and `tools/call` from an authorized client with safe redacted evidence (endpoint, deployment commit, HTTP/MCP status, tool name, latency, and request ID if available). CI local transport tests are not sufficient.
+- [ ] **10.5/10.6** Capture a final client answer with source-backed citations and a clear distinction between static evidence, semantic verification, and NAV runtime verification.
+- [ ] **10.7.7** Observe an organic eligible gap and positive targeted tracing if one occurs. If none exists after a bounded production test, record NOT APPLICABLE with supporting diagnostics; do not manufacture a production gap or silently mark positive tracing PASS.
+- [ ] Confirm graph fallback roots are repeatable across two same-deployment identical requests, or document the varying inputs if they are not.
+
+**Current closure:** OPEN pending authorized production-client evidence. Do not equate the Claude fourth test PASS with all Stage 10 gates PASS.

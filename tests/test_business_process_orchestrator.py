@@ -58,6 +58,14 @@ def test_source_inspection_is_bounded_and_uses_existing_reader(monkeypatch):
 def test_invalid_limits_and_company():
     assert orchestrate_business_process("posting order", ROOT, max_steps=0)["status"] == "invalid_limit"
     assert orchestrate_business_process("posting order", ROOT, max_source_reads=-1)["status"] == "invalid_limit"
+    over = orchestrate_business_process("posting order", ROOT, max_source_reads=9)
+    assert over["status"] == "invalid_limit"
+    assert over["parameter"] == "max_source_reads"
+    assert over["maximum"] == 8
+    assert over["next_actions"]
+    bounded = orchestrate_business_process("posting order", ROOT, inspect_source=False,
+                                           max_steps=12, max_source_reads=8)
+    assert bounded["status"] != "invalid_limit"
     assert orchestrate_business_process("posting order", ROOT, company="", inspect_source=True)["status"] == "company_required"
 
 
@@ -1259,3 +1267,11 @@ def test_graph_correlation_diagnostics_flag_unrelated_root_without_proving_reach
     assert isinstance(diag["unrelated_indexed_roots"], list)
     assert diag["canonical_graph_relevant"] == (diag["matching_object_count"] > 0)
     assert diag["root_identity_is_reachability_proof"] is False
+
+
+def test_index_qualified_procedure_references_are_explicit_and_bounded(tmp_path, monkeypatch):
+    from nav_ai import reconstruction_index
+    report = '### Phase\nCodeunit 80.CheckDeptMAS; Page 42.Release; posting and shipping.\n'
+    assert set(reconstruction_index.re.findall(
+        r'\\b(?:Codeunit|Page|Table|Report|XMLport|Query)\\s*\\d{1,8}\\.([A-Za-z_][A-Za-z_0-9]*)\\b',
+        report, flags=reconstruction_index.re.IGNORECASE)) == {'CheckDeptMAS', 'Release'}

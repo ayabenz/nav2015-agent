@@ -110,6 +110,10 @@ def create_server() -> MCPServer:
             },
             "trace_executed": result.get("trace_executed"),
             "runtime_verified": False,
+            "complete_process_coverage": result.get("coverage", {}).get("complete_process_coverage", False),
+            "claims_semantically_verified": result.get("coverage", {}).get("claims_semantically_verified", 0),
+            "evidence_completeness": result.get("evidence_completeness", "unresolved"),
+            "readiness_scope": "mandatory_source_presence_not_full_semantic_or_runtime_proof",
             "graph_correlation_diagnostics": result.get("graph_correlation_diagnostics", {}),
         }
         # Put the actionable contract first: clients often inspect only the

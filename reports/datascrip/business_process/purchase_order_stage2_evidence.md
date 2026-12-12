@@ -42,7 +42,7 @@ Original ZIP focused CI [48557377264](https://github.com/ayabenz/nav2015-agent/a
 
 CI [48557492177](https://github.com/ayabenz/nav2015-agent/actions/runs/48557492177) confirms `Codeunit5761 Whse.-Post Receipt (Yes/No)` declares `WhsePostReceipt : Codeunit 5760` at `:23` and calls `RUN(WhseReceiptLine)` at `:31`; `Codeunit5762 Whse.-Post Receipt + Print` calls the same Codeunit5760 at `:30/35`. In `Codeunit5760 Whse.-Post Receipt`, `PostSourceDocument` is invoked at `:111`, and the Purchase Header source dispatch calls `PurchPost.RUN(PurchHeader)` at `:358/363`. Warehouse receipt `Qty. to Receive` is checked at `:63`, receipt/outstanding quantities update at `:437-441`, and `Location."Require Put-away"` controls put-away branches at `:467/497/538`. `Codeunit5760` has explicit `COMMIT` at `:96/108`.
 
-**Open Stage2.2:** posted warehouse receipt header/line persistence and source keys, generated put-away activity lifecycle, direct receipt versus WMS configuration guard, and related failure branches.
+**Stage2.2 accepted static scope:** posted receipt persistence/source keys, put-away lifecycle and direct/WMS failure predicates are established in the closed witness section below.
 
 ## Stage 2.2 — Verified posted receipt and registered put-away source lineage
 
@@ -50,7 +50,7 @@ Focused original ZIP CI [48557900959](https://github.com/ayabenz/nav2015-agent/a
 
 - **Inbound WMS dispatch:** `Codeunit5761:23/31` and `5762:30/35` invoke `Codeunit5760`; `5760:63-70` filters positive `Qty. to Receive` and requires released inbound source request; `5760:111` posts source documents via `PostSourceDocument`, with `PurchPost.RUN(PurchHeader)` at `:358/363`. Explicit `COMMIT` at `5760:96/108` prevents a blanket full-rollback claim.
 - **Posted warehouse receipt header:** `Codeunit90:577` calls `WhsePostRcpt.CreatePostedRcptHeader` for the purchase receipt path; `Codeunit5760:477-500` builds `PostedWhseRcptHeader : Record 7318`, copies source warehouse header, records `"Whse. Receipt No."` at `:493`, and persists `PostedWhseRcptHeader.INSERT` at `:500`. Non-put-away locations may immediately receive `Document Status::"Completely Put Away"` at `:497-499`.
-- **Posted warehouse receipt line and source linkage:** `Codeunit5760:515-550` creates `PostedWhseRcptLine : Record 7319`; `:524-536` maps Purchase Order to Posted Receipt and other source document types to their corresponding posted documents. `Codeunit90:1200-1210` joins Warehouse Receipt Line to Purchase Line by `Source No.` and `Source Line No.`, then invokes `CreatePostedRcptLine`. `Codeunit5760:603-605` and `:617-619` set Warehouse Item Entry Relation source type/ID/ref to posted receipt line. The exact INSERT location for PostedWhseRcptLine must be traced before asserting its persistence method.
+- **Posted warehouse receipt line and source linkage:** `Codeunit5760:515-550` creates `PostedWhseRcptLine : Record 7319`; `:524-536` maps Purchase Order to Posted Receipt and other source document types to their corresponding posted documents. `Codeunit90:1200-1210` joins Warehouse Receipt Line to Purchase Line by `Source No.` and `Source Line No.`, then invokes `CreatePostedRcptLine`. `Codeunit5760:603-605` and `:617-619` set Warehouse Item Entry Relation source type/ID/ref to posted receipt line. The exact persistent WITH-scoped INSERT is Codeunit5760:547, established in the closed witness section below.
 - **Receipt quantities:** `Codeunit5760:437-441` increments warehouse `Qty. Received` and decrements `Qty. Outstanding`. Codeunit90 updates purchase line `Quantity Received` and `Qty. Received (Base)` at `:1669-1670/1865-1866`. The actual quantity depends on `Qty. to Receive`, not always the full ordered amount.
 - **Put-away creation:** `Codeunit5760:45` declares `CreatePutAway : Codeunit 7313`. `Location.RequirePutaway` and `"Use Put-away Worksheet"` determine whether `CreatePutAwayDoc` is invoked (`5760:120-122`); `:724-771` uses posted receipt line source keys, splits item tracking and calls `CreatePutAway.RUN` at `:765`. `WhsePutawayRequest.INSERT` occurs at `:473` when `Require Put-away`.
 - **Put-away registration:** `Codeunit7307:345/383` inserts Registered Warehouse Activity Header/Line. For the posted receipt, `7307:573-576` obtains `PostedWhseRcptLine.GET(WhseDocNo,WhseDocLineNo)`, adds handled base quantity to `"Qty. Put Away (Base)"` at `:577-578`, and persists `PostedWhseRcptLine.MODIFY` at `:588`. It recalculates posted receipt header `Document Status` at `:464-469`, and clears the related put-away request once completely put away (`:471-476`).
@@ -66,7 +66,7 @@ Codeunit90 itself has distinct receive/invoice flag combinations at `:163-172` a
 
 **Corrections to process interpretation:** A WMS receipt is not automatically only a physical receipt in this Datascrip customization. It may trigger financial invoicing as part of the same source posting dispatch. The distinction between *requested flags*, *persisted posted documents*, and *successful transaction completion* is essential. The put-away registration is a separate subsequent warehouse activity.
 
-The earlier Stage2.2 evidence did not establish the exact `PostedWhseRcptLine.INSERT` site; the inventory confirms creation and downstream `MODIFY` but not that receiver line. It remains an explicit trace gap, not an asserted direct INSERT.
+The original literal-receiver search missed the WITH-scoped INSERT. Codeunit5760:515/518/547 establishes non-temporary Record7319 persistence; this static gap is closed.
 
 ## Stage 2.2 — Closed: exact posted warehouse receipt line INSERT and posting-policy branches
 
@@ -82,7 +82,7 @@ Focused source ZIP CI [48558463713](https://github.com/ayabenz/nav2015-agent/act
 
 **Stage2.2 accepted as source-static reconstruction.** Exact non-temporary Table7319 INSERT, source keys, purchase posting and warehouse receipt policy branches, conditional put-away, registration and direct/WMS distinction have been established. No NAV runtime execution is claimed.
 
-## Stage 2.3 — Purchase invoice, receipt matching and ledger dispatch (active)
+## Stage 2.3 — Purchase invoice, receipt matching and ledger dispatch (source-static accepted)
 
 Original ZIP focused CI [48558687255](https://github.com/ayabenz/nav2015-agent/actions/runs/48558687255) passed **52/52** tests.
 
@@ -92,7 +92,7 @@ Original ZIP focused CI [48558687255](https://github.com/ayabenz/nav2015-agent/a
 - **Item/value posting:** `Codeunit90:2399/2555/2588/2607/3066` invokes `ItemJnlPostLine.RunWithCheck` (Codeunit22), which writes `ItemLedgEntry.INSERT` at `:1982` (Table32) and `ValueEntry.INSERT` at `:906/2608` (Table5802). Item/value writes are conditional on line type, receipt/invoice flags, item charge and tracking; not every invoice creates a new Item Ledger Entry.
 - **Datascrip custom coupling:** The WMS purchase branch `Codeunit5760:340-346` sets Receive and Invoice true before `Codeunit90`; this differs from generic receipt-only assumptions. It still requires successful validation/posting for posted invoice persistence.
 
-**Open Stage2.3:** focused assertions for receipt-vs-invoice document type and ledger write guards, precise direct invoice vs WMS failure/commit boundaries, and end-to-end source-cited invoice narrative. Static source evidence does not establish runtime ledger balances.
+**Stage2.3 accepted static scope:** receipt/invoice guards, ledger dispatch and direct/WMS commit boundaries are established below. Runtime ledger balances remain unverified.
 
 ## Stage 2.3 — Accepted purchase invoice posting branch and transaction boundary
 
@@ -108,17 +108,17 @@ Focused CI [48559286680](https://github.com/ayabenz/nav2015-agent/actions/runs/4
 
 **Stage2.3 accepted (source-static)** with direct-vs-WMS posting options, conditional invoice/receipt persistence, receipt matching, ledger call chain and explicit transaction boundary evidence.
 
-## Stage 2.4 — Vendor payment/application/unapplication and reversal (active)
+## Stage 2.4 — Vendor payment/application/unapplication and reversal (source-static accepted)
 
 Original ZIP focused workflow [48559668047](https://github.com/ayabenz/nav2015-agent/actions/runs/48559668047) passed **55/55** tests.
 
 - **Payment Journal UI and batch dispatch:** `Page256 Payment Journal` exposes `ApplyEntries` at `:249-255`, `Applies-to Doc. No.` at `:652` and `Applies-to ID` at `:656`. `Codeunit225 Gen. Jnl.-Apply` uses `ApplyVendEntries : Page233` at `:128-132`, filters Vendor Ledger Entry `"Applies-to ID"` at `:140` and recalculates remaining amounts at `:147-153`. `Codeunit13 Gen. Jnl.-Post Batch` invokes `GenJnlPostLine.RunWithCheck` at `:381/686/697`; the journal posting boundary routes vendor account entries through `Codeunit12:189 PostVend`.
-- **Vendor payment and application:** `Codeunit12.PostVend` at `:861` checks vendor payment tolerance `:887-890`, creates CV ledger buffer with `Remaining Amount` and Open flag `:898-899`, invokes `ApplyVendLedgEntry` at `:918`, and persists `VendLedgEntry.INSERT` at `:925`. The application logic computes applied amounts against old and new remaining balances at `:2071-2127` and updates Open/Closed-by references `:2205-2226`. Detailed Vendor Ledger Entry (Table380) defines application, payment discount/tolerance and rounding entry types; the exact non-temporary detailed entry writer requires additional targeted tracing.
+- **Vendor payment and application:** `Codeunit12.PostVend` at `:861` checks vendor payment tolerance `:887-890`, creates CV ledger buffer with `Remaining Amount` and Open flag `:898-899`, invokes `ApplyVendLedgEntry` at `:918`, and persists `VendLedgEntry.INSERT` at `:925`. The application logic computes applied amounts against old and new remaining balances at `:2071-2127` and updates Open/Closed-by references `:2205-2226`. Detailed Vendor Ledger Entry (Table380) defines application, payment discount/tolerance and rounding entry types; the exact non-temporary detailed entry writer is Codeunit12:2310-2322, with INSERT(TRUE) at :2321 as established below.
 - **Apply posted entries:** `Codeunit227 VendEntry-Apply Posted Entries` calls `VendPostApplyVendLedgEntry` at `:53/74`, which invokes `Codeunit12.GenJnlPostLine.VendPostApplyVendLedgEntry` at `:112`. The posted-entry apply workflow is distinct from entering `Applies-to ID` on an unposted journal.
 - **Unapply:** `Codeunit227` exposes `UnApplyDtldVendLedgEntry` at `:175`, `UnApplyVendLedgEntry` at `:189`, `PostUnApplyVendor` at `:215`, and dispatches `GenJnlPostLine.UnapplyVendLedgEntry` at `:289`. It rejects out-of-order unapplication (`:184/259`), changed additional-currency exchange rates (`:318`) and entries participating in reversals (`:326-327`).
 - **Payment void and reversal:** `Codeunit367 CheckManagement` calls `UnApplyVendInvoices` for voiding at `:283-284`, which dispatches `GenJnlPostLine.UnapplyVendLedgEntry` at `:434`. `Codeunit17 Gen. Jnl.-Post Reverse` invokes `ReverseVendLedgEntry` at `:155` and rejects already-reversed transactions `:95-96`. These are distinct reversal/void paths; no claim of interchangeable semantics.
 
-**Open Stage2.4:** prove exact Detailed Vendor Ledger Entry (Table380) persistence via Codeunit12, bank ledger effect and vendor payment journal source line, conditional partial/full application and reversal entry writes. Then add focused assertions and accept.
+**Stage2.4 accepted static scope:** Table380 persistence, bank ledger effect, payment journal dispatch, conditional application and reversal writers are established below. Actual application amounts and runtime effects remain unverified.
 
 ## Stage 2.4 — Accepted vendor payment and settlement persistence
 

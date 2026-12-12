@@ -311,3 +311,13 @@ Do not mark the project complete until all source-only acceptance criteria, full
 - New source assertion exposed legacy Purchase callsite anchors pointing at continuation lines: corrected 1210/1285 to 1209/1284 after reading original source. Initial suite 149 passed/1 failed; corrected source+reader suite 77 passed; MCP 15 passed. Orchestrator 73 passed before the isolated anchor correction.
 - Updated four canonical reports and all affected manifest blob hashes; no source ZIP, analyzer, or inventory outputs changed. Remote batch CI pending.
 - Next: verify this CI, then controlled incremental/full equivalence. Runtime remains unverified.
+
+## Stage 13.5 — controlled incremental/full differential proof (2026-12-12)
+
+- Four bounded source paths accepted after CI 49002148482 on 09ce0665ae113f2d0ca1537f9a7c34b19edbceda succeeded.
+- Added real parser → generated dependency graph → old/new impact planner → selective trace/reuse versus fresh full trace tests for leaf body edit, unrelated edit, edge retarget, object addition, object deletion. Compare procedures, CALL edges, business flow, process summary, table dependencies and unresolved/truncation diagnostics. Require real reused outputs and observable changed outputs.
+- Added original Datascrip per-object parser equivalence for disposable copies of Codeunit50000, Codeunit50002 and Page130; only changed Codeunit50002 reparses, two unchanged files reuse; incremental inventory equals fresh full inventory. Original ZIP remains untouched.
+- Local incremental regression suite 57 passed before the extra real-export case; final differential suite 6 passed. CI now includes the complete 58-test incremental suite before MCP.
+- Existing incomplete-coverage, parser/schema mismatch and source-member addition/deletion fail-closed rules are unchanged. No wider selective reuse enabled; no full 785-candidate rerun. Remote CI pending.
+
+Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap prose and linked Warehouse custom validation to accepted evidence. Updated manifest and regression: 78 source/reader tests passed. Final incremental suite: 58 passed.

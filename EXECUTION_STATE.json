@@ -434,10 +434,10 @@
     "subtask_percentage_withheld": "Original task counts and later scoped acceptance/deferred items have different denominators"
   },
   "checkpoint": {
-    "active_stage": null,
-    "active_subtask": "Audit complete; next bounded static work is canonical narrative/history consolidation (A02)",
-    "last_verified_commit_sha": "f53d5fcbd8eb470e9bd4d61c168bd736db6ed2d8",
-    "last_workflow_run_id": 48994027951,
+    "active_stage": 13,
+    "active_subtask": "13.5 final differential equivalence batch CI",
+    "last_verified_commit_sha": "09ce0665ae113f2d0ca1537f9a7c34b19edbceda",
+    "last_workflow_run_id": 49002148482,
     "ci_optimization": {
       "commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
       "workflow_run_ids": [
@@ -751,7 +751,7 @@
       "complete_process_coverage": false
     }
   },
-  "next_action": "Complete ordered Stage13 remediation; focused canonical tests running locally before MCP integration.",
+  "next_action": "Verify final Stage13 equivalence/reader/MCP CI; then record scoped 5/5 acceptance and remaining project limits.",
   "blockers": [
     "NAV nonproduction runtime and SQL demo validation require an authorized matching environment and fixtures; 11.8 remains deferred, not passed."
   ],
@@ -1170,23 +1170,22 @@
   ],
   "ordered_audit_remediation": {
     "status": "in_progress",
-    "checked": 3,
+    "checked": 4,
     "total": 5,
-    "active_step": "13.4 bounded static paths",
+    "active_step": "13.5 controlled incremental/full equivalence",
     "steps": {
       "1": "completed",
       "2": "completed",
       "3": "completed",
-      "4": "local_validation_passed_ci_pending",
-      "5": "pending"
+      "4": "completed",
+      "5": "local_validation_passed_ci_pending"
     },
     "runtime_verified": false,
     "local_validation": {
-      "source_and_readers_passed": 77,
-      "orchestrator_passed_before_anchor_correction": 73,
-      "mcp_passed": 15
+      "incremental_regressions_passed_before_real_export_case": 57,
+      "equivalence_cases_passed": 6
     },
-    "ci_run_id": 49001723579,
-    "commit_sha": "279b83e6c6e87e1f1c5ace58dd9d939576cf4cf4"
+    "ci_run_id": 49002148482,
+    "commit_sha": "09ce0665ae113f2d0ca1537f9a7c34b19edbceda"
   }
 }

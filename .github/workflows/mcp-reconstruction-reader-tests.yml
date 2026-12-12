@@ -130,6 +130,9 @@ jobs:
       - name: Stage 13 bounded original-source paths
         if: steps.scope.outputs.enabled == 'true'
         run: python -m pytest -q tests/test_stage13_source_paths.py
+      - name: Stage 13 controlled incremental versus full equivalence
+        if: steps.scope.outputs.enabled == 'true'
+        run: python -m pytest -q tests/test_incremental_full_equivalence.py tests/test_incremental_impact_plan.py tests/test_incremental_ingest.py tests/test_incremental_source_tracing.py tests/test_candidate_fingerprint_contract.py
       - name: MCP transport and real Datascrip integration
         if: steps.scope.outputs.enabled == 'true' && success()
         env:

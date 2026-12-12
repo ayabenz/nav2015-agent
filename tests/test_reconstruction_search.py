@@ -242,3 +242,13 @@ def test_feedback_graph_citation_is_report_line_evidence_not_source_line_proof()
     assert all(row["source_line_verified"] is False for row in result["results"])
     assert all(row["citation_type"] == "reconstruction_report_line_not_source_line"
                for row in result["results"])
+
+
+def test_purchase_canonical_status_does_not_reopen_closed_static_gaps():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1] / "reports/datascrip/business_process"
+    purchase = (root / "purchase_order_stage2_evidence.md").read_text()
+    for obsolete in ("**Open Stage2.", "(active)", "It remains an explicit trace gap", "requires additional targeted tracing"):
+        assert obsolete not in purchase
+    assert "WITH-scoped INSERT" in purchase
+    assert "Runtime ledger balances remain unverified" in purchase

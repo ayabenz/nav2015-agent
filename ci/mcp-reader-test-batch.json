@@ -1,5 +1,5 @@
 {
-  "batch_id": "stage13-bounded-source-paths-20261212",
+  "batch_id": "stage13-incremental-equivalence-20261212",
   "mcp_reader_validation": true,
   "feedback_routing": true
 }

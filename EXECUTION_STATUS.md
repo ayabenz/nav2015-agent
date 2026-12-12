@@ -134,3 +134,8 @@ User approved completing existing Stage15 scope without new infrastructure. Hard
 ## Stage 15 publication regression follow-up — 2026-12-13
 
 CI 49021014223 and 49021023851 succeeded. Later lifecycle runs 49022282287 and 49022516044 failed on obsolete unconditional rebase string assertion only (latest 1114 passed, 1 failed, 1 skipped, 6931 subtests). Updated contract to require pinned remote SHA, ancestry, tree comparison, conditional rebase and no force push (ffac6d8). Added lifecycle CI path triggers for Hardened and fingerprint contract changes (04f35ec). Replacement CI pending. Stage15 remains 4/12; production automation disabled.
+
+
+## Stage 15 downstream staging — 2026-12-13
+
+Lifecycle CI 49023445358 SUCCESS: 111 focused, 1115 full passed, 1 skipped, 6931 subtests; baseline identities and historical integrity preserved, real-source staging passed. Added opt-in Hardened stage-knowledge job (f77d3b5) for complete aggregate or verified zero-work, pinned checkout and aggregate restore, BPR reconciliation/search refresh/local authenticated generation verification, receipt upload; no promotion or deployment. Structural test 72f8b6c pending CI. Changed-source graph compatibility and actual workflow execution remain unproved; automatic production remains disabled. Stage15 4/12.

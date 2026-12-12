@@ -1160,6 +1160,8 @@ def test_graph_correlation_diagnostics_are_hints_not_evidence():
     diagnostics = result["graph_correlation_diagnostics"]
     assert diagnostics["hint_only"] is True
     assert diagnostics["correlation_method"] == "exact_casefolded_object_identity"
+    assert diagnostics["canonical_object_total"] >= len(diagnostics["canonical_objects"])
+    assert diagnostics["indexed_node_object_total"] >= len(diagnostics["indexed_node_objects"])
     assert diagnostics["matching_object_count"] == 0
     assert diagnostics["unmatched_canonical_objects"] == diagnostics["canonical_objects"]
     assert result["answer_gate"]["ready"] is False

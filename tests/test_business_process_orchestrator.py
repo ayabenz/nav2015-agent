@@ -81,7 +81,7 @@ def test_default_orchestration_consumes_real_cited_source():
     assert result["runtime_verified"] is False
 
 
-def test_graph_contract_payload_is_correlated_not_transport_success(monkeypatch):
+def test_graph_contract_payload_is_correlated_not_transport_success(monkeypatch, tmp_path):
     from nav_ai import agent_contract
     def fake_call(name, arguments):
         if name == "analyze_business_process":
@@ -90,7 +90,8 @@ def test_graph_contract_payload_is_correlated_not_transport_success(monkeypatch)
                  "truncated": False}]}}
         return {"status": "success", "result": {"status": "found"}}
     monkeypatch.setattr(agent_contract, "call_tool", fake_call)
-    result = orchestrate_business_process("posting order", ROOT, max_steps=20)
+    result = orchestrate_business_process("posting order", ROOT, max_steps=20,
+                                          data_dir=str(tmp_path))
     graph = result["evidence_consumption"]["dependency_graph"]
     assert graph["roots"] == ["Codeunit 80"]
     assert graph["status"] == "unverified_correlation", result

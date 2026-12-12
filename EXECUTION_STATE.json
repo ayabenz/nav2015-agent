@@ -1335,7 +1335,7 @@
     "mandatory_selective_reuse": true,
     "full_rebuild_fallback": true,
     "runtime_verified": false,
-    "next_action": "Validate opt-in downstream staging CI and real workflow input/index compatibility; complete cross-run replanning and gated orchestration.",
+    "next_action": "Validate graph restoration and reconciliation CI; prove actual bundle and zero-work paths; integrate cross-run replanning.",
     "fingerprint_migration_gate": {
       "priority": "P0",
       "status": "pending",
@@ -1430,11 +1430,18 @@
       "run_id": 49023445358
     },
     "downstream_staging": {
-      "status": "implemented_pending_ci",
+      "status": "structural_ci_passed",
       "commit_sha": "f77d3b5cfb2c1a0fe03c4c7ede26c0dcca0ebd4e",
       "test_commit_sha": "72f8b6caaf8cef20fddeab52250052d12e682ff0",
       "opt_in": true,
-      "production_promotion": false
+      "production_promotion": false,
+      "run_id": 49023963040
+    },
+    "graph_restoration": {
+      "status": "implemented_pending_ci",
+      "implementation_commit": "b9a8f3034c8620300c39e3204aeb5eed0552c3da",
+      "test_commit": "8ac07c7d57df3a7d22f2dd92a47801fc09594030",
+      "validation_commit": "43390bb6b2bdb0251141efcd39085f9ae05afa0d"
     }
   }
 }

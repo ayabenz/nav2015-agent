@@ -41,3 +41,12 @@ Original ZIP workflow **48990413102 SUCCESS** confirmed `Page50168:43-55` batch 
 **Graph provenance limitation:** The focused repository graph-manifest name probe found no JSON file matching `*graph*manifest*.json` under `reports/datascrip`. This is **not proof of absence of the dependency graph**: existing graph may be promoted elsewhere or served through MCP. Stage 12.4 must query the actual graph artifact/API and classify source-backed edges as graph-backed or source-only. Do not claim a verified graph edge yet.
 
 **Stage 12.3 acceptance:** original ZIP identity, three distinct direct UI actions, batch action-to-CU50000 dispatch, header/line writes, and key status guards are source-verified. Remaining graph correlation and semantic risk classification are Stage 12.4; no need to re-trace candidate inventory or execute NAV runtime.
+
+
+## Stage 12.4–12.8 closure (2026-12-12)
+
+The graph/source gate is closed for the bounded batch path. Workflow **48992410485 SUCCESS (14/14)** verified the graph manifest's source ZIP and graph SHA-256, the object-qualified `CALL` from `Page 50168.UpdateTTF` to `Codeunit 50000`, and graph write-usage rows for Tables 37, 110 and 111. The same tests check only the cited source spans for local COMMIT/ERROR tokens; caller-side transaction behavior remains unknown.
+
+The cross-cutting canonical evidence now includes these findings and its manifest blob digest is synchronized. `PROCESS_REGISTRY.md` aliases Feedback/Undo/Cancel under the existing `cross_cutting` key; no ninth canonical family was added. Workflow **48993149555 SUCCESS** passed 71 orchestrator, 94 reader, and 15 MCP stdio/HTTP tests, including Feedback routing, report-line citations, and WMS ambiguity. The 785/785 persisted inventory and source-analysis fingerprint gates passed; no candidate retrace or full suite ran.
+
+**Remaining limits:** Page130/142 typed calls are source-cited, not graph CALL evidence. No NAV runtime, permissions, trigger firing, rollback, or complete repeated/multi-shipment behavior is verified. `runtime_verified=false`; retain the potential FBCancel wrong-record guard as a static risk only.

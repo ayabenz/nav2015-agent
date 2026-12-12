@@ -669,7 +669,7 @@ def orchestrate_business_process(
                 "refresh_source_identity" if item["status"] == "stale"
                 else "retry_source_tool" if item["status"] == "failed"
                 else "inspect_verified_source_spans" if item["source"] == "source_objects"
-                else "resolve_graph_provenance" if item["source"] == "dependency_graph"
+                else ("correlate_indexed_graph_roots_with_canonical_step_objects" if item["status"] == "retrieved_not_consumed" else "resolve_graph_provenance") if item["source"] == "dependency_graph"
                 else "retrieve_compatible_canonical_artifact"
             ),
             "reason": item["status"],

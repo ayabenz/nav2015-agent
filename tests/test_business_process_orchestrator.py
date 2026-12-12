@@ -169,7 +169,7 @@ def test_unrelated_query_roots_trigger_canonical_graph_fallback(monkeypatch, tmp
     import re
     sections = indexed_sections("datascrip:bpr:sales_order", ROOT)["sections"]
     match = next(m for section in sections for m in re.finditer(
-        r"(?i)(codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\\d+)\\.txt:\\d+",
+        r"(?i)(codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt:\d+",
         section["body"]))
     root = f"{match.group(1).capitalize()} {match.group(2)}"
     source = tmp_path / "input/datascrip/datascrip.zip"

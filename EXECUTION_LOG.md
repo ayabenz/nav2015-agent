@@ -830,3 +830,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Commit 4d1a7ef1 limits conflict flagging to distinct artifact IDs, retaining deduplicated provenance; commit d909f473 adds production-equivalent regression. Workflow 48969077399 SUCCESS: 71+92+14=177/177 tests, conflict count now 0.
 - Workflow 48969243622 SUCCESS: 177/177 tests and five phase gap diagnostics: four structural sections without source pointers, one Page42 shipping section with 4/4 verified source spans but bounded graph correlation missing. Audited and documented in STAGE11_CONFLICT_AUDIT.md.
 - Stage 11.5 accepted for static evidence quality. Stage 11 overall 7/8: optional 11.8 NAV nonproduction runtime validation remains externally blocked; no runtime or complete process coverage claims. Source ZIP and fingerprint unchanged.
+
+## 2026-12-12 — Stage 11 static closure; optional NAV runtime test deferred by user
+- User explicitly requested skipping NAV runtime validation for now. Stage 11.8 is DEFERRED / NOT RUN (not PASS); no NAV non-production runtime environment or transaction fixture was used.
+- Stage 11 static source/MCP scope (11.1–11.7) is accepted as complete. Latest relevant CI 48969243622 SUCCESS, 177/177 focused tests; seven fusion false positives audited and five phase flags classified.
+- Deferred runtime validation moved to non-blocking external follow-up. Preserve `runtime_verified=false`, `complete_process_coverage=false`, and semantic uncertainty; continue next static workstream without changing source fingerprint or retracing candidates.
+- Plan closure commit f7021221; state checkpoint commit d6e2057e.

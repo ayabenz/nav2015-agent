@@ -738,3 +738,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Focused Ship/Invoice (`max_steps=8`, max_source_reads=5): no `procedure_correlation_missing`, eligible_phase_count=0, targeted_trace.status=not_needed, trace_executed=false, answer_gate.ready=true but coverage false. Negative/no-trace policy PASS; positive targeted tracing NOT APPLICABLE and production acceptance remains open.
 - Claude directly read Codeunit 80 and reported unverified risks: COMMIT before ledger, SendEmailFP pre-posting, stamp-duty setup vs hardcoded header value, missing detailed source spans and posting routines. These are static investigation candidates, not validated runtime defects.
 - Stage 10 plan and state updated with explicit pending positive trace and graph-root relevance gate. No source fingerprint or candidate inventory modifications.
+
+## 2026-12-12 — NAV graph consumption normalization and unrelated roots
+- Diagnosed Codeunit 100 on max_steps=1 as a generic graph lookup root with no canonical Sales Order correlation; a retrieved root is not reachability proof. Added `canonical_graph_relevant`, `unrelated_indexed_roots`, `unrelated_root_is_process_evidence=false` diagnostics.
+- Corrected actual per-step graph evidence matching to use the existing NAV type+numeric ID normalization; previously only summary diagnostics normalized identities, while per-step consumption still compared raw casefolded strings.
+- Focused CI 48948764913 job 150550737747 SUCCESS: 69 orchestrator + 92 reader + 14 MCP integration = 175 tests passed; candidate inventory 785/785 and baseline fingerprint unchanged. Railway deployment 4a78c1d7-a2ca-468c-88cd-036549e95634 SUCCESS for runtime commit ac3b7cd.
+- Positive targeted tracing in Claude production still pending; existing tests validate the positive path with a real recursive engine. Do not mark full Stage 10 closed.

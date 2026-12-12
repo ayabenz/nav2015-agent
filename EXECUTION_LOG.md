@@ -802,3 +802,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Inspected current `reports/datascrip/business_process/sales_order_stage1_evidence.md` (not just the Claude transcript). Existing original-ZIP CI 48550665510 (34/34) and 48551144296 (35/35) had already identified custom `Sales-Post (Y/N) Ship` as Codeunit 50081, not Codeunit 82, and verified Page42:2137 → Codeunit50081:50-51/100 → Codeunit80 SalesPost source-static dispatch.
 - Also documented invoice Codeunit50082 and combined/print Codeunit50084 as distinct routes. The current graph roots omit Codeunit50081 and do not independently verify this exact CALL edge; source callsite is stronger than root-name inference, runtime remains unverified.
 - Stage 11.1 and 11.2 checked off, reusing previously verified CI without rerun. No fingerprint changes or code changes.
+
+## 2026-12-12 — Stage 11.3–11.4 original-source evidence verified
+- Reopened original `sales_order_stage1_evidence.md` on datascrip: CI 48552036476 (37/37) verifies Codeunit7307 registered pick quantity/key lineage to Codeunit5763 shipment and Codeunit5763:385 conditional SalesPost dispatch; CheckDeptMAS guard is 5763:1205-1209, not proof of universal reachability.
+- CI 48552259955 (38/38) verifies Codeunit80 typed calls to Codeunit22 and Codeunit12 and persistent item/value/customer/G/L ledger INSERT witnesses. Missing bounded Codeunit12 graph match does not negate typed source calls; no NAV runtime claim.
+- CI 48553930433 (41/41) verifies persistent ReservationEntry writers separate from temporary inserts. Closed Stage 11.3–11.4 for source-static scope. No new CI or fingerprint change.

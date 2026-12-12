@@ -1024,6 +1024,14 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -e '.[dev,mcp]' PyYAML
+      - uses: actions/download-artifact@v8
+        if: needs.prepare.outputs.zero_work_verified != 'true'
+        with:
+          name: candidate-analysis-indexes-${{ github.run_id }}
+          path: candidate-analysis-indexes
+      - name: Bind staged dependency graph to verified index inputs
+        if: needs.prepare.outputs.zero_work_verified != 'true'
+        run: python scripts/workflows/restore_generation_graph.py candidate-analysis-indexes
       - name: Reconcile and validate staged knowledge generation
         run: |
           python scripts/workflows/build_knowledge_generation.py --reconcile --store "${{ runner.temp }}/knowledge-generations" --receipt generation-receipt.json

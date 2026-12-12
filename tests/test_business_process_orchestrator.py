@@ -1125,3 +1125,29 @@ def test_trace_checkpoint_eviction_is_bounded(monkeypatch):
         assert module._trace_checkpoint_get(("datascrip", "source", 2)) == {"value": 2}
     finally:
         module._TRACE_CHECKPOINTS.clear()
+
+
+
+def test_independent_discovery_and_graph_reads_execute_concurrently(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from nav_ai import business_process_orchestrator as module
+    from nav_ai import agent_contract
+    barrier = Barrier(2, timeout=3)
+    observed = []
+
+    def concurrent_read(name, arguments):
+        if name in ("discover_business_process", "analyze_business_process"):
+            observed.append(name)
+            barrier.wait()
+            return {"status": "unresolved", "result": {"processes": []}}
+        return {"status": "unresolved"}
+
+    monkeypatch.setattr(agent_contract, "call_tool", concurrent_read)
+    monkeypatch.setattr(module, "retrieve_business_evidence",
+                        lambda *a, **kw: {"status": "unresolved", "evidence": []})
+    result = module.orchestrate_business_process("posting sales order",
+                                                  inspect_source=True, max_steps=1)
+    assert set(observed) == {"discover_business_process", "analyze_business_process"}
+    assert result["retrieval_performance"]["source_timings_ms"]["discover_business_process"] >= 0
+    assert result["retrieval_performance"]["source_timings_ms"]["analyze_business_process"] >= 0

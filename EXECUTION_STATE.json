@@ -1299,7 +1299,7 @@
       {
         "id": "15.6",
         "task": "Orchestrate automatic gated source/cache/index/Global Analysis/Hardened execution with deduplication and bounded retries.",
-        "status": "pending"
+        "status": "in_progress"
       },
       {
         "id": "15.7",
@@ -1335,7 +1335,7 @@
     "mandatory_selective_reuse": true,
     "full_rebuild_fallback": true,
     "runtime_verified": false,
-    "next_action": "Validate graph restoration and reconciliation CI; prove actual bundle and zero-work paths; integrate cross-run replanning.",
+    "next_action": "Verify checkpoint CI; integrate actual cross-run artifact reuse and gated dispatch.",
     "fingerprint_migration_gate": {
       "priority": "P0",
       "status": "pending",
@@ -1445,9 +1445,19 @@
       "run_id": 49026162736
     },
     "consolidated_validation": {
-      "status": "pending_ci",
+      "status": "verified_ci",
       "commit_sha": "6f7c254d9d34dcb6b0fc904b4fe982554f0b6d96",
-      "scope": "historical_real_source_fixture_not_producer_attestation"
+      "scope": "historical_real_source_fixture_not_producer_attestation",
+      "run_id": 49026732099
+    },
+    "orchestration_planner": {
+      "status": "verified_noop_ci",
+      "run_id": 49027187914
+    },
+    "checkpoint_recovery": {
+      "status": "pending_ci",
+      "commit_sha": "7535896574ed4ab154e3d6fb418065f68b682f58",
+      "scope": "isolated_receipt_recovery"
     }
   }
 }

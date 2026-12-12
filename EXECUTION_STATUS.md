@@ -109,3 +109,8 @@ User requested essential improvements only, avoiding overengineering. Mandatory 
 ## Stage 15 integrated CI follow-up — 2026-12-13
 
 Integrated lifecycle CI 49018651660 on 9dbc655 SUCCESS: 107 focused, 1111 full passed, 1 skipped, 6931 subtests; 785 historical digests and fingerprint preservation passed; staged generation 58b23df009b98d5988291d8138ff99b2981e041cda9f2db58507c6d106df3d78 consumed. Recursive CI 49018651674 failed only on missing Stage14 receipt in sparse checkout (135+41+934 passed). Fixed sparse checkout in both recursive and NAV Agent Tests workflows (f90fc7b, d62d0ab), without weakening tests. Replacement recursive run 49020239005 in progress at inspection. Stage15 remains 4/12; 15.2–15.4 now independently corroborated; 15.5 integration acceptance and production triggers remain gated.
+
+
+## Stage 15 dispatch safety follow-up — 2026-12-13
+
+Replacement recursive CI 49020239005 SUCCESS (135+41+935 = 1111 passed, 1 skipped, 6931 subtests). Audit found legacy NAV Agent Tests automatic push dispatch could bypass the disabled Stage15 policy. Added explicit fail-closed production push hold (8f6fba9), regression assertion (2fc1e9c), and sparse policy checkout (fdd2609). Explicit manual recovery path retained. New CI pending; this is a temporary safety hold, not completed trigger integration. Stage15 remains 4/12; Hardened downstream publication and automatic orchestration acceptance open.

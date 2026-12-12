@@ -156,9 +156,9 @@ class FeedbackGraphCorrelationTests(unittest.TestCase):
             ("codeunit/Codeunit50002.txt", (16, 48)),
         ):
             lines = self.source[path].splitlines()
-            text = "\\n".join(lines[span[0] - 1:span[1]])
-            text = re.sub(r"(?m)//.*$", "", text)
-            self.assertNotRegex(text, r"(?i)\\b(?:COMMIT|ERROR)\\s*(?:\\(|;)",
+            text = "\n".join(lines[span[0] - 1:span[1]])
+            text = "\n".join(lines[span[0] - 1:span[1]])
+            self.assertNotRegex(text, r"(?i)\b(?:COMMIT|ERROR)\s*(?:\(|;)",
                                 f"unexpected local transaction/error token in {path}:{span[0]}-{span[1]}")
 
 

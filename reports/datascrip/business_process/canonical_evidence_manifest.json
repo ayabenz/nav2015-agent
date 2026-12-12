@@ -10,7 +10,7 @@
       "git_blob_sha": "243ddac588b44640e95528840a000c0f7c67b1b2",
       "narrative": {
         "path": "reconstructed/sales_order_process_narrative.md",
-        "git_blob_sha": "3d1590c44b7a70e28bce1f46974787b5cd35e1e5"
+        "git_blob_sha": "a05c9fbdc78802f63c9f9a8882260fefc2ac3351"
       }
     },
     "purchase_order": {

@@ -11,9 +11,9 @@ Historical initiating symptom: Claude did not consult the reconstruction and tra
 
 Authoritative current audit: [RBP end-to-end audit](reports/datascrip/business_process/RBP_END_TO_END_AUDIT_20261212.md). Stages 1–9 are accepted within their documented static/CI scope; Stage 10 is accepted under the recorded client-level scope decision; 10.12 passed; Stage 11 static work is 7/7 and Stage 12 is 8/8. Stage 11.8 is deferred, not passed. Original broad production gates below are historical requirements with narrower accepted decisions explicitly recorded later.
 
-The full Nav2015 project is still in progress. Open static work includes canonical narrative consolidation, executable-phase classification, remaining family call/undo/ledger paths and broader incremental-equivalence/coverage work. Independent production build/HTTP/latency evidence and NAV/SQL runtime validation remain unverified or deferred. No global completion percentage is asserted.
+The full Nav2015 project is still in progress. Stage13 closed the ordered canonical consolidation, section classification, four bounded family paths and controlled incremental/full equivalence gates. Broader branch/dispatch/semantic coverage and exhaustive equivalence remain outside that bounded acceptance. Independent production build/HTTP/latency evidence and NAV/SQL runtime validation remain unverified or deferred. No global completion percentage is asserted.
 
-Next bounded task: consolidate superseded assertions in canonical reports/narrative, synchronize manifest digests and validate focused citation/reader/MCP behavior. Preserve historical source evidence, source/candidate fingerprints and the existing 785-candidate inventory.
+Ordered remediation is now 5/5 accepted: CI 49002532263 on 8549cc99645fd3463d910873621e685deec6063f passed 249 tests plus benchmark/fingerprint gates. Next broader task: inventory unresolved/dynamic coverage gaps before expanding reuse. Preserve original source/candidate fingerprints and the existing 785-candidate inventory.
 
 ## Non-negotiable invariants
 - Reuse current source resolver, terminology resolver, candidate registry, graph, checkpoints, and 785-candidate inventory; no parallel tracing engine.
@@ -264,6 +264,6 @@ Acceptance order: each gate must pass before the next implementation batch.
 - [x] 13.2 Synchronize manifest, pass focused reader/citation tests then real MCP integration.
 - [x] 13.3 Classify structural/history/disclaimer sections separately from executable process coverage, preserving report citations and unknowns.
 - [x] 13.4 Verify bounded source/graph paths for Sales Return undo receipt, Purchase posted receipt line INSERT, P2B ledger handoff and custom WMS; publish verified paths or explicit unresolved branches and test original-source anchors.
-- [ ] 13.5 Prove incremental/full equivalence for controlled source changes using existing planner/tracer; keep selective reuse disabled wherever proof is insufficient.
+- [x] 13.5 Prove incremental/full equivalence for controlled source changes using existing planner/tracer; keep selective reuse disabled wherever proof is insufficient.
 
 No NAV runtime tests without a matching authorized environment. Do not rebuild the full 785-candidate inventory for these bounded changes.

@@ -434,10 +434,10 @@
     "subtask_percentage_withheld": "Original task counts and later scoped acceptance/deferred items have different denominators"
   },
   "checkpoint": {
-    "active_stage": 13,
-    "active_subtask": "13.5 final differential equivalence batch CI",
-    "last_verified_commit_sha": "09ce0665ae113f2d0ca1537f9a7c34b19edbceda",
-    "last_workflow_run_id": 49002148482,
+    "active_stage": null,
+    "active_subtask": "Ordered Stage13 follow-up complete. Broader project: inventory unresolved/dynamic coverage gaps before expanding reuse; NAV runtime requires matching authorized environment.",
+    "last_verified_commit_sha": "8549cc99645fd3463d910873621e685deec6063f",
+    "last_workflow_run_id": 49002532263,
     "ci_optimization": {
       "commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
       "workflow_run_ids": [
@@ -751,7 +751,7 @@
       "complete_process_coverage": false
     }
   },
-  "next_action": "Verify final Stage13 equivalence/reader/MCP CI; then record scoped 5/5 acceptance and remaining project limits.",
+  "next_action": "Ordered Stage13 follow-up complete. Broader project: inventory unresolved/dynamic coverage gaps before expanding reuse; NAV runtime requires matching authorized environment.",
   "blockers": [
     "NAV nonproduction runtime and SQL demo validation require an authorized matching environment and fixtures; 11.8 remains deferred, not passed."
   ],
@@ -1144,13 +1144,15 @@
   "open_work": [
     {
       "id": "A02",
-      "status": "open_static",
-      "task": "Consolidate historical assertions in retrieval-visible canonical reports and narrative; update manifest and run focused regressions"
+      "status": "closed_scoped",
+      "task": "Consolidate historical assertions in retrieval-visible canonical reports and narrative; update manifest and run focused regressions",
+      "verification_run_id": 49002532263
     },
     {
       "id": "A03",
-      "status": "open_static",
-      "task": "Separate structural/history sections from executable phase coverage"
+      "status": "closed_scoped",
+      "task": "Separate structural/history sections from executable phase coverage",
+      "verification_run_id": 49002532263
     },
     {
       "id": "A04",
@@ -1159,8 +1161,9 @@
     },
     {
       "id": "A05",
-      "status": "open_static",
-      "task": "Remaining family paths and broader candidate coverage/incremental-equivalence evidence"
+      "status": "partial_bounded_scope_accepted",
+      "task": "Four targeted source paths and six controlled equivalence cases accepted in Stage13; broader candidate/branch/dynamic coverage and exhaustive equivalence remain open",
+      "verification_run_id": 49002532263
     },
     {
       "id": "A06",
@@ -1169,23 +1172,35 @@
     }
   ],
   "ordered_audit_remediation": {
-    "status": "in_progress",
-    "checked": 4,
+    "status": "completed_scoped",
+    "checked": 5,
     "total": 5,
-    "active_step": "13.5 controlled incremental/full equivalence",
+    "active_step": null,
     "steps": {
       "1": "completed",
       "2": "completed",
       "3": "completed",
       "4": "completed",
-      "5": "local_validation_passed_ci_pending"
+      "5": "completed"
     },
     "runtime_verified": false,
     "local_validation": {
-      "incremental_regressions_passed_before_real_export_case": 57,
-      "equivalence_cases_passed": 6
+      "incremental_regressions_passed": 58,
+      "source_reader_passed": 78,
+      "mcp_passed": 15
     },
-    "ci_run_id": 49002148482,
-    "commit_sha": "09ce0665ae113f2d0ca1537f9a7c34b19edbceda"
+    "ci_run_id": 49002532263,
+    "commit_sha": "8549cc99645fd3463d910873621e685deec6063f",
+    "ci_validation": {
+      "status": "success",
+      "orchestrator": 73,
+      "reader": 98,
+      "source_graph": 5,
+      "incremental": 58,
+      "mcp": 15,
+      "total": 249,
+      "benchmark": "passed",
+      "fingerprint_preservation": "passed"
+    }
   }
 }

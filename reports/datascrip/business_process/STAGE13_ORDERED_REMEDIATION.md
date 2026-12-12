@@ -8,7 +8,7 @@ Scope: the five ordered audit follow-ups, not exhaustive Nav2015 project complet
 | 13.2 Manifest/MCP | Report/narrative hashes synchronized, then focused and real stdio/authenticated HTTP MCP tested | dba21c4, CI 49001189816 success |
 | 13.3 Section classification | Structural/history/disclaimer sections retain citations but do not inflate phase gaps/claims; unknown prose remains visible | 279b83e, CI 49001723579 success |
 | 13.4 Four bounded paths | Undo receipt, WITH-scoped purchase receipt INSERT, manual P2B ledger handoff and custom WMS ownership writer | 09ce066, CI 49002148482 success; five original-ZIP/graph contracts |
-| 13.5 Differential equivalence | Five controlled source mutations exercise real parser, generated graph, impact planner and selective tracing against fresh full results; sixth case uses original Datascrip export copies | Local 58 incremental regressions passed; final batch CI pending |
+| 13.5 Differential equivalence | Five controlled source mutations exercise real parser, generated graph, impact planner and selective tracing against fresh full results; sixth case uses original Datascrip export copies | 58 incremental regressions passed in final CI 49002532263 |
 
 ## Differential comparison boundaries
 
@@ -25,3 +25,7 @@ These tests do not establish equivalence for all 785 candidates, graph/compiler 
 - P2B document generation does not automatically post ledgers. Commented automatic journal/ownership calls remain distinct from Page40 and Page50152 manual posting.
 - Custom WMS writes signed ownership quantities to persistent Table50035 with validation/confirmation gates. Runtime concurrency and transaction outcomes remain unverified.
 - Zero fusion conflicts do not prove semantic consistency. Persisted inventory completeness is not full process coverage. NAV runtime requires a matching authorized nonproduction environment.
+
+## Final acceptance
+
+Implementation `8549cc99645fd3463d910873621e685deec6063f` verified in CI [49002532263](https://github.com/ayabenz/nav2015-agent/actions/runs/49002532263): 249 tests passed (73 orchestrator, 98 reader, 5 source/graph, 58 incremental, 15 MCP). All benchmark, fingerprint, inventory and registration steps passed. Ordered acceptance is 5/5; broader project completeness is not asserted. Final checkpoint commit changes documentation/state only and does not require rerunning the verified suite.

@@ -155,7 +155,8 @@ class FeedbackGraphCorrelationTests(unittest.TestCase):
             ("codeunit/Codeunit50000.txt", (58, 95)),
             ("codeunit/Codeunit50002.txt", (16, 48)),
         ):
-            lines = self.source[path].splitlines()
+            with zipfile.ZipFile(ZIP) as archive:
+                lines = archive.read(path).decode("utf-8-sig", errors="replace").splitlines()
             text = "\n".join(lines[span[0] - 1:span[1]])
             text = "\n".join(lines[span[0] - 1:span[1]])
             self.assertNotRegex(text, r"(?i)\b(?:COMMIT|ERROR)\s*(?:\(|;)",

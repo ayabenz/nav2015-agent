@@ -80,6 +80,17 @@ class FeedbackOriginalSourceTests(unittest.TestCase):
         ):
             self.assertIn(witness, s)
 
+    def test_batch_update_ttf_calls_typed_codeunit_50000(self):
+        s = self.source['page/Page50168.txt']
+        for witness in ('PROCEDURE UpdateTTF', 'cuFeedbackSalesDelivery@1004 : Codeunit 50000;', 'lRec_SalesShipH.COPYFILTERS(Rec);', 'cuFeedbackSalesDelivery.RUN(lRec_SalesShipH);'):
+            self.assertIn(witness, s)
+
+    def test_cancel_guard_uses_distinct_global_header(self):
+        s = self.source['codeunit/Codeunit50000.txt']
+        cancel = s.split('PROCEDURE FBCancel@1', 1)[1].split('    END;', 1)[0]
+        self.assertIn('IF SalesShptHeader."Delivery Status" = TableSSH."Delivery Status"::"Feedback Cancel" THEN', cancel)
+        self.assertNotIn('SalesShptHeader := RecSSH;', cancel)
+
     def test_batch_page_is_distinct_source(self):
         s = self.source["page/Page50168.txt"]
         self.assertIn("OBJECT Page 50168 Feedback Batch", s)

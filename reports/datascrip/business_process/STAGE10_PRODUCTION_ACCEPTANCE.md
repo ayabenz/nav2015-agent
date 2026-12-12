@@ -64,3 +64,14 @@ Do not alter source analysis fingerprint inputs, trigger full Global Analysis/Ha
 | Full process reconstruction | OPEN, outside scoped integration closure | 5 phase gaps, ledger correlations, call path, semantic and runtime verification |
 
 **Stage 10 scoped integration closure: ACCEPTED.** Follow-on RBP quality and runtime verification remain open and must not be silently marked complete. Further investigation: Page 42 → custom `Sales-Post (Y/N) Ship` call path, Codeunit 12 graph correlation, ledger insert effects, 7 potential narrative conflicts, discovery noise, and nonproduction NAV runtime validation.
+
+
+## Stage 10.12 — deterministic roots and citation/read distinction (2026-12-12)
+
+**Decision: PASS for bounded local regression.** CI [48994027951](https://github.com/ayabenz/nav2015-agent/actions/runs/48994027951) passed: 72 orchestrator tests, 94 reader tests, and 15 MCP stdio/HTTP integration tests. Fingerprint and persisted inventory gates also passed; the candidate inventory is still 785/785.
+
+Two identical local calls returned the same roots: `Codeunit 82.Code`, `Codeunit 80.PostItemJnlLine`, and `Codeunit 5763.CheckDeptMAS`. The regression compares graph-fallback shapes across calls. A root is not evidence of a cross-object call path.
+
+The orchestrator reports `source_objects.status=span_verified` because cited report spans are verified against the selected source archive. In the same calls, `source_reads=0` and `fallback_reads_attempted=0` correctly show that no direct `get_object_source` fallback was invoked. `independent_hash_verified=false` remains accurate for direct-reader provenance, and `runtime_verified=false` remains unchanged.
+
+This closes repository-local repeatability and read-accounting checks only. It does not independently confirm the deployed production build or complete Stage 10's remaining authenticated client/production gates.

@@ -17,3 +17,16 @@ def test_documentation_noop_and_migration_gate():
     assert decide_trigger({},current,policy=policy,acceptance=acceptance,active_runs=runs)['action']=='deduplicate'
     acceptance['rollback_verified']=False
     assert decide_trigger({},current,policy=policy,acceptance=acceptance)['action']=='blocked'
+
+
+def test_legacy_production_dispatch_held_during_migration():
+    import json
+    root = Path(__file__).resolve().parents[1]
+    policy = json.loads((root / 'ci/knowledge-lifecycle-policy.json').read_text())
+    assert policy['automatic_production_rebuild'] is False
+    workflow = (root / '.github/workflows/python-tests.yml').read_text()
+    guard = "if (!isManual && context.ref === 'refs/heads/datascrip') {"
+    assert guard in workflow
+    block = workflow.split(guard, 1)[1].split('}', 1)[0]
+    assert 'return;' in block
+    assert workflow.index(guard) < workflow.index('github.rest.actions.createWorkflowDispatch')

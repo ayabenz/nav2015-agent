@@ -987,3 +987,8 @@ Initial commit 2e2a25b, CI49016920733 SUCCESS, 42 tests and unchanged identities
 One new differential fixture initially selected empty Codeunit430, which the existing tracer correctly rejects; replaced it with real Codeunit5603 containing indexed procedures. Corrected test passes; no analyzer semantics changed.
 
 Full local regression: 1110 passed, 1 skipped, 6931 subtests; one obsolete checkout-string assertion failed. Updated assertion to explicit expected_commit_sha fallback; 108 focused tests then passed. Real staged HTTP also consumed full orchestrator canonical/graph/source evidence. Integrated full CI is next.
+
+
+## Stage 15 integrated CI follow-up — 2026-12-13
+
+Integrated lifecycle CI 49018651660 on 9dbc655 SUCCESS: 107 focused, 1111 full passed, 1 skipped, 6931 subtests; 785 historical digests and fingerprint preservation passed; staged generation 58b23df009b98d5988291d8138ff99b2981e041cda9f2db58507c6d106df3d78 consumed. Recursive CI 49018651674 failed only on missing Stage14 receipt in sparse checkout (135+41+934 passed). Fixed sparse checkout in both recursive and NAV Agent Tests workflows (f90fc7b, d62d0ab), without weakening tests. Replacement recursive run 49020239005 in progress at inspection. Stage15 remains 4/12; 15.2–15.4 now independently corroborated; 15.5 integration acceptance and production triggers remain gated.

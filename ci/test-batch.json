@@ -1,13 +1,12 @@
 {
-  "batch_id": "stage8-global-budget-20261211-28",
-  "purpose": "Validate global root and resumed budgets",
+  "batch_id": "stage10-evidence-enforcement-20261212-01",
+  "purpose": "Single focused CI batch for Stage 10.7 orchestrator and MCP evidence contract regression",
   "candidate_retrace": false,
-  "graph_validation": true,
+  "graph_validation": false,
   "graph_reuse_run_id": 48710032248,
-  "trace_validation": true,
+  "trace_validation": false,
   "nav_scopes": [
-    "recursive",
-    "analysis"
+    "mcp"
   ],
-  "mcp_reader_validation": false
+  "mcp_reader_validation": true
 }

@@ -543,6 +543,18 @@ def test_evidence_fusion_preserves_provenance_and_marks_potential_conflicts():
 
 
 
+def test_same_artifact_bullet_observations_do_not_create_fusion_conflicts():
+    # Production Stage 10 query previously reported seven false positives:
+    # two overlapping warehouse COMMIT bullets and five multi-object ledger bullets.
+    result = orchestrate_business_process(
+        "posting Sales Order di Datascrip", ROOT, company="datascrip",
+        inspect_source=True, max_steps=12, max_source_reads=8)
+    assert result["status"] == "success", result
+    assert result["evidence_fusion"]["conflicts"] == []
+    assert result["evidence_fusion"]["deduplicated"]
+    assert result["runtime_verified"] is False
+
+
 def test_targeted_trace_policy_is_bounded_and_auditable():
     result = orchestrate_business_process("posting order", ROOT, max_steps=8)
     policy = result["targeted_trace"]["policy"]

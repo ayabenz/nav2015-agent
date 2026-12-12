@@ -42,3 +42,23 @@ Focused GitHub Actions run **48968889051 SUCCESS** reproduced **7/7** conflict r
 No semantic contradiction was demonstrated in these seven records. Their observations and exact source/report provenance were extracted from GitHub Actions job `150614939125` (run 48968889051), not inferred from the Claude summary. The original source-static ledger and warehouse witnesses remain separately documented in `sales_order_stage1_evidence.md`.
 
 **Fix:** require observations from **distinct artifact IDs** before generating a cross-report `potential_narrative_disagreement`; preserve within-artifact observations in `deduplicated[].provenance` without a false conflict flag. This prevents these seven false positives while preserving the ability to flag potential cross-artifact disagreements. A focused regression now asserts zero conflicts for the production-equivalent query; test result must be verified before marking Stage 11.5 complete.
+
+## Five phase coverage gaps — reproduced and classified
+
+Workflow **48969243622 SUCCESS** emitted all five `evidence_coverage.gaps` with the exact production-equivalent query; original report sections reopened from `sales_order_stage1_evidence.md`:
+
+| Report lines | Diagnostic | Audit classification |
+|---|---|---|
+| 1–8 | `source_span_missing`, `graph_object_correlation_missing`, 0 source pointers | Report title, provenance, scope introduction; **structural/non-executable**, not missing posting proof. |
+| 37–47 | `source_span_missing`, 0 source pointers | Historical unresolved acceptance checklist; **planning text**, not executable phase. |
+| 50–56 | `graph_object_correlation_missing`, **4/4 source spans verified** | Real Page42 shipping action. **Graph-correlation limitation** only: Page42:2137→custom CU50081→CU80 is independently source-static verified. Keep graph edge unverified. |
+| 73–76 | `source_span_missing`, `graph_object_correlation_missing`, 0 source pointers | Interpretation and non-claims; **structural disclaimer**, not executable phase. |
+| 77–78 | `source_span_missing`, `graph_object_correlation_missing`, 0 source pointers | Section heading; **structural/non-executable**, not executable phase. |
+
+**Audit conclusion:** four structural sections and one source-verified action lacking a bounded graph match. This resolves the interpretation of five flags; it does **not** mean full process coverage is proven. `complete_process_coverage=false`, semantic verification zero and runtime unverified remain unchanged.
+
+## Final focused regression outcome
+
+Workflow **48969077399 SUCCESS**: **71 orchestrator + 92 reader + 14 MCP integration = 177/177 passed**. Production-equivalent `posting Sales Order di Datascrip` query now emits **zero false-positive fusion conflicts**; all seven previous observation pairs remain traceable in this audit and deduplicated source provenance. Follow-up workflow **48969243622 SUCCESS**, same **177/177 passed**, reproduced and classified all five phase gap records. No source archive or analysis fingerprint change; no candidate inventory regeneration.
+
+**Stage 11.5 acceptance:** seven conflicts individually reviewed and five flagged sections classified. This is a *static evidence quality audit*, not a claim that the NAV business process is fully reconstructed or runtime validated.

@@ -39,3 +39,15 @@ def test_hardened_publication_checks_pinned_snapshot_before_rebase():
     assert publication.index('git merge-base --is-ancestor') < publication.index('git rebase')
     assert publication.index('git diff --quiet "$snapshot"') < publication.index('git push origin')
     assert 'refusing stale inventory publication' in publication
+
+
+def test_hardened_direct_push_and_controlled_rebase_contract():
+    root = Path(__file__).resolve().parents[1]
+    workflow = (root / '.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text()
+    publication = workflow.split('Commit candidate registry and reports', 1)[1]
+    assert 'if [ "$snapshot" = "$remote" ]; then' in publication
+    assert 'Publication decision: direct push' in publication
+    assert 'Publication decision: controlled rebase' in publication
+    assert 'if ! git merge-base --is-ancestor "$remote" HEAD; then' in publication
+    assert 'git rebase "$remote"' in publication
+    assert 'git push --force' not in publication

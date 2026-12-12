@@ -92,6 +92,24 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m pytest -q tests/test_business_process_orchestrator.py
+      - name: Stage 11 reproduce bounded fusion conflicts from canonical reports
+        if: steps.scope.outputs.enabled == 'true'
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          import json
+          from nav_ai.business_process_orchestrator import orchestrate_business_process
+          for query, steps in (("jelaskan alur posting order di datascrip", 12), ("posting order", 20)):
+              result = orchestrate_business_process(query, inspect_source=False, max_steps=steps)
+              conflicts = result.get("evidence_fusion", {}).get("conflicts", [])
+              print("STAGE11_FUSION_AUDIT=" + json.dumps({
+                  "query": query, "max_steps": steps, "status": result.get("status"),
+                  "conflict_count": len(conflicts),
+                  "conflicts_truncated": result.get("evidence_fusion", {}).get("conflicts_truncated"),
+                  "conflicts": conflicts,
+              }, ensure_ascii=False, sort_keys=True))
+          PY
       - name: Focused reader regressions
         if: steps.scope.outputs.enabled == 'true'
         env:

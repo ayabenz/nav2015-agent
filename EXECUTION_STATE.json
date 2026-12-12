@@ -382,18 +382,18 @@
     }
   ],
   "progress": {
-    "verified_stages": 7,
+    "verified_stages": 8,
     "total_stages": 10,
-    "percent": 70,
-    "verified_subtasks": 40,
+    "percent": 80,
+    "verified_subtasks": 50,
     "total_subtasks": 57,
-    "subtask_percent": 70
+    "subtask_percent": 88
   },
   "checkpoint": {
-    "active_stage": 9,
-    "active_subtask": "9.10 phase evidence coverage",
-    "last_verified_commit_sha": "e13baf87cf0f922bc9f106a9a0f8f632a5e6f43e",
-    "last_workflow_run_id": 48730885288,
+    "active_stage": 7,
+    "active_subtask": "Audit remaining Stage 7 acceptance, then Stage 10",
+    "last_verified_commit_sha": "e106b282a4b0a101100b235ad34fd5070eb3c0d7",
+    "last_workflow_run_id": 48917278453,
     "ci_optimization": {
       "commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
       "workflow_run_ids": [
@@ -631,7 +631,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Stage 9 complete. Review remaining plan stages/workstreams; do not imply NAV runtime validation or persistent trace checkpoint.",
+  "next_action": "Stage 9 completed. Resume unfinished Stage 7 (3/4), then Stage 10 (0/6), without redoing verified Stage 9.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

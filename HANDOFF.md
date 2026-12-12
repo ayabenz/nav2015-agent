@@ -1,3 +1,13 @@
+## 2026-12-12 — RBP Stage 12 complete; project handoff
+
+- Repository: `ayabenz/nav2015-agent`, branch `datascrip`. Latest tested change commit: `9e635b52a34626482b08800ef0fcdcbb93aafb22`; execution checkpoints and documentation were updated afterward.
+- Stage 12 static-source/MCP scope is complete (8/8). Source/graph probe **48992410485 SUCCESS, 14/14**; MCP reader workflow **48993149555 SUCCESS** with 71 orchestrator, 94 reader, and 15 MCP stdio/HTTP tests.
+- Canonical Feedback Sales Delivery/Undo/Cancel evidence is integrated under the existing `cross_cutting` key. Graph/source identity, batch CALL edge and typed writes are verified. Eight canonical keys and 785/785 persisted candidate inventory are preserved; no candidate retrace or full suite ran.
+- Keep `runtime_verified=false`. Page130/142 dispatch is source evidence; graph does not prove those CALL edges. Repeated shipment effects, permissions, trigger firing and caller transaction behavior remain unresolved.
+- Overall project remains in progress under Stage 10. The next available plan item is 10.12: compare the observed graph-root diagnostics with source citation-span verification and direct source reads. Deployed-client follow-up gates are tracked separately in `STAGE10_PRODUCTION_ACCEPTANCE.md`; do not treat local MCP CI as client-level proof.
+
+---
+
 ## 2026-12-08 — Latest pipeline verification and next engineering priority
 
 - Current source pipeline is healthy on source SHA `87521441b867f7748d1f43a23b23cadf0b75d222`: NAV Agent Tests 473 passed / 1 skipped; Source Object Cache, Incremental Source Analysis, Extended Entry-point Validation, Global Business Process Analysis, and Candidate Inventory all succeeded.

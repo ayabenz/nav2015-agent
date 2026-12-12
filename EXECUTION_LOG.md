@@ -792,3 +792,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage 10 scoped integration remains closed. Opened Stage 11 source-backed RBP quality workstream (8 acceptance subtasks) for Page 42 custom Ship handoff, Codeunit 5763, Codeunit 12/22 ledger effects, 5 report gaps, 7 narrative conflicts, tests, and updated source-cited reconstruction.
 - Inspected orchestrator implementation: `procedure_matches` currently compares unqualified method suffix against graph matched nodes; root matches alone are not call-edge proof. Treat as retrieval correlation only and audit object qualification before asserting a procedure link.
 - No source object IDs or CALL edges asserted from the Claude client narrative alone; require indexed registry or source verification. No code/fingerprint changes or CI runs in this checkpoint.
+
+## 2026-12-12 — Claude client limit, Stage 11 repository-first continuation
+- User reports Claude usage limit. Claude production corroboration is DEFERRED, not a failing acceptance test and not a blocker for repository-backed static evidence.
+- Continue Stage 11.1–11.7 with GitHub source, indexed artifacts and focused CI; Stage 11.8 NAV runtime remains independently NOT AVAILABLE without an authorized nonproduction NAV environment.
+- No source code, graph data or analysis fingerprint changes in this checkpoint.

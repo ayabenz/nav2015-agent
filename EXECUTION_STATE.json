@@ -1259,5 +1259,78 @@
       "git diff --check passed"
     ],
     "next_action": "No remaining README task; preserve Stage14 acceptance and runtime-deferred boundaries"
+  },
+  "stage15": {
+    "status": "planned",
+    "priority": "P0",
+    "completed": 0,
+    "total": 12,
+    "active_step": null,
+    "steps": [
+      {
+        "id": "15.1",
+        "task": "Audit existing fingerprint producers/consumers and reuse gates; preserve Stage14 baseline.",
+        "status": "pending"
+      },
+      {
+        "id": "15.2",
+        "task": "Build granular fingerprints and artifact dependency registry, including analyzer semantic identities.",
+        "status": "pending"
+      },
+      {
+        "id": "15.3",
+        "task": "Extend reverse dependency and transitive impact planning using old/new graphs, added/deleted roots, unresolved targets and trace limits.",
+        "status": "pending"
+      },
+      {
+        "id": "15.4",
+        "task": "Implement fail-closed candidate compatibility proofs across fingerprint changes; preserve original provenance and digests.",
+        "status": "pending"
+      },
+      {
+        "id": "15.5",
+        "task": "Integrate selective candidate rebuild, discovery reconciliation, checkpoint/resume and full fallback into Hardened.",
+        "status": "pending"
+      },
+      {
+        "id": "15.6",
+        "task": "Orchestrate automatic gated source/cache/index/Global Analysis/Hardened execution with deduplication and bounded retries.",
+        "status": "pending"
+      },
+      {
+        "id": "15.7",
+        "task": "Reconcile BPR/RBP, canonical manifests and evidence lineage selectively.",
+        "status": "pending"
+      },
+      {
+        "id": "15.8",
+        "task": "Refresh UKR indexes/caches with dependency proof or full fallback.",
+        "status": "pending"
+      },
+      {
+        "id": "15.9",
+        "task": "Stage immutable knowledge base generations; prevent mixed-generation reads.",
+        "status": "pending"
+      },
+      {
+        "id": "15.10",
+        "task": "Prove selective/full equivalence for source and analyzer changes, new/deleted candidates, dynamic dependencies, schema changes and corrupt artifacts; measure actual reuse.",
+        "status": "pending"
+      },
+      {
+        "id": "15.11",
+        "task": "Implement atomic promotion, MCP deployment verification and rollback.",
+        "status": "pending"
+      },
+      {
+        "id": "15.12",
+        "task": "Run end-to-end automatic trigger, failure/recovery and documentation-only no-op acceptance; publish receipts and update state.",
+        "status": "pending"
+      }
+    ],
+    "mandatory_selective_reuse": true,
+    "full_rebuild_fallback": true,
+    "runtime_verified": false,
+    "next_action": "15.1 audit existing fingerprint and reuse contracts"
   }
 }

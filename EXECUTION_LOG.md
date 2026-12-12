@@ -811,3 +811,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 ## 2026-12-12 — Stage 11.7 narrative updated
 - Updated primary `reconstructed/sales_order_process_narrative.md` to explicitly separate original-source typed posting callsites and ledger INSERT witnesses from bounded MCP graph-root and token-correlation gaps. This preserves source-static scope and runtime_verified=false.
 - Stage 11.3, 11.4, 11.7 complete for evidence/documentation scope; 11.5 seven conflict records still need individually grounded audit and 11.6 focused regressions remain. No code, analysis fingerprint or CI changes.
+
+## 2026-12-12 — Stage 11.6 conflict provenance regression dispatched
+- Modified `src/nav_ai/business_process_orchestrator.py` to emit bounded `observation_provenance` and truncation flag for each potential evidence_fusion conflict, retaining existing `observations`, classification and semantic uncertainty (commit 225de24c).
+- Extended `tests/test_business_process_orchestrator.py` existing fusion regression with per-observation artifact/report/source-span assertions (commit 9db176e7).
+- Updated focused CI marker `ci/mcp-reader-test-batch.json` (commit b070be07); workflow 48968014029 `MCP Reconstruction Reader Tests`, job 150612146133 was IN_PROGRESS on last check. No PASS claim before conclusion. Retrieval-only code change; no source fingerprint or candidate trace changes.
+- Seven original production conflict observation pairs remain unavailable in the saved Claude transcript, which only records the count. New response provenance will make future local/production reproduction auditable.

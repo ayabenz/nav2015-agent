@@ -865,3 +865,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - CU50000.FBCancel:65 compares global SalesShptHeader instead of local TableSSH/RecSSH, potential incorrect-record guard and duplicate increments; **static risk only**, not proven runtime defect.
 - Added two focused regression tests. Workflow **48990148650 SUCCESS, 9/9**. No source/fingerprint changes, full suite, candidate retracing or NAV runtime tests.
 - Stage 12.3 still partial pending graph and action trigger; Stage12.4 pending.
+
+## 2026-12-12 — Stage12.3 bounded source reconstruction closed
+- Original ZIP workflow 48990413102 SUCCESS: Page50168 batch OnAction:53 directly calls UpdateTTF; UpdateTTF:302-311 typed Codeunit50000 RUN. Nearby CONFIRM is commented out. This closes batch source reachability, not runtime behavior.
+- Added focused test for action trigger and inactive confirmation. Initial workflow 48990530118 failed due to an incorrectly escaped **test regex**, not source behavior; corrected test and workflow **48990603670 SUCCESS, 10/10**.
+- Stage12.3 checked complete for bounded source evidence; graph correlation, cross-object risks and source/graph attestation remain Stage12.4. No NAV runtime testing, fingerprint changes or candidate retracing.

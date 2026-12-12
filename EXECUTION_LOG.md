@@ -640,3 +640,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Isolated unverified graph test using tmp_path in commit effe8309390c4031897da00fe7c23f2d5a43242f.
 - Changed correct CI marker in commit 84896e982fe485e495cfc12e4756ce25224555e9. GitHub commit workflow-run query returned zero runs at inspection time. No test success claim; acceptance pending.
 - Next: retrieve push run for 84896e9, inspect focused failures, fix and rerun. If Actions does not dispatch, investigate branch/event configuration or use authorized dispatch path. Stage 10.2 fingerprint verification and production Claude client remain open.
+
+## 2026-12-12 — Stage 10.7.3 focused CI dispatched
+- Corrected marker commit 84896e982fe485e495cfc12e4756ce25224555e9 triggered MCP Reconstruction Reader Tests run 48936989531, job 150512583957.
+- Verified checkout, scope selection, Python setup and dependency install completed successfully; Stage 9.8 orchestrator regressions in progress at last observation. Remaining focused reader and MCP transport steps pending; no success claim yet.
+- Next: inspect completed run, repair failing assertions if any, then verify independent candidate fingerprint and production Claude evidence behavior.

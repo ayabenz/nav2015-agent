@@ -97,6 +97,40 @@ jobs:
           PY
       - name: Build and consume a real-source staged generation
         run: python scripts/workflows/build_knowledge_generation.py --reconcile --store /tmp/knowledge-generations --receipt generation-receipt.json
+      - name: Verify checkpoint recovery against actual staged receipts
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json
+          from pathlib import Path
+          from knowledge_generation import BuildCheckpoint, atomic_json
+          from knowledge_lifecycle import digest
+          plan = json.loads(Path('orchestration-receipt.json').read_text())
+          snapshot = plan['decision']['snapshot']
+          root = Path('.')
+          path = Path('/tmp/lifecycle-checkpoint.json')
+          checkpoint = BuildCheckpoint(path, snapshot)
+          files = {name: digest(Path(name).read_bytes()) for name in (
+              'lifecycle-audit.json', 'graph-restore-receipt.json',
+              'orchestration-receipt.json', 'generation-receipt.json')}
+          checkpoint.complete('validated_generation', files, root)
+          resumed = BuildCheckpoint(path, snapshot)
+          assert resumed.reusable('validated_generation', root)
+          try:
+              BuildCheckpoint(path, 'different-snapshot')
+          except ValueError:
+              pass
+          else:
+              raise AssertionError('cross-snapshot checkpoint accepted')
+          assert resumed.failure('deployment', 'transient', transient=True)
+          assert resumed.failure('deployment', 'transient', transient=True)
+          assert not resumed.failure('deployment', 'transient', transient=True)
+          assert not resumed.failure('deployment', 'semantic', transient=False)
+          assert resumed.reusable('validated_generation', root)
+          atomic_json(Path('checkpoint-recovery-receipt.json'), {
+              'status': 'passed', 'snapshot': snapshot,
+              'scope': 'isolated_checkpoint_recovery_not_remote_deployment',
+              'verified_files': files, 'checkpoint': resumed.value})
+          PY
       - name: Publish validation summary
         if: always()
         run: |
@@ -113,3 +147,4 @@ jobs:
             generation-receipt.json
             graph-restore-receipt.json
             orchestration-receipt.json
+            checkpoint-recovery-receipt.json

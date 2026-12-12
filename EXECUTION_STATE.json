@@ -269,10 +269,10 @@
     },
     {
       "id": 9,
-      "status": "in_progress",
-      "checked": 14,
+      "status": "completed",
+      "checked": 15,
       "total": 15,
-      "commit_sha": null,
+      "commit_sha": "e106b282a4b0a101100b235ad34fd5070eb3c0d7",
       "workflow_run_ids": [
         48754156884,
         48754797891,
@@ -315,7 +315,12 @@
         48861973034,
         48862856330,
         48863509095,
-        48906991815
+        48906991815,
+        48908561172,
+        48908980142,
+        48909550039,
+        48917016425,
+        48917278453
       ],
       "evidence": [
         "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
@@ -359,7 +364,8 @@
         "9.13 ACCEPTED: consolidated CI 48861095178 SUCCESS. MCP tool description prioritizes structured evidence; server independently fail-closes answer_ready when answer_gate.ready is not true; regression verified.",
         "9.14 partial: consolidated CI 48862856330 SUCCESS, real Datascrip benchmark cold 1697.807ms/64266 bytes, warm 1594.076ms/64265 bytes; canonical 20.313/3.693ms, graph 17.707/17.078ms; checkpoint hits 0/0. Safe parallelism, selective invalidation and measured cache reuse remain unverified.",
         "9.14 cache regressions verified: CI 48863509095 SUCCESS, defensive copy, source/graph fingerprint-scoped misses and bounded eviction. Parallel retrieval and end-to-end cache-hit benchmark still outstanding.",
-        "9.14 ACCEPTED: CI 48906991815 SUCCESS. Parallel read-only discovery/graph with concurrency regression; real Datascrip cold 1533.552ms, warm 1411.891ms, response 64266/64265 bytes; fingerprint-scoped bounded trace cache reuse/invalidation regression CI 48863509095. Trace hits 0 for sufficient-evidence benchmark (no trace)."
+        "9.14 ACCEPTED: CI 48906991815 SUCCESS. Parallel read-only discovery/graph with concurrency regression; real Datascrip cold 1533.552ms, warm 1411.891ms, response 64266/64265 bytes; fingerprint-scoped bounded trace cache reuse/invalidation regression CI 48863509095. Trace hits 0 for sufficient-evidence benchmark (no trace).",
+        "9.15 ACCEPTED: CI 48917278453 SUCCESS, 63 orchestrator + 92 reader + 14 MCP HTTP/STDIO tests; actual Datascrip catalog/RBP line spans/graph provenance/source citations, sufficient evidence no trace, stale/missing fail-closed, ambiguity, bounded output and transport parity. Targeted trace, conflict, cache invalidation validated in focused orchestrator tests; static evidence only, runtime_verified=false. Prior CI 48917016425 failed test-only MCP SDK isError/is_error mismatch, fixed e106b28."
       ]
     },
     {
@@ -625,7 +631,7 @@
       "stage9_6_e2e_ci_run": 48806567081
     }
   },
-  "next_action": "Stage 9.15: instrument actual consumed catalog/RBP/graph/source evidence IDs and spans in real Datascrip MCP integration; test sufficient/insufficient/conflicting/stale/ambiguous/partial, cache and transport parity in consolidated workflow.",
+  "next_action": "Stage 9 complete. Review remaining plan stages/workstreams; do not imply NAV runtime validation or persistent trace checkpoint.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -643,7 +649,7 @@
     "stage9_evidence_lifecycle_ci_run": 48808299696,
     "stage9_evidence_lifecycle_ci_status": "success"
   },
-  "stage9_latest_verified_ci_run": 48906991815,
+  "stage9_latest_verified_ci_run": 48917278453,
   "stage9_latest_verified_ci_status": "success",
   "stage9_mcp_guidance_commit": "a582a2bafa42c698a14027b156c3297936bba873"
 }

@@ -1,24 +1,28 @@
 # Execution Status — Nav2015
 
-Updated: 2026-12-12
-Branch: `datascrip`
-Overall project status: **in progress**. RBP Stage 12 is complete for its static-source and MCP integration scope; Stage 10 production/client closure remains open.
+Updated: 2026-12-12. Branch: datascrip.
 
-## Latest verified checkpoint
+Overall project: **IN PROGRESS**. Bounded RBP/MCP acceptance is complete with explicit scope limits. All 12 stage records have been audited; this is not 100% project or business-process coverage.
 
-- Stage 12 complete, 8/8. Original ZIP source probe **48992410485 SUCCESS, 14/14**: graph/source digest binding, Page50168.UpdateTTF → Codeunit50000 CALL, typed table writes, reviewed branch guards and local COMMIT/ERROR boundaries.
-- Focused MCP workflow **48993149555 SUCCESS**: 71 orchestrator regressions, 94 reader regressions and 15 MCP stdio/HTTP integration tests. The new HTTP regression verifies Feedback routing, canonical report citations and explicit WMS ambiguity.
-- Canonical eight-family registry retained; Feedback/Undo/Cancel is registered as a cross-cutting extension. Manifest Git blob SHA matches the updated canonical report.
-- Global Analysis fingerprint-invariance and persisted inventory checks passed. Candidate inventory remains 785/785; no candidate retrace or full test suite ran.
-- Static only: `runtime_verified=false`; Page130/142 direct calls are source-cited but not promoted to graph CALLs. No runtime permission, trigger, rollback or repeated shipment behavior is claimed.
+## Authoritative audit
 
-## Next open work
+[RBP end-to-end audit](reports/datascrip/business_process/RBP_END_TO_END_AUDIT_20261212.md) reconciles the original plan, later scope decisions, current code/artifacts and selected CI evidence.
 
-The repository overall remains in progress under Stage 10. Production/client evidence gates are tracked in `EXECUTION_PLAN.md` and `reports/datascrip/business_process/STAGE10_PRODUCTION_ACCEPTANCE.md`. Stage 12 CI proves the local MCP/HTTP server contract, not independent behavior of the deployed Claude client or NAV runtime.
+- Stages 1–9: accepted within documented static/CI scope.
+- Stage 10: recorded client-level integration accepted; 10.12 locally verified. Independent raw HTTP/build identity and precise client timing remain unverified. Organic positive tracing is N/A for zero eligible gaps.
+- Stage 11: 7/7 static scope accepted; 11.8 NAV runtime deferred and not run.
+- Stage 12: 8/8 bounded Feedback source/MCP scope accepted.
+- Eight canonical report blobs plus one narrative match the manifest (9/9). Persisted candidate count remains 785/785; this is not exhaustive business-process coverage.
 
+## Validation evidence
 
-## Latest Stage 10.12 verification
+Latest implementation snapshot f53d5fcbd8eb470e9bd4d61c168bd736db6ed2d8: [48994027951](https://github.com/ayabenz/nav2015-agent/actions/runs/48994027951), 72 orchestrator + 94 reader + 15 MCP tests passed. [48992410485](https://github.com/ayabenz/nav2015-agent/actions/runs/48992410485): 14 Feedback source tests passed. Subsequent pre-audit changes are tracking/docs only. Audit reused valid results; no full pipeline or new test run.
 
-- CI [48994027951](https://github.com/ayabenz/nav2015-agent/actions/runs/48994027951) SUCCESS: 72 orchestrator tests, 94 reader tests, 15 MCP tests. Fingerprint checks and the persisted 785/785 inventory gate passed; benchmark artifact was uploaded.
-- Two identical local orchestration calls returned stable roots: Codeunit 82.Code, Codeunit 80.PostItemJnlLine, Codeunit 5763.CheckDeptMAS. Report citation spans were verified while direct reader fallback stayed at zero. Root identity does not prove reachability; independent direct source hash and runtime checks remain false.
-- Stage 12 and Stage 10.12 repository-static work are complete. Overall status remains in progress because authenticated production/client acceptance remains open.
+## Next work
+
+1. Consolidate superseded assertions inside retrieval-visible canonical reports/narrative, update manifest and validate focused reader/citation/MCP behavior.
+2. Separate structural/history sections from executable phases; keep semantic and graph coverage limits explicit.
+3. Extend remaining Sales Return undo, Purchase receipt INSERT, P2B ledger and custom WMS paths; reconcile broader MASTER_PLAN incremental-equivalence and inventory quality work.
+4. Obtain independent production attestation only if required beyond accepted client-level scope. NAV/SQL runtime tests remain externally gated.
+
+Keep runtime_verified=false and complete_process_coverage=false. The full project completion percentage is intentionally unspecified.

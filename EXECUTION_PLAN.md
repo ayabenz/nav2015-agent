@@ -177,3 +177,11 @@ Acceptance scope is **static NAV C/AL reconstruction**, not production NAV execu
 - [ ] 11.8 Optional external NAV non-production runtime validation: obtain authorized test environment and test fixtures before attempting; otherwise mark NOT AVAILABLE and do not block completion of explicitly static-evidence scope.
 
 **Current blocker:** source archive/index and actual production tool outputs must be accessed to validate object IDs and call edges; user-supplied Claude summary is not itself call-edge evidence. Next step is source-backed object resolution, not a new global trace.
+
+### Stage 11 execution without Claude (2026-12-12)
+
+- [x] Remove Claude client availability as a prerequisite for static Stage 11 source/registry/graph inspection. Use GitHub repository files, indexed artifacts, focused local/CI tests where available.
+- [ ] Stage 11.1–11.7 remain source-backed acceptance requirements; verify from repository and indexed evidence rather than treating Claude transcript as primary evidence.
+- [ ] Claude production corroboration: **DEFERRED — client usage limit**, optional follow-up, not PASS/FAIL and not a blocker for repository-verifiable work.
+- [ ] Stage 11.8 runtime NAV: **NOT AVAILABLE until authorized nonproduction NAV environment exists**; independent of static reconstruction.
+- [ ] If the required archive or index cannot be accessed via available repository tools, record the exact access blocker and continue other independently verifiable subtasks; never invent object IDs or call edges.

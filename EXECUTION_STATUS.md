@@ -124,3 +124,8 @@ Stage15 Hardened publication audit: rebase success did not prove pinned input co
 ## Stage 15 conditional publication — 2026-12-13
 
 User-approved fingerprint-aware Hardened publication: direct push when pinned snapshot equals remote; conditional rebase only for proven documentation-only tree differences and only when remote is not already ancestor of HEAD. All other changes fail closed pending replanning. No force push. Implementation ab67b58, structural regression ae509d3; CI pending. Granular cross-snapshot compatibility and automatic replanning remain open; no production rebuild dispatched.
+
+
+## Stage 15 aggregate retention — 2026-12-13
+
+User approved completing existing Stage15 scope without new infrastructure. Hardened now uploads aggregate manifest, reports, summary/cache and digest receipt before guarded publication (21f36b7); artifact name binds run and attempt, retention 14 days. Structural regression ae6c597. This preserves outputs on stale publication failure, not automatic cross-run reuse proof. CI pending; automatic replanning, downstream generation publication and remote acceptance remain open. No production rebuild dispatched.

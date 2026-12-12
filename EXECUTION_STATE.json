@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Stage 12.3: verify Page50168 action-to-UpdateTTF callsite and compatible graph; Stage12.4 correlate typed graph and classify potential FBCancel guard defect. Keep runtime deferred.",
+  "next_action": "Stage12.4: inspect actual promoted graph/API for Page130/142/50168 and CU50000/50002; document graph-backed vs source-only edges, investigate suspicious FBCancel guard and multi-shipment effects, add focused regression. Runtime remains deferred.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -1023,13 +1023,13 @@
       "ci_run_id": null
     },
     "stage12_3_feedback_source_verified_20261212": {
-      "status": "PARTIAL_SOURCE_VERIFIED",
+      "status": "PASS_BOUNDED_SOURCE_RECONSTRUCTION",
       "stage": 12,
-      "completed_subtasks": 2,
+      "completed_subtasks": 3,
       "total_subtasks": 8,
       "source_probe_run_id": 48990065748,
-      "focused_source_test_run_id": 48990148650,
-      "focused_source_tests_passed": 9,
+      "focused_source_test_run_id": 48990603670,
+      "focused_source_tests_passed": 10,
       "source_archive_sha256_verified": true,
       "verified_dispatch": [
         "Page130→Codeunit50000",
@@ -1044,7 +1044,8 @@
       "batch_branch_verified": true,
       "runtime_verified": false,
       "batch_typed_dispatch": "Page50168.UpdateTTF:302-311→Codeunit50000",
-      "cancel_guard_risk": "Codeunit50000.FBCancel:65 references SalesShptHeader instead of local TableSSH"
+      "cancel_guard_risk": "Codeunit50000.FBCancel:65 references SalesShptHeader instead of local TableSSH",
+      "batch_action_trigger_verified": true
     }
   }
 }

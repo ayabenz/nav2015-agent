@@ -499,7 +499,7 @@
     "multi_source_orchestration": {
       "status": "stage9_6_e2e_citations_ci_pending",
       "plan_commit": "96adcdbe0807b57cfbb29a75995b95a0be6cb66a",
-      "stage9_tasks": "9.7\u20139.15",
+      "stage9_tasks": "9.7–9.15",
       "stage10_tasks": "10.6",
       "depends_on": "Stage 8 final validation",
       "policy": "current canonical RBP only; source-backed claims; no unnecessary tracing",
@@ -1091,18 +1091,18 @@
       "focused_source_tests_passed": 10,
       "source_archive_sha256_verified": true,
       "verified_dispatch": [
-        "Page130\u2192Codeunit50000",
-        "Page130\u2192Codeunit50002",
-        "Page130\u2192Codeunit50000.FBCancel",
-        "Page142\u2192Codeunit50000",
-        "Page142\u2192Codeunit50002",
-        "Page142\u2192Codeunit50000.FBCancel"
+        "Page130→Codeunit50000",
+        "Page130→Codeunit50002",
+        "Page130→Codeunit50000.FBCancel",
+        "Page142→Codeunit50000",
+        "Page142→Codeunit50002",
+        "Page142→Codeunit50000.FBCancel"
       ],
       "report": "reports/datascrip/business_process/feedback_sales_delivery_stage12_evidence.md",
       "graph_correlation_verified": false,
       "batch_branch_verified": true,
       "runtime_verified": false,
-      "batch_typed_dispatch": "Page50168.UpdateTTF:302-311\u2192Codeunit50000",
+      "batch_typed_dispatch": "Page50168.UpdateTTF:302-311→Codeunit50000",
       "cancel_guard_risk": "Codeunit50000.FBCancel:65 references SalesShptHeader instead of local TableSSH",
       "batch_action_trigger_verified": true
     }
@@ -1277,19 +1277,19 @@
         "id": "15.2",
         "task": "Build granular fingerprints and artifact dependency registry, including analyzer semantic identities.",
         "status": "completed",
-        "evidence": "Additive dependency registry; old/new graph planner; real-source selective/full differential and fail-closed analyzer fallback tests. Local evidence pending next CI corroboration."
+        "evidence": "Additive dependency registry; old/new graph planner; real-source selective/full differential and fail-closed analyzer fallback tests. Local evidence pending next CI corroboration. Independent integrated CI 49018651660 SUCCESS."
       },
       {
         "id": "15.3",
         "task": "Extend reverse dependency and transitive impact planning using old/new graphs, added/deleted roots, unresolved targets and trace limits.",
         "status": "completed",
-        "evidence": "Additive dependency registry; old/new graph planner; real-source selective/full differential and fail-closed analyzer fallback tests. Local evidence pending next CI corroboration."
+        "evidence": "Additive dependency registry; old/new graph planner; real-source selective/full differential and fail-closed analyzer fallback tests. Local evidence pending next CI corroboration. Independent integrated CI 49018651660 SUCCESS."
       },
       {
         "id": "15.4",
         "task": "Implement fail-closed candidate compatibility proofs across fingerprint changes; preserve original provenance and digests.",
         "status": "completed",
-        "evidence": "Additive dependency registry; old/new graph planner; real-source selective/full differential and fail-closed analyzer fallback tests. Local evidence pending next CI corroboration."
+        "evidence": "Additive dependency registry; old/new graph planner; real-source selective/full differential and fail-closed analyzer fallback tests. Local evidence pending next CI corroboration. Independent integrated CI 49018651660 SUCCESS."
       },
       {
         "id": "15.5",
@@ -1335,7 +1335,7 @@
     "mandatory_selective_reuse": true,
     "full_rebuild_fallback": true,
     "runtime_verified": false,
-    "next_action": "Verify integrated CI, connect gated automatic trigger and Hardened downstream generation publication, attest remote generation and rollback; do not enable production triggers before migration acceptance.",
+    "next_action": "Verify replacement recursive CI 49020239005; finish Hardened integration and gated orchestration; production activation remains disabled.",
     "fingerprint_migration_gate": {
       "priority": "P0",
       "status": "pending",
@@ -1380,13 +1380,27 @@
     "baseline_commit_sha": "1ed7036f0f227cfc36be7abfa482f18f7ff6c7e3",
     "implementation_commit_sha": "2e2a25bfaabfe71d40b3b865f77e1ca904eaaa27",
     "workflow_run_ids": [
-      49016920733
+      49016920733,
+      49018651660,
+      49018651674,
+      49020239005
     ],
     "local_tests": {
       "focused_passed": 81,
       "reconciliation_passed": 20,
       "generation_http": "Real staged generation consumed context, Sales Order evidence, symbol search and full orchestrator graph/source evidence",
       "full_suite": "1110 passed, 1 skipped, 1 outdated checkout assertion failed; corrected assertion and 108 focused tests passed"
+    },
+    "integrated_ci": {
+      "status": "success",
+      "commit_sha": "9dbc6559eb87715a226607a05adf8e1658aa4e18",
+      "run_id": 49018651660,
+      "focused_passed": 107,
+      "full_passed": 1111,
+      "skipped": 1,
+      "subtests_passed": 6931,
+      "recursive_replacement_run_id": 49020239005,
+      "recursive_replacement_status": "in_progress"
     }
   }
 }

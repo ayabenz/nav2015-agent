@@ -80,3 +80,77 @@ def test_real_baseline_preserves_all_785_report_digests():
     assert len(result['candidates'])==785
     assert result['historical_analysis']=='dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f'
     assert result['current_identities']['global'] != result['historical_global']
+
+
+@pytest.mark.parametrize('change',['source','analyzer','corrupt','addition','deletion'])
+def test_real_source_selective_plan_equals_fresh_full(tmp_path,change):
+    import json
+    import shutil
+    import zipfile
+    from nav_ai.analysis.depgraph import analyze,write_db
+    from nav_ai.analysis.ingest import ingest_directory
+    from nav_ai.analysis.incremental import build_incremental_impact_plan
+    from nav_ai.analysis.semantic_diff import load_objects
+    from nav_ai.analysis.source_discovery import trace_call_graph
+    from inventory_utils import build_candidate_dependency_snapshot
+    import sqlite3
+    source=tmp_path/'source';source.mkdir()
+    root=Path(__file__).resolve().parents[1]
+    with zipfile.ZipFile(root/'data/input/datascrip/datascrip.zip') as z:
+        for n in (8613,9654): (source/f'Codeunit{n}.txt').write_bytes(z.read(f'codeunit/Codeunit{n}.txt'))
+    def hashes():return {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in source.glob('*.txt')}
+    def graph(path):write_db(path,analyze({},load_objects(source),set(),set(),set()))
+    def trace(db,key):
+        with sqlite3.connect(db) as conn:
+            conn.row_factory=sqlite3.Row
+            return trace_call_graph(conn,key,[str(source)],max_depth=8,max_nodes=100,analyze_conditions=True,checkpoint_identity='real-source-fixture')
+    def comparable(result):return {k:result.get(k) for k in ('procedures','call_edges','business_flow','process_summary','table_dependencies','unresolved_call_targets','truncated')}
+    parsed=tmp_path/'parsed'; snaps=tmp_path/'snaps'
+    ingest_directory(source,parsed,snaps)
+    previous_manifest=tmp_path/'previous.json';shutil.copyfile(parsed/'run_manifest.json',previous_manifest)
+    old_db=tmp_path/'old.db';graph(old_db)
+    old_hashes=hashes();old_outputs={f'Codeunit {n}':trace(old_db,f'Codeunit {n}') for n in (8613,9654)}
+    records={}
+    for key,value in old_outputs.items():
+        relative=key.replace(' ','_')+'.json';data=json.dumps(value,sort_keys=True).encode();(tmp_path/relative).write_bytes(data)
+        records[key]={'status':'completed','files':{relative:hashlib.sha256(data).hexdigest()},
+            'semantic_fingerprint':'original','run_policy':{'requested_max_depth':8,'max_nodes':100},
+            'trace_truncated':False,'dependency_snapshot':build_candidate_dependency_snapshot(value,key)}
+    keys=list(records)
+    if change=='source':
+        p=source/'Codeunit8613.txt';p.write_text(p.read_text().replace('Value := SourceValue;','Value := 42;'))
+    elif change=='corrupt':(tmp_path/'Codeunit_9654.json').write_text('corrupt')
+    elif change=='addition':
+        with zipfile.ZipFile(root/'data/input/datascrip/datascrip.zip') as z:(source/'Codeunit5603.txt').write_bytes(z.read('codeunit/Codeunit5603.txt'))
+        keys.append('Codeunit 5603')
+    elif change=='deletion':(source/'Codeunit8613.txt').unlink();keys.remove('Codeunit 8613')
+    ingest_directory(source,parsed,snaps)
+    new_db=tmp_path/'new.db';graph(new_db)
+    impact=build_incremental_impact_plan(parsed/'run_manifest.json',previous_manifest,new_db,old_db)
+    plan=candidate_plan(records,keys,old_hashes,hashes(),semantic_fingerprint='changed' if change=='analyzer' else 'original',
+        artifact_root=tmp_path,run_policy={'requested_max_depth':8,'max_nodes':100},impact=impact)
+    selective={r['candidate_id']:old_outputs[r['candidate_id']] if r['action']=='reuse' else trace(new_db,r['candidate_id'])
+               for r in plan['decisions'] if r['action']!='retire'}
+    full={key:trace(new_db,key) for key in keys}
+    assert {k:comparable(v) for k,v in selective.items()}=={k:comparable(v) for k,v in full.items()}
+    assert full['Codeunit 9654']['procedures']
+    if change=='source':
+        assert plan['counts']['reuse']==1
+        assert comparable(old_outputs['Codeunit 8613'])!=comparable(full['Codeunit 8613'])
+    if change=='analyzer':assert plan['counts']['reuse']==0
+
+
+def test_global_dispatch_reconciles_complete_catalog_and_pins_hardened():
+    import yaml
+    root=Path(__file__).resolve().parents[1]
+    global_workflow=(root/'.github/workflows/datascrip-global-analysis.yml').read_text()
+    dispatch=global_workflow.split('name: Dispatch Candidate Inventory after Global Analysis',1)[1]
+    assert "candidate_ids: ''" in dispatch
+    assert "expected_commit_sha:" in dispatch
+    hardened=(root/'.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text()
+    doc=yaml.load(hardened,Loader=yaml.BaseLoader)
+    assert 'expected_commit_sha' in doc['on']['workflow_dispatch']['inputs']
+    for job in doc['jobs'].values():
+        for step in job.get('steps',[]):
+            if step.get('uses','').startswith('actions/checkout@'):
+                assert step['with']['ref']=='${{ inputs.expected_commit_sha || github.sha }}'

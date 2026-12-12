@@ -121,3 +121,9 @@ def test_plan_candidate_matrix_accepts_zero_pending_candidates(tmp_path: Path):
     assert outputs["pending_count"] == "0"
     assert outputs["source_sha"] == source_sha
     assert "No pending candidates" in result.stdout
+    receipt = json.loads((work / "candidate-lifecycle-plan.json").read_text())
+    assert receipt["counts"] == {"reuse": 1, "rebuild": 0, "retire": 0}
+    assert receipt["source_commit_sha"] == source_sha
+    assert receipt["catalog_sha256"] == file_hashes["candidate_catalog.json"]
+    assert receipt["decisions"][0]["candidate_id"] == "Page 1"
+    assert receipt["payload_verification"] == "required_before_aggregation"

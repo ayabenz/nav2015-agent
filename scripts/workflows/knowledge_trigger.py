@@ -1,0 +1,24 @@
+"""Pure lifecycle trigger decisions; dispatch requires accepted migration evidence."""
+from __future__ import annotations
+from knowledge_lifecycle import identity
+
+
+def decide_trigger(previous, current, *, policy, active_runs=(), acceptance=None):
+    required={'source','source_object','analyzer','candidate_semantic','search_index','depgraph_index'}
+    if not required.issubset(current) or any(not current[k] for k in required):
+        raise ValueError('missing current input identities')
+    snapshot=identity(current)
+    changed=sorted(k for k in current if previous.get(k)!=current[k])
+    if not changed:return {'action':'noop','reason':'unchanged_inputs','snapshot':snapshot}
+    if any(r.get('snapshot')==snapshot and r.get('status') in ('queued','in_progress','completed') and
+           (r.get('status')!='completed' or r.get('conclusion')=='success') for r in active_runs):
+        return {'action':'deduplicate','reason':'exact_snapshot_already_active_or_verified','snapshot':snapshot}
+    receipt=policy.get('migration_acceptance_receipt')
+    if (policy.get('automatic_production_rebuild') is not True or not receipt or not acceptance
+            or identity(acceptance)!=receipt or acceptance.get('status')!='passed'
+            or not all(acceptance.get(k) is True for k in (
+                'baseline_preserved','selective_full_equivalence','authenticated_remote_generation',
+                'rollback_verified','failure_recovery_verified'))):
+        return {'action':'blocked','reason':'migration_acceptance_incomplete','snapshot':snapshot,'changed':changed}
+    return {'action':'dispatch','workflow':'python-tests.yml','snapshot':snapshot,'changed':changed,
+            'inputs':{'advance_analysis':'true'},'maximum_attempts_per_failure_class':3}

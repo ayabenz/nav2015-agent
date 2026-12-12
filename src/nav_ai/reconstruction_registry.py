@@ -75,8 +75,8 @@ def _canonical(process, root, narrative=False):
                 'source_sha': m['source_sha'], 'source_zip_sha256': m['source_zip_sha256'],
                 'analysis_fingerprint': m['analysis_fingerprint'], 'process_fingerprint': None,
                 'schema_version': 1, 'producer': 'canonical_evidence_manifest.json', 'generated_at': None,
-                'freshness': 'manifest_state_identity_matched', 'coverage_status': 'static_evidence',
-                'runtime_verified': False, 'total_chars': len(content), 'evidence_class': 'canonical_integrated_narrative' if narrative else 'canonical_source_evidence'}
+                'freshness': 'manifest_state_identity_matched', 'coverage_status': item.get('coverage_status', 'static_evidence'),
+                'runtime_verified': False, 'total_chars': len(content), 'evidence_class': 'canonical_integrated_narrative' if narrative else ('generated_source_reconstruction' if item.get('evidence_class') == 'generated_source_reconstruction' else 'canonical_source_evidence')}
     except FileNotFoundError:
         return {'status': 'artifact_unavailable', 'reason': 'canonical_file_missing'}
     except (ValueError, TypeError, KeyError, OSError, AttributeError):

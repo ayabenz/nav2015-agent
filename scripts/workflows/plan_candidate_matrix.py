@@ -122,6 +122,7 @@ def main() -> None:
         raise SystemExit("CANDIDATE_MAX_NODES must be positive")
 
     pending = []
+    lifecycle_decisions = []
     artifact_skipped = 0
     depth_extensions = 0
     for index, candidate in selected:
@@ -165,12 +166,22 @@ def main() -> None:
             )
         )
         if candidate_id in validated_artifact_ids and not retry and not needs_depth_extension:
+            lifecycle_decisions.append({
+                "candidate_id": candidate_id, "action": "reuse",
+                "reason": "verified_cross_revision_dependencies" if validated.get("source_compatibility_proof") else "validated_exact_identity_artifact",
+                "original_provenance": validated,
+            })
             artifact_skipped += 1
             print(
                 f"Skipping {candidate_id}: validated artifact {artifact_name} already covers "
                 f"requested depth {requested_depth}"
             )
             continue
+        lifecycle_decisions.append({
+            "candidate_id": candidate_id, "action": "rebuild",
+            "reason": "trace_budget_extension" if needs_depth_extension else
+                      "explicit_retry" if retry else "missing_or_unproved_compatible_artifact",
+        })
         if needs_depth_extension:
             depth_extensions += 1
             resume_checkpoint = bool(
@@ -266,6 +277,26 @@ def main() -> None:
         out.write("semantic_fingerprint=" + semantic_fingerprint + "\n")
         out.write("max_depth=" + str(requested_depth) + "\n")
         out.write("max_nodes=" + str(requested_nodes) + "\n")
+
+    # An additive receipt describes actual Hardened decisions; it does not grant reuse.
+    # Payload checks still occur in the existing ZIP downloader/aggregator.
+    current_ids = {str(item["object"]) for item in candidates}
+    retired = sorted(set(state.get("candidates", {})) - current_ids) if not requested_ids else []
+    lifecycle_decisions.extend({"candidate_id": key, "action": "retire",
+                               "reason": "removed_from_current_catalog"} for key in retired)
+    receipt = {
+        "schema_version": 1, "source_commit_sha": source_sha,
+        "global_analysis_fingerprint": fingerprint,
+        "candidate_semantic_fingerprint": semantic_fingerprint,
+        "legacy_analysis_fingerprint": analysis_fingerprint,
+        "run_policy": {"requested_max_depth": requested_depth, "max_nodes": requested_nodes},
+        "catalog_sha256": hashlib.sha256((root / "candidate_catalog.json").read_bytes()).hexdigest(),
+        "counts": {"reuse": artifact_skipped, "rebuild": len(pending), "retire": len(retired)},
+        "decisions": sorted(lifecycle_decisions, key=lambda item: item["candidate_id"]),
+        "payload_verification": "required_before_aggregation",
+        "runtime_verified": False,
+    }
+    Path("candidate-lifecycle-plan.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
 
     print(f"Candidate catalog: {len(candidates)}")
     print(

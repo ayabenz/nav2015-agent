@@ -179,3 +179,85 @@ class BuildCheckpoint:
         record.update(status='failed', failure_class=failure_class)
         atomic_json(self.path, self.value)
         return transient and attempts[failure_class] < 3
+
+
+def stage_repository(store, repository):
+    """Migrate verified repository artifacts without rewriting their provenance.
+
+    Historical candidate reports remain historical. This validates storage lineage,
+    not compatibility with a changed analyzer or undocumented semantic claims.
+    """
+    from nav_ai.reconstruction_registry import get_reconstruction_artifact
+    repository = Path(repository).resolve()
+    base = repository / 'reports/datascrip/business_process'
+    state = json.loads((base / 'reconstruction_state.json').read_text())
+    candidates = json.loads((base / 'candidate_manifest.json').read_text())
+    canonical = json.loads((base / 'canonical_evidence_manifest.json').read_text())
+    source = 'data/input/datascrip/datascrip.zip'
+    source_digest = digest((repository / source).read_bytes())
+    if state['source_zip_sha256'] != source_digest or canonical['source_zip_sha256'] != source_digest:
+        raise ValueError('stale reconstruction source')
+    for key in ('analysis_fingerprint','source_sha'):
+        if len({m[key] for m in (state,candidates,canonical)}) != 1:
+            raise ValueError('mixed reconstruction lineage')
+    if state['global_analysis_fingerprint'] != candidates['global_analysis_fingerprint']:
+        raise ValueError('mixed candidate lineage')
+    paths = {'pyproject.toml',source}
+    dependencies = {source:[], 'pyproject.toml':[]}
+    prefix = 'reports/datascrip/business_process/'
+    for name in ('candidate_manifest.json','candidate_inventory_summary.json',
+                 'reconstruction_state.json','canonical_evidence_manifest.json','PROCESS_REGISTRY.md','INDEX.md'):
+        paths.add(prefix+name); dependencies[prefix+name]=[source]
+    if set(candidates['candidates']) != {row['object'] for row in json.loads((base/'candidate_inventory_summary.json').read_text())['candidates']}:
+        raise ValueError('candidate catalog completeness mismatch')
+    for key, record in candidates['candidates'].items():
+        path = safe_file(base,record['report'])
+        if record['status'] not in ('completed','completed_with_gaps') or digest(path.read_bytes()) != record['report_sha256']:
+            raise ValueError('invalid candidate report: '+key)
+        relative = str(path.relative_to(repository))
+        paths.add(relative);dependencies[relative]=[prefix+'candidate_manifest.json']
+    for process, record in canonical['artifacts'].items():
+        result = get_reconstruction_artifact('datascrip:bpr:'+process,str(base),1000)
+        if result.get('status') != 'success':
+            raise ValueError('canonical validation failed: '+process+': '+str(result.get('reason')))
+        for item in (record, record.get('narrative')):
+            if not item: continue
+            path = safe_file(base,item['path'])
+            content = path.read_bytes()
+            if hashlib_sha1_blob(content) != item['git_blob_sha']:
+                raise ValueError('canonical blob mismatch')
+            relative = str(path.relative_to(repository))
+            paths.add(relative);dependencies[relative]=[source,prefix+'canonical_evidence_manifest.json']
+    for process, record in state['processes'].items():
+        relative = prefix+'reconstructed/'+process+'.md'
+        if digest((repository/relative).read_bytes()) != record['output_sha256']:
+            raise ValueError('reconstructed draft checksum mismatch')
+        paths.add(relative);dependencies[relative]=[source,prefix+'reconstruction_state.json',prefix+'candidate_manifest.json']
+    graph = 'data/depgraph/datascrip/depgraph.db'
+    graph_manifest = 'data/depgraph/datascrip/depgraph_manifest.json'
+    info = json.loads((repository/graph_manifest).read_text())
+    if info['source_zip_sha256'] != source_digest or info['graph_sha256'] != digest((repository/graph).read_bytes()):
+        raise ValueError('mixed graph/source generation')
+    paths.update((graph,graph_manifest));dependencies[graph]=[source,graph_manifest];dependencies[graph_manifest]=[source]
+    search = 'data/search/datascrip/search.db'
+    search_manifest = 'data/search/datascrip/knowledge_index_manifest.json'
+    if (repository/search).exists():
+        index_info = json.loads((repository/search_manifest).read_text())
+        if index_info['source_zip_sha256'] != source_digest or index_info['index_sha256'] != digest((repository/search).read_bytes()):
+            raise ValueError('mixed search/source generation')
+        paths.update((search,search_manifest));dependencies[search]=[source,search_manifest];dependencies[search_manifest]=[source]
+    files = {p:digest((repository/p).read_bytes()) for p in sorted(paths)}
+    bound = {p:{dep:files[dep] for dep in dependencies[p]} for p in sorted(paths)}
+    snapshot = {'source_zip_sha256':source_digest,'historical_analysis_fingerprint':state['analysis_fingerprint'],
+                'historical_global_fingerprint':state['global_analysis_fingerprint'],
+                'candidate_count':len(candidates['candidates']),
+                'scope':'artifact_migration_original_producer_provenance_retained',
+                'retrieval_implementation':{str(p.relative_to(repository)):digest(p.read_bytes())
+                    for p in sorted((repository/'src/nav_ai').glob('*.py'))}}
+
+    return store.stage(repository,snapshot=snapshot,files=files,dependencies=bound)
+
+
+def hashlib_sha1_blob(content):
+    import hashlib
+    return hashlib.sha1(b'blob '+str(len(content)).encode()+b'\0'+content).hexdigest()

@@ -1,0 +1,105 @@
+"""Stage and locally verify a complete generation; never deploy or promote remotely."""
+from __future__ import annotations
+import argparse
+import json
+import os
+from pathlib import Path
+import time
+
+from knowledge_generation import GenerationStore, stage_repository, atomic_json
+from knowledge_lifecycle import digest, identity
+from knowledge_reconciliation import reconcile
+
+
+def refresh_search(repository):
+    from nav_ai.analysis.search import build_index
+    root=Path(repository).resolve()
+    source=root/'data/input/datascrip/datascrip.zip'
+    index=root/'data/search/datascrip/search.db'
+    manifest=index.with_name('knowledge_index_manifest.json')
+    code={str(p.relative_to(root)):digest(p.read_bytes()) for p in sorted((root/'src/nav_ai/analysis').glob('*.py'))}
+    key={'source_zip_sha256':digest(source.read_bytes()),'producer_code':code,'schema_version':1}
+    old=json.loads(manifest.read_text()) if manifest.exists() else {}
+    if index.exists() and all(old.get(k)==v for k,v in key.items()) and old.get('index_sha256')==digest(index.read_bytes()):
+        return {'action':'reuse','reason':'exact_source_producer_and_digest'}
+    # Full index fallback until cross-analyzer row equivalence is proved.
+    temporary=index.with_name('search.staging.db')
+    count,counts,skipped=build_index([source],temporary)
+    if skipped or not count:
+        raise ValueError('incomplete symbol index: '+str(skipped))
+    temporary.replace(index)
+    atomic_json(manifest,{**key,'index_sha256':digest(index.read_bytes()),'objects':count,'counts':counts})
+    return {'action':'rebuild','reason':'unproved_index_compatibility_full_fallback','objects':count}
+
+
+def verify_local_generation(folder):
+    """Consume actual MCP responses over authenticated ASGI HTTP, not fabricated flags."""
+    from starlette.testclient import TestClient
+    from nav_ai.mcp_http import create_http_app
+    import secrets
+    token=secrets.token_urlsafe(32)
+    old={k:os.environ.get(k) for k in ('NAV_KB_GENERATION_DIR','NAV_MCP_BEARER_TOKEN')}
+    os.environ['NAV_KB_GENERATION_DIR']=str(folder)
+    os.environ['NAV_MCP_BEARER_TOKEN']=token
+    try:
+        with TestClient(create_http_app()) as client:
+            headers={'Authorization':'Bearer '+token,'Accept':'application/json'}
+            health=client.get('/',headers={**headers,'x-nav-mcp-health-check':'1'})
+            health.raise_for_status();observed=health.json()
+            if observed['knowledge_generation'] != folder.name:raise ValueError('MCP generation mismatch')
+            response=client.post('/',headers=headers,json={'jsonrpc':'2.0','id':1,'method':'initialize','params':{
+                'protocolVersion':'2025-03-26','capabilities':{},'clientInfo':{'name':'knowledge-verifier','version':'1'}}})
+            response.raise_for_status()
+            if 'error' in response.json():raise ValueError('MCP initialization failed')
+            evidence=[]
+            for number,(name,args) in enumerate([
+                ('get_datascrip_context',{}),
+                ('get_reconstruction_artifact',{'artifact_id':'datascrip:bpr:sales_order','max_chars':3000}),
+                ('search_symbols',{'company':'datascrip','query':'Sales Header'}),
+                ('orchestrate_business_process',{'company':'datascrip','query':'jelaskan alur posting order di datascrip','inspect_source':True,'max_steps':12,'max_source_reads':8}),
+            ],2):
+                r=client.post('/',headers=headers,json={'jsonrpc':'2.0','id':number,'method':'tools/call','params':{'name':name,'arguments':args}})
+                r.raise_for_status();value=r.json().get('result',{})
+                if value.get('isError') or not value:raise ValueError('MCP evidence call failed: '+name)
+                item=value.get('structuredContent') or json.loads(value['content'][0]['text'])
+                if item.get('knowledge_generation')!=folder.name:raise ValueError('mixed MCP response generation')
+                if name=='get_reconstruction_artifact' and (item.get('status')!='success' or not item.get('content')):
+                    raise ValueError('MCP report not consumed')
+                if name=='get_datascrip_context' and not item['readiness']['discovery']:
+                    raise ValueError('MCP index not available')
+                if name=='orchestrate_business_process':
+                    from probe_remote_rbp import evaluate
+                    evaluate(r.json())
+                evidence.append({'tool':name,'response_sha256':digest(r.content)})
+            return {'status':'passed','authenticated_mcp':True,'integrity':True,
+                    'generation':folder.name,'snapshot':observed['knowledge_snapshot'],
+                    'scope':'local_authenticated_http_not_remote_deployment','evidence':evidence}
+    finally:
+        for key,value in old.items():
+            if value is None:os.environ.pop(key,None)
+            else:os.environ[key]=value
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--repository',type=Path,default=Path('.'))
+    p.add_argument('--store',type=Path,required=True)
+    p.add_argument('--receipt',type=Path,required=True)
+    p.add_argument('--reconcile',action='store_true')
+    a=p.parse_args();start=time.monotonic()
+    receipt={'status':'failed','runtime_verified':False}
+    try:
+        if a.reconcile:receipt['reconciliation']=reconcile(a.repository)
+        receipt['search_index']=refresh_search(a.repository)
+        store=GenerationStore(a.store)
+        generation=stage_repository(store,a.repository)
+        folder,_=store.validate(generation)
+        receipt.update(verify_local_generation(folder))
+        receipt['generation_path']=str(folder.resolve())
+    finally:
+        receipt['elapsed_seconds']=round(time.monotonic()-start,3)
+        atomic_json(a.receipt,receipt)
+    print(json.dumps({'status':receipt['status'],'generation':generation,'receipt':str(a.receipt)}))
+
+
+if __name__=='__main__':main()

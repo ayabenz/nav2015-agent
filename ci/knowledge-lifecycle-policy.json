@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "company": "datascrip",
+  "automatic_production_rebuild": false,
+  "migration_acceptance_receipt": null,
+  "maximum_attempts_per_failure_class": 3,
+  "reason": "Enable only after complete Stage 15 migration, selective reuse, remote generation promotion and rollback acceptance."
+}

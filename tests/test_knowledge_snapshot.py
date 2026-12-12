@@ -1,0 +1,77 @@
+import sys
+from pathlib import Path
+import pytest
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts/workflows'))
+from knowledge_generation import GenerationStore
+from knowledge_lifecycle import digest
+from nav_ai.knowledge_snapshot import KnowledgeSnapshot
+
+
+def make_snapshot(tmp_path):
+    source=tmp_path/'input'; source.mkdir()
+    (source/'report').write_text('one')
+    store=GenerationStore(tmp_path/'store')
+    generation=store.stage(source,snapshot='source-v1',files={'report':digest(b'one')},dependencies={'report':{}})
+    return store.root/'generations'/generation
+
+
+def test_snapshot_binds_all_paths_and_retains_signature(tmp_path):
+    import inspect
+    snapshot=KnowledgeSnapshot(make_snapshot(tmp_path))
+    def tool(company, data_dir='data', results_dir='reports/datascrip/business_process'):
+        return {'data':data_dir,'reports':results_dir}
+    bound=snapshot.tool(tool)
+    assert inspect.signature(bound)==inspect.signature(tool)
+    result=bound('datascrip')
+    assert result['data']==str(snapshot.root/'data')
+    assert result['reports']==str(snapshot.root/'reports/datascrip/business_process')
+    assert result['knowledge_generation']==snapshot.generation
+    with pytest.raises(ValueError,match='override'):bound('datascrip',data_dir='/other/data')
+    with pytest.raises(ValueError,match='bound'):bound('original')
+
+
+def test_configured_snapshot_fails_closed_on_corruption(tmp_path,monkeypatch):
+    folder=make_snapshot(tmp_path)
+    monkeypatch.setenv('NAV_KB_GENERATION_DIR',str(folder))
+    assert KnowledgeSnapshot.configured().snapshot=='source-v1'
+    (folder/'report').write_text('corrupt')
+    with pytest.raises(ValueError,match='checksum'):KnowledgeSnapshot.configured()
+
+
+def test_real_datascrip_generation_authenticated_http_consumes_evidence(tmp_path,monkeypatch):
+    from knowledge_generation import stage_repository
+    from nav_ai.mcp_http import create_http_app
+    from starlette.testclient import TestClient
+    root=Path(__file__).resolve().parents[1]
+    store=GenerationStore(tmp_path/'store')
+    generation=stage_repository(store,root)
+    folder,manifest=store.validate(generation)
+    monkeypatch.setenv('NAV_KB_GENERATION_DIR',str(folder))
+    monkeypatch.setenv('NAV_MCP_BEARER_TOKEN','generation-test-secret')
+    headers={'Authorization':'Bearer generation-test-secret','Accept':'application/json'}
+    with TestClient(create_http_app()) as client:
+        health=client.get('/',headers={**headers,'x-nav-mcp-health-check':'1'})
+        assert health.status_code==200
+        assert health.json()['knowledge_generation']==generation
+        initialized=client.post('/',headers=headers,json={'jsonrpc':'2.0','id':1,'method':'initialize','params':{
+            'protocolVersion':'2025-03-26','capabilities':{},'clientInfo':{'name':'stage15','version':'1'}}})
+        assert initialized.status_code==200
+        result=client.post('/',headers=headers,json={'jsonrpc':'2.0','id':2,'method':'tools/call','params':{
+            'name':'get_reconstruction_artifact','arguments':{'artifact_id':'datascrip:bpr:sales_order','max_chars':3000}}})
+        assert result.status_code==200
+        payload=result.json()['result']
+        assert not payload.get('isError'),payload
+        import json
+        evidence=payload.get('structuredContent') or json.loads(payload['content'][0]['text'])
+        assert evidence['knowledge_generation']==generation
+        assert evidence['status']=='success'
+        assert 'Sales' in evidence['content']
+        assert evidence['artifact_sha256']
+        assert evidence['runtime_verified'] is False
+        invalid=client.post('/',headers=headers,json={'jsonrpc':'2.0','id':3,'method':'tools/call','params':{
+            'name':'get_reconstruction_artifact','arguments':{'artifact_id':'datascrip:bpr:sales_order','results_dir':str(root/'reports/datascrip/business_process')}}})
+        assert invalid.json()['result']['isError'] is True
+    verification={'generation':generation,'snapshot':manifest['snapshot'],'status':'passed',
+                  'authenticated_mcp':True,'integrity':True,'scope':'local_real_artifact_http'}
+    store.promote(generation,expected_state=store.state(),verification=verification)
+    assert store.pin()[0]==folder

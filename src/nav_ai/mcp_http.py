@@ -16,6 +16,8 @@ class BearerTokenMiddleware:
     def __init__(self, app: Any, token_env: str = "NAV_MCP_BEARER_TOKEN") -> None:
         self.app = app
         self.token_env = token_env
+        from .knowledge_snapshot import KnowledgeSnapshot
+        self.knowledge_snapshot = KnowledgeSnapshot.configured()
 
     async def __call__(self, scope: dict[str, Any], receive: Callable[..., Awaitable[Any]], send: Callable[..., Awaitable[Any]]) -> None:
         if scope["type"] != "http":
@@ -72,6 +74,9 @@ class BearerTokenMiddleware:
                     except (OSError, ValueError, TypeError):
                         attestation["status"] = "invalid"
                     health["graph_attestation"] = attestation
+                if self.knowledge_snapshot:
+                    health["knowledge_generation"] = self.knowledge_snapshot.generation
+                    health["knowledge_snapshot"] = self.knowledge_snapshot.snapshot
                 body = json.dumps(health).encode("utf-8")
                 # Attestation is authenticated and opt-in; ordinary health remains stable.
                 # The runtime digest validates deployed bytes, not MCP tool consumption.

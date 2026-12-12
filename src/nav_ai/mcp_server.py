@@ -15,7 +15,16 @@ SERVER_NAME = "nav2015-agent"
 
 def create_server() -> MCPServer:
     """Create the MCP server and register the NAV tools."""
+    from .knowledge_snapshot import KnowledgeSnapshot
+    snapshot = KnowledgeSnapshot.configured()
     server = MCPServer(SERVER_NAME)
+    # Resolve once at server construction: deployment promotion replaces the server,
+    # never individual paths inside a running evidence request.
+    def tool(**options):
+        def register(function):
+            return server.tool(**options)(snapshot.tool(function) if snapshot else function)
+        return register
+
     def invoke(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         try:
             return call_tool(name, arguments)
@@ -24,18 +33,21 @@ def create_server() -> MCPServer:
             # clients a machine-readable code and source-backed suggestions.
             raise ValueError(json.dumps(exc.as_error(), ensure_ascii=False)) from exc
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_datascrip_context() -> dict[str, Any]:
         """Start here: discover PT DATASCRIP NAV 2015 dataset, indexed evidence, candidate domains, and how to query its objects."""
         from .datascrip_context import get_datascrip_context as discover
+        if snapshot:
+            return discover(data_dir=str(snapshot.path('data')),
+                            results_dir=str(snapshot.path('reports/datascrip/business_process')))
         return discover()
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_symbols(company: str, query: str, data_dir: str = "data") -> dict[str, Any]:
         """Search indexed NAV symbols and source locations; use to find canonical object/procedure identities before tracing."""
         return invoke("search_symbols", {"company": company, "query": query, "data_dir": data_dir})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_reconstruction_sections(
         query: str,
         artifact_id: str = "datascrip:bpr:sales_order",
@@ -47,7 +59,7 @@ def create_server() -> MCPServer:
         from .reconstruction_search import search_reconstruction_sections as search
         return search(query, artifact_id, results_dir, limit, max_chars)
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_business_knowledge(
         query: str,
         results_dir: str = "reports/datascrip/business_process",
@@ -57,7 +69,7 @@ def create_server() -> MCPServer:
         from .reconstruction_search import search_reconstructions
         return search_reconstructions(query, results_dir, limit)
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def retrieve_business_evidence(
         query: str,
         results_dir: str = "reports/datascrip/business_process",
@@ -68,7 +80,7 @@ def create_server() -> MCPServer:
         from .reconstruction_retrieval import retrieve_business_evidence as retrieve
         return retrieve(query, results_dir, limit, max_chars)
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def orchestrate_business_process(
         query: str,
         results_dir: str = "reports/datascrip/business_process",
@@ -120,7 +132,7 @@ def create_server() -> MCPServer:
         # beginning of large orchestration responses. Preserve every field.
         return {"answer_contract": result.pop("answer_contract"), **result}
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_reconstruction_artifacts(
         results_dir: str = "reports/datascrip/business_process",
     ) -> dict[str, Any]:
@@ -128,7 +140,7 @@ def create_server() -> MCPServer:
         from .reconstruction_registry import list_reconstructions
         return list_reconstructions(results_dir)
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_reconstruction_artifact(
         artifact_id: str,
         results_dir: str = "reports/datascrip/business_process",
@@ -139,7 +151,7 @@ def create_server() -> MCPServer:
         from .reconstruction_registry import get_reconstruction_artifact as fetch
         return fetch(artifact_id, results_dir, max_chars, offset)
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_analysis_coverage(
         process: str = "sales_order",
         results_dir: str = "reports/datascrip/business_process",
@@ -169,7 +181,7 @@ def create_server() -> MCPServer:
             "runtime_verified": False,
         }
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_business_process_reconstruction(
         process: str = "sales_order",
         results_dir: str = "reports/datascrip/business_process",
@@ -182,14 +194,14 @@ def create_server() -> MCPServer:
             return {'status': 'invalid_process', 'available_processes': sorted(KNOWN_PROCESSES)}
         return fetch(f'datascrip:bpr:{process}', results_dir, max_chars)
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def discover_business_process(company: str, query: str, data_dir: str = "data",
                                   candidate_results_dir: str | None = None) -> dict[str, Any]:
         """Start here for WMS, posting, sales, inventory or unknown custom NAV business questions. Return ranked source-backed entrypoints, graph evidence and limitations before tracing."""
         return invoke("discover_business_process", {"company": company, "query": query, "data_dir": data_dir,
                                                     **({"candidate_results_dir": candidate_results_dir} if candidate_results_dir else {})})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def analyze_business_process(company: str, query: str, data_dir: str = "data",
                                  max_depth: int = 3, max_nodes: int = 100,
                                  limit: int = 5) -> dict[str, Any]:
@@ -198,17 +210,17 @@ def create_server() -> MCPServer:
                                                    "data_dir": data_dir, "max_depth": max_depth,
                                                    "max_nodes": max_nodes, "limit": limit})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_object_details(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Get NAV object metadata by canonical identity or source-indexed name; use discover_business_process first if object is unknown. Ambiguous names require clarification."""
         return invoke("get_object_details", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_procedure_details(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Get indexed details and source evidence for one NAV procedure."""
         return invoke("get_procedure_details", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_object_source(company: str, target: str, data_dir: str = "data",
                          start_line: int = 1, end_line: int | None = None,
                          max_chars: int = 16000) -> dict[str, Any]:
@@ -219,49 +231,49 @@ def create_server() -> MCPServer:
             arguments["end_line"] = end_line
         return invoke("get_object_source", arguments)
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_procedure_source(company: str, target: str, data_dir: str = "data",
                              max_chars: int = 16000) -> dict[str, Any]:
         """Read exact NAV procedure source, signature, line citation and source hash."""
         return invoke("get_procedure_source", {"company": company, "target": target,
                                                 "data_dir": data_dir, "max_chars": max_chars})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def audit_object(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Audit NAV source structure, fields, keys, triggers, variables, procedures, declarations and source provenance."""
         return invoke("audit_object", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def find_callers(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Find direct CALL edges into an object or procedure."""
         return invoke("find_callers", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def find_callees(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Find direct CALL edges from an object or procedure."""
         return invoke("find_callees", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def analyze_impact(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Find transitive callers affected by an object or procedure."""
         return invoke("analyze_impact", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_table_usage(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Find indexed READ/WRITE usage for a NAV Table."""
         return invoke("get_table_usage", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def explain_condition(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Statically explain IF/ELSE/CASE structure for one procedure."""
         return invoke("explain_condition", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def trace_process(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Trace bounded static CALL paths from an object or procedure."""
         return invoke("trace_process", {"company": company, "target": target, "data_dir": data_dir})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def trace_process_recursive(company: str, target: str, data_dir: str = "data",
                                 max_depth: int = 5, max_nodes: int = 5000,
                                 analyze_conditions: bool = False, include_source: bool = False,
@@ -277,7 +289,7 @@ def create_server() -> MCPServer:
             "reuse_checkpoint": reuse_checkpoint, "max_chars": max_chars,
             "timeout_seconds": timeout_seconds})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_object_source(company: str, query: str, data_dir: str = "data",
                              limit: int = 10, offset: int = 0,
                              max_chars: int = 16000) -> dict[str, Any]:
@@ -286,7 +298,7 @@ def create_server() -> MCPServer:
             "company": company, "query": query, "data_dir": data_dir,
             "limit": limit, "offset": offset, "max_chars": max_chars})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_trace_status(company: str, target: str, data_dir: str = "data",
                          analyze_conditions: bool = False,
                          resolve_object_dispatch: bool = True) -> dict[str, Any]:
@@ -296,12 +308,12 @@ def create_server() -> MCPServer:
             "analyze_conditions": analyze_conditions,
             "resolve_object_dispatch": resolve_object_dispatch})
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_specialized_agents() -> dict[str, Any]:
         """List registered NAV specialist agents and their declared capabilities."""
         return get_specialized_agents()
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def run_code_intelligence(
         company: str, intent: str, query: str | None = None,
         target: str | None = None, data_dir: str = "data",
@@ -319,7 +331,7 @@ def create_server() -> MCPServer:
         except ValueError as exc:
             raise ValueError(str(exc)) from exc
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def investigate_nav_issue(
         company: str, issue: str, target: str, data_dir: str = "data",
     ) -> dict[str, Any]:
@@ -331,7 +343,7 @@ def create_server() -> MCPServer:
         except ValueError as exc:
             raise ValueError(str(exc)) from exc
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_candidate_results(
         results_dir: str = "reports/datascrip/business_process",
         limit: int = 1000, offset: int = 0,
@@ -349,7 +361,7 @@ def create_server() -> MCPServer:
                 arguments[key] = value
         return invoke("list_candidate_results", arguments)
 
-    @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_candidate_result(candidate_id: str, results_dir: str = "reports/datascrip/business_process") -> dict[str, Any]:
         """Read one persisted Candidate Result and its evidence report."""
         return invoke("get_candidate_result", {"candidate_id": candidate_id, "results_dir": results_dir})

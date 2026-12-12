@@ -979,3 +979,11 @@ User requested essential improvements only, avoiding overengineering. Mandatory 
 ## Stage 15 migration started — 2026-12-13
 
 User authorized implementation. Recorded baseline at 1ed7036; current Global identity fd1c45c6 differs from historical reports, so no historical compatibility is assumed. All 785 report digests/terminal statuses verified. Added read-only candidate decision plan and immutable-generation/checkpoint primitives. 42 focused tests passed locally. Production integration and end-to-end acceptance remain pending; automatic production dispatch remains disabled. Git CLI push lacks credentials; publish via connected GitHub API.
+
+## Stage 15 integrated migration checkpoint — 2026-12-13
+
+Initial commit 2e2a25b, CI49016920733 SUCCESS, 42 tests and unchanged identities/785 reports. Added real-source differential proof (source edit reuses one of two candidates; analyzer mismatch, corrupt payload, added/deleted roots fall back), generation-bound authenticated MCP, search full fallback, new generated partial evidence instead of relabelling historical reports, Hardened decision receipts and immutable checkout. Fixed Global dispatch's obsolete five-candidate selection to full catalog reconciliation. 81 focused and 20 reconciliation/reader tests passed. Full suite running. Real-source generation builder consumed authenticated context, canonical Sales Order and symbol search successfully. Remote generation, trigger integration, failure/recovery and rollout acceptance still open.
+
+One new differential fixture initially selected empty Codeunit430, which the existing tracer correctly rejects; replaced it with real Codeunit5603 containing indexed procedures. Corrected test passes; no analyzer semantics changed.
+
+Full local regression: 1110 passed, 1 skipped, 6931 subtests; one obsolete checkout-string assertion failed. Updated assertion to explicit expected_commit_sha fallback; 108 focused tests then passed. Real staged HTTP also consumed full orchestrator canonical/graph/source evidence. Integrated full CI is next.

@@ -1263,9 +1263,9 @@
   "stage15": {
     "status": "in_progress",
     "priority": "P0",
-    "completed": 1,
+    "completed": 4,
     "total": 12,
-    "active_step": "15.2",
+    "active_step": "15.5",
     "steps": [
       {
         "id": "15.1",
@@ -1276,22 +1276,25 @@
       {
         "id": "15.2",
         "task": "Build granular fingerprints and artifact dependency registry, including analyzer semantic identities.",
-        "status": "pending"
+        "status": "completed",
+        "evidence": "Additive dependency registry; old/new graph planner; real-source selective/full differential and fail-closed analyzer fallback tests. Local evidence pending next CI corroboration."
       },
       {
         "id": "15.3",
         "task": "Extend reverse dependency and transitive impact planning using old/new graphs, added/deleted roots, unresolved targets and trace limits.",
-        "status": "pending"
+        "status": "completed",
+        "evidence": "Additive dependency registry; old/new graph planner; real-source selective/full differential and fail-closed analyzer fallback tests. Local evidence pending next CI corroboration."
       },
       {
         "id": "15.4",
         "task": "Implement fail-closed candidate compatibility proofs across fingerprint changes; preserve original provenance and digests.",
-        "status": "pending"
+        "status": "completed",
+        "evidence": "Additive dependency registry; old/new graph planner; real-source selective/full differential and fail-closed analyzer fallback tests. Local evidence pending next CI corroboration."
       },
       {
         "id": "15.5",
         "task": "Integrate selective candidate rebuild, discovery reconciliation, checkpoint/resume and full fallback into Hardened.",
-        "status": "pending"
+        "status": "in_progress"
       },
       {
         "id": "15.6",
@@ -1301,27 +1304,27 @@
       {
         "id": "15.7",
         "task": "Reconcile BPR/RBP, canonical manifests and evidence lineage selectively.",
-        "status": "pending"
+        "status": "in_progress"
       },
       {
         "id": "15.8",
         "task": "Refresh UKR indexes/caches with dependency proof or full fallback.",
-        "status": "pending"
+        "status": "in_progress"
       },
       {
         "id": "15.9",
         "task": "Stage immutable knowledge base generations; prevent mixed-generation reads.",
-        "status": "pending"
+        "status": "in_progress"
       },
       {
         "id": "15.10",
         "task": "Prove selective/full equivalence for source and analyzer changes, new/deleted candidates, dynamic dependencies, schema changes and corrupt artifacts; measure actual reuse.",
-        "status": "pending"
+        "status": "in_progress"
       },
       {
         "id": "15.11",
         "task": "Implement atomic promotion, MCP deployment verification and rollback.",
-        "status": "pending"
+        "status": "in_progress"
       },
       {
         "id": "15.12",
@@ -1332,7 +1335,7 @@
     "mandatory_selective_reuse": true,
     "full_rebuild_fallback": true,
     "runtime_verified": false,
-    "next_action": "Integrate and validate lifecycle/Hardened/downstream/MCP generations.",
+    "next_action": "Verify integrated CI, connect gated automatic trigger and Hardened downstream generation publication, attest remote generation and rollback; do not enable production triggers before migration acceptance.",
     "fingerprint_migration_gate": {
       "priority": "P0",
       "status": "pending",
@@ -1375,11 +1378,15 @@
       "new_infrastructure_by_default": false
     },
     "baseline_commit_sha": "1ed7036f0f227cfc36be7abfa482f18f7ff6c7e3",
-    "implementation_commit_sha": "0221f4a",
-    "workflow_run_ids": [],
+    "implementation_commit_sha": "2e2a25bfaabfe71d40b3b865f77e1ca904eaaa27",
+    "workflow_run_ids": [
+      49016920733
+    ],
     "local_tests": {
-      "passed": 42,
-      "scope": "lifecycle generation and existing differential tests"
+      "focused_passed": 81,
+      "reconciliation_passed": 20,
+      "generation_http": "Real staged generation consumed context, Sales Order evidence, symbol search and full orchestrator graph/source evidence",
+      "full_suite": "1110 passed, 1 skipped, 1 outdated checkout assertion failed; corrected assertion and 108 focused tests passed"
     }
   }
 }

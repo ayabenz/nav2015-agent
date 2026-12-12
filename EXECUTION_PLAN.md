@@ -290,3 +290,23 @@ Documentation-only scope requested by user; existing workstream acceptance remai
 - [x] Document setup, source layout, CLI examples, all registered MCP tools, AI/HTTP integration, evidence interpretation, cache/workflows, glossary and troubleshooting.
 - [x] Validate local links, MCP catalog completeness, single-line PowerShell and CLI option examples.
 - [x] Preserve runtime-deferred limitations and historical candidate identity; no analysis rebuild required.
+
+
+## Stage 15 — Fingerprint Lifecycle & End-to-End Knowledge Base Rebuild (P0, planned 2026-12-13)
+
+User-approved priority: Zero-Touch Rebuild, Minimum Necessary Rebuild, Verified Cross-Fingerprint Artifact Reuse and Verified Equivalence. Selective candidate rebuild is a mandatory P0 gate, not an optional optimization. Extend existing dependency-proven cross-revision reuse; analyzer changes remain fail-closed until compatibility is independently proved. Preserve Stage14 acceptance and historical 785 candidate identities. Do not assume the candidate count stays fixed or relabel old reports.
+
+- [ ] 15.1 Audit existing fingerprint producers/consumers and reuse gates; preserve Stage14 baseline.
+- [ ] 15.2 Build granular fingerprints and artifact dependency registry, including analyzer semantic identities.
+- [ ] 15.3 Extend reverse dependency and transitive impact planning using old/new graphs, added/deleted roots, unresolved targets and trace limits.
+- [ ] 15.4 Implement fail-closed candidate compatibility proofs across fingerprint changes; preserve original provenance and digests.
+- [ ] 15.5 Integrate selective candidate rebuild, discovery reconciliation, checkpoint/resume and full fallback into Hardened.
+- [ ] 15.6 Orchestrate automatic gated source/cache/index/Global Analysis/Hardened execution with deduplication and bounded retries.
+- [ ] 15.7 Reconcile BPR/RBP, canonical manifests and evidence lineage selectively.
+- [ ] 15.8 Refresh UKR indexes/caches with dependency proof or full fallback.
+- [ ] 15.9 Stage immutable knowledge base generations; prevent mixed-generation reads.
+- [ ] 15.10 Prove selective/full equivalence for source and analyzer changes, new/deleted candidates, dynamic dependencies, schema changes and corrupt artifacts; measure actual reuse.
+- [ ] 15.11 Implement atomic promotion, MCP deployment verification and rollback.
+- [ ] 15.12 Run end-to-end automatic trigger, failure/recovery and documentation-only no-op acceptance; publish receipts and update state.
+
+Acceptance: normal supported fingerprint changes automatically reach a verified MCP knowledge base without manual workflow chaining. Rebuild only impacted or unproved candidates; retain compatible results with explicit lineage. Full rebuild remains mandatory when proof is insufficient. Compare selective and full results on representative real-source and analyzer-change cases; record counts, digests, run IDs, and limits. Keep prior generation active on failure. No NAV runtime claim. No production rebuild authorized by this planning-only update. Broader dynamic/implicit Query resolution follows lifecycle acceptance.

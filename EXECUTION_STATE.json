@@ -394,8 +394,8 @@
   "checkpoint": {
     "active_stage": 10,
     "active_subtask": "10.1 authenticated production MCP smoke; 10.2 independent fingerprint/candidate verification; 10.7.3 actual graph correlation; 10.7.5 Claude client evidence",
-    "last_verified_commit_sha": "0e25fb585e78e686773a67ac9828c0cb1aadf9b5",
-    "last_workflow_run_id": 48933187875,
+    "last_verified_commit_sha": "a6a517ed8fb2b117e1b272426b5b9136a85da1d3",
+    "last_workflow_run_id": 48935986219,
     "ci_optimization": {
       "commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
       "workflow_run_ids": [
@@ -639,17 +639,18 @@
         "88801f55c2553b292f9b105c7fd62b643ebe3ebd"
       ],
       "latest_diagnostics_commit": "1e6d92715c7fcfe1c8050bd0389c4c022fb4bdf9",
-      "latest_ci_run": 48933187875,
+      "latest_ci_run": 48935986219,
       "latest_ci_status": "success_171_passed",
-      "railway_deployment": "83cfab45-8a00-4191-9be3-6ed2d6b625b6",
+      "railway_deployment": "cf80dde4-290a-416e-b3b8-89db6a4c163b",
       "production_claude_evidence": "unverified",
-      "graph_correlation": "generic Codeunit 100 roots uncorrelated; bounded canonical indexed fallback implemented; production retest pending",
+      "graph_correlation": "production confirmed for sales_order; root-vs-node diagnostics clarified; completeness remains false",
       "claude_client_evidence": "user-supplied production Claude answer: canonical sales_order consumed, ready=false obeyed, partial response, Codeunit 100 roots unrelated",
       "claude_gate_compliance": "observed_for_one_sales_order_case",
-      "graph_fix_commit": "0e25fb585e78e686773a67ac9828c0cb1aadf9b5"
+      "graph_fix_commit": "0e25fb585e78e686773a67ac9828c0cb1aadf9b5",
+      "claude_graph_fallback_proof": "user reports new production tool call: graph_fallback found roots Page 42, Codeunit 80, Codeunit 82; matching_object_count 6/18; dependency_graph consumed; provenance verified; answer_gate.ready true; no trace; runtime unverified"
     }
   },
-  "next_action": "Re-run Claude production posting order and inspect new canonical graph fallback; keep graph gate closed if no verified graph correlation. Independent fingerprint/785 candidate count and authenticated remote smoke remain pending.",
+  "next_action": "Verify production Claude consumption of readiness_scope and complete_process_coverage after deployment; independently verify fingerprint/785 candidates and authenticated smoke. Graph evidence is static, not semantic or runtime execution.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

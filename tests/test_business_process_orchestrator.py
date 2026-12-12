@@ -190,6 +190,8 @@ def test_unrelated_query_roots_trigger_canonical_graph_fallback(monkeypatch, tmp
     result = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path),
                                           max_steps=20)
     assert result["graph_fallback"] is not None
+    assert result["graph_correlation_diagnostics"]["root_identity_is_reachability_proof"] is False
+    assert result["graph_correlation_diagnostics"]["matching_root_object_count"] >= 1
     assert result["graph_correlation_diagnostics"]["matching_object_count"] > 0
     assert result["evidence_consumption"]["dependency_graph"]["status"] == "consumed"
     assert result["trace_executed"] is False

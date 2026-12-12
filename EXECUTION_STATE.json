@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Retest Claude production and inspect whether the actual RBP report syntax 'Codeunit 5763, `CheckDeptMAS`' is indexed. If not, inspect literal report text and add grounded format-specific parser; do not force tracing or claim full coverage.",
+  "next_action": "Investigate graph root shift and source read policy without changing analysis fingerprint; preserve PASS for Claude evidence integration, leave Stage 10 production positive tracing and direct authenticated smoke open.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -802,6 +802,21 @@
       "railway_deployment": "4af33132-ea08-47a6-bdda-c2f25e2ec195",
       "railway_status": "SUCCESS",
       "production_retest": "pending"
+    },
+    "stage10_claude_fourth_20261212": {
+      "client_test": "pass_bounded_evidence_and_negative_trace_policy",
+      "max_source_reads_8": "passed",
+      "elapsed_ms": 7951.808,
+      "procedure_checkdeptmas": "extracted_and_graph_root_correlated_not_call_path_verified",
+      "eligible_phase_count": 0,
+      "trace_attempt_count": 0,
+      "direct_source_reads": 0,
+      "complete_process_coverage": false,
+      "claims_semantically_verified": 0,
+      "runtime_verified": false,
+      "production_positive_trace": "open",
+      "production_direct_authenticated_smoke": "open",
+      "graph_root_shift": "requires_investigation"
     }
   }
 }

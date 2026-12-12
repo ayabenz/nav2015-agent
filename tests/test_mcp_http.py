@@ -657,3 +657,37 @@ def test_real_datascrip_instrumented_evidence_spans_and_server_gate(monkeypatch)
     if result["answer_ready"]:
         assert not result["answer_gate"]["mandatory_unmet"]
     assert result["retrieval_performance"]["elapsed_ms"] >= 0
+
+
+
+def test_real_datascrip_stale_source_and_missing_catalog_fail_closed_at_mcp(monkeypatch, tmp_path):
+    """MCP must not promote stale or absent canonical evidence into a ready answer."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.chdir(root)
+    monkeypatch.setenv("NAV_MCP_BEARER_TOKEN", "stale-evidence-ci-token")
+    bad_archive = tmp_path / "input/datascrip/datascrip.zip"
+    bad_archive.parent.mkdir(parents=True)
+    bad_archive.write_bytes(b"stale-not-canonical")
+    headers = {"Authorization": "Bearer stale-evidence-ci-token",
+               "Content-Type": "application/json", "Accept": "application/json"}
+    with TestClient(create_http_app()) as client:
+        for request_id, arguments in enumerate((
+            {"data_dir": str(tmp_path)},
+            {"results_dir": str(tmp_path / "missing-canonical")},
+        ), start=120):
+            response = client.post("/", headers=headers, json={
+                "jsonrpc": "2.0", "id": request_id, "method": "tools/call",
+                "params": {"name": "orchestrate_business_process", "arguments": {
+                    "query": "posting order", "company": "datascrip",
+                    "inspect_source": True, "max_steps": 3, "max_source_reads": 1,
+                    **arguments}}})
+            assert response.status_code == 200, response.text
+            tool = response.json()["result"]
+            assert not tool.get("isError"), tool
+            result = tool.get("structuredContent") or json.loads(tool["content"][0]["text"])
+            assert result["status"] == "unresolved", result
+            assert result["answer_ready"] is False, result
+            assert result["server_evidence_policy"] == "incomplete_evidence_fail_closed", result
+            assert result["trace_executed"] is False, result

@@ -395,7 +395,7 @@
     "active_stage": 10,
     "active_subtask": "10.1 authenticated production MCP smoke; 10.2 independent fingerprint/candidate verification; 10.7.3 actual graph correlation; 10.7.5 Claude client evidence",
     "last_verified_commit_sha": "a6a517ed8fb2b117e1b272426b5b9136a85da1d3",
-    "last_workflow_run_id": 48935986219,
+    "last_workflow_run_id": 48936989531,
     "ci_optimization": {
       "commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
       "workflow_run_ids": [
@@ -647,10 +647,21 @@
       "claude_client_evidence": "user-supplied production Claude answer: canonical sales_order consumed, ready=false obeyed, partial response, Codeunit 100 roots unrelated",
       "claude_gate_compliance": "observed_for_one_sales_order_case",
       "graph_fix_commit": "0e25fb585e78e686773a67ac9828c0cb1aadf9b5",
-      "claude_graph_fallback_proof": "user reports new production tool call: graph_fallback found roots Page 42, Codeunit 80, Codeunit 82; matching_object_count 6/18; dependency_graph consumed; provenance verified; answer_gate.ready true; no trace; runtime unverified"
+      "claude_graph_fallback_proof": "user reports new production tool call: graph_fallback found roots Page 42, Codeunit 80, Codeunit 82; matching_object_count 6/18; dependency_graph consumed; provenance verified; answer_gate.ready true; no trace; runtime unverified",
+      "graph_provenance_guard": {
+        "status": "focused_ci_verified",
+        "code_commit": "1d02d907ff20ff9c630bbba0b6c06654031a6c81",
+        "test_commit": "effe8309390c4031897da00fe7c23f2d5a43242f",
+        "trigger_commit": "84896e982fe485e495cfc12e4756ce25224555e9",
+        "workflow_run_id": 48936989531,
+        "job_id": 150512583957,
+        "result": "success",
+        "tests": "65 orchestrator + 92 reader + 14 MCP integration = 171 passed",
+        "production_verified": false
+      }
     }
   },
-  "next_action": "Verify production Claude consumption of readiness_scope and complete_process_coverage after deployment; independently verify fingerprint/785 candidates and authenticated smoke. Graph evidence is static, not semantic or runtime execution.",
+  "next_action": "Stage 10: verify production deployment and Claude graph evidence consumption after graph provenance guard, independently verify fingerprint and 785 candidates, authenticated smoke; focused CI run 48936989531 succeeded.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

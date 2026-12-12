@@ -807,3 +807,7 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Reopened original `sales_order_stage1_evidence.md` on datascrip: CI 48552036476 (37/37) verifies Codeunit7307 registered pick quantity/key lineage to Codeunit5763 shipment and Codeunit5763:385 conditional SalesPost dispatch; CheckDeptMAS guard is 5763:1205-1209, not proof of universal reachability.
 - CI 48552259955 (38/38) verifies Codeunit80 typed calls to Codeunit22 and Codeunit12 and persistent item/value/customer/G/L ledger INSERT witnesses. Missing bounded Codeunit12 graph match does not negate typed source calls; no NAV runtime claim.
 - CI 48553930433 (41/41) verifies persistent ReservationEntry writers separate from temporary inserts. Closed Stage 11.3–11.4 for source-static scope. No new CI or fingerprint change.
+
+## 2026-12-12 — Stage 11.7 narrative updated
+- Updated primary `reconstructed/sales_order_process_narrative.md` to explicitly separate original-source typed posting callsites and ledger INSERT witnesses from bounded MCP graph-root and token-correlation gaps. This preserves source-static scope and runtime_verified=false.
+- Stage 11.3, 11.4, 11.7 complete for evidence/documentation scope; 11.5 seven conflict records still need individually grounded audit and 11.6 focused regressions remain. No code, analysis fingerprint or CI changes.

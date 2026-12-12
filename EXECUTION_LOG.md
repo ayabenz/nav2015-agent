@@ -590,3 +590,5 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Stage 9.14 benchmark CI 48862856330 SUCCESS. Real Datascrip cold 1697.807ms/64266 bytes; warm 1594.076ms/64265 bytes. Canonical retrieval 20.313/3.693ms; graph analysis 17.707/17.078ms; checkpoint hits 0/0. Stage 9.14 remains open: safe parallelism, identity-bound cache reuse and selective invalidation not yet demonstrated. State 1cc1fdd; no candidate fingerprint changes.
 
 - Stage 9.14 cache regression CI 48863509095 SUCCESS: source/graph digest-scoped trace cache, defensive copies, capacity eviction verified. Remaining: safe parallel retrieval and end-to-end cache-hit benchmarks. Stage remains open; candidate fingerprint unaffected.
+
+- Stage 9.14 ACCEPTED, CI 48906991815 SUCCESS. Independent read-only discovery and graph retrieval concurrent; measured cold 1533.552ms, warm 1411.891ms, response 64266/64265 bytes. Compared with CI 48862856330 cold 1697.807ms, warm 1594.076ms. Cache reuse, fingerprint invalidation, defensive copy and eviction tested CI 48863509095; zero trace hits expected for sufficient evidence. Stage 9.15 active.

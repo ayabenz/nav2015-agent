@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Scoped Stage 10 integration complete. Continue separate RBP quality workstream (Page 42 custom Ship handoff, Codeunit 12, ledger effects, unresolved phases, runtime validation), without altering historical fingerprint unless required.",
+  "next_action": "Resolve Page 42 custom Sales-Post (Y/N) Ship actual object identity from source/registry and verify CALL edges; then Codeunit 12/22 ledger evidence, conflicts, focused tests.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -855,6 +855,16 @@
       "runtime_verified": false,
       "raw_http_auth_and_deployment_build_id": "not_exposed",
       "acceptance_matrix_commit": "a2994aeb5913c791d4324ba3bf8c94991d6560e6"
+    },
+    "stage11_initial_20261212": {
+      "status": "active",
+      "stage10": "closed_scoped",
+      "stage11": "source_backed_rbp_quality",
+      "subtasks_total": 8,
+      "subtasks_completed": 0,
+      "blocking_dependency": "source-backed NAV object alias and CALL-edge evidence",
+      "fingerprint_policy": "preserve historical 785/785 and analysis fingerprint",
+      "plan_commit": "0e007f8e81c607b54a8555d912657899a228f102"
     }
   }
 }

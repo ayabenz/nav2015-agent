@@ -694,3 +694,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Workflow 48938974959 job 150519070638 SUCCESS: candidate inventory analysis fingerprint dac7f527... matches published baseline; total=785, completed=785, remaining=0, candidates length=785. Focused suites 65+92+14=171 passed.
 - Inventory persisted global fingerprint 9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607; current global 83263ce40fd3751135226f76a8d75195a91ac043d6fa9380083c272b6ae61510; current analyzer d1b527e3f68bd9c313e0ef2066a9900bf9bc11175b13afd9dbfbc0550430e309.
 - Inventory integrity gate passed; historical candidate compatibility with current analyzer remains unverified, so Stage 10.2 checklist stays open. No retrace dispatched.
+
+## 2026-12-12 — Stage 10.2 retrieval-only fingerprint invariance gate
+- Added CI gate comparing current Global Analysis fingerprint with historical retrieval checkpoint a6a517ed8fb2b117e1b272426b5b9136a85da1d3 by running the same verifier in two separate Git worktrees. This is distinct from persisted candidate `analysis_fingerprint` and avoids incorrect cross-kind comparisons.
+- Gate code commit 7ff17df14b3dc64b8616f79b00945287ae2fa414, trigger commit 4bc91385a4dd67af406787fd00ef193499f368b7. Workflow run not yet visible at last check. Candidate inventory 785/785 remains independently verified by previous CI 48938974959.
+- The current analyzer differs from the historical inventory producer; source-backed historical artifacts must continue to be treated according to provenance and stale checks. No candidate retracing dispatched.

@@ -1331,6 +1331,21 @@
     "mandatory_selective_reuse": true,
     "full_rebuild_fallback": true,
     "runtime_verified": false,
-    "next_action": "15.1 audit existing fingerprint and reuse contracts"
+    "next_action": "15.1 audit existing fingerprint and reuse contracts",
+    "fingerprint_migration_gate": {
+      "priority": "P0",
+      "status": "pending",
+      "mandatory": true,
+      "baseline_capture": true,
+      "preserve_legacy_provenance": true,
+      "audit_historical_candidates": 785,
+      "additive_granular_identity": true,
+      "unexpected_drift_blocks_production_dispatch": true,
+      "automatic_production_trigger_enabled": false,
+      "enable_only_after_migration_and_selective_reuse_acceptance": true,
+      "preserve_active_generation_and_artifacts": true,
+      "rollback_required": true,
+      "full_rebuild_if_unproved": true
+    }
   }
 }

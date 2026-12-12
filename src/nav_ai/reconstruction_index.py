@@ -53,6 +53,9 @@ def indexed_sections(artifact_id: str, results_dir: str) -> dict:
         )) | set(re.findall(
             r"\b(?:Codeunit|Page|Table|Report|XMLport|Query)\s*\d{1,8}\.((?!txt\b)[A-Za-z_][A-Za-z_0-9]*)\b",
             body, flags=re.IGNORECASE,
+        )) | set(re.findall(
+            r"\b(?:Codeunit|Page|Table|Report|XMLport|Query)\s*\d{1,8}\s*,\s*`([A-Za-z_][A-Za-z_0-9]*)`",
+            body, flags=re.IGNORECASE,
         )), key=str.casefold)
         # A source object path is a pointer to inspect, not proof of source-line coverage.
         source_paths = sorted(set(re.findall(

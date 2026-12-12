@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Stage 12.3 inspect original Datascrip ZIP source for CU50000/CU50002 and Page130/142/50168, validate typed action calls, writes, COMMIT/error branches; reuse graph first and add focused source regression.",
+  "next_action": "Continue Stage 12.3: inspect full CU50000/CU50002 guards and Page50168 batch branch; compare compatible graph and report evidence. Then 12.4 object-qualified correlation and targeted tests. Do not register new family before evidence.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -1021,6 +1021,28 @@
       "evidence": "cross_cutting_stage8_evidence.md and custom_inventory_stage8_triage.md",
       "source_callsites_independently_reverified": false,
       "ci_run_id": null
+    },
+    "stage12_3_feedback_source_verified_20261212": {
+      "status": "PARTIAL_SOURCE_VERIFIED",
+      "stage": 12,
+      "completed_subtasks": 2,
+      "total_subtasks": 8,
+      "source_probe_run_id": 48989611612,
+      "focused_source_test_run_id": 48989814551,
+      "focused_source_tests_passed": 7,
+      "source_archive_sha256_verified": true,
+      "verified_dispatch": [
+        "Page130→Codeunit50000",
+        "Page130→Codeunit50002",
+        "Page130→Codeunit50000.FBCancel",
+        "Page142→Codeunit50000",
+        "Page142→Codeunit50002",
+        "Page142→Codeunit50000.FBCancel"
+      ],
+      "report": "reports/datascrip/business_process/feedback_sales_delivery_stage12_evidence.md",
+      "graph_correlation_verified": false,
+      "batch_branch_verified": false,
+      "runtime_verified": false
     }
   }
 }

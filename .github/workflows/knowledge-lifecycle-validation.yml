@@ -8,6 +8,7 @@ on:
       - 'scripts/workflows/knowledge_reconciliation.py'
       - 'scripts/workflows/knowledge_trigger.py'
       - 'scripts/workflows/build_knowledge_generation.py'
+      - 'scripts/workflows/restore_generation_graph.py'
       - 'src/nav_ai/knowledge_snapshot.py'
       - 'src/nav_ai/mcp_server.py'
       - 'src/nav_ai/mcp_http.py'
@@ -53,7 +54,7 @@ jobs:
           assert actual['candidates'] == baseline['candidates']
           PY
       - name: Build and consume a real-source staged generation
-        run: python scripts/workflows/build_knowledge_generation.py --store /tmp/knowledge-generations --receipt generation-receipt.json
+        run: python scripts/workflows/build_knowledge_generation.py --reconcile --store /tmp/knowledge-generations --receipt generation-receipt.json
       - name: Publish validation summary
         if: always()
         run: |

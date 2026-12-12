@@ -309,34 +309,36 @@ def orchestrate_business_process(
             unresolved.append({"reason": "graph_provenance_" + graph_identity["status"]})
     # Report why retrieved graph evidence cannot satisfy a canonical step.
     # Diagnostics are hints only; they never count as graph consumption.
+    # Compare complete identity sets; truncation is only for presentation.
+    # Comparing already-truncated lists can falsely report missing graph nodes.
+    canonical_object_set = {
+        str(obj) for step in steps
+        for obj in ([p.get("object") for p in step["source_pointers"]]
+                    + list(step["object_references"]))
+        if obj
+    }
+    indexed_node_object_set = {
+        str(n.get("node", "")).split(".", 1)[0]
+        for process in graph_processes for n in process.get("steps", [])
+        if n.get("node")
+    }
+    indexed_identity_set = {obj.casefold() for obj in indexed_node_object_set}
+    matching_canonical = {obj for obj in canonical_object_set
+                          if obj.casefold() in indexed_identity_set}
+    unmatched_canonical = canonical_object_set - matching_canonical
     graph_correlation_diagnostics = {
         "indexed_process_count": len(graph_processes),
         "indexed_roots": [p.get("root") for p in graph_processes][:12],
-        "canonical_objects": sorted({
-            str(obj) for step in steps
-            for obj in ([p.get("object") for p in step["source_pointers"]]
-                        + list(step["object_references"]))
-            if obj
-        })[:30],
-        "indexed_node_objects": sorted({
-            str(n.get("node", "")).split(".", 1)[0]
-            for process in graph_processes for n in process.get("steps", [])
-            if n.get("node")
-        })[:30],
+        "canonical_objects": sorted(canonical_object_set)[:30],
+        "indexed_node_objects": sorted(indexed_node_object_set)[:30],
+        "canonical_object_total": len(canonical_object_set),
+        "indexed_node_object_total": len(indexed_node_object_set),
         "provenance_status": graph_identity["status"],
         "correlation_method": "exact_casefolded_object_identity",
         "hint_only": True,
+        "unmatched_canonical_objects": sorted(unmatched_canonical)[:30],
+        "matching_object_count": len(matching_canonical),
     }
-    graph_correlation_diagnostics["unmatched_canonical_objects"] = sorted(
-        (obj for obj in graph_correlation_diagnostics["canonical_objects"]
-         if obj.casefold() not in {
-             node.casefold() for node in graph_correlation_diagnostics["indexed_node_objects"]
-         })
-    )[:30]
-    graph_correlation_diagnostics["matching_object_count"] = len(
-        {obj.casefold() for obj in graph_correlation_diagnostics["canonical_objects"]}
-        & {obj.casefold() for obj in graph_correlation_diagnostics["indexed_node_objects"]}
-    )
     graph_consumed = []
     for step in steps:
         objects = {p["object"].casefold() for p in step["source_pointers"]}

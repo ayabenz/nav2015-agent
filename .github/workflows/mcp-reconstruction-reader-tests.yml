@@ -43,6 +43,17 @@ jobs:
         run: python -m pip install -e '.[mcp]' pytest
       # One batch trigger runs both gates sequentially in the same checkout
       # and Python environment. Integration never runs after focused failure.
+      - name: Diagnose historical Global Analysis fingerprint without retracing
+        if: steps.scope.outputs.enabled == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Current Global Analysis fingerprint: $(python scripts/verify_inventory_fingerprint.py)"
+          git fetch --no-tags --depth=1 origin d22d0b97cf642a6a6344001c3c44aecb57a6a882
+          git worktree add --detach /tmp/nav-fingerprint-historical d22d0b97cf642a6a6344001c3c44aecb57a6a882
+          echo "Historical Global Analysis fingerprint: $(cd /tmp/nav-fingerprint-historical && python scripts/verify_inventory_fingerprint.py)"
+          echo 'Changed fingerprint inputs since historical pin:'
+          git diff --name-only d22d0b97cf642a6a6344001c3c44aecb57a6a882 HEAD -- data/input/datascrip/datascrip.zip data/input/original/original.zip pyproject.toml src/nav_ai/analysis/
       - name: Verify unchanged Global Analysis fingerprint (no retracing)
         if: steps.scope.outputs.enabled == 'true'
         run: python scripts/verify_inventory_fingerprint.py --expected dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f

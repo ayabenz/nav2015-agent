@@ -672,9 +672,9 @@
       }
     },
     "stage10_2": {
-      "status": "inventory_integrity_verified_analyzer_compatibility_pending",
-      "workflow_run_id": 48938974959,
-      "job_id": 150519070638,
+      "status": "verified_retrieval_invariance_and_inventory_integrity",
+      "workflow_run_id": 48939162813,
+      "job_id": 150519686390,
       "conclusion": "success",
       "tests_passed": 171,
       "inventory_count": 785,
@@ -684,10 +684,13 @@
       "inventory_global_fingerprint": "9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607",
       "current_analyzer_fingerprint": "d1b527e3f68bd9c313e0ef2066a9900bf9bc11175b13afd9dbfbc0550430e309",
       "current_global_fingerprint": "83263ce40fd3751135226f76a8d75195a91ac043d6fa9380083c272b6ae61510",
-      "compatibility_verified": false
+      "compatibility_verified": false,
+      "retrieval_baseline_global_fingerprint": "83263ce40fd3751135226f76a8d75195a91ac043d6fa9380083c272b6ae61510",
+      "retrieval_only_invariance_verified": true,
+      "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Stage 10.2 inventory 785/785 integrity verified (CI 48938974959); assess compatibility of historical candidate results against current analyzer fingerprints, then production authenticated MCP and Claude gates.",
+  "next_action": "Stage 10.2 closed: invariance and inventory integrity CI 48939162813 success. Remaining Stage 10 requires authenticated production MCP smoke and real Claude client tool/answer evidence; client access unavailable in this session.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

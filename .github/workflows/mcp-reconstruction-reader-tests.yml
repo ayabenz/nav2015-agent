@@ -54,6 +54,19 @@ jobs:
           echo "Historical Global Analysis fingerprint: $(cd /tmp/nav-fingerprint-historical && python scripts/verify_inventory_fingerprint.py)"
           echo 'Changed fingerprint inputs since historical pin:'
           git diff --name-only d22d0b97cf642a6a6344001c3c44aecb57a6a882 HEAD -- data/input/datascrip/datascrip.zip data/input/original/original.zip pyproject.toml src/nav_ai/analysis/
+      - name: Verify retrieval-only commits preserve Global Analysis fingerprint
+        if: steps.scope.outputs.enabled == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=a6a517ed8fb2b117e1b272426b5b9136a85da1d3
+          git fetch --no-tags --depth=1 origin "$BASE"
+          git worktree add --detach /tmp/nav-fingerprint-retrieval-baseline "$BASE"
+          baseline="$(cd /tmp/nav-fingerprint-retrieval-baseline && python scripts/verify_inventory_fingerprint.py --kind global)"
+          current="$(python scripts/verify_inventory_fingerprint.py --kind global)"
+          echo "Retrieval baseline Global Analysis fingerprint: $baseline"
+          echo "Current Global Analysis fingerprint: $current"
+          test "$baseline" = "$current"
       - name: Verify persisted candidate inventory identity and completeness (no retracing)
         if: steps.scope.outputs.enabled == 'true'
         shell: bash

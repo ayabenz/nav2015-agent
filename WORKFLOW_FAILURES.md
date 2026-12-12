@@ -129,3 +129,10 @@ A historical failure remains recorded. It is considered superseded only when a l
 - Final result: 785/785 complete, 0 remaining, 785 summary rows, 0 trace/manifest mismatches. The aggregate failure is closed.
 - This does not close selective candidate execution or its full-vs-incremental equivalence requirement.
 
+
+
+## 2026-12-12 — RBP Stage 12 and Stage 10.12 focused validation failures
+- Stage 12 source probe 48992325909 failed because a test accessed another test class's `.source` fixture. Classified as test-only fixture defect; changed the regression to reopen the verified ZIP.
+- Stage 12 reader run 48992680546 failed because an assertion expected a citation pointer within a shorter bounded excerpt; expanded the inspected excerpt while retaining exact source-path assertion.
+- Stage 12 reader run 48992842731 failed from an incorrectly escaped literal newline in a test assertion. Corrected the literal. Final focused MCP reader workflow 48993149555 passed (71 orchestrator, 94 reader, 15 MCP integration tests).
+- Stage 10.12 workflow 48994027951 passed all steps, including 72 orchestrator, 94 reader, and 15 MCP integration tests. No failures on this run. These test-only failures do not indicate source/graph behavior defects; all were superseded by successful focused validation.

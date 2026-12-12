@@ -1335,7 +1335,7 @@
     "mandatory_selective_reuse": true,
     "full_rebuild_fallback": true,
     "runtime_verified": false,
-    "next_action": "Verify dispatch-hold regression CI; finish Hardened downstream publication and gated trigger integration before enabling automatic production.",
+    "next_action": "Verify migration guard and stale publication CI; integrate downstream staging publication and gated orchestration.",
     "fingerprint_migration_gate": {
       "priority": "P0",
       "status": "pending",
@@ -1406,6 +1406,12 @@
       "status": "implemented_pending_ci",
       "commit_sha": "8f6fba9ee94b3729296931629bb881262ee2973e",
       "manual_recovery_retained": true
+    },
+    "stale_publication_guard": {
+      "status": "implemented_pending_ci",
+      "commit_sha": "2e0985d3bb443b7cffdcec3ddf08707f96523981",
+      "test_commit_sha": "e5efa96239cbc9af36f772d6856b02d7d5720dfa",
+      "policy": "pinned_ancestor_and_documentation_only_tree_diff"
     }
   }
 }

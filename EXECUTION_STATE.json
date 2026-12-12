@@ -1438,10 +1438,16 @@
       "run_id": 49023963040
     },
     "graph_restoration": {
-      "status": "implemented_pending_ci",
+      "status": "fixture_and_reconciliation_ci_passed",
       "implementation_commit": "b9a8f3034c8620300c39e3204aeb5eed0552c3da",
       "test_commit": "8ac07c7d57df3a7d22f2dd92a47801fc09594030",
-      "validation_commit": "43390bb6b2bdb0251141efcd39085f9ae05afa0d"
+      "validation_commit": "43390bb6b2bdb0251141efcd39085f9ae05afa0d",
+      "run_id": 49026162736
+    },
+    "consolidated_validation": {
+      "status": "pending_ci",
+      "commit_sha": "6f7c254d9d34dcb6b0fc904b4fe982554f0b6d96",
+      "scope": "historical_real_source_fixture_not_producer_attestation"
     }
   }
 }

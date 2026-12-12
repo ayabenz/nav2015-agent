@@ -1,0 +1,74 @@
+{
+  "source_validation": {
+    "commit": "d280e39bf2257531b945d9bc3eeeac97c1336786",
+    "run_id": 49005932443,
+    "status": "success",
+    "tests_passed": 1071,
+    "tests_skipped": 0,
+    "subtests_passed": 6931,
+    "focused_passed": 70,
+    "artifact_id": 16630092408,
+    "source_objects": 4696,
+    "source_procedures": 20293,
+    "exact_callsites": 12540,
+    "mismatches": 0,
+    "byte_identical_audit": true
+  },
+  "reconstruction": {
+    "run_id": 49005932445,
+    "status": "success",
+    "tests_passed": 87,
+    "processes_reused": 8
+  },
+  "remote_probe": {
+    "calls": [
+      {
+        "elapsed_seconds": 0.2925,
+        "http_status": 200,
+        "method": "health",
+        "response_sha256": "48f379ed93110b80db1f1fe6248d08284b2cda3af4577dc697fdc47fc3dfff7c"
+      },
+      {
+        "elapsed_seconds": 0.2762,
+        "http_status": 200,
+        "method": "initialize",
+        "response_sha256": "6a8fa58228d63312de481af130d66a5c43e67c5eed8770e96e8ce3381ad4591e"
+      },
+      {
+        "elapsed_seconds": 0.1657,
+        "http_status": 200,
+        "method": "tools/list",
+        "response_sha256": "392c659782315aa24c076780f8cd39edb3690d9b1c7447d27db77570d231a790"
+      },
+      {
+        "elapsed_seconds": 6.0895,
+        "http_status": 200,
+        "method": "tools/call",
+        "response_sha256": "186f844361b3a66c7d2d536b4cfff6b6c1f5386cd9054b24428bc9d98b6156dd"
+      },
+      {
+        "elapsed_seconds": 4.4845,
+        "http_status": 200,
+        "method": "tools/call",
+        "response_sha256": "92b22a865cd600cd143b2bf4f2af952a550b962901213f6fc605d410a1ae65a6"
+      }
+    ],
+    "deployment_matches_tested_commit": true,
+    "error_type": null,
+    "expected_commit_sha": "ef1c7a371fab6d27e6654c3b333b6f424be9b1f0",
+    "http_status": null,
+    "observed_deployment": {
+      "commit_sha": "ef1c7a371fab6d27e6654c3b333b6f424be9b1f0",
+      "status": "ok",
+      "version": null
+    },
+    "status": "passed",
+    "workflow_run_id": 49006924522,
+    "probe_commit_sha": "7406491bcb3c74032ffd81745ad3298a75445809"
+  },
+  "remote_artifact_id": 16630507412,
+  "remote_tests_passed": 32,
+  "runtime_verified": false,
+  "complete_process_coverage": false,
+  "sparse_regression": {"run_id":49006795028,"status":"success","groups_passed":[135,41,898],"total_passed":1074,"skipped":1,"subtests_passed":6931,"skip_reason":"Opt-in full ZIP trace already passed in 49005932443"}
+}

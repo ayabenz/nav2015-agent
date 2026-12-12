@@ -949,3 +949,7 @@ Repaired real source callsite masking, explicit Query layout and archive provena
 CI49005932443 SUCCESS: 70 focused tests; complete suite1,071 passed,0 skipped,6,931 subtests. Full source audit byte-identical; artifact16630092408. Remote probe passed authenticated health/initialize/list/two orchestrations (5.788s,5.2776s), artifact16629979717, but health returned empty commit. Railway platform independently confirms deployment9396f3cd-be6e-4471-9e2d-bae62c469b95 SUCCESS on d280e39. Corrected HTTP health to use Railway-provided commit when explicit override is absent; four precedence/fallback regressions added. Separate focused CI checks exact deployed SHA, avoiding another full-source rerun for this adapter-only change.
 
 Stage14 CI compatibility review: include the authoritative archived Purchase checklist in both sparse-checkout full-suite workflows; otherwise the repaired historical-evidence test cannot access its fixture. No test assertion weakened.
+
+### Stage14 final acceptance — 2026-12-13
+
+All6 scoped gates accepted. Fullsource49005932443 SUCCESS1,071 tests/0 skipped/6,931 subtests; sparse49006795028 SUCCESS1,074 tests/1 opt-in skip; liveidentity49006924522 SUCCESS32 tests and exact ef1c7a3 SHA plus consumed graph/source evidence. Failed transitionprobe49006701894 superseded; old recursive49006701913 auto-cancelled by corrected sparse checkout. Plan/state/status/master/handoff reconciled and exact evidence persisted. Runtime and general semantic/index-reuse limitations remain explicit; no whole-project completion claim.

@@ -274,5 +274,9 @@ No NAV runtime tests without a matching authorized environment. Do not rebuild t
 - [x] 14.2 Review unresolved source patterns, resolve safe static cases or explicitly classify required data; add real-source regressions.
 - [x] 14.3 Add conservative same-artifact contradiction checks with source/scope provenance; avoid claiming general semantic proof.
 - [x] 14.4 Extend incremental/full differential proof and verify existing artifact reuse workflow integration; retain fail-closed boundaries.
-- [ ] 14.5 Run complete current test suite, fix regressions, verify final CI and source reproducibility evidence.
-- [ ] 14.6 Reconcile master checkpoints, record remaining external blockers and exact uncompleted work.
+- [x] 14.5 Run complete current test suite, fix regressions, verify final CI and source reproducibility evidence.
+- [x] 14.6 Reconcile master checkpoints, record remaining external blockers and exact uncompleted work.
+
+### Stage14 acceptance — 2026-12-13
+
+6/6 scoped gates accepted. Full-source CI49005932443 SUCCESS (1,071 tests, zero skipped,6,931 subtests; byte-identical audit). BPR49005932445 SUCCESS (87 tests, eight processes reused). Adapter deployment ef1c7a3 verified by exact authenticated SHA and two evidence-consuming requests in49006924522 (32 tests). Sparse-suite49006795028 SUCCESS:135+41+898=1,074 passed, one opt-in ZIP test skipped there but passed in full-source CI. Exact identities/artifacts: reports/datascrip/runtime_validation/stage14/verification-receipt.json. Static scope only; runtime and general semantic/index-reuse limitations remain explicit.

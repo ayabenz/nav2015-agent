@@ -1,3 +1,15 @@
+## Current checkpoint — Stage14 accepted (2026-12-13)
+
+Stage14 **6/6 scoped gates complete**. Full-source CI [49005932443](https://github.com/ayabenz/nav2015-agent/actions/runs/49005932443): 1,071 passed, 0 skipped, 6,931 subtests; byte-identical audit for 4,696 objects, 20,293 procedures and 12,540 callsites. All 785 historical candidate report digests/terminal statuses verified. Source fixes, 14 explicit Query references, same-artifact Boolean review and nine differential cases accepted.
+
+Live deployment `ef1c7a371fab6d27e6654c3b333b6f424be9b1f0` independently verified by Railway and exact authenticated health in [49006924522](https://github.com/ayabenz/nav2015-agent/actions/runs/49006924522), 32 focused tests; evidence-consuming requests 6.0895s/4.4845s. Sparse-suite [49006795028](https://github.com/ayabenz/nav2015-agent/actions/runs/49006795028): 1,074 passed, one opt-in ZIP test skipped (already passed in full-source CI). BPR49005932445: 87 passed, eight processes reused. Latest probe code `7406491bcb3c74032ffd81745ad3298a75445809`; tested source analyzer `d280e39bf2257531b945d9bc3eeeac97c1336786`. Later checkpoint-only commits do not change tested code.
+
+[Complete evidence and remaining boundaries](reports/datascrip/runtime_validation/stage14/README.md) · [Machine-readable receipt](reports/datascrip/runtime_validation/stage14/verification-receipt.json). 193 dynamic targets, nine implicit Query members and NAV/SQL runtime are not verified. General semantic completeness and downstream dependency-index selective reuse are not proved. No whole-project 100% claim; do not repeat accepted work or launch a 785-candidate rebuild from stale checklists.
+
+Earlier checkpoints below are historical.
+
+---
+
 ## Stage14 checkpoint — 2026-12-13
 
 Four of six Stage14 gates verified locally; independent CI and deployed evidence are next. Current source: 4,696 objects / 20,293 procedures / 12,540 exact callsite lines, zero mismatches. All 785 historical candidate reports pass integrity/terminal checks. 193 dynamic targets and nine implicit Query members remain explicitly unverified. Complete suite: 1,069 passed, two skipped; both skipped integration tests subsequently enabled and passed. See [Stage14 evidence](reports/datascrip/runtime_validation/stage14/README.md). New analyzer identity is explicitly versioned; old candidate identity remains historical. Runtime is not verified.
@@ -63,15 +75,15 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [x] Validate full-source procedure-index parity: 4,696/4,696 objects and 20,293/20,293 procedures match the dependency graph (Extended Validation run 47295311785).
 - [x] Record graph coverage baseline: 77,482 edges, 49,546 table-usage rows and 5,031 custom-to-standard references; per-entrypoint typed/dynamic unresolved calls remain a separate review.
 - [x] Review unresolved dependency/call edge inventory and graph coverage gaps (Stage14 full-source parity and 12,540 exact callsite checks; this is gap review, not complete dynamic resolution).
-- [ ] Ensure graph and inventory outputs remain size-bounded and reproducible.
+- [x] Full-source extraction/audit reproduced byte-for-byte in clean CI49005932443; existing graph identity and all785 report digests verified. This does not prove a new full candidate retrace is identical.
 
 ### C. Regression and workflow reliability — priority P0
 - [x] Latest verified regression suite: 290 passed, 1 skipped on commit 0e5e693 (run 47295388270). Includes 130 CASE arms, 130 OR operands, 130 Record.Field references and 130 ELSE IF branches.
 - [x] Inspect all 888 workflow runs currently returned by repository history.
 - [x] Classify historical failures by workflow and identify whether later successful runs supersede them.
-- [ ] Complete current full-source validation workflow and focused tests.
-- [ ] Resolve any new code or infrastructure failure within max 3 attempts per failure class.
-- [ ] Publish one canonical test result for the final validated HEAD.
+- [x] Complete current full-source validation workflow and focused tests: Stage14 run49005932443, 1,071 passed/0 skipped plus70 focused; byte-identical source audit.
+- [x] Resolve observed Stage14 failures: historical checklist fixture and transient deployment502 corrected; final workflows pass.
+- [x] Publish canonical verification-receipt.json mapping full-suite baseline and focused follow-ups to exact tested commits; final checkpoint-only commits do not change code.
 
 - [x] Verify IF/CASE parser scale: no fixed 20/128 branch cap; tests pass with 130 CASE arms, 130 OR operands, 130 Record.Field comparisons and 130 nested ELSE IF branches. The 500-node candidate trace cap is separate from condition parsing.
 
@@ -80,7 +92,7 @@ Scope: typed Codeunit/Page/Report/XMLport/Query variables, dynamic RUN, Event Su
 - [x] Add checkpointed per-candidate progress and compact graph indexes.
 - [x] Superseded historical fixed-500-node rebuild request: the later persisted 785-candidate inventory is complete with zero recorded truncation and adaptive traces. Stage14 verifies all report digests/terminal statuses; it does not relabel those historical outputs as current-analyzer results. A new analyzer mismatch must invalidate reuse before any future retrace.
 - [x] Inspect persisted manifest/report digests and confirm all 785 candidates have terminal statuses (Stage14). Full archive payloads are independently validated by the reuse workflow before reuse.
-- [ ] Confirm refreshed cluster quality, missing source, ambiguous objects and candidate truncation. Preliminary sensitivity review selected 0.50 as the default grouping threshold; verify the refreshed catalog and 500-node traces.
+- [x] Review current persisted catalog quality with exact historical identity: 785 terminal, zero recorded truncation, 206 zero-reachable, 43 metadata-only, 64 ambiguous domain hints, 96 unclassified. Stage14 source witnesses partition six report-trigger calls from 200 no-explicit-call cases. These are triage findings, not unique domain/semantic resolution; the historical fixed500-node request is superseded.
 - [x] Distinguish source-declared entry points from heuristic candidates: existing evidence classes and Stage14 source witnesses preserve metadata/UI/structural/source distinctions.
 
 ### E. Stocktake NAV runtime validation — priority P1, externally gated

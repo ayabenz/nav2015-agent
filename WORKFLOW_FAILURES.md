@@ -148,3 +148,5 @@ A historical failure remains recorded. It is considered superseded only when a l
 ## Stage14 deployment probe transition — 49006701894
 
 30 tests passed, but health probe hit HTTP502 during Railway replacement (17:56:14Z; deployment SUCCESS17:56:16Z). Added bounded retry only for502/503/504 during identity polling;401 is never retried. Explicit expected deployed SHA separates unchanged app revision from probe-only Git commits. Subsequent verification pending.
+
+Stage14 deployment transition superseded:49006924522 SUCCESS,32 focused tests, exact deployed identity matched, two evidence-consuming HTTP200 calls.49006701913 was auto-cancelled by the corrected sparse-checkout regression run49006795028; it was not an independent unexplained code failure.

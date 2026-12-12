@@ -1022,3 +1022,8 @@ CI 49021014223 and 49021023851 succeeded. Later lifecycle runs 49022282287 and 4
 ## Stage 15 downstream staging — 2026-12-13
 
 Lifecycle CI 49023445358 SUCCESS: 111 focused, 1115 full passed, 1 skipped, 6931 subtests; baseline identities and historical integrity preserved, real-source staging passed. Added opt-in Hardened stage-knowledge job (f77d3b5) for complete aggregate or verified zero-work, pinned checkout and aggregate restore, BPR reconciliation/search refresh/local authenticated generation verification, receipt upload; no promotion or deployment. Structural test 72f8b6c pending CI. Changed-source graph compatibility and actual workflow execution remain unproved; automatic production remains disabled. Stage15 4/12.
+
+
+## Stage 15 graph restoration validation — 2026-12-13
+
+CI 49023963040 passed (112 focused, 1116 full, 1 skipped, 6931 subtests). Graph restoration ae93be6/b9a8f30 now verifies pinned source/analyzer, checksum, SQLite integrity and schema before staging. Five regression cases added 8ac07c7; lifecycle CI now triggers on restore script and exercises --reconcile (43390bb). Actual Hardened graph bundle and zero-work paths remain unproved. No production dispatch; Stage15 remains 4/12.

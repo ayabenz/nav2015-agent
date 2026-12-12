@@ -1,3 +1,15 @@
+## 2026-12-12 — End-to-end RBP audit checkpoint
+
+- Branch: datascrip. Audit report: [RBP_END_TO_END_AUDIT_20261212.md](reports/datascrip/business_process/RBP_END_TO_END_AUDIT_20261212.md); initial audited HEAD eadbc0f0d181087247e461e0ce0c642044ffd0c3.
+- All 12 RBP/MCP stage records audited. Stage 10 is accepted under recorded client-level scope, not independently build-attested. Stage 11 static 7/7 and Stage 12 8/8 are accepted. NAV runtime remains deferred/not run. Broader project is IN PROGRESS.
+- Latest tested implementation f53d5fcbd8eb470e9bd4d61c168bd736db6ed2d8, CI 48994027951: 181 tests passed (72/94/15). Feedback probe 48992410485: 14 passed. Pre-audit diff from tested snapshot has tracking/docs only.
+- Current manifest matches all 8 report blobs and 1 narrative. Inventory count is 785/785; historical/current analyzer equivalence and complete semantics are not established.
+- Next bounded task A02: consolidate superseded historical assertions in canonical reports/narrative; synchronize manifest and validate focused reader/citation/MCP behavior. Then address phase classification and remaining family paths. Static work is not blocked by optional production corroboration or NAV runtime access.
+- Do not rerun completed stages, whole candidate inventory or Global Analysis for these report/retrieval changes. Keep runtime_verified=false and complete_process_coverage=false.
+- Earlier handoff sections below are historical snapshots, including superseded open/closed status wording. Current decisions are in the audit and EXECUTION_STATUS.md.
+
+---
+
 ## 2026-12-12 — RBP Stage 12 complete; project handoff
 
 - Repository: `ayabenz/nav2015-agent`, branch `datascrip`. Latest Stage 12 tested source/MCP commit: `9e635b52a34626482b08800ef0fcdcbb93aafb22`; Stage 10.12 regression commit: `edba6e515774fe8b2757be9ba9f9bb2048c75df4`; validation trigger commit: `f53d5fcbd8eb470e9bd4d61c168bd736db6ed2d8`.

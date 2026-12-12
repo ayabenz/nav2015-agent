@@ -372,14 +372,17 @@
     {
       "id": 10,
       "status": "in_progress",
-      "checked": 1,
+      "checked": 2,
       "total": 6,
-      "commit_sha": null,
-      "workflow_run_ids": [],
+      "commit_sha": "edba6e515774fe8b2757be9ba9f9bb2048c75df4",
+      "workflow_run_ids": [
+        48994027951
+      ],
       "evidence": [
         "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
         "Plan 96adcdbe: mandatory multi-source evidence orchestration, consumption proof and Claude production acceptance; implementation pending.",
-        "10.3 ACCEPTED: GitHub push workflow lookup for 515361ee, d76e5546, bd11298a, 1e5a9918 returned zero runs; no observed Global Analysis/Hardened retrigger. Railway previously rebuilt documentation-only pushes (50897ff3 SUCCESS); corrected watchPatterns and read back. Exact billed cost unavailable; no claim of zero Railway cost. Git compare e106b28..datascrip shows only EXECUTION_PLAN/STATE/LOG modifications (8 commits), no source/fingerprint-input changes in this interval; independent baseline fingerprint hash remains 10.2 open."
+        "10.3 ACCEPTED: GitHub push workflow lookup for 515361ee, d76e5546, bd11298a, 1e5a9918 returned zero runs; no observed Global Analysis/Hardened retrigger. Railway previously rebuilt documentation-only pushes (50897ff3 SUCCESS); corrected watchPatterns and read back. Exact billed cost unavailable; no claim of zero Railway cost. Git compare e106b28..datascrip shows only EXECUTION_PLAN/STATE/LOG modifications (8 commits), no source/fingerprint-input changes in this interval; independent baseline fingerprint hash remains 10.2 open.",
+        "Stage 10.12 PASS: CI 48994027951 SUCCESS, 72 orchestrator + 94 reader + 15 MCP tests. Two identical local orchestration calls returned stable graph roots; citation span verification is distinct from direct reader calls. No reachability, direct source hash, deployment identity, or runtime claim."
       ]
     },
     {
@@ -422,15 +425,15 @@
     "verified_stages": 9,
     "total_stages": 10,
     "percent": 90,
-    "verified_subtasks": 52,
+    "verified_subtasks": 53,
     "total_subtasks": 57,
-    "subtask_percent": 91
+    "subtask_percent": 93
   },
   "checkpoint": {
     "active_stage": 10,
-    "active_subtask": "10.1 authenticated production MCP smoke; 10.2 independent fingerprint/candidate verification; 10.7.3 actual graph correlation; 10.7.5 Claude client evidence",
-    "last_verified_commit_sha": "a6a517ed8fb2b117e1b272426b5b9136a85da1d3",
-    "last_workflow_run_id": 48936989531,
+    "active_subtask": "10.1 authenticated production MCP smoke; remaining Stage 10 client acceptance; 10.12 root determinism/source-span accounting verified",
+    "last_verified_commit_sha": "edba6e515774fe8b2757be9ba9f9bb2048c75df4",
+    "last_workflow_run_id": 48994027951,
     "ci_optimization": {
       "commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
       "workflow_run_ids": [
@@ -725,7 +728,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Stage12.4: inspect actual promoted graph/API for Page130/142/50168 and CU50000/50002; document graph-backed vs source-only edges, investigate suspicious FBCancel guard and multi-shipment effects, add focused regression. Runtime remains deferred.",
+  "next_action": "Continue Stage 10 production/client closure only when an authorized authenticated MCP client path is available; retain runtime_verified=false. Static RBP workstreams through Stage 12 are complete.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -1082,5 +1085,21 @@
       "cancel_guard_risk": "Codeunit50000.FBCancel:65 references SalesShptHeader instead of local TableSSH",
       "batch_action_trigger_verified": true
     }
+  },
+  "stage10": {
+    "id": 10,
+    "status": "in_progress",
+    "checked": 2,
+    "total": 6,
+    "commit_sha": "edba6e515774fe8b2757be9ba9f9bb2048c75df4",
+    "workflow_run_ids": [
+      48994027951
+    ],
+    "evidence": [
+      "Canonical RBP integration gate added in plan commit a57d4f42309696d47e410eb4de19466f8e2a7e72; not yet tested.",
+      "Plan 96adcdbe: mandatory multi-source evidence orchestration, consumption proof and Claude production acceptance; implementation pending.",
+      "10.3 ACCEPTED: GitHub push workflow lookup for 515361ee, d76e5546, bd11298a, 1e5a9918 returned zero runs; no observed Global Analysis/Hardened retrigger. Railway previously rebuilt documentation-only pushes (50897ff3 SUCCESS); corrected watchPatterns and read back. Exact billed cost unavailable; no claim of zero Railway cost. Git compare e106b28..datascrip shows only EXECUTION_PLAN/STATE/LOG modifications (8 commits), no source/fingerprint-input changes in this interval; independent baseline fingerprint hash remains 10.2 open.",
+      "10.12 PASS (bounded local regression): CI 48994027951 SUCCESS; 72 orchestrator, 94 reader, 15 MCP integration tests. Identical calls yielded stable roots Codeunit 82.Code, Codeunit 80.PostItemJnlLine, Codeunit 5763.CheckDeptMAS. Citation spans are independently span-verified; source_reads=0 and fallback_reads_attempted=0 mean no direct get_object_source fallback, while direct source hash verification and runtime verification remain false."
+    ]
   }
 }

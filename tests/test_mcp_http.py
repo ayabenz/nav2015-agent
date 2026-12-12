@@ -451,6 +451,8 @@ def test_real_datascrip_mcp_warehouse_ambiguity_and_bounded_source_reads(monkeyp
     assert result["related_paths"] == ["sales_order", "warehouse"], result
     assert len(result["steps"]) <= 3, result
     assert result["source_reads"] <= 1, result
+    assert result["answer_gate"]["intent"] == "business_process", result
+    assert result["evidence_consumption"]["canonical_catalog"]["artifact_ids"], result
     assert result["trace_executed"] is False, result
     assert result["runtime_verified"] is False, result
 

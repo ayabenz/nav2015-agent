@@ -1242,3 +1242,14 @@ def test_real_datascrip_source_budget_continuation_does_not_force_trace():
     assert result["answer_gate"]["response_partial"] is True
     assert result["answer_gate"]["complete_process_coverage"] is False
     assert result["targeted_trace"]["policy"]["attempt_count"] <= 1
+
+
+def test_graph_correlation_diagnostics_flag_unrelated_root_without_proving_reachability():
+    result = orchestrate_business_process(
+        "jelaskan alur posting order di datascrip", ROOT,
+        inspect_source=True, max_steps=1)
+    diag = result["graph_correlation_diagnostics"]
+    assert diag["unrelated_root_is_process_evidence"] is False
+    assert isinstance(diag["unrelated_indexed_roots"], list)
+    assert diag["canonical_graph_relevant"] == (diag["matching_object_count"] > 0)
+    assert diag["root_identity_is_reachability_proof"] is False

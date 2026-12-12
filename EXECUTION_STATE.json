@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Proceed with next planned static RBP/MCP workstream; do not run NAV runtime validation unless user reopens it and authorized environment is available.",
+  "next_action": "Stage 12.2: inspect exact source-backed Feedback Sales Delivery CU50000/CU50002 references and compare candidate priority with unresolved custom WMS, Sales Return undo and P2B ledger paths; then choose bounded reconstruction target.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -986,6 +986,24 @@
       "complete_process_coverage": false,
       "focused_workflow_run_id": 48969243622,
       "focused_tests_passed": 177
+    },
+    "stage12_1_canonical_coverage_audit_20261212": {
+      "status": "PASS_REPOSITORY_ARTIFACT_AUDIT",
+      "stage": 12,
+      "completed_subtasks": 1,
+      "total_subtasks": 8,
+      "canonical_families": 8,
+      "canonical_report_blob_sha_matches": 8,
+      "custom_objects_triaged": 527,
+      "custom_priority_counts": {
+        "P1": 20,
+        "P2": 308,
+        "P3": 199
+      },
+      "report": "reports/datascrip/business_process/STAGE12_COVERAGE_AUDIT.md",
+      "ci_run_id": null,
+      "runtime_verified": false,
+      "source_fingerprint_changed": false
     }
   }
 }

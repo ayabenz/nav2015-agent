@@ -38,7 +38,7 @@ Priorities are recommendations based on the inspected reports, not newly verifie
 - [x] Match all eight evidence artifact Git blob identities against manifest.
 - [x] Distinguish eight reconstructed families from 527 lexical custom-object candidates.
 - [x] Record per-family static gaps and proposed next work without claiming runtime validation.
-- [ ] Stage 12.2: verify priority candidate's exact source callsites and formalize focused test acceptance.
+- [x] Stage 12.2: select Feedback Sales Delivery/Undo using the canonical gap evidence; source verification is recorded in Stage 12.3.
 
 ## Stage 12.2 — Evidence-based priority decision
 
@@ -56,4 +56,15 @@ The canonical Stage 8 report explicitly records CU50000 `FBCancel` at line 58, r
 4. Decide whether Feedback/Undo belongs under `sales_order` or `cross_cutting`, or warrants a new canonical family **after** inspecting real call paths. Do not pre-register a ninth family.
 5. Write a source-cited reconstruction with unresolved branches and a focused original-ZIP test. Do not assert runtime effects, complete coverage or posting success.
 
-**Stage 12.2 outcome:** priority chosen from existing canonical evidence and lexical inventory; original C/AL callsites are **not yet independently reverified** in this workstream. That verification is the first gate of 12.3.
+**Stage 12.2 outcome:** Feedback Sales Delivery/Undo was selected from the canonical gap evidence. Its original C/AL callsites were verified in Stage 12.3.
+
+
+## Stage 12 closure — 2026-12-12
+
+Stage 12 is **complete for bounded source-static and MCP integration scope (8/8)**. The optional NAV runtime scope remains deferred and is not counted as passed.
+
+- Original ZIP digest `d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86` and graph digest were recomputed against `depgraph_manifest.json` by focused source workflow **48992410485 SUCCESS, 14/14**.
+- The compatible graph contains `Page 50168.UpdateTTF → Codeunit 50000` as a `CALL` edge and records typed write usage to Tables 37, 110 and 111. Page130/142 direct C/AL calls remain source-verified; no graph invocation was inferred from a `REF` edge.
+- The Feedback extension is registered under existing `cross_cutting`; canonical key count remains eight. The canonical report Git blob SHA is synchronized in the manifest. Resolver tests route Feedback to cross_cutting and preserve ambiguity when WMS is also named.
+- Final MCP workflow **48993149555 SUCCESS**: 71 orchestrator regressions, 94 reader regressions, and 15 stdio/HTTP integration tests passed. The new authenticated HTTP test checks the Feedback route, canonical report line citations and WMS ambiguity. Fingerprint-invariance and 785/785 candidate-inventory gates passed; no full suite or candidate retrace ran.
+- Static-only limits remain: page direct dispatch is not a verified graph CALL; no NAV runtime execution, permission/trigger proof, rollback behavior, or complete repeated multi-shipment semantics is claimed. `runtime_verified=false`.

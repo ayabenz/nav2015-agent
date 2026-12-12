@@ -393,9 +393,9 @@
   },
   "checkpoint": {
     "active_stage": 10,
-    "active_subtask": "10.1 remote authenticated smoke; 10.2 independent fingerprint; 10.4 final matrix; 10.5/10.6 Claude production evidence",
-    "last_verified_commit_sha": "e106b282a4b0a101100b235ad34fd5070eb3c0d7",
-    "last_workflow_run_id": 48917278453,
+    "active_subtask": "10.1 authenticated production MCP smoke; 10.2 independent fingerprint/candidate verification; 10.7.3 actual graph correlation; 10.7.5 Claude client evidence",
+    "last_verified_commit_sha": "1e6d92715c7fcfe1c8050bd0389c4c022fb4bdf9",
+    "last_workflow_run_id": 48931739524,
     "ci_optimization": {
       "commit_sha": "5837db13604a6ca6da3f3aeec9e367fefceac505",
       "workflow_run_ids": [
@@ -631,9 +631,22 @@
       "stage9_5_capture_retry_result": "124 passed in 16.70s; cold 9.476ms warm 0.340ms cache hit 1",
       "stage9_6_e2e_test_commit": "86994018e73f936bc26fad2e43126e4cbf2bd49d",
       "stage9_6_e2e_ci_run": 48806567081
+    },
+    "stage10_7": {
+      "contract_status": "verified",
+      "contract_commits": [
+        "245aceef9d84d8d9a34ab185e4fa0f4b2e4c17a0",
+        "88801f55c2553b292f9b105c7fd62b643ebe3ebd"
+      ],
+      "latest_diagnostics_commit": "1e6d92715c7fcfe1c8050bd0389c4c022fb4bdf9",
+      "latest_ci_run": 48931739524,
+      "latest_ci_status": "success_170_passed",
+      "railway_deployment": "d1317e65-821d-4a38-9cdb-7e1cb8cf4864",
+      "production_claude_evidence": "unverified",
+      "graph_correlation": "unverified"
     }
   },
-  "next_action": "Stage 10 production acceptance: smoke deployed MCP with auth, independent fingerprint/candidate count, workflow trigger audit, documentation, Claude client proof. Do not conflate Railway deployment success with authenticated remote smoke.",
+  "next_action": "Capture authenticated production MCP orchestrate response and actual Claude client answer; inspect graph_correlation_diagnostics, verify manifest/fingerprint and 785 candidates independently. No source tracing unless evidence gap requires it.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

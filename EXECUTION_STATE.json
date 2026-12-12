@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "User to run one bounded Claude production smoke prompt, provide tool outputs/redacted result; verify tools/list, tools/call, two same-deployment roots, citation evidence, organic eligibility, then close Stage 10 only if all applicable gates pass.",
+  "next_action": "Scoped Stage 10 integration complete. Continue separate RBP quality workstream (Page 42 custom Ship handoff, Codeunit 12, ledger effects, unresolved phases, runtime validation), without altering historical fingerprint unless required.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -834,6 +834,27 @@
       "positive_trace": "NOT_APPLICABLE for current query",
       "authenticated_tools_list_and_call": "awaiting Claude authorized client",
       "graph_same_deployment_repeat": "awaiting Claude authorized client"
+    },
+    "stage10_scoped_closure_20261212": {
+      "status": "accepted_scoped_mcp_integration",
+      "client": "Claude fresh session 2026-12-12 17:32 WIB",
+      "successful_production_calls": 2,
+      "tool_discovery": "31 Nav2015 tools client exposed",
+      "graph_roots": [
+        "Codeunit 82.Code",
+        "Codeunit 80.PostItemJnlLine",
+        "Codeunit 5763.CheckDeptMAS"
+      ],
+      "graph_determinism": "identical across two calls",
+      "mandatory_evidence": "consumed",
+      "verified_citation_spans": 36,
+      "eligible_phase_count": 0,
+      "positive_trace": "NOT_APPLICABLE",
+      "complete_process_coverage": false,
+      "claims_semantically_verified": 0,
+      "runtime_verified": false,
+      "raw_http_auth_and_deployment_build_id": "not_exposed",
+      "acceptance_matrix_commit": "a2994aeb5913c791d4324ba3bf8c94991d6560e6"
     }
   }
 }

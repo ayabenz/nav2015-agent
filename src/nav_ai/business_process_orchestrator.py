@@ -651,7 +651,7 @@ def orchestrate_business_process(
         "dependency_graph": {
             "attempted": inspect_source,
             "retrieved": bool(graph_processes),
-            "consumed": bool(graph_consumed),
+            "consumed": bool(graph_consumed) and graph_identity["graph_source_verified"],
             "stale": graph_identity["status"] in ("stale", "invalid"),
             "missing": inspect_source and not bool(graph_processes),
         },
@@ -939,7 +939,9 @@ def orchestrate_business_process(
                 "rbp": {"status": "consumed" if steps else "unresolved",
                         "sections": [{"artifact_id": s["artifact_id"], "line_start": s["report_line_start"],
                                       "line_end": s["report_line_end"]} for s in steps]},
-                "dependency_graph": {"status": "consumed" if graph_consumed else graph_payload.get("status", "not_requested"),
+                "dependency_graph": {"status": ("consumed" if graph_consumed and graph_identity["graph_source_verified"]
+                                                else "unverified_correlation" if graph_consumed
+                                                else graph_payload.get("status", "not_requested")),
                                      "roots": [p["root"] for p in graph_processes],
                                      "correlations": graph_consumed, "provenance": graph_identity},
                 "source_objects": {

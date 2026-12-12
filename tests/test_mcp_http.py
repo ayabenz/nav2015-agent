@@ -477,6 +477,9 @@ def test_real_datascrip_mcp_unknown_process_fails_closed(monkeypatch):
     assert result["steps"] == [], result
     assert result["trace_executed"] is False, result
     assert result["runtime_verified"] is False, result
+    assert result["answer_ready"] is False, result
+    assert result["server_evidence_policy"] == "incomplete_evidence_fail_closed", result
+    assert result["evidence_consumption"]["canonical_catalog"]["artifact_ids"] == [], result
 
 
 def test_real_datascrip_canonical_aliases_and_bounded_large_artifact():

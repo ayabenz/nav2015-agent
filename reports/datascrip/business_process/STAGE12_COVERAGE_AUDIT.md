@@ -39,3 +39,21 @@ Priorities are recommendations based on the inspected reports, not newly verifie
 - [x] Distinguish eight reconstructed families from 527 lexical custom-object candidates.
 - [x] Record per-family static gaps and proposed next work without claiming runtime validation.
 - [ ] Stage 12.2: verify priority candidate's exact source callsites and formalize focused test acceptance.
+
+## Stage 12.2 — Evidence-based priority decision
+
+**Selected next bounded static reconstruction target: Feedback Sales Delivery / Undo (CU50000 / CU50002).**
+
+The canonical Stage 8 report explicitly records CU50000 `FBCancel` at line 58, references from Pages 130/142/50168, and CU50002 as a known object whose full path is unresolved. It also lists feedback among unresolved U8-05 custom transaction paths. The custom inventory assigns CU50000 P2 (3 references, 6 lexical write signals) and CU50002 P2 (0 references, 3 lexical write signals). The **P2 lexical ranking is not execution evidence**; the explicit unresolved process gap and business-facing pages justify selecting it over already substantially documented WMS/P2B flows.
+
+**Alternatives considered:** custom WMS CU50051/50053 has P1 lexical priority but existing Stage 3/8 coverage; P2B has documented dispatch and manual-posting boundaries; Sales Return undo remains a valuable next extension but has an existing canonical family. Feedback/Undo offers a bounded unexamined custom path without duplicating a finished family.
+
+### Stage 12.3 acceptance contract
+
+1. Retrieve CU50000, CU50002 and Page130/142/50168 **from the original Datascrip ZIP** (or existing source excerpts verified against that ZIP). Confirm actual object names, procedures and line anchors before citing them as source-verified.
+2. Resolve typed page action → CU50000/CU50002 callsites, branch predicates, document status, writes, COMMIT and ERROR sites. Distinguish lexical references from executable dispatch.
+3. Consult compatible graph artifacts before tracing; if graph edges are missing, use bounded direct source verification first. Recursive tracing only for an evidence gap.
+4. Decide whether Feedback/Undo belongs under `sales_order` or `cross_cutting`, or warrants a new canonical family **after** inspecting real call paths. Do not pre-register a ninth family.
+5. Write a source-cited reconstruction with unresolved branches and a focused original-ZIP test. Do not assert runtime effects, complete coverage or posting success.
+
+**Stage 12.2 outcome:** priority chosen from existing canonical evidence and lexical inventory; original C/AL callsites are **not yet independently reverified** in this workstream. That verification is the first gate of 12.3.

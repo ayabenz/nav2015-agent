@@ -1,5 +1,11 @@
 # NAV 2015 Datascrip Agent — Master Plan
 
+## Current audit overlay — 2026-12-12
+
+See [RBP end-to-end audit](reports/datascrip/business_process/RBP_END_TO_END_AUDIT_20261212.md). The bounded 12-stage RBP/MCP workstream has scoped acceptance; this master project is still in progress. Historical checklists below must be reconciled with later evidence before dispatching expensive analyses. Latest RBP CI is 48994027951 (181 tests), not a full current-head project suite.
+
+Persisted candidate inventory is 785/785 under its recorded identity; no new full rebuild is justified solely by the old D checklist. Remaining coverage/branch/dispatch quality, selective candidate reuse and controlled full-versus-incremental equivalence still require acceptance evidence. NAV/SQL runtime cases remain externally gated. Current-head global quality metrics and all-workflow clean-state claims were not independently revalidated by this bounded audit.
+
 ## Objective
 Complete the NAV 2015 Datascrip code-intelligence and validation project using source exports, dependency graph, reproducible tests, and explicitly supplied runtime evidence. Do not infer runtime behavior from static source references.
 

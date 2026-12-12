@@ -1198,7 +1198,7 @@ def test_graph_correlation_diagnostics_are_hints_not_evidence():
         "jelaskan alur posting order di datascrip", ROOT, inspect_source=False)
     diagnostics = result["graph_correlation_diagnostics"]
     assert diagnostics["hint_only"] is True
-    assert diagnostics["correlation_method"] == "exact_casefolded_object_identity"
+    assert diagnostics["correlation_method"] == "nav_type_numeric_id_or_casefolded_object_identity"
     assert diagnostics["canonical_object_total"] >= len(diagnostics["canonical_objects"])
     assert diagnostics["indexed_node_object_total"] >= len(diagnostics["indexed_node_objects"])
     assert diagnostics["matching_object_count"] == 0

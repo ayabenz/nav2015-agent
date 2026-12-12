@@ -167,8 +167,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 
 Acceptance scope is **static NAV C/AL reconstruction**, not production NAV execution. Stage 10 integration remains closed. No fingerprint change or inventory retracing for report/index-only work.
 
-- [ ] 11.1 Locate and disambiguate `Sales-Post (Y/N) Ship` invoked from Page 42 (`Page42.txt:2127-2137`), resolve actual object ID using the indexed NAV symbol/object registry; record whether it is Codeunit 82 or another custom object. Never infer identity from a similar name.
-- [ ] 11.2 Reconstruct Page 42 → resolved codeunit → Codeunit 80 path from source call statements and indexed CALL edges. Distinguish graph root, node reachability, and source-confirmed call edge; mark missing links explicitly.
+- [x] 11.1 Locate and disambiguate `Sales-Post (Y/N) Ship` invoked from Page 42 (`Page42.txt:2127-2137`), resolve actual object ID using the indexed NAV symbol/object registry; record whether it is Codeunit 82 or another custom object. Never infer identity from a similar name.
+- [x] 11.2 Reconstruct Page 42 → resolved codeunit → Codeunit 80 path from source call statements and indexed CALL edges. Distinguish graph root, node reachability, and source-confirmed call edge; mark missing links explicitly.
 - [ ] 11.3 Verify warehouse shipment Codeunit 5763 `CheckDeptMAS` call sites, its guard and period restrictions, and Codeunit 5763 → Codeunit 80 handoff; do not interpret a procedure root at depth zero as execution proof.
 - [ ] 11.4 Investigate missing Codeunit 12 graph correlation and Codeunit 22/12 ledger write effects using actual source excerpts and bounded graph lookups; distinguish direct `INSERT`/`MODIFY` evidence from journal posting inference.
 - [ ] 11.5 Audit all five incomplete report phases, 7 potential narrative conflicts and the `Codeunit80.txt:2738-2766` mixed-file observation; repair only source-backed errors and report structural headings separately from executable phases.
@@ -185,3 +185,10 @@ Acceptance scope is **static NAV C/AL reconstruction**, not production NAV execu
 - [ ] Claude production corroboration: **DEFERRED — client usage limit**, optional follow-up, not PASS/FAIL and not a blocker for repository-verifiable work.
 - [ ] Stage 11.8 runtime NAV: **NOT AVAILABLE until authorized nonproduction NAV environment exists**; independent of static reconstruction.
 - [ ] If the required archive or index cannot be accessed via available repository tools, record the exact access blocker and continue other independently verifiable subtasks; never invent object IDs or call edges.
+
+### Stage 11.1–11.2 verified from existing source-backed artifacts
+
+- Existing `reports/datascrip/business_process/sales_order_stage1_evidence.md` explicitly records original-ZIP focused CI 48550665510 (34/34) and 48551144296 (35/35): `Sales-Post (Y/N) Ship` is **Codeunit 50081**, invoice wrapper is **50082**, combined/print **50084**; Codeunit 82 is a distinct standard posting/print route. Do not equate 50081 with 82.
+- Source-static chain: `Page42.txt:2137` `CODEUNIT.RUN(CODEUNIT::"Sales-Post (Y/N) Ship",Rec)` → `Codeunit50081.txt:50-51` Ship=TRUE/Invoice=FALSE for Sales Order (return alternative at 56-57) → `Codeunit50081.txt:100` `SalesPost.RUN(SalesHeader)` → Codeunit 80 `Sales-Post` object. Codeunit80 persistent posted-document INSERT sites are documented in the same evidence register.
+- **Evidence classification:** source callsites and object identity supported by original-ZIP CI; `graph_edge_verified` is NOT separately established for this exact chain in current graph output; `runtime_verified=false`. Root `Codeunit 82.Code` is not a substitute for the Page42→50081 edge.
+- This reuses already verified artifacts; no new CI, graph regeneration, source fingerprint modification, or Claude client is required for these two static source-backed subtasks.

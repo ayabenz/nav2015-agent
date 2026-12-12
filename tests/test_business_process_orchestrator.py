@@ -1272,6 +1272,7 @@ def test_graph_correlation_diagnostics_flag_unrelated_root_without_proving_reach
 def test_index_qualified_procedure_references_are_explicit_and_bounded(tmp_path, monkeypatch):
     from nav_ai import reconstruction_index
     report = '### Phase\nCodeunit 80.CheckDeptMAS; Page 42.Release; posting and shipping.\n'
+    pattern = r'\b(?:Codeunit|Page|Table|Report|XMLport|Query)\s*\d{1,8}\.((?!txt\b)[A-Za-z_][A-Za-z_0-9]*)\b'
+    report += 'Codeunit5763.txt:1205-1209; Codeunit 5763.CheckDeptMAS.\n'
     assert set(reconstruction_index.re.findall(
-        r'\b(?:Codeunit|Page|Table|Report|XMLport|Query)\s*\d{1,8}\.([A-Za-z_][A-Za-z_0-9]*)\b',
-        report, flags=reconstruction_index.re.IGNORECASE)) == {'CheckDeptMAS', 'Release'}
+        pattern, report, flags=reconstruction_index.re.IGNORECASE)) == {'CheckDeptMAS', 'Release'}

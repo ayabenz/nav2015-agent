@@ -219,3 +219,10 @@ Acceptance scope is **static NAV C/AL reconstruction**, not production NAV execu
 - [x] Changed conflict detection to require distinct canonical artifact IDs, retaining source/report provenance; regression verified **0 false positives**, workflow 48969077399 SUCCESS, 177/177 focused tests.
 - [x] Reproduced five phase gaps: four structural/non-executable report sections (lines 1-8, 37-47, 73-76, 77-78) and one Page42 action (50-56) with 4/4 source spans but no bounded graph match. Workflow 48969243622 SUCCESS, 177/177 tests. Do not treat a structural heading as an executable phase or a missing graph match as absence of source callsite.
 - [x] Stage 11.5 static evidence-quality audit complete; `complete_process_coverage=false`, semantic/runtime unverified remain. Stage 11.8 cannot be verified without an authorized NAV non-production environment; no runtime success claim.
+
+### Stage 11 closure decision — runtime validation deferred (2026-12-12)
+
+- [x] User explicitly approved **deferring** optional Stage 11.8 NAV non-production runtime validation; it is **DEFERRED / NOT RUN**, not PASS, and no NAV transaction execution is claimed.
+- [x] Stage 11 **STATIC_SCOPE_COMPLETE**: 11.1–11.7 source-static/MCP evidence gates accepted, most recent focused CI 48969243622 SUCCESS (177/177).
+- [ ] Deferred external follow-up: when an authorized NAV 2015 non-production environment and test fixtures are available, execute shipping/invoicing/warehouse/ledger runtime scenarios and record observed transaction effects. This follow-up is not a blocker for the next static RBP/MCP workstream.
+- Maintain `runtime_verified=false`, `complete_process_coverage=false`, and zero semantically verified runtime claims until independent proof. No Global Analysis, candidate tracing, or fingerprint regeneration is authorized by this scope decision.

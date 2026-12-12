@@ -690,7 +690,7 @@
       "historical_candidate_semantic_equivalence": "not_asserted_stale_checks_required"
     }
   },
-  "next_action": "Stage 12.2: inspect exact source-backed Feedback Sales Delivery CU50000/CU50002 references and compare candidate priority with unresolved custom WMS, Sales Return undo and P2B ledger paths; then choose bounded reconstruction target.",
+  "next_action": "Stage 12.3 inspect original Datascrip ZIP source for CU50000/CU50002 and Page130/142/50168, validate typed action calls, writes, COMMIT/error branches; reuse graph first and add focused source regression.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",
@@ -1004,6 +1004,23 @@
       "ci_run_id": null,
       "runtime_verified": false,
       "source_fingerprint_changed": false
+    },
+    "stage12_2_feedback_priority_20261212": {
+      "status": "PASS_PRIORITY_SELECTION",
+      "stage": 12,
+      "completed_subtasks": 2,
+      "total_subtasks": 8,
+      "selected_process": "Feedback Sales Delivery / Undo",
+      "candidate_objects": [
+        "Codeunit50000",
+        "Codeunit50002",
+        "Page130",
+        "Page142",
+        "Page50168"
+      ],
+      "evidence": "cross_cutting_stage8_evidence.md and custom_inventory_stage8_triage.md",
+      "source_callsites_independently_reverified": false,
+      "ci_run_id": null
     }
   }
 }

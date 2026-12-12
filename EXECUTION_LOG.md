@@ -965,3 +965,8 @@ Validation: all local Markdown links resolve; AST registration comparison covers
 ## Stage 15 planning — 2026-12-13
 
 P0 planned, 0/12 accepted. User prioritized selective candidate rebuild and verified cross-fingerprint reuse as mandatory gates for automatic end-to-end knowledge base rebuild. See EXECUTION_PLAN.md Stage 15. Existing Stage14 acceptance remains unchanged; no implementation, workflow dispatch or fingerprint change performed by this planning update. Next: 15.1 audit existing fingerprint and reuse contracts.
+
+
+### Stage 15 migration guardrail — 2026-12-13
+
+User-approved mandatory P0 Fingerprint Preservation & Backward-Compatible Migration gate added to existing 12 steps. Baseline capture, legacy provenance, historical candidate compatibility audit, additive identities, unexpected-drift dispatch block, isolated validation, rollback and delayed automatic production activation are required. Planning only; no implementation or rebuild dispatched. See EXECUTION_PLAN.md.

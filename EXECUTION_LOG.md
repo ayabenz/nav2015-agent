@@ -727,3 +727,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - First focused run 48940474671 failed 1 legacy contract assertion because `targeted_trace.status` changed from `not_needed`. Corrected to preserve stable status and expose continuation separately (commit 6bb930b39b0be072510c02638cc83917f4a9363e).
 - Rerun 48940590003 job 150524319136 SUCCESS: 67 orchestrator + 92 reader + 14 MCP integration = 173 tests passed; persisted candidate inventory 785/785 unchanged. Railway production deployment 4e7e3bc2-b992-4453-8905-6d49c294e1f0 SUCCESS at 6bb930b3.
 - Still outstanding: real Claude production confirmation of coverage_continuation and a separately actionable procedure-gap tracing scenario; do not claim complete business-process coverage or runtime verification.
+
+## 2026-12-12 — Real Datascrip budget policy regression
+- Added a real Datascrip source-inspection regression asserting max_steps=1 yields explicit `targeted_trace.coverage_continuation` and does not treat reader budget exhaustion as recursive trace eligibility (commit d1bf65b996e807e5e8949902dd231bcde95402fe).
+- Focused CI 48940885265 job 150525304325 SUCCESS: 68 orchestrator + 92 reader + 14 MCP integration = 174 tests passed. Persisted candidate inventory 785/785 unchanged. Existing targeted-trace unit/integration regression includes an actionable procedure gap and real recursive engine, so positive trace behavior is covered in CI, but not yet in an actual Claude production session.
+- Remaining external acceptance: Claude production observation of coverage_continuation and of actionable-gap targeted tracing (with bounded source-backed evidence). Stage 10 remains open until actual client evidence is captured.

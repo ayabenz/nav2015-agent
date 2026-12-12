@@ -853,3 +853,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Reviewed Stage 8 unresolved U8-05 feedback path, CU50000 FBCancel:58 and Pages130/142/50168 references; compared custom inventory CU50000 (P2, 3 refs, 6 write signals), CU50002 (P2, 0 refs, 3 write signals), custom WMS, Sales Return undo and P2B.
 - Selected Feedback Sales Delivery/Undo for bounded Stage 12.3 source inspection. No source-level execution or graph edge claim until original ZIP callsites checked.
 - Updated coverage audit, plan and state; no CI executed, no fingerprint change.
+
+## 2026-12-12 — Stage 12.3 Feedback/Undo original source checkpoint
+- Source-only workflow 48989611612 SUCCESS verified original Datascrip ZIP SHA256 and inspected Codeunit50000/50002 and Page130/142/50168. Exact Page130/142 Feedback→CU50000, Undo→CU50002 and Cancel→CU50000.FBCancel typed dispatch confirmed.
+- Source evidence report `feedback_sales_delivery_stage12_evidence.md` records persisted Table110/111/37 field updates and distinguishes Cancel from Undo. Batch Page50168 remains a separate unverified branch; repeated increments, graph correlation and runtime effects remain open.
+- Added `tests/test_stage12_feedback_source.py` (7 original-ZIP focused unittest cases) and lightweight CI workflow `rbp-stage12-feedback-source-probe.yml`. First test run 48989747860 failed due to literal escaped newline in workflow YAML; fixed YAML and reran **48989814551 SUCCESS, 7/7**. No full suite, no candidate retracing, no source fingerprint changes.
+- Stage 12.3 is PARTIAL pending graph, complete guards and batch semantics. Do not mark complete.

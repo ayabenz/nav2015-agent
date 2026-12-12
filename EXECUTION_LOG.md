@@ -1012,3 +1012,8 @@ User-approved fingerprint-aware Hardened publication: direct push when pinned sn
 ## Stage 15 aggregate retention — 2026-12-13
 
 User approved completing existing Stage15 scope without new infrastructure. Hardened now uploads aggregate manifest, reports, summary/cache and digest receipt before guarded publication (21f36b7); artifact name binds run and attempt, retention 14 days. Structural regression ae6c597. This preserves outputs on stale publication failure, not automatic cross-run reuse proof. CI pending; automatic replanning, downstream generation publication and remote acceptance remain open. No production rebuild dispatched.
+
+
+## Stage 15 publication regression follow-up — 2026-12-13
+
+CI 49021014223 and 49021023851 succeeded. Later lifecycle runs 49022282287 and 49022516044 failed on obsolete unconditional rebase string assertion only (latest 1114 passed, 1 failed, 1 skipped, 6931 subtests). Updated contract to require pinned remote SHA, ancestry, tree comparison, conditional rebase and no force push (ffac6d8). Added lifecycle CI path triggers for Hardened and fingerprint contract changes (04f35ec). Replacement CI pending. Stage15 remains 4/12; production automation disabled.

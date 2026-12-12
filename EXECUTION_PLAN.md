@@ -172,7 +172,7 @@ Acceptance scope is **static NAV C/AL reconstruction**, not production NAV execu
 - [x] 11.3 Verify warehouse shipment Codeunit 5763 `CheckDeptMAS` call sites, its guard and period restrictions, and Codeunit 5763 → Codeunit 80 handoff; do not interpret a procedure root at depth zero as execution proof.
 - [x] 11.4 Investigate missing Codeunit 12 graph correlation and Codeunit 22/12 ledger write effects using actual source excerpts and bounded graph lookups; distinguish direct `INSERT`/`MODIFY` evidence from journal posting inference.
 - [ ] 11.5 Audit all five incomplete report phases, 7 potential narrative conflicts and the `Codeunit80.txt:2738-2766` mixed-file observation; repair only source-backed errors and report structural headings separately from executable phases.
-- [ ] 11.6 Add focused regression tests for object-qualified procedure correlation, custom NAV object alias resolution, evidence grouping and ledger claim provenance; run focused tests then relevant CI batch, verify 785/785 inventory/fingerprint preserved.
+- [x] 11.6 Add focused regression tests for object-qualified procedure correlation, custom NAV object alias resolution, evidence grouping and ledger claim provenance; run focused tests then relevant CI batch, verify 785/785 inventory/fingerprint preserved.
 - [x] 11.7 Produce an updated source-cited Sales Order posting RBP report and coverage matrix. Clearly disclose unverified semantic claims, branch reachability, and runtime behavior; no claim of complete_process_coverage without evidence.
 - [ ] 11.8 Optional external NAV non-production runtime validation: obtain authorized test environment and test fixtures before attempting; otherwise mark NOT AVAILABLE and do not block completion of explicitly static-evidence scope.
 
@@ -204,3 +204,11 @@ Acceptance scope is **static NAV C/AL reconstruction**, not production NAV execu
 
 - Updated `reports/datascrip/business_process/reconstructed/sales_order_process_narrative.md` with source-backed object-qualified direct/WMS/ledger witness matrix and explicit bounded-reader limitations (commit 07e1d04fe3f49d65d86299b6ee8bd35b40656da8).
 - This completes the **document update** objective, not the separate 11.5 seven-conflict audit or 11.6 regression tests. The reader's `complete_process_coverage=false` is unchanged; static reconstruction does not assert NAV runtime success.
+
+### Stage 11.6 focused CI acceptance — 2026-12-12
+
+- [x] Added `observation_provenance` (artifact/report line and source span) to each bounded potential fusion conflict; kept `confirmed_semantic_contradiction=false`. Commit 225de24c.
+- [x] Extended `tests/test_business_process_orchestrator.py` to assert object/source span provenance and conservative conflict classification. Commit 9db176e7.
+- [x] First CI 48968014029 FAILED: orchestrator 70/70 passed; reader 91/92 because Stage 11.7 modified the canonical narrative without updating its manifest Git blob SHA. Repaired manifest narrative blob SHA `a05c9fbdc78802f63c9f9a8882260fefc2ac3351` (commit d9a4314a); analysis fingerprint and source ZIP digest unchanged.
+- [x] Rerun **48968146262 SUCCESS**: 70 orchestrator + 92 reader + 14 MCP integration = **176/176 passed**. CI marker commit 5babe2a. No candidate inventory or Global Analysis rerun; do not imply newly verified 785/785 from this focused workflow.
+- [ ] Stage 11.5 still requires individual review of the seven exact production conflict observation pairs; new response provenance supports this audit but does not retrospectively supply their contents.

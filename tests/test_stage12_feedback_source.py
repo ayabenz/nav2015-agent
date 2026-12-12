@@ -90,7 +90,7 @@ class FeedbackOriginalSourceTests(unittest.TestCase):
         action = s.split('OnAction=VAR', 1)[1].split('END;', 1)[0]
         self.assertIn('UpdateTTF;', action)
         self.assertIn('//  IF CONFIRM(Text50000', action)
-        self.assertNotRegex(action, r'(?m)^\\s*IF CONFIRM\\(Text50000')
+        self.assertNotRegex(action, r'(?m)^\s*IF CONFIRM\(Text50000')
 
     def test_cancel_guard_uses_distinct_global_header(self):
         s = self.source['codeunit/Codeunit50000.txt']

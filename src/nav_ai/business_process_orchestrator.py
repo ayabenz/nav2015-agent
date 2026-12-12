@@ -565,6 +565,22 @@ def orchestrate_business_process(
         unresolved.append({"reason": "source_read_budget_reached"})
     if not steps:
         unresolved.append({"reason": "no_verified_canonical_steps"})
+    # Exhausted reader budgets require bounded continuation, not automatic
+    # recursive tracing. A graph procedure gap is a separate eligibility test.
+    budget_reasons = {"step_budget_reached", "source_read_budget_reached"}
+    budget_exhausted = sorted({item["reason"] for item in unresolved
+                               if isinstance(item, dict)
+                               and item.get("reason") in budget_reasons})
+    trace_plan["coverage_continuation"] = {
+        "required": bool(budget_exhausted),
+        "reasons": budget_exhausted,
+        "action": ("increase_bounded_reader_budget_or_narrow_query"
+                   if budget_exhausted else "none"),
+        "recursive_trace_for_budget_only": False,
+        "process_coverage_complete": False,
+    }
+    if budget_exhausted and trace_plan["status"] == "not_needed":
+        trace_plan["status"] = "not_needed_budget_continuation_required"
     # Source-consumption accounting distinguishes retrieval from corroboration.
     # These states are evidence facts, not a claim that runtime paths were executed.
     # Declare the evidence obligations for the selected question, independent of

@@ -657,11 +657,20 @@
         "job_id": 150512583957,
         "result": "success",
         "tests": "65 orchestrator + 92 reader + 14 MCP integration = 171 passed",
-        "production_verified": false
+        "production_verified": false,
+        "production_deployment": {
+          "id": "69073c8a-9fa5-474c-a4c7-5759c914ba3a",
+          "status": "SUCCESS",
+          "commit": "1d02d907ff20ff9c630bbba0b6c06654031a6c81",
+          "service": "nav2015-agent",
+          "environment": "production",
+          "authenticated_mcp_smoke": "not_verified",
+          "claude_client_consumption": "not_verified"
+        }
       }
     }
   },
-  "next_action": "Stage 10: verify production deployment and Claude graph evidence consumption after graph provenance guard, independently verify fingerprint and 785 candidates, authenticated smoke; focused CI run 48936989531 succeeded.",
+  "next_action": "Stage 10: obtain authenticated production MCP tools/call and Claude evidence contract verification; independently verify fingerprint and 785 candidates. Code deployed at 1d02d90 and 171 focused tests passed.",
   "blockers": [
     "Source identity recorded but live source compatibility not verified; no reliable generated_at in producer state.",
     "Authenticated Railway production MCP invocation and Claude artifact-first query still unverified.",

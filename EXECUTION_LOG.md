@@ -744,3 +744,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Corrected actual per-step graph evidence matching to use the existing NAV type+numeric ID normalization; previously only summary diagnostics normalized identities, while per-step consumption still compared raw casefolded strings.
 - Focused CI 48948764913 job 150550737747 SUCCESS: 69 orchestrator + 92 reader + 14 MCP integration = 175 tests passed; candidate inventory 785/785 and baseline fingerprint unchanged. Railway deployment 4a78c1d7-a2ca-468c-88cd-036549e95634 SUCCESS for runtime commit ac3b7cd.
 - Positive targeted tracing in Claude production still pending; existing tests validate the positive path with a real recursive engine. Do not mark full Stage 10 closed.
+
+## 2026-12-12 — Positive targeted tracing automated acceptance
+- Strengthened real Datascrip recursive engine integration test to require eligible_phase_count>=1, exactly one attempt, status=consumed, trace_executed=true, and bounded depth=2/nodes=40/timeout=10. This is a real engine call against indexed Datascrip data, not a fabricated production MCP invocation.
+- Focused CI 48952186159 job 150561780654 SUCCESS: 69 orchestrator + 92 reader + 14 MCP integration = 175 passed. Candidate inventory 785/785 and baseline fingerprint unchanged.
+- External blocker remains: observed Claude production queries have no actionable procedure_correlation_missing, so positive production tracing is NOT APPLICABLE. Authenticated production MCP smoke is also not independently verified; Stage 10 cannot be honestly closed without these evidence gates. No new retracing, full suite, or runtime change required for the test-only commit.

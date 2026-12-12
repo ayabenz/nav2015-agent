@@ -111,7 +111,9 @@ def create_server() -> MCPServer:
             "trace_executed": result.get("trace_executed"),
             "runtime_verified": False,
         }
-        return result
+        # Put the actionable contract first: clients often inspect only the
+        # beginning of large orchestration responses. Preserve every field.
+        return {"answer_contract": result.pop("answer_contract"), **result}
 
     @server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_reconstruction_artifacts(

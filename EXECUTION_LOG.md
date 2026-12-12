@@ -634,3 +634,9 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - Updated focused regression expectations for unbound graphs and verified manifest (commit 0621dc1335d868e73b238749484dddb9e678fd04).
 - Updated ci/test-batch.json to request focused MCP regression (commit 1493ab62eb4abb61f8020d4c3d384b0dacad8816). Initial GitHub push run lookup returned no runs. Tests NOT YET VERIFIED; Stage 10.7.3 remains open.
 - Next: observe CI or manually dispatch focused tests, repair any failures, then verify production graph correlation and Claude answer evidence. Candidate fingerprint independently pending Stage 10.2.
+
+## 2026-12-12 — Stage 10.7.3 CI trigger correction
+- Diagnosed absent workflow runs: .github/workflows/mcp-reconstruction-reader-tests.yml watches ci/mcp-reader-test-batch.json, not ci/test-batch.json. Previous marker could not trigger this workflow.
+- Isolated unverified graph test using tmp_path in commit effe8309390c4031897da00fe7c23f2d5a43242f.
+- Changed correct CI marker in commit 84896e982fe485e495cfc12e4756ce25224555e9. GitHub commit workflow-run query returned zero runs at inspection time. No test success claim; acceptance pending.
+- Next: retrieve push run for 84896e9, inspect focused failures, fix and rerun. If Actions does not dispatch, investigate branch/event configuration or use authorized dispatch path. Stage 10.2 fingerprint verification and production Claude client remain open.

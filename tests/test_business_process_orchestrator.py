@@ -392,6 +392,12 @@ def test_real_recursive_engine_returns_root_connected_edges(tmp_path, monkeypatc
                                            data_dir=str(tmp_path), max_steps=20)
     assert calls.count("trace_process_recursive") == 1, package["targeted_trace"]
     assert package["trace_executed"], package["targeted_trace"]
+    assert package["targeted_trace"]["policy"]["eligible_phase_count"] >= 1
+    assert package["targeted_trace"]["policy"]["attempt_count"] == 1
+    assert package["targeted_trace"]["status"] == "consumed"
+    assert package["targeted_trace"]["policy"]["max_depth"] == 2
+    assert package["targeted_trace"]["policy"]["max_nodes"] == 40
+    assert package["targeted_trace"]["policy"]["timeout_seconds"] == 10
     consumed = [s["trace_evidence"] for s in package["steps"]
                 if s.get("trace_evidence", {}).get("status") == "consumed"]
     assert consumed

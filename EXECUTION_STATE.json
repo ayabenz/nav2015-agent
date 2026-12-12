@@ -1335,7 +1335,7 @@
     "mandatory_selective_reuse": true,
     "full_rebuild_fallback": true,
     "runtime_verified": false,
-    "next_action": "Verify replacement recursive CI 49020239005; finish Hardened integration and gated orchestration; production activation remains disabled.",
+    "next_action": "Verify dispatch-hold regression CI; finish Hardened downstream publication and gated trigger integration before enabling automatic production.",
     "fingerprint_migration_gate": {
       "priority": "P0",
       "status": "pending",
@@ -1400,7 +1400,12 @@
       "skipped": 1,
       "subtests_passed": 6931,
       "recursive_replacement_run_id": 49020239005,
-      "recursive_replacement_status": "in_progress"
+      "recursive_replacement_status": "success"
+    },
+    "legacy_dispatch_hold": {
+      "status": "implemented_pending_ci",
+      "commit_sha": "8f6fba9ee94b3729296931629bb881262ee2973e",
+      "manual_recovery_retained": true
     }
   }
 }

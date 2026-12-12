@@ -15,3 +15,10 @@ Overall project status: **in progress**. RBP Stage 12 is complete for its static
 ## Next open work
 
 The repository overall remains in progress under Stage 10. Production/client evidence gates are tracked in `EXECUTION_PLAN.md` and `reports/datascrip/business_process/STAGE10_PRODUCTION_ACCEPTANCE.md`. Stage 12 CI proves the local MCP/HTTP server contract, not independent behavior of the deployed Claude client or NAV runtime.
+
+
+## Latest Stage 10.12 verification
+
+- CI [48994027951](https://github.com/ayabenz/nav2015-agent/actions/runs/48994027951) SUCCESS: 72 orchestrator tests, 94 reader tests, 15 MCP tests. Fingerprint checks and the persisted 785/785 inventory gate passed; benchmark artifact was uploaded.
+- Two identical local orchestration calls returned stable roots: Codeunit 82.Code, Codeunit 80.PostItemJnlLine, Codeunit 5763.CheckDeptMAS. Report citation spans were verified while direct reader fallback stayed at zero. Root identity does not prove reachability; independent direct source hash and runtime checks remain false.
+- Stage 12 and Stage 10.12 repository-static work are complete. Overall status remains in progress because authenticated production/client acceptance remains open.

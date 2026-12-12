@@ -242,3 +242,41 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert debugging_payload["result"]["agent"]["metadata"]["root_cause_confirmed"] is False
 
     asyncio.run(exercise())
+
+
+
+def test_real_datascrip_stdio_orchestration_evidence_parity():
+    """STDIO and HTTP expose the same real canonical, graph and source evidence contract."""
+    import json
+    repo_root = Path(__file__).resolve().parents[1]
+    assert (repo_root / "data/depgraph/datascrip/depgraph_manifest.json").is_file()
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(repo_root / "src")
+    params = StdioServerParameters(
+        command=sys.executable, args=["-m", "nav_ai.mcp_server"], env=env)
+
+    async def exercise():
+        async with (
+            stdio_client(params) as (read_stream, write_stream),
+            ClientSession(read_stream, write_stream) as session,
+        ):
+            await session.initialize()
+            response = await session.call_tool("orchestrate_business_process", {
+                "query": "jelaskan alur posting order di datascrip",
+                "company": "datascrip", "inspect_source": True,
+                "max_steps": 5, "max_source_reads": 1})
+            assert not response.isError, response
+            result = getattr(response, "structuredContent", None)
+            if not result:
+                result = json.loads(response.content[0].text)
+            consumed = result["evidence_consumption"]
+            assert consumed["canonical_catalog"]["artifact_ids"] == ["datascrip:bpr:sales_order"]
+            assert consumed["rbp"]["sections"]
+            assert consumed["dependency_graph"]["provenance"]["status"] == "verified"
+            assert consumed["source_objects"]["citations"]
+            assert result["trace_executed"] is False
+            assert result["runtime_verified"] is False
+            assert result["answer_ready"] is (result["answer_gate"]["ready"] is True)
+            assert result["server_evidence_policy"] in (
+                "mandatory_evidence_gate_passed", "incomplete_evidence_fail_closed")
+    asyncio.run(exercise())

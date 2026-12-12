@@ -138,21 +138,5 @@ class FeedbackGraphCorrelationTests(unittest.TestCase):
             ).fetchall()
             self.assertTrue(calls, "expected typed RUN edge Page50168.UpdateTTF -> Codeunit 50000")
 
-    def test_direct_page_codeunit_run_references_remain_distinct_from_graph_calls(self):
-        import sqlite3
-        with sqlite3.connect(f"file:{self.graph_path.as_posix()}?mode=ro", uri=True) as db:
-            for page, target in (("Page 130", "Codeunit 50000"),
-                                 ("Page 130", "Codeunit 50002"),
-                                 ("Page 142", "Codeunit 50000"),
-                                 ("Page 142", "Codeunit 50002")):
-                rows = db.execute(
-                    "SELECT src,dst FROM edges WHERE src_object = ? COLLATE NOCASE "
-                    "AND dst_object = ? COLLATE NOCASE AND kind = 'CALL'",
-                    (page, target),
-                ).fetchall()
-                # These typed CODEUNIT.RUN callsites are source-verified
-                # separately; never infer a CALL edge from a REF or type edge.
-                self.assertIsInstance(rows, list)
-
 if __name__ == "__main__":
     unittest.main()

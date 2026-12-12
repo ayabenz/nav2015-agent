@@ -174,7 +174,7 @@ Acceptance scope is **static NAV C/AL reconstruction**, not production NAV execu
 - [x] 11.5 Audit all five incomplete report phases, 7 potential narrative conflicts and the `Codeunit80.txt:2738-2766` mixed-file observation; repair only source-backed errors and report structural headings separately from executable phases.
 - [x] 11.6 Add focused regression tests for object-qualified procedure correlation, custom NAV object alias resolution, evidence grouping and ledger claim provenance; run focused tests then relevant CI batch, verify 785/785 inventory/fingerprint preserved.
 - [x] 11.7 Produce an updated source-cited Sales Order posting RBP report and coverage matrix. Clearly disclose unverified semantic claims, branch reachability, and runtime behavior; no claim of complete_process_coverage without evidence.
-- [ ] 11.8 Optional external NAV non-production runtime validation: obtain authorized test environment and test fixtures before attempting; otherwise mark NOT AVAILABLE and do not block completion of explicitly static-evidence scope.
+- [~] 11.8 DEFERRED (user decision, 2026-12-12): optional external NAV non-production runtime validation; no NAV runtime test executed. Excluded from Stage 11 static-scope closure; retain `runtime_verified=false` and `complete_process_coverage=false`. Reopen only when an authorized non-production NAV environment and test fixtures are available.
 
 **Current blocker:** source archive/index and actual production tool outputs must be accessed to validate object IDs and call edges; user-supplied Claude summary is not itself call-edge evidence. Next step is source-backed object resolution, not a new global trace.
 
@@ -226,3 +226,9 @@ Acceptance scope is **static NAV C/AL reconstruction**, not production NAV execu
 - [x] Stage 11 **STATIC_SCOPE_COMPLETE**: 11.1–11.7 source-static/MCP evidence gates accepted, most recent focused CI 48969243622 SUCCESS (177/177).
 - [ ] Deferred external follow-up: when an authorized NAV 2015 non-production environment and test fixtures are available, execute shipping/invoicing/warehouse/ledger runtime scenarios and record observed transaction effects. This follow-up is not a blocker for the next static RBP/MCP workstream.
 - Maintain `runtime_verified=false`, `complete_process_coverage=false`, and zero semantically verified runtime claims until independent proof. No Global Analysis, candidate tracing, or fingerprint regeneration is authorized by this scope decision.
+
+### Stage 11 static-scope closure (2026-12-12)
+
+- **CLOSED — STATIC EVIDENCE SCOPE ONLY**: 11.1–11.7 complete; focused workflow 48969243622 SUCCESS (177/177). User explicitly deferred optional runtime validation 11.8. Static-scope acceptance is 7/7; overall historical checklist remains 7/8 with 11.8 deferred, not passed.
+- Preserve source fingerprint and canonical artifacts. No assertion of NAV runtime success, end-to-end posting correctness, semantic coverage completeness, or `complete_process_coverage=true`.
+- Next work may proceed to the next approved static RBP/MCP workstream without waiting for runtime access; runtime remains an independent future validation gate.

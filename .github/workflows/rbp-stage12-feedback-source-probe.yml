@@ -20,6 +20,27 @@ jobs:
           fetch-depth: 1
       - name: Run focused original ZIP source regression
         run: python -m unittest discover -s tests -p 'test_stage12_feedback_source.py' -v
+      - name: Stage 12 Page50168 UpdateTTF caller and graph manifest evidence
+        run: |
+          python - <<'PY'
+          import json,re,zipfile
+          from pathlib import Path
+          with zipfile.ZipFile("data/input/datascrip/datascrip.zip") as z:
+              name="page/Page50168.txt"
+              lines=z.read(name).decode("utf-8-sig",errors="replace").splitlines()
+              for i,line in enumerate(lines,1):
+                  if re.search(r'UpdateTTF|OnAction|OnValidate|COMMIT|CONFIRM|MODIFY|RUN\b|Feedback',line,re.I):
+                      if i <= 85 or 275 <= i <= 315:
+                          for k in range(max(1,i-2),min(len(lines),i+2)+1):
+                              print("STAGE12_CALLER="+json.dumps({"line":k,"text":lines[k-1][:240]},ensure_ascii=False))
+          for p in Path("reports/datascrip").rglob("*graph*manifest*.json"):
+              try:
+                  data=json.loads(p.read_text())
+                  serialized=json.dumps(data)
+                  print("STAGE12_GRAPH="+json.dumps({"path":str(p),"size":len(serialized),"feedback_50000":bool(re.search(r'(?:Codeunit|codeunit)[ _]?50000',serialized)),"undo_50002":bool(re.search(r'(?:Codeunit|codeunit)[ _]?50002',serialized))}))
+              except Exception as exc:
+                  print("STAGE12_GRAPH_ERROR="+json.dumps({"path":str(p),"error":str(exc)[:120]}))
+          PY
       - name: Stage 12 bounded branch and batch context
         run: |
           python - <<'PY'

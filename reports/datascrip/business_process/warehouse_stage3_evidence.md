@@ -1,6 +1,6 @@
 # Stage 3 — Inventory and Warehouse source-backed evidence register
 
-Status: IN PROGRESS. Source-static Datascrip NAV2015 original ZIP; NAV runtime not tested.
+Status: ACCEPTED SOURCE-STATIC SCOPE. Source-static Datascrip NAV2015 original ZIP; NAV runtime not tested.
 
 ## Stage 3.1 — Location/bin setup and activity handoff (initial source inventory)
 
@@ -79,29 +79,29 @@ CI [48562953299](https://github.com/ayabenz/nav2015-agent/actions/runs/485629532
 
 **Stage3.3 accepted** on CI 48563218453 (69/69). Stage3.4 next.
 
-## Stage3.4 — Reservations, item tracking, ownership and ledger consistency (in progress)
+## Stage3.4 — Reservations, item tracking, ownership and ledger consistency (source-static accepted)
 
-Initial original-ZIP CI [48563466876](https://github.com/ayabenz/nav2015-agent/actions/runs/48563466876) **70/70** tests, job `149211754249`. Inventory only; not yet source-contract acceptance.
+Initial original-ZIP CI [48563466876](https://github.com/ayabenz/nav2015-agent/actions/runs/48563466876) **70/70** tests, job `149211754249`. Historical inventory probe; later source-contract acceptance is recorded below.
 
 - **Table337 Reservation Entry** stores `Quantity (Base)` `:32-35`, `Reservation Status` `:40`, `Source Type` `:47`, `Binding` `:97`, `Item Tracking` `:129`, and serial/lot indexed keys `:141-149`. Its `SetTracking` uses Codeunit6500 `:270`. Reservation and item tracking are not interchangeable: both source link and quantities matter.
 - **Table336 Tracking Specification** enforces handled quantity not exceeding tracked quantity `:25-31`, WMS tracking consistency `:31/:61`, serial/lot match against Item Ledger Entry `:90-91`, and remaining quantity guard `:106-107`. For serial numbers, base quantity is constrained to -1/0/1 `:332-339`.
 - **Codeunit99000845 Reservation Management** `SetCalcReservEntry` transfers tracking fields to reservation `:111-119`; `SetTransferLine` maps Transfer Line source `:468-491` with outbound and inbound locations. Reserved quantities are subtracted from outstanding/remaining quantity in branch-specific logic `:618-673`.
 - **Codeunit6500 Item Tracking Management** converts Reservation Entry into Tracking Specification `:84-91`, inserts Tracking Specification `:94-102`, and derives serial/lot tracking requirements by entry type and inbound/outbound direction `:115-157`.
 - **Table50035 Ownership Ledger Entry** has owner dimension `:23`, location `:25`, Item Ledger Entry reference `:37`, source/document type options `:32/:41`, and indexed sum by item/location/owner `:53-55`. Codeunit22 `InsertOwnership` `:4846-4911` is the actual writer, with source and remaining-owner quantity gates.
-- **Open:** focused exact source assertions for reservation/serial/lot/owner reconciliation; identify and validate reservation persistence and posting consumption, and distinguish consistency predicates from unconditional guarantees. Do not mark Stage3.4 complete yet.
+- **Current evidence:** focused original-source assertions for reservation persistence, tracking and posting application passed in 48568973917 below. These conditional witnesses do not prove runtime reconciliation.
 
 ### Stage3.4 — Reservation persistence and posting application evidence
 
 Original ZIP inventory run 48565620669 succeeded. CU99000830 CreateEntry inserts reservation records at :124/:128; CreateReservEntryFor assigns signed quantity/base quantity :156/:157 and serial/lot :159/:160. The setters assign Item Ledger Entry No. :787, Appl.-to Item Entry :792 and Appl.-from Item Entry :797. UpdateItemTrackingAfterPosting modifies reservation :829; UpdReservEntryAfterPostingPick modifies/deletes/inserts :877/:878/:898/:901. CU99000845 DeleteReservEntries2 checks quantity to release or DeleteAll :1970 before ReservEntry.DELETE :1971.
 CU22 applies item ledger entries :956, conditionally handles reservation when not transfer-caused and not postponed :1483, filters Reservation status :1493, checks existence :1497 and branches :1510; ReservationPreventsApplication :1571. Item tracking update :1980, Item Application Entry INSERT :2203 and Ownership INSERT :4911 are distinct effects. These are conditional source paths, not proof of runtime reconciliation.
 Table336 checks serial/lot against ILE :90/:91, remaining quantity :106/:107 and serial base quantity :334. CU6500 transfers reservation fields :87, inserts tracking specification :102 and derives lot/serial requirements by entry type and direction.
-Run 48567946218 failed three assertion anchors (procedure names instead of assignments); corrected in 1e6c5df. Acceptance pending run 48568973917.
+Run 48567946218 failed three assertion anchors (procedure names instead of assignments); corrected in 1e6c5df. Corrected run 48568973917 subsequently passed 72/72, as recorded below.
 
-### Stage3.5 — Custom WMS validation evidence (in progress)
+### Stage3.5 — Custom WMS validation evidence (source-static accepted)
 
 CU50051 CekPostOwnTransfer rejects both owner fields populated :176, duplicate P2B posting :184 and unbalanced quantity :216. ValidateOwnerField rejects blank location :231. CekQuantity and NewCekQuantity reject blank owner :379/:1284 and invalid UOM :491/:1372; journal key includes item/location/owner/base quantity :446/:1342. ValidateOwnerTransferField raises error :613. No COMMIT was observed in extracted CU50051 context; caller transaction boundaries remain open. Table7321 calls ValidateOwnerField :340. Do not equate a declaration of CU50051 with a callsite.
 
-Stage3.4 accepted: CI 48568973917 passed 72/72 after corrected assignment anchors. Stage3.5 remains open; static source evidence only.
+Stage3.4 accepted: CI 48568973917 passed 72/72 after corrected assignment anchors. Stage3.5 source-static acceptance follows below; runtime remains unverified.
 
 ### Stage3.5 acceptance
 CI 48569755041 passed 73/73. Actual callsites: Table37:655 sales type 1; Table39:593 purchase type 2; Table5741:142 transfer type 3, :712 owner transfer validation; Table83:383 journal type 4 with old/new location and owner; Table50014:222/:238/:339/:433 P2B type 5 (header fallback :238); Table50037:94 ownership transfer type 6; Table5745:113 transfer owner validation; Table7321:340 warehouse owner validation. CU50051:69 calls CekPostOwnTransfer. No literal COMMIT; found in CU50051; explicit commits in CU23:100/189/197, CU5704:35/358, CU5705:40/365/393. These are related posting boundaries, not proof of a direct call chain or atomicity. Static source contracts only. Stage3 accepted.

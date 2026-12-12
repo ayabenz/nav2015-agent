@@ -2,6 +2,28 @@ from nav_ai.reconstruction_search import search_reconstructions
 from tests.test_process_reconstruction_reader import _fixture
 
 
+def test_current_canonical_evidence_does_not_serve_superseded_gaps():
+    """Read through the production registry so stale digest or old prose fails."""
+    from nav_ai.reconstruction_registry import get_reconstruction_artifact
+    root = "reports/datascrip/business_process"
+    sales = get_reconstruction_artifact("datascrip:bpr:sales_order", root, 100000)
+    assert sales["status"] == "success"
+    assert "handling are **unverified**" not in sales["content"]
+    assert "Accordingly Stage1.4 remains open" not in sales["content"]
+    assert "Stage 1 remains open until" not in sales["content"]
+    assert "codeunit/Codeunit22.txt:1982" in sales["content"]
+    assert "page/Page42.txt:331" in sales["content"]
+    narrative = get_reconstruction_artifact("datascrip:bpr:sales_order:narrative", root, 100000)
+    assert narrative["status"] == "success"
+    assert "were individually reproduced and classified" in narrative["content"]
+    assert "does not prove semantic consistency" in narrative["content"]
+    feedback = get_reconstruction_artifact("datascrip:bpr:cross_cutting", root, 100000)
+    assert feedback["status"] == "success"
+    assert "object exists, full path unresolved" not in feedback["content"]
+    assert "repeated-operation/runtime behavior remains unresolved" in feedback["content"]
+    assert all(r["runtime_verified"] is False for r in (sales, narrative, feedback))
+
+
 def test_indonesian_posting_order_resolves_verified_sales_order(tmp_path):
     root, _ = _fixture(tmp_path)
     result = search_reconstructions("jelaskan alur posting order di datascrip", str(root))

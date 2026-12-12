@@ -255,3 +255,15 @@ Scope: **static-source and MCP integration only**; optional NAV runtime tests de
 - [x] 12.8 Update the coverage audit, canonical registry/manifest, index, state, log, status and handoff. Preserve exact report digest consistency and record production-attestation limits and deferred runtime work separately from accepted client integration.
 
 **Stage 12 result:** complete for bounded source-static and MCP integration scope (8/8). Feedback Sales Delivery/Undo/Cancel is an extension under the existing `cross_cutting` artifact. Graph/source identity and the batch CALL are verified; page direct calls are source-cited. Repeated shipment semantics, runtime execution, permissions, hidden dispatch, and caller transaction effects remain unverified. The eight canonical keys and candidate fingerprint remain unchanged; 785/785 inventory identity is preserved.
+
+
+## Stage 13 — Ordered audit remediation (authorized 2026-12-12)
+
+Acceptance order: each gate must pass before the next implementation batch.
+- [ ] 13.1 Consolidate superseded canonical assertions while retaining source witnesses and true gaps.
+- [ ] 13.2 Synchronize manifest, pass focused reader/citation tests then real MCP integration.
+- [ ] 13.3 Classify structural/history/disclaimer sections separately from executable process coverage, preserving report citations and unknowns.
+- [ ] 13.4 Verify bounded source/graph paths for Sales Return undo receipt, Purchase posted receipt line INSERT, P2B ledger handoff and custom WMS; publish verified paths or explicit unresolved branches and test original-source anchors.
+- [ ] 13.5 Prove incremental/full equivalence for controlled source changes using existing planner/tracer; keep selective reuse disabled wherever proof is insufficient.
+
+No NAV runtime tests without a matching authorized environment. Do not rebuild the full 785-candidate inventory for these bounded changes.

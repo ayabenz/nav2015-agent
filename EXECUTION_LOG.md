@@ -889,3 +889,8 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - CORRECTION: previous entries reopened Stage 10 production/client acceptance despite the recorded 17:32 WIB scoped closure. Accept that client-level scope while retaining raw HTTP/build identity, precise latency and runtime limitations. Remove stale global 53/57 and 9/10 progress; do not claim full project completion.
 - Findings: retrieval-visible reports retain superseded historical assertions; structural headings are counted among phase gaps; cross-artifact conflict hints do not prove semantic consistency; 785/785 is inventory completion only; broader incremental-equivalence/coverage and runtime evidence remain open.
 - Updated plan/state/status/handoff/production matrix/master audit overlay. Canonical reports, source, tests and fingerprints were not modified. Next independent static task: A02 canonical narrative/history consolidation with digest synchronization and focused regressions.
+
+
+## Stage13.1–13.2 canonical consolidation — local validation
+- Reconciled superseded Sales Order/warehouse/cross-cutting claims and seven-conflict narrative against already verified witnesses; manifest blob identities updated atomically with reports.
+- Focused registry/search/retrieval/provenance/orchestrator: 142 passed, 20.79s. Subsequent exact workflow MCP selection: 15 passed, 9.17s. No new runtime claims. CI pending.

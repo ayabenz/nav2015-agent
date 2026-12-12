@@ -7,10 +7,10 @@
   "artifacts": {
     "sales_order": {
       "path": "sales_order_stage1_evidence.md",
-      "git_blob_sha": "243ddac588b44640e95528840a000c0f7c67b1b2",
+      "git_blob_sha": "148087bb0b0c3261af1347fd947785adfda315eb",
       "narrative": {
         "path": "reconstructed/sales_order_process_narrative.md",
-        "git_blob_sha": "a05c9fbdc78802f63c9f9a8882260fefc2ac3351"
+        "git_blob_sha": "56230d246f370fb0e1b08e51233175c203fcf7f5"
       }
     },
     "purchase_order": {
@@ -19,7 +19,7 @@
     },
     "warehouse": {
       "path": "warehouse_stage3_evidence.md",
-      "git_blob_sha": "d7ec620b06f6c5d9512e958835aadc7f5df2ff2f"
+      "git_blob_sha": "25ff3a9591c0e5b5303edf77cf5d259abf3a36f3"
     },
     "sales_return": {
       "path": "sales_return_stage4_evidence.md",
@@ -39,7 +39,7 @@
     },
     "cross_cutting": {
       "path": "cross_cutting_stage8_evidence.md",
-      "git_blob_sha": "fb180e5751a6fd46cb1e087f4753aa84ec0c459a"
+      "git_blob_sha": "d3c5e301be1a92402262ca5fa617efc8f353df7b"
     }
   }
 }

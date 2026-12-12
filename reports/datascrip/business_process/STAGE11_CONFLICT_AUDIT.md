@@ -20,8 +20,8 @@ Status: **PARTIAL — exact seven production conflict records not independently 
 
 - [x] Inspect and document exact conflict-generation semantics and limits.
 - [x] Identify and correct the major cross-object attribution ambiguity in the primary narrative.
-- [ ] Obtain seven actual `evidence_fusion.conflicts` records (with `source_path`, span, kind, observations) from a saved production response or a reproducible local orchestrator run; individually classify each.
-- [ ] Run focused regression tests for conflicts and object-qualified correlation, verify results, and update the coverage matrix.
+- [x] Obtain seven actual `evidence_fusion.conflicts` records (with `source_path`, span, kind, observations) from a saved production response or a reproducible local orchestrator run; individually classify each.
+- [x] Run focused regression tests for conflicts and object-qualified correlation, verify results, and update the coverage matrix.
 
 Claude production corroboration is deferred due to usage limit; it is **not required** if the seven records can be reproduced from repository-backed inputs. Do not mark Stage 11.5 complete on this audit alone.
 

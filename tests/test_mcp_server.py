@@ -265,7 +265,7 @@ def test_real_datascrip_stdio_orchestration_evidence_parity():
                 "query": "jelaskan alur posting order di datascrip",
                 "company": "datascrip", "inspect_source": True,
                 "max_steps": 5, "max_source_reads": 1})
-            assert not response.isError, response
+            assert not response.is_error, response
             result = getattr(response, "structuredContent", None)
             if not result:
                 result = json.loads(response.content[0].text)

@@ -93,7 +93,9 @@ def test_graph_contract_payload_is_correlated_not_transport_success(monkeypatch)
     result = orchestrate_business_process("posting order", ROOT, max_steps=20)
     graph = result["evidence_consumption"]["dependency_graph"]
     assert graph["roots"] == ["Codeunit 80"]
-    assert graph["status"] == "consumed", result
+    assert graph["status"] == "unverified_correlation", result
+    assert graph["provenance"]["graph_source_verified"] is False
+    assert result["evidence_requirements"]["assessment"]["dependency_graph"] != "consumed"
     assert any("Codeunit 80.Post" in c["nodes"] for c in graph["correlations"])
     assert any(step["graph_evidence"] for step in result["steps"])
 
@@ -145,7 +147,7 @@ def test_canonical_graph_fallback_consumes_indexed_edges(monkeypatch, tmp_path):
                         {"status": "success", "result": {"status": "partial", "processes": []}})
     result = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path), max_steps=20)
     assert result["graph_fallback"] is not None
-    assert result["evidence_consumption"]["dependency_graph"]["status"] == "consumed", result
+    assert result["evidence_consumption"]["dependency_graph"]["status"] == "unverified_correlation", result
     assert any(root + ".Fixture" in c["nodes"] for c in
                result["evidence_consumption"]["dependency_graph"]["correlations"])
     assert result["trace_executed"] is False
@@ -155,6 +157,7 @@ def test_canonical_graph_fallback_consumes_indexed_edges(monkeypatch, tmp_path):
     write_graph_manifest(graph, source)
     verified = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path), max_steps=20)
     assert verified["multi_source_present"] is True
+    assert verified["evidence_consumption"]["dependency_graph"]["status"] == "consumed"
     assert verified["multi_source_complete"] is False
     graph.with_name("depgraph_manifest.json").write_text("{}")
     stale = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path), max_steps=20)
@@ -193,7 +196,7 @@ def test_unrelated_query_roots_trigger_canonical_graph_fallback(monkeypatch, tmp
     assert result["graph_correlation_diagnostics"]["root_identity_is_reachability_proof"] is False
     assert result["graph_correlation_diagnostics"]["matching_root_object_count"] >= 1
     assert result["graph_correlation_diagnostics"]["matching_object_count"] > 0
-    assert result["evidence_consumption"]["dependency_graph"]["status"] == "consumed"
+    assert result["evidence_consumption"]["dependency_graph"]["status"] == "unverified_correlation"
     assert result["trace_executed"] is False
 
 

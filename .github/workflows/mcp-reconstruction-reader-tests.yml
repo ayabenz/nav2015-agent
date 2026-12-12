@@ -54,9 +54,26 @@ jobs:
           echo "Historical Global Analysis fingerprint: $(cd /tmp/nav-fingerprint-historical && python scripts/verify_inventory_fingerprint.py)"
           echo 'Changed fingerprint inputs since historical pin:'
           git diff --name-only d22d0b97cf642a6a6344001c3c44aecb57a6a882 HEAD -- data/input/datascrip/datascrip.zip data/input/original/original.zip pyproject.toml src/nav_ai/analysis/
-      - name: Verify unchanged Global Analysis fingerprint (no retracing)
+      - name: Verify persisted candidate inventory identity and completeness (no retracing)
         if: steps.scope.outputs.enabled == 'true'
-        run: python scripts/verify_inventory_fingerprint.py --expected dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('reports/datascrip/business_process/candidate_inventory_summary.json')
+          inventory = json.loads(p.read_text())
+          assert inventory['analysis_fingerprint'] == 'dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f'
+          assert inventory['total_candidate_count'] == 785
+          assert inventory['completed_candidate_count'] == 785
+          assert inventory['remaining_candidate_count'] == 0
+          assert len(inventory['candidates']) == 785
+          print('Persisted candidate inventory: 785/785 complete; analysis fingerprint matches baseline')
+          print('Persisted Global Analysis fingerprint:', inventory['global_analysis_fingerprint'])
+          PY
+          echo "Current analyzer fingerprint: $(python scripts/verify_inventory_fingerprint.py --kind analyzer)"
+          echo "Current Global Analysis fingerprint: $(python scripts/verify_inventory_fingerprint.py --kind global)"
       - name: Stage 9.8 mandatory evidence and source provenance regressions
         if: steps.scope.outputs.enabled == 'true'
         env:

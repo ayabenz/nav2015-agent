@@ -278,6 +278,9 @@ def test_real_datascrip_stdio_orchestration_evidence_parity():
             assert contract["trace_executed"] is result["trace_executed"]
             assert contract["runtime_verified"] is False
             assert contract["graph_correlation_diagnostics"] == result["graph_correlation_diagnostics"]
+    assert contract["readiness_scope"] == "mandatory_source_presence_not_full_semantic_or_runtime_proof"
+    assert contract["complete_process_coverage"] is False
+    assert contract["claims_semantically_verified"] == 0
             assert contract["evidence_consumption"]["dependency_graph"]["status"]
             consumed = result["evidence_consumption"]
             assert consumed["canonical_catalog"]["artifact_ids"] == ["datascrip:bpr:sales_order"]

@@ -1032,3 +1032,8 @@ CI 49023963040 passed (112 focused, 1116 full, 1 skipped, 6931 subtests). Graph 
 ## Stage 15 consolidated validation — 2026-12-13
 
 CI 49026162736 passed: 117 focused, 1121 full, 1 skipped, 6931 subtests; graph restoration tests and reconciliation passed. User requested one workflow where possible. Existing Knowledge Lifecycle Validation now additionally exercises historical real-source graph fixture restoration and uploads scoped receipt (6f7c254). Fixture is not actual producer attestation; actual Hardened bundle, zero-work, cross-run reuse, orchestration and remote acceptance remain open. Production disabled; 4/12.
+
+
+## Stage 15 orchestration and checkpoint — 2026-12-13
+
+Consolidated graph fixture CI 49026732099 and pinned orchestration no-op CI 49027187914 passed. Added checkpoint recovery validation against actual staged receipts in same workflow (7535896), exact snapshot rejection, bounded transient retries and semantic failure stop. This is isolated recovery, not actual cross-run resume. Step 15.6 in progress; 4/12 accepted. Actual Hardened bundle/zero-work, cross-run replanning and production dispatch/promotion remain open.

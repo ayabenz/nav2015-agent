@@ -579,8 +579,6 @@ def orchestrate_business_process(
         "recursive_trace_for_budget_only": False,
         "process_coverage_complete": False,
     }
-    if budget_exhausted and trace_plan["status"] == "not_needed":
-        trace_plan["status"] = "not_needed_budget_continuation_required"
     # Source-consumption accounting distinguishes retrieval from corroboration.
     # These states are evidence facts, not a claim that runtime paths were executed.
     # Declare the evidence obligations for the selected question, independent of

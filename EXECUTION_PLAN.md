@@ -238,7 +238,7 @@ Acceptance scope is **static NAV C/AL reconstruction**, not production NAV execu
 Scope: **static-source and MCP integration only**; optional NAV runtime tests deferred by user. Reuse canonical registry, verified reports, graph and original C/AL source. Do not modify source/candidate fingerprints or rerun 785 candidate inventory without actual dependency changes. No automatic full-suite runs.
 
 - [x] 12.1 Audit eight canonical process families and all eight manifest evidence blob SHAs, compare their source-static gaps with 527-object lexical custom inventory, record coverage matrix and priority candidates. Evidence: `reports/datascrip/business_process/STAGE12_COVERAGE_AUDIT.md`; Git report blob identity checks performed; **no CI executed** for this documentation-only audit.
-- [ ] 12.2 Prioritize the next Datascrip process based on unresolved evidence, business relevance and source-callsite feasibility. Leading candidate: Feedback Sales Delivery/Undo CU50000/CU50002 (provisional; source evidence required).
+- [x] 12.2 Prioritize the next Datascrip process using canonical gap evidence and lexical inventory: **Feedback Sales Delivery/Undo CU50000/CU50002** selected; exact executable callsite verification is explicitly the first Stage 12.3 gate.
 - [ ] 12.3 Reconstruct the selected process by catalog → existing RBP report → compatible dependency graph → original C/AL → bounded trace only if necessary. Do not treat lexical references as confirmed call paths.
 - [ ] 12.4 Verify typed object-qualified graph/source correlation, branches, persistent writes and COMMIT/error boundaries; retain explicit gaps.
 - [ ] 12.5 Register canonical evidence/narrative and integrate MCP business-question resolver without breaking existing eight-family routing.

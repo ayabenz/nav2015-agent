@@ -1,10 +1,11 @@
 ## 2026-12-12 — RBP Stage 12 complete; project handoff
 
-- Repository: `ayabenz/nav2015-agent`, branch `datascrip`. Latest tested change commit: `9e635b52a34626482b08800ef0fcdcbb93aafb22`; execution checkpoints and documentation were updated afterward.
+- Repository: `ayabenz/nav2015-agent`, branch `datascrip`. Latest Stage 12 tested source/MCP commit: `9e635b52a34626482b08800ef0fcdcbb93aafb22`; Stage 10.12 regression commit: `edba6e515774fe8b2757be9ba9f9bb2048c75df4`; validation trigger commit: `f53d5fcbd8eb470e9bd4d61c168bd736db6ed2d8`.
 - Stage 12 static-source/MCP scope is complete (8/8). Source/graph probe **48992410485 SUCCESS, 14/14**; MCP reader workflow **48993149555 SUCCESS** with 71 orchestrator, 94 reader, and 15 MCP stdio/HTTP tests.
 - Canonical Feedback Sales Delivery/Undo/Cancel evidence is integrated under the existing `cross_cutting` key. Graph/source identity, batch CALL edge and typed writes are verified. Eight canonical keys and 785/785 persisted candidate inventory are preserved; no candidate retrace or full suite ran.
 - Keep `runtime_verified=false`. Page130/142 dispatch is source evidence; graph does not prove those CALL edges. Repeated shipment effects, permissions, trigger firing and caller transaction behavior remain unresolved.
-- Overall project remains in progress under Stage 10. The next available plan item is 10.12: compare the observed graph-root diagnostics with source citation-span verification and direct source reads. Deployed-client follow-up gates are tracked separately in `STAGE10_PRODUCTION_ACCEPTANCE.md`; do not treat local MCP CI as client-level proof.
+- Stage 10.12 is verified by CI [48994027951](https://github.com/ayabenz/nav2015-agent/actions/runs/48994027951): 72 orchestrator, 94 reader, 15 MCP tests. Identical local calls returned stable roots; citation span verification does not increment direct source-reader counts. Root identity does not prove reachability.
+- Overall project remains in progress under Stage 10. Remaining authenticated production MCP/client closure gates are tracked in `STAGE10_PRODUCTION_ACCEPTANCE.md`; local MCP CI does not substitute for production-client evidence. Keep `runtime_verified=false`.
 
 ---
 

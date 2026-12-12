@@ -162,3 +162,18 @@ Use current canonical_evidence_manifest.json and PROCESS_REGISTRY.md, current so
 - [x] Scope limits disclosed: incomplete coverage, zero semantic claims verified, no NAV runtime verification.
 - [x] **Stage 10 MCP integration acceptance CLOSED (scoped).** Evidence matrix: `reports/datascrip/business_process/STAGE10_PRODUCTION_ACCEPTANCE.md`.
 - [ ] **Separate follow-on RBP quality workstream:** investigate Page 42 → `Sales-Post (Y/N) Ship` call path, Codeunit 12, 5 remaining phase gaps, ledger effect 0/6, seven narrative conflicts, and runtime verification in non-production NAV. Do not label these integration failures or claim full reconstruction complete.
+
+## Stage 11 — RBP Evidence Quality and Call-Path Verification (ACTIVE)
+
+Acceptance scope is **static NAV C/AL reconstruction**, not production NAV execution. Stage 10 integration remains closed. No fingerprint change or inventory retracing for report/index-only work.
+
+- [ ] 11.1 Locate and disambiguate `Sales-Post (Y/N) Ship` invoked from Page 42 (`Page42.txt:2127-2137`), resolve actual object ID using the indexed NAV symbol/object registry; record whether it is Codeunit 82 or another custom object. Never infer identity from a similar name.
+- [ ] 11.2 Reconstruct Page 42 → resolved codeunit → Codeunit 80 path from source call statements and indexed CALL edges. Distinguish graph root, node reachability, and source-confirmed call edge; mark missing links explicitly.
+- [ ] 11.3 Verify warehouse shipment Codeunit 5763 `CheckDeptMAS` call sites, its guard and period restrictions, and Codeunit 5763 → Codeunit 80 handoff; do not interpret a procedure root at depth zero as execution proof.
+- [ ] 11.4 Investigate missing Codeunit 12 graph correlation and Codeunit 22/12 ledger write effects using actual source excerpts and bounded graph lookups; distinguish direct `INSERT`/`MODIFY` evidence from journal posting inference.
+- [ ] 11.5 Audit all five incomplete report phases, 7 potential narrative conflicts and the `Codeunit80.txt:2738-2766` mixed-file observation; repair only source-backed errors and report structural headings separately from executable phases.
+- [ ] 11.6 Add focused regression tests for object-qualified procedure correlation, custom NAV object alias resolution, evidence grouping and ledger claim provenance; run focused tests then relevant CI batch, verify 785/785 inventory/fingerprint preserved.
+- [ ] 11.7 Produce an updated source-cited Sales Order posting RBP report and coverage matrix. Clearly disclose unverified semantic claims, branch reachability, and runtime behavior; no claim of complete_process_coverage without evidence.
+- [ ] 11.8 Optional external NAV non-production runtime validation: obtain authorized test environment and test fixtures before attempting; otherwise mark NOT AVAILABLE and do not block completion of explicitly static-evidence scope.
+
+**Current blocker:** source archive/index and actual production tool outputs must be accessed to validate object IDs and call edges; user-supplied Claude summary is not itself call-edge evidence. Next step is source-backed object resolution, not a new global trace.

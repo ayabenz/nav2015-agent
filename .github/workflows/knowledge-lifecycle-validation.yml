@@ -240,8 +240,11 @@ jobs:
           assert snapshot['observed_build_identities'] == plan['current_identities']
           assert snapshot['lifecycle_compatibility'] == 'unproved'
           assert 'current_identities' not in snapshot
-          # Local isolated pointer only; never deploy or modify the production store.
-          store.promote(receipt['generation'], expected_state=store.state(), verification=receipt)
+          # Simulate an active pointer in a disposable CI store without granting
+          # production promotion from local-only MCP evidence.
+          from knowledge_generation import atomic_json
+          atomic_json(store.root / 'active.json', {
+              'revision': 1, 'active': receipt['generation'], 'previous': None})
           result = subprocess.run([sys.executable, 'scripts/workflows/plan_knowledge_run.py',
               '--baseline', 'reports/datascrip/runtime_validation/stage15/baseline.json',
               '--policy', 'ci/knowledge-lifecycle-policy.json',
@@ -274,7 +277,8 @@ jobs:
                   dependencies={'fixture.txt': {}})
               store.promote(generation, expected_state=store.state(), verification={
                   'generation': generation, 'snapshot': snapshot, 'status': 'passed',
-                  'authenticated_mcp': True, 'integrity': True})
+                  'authenticated_mcp': True, 'integrity': True,
+                  'scope': 'authenticated_remote_deployment'})
               output = root / 'plan.json'
               subprocess.run([sys.executable, 'scripts/workflows/plan_knowledge_run.py',
                   '--baseline', 'reports/datascrip/runtime_validation/stage15/baseline.json',

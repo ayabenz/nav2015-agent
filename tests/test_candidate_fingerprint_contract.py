@@ -178,3 +178,18 @@ def test_cross_revision_reuse_rejects_tampered_dependency_snapshot():
     tampered = {**record, 'dependency_snapshot': {'candidate_id': 'Page 1', 'objects': ['Page 2']}}
     with pytest.raises(ValueError, match='cross-revision'):
         validate_reuse_index({'Page 1'}, {'Page 1': tampered}, 'b' * 40)
+
+
+def test_manifest_history_selection_preserves_older_fallback_and_bounds():
+    from validate_reusable_manifests import select_manifest_history
+    artifacts = [
+        {'name': 'candidate-manifest-Page_1', 'id': i}
+        for i in (5, 4, 3, 2, 1)
+    ] + [{'name': 'candidate-manifest-Page_2', 'id': 9},
+         {'name': 'candidate-result-Page_1', 'id': 10}]
+    selected = select_manifest_history(artifacts, {'Page_1': 'Page 1', 'Page_2': 'Page 2'}, 3)
+    assert [a['id'] for a in selected] == [5, 4, 3, 9]
+    assert [a['id'] for a in select_manifest_history(artifacts, {'Page_1': 'Page 1'}, 1)] == [5]
+    import pytest
+    with pytest.raises(ValueError, match='positive'):
+        select_manifest_history(artifacts, {'Page_1': 'Page 1'}, 0)

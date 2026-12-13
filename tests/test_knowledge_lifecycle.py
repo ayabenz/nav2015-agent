@@ -62,6 +62,15 @@ def test_fail_closed(tmp_path,failure):
     assert plan['counts']['reuse']==0
 
 
+@pytest.mark.parametrize('invalid', [None, [], 'broken', {'candidate_id':'Codeunit 1'},
+    {'candidate_id':'Codeunit 1','source_labels':None}])
+def test_malformed_dependency_proof_never_grants_reuse(tmp_path, invalid):
+    args = fixture(tmp_path)
+    args['previous']['Codeunit 1']['dependency_snapshot'] = invalid
+    result = candidate_plan(**args)
+    assert result['counts'] == {'reuse':0,'rebuild':1,'retire':0}
+
+
 def test_discovery_reconciles_new_and_retired(tmp_path):
     args=fixture(tmp_path); args['current_ids']=['Codeunit 2']
     plan=candidate_plan(**args)

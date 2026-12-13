@@ -475,3 +475,11 @@ def test_planner_rejects_non_object_per_candidate_state():
     source = inspect.getsource(plan_candidate_matrix.main)
     assert 'if not isinstance(record, dict):' in source
     assert source.index('if not isinstance(record, dict):') < source.index('record.get("status")')
+
+
+def test_planner_validates_reuse_policy_before_depth_extension():
+    import inspect
+    import plan_candidate_matrix
+    source = inspect.getsource(plan_candidate_matrix.main)
+    assert 'if not isinstance(prior_policy, dict):' in source
+    assert source.index('if not isinstance(prior_policy, dict):') < source.index('prior_depth = prior_policy.get(')

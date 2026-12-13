@@ -467,3 +467,11 @@ def test_planner_checks_candidate_state_shape_before_reuse():
     assert 'not isinstance(state, dict)' in source
     assert 'not isinstance(state.get("candidates", {}), dict)' in source
     assert source.index('not isinstance(state, dict)') < source.index('records = state.get("candidates"')
+
+
+def test_planner_rejects_non_object_per_candidate_state():
+    import inspect
+    import plan_candidate_matrix
+    source = inspect.getsource(plan_candidate_matrix.main)
+    assert 'if not isinstance(record, dict):' in source
+    assert source.index('if not isinstance(record, dict):') < source.index('record.get("status")')

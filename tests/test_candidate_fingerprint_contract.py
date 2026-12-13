@@ -272,3 +272,28 @@ def test_reuse_scan_rejects_unknown_requested_candidate_before_artifact_lookup()
     source = inspect.getsource(validate_reusable_manifests.main)
     assert 'requested.issubset(catalog_ids)' in source
     assert source.index('requested.issubset(catalog_ids)') < source.index('existing_candidate_artifacts.json')
+
+
+def test_lazy_manifest_history_downloads_only_unresolved_candidates():
+    from validate_reusable_manifests import manifest_history_batch
+    histories = {
+        "Page 1": [{"id": 11}, {"id": 12}, {"id": 13}],
+        "Page 2": [{"id": 21}, {"id": 22}, {"id": 23}],
+        "Page 3": [{"id": 31}],
+    }
+    assert [a["id"] for a in manifest_history_batch(histories, {}, 0)] == [11, 21, 31]
+    # Page 1 and Page 3 validated in round 0; Page 2's latest is rejected.
+    validated = {"Page 1": {}, "Page 3": {}}
+    assert [a["id"] for a in manifest_history_batch(histories, validated, 1)] == [22]
+    assert [a["id"] for a in manifest_history_batch(histories, {**validated, "Page 2": {}}, 2)] == []
+    assert [a["id"] for a in manifest_history_batch(histories, validated, 2)] == [23]
+    import pytest
+    with pytest.raises(ValueError, match="depth"):
+        manifest_history_batch(histories, {}, -1)
+
+
+def test_lazy_manifest_discovery_receipt_reports_avoided_downloads():
+    validator = (ROOT / "scripts/workflows/validate_reusable_manifests.py").read_text()
+    assert 'manifest_history_batch(history_by_candidate, valid, history_depth)' in validator
+    assert 'receipt["download_requested_manifest_count"] = downloaded_manifest_count' in validator
+    assert 'receipt["avoided_historical_download_count"] = len(newest_manifests) - downloaded_manifest_count' in validator

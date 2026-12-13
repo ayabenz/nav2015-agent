@@ -177,3 +177,14 @@ def test_lifecycle_plan_reconciliation_rejects_overlapping_or_malformed_selectio
     ]:
         with pytest.raises(ValueError, match='Candidate lifecycle plan'):
             validate_lifecycle_decisions(decisions, selected, retired, 1, 0)
+
+
+def test_candidate_catalog_rejects_duplicate_ids_and_slug_collisions():
+    import pytest
+    from plan_candidate_matrix import validate_candidate_catalog
+    assert validate_candidate_catalog([{'object': 'Page 1'}, {'object': 'Page 2'}]) == ['Page 1', 'Page 2']
+    for catalog in ([], [{}], [None], [{'object': ''}],
+                    [{'object': 'Page 1'}, {'object': 'Page 1'}],
+                    [{'object': 'Page 1'}, {'object': 'Page_1'}]):
+        with pytest.raises(ValueError, match='Candidate catalog'):
+            validate_candidate_catalog(catalog)

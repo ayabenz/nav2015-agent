@@ -33,8 +33,8 @@ def balanced_candidate_groups(pending, max_per_shard, parallel_workers=6):
 def validate_reuse_index(artifact_ids, index, expected_source_sha=None):
     if not isinstance(artifact_ids, set) or not isinstance(index, dict):
         raise ValueError('Invalid reusable artifact index')
-    if not artifact_ids.issubset(index):
-        raise ValueError('Reusable artifact IDs missing verified index entries')
+    if set(index) != artifact_ids:
+        raise ValueError('Reusable artifact index and verified IDs disagree')
     for candidate_id in artifact_ids:
         record = index[candidate_id]
         if not isinstance(record, dict) or record.get('candidate_id') != candidate_id:

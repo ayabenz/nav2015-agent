@@ -204,3 +204,8 @@ Knowledge Lifecycle Validation now classifies changed paths with a conservative 
 ## Hardened lazy manifest discovery observability — 2026-12-14
 
 Lazy history rounds now use a separately testable selector to download historical manifest versions only for unresolved candidates, with regression coverage for valid-newest, rejected-newest/older-fallback and exhausted history (41897de, ada499b). Discovery receipt includes download_requested_manifest_count and avoided_historical_download_count to quantify network-request savings against bounded eager historical discovery. This is a request-count optimization, not a demonstrated 10x wall-clock improvement. Existing provenance, manifest verification and ZIP integrity gates remain unchanged. Full Hardened performance benchmark and artifact equivalence acceptance still outstanding.
+
+
+## Hardened aggregation throughput — 2026-12-14
+
+Current-run candidate artifact downloader defaults to 24 concurrent verified downloads (formerly 10) with bounded CURRENT_RUN_DOWNLOAD_WORKERS=1..32 (ec88850). Existing artifact-count, outer ZIP size, GitHub SHA-256 digest and nested ZIP validation remain unchanged. Focused downloader regression tests added (5f0d904) and added to Knowledge Lifecycle Validation paths/test invocation (068efea). CI outcome and measured end-to-end speedup pending; larger concurrency may encounter GitHub API throttling, so tune downward if necessary. This is not evidence of 10x or output equivalence, and no production promotion is authorized.

@@ -20,7 +20,8 @@ def test_discovery_requires_exact_snapshot_and_success():
     identities = {"source": "source-a"}
     snapshot = identity(identities)
     receipt = {"schema_version": 1, "commit_sha": "commit-a",
-        "current_identities": identities, "decision": {"snapshot": snapshot}}
+        "current_identities": identities, "decision": {"snapshot": snapshot},
+        "production_dispatched": False}
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         archive.writestr("orchestration-receipt.json", json.dumps(receipt))

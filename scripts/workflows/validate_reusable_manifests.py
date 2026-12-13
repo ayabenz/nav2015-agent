@@ -373,7 +373,7 @@ def main() -> None:
         "rejections": rejection_reasons,
     }
     Path("candidate-discovery-receipt.json").write_text(
-        json.dumps(receipt, ensure_ascii=False, indent=2) + "\\n"
+        json.dumps(receipt, ensure_ascii=False, indent=2) + "\n"
     )
     Path("validated_candidate_artifacts.json").write_text(
         json.dumps(valid, ensure_ascii=False, indent=2) + "\n"

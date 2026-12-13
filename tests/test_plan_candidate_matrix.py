@@ -437,3 +437,11 @@ def test_candidate_catalog_rejects_duplicate_ids_and_slug_collisions():
                     [{'object': 'Page 1'}, {'object': 'Page_1'}]):
         with pytest.raises(ValueError, match='Candidate catalog'):
             validate_candidate_catalog(catalog)
+
+
+def test_candidate_sharding_rejects_matrix_over_256_before_allocation():
+    import pytest
+    from plan_candidate_matrix import balanced_candidate_groups
+    with pytest.raises(ValueError, match="256 GitHub Actions matrix shards"):
+        balanced_candidate_groups(list(range(257)), max_per_shard=1)
+    assert len(balanced_candidate_groups(list(range(256)), max_per_shard=1)) == 256

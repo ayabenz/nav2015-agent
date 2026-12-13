@@ -41,6 +41,17 @@ def safe_file(root, relative):
     return result
 
 
+def current_identities():
+    return {
+        'global': calculate_fingerprint(), 'source': calculate_source_fingerprint(),
+        'analyzer': calculate_analyzer_fingerprint(),
+        'source_object': calculate_source_object_fingerprint(),
+        'candidate_semantic': compute_candidate_semantic_fingerprint(),
+        'search_index': calculate_discovery_index_fingerprint('search'),
+        'depgraph_index': calculate_discovery_index_fingerprint('depgraph'),
+    }
+
+
 def audit_baseline(root=ROOT):
     """Verify persisted bytes, recording compatibility separately from integrity."""
     root = Path(root)
@@ -66,14 +77,7 @@ def audit_baseline(root=ROOT):
                         'analysis_fingerprint': record.get('analysis_fingerprint'),
                         'semantic_fingerprint': record.get('semantic_fingerprint'),
                         'dependency_proof_present': bool(record.get('dependency_snapshot'))}
-    identities = {
-        'global': calculate_fingerprint(), 'source': calculate_source_fingerprint(),
-        'analyzer': calculate_analyzer_fingerprint(),
-        'source_object': calculate_source_object_fingerprint(),
-        'candidate_semantic': compute_candidate_semantic_fingerprint(),
-        'search_index': calculate_discovery_index_fingerprint('search'),
-        'depgraph_index': calculate_discovery_index_fingerprint('depgraph'),
-    }
+    identities = current_identities()
     paths = set(SOURCE_PATHS + SOURCE_OBJECT_PATHS)
     paths.update(str(p.relative_to(root)) for p in (root / '.github/workflows').glob('*.yml'))
     paths.update(str(p.relative_to(root)) for p in base.glob('*manifest*.json'))

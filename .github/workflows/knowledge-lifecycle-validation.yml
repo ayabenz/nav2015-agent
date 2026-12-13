@@ -9,6 +9,7 @@ on:
       - 'scripts/workflows/knowledge_trigger.py'
       - 'scripts/workflows/regression_receipt.py'
       - 'scripts/workflows/plan_knowledge_run.py'
+      - 'scripts/workflows/discover_knowledge_runs.py'
       - 'scripts/workflows/build_knowledge_generation.py'
       - 'scripts/workflows/restore_generation_graph.py'
       - 'src/nav_ai/knowledge_snapshot.py'
@@ -23,6 +24,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: knowledge-lifecycle-validation-datascrip
   cancel-in-progress: false
@@ -129,6 +131,10 @@ jobs:
           assert receipt['decision']['action'] == 'noop'
           assert receipt['production_dispatched'] is False
           PY
+      - name: Discover prior exact snapshot validation receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/workflows/discover_knowledge_runs.py --repository "${{ github.repository }}" --plan orchestration-receipt.json --output workflow-discovery.json
       - name: Validate active snapshot planner decisions
         run: |
           PYTHONPATH=scripts/workflows python - <<'PY'
@@ -318,6 +324,7 @@ jobs:
             generation-receipt.json
             graph-restore-receipt.json
             orchestration-receipt.json
+            workflow-discovery.json
             active-snapshot-receipt.json
             checkpoint-recovery-receipt.json
             generation-identity-receipt.json

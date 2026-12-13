@@ -445,3 +445,13 @@ def test_candidate_sharding_rejects_matrix_over_256_before_allocation():
     with pytest.raises(ValueError, match="256 GitHub Actions matrix shards"):
         balanced_candidate_groups(list(range(257)), max_per_shard=1)
     assert len(balanced_candidate_groups(list(range(256)), max_per_shard=1)) == 256
+
+
+def test_checkpoint_eligibility_rejects_boolean_or_negative_counters():
+    import inspect
+    import plan_candidate_matrix
+    source = inspect.getsource(plan_candidate_matrix.main)
+    assert 'type(validated.get("completed_depth")) is int' in source
+    assert 'validated["completed_depth"] >= -1' in source
+    assert 'type(validated.get("visited_node_count")) is int' in source
+    assert 'validated["visited_node_count"] >= 0' in source

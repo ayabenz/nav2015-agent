@@ -169,3 +169,8 @@ Knowledge Lifecycle Validation #49105435540 SUCCESS: 175 focused, 1141 full test
 ## Stage 15.5 bounded manifest discovery reconciliation — 2026-12-13
 
 Knowledge Lifecycle Validation #49106865722 SUCCESS: 177 focused tests, 1143 full tests, 1 skipped, 6931 subtests; historical 785-candidate audit preserved. Hardened reusable manifest discovery now considers up to three newest-first manifest versions per candidate (configurable 1–5), retries older evidence after invalid newer manifests, and stops after first independently validated compatible manifest (c3807fe, 52996f9, 47555b8, 4253491, 4a2606f). Invalid history limits now fail explicitly (55b7d96; CI pending). This improves reuse discovery without bypassing checksum, provenance, source compatibility or ZIP artifact verification. Real Hardened cross-run selective/full equivalence and checkpoint recovery remain unaccepted; Stage 15.5 OPEN, production disabled.
+
+
+## Stage 15.5 configuration validation and discovery audit — 2026-12-13
+
+CI #49107846426 SUCCESS and #49107922194 SUCCESS. Latest #49107922194: 178 focused, 1144 full passed, 1 skipped, 6931 subtests; 785-candidate historical audit. Manifest history configuration now has strict range validation (1–5) and boundary/invalid-input regression tests (b3989a2, a37b040). Audit confirmed `download_artifacts_parallel` returns successful manifest downloads even when individual artifact downloads fail, logging failed IDs; the caller's per-manifest try/except rejects missing payloads and continues to older versions. This is static code-path verification, not a live GitHub artifact outage test. Hardened cross-run selective/full equivalence and checkpoint/resume acceptance remain OPEN. No production rebuild or promotion enabled.

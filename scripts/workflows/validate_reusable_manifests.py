@@ -148,6 +148,28 @@ def should_validate_manifest(candidate_id, validated):
     return candidate_id is not None and candidate_id not in validated
 
 
+def build_discovery_receipt(selected, checked, rejected, validated, wanted, history_limit, reasons):
+    """Fail closed if the reconciliation evidence contradicts validation results."""
+    if checked != rejected + len(validated):
+        # Older rejected manifests may precede a successfully validated candidate.
+        # Therefore only the weaker checked >= rejected + validated invariant holds.
+        if checked < rejected + len(validated):
+            raise ValueError("discovery receipt counts are inconsistent")
+    if len(reasons) != rejected or len(validated) > len(wanted):
+        raise ValueError("discovery receipt rejection or candidate counts are inconsistent")
+    return {
+        "schema_version": 1,
+        "selected_manifest_count": len(selected),
+        "checked_manifest_count": checked,
+        "rejected_manifest_count": rejected,
+        "validated_candidate_count": len(validated),
+        "requested_candidate_count": len(wanted),
+        "manifest_history_per_candidate": history_limit,
+        "validated_candidates": sorted(validated),
+        "rejections": reasons,
+    }
+
+
 def main() -> None:
     catalog = json.loads(Path("global-analysis/candidate_catalog.json").read_text())
     candidates = catalog.get("candidates", [])
@@ -361,17 +383,9 @@ def main() -> None:
                 flush=True,
             )
 
-    receipt = {
-        "schema_version": 1,
-        "selected_manifest_count": len(newest_manifests),
-        "checked_manifest_count": checked,
-        "rejected_manifest_count": rejected,
-        "validated_candidate_count": len(valid),
-        "requested_candidate_count": len(wanted),
-        "manifest_history_per_candidate": max_history,
-        "validated_candidates": sorted(valid),
-        "rejections": rejection_reasons,
-    }
+    receipt = build_discovery_receipt(
+        newest_manifests, checked, rejected, valid, wanted, max_history, rejection_reasons
+    )
     Path("candidate-discovery-receipt.json").write_text(
         json.dumps(receipt, ensure_ascii=False, indent=2) + "\n"
     )

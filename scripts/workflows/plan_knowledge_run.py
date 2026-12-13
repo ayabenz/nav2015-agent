@@ -32,8 +32,13 @@ def main():
         # Historical migration snapshots do not attest current analyzer compatibility.
         if not isinstance(snapshot.get("current_identities"), dict):
             raise ValueError("active generation lacks verified lifecycle identities")
+        if snapshot.get("lifecycle_compatibility") != "verified":
+            raise ValueError("active generation lifecycle compatibility unproved")
         if set(snapshot["current_identities"]) != set(current["current_identities"]):
             raise ValueError("active generation lifecycle identities incomplete")
+        if any(not isinstance(v, str) or len(v) != 64 or any(ch not in "0123456789abcdef" for ch in v)
+               for v in snapshot["current_identities"].values()):
+            raise ValueError("invalid active generation fingerprint")
         previous = snapshot
     active_runs = json.loads(args.active_runs.read_text()) if args.active_runs else []
     acceptance = json.loads(args.acceptance.read_text()) if args.acceptance else None

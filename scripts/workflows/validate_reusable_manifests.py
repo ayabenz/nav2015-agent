@@ -171,9 +171,11 @@ def main() -> None:
     catalog = json.loads(Path("global-analysis/candidate_catalog.json").read_text())
     candidates = catalog.get("candidates", [])
     from plan_candidate_matrix import validate_candidate_catalog
-    validate_candidate_catalog(candidates)
+    catalog_ids = set(validate_candidate_catalog(candidates))
     requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()
     requested = parse_requested_candidate_ids(requested_raw)
+    if requested is not None and not requested.issubset(catalog_ids):
+        raise SystemExit("Unknown requested candidate ID(s): " + ", ".join(sorted(requested - catalog_ids)))
     candidate_ids = [
         str(item["object"])
         for item in candidates

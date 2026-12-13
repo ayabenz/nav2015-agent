@@ -225,3 +225,20 @@ def test_discovery_receipt_contract_is_emitted_and_uploaded():
     assert 'name: candidate-discovery-receipt-${{ github.run_id }}' in workflow
     assert 'path: candidate-discovery-receipt.json' in workflow
     assert 'retention-days: 30' in workflow
+
+
+def test_discovery_receipt_accounting_rejects_inconsistent_evidence():
+    import pytest
+    from validate_reusable_manifests import build_discovery_receipt
+    selected = [{'id': 1}, {'id': 2}, {'id': 3}]
+    rejected = [{'candidate_id': 'Page 1', 'reason': 'invalid'}]
+    receipt = build_discovery_receipt(selected, 2, 1, {'Page 2': {}},
+                                      {'Page 1', 'Page 2'}, 3, rejected)
+    assert receipt['checked_manifest_count'] == 2
+    assert receipt['validated_candidates'] == ['Page 2']
+    with pytest.raises(ValueError, match='counts'):
+        build_discovery_receipt(selected, 3, 1, {'Page 2': {}},
+                                {'Page 1', 'Page 2'}, 3, rejected)
+    with pytest.raises(ValueError, match='counts'):
+        build_discovery_receipt(selected, 2, 1, {'Page 2': {}},
+                                {'Page 1', 'Page 2'}, 3, [])

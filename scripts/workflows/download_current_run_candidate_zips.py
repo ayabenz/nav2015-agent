@@ -127,6 +127,7 @@ def download_candidate_artifacts(
         return 0
 
     destination.mkdir(parents=True, exist_ok=True)
+    started_at = time.monotonic()
     workers = max(1, min(max_workers, len(artifacts)))
     completed = 0
     failures: list[tuple[str, Exception]] = []
@@ -170,7 +171,7 @@ def download_candidate_artifacts(
         )
     print(
         f"[current-run ZIP] COMPLETE {completed}/{len(artifacts)}; "
-        f"verified_bytes={total_bytes}",
+        f"verified_bytes={total_bytes} elapsed_seconds={time.monotonic() - started_at:.3f}",
         flush=True,
     )
     return completed

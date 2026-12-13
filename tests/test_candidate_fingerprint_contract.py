@@ -84,7 +84,16 @@ def test_candidate_extension_detects_depth_and_node_budget_increases():
 def test_candidate_planner_rejects_unbacked_reuse_ids():
     import pytest
     from plan_candidate_matrix import validate_reuse_index
-    validate_reuse_index({'Codeunit 1'}, {'Codeunit 1': {'source_compatibility_proof': {}}})
+    verified = {'candidate_id':'Codeunit 1', 'result_artifact_id':11,
+                'manifest_artifact_id':12, 'zip_sha256':'a'*64,
+                'source_compatibility_proof':None}
+    validate_reuse_index({'Codeunit 1'}, {'Codeunit 1': verified})
+    for changed in ({**verified, 'candidate_id':'Codeunit 2'},
+                    {**verified, 'result_artifact_id':None},
+                    {**verified, 'zip_sha256':'invalid'},
+                    {**verified, 'source_compatibility_proof':{'candidate_id':'Codeunit 1'}}):
+        with pytest.raises(ValueError):
+            validate_reuse_index({'Codeunit 1'}, {'Codeunit 1':changed})
     with pytest.raises(ValueError, match='missing verified index'):
         validate_reuse_index({'Codeunit 1'}, {})
     with pytest.raises(ValueError, match='Invalid reusable'):

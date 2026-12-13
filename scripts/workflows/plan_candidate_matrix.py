@@ -30,7 +30,7 @@ def balanced_candidate_groups(pending, max_per_shard, parallel_workers=6):
     return groups
 
 
-def validate_reuse_index(artifact_ids, index):
+def validate_reuse_index(artifact_ids, index, expected_source_sha=None):
     if not isinstance(artifact_ids, set) or not isinstance(index, dict):
         raise ValueError('Invalid reusable artifact index')
     if not artifact_ids.issubset(index):
@@ -53,6 +53,7 @@ def validate_reuse_index(artifact_ids, index):
             if (not isinstance(proof, dict) or proof.get('candidate_id') != candidate_id
                     or proof.get('proof') != 'unchanged_candidate_source_dependencies'
                     or proof.get('semantic_fingerprint') != record.get('semantic_fingerprint')
+                    or (expected_source_sha is not None and proof.get('current_source_commit_sha') != expected_source_sha)
                     or not isinstance(proof.get('changed_source_labels'), list)):
                 raise ValueError('Reusable artifact has invalid cross-revision proof')
 
@@ -141,7 +142,7 @@ def main() -> None:
         json.loads(validated_index_path.read_text())
         if validated_index_path.exists() else {}
     )
-    validate_reuse_index(validated_artifact_ids, validated_index)
+    validate_reuse_index(validated_artifact_ids, validated_index, source_sha)
     requested_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))
     if requested_depth < 0:
         raise SystemExit("CANDIDATE_MAX_DEPTH must be non-negative")

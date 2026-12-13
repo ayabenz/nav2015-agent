@@ -652,7 +652,7 @@ jobs:
     timeout-minutes: 360
     strategy:
       fail-fast: false
-      max-parallel: 6
+      max-parallel: 24
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
     env:
       SHARD_CANDIDATES: ${{ toJson(matrix.candidates) }}

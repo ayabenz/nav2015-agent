@@ -999,7 +999,7 @@ def test_balanced_candidate_groups_fill_parallel_workers():
         (12, 1, [1] * 12),
     ):
         pending = list(range(count))
-        groups = balanced_candidate_groups(pending, cap)
+        groups = balanced_candidate_groups(pending, cap, parallel_workers=6)
         assert [len(group) for group in groups] == expected
         assert [item for group in groups for item in group] == pending
         assert all(len(group) <= cap for group in groups)

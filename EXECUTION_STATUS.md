@@ -164,3 +164,8 @@ Knowledge Lifecycle Validation run 49104692766 SUCCESS at commit 7a9a41a: 1139 f
 ## Stage 15.5 dependency proof binding — 2026-12-13
 
 Knowledge Lifecycle Validation #49105435540 SUCCESS: 175 focused, 1141 full tests passed, 1 skipped, 6931 subtests; historical 785-candidate audit passed. Cross-revision candidate reuse now rejects incomplete versioned provenance and verifies the claimed dependency snapshot SHA-256 against canonical serialized validated snapshot (17d5a16, 4f746d4, 0837604, 88d8dfc). This is an isolated lifecycle CI contract proof, not an actual Hardened selective/full comparison or cross-run checkpoint recovery. Stage 15.5 remains OPEN; production dispatch and promotion remain disabled.
+
+
+## Stage 15.5 bounded manifest discovery reconciliation — 2026-12-13
+
+Knowledge Lifecycle Validation #49106865722 SUCCESS: 177 focused tests, 1143 full tests, 1 skipped, 6931 subtests; historical 785-candidate audit preserved. Hardened reusable manifest discovery now considers up to three newest-first manifest versions per candidate (configurable 1–5), retries older evidence after invalid newer manifests, and stops after first independently validated compatible manifest (c3807fe, 52996f9, 47555b8, 4253491, 4a2606f). Invalid history limits now fail explicitly (55b7d96; CI pending). This improves reuse discovery without bypassing checksum, provenance, source compatibility or ZIP artifact verification. Real Hardened cross-run selective/full equivalence and checkpoint recovery remain unaccepted; Stage 15.5 OPEN, production disabled.

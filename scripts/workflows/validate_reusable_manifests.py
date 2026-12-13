@@ -170,6 +170,8 @@ def build_discovery_receipt(selected, checked, rejected, validated, wanted, hist
 def main() -> None:
     catalog = json.loads(Path("global-analysis/candidate_catalog.json").read_text())
     candidates = catalog.get("candidates", [])
+    from plan_candidate_matrix import validate_candidate_catalog
+    validate_candidate_catalog(candidates)
     requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()
     requested = parse_requested_candidate_ids(requested_raw)
     candidate_ids = [

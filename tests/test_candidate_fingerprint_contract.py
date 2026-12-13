@@ -98,3 +98,20 @@ def test_candidate_planner_rejects_unbacked_reuse_ids():
         validate_reuse_index({'Codeunit 1'}, {})
     with pytest.raises(ValueError, match='Invalid reusable'):
         validate_reuse_index({'Codeunit 1'}, [])
+
+
+def test_cross_revision_reuse_proof_is_bound_to_pinned_source():
+    import pytest
+    from plan_candidate_matrix import validate_reuse_index
+    record = {'candidate_id':'Codeunit 1', 'result_artifact_id':11,
+              'manifest_artifact_id':12, 'zip_sha256':'a'*64,
+              'semantic_fingerprint':'semantic-v1',
+              'source_compatibility_proof':{
+                  'candidate_id':'Codeunit 1',
+                  'proof':'unchanged_candidate_source_dependencies',
+                  'semantic_fingerprint':'semantic-v1',
+                  'current_source_commit_sha':'b'*40,
+                  'changed_source_labels':[]}}
+    validate_reuse_index({'Codeunit 1'}, {'Codeunit 1':record}, 'b'*40)
+    with pytest.raises(ValueError, match='cross-revision'):
+        validate_reuse_index({'Codeunit 1'}, {'Codeunit 1':record}, 'c'*40)

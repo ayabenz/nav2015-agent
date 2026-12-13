@@ -50,6 +50,9 @@ def validate_reuse_index(artifact_ids, index, expected_source_sha=None):
         if (not isinstance(checksum, str) or len(checksum) != 64
                 or any(ch not in '0123456789abcdef' for ch in checksum)):
             raise ValueError('Reusable artifact has no valid ZIP checksum')
+        if expected_source_sha is not None and record.get('source_compatibility_proof') is None:
+            if record.get('source_commit_sha') != expected_source_sha:
+                raise ValueError('Reusable artifact source revision mismatch without cross-revision proof')
         if record.get('source_compatibility_proof') is not None:
             proof = record['source_compatibility_proof']
             if (not isinstance(proof, dict) or proof.get('candidate_id') != candidate_id

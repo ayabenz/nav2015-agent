@@ -225,6 +225,38 @@ jobs:
               'status': 'passed', 'generation': receipt['generation'],
               'scope': 'local_isolated_unproved_generation_rejection'}))
           PY
+      - name: Exercise positive active generation planner contract
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json, subprocess, sys, tempfile
+          from pathlib import Path
+          from knowledge_generation import GenerationStore
+          from knowledge_lifecycle import digest
+          current = json.loads(Path('orchestration-receipt.json').read_text())['current_identities']
+          # Synthetic contract fixture only; never attest historical production compatibility.
+          with tempfile.TemporaryDirectory() as directory:
+              root = Path(directory)
+              (root / 'fixture.txt').write_text('isolated planner contract')
+              store = GenerationStore(root / 'store')
+              snapshot = {'current_identities': current, 'lifecycle_compatibility': 'verified',
+                          'scope': 'synthetic_contract_fixture'}
+              generation = store.stage(root, snapshot=snapshot,
+                  files={'fixture.txt': digest((root / 'fixture.txt').read_bytes())},
+                  dependencies={'fixture.txt': {}})
+              store.promote(generation, expected_state=store.state(), verification={
+                  'generation': generation, 'snapshot': snapshot, 'status': 'passed',
+                  'authenticated_mcp': True, 'integrity': True})
+              output = root / 'plan.json'
+              subprocess.run([sys.executable, 'scripts/workflows/plan_knowledge_run.py',
+                  '--baseline', 'reports/datascrip/runtime_validation/stage15/baseline.json',
+                  '--policy', 'ci/knowledge-lifecycle-policy.json',
+                  '--generation-store', str(root / 'store'), '--output', str(output)], check=True)
+              receipt = json.loads(output.read_text())
+              assert receipt['decision']['action'] == 'noop'
+              assert receipt['production_dispatched'] is False
+          Path('positive-generation-contract.json').write_text(json.dumps({
+              'status': 'passed', 'scope': 'synthetic_contract_not_compatibility_or_mcp_attestation'}))
+          PY
       - name: Verify checkpoint recovery against actual staged receipts
         run: |
           PYTHONPATH=scripts/workflows python - <<'PY'
@@ -289,3 +321,4 @@ jobs:
             active-snapshot-receipt.json
             checkpoint-recovery-receipt.json
             generation-identity-receipt.json
+            positive-generation-contract.json

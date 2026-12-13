@@ -384,6 +384,33 @@ def test_plan_candidate_matrix_selective_rebuild_mixed_verified_artifacts(tmp_pa
     assert receipt["payload_verification"] == "required_before_aggregation"
     assert {d["candidate_id"]: d["action"] for d in receipt["decisions"]} == {"Page 1": "reuse", "Page 2": "rebuild"}
 
+    # Compare the selective plan with a full fallback using the same source/catalog.
+    # Both paths must cover precisely the same candidate universe.
+    (work / "validated_candidate_artifact_ids.json").write_text("[]")
+    (work / "validated_candidate_artifacts.json").write_text("{}")
+    fallback_output = work / "github-output-full.txt"
+    env["GITHUB_OUTPUT"] = str(fallback_output)
+    fallback = subprocess.run(
+        [sys.executable, str(repository / "scripts/workflows/plan_candidate_matrix.py")],
+        cwd=work, env=env, text=True, capture_output=True,
+    )
+    assert fallback.returncode == 0, fallback.stdout + fallback.stderr
+    fallback_outputs = dict(line.split("=", 1) for line in fallback_output.read_text().splitlines())
+    full_ids = {
+        item["candidate_id"]
+        for shard in json.loads(fallback_outputs["matrix"])["include"]
+        for item in shard["candidates"]
+    }
+    selective_reused = {d["candidate_id"] for d in receipt["decisions"] if d["action"] == "reuse"}
+    selective_rebuilt = {d["candidate_id"] for d in receipt["decisions"] if d["action"] == "rebuild"}
+    assert full_ids == selective_reused | selective_rebuilt == {"Page 1", "Page 2"}
+    assert selective_reused.isdisjoint(selective_rebuilt)
+    assert fallback_outputs["pending_count"] == "2"
+    full_receipt = json.loads((work / "candidate-lifecycle-plan.json").read_text())
+    assert full_receipt["counts"] == {"reuse": 0, "rebuild": 2, "retire": 0}
+    assert full_receipt["catalog_sha256"] == receipt["catalog_sha256"]
+    assert full_receipt["source_commit_sha"] == receipt["source_commit_sha"]
+
 
 def test_lifecycle_plan_reconciliation_accepts_selective_and_zero_work():
     from plan_candidate_matrix import validate_lifecycle_decisions

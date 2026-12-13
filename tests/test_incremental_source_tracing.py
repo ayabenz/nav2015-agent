@@ -958,6 +958,7 @@ def test_planner_targeted_id_and_registry_only_depth_extension(tmp_path, monkeyp
     (tmp_path / "validated_candidate_artifacts.json").write_text(json.dumps({"Codeunit 90": {
         "candidate_id": "Codeunit 90", "manifest_artifact_id": 101,
         "result_artifact_id": 102, "zip_sha256": "a" * 64,
+        "source_commit_sha": "source",
         "run_policy": {"requested_max_depth": 2, "max_nodes": 500},
         "checkpoint_schema_version": 1, "checkpoint_file": "checkpoints/" + planner.slug("Codeunit 90") + ".json",
         "semantic_fingerprint": "semantic", "completed_depth": 1, "visited_node_count": 10}}))

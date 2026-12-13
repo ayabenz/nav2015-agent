@@ -154,6 +154,8 @@ def main() -> None:
 
     state_path = Path("reports/datascrip/business_process/candidate_manifest.json")
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
+    if not isinstance(state, dict) or not isinstance(state.get("candidates", {}), dict):
+        raise ValueError("Candidate lifecycle state must be an object with a candidate mapping")
     same_run = state.get("global_analysis_fingerprint") == fingerprint
     records = state.get("candidates", {}) if same_run else {}
     skip_completed = os.environ["SKIP_COMPLETED_CANDIDATE"].lower() == "true"

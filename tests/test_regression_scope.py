@@ -13,10 +13,9 @@ def test_safe_documentation_and_reviewed_orchestration_skip_full():
 
 def test_unclassified_or_semantic_changes_force_full():
     for path in ("src/nav_ai/analysis/source_discovery.py",
-                 "scripts/workflows/validate_reusable_manifests.py",
                  "scripts/workflows/regression_scope.py",
                  ".github/workflows/datascrip-candidate-inventory-hardened.yml",
-                 "tests/test_candidate_fingerprint_contract.py"):
+                 "src/nav_ai/knowledge_snapshot.py"):
         assert classify([path], event="push")["full_required"] is True
         assert classify(["README.md", path], event="push")["full_required"] is True
 
@@ -35,3 +34,12 @@ def test_workflow_has_nightly_full_gate_and_no_nightly_cache_reuse():
     assert "from regression_scope import classify" in workflow
     assert "os.environ['EVENT'] == 'push' and r.reusable(" in workflow
     assert "github.event_name == 'push'" in workflow
+
+
+def test_hardened_manifest_iteration_is_focused_but_acceptance_forces_full():
+    changed = ["scripts/workflows/validate_reusable_manifests.py",
+               "tests/test_candidate_fingerprint_contract.py"]
+    assert classify(changed, event="push")["full_required"] is False
+    assert classify(changed + ["src/nav_ai/knowledge_snapshot.py"], event="push")["full_required"] is True
+    assert classify(changed, event="workflow_dispatch")["full_required"] is True
+    assert classify(changed, event="schedule")["full_required"] is True

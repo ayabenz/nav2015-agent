@@ -68,11 +68,18 @@ def validate_reuse_index(artifact_ids, index, expected_source_sha=None):
 def validate_lifecycle_decisions(decisions, selected_ids, retired_ids, reuse_count, pending_count):
     """Prevent incomplete or contradictory selective rebuild plans from being archived."""
     actions = {"reuse", "rebuild", "retire"}
+    if not isinstance(decisions, list) or not all(isinstance(item, dict) for item in decisions):
+        raise ValueError("Candidate lifecycle plan decisions must be objects")
     ids = [item.get("candidate_id") for item in decisions]
-    if len(ids) != len(set(ids)) or any(not isinstance(i, str) or not i for i in ids):
+    if (any(not isinstance(i, str) or not i for i in ids)
+            or len(ids) != len(set(ids))):
         raise ValueError("Candidate lifecycle plan has duplicate or invalid candidate IDs")
     if any(item.get("action") not in actions for item in decisions):
         raise ValueError("Candidate lifecycle plan contains an unknown action")
+    if (len(selected_ids) != len(set(selected_ids))
+            or len(retired_ids) != len(set(retired_ids))
+            or set(selected_ids) & set(retired_ids)):
+        raise ValueError("Candidate lifecycle plan selection and retirement overlap or duplicate")
     by_action = {action: {item["candidate_id"] for item in decisions if item["action"] == action}
                  for action in actions}
     if (by_action["reuse"] | by_action["rebuild"] != set(selected_ids)

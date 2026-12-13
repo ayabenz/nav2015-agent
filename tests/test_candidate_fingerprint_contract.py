@@ -79,3 +79,13 @@ def test_candidate_extension_detects_depth_and_node_budget_increases():
         {}, requested_depth=2, requested_nodes=500,
         legacy_completed_only=True,
     )
+
+
+def test_candidate_planner_rejects_unbacked_reuse_ids():
+    import pytest
+    from plan_candidate_matrix import validate_reuse_index
+    validate_reuse_index({'Codeunit 1'}, {'Codeunit 1': {'source_compatibility_proof': {}}})
+    with pytest.raises(ValueError, match='missing verified index'):
+        validate_reuse_index({'Codeunit 1'}, {})
+    with pytest.raises(ValueError, match='Invalid reusable'):
+        validate_reuse_index({'Codeunit 1'}, [])

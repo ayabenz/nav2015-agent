@@ -43,3 +43,11 @@ def test_hardened_manifest_iteration_is_focused_but_acceptance_forces_full():
     assert classify(changed + ["src/nav_ai/knowledge_snapshot.py"], event="push")["full_required"] is True
     assert classify(changed, event="workflow_dispatch")["full_required"] is True
     assert classify(changed, event="schedule")["full_required"] is True
+
+
+def test_hardened_aggregate_downloader_iteration_is_focused():
+    changed = ["scripts/workflows/download_current_run_candidate_zips.py",
+               "tests/test_download_current_run_candidate_zips.py"]
+    assert classify(changed, event="push")["full_required"] is False
+    assert classify(changed + [".github/workflows/knowledge-lifecycle-validation.yml"], event="push")["full_required"] is True
+    assert classify(changed, event="workflow_dispatch")["full_required"] is True

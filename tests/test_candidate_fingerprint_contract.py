@@ -264,3 +264,11 @@ def test_reuse_validator_checks_catalog_identity_before_artifact_download():
     source = inspect.getsource(validate_reusable_manifests.main)
     assert 'validate_candidate_catalog(candidates)' in source
     assert source.index('validate_candidate_catalog(candidates)') < source.index('download_artifacts_parallel(')
+
+
+def test_reuse_scan_rejects_unknown_requested_candidate_before_artifact_lookup():
+    import inspect
+    import validate_reusable_manifests
+    source = inspect.getsource(validate_reusable_manifests.main)
+    assert 'requested.issubset(catalog_ids)' in source
+    assert source.index('requested.issubset(catalog_ids)') < source.index('existing_candidate_artifacts.json')

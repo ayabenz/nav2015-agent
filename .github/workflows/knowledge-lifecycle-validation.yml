@@ -177,13 +177,15 @@ jobs:
               plan('noop')
               active.write_text(json.dumps({'current_identities': {**current, 'source': 'previous-source'}}))
               plan('blocked')
-              runs.write_text(json.dumps([{'snapshot': identity(current), 'status': 'in_progress'}]))
-              plan('deduplicate')
+              # Unaccepted migration cannot be bypassed by a matching run.
+              runs.write_text(json.dumps([{'snapshot': identity(current), 'status': 'in_progress',
+                                           'scope': 'production_generation'}]))
+              plan('blocked')
               runs.write_text(json.dumps([{'snapshot': identity(current), 'status': 'completed', 'conclusion': 'failure'}]))
               plan('blocked')
           Path('active-snapshot-receipt.json').write_text(json.dumps({
               'status': 'passed', 'scope': 'isolated_cli_decisions',
-              'cases': ['noop', 'blocked', 'deduplicate', 'failed_run_not_reused']}))
+              'cases': ['noop', 'blocked', 'unaccepted_run_blocked', 'failed_run_not_reused']}))
           PY
       - name: Exercise real-source graph bundle restoration
         run: |

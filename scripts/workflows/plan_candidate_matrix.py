@@ -65,6 +65,23 @@ def validate_reuse_index(artifact_ids, index, expected_source_sha=None):
                 raise ValueError('Reusable artifact has invalid cross-revision proof')
 
 
+def validate_candidate_catalog(candidates):
+    """Reject ambiguous candidate identity before selective scheduling."""
+    if not isinstance(candidates, list) or not candidates:
+        raise ValueError("Candidate catalog is empty or malformed")
+    ids = []
+    for item in candidates:
+        if not isinstance(item, dict) or not isinstance(item.get("object"), str) or not item["object"].strip():
+            raise ValueError("Candidate catalog contains an invalid object identity")
+        ids.append(item["object"])
+    if len(ids) != len(set(ids)):
+        raise ValueError("Candidate catalog contains duplicate object identities")
+    slugs = [slug(item) for item in ids]
+    if len(slugs) != len(set(slugs)):
+        raise ValueError("Candidate catalog contains colliding artifact slugs")
+    return ids
+
+
 def validate_lifecycle_decisions(decisions, selected_ids, retired_ids, reuse_count, pending_count):
     """Prevent incomplete or contradictory selective rebuild plans from being archived."""
     actions = {"reuse", "rebuild", "retire"}
@@ -123,8 +140,7 @@ def main() -> None:
 
     catalog = json.loads((root / "candidate_catalog.json").read_text())
     candidates = catalog.get("candidates", [])
-    if not candidates:
-        raise SystemExit("Candidate catalog is empty")
+    validate_candidate_catalog(candidates)
 
     source_sha = manifest.get("source_commit_sha")
     if not source_sha:

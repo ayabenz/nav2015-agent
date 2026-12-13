@@ -108,6 +108,9 @@ def test_cross_revision_reuse_proof_is_bound_to_pinned_source():
               'semantic_fingerprint':'semantic-v1',
               'source_compatibility_proof':{
                   'candidate_id':'Codeunit 1',
+                  'schema_version':1,
+                  'previous_source_commit_sha':'a'*40,
+                  'dependency_snapshot_sha256':'d'*64,
                   'proof':'unchanged_candidate_source_dependencies',
                   'semantic_fingerprint':'semantic-v1',
                   'current_source_commit_sha':'b'*40,
@@ -122,3 +125,25 @@ def test_candidate_reuse_rejects_unlisted_index_records():
     from plan_candidate_matrix import validate_reuse_index
     with pytest.raises(ValueError, match='index and verified IDs disagree'):
         validate_reuse_index(set(), {'Page 1': {'candidate_id': 'Page 1'}})
+
+
+def test_cross_revision_reuse_rejects_incomplete_dependency_evidence():
+    import pytest
+    from plan_candidate_matrix import validate_reuse_index
+    proof = {'schema_version': 1, 'candidate_id': 'Page 1',
+             'previous_source_commit_sha': 'a' * 40,
+             'current_source_commit_sha': 'b' * 40,
+             'dependency_snapshot_sha256': 'c' * 64,
+             'semantic_fingerprint': 'semantic',
+             'changed_source_labels': [],
+             'proof': 'unchanged_candidate_source_dependencies'}
+    record = {'candidate_id': 'Page 1', 'result_artifact_id': 11,
+              'manifest_artifact_id': 12, 'zip_sha256': 'd' * 64,
+              'semantic_fingerprint': 'semantic', 'source_compatibility_proof': proof}
+    validate_reuse_index({'Page 1'}, {'Page 1': record}, 'b' * 40)
+    for missing in ('schema_version', 'previous_source_commit_sha',
+                    'dependency_snapshot_sha256'):
+        broken = {**record, 'source_compatibility_proof': {
+            k: v for k, v in proof.items() if k != missing}}
+        with pytest.raises(ValueError, match='cross-revision'):
+            validate_reuse_index({'Page 1'}, {'Page 1': broken}, 'b' * 40)

@@ -434,7 +434,8 @@ def test_candidate_catalog_rejects_duplicate_ids_and_slug_collisions():
     assert validate_candidate_catalog([{'object': 'Page 1'}, {'object': 'Page 2'}]) == ['Page 1', 'Page 2']
     for catalog in ([], [{}], [None], [{'object': ''}],
                     [{'object': 'Page 1'}, {'object': 'Page 1'}],
-                    [{'object': 'Page 1'}, {'object': 'Page_1'}]):
+                    [{'object': 'Page 1'}, {'object': 'Page_1'}],
+                    [{'object': 'Page 1'}, {'object': 'page 1'}]):
         with pytest.raises(ValueError, match='Candidate catalog'):
             validate_candidate_catalog(catalog)
 

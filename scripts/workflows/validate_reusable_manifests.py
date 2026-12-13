@@ -116,6 +116,23 @@ def validated_checkpoint_metadata(manifest, candidate_id, declared_required_file
     return checkpoint_file, checkpoint_schema
 
 
+def select_manifest_history(manifests, slug_to_id, max_history):
+    """Keep newest-first, bounded candidates so rejected recent runs can fall back."""
+    if not isinstance(max_history, int) or max_history < 1:
+        raise ValueError("manifest history limit must be positive")
+    selected = []
+    counts = {}
+    for item in manifests:
+        name = str(item.get("name", ""))
+        if not name.startswith("candidate-manifest-"):
+            continue
+        candidate_id = slug_to_id.get(name[len("candidate-manifest-"):])
+        if candidate_id and counts.get(candidate_id, 0) < max_history:
+            counts[candidate_id] = counts.get(candidate_id, 0) + 1
+            selected.append(item)
+    return selected
+
+
 def main() -> None:
     catalog = json.loads(Path("global-analysis/candidate_catalog.json").read_text())
     candidates = catalog.get("candidates", [])
@@ -161,15 +178,8 @@ def main() -> None:
 
     # Try a bounded history per candidate. A corrupt or expired newest manifest
     # must not conceal an older, independently compatible result.
-    newest_manifests = []
-    per_candidate_count = {}
     max_history = max(1, min(5, int(os.environ.get("MANIFEST_HISTORY_PER_CANDIDATE", "3"))))
-    for item in manifests:
-        name = str(item.get("name", ""))
-        candidate_id = slug_to_id.get(name[len("candidate-manifest-"):])
-        if candidate_id and per_candidate_count.get(candidate_id, 0) < max_history:
-            per_candidate_count[candidate_id] = per_candidate_count.get(candidate_id, 0) + 1
-            newest_manifests.append(item)
+    newest_manifests = select_manifest_history(manifests, slug_to_id, max_history)
 
     manifest_ids = [int(item["id"]) for item in newest_manifests]
     manifest_sizes = {int(item["id"]): int(item["size_in_bytes"]) for item in newest_manifests if item.get("size_in_bytes") is not None}

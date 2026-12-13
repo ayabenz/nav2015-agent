@@ -201,3 +201,14 @@ def test_manifest_history_retries_rejected_newer_until_verified():
     assert should_validate_manifest('Page 1', {'Page 2': {'candidate_id': 'Page 2'}})
     assert not should_validate_manifest('Page 1', {'Page 1': {'candidate_id': 'Page 1'}})
     assert not should_validate_manifest(None, {})
+
+
+def test_manifest_history_limit_rejects_invalid_configuration():
+    import pytest
+    from validate_reusable_manifests import manifest_history_limit
+    assert manifest_history_limit('1') == 1
+    assert manifest_history_limit('3') == 3
+    assert manifest_history_limit('5') == 5
+    for invalid in ('0', '6', '-1', 'abc', '', None):
+        with pytest.raises(ValueError, match='MANIFEST_HISTORY_PER_CANDIDATE'):
+            manifest_history_limit(invalid)

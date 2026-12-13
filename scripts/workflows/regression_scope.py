@@ -14,6 +14,10 @@ SAFE_FILES = frozenset({
     "tests/test_knowledge_trigger.py",
     "tests/test_knowledge_workflow_discovery.py",
     "tests/test_regression_scope.py",
+    # Hardened discovery optimization iteration: focused provenance/fingerprint
+    # tests always run; fresh full regression remains mandatory for acceptance.
+    "scripts/workflows/validate_reusable_manifests.py",
+    "tests/test_candidate_fingerprint_contract.py",
 })
 SAFE_TEST_PREFIXES = (
     "tests/test_knowledge_",

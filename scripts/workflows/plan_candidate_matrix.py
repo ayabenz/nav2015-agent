@@ -65,6 +65,23 @@ def validate_reuse_index(artifact_ids, index, expected_source_sha=None):
                 raise ValueError('Reusable artifact has invalid cross-revision proof')
 
 
+def validate_lifecycle_decisions(decisions, selected_ids, retired_ids, reuse_count, pending_count):
+    """Prevent incomplete or contradictory selective rebuild plans from being archived."""
+    actions = {"reuse", "rebuild", "retire"}
+    ids = [item.get("candidate_id") for item in decisions]
+    if len(ids) != len(set(ids)) or any(not isinstance(i, str) or not i for i in ids):
+        raise ValueError("Candidate lifecycle plan has duplicate or invalid candidate IDs")
+    if any(item.get("action") not in actions for item in decisions):
+        raise ValueError("Candidate lifecycle plan contains an unknown action")
+    by_action = {action: {item["candidate_id"] for item in decisions if item["action"] == action}
+                 for action in actions}
+    if (by_action["reuse"] | by_action["rebuild"] != set(selected_ids)
+            or by_action["retire"] != set(retired_ids)
+            or len(by_action["reuse"]) != reuse_count
+            or len(by_action["rebuild"]) != pending_count):
+        raise ValueError("Candidate lifecycle plan does not reconcile with selected candidates")
+
+
 def main() -> None:
     root = Path("global-analysis")
     manifest = json.loads((root / "manifest.json").read_text())
@@ -320,6 +337,10 @@ def main() -> None:
     retired = sorted(set(state.get("candidates", {})) - current_ids) if not requested_ids else []
     lifecycle_decisions.extend({"candidate_id": key, "action": "retire",
                                "reason": "removed_from_current_catalog"} for key in retired)
+    validate_lifecycle_decisions(
+        lifecycle_decisions, [str(item["object"]) for _, item in selected],
+        retired, artifact_skipped, len(pending)
+    )
     receipt = {
         "schema_version": 1, "source_commit_sha": source_sha,
         "global_analysis_fingerprint": fingerprint,

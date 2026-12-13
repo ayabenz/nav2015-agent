@@ -133,6 +133,16 @@ def select_manifest_history(manifests, slug_to_id, max_history):
     return selected
 
 
+def manifest_history_limit(raw):
+    try:
+        value = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("MANIFEST_HISTORY_PER_CANDIDATE must be an integer between 1 and 5") from exc
+    if not 1 <= value <= 5:
+        raise ValueError("MANIFEST_HISTORY_PER_CANDIDATE must be between 1 and 5")
+    return value
+
+
 def should_validate_manifest(candidate_id, validated):
     """A rejected newer artifact never prevents testing an older candidate manifest."""
     return candidate_id is not None and candidate_id not in validated
@@ -183,9 +193,7 @@ def main() -> None:
 
     # Try a bounded history per candidate. A corrupt or expired newest manifest
     # must not conceal an older, independently compatible result.
-    max_history = int(os.environ.get("MANIFEST_HISTORY_PER_CANDIDATE", "3"))
-    if not 1 <= max_history <= 5:
-        raise SystemExit("MANIFEST_HISTORY_PER_CANDIDATE must be between 1 and 5")
+    max_history = manifest_history_limit(os.environ.get("MANIFEST_HISTORY_PER_CANDIDATE", "3"))
     newest_manifests = select_manifest_history(manifests, slug_to_id, max_history)
 
     manifest_ids = [int(item["id"]) for item in newest_manifests]

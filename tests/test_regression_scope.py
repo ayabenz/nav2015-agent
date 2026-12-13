@@ -1,0 +1,37 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "workflows"))
+from regression_scope import classify
+
+
+def test_safe_documentation_and_reviewed_orchestration_skip_full():
+    result = classify(["README.md", "scripts/workflows/knowledge_trigger.py",
+                       "tests/test_knowledge_trigger.py"], event="push")
+    assert result["full_required"] is False
+
+
+def test_unclassified_or_semantic_changes_force_full():
+    for path in ("src/nav_ai/analysis/source_discovery.py",
+                 "scripts/workflows/validate_reusable_manifests.py",
+                 "scripts/workflows/regression_scope.py",
+                 ".github/workflows/datascrip-candidate-inventory-hardened.yml",
+                 "tests/test_candidate_fingerprint_contract.py"):
+        assert classify([path], event="push")["full_required"] is True
+        assert classify(["README.md", path], event="push")["full_required"] is True
+
+
+def test_unknown_or_forced_runs_fail_closed():
+    for event in ("schedule", "workflow_dispatch", "pull_request"):
+        assert classify(["README.md"], event=event)["full_required"] is True
+    assert classify([], event="push")["full_required"] is True
+    assert classify(["README.md"], event="push", force_full=True)["full_required"] is True
+    assert classify(["../README.md"], event="push")["full_required"] is True
+
+
+def test_workflow_has_nightly_full_gate_and_no_nightly_cache_reuse():
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/knowledge-lifecycle-validation.yml").read_text()
+    assert "cron: '17 19 * * *'" in workflow
+    assert "from regression_scope import classify" in workflow
+    assert "os.environ['EVENT'] == 'push' and r.reusable(" in workflow
+    assert "github.event_name == 'push'" in workflow

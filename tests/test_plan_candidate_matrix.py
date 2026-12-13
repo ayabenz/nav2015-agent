@@ -826,7 +826,7 @@ def test_reuse_index_binds_cross_revision_proof_to_artifact_source():
 def test_hardened_parallel_sharding_preserves_exact_candidate_coverage():
     from plan_candidate_matrix import balanced_candidate_groups
     pending = [{"candidate_id": f"Page {i}"} for i in range(240)]
-    groups = balanced_candidate_groups(pending, max_per_shard=25)
+    groups = balanced_candidate_groups(pending, max_per_shard=25, parallel_workers=24)
     assert len(groups) == 24
     assert [candidate for group in groups for candidate in group] == pending
     assert all(1 <= len(group) <= 25 for group in groups)
@@ -836,5 +836,5 @@ def test_hardened_parallel_sharding_preserves_exact_candidate_coverage():
 def test_hardened_parallel_runtime_avoids_recompressing_candidate_zips():
     from pathlib import Path
     workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text()
-    assert "max-parallel: 24" in workflow
     assert "compressionLevel: 0" in workflow
+    assert "max-parallel: 24" in workflow

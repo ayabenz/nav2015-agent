@@ -109,7 +109,7 @@ def test_cross_revision_reuse_proof_is_bound_to_pinned_source():
     digest = hashlib.sha256(json.dumps(snapshot, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
     record = {'dependency_snapshot': snapshot, 'candidate_id':'Codeunit 1', 'result_artifact_id':11,
               'manifest_artifact_id':12, 'zip_sha256':'a'*64,
-              'semantic_fingerprint':'semantic-v1',
+              'semantic_fingerprint':'semantic-v1', 'source_commit_sha':'a'*40,
               'source_compatibility_proof':{
                   'candidate_id':'Codeunit 1',
                   'schema_version':1,
@@ -147,7 +147,7 @@ def test_cross_revision_reuse_rejects_incomplete_dependency_evidence():
              'proof': 'unchanged_candidate_source_dependencies'}
     record = {'dependency_snapshot': snapshot, 'candidate_id': 'Page 1', 'result_artifact_id': 11,
               'manifest_artifact_id': 12, 'zip_sha256': 'd' * 64,
-              'semantic_fingerprint': 'semantic', 'source_compatibility_proof': proof}
+              'semantic_fingerprint': 'semantic', 'source_commit_sha': 'a' * 40, 'source_compatibility_proof': proof}
     validate_reuse_index({'Page 1'}, {'Page 1': record}, 'b' * 40)
     for missing in ('schema_version', 'previous_source_commit_sha',
                     'dependency_snapshot_sha256'):
@@ -167,7 +167,7 @@ def test_cross_revision_reuse_rejects_tampered_dependency_snapshot():
     record = {'candidate_id': 'Page 1', 'result_artifact_id': 11,
               'manifest_artifact_id': 12, 'zip_sha256': 'd' * 64,
               'semantic_fingerprint': 'semantic', 'dependency_snapshot': snapshot,
-              'source_compatibility_proof': {
+              'source_commit_sha': 'a' * 40, 'source_compatibility_proof': {
                   'schema_version': 1, 'candidate_id': 'Page 1',
                   'previous_source_commit_sha': 'a' * 40,
                   'current_source_commit_sha': 'b' * 40,

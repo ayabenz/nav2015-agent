@@ -183,7 +183,9 @@ def main() -> None:
 
     # Try a bounded history per candidate. A corrupt or expired newest manifest
     # must not conceal an older, independently compatible result.
-    max_history = max(1, min(5, int(os.environ.get("MANIFEST_HISTORY_PER_CANDIDATE", "3"))))
+    max_history = int(os.environ.get("MANIFEST_HISTORY_PER_CANDIDATE", "3"))
+    if not 1 <= max_history <= 5:
+        raise SystemExit("MANIFEST_HISTORY_PER_CANDIDATE must be between 1 and 5")
     newest_manifests = select_manifest_history(manifests, slug_to_id, max_history)
 
     manifest_ids = [int(item["id"]) for item in newest_manifests]

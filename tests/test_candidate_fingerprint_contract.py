@@ -256,3 +256,11 @@ def test_discovery_receipt_counts_rejected_newer_and_accepted_older():
     assert receipt['rejected_manifest_count'] == 1
     assert receipt['validated_candidate_count'] == 1
     assert receipt['requested_candidate_count'] == 1
+
+
+def test_reuse_validator_checks_catalog_identity_before_artifact_download():
+    import inspect
+    import validate_reusable_manifests
+    source = inspect.getsource(validate_reusable_manifests.main)
+    assert 'validate_candidate_catalog(candidates)' in source
+    assert source.index('validate_candidate_catalog(candidates)') < source.index('download_artifacts_parallel(')

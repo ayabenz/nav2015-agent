@@ -133,6 +133,11 @@ def select_manifest_history(manifests, slug_to_id, max_history):
     return selected
 
 
+def should_validate_manifest(candidate_id, validated):
+    """A rejected newer artifact never prevents testing an older candidate manifest."""
+    return candidate_id is not None and candidate_id not in validated
+
+
 def main() -> None:
     catalog = json.loads(Path("global-analysis/candidate_catalog.json").read_text())
     candidates = catalog.get("candidates", [])
@@ -210,7 +215,7 @@ def main() -> None:
         name = str(artifact.get("name", ""))
         candidate_slug = name[len("candidate-manifest-") :]
         candidate_id = slug_to_id.get(candidate_slug)
-        if candidate_id in valid:
+        if not should_validate_manifest(candidate_id, valid):
             continue
         seen_candidates.add(candidate_id)
         checked += 1

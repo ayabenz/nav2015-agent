@@ -73,5 +73,7 @@ def test_real_datascrip_generation_authenticated_http_consumes_evidence(tmp_path
         assert invalid.json()['result']['isError'] is True
     verification={'generation':generation,'snapshot':manifest['snapshot'],'status':'passed',
                   'authenticated_mcp':True,'integrity':True,'scope':'local_real_artifact_http'}
-    store.promote(generation,expected_state=store.state(),verification=verification)
-    assert store.pin()[0]==folder
+    with pytest.raises(ValueError, match='verification'):
+        store.promote(generation,expected_state=store.state(),verification=verification)
+    assert store.state()['active'] is None
+    assert store.validate(generation)[0] == folder

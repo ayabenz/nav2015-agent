@@ -230,8 +230,10 @@ def main() -> None:
             validated.get("checkpoint_schema_version") == 1
             and validated.get("checkpoint_file") == f"checkpoints/{candidate_key}.json"
             and validated.get("semantic_fingerprint") == semantic_fingerprint
-            and isinstance(validated.get("completed_depth"), int)
-            and isinstance(validated.get("visited_node_count"), int)
+            and type(validated.get("completed_depth")) is int
+            and validated["completed_depth"] >= -1
+            and type(validated.get("visited_node_count")) is int
+            and validated["visited_node_count"] >= 0
         )
         needs_depth_extension = (
             candidate_id in validated_artifact_ids

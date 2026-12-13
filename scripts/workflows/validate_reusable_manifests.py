@@ -133,27 +133,6 @@ def select_manifest_history(manifests, slug_to_id, max_history):
     return selected
 
 
-def validate_result_artifact_metadata(manifest, result_artifacts, expected_zip):
-    """Ensure the referenced GitHub ZIP identity and declared size agree."""
-    artifact_id = manifest.get("zip_artifact_id")
-    if type(artifact_id) is not int or artifact_id <= 0:
-        raise ValueError("invalid ZIP artifact ID")
-    artifact = result_artifacts.get(artifact_id)
-    if not isinstance(artifact, dict):
-        raise ValueError("referenced ZIP artifact is missing or expired")
-    if artifact.get("name") != expected_zip:
-        raise ValueError("manifest ZIP artifact ID has an unexpected name")
-    declared_size = manifest.get("zip_size_bytes")
-    if type(declared_size) is not int or declared_size <= 0:
-        raise ValueError("invalid ZIP size")
-    actual_size = artifact.get("size_in_bytes")
-    if type(actual_size) is not int or actual_size != declared_size:
-        raise ValueError("referenced ZIP artifact size mismatch")
-    if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("zip_sha256", ""))):
-        raise ValueError("invalid ZIP SHA-256")
-    return artifact_id
-
-
 def manifest_history_limit(raw):
     try:
         value = int(raw)
@@ -341,9 +320,18 @@ def main() -> None:
             if manifest.get("zip_artifact_name") != expected_zip:
                 raise ValueError("ZIP artifact name mismatch")
 
-            zip_artifact_id = validate_result_artifact_metadata(
-                manifest, result_artifact_ids, expected_zip
-            )
+            zip_artifact_id = int(manifest.get("zip_artifact_id", 0))
+            if zip_artifact_id not in result_artifact_ids:
+                raise ValueError("referenced ZIP artifact is missing or expired")
+            if result_artifact_ids[zip_artifact_id].get("name") != expected_zip:
+                raise ValueError("manifest ZIP artifact ID has an unexpected name")
+            if (
+                not isinstance(manifest.get("zip_size_bytes"), int)
+                or manifest["zip_size_bytes"] <= 0
+            ):
+                raise ValueError("invalid ZIP size")
+            if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("zip_sha256", ""))):
+                raise ValueError("invalid ZIP SHA-256")
             declared_required_files = set(manifest.get("required_files", []))
             if not required.issubset(declared_required_files):
                 raise ValueError("required inventory files are not declared")

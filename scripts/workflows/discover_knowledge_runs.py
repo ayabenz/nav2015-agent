@@ -5,6 +5,8 @@ import json
 import os
 import re
 import urllib.request
+import urllib.error
+import urllib.parse
 import zipfile
 from pathlib import Path
 from knowledge_generation import atomic_json
@@ -22,8 +24,8 @@ def discover(get, repository, workflow, snapshot):
             for artifact in artifacts:
                 if artifact["expired"] or artifact["name"] != f"knowledge-lifecycle-validation-{run['id']}":
                     continue
-                raw = get(f"{base}/artifacts/{artifact['id']}/zip", binary=True)
                 try:
+                    raw = get(f"{base}/artifacts/{artifact['id']}/zip", binary=True)
                     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
                         receipt = json.loads(archive.read("orchestration-receipt.json"))
                     if (receipt["schema_version"] == 1
@@ -33,11 +35,23 @@ def discover(get, repository, workflow, snapshot):
                         matches.append({"run_id": run["id"], "artifact_id": artifact["id"],
                             "snapshot": snapshot, "status": "completed", "conclusion": "success",
                             "scope": "validation_only_not_production"})
+                except urllib.error.HTTPError as error:
+                    if error.code not in (404, 410):
+                        raise
+                    continue
                 except (KeyError, ValueError, TypeError, zipfile.BadZipFile):
                     continue
         if len(runs) < 100:
             break
     return matches
+
+class ArtifactRedirect(urllib.request.HTTPRedirectHandler):
+    """Do not forward GitHub credentials to signed storage URLs."""
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected and urllib.parse.urlsplit(newurl).netloc != urllib.parse.urlsplit(req.full_url).netloc:
+            redirected.remove_header("Authorization")
+        return redirected
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -48,10 +62,11 @@ def main():
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", args.repository):
         parser.error("invalid repository")
     token = os.environ["GH_TOKEN"]
+    opener = urllib.request.build_opener(ArtifactRedirect())
     def get(path, binary=False):
         request = urllib.request.Request("https://api.github.com" + path,
             headers={"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json"})
-        with urllib.request.urlopen(request, timeout=60) as response:
+        with opener.open(request, timeout=60) as response:
             data = response.read()
         return data if binary else json.loads(data)
     plan = json.loads(args.plan.read_text())

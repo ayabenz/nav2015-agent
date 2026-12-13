@@ -19,6 +19,7 @@ on:
       - 'scripts/workflows/plan_candidate_matrix.py'
       - 'scripts/workflows/validate_reusable_manifests.py'
       - 'tests/test_candidate_fingerprint_contract.py'
+      - 'tests/test_plan_candidate_matrix.py'
       - 'tests/test_knowledge_*.py'
       - 'tests/test_inventory_fingerprint_contract.py'
       - '.github/workflows/datascrip-candidate-inventory-hardened.yml'

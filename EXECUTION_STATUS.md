@@ -159,3 +159,8 @@ Consolidated graph fixture CI 49026732099 and pinned orchestration no-op CI 4902
 ## Stage 15.5 candidate reuse contract CI — 2026-12-13
 
 Knowledge Lifecycle Validation run 49104692766 SUCCESS at commit 7a9a41a: 1139 full tests passed, 1 skipped, 6931 subtests; historical 785-candidate audit passed, isolated checkpoint recovery and local staging checks passed. Candidate reuse index now checks identity, GitHub artifact IDs, ZIP checksum, cross-revision source/semantic proof, and exact agreement between verified ID list and index (through 8be7759). Planner and checkpoint fixture regressions corrected (122a0af, b4be640); CI triggers and focused coverage expanded (318ab17, c9c96e6, a2d6b50, 7a9a41a). These are isolated validation results, NOT a real Hardened selective/full rebuild equivalence or cross-run resume acceptance. Stage 15.5 remains OPEN; no automatic production dispatch, deployment or promotion.
+
+
+## Stage 15.5 dependency proof binding — 2026-12-13
+
+Knowledge Lifecycle Validation #49105435540 SUCCESS: 175 focused, 1141 full tests passed, 1 skipped, 6931 subtests; historical 785-candidate audit passed. Cross-revision candidate reuse now rejects incomplete versioned provenance and verifies the claimed dependency snapshot SHA-256 against canonical serialized validated snapshot (17d5a16, 4f746d4, 0837604, 88d8dfc). This is an isolated lifecycle CI contract proof, not an actual Hardened selective/full comparison or cross-run checkpoint recovery. Stage 15.5 remains OPEN; production dispatch and promotion remain disabled.

@@ -94,7 +94,7 @@ def test_candidate_planner_rejects_unbacked_reuse_ids():
                     {**verified, 'source_compatibility_proof':{'candidate_id':'Codeunit 1'}}):
         with pytest.raises(ValueError):
             validate_reuse_index({'Codeunit 1'}, {'Codeunit 1':changed})
-    with pytest.raises(ValueError, match='missing verified index'):
+    with pytest.raises(ValueError, match='index and verified IDs disagree'):
         validate_reuse_index({'Codeunit 1'}, {})
     with pytest.raises(ValueError, match='Invalid reusable'):
         validate_reuse_index({'Codeunit 1'}, [])
@@ -115,3 +115,10 @@ def test_cross_revision_reuse_proof_is_bound_to_pinned_source():
     validate_reuse_index({'Codeunit 1'}, {'Codeunit 1':record}, 'b'*40)
     with pytest.raises(ValueError, match='cross-revision'):
         validate_reuse_index({'Codeunit 1'}, {'Codeunit 1':record}, 'c'*40)
+
+
+def test_candidate_reuse_rejects_unlisted_index_records():
+    import pytest
+    from plan_candidate_matrix import validate_reuse_index
+    with pytest.raises(ValueError, match='index and verified IDs disagree'):
+        validate_reuse_index(set(), {'Page 1': {'candidate_id': 'Page 1'}})

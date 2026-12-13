@@ -20,6 +20,8 @@ def balanced_candidate_groups(pending, max_per_shard, parallel_workers=6):
     if not count:
         return []
     shard_count = max(min(count, parallel_workers), (count + max_per_shard - 1) // max_per_shard)
+    if shard_count > 256:
+        raise ValueError("Candidate rebuild requires more than 256 GitHub Actions matrix shards")
     base, extra = divmod(count, shard_count)
     groups = []
     start = 0

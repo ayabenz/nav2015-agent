@@ -197,6 +197,34 @@ jobs:
           PY
       - name: Build and consume a real-source staged generation
         run: python scripts/workflows/build_knowledge_generation.py --reconcile --store /tmp/knowledge-generations --receipt generation-receipt.json
+      - name: Verify observed identities and reject unproved active generation
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json, subprocess, sys
+          from pathlib import Path
+          from knowledge_generation import GenerationStore
+          receipt = json.loads(Path('generation-receipt.json').read_text())
+          plan = json.loads(Path('orchestration-receipt.json').read_text())
+          store = GenerationStore('/tmp/knowledge-generations')
+          _, manifest = store.validate(receipt['generation'])
+          snapshot = manifest['snapshot']
+          assert snapshot['observed_build_identities'] == plan['current_identities']
+          assert snapshot['lifecycle_compatibility'] == 'unproved'
+          assert 'current_identities' not in snapshot
+          # Local isolated pointer only; never deploy or modify the production store.
+          store.promote(receipt['generation'], expected_state=store.state(), verification=receipt)
+          result = subprocess.run([sys.executable, 'scripts/workflows/plan_knowledge_run.py',
+              '--baseline', 'reports/datascrip/runtime_validation/stage15/baseline.json',
+              '--policy', 'ci/knowledge-lifecycle-policy.json',
+              '--generation-store', '/tmp/knowledge-generations',
+              '--output', '/tmp/unproved-active-plan.json'], capture_output=True, text=True)
+          assert result.returncode != 0
+          assert 'active generation lacks verified lifecycle identities' in result.stderr
+          assert not Path('/tmp/unproved-active-plan.json').exists()
+          Path('generation-identity-receipt.json').write_text(json.dumps({
+              'status': 'passed', 'generation': receipt['generation'],
+              'scope': 'local_isolated_unproved_generation_rejection'}))
+          PY
       - name: Verify checkpoint recovery against actual staged receipts
         run: |
           PYTHONPATH=scripts/workflows python - <<'PY'
@@ -260,3 +288,4 @@ jobs:
             orchestration-receipt.json
             active-snapshot-receipt.json
             checkpoint-recovery-receipt.json
+            generation-identity-receipt.json

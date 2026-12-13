@@ -181,11 +181,17 @@ jobs:
               runs.write_text(json.dumps([{'snapshot': identity(current), 'status': 'in_progress',
                                            'scope': 'production_generation'}]))
               plan('blocked')
+              # Read-only discovery evidence can be consumed without production dedup.
+              subprocess.run([sys.executable, 'scripts/workflows/plan_knowledge_run.py',
+                  '--baseline', str(baseline), '--policy', str(policy),
+                  '--active-snapshot', str(active), '--discovery', 'workflow-discovery.json',
+                  '--output', str(output)], check=True)
+              assert json.loads(output.read_text())['decision']['action'] == 'blocked'
               runs.write_text(json.dumps([{'snapshot': identity(current), 'status': 'completed', 'conclusion': 'failure'}]))
               plan('blocked')
           Path('active-snapshot-receipt.json').write_text(json.dumps({
               'status': 'passed', 'scope': 'isolated_cli_decisions',
-              'cases': ['noop', 'blocked', 'unaccepted_run_blocked', 'failed_run_not_reused']}))
+              'cases': ['noop', 'blocked', 'unaccepted_run_blocked', 'discovery_consumed_blocked', 'failed_run_not_reused']}))
           PY
       - name: Exercise real-source graph bundle restoration
         run: |

@@ -15,6 +15,7 @@ from knowledge_lifecycle import identity
 def discover(get, repository, workflow, snapshot):
     base = f"/repos/{repository}/actions"
     matches = []
+    # Bound historical discovery; absence of a match is not proof of no active build.
     for page in range(1, 11):
         runs = get(f"{base}/workflows/{workflow}/runs?branch=datascrip&status=completed&per_page=100&page={page}")["workflow_runs"]
         for run in runs:
@@ -31,7 +32,8 @@ def discover(get, repository, workflow, snapshot):
                     if (receipt["schema_version"] == 1
                         and receipt["commit_sha"] == run["head_sha"]
                         and identity(receipt["current_identities"]) == snapshot
-                        and receipt["decision"]["snapshot"] == snapshot):
+                        and receipt["decision"]["snapshot"] == snapshot
+                        and receipt.get("production_dispatched") is False):
                         matches.append({"run_id": run["id"], "artifact_id": artifact["id"],
                             "snapshot": snapshot, "status": "completed", "conclusion": "success",
                             "scope": "validation_only_not_production"})

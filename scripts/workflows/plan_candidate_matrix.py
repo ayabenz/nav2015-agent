@@ -30,6 +30,13 @@ def balanced_candidate_groups(pending, max_per_shard, parallel_workers=6):
     return groups
 
 
+def validate_reuse_index(artifact_ids, index):
+    if not isinstance(artifact_ids, set) or not isinstance(index, dict):
+        raise ValueError('Invalid reusable artifact index')
+    if not artifact_ids.issubset(index):
+        raise ValueError('Reusable artifact IDs missing verified index entries')
+
+
 def main() -> None:
     root = Path("global-analysis")
     manifest = json.loads((root / "manifest.json").read_text())
@@ -114,10 +121,7 @@ def main() -> None:
         json.loads(validated_index_path.read_text())
         if validated_index_path.exists() else {}
     )
-    if not isinstance(validated_index, dict) or not isinstance(validated_artifact_ids, set):
-        raise SystemExit("Invalid reusable artifact index")
-    if not validated_artifact_ids.issubset(validated_index):
-        raise SystemExit("Reusable artifact IDs missing verified index entries")
+    validate_reuse_index(validated_artifact_ids, validated_index)
     requested_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))
     if requested_depth < 0:
         raise SystemExit("CANDIDATE_MAX_DEPTH must be non-negative")

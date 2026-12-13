@@ -5,14 +5,16 @@ import subprocess
 from pathlib import Path
 from knowledge_lifecycle import current_identities
 from knowledge_trigger import decide_trigger
-from knowledge_generation import atomic_json
+from knowledge_generation import atomic_json, GenerationStore
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--policy", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--active-snapshot", type=Path)
+    active = parser.add_mutually_exclusive_group()
+    active.add_argument("--active-snapshot", type=Path)
+    active.add_argument("--generation-store", type=Path)
     parser.add_argument("--active-runs", type=Path)
     parser.add_argument("--acceptance", type=Path)
     args = parser.parse_args()
@@ -23,6 +25,16 @@ def main():
         'commit_sha': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
     }
     previous = json.loads(args.active_snapshot.read_text()) if args.active_snapshot else baseline
+    if args.generation_store:
+        store = GenerationStore(args.generation_store)
+        _, manifest = store.pin()
+        snapshot = manifest["snapshot"]
+        # Historical migration snapshots do not attest current analyzer compatibility.
+        if not isinstance(snapshot.get("current_identities"), dict):
+            raise ValueError("active generation lacks verified lifecycle identities")
+        if set(snapshot["current_identities"]) != set(current["current_identities"]):
+            raise ValueError("active generation lifecycle identities incomplete")
+        previous = snapshot
     active_runs = json.loads(args.active_runs.read_text()) if args.active_runs else []
     acceptance = json.loads(args.acceptance.read_text()) if args.acceptance else None
     decision = decide_trigger(previous["current_identities"], current["current_identities"],

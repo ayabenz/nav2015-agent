@@ -164,3 +164,16 @@ def test_lifecycle_plan_reconciliation_rejects_missing_duplicate_or_wrong_counts
     for decisions, selected, retired, reuse, rebuild in cases:
         with pytest.raises(ValueError, match='lifecycle plan'):
             validate_lifecycle_decisions(decisions, selected, retired, reuse, rebuild)
+
+
+def test_lifecycle_plan_reconciliation_rejects_overlapping_or_malformed_selection():
+    import pytest
+    from plan_candidate_matrix import validate_lifecycle_decisions
+    for decisions, selected, retired in [
+        ([None], ['Page 1'], []),
+        ([{'candidate_id': 'Page 1', 'action': 'reuse'}], ['Page 1', 'Page 1'], []),
+        ([{'candidate_id': 'Page 1', 'action': 'reuse'},
+          {'candidate_id': 'Page 2', 'action': 'retire'}], ['Page 1', 'Page 2'], ['Page 2']),
+    ]:
+        with pytest.raises(ValueError, match='Candidate lifecycle plan'):
+            validate_lifecycle_decisions(decisions, selected, retired, 1, 0)

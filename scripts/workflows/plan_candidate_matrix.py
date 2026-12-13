@@ -53,7 +53,6 @@ def validate_reuse_index(artifact_ids, index):
             if (not isinstance(proof, dict) or proof.get('candidate_id') != candidate_id
                     or proof.get('proof') != 'unchanged_candidate_source_dependencies'
                     or proof.get('semantic_fingerprint') != record.get('semantic_fingerprint')
-                    or proof.get('current_source_commit_sha') != record.get('validated_source_commit_sha', proof.get('current_source_commit_sha'))
                     or not isinstance(proof.get('changed_source_labels'), list)):
                 raise ValueError('Reusable artifact has invalid cross-revision proof')
 

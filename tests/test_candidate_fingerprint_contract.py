@@ -212,3 +212,16 @@ def test_manifest_history_limit_rejects_invalid_configuration():
     for invalid in ('0', '6', '-1', 'abc', '', None):
         with pytest.raises(ValueError, match='MANIFEST_HISTORY_PER_CANDIDATE'):
             manifest_history_limit(invalid)
+
+
+def test_discovery_receipt_contract_is_emitted_and_uploaded():
+    validator = (ROOT / 'scripts/workflows/validate_reusable_manifests.py').read_text()
+    workflow = (ROOT / '.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text()
+    for field in ('selected_manifest_count', 'checked_manifest_count',
+                  'rejected_manifest_count', 'validated_candidate_count',
+                  'manifest_history_per_candidate', 'rejections'):
+        assert f'"{field}"' in validator
+    assert 'Path("candidate-discovery-receipt.json").write_text(' in validator
+    assert 'name: candidate-discovery-receipt-${{ github.run_id }}' in workflow
+    assert 'path: candidate-discovery-receipt.json' in workflow
+    assert 'retention-days: 30' in workflow

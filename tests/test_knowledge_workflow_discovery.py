@@ -39,6 +39,7 @@ def test_discovery_requires_exact_snapshot_and_success():
         return {"artifacts": [{"id": run, "expired": False,
             "name": f"knowledge-lifecycle-validation-{run}"}]}
     matches = discover(get, "owner/repo", "validation.yml", snapshot)
-    assert [match["run_id"] for match in matches] == [1]
-    assert matches[0]["scope"] == "validation_only_not_production"
-    assert discover(get, "owner/repo", "validation.yml", "different") == []
+    assert matches["history_complete"] is True
+    assert [match["run_id"] for match in matches["matches"]] == [1]
+    assert matches["matches"][0]["scope"] == "validation_only_not_production"
+    assert discover(get, "owner/repo", "validation.yml", "different")["matches"] == []

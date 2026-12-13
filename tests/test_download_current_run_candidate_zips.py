@@ -124,3 +124,19 @@ def test_fetch_artifact_page_retries_transient_http_error(monkeypatch):
     payload = _fetch_artifact_page(1, opener=opener, sleep=lambda _: None)
     assert payload == {"artifacts": []}
     assert calls == 2
+
+
+def test_aggregate_download_worker_setting_is_bounded():
+    from scripts.workflows.download_current_run_candidate_zips import configured_download_workers
+    assert configured_download_workers("24") == 24
+    assert configured_download_workers("1") == 1
+    assert configured_download_workers("32") == 32
+    for invalid in ("0", "33", "-1", "NaN", "", None):
+        with pytest.raises(ValueError, match="CURRENT_RUN_DOWNLOAD_WORKERS"):
+            configured_download_workers(invalid)
+
+
+def test_aggregate_download_defaults_to_24_verified_workers():
+    script = (Path(__file__).resolve().parents[1] / "scripts/workflows/download_current_run_candidate_zips.py").read_text()
+    assert 'os.environ.get("CURRENT_RUN_DOWNLOAD_WORKERS", "24")' in script
+    assert "max_workers=configured_download_workers(" in script

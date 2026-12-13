@@ -102,15 +102,19 @@ def test_candidate_planner_rejects_unbacked_reuse_ids():
 
 def test_cross_revision_reuse_proof_is_bound_to_pinned_source():
     import pytest
+    import hashlib
+    import json
     from plan_candidate_matrix import validate_reuse_index
-    record = {'candidate_id':'Codeunit 1', 'result_artifact_id':11,
+    snapshot = {'candidate_id': 'Codeunit 1'}
+    digest = hashlib.sha256(json.dumps(snapshot, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    record = {'dependency_snapshot': snapshot, 'candidate_id':'Codeunit 1', 'result_artifact_id':11,
               'manifest_artifact_id':12, 'zip_sha256':'a'*64,
               'semantic_fingerprint':'semantic-v1',
               'source_compatibility_proof':{
                   'candidate_id':'Codeunit 1',
                   'schema_version':1,
                   'previous_source_commit_sha':'a'*40,
-                  'dependency_snapshot_sha256':'d'*64,
+                  'dependency_snapshot_sha256':digest,
                   'proof':'unchanged_candidate_source_dependencies',
                   'semantic_fingerprint':'semantic-v1',
                   'current_source_commit_sha':'b'*40,
@@ -129,15 +133,19 @@ def test_candidate_reuse_rejects_unlisted_index_records():
 
 def test_cross_revision_reuse_rejects_incomplete_dependency_evidence():
     import pytest
+    import hashlib
+    import json
+    snapshot = {'candidate_id': 'Page 1'}
+    digest = hashlib.sha256(json.dumps(snapshot, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
     from plan_candidate_matrix import validate_reuse_index
     proof = {'schema_version': 1, 'candidate_id': 'Page 1',
              'previous_source_commit_sha': 'a' * 40,
              'current_source_commit_sha': 'b' * 40,
-             'dependency_snapshot_sha256': 'c' * 64,
+             'dependency_snapshot_sha256': digest,
              'semantic_fingerprint': 'semantic',
              'changed_source_labels': [],
              'proof': 'unchanged_candidate_source_dependencies'}
-    record = {'candidate_id': 'Page 1', 'result_artifact_id': 11,
+    record = {'dependency_snapshot': snapshot, 'candidate_id': 'Page 1', 'result_artifact_id': 11,
               'manifest_artifact_id': 12, 'zip_sha256': 'd' * 64,
               'semantic_fingerprint': 'semantic', 'source_compatibility_proof': proof}
     validate_reuse_index({'Page 1'}, {'Page 1': record}, 'b' * 40)
@@ -147,3 +155,26 @@ def test_cross_revision_reuse_rejects_incomplete_dependency_evidence():
             k: v for k, v in proof.items() if k != missing}}
         with pytest.raises(ValueError, match='cross-revision'):
             validate_reuse_index({'Page 1'}, {'Page 1': broken}, 'b' * 40)
+
+
+def test_cross_revision_reuse_rejects_tampered_dependency_snapshot():
+    import hashlib
+    import json
+    import pytest
+    from plan_candidate_matrix import validate_reuse_index
+    snapshot = {'candidate_id': 'Page 1', 'objects': ['Page 1']}
+    digest = hashlib.sha256(json.dumps(snapshot, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+    record = {'candidate_id': 'Page 1', 'result_artifact_id': 11,
+              'manifest_artifact_id': 12, 'zip_sha256': 'd' * 64,
+              'semantic_fingerprint': 'semantic', 'dependency_snapshot': snapshot,
+              'source_compatibility_proof': {
+                  'schema_version': 1, 'candidate_id': 'Page 1',
+                  'previous_source_commit_sha': 'a' * 40,
+                  'current_source_commit_sha': 'b' * 40,
+                  'dependency_snapshot_sha256': digest,
+                  'semantic_fingerprint': 'semantic', 'changed_source_labels': [],
+                  'proof': 'unchanged_candidate_source_dependencies'}}
+    validate_reuse_index({'Page 1'}, {'Page 1': record}, 'b' * 40)
+    tampered = {**record, 'dependency_snapshot': {'candidate_id': 'Page 1', 'objects': ['Page 2']}}
+    with pytest.raises(ValueError, match='cross-revision'):
+        validate_reuse_index({'Page 1'}, {'Page 1': tampered}, 'b' * 40)

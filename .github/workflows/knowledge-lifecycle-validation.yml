@@ -66,12 +66,12 @@ jobs:
           changed = []
           if event == 'push' and before and set(before) != {'0'}:
               try:
-                  changed = subprocess.check_output(['git', 'diff', '--name-only', '-z', before, 'HEAD']).decode().strip('\\x00').split('\\x00')
+                  changed = subprocess.check_output(['git', 'diff', '--name-only', '-z', before, 'HEAD']).decode().strip('\x00').split('\x00')
               except subprocess.CalledProcessError:
                   pass
           result = classify(changed, event=event)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
-              out.write('full=' + str(result['full_required']).lower() + '\\n')
+              out.write('full=' + str(result['full_required']).lower() + '\n')
           result['changed_files'] = changed
           Path('regression-scope.json').write_text(json.dumps(result, sort_keys=True))
           PY

@@ -193,3 +193,11 @@ def test_manifest_history_selection_preserves_older_fallback_and_bounds():
     import pytest
     with pytest.raises(ValueError, match='positive'):
         select_manifest_history(artifacts, {'Page_1': 'Page 1'}, 0)
+
+
+def test_manifest_history_retries_rejected_newer_until_verified():
+    from validate_reusable_manifests import should_validate_manifest
+    assert should_validate_manifest('Page 1', {})
+    assert should_validate_manifest('Page 1', {'Page 2': {'candidate_id': 'Page 2'}})
+    assert not should_validate_manifest('Page 1', {'Page 1': {'candidate_id': 'Page 1'}})
+    assert not should_validate_manifest(None, {})

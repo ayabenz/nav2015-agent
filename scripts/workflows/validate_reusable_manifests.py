@@ -159,20 +159,23 @@ def main() -> None:
     if not re.fullmatch(r"[0-9a-f]{40}", current_source_sha):
         raise SystemExit("Global Analysis manifest has no valid source_commit_sha")
 
+    # Try a bounded history per candidate. A corrupt or expired newest manifest
+    # must not conceal an older, independently compatible result.
     newest_manifests = []
-    newest_candidate_ids = set()
+    per_candidate_count = {}
+    max_history = max(1, min(5, int(os.environ.get("MANIFEST_HISTORY_PER_CANDIDATE", "3"))))
     for item in manifests:
         name = str(item.get("name", ""))
         candidate_id = slug_to_id.get(name[len("candidate-manifest-"):])
-        if candidate_id and candidate_id not in newest_candidate_ids:
-            newest_candidate_ids.add(candidate_id)
+        if candidate_id and per_candidate_count.get(candidate_id, 0) < max_history:
+            per_candidate_count[candidate_id] = per_candidate_count.get(candidate_id, 0) + 1
             newest_manifests.append(item)
 
     manifest_ids = [int(item["id"]) for item in newest_manifests]
     manifest_sizes = {int(item["id"]): int(item["size_in_bytes"]) for item in newest_manifests if item.get("size_in_bytes") is not None}
     max_workers = max(1, min(10, int(os.environ.get("MANIFEST_DOWNLOAD_WORKERS", "10"))))
     print(
-        f"[manifest-only] Downloading {len(manifest_ids)} newest candidate manifests "
+        f"[manifest-only] Downloading {len(manifest_ids)} bounded historical candidate manifests "
         f"concurrently; max_workers={max_workers}",
         flush=True,
     )
@@ -197,6 +200,8 @@ def main() -> None:
         name = str(artifact.get("name", ""))
         candidate_slug = name[len("candidate-manifest-") :]
         candidate_id = slug_to_id.get(candidate_slug)
+        if candidate_id in valid:
+            continue
         seen_candidates.add(candidate_id)
         checked += 1
         print(

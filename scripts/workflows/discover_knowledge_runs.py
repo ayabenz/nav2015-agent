@@ -16,13 +16,18 @@ def discover(get, repository, workflow, snapshot):
     base = f"/repos/{repository}/actions"
     matches = []
     incomplete = False
+    scanned = 0
     # Bound historical discovery; absence of a match is not proof of no active build.
     for page in range(1, 11):
         runs = get(f"{base}/workflows/{workflow}/runs?branch=datascrip&status=completed&per_page=100&page={page}")["workflow_runs"]
         for run in runs:
+            scanned += 1
             if run["conclusion"] != "success":
                 continue
-            artifacts = get(f"{base}/runs/{run['id']}/artifacts?per_page=100")["artifacts"]
+            artifacts_response = get(f"{base}/runs/{run['id']}/artifacts?per_page=100")
+            artifacts = artifacts_response["artifacts"]
+            if artifacts_response.get("total_count", len(artifacts)) > len(artifacts):
+                incomplete = True
             for artifact in artifacts:
                 if artifact["expired"] or artifact["name"] != f"knowledge-lifecycle-validation-{run['id']}":
                     continue
@@ -52,7 +57,7 @@ def discover(get, repository, workflow, snapshot):
             break
     else:
         incomplete = True
-    return {"matches": matches, "history_complete": not incomplete}
+    return {"matches": matches, "history_complete": not incomplete, "scanned_runs": scanned}
 
 class ArtifactRedirect(urllib.request.HTTPRedirectHandler):
     """Do not forward GitHub credentials to signed storage URLs."""
@@ -82,7 +87,7 @@ def main():
     result = discover(get, args.repository, "knowledge-lifecycle-validation.yml", plan["decision"]["snapshot"])
     # Validation receipts are never equivalent to production build receipts.
     atomic_json(args.output, {"schema_version": 2, "validation_matches": result["matches"],
-        "history_complete": result["history_complete"],
+        "history_complete": result["history_complete"], "scanned_runs": result["scanned_runs"],
         "active_runs": [], "production_dispatched": False})
 
 if __name__ == "__main__":

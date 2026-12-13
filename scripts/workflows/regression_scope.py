@@ -18,6 +18,8 @@ SAFE_FILES = frozenset({
     # tests always run; fresh full regression remains mandatory for acceptance.
     "scripts/workflows/validate_reusable_manifests.py",
     "tests/test_candidate_fingerprint_contract.py",
+    "scripts/workflows/download_current_run_candidate_zips.py",
+    "tests/test_download_current_run_candidate_zips.py",
 })
 SAFE_TEST_PREFIXES = (
     "tests/test_knowledge_",

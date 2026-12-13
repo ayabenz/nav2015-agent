@@ -134,3 +134,33 @@ def test_plan_candidate_matrix_accepts_zero_pending_candidates(tmp_path: Path):
     assert receipt["catalog_sha256"] == file_hashes["candidate_catalog.json"]
     assert receipt["decisions"][0]["candidate_id"] == "Page 1"
     assert receipt["payload_verification"] == "required_before_aggregation"
+
+
+def test_lifecycle_plan_reconciliation_accepts_selective_and_zero_work():
+    from plan_candidate_matrix import validate_lifecycle_decisions
+    decisions = [
+        {'candidate_id': 'Page 1', 'action': 'reuse'},
+        {'candidate_id': 'Page 2', 'action': 'rebuild'},
+        {'candidate_id': 'Page 3', 'action': 'retire'},
+    ]
+    validate_lifecycle_decisions(decisions, ['Page 1', 'Page 2'], ['Page 3'], 1, 1)
+    validate_lifecycle_decisions([{'candidate_id': 'Page 1', 'action': 'reuse'}],
+                                 ['Page 1'], [], 1, 0)
+    validate_lifecycle_decisions([{'candidate_id': 'Page 1', 'action': 'rebuild'}],
+                                 ['Page 1'], [], 0, 1)
+
+
+def test_lifecycle_plan_reconciliation_rejects_missing_duplicate_or_wrong_counts():
+    import pytest
+    from plan_candidate_matrix import validate_lifecycle_decisions
+    cases = [
+        ([{'candidate_id': 'Page 1', 'action': 'reuse'}], ['Page 1', 'Page 2'], [], 1, 0),
+        ([{'candidate_id': 'Page 1', 'action': 'reuse'}], ['Page 1'], [], 0, 1),
+        ([{'candidate_id': 'Page 1', 'action': 'reuse'},
+          {'candidate_id': 'Page 1', 'action': 'rebuild'}], ['Page 1'], [], 1, 1),
+        ([{'candidate_id': 'Page 1', 'action': 'unknown'}], ['Page 1'], [], 0, 1),
+        ([{'candidate_id': 'Page 1', 'action': 'retire'}], ['Page 1'], [], 0, 0),
+    ]
+    for decisions, selected, retired, reuse, rebuild in cases:
+        with pytest.raises(ValueError, match='lifecycle plan'):
+            validate_lifecycle_decisions(decisions, selected, retired, reuse, rebuild)

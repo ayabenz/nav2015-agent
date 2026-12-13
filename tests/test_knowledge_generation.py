@@ -14,7 +14,8 @@ def stage(tmp_path, store, content='one'):
     files={p.name:digest(p.read_bytes()) for p in source.iterdir()}
     dependencies={'report.md':{'source.txt':files['source.txt']},'source.txt':{}}
     generation=store.stage(source,snapshot=content,files=files,dependencies=dependencies)
-    return generation,dict(generation=generation,snapshot=content,status='passed',authenticated_mcp=True,integrity=True)
+    return generation,dict(generation=generation,snapshot=content,status='passed',authenticated_mcp=True,integrity=True,
+                           scope='authenticated_remote_deployment')
 
 
 def test_atomic_promotion_pin_rollback_and_stale_writer(tmp_path):
@@ -66,3 +67,11 @@ def test_checkpoint_resume_integrity_and_retry_bounds(tmp_path):
     assert cp.failure('global','network',transient=True)
     assert not cp.failure('global','network',transient=True)
     assert not cp.failure('global','semantic')
+
+def test_local_authenticated_mcp_evidence_cannot_promote(tmp_path):
+    store = GenerationStore(tmp_path/'store')
+    generation, receipt = stage(tmp_path, store)
+    receipt['scope'] = 'local_authenticated_http_not_remote_deployment'
+    with pytest.raises(ValueError, match='verification'):
+        store.promote(generation, expected_state=store.state(), verification=receipt)
+    assert store.state()['active'] is None

@@ -220,6 +220,7 @@ def main() -> None:
     valid = {}
     seen_candidates = set()
     checked = rejected = 0
+    rejection_reasons = []
 
     for artifact in newest_manifests:
         name = str(artifact.get("name", ""))
@@ -354,11 +355,26 @@ def main() -> None:
             )
         except Exception as exc:
             rejected += 1
+            rejection_reasons.append({"candidate_id": candidate_id, "manifest_artifact_id": artifact.get("id"), "reason_type": type(exc).__name__, "reason": str(exc)[:500]})
             print(
                 f"[manifest-only] REJECT name={name} candidate={candidate_id}: {type(exc).__name__}: {exc}",
                 flush=True,
             )
 
+    receipt = {
+        "schema_version": 1,
+        "selected_manifest_count": len(newest_manifests),
+        "checked_manifest_count": checked,
+        "rejected_manifest_count": rejected,
+        "validated_candidate_count": len(valid),
+        "requested_candidate_count": len(wanted),
+        "manifest_history_per_candidate": max_history,
+        "validated_candidates": sorted(valid),
+        "rejections": rejection_reasons,
+    }
+    Path("candidate-discovery-receipt.json").write_text(
+        json.dumps(receipt, ensure_ascii=False, indent=2) + "\\n"
+    )
     Path("validated_candidate_artifacts.json").write_text(
         json.dumps(valid, ensure_ascii=False, indent=2) + "\n"
     )

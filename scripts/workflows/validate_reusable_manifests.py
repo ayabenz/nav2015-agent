@@ -143,6 +143,14 @@ def manifest_history_limit(raw):
     return value
 
 
+def manifest_history_batch(history_by_candidate: dict, validated: dict, depth: int) -> list[dict]:
+    """Return only unresolved candidates at this history depth, in stable order."""
+    if depth < 0:
+        raise ValueError("manifest history depth must be non-negative")
+    return [versions[depth] for candidate_id, versions in history_by_candidate.items()
+            if candidate_id not in validated and depth < len(versions)]
+
+
 def should_validate_manifest(candidate_id, validated):
     """A rejected newer artifact never prevents testing an older candidate manifest."""
     return candidate_id is not None and candidate_id not in validated
@@ -237,11 +245,12 @@ def main() -> None:
     checked = rejected = 0
     rejection_reasons = []
 
+    downloaded_manifest_count = 0
     for history_depth in range(max_history):
-        batch = [versions[history_depth] for candidate_id, versions in history_by_candidate.items()
-                 if candidate_id not in valid and history_depth < len(versions)]
+        batch = manifest_history_batch(history_by_candidate, valid, history_depth)
         if not batch:
             break
+        downloaded_manifest_count += len(batch)
         manifest_ids = [int(item["id"]) for item in batch]
         manifest_sizes = {int(item["id"]): int(item["size_in_bytes"])
                           for item in batch if item.get("size_in_bytes") is not None}
@@ -391,6 +400,8 @@ def main() -> None:
     receipt = build_discovery_receipt(
         newest_manifests, checked, rejected, valid, wanted, max_history, rejection_reasons
     )
+    receipt["download_requested_manifest_count"] = downloaded_manifest_count
+    receipt["avoided_historical_download_count"] = len(newest_manifests) - downloaded_manifest_count
     Path("candidate-discovery-receipt.json").write_text(
         json.dumps(receipt, ensure_ascii=False, indent=2) + "\n"
     )

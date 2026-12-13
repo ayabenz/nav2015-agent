@@ -250,7 +250,8 @@ def test_plan_candidate_matrix_rebuilds_when_reuse_index_is_empty(tmp_path: Path
     assert receipt["source_commit_sha"] == source_sha
     assert receipt["catalog_sha256"] == file_hashes["candidate_catalog.json"]
     assert receipt["decisions"][0]["candidate_id"] == "Page 1"
-    assert receipt["payload_verification"] == "required_before_aggregation"\n    assert receipt["decisions"][0]["action"] == "rebuild"
+    assert receipt["payload_verification"] == "required_before_aggregation"
+    assert receipt["decisions"][0]["action"] == "rebuild"
 
 
 def test_lifecycle_plan_reconciliation_accepts_selective_and_zero_work():

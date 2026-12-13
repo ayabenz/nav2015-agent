@@ -242,3 +242,17 @@ def test_discovery_receipt_accounting_rejects_inconsistent_evidence():
     with pytest.raises(ValueError, match='counts'):
         build_discovery_receipt(selected, 2, 1, {'Page 2': {}},
                                 {'Page 1', 'Page 2'}, 3, [])
+
+
+def test_discovery_receipt_counts_rejected_newer_and_accepted_older():
+    from validate_reusable_manifests import build_discovery_receipt
+    receipt = build_discovery_receipt(
+        [{'id': 12}, {'id': 11}], 2, 1,
+        {'Page 1': {'manifest_artifact_id': 11}}, {'Page 1'}, 3,
+        [{'candidate_id': 'Page 1', 'manifest_artifact_id': 12,
+          'reason_type': 'ValueError', 'reason': 'incompatible'}],
+    )
+    assert receipt['checked_manifest_count'] == 2
+    assert receipt['rejected_manifest_count'] == 1
+    assert receipt['validated_candidate_count'] == 1
+    assert receipt['requested_candidate_count'] == 1

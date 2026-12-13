@@ -8,6 +8,8 @@ on:
       - 'scripts/workflows/knowledge_reconciliation.py'
       - 'scripts/workflows/knowledge_trigger.py'
       - 'scripts/workflows/regression_receipt.py'
+      - 'scripts/workflows/regression_scope.py'
+      - 'tests/test_regression_scope.py'
       - 'scripts/workflows/plan_knowledge_run.py'
       - 'scripts/workflows/discover_knowledge_runs.py'
       - 'scripts/workflows/build_knowledge_generation.py'
@@ -25,6 +27,8 @@ on:
       - 'tests/test_inventory_fingerprint_contract.py'
       - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
       - '.github/workflows/knowledge-lifecycle-validation.yml'
+  schedule:
+    - cron: '17 19 * * *' # 02:17 Asia/Jakarta (UTC+7), daily
   workflow_dispatch:
 permissions:
   contents: read
@@ -53,25 +57,23 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           python - <<'PY'
-          import os, subprocess, json
+          import os, subprocess, json, sys
           from pathlib import Path
+          sys.path.insert(0, 'scripts/workflows')
+          from regression_scope import classify
           before = os.environ.get('BEFORE', '')
-          full, reason = True, 'manual_or_unknown_change'
-          # Only explicitly reviewed orchestration-only changes may skip full regression.
-          safe = {'scripts/workflows/knowledge_trigger.py', 'scripts/workflows/plan_knowledge_run.py',
-                  'tests/test_knowledge_trigger.py',
-                  'scripts/workflows/discover_knowledge_runs.py',
-                  'tests/test_knowledge_workflow_discovery.py'}
-          if os.environ['EVENT'] == 'push' and before and set(before) != {'0'}:
+          event = os.environ.get('EVENT', '')
+          changed = []
+          if event == 'push' and before and set(before) != {'0'}:
               try:
-                  changed = subprocess.check_output(['git','diff','--name-only','-z',before,'HEAD']).decode().strip('\x00').split('\x00')
-                  full = not bool(changed and all(p in safe for p in changed))
-                  reason = 'focused_orchestration_only' if not full else 'high_risk_or_unclassified'
+                  changed = subprocess.check_output(['git', 'diff', '--name-only', '-z', before, 'HEAD']).decode().strip('\\x00').split('\\x00')
               except subprocess.CalledProcessError:
                   pass
-          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
-              out.write('full=' + str(full).lower() + '\n')
-          Path('regression-scope.json').write_text(json.dumps({'full_required':full,'reason':reason}))
+          result = classify(changed, event=event)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
+              out.write('full=' + str(result['full_required']).lower() + '\\n')
+          result['changed_files'] = changed
+          Path('regression-scope.json').write_text(json.dumps(result, sort_keys=True))
           PY
       - name: Verify lifecycle and differential contracts
         run: python -m pytest -q tests/test_knowledge_*.py tests/test_incremental_full_equivalence.py tests/test_incremental_impact_plan.py tests/test_plan_candidate_matrix.py tests/test_candidate_fingerprint_contract.py tests/test_incremental_source_tracing.py tests/test_merge_candidate_results.py tests/test_mcp_http.py tests/test_mcp_server.py tests/test_reconstruction_registry.py tests/test_process_reconstruction_reader.py --junitxml=lifecycle-tests.xml
@@ -81,7 +83,7 @@ jobs:
         run: |
           PYTHONPATH=scripts/workflows python -c 'import regression_receipt as r; print("fingerprint="+r.fingerprint())' >> "$GITHUB_OUTPUT"
       - name: Restore exact full regression evidence
-        if: steps.scope.outputs.full == 'true' && github.event_name != 'workflow_dispatch'
+        if: steps.scope.outputs.full == 'true' && github.event_name == 'push'
         uses: actions/cache/restore@v4
         with:
           path: |
@@ -101,7 +103,7 @@ jobs:
           import regression_receipt as r
           reuse = False
           try:
-              reuse = os.environ['EVENT'] != 'workflow_dispatch' and r.reusable(
+              reuse = os.environ['EVENT'] == 'push' and r.reusable(
                   json.loads(Path('full-regression-receipt.json').read_text()),
                   'full-lifecycle-tests.xml', os.environ['EXPECTED'])
           except (OSError, ValueError, TypeError, AttributeError):

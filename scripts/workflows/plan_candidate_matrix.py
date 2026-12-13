@@ -35,6 +35,24 @@ def validate_reuse_index(artifact_ids, index):
         raise ValueError('Invalid reusable artifact index')
     if not artifact_ids.issubset(index):
         raise ValueError('Reusable artifact IDs missing verified index entries')
+    for candidate_id in artifact_ids:
+        record = index[candidate_id]
+        if not isinstance(record, dict) or record.get('candidate_id') != candidate_id:
+            raise ValueError('Reusable artifact candidate identity mismatch')
+        if (type(record.get('result_artifact_id')) is not int
+                or record['result_artifact_id'] <= 0
+                or type(record.get('manifest_artifact_id')) is not int
+                or record['manifest_artifact_id'] <= 0):
+            raise ValueError('Reusable artifact has no verified GitHub artifact IDs')
+        checksum = record.get('zip_sha256')
+        if (not isinstance(checksum, str) or len(checksum) != 64
+                or any(ch not in '0123456789abcdef' for ch in checksum)):
+            raise ValueError('Reusable artifact has no valid ZIP checksum')
+        if record.get('source_compatibility_proof') is not None:
+            proof = record['source_compatibility_proof']
+            if (not isinstance(proof, dict) or proof.get('candidate_id') != candidate_id
+                    or proof.get('proof') != 'unchanged_candidate_source_dependencies'):
+                raise ValueError('Reusable artifact has invalid cross-revision proof')
 
 
 def main() -> None:

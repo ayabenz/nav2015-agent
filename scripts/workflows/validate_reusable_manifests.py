@@ -219,21 +219,13 @@ def main() -> None:
     max_history = manifest_history_limit(os.environ.get("MANIFEST_HISTORY_PER_CANDIDATE", "3"))
     newest_manifests = select_manifest_history(manifests, slug_to_id, max_history)
 
-    manifest_ids = [int(item["id"]) for item in newest_manifests]
-    manifest_sizes = {int(item["id"]): int(item["size_in_bytes"]) for item in newest_manifests if item.get("size_in_bytes") is not None}
+    # Download newest manifests first; fetch older evidence only for candidates
+    # whose newer manifest was rejected. Avoid downloading 3x the normal workload.
+    history_by_candidate = {}
+    for artifact in newest_manifests:
+        candidate_id = slug_to_id.get(str(artifact.get("name", ""))[len("candidate-manifest-"):])
+        history_by_candidate.setdefault(candidate_id, []).append(artifact)
     max_workers = max(1, min(10, int(os.environ.get("MANIFEST_DOWNLOAD_WORKERS", "10"))))
-    print(
-        f"[manifest-only] Downloading {len(manifest_ids)} bounded historical candidate manifests "
-        f"concurrently; max_workers={max_workers}",
-        flush=True,
-    )
-    manifest_payloads = download_artifacts_parallel(
-        manifest_ids, max_workers=max_workers, artifact_sizes=manifest_sizes
-    )
-    print(
-        f"[manifest-only] Download complete: {len(manifest_payloads)} manifests",
-        flush=True,
-    )
 
     # The committed checkpoint is only an aggregation snapshot. It must not
     # gate artifact reuse: each candidate manifest is independently validated
@@ -245,144 +237,156 @@ def main() -> None:
     checked = rejected = 0
     rejection_reasons = []
 
-    for artifact in newest_manifests:
-        name = str(artifact.get("name", ""))
-        candidate_slug = name[len("candidate-manifest-") :]
-        candidate_id = slug_to_id.get(candidate_slug)
-        if not should_validate_manifest(candidate_id, valid):
-            continue
-        seen_candidates.add(candidate_id)
-        checked += 1
-        print(
-            f"[manifest-only] START name={name} id={artifact.get('id')} candidate={candidate_id}",
-            flush=True,
+    for history_depth in range(max_history):
+        batch = [versions[history_depth] for candidate_id, versions in history_by_candidate.items()
+                 if candidate_id not in valid and history_depth < len(versions)]
+        if not batch:
+            break
+        manifest_ids = [int(item["id"]) for item in batch]
+        manifest_sizes = {int(item["id"]): int(item["size_in_bytes"])
+                          for item in batch if item.get("size_in_bytes") is not None}
+        print(f"[manifest-only] History round {history_depth + 1}: downloading {len(batch)} manifests", flush=True)
+        manifest_payloads = download_artifacts_parallel(
+            manifest_ids, max_workers=max_workers, artifact_sizes=manifest_sizes
         )
-        try:
-            payload = manifest_payloads[int(artifact["id"])]
-            with zipfile.ZipFile(io.BytesIO(payload)) as outer:
-                entries = [
-                    entry
-                    for entry in outer.namelist()
-                    if entry.endswith("candidate-manifest.json")
-                ]
-                if len(entries) != 1:
-                    raise ValueError(
-                        f"expected one candidate-manifest.json; found {len(entries)}"
-                    )
-                manifest = json.loads(outer.read(entries[0]))
+        for artifact in newest_manifests:
+            name = str(artifact.get("name", ""))
+            candidate_slug = name[len("candidate-manifest-") :]
+            candidate_id = slug_to_id.get(candidate_slug)
+            if not should_validate_manifest(candidate_id, valid):
+                continue
+            seen_candidates.add(candidate_id)
+            checked += 1
+            print(
+                f"[manifest-only] START name={name} id={artifact.get('id')} candidate={candidate_id}",
+                flush=True,
+            )
+            try:
+                payload = manifest_payloads[int(artifact["id"])]
+                with zipfile.ZipFile(io.BytesIO(payload)) as outer:
+                    entries = [
+                        entry
+                        for entry in outer.namelist()
+                        if entry.endswith("candidate-manifest.json")
+                    ]
+                    if len(entries) != 1:
+                        raise ValueError(
+                            f"expected one candidate-manifest.json; found {len(entries)}"
+                        )
+                    manifest = json.loads(outer.read(entries[0]))
 
-            expected_zip = "candidate-result-" + candidate_slug
-            required = {
-                "candidate_metadata.json",
-                "candidate_progress.json",
-                "process_inventory.json",
-                "process_inventory.md",
-            }
-            declared_files = set(manifest.get("required_files", []))
-            if "debug_metadata.json" in declared_files:
-                required.add("debug_metadata.json")
+                expected_zip = "candidate-result-" + candidate_slug
+                required = {
+                    "candidate_metadata.json",
+                    "candidate_progress.json",
+                    "process_inventory.json",
+                    "process_inventory.md",
+                }
+                declared_files = set(manifest.get("required_files", []))
+                if "debug_metadata.json" in declared_files:
+                    required.add("debug_metadata.json")
 
-            if manifest.get("schema_version") != 1 or manifest.get("status") != "completed":
-                raise ValueError("unsupported schema or incomplete manifest status")
-            if str(manifest.get("candidate_id")) != candidate_id:
-                raise ValueError("candidate ID mismatch")
-            if manifest.get("fingerprint_contract_version") != 2:
-                raise ValueError("unsupported candidate manifest fingerprint contract; re-tracing is required")
-            if manifest.get("global_analysis_fingerprint") == fingerprint:
-                if manifest.get("analysis_fingerprint") != analysis_fingerprint:
-                    raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
-                source_proof = None
-            else:
-                if current_source_hashes is None:
-                    current_source_hashes = _source_hashes_for_commit(
-                        current_source_sha, source_hash_cache
+                if manifest.get("schema_version") != 1 or manifest.get("status") != "completed":
+                    raise ValueError("unsupported schema or incomplete manifest status")
+                if str(manifest.get("candidate_id")) != candidate_id:
+                    raise ValueError("candidate ID mismatch")
+                if manifest.get("fingerprint_contract_version") != 2:
+                    raise ValueError("unsupported candidate manifest fingerprint contract; re-tracing is required")
+                if manifest.get("global_analysis_fingerprint") == fingerprint:
+                    if manifest.get("analysis_fingerprint") != analysis_fingerprint:
+                        raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
+                    source_proof = None
+                else:
+                    if current_source_hashes is None:
+                        current_source_hashes = _source_hashes_for_commit(
+                            current_source_sha, source_hash_cache
+                        )
+                    source_proof = _cross_revision_proof(
+                        manifest,
+                        candidate_id,
+                        current_source_sha,
+                        current_source_hashes,
+                        source_hash_cache,
+                        semantic_fingerprint,
                     )
-                source_proof = _cross_revision_proof(
-                    manifest,
-                    candidate_id,
-                    current_source_sha,
-                    current_source_hashes,
-                    source_hash_cache,
-                    semantic_fingerprint,
-                )
-            declared_semantic = manifest.get("semantic_fingerprint")
-            if declared_semantic is not None and (
-                manifest.get("semantic_fingerprint_contract_version") != 2
-                or declared_semantic != semantic_fingerprint
-            ):
-                raise ValueError("Candidate semantic fingerprint mismatch; artifact semantics are incompatible")
-            dependency_snapshot = manifest.get("dependency_snapshot")
-            if dependency_snapshot is not None:
-                if (
-                    dependency_snapshot.get("schema_version") not in (1, 2)
-                    or str(dependency_snapshot.get("candidate_id")) != candidate_id
-                    or not isinstance(dependency_snapshot.get("objects"), list)
-                    or not isinstance(dependency_snapshot.get("call_edges"), list)
-                    or not isinstance(dependency_snapshot.get("source_labels"), dict)
+                declared_semantic = manifest.get("semantic_fingerprint")
+                if declared_semantic is not None and (
+                    manifest.get("semantic_fingerprint_contract_version") != 2
+                    or declared_semantic != semantic_fingerprint
                 ):
-                    raise ValueError("invalid candidate dependency snapshot")
-            if manifest.get("zip_artifact_name") != expected_zip:
-                raise ValueError("ZIP artifact name mismatch")
+                    raise ValueError("Candidate semantic fingerprint mismatch; artifact semantics are incompatible")
+                dependency_snapshot = manifest.get("dependency_snapshot")
+                if dependency_snapshot is not None:
+                    if (
+                        dependency_snapshot.get("schema_version") not in (1, 2)
+                        or str(dependency_snapshot.get("candidate_id")) != candidate_id
+                        or not isinstance(dependency_snapshot.get("objects"), list)
+                        or not isinstance(dependency_snapshot.get("call_edges"), list)
+                        or not isinstance(dependency_snapshot.get("source_labels"), dict)
+                    ):
+                        raise ValueError("invalid candidate dependency snapshot")
+                if manifest.get("zip_artifact_name") != expected_zip:
+                    raise ValueError("ZIP artifact name mismatch")
 
-            zip_artifact_id = int(manifest.get("zip_artifact_id", 0))
-            if zip_artifact_id not in result_artifact_ids:
-                raise ValueError("referenced ZIP artifact is missing or expired")
-            if result_artifact_ids[zip_artifact_id].get("name") != expected_zip:
-                raise ValueError("manifest ZIP artifact ID has an unexpected name")
-            if (
-                not isinstance(manifest.get("zip_size_bytes"), int)
-                or manifest["zip_size_bytes"] <= 0
-            ):
-                raise ValueError("invalid ZIP size")
-            if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("zip_sha256", ""))):
-                raise ValueError("invalid ZIP SHA-256")
-            declared_required_files = set(manifest.get("required_files", []))
-            if not required.issubset(declared_required_files):
-                raise ValueError("required inventory files are not declared")
-            checkpoint_file, checkpoint_schema = validated_checkpoint_metadata(
-                manifest, candidate_id, declared_required_files
-            )
+                zip_artifact_id = int(manifest.get("zip_artifact_id", 0))
+                if zip_artifact_id not in result_artifact_ids:
+                    raise ValueError("referenced ZIP artifact is missing or expired")
+                if result_artifact_ids[zip_artifact_id].get("name") != expected_zip:
+                    raise ValueError("manifest ZIP artifact ID has an unexpected name")
+                if (
+                    not isinstance(manifest.get("zip_size_bytes"), int)
+                    or manifest["zip_size_bytes"] <= 0
+                ):
+                    raise ValueError("invalid ZIP size")
+                if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("zip_sha256", ""))):
+                    raise ValueError("invalid ZIP SHA-256")
+                declared_required_files = set(manifest.get("required_files", []))
+                if not required.issubset(declared_required_files):
+                    raise ValueError("required inventory files are not declared")
+                checkpoint_file, checkpoint_schema = validated_checkpoint_metadata(
+                    manifest, candidate_id, declared_required_files
+                )
 
-            reports = manifest.get("object_reports", [])
-            if not reports or not all(
-                isinstance(p, str) and p.startswith("objects/") and p.endswith(".md")
-                for p in reports
-            ):
-                raise ValueError("object report is not declared")
+                reports = manifest.get("object_reports", [])
+                if not reports or not all(
+                    isinstance(p, str) and p.startswith("objects/") and p.endswith(".md")
+                    for p in reports
+                ):
+                    raise ValueError("object report is not declared")
 
-            valid[candidate_id] = {
-                "candidate_id": candidate_id,
-                "manifest_artifact_id": artifact["id"],
-                "manifest_artifact_name": name,
-                "result_artifact_id": zip_artifact_id,
-                "result_artifact_name": expected_zip,
-                "zip_size_bytes": manifest["zip_size_bytes"],
-                "zip_sha256": manifest["zip_sha256"],
-                "legacy_analysis_fingerprint": manifest.get("analysis_fingerprint"),
-                "semantic_fingerprint": semantic_fingerprint,
-                "legacy_completed_only": declared_semantic is None,
-                "source_commit_sha": manifest.get("source_commit_sha"),
-                "global_analysis_fingerprint": manifest.get("global_analysis_fingerprint"),
-                "source_compatibility_proof": source_proof,
-                "completed_depth": manifest.get("completed_depth"),
-                "trace_truncated": manifest.get("trace_truncated"),
-                "checkpoint_schema_version": checkpoint_schema,
-                "checkpoint_file": checkpoint_file,
-                "visited_node_count": manifest.get("visited_node_count"),
-                "run_policy": manifest.get("run_policy"),
-                "dependency_snapshot": dependency_snapshot,
-            }
-            print(
-                f"[manifest-only] VALID name={name} candidate={candidate_id} zip={expected_zip}",
-                flush=True,
-            )
-        except Exception as exc:
-            rejected += 1
-            rejection_reasons.append({"candidate_id": candidate_id, "manifest_artifact_id": artifact.get("id"), "reason_type": type(exc).__name__, "reason": str(exc)[:500]})
-            print(
-                f"[manifest-only] REJECT name={name} candidate={candidate_id}: {type(exc).__name__}: {exc}",
-                flush=True,
-            )
+                valid[candidate_id] = {
+                    "candidate_id": candidate_id,
+                    "manifest_artifact_id": artifact["id"],
+                    "manifest_artifact_name": name,
+                    "result_artifact_id": zip_artifact_id,
+                    "result_artifact_name": expected_zip,
+                    "zip_size_bytes": manifest["zip_size_bytes"],
+                    "zip_sha256": manifest["zip_sha256"],
+                    "legacy_analysis_fingerprint": manifest.get("analysis_fingerprint"),
+                    "semantic_fingerprint": semantic_fingerprint,
+                    "legacy_completed_only": declared_semantic is None,
+                    "source_commit_sha": manifest.get("source_commit_sha"),
+                    "global_analysis_fingerprint": manifest.get("global_analysis_fingerprint"),
+                    "source_compatibility_proof": source_proof,
+                    "completed_depth": manifest.get("completed_depth"),
+                    "trace_truncated": manifest.get("trace_truncated"),
+                    "checkpoint_schema_version": checkpoint_schema,
+                    "checkpoint_file": checkpoint_file,
+                    "visited_node_count": manifest.get("visited_node_count"),
+                    "run_policy": manifest.get("run_policy"),
+                    "dependency_snapshot": dependency_snapshot,
+                }
+                print(
+                    f"[manifest-only] VALID name={name} candidate={candidate_id} zip={expected_zip}",
+                    flush=True,
+                )
+            except Exception as exc:
+                rejected += 1
+                rejection_reasons.append({"candidate_id": candidate_id, "manifest_artifact_id": artifact.get("id"), "reason_type": type(exc).__name__, "reason": str(exc)[:500]})
+                print(
+                    f"[manifest-only] REJECT name={name} candidate={candidate_id}: {type(exc).__name__}: {exc}",
+                    flush=True,
+                )
 
     receipt = build_discovery_receipt(
         newest_manifests, checked, rejected, valid, wanted, max_history, rejection_reasons

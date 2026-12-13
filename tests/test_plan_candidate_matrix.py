@@ -793,3 +793,31 @@ def test_reuse_index_requires_exact_revision_without_cross_revision_proof():
         validate_reuse_index({candidate}, {candidate: record}, "c" * 40)
     with pytest.raises(ValueError, match="source revision mismatch"):
         validate_reuse_index({candidate}, {candidate: {k: v for k, v in record.items() if k != "source_commit_sha"}}, "a" * 40)
+
+
+def test_reuse_index_binds_cross_revision_proof_to_artifact_source():
+    import hashlib
+    import pytest
+    from plan_candidate_matrix import validate_reuse_index
+    candidate = "Page 1"
+    snapshot = {"objects": [], "call_edges": [], "source_labels": {}}
+    digest = hashlib.sha256(json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    proof = {
+        "schema_version": 1, "candidate_id": candidate,
+        "proof": "unchanged_candidate_source_dependencies",
+        "semantic_fingerprint": "semantic",
+        "previous_source_commit_sha": "a" * 40,
+        "current_source_commit_sha": "b" * 40,
+        "dependency_snapshot_sha256": digest,
+        "changed_source_labels": [],
+    }
+    record = {
+        "candidate_id": candidate, "manifest_artifact_id": 101,
+        "result_artifact_id": 102, "zip_sha256": "c" * 64,
+        "source_commit_sha": "a" * 40,
+        "semantic_fingerprint": "semantic", "dependency_snapshot": snapshot,
+        "source_compatibility_proof": proof,
+    }
+    validate_reuse_index({candidate}, {candidate: record}, "b" * 40)
+    with pytest.raises(ValueError, match="cross-revision proof"):
+        validate_reuse_index({candidate}, {candidate: {**record, "source_commit_sha": "d" * 40}}, "b" * 40)

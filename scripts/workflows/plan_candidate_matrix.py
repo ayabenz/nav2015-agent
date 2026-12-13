@@ -14,7 +14,7 @@ from inventory_utils import (
 )
 
 
-def balanced_candidate_groups(pending, max_per_shard, parallel_workers=24):
+def balanced_candidate_groups(pending, max_per_shard, parallel_workers=6):
     """Fill available worker slots first, then balance bounded matrix jobs."""
     count = len(pending)
     if not count:
@@ -316,7 +316,7 @@ def main() -> None:
 
     # Historical trace size is a scheduling hint only, never reuse evidence.
     # Spread expensive candidates across shards rather than clustering by catalog order.
-    groups = balanced_candidate_groups(pending, shard_size)
+    groups = balanced_candidate_groups(pending, shard_size, parallel_workers=24)
     if groups:
         capacities = [len(group) for group in groups]
         groups = [[] for _ in capacities]

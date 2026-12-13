@@ -237,6 +237,17 @@ def _fetch_artifact_page(
     raise last_error
 
 
+def configured_download_workers(raw: str) -> int:
+    """Bound artifact download concurrency to avoid unbounded API pressure."""
+    try:
+        workers = int(raw)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("CURRENT_RUN_DOWNLOAD_WORKERS must be an integer from 1 to 32") from exc
+    if not 1 <= workers <= 32:
+        raise ValueError("CURRENT_RUN_DOWNLOAD_WORKERS must be an integer from 1 to 32")
+    return workers
+
+
 def main() -> None:
     expected_count = int(os.environ["EXPECTED_PENDING_COUNT"])
     artifacts = collect_candidate_artifacts(_fetch_artifact_page)
@@ -249,6 +260,7 @@ def main() -> None:
         artifacts,
         Path("candidate-results/current-run"),
         expected_count=expected_count,
+        max_workers=configured_download_workers(os.environ.get("CURRENT_RUN_DOWNLOAD_WORKERS", "24")),
     )
 
 

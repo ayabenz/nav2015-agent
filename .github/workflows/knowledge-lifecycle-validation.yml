@@ -129,6 +129,41 @@ jobs:
           assert receipt['decision']['action'] == 'noop'
           assert receipt['production_dispatched'] is False
           PY
+      - name: Validate active snapshot planner decisions
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json, subprocess, sys, tempfile
+          from pathlib import Path
+          from knowledge_lifecycle import identity
+          baseline = Path('reports/datascrip/runtime_validation/stage15/baseline.json')
+          policy = Path('ci/knowledge-lifecycle-policy.json')
+          current = json.loads(Path('orchestration-receipt.json').read_text())['current_identities']
+          with tempfile.TemporaryDirectory() as directory:
+              root = Path(directory)
+              active = root / 'active.json'
+              runs = root / 'runs.json'
+              output = root / 'decision.json'
+              def plan(expected):
+                  subprocess.run([sys.executable, 'scripts/workflows/plan_knowledge_run.py',
+                      '--baseline', str(baseline), '--policy', str(policy),
+                      '--active-snapshot', str(active), '--active-runs', str(runs),
+                      '--output', str(output)], check=True)
+                  receipt = json.loads(output.read_text())
+                  assert receipt['decision']['action'] == expected
+                  assert receipt['production_dispatched'] is False
+              active.write_text(json.dumps({'current_identities': current}))
+              runs.write_text('[]')
+              plan('noop')
+              active.write_text(json.dumps({'current_identities': {**current, 'source': 'previous-source'}}))
+              plan('blocked')
+              runs.write_text(json.dumps([{'snapshot': identity(current), 'status': 'in_progress'}]))
+              plan('deduplicate')
+              runs.write_text(json.dumps([{'snapshot': identity(current), 'status': 'completed', 'conclusion': 'failure'}]))
+              plan('blocked')
+          Path('active-snapshot-receipt.json').write_text(json.dumps({
+              'status': 'passed', 'scope': 'isolated_cli_decisions',
+              'cases': ['noop', 'blocked', 'deduplicate', 'failed_run_not_reused']}))
+          PY
       - name: Exercise real-source graph bundle restoration
         run: |
           PYTHONPATH=scripts/workflows python - <<'PY'
@@ -223,4 +258,5 @@ jobs:
             generation-receipt.json
             graph-restore-receipt.json
             orchestration-receipt.json
+            active-snapshot-receipt.json
             checkpoint-recovery-receipt.json

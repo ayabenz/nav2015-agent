@@ -97,6 +97,7 @@ def test_plan_candidate_matrix_accepts_zero_pending_candidates(tmp_path: Path):
             "result_artifact_id": 102,
             "zip_sha256": "b" * 64,
             "source_compatibility_proof": None,
+            "source_commit_sha": source_sha,
             "run_policy": {"requested_max_depth": 2, "max_nodes": 500},
         }
     }))
@@ -341,6 +342,7 @@ def test_plan_candidate_matrix_selective_rebuild_mixed_verified_artifacts(tmp_pa
             "result_artifact_id": 102,
             "zip_sha256": "b" * 64,
             "source_compatibility_proof": None,
+            "source_commit_sha": source_sha,
             "run_policy": {"requested_max_depth": 2, "max_nodes": 500},
         }
     }))
@@ -598,6 +600,7 @@ def test_plan_candidate_matrix_resumes_valid_depth_extension(tmp_path: Path):
             "result_artifact_id": 102,
             "zip_sha256": "b" * 64,
             "source_compatibility_proof": None,
+            "source_commit_sha": source_sha,
             "run_policy": {"requested_max_depth": 2, "max_nodes": 500},
             "checkpoint_schema_version": 1,
             "checkpoint_file": "checkpoints/Page_1.json",
@@ -728,6 +731,7 @@ def test_plan_candidate_matrix_rebuilds_without_resuming_invalid_checkpoint(tmp_
             "result_artifact_id": 102,
             "zip_sha256": "b" * 64,
             "source_compatibility_proof": None,
+            "source_commit_sha": source_sha,
             "run_policy": {"requested_max_depth": 2, "max_nodes": 500},
             "checkpoint_schema_version": 1,
             "checkpoint_file": "checkpoints/Page_1.json",

@@ -209,6 +209,8 @@ def main() -> None:
         candidate_id = str(candidate["object"])
         candidate_key = slug(candidate_id)
         record = records.get(candidate_id, {})
+        if not isinstance(record, dict):
+            raise ValueError(f"Candidate lifecycle state record must be an object: {candidate_id}")
         report_dir = Path("reports/datascrip/business_process") / "candidates"
         report = report_dir / f"{candidate_key}.md"
         legacy_report = report_dir / f"{str(index).zfill(5)}.md"

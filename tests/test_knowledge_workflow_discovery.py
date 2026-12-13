@@ -25,6 +25,8 @@ def test_discovery_requires_exact_snapshot_and_success():
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         archive.writestr("orchestration-receipt.json", json.dumps(receipt))
+        archive.writestr("lifecycle-audit.json", json.dumps({"current_identities": identities}))
+        archive.writestr("generation-receipt.json", json.dumps({"status": "passed"}))
     def get(path, binary=False):
         if binary:
             return buffer.getvalue()

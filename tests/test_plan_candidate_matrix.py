@@ -458,3 +458,12 @@ def test_checkpoint_eligibility_rejects_boolean_or_negative_counters():
     assert 'validated["completed_depth"] >= -1' in source
     assert 'type(validated.get("visited_node_count")) is int' in source
     assert 'validated["visited_node_count"] >= 0' in source
+
+
+def test_planner_checks_candidate_state_shape_before_reuse():
+    import inspect
+    import plan_candidate_matrix
+    source = inspect.getsource(plan_candidate_matrix.main)
+    assert 'not isinstance(state, dict)' in source
+    assert 'not isinstance(state.get("candidates", {}), dict)' in source
+    assert source.index('not isinstance(state, dict)') < source.index('records = state.get("candidates"')

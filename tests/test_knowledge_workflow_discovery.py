@@ -40,6 +40,17 @@ def test_discovery_requires_exact_snapshot_and_success():
             "name": f"knowledge-lifecycle-validation-{run}"}]}
     matches = discover(get, "owner/repo", "validation.yml", snapshot)
     assert matches["history_complete"] is True
+    assert matches["scanned_runs"] == 3
     assert [match["run_id"] for match in matches["matches"]] == [1]
     assert matches["matches"][0]["scope"] == "validation_only_not_production"
     assert discover(get, "owner/repo", "validation.yml", "different")["matches"] == []
+
+def test_truncated_artifact_listing_is_not_complete():
+    def get(path, binary=False):
+        if "/workflows/" in path:
+            return {"workflow_runs": [{"id": 7, "head_sha": "x", "conclusion": "success"}]}
+        return {"artifacts": [], "total_count": 101}
+    result = discover(get, "owner/repo", "validation.yml", "unused")
+    assert result["matches"] == []
+    assert result["history_complete"] is False
+    assert result["scanned_runs"] == 1

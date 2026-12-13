@@ -79,7 +79,7 @@ def validate_candidate_catalog(candidates):
     if len(ids) != len(set(ids)):
         raise ValueError("Candidate catalog contains duplicate object identities")
     slugs = [slug(item) for item in ids]
-    if len(slugs) != len(set(slugs)):
+    if len(slugs) != len(set(slugs)) or len({value.casefold() for value in slugs}) != len(slugs):
         raise ValueError("Candidate catalog contains colliding artifact slugs")
     return ids
 

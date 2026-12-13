@@ -150,11 +150,8 @@ def should_validate_manifest(candidate_id, validated):
 
 def build_discovery_receipt(selected, checked, rejected, validated, wanted, history_limit, reasons):
     """Fail closed if the reconciliation evidence contradicts validation results."""
-    if checked != rejected + len(validated):
-        # Older rejected manifests may precede a successfully validated candidate.
-        # Therefore only the weaker checked >= rejected + validated invariant holds.
-        if checked < rejected + len(validated):
-            raise ValueError("discovery receipt counts are inconsistent")
+    if checked != rejected + len(validated) or checked > len(selected):
+        raise ValueError("discovery receipt counts are inconsistent")
     if len(reasons) != rejected or len(validated) > len(wanted):
         raise ValueError("discovery receipt rejection or candidate counts are inconsistent")
     return {

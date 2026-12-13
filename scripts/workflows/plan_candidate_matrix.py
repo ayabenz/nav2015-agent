@@ -362,6 +362,9 @@ def main() -> None:
     # Payload checks still occur in the existing ZIP downloader/aggregator.
     current_ids = {str(item["object"]) for item in candidates}
     retired = sorted(set(state.get("candidates", {})) - current_ids) if not requested_ids else []
+    # Retire only records with a valid candidate identity; stale state is untrusted.
+    if any(not isinstance(key, str) or not key for key in retired):
+        raise ValueError("Candidate lifecycle plan contains invalid retired candidate IDs")
     lifecycle_decisions.extend({"candidate_id": key, "action": "retire",
                                "reason": "removed_from_current_catalog"} for key in retired)
     validate_lifecycle_decisions(

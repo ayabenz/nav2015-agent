@@ -13,7 +13,8 @@ def test_documentation_noop_and_migration_gate():
                     authenticated_remote_generation=True,rollback_verified=True,failure_recovery_verified=True)
     policy=dict(automatic_production_rebuild=True,migration_acceptance_receipt=identity(acceptance))
     assert decide_trigger({},current,policy=policy,acceptance=acceptance)['action']=='dispatch'
-    runs=[dict(snapshot=identity(current),status='in_progress')]
+    runs=[dict(snapshot=identity(current),status='in_progress',scope='production_generation',
+               acceptance_receipt=identity(acceptance))]
     assert decide_trigger({},current,policy=policy,acceptance=acceptance,active_runs=runs)['action']=='deduplicate'
     acceptance['rollback_verified']=False
     assert decide_trigger({},current,policy=policy,acceptance=acceptance)['action']=='blocked'
@@ -82,3 +83,21 @@ def test_hardened_downstream_staging_is_opt_in_and_never_promotes():
     assert 'contents: read' in stage
     assert 'git push' not in stage
     assert 'generation-receipt.json' in stage
+
+def test_validation_runs_cannot_suppress_production_or_bypass_gate():
+    current = dict.fromkeys(['source','source_object','analyzer','candidate_semantic',
+                             'search_index','depgraph_index'], 'x')
+    acceptance = dict(status='passed', baseline_preserved=True,
+                      selective_full_equivalence=True, authenticated_remote_generation=True,
+                      rollback_verified=True, failure_recovery_verified=True)
+    receipt = identity(acceptance)
+    policy = dict(automatic_production_rebuild=True, migration_acceptance_receipt=receipt)
+    validation = dict(snapshot=identity(current), status='completed', conclusion='success',
+                      scope='validation_only_not_production', acceptance_receipt=receipt)
+    assert decide_trigger({}, current, policy=policy, acceptance=acceptance,
+                          active_runs=[validation])['action'] == 'dispatch'
+    assert decide_trigger({}, current, policy={}, active_runs=[
+        dict(validation, scope='production_generation')])['action'] == 'blocked'
+    assert decide_trigger({}, current, policy=policy, acceptance=acceptance,
+                          active_runs=[dict(validation, scope='production_generation',
+                                            acceptance_receipt='wrong')])['action'] == 'dispatch'

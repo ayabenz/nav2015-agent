@@ -249,7 +249,7 @@ def main() -> None:
         manifest_payloads = download_artifacts_parallel(
             manifest_ids, max_workers=max_workers, artifact_sizes=manifest_sizes
         )
-        for artifact in newest_manifests:
+        for artifact in batch:
             name = str(artifact.get("name", ""))
             candidate_slug = name[len("candidate-manifest-") :]
             candidate_id = slug_to_id.get(candidate_slug)

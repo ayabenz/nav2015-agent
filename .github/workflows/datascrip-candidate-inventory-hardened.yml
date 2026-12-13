@@ -354,6 +354,14 @@ jobs:
           set -euo pipefail
           python scripts/workflows/validate_reusable_manifests.py
 
+      - name: Archive candidate discovery reconciliation receipt
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidate-discovery-receipt-${{ github.run_id }}
+          path: candidate-discovery-receipt.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Upload reusable candidate artifact index
         if: steps.reuse.outputs.count != '0'
         uses: actions/upload-artifact@v7

@@ -141,14 +141,16 @@ def candidate_plan(previous, current_ids, old_members, new_members, *, semantic_
                     raise ValueError('unproved_archive_membership_change')
                 if key.casefold() in affected:
                     raise ValueError('transitive_dependency_changed')
-                snapshot = record.get('dependency_snapshot', {})
+                snapshot = record.get('dependency_snapshot')
+                if not isinstance(snapshot, dict):
+                    raise ValueError('missing_dependency_snapshot')
                 if snapshot.get('candidate_id') != key:
                     raise ValueError('dependency_identity_mismatch')
                 proof = assess_candidate_source_impact(snapshot, changed)
                 if not proof['reusable']:
                     raise ValueError(proof['reason'])
                 action, reason = 'reuse', proof['reason']
-            except (ValueError, OSError, TypeError) as exc:
+            except (ValueError, OSError, TypeError, KeyError, AttributeError) as exc:
                 reason = str(exc) if isinstance(exc, ValueError) else 'missing_or_invalid_payload'
         decisions.append({'candidate_id':key,'action':action,'reason':reason,
                           'original_provenance':record if action == 'reuse' else None})

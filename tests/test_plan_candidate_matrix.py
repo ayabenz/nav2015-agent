@@ -91,7 +91,14 @@ def test_plan_candidate_matrix_accepts_zero_pending_candidates(tmp_path: Path):
 
     (work / "validated_candidate_artifact_ids.json").write_text(json.dumps(["Page 1"]))
     (work / "validated_candidate_artifacts.json").write_text(json.dumps({
-        "Page 1": {"run_policy": {"requested_max_depth": 2, "max_nodes": 500}}
+        "Page 1": {
+            "candidate_id": "Page 1",
+            "manifest_artifact_id": 101,
+            "result_artifact_id": 102,
+            "zip_sha256": "b" * 64,
+            "source_compatibility_proof": None,
+            "run_policy": {"requested_max_depth": 2, "max_nodes": 500},
+        }
     }))
     output_path = work / "github-output.txt"
     env = os.environ.copy()

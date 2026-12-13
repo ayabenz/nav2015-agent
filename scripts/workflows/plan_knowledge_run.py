@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from knowledge_lifecycle import audit_baseline
+from knowledge_lifecycle import current_identities
 from knowledge_trigger import decide_trigger
 from knowledge_generation import atomic_json
 

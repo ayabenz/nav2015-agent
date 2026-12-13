@@ -15,6 +15,7 @@ from knowledge_lifecycle import identity
 def discover(get, repository, workflow, snapshot):
     base = f"/repos/{repository}/actions"
     matches = []
+    incomplete = False
     # Bound historical discovery; absence of a match is not proof of no active build.
     for page in range(1, 11):
         runs = get(f"{base}/workflows/{workflow}/runs?branch=datascrip&status=completed&per_page=100&page={page}")["workflow_runs"]
@@ -49,7 +50,9 @@ def discover(get, repository, workflow, snapshot):
                     continue
         if len(runs) < 100:
             break
-    return matches
+    else:
+        incomplete = True
+    return {"matches": matches, "history_complete": not incomplete}
 
 class ArtifactRedirect(urllib.request.HTTPRedirectHandler):
     """Do not forward GitHub credentials to signed storage URLs."""
@@ -76,8 +79,10 @@ def main():
             data = response.read()
         return data if binary else json.loads(data)
     plan = json.loads(args.plan.read_text())
-    matches = discover(get, args.repository, "knowledge-lifecycle-validation.yml", plan["decision"]["snapshot"])
-    atomic_json(args.output, {"schema_version": 1, "validation_matches": matches,
+    result = discover(get, args.repository, "knowledge-lifecycle-validation.yml", plan["decision"]["snapshot"])
+    # Validation receipts are never equivalent to production build receipts.
+    atomic_json(args.output, {"schema_version": 2, "validation_matches": result["matches"],
+        "history_complete": result["history_complete"],
         "active_runs": [], "production_dispatched": False})
 
 if __name__ == "__main__":

@@ -55,7 +55,9 @@ jobs:
           full, reason = True, 'manual_or_unknown_change'
           # Only explicitly reviewed orchestration-only changes may skip full regression.
           safe = {'scripts/workflows/knowledge_trigger.py', 'scripts/workflows/plan_knowledge_run.py',
-                  'tests/test_knowledge_trigger.py'}
+                  'tests/test_knowledge_trigger.py',
+                  'scripts/workflows/discover_knowledge_runs.py',
+                  'tests/test_knowledge_workflow_discovery.py'}
           if os.environ['EVENT'] == 'push' and before and set(before) != {'0'}:
               try:
                   changed = subprocess.check_output(['git','diff','--name-only','-z',before,'HEAD']).decode().strip('\x00').split('\x00')

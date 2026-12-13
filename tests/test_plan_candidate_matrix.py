@@ -367,7 +367,11 @@ def test_plan_candidate_matrix_selective_rebuild_mixed_verified_artifacts(tmp_pa
     outputs = dict(
         line.split("=", 1) for line in output_path.read_text().splitlines()
     )
-    assert len(json.loads(outputs["matrix"])["include"]) == 1
+    shards = json.loads(outputs["matrix"])["include"]
+    assert len(shards) == 1
+    assert shards[0]["shard_candidate_count"] == 1
+    assert [item["candidate_id"] for item in shards[0]["candidates"]] == ["Page 2"]
+    assert json.loads(outputs["pending_candidate_ids"]) == ["Page 2"]
     assert outputs["candidate_count"] == "2"
     assert outputs["pending_count"] == "1"
     assert outputs["source_sha"] == source_sha

@@ -223,6 +223,8 @@ def main() -> None:
         artifact_name = f"candidate-result-{candidate_key}"
         validated = validated_index.get(candidate_id, {})
         prior_policy = validated.get("run_policy") or {}
+        if not isinstance(prior_policy, dict):
+            raise ValueError(f"Reusable artifact run_policy must be an object: {candidate_id}")
         prior_depth = prior_policy.get("requested_max_depth")
         prior_nodes = prior_policy.get("max_nodes")
         if validated.get("legacy_completed_only") is True:

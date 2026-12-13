@@ -174,3 +174,8 @@ Knowledge Lifecycle Validation #49106865722 SUCCESS: 177 focused tests, 1143 ful
 ## Stage 15.5 configuration validation and discovery audit — 2026-12-13
 
 CI #49107846426 SUCCESS and #49107922194 SUCCESS. Latest #49107922194: 178 focused, 1144 full passed, 1 skipped, 6931 subtests; 785-candidate historical audit. Manifest history configuration now has strict range validation (1–5) and boundary/invalid-input regression tests (b3989a2, a37b040). Audit confirmed `download_artifacts_parallel` returns successful manifest downloads even when individual artifact downloads fail, logging failed IDs; the caller's per-manifest try/except rejects missing payloads and continues to older versions. This is static code-path verification, not a live GitHub artifact outage test. Hardened cross-run selective/full equivalence and checkpoint/resume acceptance remain OPEN. No production rebuild or promotion enabled.
+
+
+## Stage 15.5 discovery reconciliation receipt — 2026-12-13
+
+CI #49119661173 SUCCESS: 178 focused, 1144 full passed, 1 skipped, 6931 subtests, 785 historical candidates audited. Hardened now writes and archives `candidate-discovery-receipt.json` (30-day retention), recording manifest selection/validation/rejection counts and bounded rejection reasons (02c5c3c, 5e2d4da, 634d220). Contract regression added (236b533; CI pending). CI success validates repository regression, not execution of the manual Hardened workflow or actual receipt artifact upload. Stage 15.5 remains OPEN pending cross-run selective/full equivalence and checkpoint recovery; production promotion disabled.

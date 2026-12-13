@@ -254,6 +254,133 @@ def test_plan_candidate_matrix_rebuilds_when_reuse_index_is_empty(tmp_path: Path
     assert receipt["decisions"][0]["action"] == "rebuild"
 
 
+def test_plan_candidate_matrix_selective_rebuild_mixed_verified_artifacts(tmp_path: Path):
+    repository = Path(__file__).resolve().parents[1]
+    work = tmp_path
+
+    subprocess.run(["git", "init", "-q"], cwd=work, check=True)
+    subprocess.run(
+        ["git", "config", "user.email", "nav-agent-tests@example.invalid"],
+        cwd=work,
+        check=True,
+    )
+    subprocess.run(
+        ["git", "config", "user.name", "NAV Agent Tests"],
+        cwd=work,
+        check=True,
+    )
+    (work / "source.txt").write_text("fixture\n")
+    subprocess.run(["git", "add", "source.txt"], cwd=work, check=True)
+    subprocess.run(
+        ["git", "commit", "-qm", "fixture source"],
+        cwd=work,
+        check=True,
+    )
+    source_sha = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=work, text=True
+    ).strip()
+
+    fingerprint = "a" * 64
+    global_dir = work / "global-analysis"
+    global_dir.mkdir()
+    required_files = (
+        "candidate_catalog.json",
+        "call_graph_index.json",
+        "entrypoints.json",
+        "entrypoint_bodies.json",
+        "entrypoint_call_mapping.json",
+        "extended_entrypoints.json",
+        "invocation_graph.json",
+        "invocation_coverage.json",
+        "object_entrypoint_coverage.json",
+        "entrypoint_traces.json",
+    )
+    file_hashes = {}
+    for name in required_files:
+        payload = (
+            json.dumps({"candidates": [{"object": "Page 1"}, {"object": "Page 2"}]})
+            if name == "candidate_catalog.json"
+            else "{}"
+        )
+        (global_dir / name).write_text(payload)
+        file_hashes[name] = hashlib.sha256(payload.encode()).hexdigest()
+
+    (global_dir / "manifest.json").write_text(
+        json.dumps(
+            {
+                "schema_version": 3,
+                "complete": True,
+                "source_fingerprint": fingerprint,
+                "source_commit_sha": source_sha,
+                "files": file_hashes,
+            }
+        )
+    )
+
+    candidate_dir = work / "reports/datascrip/business_process/candidates"
+    candidate_dir.mkdir(parents=True)
+    (candidate_dir / "Page_1.md").write_text("Already completed candidate\n")
+    state = {
+        "global_analysis_fingerprint": fingerprint,
+        "candidates": {
+            "Page 1": {
+                "status": "completed",
+                "global_analysis_fingerprint": fingerprint,
+                "analysis_fingerprint": compute_analysis_fingerprint(fingerprint),
+            }
+        },
+    }
+    state_path = work / "reports/datascrip/business_process/candidate_manifest.json"
+    state_path.write_text(json.dumps(state))
+
+    (work / "validated_candidate_artifact_ids.json").write_text(json.dumps(["Page 1"]))
+    (work / "validated_candidate_artifacts.json").write_text(json.dumps({
+        "Page 1": {
+            "candidate_id": "Page 1",
+            "manifest_artifact_id": 101,
+            "result_artifact_id": 102,
+            "zip_sha256": "b" * 64,
+            "source_compatibility_proof": None,
+            "run_policy": {"requested_max_depth": 2, "max_nodes": 500},
+        }
+    }))
+    output_path = work / "github-output.txt"
+    env = os.environ.copy()
+    env.update(
+        {
+            "EXPECTED_GLOBAL_FINGERPRINT": fingerprint,
+            "SKIP_COMPLETED_CANDIDATE": "true",
+            "MAX_CANDIDATE_PER_SHARD": "25",
+            "REQUESTED_CANDIDATE_IDS": "",
+            "GITHUB_OUTPUT": str(output_path),
+        }
+    )
+    result = subprocess.run(
+        [sys.executable, str(repository / "scripts/workflows/plan_candidate_matrix.py")],
+        cwd=work,
+        env=env,
+        text=True,
+        capture_output=True,
+    )
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    outputs = dict(
+        line.split("=", 1) for line in output_path.read_text().splitlines()
+    )
+    assert len(json.loads(outputs["matrix"])["include"]) == 1
+    assert outputs["candidate_count"] == "2"
+    assert outputs["pending_count"] == "1"
+    assert outputs["source_sha"] == source_sha
+    assert "Pending candidates scheduled: 1" in result.stdout
+    receipt = json.loads((work / "candidate-lifecycle-plan.json").read_text())
+    assert receipt["counts"] == {"reuse": 1, "rebuild": 1, "retire": 0}
+    assert receipt["source_commit_sha"] == source_sha
+    assert receipt["catalog_sha256"] == file_hashes["candidate_catalog.json"]
+    assert receipt["decisions"][0]["candidate_id"] == "Page 1"
+    assert receipt["payload_verification"] == "required_before_aggregation"
+    assert {d["candidate_id"]: d["action"] for d in receipt["decisions"]} == {"Page 1": "reuse", "Page 2": "rebuild"}
+
+
 def test_lifecycle_plan_reconciliation_accepts_selective_and_zero_work():
     from plan_candidate_matrix import validate_lifecycle_decisions
     decisions = [

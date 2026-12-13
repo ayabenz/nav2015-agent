@@ -123,7 +123,8 @@ class GenerationStore:
                     or verification.get('snapshot') != manifest['snapshot']
                     or verification.get('status') != 'passed'
                     or verification.get('authenticated_mcp') is not True
-                    or verification.get('integrity') is not True):
+                    or verification.get('integrity') is not True
+                    or verification.get('scope') != 'authenticated_remote_deployment') :
                 raise ValueError('missing exact-generation deployment verification')
             if current['active'] == generation: return current
             updated = {'revision':current['revision']+1,'active':generation,'previous':current['active']}

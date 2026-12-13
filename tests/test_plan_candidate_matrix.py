@@ -423,6 +423,8 @@ def test_lifecycle_plan_reconciliation_rejects_overlapping_or_malformed_selectio
         ([{'candidate_id': 'Page 1', 'action': 'reuse'}], ['Page 1', 'Page 1'], []),
         ([{'candidate_id': 'Page 1', 'action': 'reuse'},
           {'candidate_id': 'Page 2', 'action': 'retire'}], ['Page 1', 'Page 2'], ['Page 2']),
+        ([{'candidate_id': 'Page 1', 'action': 'reuse'},
+          {'candidate_id': '', 'action': 'retire'}], ['Page 1'], ['']),
     ]:
         with pytest.raises(ValueError, match='Candidate lifecycle plan'):
             validate_lifecycle_decisions(decisions, selected, retired, 1, 0)

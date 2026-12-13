@@ -137,6 +137,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/workflows/discover_knowledge_runs.py --repository "${{ github.repository }}" --plan orchestration-receipt.json --output workflow-discovery.json
+      - name: Verify discovered validation evidence is not production dedup
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          receipt = json.loads(Path('workflow-discovery.json').read_text())
+          assert receipt['schema_version'] == 2
+          assert receipt['production_dispatched'] is False
+          assert receipt['active_runs'] == []
+          assert isinstance(receipt['history_complete'], bool)
+          assert all(item['scope'] == 'validation_only_not_production'
+                     for item in receipt['validation_matches'])
+          PY
       - name: Validate active snapshot planner decisions
         run: |
           PYTHONPATH=scripts/workflows python - <<'PY'

@@ -610,7 +610,7 @@ jobs:
           if (inputPaths.some(value => path.dirname(value) !== rootDirectory)) throw new Error("All uploaded files must share the same parent directory");
           const client = new DefaultArtifactClient();
           try {
-            const result = await client.uploadArtifact(artifactName, inputPaths, rootDirectory, { retentionDays: 30, compressionLevel: 6 });
+            const result = await client.uploadArtifact(artifactName, inputPaths, rootDirectory, { retentionDays: 30, compressionLevel: 0 });
             console.log("ARTIFACT_UPLOADED", JSON.stringify({name: artifactName,id: result.id ?? result.artifactId ?? null,size: result.size ?? null}));
           } catch (error) { console.error("ARTIFACT_UPLOAD_FAILED"); console.error(error?.stack || error); process.exitCode = 1; }
           JS

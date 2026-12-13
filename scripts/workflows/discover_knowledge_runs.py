@@ -29,11 +29,15 @@ def discover(get, repository, workflow, snapshot):
                     raw = get(f"{base}/artifacts/{artifact['id']}/zip", binary=True)
                     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
                         receipt = json.loads(archive.read("orchestration-receipt.json"))
+                        audit = json.loads(archive.read("lifecycle-audit.json"))
+                        generation = json.loads(archive.read("generation-receipt.json"))
                     if (receipt["schema_version"] == 1
                         and receipt["commit_sha"] == run["head_sha"]
                         and identity(receipt["current_identities"]) == snapshot
                         and receipt["decision"]["snapshot"] == snapshot
-                        and receipt.get("production_dispatched") is False):
+                        and receipt.get("production_dispatched") is False
+                        and audit.get("current_identities") == receipt["current_identities"]
+                        and generation.get("status") == "passed"):
                         matches.append({"run_id": run["id"], "artifact_id": artifact["id"],
                             "snapshot": snapshot, "status": "completed", "conclusion": "success",
                             "scope": "validation_only_not_production"})

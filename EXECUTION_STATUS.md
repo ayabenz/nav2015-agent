@@ -189,3 +189,8 @@ Scope: Hardened selective candidate reuse, source provenance, bounded discovery,
 ## Hardened throughput optimization — 2026-12-14
 
 Performance changes: pending candidate groups now target up to 24 balanced shards rather than 6; Hardened worker matrix max-parallel is 24; upload of already-compressed candidate ZIP payloads uses compressionLevel 0 (d870590, 2da6d5d, 43ddcd7). Existing six-worker balancing behavior remains explicitly regression-tested, while new 24-worker coverage tests preserve the candidate set (04164d0, c7a8fef). CI #49143327842 failed on initial max-parallel indentation mismatch and outdated default-six assertion; both were corrected. No measured 10x wall-clock speedup yet, and output equivalence still requires same-input baseline/optimized benchmark and digest comparison. Production promotion and auto-dispatch remain disabled.
+
+
+## Hardened throughput batch — 2026-12-14
+
+Optimization commits d870590, 2da6d5d, d69b4ee, ca98f26: Hardened planner explicitly balances pending candidates across up to 24 shards, worker matrix allows 24 concurrent jobs, and artifact upload uses compression level 0 for precompressed ZIP payloads. Knowledge Lifecycle Validation #49143969443 SUCCESS. Discovery optimization cd756b4, 76ebb63: candidate manifests are fetched newest-first in rounds, and older versions are downloaded only for candidates whose newer manifest has not validated; retains bounded fallback and validation/receipt contract. Benchmark of actual Hardened end-to-end wall-clock and output equivalence remains pending; 10x is a goal, not a measured result. Manual Hardened dispatch and production promotion remain disabled by default.

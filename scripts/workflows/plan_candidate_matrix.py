@@ -114,6 +114,10 @@ def main() -> None:
         json.loads(validated_index_path.read_text())
         if validated_index_path.exists() else {}
     )
+    if not isinstance(validated_index, dict) or not isinstance(validated_artifact_ids, set):
+        raise SystemExit("Invalid reusable artifact index")
+    if not validated_artifact_ids.issubset(validated_index):
+        raise SystemExit("Reusable artifact IDs missing verified index entries")
     requested_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))
     if requested_depth < 0:
         raise SystemExit("CANDIDATE_MAX_DEPTH must be non-negative")

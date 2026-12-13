@@ -154,3 +154,8 @@ CI 49026162736 passed: 117 focused, 1121 full, 1 skipped, 6931 subtests; graph r
 ## Stage 15 orchestration and checkpoint — 2026-12-13
 
 Consolidated graph fixture CI 49026732099 and pinned orchestration no-op CI 49027187914 passed. Added checkpoint recovery validation against actual staged receipts in same workflow (7535896), exact snapshot rejection, bounded transient retries and semantic failure stop. This is isolated recovery, not actual cross-run resume. Step 15.6 in progress; 4/12 accepted. Actual Hardened bundle/zero-work, cross-run replanning and production dispatch/promotion remain open.
+
+
+## Stage 15.5 candidate reuse contract CI — 2026-12-13
+
+Knowledge Lifecycle Validation run 49104692766 SUCCESS at commit 7a9a41a: 1139 full tests passed, 1 skipped, 6931 subtests; historical 785-candidate audit passed, isolated checkpoint recovery and local staging checks passed. Candidate reuse index now checks identity, GitHub artifact IDs, ZIP checksum, cross-revision source/semantic proof, and exact agreement between verified ID list and index (through 8be7759). Planner and checkpoint fixture regressions corrected (122a0af, b4be640); CI triggers and focused coverage expanded (318ab17, c9c96e6, a2d6b50, 7a9a41a). These are isolated validation results, NOT a real Hardened selective/full rebuild equivalence or cross-run resume acceptance. Stage 15.5 remains OPEN; no automatic production dispatch, deployment or promotion.

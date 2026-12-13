@@ -12,7 +12,7 @@ from pathlib import Path
 import shutil
 import tempfile
 
-from knowledge_lifecycle import digest, identity, safe_file
+from knowledge_lifecycle import digest, identity, safe_file, current_identities
 
 
 def atomic_json(path, value):
@@ -255,6 +255,11 @@ def stage_repository(store, repository):
                 'retrieval_implementation':{str(p.relative_to(repository)):digest(p.read_bytes())
                     for p in sorted((repository/'src/nav_ai').glob('*.py'))}}
 
+    # Observed build inputs are not an attestation of historical artifact compatibility.
+    # Keep them separate until the selective/full acceptance gate supplies proof.
+    if repository == Path(__file__).resolve().parents[2]:
+        snapshot['observed_build_identities'] = current_identities()
+    snapshot['lifecycle_compatibility'] = 'unproved'
     return store.stage(repository,snapshot=snapshot,files=files,dependencies=bound)
 
 

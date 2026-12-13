@@ -62,6 +62,7 @@ def validate_reuse_index(artifact_ids, index, expected_source_sha=None):
                     or proof.get('schema_version') != 1
                     or not isinstance(proof.get('previous_source_commit_sha'), str)
                     or not re.fullmatch(r'[0-9a-f]{40}', proof['previous_source_commit_sha'])
+                    or record.get('source_commit_sha') != proof['previous_source_commit_sha']
                     or not re.fullmatch(r'[0-9a-f]{64}', str(proof.get('dependency_snapshot_sha256', '')))
                     or not isinstance(record.get('dependency_snapshot'), dict)
                     or hashlib.sha256(json.dumps(record['dependency_snapshot'], sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest() != proof.get('dependency_snapshot_sha256')

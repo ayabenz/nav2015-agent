@@ -14,7 +14,7 @@ from inventory_utils import (
 )
 
 
-def balanced_candidate_groups(pending, max_per_shard, parallel_workers=6):
+def balanced_candidate_groups(pending, max_per_shard, parallel_workers=24):
     """Fill available worker slots first, then balance bounded matrix jobs."""
     count = len(pending)
     if not count:

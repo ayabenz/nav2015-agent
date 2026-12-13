@@ -774,3 +774,22 @@ def test_plan_candidate_matrix_rebuilds_without_resuming_invalid_checkpoint(tmp_
     assert next(item for item in receipt["decisions"] if item["candidate_id"] == "Page 1")["reason"] == "trace_budget_extension"
 
 
+
+
+def test_reuse_index_requires_exact_revision_without_cross_revision_proof():
+    import pytest
+    from plan_candidate_matrix import validate_reuse_index
+    candidate = "Page 1"
+    record = {
+        "candidate_id": candidate,
+        "manifest_artifact_id": 101,
+        "result_artifact_id": 102,
+        "zip_sha256": "b" * 64,
+        "source_commit_sha": "a" * 40,
+        "source_compatibility_proof": None,
+    }
+    validate_reuse_index({candidate}, {candidate: record}, "a" * 40)
+    with pytest.raises(ValueError, match="source revision mismatch"):
+        validate_reuse_index({candidate}, {candidate: record}, "c" * 40)
+    with pytest.raises(ValueError, match="source revision mismatch"):
+        validate_reuse_index({candidate}, {candidate: {k: v for k, v in record.items() if k != "source_commit_sha"}}, "a" * 40)

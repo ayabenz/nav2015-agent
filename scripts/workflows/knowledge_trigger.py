@@ -10,9 +10,6 @@ def decide_trigger(previous, current, *, policy, active_runs=(), acceptance=None
     snapshot=identity(current)
     changed=sorted(k for k in current if previous.get(k)!=current[k])
     if not changed:return {'action':'noop','reason':'unchanged_inputs','snapshot':snapshot}
-    if any(r.get('snapshot')==snapshot and r.get('status') in ('queued','in_progress','completed') and
-           (r.get('status')!='completed' or r.get('conclusion')=='success') for r in active_runs):
-        return {'action':'deduplicate','reason':'exact_snapshot_already_active_or_verified','snapshot':snapshot}
     receipt=policy.get('migration_acceptance_receipt')
     if (policy.get('automatic_production_rebuild') is not True or not receipt or not acceptance
             or identity(acceptance)!=receipt or acceptance.get('status')!='passed'
@@ -20,5 +17,14 @@ def decide_trigger(previous, current, *, policy, active_runs=(), acceptance=None
                 'baseline_preserved','selective_full_equivalence','authenticated_remote_generation',
                 'rollback_verified','failure_recovery_verified'))):
         return {'action':'blocked','reason':'migration_acceptance_incomplete','snapshot':snapshot,'changed':changed}
+    # Deduplication is a production-only claim and cannot bypass the migration gate.
+    # A validation workflow receipt is not evidence of a production generation.
+    if any(r.get('snapshot') == snapshot
+           and r.get('scope') == 'production_generation'
+           and r.get('acceptance_receipt') == receipt
+           and r.get('status') in ('queued', 'in_progress', 'completed')
+           and (r.get('status') != 'completed' or r.get('conclusion') == 'success')
+           for r in active_runs):
+        return {'action':'deduplicate','reason':'exact_snapshot_already_active_or_verified','snapshot':snapshot}
     return {'action':'dispatch','workflow':'python-tests.yml','snapshot':snapshot,'changed':changed,
             'inputs':{'advance_analysis':'true'},'maximum_attempts_per_failure_class':3}

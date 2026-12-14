@@ -1,0 +1,74 @@
+name: NAV Hardened Aggregate-Only Retry
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Failed Hardened run with all candidate workers successful"
+        required: true
+        type: string
+permissions:
+  actions: write
+  contents: read
+jobs:
+  retry-aggregate-only:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify immutable source run and retry only failed jobs
+        uses: actions/github-script@v9
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        with:
+          script: |
+            const runIdText = process.env.SOURCE_RUN_ID;
+            if (!/^[1-9][0-9]*$/.test(runIdText)) {
+              core.setFailed("Invalid source run ID");
+              return;
+            }
+            const run_id = Number(runIdText);
+            if (!Number.isSafeInteger(run_id)) {
+              core.setFailed("Source run ID exceeds safe integer range");
+              return;
+            }
+            const {owner, repo} = context.repo;
+            const {data: run} = await github.rest.actions.getWorkflowRun({owner, repo, run_id});
+            const expectedPath = ".github/workflows/datascrip-candidate-inventory-hardened.yml";
+            if (run.path?.split("@")[0] !== expectedPath ||
+                run.head_branch !== context.ref.replace("refs/heads/", "") ||
+                run.status !== "completed" || run.conclusion !== "failure" ||
+                run.repository?.full_name !== context.repo.owner + "/" + context.repo.repo) {
+              core.setFailed("Source run identity, branch, or failed status mismatch");
+              return;
+            }
+            if (run.run_attempt > 3) {
+              core.setFailed("Retry budget exhausted (maximum three recovery attempts)");
+              return;
+            }
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+              owner, repo, run_id, per_page: 100, filter: "latest"
+            });
+            const workerJobs = jobs.filter(job => /^worker\(shard \d+, \d+ candidates\)$/.test(job.name));
+            const shardIds = workerJobs.map(job => Number(job.name.match(/^worker\(shard (\d+),/)[1]));
+            if (!workerJobs.length ||
+                workerJobs.some(job => job.conclusion !== "success") ||
+                shardIds.sort((a,b) => a-b).some((value, index) => value !== index)) {
+              core.setFailed("Workers are incomplete, unsuccessful, or have duplicate/missing shards");
+              return;
+            }
+            const prepare = jobs.find(job => job.name === "prepare");
+            const bootstrap = jobs.find(job => job.name === "bootstrap");
+            const aggregate = jobs.find(job => job.name === "aggregate");
+            if (prepare?.conclusion !== "success" ||
+                bootstrap?.conclusion !== "success" ||
+                aggregate?.conclusion !== "failure") {
+              core.setFailed("Only failed aggregate with successful prepare/bootstrap can be retried");
+              return;
+            }
+            const failures = jobs.filter(job => job.conclusion === "failure");
+            if (failures.length !== 1 || failures[0].id !== aggregate.id) {
+              core.setFailed("Other failed jobs present; refusing aggregate-only retry");
+              return;
+            }
+            // GitHub preserves successful job outputs and artifacts on failed-jobs rerun.
+            // Never create a new Hardened run, so candidate workers are not recomputed.
+            await github.rest.actions.reRunWorkflowFailedJobs({owner, repo, run_id});
+            core.info(`Requested aggregate-only retry for run ${run_id}, attempt ${run.run_attempt + 1}`);

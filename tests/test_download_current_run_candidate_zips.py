@@ -494,3 +494,12 @@ def test_hardened_retains_authoritative_global_analysis_for_recovery():
     workflow = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text()
     section = workflow.split("name: candidate-global-analysis-${{ github.run_id }}", 1)[1].split("\\n  bootstrap:", 1)[0]
     assert "retention-days: 30" in section
+
+def test_replay_distinguishes_workflow_head_from_source_commit():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-cross-run-aggregate-replay.yml").read_text()
+    assert "source_commit_sha:" in workflow
+    assert 'manifest.get("source_commit_sha") != os.environ["SOURCE_COMMIT_SHA"]' in workflow
+    assert 'manifest.get("global_analysis_fingerprint") != os.environ["GLOBAL_FINGERPRINT"]' in workflow
+    assert "SOURCE_SHA: ${{ inputs.source_sha }}" in workflow
+    assert workflow.count("SOURCE_SHA: ${{ inputs.source_commit_sha }}") >= 3

@@ -1,1 +1,1 @@
-Cold extraction-cache benchmark for content-addressed verified shard caching 0720b17 and eaffc4d; upstream 49194693161; 6 workers.
+Warm-cache validation using cache saved by run 49200889822; same graph 49194693161, same analyzer and six workers. Verify EXTRACTION_CACHE_HIT and output parity.

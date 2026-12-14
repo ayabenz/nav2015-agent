@@ -1,1 +1,2 @@
 Stage 15 Hardened warm-cache end-to-end benchmark and provenance acceptance 2026-12-14 run 3; production rebuild remains disabled.
+Stage 15 verified warm-cache Hardened rerun after registry recovery; skip completed candidates, retain production rebuild disabled. 2026-12-14.

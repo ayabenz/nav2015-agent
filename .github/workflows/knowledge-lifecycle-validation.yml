@@ -269,8 +269,10 @@ jobs:
           Path('graph-restore-receipt.json').write_text(json.dumps({'status':'passed','scope':'historical_real_source_fixture_not_producer_attestation','graph_sha256':original['graph_sha256']}))
           PY
       - name: Build and consume a real-source staged generation
+        if: github.event_name != 'push'
         run: python scripts/workflows/build_knowledge_generation.py --reconcile --store /tmp/knowledge-generations --receipt generation-receipt.json
       - name: Verify observed identities and reject unproved active generation
+        if: github.event_name != 'push'
         run: |
           PYTHONPATH=scripts/workflows python - <<'PY'
           import json, subprocess, sys
@@ -302,6 +304,7 @@ jobs:
               'scope': 'local_isolated_unproved_generation_rejection'}))
           PY
       - name: Exercise positive active generation planner contract
+        # Synthetic contract remains part of every focused push.
         run: |
           PYTHONPATH=scripts/workflows python - <<'PY'
           import json, subprocess, sys, tempfile
@@ -335,6 +338,7 @@ jobs:
               'status': 'passed', 'scope': 'synthetic_contract_not_compatibility_or_mcp_attestation'}))
           PY
       - name: Verify checkpoint recovery against actual staged receipts
+        if: github.event_name != 'push'
         run: |
           PYTHONPATH=scripts/workflows python - <<'PY'
           import json

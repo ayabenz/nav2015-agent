@@ -135,7 +135,7 @@ def _snapshot(source: Path, object_cache: Path | None = None, snapshot_cache: Pa
         for implementation_file in implementation_files:
             relative = implementation_file.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
             implementation_digest.update(relative.encode("utf-8"))
-            implementation_digest.update(b"\\0")
+            implementation_digest.update(bytes([0]))
             implementation_digest.update(hashlib.sha256(implementation_file.read_bytes()).digest())
         key = hashlib.sha256((source_digest.hexdigest() + implementation_digest.hexdigest()).encode("ascii")).hexdigest()
         snapshot_file = snapshot_cache / ("source-snapshot-" + key + ".json")

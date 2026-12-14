@@ -371,6 +371,11 @@ def verify_recovery_run_with_github(
                     raise ValueError("Duplicate recovery artifact name")
                 if artifact.get("expired") or int(artifact.get("size_in_bytes") or 0) <= 0:
                     raise ValueError("Recovery artifact expired or empty")
+                digest = str(artifact.get("digest") or "")
+                if not digest.startswith("sha256:") or len(digest) != 71 or any(
+                    char not in "0123456789abcdef" for char in digest[7:]
+                ):
+                    raise ValueError("Recovery artifact lacks authenticated SHA-256 digest")
                 artifact_names.add(name)
         if len(batch) < 100:
             break

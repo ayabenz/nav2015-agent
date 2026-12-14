@@ -1,0 +1,43 @@
+name: NAV Hardened Exact-Evidence Recovery
+on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/hardened-recovery-request.txt']
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Identify exact fingerprint and recover validated upstream
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const cp = require('child_process');
+            const fingerprint = cp.execFileSync('python', ['scripts/verify_inventory_fingerprint.py'], {encoding:'utf8'}).trim();
+            const name = 'nav-datascrip-global-' + fingerprint;
+            const {owner,repo} = context.repo;
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo,{owner,repo,name,per_page:100});
+            const exact = artifacts.filter(a=>a.name===name && !a.expired && a.workflow_run?.id);
+            core.summary.addHeading('Hardened upstream recovery').addRaw('Exact global fingerprint: '+fingerprint+'\\n');
+            if(exact.length) {
+              core.notice('Exact Global Analysis artifact exists; trigger Hardened with a new benchmark request after producer status validation.');
+              await core.summary.addRaw('Exact artifact candidates: '+exact.map(a=>a.id).join(', ')+'\\n').write();
+              return;
+            }
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns,{owner,repo,workflow_id:'nav-extended-entrypoint-validation.yml',branch:'datascrip',status:'completed',per_page:100});
+            for(const run of runs) {
+              if(run.conclusion!=='success' || run.head_sha!==context.sha) continue;
+              const evidence=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner,repo,run_id:run.id,per_page:100});
+              if(!evidence.some(a=>!a.expired && a.name==='nav-extended-entrypoint-runtime-validation')) continue;
+              await github.rest.actions.createWorkflowDispatch({owner,repo,workflow_id:'datascrip-global-analysis.yml',ref:'datascrip',inputs:{validation_run_id:String(run.id),expected_commit_sha:context.sha}});
+              core.notice('Dispatched Global Analysis with exact-commit Extended Validation evidence '+run.id);
+              await core.summary.addRaw('Global Analysis dispatched using Extended Validation run '+run.id).write();
+              return;
+            }
+            core.warning('No exact Global artifact or exact-commit Extended Validation evidence; upstream validation is required. No unsafe dispatch performed.');
+            await core.summary.addRaw('BLOCKED: no exact-commit Extended Validation evidence. No rebuild dispatched.').write();

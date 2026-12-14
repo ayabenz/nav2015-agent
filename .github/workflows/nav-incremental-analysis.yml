@@ -151,7 +151,7 @@ jobs:
           cache: pip
 
       - name: Install NAV AI and workflow-test dependencies
-        run: python -m pip install -e ".[dev]" pyyaml
+        run: python -m pip install -e ".[dev,mcp]" pyyaml
 
       - name: Run regression tests
         run: python -m pytest -q

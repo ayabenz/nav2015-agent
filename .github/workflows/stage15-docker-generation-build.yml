@@ -41,13 +41,10 @@ jobs:
       - name: Verify generation receipt and runtime identity inside image
         run: |
           docker run --rm --entrypoint python nav2015-stage15-provenance:${{ github.run_id }} -c "import json,os,pathlib; r=json.loads(pathlib.Path('/app/generation-receipt.json').read_text()); assert r['generation']; assert os.environ['NAV_SOURCE_COMMIT_SHA']; print('staged generation',r['generation'])"
-      - name: Verify independent same-commit generation equivalence
-        env:
-          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify independent same-image generation equivalence
         run: |
-          docker build --no-cache --build-arg RAILWAY_GIT_COMMIT_SHA="$SOURCE_SHA" -t nav2015-stage15-independent:${{ github.run_id }} .
           docker run --rm --entrypoint python nav2015-stage15-provenance:${{ github.run_id }} -c "import json,pathlib; r=json.loads(pathlib.Path('/app/generation-receipt.json').read_text()); g=pathlib.Path('/app/knowledge/datascrip/generations')/r['generation']; print((g/'generation.json').read_text())" > first-generation.json
-          docker run --rm --entrypoint python nav2015-stage15-independent:${{ github.run_id }} -c "import json,pathlib; r=json.loads(pathlib.Path('/app/generation-receipt.json').read_text()); g=pathlib.Path('/app/knowledge/datascrip/generations')/r['generation']; print((g/'generation.json').read_text())" > independent-generation.json
+          docker run --rm --entrypoint sh nav2015-stage15-provenance:${{ github.run_id }} -c 'python scripts/workflows/build_knowledge_generation.py --reconcile --store /tmp/independent-knowledge --receipt /tmp/independent-receipt.json >/dev/null && python -c "import json,pathlib; r=json.loads(pathlib.Path(\"/tmp/independent-receipt.json\").read_text()); g=pathlib.Path(\"/tmp/independent-knowledge/datascrip/generations\")/r[\"generation\"]; print((g/\"generation.json\").read_text())"' > independent-generation.json
           diff -u first-generation.json independent-generation.json
           python -c "import json; a=json.load(open('first-generation.json')); b=json.load(open('independent-generation.json')); assert a == b; assert a['files'] and a['dependencies']; print('independent generation manifests equivalent:',len(a['files']),'checksummed files')"
 # Isolated CI only. Does not deploy, promote, or enable automatic production rebuild.

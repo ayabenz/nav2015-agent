@@ -1,3 +1,9 @@
+### 2026-12-14 — Hardened aggregate publication recovered without worker rebuild
+- Original Hardened run [49320616995](https://github.com/ayabenz/nav2015-agent/actions/runs/49320616995) failed only at aggregate publication due to unallowlisted documentation drift. Original aggregate snapshot artifact ID `16771953740` remained immutable.
+- Artifact-only recovery workflow [49330737022](https://github.com/ayabenz/nav2015-agent/actions/runs/49330737022) SUCCESS; validated snapshot drift allowlist, JSON aggregate outputs and 785 nonempty candidate evidence files. Published four changed report/registry files as commit `d8ff1e90`; no Hardened worker rerun.
+- First recovery attempt [49330547656](https://github.com/ayabenz/nav2015-agent/actions/runs/49330547656) failed due to assuming candidate evidence files were `.json`; corrected evidence discovery and successful retry.
+- Stage15 acceptance still OPEN pending full integration, selective/full equivalence, immutable generation staging, rollback/recovery, and authenticated remote evidence. Production rebuild remains disabled.
+
 ### 2026-12-14 — Focused validation separated from full regression, downstream dispatch verified
 - `.github/workflows/python-tests.yml`: explicit request-file push and default manual NAV validation now use existing `stage15` selector (not `ci/nav-test-batch.json` full scope). Explicit `full_suite=true` remains available. Removed weekly full-suite schedule.
 - `.github/workflows/nav-full-regression.yml`: separate manual/weekly (Sunday 02:00 UTC) full pytest regression, read-only permissions and independent concurrency. `scripts/select_nav_test_batch.py` stage15 scope reuses existing lifecycle/plan/generation/remote-attestation/trigger tests. Existing `tests/test_knowledge_trigger.py` guard assertion updated to request-file authorization rather than brittle commit-prefix requirement. No new standalone tests.

@@ -319,3 +319,20 @@ def test_authenticated_recovery_rejects_partial_worker_count():
     env["EXPECTED_PENDING_COUNT"] = "37"
     verify_recovery_run_with_github(env, fetch_json=fetch)
     assert env["RECOVERY_VERIFIED_RUN_ID"] == "42"
+
+def test_recovery_rejects_ambiguous_prepare_and_bootstrap_jobs():
+    sha = "a" * 40
+    run = {"id": 42, "status": "completed", "event": "workflow_dispatch",
+           "head_branch": "datascrip", "inputs": {"expected_commit_sha": sha}}
+    base = [{"name": "prepare", "conclusion": "success"},
+            {"name": "bootstrap", "conclusion": "success"},
+            {"name": "worker(shard 0, 1 candidates)", "conclusion": "success"}]
+    for duplicated in (base + [base[0]], base + [base[1]]):
+        with pytest.raises(ValueError, match="uniquely verified"):
+            validate_recovery_run_metadata(run, duplicated, expected_run_id="42", expected_source_sha=sha)
+
+
+def test_authenticated_recovery_uses_latest_job_attempt_only():
+    from pathlib import Path
+    script = (Path(__file__).resolve().parents[1] / "scripts/workflows/download_current_run_candidate_zips.py").read_text()
+    assert 'f"{base}/jobs?filter=latest&per_page=100&page={page}"' in script

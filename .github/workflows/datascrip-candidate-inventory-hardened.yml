@@ -911,6 +911,37 @@ jobs:
           name: candidate-global-analysis-${{ github.run_id }}
           path: global-analysis
 
+      - name: Download exact native candidate lifecycle plan for aggregation
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-lifecycle-plan-${{ github.run_id }}
+          path: candidate-lifecycle-plan
+
+      - name: Revalidate candidate lifecycle plan before aggregate consumption
+        env:
+          EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          EXPECTED_PENDING_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}
+          EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
+          EXPECTED_REUSE_COUNT: ${{ needs.prepare.outputs.reuse_count }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from scripts.workflows.plan_candidate_matrix import verify_archived_lifecycle_plan
+          plan = verify_archived_lifecycle_plan(
+              plan_path=Path('candidate-lifecycle-plan/candidate-lifecycle-plan.json'),
+              reuse_path=Path('candidate-reuse-index/validated_candidate_artifacts.json'))
+          pending = sorted(row['candidate_id'] for row in plan['decisions'] if row['action'] == 'rebuild')
+          expected = sorted(json.loads(os.environ['EXPECTED_PENDING_IDS']))
+          if (pending != expected
+                  or plan['counts']['rebuild'] != int(os.environ['EXPECTED_PENDING_COUNT'])
+                  or plan['counts']['reuse'] != int(os.environ['EXPECTED_REUSE_COUNT'])
+                  or plan['source_commit_sha'] != os.environ['EXPECTED_SOURCE_SHA']):
+              raise SystemExit('Candidate lifecycle plan differs from prepare job outputs')
+          print('Verified candidate lifecycle plan before aggregation:', plan['input_snapshot_sha256'])
+          PY
+
       - name: Validate targeted smoke results without publishing full inventory
         if: inputs.candidate_ids != ''
         env:

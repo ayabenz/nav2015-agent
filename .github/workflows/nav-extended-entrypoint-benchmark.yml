@@ -89,6 +89,13 @@ jobs:
       - name: Restore verified NAV source object cache
         id: source_object_cache
         uses: ./.github/actions/restore-nav-source-object-cache
+      - name: Restore content-addressed extraction cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/extended-entrypoint-extraction
+          key: extended-extraction-v1-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            extended-extraction-v1-${{ runner.os }}-
       - name: Benchmark full Datascrip extraction only
         env:
           NAV_EXTENDED_WORKERS: ${{ github.event_name == 'push' && '6' || inputs.workers }}
@@ -100,8 +107,14 @@ jobs:
           test "$SOURCE_OBJECT_CACHE_READY" = true
           mkdir -p reports/datascrip/runtime_validation/extended_entrypoints
           start="$SECONDS"
-          python -u scripts/validate_extended_entrypoints.py --source data/input/datascrip/datascrip.zip --graph-db data/depgraph/datascrip/depgraph.db --output-dir reports/datascrip/runtime_validation/extended_entrypoints --source-object-cache "$SOURCE_OBJECT_CACHE_DIR" 2>&1 | tee reports/datascrip/runtime_validation/extended_entrypoints/validation-live.log
+          python -u scripts/validate_extended_entrypoints.py --source data/input/datascrip/datascrip.zip --graph-db data/depgraph/datascrip/depgraph.db --output-dir reports/datascrip/runtime_validation/extended_entrypoints --source-object-cache "$SOURCE_OBJECT_CACHE_DIR" --extraction-cache .cache/extended-entrypoint-extraction 2>&1 | tee reports/datascrip/runtime_validation/extended_entrypoints/validation-live.log
           echo "Validator wall time: $((SECONDS-start)) seconds" >> "$GITHUB_STEP_SUMMARY"
+      - name: Save verified content-addressed extraction cache
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/extended-entrypoint-extraction
+          key: extended-extraction-v1-${{ runner.os }}-${{ github.run_id }}
       - name: Upload isolated benchmark evidence
         if: always()
         uses: actions/upload-artifact@v6

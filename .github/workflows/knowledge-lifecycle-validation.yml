@@ -195,12 +195,12 @@ jobs:
           assert receipt['production_dispatched'] is False
           PY
       - name: Discover prior exact snapshot validation receipts
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' || steps.scope.outputs.full == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/workflows/discover_knowledge_runs.py --repository "${{ github.repository }}" --plan orchestration-receipt.json --output workflow-discovery.json
       - name: Record intentionally unscanned history during focused push
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.scope.outputs.full != 'true'
         run: |
           python - <<'PY'
           import json
@@ -304,10 +304,10 @@ jobs:
           Path('graph-restore-receipt.json').write_text(json.dumps({'status':'passed','scope':'historical_real_source_fixture_not_producer_attestation','graph_sha256':original['graph_sha256']}))
           PY
       - name: Build and consume a real-source staged generation
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' || steps.scope.outputs.full == 'true'
         run: python scripts/workflows/build_knowledge_generation.py --reconcile --store /tmp/knowledge-generations --receipt generation-receipt.json
       - name: Verify observed identities and reject unproved active generation
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' || steps.scope.outputs.full == 'true'
         run: |
           PYTHONPATH=scripts/workflows python - <<'PY'
           import json, subprocess, sys
@@ -373,7 +373,7 @@ jobs:
               'status': 'passed', 'scope': 'synthetic_contract_not_compatibility_or_mcp_attestation'}))
           PY
       - name: Verify checkpoint recovery against actual staged receipts
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' || steps.scope.outputs.full == 'true'
         run: |
           PYTHONPATH=scripts/workflows python - <<'PY'
           import json

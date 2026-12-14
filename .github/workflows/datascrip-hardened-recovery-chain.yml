@@ -24,6 +24,9 @@ jobs:
           script: |
             let run=context.payload.workflow_run;
             if(context.eventName==='push') {
+              await github.rest.actions.createWorkflowDispatch({owner:context.repo.owner,repo:context.repo.repo,workflow_id:'python-tests.yml',ref:'datascrip',inputs:{full_suite:'false',advance_analysis:'true',nav_scopes:''}});
+              core.notice('Dispatched focused NAV Agent Tests; built-in evidence-aware advancement will select compatible Source Cache and Incremental Analysis.');
+              return;
               const candidates=await github.paginate(github.rest.actions.listWorkflowRuns,{owner:context.repo.owner,repo:context.repo.repo,workflow_id:'nav-datascrip-source-object-cache.yml',branch:'datascrip',status:'completed',per_page:100});
               run=candidates.find(x=>x.conclusion==='success');
               if(!run) throw Error('No successful Source Object Cache producer found');

@@ -182,3 +182,8 @@ Stage14 deployment transition superseded:49006924522 SUCCESS,32 focused tests, e
 - CI #49252118992 job #151524558023 FAILED focused suite: `tests/test_verify_remote_generation.py::test_remote_attestation_exact_identity_and_fail_closed[none]`, `ValueError: remote MCP tool missing structured evidence` (1 failed, 283 passed, 1 deselected). Root cause: verifier added a mandatory authenticated tool call but mocked opener still returned initialize-shaped response for the third request.
 - Fixed in commit 3a06f3171c1f1b2caaa92afea356542f3999abd4: mock now returns exact-generation structured tool content, plus tool error/mismatch cases. CI #49252136248 job #151525196414 SUCCESS: 286 passed, 1 deselected. No repeat needed for this failure class.
 - Additional JSON-RPC response ID binding hardening commits 45f8ae61d877e0b8c876a1095650c7830c99e50c and 19c698a2a7f8c8a8b84804daca6dc562b76c9776: CI #49252701930 queued at inspection; unverified.
+
+
+### 2026-12-14 — Escaped newline broke JSON-RPC correlation guard (fix pending CI)
+- CI #49252687151 and #49252701930 FAILED at focused pytest collection. Job #151526883686: `SyntaxError: unexpected character after line continuation character` in `scripts/workflows/verify_remote_generation.py`, caused by literal `\\n` in two multiline conditions added by 45f8ae6. This is a code syntax defect, not remote authentication failure.
+- Commit cbf8817c390e5deac29bb6bed85e22edc0d74a2a replaces literal escaped newline with real newline in both guards; CI #49253139158 QUEUED at inspection. Verify final result and fix if necessary.

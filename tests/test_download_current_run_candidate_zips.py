@@ -16,6 +16,7 @@ from scripts.workflows.download_current_run_candidate_zips import (
     _download_one,
     _fetch_artifact_page,
     verified_artifact_run_id,
+    validate_recovery_run_metadata,
 )
 
 
@@ -165,3 +166,28 @@ def test_cross_run_recovery_fails_closed_without_verified_provenance():
             verified_artifact_run_id(changed)
     with pytest.raises(ValueError, match="positive integer"):
         verified_artifact_run_id({**verified, "CANDIDATE_ARTIFACT_RUN_ID": "../9"})
+
+def test_recovery_run_metadata_requires_completed_pinned_successful_workers():
+    sha = "a" * 40
+    run = {"id": 42, "status": "completed", "event": "workflow_dispatch",
+           "head_branch": "datascrip", "inputs": {"expected_commit_sha": sha}}
+    jobs = [{"name": "prepare", "conclusion": "success"},
+            {"name": "bootstrap", "conclusion": "success"},
+            {"name": "worker(shard 0, 1 candidates)", "conclusion": "success"}]
+    validate_recovery_run_metadata(run, jobs, expected_run_id="42", expected_source_sha=sha)
+    for changed_run in (
+        {**run, "id": 43},
+        {**run, "status": "in_progress"},
+        {**run, "event": "push"},
+        {**run, "head_branch": "main"},
+        {**run, "inputs": {"expected_commit_sha": "b" * 40}},
+    ):
+        with pytest.raises(ValueError):
+            validate_recovery_run_metadata(changed_run, jobs, expected_run_id="42", expected_source_sha=sha)
+    for changed_jobs in (
+        jobs[:2],
+        jobs[:2] + [{"name": "worker(shard 0, 1 candidates)", "conclusion": "failure"}],
+        jobs[1:],
+    ):
+        with pytest.raises(ValueError):
+            validate_recovery_run_metadata(run, changed_jobs, expected_run_id="42", expected_source_sha=sha)

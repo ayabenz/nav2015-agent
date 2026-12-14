@@ -214,3 +214,8 @@ Current-run candidate artifact downloader defaults to 24 concurrent verified dow
 ## Hardened discovery comparison acceptance guard — 2026-12-14
 
 The `scripts/workflows/compare_hardened_discovery.py` comparator now only reports a discovery-stage elapsed speedup when both receipts have the same requested candidate count, selected manifest count, history limit, and exact validated candidate identities. Missing identity lists or mismatched scope result in `elapsed_speedup: null` and `performance_comparable: false`. A matching candidate list is **not** evidence of identical candidate ZIPs or end-to-end output. Run `python scripts/workflows/compare_hardened_discovery.py baseline.json current.json --output comparison.json` on two real instrumented receipts. Actual Hardened end-to-end timing and output-digest acceptance remain outstanding.
+
+
+## Stage 15.5 discovery receipt validation hardening — 2026-12-14
+
+Commits `4110ac5` and `f250423` on `datascrip` add fail-closed validation for manifest history integer range 1..5, validated candidate count not exceeding requested count, and nonblank candidate IDs. Three regression test groups cover malformed history, impossible counts, and blank identities. These changes are committed but CI outcome and actual Hardened execution are not yet verified. Stage 15.5 remains OPEN; cross-run worker/aggregate recovery, selective/full output equivalence, measured end-to-end speedup, and production promotion remain gated. Next: verify Knowledge Lifecycle Validation on `f250423`, fix any failures, then capture comparable real Hardened benchmark artifacts without enabling automatic production rebuild.

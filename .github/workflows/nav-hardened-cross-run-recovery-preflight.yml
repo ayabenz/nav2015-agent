@@ -34,8 +34,8 @@ jobs:
           CANDIDATE_ARTIFACT_RUN_ID: ${{ inputs.source_run_id }}
           SOURCE_SHA: ${{ inputs.source_sha }}
           EXPECTED_PENDING_COUNT: ${{ inputs.expected_pending_count }}
-          EXPECTED_GLOBAL_FINGERPRINT: preflight-only
-          ANALYSIS_FINGERPRINT: preflight-only
+          EXPECTED_GLOBAL_FINGERPRINT: metadata-preflight-unattested
+          ANALYSIS_FINGERPRINT: metadata-preflight-unattested
         run: |
           python - <<'PY'
           import json
@@ -53,7 +53,7 @@ jobs:
               "promotion": "disabled",
           }, sort_keys=True))
           PY
-      - name: Record immutable recovery preflight receipt
+      - name: Record recovery preflight receipt
         env:
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
           SOURCE_SHA: ${{ inputs.source_sha }}
@@ -69,6 +69,8 @@ jobs:
               "source_sha": os.environ["SOURCE_SHA"],
               "expected_pending_count": int(os.environ["EXPECTED_PENDING_COUNT"]),
               "verification": "authenticated_run_worker_and_artifact_metadata",
+              "fingerprints_verified": False,
+              "zip_content_verified": False,
               "aggregate_executed": False,
               "production_promoted": False,
           }

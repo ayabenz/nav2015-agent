@@ -37,7 +37,7 @@ class Response:
         return self.data
 
 
-@pytest.mark.parametrize('change', ['none', 'generation', 'snapshot', 'status', 'initialize', 'http'])
+@pytest.mark.parametrize('change', ['none', 'generation', 'snapshot', 'status', 'initialize', 'http', 'tool_error', 'tool_mismatch'])
 def test_remote_attestation_exact_identity_and_fail_closed(tmp_path, change):
     store, generation = staged(tmp_path)
     health = {'status': 'ok', 'knowledge_generation': generation,
@@ -58,9 +58,14 @@ def test_remote_attestation_exact_identity_and_fail_closed(tmp_path, change):
             return BadResponse(health)
         if len(calls) == 1:
             return Response(health)
-        return Response({'jsonrpc': '2.0', 'id': 1,
-                         'error': {'code': -1}} if change == 'initialize' else
-                        {'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-03-26'}})
+        if len(calls) == 2:
+            return Response({'jsonrpc': '2.0', 'id': 1,
+                             'error': {'code': -1}} if change == 'initialize' else
+                            {'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-03-26'}})
+        return Response({'jsonrpc': '2.0', 'id': 2, 'result': {
+            'isError': change == 'tool_error',
+            'structuredContent': {'knowledge_generation': 'wrong' if change == 'tool_mismatch'
+                                  else generation}}})
 
     if change == 'none':
         receipt = verify(store, generation, endpoint='https://example.test/mcp',
@@ -68,7 +73,7 @@ def test_remote_attestation_exact_identity_and_fail_closed(tmp_path, change):
         assert receipt['scope'] == 'authenticated_remote_deployment'
         assert receipt['generation'] == generation
         assert receipt['snapshot'] == {'source': 'exact'}
-        assert len(calls) == 2
+        assert len(calls) == 3
         assert calls[0].get_header('Authorization') == 'Bearer test-token'
     else:
         with pytest.raises(ValueError):

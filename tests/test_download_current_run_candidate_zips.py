@@ -201,9 +201,9 @@ def _recovery_artifact_response(count=1):
     for i in range(count):
         artifacts.extend([
             {"name": f"candidate-result-Page_{i}", "expired": False, "size_in_bytes": 123, "digest": "sha256:" + "a" * 64},
-            {"name": f"candidate-manifest-Page_{i}", "expired": False, "size_in_bytes": 123},
+            {"name": f"candidate-manifest-Page_{i}", "expired": False, "size_in_bytes": 123, "digest": "sha256:" + "a" * 64},
         ])
-    artifacts.append({"name": "candidate-global-analysis-42", "expired": False, "size_in_bytes": 123})
+    artifacts.append({"name": "candidate-global-analysis-42", "expired": False, "size_in_bytes": 123, "digest": "sha256:" + "a" * 64})
     return {"artifacts": artifacts}
 
 

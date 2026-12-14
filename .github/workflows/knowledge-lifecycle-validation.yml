@@ -36,6 +36,12 @@ on:
   schedule:
     - cron: '17 19 * * *' # 02:17 Asia/Jakarta (UTC+7), daily
   workflow_dispatch:
+    inputs:
+      full_regression:
+        description: 'Run full regression for milestone acceptance'
+        type: boolean
+        required: false
+        default: true
 permissions:
   contents: read
   actions: read
@@ -61,6 +67,7 @@ jobs:
         env:
           BEFORE: ${{ github.event.before }}
           EVENT: ${{ github.event_name }}
+          FORCE_FULL: ${{ inputs.full_regression }}
         run: |
           python - <<'PY'
           import os, subprocess, json, sys
@@ -75,7 +82,14 @@ jobs:
                   changed = subprocess.check_output(['git', 'diff', '--name-only', '-z', before, 'HEAD']).decode().strip('\x00').split('\x00')
               except subprocess.CalledProcessError:
                   pass
-          result = classify(changed, event=event)
+          # Pushes are iteration checks; reserve full suite for scheduled/explicit acceptance.
+          # High-risk push changes still run focused lifecycle contracts and audits.
+          if event == 'push':
+              result = {'full_required': False, 'reason': 'iteration_focused_only'}
+          elif event == 'workflow_dispatch' and os.environ.get('FORCE_FULL', 'true') == 'false':
+              result = {'full_required': False, 'reason': 'explicit_focused_dispatch'}
+          else:
+              result = classify(changed, event=event)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
               out.write('full=' + str(result['full_required']).lower() + '\n')
           result['changed_files'] = changed

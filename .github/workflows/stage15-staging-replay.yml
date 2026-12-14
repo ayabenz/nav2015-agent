@@ -60,6 +60,15 @@ jobs:
       - run: python -m pip install -e '.[dev,mcp]' PyYAML
       - name: Focused promotion rollback and remote-attestation guard regression
         run: python -m pytest -q tests/test_knowledge_generation.py tests/test_verify_remote_generation.py
+      - name: Restore pinned source archive for differential tests
+        env:
+          SOURCE_COMMIT_SHA: ${{ steps.provenance.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
+          test -s data/input/datascrip/datascrip.zip
+      - name: Real-source selective versus full differential regression
+        run: python -m pytest -q tests/test_knowledge_lifecycle.py -k test_real_source_selective_plan_equals_fresh_full
       - name: Restore pinned source archive
         env:
           SOURCE_COMMIT_SHA: ${{ steps.provenance.outputs.source_sha }}

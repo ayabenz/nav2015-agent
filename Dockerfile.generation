@@ -1,0 +1,12 @@
+FROM python:3.11-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+COPY pyproject.toml ./
+COPY src/ ./src/
+RUN python -m pip install --no-cache-dir -e ".[mcp]" uvicorn httpx
+COPY scripts/ ./scripts/
+COPY deployment-generation-layout/ /app/knowledge/
+ARG GENERATION
+RUN PYTHONPATH=/app/scripts/workflows python -c "import sys; from knowledge_generation import GenerationStore,atomic_json; from build_knowledge_generation import verify_local_generation; folder,_=GenerationStore('/app/knowledge').validate(sys.argv[1]); receipt=verify_local_generation(folder); receipt['generation_path']=str(folder); atomic_json('/app/generation-receipt.json',receipt)" "$GENERATION"
+ENV NAV_KB_GENERATION_RECEIPT=/app/generation-receipt.json
+CMD ["sh", "-c", "exec uvicorn nav_ai.mcp_http:create_http_app --factory --host 0.0.0.0 --port ${PORT:-8000}"]

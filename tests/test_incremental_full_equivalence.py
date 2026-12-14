@@ -132,3 +132,49 @@ def test_original_datascrip_exports_incremental_parse_matches_full(tmp_path):
     assert incremental['incremental']['parsed_files'] == [members[1]]
     assert set(incremental['incremental']['reused_files']) == {members[0], members[2]}
     assert before['objects'] != full['objects']
+
+
+
+def test_real_datascrip_source_mutation_selective_trace_matches_fresh_full(tmp_path):
+    """Differential oracle using unchanged NAV exports plus one disposable mutation.
+
+    A selective trace may reuse only when the dependency proof permits it.
+    Unknown impact is a conservative rebuild, never assumed equivalence.
+    """
+    import zipfile
+    root = Path(__file__).resolve().parents[1]
+    source = tmp_path / 'real-source'
+    members = ['codeunit/Codeunit50000.txt', 'codeunit/Codeunit50002.txt',
+               'page/Page130.txt']
+    with zipfile.ZipFile(root / 'data/input/datascrip/datascrip.zip') as archive:
+        for member in members:
+            target = source / member
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(archive.read(member))
+    old_db = tmp_path / 'real-before.db'
+    graph(source, old_db)
+    nodes = ['Codeunit 50000', 'Codeunit 50002', 'Page 130']
+    previous = {node: trace(old_db, source, node) for node in nodes}
+    target = source / members[1]
+    original = target.read_text(encoding='utf-8-sig')
+    anchor = 'SalesShptHeader.Feedback := FALSE;'
+    assert original.count(anchor) >= 1
+    target.write_text(original.replace(anchor, 'SalesShptHeader.Feedback := TRUE;', 1),
+                      encoding='utf-8')
+    new_db = tmp_path / 'real-after.db'
+    graph(source, new_db)
+    changed_labels = {members[1]}
+    selective, reused = {}, []
+    for node in nodes:
+        proof = build_candidate_dependency_snapshot(previous[node], node)
+        assessment = assess_candidate_source_impact(proof, changed_labels)
+        if assessment['reusable']:
+            selective[node] = previous[node]
+            reused.append(node)
+        else:
+            selective[node] = trace(new_db, source, node)
+    full = {node: trace(new_db, source, node) for node in nodes}
+    assert {node: comparable(result) for node, result in selective.items()} == {
+        node: comparable(result) for node, result in full.items()}
+    assert 'Codeunit 50002' not in reused, 'changed source cannot reuse its own trace'
+    assert all(full[node]['procedures'] for node in nodes)

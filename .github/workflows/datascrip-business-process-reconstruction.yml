@@ -59,6 +59,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Never publish reconstructed drafts against a different immutable
+          # canonical evidence generation. Archive diagnostics instead.
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('reports/datascrip/business_process')
+          state = json.loads((root/'reconstruction_state.json').read_text())
+          canonical = json.loads((root/'canonical_evidence_manifest.json').read_text())
+          keys = ('source_sha', 'analysis_fingerprint', 'source_zip_sha256')
+          mismatched = [key for key in keys if state.get(key) != canonical.get(key)]
+          if mismatched:
+              print('BPR_PUBLISH_BLOCKED: mixed canonical/reconstruction lineage:', ','.join(mismatched))
+              Path('/tmp/bpr-publish-blocked').touch()
+          PY
+          if [[ -f /tmp/bpr-publish-blocked ]]; then
+            echo "Publishing skipped: preserve canonical generation and historical reports"
+            exit 0
+          fi
           git add reports/datascrip/business_process/reconstructed reports/datascrip/business_process/reconstruction_state.json
           if git diff --cached --quiet; then
             echo "No changes to publish"

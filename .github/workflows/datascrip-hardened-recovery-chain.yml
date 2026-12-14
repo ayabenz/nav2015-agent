@@ -1,5 +1,8 @@
 name: NAV Hardened Recovery Chain
 on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/hardened-chain-request.txt']
   workflow_run:
     workflows:
       - NAV Datascrip Source Object Cache
@@ -12,14 +15,19 @@ permissions:
   contents: read
 jobs:
   advance:
-    if: ${{ github.event.workflow_run.head_branch == 'datascrip' && github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'push' || (github.event.workflow_run.head_branch == 'datascrip' && github.event.workflow_run.conclusion == 'success') }}
     runs-on: ubuntu-latest
     steps:
       - name: Verify upstream and dispatch next dependency
         uses: actions/github-script@v9
         with:
           script: |
-            const run=context.payload.workflow_run;
+            let run=context.payload.workflow_run;
+            if(context.eventName==='push') {
+              const candidates=await github.paginate(github.rest.actions.listWorkflowRuns,{owner:context.repo.owner,repo:context.repo.repo,workflow_id:'nav-datascrip-source-object-cache.yml',branch:'datascrip',status:'completed',per_page:100});
+              run=candidates.find(x=>x.conclusion==='success');
+              if(!run) throw Error('No successful Source Object Cache producer found');
+            }
             const {owner,repo}=context.repo;
             const stages={
               'NAV Datascrip Source Object Cache': ['nav-incremental-analysis.yml','source_cache_run_id'],

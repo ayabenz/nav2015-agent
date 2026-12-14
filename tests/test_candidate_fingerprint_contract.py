@@ -306,3 +306,20 @@ def test_manifest_discovery_receipt_records_elapsed_and_round_timings():
     assert 'receipt["discovery_elapsed_seconds"]' in validator
     assert 'receipt["history_download_rounds"]' in validator
     assert '"download_seconds": round(time.monotonic() - round_started_at, 3)' in validator
+
+
+def test_manifest_discovery_requires_exact_source_revision_for_matching_global_fingerprint():
+    import pytest
+    from validate_reusable_manifests import require_exact_source_or_cross_revision_proof
+
+    fingerprint = "f" * 64
+    original = "a" * 40
+    current = "b" * 40
+    manifest = {"global_analysis_fingerprint": fingerprint, "source_commit_sha": original}
+
+    assert require_exact_source_or_cross_revision_proof(manifest, fingerprint, original)
+    with pytest.raises(ValueError, match="cross-revision proof"):
+        require_exact_source_or_cross_revision_proof(manifest, fingerprint, current)
+    assert not require_exact_source_or_cross_revision_proof(
+        manifest, "e" * 64, current
+    )

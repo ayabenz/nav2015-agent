@@ -261,6 +261,13 @@ def test_plan_candidate_matrix_rebuilds_when_reuse_index_is_empty(tmp_path: Path
     assert receipt["decisions"][0]["candidate_id"] == "Page 1"
     assert receipt["payload_verification"] == "required_before_aggregation"
     assert receipt["decisions"][0]["action"] == "rebuild"
+    # A changed reuse decision must produce a different pinned planning snapshot.
+    assert receipt["input_snapshot_sha256"] != hashlib.sha256(
+        json.dumps({
+            **receipt["input_snapshot"],
+            "validated_reuse_index_sha256": "0" * 64,
+        }, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
 
 
 def test_plan_candidate_matrix_selective_rebuild_mixed_verified_artifacts(tmp_path: Path):

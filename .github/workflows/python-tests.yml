@@ -1,8 +1,12 @@
 name: NAV Agent Tests
 # Full NAV regression runs weekly or by explicit manual dispatch.
-# Pull requests use focused change-based tests; ordinary branch commits do not trigger the suite.
+# Pull requests use focused tests; explicit request-file pushes run full tests and advance analysis.
 
 on:
+  push:
+    branches: [datascrip]
+    paths:
+      - '.github/nav-pipeline-request.txt'
   workflow_dispatch:
     inputs:
       full_suite:
@@ -134,7 +138,7 @@ jobs:
           assert "Run full test suite" in workflow
           assert "schedule:" in workflow
           triggers = data.get("on", data.get(True))
-          assert "push" not in triggers
+          assert triggers["push"]["paths"] == [".github/nav-pipeline-request.txt"]
           for event in ("pull_request",):
               paths = triggers[event]["paths"]
               assert paths.index("!.github/workflows/ukr-stage1-audit.yml") > paths.index(".github/workflows/**")

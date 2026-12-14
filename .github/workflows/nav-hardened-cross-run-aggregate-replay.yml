@@ -41,6 +41,43 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
+      - name: Fail early if authoritative Global Analysis artifact is unavailable
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+          run_id = os.environ["SOURCE_RUN_ID"]
+          if not run_id.isdecimal() or int(run_id) <= 0:
+              raise SystemExit("Invalid source run ID")
+          url = f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/runs/{run_id}/artifacts?per_page=100"
+          found = []
+          page = 1
+          while True:
+              req = urllib.request.Request(url + f"&page={page}", headers={
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "Accept": "application/vnd.github+json",
+              })
+              with urllib.request.urlopen(req, timeout=60) as response:
+                  batch = json.load(response).get("artifacts", [])
+              found.extend(a for a in batch if a.get("name") == f"candidate-global-analysis-{run_id}")
+              if len(batch) < 100:
+                  break
+              page += 1
+          if len(found) != 1:
+              raise SystemExit("Exactly one authoritative source Global Analysis artifact required")
+          artifact = found[0]
+          if artifact.get("expired") or int(artifact.get("size_in_bytes") or 0) <= 0:
+              raise SystemExit("Source Global Analysis expired or empty; fail closed")
+          digest = str(artifact.get("digest") or "")
+          if not digest.startswith("sha256:") or len(digest) != 71 or any(c not in "0123456789abcdef" for c in digest[7:]):
+              raise SystemExit("Source Global Analysis missing authenticated SHA-256 digest")
+          print(f"Authoritative source Global Analysis retained until {artifact.get('expires_at')}; SHA-256 metadata verified")
+          PY
       - name: Authenticate source and download all candidate ZIPs
         env:
           GH_TOKEN: ${{ github.token }}

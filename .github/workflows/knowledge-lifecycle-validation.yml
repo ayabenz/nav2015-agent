@@ -471,6 +471,14 @@ jobs:
             full-lifecycle-tests.xml
             full-regression-receipt.json
           key: full-regression-v1-${{ steps.regression-key.outputs.fingerprint }}
+      - name: Publish immutable staged generation for manual remote attestation
+        if: success() && (github.event_name != 'push' || steps.scope.outputs.full == 'true')
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage15-generation-store-${{ github.run_id }}
+          path: /tmp/knowledge-generations/datascrip/generations/
+          if-no-files-found: error
+          retention-days: 14
       - name: Publish validation summary
         if: always()
         run: |

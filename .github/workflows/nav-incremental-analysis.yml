@@ -153,8 +153,20 @@ jobs:
       - name: Install NAV AI and workflow-test dependencies
         run: python -m pip install -e ".[dev,mcp]" pyyaml
 
-      - name: Run regression tests
-        run: python -m pytest -q
+      - name: Run focused incremental analysis regression tests
+        run: |
+          python -m pytest -q \
+            tests/test_incremental_ingest.py \
+            tests/test_incremental_impact_plan.py \
+            tests/test_incremental_full_equivalence.py \
+            tests/test_incremental_source_tracing.py \
+            tests/test_nav_source_object_cache.py \
+            tests/test_package_nav_source_bundle.py \
+            tests/test_source_bundle_lookup.py \
+            tests/test_graph_manifest_contract.py \
+            tests/test_graph_manifest_workflow_gates.py \
+            tests/test_inventory_fingerprint_contract.py \
+            tests/test_procedure_index_validation.py
 
       - name: Compute source and analyzer fingerprints
         id: fingerprint

@@ -5,6 +5,7 @@ import json
 import os
 import re
 import subprocess
+import time
 import zipfile
 from pathlib import Path
 
@@ -245,6 +246,8 @@ def main() -> None:
     checked = rejected = 0
     rejection_reasons = []
 
+    discovery_started_at = time.monotonic()
+    history_rounds = []
     downloaded_manifest_count = 0
     for history_depth in range(max_history):
         batch = manifest_history_batch(history_by_candidate, valid, history_depth)
@@ -255,9 +258,12 @@ def main() -> None:
         manifest_sizes = {int(item["id"]): int(item["size_in_bytes"])
                           for item in batch if item.get("size_in_bytes") is not None}
         print(f"[manifest-only] History round {history_depth + 1}: downloading {len(batch)} manifests", flush=True)
+        round_started_at = time.monotonic()
         manifest_payloads = download_artifacts_parallel(
             manifest_ids, max_workers=max_workers, artifact_sizes=manifest_sizes
         )
+        history_rounds.append({"depth": history_depth + 1, "requested": len(batch),
+                               "download_seconds": round(time.monotonic() - round_started_at, 3)})
         for artifact in batch:
             name = str(artifact.get("name", ""))
             candidate_slug = name[len("candidate-manifest-") :]
@@ -400,6 +406,8 @@ def main() -> None:
     receipt = build_discovery_receipt(
         newest_manifests, checked, rejected, valid, wanted, max_history, rejection_reasons
     )
+    receipt["discovery_elapsed_seconds"] = round(time.monotonic() - discovery_started_at, 3)
+    receipt["history_download_rounds"] = history_rounds
     receipt["download_requested_manifest_count"] = downloaded_manifest_count
     receipt["avoided_historical_download_count"] = len(newest_manifests) - downloaded_manifest_count
     Path("candidate-discovery-receipt.json").write_text(

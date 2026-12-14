@@ -656,3 +656,9 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Opened **draft PR #54** `stage15/railway-build-provenance-fix` with explicit validated build commit SHA, Docker copy of workflow fingerprint inputs, and negative tests. **Do not merge/deploy until Railway build ARG availability and container build are verified**. No production changes made.
 - Full CI #49254684470 SUCCESS; staged artifact 16735877154, 813 files integrity verified. No authenticated exact-generation remote verification; Stage15 OPEN, automatic production rebuild disabled.
 - NEXT: verify Railway build-time RAILWAY_GIT_COMMIT_SHA propagation, run isolated Docker build + tests for PR #54, fix remaining missing build inputs, then gated production authorization and remote attestation. Continue 15.5-15.12 E2E.
+
+
+### 2026-12-14 — PR #54 verification extension
+- Draft PR #54 CI checks SUCCESS: incremental focused #49256635495 job #151539860167, 65 passed; NAV Agent Tests #49256635505 job #151539860373, 1256 passed / 1 skipped / 6931 subtests passed. This is Python regression evidence only, NOT a Docker build.
+- PR branch commit 3facff234d61e4c7fcbeff7929dbd43734678443 adds `.github/workflows/stage15-docker-generation-build.yml` to build the production Dockerfile with explicit `RAILWAY_GIT_COMMIT_SHA` and check image receipt. No Docker job/check had appeared by last inspection; verify triggering and actual image result before merge. PR remains draft.
+- WORKFLOW_FAILURES.md commit ce046492c994fd0aabaf28bde5f1d5687a22e61e records Railway failure and test evidence. NEXT: run/inspect isolated Docker build, resolve failures and prove Railway build arg, then review promotion gate. Stage15 OPEN, production auto rebuild disabled.

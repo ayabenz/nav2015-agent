@@ -58,6 +58,32 @@ jobs:
           github-token: ${{ github.token }}
           name: candidate-global-analysis-${{ inputs.source_run_id }}
           path: global-analysis
+      - name: Validate downloaded Global Analysis catalog and exact candidate set
+        env:
+          EXPECTED_CANDIDATE_COUNT: ${{ inputs.expected_candidate_count }}
+          EXPECTED_PENDING_COUNT: ${{ inputs.expected_pending_count }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          catalog_path = Path("global-analysis/candidate_catalog.json")
+          if not catalog_path.is_file():
+              raise SystemExit("Source Global Analysis candidate catalog missing")
+          catalog = json.loads(catalog_path.read_text())
+          candidates = catalog.get("candidates")
+          if not isinstance(candidates, list):
+              raise SystemExit("Invalid source candidate catalog")
+          ids = [str(item["object"]) for item in candidates]
+          expected = int(os.environ["EXPECTED_CANDIDATE_COUNT"])
+          pending = int(os.environ["EXPECTED_PENDING_COUNT"])
+          if len(ids) != expected or len(set(ids)) != expected:
+              raise SystemExit("Source candidate catalog identity/count mismatch")
+          zips = list(Path("candidate-results/current-run").rglob("*.zip"))
+          if len(zips) != pending:
+              raise SystemExit("Downloaded candidate ZIP count mismatch")
+          print(f"Verified source catalog identities={expected} downloaded_zips={pending}")
+          PY
       - name: Validate and merge in isolated runner workspace
         env:
           SOURCE_SHA: ${{ inputs.source_sha }}
@@ -89,6 +115,12 @@ jobs:
           if not manifest.is_file():
               raise SystemExit("Aggregate replay did not produce candidate manifest")
           payload = json.loads(manifest.read_text())
+          if payload.get("global_analysis_fingerprint") != os.environ["GLOBAL_FINGERPRINT"]:
+              raise SystemExit("Replay manifest global fingerprint mismatch")
+          if payload.get("analysis_fingerprint") != os.environ["ANALYSIS_FINGERPRINT"]:
+              raise SystemExit("Replay manifest analysis fingerprint mismatch")
+          if payload.get("source_sha") != os.environ["SOURCE_SHA"]:
+              raise SystemExit("Replay manifest source SHA mismatch")
           if payload.get("remaining_candidate_count") != 0:
               raise SystemExit("Replay incomplete; refusing success receipt")
           receipt = {

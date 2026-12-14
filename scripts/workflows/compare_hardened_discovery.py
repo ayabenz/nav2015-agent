@@ -15,6 +15,11 @@ def summarize(receipt: dict) -> dict:
     for key in required[:-1]:
         if type(receipt[key]) is not int or receipt[key] < 0:
             raise ValueError(f"Invalid count: {key}")
+    if receipt["validated_candidate_count"] > receipt["requested_candidate_count"]:
+        raise ValueError("Validated candidate count exceeds requested candidates")
+    history = receipt.get("manifest_history_per_candidate")
+    if type(history) is not int or not 1 <= history <= 5:
+        raise ValueError("Invalid manifest history limit; expected integer 1..5")
     elapsed = receipt["discovery_elapsed_seconds"]
     if type(elapsed) not in (int, float) or not 0 <= elapsed < float("inf"):
         raise ValueError("Invalid discovery elapsed seconds")
@@ -33,9 +38,9 @@ def compare(baseline: dict, current: dict) -> dict:
                   and baseline.get("manifest_history_per_candidate") == current.get("manifest_history_per_candidate"))
     before, after = a["discovery_elapsed_seconds"], b["discovery_elapsed_seconds"]
     ids_a, ids_b = baseline.get("validated_candidates"), current.get("validated_candidates")
-    if ids_a is not None and (not isinstance(ids_a, list) or any(not isinstance(x, str) for x in ids_a) or len(ids_a) != len(set(ids_a)) or len(ids_a) != a["validated_candidate_count"]):
+    if ids_a is not None and (not isinstance(ids_a, list) or any(not isinstance(x, str) or not x.strip() for x in ids_a) or len(ids_a) != len(set(ids_a)) or len(ids_a) != a["validated_candidate_count"]):
         raise ValueError("Invalid baseline validated candidate identities")
-    if ids_b is not None and (not isinstance(ids_b, list) or any(not isinstance(x, str) for x in ids_b) or len(ids_b) != len(set(ids_b)) or len(ids_b) != b["validated_candidate_count"]):
+    if ids_b is not None and (not isinstance(ids_b, list) or any(not isinstance(x, str) or not x.strip() for x in ids_b) or len(ids_b) != len(set(ids_b)) or len(ids_b) != b["validated_candidate_count"]):
         raise ValueError("Invalid current validated candidate identities")
     identities_equal = sorted(ids_a) == sorted(ids_b) if ids_a is not None and ids_b is not None else None
     comparable = comparable and identities_equal is True

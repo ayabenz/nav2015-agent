@@ -1,3 +1,1 @@
-Benchmark optimized pre-split NAV extended entrypoint extraction; run NAV Tests then compatible analysis chain.
-optimization_commit=5dff493
-production_rebuild=false
+Refresh exact Extended Validation provenance after Stage15 orchestration changes; focused NAV only; reuse compatible artifacts; continue Hardened downstream.

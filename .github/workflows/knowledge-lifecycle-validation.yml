@@ -22,6 +22,7 @@ on:
       - 'scripts/workflows/validate_reusable_manifests.py'
       - 'scripts/workflows/download_current_run_candidate_zips.py'
       - 'tests/test_download_current_run_candidate_zips.py'
+      - 'tests/test_incremental_full_equivalence.py'
       - 'scripts/workflows/compare_hardened_discovery.py'
       - 'scripts/workflows/summarize_hardened_timings.py'
       - 'tests/test_summarize_hardened_timings.py'

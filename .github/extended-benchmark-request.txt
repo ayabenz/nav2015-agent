@@ -1,1 +1,1 @@
-Rerun isolated six-worker benchmark after per-table trigger optimization 89f4c44; upstream 49194693161; do not rebuild pipeline.
+Rerun isolated benchmark after single-pass typed method call matching 6f2c22a; verified graph run 49194693161.

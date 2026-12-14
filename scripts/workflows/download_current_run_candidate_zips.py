@@ -262,10 +262,10 @@ def validate_recovery_run_metadata(
     inputs = run.get("inputs") or {}
     if inputs.get("expected_commit_sha") != expected_source_sha:
         raise ValueError("Recovery run pinned source revision mismatch")
-    if not jobs or not any(job.get("name") == "prepare" and job.get("conclusion") == "success" for job in jobs):
-        raise ValueError("Recovery prepare job not verified")
-    if not any(job.get("name") == "bootstrap" and job.get("conclusion") == "success" for job in jobs):
-        raise ValueError("Recovery bootstrap job not verified")
+    if not jobs or sum(job.get("name") == "prepare" and job.get("conclusion") == "success" for job in jobs) != 1:
+        raise ValueError("Recovery prepare job not uniquely verified")
+    if sum(job.get("name") == "bootstrap" and job.get("conclusion") == "success" for job in jobs) != 1:
+        raise ValueError("Recovery bootstrap job not uniquely verified")
     workers = [job for job in jobs if str(job.get("name", "")).startswith("worker(")]
     if not workers or any(job.get("conclusion") != "success" for job in workers):
         raise ValueError("Recovery worker generation is incomplete")
@@ -313,7 +313,7 @@ def verify_recovery_run_with_github(
     jobs: list[dict] = []
     page = 1
     while True:
-        payload = fetch(f"{base}/jobs?per_page=100&page={page}")
+        payload = fetch(f"{base}/jobs?filter=latest&per_page=100&page={page}")
         batch = payload.get("jobs", [])
         if not isinstance(batch, list):
             raise ValueError("Malformed recovery jobs API response")

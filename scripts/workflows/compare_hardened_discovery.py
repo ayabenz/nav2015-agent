@@ -27,7 +27,10 @@ def summarize(receipt: dict) -> dict:
 
 def compare(baseline: dict, current: dict) -> dict:
     a, b = summarize(baseline), summarize(current)
-    comparable = a["requested_candidate_count"] == b["requested_candidate_count"]
+    comparable = (a["requested_candidate_count"] == b["requested_candidate_count"]
+                  and a["selected_manifest_count"] == b["selected_manifest_count"]
+                  and baseline.get("manifest_history_per_candidate") is not None
+                  and baseline.get("manifest_history_per_candidate") == current.get("manifest_history_per_candidate"))
     before, after = a["discovery_elapsed_seconds"], b["discovery_elapsed_seconds"]
     ids_a, ids_b = baseline.get("validated_candidates"), current.get("validated_candidates")
     if ids_a is not None and (not isinstance(ids_a, list) or any(not isinstance(x, str) for x in ids_a) or len(ids_a) != len(set(ids_a)) or len(ids_a) != a["validated_candidate_count"]):
@@ -35,11 +38,16 @@ def compare(baseline: dict, current: dict) -> dict:
     if ids_b is not None and (not isinstance(ids_b, list) or any(not isinstance(x, str) for x in ids_b) or len(ids_b) != len(set(ids_b)) or len(ids_b) != b["validated_candidate_count"]):
         raise ValueError("Invalid current validated candidate identities")
     identities_equal = sorted(ids_a) == sorted(ids_b) if ids_a is not None and ids_b is not None else None
+    comparable = comparable and identities_equal is True
 
     return {
         "schema_version": 1,
         "scope": "manifest_discovery_only_not_end_to_end",
-        "candidate_count_comparable": comparable,
+        "candidate_count_comparable": a["requested_candidate_count"] == b["requested_candidate_count"],
+        "selected_manifest_count_comparable": a["selected_manifest_count"] == b["selected_manifest_count"],
+        "history_limit_comparable": (baseline.get("manifest_history_per_candidate") is not None
+                                     and baseline.get("manifest_history_per_candidate") == current.get("manifest_history_per_candidate")),
+        "performance_comparable": comparable,
         "baseline": a,
         "current": b,
         "elapsed_speedup": round(before / after, 3) if comparable and after > 0 else None,

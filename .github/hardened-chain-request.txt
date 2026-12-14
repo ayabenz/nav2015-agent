@@ -1,4 +1,4 @@
-Restart recovery after canceled long full regression; use focused incremental tests from commit 8dcc0b8.
-source_cache_run_id=49190702827
+Restart from NAV Agent Tests attestation, then reuse compatible Source Cache and run focused Incremental Analysis.
+reason=extended-validation-stale-test-evidence
 production_rebuild=false
-restart=2026-12-14-0840
+attempt=2026-12-14-2

@@ -1121,6 +1121,31 @@ jobs:
               raise SystemExit('Staging unexpectedly changed active generation')
           print('Immutable generation validated; production active pointer unchanged')
           PY
+      - name: Reject local MCP receipt as production promotion evidence
+        env:
+          STAGED_GENERATION_ROOT: ${{ runner.temp }}/knowledge-generations
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from knowledge_generation import GenerationStore
+          receipt = json.loads(Path('generation-receipt.json').read_text())
+          if receipt.get('scope') != 'local_authenticated_http_not_remote_deployment':
+              raise SystemExit('Unexpected local MCP evidence scope')
+          store = GenerationStore(Path(os.environ['STAGED_GENERATION_ROOT']))
+          previous = store.state()
+          try:
+              store.promote(receipt['generation'], expected_state=previous, verification=receipt)
+          except ValueError as exc:
+              if 'verification' not in str(exc):
+                  raise
+          else:
+              raise AssertionError('Local-only receipt authorized production promotion')
+          if store.state() != previous:
+              raise AssertionError('Production active pointer mutated after rejected promotion')
+          print('Native staging local-only receipt rejected; active pointer unchanged')
+          PY
       - name: Upload immutable staged generation
         uses: actions/upload-artifact@v7
         with:

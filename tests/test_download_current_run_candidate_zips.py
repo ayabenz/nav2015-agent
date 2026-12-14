@@ -15,6 +15,7 @@ from scripts.workflows.download_current_run_candidate_zips import (
     download_candidate_artifacts,
     _download_one,
     _fetch_artifact_page,
+    verified_artifact_run_id,
 )
 
 
@@ -140,3 +141,27 @@ def test_aggregate_download_defaults_to_24_verified_workers():
     script = (Path(__file__).resolve().parents[1] / "scripts/workflows/download_current_run_candidate_zips.py").read_text()
     assert 'os.environ.get("CURRENT_RUN_DOWNLOAD_WORKERS", "24")' in script
     assert "max_workers=configured_download_workers(" in script
+
+def test_cross_run_recovery_fails_closed_without_verified_provenance():
+    base = {"GITHUB_RUN_ID": "10", "CANDIDATE_ARTIFACT_RUN_ID": "9"}
+    assert verified_artifact_run_id({"GITHUB_RUN_ID": "10"}) == "10"
+    with pytest.raises(ValueError, match="verified immutable"):
+        verified_artifact_run_id(base)
+    verified = {
+        **base,
+        "RECOVERY_VERIFIED_RUN_ID": "9",
+        "SOURCE_SHA": "a" * 40,
+        "RECOVERY_SOURCE_SHA": "a" * 40,
+        "EXPECTED_GLOBAL_FINGERPRINT": "b" * 64,
+        "RECOVERY_GLOBAL_FINGERPRINT": "b" * 64,
+        "ANALYSIS_FINGERPRINT": "c" * 64,
+        "RECOVERY_ANALYSIS_FINGERPRINT": "c" * 64,
+    }
+    assert verified_artifact_run_id(verified) == "9"
+    for field in ("RECOVERY_SOURCE_SHA", "RECOVERY_GLOBAL_FINGERPRINT", "RECOVERY_ANALYSIS_FINGERPRINT"):
+        changed = dict(verified)
+        changed[field] = "different"
+        with pytest.raises(ValueError, match="mismatch"):
+            verified_artifact_run_id(changed)
+    with pytest.raises(ValueError, match="positive integer"):
+        verified_artifact_run_id({**verified, "CANDIDATE_ARTIFACT_RUN_ID": "../9"})

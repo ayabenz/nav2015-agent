@@ -1,1 +1,1 @@
-Warm cache exact evidence equivalence gate vs immutable cold reference run 49202019650; 6/6 hits required, 3 JSON evidence files byte identical.
+Diagnose exact first structural difference between warm cached and immutable cold extraction evidence, no full extraction; strict 6/6 hits.

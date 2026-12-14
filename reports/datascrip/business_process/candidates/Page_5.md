@@ -21,6 +21,7 @@
 | Call edges | 8 |
 | Tables referenced | 28 |
 | Unresolved call targets | 0 |
+| Table usage MODIFY | 6 |
 | Table usage READ | 39 |
 | Table usage RELATION | 3 |
 | Table usage SOURCE | 1 |
@@ -331,6 +332,10 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 21 — Cust. Ledger Entry | MODIFY | 1 | 0 |
+| Table 25 — Vendor Ledger Entry | MODIFY | 1 | 0 |
+| Table 4 — Currency | MODIFY | 2 | 0 |
+| Table 98 — General Ledger Setup | MODIFY | 2 | 0 |
 | Table 18 — Customer | READ | 3 | 0 |
 | Table 21 — Cust. Ledger Entry | READ | 8 | 0 |
 | Table 23 — Vendor | READ | 3 | 0 |

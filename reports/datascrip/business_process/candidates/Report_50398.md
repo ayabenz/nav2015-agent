@@ -21,9 +21,12 @@
 | Call edges | 3 |
 | Tables referenced | 29 |
 | Unresolved call targets | 0 |
+| Table usage INSERT | 1 |
+| Table usage MODIFY | 4 |
 | Table usage READ | 135 |
 | Table usage RELATION | 1 |
 | Table usage SOURCE | 4 |
+| Table usage VALIDATE | 4 |
 | Table usage VAR | 54 |
 | Table usage WRITE | 5 |
 | Source effect commit | 1 |
@@ -47,6 +50,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 50045 | MODIFY | 1 |
 | Table 50045 | READ | 1 |
 | Table 50045 | WRITE | 1 |
 
@@ -134,6 +138,10 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 81 — Gen. Journal Line | INSERT | 1 | 0 |
+| Table 270 — Bank Account | MODIFY | 1 | 0 |
+| Table 50045 — STBU Header | MODIFY | 1 | 1 |
+| Table 81 — Gen. Journal Line | MODIFY | 2 | 0 |
 | Table 112 — Sales Invoice Header | READ | 4 | 1 |
 | Table 114 — Sales Cr.Memo Header | READ | 2 | 0 |
 | Table 122 — Purch. Inv. Header | READ | 2 | 0 |
@@ -159,6 +167,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 124 — Purch. Cr. Memo Hdr. | SOURCE | 1 | 1 |
 | Table 125 — Purch. Cr. Memo Line | SOURCE | 1 | 1 |
 | Table 81 — Gen. Journal Line | SOURCE | 2 | 0 |
+| Table 81 — Gen. Journal Line | VALIDATE | 4 | 0 |
 | Table 112 — Sales Invoice Header | VAR | 1 | 0 |
 | Table 113 — Sales Invoice Line | VAR | 1 | 0 |
 | Table 114 — Sales Cr.Memo Header | VAR | 1 | 0 |

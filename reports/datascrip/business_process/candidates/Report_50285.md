@@ -21,9 +21,14 @@
 | Call edges | 23 |
 | Tables referenced | 108 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage DELETEALL | 5 |
+| Table usage INSERT | 7 |
+| Table usage MODIFY | 17 |
 | Table usage READ | 363 |
 | Table usage REF | 39 |
 | Table usage RELATION | 192 |
+| Table usage VALIDATE | 23 |
 | Table usage VAR | 205 |
 | Table usage WRITE | 30 |
 | Source effect error | 6 |
@@ -221,8 +226,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 309 | MODIFY | 1 |
 | Table 308 | READ | 1 |
 | Table 309 | READ | 3 |
+| Table 309 | VALIDATE | 1 |
 | Table 309 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -1064,6 +1071,23 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 337 — Reservation Entry | DELETE | 1 | 1 |
+| Table 290 — VAT Amount Line | DELETEALL | 1 | 0 |
+| Table 39 — Purchase Line | DELETEALL | 1 | 0 |
+| Table 43 — Purch. Comment Line | DELETEALL | 1 | 0 |
+| Table 5805 — Item Charge Assignment (Purch) | DELETEALL | 2 | 0 |
+| Table 290 — VAT Amount Line | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | INSERT | 3 | 1 |
+| Table 50007 — Item Ledger Entry-Temp | INSERT | 1 | 1 |
+| Table 83 — Item Journal Line | INSERT | 2 | 1 |
+| Table 27 — Item | MODIFY | 1 | 0 |
+| Table 290 — VAT Amount Line | MODIFY | 4 | 0 |
+| Table 309 — No. Series Line | MODIFY | 3 | 1 |
+| Table 337 — Reservation Entry | MODIFY | 1 | 1 |
+| Table 37 — Sales Line | MODIFY | 4 | 0 |
+| Table 39 — Purchase Line | MODIFY | 2 | 1 |
+| Table 5805 — Item Charge Assignment (Purch) | MODIFY | 1 | 0 |
+| Table 83 — Item Journal Line | MODIFY | 1 | 1 |
 | Table 1003 — Job Planning Line | READ | 9 | 0 |
 | Table 121 — Purch. Rcpt. Line | READ | 3 | 0 |
 | Table 14 — Location | READ | 12 | 1 |
@@ -1208,6 +1232,12 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 99000762 — Scrap | RELATION | 1 | 0 |
 | Table 99000763 — Routing Header | RELATION | 2 | 0 |
 | Table 99000780 — Capacity Unit of Measure | RELATION | 1 | 0 |
+| Table 27 — Item | VALIDATE | 1 | 0 |
+| Table 309 — No. Series Line | VALIDATE | 2 | 1 |
+| Table 337 — Reservation Entry | VALIDATE | 2 | 1 |
+| Table 37 — Sales Line | VALIDATE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 3 | 1 |
+| Table 83 — Item Journal Line | VALIDATE | 14 | 1 |
 | Table 1003 — Job Planning Line | VAR | 3 | 0 |
 | Table 121 — Purch. Rcpt. Line | VAR | 3 | 0 |
 | Table 14 — Location | VAR | 8 | 1 |

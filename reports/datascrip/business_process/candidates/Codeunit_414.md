@@ -21,10 +21,15 @@
 | Call edges | 89 |
 | Tables referenced | 193 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 7 |
+| Table usage DELETEALL | 29 |
+| Table usage INSERT | 76 |
+| Table usage MODIFY | 79 |
 | Table usage READ | 1520 |
 | Table usage REF | 101 |
 | Table usage RELATION | 145 |
 | Table usage SOURCE | 3 |
+| Table usage VALIDATE | 34 |
 | Table usage VAR | 924 |
 | Table usage WRITE | 191 |
 | Source effect commit | 1 |
@@ -437,6 +442,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5765 | DELETEALL | 1 |
 | Table 37 | READ | 8 |
 | Table 5765 | READ | 6 |
 | Table 37 | REF | 1 |
@@ -490,6 +496,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5765 | MODIFY | 1 |
 | Table 5765 | READ | 8 |
 | Table 37 | REF | 1 |
 | Table 5765 | WRITE | 1 |
@@ -572,6 +579,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 290 | DELETEALL | 1 |
+| Table 290 | INSERT | 1 |
+| Table 290 | MODIFY | 4 |
 | Table 290 | READ | 2 |
 | Table 4 | READ | 1 |
 | Table 290 | WRITE | 6 |
@@ -822,6 +832,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5765 | INSERT | 1 |
+| Table 5765 | MODIFY | 1 |
 | Table 36 | READ | 2 |
 | Table 37 | READ | 3 |
 | Table 37 | REF | 1 |
@@ -909,6 +921,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5765 | MODIFY | 1 |
+| Table 7325 | MODIFY | 1 |
 | Table 5765 | READ | 8 |
 | Table 7325 | READ | 5 |
 | Table 901 | REF | 1 |
@@ -1065,6 +1079,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5809 | MODIFY | 1 |
 | Table 5809 | READ | 9 |
 | Table 5809 | WRITE | 1 |
 
@@ -1189,10 +1204,13 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | INSERT | 2 |
+| Table 37 | MODIFY | 1 |
 | Table 15 | READ | 1 |
 | Table 252 | READ | 1 |
 | Table 37 | READ | 3 |
 | Table 113 | REF | 1 |
+| Table 37 | VALIDATE | 7 |
 | Table 37 | WRITE | 3 |
 
 **Source-level effects by branch**
@@ -1250,6 +1268,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | INSERT | 2 |
 | Table 37 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -1274,6 +1293,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | INSERT | 1 |
 | Table 311 | READ | 1 |
 | Table 37 | READ | 4 |
 | Table 37 | WRITE | 1 |
@@ -1476,6 +1496,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 280 | DELETEALL | 1 |
+| Table 280 | INSERT | 1 |
 | Table 15 | READ | 1 |
 | Table 279 | READ | 6 |
 | Table 113 | REF | 1 |
@@ -1858,6 +1880,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | MODIFY | 1 |
 | Table 37 | READ | 1 |
 | Table 37 | WRITE | 1 |
 
@@ -4523,6 +4546,92 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 296 — Reminder Line | DELETE | 1 | 0 |
+| Table 303 — Finance Charge Memo Line | DELETE | 1 | 0 |
+| Table 37 — Sales Line | DELETE | 1 | 0 |
+| Table 39 — Purchase Line | DELETE | 1 | 0 |
+| Table 5902 — Service Line | DELETE | 1 | 0 |
+| Table 900 — Assembly Header | DELETE | 1 | 0 |
+| Table 904 — Assemble-to-Order Link | DELETE | 1 | 0 |
+| Table 280 — Extended Text Line | DELETEALL | 1 | 0 |
+| Table 290 — VAT Amount Line | DELETEALL | 1 | 0 |
+| Table 32 — Item Ledger Entry | DELETEALL | 1 | 0 |
+| Table 330 — Currency Exchange Rate | DELETEALL | 1 | 0 |
+| Table 336 — Tracking Specification | DELETEALL | 2 | 0 |
+| Table 37 — Sales Line | DELETEALL | 2 | 0 |
+| Table 44 — Sales Comment Line | DELETEALL | 2 | 0 |
+| Table 454 — Approval Entry | DELETEALL | 1 | 0 |
+| Table 455 — Approval Comment Line | DELETEALL | 1 | 0 |
+| Table 456 — Posted Approval Entry | DELETEALL | 1 | 0 |
+| Table 457 — Posted Approval Comment Line | DELETEALL | 1 | 0 |
+| Table 50010 — External Document Line | DELETEALL | 1 | 1 |
+| Table 5742 — Transfer Route | DELETEALL | 2 | 0 |
+| Table 5765 — Warehouse Request | DELETEALL | 4 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | DELETEALL | 3 | 0 |
+| Table 7300 — Zone | DELETEALL | 1 | 0 |
+| Table 7301 — Warehouse Employee | DELETEALL | 1 | 0 |
+| Table 7302 — Bin Content | DELETEALL | 1 | 0 |
+| Table 7325 — Whse. Pick Request | DELETEALL | 1 | 0 |
+| Table 7354 — Bin | DELETEALL | 1 | 0 |
+| Table 110 — Sales Shipment Header | INSERT | 2 | 0 |
+| Table 111 — Sales Shipment Line | INSERT | 2 | 0 |
+| Table 112 — Sales Invoice Header | INSERT | 3 | 0 |
+| Table 113 — Sales Invoice Line | INSERT | 3 | 0 |
+| Table 114 — Sales Cr.Memo Header | INSERT | 3 | 0 |
+| Table 115 — Sales Cr.Memo Line | INSERT | 3 | 0 |
+| Table 120 — Purch. Rcpt. Header | INSERT | 1 | 0 |
+| Table 121 — Purch. Rcpt. Line | INSERT | 1 | 0 |
+| Table 280 — Extended Text Line | INSERT | 1 | 0 |
+| Table 290 — VAT Amount Line | INSERT | 1 | 0 |
+| Table 296 — Reminder Line | INSERT | 1 | 0 |
+| Table 303 — Finance Charge Memo Line | INSERT | 1 | 0 |
+| Table 32 — Item Ledger Entry | INSERT | 1 | 0 |
+| Table 336 — Tracking Specification | INSERT | 2 | 0 |
+| Table 37 — Sales Line | INSERT | 6 | 0 |
+| Table 39 — Purchase Line | INSERT | 1 | 0 |
+| Table 43 — Purch. Comment Line | INSERT | 1 | 0 |
+| Table 44 — Sales Comment Line | INSERT | 2 | 1 |
+| Table 453 — Approval Code | INSERT | 1 | 0 |
+| Table 454 — Approval Entry | INSERT | 1 | 0 |
+| Table 455 — Approval Comment Line | INSERT | 1 | 0 |
+| Table 456 — Posted Approval Entry | INSERT | 1 | 0 |
+| Table 457 — Posted Approval Comment Line | INSERT | 1 | 0 |
+| Table 464 — Approval Templates | INSERT | 14 | 0 |
+| Table 50010 — External Document Line | INSERT | 1 | 1 |
+| Table 50016 — Sales Item Customer Register | INSERT | 1 | 1 |
+| Table 5765 — Warehouse Request | INSERT | 2 | 0 |
+| Table 5902 — Service Line | INSERT | 1 | 0 |
+| Table 6507 — Item Entry Relation | INSERT | 3 | 0 |
+| Table 6508 — Value Entry Relation | INSERT | 1 | 0 |
+| Table 6660 — Return Receipt Header | INSERT | 2 | 0 |
+| Table 6661 — Return Receipt Line | INSERT | 2 | 0 |
+| Table 7325 — Whse. Pick Request | INSERT | 1 | 0 |
+| Table 900 — Assembly Header | INSERT | 2 | 0 |
+| Table 901 — Assembly Line | INSERT | 4 | 0 |
+| Table 906 — Assembly Comment Line | INSERT | 1 | 0 |
+| Table 914 — Posted Assemble-to-Order Link | INSERT | 1 | 0 |
+| Table 112 — Sales Invoice Header | MODIFY | 4 | 1 |
+| Table 113 — Sales Invoice Line | MODIFY | 4 | 1 |
+| Table 114 — Sales Cr.Memo Header | MODIFY | 4 | 1 |
+| Table 115 — Sales Cr.Memo Line | MODIFY | 4 | 1 |
+| Table 290 — VAT Amount Line | MODIFY | 4 | 0 |
+| Table 336 — Tracking Specification | MODIFY | 1 | 0 |
+| Table 36 — Sales Header | MODIFY | 7 | 1 |
+| Table 37 — Sales Line | MODIFY | 16 | 1 |
+| Table 38 — Purchase Header | MODIFY | 3 | 0 |
+| Table 39 — Purchase Line | MODIFY | 2 | 0 |
+| Table 420 — Handled IC Inbox Trans. | MODIFY | 1 | 0 |
+| Table 454 — Approval Entry | MODIFY | 7 | 0 |
+| Table 50016 — Sales Item Customer Register | MODIFY | 1 | 1 |
+| Table 5092 — Opportunity | MODIFY | 1 | 0 |
+| Table 5093 — Opportunity Entry | MODIFY | 1 | 0 |
+| Table 5765 — Warehouse Request | MODIFY | 4 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | MODIFY | 4 | 0 |
+| Table 5941 — Service Item Component | MODIFY | 1 | 0 |
+| Table 6661 — Return Receipt Line | MODIFY | 1 | 0 |
+| Table 7325 — Whse. Pick Request | MODIFY | 2 | 0 |
+| Table 900 — Assembly Header | MODIFY | 6 | 0 |
+| Table 99000754 — Work Center | MODIFY | 1 | 0 |
 | Table 1003 — Job Planning Line | READ | 3 | 0 |
 | Table 110 — Sales Shipment Header | READ | 1 | 0 |
 | Table 111 — Sales Shipment Line | READ | 20 | 0 |
@@ -4744,6 +4853,12 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 94 — Inventory Posting Group | RELATION | 1 | 0 |
 | Table 36 — Sales Header | SOURCE | 2 | 0 |
 | Table 900 — Assembly Header | SOURCE | 1 | 0 |
+| Table 17 — G/L Entry | VALIDATE | 2 | 1 |
+| Table 37 — Sales Line | VALIDATE | 16 | 0 |
+| Table 81 — Gen. Journal Line | VALIDATE | 1 | 0 |
+| Table 900 — Assembly Header | VALIDATE | 13 | 0 |
+| Table 901 — Assembly Line | VALIDATE | 1 | 0 |
+| Table 99000754 — Work Center | VALIDATE | 1 | 0 |
 | Table 1003 — Job Planning Line | VAR | 1 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 5 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 17 | 0 |

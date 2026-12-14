@@ -21,9 +21,15 @@
 | Call edges | 20 |
 | Tables referenced | 85 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 3 |
+| Table usage DELETEALL | 11 |
+| Table usage INSERT | 19 |
+| Table usage MODIFY | 14 |
+| Table usage MODIFYALL | 1 |
 | Table usage READ | 703 |
 | Table usage REF | 140 |
 | Table usage RELATION | 32 |
+| Table usage VALIDATE | 20 |
 | Table usage VAR | 302 |
 | Table usage WRITE | 48 |
 | Source effect error | 2 |
@@ -249,6 +255,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7326 | INSERT | 1 |
 | Table 7326 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -1044,6 +1051,30 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 6520 — Item Tracing Buffer | DELETE | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETE | 2 | 0 |
+| Table 336 — Tracking Specification | DELETEALL | 1 | 0 |
+| Table 337 — Reservation Entry | DELETEALL | 2 | 0 |
+| Table 6506 — Item Tracking Comment | DELETEALL | 1 | 0 |
+| Table 6507 — Item Entry Relation | DELETEALL | 1 | 0 |
+| Table 6508 — Value Entry Relation | DELETEALL | 1 | 0 |
+| Table 6520 — Item Tracing Buffer | DELETEALL | 4 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETEALL | 1 | 0 |
+| Table 336 — Tracking Specification | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | INSERT | 6 | 0 |
+| Table 6504 — Serial No. Information | INSERT | 1 | 0 |
+| Table 6505 — Lot No. Information | INSERT | 1 | 0 |
+| Table 6506 — Item Tracking Comment | INSERT | 1 | 0 |
+| Table 6520 — Item Tracing Buffer | INSERT | 3 | 0 |
+| Table 6550 — Whse. Item Tracking Line | INSERT | 5 | 0 |
+| Table 7326 — Whse. Worksheet Line | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | MODIFY | 5 | 0 |
+| Table 37 — Sales Line | MODIFY | 3 | 1 |
+| Table 39 — Purchase Line | MODIFY | 1 | 0 |
+| Table 6504 — Serial No. Information | MODIFY | 1 | 0 |
+| Table 6505 — Lot No. Information | MODIFY | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | MODIFY | 3 | 0 |
+| Table 337 — Reservation Entry | MODIFYALL | 1 | 1 |
 | Table 110 — Sales Shipment Header | READ | 1 | 0 |
 | Table 111 — Sales Shipment Line | READ | 4 | 0 |
 | Table 112 — Sales Invoice Header | READ | 1 | 0 |
@@ -1167,6 +1198,10 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7303 — Bin Type | RELATION | 1 | 0 |
 | Table 7304 — Warehouse Class | RELATION | 1 | 0 |
 | Table 7354 — Bin | RELATION | 2 | 0 |
+| Table 337 — Reservation Entry | VALIDATE | 13 | 0 |
+| Table 37 — Sales Line | VALIDATE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | VALIDATE | 5 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 2 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 1 | 0 |
 | Table 112 — Sales Invoice Header | VAR | 2 | 0 |

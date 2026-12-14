@@ -21,6 +21,8 @@
 | Call edges | 5 |
 | Tables referenced | 17 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 1 |
+| Table usage MODIFY | 1 |
 | Table usage READ | 102 |
 | Table usage SOURCE | 2 |
 | Table usage VAR | 34 |
@@ -457,6 +459,8 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 472 — Job Queue Entry | DELETEALL | 1 | 0 |
+| Table 38 — Purchase Header | MODIFY | 1 | 0 |
 | Table 120 — Purch. Rcpt. Header | READ | 1 | 0 |
 | Table 122 — Purch. Inv. Header | READ | 2 | 0 |
 | Table 124 — Purch. Cr. Memo Hdr. | READ | 2 | 0 |

@@ -21,7 +21,9 @@
 | Call edges | 0 |
 | Tables referenced | 5 |
 | Unresolved call targets | 0 |
+| Table usage INSERT | 2 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 6 |
 | Table usage VAR | 3 |
 | Table usage WRITE | 2 |
 
@@ -48,8 +50,10 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 50032 — Penerimaan Barang Line | INSERT | 2 | 1 |
 | Table 111 — Sales Shipment Line | SOURCE | 1 | 1 |
 | Table 5745 — Transfer Shipment Line | SOURCE | 1 | 1 |
+| Table 50032 — Penerimaan Barang Line | VALIDATE | 6 | 1 |
 | Table 110 — Sales Shipment Header | VAR | 1 | 1 |
 | Table 50032 — Penerimaan Barang Line | VAR | 1 | 1 |
 | Table 5744 — Transfer Shipment Header | VAR | 1 | 1 |

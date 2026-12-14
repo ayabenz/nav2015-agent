@@ -21,9 +21,13 @@
 | Call edges | 55 |
 | Tables referenced | 62 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 2 |
+| Table usage INSERT | 1 |
+| Table usage MODIFYALL | 1 |
 | Table usage READ | 138 |
 | Table usage REF | 11 |
 | Table usage RELATION | 20 |
+| Table usage VALIDATE | 2 |
 | Table usage VAR | 161 |
 | Table usage WRITE | 4 |
 | Source effect exit | 66 |
@@ -2527,6 +2531,10 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 330 — Currency Exchange Rate | DELETEALL | 1 | 0 |
+| Table 99000757 — Calendar Entry | DELETEALL | 1 | 0 |
+| Table 99000757 — Calendar Entry | INSERT | 1 | 0 |
+| Table 99000760 — Calendar Absence Entry | MODIFYALL | 1 | 0 |
 | Table 15 — G/L Account | READ | 1 | 0 |
 | Table 156 — Resource | READ | 1 | 0 |
 | Table 205 — Resource Unit of Measure | READ | 1 | 0 |
@@ -2573,6 +2581,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 349 — Dimension Value | RELATION | 2 | 0 |
 | Table 4 — Currency | RELATION | 2 | 0 |
 | Table 99000763 — Routing Header | RELATION | 1 | 0 |
+| Table 99000757 — Calendar Entry | VALIDATE | 2 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 2 | 0 |
 | Table 113 — Sales Invoice Line | VAR | 1 | 0 |
 | Table 115 — Sales Cr.Memo Line | VAR | 1 | 0 |

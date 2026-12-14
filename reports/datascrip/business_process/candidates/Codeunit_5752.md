@@ -21,10 +21,16 @@
 | Call edges | 35 |
 | Tables referenced | 79 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 2 |
+| Table usage DELETEALL | 12 |
+| Table usage INSERT | 14 |
+| Table usage MODIFY | 22 |
+| Table usage MODIFYALL | 2 |
 | Table usage READ | 479 |
 | Table usage REF | 42 |
 | Table usage RELATION | 84 |
 | Table usage SOURCE | 21 |
+| Table usage VALIDATE | 24 |
 | Table usage VAR | 315 |
 | Table usage WRITE | 52 |
 | Source effect commit | 1 |
@@ -247,6 +253,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 36 | MODIFY | 1 |
+| Table 7320 | MODIFY | 1 |
 | Table 5765 | READ | 5 |
 | Table 7320 | READ | 2 |
 | Table 37 | REF | 1 |
@@ -328,6 +336,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7320 | MODIFY | 1 |
 | Table 5771 | READ | 1 |
 | Table 7320 | READ | 1 |
 | Table 7320 | WRITE | 1 |
@@ -378,6 +387,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7320 | MODIFY | 1 |
 | Table 5765 | READ | 5 |
 | Table 7320 | READ | 1 |
 | Table 7320 | WRITE | 1 |
@@ -670,6 +680,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7325 | DELETEALL | 1 |
 | Table 14 | READ | 1 |
 | Table 7321 | READ | 4 |
 | Table 7325 | READ | 3 |
@@ -899,6 +910,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7325 | INSERT | 1 |
+| Table 7325 | MODIFY | 1 |
 | Table 7325 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -1920,6 +1933,34 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 7321 — Warehouse Shipment Line | DELETE | 1 | 0 |
+| Table 900 — Assembly Header | DELETE | 1 | 0 |
+| Table 336 — Tracking Specification | DELETEALL | 2 | 0 |
+| Table 5742 — Transfer Route | DELETEALL | 2 | 0 |
+| Table 5770 — Warehouse Comment Line | DELETEALL | 2 | 1 |
+| Table 7300 — Zone | DELETEALL | 1 | 0 |
+| Table 7301 — Warehouse Employee | DELETEALL | 1 | 0 |
+| Table 7302 — Bin Content | DELETEALL | 1 | 0 |
+| Table 7325 — Whse. Pick Request | DELETEALL | 2 | 0 |
+| Table 7354 — Bin | DELETEALL | 1 | 0 |
+| Table 336 — Tracking Specification | INSERT | 1 | 0 |
+| Table 5770 — Warehouse Comment Line | INSERT | 3 | 1 |
+| Table 7316 — Warehouse Receipt Header | INSERT | 1 | 0 |
+| Table 7320 — Warehouse Shipment Header | INSERT | 1 | 0 |
+| Table 7325 — Whse. Pick Request | INSERT | 1 | 0 |
+| Table 900 — Assembly Header | INSERT | 2 | 0 |
+| Table 901 — Assembly Line | INSERT | 4 | 0 |
+| Table 906 — Assembly Comment Line | INSERT | 1 | 0 |
+| Table 36 — Sales Header | MODIFY | 1 | 1 |
+| Table 37 — Sales Line | MODIFY | 3 | 1 |
+| Table 7316 — Warehouse Receipt Header | MODIFY | 3 | 1 |
+| Table 7320 — Warehouse Shipment Header | MODIFY | 6 | 1 |
+| Table 7321 — Warehouse Shipment Line | MODIFY | 1 | 0 |
+| Table 7325 — Whse. Pick Request | MODIFY | 2 | 0 |
+| Table 900 — Assembly Header | MODIFY | 5 | 0 |
+| Table 99000754 — Work Center | MODIFY | 1 | 0 |
+| Table 7321 — Warehouse Shipment Line | MODIFYALL | 1 | 0 |
+| Table 7325 — Whse. Pick Request | MODIFYALL | 1 | 0 |
 | Table 14 — Location | READ | 15 | 0 |
 | Table 156 — Resource | READ | 2 | 0 |
 | Table 18 — Customer | READ | 3 | 0 |
@@ -2033,6 +2074,12 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7334 — Whse. Internal Pick Line | SOURCE | 1 | 0 |
 | Table 900 — Assembly Header | SOURCE | 1 | 0 |
 | Table 901 — Assembly Line | SOURCE | 1 | 0 |
+| Table 37 — Sales Line | VALIDATE | 5 | 1 |
+| Table 7320 — Warehouse Shipment Header | VALIDATE | 1 | 0 |
+| Table 7321 — Warehouse Shipment Line | VALIDATE | 1 | 0 |
+| Table 900 — Assembly Header | VALIDATE | 13 | 0 |
+| Table 901 — Assembly Line | VALIDATE | 3 | 0 |
+| Table 99000754 — Work Center | VALIDATE | 1 | 0 |
 | Table 14 — Location | VAR | 15 | 0 |
 | Table 156 — Resource | VAR | 2 | 0 |
 | Table 18 — Customer | VAR | 2 | 0 |

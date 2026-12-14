@@ -21,6 +21,7 @@
 | Call edges | 1 |
 | Tables referenced | 2 |
 | Unresolved call targets | 0 |
+| Table usage MODIFY | 1 |
 | Table usage READ | 2 |
 | Table usage SOURCE | 2 |
 | Table usage VAR | 1 |
@@ -45,6 +46,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 50045 | MODIFY | 1 |
 | Table 50045 | READ | 2 |
 | Table 50045 | WRITE | 1 |
 
@@ -71,6 +73,7 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 50045 — STBU Header | MODIFY | 1 | 1 |
 | Table 50045 — STBU Header | READ | 2 | 1 |
 | Table 27 — Item | SOURCE | 1 | 1 |
 | Table 50045 — STBU Header | SOURCE | 1 | 1 |

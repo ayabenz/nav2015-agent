@@ -21,6 +21,11 @@
 | Call edges | 46 |
 | Tables referenced | 40 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 2 |
+| Table usage DELETEALL | 19 |
+| Table usage INSERT | 14 |
+| Table usage MODIFY | 17 |
+| Table usage MODIFYALL | 2 |
 | Table usage READ | 227 |
 | Table usage REF | 13 |
 | Table usage RELATION | 22 |
@@ -244,6 +249,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 17 | INSERT | 2 |
 | Table 17 | READ | 1 |
 | Table 363 | READ | 1 |
 | Table 364 | READ | 2 |
@@ -276,6 +282,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 369 | INSERT | 2 |
+| Table 369 | MODIFY | 2 |
 | Table 369 | READ | 2 |
 | Table 369 | WRITE | 4 |
 
@@ -348,6 +356,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 369 | INSERT | 1 |
 | Table 369 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -639,6 +648,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 368 | DELETEALL | 1 |
+| Table 368 | INSERT | 1 |
 | Table 368 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -700,6 +711,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 369 | DELETEALL | 1 |
+| Table 369 | INSERT | 1 |
 | Table 368 | READ | 4 |
 | Table 369 | WRITE | 2 |
 
@@ -1966,6 +1979,32 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 365 — Analysis View Entry | DELETE | 1 | 0 |
+| Table 366 — Analysis View Budget Entry | DELETE | 1 | 0 |
+| Table 349 — Dimension Value | DELETEALL | 1 | 0 |
+| Table 350 — Dimension Combination | DELETEALL | 2 | 0 |
+| Table 352 — Default Dimension | DELETEALL | 1 | 0 |
+| Table 364 — Analysis View Filter | DELETEALL | 1 | 0 |
+| Table 365 — Analysis View Entry | DELETEALL | 5 | 0 |
+| Table 366 — Analysis View Budget Entry | DELETEALL | 4 | 0 |
+| Table 368 — Dimension Selection Buffer | DELETEALL | 1 | 0 |
+| Table 369 — Selected Dimension | DELETEALL | 2 | 0 |
+| Table 388 — Dimension Translation | DELETEALL | 1 | 0 |
+| Table 7159 — Analysis Selected Dimension | DELETEALL | 1 | 0 |
+| Table 17 — G/L Entry | INSERT | 2 | 0 |
+| Table 365 — Analysis View Entry | INSERT | 2 | 0 |
+| Table 366 — Analysis View Budget Entry | INSERT | 2 | 0 |
+| Table 368 — Dimension Selection Buffer | INSERT | 1 | 0 |
+| Table 369 — Selected Dimension | INSERT | 4 | 0 |
+| Table 388 — Dimension Translation | INSERT | 1 | 0 |
+| Table 847 — Cash Flow Forecast Entry | INSERT | 2 | 0 |
+| Table 363 — Analysis View | MODIFY | 2 | 0 |
+| Table 365 — Analysis View Entry | MODIFY | 2 | 0 |
+| Table 366 — Analysis View Budget Entry | MODIFY | 2 | 0 |
+| Table 369 — Selected Dimension | MODIFY | 2 | 0 |
+| Table 388 — Dimension Translation | MODIFY | 3 | 0 |
+| Table 98 — General Ledger Setup | MODIFY | 6 | 0 |
+| Table 349 — Dimension Value | MODIFYALL | 2 | 0 |
 | Table 15 — G/L Account | READ | 10 | 0 |
 | Table 17 — G/L Entry | READ | 4 | 1 |
 | Table 220 — Business Unit | READ | 5 | 0 |

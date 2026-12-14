@@ -21,10 +21,16 @@
 | Call edges | 274 |
 | Tables referenced | 225 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 36 |
+| Table usage DELETEALL | 72 |
+| Table usage INSERT | 87 |
+| Table usage MODIFY | 98 |
+| Table usage MODIFYALL | 4 |
 | Table usage READ | 2955 |
 | Table usage REF | 690 |
 | Table usage RELATION | 468 |
 | Table usage SOURCE | 4 |
+| Table usage VALIDATE | 225 |
 | Table usage VAR | 1856 |
 | Table usage WRITE | 297 |
 | Source effect commit | 3 |
@@ -174,6 +180,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | DELETEALL | 1 |
 | Table 110 | READ | 1 |
 | Table 111 | READ | 2 |
 | Table 112 | READ | 2 |
@@ -799,6 +806,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 337 | DELETEALL | 1 |
+| Table 37 | DELETEALL | 1 |
+| Table 37 | INSERT | 1 |
 | Table 114 | READ | 1 |
 | Table 115 | READ | 1 |
 | Table 337 | READ | 3 |
@@ -861,6 +871,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 337 | DELETEALL | 1 |
+| Table 37 | DELETEALL | 1 |
+| Table 37 | INSERT | 1 |
 | Table 112 | READ | 1 |
 | Table 113 | READ | 1 |
 | Table 337 | READ | 3 |
@@ -929,10 +942,12 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | INSERT | 1 |
 | Table 18 | READ | 1 |
 | Table 311 | READ | 1 |
 | Table 37 | READ | 3 |
 | Table 92 | READ | 1 |
+| Table 37 | VALIDATE | 9 |
 | Table 37 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -1152,6 +1167,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 1022 | INSERT | 1 |
+| Table 1003 | MODIFY | 1 |
 | Table 1003 | READ | 3 |
 | Table 37 | READ | 3 |
 | Table 1003 | WRITE | 1 |
@@ -1309,6 +1326,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | INSERT | 1 |
 | Table 37 | READ | 3 |
 | Table 37 | WRITE | 1 |
 
@@ -1432,6 +1450,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5765 | MODIFY | 1 |
 | Table 5765 | READ | 8 |
 | Table 37 | REF | 1 |
 | Table 5765 | WRITE | 1 |
@@ -1470,6 +1489,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5809 | INSERT | 1 |
 | Table 5809 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -1518,7 +1538,11 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 337 | INSERT | 1 |
+| Table 37 | MODIFY | 1 |
 | Table 37 | REF | 1 |
+| Table 337 | VALIDATE | 2 |
+| Table 37 | VALIDATE | 1 |
 | Table 337 | WRITE | 1 |
 | Table 37 | WRITE | 1 |
 
@@ -1568,6 +1592,12 @@
 - Source resolution: resolved
 - Condition analysis: analyzed
 - Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 37 | VALIDATE | 2 |
 
 **Source-level effects by branch**
 
@@ -1840,7 +1870,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | MODIFY | 2 |
 | Table 27 | READ | 1 |
+| Table 37 | VALIDATE | 1 |
 | Table 37 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -1903,6 +1935,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | INSERT | 1 |
 | Table 37 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -1925,6 +1958,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | INSERT | 1 |
 | Table 37 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -2095,6 +2129,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | DELETEALL | 1 |
+| Table 37 | INSERT | 1 |
 | Table 37 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -2131,6 +2167,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 337 | DELETEALL | 1 |
+| Table 37 | DELETEALL | 1 |
+| Table 37 | INSERT | 1 |
 | Table 337 | READ | 1 |
 | Table 337 | WRITE | 1 |
 | Table 37 | WRITE | 2 |
@@ -2169,6 +2208,7 @@
 |---|---|---:|
 | Table 15 | READ | 1 |
 | Table 325 | READ | 1 |
+| Table 37 | VALIDATE | 19 |
 
 **Source-level effects by branch**
 
@@ -2301,6 +2341,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 32 | DELETEALL | 1 |
+| Table 32 | INSERT | 1 |
 | Table 32 | READ | 1 |
 | Table 5802 | READ | 3 |
 | Table 32 | WRITE | 2 |
@@ -2470,6 +2512,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | DELETE | 1 |
 | Table 37 | READ | 5 |
 | Table 37 | WRITE | 1 |
 
@@ -2681,6 +2724,12 @@
 - Condition analysis: analyzed
 - Effects inventoried: 3
 
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 37 | VALIDATE | 3 |
+
 **Source-level effects by branch**
 
 - **record_validation** — Unconditional within procedure (certainty: `procedure_reachable_not_runtime_proven`; runtime executed: `False`)
@@ -2737,6 +2786,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | MODIFY | 1 |
 | Table 900 | READ | 1 |
 | Table 37 | WRITE | 1 |
 
@@ -2768,6 +2818,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | INSERT | 1 |
 | Table 37 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -2853,6 +2904,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 337 | INSERT | 1 |
 | Table 337 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -2959,8 +3011,11 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 337 | DELETE | 2 |
+| Table 337 | MODIFY | 1 |
 | Table 337 | READ | 1 |
 | Table 32 | REF | 1 |
+| Table 337 | VALIDATE | 1 |
 | Table 337 | WRITE | 3 |
 
 **Source-level effects by branch**
@@ -3659,7 +3714,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 901 | INSERT | 1 |
+| Table 901 | MODIFY | 1 |
 | Table 901 | READ | 2 |
+| Table 901 | VALIDATE | 10 |
 | Table 901 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -3717,6 +3775,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5765 | MODIFY | 1 |
+| Table 7325 | MODIFY | 1 |
 | Table 5765 | READ | 8 |
 | Table 7325 | READ | 5 |
 | Table 901 | REF | 1 |
@@ -4074,11 +4134,16 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 337 | DELETE | 1 |
+| Table 99000849 | DELETE | 1 |
+| Table 337 | INSERT | 1 |
+| Table 337 | MODIFY | 4 |
 | Table 246 | READ | 1 |
 | Table 337 | READ | 15 |
 | Table 99000849 | READ | 1 |
 | Table 246 | REF | 1 |
 | Table 32 | REF | 1 |
+| Table 337 | VALIDATE | 4 |
 | Table 337 | WRITE | 6 |
 | Table 99000849 | WRITE | 1 |
 
@@ -4186,7 +4251,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 337 | DELETE | 1 |
+| Table 337 | MODIFY | 1 |
 | Table 337 | READ | 13 |
+| Table 337 | VALIDATE | 1 |
 | Table 337 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -4649,6 +4717,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 900 | INSERT | 1 |
+| Table 900 | VALIDATE | 2 |
 | Table 900 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -4712,6 +4782,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 901 | INSERT | 1 |
 | Table 901 | READ | 5 |
 | Table 901 | WRITE | 1 |
 
@@ -4743,6 +4814,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 901 | INSERT | 1 |
 | Table 90 | READ | 4 |
 | Table 901 | WRITE | 1 |
 
@@ -4772,6 +4844,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 901 | INSERT | 1 |
 | Table 911 | READ | 4 |
 | Table 901 | WRITE | 1 |
 
@@ -11079,6 +11152,112 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 296 — Reminder Line | DELETE | 1 | 0 |
+| Table 303 — Finance Charge Memo Line | DELETE | 1 | 0 |
+| Table 336 — Tracking Specification | DELETE | 2 | 0 |
+| Table 337 — Reservation Entry | DELETE | 19 | 0 |
+| Table 37 — Sales Line | DELETE | 1 | 0 |
+| Table 39 — Purchase Line | DELETE | 1 | 0 |
+| Table 5902 — Service Line | DELETE | 1 | 0 |
+| Table 6520 — Item Tracing Buffer | DELETE | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETE | 2 | 0 |
+| Table 900 — Assembly Header | DELETE | 1 | 0 |
+| Table 901 — Assembly Line | DELETE | 1 | 0 |
+| Table 910 — Posted Assembly Header | DELETE | 1 | 0 |
+| Table 97 — Comment Line | DELETE | 1 | 1 |
+| Table 99000849 — Action Message Entry | DELETE | 3 | 0 |
+| Table 172 — Standard Customer Sales Code | DELETEALL | 1 | 0 |
+| Table 222 — Ship-to Address | DELETEALL | 1 | 0 |
+| Table 280 — Extended Text Line | DELETEALL | 1 | 0 |
+| Table 287 — Customer Bank Account | DELETEALL | 1 | 0 |
+| Table 290 — VAT Amount Line | DELETEALL | 3 | 0 |
+| Table 32 — Item Ledger Entry | DELETEALL | 1 | 0 |
+| Table 330 — Currency Exchange Rate | DELETEALL | 1 | 0 |
+| Table 336 — Tracking Specification | DELETEALL | 3 | 0 |
+| Table 337 — Reservation Entry | DELETEALL | 8 | 0 |
+| Table 338 — Entry Summary | DELETEALL | 1 | 0 |
+| Table 37 — Sales Line | DELETEALL | 6 | 0 |
+| Table 39 — Purchase Line | DELETEALL | 5 | 0 |
+| Table 44 — Sales Comment Line | DELETEALL | 4 | 0 |
+| Table 459 — Sales Prepayment % | DELETEALL | 1 | 0 |
+| Table 50004 — Proforma Inv. Line | DELETEALL | 1 | 1 |
+| Table 5717 — Item Cross Reference | DELETEALL | 1 | 0 |
+| Table 5741 — Transfer Line | DELETEALL | 1 | 1 |
+| Table 5742 — Transfer Route | DELETEALL | 2 | 0 |
+| Table 5765 — Warehouse Request | DELETEALL | 3 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | DELETEALL | 2 | 0 |
+| Table 6506 — Item Tracking Comment | DELETEALL | 1 | 0 |
+| Table 6507 — Item Entry Relation | DELETEALL | 1 | 0 |
+| Table 6508 — Value Entry Relation | DELETEALL | 1 | 0 |
+| Table 6520 — Item Tracing Buffer | DELETEALL | 4 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETEALL | 1 | 0 |
+| Table 7002 — Sales Price | DELETEALL | 1 | 0 |
+| Table 7004 — Sales Line Discount | DELETEALL | 1 | 0 |
+| Table 7300 — Zone | DELETEALL | 1 | 0 |
+| Table 7301 — Warehouse Employee | DELETEALL | 1 | 0 |
+| Table 7302 — Bin Content | DELETEALL | 1 | 0 |
+| Table 7325 — Whse. Pick Request | DELETEALL | 1 | 0 |
+| Table 7354 — Bin | DELETEALL | 1 | 0 |
+| Table 871 — Social Listening Search Topic | DELETEALL | 1 | 0 |
+| Table 901 — Assembly Line | DELETEALL | 1 | 0 |
+| Table 97 — Comment Line | DELETEALL | 1 | 0 |
+| Table 99000849 — Action Message Entry | DELETEALL | 7 | 0 |
+| Table 1022 — Job Planning Line Invoice | INSERT | 1 | 0 |
+| Table 280 — Extended Text Line | INSERT | 1 | 0 |
+| Table 290 — VAT Amount Line | INSERT | 1 | 0 |
+| Table 296 — Reminder Line | INSERT | 1 | 0 |
+| Table 303 — Finance Charge Memo Line | INSERT | 1 | 0 |
+| Table 32 — Item Ledger Entry | INSERT | 1 | 0 |
+| Table 336 — Tracking Specification | INSERT | 2 | 0 |
+| Table 337 — Reservation Entry | INSERT | 18 | 0 |
+| Table 338 — Entry Summary | INSERT | 2 | 0 |
+| Table 36 — Sales Header | INSERT | 3 | 0 |
+| Table 37 — Sales Line | INSERT | 11 | 0 |
+| Table 38 — Purchase Header | INSERT | 1 | 0 |
+| Table 39 — Purchase Line | INSERT | 9 | 0 |
+| Table 50004 — Proforma Inv. Line | INSERT | 1 | 1 |
+| Table 5741 — Transfer Line | INSERT | 1 | 1 |
+| Table 5765 — Warehouse Request | INSERT | 2 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | INSERT | 1 | 0 |
+| Table 5902 — Service Line | INSERT | 1 | 0 |
+| Table 5964 — Service Contract Line | INSERT | 1 | 0 |
+| Table 6504 — Serial No. Information | INSERT | 1 | 0 |
+| Table 6505 — Lot No. Information | INSERT | 1 | 0 |
+| Table 6506 — Item Tracking Comment | INSERT | 1 | 0 |
+| Table 6520 — Item Tracing Buffer | INSERT | 3 | 0 |
+| Table 6550 — Whse. Item Tracking Line | INSERT | 5 | 0 |
+| Table 7325 — Whse. Pick Request | INSERT | 1 | 0 |
+| Table 900 — Assembly Header | INSERT | 3 | 0 |
+| Table 901 — Assembly Line | INSERT | 9 | 0 |
+| Table 906 — Assembly Comment Line | INSERT | 1 | 0 |
+| Table 99000849 — Action Message Entry | INSERT | 3 | 0 |
+| Table 1003 — Job Planning Line | MODIFY | 1 | 0 |
+| Table 18 — Customer | MODIFY | 5 | 1 |
+| Table 290 — VAT Amount Line | MODIFY | 4 | 0 |
+| Table 337 — Reservation Entry | MODIFY | 37 | 0 |
+| Table 338 — Entry Summary | MODIFY | 1 | 0 |
+| Table 36 — Sales Header | MODIFY | 1 | 0 |
+| Table 37 — Sales Line | MODIFY | 9 | 1 |
+| Table 38 — Purchase Header | MODIFY | 1 | 0 |
+| Table 39 — Purchase Line | MODIFY | 1 | 0 |
+| Table 413 — IC Partner | MODIFY | 2 | 0 |
+| Table 50003 — Proforma Inv. Header | MODIFY | 2 | 1 |
+| Table 5740 — Transfer Header | MODIFY | 3 | 1 |
+| Table 5741 — Transfer Line | MODIFY | 1 | 1 |
+| Table 5765 — Warehouse Request | MODIFY | 4 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | MODIFY | 4 | 0 |
+| Table 5940 — Service Item | MODIFY | 1 | 0 |
+| Table 6504 — Serial No. Information | MODIFY | 1 | 0 |
+| Table 6505 — Lot No. Information | MODIFY | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | MODIFY | 3 | 0 |
+| Table 7325 — Whse. Pick Request | MODIFY | 2 | 0 |
+| Table 900 — Assembly Header | MODIFY | 5 | 0 |
+| Table 901 — Assembly Line | MODIFY | 6 | 0 |
+| Table 99000754 — Work Center | MODIFY | 1 | 0 |
+| Table 99000849 — Action Message Entry | MODIFY | 2 | 0 |
+| Table 337 — Reservation Entry | MODIFYALL | 1 | 1 |
+| Table 5940 — Service Item | MODIFYALL | 1 | 0 |
+| Table 5965 — Service Contract Header | MODIFYALL | 2 | 0 |
 | Table 1001 — Job Task | READ | 2 | 0 |
 | Table 1003 — Job Planning Line | READ | 36 | 0 |
 | Table 1020 — Job Usage Link | READ | 17 | 0 |
@@ -11404,6 +11583,18 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 338 — Entry Summary | SOURCE | 1 | 0 |
 | Table 36 — Sales Header | SOURCE | 1 | 0 |
 | Table 900 — Assembly Header | SOURCE | 1 | 0 |
+| Table 337 — Reservation Entry | VALIDATE | 37 | 0 |
+| Table 37 — Sales Line | VALIDATE | 47 | 0 |
+| Table 38 — Purchase Header | VALIDATE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 34 | 0 |
+| Table 50004 — Proforma Inv. Line | VALIDATE | 28 | 1 |
+| Table 5740 — Transfer Header | VALIDATE | 28 | 1 |
+| Table 5741 — Transfer Line | VALIDATE | 2 | 1 |
+| Table 5940 — Service Item | VALIDATE | 2 | 0 |
+| Table 6550 — Whse. Item Tracking Line | VALIDATE | 5 | 0 |
+| Table 900 — Assembly Header | VALIDATE | 13 | 0 |
+| Table 901 — Assembly Line | VALIDATE | 27 | 0 |
+| Table 99000754 — Work Center | VALIDATE | 1 | 0 |
 | Table 1001 — Job Task | VAR | 2 | 0 |
 | Table 1003 — Job Planning Line | VAR | 17 | 0 |
 | Table 1020 — Job Usage Link | VAR | 4 | 0 |

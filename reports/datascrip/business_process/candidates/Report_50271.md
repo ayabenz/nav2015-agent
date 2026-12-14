@@ -21,8 +21,13 @@
 | Call edges | 15 |
 | Tables referenced | 22 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage DELETEALL | 1 |
+| Table usage INSERT | 2 |
+| Table usage MODIFY | 1 |
 | Table usage READ | 64 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 1 |
 | Table usage VAR | 66 |
 | Table usage WRITE | 5 |
 | Source effect exit | 13 |
@@ -392,6 +397,10 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 390 — Availability at Date | DELETE | 1 | 0 |
+| Table 390 — Availability at Date | DELETEALL | 1 | 0 |
+| Table 390 — Availability at Date | INSERT | 2 | 0 |
+| Table 390 — Availability at Date | MODIFY | 1 | 0 |
 | Table 27 — Item | READ | 8 | 0 |
 | Table 349 — Dimension Value | READ | 4 | 1 |
 | Table 390 — Availability at Date | READ | 23 | 0 |
@@ -403,6 +412,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 91 — User Setup | READ | 7 | 1 |
 | Table 27 — Item | SOURCE | 1 | 1 |
 | Table 5700 — Stockkeeping Unit | SOURCE | 1 | 1 |
+| Table 37 — Sales Line | VALIDATE | 1 | 0 |
 | Table 1003 — Job Planning Line | VAR | 1 | 0 |
 | Table 246 — Requisition Line | VAR | 1 | 0 |
 | Table 27 — Item | VAR | 25 | 1 |

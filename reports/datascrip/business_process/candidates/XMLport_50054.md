@@ -21,8 +21,10 @@
 | Call edges | 7 |
 | Tables referenced | 13 |
 | Unresolved call targets | 0 |
+| Table usage MODIFY | 3 |
 | Table usage READ | 52 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 2 |
 | Table usage VAR | 21 |
 | Table usage WRITE | 3 |
 | Source effect exit | 6 |
@@ -215,6 +217,7 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 309 — No. Series Line | MODIFY | 3 | 1 |
 | Table 232 — Gen. Journal Batch | READ | 1 | 1 |
 | Table 308 — No. Series | READ | 13 | 1 |
 | Table 309 — No. Series Line | READ | 12 | 1 |
@@ -228,6 +231,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 81 — Gen. Journal Line | READ | 8 | 1 |
 | Table 91 — User Setup | READ | 2 | 1 |
 | Table 81 — Gen. Journal Line | SOURCE | 1 | 1 |
+| Table 309 — No. Series Line | VALIDATE | 2 | 1 |
 | Table 232 — Gen. Journal Batch | VAR | 1 | 1 |
 | Table 308 — No. Series | VAR | 1 | 0 |
 | Table 309 — No. Series Line | VAR | 6 | 0 |

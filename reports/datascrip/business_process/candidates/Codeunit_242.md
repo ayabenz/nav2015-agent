@@ -21,9 +21,14 @@
 | Call edges | 4 |
 | Tables referenced | 16 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage DELETEALL | 1 |
+| Table usage INSERT | 2 |
+| Table usage MODIFY | 4 |
 | Table usage READ | 41 |
 | Table usage REF | 1 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 3 |
 | Table usage VAR | 45 |
 | Table usage WRITE | 8 |
 | Source effect exit | 3 |
@@ -203,6 +208,13 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 233 — Item Journal Batch | DELETE | 1 | 0 |
+| Table 83 — Item Journal Line | DELETEALL | 1 | 0 |
+| Table 233 — Item Journal Batch | INSERT | 1 | 0 |
+| Table 83 — Item Journal Line | INSERT | 1 | 0 |
+| Table 27 — Item | MODIFY | 1 | 0 |
+| Table 5700 — Stockkeeping Unit | MODIFY | 1 | 0 |
+| Table 83 — Item Journal Line | MODIFY | 2 | 0 |
 | Table 14 — Location | READ | 1 | 0 |
 | Table 233 — Item Journal Batch | READ | 1 | 0 |
 | Table 27 — Item | READ | 6 | 0 |
@@ -218,6 +230,9 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 98 — General Ledger Setup | READ | 1 | 0 |
 | Table 5407 — Prod. Order Component | REF | 1 | 0 |
 | Table 83 — Item Journal Line | SOURCE | 2 | 0 |
+| Table 27 — Item | VALIDATE | 1 | 0 |
+| Table 5700 — Stockkeeping Unit | VALIDATE | 1 | 0 |
+| Table 83 — Item Journal Line | VALIDATE | 1 | 0 |
 | Table 14 — Location | VAR | 1 | 0 |
 | Table 233 — Item Journal Batch | VAR | 1 | 0 |
 | Table 27 — Item | VAR | 3 | 0 |

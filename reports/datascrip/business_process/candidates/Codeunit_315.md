@@ -23,6 +23,7 @@
 | Unresolved call targets | 0 |
 | Table usage READ | 4 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 1 |
 | Table usage VAR | 2 |
 
 ## 3. Procedure call paths
@@ -51,6 +52,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 21 — Cust. Ledger Entry | READ | 3 | 1 |
 | Table 3 — Payment Terms | READ | 1 | 1 |
 | Table 112 — Sales Invoice Header | SOURCE | 1 | 0 |
+| Table 21 — Cust. Ledger Entry | VALIDATE | 1 | 1 |
 | Table 21 — Cust. Ledger Entry | VAR | 1 | 1 |
 | Table 3 — Payment Terms | VAR | 1 | 1 |
 

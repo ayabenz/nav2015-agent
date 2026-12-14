@@ -21,6 +21,8 @@
 | Call edges | 5 |
 | Tables referenced | 58 |
 | Unresolved call targets | 0 |
+| Table usage INSERT | 3 |
+| Table usage MODIFY | 2 |
 | Table usage READ | 270 |
 | Table usage REF | 25 |
 | Table usage VAR | 151 |
@@ -306,6 +308,10 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 50023 — All_Purpose_Table | INSERT | 1 | 1 |
+| Table 50035 — Ownership Ledger Entry | INSERT | 2 | 1 |
+| Table 32 — Item Ledger Entry | MODIFY | 1 | 1 |
+| Table 337 — Reservation Entry | MODIFY | 1 | 1 |
 | Table 110 — Sales Shipment Header | READ | 1 | 0 |
 | Table 120 — Purch. Rcpt. Header | READ | 1 | 0 |
 | Table 14 — Location | READ | 6 | 1 |

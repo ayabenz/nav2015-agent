@@ -21,8 +21,10 @@
 | Call edges | 12 |
 | Tables referenced | 7 |
 | Unresolved call targets | 0 |
+| Table usage MODIFY | 1 |
 | Table usage READ | 20 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 1 |
 | Table usage VAR | 30 |
 | Table usage WRITE | 1 |
 | Source effect exit | 8 |
@@ -339,12 +341,14 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 27 — Item | MODIFY | 1 | 0 |
 | Table 27 — Item | READ | 8 | 0 |
 | Table 313 — Inventory Setup | READ | 1 | 0 |
 | Table 32 — Item Ledger Entry | READ | 10 | 0 |
 | Table 98 — General Ledger Setup | READ | 1 | 0 |
 | Table 27 — Item | SOURCE | 1 | 0 |
 | Table 32 — Item Ledger Entry | SOURCE | 1 | 1 |
+| Table 27 — Item | VALIDATE | 1 | 0 |
 | Table 27 — Item | VAR | 14 | 0 |
 | Table 313 — Inventory Setup | VAR | 1 | 0 |
 | Table 32 — Item Ledger Entry | VAR | 3 | 0 |

@@ -21,8 +21,10 @@
 | Call edges | 0 |
 | Tables referenced | 4 |
 | Unresolved call targets | 0 |
+| Table usage MODIFY | 1 |
 | Table usage READ | 5 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 1 |
 | Table usage VAR | 3 |
 | Table usage WRITE | 1 |
 
@@ -49,10 +51,12 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 112 — Sales Invoice Header | MODIFY | 1 | 1 |
 | Table 112 — Sales Invoice Header | READ | 1 | 1 |
 | Table 21 — Cust. Ledger Entry | READ | 3 | 1 |
 | Table 3 — Payment Terms | READ | 1 | 1 |
 | Table 50043 — Bayangan Sales Invoice Header | SOURCE | 1 | 1 |
+| Table 21 — Cust. Ledger Entry | VALIDATE | 1 | 1 |
 | Table 112 — Sales Invoice Header | VAR | 1 | 1 |
 | Table 21 — Cust. Ledger Entry | VAR | 1 | 1 |
 | Table 3 — Payment Terms | VAR | 1 | 1 |

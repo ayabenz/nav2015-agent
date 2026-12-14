@@ -21,6 +21,8 @@
 | Call edges | 3 |
 | Tables referenced | 28 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 2 |
+| Table usage DELETEALL | 2 |
 | Table usage READ | 29 |
 | Table usage REF | 4 |
 | Table usage RELATION | 72 |
@@ -250,6 +252,9 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 5745 — Transfer Shipment Line | DELETE | 1 | 0 |
+| Table 5747 — Transfer Receipt Line | DELETE | 1 | 0 |
+| Table 5748 — Inventory Comment Line | DELETEALL | 2 | 0 |
 | Table 27 — Item | READ | 3 | 1 |
 | Table 5741 — Transfer Line | READ | 6 | 0 |
 | Table 5744 — Transfer Shipment Header | READ | 1 | 0 |

@@ -21,6 +21,9 @@
 | Call edges | 37 |
 | Tables referenced | 13 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 1 |
+| Table usage INSERT | 3 |
+| Table usage MODIFY | 4 |
 | Table usage READ | 67 |
 | Table usage SOURCE | 1 |
 | Table usage VAR | 30 |
@@ -48,6 +51,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 38 | MODIFY | 1 |
 | Table 50041 | READ | 7 |
 | Table 91 | READ | 1 |
 | Table 38 | WRITE | 1 |
@@ -90,6 +94,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 38 | MODIFY | 1 |
 | Table 50041 | READ | 4 |
 | Table 91 | READ | 1 |
 | Table 38 | WRITE | 1 |
@@ -128,6 +133,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 38 | MODIFY | 1 |
 | Table 50041 | READ | 4 |
 | Table 91 | READ | 1 |
 | Table 38 | WRITE | 1 |
@@ -315,6 +321,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 38 | MODIFY | 1 |
 | Table 312 | READ | 1 |
 | Table 50041 | READ | 3 |
 | Table 9 | READ | 1 |
@@ -370,6 +377,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 43 | INSERT | 1 |
 | Table 43 | READ | 3 |
 | Table 43 | WRITE | 1 |
 
@@ -401,6 +409,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 43 | INSERT | 1 |
 | Table 43 | READ | 3 |
 | Table 43 | WRITE | 1 |
 
@@ -432,6 +441,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 43 | INSERT | 1 |
 | Table 43 | READ | 3 |
 | Table 43 | WRITE | 1 |
 
@@ -884,6 +894,9 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 5100 — Communication Method | DELETEALL | 1 | 0 |
+| Table 43 — Purch. Comment Line | INSERT | 3 | 1 |
+| Table 38 — Purchase Header | MODIFY | 4 | 1 |
 | Table 2000000120 — User | READ | 2 | 0 |
 | Table 312 — Purchases & Payables Setup | READ | 1 | 1 |
 | Table 38 — Purchase Header | READ | 4 | 1 |

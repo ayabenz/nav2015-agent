@@ -21,9 +21,14 @@
 | Call edges | 8 |
 | Tables referenced | 24 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 5 |
+| Table usage DELETEALL | 1 |
+| Table usage INSERT | 7 |
+| Table usage MODIFY | 2 |
 | Table usage READ | 125 |
 | Table usage REF | 4 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 6 |
 | Table usage VAR | 54 |
 | Table usage WRITE | 15 |
 | Source effect commit | 1 |
@@ -50,10 +55,13 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 39 | INSERT | 1 |
+| Table 39 | MODIFY | 1 |
 | Table 27 | READ | 1 |
 | Table 30 | READ | 1 |
 | Table 39 | READ | 3 |
 | Table 90 | READ | 2 |
+| Table 39 | VALIDATE | 6 |
 | Table 39 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -114,6 +122,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 39 | INSERT | 1 |
 | Table 39 | READ | 3 |
 | Table 39 | WRITE | 1 |
 
@@ -227,6 +236,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 39 | DELETE | 1 |
 | Table 39 | READ | 5 |
 | Table 39 | WRITE | 1 |
 
@@ -595,6 +605,19 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 296 — Reminder Line | DELETE | 1 | 0 |
+| Table 303 — Finance Charge Memo Line | DELETE | 1 | 0 |
+| Table 37 — Sales Line | DELETE | 1 | 0 |
+| Table 39 — Purchase Line | DELETE | 1 | 0 |
+| Table 5902 — Service Line | DELETE | 1 | 0 |
+| Table 280 — Extended Text Line | DELETEALL | 1 | 0 |
+| Table 280 — Extended Text Line | INSERT | 1 | 0 |
+| Table 296 — Reminder Line | INSERT | 1 | 0 |
+| Table 303 — Finance Charge Memo Line | INSERT | 1 | 0 |
+| Table 37 — Sales Line | INSERT | 1 | 0 |
+| Table 39 — Purchase Line | INSERT | 2 | 0 |
+| Table 5902 — Service Line | INSERT | 1 | 0 |
+| Table 39 — Purchase Line | MODIFY | 2 | 0 |
 | Table 15 — G/L Account | READ | 7 | 0 |
 | Table 156 — Resource | READ | 2 | 0 |
 | Table 205 — Resource Unit of Measure | READ | 1 | 0 |
@@ -620,6 +643,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 123 — Purch. Inv. Line | REF | 1 | 0 |
 | Table 125 — Purch. Cr. Memo Line | REF | 1 | 0 |
 | Table 39 — Purchase Line | SOURCE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 6 | 0 |
 | Table 15 — G/L Account | VAR | 2 | 0 |
 | Table 156 — Resource | VAR | 2 | 0 |
 | Table 205 — Resource Unit of Measure | VAR | 1 | 0 |

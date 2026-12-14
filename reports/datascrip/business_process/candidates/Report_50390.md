@@ -21,10 +21,15 @@
 | Call edges | 22 |
 | Tables referenced | 140 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 6 |
+| Table usage DELETEALL | 10 |
+| Table usage INSERT | 44 |
+| Table usage MODIFY | 34 |
 | Table usage READ | 840 |
 | Table usage REF | 62 |
 | Table usage RELATION | 87 |
 | Table usage SOURCE | 5 |
+| Table usage VALIDATE | 15 |
 | Table usage VAR | 447 |
 | Table usage WRITE | 94 |
 | Source effect commit | 1 |
@@ -52,6 +57,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 50045 | MODIFY | 1 |
 | Table 50045 | READ | 1 |
 | Table 50045 | WRITE | 1 |
 
@@ -173,10 +179,13 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 39 | INSERT | 2 |
+| Table 39 | MODIFY | 1 |
 | Table 15 | READ | 1 |
 | Table 252 | READ | 1 |
 | Table 39 | READ | 4 |
 | Table 123 | REF | 1 |
+| Table 39 | VALIDATE | 7 |
 | Table 39 | WRITE | 3 |
 
 **Source-level effects by branch**
@@ -236,6 +245,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 39 | INSERT | 2 |
 | Table 39 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -260,6 +270,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 39 | INSERT | 1 |
 | Table 312 | READ | 1 |
 | Table 39 | READ | 4 |
 | Table 39 | WRITE | 1 |
@@ -292,6 +303,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 280 | DELETEALL | 1 |
+| Table 280 | INSERT | 1 |
 | Table 15 | READ | 1 |
 | Table 279 | READ | 6 |
 | Table 113 | REF | 1 |
@@ -552,6 +565,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 290 | DELETEALL | 1 |
+| Table 290 | INSERT | 1 |
+| Table 290 | MODIFY | 4 |
 | Table 290 | READ | 2 |
 | Table 4 | READ | 1 |
 | Table 290 | WRITE | 6 |
@@ -1528,6 +1544,55 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 296 — Reminder Line | DELETE | 1 | 0 |
+| Table 303 — Finance Charge Memo Line | DELETE | 1 | 0 |
+| Table 37 — Sales Line | DELETE | 1 | 0 |
+| Table 39 — Purchase Line | DELETE | 2 | 0 |
+| Table 5902 — Service Line | DELETE | 1 | 0 |
+| Table 280 — Extended Text Line | DELETEALL | 1 | 0 |
+| Table 290 — VAT Amount Line | DELETEALL | 1 | 0 |
+| Table 39 — Purchase Line | DELETEALL | 2 | 0 |
+| Table 43 — Purch. Comment Line | DELETEALL | 2 | 0 |
+| Table 5765 — Warehouse Request | DELETEALL | 1 | 0 |
+| Table 5805 — Item Charge Assignment (Purch) | DELETEALL | 3 | 0 |
+| Table 110 — Sales Shipment Header | INSERT | 1 | 0 |
+| Table 111 — Sales Shipment Line | INSERT | 2 | 0 |
+| Table 120 — Purch. Rcpt. Header | INSERT | 2 | 0 |
+| Table 121 — Purch. Rcpt. Line | INSERT | 2 | 0 |
+| Table 122 — Purch. Inv. Header | INSERT | 3 | 0 |
+| Table 123 — Purch. Inv. Line | INSERT | 3 | 0 |
+| Table 124 — Purch. Cr. Memo Hdr. | INSERT | 3 | 0 |
+| Table 125 — Purch. Cr. Memo Line | INSERT | 3 | 0 |
+| Table 280 — Extended Text Line | INSERT | 1 | 0 |
+| Table 290 — VAT Amount Line | INSERT | 1 | 0 |
+| Table 296 — Reminder Line | INSERT | 1 | 0 |
+| Table 303 — Finance Charge Memo Line | INSERT | 1 | 0 |
+| Table 336 — Tracking Specification | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | INSERT | 1 | 0 |
+| Table 37 — Sales Line | INSERT | 1 | 0 |
+| Table 39 — Purchase Line | INSERT | 6 | 0 |
+| Table 43 — Purch. Comment Line | INSERT | 1 | 0 |
+| Table 44 — Sales Comment Line | INSERT | 1 | 0 |
+| Table 5902 — Service Line | INSERT | 1 | 0 |
+| Table 6507 — Item Entry Relation | INSERT | 3 | 0 |
+| Table 6508 — Value Entry Relation | INSERT | 1 | 0 |
+| Table 6650 — Return Shipment Header | INSERT | 2 | 0 |
+| Table 6651 — Return Shipment Line | INSERT | 2 | 0 |
+| Table 81 — Gen. Journal Line | INSERT | 1 | 0 |
+| Table 122 — Purch. Inv. Header | MODIFY | 1 | 0 |
+| Table 124 — Purch. Cr. Memo Hdr. | MODIFY | 1 | 0 |
+| Table 17 — G/L Entry | MODIFY | 1 | 1 |
+| Table 270 — Bank Account | MODIFY | 1 | 0 |
+| Table 290 — VAT Amount Line | MODIFY | 4 | 0 |
+| Table 336 — Tracking Specification | MODIFY | 1 | 0 |
+| Table 36 — Sales Header | MODIFY | 2 | 0 |
+| Table 37 — Sales Line | MODIFY | 5 | 0 |
+| Table 39 — Purchase Line | MODIFY | 9 | 0 |
+| Table 420 — Handled IC Inbox Trans. | MODIFY | 1 | 0 |
+| Table 50045 — STBU Header | MODIFY | 1 | 1 |
+| Table 5805 — Item Charge Assignment (Purch) | MODIFY | 4 | 0 |
+| Table 6651 — Return Shipment Line | MODIFY | 1 | 0 |
+| Table 81 — Gen. Journal Line | MODIFY | 2 | 0 |
 | Table 1003 — Job Planning Line | READ | 9 | 0 |
 | Table 110 — Sales Shipment Header | READ | 1 | 0 |
 | Table 111 — Sales Shipment Line | READ | 1 | 0 |
@@ -1695,6 +1760,9 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 38 — Purchase Header | SOURCE | 2 | 1 |
 | Table 39 — Purchase Line | SOURCE | 1 | 1 |
 | Table 81 — Gen. Journal Line | SOURCE | 2 | 0 |
+| Table 37 — Sales Line | VALIDATE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 10 | 0 |
+| Table 81 — Gen. Journal Line | VALIDATE | 4 | 0 |
 | Table 1003 — Job Planning Line | VAR | 3 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 3 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 3 | 0 |

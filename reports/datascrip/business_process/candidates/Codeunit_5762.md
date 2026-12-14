@@ -21,9 +21,13 @@
 | Call edges | 6 |
 | Tables referenced | 33 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 2 |
+| Table usage INSERT | 9 |
+| Table usage MODIFY | 12 |
 | Table usage READ | 93 |
 | Table usage REF | 16 |
 | Table usage SOURCE | 3 |
+| Table usage VALIDATE | 19 |
 | Table usage VAR | 82 |
 | Table usage WRITE | 23 |
 | Source effect exit | 4 |
@@ -190,6 +194,26 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 7316 — Warehouse Receipt Header | DELETE | 1 | 0 |
+| Table 7317 — Warehouse Receipt Line | DELETE | 1 | 0 |
+| Table 5766 — Warehouse Activity Header | INSERT | 1 | 0 |
+| Table 5767 — Warehouse Activity Line | INSERT | 2 | 0 |
+| Table 5770 — Warehouse Comment Line | INSERT | 1 | 0 |
+| Table 6509 — Whse. Item Entry Relation | INSERT | 2 | 0 |
+| Table 7302 — Bin Content | INSERT | 1 | 0 |
+| Table 7318 — Posted Whse. Receipt Header | INSERT | 1 | 0 |
+| Table 7324 — Whse. Put-away Request | INSERT | 1 | 0 |
+| Table 36 — Sales Header | MODIFY | 1 | 0 |
+| Table 37 — Sales Line | MODIFY | 1 | 0 |
+| Table 38 — Purchase Header | MODIFY | 1 | 0 |
+| Table 39 — Purchase Line | MODIFY | 1 | 0 |
+| Table 50032 — Penerimaan Barang Line | MODIFY | 1 | 1 |
+| Table 50033 — Penerimaan Barang Application | MODIFY | 1 | 1 |
+| Table 5740 — Transfer Header | MODIFY | 1 | 0 |
+| Table 5741 — Transfer Line | MODIFY | 1 | 0 |
+| Table 5767 — Warehouse Activity Line | MODIFY | 1 | 1 |
+| Table 7316 — Warehouse Receipt Header | MODIFY | 2 | 0 |
+| Table 7317 — Warehouse Receipt Line | MODIFY | 1 | 0 |
 | Table 14 — Location | READ | 3 | 1 |
 | Table 242 — Source Code Setup | READ | 1 | 0 |
 | Table 27 — Item | READ | 2 | 1 |
@@ -224,6 +248,16 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7319 — Posted Whse. Receipt Line | REF | 4 | 0 |
 | Table 7317 — Warehouse Receipt Line | SOURCE | 2 | 0 |
 | Table 7319 — Posted Whse. Receipt Line | SOURCE | 1 | 0 |
+| Table 36 — Sales Header | VALIDATE | 1 | 0 |
+| Table 37 — Sales Line | VALIDATE | 4 | 0 |
+| Table 38 — Purchase Header | VALIDATE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 4 | 0 |
+| Table 50032 — Penerimaan Barang Line | VALIDATE | 2 | 1 |
+| Table 5740 — Transfer Header | VALIDATE | 1 | 0 |
+| Table 5741 — Transfer Line | VALIDATE | 2 | 0 |
+| Table 5766 — Warehouse Activity Header | VALIDATE | 1 | 0 |
+| Table 5767 — Warehouse Activity Line | VALIDATE | 1 | 0 |
+| Table 7317 — Warehouse Receipt Line | VALIDATE | 2 | 0 |
 | Table 14 — Location | VAR | 3 | 0 |
 | Table 242 — Source Code Setup | VAR | 1 | 0 |
 | Table 27 — Item | VAR | 2 | 0 |

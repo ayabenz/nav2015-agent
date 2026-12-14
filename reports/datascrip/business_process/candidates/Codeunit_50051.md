@@ -21,7 +21,10 @@
 | Call edges | 12 |
 | Tables referenced | 28 |
 | Unresolved call targets | 0 |
+| Table usage INSERT | 3 |
+| Table usage MODIFY | 5 |
 | Table usage READ | 142 |
+| Table usage VALIDATE | 2 |
 | Table usage VAR | 57 |
 | Table usage WRITE | 8 |
 | Source effect error | 17 |
@@ -48,6 +51,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 50023 | INSERT | 1 |
 | Table 50023 | READ | 3 |
 | Table 50023 | WRITE | 1 |
 
@@ -624,6 +628,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 50035 | INSERT | 2 |
 | Table 50035 | READ | 1 |
 | Table 50036 | READ | 1 |
 | Table 50035 | WRITE | 2 |
@@ -683,6 +688,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 32 | MODIFY | 1 |
+| Table 337 | MODIFY | 1 |
 | Table 27 | READ | 1 |
 | Table 32 | READ | 2 |
 | Table 337 | READ | 5 |
@@ -804,6 +811,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 309 | MODIFY | 1 |
 | Table 309 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -826,8 +834,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 309 | MODIFY | 1 |
 | Table 308 | READ | 1 |
 | Table 309 | READ | 3 |
+| Table 309 | VALIDATE | 1 |
 | Table 309 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -2250,6 +2260,11 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 50023 — All_Purpose_Table | INSERT | 1 | 1 |
+| Table 50035 — Ownership Ledger Entry | INSERT | 2 | 1 |
+| Table 309 — No. Series Line | MODIFY | 3 | 1 |
+| Table 32 — Item Ledger Entry | MODIFY | 1 | 1 |
+| Table 337 — Reservation Entry | MODIFY | 1 | 1 |
 | Table 14 — Location | READ | 4 | 1 |
 | Table 27 — Item | READ | 16 | 1 |
 | Table 308 — No. Series | READ | 13 | 1 |
@@ -2273,6 +2288,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7317 — Warehouse Receipt Line | READ | 3 | 1 |
 | Table 83 — Item Journal Line | READ | 18 | 1 |
 | Table 91 — User Setup | READ | 4 | 1 |
+| Table 309 — No. Series Line | VALIDATE | 2 | 1 |
 | Table 14 — Location | VAR | 5 | 1 |
 | Table 27 — Item | VAR | 3 | 1 |
 | Table 308 — No. Series | VAR | 1 | 0 |

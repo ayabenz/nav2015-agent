@@ -21,7 +21,9 @@
 | Call edges | 29 |
 | Tables referenced | 10 |
 | Unresolved call targets | 0 |
+| Table usage MODIFY | 3 |
 | Table usage READ | 43 |
+| Table usage VALIDATE | 2 |
 | Table usage VAR | 15 |
 | Table usage WRITE | 3 |
 | Source effect error | 13 |
@@ -206,8 +208,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 309 | MODIFY | 1 |
 | Table 308 | READ | 1 |
 | Table 309 | READ | 3 |
+| Table 309 | VALIDATE | 1 |
 | Table 309 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -370,8 +374,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 309 | MODIFY | 1 |
 | Table 308 | READ | 1 |
 | Table 309 | READ | 3 |
+| Table 309 | VALIDATE | 1 |
 | Table 309 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -429,6 +435,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 309 | MODIFY | 1 |
 | Table 309 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -1351,6 +1358,7 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 309 — No. Series Line | MODIFY | 3 | 1 |
 | Table 308 — No. Series | READ | 13 | 1 |
 | Table 309 — No. Series Line | READ | 12 | 1 |
 | Table 310 — No. Series Relationship | READ | 8 | 0 |
@@ -1361,6 +1369,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 5911 — Service Mgt. Setup | READ | 1 | 1 |
 | Table 7301 — Warehouse Employee | READ | 3 | 1 |
 | Table 91 — User Setup | READ | 2 | 1 |
+| Table 309 — No. Series Line | VALIDATE | 2 | 1 |
 | Table 308 — No. Series | VAR | 1 | 0 |
 | Table 309 — No. Series Line | VAR | 6 | 0 |
 | Table 310 — No. Series Relationship | VAR | 1 | 0 |

@@ -21,8 +21,10 @@
 | Call edges | 1 |
 | Tables referenced | 4 |
 | Unresolved call targets | 0 |
+| Table usage INSERT | 1 |
 | Table usage READ | 13 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 7 |
 | Table usage VAR | 6 |
 | Table usage WRITE | 1 |
 | Source effect record_calculation | 1 |
@@ -129,11 +131,13 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 50008 — Post Dated Check Line | INSERT | 1 | 1 |
 | Table 123 — Purch. Inv. Line | READ | 3 | 1 |
 | Table 25 — Vendor Ledger Entry | READ | 6 | 1 |
 | Table 50008 — Post Dated Check Line | READ | 3 | 1 |
 | Table 98 — General Ledger Setup | READ | 1 | 1 |
 | Table 50008 — Post Dated Check Line | SOURCE | 1 | 1 |
+| Table 50008 — Post Dated Check Line | VALIDATE | 7 | 1 |
 | Table 123 — Purch. Inv. Line | VAR | 1 | 1 |
 | Table 25 — Vendor Ledger Entry | VAR | 1 | 1 |
 | Table 50008 — Post Dated Check Line | VAR | 3 | 1 |

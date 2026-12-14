@@ -21,6 +21,10 @@
 | Call edges | 92 |
 | Tables referenced | 26 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage DELETEALL | 1 |
+| Table usage INSERT | 7 |
+| Table usage MODIFY | 1 |
 | Table usage READ | 256 |
 | Table usage RELATION | 5 |
 | Table usage SOURCE | 6 |
@@ -430,6 +434,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 333 | INSERT | 1 |
 | Table 333 | READ | 2 |
 | Table 333 | WRITE | 1 |
 
@@ -477,6 +482,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 84 | INSERT | 1 |
 | Table 84 | READ | 2 |
 | Table 84 | WRITE | 1 |
 
@@ -556,6 +562,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 334 | DELETEALL | 1 |
+| Table 334 | INSERT | 1 |
 | Table 334 | READ | 4 |
 | Table 334 | WRITE | 2 |
 
@@ -1068,6 +1076,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 85 | INSERT | 1 |
 | Table 841 | READ | 3 |
 | Table 85 | WRITE | 1 |
 
@@ -1093,6 +1102,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 85 | INSERT | 1 |
 | Table 1103 | READ | 3 |
 | Table 85 | WRITE | 1 |
 
@@ -1118,6 +1128,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 85 | INSERT | 1 |
 | Table 15 | READ | 3 |
 | Table 85 | WRITE | 1 |
 
@@ -1179,6 +1190,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 85 | DELETE | 1 |
+| Table 85 | INSERT | 1 |
 | Table 85 | READ | 3 |
 | Table 85 | WRITE | 2 |
 
@@ -4727,6 +4740,13 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 85 — Acc. Schedule Line | DELETE | 1 | 0 |
+| Table 334 — Column Layout | DELETEALL | 1 | 0 |
+| Table 333 — Column Layout Name | INSERT | 1 | 0 |
+| Table 334 — Column Layout | INSERT | 1 | 0 |
+| Table 84 — Acc. Schedule Name | INSERT | 1 | 0 |
+| Table 85 — Acc. Schedule Line | INSERT | 4 | 0 |
+| Table 333 — Column Layout Name | MODIFY | 1 | 0 |
 | Table 1103 — Cost Type | READ | 32 | 0 |
 | Table 1104 — Cost Entry | READ | 8 | 0 |
 | Table 1108 — Cost Accounting Setup | READ | 2 | 0 |

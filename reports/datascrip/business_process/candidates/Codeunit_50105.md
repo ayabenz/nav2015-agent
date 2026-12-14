@@ -21,6 +21,7 @@
 | Call edges | 0 |
 | Tables referenced | 7 |
 | Unresolved call targets | 0 |
+| Table usage MODIFY | 13 |
 | Table usage READ | 49 |
 | Table usage VAR | 24 |
 | Table usage WRITE | 13 |
@@ -89,6 +90,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 50045 | MODIFY | 1 |
 | Table 50045 | READ | 1 |
 | Table 50045 | WRITE | 1 |
 
@@ -114,6 +116,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 110 | MODIFY | 1 |
+| Table 5740 | MODIFY | 1 |
+| Table 5744 | MODIFY | 1 |
+| Table 6650 | MODIFY | 1 |
 | Table 110 | READ | 2 |
 | Table 50045 | READ | 2 |
 | Table 50050 | READ | 4 |
@@ -187,6 +193,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 50045 | MODIFY | 1 |
 | Table 50045 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -225,6 +232,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 110 | MODIFY | 1 |
+| Table 5740 | MODIFY | 1 |
+| Table 5744 | MODIFY | 1 |
+| Table 6650 | MODIFY | 1 |
 | Table 110 | READ | 2 |
 | Table 50045 | READ | 2 |
 | Table 50050 | READ | 3 |
@@ -294,6 +305,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 110 | MODIFY | 1 |
+| Table 5744 | MODIFY | 1 |
+| Table 6650 | MODIFY | 1 |
 | Table 110 | READ | 2 |
 | Table 50045 | READ | 2 |
 | Table 50050 | READ | 4 |
@@ -634,6 +648,11 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 110 — Sales Shipment Header | MODIFY | 3 | 1 |
+| Table 50045 — STBU Header | MODIFY | 2 | 1 |
+| Table 5740 — Transfer Header | MODIFY | 2 | 1 |
+| Table 5744 — Transfer Shipment Header | MODIFY | 3 | 1 |
+| Table 6650 — Return Shipment Header | MODIFY | 3 | 1 |
 | Table 110 — Sales Shipment Header | READ | 6 | 1 |
 | Table 50045 — STBU Header | READ | 9 | 1 |
 | Table 50048 — Kendaraan | READ | 2 | 1 |

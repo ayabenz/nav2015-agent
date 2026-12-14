@@ -21,9 +21,15 @@
 | Call edges | 40 |
 | Tables referenced | 90 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 4 |
+| Table usage DELETEALL | 11 |
+| Table usage INSERT | 20 |
+| Table usage MODIFY | 21 |
+| Table usage MODIFYALL | 1 |
 | Table usage READ | 825 |
 | Table usage REF | 179 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 20 |
 | Table usage VAR | 419 |
 | Table usage WRITE | 57 |
 | Source effect error | 3 |
@@ -73,6 +79,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7302 | MODIFY | 1 |
 | Table 7302 | READ | 6 |
 | Table 7302 | WRITE | 1 |
 
@@ -106,6 +113,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7302 | DELETE | 1 |
 | Table 7302 | READ | 8 |
 | Table 7312 | READ | 9 |
 | Table 7302 | WRITE | 1 |
@@ -290,6 +298,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7302 | INSERT | 1 |
 | Table 27 | READ | 1 |
 | Table 7302 | WRITE | 1 |
 
@@ -315,6 +324,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7354 | MODIFY | 3 |
 | Table 6502 | READ | 1 |
 | Table 7312 | READ | 4 |
 | Table 7354 | WRITE | 3 |
@@ -356,6 +366,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7313 | INSERT | 1 |
+| Table 7313 | MODIFY | 1 |
 | Table 7313 | READ | 1 |
 | Table 7313 | WRITE | 2 |
 
@@ -403,6 +415,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7302 | MODIFY | 2 |
 | Table 7302 | READ | 11 |
 | Table 7302 | WRITE | 2 |
 
@@ -1693,6 +1706,35 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 6520 — Item Tracing Buffer | DELETE | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETE | 2 | 0 |
+| Table 7302 — Bin Content | DELETE | 1 | 0 |
+| Table 336 — Tracking Specification | DELETEALL | 1 | 0 |
+| Table 337 — Reservation Entry | DELETEALL | 2 | 0 |
+| Table 6506 — Item Tracking Comment | DELETEALL | 1 | 0 |
+| Table 6507 — Item Entry Relation | DELETEALL | 1 | 0 |
+| Table 6508 — Value Entry Relation | DELETEALL | 1 | 0 |
+| Table 6520 — Item Tracing Buffer | DELETEALL | 4 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETEALL | 1 | 0 |
+| Table 336 — Tracking Specification | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | INSERT | 6 | 0 |
+| Table 6504 — Serial No. Information | INSERT | 1 | 0 |
+| Table 6505 — Lot No. Information | INSERT | 1 | 0 |
+| Table 6506 — Item Tracking Comment | INSERT | 1 | 0 |
+| Table 6520 — Item Tracing Buffer | INSERT | 3 | 0 |
+| Table 6550 — Whse. Item Tracking Line | INSERT | 5 | 0 |
+| Table 7302 — Bin Content | INSERT | 1 | 0 |
+| Table 7313 — Warehouse Register | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | MODIFY | 5 | 0 |
+| Table 37 — Sales Line | MODIFY | 3 | 1 |
+| Table 39 — Purchase Line | MODIFY | 1 | 0 |
+| Table 6504 — Serial No. Information | MODIFY | 1 | 0 |
+| Table 6505 — Lot No. Information | MODIFY | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | MODIFY | 3 | 0 |
+| Table 7302 — Bin Content | MODIFY | 3 | 0 |
+| Table 7313 — Warehouse Register | MODIFY | 1 | 0 |
+| Table 7354 — Bin | MODIFY | 3 | 0 |
+| Table 337 — Reservation Entry | MODIFYALL | 1 | 1 |
 | Table 110 — Sales Shipment Header | READ | 2 | 0 |
 | Table 111 — Sales Shipment Line | READ | 4 | 0 |
 | Table 112 — Sales Invoice Header | READ | 1 | 0 |
@@ -1820,6 +1862,10 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 99000758 — Machine Center | REF | 2 | 0 |
 | Table 99000829 — Planning Component | REF | 1 | 0 |
 | Table 7311 — Warehouse Journal Line | SOURCE | 1 | 0 |
+| Table 337 — Reservation Entry | VALIDATE | 13 | 0 |
+| Table 37 — Sales Line | VALIDATE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | VALIDATE | 5 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 3 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 1 | 0 |
 | Table 112 — Sales Invoice Header | VAR | 2 | 0 |

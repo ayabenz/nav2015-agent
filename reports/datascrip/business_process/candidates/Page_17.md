@@ -21,6 +21,10 @@
 | Call edges | 49 |
 | Tables referenced | 45 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 3 |
+| Table usage DELETEALL | 1 |
+| Table usage INSERT | 5 |
+| Table usage MODIFY | 2 |
 | Table usage READ | 48 |
 | Table usage REF | 34 |
 | Table usage SOURCE | 1 |
@@ -98,6 +102,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 180 | DELETEALL | 1 |
 | Table 15 | READ | 1 |
 | Table 180 | WRITE | 1 |
 
@@ -554,6 +559,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 180 | INSERT | 1 |
 | Table 180 | READ | 1 |
 | Table 180 | WRITE | 1 |
 
@@ -1079,6 +1085,14 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 8618 — Config. Template Header | DELETE | 1 | 0 |
+| Table 8619 — Config. Template Line | DELETE | 2 | 0 |
+| Table 180 — G/L Account Where-Used | DELETEALL | 1 | 0 |
+| Table 180 — G/L Account Where-Used | INSERT | 1 | 0 |
+| Table 8618 — Config. Template Header | INSERT | 1 | 0 |
+| Table 8619 — Config. Template Line | INSERT | 3 | 0 |
+| Table 8618 — Config. Template Header | MODIFY | 1 | 0 |
+| Table 8619 — Config. Template Line | MODIFY | 1 | 0 |
 | Table 15 — G/L Account | READ | 1 | 0 |
 | Table 180 — G/L Account Where-Used | READ | 3 | 0 |
 | Table 221 — Gen. Jnl. Allocation | READ | 3 | 0 |

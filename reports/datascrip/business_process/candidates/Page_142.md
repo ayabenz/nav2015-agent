@@ -21,6 +21,9 @@
 | Call edges | 3 |
 | Tables referenced | 43 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage DELETEALL | 1 |
+| Table usage MODIFY | 6 |
 | Table usage READ | 31 |
 | Table usage REF | 1 |
 | Table usage RELATION | 53 |
@@ -48,6 +51,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 110 | MODIFY | 1 |
+| Table 111 | MODIFY | 1 |
+| Table 37 | MODIFY | 1 |
 | Table 111 | READ | 3 |
 | Table 37 | READ | 4 |
 | Table 110 | WRITE | 1 |
@@ -161,6 +167,11 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 780 — Certificate of Supply | DELETE | 1 | 0 |
+| Table 44 — Sales Comment Line | DELETEALL | 1 | 0 |
+| Table 110 — Sales Shipment Header | MODIFY | 2 | 1 |
+| Table 111 — Sales Shipment Line | MODIFY | 2 | 1 |
+| Table 37 — Sales Line | MODIFY | 2 | 1 |
 | Table 110 — Sales Shipment Header | READ | 1 | 0 |
 | Table 111 — Sales Shipment Line | READ | 9 | 1 |
 | Table 21 — Cust. Ledger Entry | READ | 3 | 0 |

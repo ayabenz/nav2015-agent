@@ -21,6 +21,8 @@
 | Call edges | 10 |
 | Tables referenced | 20 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 3 |
+| Table usage INSERT | 8 |
 | Table usage READ | 51 |
 | Table usage REF | 24 |
 | Table usage SOURCE | 1 |
@@ -194,6 +196,12 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 7604 — Where Used Base Calendar | DELETEALL | 1 | 0 |
+| Table 800 — Online Map Setup | DELETEALL | 1 | 0 |
+| Table 801 — Online Map Parameter Setup | DELETEALL | 1 | 0 |
+| Table 7604 — Where Used Base Calendar | INSERT | 6 | 0 |
+| Table 800 — Online Map Setup | INSERT | 1 | 0 |
+| Table 801 — Online Map Parameter Setup | INSERT | 1 | 0 |
 | Table 14 — Location | READ | 4 | 0 |
 | Table 18 — Customer | READ | 4 | 0 |
 | Table 23 — Vendor | READ | 4 | 0 |

@@ -21,10 +21,15 @@
 | Call edges | 85 |
 | Tables referenced | 36 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage DELETEALL | 2 |
+| Table usage INSERT | 5 |
+| Table usage MODIFY | 2 |
 | Table usage READ | 85 |
 | Table usage REF | 54 |
 | Table usage RELATION | 4 |
 | Table usage SOURCE | 3 |
+| Table usage VALIDATE | 5 |
 | Table usage VAR | 13 |
 | Table usage WRITE | 10 |
 | Source effect error | 6 |
@@ -572,6 +577,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 480 | INSERT | 1 |
 | Table 480 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -853,6 +859,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 352 | DELETEALL | 1 |
 | Table 352 | READ | 3 |
 | Table 352 | WRITE | 1 |
 
@@ -1261,6 +1268,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 480 | DELETEALL | 1 |
+| Table 480 | INSERT | 1 |
 | Table 480 | READ | 1 |
 | Table 480 | WRITE | 2 |
 
@@ -1546,7 +1555,11 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 352 | DELETE | 1 |
+| Table 352 | INSERT | 1 |
+| Table 352 | MODIFY | 1 |
 | Table 352 | READ | 2 |
+| Table 352 | VALIDATE | 5 |
 | Table 352 | WRITE | 3 |
 
 **Source-level effects by branch**
@@ -2180,6 +2193,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 481 | INSERT | 1 |
+| Table 481 | MODIFY | 1 |
 | Table 480 | READ | 6 |
 | Table 481 | READ | 3 |
 | Table 481 | WRITE | 2 |
@@ -2223,6 +2238,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 480 | INSERT | 1 |
 | Table 480 | READ | 2 |
 | Table 480 | WRITE | 1 |
 
@@ -4034,6 +4050,14 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 352 — Default Dimension | DELETE | 1 | 0 |
+| Table 352 — Default Dimension | DELETEALL | 1 | 0 |
+| Table 480 — Dimension Set Entry | DELETEALL | 1 | 0 |
+| Table 352 — Default Dimension | INSERT | 1 | 0 |
+| Table 480 — Dimension Set Entry | INSERT | 3 | 0 |
+| Table 481 — Dimension Set Tree Node | INSERT | 1 | 0 |
+| Table 352 — Default Dimension | MODIFY | 1 | 0 |
+| Table 481 — Dimension Set Tree Node | MODIFY | 1 | 0 |
 | Table 349 — Dimension Value | READ | 3 | 0 |
 | Table 351 — Dimension Value Combination | READ | 1 | 0 |
 | Table 352 — Default Dimension | READ | 25 | 0 |
@@ -4071,6 +4095,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 349 — Dimension Value | RELATION | 1 | 0 |
 | Table 480 — Dimension Set Entry | SOURCE | 2 | 0 |
 | Table 482 — Reclas. Dimension Set Buffer | SOURCE | 1 | 0 |
+| Table 352 — Default Dimension | VALIDATE | 5 | 0 |
 | Table 349 — Dimension Value | VAR | 1 | 0 |
 | Table 351 — Dimension Value Combination | VAR | 1 | 0 |
 | Table 352 — Default Dimension | VAR | 1 | 0 |

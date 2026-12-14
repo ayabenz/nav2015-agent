@@ -21,9 +21,13 @@
 | Call edges | 35 |
 | Tables referenced | 63 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 4 |
+| Table usage INSERT | 28 |
+| Table usage MODIFY | 11 |
 | Table usage READ | 250 |
 | Table usage REF | 20 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 2 |
 | Table usage VAR | 195 |
 | Table usage WRITE | 43 |
 | Source effect exit | 7 |
@@ -98,6 +102,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 1260 | INSERT | 1 |
 | Table 1260 | READ | 1 |
 | Table 1260 | WRITE | 1 |
 
@@ -212,6 +217,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 98 | MODIFY | 1 |
 | Table 98 | READ | 1 |
 | Table 98 | WRITE | 1 |
 
@@ -268,6 +274,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 2000000069 | INSERT | 1 |
 | Table 2000000069 | READ | 1 |
 | Table 2000000069 | WRITE | 1 |
 
@@ -302,6 +309,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 1006 | INSERT | 1 |
 | Table 1006 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -324,6 +332,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 77 | INSERT | 1 |
 | Table 77 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -346,6 +355,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 230 | INSERT | 1 |
 | Table 230 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -368,6 +378,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7 | INSERT | 1 |
 | Table 7 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -422,6 +433,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 1260 | MODIFY | 1 |
 | Table 1260 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -549,6 +561,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 2000000066 | INSERT | 1 |
 | Table 2000000066 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -573,6 +586,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 2000000065 | INSERT | 1 |
 | Table 2000000065 | READ | 1 |
 | Table 2000000065 | WRITE | 1 |
 
@@ -598,6 +612,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 453 | INSERT | 1 |
 | Table 453 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -620,6 +635,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 464 | INSERT | 14 |
 | Table 464 | WRITE | 14 |
 
 **Source-level effects by branch**
@@ -668,6 +684,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 1252 | INSERT | 1 |
 | Table 1252 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -914,6 +931,30 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 454 — Approval Entry | DELETEALL | 1 | 0 |
+| Table 455 — Approval Comment Line | DELETEALL | 1 | 0 |
+| Table 456 — Posted Approval Entry | DELETEALL | 1 | 0 |
+| Table 457 — Posted Approval Comment Line | DELETEALL | 1 | 0 |
+| Table 1006 — Job WIP Method | INSERT | 1 | 0 |
+| Table 1252 — Bank Pmt. Appl. Rule | INSERT | 1 | 0 |
+| Table 1260 — Bank Data Conv. Service Setup | INSERT | 1 | 0 |
+| Table 2000000065 — Send-To Program | INSERT | 1 | 0 |
+| Table 2000000066 — Style Sheet | INSERT | 1 | 0 |
+| Table 2000000069 — Client Add-in | INSERT | 1 | 0 |
+| Table 230 — Source Code | INSERT | 1 | 0 |
+| Table 453 — Approval Code | INSERT | 1 | 0 |
+| Table 454 — Approval Entry | INSERT | 1 | 0 |
+| Table 455 — Approval Comment Line | INSERT | 1 | 0 |
+| Table 456 — Posted Approval Entry | INSERT | 1 | 0 |
+| Table 457 — Posted Approval Comment Line | INSERT | 1 | 0 |
+| Table 464 — Approval Templates | INSERT | 14 | 0 |
+| Table 7 — Standard Text | INSERT | 1 | 0 |
+| Table 77 — Report Selections | INSERT | 1 | 0 |
+| Table 1260 — Bank Data Conv. Service Setup | MODIFY | 1 | 0 |
+| Table 36 — Sales Header | MODIFY | 1 | 0 |
+| Table 38 — Purchase Header | MODIFY | 1 | 0 |
+| Table 454 — Approval Entry | MODIFY | 7 | 0 |
+| Table 98 — General Ledger Setup | MODIFY | 1 | 0 |
 | Table 1006 — Job WIP Method | READ | 1 | 0 |
 | Table 112 — Sales Invoice Header | READ | 5 | 0 |
 | Table 1200 — Bank Export/Import Setup | READ | 1 | 0 |
@@ -956,6 +997,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 36 — Sales Header | REF | 12 | 0 |
 | Table 38 — Purchase Header | REF | 8 | 0 |
 | Table 249 — VAT Registration Log | SOURCE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 2 | 0 |
 | Table 1006 — Job WIP Method | VAR | 2 | 0 |
 | Table 1108 — Cost Accounting Setup | VAR | 1 | 0 |
 | Table 112 — Sales Invoice Header | VAR | 1 | 0 |

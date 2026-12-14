@@ -21,10 +21,16 @@
 | Call edges | 11 |
 | Tables referenced | 95 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 13 |
+| Table usage DELETEALL | 10 |
+| Table usage INSERT | 7 |
+| Table usage MODIFY | 26 |
+| Table usage MODIFYALL | 2 |
 | Table usage READ | 510 |
 | Table usage REF | 227 |
 | Table usage RELATION | 3 |
 | Table usage SOURCE | 4 |
+| Table usage VALIDATE | 9 |
 | Table usage VAR | 249 |
 | Table usage WRITE | 58 |
 | Source effect exit | 3 |
@@ -396,6 +402,22 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 337 — Reservation Entry | DELETE | 13 | 0 |
+| Table 349 — Dimension Value | DELETEALL | 1 | 0 |
+| Table 350 — Dimension Combination | DELETEALL | 2 | 0 |
+| Table 352 — Default Dimension | DELETEALL | 1 | 0 |
+| Table 369 — Selected Dimension | DELETEALL | 1 | 0 |
+| Table 388 — Dimension Translation | DELETEALL | 1 | 0 |
+| Table 7159 — Analysis Selected Dimension | DELETEALL | 1 | 0 |
+| Table 99000849 — Action Message Entry | DELETEALL | 3 | 0 |
+| Table 337 — Reservation Entry | INSERT | 5 | 0 |
+| Table 388 — Dimension Translation | INSERT | 1 | 0 |
+| Table 99000849 — Action Message Entry | INSERT | 1 | 0 |
+| Table 27 — Item | MODIFY | 1 | 0 |
+| Table 337 — Reservation Entry | MODIFY | 16 | 0 |
+| Table 388 — Dimension Translation | MODIFY | 3 | 0 |
+| Table 98 — General Ledger Setup | MODIFY | 6 | 0 |
+| Table 349 — Dimension Value | MODIFYALL | 2 | 0 |
 | Table 1003 — Job Planning Line | READ | 4 | 0 |
 | Table 1004 — Job WIP Entry | READ | 3 | 0 |
 | Table 1005 — Job WIP G/L Entry | READ | 4 | 0 |
@@ -543,6 +565,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 265 — Document Entry | SOURCE | 1 | 0 |
 | Table 32 — Item Ledger Entry | SOURCE | 2 | 0 |
 | Table 99000799 — Order Tracking Entry | SOURCE | 1 | 0 |
+| Table 337 — Reservation Entry | VALIDATE | 9 | 0 |
 | Table 1003 — Job Planning Line | VAR | 3 | 0 |
 | Table 1004 — Job WIP Entry | VAR | 1 | 0 |
 | Table 1005 — Job WIP G/L Entry | VAR | 1 | 0 |

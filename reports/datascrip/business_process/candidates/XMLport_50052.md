@@ -21,8 +21,10 @@
 | Call edges | 0 |
 | Tables referenced | 2 |
 | Unresolved call targets | 0 |
+| Table usage MODIFY | 1 |
 | Table usage READ | 6 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 3 |
 | Table usage VAR | 2 |
 | Table usage WRITE | 1 |
 
@@ -49,9 +51,11 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 38 — Purchase Header | MODIFY | 1 | 1 |
 | Table 38 — Purchase Header | READ | 3 | 1 |
 | Table 39 — Purchase Line | READ | 3 | 1 |
 | Table 39 — Purchase Line | SOURCE | 1 | 1 |
+| Table 38 — Purchase Header | VALIDATE | 3 | 1 |
 | Table 38 — Purchase Header | VAR | 1 | 1 |
 | Table 39 — Purchase Line | VAR | 1 | 1 |
 | Table 38 — Purchase Header | WRITE | 1 | 1 |

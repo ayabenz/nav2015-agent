@@ -21,10 +21,16 @@
 | Call edges | 35 |
 | Tables referenced | 109 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 5 |
+| Table usage DELETEALL | 10 |
+| Table usage INSERT | 29 |
+| Table usage MODIFY | 16 |
+| Table usage MODIFYALL | 1 |
 | Table usage READ | 614 |
 | Table usage REF | 142 |
 | Table usage RELATION | 32 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 20 |
 | Table usage VAR | 273 |
 | Table usage WRITE | 61 |
 | Source effect commit | 1 |
@@ -1167,6 +1173,39 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 6550 — Whse. Item Tracking Line | DELETE | 2 | 0 |
+| Table 8618 — Config. Template Header | DELETE | 1 | 0 |
+| Table 8619 — Config. Template Line | DELETE | 2 | 0 |
+| Table 336 — Tracking Specification | DELETEALL | 1 | 0 |
+| Table 337 — Reservation Entry | DELETEALL | 2 | 0 |
+| Table 6506 — Item Tracking Comment | DELETEALL | 1 | 0 |
+| Table 6507 — Item Entry Relation | DELETEALL | 1 | 0 |
+| Table 6508 — Value Entry Relation | DELETEALL | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETEALL | 1 | 0 |
+| Table 7604 — Where Used Base Calendar | DELETEALL | 1 | 0 |
+| Table 800 — Online Map Setup | DELETEALL | 1 | 0 |
+| Table 801 — Online Map Parameter Setup | DELETEALL | 1 | 0 |
+| Table 249 — VAT Registration Log | INSERT | 2 | 0 |
+| Table 336 — Tracking Specification | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | INSERT | 6 | 0 |
+| Table 6504 — Serial No. Information | INSERT | 1 | 0 |
+| Table 6505 — Lot No. Information | INSERT | 1 | 0 |
+| Table 6506 — Item Tracking Comment | INSERT | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | INSERT | 5 | 0 |
+| Table 7604 — Where Used Base Calendar | INSERT | 6 | 0 |
+| Table 800 — Online Map Setup | INSERT | 1 | 0 |
+| Table 801 — Online Map Parameter Setup | INSERT | 1 | 0 |
+| Table 8618 — Config. Template Header | INSERT | 1 | 0 |
+| Table 8619 — Config. Template Line | INSERT | 3 | 0 |
+| Table 337 — Reservation Entry | MODIFY | 5 | 0 |
+| Table 37 — Sales Line | MODIFY | 3 | 1 |
+| Table 39 — Purchase Line | MODIFY | 1 | 0 |
+| Table 6504 — Serial No. Information | MODIFY | 1 | 0 |
+| Table 6505 — Lot No. Information | MODIFY | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | MODIFY | 3 | 0 |
+| Table 8618 — Config. Template Header | MODIFY | 1 | 0 |
+| Table 8619 — Config. Template Line | MODIFY | 1 | 0 |
+| Table 337 — Reservation Entry | MODIFYALL | 1 | 1 |
 | Table 111 — Sales Shipment Line | READ | 4 | 0 |
 | Table 112 — Sales Invoice Header | READ | 1 | 0 |
 | Table 113 — Sales Invoice Line | READ | 4 | 0 |
@@ -1292,6 +1331,10 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 92 — Customer Posting Group | RELATION | 1 | 0 |
 | Table 18 — Customer | SOURCE | 1 | 0 |
 | Table 97 — Comment Line | SOURCE | 1 | 0 |
+| Table 337 — Reservation Entry | VALIDATE | 13 | 0 |
+| Table 37 — Sales Line | VALIDATE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | VALIDATE | 5 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 1 | 0 |
 | Table 112 — Sales Invoice Header | VAR | 1 | 0 |
 | Table 113 — Sales Invoice Line | VAR | 1 | 0 |

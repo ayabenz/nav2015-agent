@@ -21,9 +21,13 @@
 | Call edges | 5 |
 | Tables referenced | 62 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 2 |
+| Table usage INSERT | 2 |
+| Table usage MODIFY | 17 |
 | Table usage READ | 259 |
 | Table usage REF | 42 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 29 |
 | Table usage VAR | 170 |
 | Table usage WRITE | 21 |
 | Source effect error | 1 |
@@ -141,6 +145,21 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 7320 — Warehouse Shipment Header | DELETE | 1 | 0 |
+| Table 7321 — Warehouse Shipment Line | DELETE | 1 | 0 |
+| Table 5770 — Warehouse Comment Line | INSERT | 1 | 0 |
+| Table 7322 — Posted Whse. Shipment Header | INSERT | 1 | 0 |
+| Table 36 — Sales Header | MODIFY | 3 | 1 |
+| Table 37 — Sales Line | MODIFY | 1 | 0 |
+| Table 38 — Purchase Header | MODIFY | 1 | 0 |
+| Table 39 — Purchase Line | MODIFY | 1 | 0 |
+| Table 5740 — Transfer Header | MODIFY | 1 | 0 |
+| Table 5741 — Transfer Line | MODIFY | 1 | 0 |
+| Table 5900 — Service Header | MODIFY | 2 | 0 |
+| Table 5902 — Service Line | MODIFY | 1 | 0 |
+| Table 7320 — Warehouse Shipment Header | MODIFY | 4 | 1 |
+| Table 7321 — Warehouse Shipment Line | MODIFY | 1 | 0 |
+| Table 900 — Assembly Header | MODIFY | 1 | 0 |
 | Table 110 — Sales Shipment Header | READ | 4 | 1 |
 | Table 112 — Sales Invoice Header | READ | 1 | 0 |
 | Table 120 — Purch. Rcpt. Header | READ | 1 | 0 |
@@ -205,6 +224,15 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 901 — Assembly Line | REF | 2 | 0 |
 | Table 7320 — Warehouse Shipment Header | SOURCE | 1 | 1 |
 | Table 7321 — Warehouse Shipment Line | SOURCE | 1 | 0 |
+| Table 36 — Sales Header | VALIDATE | 2 | 1 |
+| Table 37 — Sales Line | VALIDATE | 7 | 0 |
+| Table 38 — Purchase Header | VALIDATE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 7 | 0 |
+| Table 5740 — Transfer Header | VALIDATE | 1 | 0 |
+| Table 5741 — Transfer Line | VALIDATE | 3 | 0 |
+| Table 5900 — Service Header | VALIDATE | 1 | 0 |
+| Table 5902 — Service Line | VALIDATE | 6 | 0 |
+| Table 7321 — Warehouse Shipment Line | VALIDATE | 1 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 3 | 1 |
 | Table 112 — Sales Invoice Header | VAR | 1 | 0 |
 | Table 120 — Purch. Rcpt. Header | VAR | 1 | 0 |

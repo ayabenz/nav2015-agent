@@ -21,6 +21,8 @@
 | Call edges | 1 |
 | Tables referenced | 14 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 2 |
+| Table usage INSERT | 2 |
 | Table usage READ | 11 |
 | Table usage REF | 24 |
 | Table usage VAR | 14 |
@@ -61,6 +63,10 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 800 — Online Map Setup | DELETEALL | 1 | 0 |
+| Table 801 — Online Map Parameter Setup | DELETEALL | 1 | 0 |
+| Table 800 — Online Map Setup | INSERT | 1 | 0 |
+| Table 801 — Online Map Parameter Setup | INSERT | 1 | 0 |
 | Table 79 — Company Information | READ | 2 | 0 |
 | Table 800 — Online Map Setup | READ | 6 | 0 |
 | Table 801 — Online Map Parameter Setup | READ | 2 | 0 |

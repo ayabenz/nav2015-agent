@@ -21,6 +21,8 @@
 | Call edges | 4 |
 | Tables referenced | 9 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 1 |
+| Table usage INSERT | 6 |
 | Table usage READ | 44 |
 | Table usage VAR | 10 |
 | Table usage WRITE | 7 |
@@ -246,6 +248,8 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 7604 — Where Used Base Calendar | DELETEALL | 1 | 0 |
+| Table 7604 — Where Used Base Calendar | INSERT | 6 | 0 |
 | Table 14 — Location | READ | 4 | 0 |
 | Table 18 — Customer | READ | 4 | 0 |
 | Table 23 — Vendor | READ | 4 | 0 |

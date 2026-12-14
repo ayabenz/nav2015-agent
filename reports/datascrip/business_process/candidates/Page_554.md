@@ -21,6 +21,10 @@
 | Call edges | 75 |
 | Tables referenced | 50 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 7 |
+| Table usage INSERT | 1 |
+| Table usage MODIFY | 9 |
+| Table usage MODIFYALL | 2 |
 | Table usage READ | 228 |
 | Table usage REF | 9 |
 | Table usage RELATION | 4 |
@@ -2614,6 +2618,16 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 349 — Dimension Value | DELETEALL | 1 | 0 |
+| Table 350 — Dimension Combination | DELETEALL | 2 | 0 |
+| Table 352 — Default Dimension | DELETEALL | 1 | 0 |
+| Table 369 — Selected Dimension | DELETEALL | 1 | 0 |
+| Table 388 — Dimension Translation | DELETEALL | 1 | 0 |
+| Table 7159 — Analysis Selected Dimension | DELETEALL | 1 | 0 |
+| Table 388 — Dimension Translation | INSERT | 1 | 0 |
+| Table 388 — Dimension Translation | MODIFY | 3 | 0 |
+| Table 98 — General Ledger Setup | MODIFY | 6 | 0 |
+| Table 349 — Dimension Value | MODIFYALL | 2 | 0 |
 | Table 15 — G/L Account | READ | 10 | 0 |
 | Table 220 — Business Unit | READ | 9 | 0 |
 | Table 348 — Dimension | READ | 1 | 0 |

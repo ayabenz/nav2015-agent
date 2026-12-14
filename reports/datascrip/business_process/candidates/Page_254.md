@@ -21,9 +21,13 @@
 | Call edges | 19 |
 | Tables referenced | 51 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 2 |
+| Table usage INSERT | 3 |
+| Table usage MODIFY | 1 |
 | Table usage READ | 151 |
 | Table usage RELATION | 12 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 3 |
 | Table usage VAR | 95 |
 | Table usage WRITE | 6 |
 | Source effect commit | 3 |
@@ -245,8 +249,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 80 | INSERT | 1 |
 | Table 80 | READ | 5 |
 | Table 81 | READ | 1 |
+| Table 80 | VALIDATE | 1 |
 | Table 80 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -343,6 +349,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 232 | INSERT | 1 |
 | Table 232 | READ | 3 |
 | Table 232 | WRITE | 1 |
 
@@ -840,6 +847,12 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 221 — Gen. Jnl. Allocation | DELETEALL | 1 | 0 |
+| Table 81 — Gen. Journal Line | DELETEALL | 1 | 0 |
+| Table 232 — Gen. Journal Batch | INSERT | 1 | 0 |
+| Table 269 — G/L Account Net Change | INSERT | 1 | 0 |
+| Table 80 — Gen. Journal Template | INSERT | 1 | 0 |
+| Table 81 — Gen. Journal Line | MODIFY | 1 | 0 |
 | Table 15 — G/L Account | READ | 9 | 0 |
 | Table 18 — Customer | READ | 2 | 0 |
 | Table 206 — Res. Journal Template | READ | 2 | 0 |
@@ -897,6 +910,8 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 80 — Gen. Journal Template | RELATION | 1 | 0 |
 | Table 269 — G/L Account Net Change | SOURCE | 1 | 0 |
 | Table 81 — Gen. Journal Line | SOURCE | 1 | 0 |
+| Table 80 — Gen. Journal Template | VALIDATE | 1 | 0 |
+| Table 81 — Gen. Journal Line | VALIDATE | 2 | 0 |
 | Table 15 — G/L Account | VAR | 3 | 0 |
 | Table 18 — Customer | VAR | 1 | 0 |
 | Table 206 — Res. Journal Template | VAR | 1 | 0 |

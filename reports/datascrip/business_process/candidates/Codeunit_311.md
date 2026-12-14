@@ -21,10 +21,15 @@
 | Call edges | 184 |
 | Tables referenced | 140 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 3 |
+| Table usage DELETEALL | 10 |
+| Table usage INSERT | 22 |
+| Table usage MODIFY | 20 |
 | Table usage READ | 673 |
 | Table usage REF | 53 |
 | Table usage RELATION | 155 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 40 |
 | Table usage VAR | 613 |
 | Table usage WRITE | 55 |
 | Source effect commit | 1 |
@@ -972,6 +977,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 390 | DELETEALL | 1 |
 | Table 27 | READ | 4 |
 | Table 390 | WRITE | 1 |
 
@@ -1005,6 +1011,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 390 | DELETE | 1 |
+| Table 390 | INSERT | 1 |
 | Table 390 | READ | 5 |
 | Table 390 | WRITE | 2 |
 
@@ -1189,6 +1197,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 901 | INSERT | 1 |
 | Table 901 | READ | 5 |
 | Table 901 | WRITE | 1 |
 
@@ -1220,6 +1229,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 901 | INSERT | 1 |
 | Table 90 | READ | 4 |
 | Table 901 | WRITE | 1 |
 
@@ -1282,6 +1292,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 390 | INSERT | 1 |
+| Table 390 | MODIFY | 1 |
 | Table 390 | READ | 1 |
 | Table 390 | WRITE | 2 |
 
@@ -1632,6 +1644,12 @@
 - Source resolution: resolved
 - Condition analysis: analyzed
 - Effects inventoried: 3
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 37 | VALIDATE | 1 |
 
 **Source-level effects by branch**
 
@@ -2070,6 +2088,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 901 | INSERT | 1 |
+| Table 901 | MODIFY | 1 |
 | Table 90 | READ | 2 |
 | Table 901 | READ | 1 |
 | Table 901 | WRITE | 2 |
@@ -4223,6 +4243,31 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 390 — Availability at Date | DELETE | 1 | 0 |
+| Table 900 — Assembly Header | DELETE | 1 | 0 |
+| Table 901 — Assembly Line | DELETE | 1 | 0 |
+| Table 290 — VAT Amount Line | DELETEALL | 1 | 0 |
+| Table 336 — Tracking Specification | DELETEALL | 2 | 0 |
+| Table 37 — Sales Line | DELETEALL | 1 | 0 |
+| Table 390 — Availability at Date | DELETEALL | 1 | 0 |
+| Table 44 — Sales Comment Line | DELETEALL | 1 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | DELETEALL | 2 | 0 |
+| Table 7604 — Where Used Base Calendar | DELETEALL | 1 | 0 |
+| Table 901 — Assembly Line | DELETEALL | 1 | 0 |
+| Table 290 — VAT Amount Line | INSERT | 1 | 0 |
+| Table 336 — Tracking Specification | INSERT | 1 | 0 |
+| Table 390 — Availability at Date | INSERT | 2 | 0 |
+| Table 7604 — Where Used Base Calendar | INSERT | 6 | 0 |
+| Table 900 — Assembly Header | INSERT | 3 | 0 |
+| Table 901 — Assembly Line | INSERT | 8 | 0 |
+| Table 906 — Assembly Comment Line | INSERT | 1 | 0 |
+| Table 290 — VAT Amount Line | MODIFY | 4 | 0 |
+| Table 337 — Reservation Entry | MODIFY | 1 | 0 |
+| Table 37 — Sales Line | MODIFY | 3 | 0 |
+| Table 390 — Availability at Date | MODIFY | 1 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | MODIFY | 1 | 0 |
+| Table 900 — Assembly Header | MODIFY | 5 | 0 |
+| Table 901 — Assembly Line | MODIFY | 5 | 0 |
 | Table 1003 — Job Planning Line | READ | 5 | 0 |
 | Table 110 — Sales Shipment Header | READ | 1 | 0 |
 | Table 111 — Sales Shipment Line | READ | 2 | 0 |
@@ -4388,6 +4433,9 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 94 — Inventory Posting Group | RELATION | 3 | 0 |
 | Table 27 — Item | SOURCE | 1 | 0 |
 | Table 900 — Assembly Header | SOURCE | 1 | 0 |
+| Table 37 — Sales Line | VALIDATE | 8 | 0 |
+| Table 900 — Assembly Header | VALIDATE | 13 | 0 |
+| Table 901 — Assembly Line | VALIDATE | 19 | 0 |
 | Table 1003 — Job Planning Line | VAR | 6 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 1 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 2 | 0 |

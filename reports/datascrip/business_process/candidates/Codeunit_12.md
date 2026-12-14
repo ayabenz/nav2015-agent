@@ -21,10 +21,17 @@
 | Call edges | 768 |
 | Tables referenced | 295 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 23 |
+| Table usage DELETEALL | 48 |
+| Table usage INSERT | 97 |
+| Table usage MODIFY | 161 |
+| Table usage MODIFYALL | 15 |
 | Table usage READ | 2714 |
 | Table usage REF | 359 |
 | Table usage RELATION | 479 |
+| Table usage RENAME | 6 |
 | Table usage SOURCE | 12 |
+| Table usage VALIDATE | 94 |
 | Table usage VAR | 2124 |
 | Table usage WRITE | 350 |
 | Source effect commit | 1 |
@@ -89,6 +96,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 21 | MODIFY | 1 |
 | Table 21 | READ | 1 |
 | Table 383 | READ | 4 |
 | Table 21 | WRITE | 1 |
@@ -149,6 +157,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 25 | MODIFY | 1 |
 | Table 25 | READ | 1 |
 | Table 383 | READ | 4 |
 | Table 25 | WRITE | 1 |
@@ -832,6 +841,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 21 | MODIFY | 1 |
 | Table 18 | READ | 1 |
 | Table 21 | READ | 1 |
 | Table 92 | READ | 1 |
@@ -950,6 +960,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 17 | INSERT | 1 |
+| Table 45 | INSERT | 1 |
+| Table 45 | MODIFY | 1 |
 | Table 1108 | READ | 1 |
 | Table 17 | WRITE | 1 |
 | Table 45 | WRITE | 2 |
@@ -1662,6 +1675,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 254 | INSERT | 1 |
 | Table 112 | READ | 1 |
 | Table 114 | READ | 1 |
 | Table 320 | READ | 1 |
@@ -1689,6 +1703,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 254 | INSERT | 1 |
 | Table 254 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -1811,6 +1826,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 271 | INSERT | 1 |
+| Table 272 | INSERT | 1 |
+| Table 272 | MODIFY | 1 |
 | Table 270 | READ | 1 |
 | Table 272 | READ | 11 |
 | Table 277 | READ | 1 |
@@ -1896,6 +1914,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 21 | INSERT | 1 |
 | Table 18 | READ | 1 |
 | Table 92 | READ | 1 |
 | Table 21 | WRITE | 1 |
@@ -1949,6 +1968,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 383 | DELETEALL | 1 |
 | Table 379 | READ | 1 |
 | Table 383 | READ | 3 |
 | Table 383 | WRITE | 1 |
@@ -2061,6 +2081,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 383 | DELETEALL | 1 |
 | Table 380 | READ | 1 |
 | Table 383 | READ | 3 |
 | Table 383 | WRITE | 1 |
@@ -2166,6 +2187,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5637 | INSERT | 1 |
 | Table 5637 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -2280,6 +2302,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 254 | INSERT | 1 |
 | Table 254 | READ | 6 |
 | Table 320 | READ | 1 |
 | Table 325 | READ | 2 |
@@ -2349,6 +2372,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 254 | INSERT | 1 |
+| Table 254 | MODIFY | 1 |
 | Table 254 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -2384,6 +2409,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 25 | INSERT | 1 |
 | Table 23 | READ | 1 |
 | Table 93 | READ | 1 |
 | Table 25 | WRITE | 1 |
@@ -2772,6 +2798,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 50027 | DELETEALL | 1 |
+| Table 50028 | INSERT | 1 |
 | Table 50027 | READ | 12 |
 | Table 50027 | WRITE | 1 |
 | Table 50028 | WRITE | 1 |
@@ -2823,6 +2851,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 379 | MODIFY | 1 |
 | Table 18 | READ | 1 |
 | Table 254 | READ | 7 |
 | Table 379 | READ | 13 |
@@ -2905,6 +2934,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 380 | MODIFY | 1 |
 | Table 23 | READ | 1 |
 | Table 254 | READ | 7 |
 | Table 380 | READ | 13 |
@@ -3037,6 +3067,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 21 | MODIFY | 1 |
 | Table 21 | READ | 1 |
 | Table 21 | WRITE | 1 |
 
@@ -3106,6 +3137,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 25 | MODIFY | 1 |
 | Table 25 | READ | 1 |
 | Table 25 | WRITE | 1 |
 
@@ -3133,6 +3165,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 25 | MODIFY | 1 |
 | Table 23 | READ | 1 |
 | Table 25 | READ | 1 |
 | Table 93 | READ | 1 |
@@ -4075,6 +4108,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5617 | MODIFY | 1 |
 | Table 5617 | READ | 1 |
 | Table 5617 | WRITE | 1 |
 
@@ -4223,6 +4257,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 829 | MODIFY | 1 |
 | Table 21 | READ | 1 |
 | Table 829 | READ | 1 |
 | Table 829 | WRITE | 1 |
@@ -4488,6 +4523,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 253 | INSERT | 1 |
 | Table 253 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -4852,6 +4888,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 379 | MODIFY | 1 |
 | Table 379 | READ | 4 |
 | Table 379 | WRITE | 1 |
 
@@ -4895,6 +4932,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 380 | MODIFY | 1 |
 | Table 380 | READ | 4 |
 | Table 380 | WRITE | 1 |
 
@@ -5026,6 +5064,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 383 | INSERT | 1 |
+| Table 383 | MODIFY | 1 |
 | Table 383 | READ | 18 |
 | Table 383 | WRITE | 2 |
 
@@ -5946,6 +5986,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 829 | MODIFY | 2 |
 | Table 829 | READ | 2 |
 | Table 829 | WRITE | 2 |
 
@@ -5973,6 +6014,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 829 | MODIFY | 2 |
 | Table 829 | READ | 2 |
 | Table 829 | WRITE | 2 |
 
@@ -6462,6 +6504,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 241 | INSERT | 1 |
+| Table 5802 | MODIFY | 1 |
 | Table 1001 | READ | 1 |
 | Table 1003 | READ | 1 |
 | Table 167 | READ | 1 |
@@ -6471,6 +6515,7 @@
 | Table 32 | READ | 1 |
 | Table 4 | READ | 2 |
 | Table 5802 | READ | 8 |
+| Table 210 | VALIDATE | 1 |
 | Table 241 | WRITE | 1 |
 | Table 5802 | WRITE | 1 |
 
@@ -6881,6 +6926,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5601 | INSERT | 1 |
+| Table 5601 | MODIFY | 2 |
 | Table 5600 | READ | 1 |
 | Table 5601 | READ | 2 |
 | Table 5611 | READ | 1 |
@@ -7363,6 +7410,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 829 | MODIFY | 1 |
 | Table 829 | READ | 1 |
 | Table 829 | WRITE | 1 |
 
@@ -7419,6 +7467,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 1053 | INSERT | 1 |
 | Table 1053 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -7526,6 +7575,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 169 | INSERT | 1 |
+| Table 241 | MODIFY | 1 |
 | Table 167 | READ | 1 |
 | Table 203 | READ | 1 |
 | Table 169 | WRITE | 1 |
@@ -8000,6 +8051,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5612 | MODIFY | 1 |
 | Table 5612 | READ | 1 |
 | Table 5612 | WRITE | 1 |
 
@@ -8531,6 +8583,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 829 | MODIFY | 1 |
 | Table 829 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -8553,6 +8606,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 829 | INSERT | 1 |
 | Table 829 | READ | 1 |
 | Table 829 | WRITE | 1 |
 
@@ -9002,6 +9056,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 203 | INSERT | 1 |
+| Table 240 | INSERT | 1 |
+| Table 240 | MODIFY | 1 |
 | Table 156 | READ | 1 |
 | Table 203 | READ | 1 |
 | Table 205 | READ | 1 |
@@ -9888,6 +9945,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5629 | INSERT | 1 |
+| Table 5636 | INSERT | 1 |
+| Table 5636 | MODIFY | 1 |
 | Table 5600 | READ | 1 |
 | Table 5628 | READ | 1 |
 | Table 5629 | READ | 1 |
@@ -10094,10 +10154,14 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 337 | DELETE | 1 |
+| Table 337 | INSERT | 1 |
+| Table 337 | MODIFY | 7 |
 | Table 337 | READ | 5 |
 | Table 32 | REF | 2 |
 | Table 37 | REF | 1 |
 | Table 83 | REF | 2 |
+| Table 337 | VALIDATE | 5 |
 | Table 337 | WRITE | 9 |
 
 **Source-level effects by branch**
@@ -23417,6 +23481,172 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 1022 — Job Planning Line Invoice | DELETE | 2 | 0 |
+| Table 336 — Tracking Specification | DELETE | 1 | 0 |
+| Table 337 — Reservation Entry | DELETE | 14 | 0 |
+| Table 339 — Item Application Entry | DELETE | 1 | 0 |
+| Table 352 — Default Dimension | DELETE | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETE | 2 | 0 |
+| Table 952 — Time Sheet Detail | DELETE | 1 | 0 |
+| Table 97 — Comment Line | DELETE | 1 | 1 |
+| Table 1001 — Job Task | DELETEALL | 1 | 0 |
+| Table 1012 — Job Resource Price | DELETEALL | 1 | 0 |
+| Table 1013 — Job Item Price | DELETEALL | 1 | 0 |
+| Table 1014 — Job G/L Account Price | DELETEALL | 1 | 0 |
+| Table 1050 — Additional Fee Setup | DELETEALL | 1 | 0 |
+| Table 172 — Standard Customer Sales Code | DELETEALL | 1 | 0 |
+| Table 222 — Ship-to Address | DELETEALL | 1 | 0 |
+| Table 224 — Order Address | DELETEALL | 1 | 0 |
+| Table 287 — Customer Bank Account | DELETEALL | 1 | 0 |
+| Table 288 — Vendor Bank Account | DELETEALL | 1 | 0 |
+| Table 294 — Reminder Text | DELETEALL | 1 | 0 |
+| Table 329 — Currency for Reminder Level | DELETEALL | 1 | 0 |
+| Table 330 — Currency Exchange Rate | DELETEALL | 1 | 0 |
+| Table 336 — Tracking Specification | DELETEALL | 1 | 0 |
+| Table 337 — Reservation Entry | DELETEALL | 2 | 0 |
+| Table 352 — Default Dimension | DELETEALL | 1 | 0 |
+| Table 383 — Detailed CV Ledg. Entry Buffer | DELETEALL | 2 | 0 |
+| Table 459 — Sales Prepayment % | DELETEALL | 1 | 0 |
+| Table 460 — Purchase Prepayment % | DELETEALL | 1 | 0 |
+| Table 480 — Dimension Set Entry | DELETEALL | 1 | 0 |
+| Table 50027 — Gen. Jnl. Line Comment Line | DELETEALL | 1 | 1 |
+| Table 5717 — Item Cross Reference | DELETEALL | 2 | 0 |
+| Table 6506 — Item Tracking Comment | DELETEALL | 1 | 0 |
+| Table 6507 — Item Entry Relation | DELETEALL | 1 | 0 |
+| Table 6508 — Value Entry Relation | DELETEALL | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETEALL | 1 | 0 |
+| Table 7002 — Sales Price | DELETEALL | 1 | 0 |
+| Table 7004 — Sales Line Discount | DELETEALL | 1 | 0 |
+| Table 7012 — Purchase Price | DELETEALL | 1 | 0 |
+| Table 7014 — Purchase Line Discount | DELETEALL | 1 | 0 |
+| Table 825 — DO Payment Connection Setup | DELETEALL | 1 | 0 |
+| Table 871 — Social Listening Search Topic | DELETEALL | 2 | 0 |
+| Table 951 — Time Sheet Line | DELETEALL | 1 | 0 |
+| Table 952 — Time Sheet Detail | DELETEALL | 1 | 0 |
+| Table 953 — Time Sheet Comment Line | DELETEALL | 1 | 0 |
+| Table 97 — Comment Line | DELETEALL | 4 | 0 |
+| Table 99 — Item Vendor | DELETEALL | 1 | 0 |
+| Table 99000849 — Action Message Entry | DELETEALL | 4 | 0 |
+| Table 1003 — Job Planning Line | INSERT | 3 | 0 |
+| Table 1022 — Job Planning Line Invoice | INSERT | 2 | 0 |
+| Table 1053 — Line Fee Note on Report Hist. | INSERT | 1 | 0 |
+| Table 1103 — Cost Type | INSERT | 2 | 0 |
+| Table 1104 — Cost Entry | INSERT | 1 | 0 |
+| Table 1105 — Cost Register | INSERT | 1 | 0 |
+| Table 1109 — Cost Budget Entry | INSERT | 1 | 0 |
+| Table 1111 — Cost Budget Register | INSERT | 2 | 0 |
+| Table 1112 — Cost Center | INSERT | 1 | 0 |
+| Table 1113 — Cost Object | INSERT | 1 | 0 |
+| Table 169 — Job Ledger Entry | INSERT | 1 | 0 |
+| Table 17 — G/L Entry | INSERT | 1 | 0 |
+| Table 203 — Res. Ledger Entry | INSERT | 1 | 0 |
+| Table 21 — Cust. Ledger Entry | INSERT | 1 | 0 |
+| Table 210 — Job Journal Line | INSERT | 1 | 0 |
+| Table 240 — Resource Register | INSERT | 1 | 0 |
+| Table 241 — Job Register | INSERT | 1 | 0 |
+| Table 25 — Vendor Ledger Entry | INSERT | 1 | 0 |
+| Table 253 — G/L Entry - VAT Entry Link | INSERT | 1 | 0 |
+| Table 254 — VAT Entry | INSERT | 4 | 0 |
+| Table 271 — Bank Account Ledger Entry | INSERT | 1 | 0 |
+| Table 272 — Check Ledger Entry | INSERT | 1 | 0 |
+| Table 281 — Phys. Inventory Ledger Entry | INSERT | 1 | 0 |
+| Table 32 — Item Ledger Entry | INSERT | 2 | 0 |
+| Table 336 — Tracking Specification | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | INSERT | 16 | 0 |
+| Table 339 — Item Application Entry | INSERT | 1 | 0 |
+| Table 352 — Default Dimension | INSERT | 1 | 0 |
+| Table 36 — Sales Header | INSERT | 3 | 0 |
+| Table 38 — Purchase Header | INSERT | 2 | 0 |
+| Table 383 — Detailed CV Ledg. Entry Buffer | INSERT | 1 | 0 |
+| Table 45 — G/L Register | INSERT | 1 | 0 |
+| Table 46 — Item Register | INSERT | 1 | 0 |
+| Table 480 — Dimension Set Entry | INSERT | 2 | 0 |
+| Table 50028 — G/L Entry Comment Line | INSERT | 1 | 1 |
+| Table 50035 — Ownership Ledger Entry | INSERT | 1 | 1 |
+| Table 5601 — FA Ledger Entry | INSERT | 2 | 0 |
+| Table 5625 — Maintenance Ledger Entry | INSERT | 1 | 0 |
+| Table 5629 — Ins. Coverage Ledger Entry | INSERT | 1 | 0 |
+| Table 5636 — Insurance Register | INSERT | 1 | 0 |
+| Table 5637 — FA G/L Posting Buffer | INSERT | 1 | 0 |
+| Table 5748 — Inventory Comment Line | INSERT | 1 | 1 |
+| Table 5802 — Value Entry | INSERT | 3 | 0 |
+| Table 5811 — Post Value Entry to G/L | INSERT | 1 | 0 |
+| Table 5832 — Capacity Ledger Entry | INSERT | 1 | 0 |
+| Table 5902 — Service Line | INSERT | 1 | 0 |
+| Table 6504 — Serial No. Information | INSERT | 1 | 0 |
+| Table 6505 — Lot No. Information | INSERT | 1 | 0 |
+| Table 6506 — Item Tracking Comment | INSERT | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | INSERT | 5 | 0 |
+| Table 81 — Gen. Journal Line | INSERT | 1 | 0 |
+| Table 824 — DO Payment Connection Details | INSERT | 1 | 0 |
+| Table 829 — DO Payment Trans. Log Entry | INSERT | 1 | 0 |
+| Table 951 — Time Sheet Line | INSERT | 2 | 0 |
+| Table 952 — Time Sheet Detail | INSERT | 2 | 0 |
+| Table 954 — Time Sheet Header Archive | INSERT | 1 | 0 |
+| Table 955 — Time Sheet Line Archive | INSERT | 1 | 0 |
+| Table 956 — Time Sheet Detail Archive | INSERT | 1 | 0 |
+| Table 957 — Time Sheet Cmt. Line Archive | INSERT | 1 | 0 |
+| Table 99000849 — Action Message Entry | INSERT | 1 | 0 |
+| Table 1001 — Job Task | MODIFY | 1 | 0 |
+| Table 1003 — Job Planning Line | MODIFY | 6 | 0 |
+| Table 1022 — Job Planning Line Invoice | MODIFY | 2 | 0 |
+| Table 1103 — Cost Type | MODIFY | 3 | 0 |
+| Table 1105 — Cost Register | MODIFY | 1 | 0 |
+| Table 1111 — Cost Budget Register | MODIFY | 2 | 0 |
+| Table 1112 — Cost Center | MODIFY | 1 | 0 |
+| Table 1113 — Cost Object | MODIFY | 1 | 0 |
+| Table 15 — G/L Account | MODIFY | 1 | 0 |
+| Table 169 — Job Ledger Entry | MODIFY | 1 | 0 |
+| Table 18 — Customer | MODIFY | 5 | 1 |
+| Table 21 — Cust. Ledger Entry | MODIFY | 13 | 0 |
+| Table 240 — Resource Register | MODIFY | 1 | 0 |
+| Table 241 — Job Register | MODIFY | 1 | 0 |
+| Table 25 — Vendor Ledger Entry | MODIFY | 13 | 0 |
+| Table 254 — VAT Entry | MODIFY | 1 | 0 |
+| Table 27 — Item | MODIFY | 1 | 0 |
+| Table 272 — Check Ledger Entry | MODIFY | 1 | 0 |
+| Table 32 — Item Ledger Entry | MODIFY | 11 | 0 |
+| Table 337 — Reservation Entry | MODIFY | 31 | 0 |
+| Table 339 — Item Application Entry | MODIFY | 1 | 0 |
+| Table 352 — Default Dimension | MODIFY | 1 | 0 |
+| Table 37 — Sales Line | MODIFY | 3 | 1 |
+| Table 379 — Detailed Cust. Ledg. Entry | MODIFY | 2 | 0 |
+| Table 380 — Detailed Vendor Ledg. Entry | MODIFY | 2 | 0 |
+| Table 383 — Detailed CV Ledg. Entry Buffer | MODIFY | 1 | 0 |
+| Table 39 — Purchase Line | MODIFY | 2 | 0 |
+| Table 413 — IC Partner | MODIFY | 4 | 0 |
+| Table 45 — G/L Register | MODIFY | 1 | 0 |
+| Table 46 — Item Register | MODIFY | 1 | 0 |
+| Table 5407 — Prod. Order Component | MODIFY | 1 | 0 |
+| Table 5409 — Prod. Order Routing Line | MODIFY | 1 | 0 |
+| Table 5410 — Prod. Order Capacity Need | MODIFY | 2 | 0 |
+| Table 5601 — FA Ledger Entry | MODIFY | 4 | 0 |
+| Table 5605 — FA Journal Setup | MODIFY | 3 | 0 |
+| Table 5612 — FA Depreciation Book | MODIFY | 1 | 0 |
+| Table 5617 — FA Register | MODIFY | 2 | 0 |
+| Table 5625 — Maintenance Ledger Entry | MODIFY | 2 | 0 |
+| Table 5636 — Insurance Register | MODIFY | 1 | 0 |
+| Table 5802 — Value Entry | MODIFY | 5 | 0 |
+| Table 5832 — Capacity Ledger Entry | MODIFY | 1 | 0 |
+| Table 6504 — Serial No. Information | MODIFY | 1 | 0 |
+| Table 6505 — Lot No. Information | MODIFY | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | MODIFY | 3 | 0 |
+| Table 7012 — Purchase Price | MODIFY | 1 | 0 |
+| Table 824 — DO Payment Connection Details | MODIFY | 1 | 0 |
+| Table 825 — DO Payment Connection Setup | MODIFY | 1 | 0 |
+| Table 829 — DO Payment Trans. Log Entry | MODIFY | 12 | 0 |
+| Table 951 — Time Sheet Line | MODIFY | 1 | 0 |
+| Table 952 — Time Sheet Detail | MODIFY | 2 | 0 |
+| Table 1001 — Job Task | MODIFYALL | 1 | 0 |
+| Table 1003 — Job Planning Line | MODIFYALL | 1 | 0 |
+| Table 15 — G/L Account | MODIFYALL | 1 | 0 |
+| Table 17 — G/L Entry | MODIFYALL | 1 | 0 |
+| Table 322 — Tax Detail | MODIFYALL | 1 | 0 |
+| Table 337 — Reservation Entry | MODIFYALL | 2 | 1 |
+| Table 5410 — Prod. Order Capacity Need | MODIFYALL | 1 | 0 |
+| Table 5802 — Value Entry | MODIFYALL | 3 | 0 |
+| Table 5940 — Service Item | MODIFYALL | 2 | 0 |
+| Table 5965 — Service Contract Header | MODIFYALL | 2 | 0 |
 | Table 1001 — Job Task | READ | 18 | 0 |
 | Table 1003 — Job Planning Line | READ | 76 | 0 |
 | Table 1004 — Job WIP Entry | READ | 2 | 0 |
@@ -23779,6 +24009,12 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 827 — DO Payment Credit Card | RELATION | 1 | 0 |
 | Table 92 — Customer Posting Group | RELATION | 3 | 0 |
 | Table 93 — Vendor Posting Group | RELATION | 2 | 0 |
+| Table 1050 — Additional Fee Setup | RENAME | 1 | 0 |
+| Table 1103 — Cost Type | RENAME | 1 | 0 |
+| Table 1112 — Cost Center | RENAME | 1 | 0 |
+| Table 1113 — Cost Object | RENAME | 1 | 0 |
+| Table 294 — Reminder Text | RENAME | 1 | 0 |
+| Table 329 — Currency for Reminder Level | RENAME | 1 | 0 |
 | Table 1101 — Cost Journal Line | SOURCE | 2 | 0 |
 | Table 207 — Res. Journal Line | SOURCE | 1 | 0 |
 | Table 210 — Job Journal Line | SOURCE | 2 | 0 |
@@ -23786,6 +24022,16 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 5635 — Insurance Journal Line | SOURCE | 1 | 0 |
 | Table 81 — Gen. Journal Line | SOURCE | 3 | 0 |
 | Table 83 — Item Journal Line | SOURCE | 1 | 0 |
+| Table 1001 — Job Task | VALIDATE | 2 | 0 |
+| Table 1003 — Job Planning Line | VALIDATE | 12 | 0 |
+| Table 210 — Job Journal Line | VALIDATE | 26 | 0 |
+| Table 337 — Reservation Entry | VALIDATE | 29 | 0 |
+| Table 352 — Default Dimension | VALIDATE | 5 | 0 |
+| Table 37 — Sales Line | VALIDATE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 3 | 0 |
+| Table 5902 — Service Line | VALIDATE | 5 | 0 |
+| Table 6550 — Whse. Item Tracking Line | VALIDATE | 5 | 0 |
+| Table 951 — Time Sheet Line | VALIDATE | 6 | 0 |
 | Table 1001 — Job Task | VAR | 14 | 0 |
 | Table 1003 — Job Planning Line | VAR | 28 | 0 |
 | Table 1004 — Job WIP Entry | VAR | 1 | 0 |

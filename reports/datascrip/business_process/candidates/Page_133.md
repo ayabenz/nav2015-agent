@@ -6,7 +6,7 @@
 ## 1. Analysis scope
 
 - Start: `Page 133`
-- Maximum call depth: `6`
+- Maximum call depth: `5`
 - Procedures discovered: `8`
 - CALL edges: `10`
 - Procedures with condition analysis: `8`
@@ -21,6 +21,9 @@
 | Call edges | 10 |
 | Tables referenced | 41 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 3 |
+| Table usage MODIFY | 2 |
+| Table usage MODIFYALL | 1 |
 | Table usage READ | 64 |
 | Table usage RELATION | 21 |
 | Table usage VAR | 54 |
@@ -234,6 +237,11 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 263 — Intrastat Jnl. Line | DELETEALL | 1 | 0 |
+| Table 365 — Analysis View Entry | DELETEALL | 1 | 0 |
+| Table 366 — Analysis View Budget Entry | DELETEALL | 1 | 0 |
+| Table 363 — Analysis View | MODIFY | 2 | 0 |
+| Table 50049 — Handheld Login | MODIFYALL | 1 | 1 |
 | Table 112 — Sales Invoice Header | READ | 4 | 1 |
 | Table 114 — Sales Cr.Memo Header | READ | 2 | 0 |
 | Table 122 — Purch. Inv. Header | READ | 2 | 0 |

@@ -21,10 +21,16 @@
 | Call edges | 88 |
 | Tables referenced | 177 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 9 |
+| Table usage DELETEALL | 34 |
+| Table usage INSERT | 34 |
+| Table usage MODIFY | 55 |
+| Table usage MODIFYALL | 5 |
 | Table usage READ | 1153 |
 | Table usage REF | 124 |
 | Table usage RELATION | 225 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 67 |
 | Table usage VAR | 432 |
 | Table usage WRITE | 137 |
 | Source effect commit | 1 |
@@ -86,9 +92,11 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5965 | MODIFY | 1 |
 | Table 5900 | READ | 1 |
 | Table 5911 | READ | 1 |
 | Table 5964 | READ | 11 |
+| Table 5965 | VALIDATE | 2 |
 | Table 5965 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -149,6 +157,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5934 | INSERT | 1 |
 | Table 5934 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -340,6 +349,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5902 | INSERT | 2 |
 | Table 18 | READ | 1 |
 | Table 5902 | READ | 3 |
 | Table 5911 | READ | 1 |
@@ -393,6 +403,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5902 | INSERT | 1 |
 | Table 18 | READ | 1 |
 | Table 5902 | READ | 3 |
 | Table 5911 | READ | 1 |
@@ -440,9 +451,12 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5900 | INSERT | 1 |
+| Table 5900 | MODIFY | 1 |
 | Table 18 | READ | 2 |
 | Table 5911 | READ | 1 |
 | Table 98 | READ | 1 |
+| Table 5900 | VALIDATE | 7 |
 | Table 5900 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -496,6 +510,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5907 | INSERT | 3 |
+| Table 5907 | MODIFY | 2 |
+| Table 5964 | MODIFY | 2 |
 | Table 5907 | READ | 2 |
 | Table 5964 | READ | 11 |
 | Table 5965 | READ | 2 |
@@ -910,6 +927,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5902 | INSERT | 1 |
+| Table 5902 | MODIFY | 1 |
 | Table 18 | READ | 1 |
 | Table 5965 | READ | 1 |
 | Table 7 | READ | 1 |
@@ -1036,6 +1055,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5907 | MODIFY | 1 |
 | Table 5907 | READ | 1 |
 | Table 5907 | WRITE | 1 |
 
@@ -1158,6 +1178,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5936 | INSERT | 1 |
 | Table 5936 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -1180,6 +1201,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5902 | INSERT | 1 |
 | Table 5902 | READ | 3 |
 | Table 5902 | WRITE | 1 |
 
@@ -1550,6 +1572,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 2000000068 | MODIFYALL | 1 |
 | Table 2000000068 | READ | 3 |
 | Table 2000000068 | WRITE | 1 |
 
@@ -1656,6 +1679,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5902 | INSERT | 1 |
 | Table 5902 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -1739,6 +1763,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5902 | DELETE | 1 |
 | Table 5902 | READ | 5 |
 | Table 5902 | WRITE | 1 |
 
@@ -1825,8 +1850,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 309 | MODIFY | 1 |
 | Table 308 | READ | 1 |
 | Table 309 | READ | 3 |
+| Table 309 | VALIDATE | 1 |
 | Table 309 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -4725,6 +4752,74 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 296 — Reminder Line | DELETE | 1 | 0 |
+| Table 303 — Finance Charge Memo Line | DELETE | 1 | 0 |
+| Table 352 — Default Dimension | DELETE | 1 | 0 |
+| Table 37 — Sales Line | DELETE | 1 | 0 |
+| Table 39 — Purchase Line | DELETE | 1 | 0 |
+| Table 5901 — Service Item Line | DELETE | 1 | 0 |
+| Table 5902 — Service Line | DELETE | 1 | 0 |
+| Table 5936 — Service Document Register | DELETE | 1 | 0 |
+| Table 97 — Comment Line | DELETE | 1 | 1 |
+| Table 172 — Standard Customer Sales Code | DELETEALL | 1 | 0 |
+| Table 222 — Ship-to Address | DELETEALL | 1 | 0 |
+| Table 280 — Extended Text Line | DELETEALL | 1 | 0 |
+| Table 287 — Customer Bank Account | DELETEALL | 1 | 0 |
+| Table 290 — VAT Amount Line | DELETEALL | 1 | 0 |
+| Table 330 — Currency Exchange Rate | DELETEALL | 1 | 0 |
+| Table 337 — Reservation Entry | DELETEALL | 1 | 0 |
+| Table 352 — Default Dimension | DELETEALL | 1 | 0 |
+| Table 459 — Sales Prepayment % | DELETEALL | 1 | 0 |
+| Table 480 — Dimension Set Entry | DELETEALL | 1 | 0 |
+| Table 5717 — Item Cross Reference | DELETEALL | 1 | 0 |
+| Table 5765 — Warehouse Request | DELETEALL | 1 | 0 |
+| Table 5901 — Service Item Line | DELETEALL | 2 | 0 |
+| Table 5902 — Service Line | DELETEALL | 5 | 0 |
+| Table 5906 — Service Comment Line | DELETEALL | 1 | 0 |
+| Table 5912 — Service Document Log | DELETEALL | 2 | 0 |
+| Table 5914 — Loaner Entry | DELETEALL | 1 | 0 |
+| Table 5936 — Service Document Register | DELETEALL | 4 | 0 |
+| Table 5940 — Service Item | DELETEALL | 1 | 0 |
+| Table 5950 — Service Order Allocation | DELETEALL | 1 | 0 |
+| Table 5965 — Service Contract Header | DELETEALL | 1 | 0 |
+| Table 7002 — Sales Price | DELETEALL | 1 | 0 |
+| Table 7004 — Sales Line Discount | DELETEALL | 1 | 0 |
+| Table 871 — Social Listening Search Topic | DELETEALL | 1 | 0 |
+| Table 97 — Comment Line | DELETEALL | 1 | 0 |
+| Table 280 — Extended Text Line | INSERT | 1 | 0 |
+| Table 290 — VAT Amount Line | INSERT | 1 | 0 |
+| Table 296 — Reminder Line | INSERT | 1 | 0 |
+| Table 303 — Finance Charge Memo Line | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | INSERT | 1 | 0 |
+| Table 352 — Default Dimension | INSERT | 1 | 0 |
+| Table 36 — Sales Header | INSERT | 3 | 0 |
+| Table 37 — Sales Line | INSERT | 1 | 0 |
+| Table 39 — Purchase Line | INSERT | 1 | 0 |
+| Table 480 — Dimension Set Entry | INSERT | 2 | 0 |
+| Table 5900 — Service Header | INSERT | 2 | 0 |
+| Table 5902 — Service Line | INSERT | 10 | 0 |
+| Table 5907 — Service Ledger Entry | INSERT | 3 | 0 |
+| Table 5934 — Service Register | INSERT | 1 | 0 |
+| Table 5936 — Service Document Register | INSERT | 3 | 0 |
+| Table 5940 — Service Item | INSERT | 1 | 0 |
+| Table 5965 — Service Contract Header | INSERT | 1 | 0 |
+| Table 18 — Customer | MODIFY | 5 | 1 |
+| Table 290 — VAT Amount Line | MODIFY | 4 | 0 |
+| Table 309 — No. Series Line | MODIFY | 3 | 1 |
+| Table 337 — Reservation Entry | MODIFY | 1 | 0 |
+| Table 352 — Default Dimension | MODIFY | 1 | 0 |
+| Table 413 — IC Partner | MODIFY | 2 | 0 |
+| Table 5900 — Service Header | MODIFY | 2 | 0 |
+| Table 5901 — Service Item Line | MODIFY | 6 | 0 |
+| Table 5902 — Service Line | MODIFY | 21 | 0 |
+| Table 5907 — Service Ledger Entry | MODIFY | 4 | 0 |
+| Table 5940 — Service Item | MODIFY | 1 | 0 |
+| Table 5964 — Service Contract Line | MODIFY | 3 | 0 |
+| Table 5965 — Service Contract Header | MODIFY | 2 | 0 |
+| Table 2000000068 — Record Link | MODIFYALL | 1 | 0 |
+| Table 5902 — Service Line | MODIFYALL | 1 | 0 |
+| Table 5940 — Service Item | MODIFYALL | 1 | 0 |
+| Table 5965 — Service Contract Header | MODIFYALL | 2 | 0 |
 | Table 1003 — Job Planning Line | READ | 9 | 0 |
 | Table 14 — Location | READ | 4 | 0 |
 | Table 15 — G/L Account | READ | 15 | 0 |
@@ -4950,6 +5045,13 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 951 — Time Sheet Line | RELATION | 1 | 0 |
 | Table 952 — Time Sheet Detail | RELATION | 1 | 0 |
 | Table 5965 — Service Contract Header | SOURCE | 1 | 0 |
+| Table 309 — No. Series Line | VALIDATE | 2 | 1 |
+| Table 352 — Default Dimension | VALIDATE | 5 | 0 |
+| Table 5900 — Service Header | VALIDATE | 12 | 0 |
+| Table 5901 — Service Item Line | VALIDATE | 3 | 0 |
+| Table 5902 — Service Line | VALIDATE | 42 | 0 |
+| Table 5964 — Service Contract Line | VALIDATE | 1 | 0 |
+| Table 5965 — Service Contract Header | VALIDATE | 2 | 0 |
 | Table 1003 — Job Planning Line | VAR | 3 | 0 |
 | Table 1230 — SEPA Direct Debit Mandate | VAR | 1 | 0 |
 | Table 14 — Location | VAR | 6 | 0 |

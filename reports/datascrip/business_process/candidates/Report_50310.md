@@ -21,9 +21,15 @@
 | Call edges | 31 |
 | Tables referenced | 159 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 2 |
+| Table usage DELETEALL | 37 |
+| Table usage INSERT | 35 |
+| Table usage MODIFY | 32 |
+| Table usage MODIFYALL | 3 |
 | Table usage READ | 835 |
 | Table usage REF | 33 |
 | Table usage RELATION | 229 |
+| Table usage VALIDATE | 157 |
 | Table usage VAR | 747 |
 | Table usage WRITE | 109 |
 | Source effect commit | 1 |
@@ -135,6 +141,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 50004 | DELETEALL | 1 |
+| Table 50003 | MODIFY | 2 |
 | Table 18 | READ | 2 |
 | Table 36 | READ | 2 |
 | Table 37 | READ | 5 |
@@ -280,9 +288,11 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 50004 | INSERT | 1 |
 | Table 18 | READ | 1 |
 | Table 311 | READ | 1 |
 | Table 92 | READ | 1 |
+| Table 50004 | VALIDATE | 9 |
 | Table 50004 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -459,6 +469,7 @@
 |---|---|---:|
 | Table 15 | READ | 1 |
 | Table 325 | READ | 1 |
+| Table 50004 | VALIDATE | 19 |
 
 **Source-level effects by branch**
 
@@ -1662,6 +1673,55 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 900 — Assembly Header | DELETE | 1 | 0 |
+| Table 97 — Comment Line | DELETE | 1 | 1 |
+| Table 172 — Standard Customer Sales Code | DELETEALL | 1 | 0 |
+| Table 222 — Ship-to Address | DELETEALL | 1 | 0 |
+| Table 287 — Customer Bank Account | DELETEALL | 1 | 0 |
+| Table 290 — VAT Amount Line | DELETEALL | 2 | 1 |
+| Table 330 — Currency Exchange Rate | DELETEALL | 1 | 0 |
+| Table 336 — Tracking Specification | DELETEALL | 2 | 0 |
+| Table 337 — Reservation Entry | DELETEALL | 6 | 0 |
+| Table 37 — Sales Line | DELETEALL | 6 | 0 |
+| Table 39 — Purchase Line | DELETEALL | 5 | 0 |
+| Table 44 — Sales Comment Line | DELETEALL | 2 | 1 |
+| Table 459 — Sales Prepayment % | DELETEALL | 1 | 0 |
+| Table 50004 — Proforma Inv. Line | DELETEALL | 1 | 1 |
+| Table 5717 — Item Cross Reference | DELETEALL | 1 | 0 |
+| Table 5741 — Transfer Line | DELETEALL | 1 | 1 |
+| Table 5809 — Item Charge Assignment (Sales) | DELETEALL | 2 | 0 |
+| Table 7002 — Sales Price | DELETEALL | 1 | 0 |
+| Table 7004 — Sales Line Discount | DELETEALL | 1 | 0 |
+| Table 871 — Social Listening Search Topic | DELETEALL | 1 | 0 |
+| Table 97 — Comment Line | DELETEALL | 1 | 0 |
+| Table 1022 — Job Planning Line Invoice | INSERT | 1 | 0 |
+| Table 290 — VAT Amount Line | INSERT | 1 | 0 |
+| Table 336 — Tracking Specification | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | INSERT | 1 | 0 |
+| Table 36 — Sales Header | INSERT | 3 | 0 |
+| Table 37 — Sales Line | INSERT | 8 | 0 |
+| Table 38 — Purchase Header | INSERT | 1 | 0 |
+| Table 39 — Purchase Line | INSERT | 8 | 0 |
+| Table 50004 — Proforma Inv. Line | INSERT | 1 | 1 |
+| Table 5741 — Transfer Line | INSERT | 1 | 1 |
+| Table 5964 — Service Contract Line | INSERT | 1 | 0 |
+| Table 900 — Assembly Header | INSERT | 2 | 0 |
+| Table 901 — Assembly Line | INSERT | 5 | 0 |
+| Table 906 — Assembly Comment Line | INSERT | 1 | 0 |
+| Table 1003 — Job Planning Line | MODIFY | 1 | 0 |
+| Table 18 — Customer | MODIFY | 5 | 1 |
+| Table 290 — VAT Amount Line | MODIFY | 4 | 0 |
+| Table 37 — Sales Line | MODIFY | 6 | 0 |
+| Table 38 — Purchase Header | MODIFY | 1 | 0 |
+| Table 413 — IC Partner | MODIFY | 2 | 0 |
+| Table 50003 — Proforma Inv. Header | MODIFY | 2 | 1 |
+| Table 5740 — Transfer Header | MODIFY | 3 | 1 |
+| Table 5741 — Transfer Line | MODIFY | 1 | 1 |
+| Table 5809 — Item Charge Assignment (Sales) | MODIFY | 1 | 0 |
+| Table 900 — Assembly Header | MODIFY | 5 | 0 |
+| Table 901 — Assembly Line | MODIFY | 1 | 0 |
+| Table 5940 — Service Item | MODIFYALL | 1 | 0 |
+| Table 5965 — Service Contract Header | MODIFYALL | 2 | 0 |
 | Table 1003 — Job Planning Line | READ | 6 | 0 |
 | Table 110 — Sales Shipment Header | READ | 2 | 0 |
 | Table 111 — Sales Shipment Line | READ | 11 | 1 |
@@ -1852,6 +1912,14 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 900 — Assembly Header | RELATION | 1 | 0 |
 | Table 92 — Customer Posting Group | RELATION | 1 | 0 |
 | Table 94 — Inventory Posting Group | RELATION | 2 | 1 |
+| Table 37 — Sales Line | VALIDATE | 41 | 0 |
+| Table 38 — Purchase Header | VALIDATE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 33 | 0 |
+| Table 50004 — Proforma Inv. Line | VALIDATE | 28 | 1 |
+| Table 5740 — Transfer Header | VALIDATE | 28 | 1 |
+| Table 5741 — Transfer Line | VALIDATE | 2 | 1 |
+| Table 900 — Assembly Header | VALIDATE | 13 | 0 |
+| Table 901 — Assembly Line | VALIDATE | 11 | 0 |
 | Table 1003 — Job Planning Line | VAR | 2 | 0 |
 | Table 1022 — Job Planning Line Invoice | VAR | 1 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 4 | 0 |

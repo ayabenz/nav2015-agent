@@ -21,6 +21,8 @@
 | Call edges | 39 |
 | Tables referenced | 40 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 1 |
+| Table usage INSERT | 1 |
 | Table usage READ | 11 |
 | Table usage REF | 32 |
 | Table usage SOURCE | 1 |
@@ -112,6 +114,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 180 | DELETEALL | 1 |
 | Table 15 | READ | 1 |
 | Table 180 | WRITE | 1 |
 
@@ -473,6 +476,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 180 | INSERT | 1 |
 | Table 180 | READ | 1 |
 | Table 180 | WRITE | 1 |
 
@@ -750,6 +754,8 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 180 — G/L Account Where-Used | DELETEALL | 1 | 0 |
+| Table 180 — G/L Account Where-Used | INSERT | 1 | 0 |
 | Table 15 — G/L Account | READ | 1 | 0 |
 | Table 180 — G/L Account Where-Used | READ | 3 | 0 |
 | Table 221 — Gen. Jnl. Allocation | READ | 3 | 0 |

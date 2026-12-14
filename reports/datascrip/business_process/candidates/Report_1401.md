@@ -21,10 +21,16 @@
 | Call edges | 38 |
 | Tables referenced | 97 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 2 |
+| Table usage DELETEALL | 3 |
+| Table usage INSERT | 2 |
+| Table usage MODIFY | 11 |
+| Table usage MODIFYALL | 6 |
 | Table usage READ | 476 |
 | Table usage REF | 24 |
 | Table usage RELATION | 140 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 22 |
 | Table usage VAR | 229 |
 | Table usage WRITE | 24 |
 | Source effect error | 2 |
@@ -416,6 +422,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 272 | INSERT | 1 |
 | Table 272 | READ | 6 |
 | Table 272 | WRITE | 1 |
 
@@ -457,9 +464,13 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 81 | DELETE | 2 |
+| Table 272 | MODIFY | 1 |
+| Table 81 | MODIFY | 1 |
 | Table 272 | READ | 6 |
 | Table 4 | READ | 1 |
 | Table 81 | READ | 7 |
+| Table 81 | VALIDATE | 1 |
 | Table 272 | WRITE | 1 |
 | Table 81 | WRITE | 3 |
 
@@ -1775,6 +1786,19 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 81 — Gen. Journal Line | DELETE | 2 | 0 |
+| Table 221 — Gen. Jnl. Allocation | DELETEALL | 1 | 0 |
+| Table 330 — Currency Exchange Rate | DELETEALL | 1 | 0 |
+| Table 50027 — Gen. Jnl. Line Comment Line | DELETEALL | 1 | 1 |
+| Table 272 — Check Ledger Entry | INSERT | 1 | 0 |
+| Table 81 — Gen. Journal Line | INSERT | 1 | 0 |
+| Table 270 — Bank Account | MODIFY | 1 | 0 |
+| Table 271 — Bank Account Ledger Entry | MODIFY | 2 | 0 |
+| Table 272 — Check Ledger Entry | MODIFY | 2 | 0 |
+| Table 81 — Gen. Journal Line | MODIFY | 6 | 0 |
+| Table 21 — Cust. Ledger Entry | MODIFYALL | 1 | 1 |
+| Table 25 — Vendor Ledger Entry | MODIFYALL | 1 | 1 |
+| Table 81 — Gen. Journal Line | MODIFYALL | 4 | 0 |
 | Table 1003 — Job Planning Line | READ | 8 | 0 |
 | Table 1206 — Credit Transfer Entry | READ | 9 | 0 |
 | Table 1230 — SEPA Direct Debit Mandate | READ | 1 | 0 |
@@ -1863,6 +1887,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 92 — Customer Posting Group | RELATION | 1 | 0 |
 | Table 93 — Vendor Posting Group | RELATION | 1 | 0 |
 | Table 81 — Gen. Journal Line | SOURCE | 2 | 0 |
+| Table 81 — Gen. Journal Line | VALIDATE | 22 | 0 |
 | Table 1003 — Job Planning Line | VAR | 3 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 3 | 0 |
 | Table 112 — Sales Invoice Header | VAR | 3 | 0 |

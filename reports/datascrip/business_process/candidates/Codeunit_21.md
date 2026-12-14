@@ -21,10 +21,16 @@
 | Call edges | 35 |
 | Tables referenced | 147 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 19 |
+| Table usage DELETEALL | 12 |
+| Table usage INSERT | 24 |
+| Table usage MODIFY | 42 |
+| Table usage MODIFYALL | 4 |
 | Table usage READ | 838 |
 | Table usage REF | 197 |
 | Table usage RELATION | 134 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 19 |
 | Table usage VAR | 610 |
 | Table usage WRITE | 101 |
 | Source effect error | 12 |
@@ -2337,6 +2343,47 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 336 — Tracking Specification | DELETE | 1 | 0 |
+| Table 337 — Reservation Entry | DELETE | 16 | 1 |
+| Table 339 — Item Application Entry | DELETE | 1 | 0 |
+| Table 352 — Default Dimension | DELETE | 1 | 0 |
+| Table 352 — Default Dimension | DELETEALL | 1 | 0 |
+| Table 480 — Dimension Set Entry | DELETEALL | 1 | 0 |
+| Table 5742 — Transfer Route | DELETEALL | 2 | 0 |
+| Table 5815 — Inventory Period Entry | DELETEALL | 1 | 0 |
+| Table 7300 — Zone | DELETEALL | 1 | 0 |
+| Table 7301 — Warehouse Employee | DELETEALL | 1 | 0 |
+| Table 7302 — Bin Content | DELETEALL | 1 | 0 |
+| Table 7354 — Bin | DELETEALL | 1 | 0 |
+| Table 99000849 — Action Message Entry | DELETEALL | 3 | 0 |
+| Table 281 — Phys. Inventory Ledger Entry | INSERT | 1 | 0 |
+| Table 32 — Item Ledger Entry | INSERT | 2 | 0 |
+| Table 337 — Reservation Entry | INSERT | 7 | 1 |
+| Table 339 — Item Application Entry | INSERT | 1 | 0 |
+| Table 352 — Default Dimension | INSERT | 1 | 0 |
+| Table 46 — Item Register | INSERT | 1 | 0 |
+| Table 480 — Dimension Set Entry | INSERT | 2 | 0 |
+| Table 50035 — Ownership Ledger Entry | INSERT | 1 | 1 |
+| Table 5748 — Inventory Comment Line | INSERT | 1 | 1 |
+| Table 5802 — Value Entry | INSERT | 3 | 0 |
+| Table 5811 — Post Value Entry to G/L | INSERT | 1 | 0 |
+| Table 5832 — Capacity Ledger Entry | INSERT | 1 | 0 |
+| Table 83 — Item Journal Line | INSERT | 1 | 1 |
+| Table 99000849 — Action Message Entry | INSERT | 1 | 0 |
+| Table 27 — Item | MODIFY | 1 | 0 |
+| Table 32 — Item Ledger Entry | MODIFY | 11 | 0 |
+| Table 337 — Reservation Entry | MODIFY | 17 | 1 |
+| Table 339 — Item Application Entry | MODIFY | 1 | 0 |
+| Table 352 — Default Dimension | MODIFY | 1 | 0 |
+| Table 46 — Item Register | MODIFY | 1 | 0 |
+| Table 5407 — Prod. Order Component | MODIFY | 1 | 0 |
+| Table 5409 — Prod. Order Routing Line | MODIFY | 1 | 0 |
+| Table 5410 — Prod. Order Capacity Need | MODIFY | 2 | 0 |
+| Table 5802 — Value Entry | MODIFY | 4 | 0 |
+| Table 5832 — Capacity Ledger Entry | MODIFY | 1 | 0 |
+| Table 99000754 — Work Center | MODIFY | 1 | 0 |
+| Table 5410 — Prod. Order Capacity Need | MODIFYALL | 1 | 0 |
+| Table 5802 — Value Entry | MODIFYALL | 3 | 0 |
 | Table 1003 — Job Planning Line | READ | 3 | 0 |
 | Table 110 — Sales Shipment Header | READ | 2 | 0 |
 | Table 120 — Purch. Rcpt. Header | READ | 1 | 0 |
@@ -2517,6 +2564,10 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 99000763 — Routing Header | RELATION | 1 | 0 |
 | Table 99000780 — Capacity Unit of Measure | RELATION | 1 | 0 |
 | Table 83 — Item Journal Line | SOURCE | 2 | 0 |
+| Table 337 — Reservation Entry | VALIDATE | 11 | 1 |
+| Table 352 — Default Dimension | VALIDATE | 5 | 0 |
+| Table 83 — Item Journal Line | VALIDATE | 2 | 0 |
+| Table 99000754 — Work Center | VALIDATE | 1 | 0 |
 | Table 1003 — Job Planning Line | VAR | 1 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 2 | 0 |
 | Table 120 — Purch. Rcpt. Header | VAR | 1 | 0 |

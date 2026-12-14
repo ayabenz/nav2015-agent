@@ -21,10 +21,14 @@
 | Call edges | 15 |
 | Tables referenced | 46 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 7 |
+| Table usage INSERT | 5 |
+| Table usage MODIFY | 7 |
 | Table usage READ | 250 |
 | Table usage REF | 23 |
 | Table usage RELATION | 28 |
 | Table usage SOURCE | 17 |
+| Table usage VALIDATE | 1 |
 | Table usage VAR | 101 |
 | Table usage WRITE | 19 |
 | Source effect error | 3 |
@@ -1119,6 +1123,18 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 5742 — Transfer Route | DELETEALL | 2 | 0 |
+| Table 5770 — Warehouse Comment Line | DELETEALL | 1 | 1 |
+| Table 7300 — Zone | DELETEALL | 1 | 0 |
+| Table 7301 — Warehouse Employee | DELETEALL | 1 | 0 |
+| Table 7302 — Bin Content | DELETEALL | 1 | 0 |
+| Table 7354 — Bin | DELETEALL | 1 | 0 |
+| Table 5770 — Warehouse Comment Line | INSERT | 3 | 1 |
+| Table 7316 — Warehouse Receipt Header | INSERT | 1 | 0 |
+| Table 7320 — Warehouse Shipment Header | INSERT | 1 | 0 |
+| Table 7316 — Warehouse Receipt Header | MODIFY | 3 | 1 |
+| Table 7320 — Warehouse Shipment Header | MODIFY | 3 | 1 |
+| Table 99000754 — Work Center | MODIFY | 1 | 0 |
 | Table 14 — Location | READ | 9 | 0 |
 | Table 18 — Customer | READ | 2 | 0 |
 | Table 27 — Item | READ | 7 | 1 |
@@ -1180,6 +1196,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7324 — Whse. Put-away Request | SOURCE | 2 | 0 |
 | Table 7331 — Whse. Internal Put-away Header | SOURCE | 1 | 0 |
 | Table 7332 — Whse. Internal Put-away Line | SOURCE | 1 | 0 |
+| Table 99000754 — Work Center | VALIDATE | 1 | 0 |
 | Table 14 — Location | VAR | 5 | 0 |
 | Table 18 — Customer | VAR | 1 | 0 |
 | Table 225 — Post Code | VAR | 1 | 0 |

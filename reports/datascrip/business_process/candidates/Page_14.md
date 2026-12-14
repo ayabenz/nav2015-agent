@@ -21,6 +21,9 @@
 | Call edges | 2 |
 | Tables referenced | 21 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage INSERT | 1 |
+| Table usage MODIFY | 1 |
 | Table usage READ | 8 |
 | Table usage REF | 19 |
 | Table usage SOURCE | 1 |
@@ -97,6 +100,9 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 352 — Default Dimension | DELETE | 1 | 0 |
+| Table 352 — Default Dimension | INSERT | 1 | 0 |
+| Table 352 — Default Dimension | MODIFY | 1 | 0 |
 | Table 348 — Dimension | READ | 2 | 0 |
 | Table 352 — Default Dimension | READ | 6 | 0 |
 | Table 13 — Salesperson/Purchaser | REF | 1 | 0 |

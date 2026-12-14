@@ -21,9 +21,14 @@
 | Call edges | 15 |
 | Tables referenced | 89 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage DELETEALL | 6 |
+| Table usage INSERT | 39 |
+| Table usage MODIFY | 57 |
 | Table usage READ | 624 |
 | Table usage REF | 35 |
 | Table usage SOURCE | 3 |
+| Table usage VALIDATE | 26 |
 | Table usage VAR | 395 |
 | Table usage WRITE | 103 |
 | Source effect error | 2 |
@@ -189,6 +194,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 36 | MODIFY | 1 |
+| Table 37 | MODIFY | 1 |
 | Table 36 | READ | 1 |
 | Table 37 | READ | 5 |
 | Table 36 | WRITE | 1 |
@@ -918,6 +925,50 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 904 — Assemble-to-Order Link | DELETE | 1 | 0 |
+| Table 32 — Item Ledger Entry | DELETEALL | 1 | 0 |
+| Table 37 — Sales Line | DELETEALL | 1 | 0 |
+| Table 44 — Sales Comment Line | DELETEALL | 1 | 0 |
+| Table 50010 — External Document Line | DELETEALL | 1 | 1 |
+| Table 5765 — Warehouse Request | DELETEALL | 1 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | DELETEALL | 1 | 0 |
+| Table 110 — Sales Shipment Header | INSERT | 2 | 0 |
+| Table 111 — Sales Shipment Line | INSERT | 2 | 0 |
+| Table 112 — Sales Invoice Header | INSERT | 3 | 0 |
+| Table 113 — Sales Invoice Line | INSERT | 3 | 0 |
+| Table 114 — Sales Cr.Memo Header | INSERT | 3 | 0 |
+| Table 115 — Sales Cr.Memo Line | INSERT | 3 | 0 |
+| Table 120 — Purch. Rcpt. Header | INSERT | 1 | 0 |
+| Table 121 — Purch. Rcpt. Line | INSERT | 1 | 0 |
+| Table 32 — Item Ledger Entry | INSERT | 1 | 0 |
+| Table 336 — Tracking Specification | INSERT | 1 | 0 |
+| Table 37 — Sales Line | INSERT | 5 | 0 |
+| Table 43 — Purch. Comment Line | INSERT | 1 | 0 |
+| Table 44 — Sales Comment Line | INSERT | 2 | 1 |
+| Table 50010 — External Document Line | INSERT | 1 | 1 |
+| Table 50016 — Sales Item Customer Register | INSERT | 1 | 1 |
+| Table 6507 — Item Entry Relation | INSERT | 3 | 0 |
+| Table 6508 — Value Entry Relation | INSERT | 1 | 0 |
+| Table 6660 — Return Receipt Header | INSERT | 2 | 0 |
+| Table 6661 — Return Receipt Line | INSERT | 2 | 0 |
+| Table 914 — Posted Assemble-to-Order Link | INSERT | 1 | 0 |
+| Table 112 — Sales Invoice Header | MODIFY | 4 | 1 |
+| Table 113 — Sales Invoice Line | MODIFY | 4 | 1 |
+| Table 114 — Sales Cr.Memo Header | MODIFY | 4 | 1 |
+| Table 115 — Sales Cr.Memo Line | MODIFY | 4 | 1 |
+| Table 336 — Tracking Specification | MODIFY | 1 | 0 |
+| Table 36 — Sales Header | MODIFY | 13 | 1 |
+| Table 37 — Sales Line | MODIFY | 13 | 1 |
+| Table 38 — Purchase Header | MODIFY | 2 | 0 |
+| Table 39 — Purchase Line | MODIFY | 2 | 0 |
+| Table 420 — Handled IC Inbox Trans. | MODIFY | 1 | 0 |
+| Table 50016 — Sales Item Customer Register | MODIFY | 1 | 1 |
+| Table 5092 — Opportunity | MODIFY | 1 | 0 |
+| Table 5093 — Opportunity Entry | MODIFY | 1 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | MODIFY | 3 | 0 |
+| Table 5941 — Service Item Component | MODIFY | 1 | 0 |
+| Table 6661 — Return Receipt Line | MODIFY | 1 | 0 |
+| Table 900 — Assembly Header | MODIFY | 1 | 0 |
 | Table 110 — Sales Shipment Header | READ | 1 | 0 |
 | Table 111 — Sales Shipment Line | READ | 18 | 0 |
 | Table 112 — Sales Invoice Header | READ | 5 | 1 |
@@ -1007,6 +1058,10 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 18 — Customer | SOURCE | 1 | 0 |
 | Table 36 — Sales Header | SOURCE | 1 | 0 |
 | Table 37 — Sales Line | SOURCE | 1 | 1 |
+| Table 17 — G/L Entry | VALIDATE | 2 | 1 |
+| Table 36 — Sales Header | VALIDATE | 14 | 1 |
+| Table 37 — Sales Line | VALIDATE | 9 | 0 |
+| Table 81 — Gen. Journal Line | VALIDATE | 1 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 5 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 13 | 0 |
 | Table 112 — Sales Invoice Header | VAR | 10 | 0 |

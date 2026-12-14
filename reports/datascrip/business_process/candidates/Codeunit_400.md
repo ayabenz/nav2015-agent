@@ -21,6 +21,7 @@
 | Call edges | 8 |
 | Tables referenced | 8 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 1 |
 | Table usage READ | 16 |
 | Table usage VAR | 13 |
 | Table usage WRITE | 1 |
@@ -495,6 +496,7 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 5100 — Communication Method | DELETEALL | 1 | 0 |
 | Table 2000000120 — User | READ | 2 | 0 |
 | Table 409 — SMTP Mail Setup | READ | 2 | 0 |
 | Table 5050 — Contact | READ | 2 | 0 |

@@ -21,9 +21,15 @@
 | Call edges | 90 |
 | Tables referenced | 87 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage DELETEALL | 16 |
+| Table usage INSERT | 7 |
+| Table usage MODIFY | 11 |
+| Table usage MODIFYALL | 15 |
 | Table usage READ | 215 |
 | Table usage REF | 8 |
 | Table usage RELATION | 44 |
+| Table usage VALIDATE | 5 |
 | Table usage VAR | 152 |
 | Table usage WRITE | 50 |
 | Source effect exit | 7 |
@@ -1102,6 +1108,42 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 5050 — Contact | DELETE | 1 | 0 |
+| Table 5051 — Contact Alt. Address | DELETEALL | 1 | 0 |
+| Table 5052 — Contact Alt. Addr. Date Range | DELETEALL | 1 | 0 |
+| Table 5054 — Contact Business Relation | DELETEALL | 1 | 0 |
+| Table 5056 — Contact Mailing Group | DELETEALL | 1 | 0 |
+| Table 5058 — Contact Industry Group | DELETEALL | 1 | 0 |
+| Table 5060 — Contact Web Source | DELETEALL | 1 | 0 |
+| Table 5061 — Rlshp. Mgt. Comment Line | DELETEALL | 1 | 0 |
+| Table 5067 — Contact Job Responsibility | DELETEALL | 1 | 0 |
+| Table 5089 — Contact Profile Answer | DELETEALL | 1 | 0 |
+| Table 5201 — Alternative Address | DELETEALL | 1 | 0 |
+| Table 5203 — Employee Qualification | DELETEALL | 1 | 0 |
+| Table 5205 — Employee Relative | DELETEALL | 1 | 0 |
+| Table 5207 — Employee Absence | DELETEALL | 1 | 0 |
+| Table 5208 — Human Resource Comment Line | DELETEALL | 1 | 0 |
+| Table 5214 — Misc. Article Information | DELETEALL | 1 | 0 |
+| Table 5216 — Confidential Information | DELETEALL | 1 | 0 |
+| Table 18 — Customer | INSERT | 1 | 0 |
+| Table 23 — Vendor | INSERT | 1 | 0 |
+| Table 270 — Bank Account | INSERT | 1 | 0 |
+| Table 352 — Default Dimension | INSERT | 1 | 0 |
+| Table 5054 — Contact Business Relation | INSERT | 3 | 0 |
+| Table 18 — Customer | MODIFY | 3 | 0 |
+| Table 23 — Vendor | MODIFY | 1 | 0 |
+| Table 36 — Sales Header | MODIFY | 3 | 0 |
+| Table 5050 — Contact | MODIFY | 1 | 0 |
+| Table 5065 — Interaction Log Entry | MODIFY | 1 | 0 |
+| Table 5080 — To-do | MODIFY | 1 | 0 |
+| Table 5092 — Opportunity | MODIFY | 1 | 0 |
+| Table 36 — Sales Header | MODIFYALL | 1 | 0 |
+| Table 37 — Sales Line | MODIFYALL | 2 | 0 |
+| Table 5065 — Interaction Log Entry | MODIFYALL | 3 | 0 |
+| Table 5080 — To-do | MODIFYALL | 3 | 0 |
+| Table 5092 — Opportunity | MODIFYALL | 3 | 0 |
+| Table 5093 — Opportunity Entry | MODIFYALL | 2 | 0 |
+| Table 5203 — Employee Qualification | MODIFYALL | 1 | 0 |
 | Table 18 — Customer | READ | 4 | 0 |
 | Table 23 — Vendor | READ | 2 | 0 |
 | Table 270 — Bank Account | READ | 1 | 0 |
@@ -1168,6 +1210,9 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 5212 — Employee Statistics Group | RELATION | 1 | 0 |
 | Table 5217 — Grounds for Termination | RELATION | 1 | 0 |
 | Table 8 — Language | RELATION | 1 | 0 |
+| Table 18 — Customer | VALIDATE | 1 | 0 |
+| Table 352 — Default Dimension | VALIDATE | 3 | 0 |
+| Table 5050 — Contact | VALIDATE | 1 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 3 | 0 |
 | Table 112 — Sales Invoice Header | VAR | 3 | 0 |
 | Table 114 — Sales Cr.Memo Header | VAR | 3 | 0 |

@@ -21,6 +21,8 @@
 | Call edges | 7 |
 | Tables referenced | 85 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 4 |
+| Table usage INSERT | 1 |
 | Table usage READ | 109 |
 | Table usage REF | 13 |
 | Table usage RELATION | 88 |
@@ -63,6 +65,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 290 | DELETEALL | 1 |
 | Table 290 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -290,6 +293,11 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 290 — VAT Amount Line | DELETEALL | 1 | 0 |
+| Table 32 — Item Ledger Entry | DELETEALL | 1 | 0 |
+| Table 330 — Currency Exchange Rate | DELETEALL | 1 | 0 |
+| Table 44 — Sales Comment Line | DELETEALL | 1 | 0 |
+| Table 32 — Item Ledger Entry | INSERT | 1 | 0 |
 | Table 114 — Sales Cr.Memo Header | READ | 2 | 0 |
 | Table 15 — G/L Account | READ | 1 | 0 |
 | Table 156 — Resource | READ | 1 | 0 |

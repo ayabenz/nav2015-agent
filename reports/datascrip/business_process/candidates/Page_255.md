@@ -21,9 +21,14 @@
 | Call edges | 22 |
 | Tables referenced | 55 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage DELETEALL | 11 |
+| Table usage INSERT | 11 |
+| Table usage MODIFY | 7 |
 | Table usage READ | 247 |
 | Table usage RELATION | 12 |
 | Table usage SOURCE | 3 |
+| Table usage VALIDATE | 34 |
 | Table usage VAR | 123 |
 | Table usage WRITE | 30 |
 | Source effect commit | 3 |
@@ -246,8 +251,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 80 | INSERT | 1 |
 | Table 80 | READ | 5 |
 | Table 81 | READ | 1 |
+| Table 80 | VALIDATE | 1 |
 | Table 80 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -290,10 +297,15 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 81 | DELETE | 1 |
+| Table 50008 | INSERT | 1 |
+| Table 21 | MODIFY | 1 |
+| Table 25 | MODIFY | 1 |
 | Table 21 | READ | 3 |
 | Table 25 | READ | 3 |
 | Table 50008 | READ | 5 |
 | Table 81 | READ | 1 |
+| Table 50008 | VALIDATE | 7 |
 | Table 21 | WRITE | 1 |
 | Table 25 | WRITE | 1 |
 | Table 50008 | WRITE | 1 |
@@ -433,6 +445,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 232 | INSERT | 1 |
 | Table 232 | READ | 3 |
 | Table 232 | WRITE | 1 |
 
@@ -1113,6 +1126,20 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 81 — Gen. Journal Line | DELETE | 1 | 1 |
+| Table 221 — Gen. Jnl. Allocation | DELETEALL | 1 | 0 |
+| Table 50008 — Post Dated Check Line | DELETEALL | 1 | 1 |
+| Table 81 — Gen. Journal Line | DELETEALL | 9 | 1 |
+| Table 232 — Gen. Journal Batch | INSERT | 1 | 0 |
+| Table 269 — G/L Account Net Change | INSERT | 1 | 0 |
+| Table 50008 — Post Dated Check Line | INSERT | 2 | 1 |
+| Table 50009 — Post Dated Check Line Archive | INSERT | 1 | 1 |
+| Table 80 — Gen. Journal Template | INSERT | 1 | 0 |
+| Table 81 — Gen. Journal Line | INSERT | 5 | 1 |
+| Table 21 — Cust. Ledger Entry | MODIFY | 2 | 1 |
+| Table 25 — Vendor Ledger Entry | MODIFY | 2 | 1 |
+| Table 50008 — Post Dated Check Line | MODIFY | 2 | 1 |
+| Table 81 — Gen. Journal Line | MODIFY | 1 | 0 |
 | Table 15 — G/L Account | READ | 9 | 0 |
 | Table 18 — Customer | READ | 2 | 0 |
 | Table 206 — Res. Journal Template | READ | 2 | 0 |
@@ -1174,6 +1201,9 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 80 — Gen. Journal Template | RELATION | 1 | 0 |
 | Table 269 — G/L Account Net Change | SOURCE | 1 | 0 |
 | Table 81 — Gen. Journal Line | SOURCE | 2 | 1 |
+| Table 50008 — Post Dated Check Line | VALIDATE | 15 | 1 |
+| Table 80 — Gen. Journal Template | VALIDATE | 1 | 0 |
+| Table 81 — Gen. Journal Line | VALIDATE | 18 | 1 |
 | Table 15 — G/L Account | VAR | 3 | 0 |
 | Table 18 — Customer | VAR | 3 | 1 |
 | Table 206 — Res. Journal Template | VAR | 1 | 0 |

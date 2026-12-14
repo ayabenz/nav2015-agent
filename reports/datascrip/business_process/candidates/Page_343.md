@@ -21,10 +21,14 @@
 | Call edges | 31 |
 | Tables referenced | 112 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 9 |
+| Table usage INSERT | 3 |
+| Table usage MODIFY | 13 |
 | Table usage READ | 447 |
 | Table usage REF | 24 |
 | Table usage RELATION | 193 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 14 |
 | Table usage VAR | 239 |
 | Table usage WRITE | 25 |
 | Source effect error | 1 |
@@ -1217,6 +1221,19 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 290 — VAT Amount Line | DELETEALL | 2 | 0 |
+| Table 37 — Sales Line | DELETEALL | 1 | 0 |
+| Table 44 — Sales Comment Line | DELETEALL | 1 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | DELETEALL | 2 | 0 |
+| Table 5902 — Service Line | DELETEALL | 1 | 0 |
+| Table 5936 — Service Document Register | DELETEALL | 2 | 0 |
+| Table 290 — VAT Amount Line | INSERT | 2 | 0 |
+| Table 5902 — Service Line | INSERT | 1 | 0 |
+| Table 290 — VAT Amount Line | MODIFY | 8 | 0 |
+| Table 37 — Sales Line | MODIFY | 1 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | MODIFY | 1 | 0 |
+| Table 5902 — Service Line | MODIFY | 2 | 0 |
+| Table 5907 — Service Ledger Entry | MODIFY | 1 | 0 |
 | Table 1003 — Job Planning Line | READ | 12 | 0 |
 | Table 111 — Sales Shipment Line | READ | 2 | 0 |
 | Table 14 — Location | READ | 10 | 0 |
@@ -1359,6 +1376,8 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 951 — Time Sheet Line | RELATION | 1 | 0 |
 | Table 952 — Time Sheet Detail | RELATION | 1 | 0 |
 | Table 18 — Customer | SOURCE | 1 | 0 |
+| Table 37 — Sales Line | VALIDATE | 3 | 0 |
+| Table 5902 — Service Line | VALIDATE | 11 | 0 |
 | Table 1003 — Job Planning Line | VAR | 4 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 2 | 0 |
 | Table 14 — Location | VAR | 10 | 0 |

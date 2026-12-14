@@ -21,9 +21,14 @@
 | Call edges | 12 |
 | Tables referenced | 51 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage DELETEALL | 2 |
+| Table usage INSERT | 10 |
+| Table usage MODIFY | 36 |
 | Table usage READ | 227 |
 | Table usage REF | 54 |
 | Table usage RELATION | 4 |
+| Table usage VALIDATE | 5 |
 | Table usage VAR | 31 |
 | Table usage WRITE | 49 |
 | Source effect error | 4 |
@@ -262,6 +267,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 481 | INSERT | 1 |
+| Table 481 | MODIFY | 1 |
 | Table 480 | READ | 6 |
 | Table 481 | READ | 3 |
 | Table 481 | WRITE | 2 |
@@ -305,6 +312,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 480 | INSERT | 1 |
 | Table 480 | READ | 2 |
 | Table 480 | WRITE | 1 |
 
@@ -637,6 +645,29 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 352 — Default Dimension | DELETE | 1 | 0 |
+| Table 352 — Default Dimension | DELETEALL | 1 | 0 |
+| Table 480 — Dimension Set Entry | DELETEALL | 1 | 0 |
+| Table 352 — Default Dimension | INSERT | 1 | 0 |
+| Table 480 — Dimension Set Entry | INSERT | 3 | 0 |
+| Table 481 — Dimension Set Tree Node | INSERT | 1 | 0 |
+| Table 50030 — Cek Dim Prod Group Salah | INSERT | 5 | 1 |
+| Table 110 — Sales Shipment Header | MODIFY | 1 | 1 |
+| Table 111 — Sales Shipment Line | MODIFY | 2 | 1 |
+| Table 112 — Sales Invoice Header | MODIFY | 1 | 1 |
+| Table 113 — Sales Invoice Line | MODIFY | 2 | 1 |
+| Table 114 — Sales Cr.Memo Header | MODIFY | 1 | 1 |
+| Table 115 — Sales Cr.Memo Line | MODIFY | 3 | 1 |
+| Table 17 — G/L Entry | MODIFY | 10 | 1 |
+| Table 21 — Cust. Ledger Entry | MODIFY | 3 | 1 |
+| Table 32 — Item Ledger Entry | MODIFY | 2 | 1 |
+| Table 352 — Default Dimension | MODIFY | 1 | 0 |
+| Table 36 — Sales Header | MODIFY | 1 | 1 |
+| Table 37 — Sales Line | MODIFY | 1 | 1 |
+| Table 481 — Dimension Set Tree Node | MODIFY | 1 | 0 |
+| Table 5802 — Value Entry | MODIFY | 4 | 1 |
+| Table 6660 — Return Receipt Header | MODIFY | 1 | 1 |
+| Table 6661 — Return Receipt Line | MODIFY | 2 | 1 |
 | Table 110 — Sales Shipment Header | READ | 2 | 1 |
 | Table 111 — Sales Shipment Line | READ | 3 | 1 |
 | Table 112 — Sales Invoice Header | READ | 4 | 1 |
@@ -687,6 +718,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 99000754 — Work Center | REF | 1 | 0 |
 | Table 348 — Dimension | RELATION | 3 | 0 |
 | Table 349 — Dimension Value | RELATION | 1 | 0 |
+| Table 352 — Default Dimension | VALIDATE | 5 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 1 | 1 |
 | Table 111 — Sales Shipment Line | VAR | 1 | 1 |
 | Table 112 — Sales Invoice Header | VAR | 1 | 1 |

@@ -21,10 +21,15 @@
 | Call edges | 160 |
 | Tables referenced | 139 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 27 |
+| Table usage DELETEALL | 18 |
+| Table usage INSERT | 42 |
+| Table usage MODIFY | 48 |
 | Table usage READ | 1576 |
 | Table usage REF | 461 |
 | Table usage RELATION | 159 |
 | Table usage SOURCE | 4 |
+| Table usage VALIDATE | 69 |
 | Table usage VAR | 997 |
 | Table usage WRITE | 135 |
 | Source effect commit | 2 |
@@ -51,10 +56,13 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | INSERT | 1 |
+| Table 37 | MODIFY | 1 |
 | Table 27 | READ | 1 |
 | Table 30 | READ | 1 |
 | Table 37 | READ | 3 |
 | Table 90 | READ | 3 |
+| Table 37 | VALIDATE | 8 |
 | Table 37 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -146,6 +154,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | INSERT | 1 |
 | Table 37 | READ | 3 |
 | Table 37 | WRITE | 1 |
 
@@ -354,6 +363,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | DELETE | 1 |
 | Table 37 | READ | 5 |
 | Table 37 | WRITE | 1 |
 
@@ -1064,6 +1074,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 901 | INSERT | 1 |
 | Table 901 | READ | 5 |
 | Table 901 | WRITE | 1 |
 
@@ -1095,6 +1106,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 901 | INSERT | 1 |
 | Table 90 | READ | 4 |
 | Table 901 | WRITE | 1 |
 
@@ -2530,6 +2542,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 338 | DELETEALL | 1 |
 | Table 338 | READ | 1 |
 | Table 338 | WRITE | 1 |
 
@@ -5535,6 +5548,62 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 296 — Reminder Line | DELETE | 1 | 0 |
+| Table 303 — Finance Charge Memo Line | DELETE | 1 | 0 |
+| Table 336 — Tracking Specification | DELETE | 2 | 0 |
+| Table 337 — Reservation Entry | DELETE | 7 | 0 |
+| Table 37 — Sales Line | DELETE | 1 | 0 |
+| Table 39 — Purchase Line | DELETE | 1 | 0 |
+| Table 390 — Availability at Date | DELETE | 1 | 0 |
+| Table 5767 — Warehouse Activity Line | DELETE | 7 | 0 |
+| Table 5902 — Service Line | DELETE | 1 | 0 |
+| Table 900 — Assembly Header | DELETE | 1 | 0 |
+| Table 901 — Assembly Line | DELETE | 1 | 0 |
+| Table 99000849 — Action Message Entry | DELETE | 3 | 0 |
+| Table 280 — Extended Text Line | DELETEALL | 1 | 0 |
+| Table 290 — VAT Amount Line | DELETEALL | 1 | 0 |
+| Table 336 — Tracking Specification | DELETEALL | 2 | 0 |
+| Table 338 — Entry Summary | DELETEALL | 1 | 0 |
+| Table 37 — Sales Line | DELETEALL | 1 | 0 |
+| Table 390 — Availability at Date | DELETEALL | 1 | 0 |
+| Table 44 — Sales Comment Line | DELETEALL | 1 | 0 |
+| Table 5767 — Warehouse Activity Line | DELETEALL | 1 | 0 |
+| Table 5770 — Warehouse Comment Line | DELETEALL | 1 | 1 |
+| Table 5809 — Item Charge Assignment (Sales) | DELETEALL | 2 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETEALL | 1 | 0 |
+| Table 901 — Assembly Line | DELETEALL | 1 | 0 |
+| Table 99000849 — Action Message Entry | DELETEALL | 4 | 0 |
+| Table 280 — Extended Text Line | INSERT | 1 | 0 |
+| Table 290 — VAT Amount Line | INSERT | 1 | 0 |
+| Table 296 — Reminder Line | INSERT | 1 | 0 |
+| Table 303 — Finance Charge Memo Line | INSERT | 1 | 0 |
+| Table 336 — Tracking Specification | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | INSERT | 7 | 0 |
+| Table 338 — Entry Summary | INSERT | 2 | 0 |
+| Table 37 — Sales Line | INSERT | 2 | 0 |
+| Table 39 — Purchase Line | INSERT | 1 | 0 |
+| Table 390 — Availability at Date | INSERT | 2 | 0 |
+| Table 5766 — Warehouse Activity Header | INSERT | 1 | 0 |
+| Table 5767 — Warehouse Activity Line | INSERT | 4 | 0 |
+| Table 5770 — Warehouse Comment Line | INSERT | 1 | 1 |
+| Table 5902 — Service Line | INSERT | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | INSERT | 2 | 0 |
+| Table 900 — Assembly Header | INSERT | 3 | 0 |
+| Table 901 — Assembly Line | INSERT | 8 | 0 |
+| Table 906 — Assembly Comment Line | INSERT | 1 | 0 |
+| Table 99000849 — Action Message Entry | INSERT | 2 | 0 |
+| Table 290 — VAT Amount Line | MODIFY | 4 | 0 |
+| Table 337 — Reservation Entry | MODIFY | 19 | 0 |
+| Table 338 — Entry Summary | MODIFY | 1 | 0 |
+| Table 37 — Sales Line | MODIFY | 5 | 0 |
+| Table 390 — Availability at Date | MODIFY | 1 | 0 |
+| Table 5767 — Warehouse Activity Line | MODIFY | 2 | 1 |
+| Table 5809 — Item Charge Assignment (Sales) | MODIFY | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | MODIFY | 2 | 0 |
+| Table 7320 — Warehouse Shipment Header | MODIFY | 1 | 1 |
+| Table 900 — Assembly Header | MODIFY | 5 | 0 |
+| Table 901 — Assembly Line | MODIFY | 5 | 0 |
+| Table 99000849 — Action Message Entry | MODIFY | 2 | 0 |
 | Table 1003 — Job Planning Line | READ | 29 | 0 |
 | Table 111 — Sales Shipment Line | READ | 2 | 0 |
 | Table 14 — Location | READ | 15 | 0 |
@@ -5721,6 +5790,12 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 338 — Entry Summary | SOURCE | 1 | 0 |
 | Table 37 — Sales Line | SOURCE | 1 | 0 |
 | Table 900 — Assembly Header | SOURCE | 1 | 0 |
+| Table 337 — Reservation Entry | VALIDATE | 17 | 0 |
+| Table 37 — Sales Line | VALIDATE | 16 | 0 |
+| Table 5766 — Warehouse Activity Header | VALIDATE | 1 | 0 |
+| Table 5767 — Warehouse Activity Line | VALIDATE | 3 | 0 |
+| Table 900 — Assembly Header | VALIDATE | 13 | 0 |
+| Table 901 — Assembly Line | VALIDATE | 19 | 0 |
 | Table 1003 — Job Planning Line | VAR | 13 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 2 | 0 |
 | Table 14 — Location | VAR | 24 | 0 |

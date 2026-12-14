@@ -21,10 +21,16 @@
 | Call edges | 91 |
 | Tables referenced | 98 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 4 |
+| Table usage DELETEALL | 19 |
+| Table usage INSERT | 28 |
+| Table usage MODIFY | 37 |
+| Table usage MODIFYALL | 3 |
 | Table usage READ | 1071 |
 | Table usage REF | 308 |
 | Table usage RELATION | 47 |
 | Table usage SOURCE | 3 |
+| Table usage VALIDATE | 40 |
 | Table usage VAR | 558 |
 | Table usage WRITE | 91 |
 | Source effect error | 5 |
@@ -50,11 +56,13 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 337 | INSERT | 2 |
 | Table 14 | READ | 1 |
 | Table 27 | READ | 1 |
 | Table 32 | READ | 8 |
 | Table 337 | READ | 1 |
 | Table 5741 | READ | 3 |
+| Table 337 | VALIDATE | 2 |
 | Table 337 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -1513,7 +1521,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 336 | INSERT | 1 |
+| Table 336 | MODIFY | 1 |
 | Table 336 | READ | 4 |
+| Table 336 | VALIDATE | 2 |
 | Table 336 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -1710,6 +1721,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 338 | DELETEALL | 1 |
+| Table 338 | INSERT | 1 |
 | Table 338 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -1979,6 +1992,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 337 | MODIFY | 1 |
 | Table 83 | READ | 1 |
 | Table 83 | REF | 1 |
 | Table 337 | WRITE | 1 |
@@ -4371,6 +4385,40 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 337 — Reservation Entry | DELETE | 1 | 0 |
+| Table 6520 — Item Tracing Buffer | DELETE | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETE | 2 | 0 |
+| Table 336 — Tracking Specification | DELETEALL | 1 | 0 |
+| Table 337 — Reservation Entry | DELETEALL | 2 | 0 |
+| Table 338 — Entry Summary | DELETEALL | 1 | 0 |
+| Table 5742 — Transfer Route | DELETEALL | 2 | 0 |
+| Table 6506 — Item Tracking Comment | DELETEALL | 1 | 0 |
+| Table 6507 — Item Entry Relation | DELETEALL | 1 | 0 |
+| Table 6508 — Value Entry Relation | DELETEALL | 1 | 0 |
+| Table 6520 — Item Tracing Buffer | DELETEALL | 4 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETEALL | 1 | 0 |
+| Table 7300 — Zone | DELETEALL | 1 | 0 |
+| Table 7301 — Warehouse Employee | DELETEALL | 1 | 0 |
+| Table 7302 — Bin Content | DELETEALL | 1 | 0 |
+| Table 7354 — Bin | DELETEALL | 1 | 0 |
+| Table 99000849 — Action Message Entry | DELETEALL | 1 | 0 |
+| Table 336 — Tracking Specification | INSERT | 2 | 0 |
+| Table 337 — Reservation Entry | INSERT | 14 | 1 |
+| Table 338 — Entry Summary | INSERT | 1 | 0 |
+| Table 6504 — Serial No. Information | INSERT | 1 | 0 |
+| Table 6505 — Lot No. Information | INSERT | 1 | 0 |
+| Table 6506 — Item Tracking Comment | INSERT | 1 | 0 |
+| Table 6520 — Item Tracing Buffer | INSERT | 3 | 0 |
+| Table 6550 — Whse. Item Tracking Line | INSERT | 5 | 0 |
+| Table 336 — Tracking Specification | MODIFY | 3 | 1 |
+| Table 337 — Reservation Entry | MODIFY | 24 | 1 |
+| Table 37 — Sales Line | MODIFY | 3 | 1 |
+| Table 39 — Purchase Line | MODIFY | 1 | 0 |
+| Table 6504 — Serial No. Information | MODIFY | 1 | 0 |
+| Table 6505 — Lot No. Information | MODIFY | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | MODIFY | 3 | 0 |
+| Table 99000754 — Work Center | MODIFY | 1 | 0 |
+| Table 337 — Reservation Entry | MODIFYALL | 3 | 1 |
 | Table 110 — Sales Shipment Header | READ | 1 | 0 |
 | Table 111 — Sales Shipment Line | READ | 4 | 0 |
 | Table 112 — Sales Invoice Header | READ | 1 | 0 |
@@ -4505,6 +4553,12 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 336 — Tracking Specification | SOURCE | 1 | 0 |
 | Table 338 — Entry Summary | SOURCE | 1 | 0 |
 | Table 5740 — Transfer Header | SOURCE | 1 | 0 |
+| Table 336 — Tracking Specification | VALIDATE | 5 | 0 |
+| Table 337 — Reservation Entry | VALIDATE | 27 | 1 |
+| Table 37 — Sales Line | VALIDATE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | VALIDATE | 5 | 0 |
+| Table 99000754 — Work Center | VALIDATE | 1 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 2 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 1 | 0 |
 | Table 112 — Sales Invoice Header | VAR | 2 | 0 |

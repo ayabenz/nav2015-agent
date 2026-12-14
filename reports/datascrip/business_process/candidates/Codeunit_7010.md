@@ -21,6 +21,8 @@
 | Call edges | 71 |
 | Tables referenced | 18 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 2 |
+| Table usage INSERT | 2 |
 | Table usage READ | 25 |
 | Table usage RELATION | 2 |
 | Table usage VAR | 44 |
@@ -213,6 +215,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7014 | DELETEALL | 1 |
+| Table 7014 | INSERT | 1 |
 | Table 7014 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -280,6 +284,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7012 | DELETEALL | 1 |
+| Table 7012 | INSERT | 1 |
 | Table 7012 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -1163,6 +1169,10 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 7012 — Purchase Price | DELETEALL | 1 | 0 |
+| Table 7014 — Purchase Line Discount | DELETEALL | 1 | 0 |
+| Table 7012 — Purchase Price | INSERT | 1 | 0 |
+| Table 7014 — Purchase Line Discount | INSERT | 1 | 0 |
 | Table 167 — Job | READ | 2 | 0 |
 | Table 23 — Vendor | READ | 3 | 0 |
 | Table 27 — Item | READ | 8 | 0 |

@@ -21,9 +21,15 @@
 | Call edges | 93 |
 | Tables referenced | 111 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 2 |
+| Table usage DELETEALL | 14 |
+| Table usage INSERT | 15 |
+| Table usage MODIFY | 25 |
+| Table usage MODIFYALL | 12 |
 | Table usage READ | 942 |
 | Table usage REF | 177 |
 | Table usage RELATION | 99 |
+| Table usage VALIDATE | 30 |
 | Table usage VAR | 379 |
 | Table usage WRITE | 68 |
 | Source effect confirmation | 1 |
@@ -5140,6 +5146,42 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 6550 — Whse. Item Tracking Line | DELETE | 2 | 0 |
+| Table 336 — Tracking Specification | DELETEALL | 1 | 0 |
+| Table 337 — Reservation Entry | DELETEALL | 2 | 0 |
+| Table 6506 — Item Tracking Comment | DELETEALL | 1 | 0 |
+| Table 6507 — Item Entry Relation | DELETEALL | 1 | 0 |
+| Table 6508 — Value Entry Relation | DELETEALL | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETEALL | 1 | 0 |
+| Table 7302 — Bin Content | DELETEALL | 1 | 0 |
+| Table 99000757 — Calendar Entry | DELETEALL | 2 | 0 |
+| Table 99000760 — Calendar Absence Entry | DELETEALL | 2 | 0 |
+| Table 99000770 — Manufacturing Comment Line | DELETEALL | 2 | 0 |
+| Table 336 — Tracking Specification | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | INSERT | 6 | 0 |
+| Table 6504 — Serial No. Information | INSERT | 1 | 0 |
+| Table 6505 — Lot No. Information | INSERT | 1 | 0 |
+| Table 6506 — Item Tracking Comment | INSERT | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | INSERT | 5 | 0 |
+| Table 337 — Reservation Entry | MODIFY | 5 | 0 |
+| Table 37 — Sales Line | MODIFY | 3 | 1 |
+| Table 39 — Purchase Line | MODIFY | 1 | 0 |
+| Table 5409 — Prod. Order Routing Line | MODIFY | 1 | 0 |
+| Table 5410 — Prod. Order Capacity Need | MODIFY | 2 | 0 |
+| Table 6504 — Serial No. Information | MODIFY | 1 | 0 |
+| Table 6505 — Lot No. Information | MODIFY | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | MODIFY | 3 | 0 |
+| Table 99000757 — Calendar Entry | MODIFY | 3 | 0 |
+| Table 99000758 — Machine Center | MODIFY | 1 | 0 |
+| Table 99000760 — Calendar Absence Entry | MODIFY | 2 | 0 |
+| Table 99000764 — Routing Line | MODIFY | 1 | 0 |
+| Table 99000830 — Planning Routing Line | MODIFY | 1 | 0 |
+| Table 337 — Reservation Entry | MODIFYALL | 1 | 1 |
+| Table 5409 — Prod. Order Routing Line | MODIFYALL | 1 | 0 |
+| Table 5767 — Warehouse Activity Line | MODIFYALL | 1 | 0 |
+| Table 7302 — Bin Content | MODIFYALL | 7 | 0 |
+| Table 99000764 — Routing Line | MODIFYALL | 1 | 0 |
+| Table 99000830 — Planning Routing Line | MODIFYALL | 1 | 0 |
 | Table 110 — Sales Shipment Header | READ | 1 | 0 |
 | Table 111 — Sales Shipment Line | READ | 4 | 0 |
 | Table 113 — Sales Invoice Line | READ | 4 | 0 |
@@ -5284,6 +5326,17 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 99000761 — Stop | RELATION | 1 | 0 |
 | Table 99000762 — Scrap | RELATION | 1 | 0 |
 | Table 99000780 — Capacity Unit of Measure | RELATION | 6 | 0 |
+| Table 337 — Reservation Entry | VALIDATE | 13 | 0 |
+| Table 37 — Sales Line | VALIDATE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 1 | 0 |
+| Table 5409 — Prod. Order Routing Line | VALIDATE | 1 | 0 |
+| Table 5410 — Prod. Order Capacity Need | VALIDATE | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | VALIDATE | 5 | 0 |
+| Table 99000757 — Calendar Entry | VALIDATE | 2 | 0 |
+| Table 99000758 — Machine Center | VALIDATE | 3 | 0 |
+| Table 99000760 — Calendar Absence Entry | VALIDATE | 1 | 0 |
+| Table 99000764 — Routing Line | VALIDATE | 1 | 0 |
+| Table 99000830 — Planning Routing Line | VALIDATE | 1 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 1 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 1 | 0 |
 | Table 113 — Sales Invoice Line | VAR | 1 | 0 |

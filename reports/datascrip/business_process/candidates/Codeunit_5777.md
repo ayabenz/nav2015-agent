@@ -24,6 +24,7 @@
 | Table usage READ | 69 |
 | Table usage REF | 36 |
 | Table usage RELATION | 25 |
+| Table usage VALIDATE | 2 |
 | Table usage VAR | 74 |
 | Source effect error | 10 |
 | Source effect exit | 10 |
@@ -1810,6 +1811,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7354 — Bin | RELATION | 1 | 0 |
 | Table 900 — Assembly Header | RELATION | 1 | 0 |
 | Table 94 — Inventory Posting Group | RELATION | 1 | 0 |
+| Table 901 — Assembly Line | VALIDATE | 2 | 0 |
 | Table 14 — Location | VAR | 6 | 0 |
 | Table 156 — Resource | VAR | 1 | 0 |
 | Table 242 — Source Code Setup | VAR | 1 | 0 |

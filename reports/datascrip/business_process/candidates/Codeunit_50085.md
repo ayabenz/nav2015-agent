@@ -21,10 +21,16 @@
 | Call edges | 21 |
 | Tables referenced | 97 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 5 |
+| Table usage DELETEALL | 19 |
+| Table usage INSERT | 13 |
+| Table usage MODIFY | 18 |
+| Table usage MODIFYALL | 6 |
 | Table usage READ | 745 |
 | Table usage REF | 28 |
 | Table usage RELATION | 135 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 55 |
 | Table usage VAR | 265 |
 | Table usage WRITE | 61 |
 | Source effect commit | 7 |
@@ -52,8 +58,12 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 81 | DELETEALL | 1 |
+| Table 81 | INSERT | 1 |
+| Table 50008 | MODIFY | 1 |
 | Table 81 | READ | 4 |
 | Table 98 | READ | 1 |
+| Table 50008 | VALIDATE | 2 |
 | Table 50008 | WRITE | 1 |
 | Table 81 | WRITE | 2 |
 
@@ -97,6 +107,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 50009 | INSERT | 1 |
 | Table 50009 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -119,8 +130,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 81 | DELETEALL | 1 |
 | Table 81 | READ | 4 |
 | Table 98 | READ | 1 |
+| Table 81 | VALIDATE | 2 |
 | Table 81 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -158,10 +171,15 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 81 | DELETE | 1 |
+| Table 50008 | INSERT | 1 |
+| Table 21 | MODIFY | 1 |
+| Table 25 | MODIFY | 1 |
 | Table 21 | READ | 3 |
 | Table 25 | READ | 3 |
 | Table 50008 | READ | 5 |
 | Table 81 | READ | 1 |
+| Table 50008 | VALIDATE | 7 |
 | Table 21 | WRITE | 1 |
 | Table 25 | WRITE | 1 |
 | Table 50008 | WRITE | 1 |
@@ -251,9 +269,12 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 81 | DELETEALL | 1 |
+| Table 50008 | INSERT | 1 |
 | Table 50008 | READ | 10 |
 | Table 81 | READ | 5 |
 | Table 98 | READ | 1 |
+| Table 50008 | VALIDATE | 6 |
 | Table 50008 | WRITE | 1 |
 | Table 81 | WRITE | 1 |
 
@@ -360,6 +381,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 50008 | DELETEALL | 1 |
+| Table 81 | INSERT | 1 |
+| Table 21 | MODIFY | 1 |
+| Table 25 | MODIFY | 1 |
 | Table 21 | READ | 3 |
 | Table 232 | READ | 1 |
 | Table 25 | READ | 3 |
@@ -367,6 +392,7 @@
 | Table 312 | READ | 1 |
 | Table 50008 | READ | 3 |
 | Table 81 | READ | 7 |
+| Table 81 | VALIDATE | 14 |
 | Table 21 | WRITE | 1 |
 | Table 25 | WRITE | 1 |
 | Table 50008 | WRITE | 1 |
@@ -473,6 +499,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 81 | DELETEALL | 1 |
+| Table 81 | INSERT | 1 |
 | Table 81 | READ | 4 |
 | Table 98 | READ | 1 |
 | Table 81 | WRITE | 2 |
@@ -517,6 +545,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 81 | DELETEALL | 2 |
+| Table 81 | INSERT | 1 |
+| Table 50008 | MODIFY | 1 |
 | Table 81 | READ | 5 |
 | Table 98 | READ | 1 |
 | Table 50008 | WRITE | 1 |
@@ -562,6 +593,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 81 | DELETEALL | 1 |
 | Table 81 | READ | 3 |
 | Table 98 | READ | 1 |
 | Table 81 | WRITE | 1 |
@@ -594,6 +626,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 81 | DELETEALL | 1 |
+| Table 81 | INSERT | 1 |
 | Table 81 | READ | 4 |
 | Table 98 | READ | 1 |
 | Table 81 | WRITE | 2 |
@@ -687,9 +721,13 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 81 | DELETE | 2 |
+| Table 272 | MODIFY | 1 |
+| Table 81 | MODIFY | 1 |
 | Table 272 | READ | 6 |
 | Table 4 | READ | 1 |
 | Table 81 | READ | 7 |
+| Table 81 | VALIDATE | 1 |
 | Table 272 | WRITE | 1 |
 | Table 81 | WRITE | 3 |
 
@@ -825,6 +863,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 232 | INSERT | 1 |
 | Table 232 | READ | 3 |
 | Table 232 | WRITE | 1 |
 
@@ -1862,6 +1901,32 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 317 — Payable Vendor Ledger Entry | DELETE | 2 | 0 |
+| Table 81 — Gen. Journal Line | DELETE | 3 | 1 |
+| Table 221 — Gen. Jnl. Allocation | DELETEALL | 2 | 0 |
+| Table 317 — Payable Vendor Ledger Entry | DELETEALL | 4 | 0 |
+| Table 360 — Dimension Buffer | DELETEALL | 2 | 0 |
+| Table 50008 — Post Dated Check Line | DELETEALL | 1 | 1 |
+| Table 50027 — Gen. Jnl. Line Comment Line | DELETEALL | 1 | 1 |
+| Table 81 — Gen. Journal Line | DELETEALL | 9 | 1 |
+| Table 232 — Gen. Journal Batch | INSERT | 1 | 0 |
+| Table 272 — Check Ledger Entry | INSERT | 1 | 0 |
+| Table 317 — Payable Vendor Ledger Entry | INSERT | 1 | 0 |
+| Table 360 — Dimension Buffer | INSERT | 1 | 0 |
+| Table 50008 — Post Dated Check Line | INSERT | 2 | 1 |
+| Table 50009 — Post Dated Check Line Archive | INSERT | 1 | 1 |
+| Table 80 — Gen. Journal Template | INSERT | 1 | 0 |
+| Table 81 — Gen. Journal Line | INSERT | 5 | 1 |
+| Table 21 — Cust. Ledger Entry | MODIFY | 2 | 1 |
+| Table 25 — Vendor Ledger Entry | MODIFY | 2 | 1 |
+| Table 271 — Bank Account Ledger Entry | MODIFY | 2 | 0 |
+| Table 272 — Check Ledger Entry | MODIFY | 2 | 0 |
+| Table 309 — No. Series Line | MODIFY | 3 | 1 |
+| Table 50008 — Post Dated Check Line | MODIFY | 2 | 1 |
+| Table 81 — Gen. Journal Line | MODIFY | 5 | 0 |
+| Table 21 — Cust. Ledger Entry | MODIFYALL | 1 | 1 |
+| Table 25 — Vendor Ledger Entry | MODIFYALL | 1 | 1 |
+| Table 81 — Gen. Journal Line | MODIFYALL | 4 | 0 |
 | Table 1003 — Job Planning Line | READ | 8 | 0 |
 | Table 1206 — Credit Transfer Entry | READ | 9 | 0 |
 | Table 1230 — SEPA Direct Debit Mandate | READ | 1 | 0 |
@@ -1977,6 +2042,10 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 92 — Customer Posting Group | RELATION | 1 | 0 |
 | Table 93 — Vendor Posting Group | RELATION | 1 | 0 |
 | Table 23 — Vendor | SOURCE | 1 | 0 |
+| Table 309 — No. Series Line | VALIDATE | 2 | 1 |
+| Table 50008 — Post Dated Check Line | VALIDATE | 15 | 1 |
+| Table 80 — Gen. Journal Template | VALIDATE | 1 | 0 |
+| Table 81 — Gen. Journal Line | VALIDATE | 37 | 1 |
 | Table 1003 — Job Planning Line | VAR | 3 | 0 |
 | Table 1206 — Credit Transfer Entry | VAR | 3 | 0 |
 | Table 1221 — Posting Exch. Field | VAR | 1 | 0 |

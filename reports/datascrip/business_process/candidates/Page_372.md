@@ -25,6 +25,7 @@
 | Table usage REF | 139 |
 | Table usage RELATION | 26 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 1 |
 | Table usage VAR | 130 |
 | Source effect error | 5 |
 | Source effect exit | 7 |
@@ -1109,6 +1110,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 5626 — Maintenance | RELATION | 1 | 0 |
 | Table 179 — Reversal Entry | SOURCE | 1 | 0 |
 | Table 265 — Document Entry | SOURCE | 1 | 0 |
+| Table 80 — Gen. Journal Template | VALIDATE | 1 | 0 |
 | Table 1004 — Job WIP Entry | VAR | 1 | 0 |
 | Table 1005 — Job WIP G/L Entry | VAR | 1 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 1 | 0 |

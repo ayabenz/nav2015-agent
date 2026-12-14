@@ -21,6 +21,9 @@
 | Call edges | 15 |
 | Tables referenced | 42 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage DELETEALL | 3 |
+| Table usage INSERT | 7 |
 | Table usage READ | 230 |
 | Table usage RELATION | 4 |
 | Table usage SOURCE | 4 |
@@ -191,6 +194,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 333 | INSERT | 1 |
 | Table 333 | READ | 2 |
 | Table 333 | WRITE | 1 |
 
@@ -420,6 +424,14 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 85 — Acc. Schedule Line | DELETE | 1 | 0 |
+| Table 1112 — Cost Center | DELETEALL | 1 | 0 |
+| Table 1113 — Cost Object | DELETEALL | 1 | 0 |
+| Table 334 — Column Layout | DELETEALL | 1 | 0 |
+| Table 333 — Column Layout Name | INSERT | 1 | 0 |
+| Table 334 — Column Layout | INSERT | 1 | 0 |
+| Table 84 — Acc. Schedule Name | INSERT | 1 | 0 |
+| Table 85 — Acc. Schedule Line | INSERT | 4 | 0 |
 | Table 1103 — Cost Type | READ | 36 | 0 |
 | Table 1104 — Cost Entry | READ | 14 | 0 |
 | Table 1108 — Cost Accounting Setup | READ | 5 | 0 |

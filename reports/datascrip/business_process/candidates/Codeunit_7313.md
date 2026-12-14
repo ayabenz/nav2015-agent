@@ -21,10 +21,14 @@
 | Call edges | 44 |
 | Tables referenced | 75 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 8 |
+| Table usage INSERT | 4 |
+| Table usage MODIFY | 3 |
 | Table usage READ | 482 |
 | Table usage REF | 36 |
 | Table usage RELATION | 60 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 4 |
 | Table usage VAR | 226 |
 | Table usage WRITE | 15 |
 | Source effect commit | 1 |
@@ -149,6 +153,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 7302 | INSERT | 1 |
 | Table 27 | READ | 1 |
 | Table 7302 | WRITE | 1 |
 
@@ -185,7 +190,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5767 | INSERT | 1 |
+| Table 5767 | MODIFY | 1 |
 | Table 7318 | READ | 1 |
+| Table 5767 | VALIDATE | 1 |
 | Table 5767 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -568,6 +576,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5767 | INSERT | 1 |
 | Table 5767 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -608,6 +617,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5766 | INSERT | 1 |
+| Table 5766 | VALIDATE | 1 |
 | Table 5766 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -2228,6 +2239,18 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 5742 — Transfer Route | DELETEALL | 2 | 0 |
+| Table 5768 — Whse. Cross-Dock Opportunity | DELETEALL | 2 | 0 |
+| Table 7300 — Zone | DELETEALL | 1 | 0 |
+| Table 7301 — Warehouse Employee | DELETEALL | 1 | 0 |
+| Table 7302 — Bin Content | DELETEALL | 1 | 0 |
+| Table 7354 — Bin | DELETEALL | 1 | 0 |
+| Table 5766 — Warehouse Activity Header | INSERT | 1 | 0 |
+| Table 5767 — Warehouse Activity Line | INSERT | 2 | 0 |
+| Table 7302 — Bin Content | INSERT | 1 | 0 |
+| Table 5767 — Warehouse Activity Line | MODIFY | 1 | 1 |
+| Table 7317 — Warehouse Receipt Line | MODIFY | 1 | 0 |
+| Table 99000754 — Work Center | MODIFY | 1 | 0 |
 | Table 110 — Sales Shipment Header | READ | 1 | 0 |
 | Table 120 — Purch. Rcpt. Header | READ | 1 | 0 |
 | Table 14 — Location | READ | 14 | 0 |
@@ -2316,6 +2339,10 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7354 — Bin | RELATION | 13 | 0 |
 | Table 7600 — Base Calendar | RELATION | 1 | 0 |
 | Table 7319 — Posted Whse. Receipt Line | SOURCE | 1 | 0 |
+| Table 5766 — Warehouse Activity Header | VALIDATE | 1 | 0 |
+| Table 5767 — Warehouse Activity Line | VALIDATE | 1 | 0 |
+| Table 7317 — Warehouse Receipt Line | VALIDATE | 1 | 0 |
+| Table 99000754 — Work Center | VALIDATE | 1 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 1 | 0 |
 | Table 120 — Purch. Rcpt. Header | VAR | 1 | 0 |
 | Table 14 — Location | VAR | 11 | 0 |

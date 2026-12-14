@@ -4,7 +4,7 @@
 
 ## Coverage
 
-- Global Analysis fingerprint: 9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607
+- Global Analysis fingerprint: 2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6
 - Candidates: 785
 - Completed: 785
 - Remaining: 0
@@ -67,38 +67,38 @@ A generated structural inventory is not equivalent to a procedure trace. Check t
 | Measure | Count |
 |---|---:|
 | Candidate traces with CALL-graph analysis | 579 |
-| Procedures in those traces | 23444 |
-| Procedures with condition analysis | 23441 |
-| IF nodes | 61093 |
-| CASE nodes | 3412 |
-| Resolved Table-field references | 26600 |
-| Unresolved Table-field references | 1587 |
-| Resolved option members | 4299 |
-| Unverified option members | 706 |
-| Allowed option values extracted | 24596 |
+| Procedures in those traces | 23056 |
+| Procedures with condition analysis | 23053 |
+| IF nodes | 60247 |
+| CASE nodes | 3382 |
+| Resolved Table-field references | 26232 |
+| Unresolved Table-field references | 1567 |
+| Resolved option members | 4219 |
+| Unverified option members | 685 |
+| Allowed option values extracted | 24072 |
 
 ### Most referenced condition fields
 
 | Table | Table name | Field | References |
 |---|---|---|---:|
-| 337 | Reservation Entry | Source Type | 716 |
-| 14 | Location | Directed Put-away and Pick | 494 |
-| 337 | Reservation Entry | Quantity (Base) | 457 |
-| 337 | Reservation Entry | Reservation Status | 419 |
-| 27 | Item | Order Tracking Policy | 415 |
-| 337 | Reservation Entry | Source Subtype | 395 |
-| 337 | Reservation Entry | Positive | 334 |
-| 27 | Item | No. | 308 |
+| 337 | Reservation Entry | Source Type | 700 |
+| 14 | Location | Directed Put-away and Pick | 490 |
+| 337 | Reservation Entry | Quantity (Base) | 450 |
+| 337 | Reservation Entry | Reservation Status | 411 |
+| 27 | Item | Order Tracking Policy | 409 |
+| 337 | Reservation Entry | Source Subtype | 393 |
+| 337 | Reservation Entry | Positive | 329 |
+| 27 | Item | No. | 302 |
 | 36 | Sales Header | Document Type | 261 |
-| 14 | Location | Bin Mandatory | 250 |
+| 14 | Location | Bin Mandatory | 247 |
 | 27 | Item | Item Tracking Code | 245 |
-| 336 | Tracking Specification | Source Type | 238 |
-| 337 | Reservation Entry | Serial No. | 220 |
-| 337 | Reservation Entry | Lot No. | 195 |
-| 322 | Tax Detail | Maximum Amount/Qty. | 194 |
-| 337 | Reservation Entry | Entry No. | 189 |
-| 37 | Sales Line | Document Type | 186 |
-| 337 | Reservation Entry | Binding | 173 |
+| 336 | Tracking Specification | Source Type | 236 |
+| 337 | Reservation Entry | Serial No. | 219 |
+| 337 | Reservation Entry | Lot No. | 194 |
+| 322 | Tax Detail | Maximum Amount/Qty. | 192 |
+| 37 | Sales Line | Document Type | 185 |
+| 337 | Reservation Entry | Entry No. | 184 |
+| 337 | Reservation Entry | Binding | 169 |
 | unresolved | unknown | RUNMODAL | 169 |
 | 38 | Purchase Header | Prices Including VAT | 161 |
 
@@ -108,15 +108,15 @@ A generated structural inventory is not equivalent to a procedure trace. Check t
 |---|---:|
 | commit | 449 |
 | confirmation | 29 |
-| error | 3785 |
-| exit | 20917 |
+| error | 3747 |
+| exit | 20591 |
 | message | 475 |
-| object_run | 704 |
-| record_calculation | 1512 |
-| record_filter | 31617 |
-| record_lookup | 8310 |
-| record_validation | 6205 |
-| record_write | 8897 |
+| object_run | 703 |
+| record_calculation | 1492 |
+| record_filter | 31190 |
+| record_lookup | 8171 |
+| record_validation | 6140 |
+| record_write | 8784 |
 
 Condition expressions and field references are static source evidence. The analyzer does not choose IF/ELSE or CASE outcomes; actual field values remain unknown without a matching runtime snapshot.
 

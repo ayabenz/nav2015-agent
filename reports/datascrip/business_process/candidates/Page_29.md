@@ -21,10 +21,13 @@
 | Call edges | 28 |
 | Tables referenced | 74 |
 | Unresolved call targets | 0 |
+| Table usage INSERT | 3 |
+| Table usage MODIFY | 3 |
 | Table usage READ | 448 |
 | Table usage REF | 139 |
 | Table usage RELATION | 30 |
 | Table usage SOURCE | 5 |
+| Table usage VALIDATE | 1 |
 | Table usage VAR | 193 |
 | Table usage WRITE | 6 |
 | Source effect commit | 1 |
@@ -1300,6 +1303,12 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 36 — Sales Header | INSERT | 1 | 0 |
+| Table 38 — Purchase Header | INSERT | 1 | 0 |
+| Table 81 — Gen. Journal Line | INSERT | 1 | 0 |
+| Table 130 — Incoming Document | MODIFY | 1 | 0 |
+| Table 36 — Sales Header | MODIFY | 1 | 0 |
+| Table 38 — Purchase Header | MODIFY | 1 | 0 |
 | Table 1004 — Job WIP Entry | READ | 3 | 0 |
 | Table 1005 — Job WIP G/L Entry | READ | 4 | 0 |
 | Table 110 — Sales Shipment Header | READ | 8 | 0 |
@@ -1431,6 +1440,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 25 — Vendor Ledger Entry | SOURCE | 2 | 0 |
 | Table 265 — Document Entry | SOURCE | 1 | 0 |
 | Table 380 — Detailed Vendor Ledg. Entry | SOURCE | 1 | 0 |
+| Table 80 — Gen. Journal Template | VALIDATE | 1 | 0 |
 | Table 1004 — Job WIP Entry | VAR | 1 | 0 |
 | Table 1005 — Job WIP G/L Entry | VAR | 1 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 1 | 0 |

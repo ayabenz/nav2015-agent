@@ -21,10 +21,15 @@
 | Call edges | 55 |
 | Tables referenced | 119 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 8 |
+| Table usage INSERT | 7 |
+| Table usage MODIFY | 12 |
+| Table usage MODIFYALL | 6 |
 | Table usage READ | 615 |
 | Table usage REF | 27 |
 | Table usage RELATION | 157 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 11 |
 | Table usage VAR | 303 |
 | Table usage WRITE | 33 |
 | Source effect commit | 3 |
@@ -282,8 +287,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 80 | INSERT | 1 |
 | Table 80 | READ | 5 |
 | Table 81 | READ | 1 |
+| Table 80 | VALIDATE | 1 |
 | Table 80 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -484,6 +491,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 232 | INSERT | 1 |
 | Table 232 | READ | 3 |
 | Table 232 | WRITE | 1 |
 
@@ -604,6 +612,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 81 | INSERT | 1 |
+| Table 81 | VALIDATE | 5 |
 | Table 81 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -935,6 +945,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 221 | MODIFY | 1 |
 | Table 221 | READ | 8 |
 | Table 81 | READ | 1 |
 | Table 221 | WRITE | 1 |
@@ -1096,6 +1107,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 81 | MODIFY | 1 |
 | Table 81 | READ | 1 |
 | Table 81 | WRITE | 1 |
 
@@ -1116,6 +1128,12 @@
 - Source resolution: resolved
 - Condition analysis: analyzed
 - Effects inventoried: 1
+
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 81 | VALIDATE | 1 |
 
 **Source-level effects by branch**
 
@@ -2042,6 +2060,27 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 1221 — Posting Exch. Field | DELETEALL | 1 | 0 |
+| Table 221 — Gen. Jnl. Allocation | DELETEALL | 2 | 0 |
+| Table 50027 — Gen. Jnl. Line Comment Line | DELETEALL | 1 | 1 |
+| Table 751 — Standard General Journal Line | DELETEALL | 2 | 0 |
+| Table 81 — Gen. Journal Line | DELETEALL | 1 | 0 |
+| Table 823 — Name/Value Buffer | DELETEALL | 1 | 0 |
+| Table 232 — Gen. Journal Batch | INSERT | 1 | 0 |
+| Table 269 — G/L Account Net Change | INSERT | 1 | 0 |
+| Table 750 — Standard General Journal | INSERT | 1 | 0 |
+| Table 751 — Standard General Journal Line | INSERT | 1 | 0 |
+| Table 80 — Gen. Journal Template | INSERT | 1 | 0 |
+| Table 81 — Gen. Journal Line | INSERT | 1 | 0 |
+| Table 823 — Name/Value Buffer | INSERT | 1 | 0 |
+| Table 221 — Gen. Jnl. Allocation | MODIFY | 2 | 0 |
+| Table 309 — No. Series Line | MODIFY | 3 | 1 |
+| Table 750 — Standard General Journal | MODIFY | 1 | 0 |
+| Table 751 — Standard General Journal Line | MODIFY | 1 | 0 |
+| Table 81 — Gen. Journal Line | MODIFY | 5 | 0 |
+| Table 21 — Cust. Ledger Entry | MODIFYALL | 1 | 1 |
+| Table 25 — Vendor Ledger Entry | MODIFYALL | 1 | 1 |
+| Table 81 — Gen. Journal Line | MODIFYALL | 4 | 0 |
 | Table 1003 — Job Planning Line | READ | 8 | 0 |
 | Table 1206 — Credit Transfer Entry | READ | 9 | 0 |
 | Table 1220 — Posting Exch. | READ | 2 | 0 |
@@ -2181,6 +2220,9 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 93 — Vendor Posting Group | RELATION | 1 | 0 |
 | Table 269 — G/L Account Net Change | SOURCE | 1 | 0 |
 | Table 81 — Gen. Journal Line | SOURCE | 1 | 0 |
+| Table 309 — No. Series Line | VALIDATE | 2 | 1 |
+| Table 80 — Gen. Journal Template | VALIDATE | 1 | 0 |
+| Table 81 — Gen. Journal Line | VALIDATE | 8 | 0 |
 | Table 1003 — Job Planning Line | VAR | 3 | 0 |
 | Table 1206 — Credit Transfer Entry | VAR | 3 | 0 |
 | Table 1220 — Posting Exch. | VAR | 7 | 0 |

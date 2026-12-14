@@ -21,9 +21,15 @@
 | Call edges | 8 |
 | Tables referenced | 95 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 3 |
+| Table usage DELETEALL | 7 |
+| Table usage INSERT | 16 |
+| Table usage MODIFY | 15 |
+| Table usage MODIFYALL | 1 |
 | Table usage READ | 499 |
 | Table usage REF | 135 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 20 |
 | Table usage VAR | 239 |
 | Table usage WRITE | 42 |
 | Source effect exit | 4 |
@@ -391,6 +397,29 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 352 — Default Dimension | DELETE | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETE | 2 | 0 |
+| Table 336 — Tracking Specification | DELETEALL | 1 | 0 |
+| Table 337 — Reservation Entry | DELETEALL | 2 | 0 |
+| Table 6506 — Item Tracking Comment | DELETEALL | 1 | 0 |
+| Table 6507 — Item Entry Relation | DELETEALL | 1 | 0 |
+| Table 6508 — Value Entry Relation | DELETEALL | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETEALL | 1 | 0 |
+| Table 336 — Tracking Specification | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | INSERT | 6 | 0 |
+| Table 352 — Default Dimension | INSERT | 1 | 0 |
+| Table 6504 — Serial No. Information | INSERT | 1 | 0 |
+| Table 6505 — Lot No. Information | INSERT | 1 | 0 |
+| Table 6506 — Item Tracking Comment | INSERT | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | INSERT | 5 | 0 |
+| Table 337 — Reservation Entry | MODIFY | 5 | 0 |
+| Table 352 — Default Dimension | MODIFY | 1 | 0 |
+| Table 37 — Sales Line | MODIFY | 3 | 1 |
+| Table 39 — Purchase Line | MODIFY | 1 | 0 |
+| Table 6504 — Serial No. Information | MODIFY | 1 | 0 |
+| Table 6505 — Lot No. Information | MODIFY | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | MODIFY | 3 | 0 |
+| Table 337 — Reservation Entry | MODIFYALL | 1 | 1 |
 | Table 111 — Sales Shipment Line | READ | 4 | 0 |
 | Table 113 — Sales Invoice Line | READ | 4 | 0 |
 | Table 27 — Item | READ | 12 | 1 |
@@ -482,6 +511,10 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 99000829 — Planning Component | REF | 1 | 0 |
 | Table 23 — Vendor | SOURCE | 1 | 0 |
 | Table 352 — Default Dimension | SOURCE | 1 | 0 |
+| Table 337 — Reservation Entry | VALIDATE | 13 | 0 |
+| Table 37 — Sales Line | VALIDATE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | VALIDATE | 5 | 0 |
 | Table 1103 — Cost Type | VAR | 1 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 1 | 0 |
 | Table 1110 — Cost Budget Name | VAR | 1 | 0 |

@@ -21,6 +21,9 @@
 | Call edges | 32 |
 | Tables referenced | 12 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 3 |
+| Table usage INSERT | 2 |
+| Table usage MODIFY | 7 |
 | Table usage READ | 51 |
 | Table usage VAR | 20 |
 | Table usage WRITE | 12 |
@@ -112,6 +115,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 366 | INSERT | 1 |
+| Table 366 | MODIFY | 1 |
 | Table 366 | READ | 1 |
 | Table 366 | WRITE | 2 |
 
@@ -139,6 +144,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 365 | INSERT | 1 |
+| Table 365 | MODIFY | 1 |
 | Table 365 | READ | 1 |
 | Table 365 | WRITE | 2 |
 
@@ -277,6 +284,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 363 | MODIFY | 1 |
 | Table 363 | READ | 4 |
 | Table 363 | WRITE | 1 |
 
@@ -408,6 +416,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 366 | DELETEALL | 1 |
 | Table 366 | READ | 2 |
 | Table 96 | READ | 4 |
 | Table 366 | WRITE | 1 |
@@ -466,6 +475,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 365 | DELETEALL | 1 |
 | Table 364 | READ | 2 |
 | Table 365 | READ | 1 |
 | Table 847 | READ | 6 |
@@ -550,6 +560,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 363 | MODIFY | 3 |
 | Table 96 | READ | 1 |
 | Table 363 | WRITE | 3 |
 
@@ -1378,6 +1389,15 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 352 — Default Dimension | DELETEALL | 1 | 1 |
+| Table 365 — Analysis View Entry | DELETEALL | 1 | 1 |
+| Table 366 — Analysis View Budget Entry | DELETEALL | 1 | 1 |
+| Table 365 — Analysis View Entry | INSERT | 1 | 1 |
+| Table 366 — Analysis View Budget Entry | INSERT | 1 | 1 |
+| Table 363 — Analysis View | MODIFY | 4 | 1 |
+| Table 365 — Analysis View Entry | MODIFY | 1 | 1 |
+| Table 366 — Analysis View Budget Entry | MODIFY | 1 | 1 |
+| Table 98 — General Ledger Setup | MODIFY | 1 | 1 |
 | Table 17 — G/L Entry | READ | 1 | 1 |
 | Table 352 — Default Dimension | READ | 3 | 1 |
 | Table 363 — Analysis View | READ | 14 | 1 |

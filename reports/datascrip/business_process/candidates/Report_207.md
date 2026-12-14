@@ -21,10 +21,16 @@
 | Call edges | 76 |
 | Tables referenced | 69 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage DELETEALL | 4 |
+| Table usage INSERT | 10 |
+| Table usage MODIFY | 9 |
+| Table usage MODIFYALL | 1 |
 | Table usage READ | 177 |
 | Table usage REF | 5 |
 | Table usage RELATION | 2 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 2 |
 | Table usage VAR | 197 |
 | Table usage WRITE | 25 |
 | Source effect commit | 3 |
@@ -346,12 +352,15 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5077 | INSERT | 1 |
+| Table 5077 | MODIFY | 1 |
 | Table 5050 | READ | 1 |
 | Table 5064 | READ | 1 |
 | Table 5103 | READ | 2 |
 | Table 18 | REF | 1 |
 | Table 23 | REF | 1 |
 | Table 5050 | REF | 1 |
+| Table 5077 | VALIDATE | 2 |
 | Table 5077 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -471,6 +480,11 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5123 | DELETEALL | 1 |
+| Table 5065 | INSERT | 1 |
+| Table 5072 | INSERT | 1 |
+| Table 5123 | INSERT | 1 |
+| Table 5065 | MODIFY | 1 |
 | Table 5065 | READ | 2 |
 | Table 5072 | READ | 6 |
 | Table 5079 | READ | 1 |
@@ -615,6 +629,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5065 | MODIFY | 2 |
 | Table 5050 | READ | 1 |
 | Table 5062 | READ | 3 |
 | Table 5065 | READ | 1 |
@@ -1207,6 +1222,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5062 | MODIFY | 1 |
 | Table 5062 | READ | 2 |
 | Table 5062 | WRITE | 1 |
 
@@ -2386,6 +2402,23 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 5076 — Segment Header | DELETE | 1 | 0 |
+| Table 5100 — Communication Method | DELETEALL | 1 | 0 |
+| Table 5123 — Inter. Log Entry Comment Line | DELETEALL | 1 | 0 |
+| Table 561 — VAT Clause Translation | DELETEALL | 1 | 0 |
+| Table 823 — Name/Value Buffer | DELETEALL | 1 | 0 |
+| Table 5062 — Attachment | INSERT | 1 | 0 |
+| Table 5065 — Interaction Log Entry | INSERT | 2 | 0 |
+| Table 5072 — Campaign Entry | INSERT | 2 | 0 |
+| Table 5075 — Logged Segment | INSERT | 1 | 0 |
+| Table 5076 — Segment Header | INSERT | 1 | 0 |
+| Table 5077 — Segment Line | INSERT | 1 | 0 |
+| Table 5123 — Inter. Log Entry Comment Line | INSERT | 1 | 0 |
+| Table 823 — Name/Value Buffer | INSERT | 1 | 0 |
+| Table 5062 — Attachment | MODIFY | 3 | 0 |
+| Table 5065 — Interaction Log Entry | MODIFY | 3 | 0 |
+| Table 5077 — Segment Line | MODIFY | 3 | 0 |
+| Table 325 — VAT Posting Setup | MODIFYALL | 1 | 0 |
 | Table 112 — Sales Invoice Header | READ | 1 | 1 |
 | Table 114 — Sales Cr.Memo Header | READ | 5 | 0 |
 | Table 115 — Sales Cr.Memo Line | READ | 12 | 0 |
@@ -2431,6 +2464,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 4 — Currency | RELATION | 2 | 0 |
 | Table 114 — Sales Cr.Memo Header | SOURCE | 1 | 0 |
 | Table 115 — Sales Cr.Memo Line | SOURCE | 1 | 0 |
+| Table 5077 — Segment Line | VALIDATE | 2 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 3 | 0 |
 | Table 112 — Sales Invoice Header | VAR | 4 | 1 |
 | Table 114 — Sales Cr.Memo Header | VAR | 4 | 0 |

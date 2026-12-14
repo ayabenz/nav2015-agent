@@ -21,10 +21,15 @@
 | Call edges | 98 |
 | Tables referenced | 54 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage DELETEALL | 5 |
+| Table usage INSERT | 7 |
+| Table usage MODIFY | 2 |
 | Table usage READ | 307 |
 | Table usage REF | 6 |
 | Table usage RELATION | 13 |
 | Table usage SOURCE | 9 |
+| Table usage VALIDATE | 1 |
 | Table usage VAR | 188 |
 | Table usage WRITE | 15 |
 | Source effect error | 7 |
@@ -4434,6 +4439,18 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 85 — Acc. Schedule Line | DELETE | 1 | 0 |
+| Table 1112 — Cost Center | DELETEALL | 1 | 0 |
+| Table 1113 — Cost Object | DELETEALL | 1 | 0 |
+| Table 334 — Column Layout | DELETEALL | 1 | 0 |
+| Table 842 — Cash Flow Account Comment | DELETEALL | 1 | 0 |
+| Table 847 — Cash Flow Forecast Entry | DELETEALL | 1 | 0 |
+| Table 333 — Column Layout Name | INSERT | 1 | 0 |
+| Table 334 — Column Layout | INSERT | 1 | 0 |
+| Table 84 — Acc. Schedule Name | INSERT | 1 | 0 |
+| Table 85 — Acc. Schedule Line | INSERT | 4 | 0 |
+| Table 333 — Column Layout Name | MODIFY | 1 | 0 |
+| Table 843 — Cash Flow Setup | MODIFY | 1 | 0 |
 | Table 1103 — Cost Type | READ | 36 | 0 |
 | Table 1104 — Cost Entry | READ | 14 | 0 |
 | Table 1108 — Cost Accounting Setup | READ | 6 | 0 |
@@ -4480,6 +4497,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 84 — Acc. Schedule Name | SOURCE | 1 | 0 |
 | Table 840 — Cash Flow Forecast | SOURCE | 1 | 0 |
 | Table 85 — Acc. Schedule Line | SOURCE | 3 | 0 |
+| Table 843 — Cash Flow Setup | VALIDATE | 1 | 0 |
 | Table 1103 — Cost Type | VAR | 9 | 0 |
 | Table 1104 — Cost Entry | VAR | 3 | 0 |
 | Table 1108 — Cost Accounting Setup | VAR | 6 | 0 |

@@ -21,6 +21,7 @@
 | Call edges | 0 |
 | Tables referenced | 3 |
 | Unresolved call targets | 0 |
+| Table usage MODIFY | 6 |
 | Table usage READ | 14 |
 | Table usage SOURCE | 1 |
 | Table usage VAR | 5 |
@@ -44,6 +45,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 110 | MODIFY | 1 |
+| Table 111 | MODIFY | 1 |
+| Table 37 | MODIFY | 1 |
 | Table 111 | READ | 3 |
 | Table 37 | READ | 4 |
 | Table 110 | WRITE | 1 |
@@ -112,6 +116,9 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 110 — Sales Shipment Header | MODIFY | 2 | 1 |
+| Table 111 — Sales Shipment Line | MODIFY | 2 | 1 |
+| Table 37 — Sales Line | MODIFY | 2 | 1 |
 | Table 111 — Sales Shipment Line | READ | 6 | 1 |
 | Table 37 — Sales Line | READ | 8 | 1 |
 | Table 110 — Sales Shipment Header | SOURCE | 1 | 1 |

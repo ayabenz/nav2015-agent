@@ -21,6 +21,9 @@
 | Call edges | 17 |
 | Tables referenced | 14 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 2 |
+| Table usage INSERT | 1 |
+| Table usage MODIFY | 1 |
 | Table usage READ | 24 |
 | Table usage SOURCE | 2 |
 | Table usage VAR | 33 |
@@ -487,6 +490,10 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 472 — Job Queue Entry | DELETEALL | 1 | 0 |
+| Table 823 — Name/Value Buffer | DELETEALL | 1 | 0 |
+| Table 823 — Name/Value Buffer | INSERT | 1 | 0 |
+| Table 36 — Sales Header | MODIFY | 1 | 0 |
 | Table 110 — Sales Shipment Header | READ | 3 | 0 |
 | Table 112 — Sales Invoice Header | READ | 4 | 0 |
 | Table 114 — Sales Cr.Memo Header | READ | 2 | 0 |

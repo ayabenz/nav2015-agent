@@ -21,10 +21,15 @@
 | Call edges | 28 |
 | Tables referenced | 91 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 1 |
+| Table usage DELETEALL | 20 |
+| Table usage INSERT | 28 |
+| Table usage MODIFY | 17 |
 | Table usage READ | 454 |
 | Table usage REF | 64 |
 | Table usage RELATION | 4 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 143 |
 | Table usage VAR | 467 |
 | Table usage WRITE | 66 |
 | Source effect commit | 2 |
@@ -108,11 +113,15 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5741 | DELETEALL | 1 |
+| Table 5741 | INSERT | 1 |
+| Table 5740 | MODIFY | 1 |
 | Table 27 | READ | 1 |
 | Table 32 | READ | 15 |
 | Table 5741 | READ | 4 |
 | Table 5746 | READ | 1 |
 | Table 5747 | READ | 7 |
+| Table 5740 | VALIDATE | 28 |
 | Table 5740 | WRITE | 1 |
 | Table 5741 | WRITE | 2 |
 
@@ -269,6 +278,12 @@
 - Condition analysis: analyzed
 - Effects inventoried: 4
 
+**Direct table usage**
+
+| Table | Usage | Count |
+|---|---|---:|
+| Table 5741 | VALIDATE | 2 |
+
 **Source-level effects by branch**
 
 - **exit** — IF (HideDialog) THEN (certainty: `condition_not_evaluated`; runtime executed: `False`)
@@ -295,6 +310,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5740 | MODIFY | 2 |
 | Table 5740 | WRITE | 2 |
 
 **Source-level effects by branch**
@@ -352,6 +368,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5741 | MODIFY | 1 |
 | Table 5741 | READ | 3 |
 | Table 5741 | WRITE | 1 |
 
@@ -709,6 +726,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 481 | INSERT | 1 |
+| Table 481 | MODIFY | 1 |
 | Table 480 | READ | 6 |
 | Table 481 | READ | 3 |
 | Table 481 | WRITE | 2 |
@@ -1484,6 +1503,36 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 352 — Default Dimension | DELETE | 1 | 0 |
+| Table 337 — Reservation Entry | DELETEALL | 6 | 0 |
+| Table 352 — Default Dimension | DELETEALL | 1 | 0 |
+| Table 37 — Sales Line | DELETEALL | 5 | 0 |
+| Table 39 — Purchase Line | DELETEALL | 5 | 0 |
+| Table 480 — Dimension Set Entry | DELETEALL | 1 | 0 |
+| Table 50004 — Proforma Inv. Line | DELETEALL | 1 | 1 |
+| Table 5741 — Transfer Line | DELETEALL | 1 | 1 |
+| Table 1022 — Job Planning Line Invoice | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | INSERT | 1 | 0 |
+| Table 352 — Default Dimension | INSERT | 1 | 0 |
+| Table 37 — Sales Line | INSERT | 8 | 0 |
+| Table 38 — Purchase Header | INSERT | 1 | 0 |
+| Table 39 — Purchase Line | INSERT | 8 | 0 |
+| Table 480 — Dimension Set Entry | INSERT | 3 | 0 |
+| Table 481 — Dimension Set Tree Node | INSERT | 1 | 0 |
+| Table 50004 — Proforma Inv. Line | INSERT | 1 | 1 |
+| Table 5741 — Transfer Line | INSERT | 1 | 1 |
+| Table 5964 — Service Contract Line | INSERT | 1 | 0 |
+| Table 901 — Assembly Line | INSERT | 1 | 0 |
+| Table 1003 — Job Planning Line | MODIFY | 1 | 0 |
+| Table 352 — Default Dimension | MODIFY | 1 | 0 |
+| Table 37 — Sales Line | MODIFY | 3 | 0 |
+| Table 38 — Purchase Header | MODIFY | 1 | 0 |
+| Table 480 — Dimension Set Entry | MODIFY | 1 | 1 |
+| Table 481 — Dimension Set Tree Node | MODIFY | 1 | 0 |
+| Table 50003 — Proforma Inv. Header | MODIFY | 2 | 1 |
+| Table 5740 — Transfer Header | MODIFY | 4 | 1 |
+| Table 5741 — Transfer Line | MODIFY | 2 | 1 |
+| Table 901 — Assembly Line | MODIFY | 1 | 0 |
 | Table 1003 — Job Planning Line | READ | 5 | 0 |
 | Table 110 — Sales Shipment Header | READ | 2 | 0 |
 | Table 111 — Sales Shipment Line | READ | 8 | 0 |
@@ -1574,6 +1623,15 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 348 — Dimension | RELATION | 3 | 0 |
 | Table 349 — Dimension Value | RELATION | 1 | 0 |
 | Table 27 — Item | SOURCE | 1 | 0 |
+| Table 352 — Default Dimension | VALIDATE | 5 | 0 |
+| Table 37 — Sales Line | VALIDATE | 34 | 0 |
+| Table 38 — Purchase Header | VALIDATE | 1 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 33 | 0 |
+| Table 480 — Dimension Set Entry | VALIDATE | 1 | 1 |
+| Table 50004 — Proforma Inv. Line | VALIDATE | 28 | 1 |
+| Table 5740 — Transfer Header | VALIDATE | 29 | 1 |
+| Table 5741 — Transfer Line | VALIDATE | 2 | 1 |
+| Table 901 — Assembly Line | VALIDATE | 10 | 0 |
 | Table 1003 — Job Planning Line | VAR | 4 | 0 |
 | Table 1022 — Job Planning Line Invoice | VAR | 1 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 5 | 1 |

@@ -21,6 +21,7 @@
 | Call edges | 4 |
 | Tables referenced | 15 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 1 |
 | Table usage READ | 24 |
 | Table usage RELATION | 18 |
 | Table usage SOURCE | 4 |
@@ -244,6 +245,7 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 330 — Currency Exchange Rate | DELETEALL | 1 | 0 |
 | Table 15 — G/L Account | READ | 1 | 0 |
 | Table 21 — Cust. Ledger Entry | READ | 3 | 0 |
 | Table 25 — Vendor Ledger Entry | READ | 3 | 0 |

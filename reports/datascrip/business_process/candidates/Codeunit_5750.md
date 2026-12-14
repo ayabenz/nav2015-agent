@@ -21,9 +21,15 @@
 | Call edges | 61 |
 | Tables referenced | 205 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 8 |
+| Table usage DELETEALL | 51 |
+| Table usage INSERT | 37 |
+| Table usage MODIFY | 45 |
+| Table usage MODIFYALL | 2 |
 | Table usage READ | 1297 |
 | Table usage REF | 192 |
 | Table usage RELATION | 275 |
+| Table usage VALIDATE | 72 |
 | Table usage VAR | 739 |
 | Table usage WRITE | 143 |
 | Source effect error | 2 |
@@ -771,6 +777,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 6550 | INSERT | 1 |
+| Table 6550 | MODIFY | 1 |
 | Table 6550 | READ | 11 |
 | Table 7319 | READ | 3 |
 | Table 5407 | REF | 3 |
@@ -919,6 +927,7 @@
 | Table 7332 | REF | 1 |
 | Table 7334 | REF | 1 |
 | Table 901 | REF | 1 |
+| Table 6550 | VALIDATE | 3 |
 
 **Source-level effects by branch**
 
@@ -949,6 +958,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 6550 | DELETE | 2 |
+| Table 6550 | INSERT | 1 |
 | Table 337 | READ | 11 |
 | Table 6550 | READ | 15 |
 | Table 5407 | REF | 3 |
@@ -1074,6 +1085,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 6550 | INSERT | 1 |
 | Table 32 | READ | 1 |
 | Table 6509 | READ | 7 |
 | Table 6550 | READ | 1 |
@@ -1116,9 +1128,13 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 6550 | DELETEALL | 1 |
+| Table 6550 | INSERT | 1 |
+| Table 6550 | MODIFY | 1 |
 | Table 32 | READ | 1 |
 | Table 6509 | READ | 7 |
 | Table 6550 | READ | 10 |
+| Table 6550 | VALIDATE | 2 |
 | Table 6550 | WRITE | 3 |
 
 **Source-level effects by branch**
@@ -1206,6 +1222,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 6550 | INSERT | 1 |
 | Table 6550 | READ | 1 |
 | Table 5407 | REF | 1 |
 | Table 7319 | REF | 2 |
@@ -2477,6 +2494,87 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 337 — Reservation Entry | DELETE | 1 | 0 |
+| Table 352 — Default Dimension | DELETE | 1 | 1 |
+| Table 50017 — P2B Item | DELETE | 2 | 1 |
+| Table 6550 — Whse. Item Tracking Line | DELETE | 2 | 0 |
+| Table 900 — Assembly Header | DELETE | 1 | 0 |
+| Table 901 — Assembly Line | DELETE | 1 | 0 |
+| Table 279 — Extended Text Header | DELETEALL | 1 | 0 |
+| Table 290 — VAT Amount Line | DELETEALL | 2 | 0 |
+| Table 30 — Item Translation | DELETEALL | 1 | 0 |
+| Table 336 — Tracking Specification | DELETEALL | 3 | 0 |
+| Table 337 — Reservation Entry | DELETEALL | 2 | 0 |
+| Table 37 — Sales Line | DELETEALL | 1 | 0 |
+| Table 44 — Sales Comment Line | DELETEALL | 1 | 0 |
+| Table 459 — Sales Prepayment % | DELETEALL | 1 | 0 |
+| Table 460 — Purchase Prepayment % | DELETEALL | 1 | 0 |
+| Table 5401 — Item Variant | DELETEALL | 1 | 0 |
+| Table 5404 — Item Unit of Measure | DELETEALL | 1 | 0 |
+| Table 5700 — Stockkeeping Unit | DELETEALL | 1 | 0 |
+| Table 5715 — Item Substitution | DELETEALL | 2 | 0 |
+| Table 5717 — Item Cross Reference | DELETEALL | 1 | 0 |
+| Table 5742 — Transfer Route | DELETEALL | 2 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | DELETEALL | 2 | 0 |
+| Table 5902 — Service Line | DELETEALL | 1 | 0 |
+| Table 5936 — Service Document Register | DELETEALL | 2 | 0 |
+| Table 5945 — Troubleshooting Setup | DELETEALL | 1 | 0 |
+| Table 6506 — Item Tracking Comment | DELETEALL | 1 | 0 |
+| Table 6507 — Item Entry Relation | DELETEALL | 1 | 0 |
+| Table 6508 — Value Entry Relation | DELETEALL | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | DELETEALL | 1 | 0 |
+| Table 7002 — Sales Price | DELETEALL | 1 | 0 |
+| Table 7004 — Sales Line Discount | DELETEALL | 1 | 0 |
+| Table 7012 — Purchase Price | DELETEALL | 1 | 0 |
+| Table 7014 — Purchase Line Discount | DELETEALL | 1 | 0 |
+| Table 7134 — Item Budget Entry | DELETEALL | 1 | 0 |
+| Table 7154 — Item Analysis View Entry | DELETEALL | 1 | 0 |
+| Table 7156 — Item Analysis View Budg. Entry | DELETEALL | 1 | 0 |
+| Table 7300 — Zone | DELETEALL | 1 | 0 |
+| Table 7301 — Warehouse Employee | DELETEALL | 1 | 0 |
+| Table 7302 — Bin Content | DELETEALL | 2 | 0 |
+| Table 7354 — Bin | DELETEALL | 1 | 0 |
+| Table 7704 — Item Identifier | DELETEALL | 1 | 0 |
+| Table 871 — Social Listening Search Topic | DELETEALL | 1 | 0 |
+| Table 90 — BOM Component | DELETEALL | 1 | 0 |
+| Table 901 — Assembly Line | DELETEALL | 1 | 0 |
+| Table 97 — Comment Line | DELETEALL | 1 | 0 |
+| Table 99 — Item Vendor | DELETEALL | 1 | 0 |
+| Table 99000849 — Action Message Entry | DELETEALL | 1 | 0 |
+| Table 99000850 — Planning Assignment | DELETEALL | 1 | 0 |
+| Table 290 — VAT Amount Line | INSERT | 2 | 0 |
+| Table 336 — Tracking Specification | INSERT | 2 | 0 |
+| Table 337 — Reservation Entry | INSERT | 6 | 0 |
+| Table 352 — Default Dimension | INSERT | 3 | 1 |
+| Table 50017 — P2B Item | INSERT | 2 | 1 |
+| Table 5404 — Item Unit of Measure | INSERT | 1 | 0 |
+| Table 5902 — Service Line | INSERT | 1 | 0 |
+| Table 6504 — Serial No. Information | INSERT | 1 | 0 |
+| Table 6505 — Lot No. Information | INSERT | 1 | 0 |
+| Table 6506 — Item Tracking Comment | INSERT | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | INSERT | 5 | 0 |
+| Table 900 — Assembly Header | INSERT | 3 | 0 |
+| Table 901 — Assembly Line | INSERT | 8 | 0 |
+| Table 906 — Assembly Comment Line | INSERT | 1 | 0 |
+| Table 290 — VAT Amount Line | MODIFY | 8 | 0 |
+| Table 337 — Reservation Entry | MODIFY | 6 | 0 |
+| Table 352 — Default Dimension | MODIFY | 1 | 1 |
+| Table 37 — Sales Line | MODIFY | 6 | 1 |
+| Table 39 — Purchase Line | MODIFY | 1 | 0 |
+| Table 50017 — P2B Item | MODIFY | 1 | 1 |
+| Table 5718 — Nonstock Item | MODIFY | 1 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | MODIFY | 1 | 0 |
+| Table 5902 — Service Line | MODIFY | 2 | 0 |
+| Table 5907 — Service Ledger Entry | MODIFY | 1 | 0 |
+| Table 5940 — Service Item | MODIFY | 1 | 0 |
+| Table 6504 — Serial No. Information | MODIFY | 1 | 0 |
+| Table 6505 — Lot No. Information | MODIFY | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | MODIFY | 3 | 0 |
+| Table 900 — Assembly Header | MODIFY | 5 | 0 |
+| Table 901 — Assembly Line | MODIFY | 5 | 0 |
+| Table 99000754 — Work Center | MODIFY | 1 | 0 |
+| Table 337 — Reservation Entry | MODIFYALL | 1 | 1 |
+| Table 5941 — Service Item Component | MODIFYALL | 1 | 0 |
 | Table 1003 — Job Planning Line | READ | 16 | 0 |
 | Table 111 — Sales Shipment Line | READ | 6 | 0 |
 | Table 113 — Sales Invoice Line | READ | 4 | 0 |
@@ -2751,6 +2849,16 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 99000763 — Routing Header | RELATION | 1 | 0 |
 | Table 99000771 — Production BOM Header | RELATION | 1 | 0 |
 | Table 99000851 — Production Forecast Name | RELATION | 1 | 0 |
+| Table 337 — Reservation Entry | VALIDATE | 13 | 0 |
+| Table 37 — Sales Line | VALIDATE | 8 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 1 | 0 |
+| Table 5404 — Item Unit of Measure | VALIDATE | 2 | 0 |
+| Table 5902 — Service Line | VALIDATE | 11 | 0 |
+| Table 5940 — Service Item | VALIDATE | 1 | 0 |
+| Table 6550 — Whse. Item Tracking Line | VALIDATE | 5 | 0 |
+| Table 900 — Assembly Header | VALIDATE | 13 | 0 |
+| Table 901 — Assembly Line | VALIDATE | 17 | 0 |
+| Table 99000754 — Work Center | VALIDATE | 1 | 0 |
 | Table 1003 — Job Planning Line | VAR | 5 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 3 | 0 |
 | Table 113 — Sales Invoice Line | VAR | 1 | 0 |

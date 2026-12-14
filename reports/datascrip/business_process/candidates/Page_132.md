@@ -21,6 +21,9 @@
 | Call edges | 16 |
 | Tables referenced | 59 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 2 |
+| Table usage INSERT | 7 |
+| Table usage MODIFY | 5 |
 | Table usage READ | 57 |
 | Table usage REF | 2 |
 | Table usage RELATION | 60 |
@@ -67,6 +70,10 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 44 | INSERT | 1 |
+| Table 50043 | INSERT | 1 |
+| Table 50044 | INSERT | 1 |
+| Table 50043 | MODIFY | 1 |
 | Table 113 | READ | 3 |
 | Table 44 | READ | 4 |
 | Table 50043 | READ | 1 |
@@ -112,6 +119,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 44 | INSERT | 1 |
+| Table 50044 | INSERT | 1 |
+| Table 50043 | MODIFY | 1 |
 | Table 113 | READ | 3 |
 | Table 44 | READ | 4 |
 | Table 50043 | READ | 1 |
@@ -462,6 +472,16 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 44 — Sales Comment Line | DELETEALL | 1 | 0 |
+| Table 823 — Name/Value Buffer | DELETEALL | 1 | 0 |
+| Table 44 — Sales Comment Line | INSERT | 2 | 1 |
+| Table 50043 — Bayangan Sales Invoice Header | INSERT | 1 | 1 |
+| Table 50044 — Bayangan Sales Invoice Line | INSERT | 2 | 1 |
+| Table 823 — Name/Value Buffer | INSERT | 1 | 0 |
+| Table 97 — Comment Line | INSERT | 1 | 1 |
+| Table 112 — Sales Invoice Header | MODIFY | 1 | 1 |
+| Table 18 — Customer | MODIFY | 2 | 1 |
+| Table 50043 — Bayangan Sales Invoice Header | MODIFY | 2 | 1 |
 | Table 110 — Sales Shipment Header | READ | 2 | 0 |
 | Table 112 — Sales Invoice Header | READ | 9 | 1 |
 | Table 113 — Sales Invoice Line | READ | 6 | 1 |

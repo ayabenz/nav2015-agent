@@ -21,10 +21,13 @@
 | Call edges | 22 |
 | Tables referenced | 28 |
 | Unresolved call targets | 0 |
+| Table usage INSERT | 1 |
+| Table usage MODIFY | 4 |
 | Table usage READ | 148 |
 | Table usage REF | 6 |
 | Table usage RELATION | 1 |
 | Table usage SOURCE | 5 |
+| Table usage VALIDATE | 5 |
 | Table usage VAR | 35 |
 | Table usage WRITE | 5 |
 | Source effect error | 1 |
@@ -851,6 +854,10 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 81 — Gen. Journal Line | INSERT | 1 | 0 |
+| Table 270 — Bank Account | MODIFY | 1 | 0 |
+| Table 311 — Sales & Receivables Setup | MODIFY | 1 | 1 |
+| Table 81 — Gen. Journal Line | MODIFY | 2 | 0 |
 | Table 110 — Sales Shipment Header | READ | 2 | 1 |
 | Table 113 — Sales Invoice Line | READ | 4 | 1 |
 | Table 13 — Salesperson/Purchaser | READ | 3 | 0 |
@@ -878,6 +885,8 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 112 — Sales Invoice Header | SOURCE | 2 | 1 |
 | Table 113 — Sales Invoice Line | SOURCE | 1 | 1 |
 | Table 81 — Gen. Journal Line | SOURCE | 2 | 0 |
+| Table 21 — Cust. Ledger Entry | VALIDATE | 1 | 1 |
+| Table 81 — Gen. Journal Line | VALIDATE | 4 | 0 |
 | Table 110 — Sales Shipment Header | VAR | 1 | 1 |
 | Table 113 — Sales Invoice Line | VAR | 2 | 1 |
 | Table 13 — Salesperson/Purchaser | VAR | 1 | 0 |

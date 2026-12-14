@@ -21,6 +21,7 @@
 | Call edges | 8 |
 | Tables referenced | 36 |
 | Unresolved call targets | 0 |
+| Table usage MODIFY | 1 |
 | Table usage READ | 8 |
 | Table usage SOURCE | 1 |
 | Table usage VAR | 79 |
@@ -66,6 +67,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5744 | MODIFY | 1 |
 | Table 5744 | READ | 1 |
 | Table 5744 | WRITE | 1 |
 
@@ -216,6 +218,7 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 5744 — Transfer Shipment Header | MODIFY | 1 | 1 |
 | Table 5050 — Contact | READ | 1 | 0 |
 | Table 5079 — Marketing Setup | READ | 1 | 0 |
 | Table 5201 — Alternative Address | READ | 1 | 0 |

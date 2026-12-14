@@ -21,6 +21,8 @@
 | Call edges | 11 |
 | Tables referenced | 25 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 1 |
+| Table usage INSERT | 1 |
 | Table usage READ | 114 |
 | Table usage VAR | 51 |
 | Table usage WRITE | 2 |
@@ -870,6 +872,8 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 823 — Name/Value Buffer | DELETEALL | 1 | 0 |
+| Table 823 — Name/Value Buffer | INSERT | 1 | 0 |
 | Table 110 — Sales Shipment Header | READ | 2 | 0 |
 | Table 112 — Sales Invoice Header | READ | 2 | 0 |
 | Table 18 — Customer | READ | 1 | 0 |

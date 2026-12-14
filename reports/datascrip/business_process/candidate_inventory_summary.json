@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
   "company": "PT DATASCRIP",
-  "global_analysis_fingerprint": "9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607",
-  "source_sha": "5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d",
-  "analysis_fingerprint": "dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f",
+  "global_analysis_fingerprint": "2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6",
+  "source_sha": "600cee91b66b46d4cc44b71ee15e1d37c7d4a945",
+  "analysis_fingerprint": "f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06",
   "total_candidate_count": 785,
   "completed_candidate_count": 785,
   "remaining_candidate_count": 0,
@@ -59,63 +59,63 @@
   },
   "conditional_logic": {
     "call_graph_candidate_count": 579,
-    "procedure_count": 23444,
-    "condition_analysis_count": 23441,
-    "procedures_with_condition_analysis": 23441,
-    "if_node_count": 61093,
-    "case_node_count": 3412,
+    "procedure_count": 23056,
+    "condition_analysis_count": 23053,
+    "procedures_with_condition_analysis": 23053,
+    "if_node_count": 60247,
+    "case_node_count": 3382,
     "field_reference_resolution_counts": {
-      "resolved": 26600,
-      "unresolved": 1587
+      "resolved": 26232,
+      "unresolved": 1567
     },
     "field_references": [
       {
         "table_id": "337",
         "table_name": "Reservation Entry",
         "field": "Source Type",
-        "reference_count": 716
+        "reference_count": 700
       },
       {
         "table_id": "14",
         "table_name": "Location",
         "field": "Directed Put-away and Pick",
-        "reference_count": 494
+        "reference_count": 490
       },
       {
         "table_id": "337",
         "table_name": "Reservation Entry",
         "field": "Quantity (Base)",
-        "reference_count": 457
+        "reference_count": 450
       },
       {
         "table_id": "337",
         "table_name": "Reservation Entry",
         "field": "Reservation Status",
-        "reference_count": 419
+        "reference_count": 411
       },
       {
         "table_id": "27",
         "table_name": "Item",
         "field": "Order Tracking Policy",
-        "reference_count": 415
+        "reference_count": 409
       },
       {
         "table_id": "337",
         "table_name": "Reservation Entry",
         "field": "Source Subtype",
-        "reference_count": 395
+        "reference_count": 393
       },
       {
         "table_id": "337",
         "table_name": "Reservation Entry",
         "field": "Positive",
-        "reference_count": 334
+        "reference_count": 329
       },
       {
         "table_id": "27",
         "table_name": "Item",
         "field": "No.",
-        "reference_count": 308
+        "reference_count": 302
       },
       {
         "table_id": "36",
@@ -127,7 +127,7 @@
         "table_id": "14",
         "table_name": "Location",
         "field": "Bin Mandatory",
-        "reference_count": 250
+        "reference_count": 247
       },
       {
         "table_id": "27",
@@ -139,43 +139,43 @@
         "table_id": "336",
         "table_name": "Tracking Specification",
         "field": "Source Type",
-        "reference_count": 238
+        "reference_count": 236
       },
       {
         "table_id": "337",
         "table_name": "Reservation Entry",
         "field": "Serial No.",
-        "reference_count": 220
+        "reference_count": 219
       },
       {
         "table_id": "337",
         "table_name": "Reservation Entry",
         "field": "Lot No.",
-        "reference_count": 195
+        "reference_count": 194
       },
       {
         "table_id": "322",
         "table_name": "Tax Detail",
         "field": "Maximum Amount/Qty.",
-        "reference_count": 194
-      },
-      {
-        "table_id": "337",
-        "table_name": "Reservation Entry",
-        "field": "Entry No.",
-        "reference_count": 189
+        "reference_count": 192
       },
       {
         "table_id": "37",
         "table_name": "Sales Line",
         "field": "Document Type",
-        "reference_count": 186
+        "reference_count": 185
+      },
+      {
+        "table_id": "337",
+        "table_name": "Reservation Entry",
+        "field": "Entry No.",
+        "reference_count": 184
       },
       {
         "table_id": "337",
         "table_name": "Reservation Entry",
         "field": "Binding",
-        "reference_count": 173
+        "reference_count": 169
       },
       {
         "table_id": "unresolved",
@@ -202,27 +202,21 @@
         "reference_count": 156
       },
       {
-        "table_id": "336",
-        "table_name": "Tracking Specification",
-        "field": "Lot No.",
-        "reference_count": 154
-      },
-      {
-        "table_id": "336",
-        "table_name": "Tracking Specification",
-        "field": "Serial No.",
-        "reference_count": 153
-      },
-      {
         "table_id": "36",
         "table_name": "Sales Header",
         "field": "Currency Code",
         "reference_count": 153
       },
       {
-        "table_id": "32",
-        "table_name": "Item Ledger Entry",
-        "field": "Quantity",
+        "table_id": "336",
+        "table_name": "Tracking Specification",
+        "field": "Lot No.",
+        "reference_count": 152
+      },
+      {
+        "table_id": "336",
+        "table_name": "Tracking Specification",
+        "field": "Serial No.",
         "reference_count": 151
       },
       {
@@ -232,9 +226,9 @@
         "reference_count": 149
       },
       {
-        "table_id": "27",
-        "table_name": "Item",
-        "field": "Costing Method",
+        "table_id": "32",
+        "table_name": "Item Ledger Entry",
+        "field": "Quantity",
         "reference_count": 148
       },
       {
@@ -244,30 +238,36 @@
         "reference_count": 147
       },
       {
-        "table_id": "98",
-        "table_name": "General Ledger Setup",
-        "field": "Additional Reporting Currency",
-        "reference_count": 146
+        "table_id": "27",
+        "table_name": "Item",
+        "field": "Costing Method",
+        "reference_count": 141
+      },
+      {
+        "table_id": "336",
+        "table_name": "Tracking Specification",
+        "field": "Source Subtype",
+        "reference_count": 140
       }
     ],
     "option_member_resolution_counts": {
-      "resolved": 4299,
+      "resolved": 4219,
       "unresolved": 21,
-      "unverified": 706
+      "unverified": 685
     },
-    "option_allowed_value_count": 24596,
+    "option_allowed_value_count": 24072,
     "branch_effect_counts": {
       "commit": 449,
       "confirmation": 29,
-      "error": 3785,
-      "exit": 20917,
+      "error": 3747,
+      "exit": 20591,
       "message": 475,
-      "object_run": 704,
-      "record_calculation": 1512,
-      "record_filter": 31617,
-      "record_lookup": 8310,
-      "record_validation": 6205,
-      "record_write": 8897
+      "object_run": 703,
+      "record_calculation": 1492,
+      "record_filter": 31190,
+      "record_lookup": 8171,
+      "record_validation": 6140,
+      "record_write": 8784
     },
     "runtime_evaluated": false
   },
@@ -687,7 +687,7 @@
       "indexed_procedure_count": 131,
       "reachable_procedure_count": 308,
       "trace_procedure_count": 592,
-      "table_count": 58,
+      "table_count": 59,
       "truncated": false,
       "unresolved_call_target_count": 0,
       "trace_status": "generated",
@@ -2346,7 +2346,7 @@
       "role_hint": "posting_or_transaction_candidate",
       "indexed_procedure_count": 150,
       "reachable_procedure_count": 422,
-      "trace_procedure_count": 1327,
+      "trace_procedure_count": 998,
       "table_count": 160,
       "truncated": false,
       "unresolved_call_target_count": 0,
@@ -11486,7 +11486,7 @@
       "role_hint": "posting_or_transaction_candidate",
       "indexed_procedure_count": 2,
       "reachable_procedure_count": 33,
-      "trace_procedure_count": 178,
+      "trace_procedure_count": 137,
       "table_count": 32,
       "truncated": false,
       "unresolved_call_target_count": 0,
@@ -16266,7 +16266,7 @@
       "role_hint": "data_exchange_candidate",
       "indexed_procedure_count": 13,
       "reachable_procedure_count": 32,
-      "trace_procedure_count": 111,
+      "trace_procedure_count": 93,
       "table_count": 27,
       "truncated": false,
       "unresolved_call_target_count": 0,

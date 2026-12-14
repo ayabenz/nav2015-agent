@@ -21,6 +21,7 @@
 | Call edges | 1 |
 | Tables referenced | 38 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 1 |
 | Table usage READ | 9 |
 | Table usage REF | 1 |
 | Table usage RELATION | 52 |
@@ -71,6 +72,7 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 43 — Purch. Comment Line | DELETEALL | 1 | 0 |
 | Table 25 — Vendor Ledger Entry | READ | 3 | 0 |
 | Table 43 — Purch. Comment Line | READ | 2 | 0 |
 | Table 77 — Report Selections | READ | 4 | 0 |

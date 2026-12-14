@@ -21,9 +21,15 @@
 | Call edges | 5 |
 | Tables referenced | 23 |
 | Unresolved call targets | 0 |
+| Table usage DELETE | 16 |
+| Table usage DELETEALL | 3 |
+| Table usage INSERT | 7 |
+| Table usage MODIFY | 21 |
+| Table usage MODIFYALL | 1 |
 | Table usage READ | 155 |
 | Table usage REF | 64 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 11 |
 | Table usage VAR | 141 |
 | Table usage WRITE | 48 |
 | Source effect exit | 17 |
@@ -251,6 +257,15 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 336 — Tracking Specification | DELETE | 2 | 0 |
+| Table 337 — Reservation Entry | DELETE | 14 | 0 |
+| Table 99000849 — Action Message Entry | DELETEALL | 3 | 0 |
+| Table 337 — Reservation Entry | INSERT | 5 | 0 |
+| Table 39 — Purchase Line | INSERT | 1 | 1 |
+| Table 99000849 — Action Message Entry | INSERT | 1 | 0 |
+| Table 337 — Reservation Entry | MODIFY | 16 | 0 |
+| Table 39 — Purchase Line | MODIFY | 5 | 1 |
+| Table 337 — Reservation Entry | MODIFYALL | 1 | 0 |
 | Table 27 — Item | READ | 1 | 0 |
 | Table 32 — Item Ledger Entry | READ | 1 | 0 |
 | Table 336 — Tracking Specification | READ | 30 | 1 |
@@ -281,6 +296,8 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 99000829 — Planning Component | REF | 3 | 0 |
 | Table 337 — Reservation Entry | SOURCE | 1 | 0 |
 | Table 39 — Purchase Line | SOURCE | 1 | 0 |
+| Table 337 — Reservation Entry | VALIDATE | 9 | 0 |
+| Table 39 — Purchase Line | VALIDATE | 2 | 1 |
 | Table 210 — Job Journal Line | VAR | 1 | 0 |
 | Table 27 — Item | VAR | 1 | 0 |
 | Table 32 — Item Ledger Entry | VAR | 1 | 0 |

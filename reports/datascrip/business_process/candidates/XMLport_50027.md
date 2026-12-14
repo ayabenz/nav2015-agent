@@ -21,8 +21,10 @@
 | Call edges | 14 |
 | Tables referenced | 9 |
 | Unresolved call targets | 0 |
+| Table usage MODIFY | 4 |
 | Table usage READ | 70 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 13 |
 | Table usage VAR | 44 |
 | Table usage WRITE | 4 |
 | Source effect error | 2 |
@@ -863,6 +865,7 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 36 — Sales Header | MODIFY | 4 | 1 |
 | Table 18 — Customer | READ | 25 | 1 |
 | Table 311 — Sales & Receivables Setup | READ | 5 | 0 |
 | Table 36 — Sales Header | READ | 7 | 1 |
@@ -872,6 +875,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 5911 — Service Mgt. Setup | READ | 1 | 0 |
 | Table 18 — Customer | SOURCE | 1 | 0 |
 | Table 37 — Sales Line | SOURCE | 1 | 1 |
+| Table 36 — Sales Header | VALIDATE | 13 | 1 |
 | Table 18 — Customer | VAR | 14 | 1 |
 | Table 311 — Sales & Receivables Setup | VAR | 2 | 1 |
 | Table 330 — Currency Exchange Rate | VAR | 2 | 1 |

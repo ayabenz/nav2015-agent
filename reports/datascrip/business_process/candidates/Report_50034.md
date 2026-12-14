@@ -23,6 +23,7 @@
 | Unresolved call targets | 0 |
 | Table usage READ | 35 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 1 |
 | Table usage VAR | 15 |
 | Source effect exit | 2 |
 
@@ -84,6 +85,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 98 — General Ledger Setup | READ | 1 | 1 |
 | Table 254 — VAT Entry | SOURCE | 1 | 1 |
 | Table 325 — VAT Posting Setup | SOURCE | 1 | 1 |
+| Table 81 — Gen. Journal Line | VALIDATE | 1 | 1 |
 | Table 112 — Sales Invoice Header | VAR | 1 | 1 |
 | Table 114 — Sales Cr.Memo Header | VAR | 1 | 1 |
 | Table 122 — Purch. Inv. Header | VAR | 1 | 1 |

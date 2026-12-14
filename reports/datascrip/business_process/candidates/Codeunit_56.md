@@ -21,10 +21,15 @@
 | Call edges | 52 |
 | Tables referenced | 96 |
 | Unresolved call targets | 0 |
+| Table usage DELETEALL | 8 |
+| Table usage INSERT | 1 |
+| Table usage MODIFY | 6 |
+| Table usage MODIFYALL | 1 |
 | Table usage READ | 330 |
 | Table usage REF | 13 |
 | Table usage RELATION | 182 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 3 |
 | Table usage VAR | 200 |
 | Table usage WRITE | 16 |
 | Source effect error | 8 |
@@ -265,6 +270,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 37 | MODIFYALL | 1 |
 | Table 37 | READ | 2 |
 | Table 37 | WRITE | 1 |
 
@@ -361,6 +367,9 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 290 | DELETEALL | 1 |
+| Table 290 | INSERT | 1 |
+| Table 290 | MODIFY | 4 |
 | Table 290 | READ | 2 |
 | Table 4 | READ | 1 |
 | Table 290 | WRITE | 6 |
@@ -435,6 +444,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 290 | DELETEALL | 1 |
 | Table 290 | WRITE | 1 |
 
 **Source-level effects by branch**
@@ -740,6 +750,7 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 5809 | MODIFY | 1 |
 | Table 5809 | READ | 9 |
 | Table 5809 | WRITE | 1 |
 
@@ -2752,6 +2763,16 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 290 — VAT Amount Line | DELETEALL | 2 | 1 |
+| Table 330 — Currency Exchange Rate | DELETEALL | 1 | 0 |
+| Table 37 — Sales Line | DELETEALL | 1 | 0 |
+| Table 44 — Sales Comment Line | DELETEALL | 2 | 1 |
+| Table 5809 — Item Charge Assignment (Sales) | DELETEALL | 2 | 0 |
+| Table 290 — VAT Amount Line | INSERT | 1 | 0 |
+| Table 290 — VAT Amount Line | MODIFY | 4 | 0 |
+| Table 37 — Sales Line | MODIFY | 1 | 0 |
+| Table 5809 — Item Charge Assignment (Sales) | MODIFY | 1 | 0 |
+| Table 37 — Sales Line | MODIFYALL | 1 | 0 |
 | Table 1003 — Job Planning Line | READ | 3 | 0 |
 | Table 111 — Sales Shipment Line | READ | 3 | 1 |
 | Table 14 — Location | READ | 8 | 1 |
@@ -2869,6 +2890,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 7354 — Bin | RELATION | 2 | 1 |
 | Table 94 — Inventory Posting Group | RELATION | 2 | 1 |
 | Table 37 — Sales Line | SOURCE | 1 | 0 |
+| Table 37 — Sales Line | VALIDATE | 3 | 0 |
 | Table 1003 — Job Planning Line | VAR | 1 | 0 |
 | Table 111 — Sales Shipment Line | VAR | 3 | 1 |
 | Table 14 — Location | VAR | 7 | 1 |

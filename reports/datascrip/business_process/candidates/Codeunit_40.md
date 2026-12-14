@@ -21,6 +21,8 @@
 | Call edges | 9 |
 | Tables referenced | 13 |
 | Unresolved call targets | 0 |
+| Table usage INSERT | 1 |
+| Table usage MODIFY | 1 |
 | Table usage READ | 28 |
 | Table usage VAR | 18 |
 | Table usage WRITE | 2 |
@@ -131,6 +133,8 @@
 
 | Table | Usage | Count |
 |---|---|---:|
+| Table 51 | INSERT | 1 |
+| Table 51 | MODIFY | 1 |
 | Table 51 | READ | 1 |
 | Table 91 | READ | 1 |
 | Table 51 | WRITE | 2 |
@@ -641,6 +645,8 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 51 — User Time Register | INSERT | 1 | 0 |
+| Table 51 — User Time Register | MODIFY | 1 | 0 |
 | Table 140 — License Agreement | READ | 2 | 0 |
 | Table 17 — G/L Entry | READ | 7 | 0 |
 | Table 2000000072 — Profile | READ | 1 | 0 |

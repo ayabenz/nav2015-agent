@@ -21,8 +21,10 @@
 | Call edges | 2 |
 | Tables referenced | 2 |
 | Unresolved call targets | 0 |
+| Table usage MODIFY | 1 |
 | Table usage READ | 6 |
 | Table usage SOURCE | 1 |
+| Table usage VALIDATE | 8 |
 | Table usage VAR | 2 |
 | Table usage WRITE | 1 |
 | Source effect exit | 2 |
@@ -89,9 +91,11 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 36 — Sales Header | MODIFY | 1 | 1 |
 | Table 36 — Sales Header | READ | 3 | 1 |
 | Table 37 — Sales Line | READ | 3 | 1 |
 | Table 37 — Sales Line | SOURCE | 1 | 1 |
+| Table 36 — Sales Header | VALIDATE | 8 | 1 |
 | Table 36 — Sales Header | VAR | 1 | 1 |
 | Table 37 — Sales Line | VAR | 1 | 1 |
 | Table 36 — Sales Header | WRITE | 1 | 1 |

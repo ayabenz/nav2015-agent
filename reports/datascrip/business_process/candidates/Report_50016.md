@@ -21,10 +21,13 @@
 | Call edges | 18 |
 | Tables referenced | 20 |
 | Unresolved call targets | 0 |
+| Table usage INSERT | 1 |
+| Table usage MODIFY | 3 |
 | Table usage READ | 118 |
 | Table usage REF | 6 |
 | Table usage RELATION | 1 |
 | Table usage SOURCE | 2 |
+| Table usage VALIDATE | 4 |
 | Table usage VAR | 23 |
 | Table usage WRITE | 4 |
 | Source effect error | 1 |
@@ -768,6 +771,9 @@ This section connects source predicates to declared Table fields and visible pri
 
 | Table | Usage | Count | New vs original |
 |---|---|---:|---:|
+| Table 81 — Gen. Journal Line | INSERT | 1 | 0 |
+| Table 270 — Bank Account | MODIFY | 1 | 0 |
+| Table 81 — Gen. Journal Line | MODIFY | 2 | 0 |
 | Table 13 — Salesperson/Purchaser | READ | 3 | 0 |
 | Table 18 — Customer | READ | 1 | 0 |
 | Table 21 — Cust. Ledger Entry | READ | 22 | 0 |
@@ -786,6 +792,7 @@ This section connects source predicates to declared Table fields and visible pri
 | Table 9152 — My Item | REF | 2 | 0 |
 | Table 270 — Bank Account | RELATION | 1 | 0 |
 | Table 81 — Gen. Journal Line | SOURCE | 2 | 0 |
+| Table 81 — Gen. Journal Line | VALIDATE | 4 | 0 |
 | Table 13 — Salesperson/Purchaser | VAR | 1 | 0 |
 | Table 18 — Customer | VAR | 1 | 0 |
 | Table 21 — Cust. Ledger Entry | VAR | 2 | 0 |

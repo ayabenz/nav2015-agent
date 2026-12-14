@@ -381,8 +381,27 @@ def main() -> None:
         lifecycle_decisions, [str(item["object"]) for _, item in selected],
         retired, artifact_skipped, len(pending)
     )
+    # Bind the archived plan to the exact inputs used by this scheduling decision.
+    # Reusing a checkpoint with a different catalog, policy or artifact index
+    # must require replanning, even when the legacy fingerprint is unchanged.
+    input_snapshot = {
+        "global_manifest_sha256": hashlib.sha256((root / "manifest.json").read_bytes()).hexdigest(),
+        "catalog_sha256": hashlib.sha256((root / "candidate_catalog.json").read_bytes()).hexdigest(),
+        "source_commit_sha": source_sha,
+        "selected_candidate_ids": [str(item["object"]) for _, item in selected],
+        "requested_depth": requested_depth,
+        "requested_nodes": requested_nodes,
+        "skip_completed": skip_completed,
+        "validated_reuse_index_sha256": hashlib.sha256(
+            json.dumps(validated_index, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest(),
+    }
+    input_snapshot_sha256 = hashlib.sha256(
+        json.dumps(input_snapshot, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
     receipt = {
         "schema_version": 1, "source_commit_sha": source_sha,
+        "input_snapshot_sha256": input_snapshot_sha256,
         "global_analysis_fingerprint": fingerprint,
         "candidate_semantic_fingerprint": semantic_fingerprint,
         "legacy_analysis_fingerprint": analysis_fingerprint,

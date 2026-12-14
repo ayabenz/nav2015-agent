@@ -1,5 +1,8 @@
 name: Stage 15 Remote Generation Attestation
 on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/stage15-remote-attestation-request.json']
   workflow_dispatch:
     inputs:
       generation_artifact_run_id:
@@ -31,6 +34,23 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - name: Resolve pinned attestation request
+        id: request
+        uses: actions/github-script@v9
+        env:
+          INPUT_RUN: ${{ inputs.generation_artifact_run_id }}
+          INPUT_NAME: ${{ inputs.generation_artifact_name }}
+          INPUT_GENERATION: ${{ inputs.generation }}
+        with:
+          script: |
+            const r = context.eventName === 'push' ? JSON.parse(require('fs').readFileSync('.github/stage15-remote-attestation-request.json','utf8')) : {run_id:process.env.INPUT_RUN,name:process.env.INPUT_NAME,generation:process.env.INPUT_GENERATION};
+            if (!/^[0-9]+$/.test(String(r.run_id)) || !/^[a-f0-9]{64}$/.test(r.generation) || !r.name) throw Error('Invalid request');
+            const {data:run}=await github.rest.actions.getWorkflowRun({owner:context.repo.owner,repo:context.repo.repo,run_id:Number(r.run_id)});
+            if(run.conclusion !== 'success' || run.head_branch !== 'datascrip') throw Error('Unverified source run');
+            const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner:context.repo.owner,repo:context.repo.repo,run_id:Number(r.run_id)});
+            const matches=artifacts.filter(a=>a.name===r.name && !a.expired && a.size_in_bytes>0);
+            if(matches.length!==1 || (context.eventName==='push' && matches[0].digest!==r.digest)) throw Error('Artifact provenance mismatch');
+            core.setOutput('run_id',String(r.run_id)); core.setOutput('name',r.name); core.setOutput('generation',r.generation);
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -38,13 +58,13 @@ jobs:
       - name: Download immutable generation store
         uses: actions/download-artifact@v4
         with:
-          run-id: ${{ inputs.generation_artifact_run_id }}
-          name: ${{ inputs.generation_artifact_name }}
+          run-id: ${{ steps.request.outputs.run_id }}
+          name: ${{ steps.request.outputs.name }}
           path: generation-store
           github-token: ${{ github.token }}
       - name: Restore immutable generation store layout
         env:
-          EXPECTED_GENERATION: ${{ inputs.generation }}
+          EXPECTED_GENERATION: ${{ steps.request.outputs.generation }}
         run: |
           [[ "$EXPECTED_GENERATION" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Invalid generation digest"; exit 1; }
           test -f "generation-store/$EXPECTED_GENERATION/generation.json" || { echo "::error::Missing generation manifest"; exit 1; }
@@ -52,9 +72,9 @@ jobs:
           mv "generation-store/$EXPECTED_GENERATION" generation-layout/datascrip/generations/
       - name: Verify authenticated remote MCP exact generation and tool consumption
         env:
-          MCP_URL: ${{ inputs.mcp_url }}
+          MCP_URL: ${{ inputs.mcp_url || 'https://nav2015-agent-production.up.railway.app/' }}
           NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
-          EXPECTED_GENERATION: ${{ inputs.generation }}
+          EXPECTED_GENERATION: ${{ steps.request.outputs.generation }}
         run: |
           test -n "$NAV_MCP_BEARER_TOKEN" || { echo "::error::Missing NAV_MCP_BEARER_TOKEN"; exit 1; }
           python scripts/workflows/verify_remote_generation.py --store generation-layout --generation "$EXPECTED_GENERATION" --receipt remote-generation-attestation.json

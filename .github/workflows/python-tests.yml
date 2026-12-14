@@ -108,7 +108,7 @@ jobs:
             if [[ -n "$MANUAL_SCOPES" ]]; then
               python scripts/select_nav_test_batch.py --scopes "$MANUAL_SCOPES" >> "$GITHUB_OUTPUT"
             else
-              python scripts/select_nav_test_batch.py >> "$GITHUB_OUTPUT"
+              python scripts/select_nav_test_batch.py --scopes stage15 >> "$GITHUB_OUTPUT"
             fi
             exit 0
           fi

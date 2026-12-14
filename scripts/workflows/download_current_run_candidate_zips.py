@@ -269,6 +269,15 @@ def validate_recovery_run_metadata(
     workers = [job for job in jobs if str(job.get("name", "")).startswith("worker(")]
     if not workers or any(job.get("conclusion") != "success" for job in workers):
         raise ValueError("Recovery worker generation is incomplete")
+    import re
+    shard_ids = []
+    for job in workers:
+        match = re.fullmatch(r"worker\\(shard (\\d+), (\\d+) candidates\\)", str(job["name"]))
+        if not match or int(match.group(2)) < 1:
+            raise ValueError("Recovery worker shard identity is invalid")
+        shard_ids.append(int(match.group(1)))
+    if sorted(shard_ids) != list(range(len(workers))):
+        raise ValueError("Recovery worker shards are missing or duplicated")
 
 
 def verify_recovery_run_with_github(

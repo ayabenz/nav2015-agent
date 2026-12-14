@@ -1,3 +1,8 @@
+### 2026-12-15 — Hardened downstream dispatch validation blocked before staging
+- Run 49417933780 prepare job 152110358886 rejected nine changed orchestration/test/fingerprint files since Extended Validation 49320178360. Global artifact 49320461678 fingerprint and provenance passed. Dispatch correctly skipped. Do not weaken history guard.
+- Recovery request 53bbdf48 refreshes focused NAV → compatible Source Cache → Incremental → Extended → Global → Hardened with staging enabled. No full NAV suite requested.
+- Production differential run 49417448872 failed in harness at Codeunit 103 (no indexed procedures or object-scope calls). No equivalence receipt. Next: handle explicit terminal no-trace outcomes consistently with actual inventory producer and use production trace policy; defer executable changes until current validation chain completes to avoid invalidating pinned evidence. Production unchanged.
+
 ### 2026-12-15 — Authorized production deployment and remote attestation PASS
 - User authorized direct production deployment, no staging. Docker fingerprint parity 8/8 passed in run 49413176020; original Docker build rejected mixed reconstruction lineage. Pinned artifact image validation run 49413480585 SUCCESS. No historical candidate rebuild.
 - Explicit deployment request commit 7e4e40f6; run [49414526525](https://github.com/ayabenz/nav2015-agent/actions/runs/49414526525) SUCCESS including authenticated remote health exact snapshot, initialize and get_datascrip_context. Railway deployment 2ce9c8b2-24ea-4461-b9e7-7655515b8d26 independently SUCCESS; prior rollback target 7c00ba9f-6a0a-4a21-96aa-b2a163b8cd1d.

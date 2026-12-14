@@ -10,6 +10,14 @@ on:
       - 'tests/test_bpr_reconstruction_workflow.py'
   workflow_dispatch:
     inputs:
+      hardened_run_id:
+        description: Exact Hardened run containing verified staged generation
+        required: false
+        type: string
+      hardened_attempt:
+        description: Exact Hardened run attempt
+        required: false
+        type: string
       mode:
         description: Reconstruction mode
         required: true
@@ -24,6 +32,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: datascrip-bpr-${{ github.ref }}
@@ -31,7 +40,7 @@ concurrency:
 
 jobs:
   reconstruct:
-    if: github.repository == 'ayabenz/nav2015-agent'
+    if: github.repository == 'ayabenz/nav2015-agent' && inputs.hardened_run_id == ''
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -96,3 +105,64 @@ jobs:
           path: |
             reports/datascrip/business_process/reconstruction_state.json
             reports/datascrip/business_process/reconstructed/
+
+  verify-staged-reconstruction:
+    if: github.repository == 'ayabenz/nav2015-agent' && inputs.hardened_run_id != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Authenticate exact completed Hardened producer
+        uses: actions/github-script@v9
+        env:
+          RUN_ID: ${{ inputs.hardened_run_id }}
+          ATTEMPT: ${{ inputs.hardened_attempt }}
+        with:
+          script: |
+            if (!/^\d+$/.test(process.env.RUN_ID) || !/^\d+$/.test(process.env.ATTEMPT)) throw Error('Invalid producer');
+            const {owner,repo}=context.repo;
+            const run_id=Number(process.env.RUN_ID);
+            let run;
+            for(let i=0;i<60;i++){
+              run=(await github.rest.actions.getWorkflowRun({owner,repo,run_id})).data;
+              if(run.status==='completed') break;
+              await new Promise(r=>setTimeout(r,5000));
+            }
+            if(run.status!=='completed'||run.conclusion!=='success'||run.head_branch!=='datascrip'||run.path!=='.github/workflows/datascrip-candidate-inventory-hardened.yml'||String(run.run_attempt)!==process.env.ATTEMPT) throw Error('Hardened producer mismatch');
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.hardened_run_id }}
+          name: staged-knowledge-generation-${{ inputs.hardened_run_id }}-${{ inputs.hardened_attempt }}
+          path: generation-layout/datascrip/generations
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.hardened_run_id }}
+          name: staged-knowledge-receipt-${{ inputs.hardened_run_id }}-${{ inputs.hardened_attempt }}
+          path: upstream-receipt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev,mcp]' PyYAML
+      - name: Verify reconstructed generation and authenticated local tool consumption
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json
+          from pathlib import Path
+          from knowledge_generation import GenerationStore, atomic_json
+          from build_knowledge_generation import verify_local_generation
+          upstream=json.loads(Path('upstream-receipt/generation-receipt.json').read_text())
+          assert upstream['status']=='passed' and upstream['integrity'] is True
+          folder,manifest=GenerationStore('generation-layout').validate(upstream['generation'])
+          receipt=verify_local_generation(folder)
+          assert receipt['status']=='passed' and receipt['generation']==upstream['generation']
+          atomic_json('downstream-receipt.json',receipt)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: downstream-acceptance-${{ github.run_id }}
+          path: downstream-receipt.json
+          if-no-files-found: error

@@ -68,6 +68,30 @@ jobs:
               core.setFailed("Other failed jobs present; refusing aggregate-only retry");
               return;
             }
+            // Ensure all candidate archives remain available before issuing a retry.
+            // The original downloader verifies each archive SHA-256 on consumption.
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+              owner, repo, run_id, per_page: 100
+            });
+            const results = artifacts.filter(a => a.name.startsWith("candidate-result-"));
+            const manifests = artifacts.filter(a => a.name.startsWith("candidate-manifest-"));
+            const resultIds = results.map(a => a.name.slice("candidate-result-".length));
+            const manifestIds = manifests.map(a => a.name.slice("candidate-manifest-".length));
+            const uniqueResults = new Set(resultIds);
+            if (results.length === 0 || results.some(a => a.expired || a.size_in_bytes === 0) ||
+                uniqueResults.size !== results.length ||
+                manifests.some(a => a.expired || a.size_in_bytes === 0) ||
+                new Set(manifestIds).size !== manifests.length ||
+                manifests.length !== results.length ||
+                resultIds.some(id => !manifestIds.includes(id))) {
+              core.setFailed("Candidate result/manifest artifact set is incomplete, duplicated, or expired");
+              return;
+            }
+            const globals = artifacts.filter(a => a.name === `candidate-global-analysis-${run_id}`);
+            if (globals.length !== 1 || globals[0].expired || globals[0].size_in_bytes === 0) {
+              core.setFailed("Original Global Analysis artifact is missing or expired");
+              return;
+            }
             // GitHub preserves successful job outputs and artifacts on failed-jobs rerun.
             // Never create a new Hardened run, so candidate workers are not recomputed.
             await github.rest.actions.reRunWorkflowFailedJobs({owner, repo, run_id});

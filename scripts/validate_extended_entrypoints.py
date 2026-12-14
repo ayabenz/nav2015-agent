@@ -236,6 +236,13 @@ def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog,
                     return worker_id, len(shard), result["data"]
             except (OSError, ValueError, KeyError, TypeError):
                 _log("EXTRACTION_CACHE_INVALID", worker_id=worker_id)
+    if cache_path is not None:
+        _log("EXTRACTION_CACHE_MISS", worker_id=worker_id, cache_file=Path(cache_path).name,
+             cache_directory_exists=Path(cache_path).parent.is_dir(),
+             cached_files=len(list(Path(cache_path).parent.glob("*.json"))),
+             require_hit=os.environ.get("NAV_REQUIRE_EXTRACTION_CACHE_HIT") == "1")
+        if os.environ.get("NAV_REQUIRE_EXTRACTION_CACHE_HIT") == "1":
+            raise RuntimeError(f"Warm extraction cache miss for worker {worker_id}: {Path(cache_path).name}")
     worker_started = time.perf_counter()
     connection = sqlite3.connect(f"file:{Path(graph_path).resolve()}?mode=ro", uri=True)
     aggregate = {key: [] for key in EXTENDED_KEYS}
@@ -329,6 +336,16 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog, 
                     digest.update(str(part).encode("utf-8"))
                     digest.update(b"\\0")
             cache_paths[index] = str(Path(extraction_cache) / (digest.hexdigest() + ".json"))
+    if extraction_cache is not None:
+        existing = sorted(Path(extraction_cache).glob("*.json"))
+        _log("EXTRACTION_CACHE_DIAGNOSTICS", cache_dir=str(extraction_cache),
+             available_files=len(existing), expected_files=[Path(p).name for p in cache_paths],
+             found_files=[Path(p).name for p in cache_paths if Path(p).is_file()],
+             sample_available=[p.name for p in existing[:6]])
+        if os.environ.get("NAV_REQUIRE_EXTRACTION_CACHE_HIT") == "1":
+            missing = [Path(p).name for p in cache_paths if not Path(p).is_file()]
+            if missing:
+                raise RuntimeError(f"Warm extraction cache preflight failed: {len(missing)} missing shards; no extraction started")
     started = time.perf_counter()
     completed = {}
     pending = set()

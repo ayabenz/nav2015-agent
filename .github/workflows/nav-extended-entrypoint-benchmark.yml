@@ -121,7 +121,7 @@ jobs:
       - name: Verify exact warm versus cold evidence equivalence
         run: |
           python - <<'PY'
-          import hashlib
+          import hashlib,json
           from pathlib import Path
           warm=Path('reports/datascrip/runtime_validation/extended_entrypoints')
           cold=Path('cold-reference')
@@ -130,41 +130,24 @@ jobs:
               left=(cold/name).read_bytes()
               right=(warm/name).read_bytes()
               if left != right:
-                  import json
                   a,b=json.loads(left),json.loads(right)
-                  def first_difference(x,y,path='
-              print(f'COLD_WARM_EQUIVALENCE_PASSED: {name} sha256={hashlib.sha256(right).hexdigest()}')
-          PY
-      - name: Save verified content-addressed extraction cache
-        if: success()
-        uses: actions/cache/save@v4
-        with:
-          path: .cache/extended-entrypoint-extraction
-          key: extended-extraction-v1-${{ runner.os }}-${{ github.run_id }}
-      - name: Upload isolated benchmark evidence
-        if: always()
-        uses: actions/upload-artifact@v6
-        with:
-          name: extended-entrypoint-isolated-benchmark-${{ github.run_id }}
-          path: reports/datascrip/runtime_validation/extended_entrypoints/
-          retention-days: 14
-):
-                      if type(x)!=type(y): return path,repr(x)[:250],repr(y)[:250]
+                  def diff(x,y,path='root'):
+                      if type(x)!=type(y): return (path,str(type(x)),str(type(y)))
                       if isinstance(x,dict):
                           for key in sorted(set(x)|set(y)):
-                              if key not in x or key not in y: return path+'.'+str(key),str(key in x),str(key in y)
-                              result=first_difference(x[key],y[key],path+'.'+str(key))
-                              if result: return result
+                              if key not in x or key not in y: return (path+'.'+str(key),'missing key','missing key')
+                              found=diff(x[key],y[key],path+'.'+str(key))
+                              if found: return found
                       elif isinstance(x,list):
-                          if len(x)!=len(y): return path+'.length',len(x),len(y)
-                          for i,(p,q) in enumerate(zip(x,y)):
-                              result=first_difference(p,q,path+'['+str(i)+']')
-                              if result: return result
-                      elif x!=y: return path,repr(x)[:250],repr(y)[:250]
+                          if len(x)!=len(y): return (path+'.length',len(x),len(y))
+                          for index,(p,q) in enumerate(zip(x,y)):
+                              found=diff(p,q,path+'['+str(index)+']')
+                              if found: return found
+                      elif x!=y: return (path,str(x)[:200],str(y)[:200])
                       return None
-                  print('FIRST_EVIDENCE_DIFFERENCE',first_difference(a,b))
-                  raise SystemExit(f'COLD_WARM_EQUIVALENCE_FAILED: {name} cold={hashlib.sha256(left).hexdigest()} warm={hashlib.sha256(right).hexdigest()}')
-              print(f'COLD_WARM_EQUIVALENCE_PASSED: {name} sha256={hashlib.sha256(right).hexdigest()}')
+                  print('FIRST_EVIDENCE_DIFFERENCE',diff(a,b))
+                  raise SystemExit('COLD_WARM_EQUIVALENCE_FAILED: '+name)
+              print('COLD_WARM_EQUIVALENCE_PASSED',name,hashlib.sha256(right).hexdigest())
           PY
       - name: Save verified content-addressed extraction cache
         if: success()

@@ -127,10 +127,17 @@ def _snapshot(source: Path, object_cache: Path | None = None, snapshot_cache: Pa
     read_seconds = time.perf_counter() - started
     snapshot_file = None
     if object_cache and snapshot_cache:
-        parser_fingerprint = hashlib.sha256(
-            (REPO_ROOT / "src/nav_ai/analysis/parser.py").read_bytes()
-        ).hexdigest()
-        key = hashlib.sha256((source_digest.hexdigest() + parser_fingerprint).encode("ascii")).hexdigest()
+        # Snapshot semantics depend on this validator and potentially imported
+        # analysis modules, not only parser.py. Invalidate conservatively on
+        # any relevant Python implementation change.
+        implementation_digest = hashlib.sha256()
+        implementation_files = [Path(__file__), *sorted((REPO_ROOT / "src/nav_ai/analysis").rglob("*.py"))]
+        for implementation_file in implementation_files:
+            relative = implementation_file.resolve().relative_to(REPO_ROOT.resolve()).as_posix()
+            implementation_digest.update(relative.encode("utf-8"))
+            implementation_digest.update(b"\\0")
+            implementation_digest.update(hashlib.sha256(implementation_file.read_bytes()).digest())
+        key = hashlib.sha256((source_digest.hexdigest() + implementation_digest.hexdigest()).encode("ascii")).hexdigest()
         snapshot_file = snapshot_cache / ("source-snapshot-" + key + ".json")
         if snapshot_file.is_file():
             try:

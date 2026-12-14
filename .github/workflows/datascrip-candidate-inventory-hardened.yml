@@ -1,6 +1,11 @@
 name: NAV Datascrip Candidate-Level Business Process Inventory - Hardened
 
 on:
+  # Controlled benchmark trigger: only a dedicated request file on datascrip.
+  push:
+    branches: [datascrip]
+    paths:
+      - '.github/hardened-benchmark-request.txt'
   workflow_dispatch:
     inputs:
       expected_commit_sha:
@@ -379,8 +384,8 @@ jobs:
           REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
           SKIP_COMPLETED_CANDIDATE: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard || 25 }}
-          CANDIDATE_MAX_DEPTH: ${{ inputs.max_depth }}
-          CANDIDATE_MAX_NODES: ${{ inputs.max_nodes }}
+          CANDIDATE_MAX_DEPTH: ${{ inputs.max_depth || 5 }}
+          CANDIDATE_MAX_NODES: ${{ inputs.max_nodes || 1000 }}
         run: |
           set -euo pipefail
           python scripts/workflows/plan_candidate_matrix.py

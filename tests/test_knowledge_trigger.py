@@ -26,10 +26,12 @@ def test_legacy_production_dispatch_held_during_migration():
     policy = json.loads((root / 'ci/knowledge-lifecycle-policy.json').read_text())
     assert policy['automatic_production_rebuild'] is False
     workflow = (root / '.github/workflows/python-tests.yml').read_text()
-    guard = "if (!isManual && context.ref === 'refs/heads/datascrip') {"
+    guard = "if (!isManual && context.ref === 'refs/heads/datascrip' && !explicitRequest) {"
     assert guard in workflow
     block = workflow.split(guard, 1)[1].split('}', 1)[0]
     assert 'return;' in block
+    assert "context.payload.head_commit?.message?.startsWith('ci: request full NAV tests and verified downstream analysis pipeline')" in workflow
+    assert "includes('.github/nav-pipeline-request.txt')" in workflow
     assert workflow.index(guard) < workflow.index('github.rest.actions.createWorkflowDispatch')
 
 

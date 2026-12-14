@@ -12,6 +12,8 @@ def seconds(start: str, end: str) -> float:
     a = datetime.fromisoformat(start.replace("Z", "+00:00"))
     b = datetime.fromisoformat(end.replace("Z", "+00:00"))
     delta = (b - a).total_seconds()
+    if a.utcoffset() is None or b.utcoffset() is None:
+        raise ValueError("Job timestamps must contain a timezone")
     if delta < 0:
         raise ValueError("Negative job duration")
     return delta
@@ -31,11 +33,12 @@ def summarize(jobs: list[dict]) -> dict:
         start, end = job.get("started_at"), job.get("completed_at")
         if not start or not end:
             raise ValueError("Completed job lacks timing")
+        duration = seconds(start, end)
         run_starts.append(datetime.fromisoformat(start.replace("Z", "+00:00")))
         run_ends.append(datetime.fromisoformat(end.replace("Z", "+00:00")))
         name = str(job.get("name", ""))
         phase = "workers" if name.startswith("worker(") else name.split(" ")[0].lower()
-        phases.setdefault(phase, []).append(seconds(start, end))
+        phases.setdefault(phase, []).append(duration)
     return {
         "schema_version": 1,
         "scope": "job_wall_time_only_not_end_to_end_or_output_equivalence",

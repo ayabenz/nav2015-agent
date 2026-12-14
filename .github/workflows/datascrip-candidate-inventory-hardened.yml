@@ -1103,6 +1103,31 @@ jobs:
       - name: Reconcile and validate staged knowledge generation
         run: |
           python scripts/workflows/build_knowledge_generation.py --reconcile --store "${{ runner.temp }}/knowledge-generations" --receipt generation-receipt.json
+      - name: Validate immutable staged generation manifest and payload
+        env:
+          STAGED_GENERATION_ROOT: ${{ runner.temp }}/knowledge-generations
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from knowledge_generation import GenerationStore
+          receipt = json.loads(Path('generation-receipt.json').read_text())
+          if receipt.get('status') != 'passed':
+              raise SystemExit('Staged generation receipt not passed')
+          store = GenerationStore(Path(os.environ['STAGED_GENERATION_ROOT']))
+          store.validate(receipt['generation'])
+          if store.state()['active'] is not None:
+              raise SystemExit('Staging unexpectedly changed active generation')
+          print('Immutable generation validated; production active pointer unchanged')
+          PY
+      - name: Upload immutable staged generation
+        uses: actions/upload-artifact@v7
+        with:
+          name: staged-knowledge-generation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/knowledge-generations/datascrip/generations/
+          if-no-files-found: error
+          retention-days: 90
       - uses: actions/upload-artifact@v7
         if: always()
         with:

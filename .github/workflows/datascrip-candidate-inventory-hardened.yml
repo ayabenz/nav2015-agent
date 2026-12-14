@@ -779,6 +779,37 @@ jobs:
           name: candidate-analysis-indexes-${{ github.run_id }}
           path: candidate-analysis-indexes
 
+      - name: Download immutable candidate lifecycle plan for this worker
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-lifecycle-plan-${{ github.run_id }}
+          path: candidate-lifecycle-plan
+
+      - name: Verify shard assignment against scheduled rebuild decisions
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          plan = json.loads(Path('candidate-lifecycle-plan/candidate-lifecycle-plan.json').read_text())
+          manifest = json.loads(Path('global-analysis/manifest.json').read_text())
+          shard = json.loads(os.environ['SHARD_CANDIDATES'])
+          scheduled = {r['candidate_id'] for r in plan['decisions'] if r['action'] == 'rebuild'}
+          ids = [item['candidate_id'] for item in shard]
+          if (plan.get('source_commit_sha') != os.environ['SOURCE_COMMIT_SHA']
+                  or manifest.get('source_commit_sha') != os.environ['SOURCE_COMMIT_SHA']
+                  or plan.get('global_analysis_fingerprint') != os.environ['GLOBAL_FINGERPRINT']
+                  or plan.get('legacy_analysis_fingerprint') != os.environ['ANALYSIS_FINGERPRINT']
+                  or plan.get('run_policy') != {
+                      'requested_max_depth': int(os.environ['CANDIDATE_MAX_DEPTH']),
+                      'max_nodes': int(os.environ['CANDIDATE_MAX_NODES'])}
+                  or len(ids) != int(os.environ['SHARD_CANDIDATE_COUNT'])
+                  or len(ids) != len(set(ids))
+                  or not set(ids) <= scheduled):
+              raise SystemExit('Worker shard differs from immutable lifecycle scheduling receipt')
+          print('Verified scheduled worker shard:', len(ids), 'candidates')
+          PY
+
       - name: Restore verified symbol and dependency indexes for NAV Intel
         run: |
           set -euo pipefail

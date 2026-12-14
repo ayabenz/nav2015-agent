@@ -1,0 +1,21 @@
+name: Stage 15 Docker Fingerprint Equivalence
+on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/workflows/stage15-docker-fingerprint.yml', 'scripts/verify_inventory_fingerprint.py', 'Dockerfile']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare all fingerprint kinds
+        run: |
+          set -euo pipefail
+          for kind in global source analyzer source-object validation search-index depgraph-index discovery; do
+            expected=$(python scripts/verify_inventory_fingerprint.py --kind "$kind")
+            NAV_FINGERPRINT_BUILD_TREE=1 python scripts/verify_inventory_fingerprint.py --kind "$kind" --expected "$expected"
+          done
+      - name: Verify production Docker build
+        run: docker build -t nav-stage15-verified .

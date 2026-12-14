@@ -1,0 +1,114 @@
+name: NAV Hardened Cross-Run Aggregate Replay
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Completed Hardened run with successful workers"
+        required: true
+        type: string
+      source_sha:
+        description: "Exact immutable source commit SHA"
+        required: true
+        type: string
+      expected_pending_count:
+        description: "Worker-authenticated candidate count"
+        required: true
+        type: string
+      expected_candidate_count:
+        description: "Full authoritative candidate catalog count"
+        required: true
+        type: string
+      global_fingerprint:
+        description: "Expected Global Analysis fingerprint (checked against ZIP content)"
+        required: true
+        type: string
+      analysis_fingerprint:
+        description: "Expected analyzer fingerprint (checked against ZIP content)"
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: nav-hardened-cross-run-replay-${{ inputs.source_run_id }}
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Authenticate source and download all candidate ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          CANDIDATE_ARTIFACT_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          EXPECTED_PENDING_COUNT: ${{ inputs.expected_pending_count }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
+        run: python scripts/workflows/download_current_run_candidate_zips.py
+      - name: Download source Global Analysis catalog
+        uses: actions/download-artifact@v8
+        with:
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+          name: candidate-global-analysis-${{ inputs.source_run_id }}
+          path: global-analysis
+      - name: Validate and merge in isolated runner workspace
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
+          EXPECTED_CANDIDATE_COUNT: ${{ inputs.expected_candidate_count }}
+          EXPECTED_PENDING_COUNT: ${{ inputs.expected_pending_count }}
+        run: python scripts/workflows/merge_candidate_results.py
+      - name: Build consolidated inventory summary
+        env:
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: python scripts/workflows/build_candidate_inventory_summary.py
+      - name: Record nonpublishing replay receipt
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          root = Path("reports/datascrip/business_process")
+          manifest = root / "candidate_manifest.json"
+          if not manifest.is_file():
+              raise SystemExit("Aggregate replay did not produce candidate manifest")
+          payload = json.loads(manifest.read_text())
+          if payload.get("remaining_candidate_count") != 0:
+              raise SystemExit("Replay incomplete; refusing success receipt")
+          receipt = {
+              "schema_version": 1,
+              "source_run_id": os.environ["SOURCE_RUN_ID"],
+              "source_sha": os.environ["SOURCE_SHA"],
+              "global_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+              "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
+              "candidate_manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+              "completed_candidate_count": payload["completed_candidate_count"],
+              "aggregate_replay_executed": True,
+              "equivalence_verified": False,
+              "production_promoted": False,
+          }
+          Path("cross-run-replay-receipt.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + chr(10))
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cross-run-replay-receipt-${{ github.run_id }}
+          path: cross-run-replay-receipt.json
+          if-no-files-found: error
+      - name: Explicitly prohibit publication
+        run: echo 'Replay only; no registry push, generation promotion, or deployment.' >> "$GITHUB_STEP_SUMMARY"

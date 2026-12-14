@@ -53,6 +53,35 @@ jobs:
               "promotion": "disabled",
           }, sort_keys=True))
           PY
+      - name: Record immutable recovery preflight receipt
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          EXPECTED_PENDING_COUNT: ${{ inputs.expected_pending_count }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          receipt = {
+              "schema_version": 1,
+              "source_run_id": os.environ["SOURCE_RUN_ID"],
+              "source_sha": os.environ["SOURCE_SHA"],
+              "expected_pending_count": int(os.environ["EXPECTED_PENDING_COUNT"]),
+              "verification": "authenticated_run_worker_and_artifact_metadata",
+              "aggregate_executed": False,
+              "production_promoted": False,
+          }
+          Path("recovery-preflight-receipt.json").write_text(
+              json.dumps(receipt, indent=2, sort_keys=True) + "\\n"
+          )
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: recovery-preflight-receipt-${{ github.run_id }}
+          path: recovery-preflight-receipt.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Explicit non-promotion result
         run: |
           echo '## Cross-run recovery metadata preflight' >> "$GITHUB_STEP_SUMMARY"

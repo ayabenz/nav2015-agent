@@ -3,35 +3,35 @@
 Status: PARTIAL SOURCE-LEVEL RECONSTRUCTION; full control-flow coverage and runtime verification pending.
 
 ## Provenance
-Source commit: 600cee91b66b46d4cc44b71ee15e1d37c7d4a945
+Source commit: 5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d
 Source ZIP SHA256: d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86
-Global fingerprint: 2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6
-Candidate fingerprint: f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06
+Global fingerprint: 9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607
+Candidate fingerprint: dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f
 
 ## Candidate evidence
 
 ### Codeunit 80
 Candidate: candidates/Codeunit_80.md
 Source object: codeunit/Codeunit80.txt
-Candidate SHA256: 1315d3d23c37c337b40ed2a3e6a081127740f77f021f7d836eb848911ec30166
+Candidate SHA256: 11d4b2428b5e4c30133be703dd0b069a259d79fb6dd6ad019ed6dfa83cb80ce5
 Trace excerpts (not yet source-line verified):
 - > transaction commit, or actual business outcome.
-- - Maximum call depth: `5`
-- - CALL edges: `1628`
-- - Procedures with condition analysis: `998`
-- | Call edges | 1628 |
+- - Maximum call depth: `6`
+- - CALL edges: `2207`
+- - Procedures with condition analysis: `1327`
+- | Call edges | 2207 |
 - | Unresolved call targets | 0 |
-- | Table usage DELETE | 115 |
-- | Table usage INSERT | 415 |
-- | Table usage MODIFY | 417 |
 - | Source effect commit | 16 |
-- | Source effect error | 177 |
+- | Source effect error | 202 |
 - ## 3. Procedure call paths
+- - Call path: Codeunit 80.AdjustFinalInvWith100PctPrepmt
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
 
 ### Codeunit 5760
 Candidate: candidates/Codeunit_5760.md
 Source object: codeunit/Codeunit5760.txt
-Candidate SHA256: 165191066a49fd6feaa7c14fe9356b5c38bde36af41672d185e747e2411a927f
+Candidate SHA256: d23ee76939d8986dbb6cd01a9108b1faf4123078adfd8407a17481c65f277352
 Trace excerpts (not yet source-line verified):
 - > transaction commit, or actual business outcome.
 - - Maximum call depth: `5`
@@ -39,12 +39,12 @@ Trace excerpts (not yet source-line verified):
 - - Procedures with condition analysis: `103`
 - | Call edges | 123 |
 - | Unresolved call targets | 0 |
-- | Table usage DELETE | 18 |
-- | Table usage INSERT | 130 |
-- | Table usage MODIFY | 158 |
 - | Source effect commit | 2 |
 - | Source effect error | 17 |
 - ## 3. Procedure call paths
+- - Call path: Codeunit 5760.Code
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
 
 ## Gaps
 Missing candidates: none

@@ -44,7 +44,7 @@ jobs:
       - name: Validate integrated native Hardened candidate scheduling code
         run: |
           python -m py_compile scripts/workflows/plan_candidate_matrix.py scripts/workflows/knowledge_lifecycle.py
-          python -m pytest -q tests/test_plan_candidate_matrix.py
+          PYTHONPATH=scripts/workflows python -m pytest -q tests/test_plan_candidate_matrix.py
       - name: Verify persisted lifecycle plan against current inputs and artifact bytes
         run: python -m pytest -q tests/test_knowledge_lifecycle.py -k persisted_lifecycle_plan
       - name: Verify exact input-bound lifecycle planning and invalid-input fallback

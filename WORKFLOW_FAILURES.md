@@ -150,3 +150,11 @@ A historical failure remains recorded. It is considered superseded only when a l
 30 tests passed, but health probe hit HTTP502 during Railway replacement (17:56:14Z; deployment SUCCESS17:56:16Z). Added bounded retry only for502/503/504 during identity polling;401 is never retried. Explicit expected deployed SHA separates unchanged app revision from probe-only Git commits. Subsequent verification pending.
 
 Stage14 deployment transition superseded:49006924522 SUCCESS,32 focused tests, exact deployed identity matched, two evidence-consuming HTTP200 calls.49006701913 was auto-cancelled by the corrected sparse-checkout regression run49006795028; it was not an independent unexplained code failure.
+
+## 2026-12-14 — Stage 15 Hardened recovery and historical lineage mismatch
+
+- Hardened #49208284985 failed: Incremental Analysis index cache missing; fail-closed bootstrap.
+- Hardened #49208848662 failed: immutable index artifact downloaded but extracted at `data/`-relative root; bootstrap could not find manifest.
+- Hardened #49209121907 **SUCCESS**: artifact layout normalized, bootstrap, 31 worker shards, aggregation and finalization succeeded. No production promotion.
+- Knowledge Lifecycle #49211820815 **FAILED**: 2 focused tests failed (235 passed). Historical `reconstruction_state.json` and `canonical_evidence_manifest.json` have analysis fingerprint `dac7f527...` and source SHA `5845d289...`; committed `candidate_manifest.json` has analysis fingerprint `f7699042...` and source SHA `600cee91...`. This is a mixed-lineage artifact state; do not rewrite historic evidence, bypass assertions, or claim reuse equivalence. Diagnose provenance and preserve both generations in immutable storage before repairing the baseline checkout/acceptance fixture.
+- Next action: compare historical candidate reports and manifest against pinned historical baseline, isolate current-generation outputs, restore an internally consistent historical snapshot only with exact digest evidence, rerun Knowledge Lifecycle and full Stage 15 acceptance. Automatic production promotion remains disabled.

@@ -486,3 +486,10 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Knowledge Lifecycle Validation #49236130329 SUCCESS for prior recovery-count batch. No NAV full-suite dispatch for this batch.
 - Commits a6e3715/e38341a: recovery metadata verifier requests GitHub jobs with filter=latest, requires uniquely successful prepare/bootstrap and rejects duplicate jobs across attempts. Added focused regression tests; not yet independently executed. No NAV full suite requested.
 - Next acceptance work: cross-run aggregate-only rebuild on new code using source-run artifacts with authenticated fingerprints, immutable staging and digest equivalence; retain production rebuild disabled until Stage 15 accepted.
+
+
+### 2026-12-14 — GitHub dispatch-input omission recovery fix (batched)
+- GitHub run #49222851037 REST metadata exposed immutable head_sha but did not expose inputs. Previous pinned-input-only recovery guards could reject every such run. Python recovery verifier now permits exact GitHub-authenticated run.head_sha == expected SOURCE_SHA only when dispatch pinned input is absent (bf32955); mismatching explicit pinned input always rejects. Same-run retry workflow uses authenticated head_sha as missing-input fallback (057798b). Regression tests 4d25d3c added.
+- Recovery verifier previously strengthened to request filter=latest jobs and reject duplicate prepare/bootstrap; aggregate retry rejects malformed worker names and duplicate job identities.
+- No NAV Agent Tests full suite dispatched. Focused Knowledge Lifecycle Validation #49237094353 in progress, #49237240069 pending at checkpoint; do not claim these passed. Production rebuild remains disabled.
+- Remaining critical Stage 15 work: authenticated cross-run aggregate reconstruction using current code, complete candidate/global/reuse artifacts, immutable staging and rollback, selective/full equivalence, remote deployment evidence. Stage 15 OPEN.

@@ -22,6 +22,9 @@ SAFE_FILES = frozenset({
     "tests/test_download_current_run_candidate_zips.py",
     "scripts/workflows/compare_hardened_discovery.py",
     "tests/test_compare_hardened_discovery.py",
+    # Observability-only job timing report does not alter Hardened outputs.
+    "scripts/workflows/summarize_hardened_timings.py",
+    "tests/test_summarize_hardened_timings.py",
 })
 SAFE_TEST_PREFIXES = (
     "tests/test_knowledge_",

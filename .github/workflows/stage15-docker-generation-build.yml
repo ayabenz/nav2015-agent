@@ -20,6 +20,16 @@ jobs:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           docker build --build-arg RAILWAY_GIT_COMMIT_SHA="$SOURCE_SHA" -t nav2015-stage15-provenance:${{ github.run_id }} .
+      - name: Reject missing or malformed source identity before generation
+        run: |
+          if docker build --build-arg RAILWAY_GIT_COMMIT_SHA=invalid -t nav2015-stage15-invalid:${{ github.run_id }} .; then
+            echo "ERROR: Docker accepted malformed source SHA" >&2
+            exit 1
+          fi
+          if docker build --build-arg RAILWAY_GIT_COMMIT_SHA= -t nav2015-stage15-empty:${{ github.run_id }} .; then
+            echo "ERROR: Docker accepted missing source SHA" >&2
+            exit 1
+          fi
       - name: Compare exact source and analyzer fingerprints with checked-out commit
         run: |
           python scripts/verify_inventory_fingerprint.py --kind source > host-source-fingerprint.txt

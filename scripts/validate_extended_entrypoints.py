@@ -92,11 +92,12 @@ def _norm_node(value: str) -> str:
     return " ".join(value.split()).casefold()
 
 
-def _snapshot(source: Path, object_cache: Path | None = None) -> tuple[list[tuple[str, str, str]], list[dict[str, Any]], dict[str, set[str]], dict[str, int], dict[str, Any]]:
+def _snapshot(source: Path, object_cache: Path | None = None, snapshot_cache: Path | None = None) -> tuple[list[tuple[str, str, str]], list[dict[str, Any]], dict[str, set[str]], dict[str, int], dict[str, Any]]:
     started = time.perf_counter()
     items = []
     source_bytes = 0
     cache_metadata: dict[str, Any] = {}
+    source_digest = hashlib.sha256()
     if object_cache:
         manifest = json.loads((object_cache / "manifest.json").read_text(encoding="utf-8"))
         cache_metadata = manifest
@@ -109,6 +110,8 @@ def _snapshot(source: Path, object_cache: Path | None = None) -> tuple[list[tupl
                 node = _norm_node(f"{record['type']} {int(record['id'])}")
                 _CACHE_OBJECT_LINE_OFFSETS[node] = max(0, int(record.get("source_line", 1)) - 1)
                 items.append((display, label, text))
+                source_digest.update(display.encode("utf-8"))
+                source_digest.update(text.encode("utf-8"))
                 source_bytes += len(text.encode("utf-8"))
                 if index == 1 or index % 500 == 0 or index == len(manifest["objects"]):
                     _log("SOURCE_OBJECT_CACHE_PROGRESS", objects_read=index, total_objects=len(manifest["objects"]), decoded_source_mb=round(source_bytes / 1048576, 2), latest_object=node)
@@ -122,6 +125,24 @@ def _snapshot(source: Path, object_cache: Path | None = None) -> tuple[list[tupl
                 if len(items) == 1 or len(items) % 25 == 0:
                     _log("SOURCE_MEMBER_PROGRESS", members_read=len(items), decoded_source_mb=round(source_bytes / 1048576, 2), latest_member=display)
     read_seconds = time.perf_counter() - started
+    snapshot_file = None
+    if object_cache and snapshot_cache:
+        parser_fingerprint = hashlib.sha256(
+            (REPO_ROOT / "src/nav_ai/analysis/parser.py").read_bytes()
+        ).hexdigest()
+        key = hashlib.sha256((source_digest.hexdigest() + parser_fingerprint).encode("ascii")).hexdigest()
+        snapshot_file = snapshot_cache / ("source-snapshot-" + key + ".json")
+        if snapshot_file.is_file():
+            try:
+                cached = json.loads(snapshot_file.read_text(encoding="utf-8"))
+                data = cached["data"]
+                actual = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+                if cached.get("schema") == 1 and cached.get("sha256") == actual and len(data["objects"]) == len(items):
+                    _log("SOURCE_SNAPSHOT_CACHE_HIT", objects=len(items))
+                    return items, data["objects"], {k: set(v) for k,v in data["procedures"].items()}, data["markers"], data["metadata"]
+            except (OSError, ValueError, KeyError, TypeError):
+                _log("SOURCE_SNAPSHOT_CACHE_INVALID")
+        _log("SOURCE_SNAPSHOT_CACHE_MISS", objects=len(items))
     objects: list[dict[str, Any]] = []
     procedures: dict[str, set[str]] = {}
     markers = {"event_subscriber_attributes": 0, "event_publisher_attributes": 0}
@@ -161,7 +182,16 @@ def _snapshot(source: Path, object_cache: Path | None = None) -> tuple[list[tupl
         procedure_object_count=len(procedures),
         source_read_seconds=round(read_seconds, 3), source_archive_reads=0 if object_cache else 1,
         source_cache_used=bool(object_cache))
-    return items, objects, procedures, markers, {"txt_member_count": txt_member_count, "source_cache_used": bool(object_cache), "source_sha256": cache_metadata.get("source_sha256") if object_cache else hashlib.sha256(source.read_bytes()).hexdigest()}
+    metadata = {"txt_member_count": txt_member_count, "source_cache_used": bool(object_cache), "source_sha256": cache_metadata.get("source_sha256") if object_cache else hashlib.sha256(source.read_bytes()).hexdigest()}
+    if snapshot_file is not None:
+        data = {"objects": objects, "procedures": {k: sorted(v) for k,v in procedures.items()}, "markers": markers, "metadata": metadata}
+        digest = hashlib.sha256(json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+        snapshot_file.parent.mkdir(parents=True, exist_ok=True)
+        temp = snapshot_file.with_suffix(".tmp")
+        temp.write_text(json.dumps({"schema": 1, "sha256": digest, "data": data}, ensure_ascii=False), encoding="utf-8")
+        os.replace(temp, snapshot_file)
+        _log("SOURCE_SNAPSHOT_CACHE_SAVED", objects=len(objects))
+    return items, objects, procedures, markers, metadata
 
 
 
@@ -519,7 +549,7 @@ def main() -> int:
     _log("RUN_START", source=str(args.source), graph_db=str(args.graph_db),
          output_dir=str(args.output_dir), worker_count=WORKER_COUNT,
          heartbeat_seconds=HEARTBEAT_SECONDS, worker_chunk_size=WORKER_CHUNK_SIZE)
-    items, source_objects, source_procedures, source_markers, snapshot_metadata = _snapshot(args.source, args.source_object_cache)
+    items, source_objects, source_procedures, source_markers, snapshot_metadata = _snapshot(args.source, args.source_object_cache, args.extraction_cache)
     with _Heartbeat("dependency_graph_read_and_procedure_index"):
         connection = sqlite3.connect(f"file:{args.graph_db.resolve()}?mode=ro", uri=True)
         connection.row_factory = sqlite3.Row

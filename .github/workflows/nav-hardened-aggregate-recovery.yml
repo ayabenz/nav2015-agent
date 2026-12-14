@@ -54,7 +54,7 @@ jobs:
           summary=json.loads(next(root.rglob('candidate_inventory_summary.json')).read_text())
           if not isinstance(manifest,dict) or not isinstance(summary,dict):
               raise SystemExit('Invalid aggregate JSON')
-          candidate_files=list(root.rglob('candidates/*.json'))
+          candidate_files=[p for p in (root/'candidates').rglob('*') if p.is_file() and p.stat().st_size>0]
           if not candidate_files:
               raise SystemExit('No candidate evidence files in aggregate')
           print('Verified archive and input allowlist; candidate evidence files:',len(candidate_files))

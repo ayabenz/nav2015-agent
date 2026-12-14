@@ -278,3 +278,10 @@ def test_aggregate_retry_requires_unexpired_complete_artifact_pairs():
     assert "resultIds.some(id => !manifestIds.includes(id))" in workflow
     assert "candidate-global-analysis-" in workflow
     assert "reRunWorkflowFailedJobs" in workflow
+
+def test_aggregate_retry_binds_artifact_count_to_worker_matrix():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-aggregate-only-retry.yml").read_text()
+    assert "const expectedCandidateCount = workerJobs.reduce(" in workflow
+    assert "results.length !== expectedCandidateCount" in workflow
+    assert "manifests.length !== results.length" in workflow

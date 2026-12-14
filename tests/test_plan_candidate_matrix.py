@@ -135,6 +135,14 @@ def test_plan_candidate_matrix_accepts_zero_pending_candidates(tmp_path: Path):
     assert receipt["catalog_sha256"] == file_hashes["candidate_catalog.json"]
     assert receipt["decisions"][0]["candidate_id"] == "Page 1"
     assert receipt["payload_verification"] == "required_before_aggregation"
+    snapshot = receipt["input_snapshot"]
+    assert snapshot["source_commit_sha"] == source_sha
+    assert snapshot["catalog_sha256"] == file_hashes["candidate_catalog.json"]
+    assert snapshot["selected_candidate_ids"] == ["Page 1"]
+    assert snapshot["skip_completed"] is True
+    assert receipt["input_snapshot_sha256"] == hashlib.sha256(
+        json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
 
 
 def test_plan_candidate_matrix_rebuilds_when_reuse_index_is_empty(tmp_path: Path):

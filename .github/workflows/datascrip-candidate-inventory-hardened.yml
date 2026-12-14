@@ -731,6 +731,7 @@ jobs:
             scripts/run_candidate_inventory_shard.py
             scripts/nav_source_object_cache.py
             scripts/workflows/inventory_utils.py
+            scripts/workflows/plan_candidate_matrix.py
             scripts/workflows/download_reusable_zips.py
             scripts/apply_trace_instrumentation.py
             pyproject.toml
@@ -785,19 +786,22 @@ jobs:
           name: candidate-lifecycle-plan-${{ github.run_id }}
           path: candidate-lifecycle-plan
 
-      - name: Verify shard assignment against scheduled rebuild decisions
+      - name: Verify shard assignment against exact lifecycle input snapshot
+        env:
+          PYTHONPATH: scripts/workflows
         run: |
           set -euo pipefail
           python - <<'PY'
           import json, os
           from pathlib import Path
-          plan = json.loads(Path('candidate-lifecycle-plan/candidate-lifecycle-plan.json').read_text())
-          manifest = json.loads(Path('global-analysis/manifest.json').read_text())
+          from plan_candidate_matrix import verify_archived_lifecycle_plan
+          plan = verify_archived_lifecycle_plan(
+              plan_path=Path('candidate-lifecycle-plan/candidate-lifecycle-plan.json'),
+              reuse_path=Path('candidate-reuse-index/validated_candidate_artifacts.json'))
           shard = json.loads(os.environ['SHARD_CANDIDATES'])
           scheduled = {r['candidate_id'] for r in plan['decisions'] if r['action'] == 'rebuild'}
           ids = [item['candidate_id'] for item in shard]
           if (plan.get('source_commit_sha') != os.environ['SOURCE_COMMIT_SHA']
-                  or manifest.get('source_commit_sha') != os.environ['SOURCE_COMMIT_SHA']
                   or plan.get('global_analysis_fingerprint') != os.environ['GLOBAL_FINGERPRINT']
                   or plan.get('legacy_analysis_fingerprint') != os.environ['ANALYSIS_FINGERPRINT']
                   or plan.get('run_policy') != {
@@ -806,8 +810,8 @@ jobs:
                   or len(ids) != int(os.environ['SHARD_CANDIDATE_COUNT'])
                   or len(ids) != len(set(ids))
                   or not set(ids) <= scheduled):
-              raise SystemExit('Worker shard differs from immutable lifecycle scheduling receipt')
-          print('Verified scheduled worker shard:', len(ids), 'candidates')
+              raise SystemExit('Worker shard differs from verified lifecycle scheduling receipt')
+          print('Verified exact lifecycle snapshot and worker shard:', len(ids), 'candidates')
           PY
 
       - name: Restore verified symbol and dependency indexes for NAV Intel

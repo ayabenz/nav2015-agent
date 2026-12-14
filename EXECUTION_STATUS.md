@@ -1,3 +1,9 @@
+### Stage 15.5 focused batch — 2026-12-14
+- Reviewed `datascrip-candidate-inventory-hardened.yml`, `plan_candidate_matrix.py`, `download_reusable_zips.py`, and existing `tests/test_plan_candidate_matrix.py` (18 tests, including mixed reuse/rebuild, zero work, malformed checkpoints, depth extension/resume, source compatibility, and sharding).
+- Existing Hardened prepare step calls planner and archives `candidate-lifecycle-plan.json`; workers and aggregator already consume validated artifact indexes. Avoided new orchestration/test framework.
+- Code commits `1050174a7fff69d1296c61669502a24e70fd2a99`, `de0c5f054a29b4c7334cde34035b3614e82b9928`: additive auditable immutable planner input snapshot. Focused existing-test assertion commit `f5bb20735b8cb8757e4c567adb292410e7e939ae` checks digest, source, catalog and selected IDs.
+- No full Hardened rebuild, Docker or Railway run. Commit-specific GitHub Actions runs not visible through the connector at inspection; tests are NOT claimed passed. 15.5 OPEN pending focused CI and verification of actual resume/fallback behavior. No automatic production rebuild.
+
 ## Stage 15.5 — Hardened planning input receipt (2026-12-14)
 - Scope restricted to Stage 15.5 per execution plan. Existing `plan_candidate_matrix.py` already selects verified reusable artifacts, rebuilds unproved candidates, schedules trace-budget extensions and writes a candidate lifecycle receipt; existing Hardened workflow archives that receipt and preserves immutable artifact identities.
 - Commits `1050174a7fff69d1296c61669502a24e70fd2a99` and `de0c5f054a29b4c7334cde34035b3614e82b9928` add `input_snapshot_sha256` and auditable `input_snapshot` to that existing receipt (Global Analysis manifest and catalog hashes, source SHA, selected IDs, policy, skip flag, validated reuse-index digest). This is an additive planning receipt; **it does not by itself enforce checkpoint resume compatibility**.

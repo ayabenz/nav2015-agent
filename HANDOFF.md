@@ -599,3 +599,10 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Run #49244246587 SUCCESS, job #151498053316. 785/785 candidate ZIPs merged, inventory summary completed (87 heuristic clusters; largest 127). Receipt artifact #16731546848 SHA-256 5d79f68cfff47dbe636abcfa76bbac4af749f949850fd26a9e54de2c82a12fa2. See EXECUTION_STATUS.md.
 - Replay is isolated, NONPUBLISHING. It does not prove selective/full equivalence or immutable staging/rollback, and provides no authenticated remote deployment evidence. Keep automatic production rebuild disabled.
 - NEXT: verify receipt contents and compare against accepted aggregate snapshot where fingerprint/provenance compatible; exercise selective/full equivalence and rollback acceptance. No need to rerun 785 workers for the now-verified aggregate recovery.
+
+
+### 2026-12-14 — CI regression recovered; temporary replay push trigger retired
+- Knowledge Lifecycle Validation run #49247862404 COMPLETED SUCCESS, job #151510229146, focused tests **267 passed, 1 deselected** in 14.77s; fixes three obsolete literal workflow input assertions (c7c7310). Prior failed runs #49245905244 and #49246090170 root-caused and recorded in WORKFLOW_FAILURES.md.
+- Cross-run replay #49245937234 SUCCESS; 785 candidate Markdown report hashes identical to reference #49226170845. Authenticated source commit diff f565289...3ca2ade shows exactly four orchestration/metadata files; no source NAV/parser/analyzer changes in this bounded comparison.
+- After actual recovery evidence and CI validation, commit 780e0b24c3266297958876c34d639b3c620843ec **removed temporary push trigger and hardcoded replay inputs**, restored workflow_dispatch-only nonpublishing replay. Prevents future accidental replay of expiring artifacts. Full evidence artifact retention 30 days remains.
+- Stage 15 acceptance remains OPEN: representative selective/full source/analyzer-change equivalence, immutable generation staging, rollback, authenticated remote deployment and final automatic trigger acceptance not demonstrated. Keep automatic production rebuild disabled.

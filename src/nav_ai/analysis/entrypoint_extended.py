@@ -450,15 +450,16 @@ def discover_extended_entrypoints(
                             "resolution_evidence": evidence, "unresolved_reason": reason,
                             "source": display, "runtime_executed": False,
                         })
+                    typed_call_matches = defaultdict(list)
+                    for call in re.finditer(
+                        r"\b([A-Za-z_][\w]*)\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)",
+                        clean, re.I,
+                    ):
+                        typed_call_matches[call.group(1).casefold()].append(call)
                     for receiver, var in scope_vars.items():
                         if var["type"] not in {"Codeunit", "Page", "Report", "XMLport", "Query"}:
                             continue
-                        for call in re.finditer(
-                            r"\b([A-Za-z_][\w]*)\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)",
-                            clean, re.I,
-                        ):
-                            if call.group(1).casefold() != receiver.casefold():
-                                continue
+                        for call in typed_call_matches.get(receiver.casefold(), ()):
                             target = f"{var['type']} {var['object_id']}"
                             method = call.group(2)
                             target_node = None

@@ -531,3 +531,10 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - GitHub authenticated artifacts API fully paginated source Hardened run #49222851037: 1610 artifacts, 785 candidate-result, 785 candidate-manifest, exactly matching suffix sets, 1 candidate-global-analysis artifact, zero missing/expired/empty/missing-digest artifacts. Source run GitHub head_sha daab33fe6be2a81feab1e390c9039b71bed5d6b2. This verifies outer metadata only, not ZIP content or fingerprint equivalence.
 - Knowledge Lifecycle Validation #49239012883 SUCCESS. Commit 4e6f892 adds an immutable JSON preflight receipt upload with explicit aggregate_executed=false and production_promoted=false. Commit a867537 adds static test.
 - Preflight workflow has not been dispatched; no current-code aggregate recovery performed. Next: execute preflight with source run 49222851037, source SHA daab33fe6be2a81feab1e390c9039b71bed5d6b2, expected pending count 785; then implement current-code isolated aggregate replay with authenticated fingerprint source, equivalence and rollback. Production rebuild disabled.
+
+
+### 2026-12-14 — Preflight attestation scope corrected
+- Focused Knowledge Lifecycle Validation #49239352966 SUCCESS.
+- Read-only preflight receipt previously described metadata as verified but did not explicitly distinguish unverified fingerprint and ZIP content. Commit f844c4f adds fingerprints_verified=false and zip_content_verified=false, and names placeholder fingerprint values as unattested; commit 540340a adds contract test.
+- Cross-run source #49222851037 complete artifact metadata inventory (785 result + 785 manifests) verified through authenticated paginated API. This does NOT prove content/fingerprint equivalence or production acceptance.
+- Still blocked on actual isolated aggregate recovery replay, fingerprint anchoring, rollback, and E2E acceptance. Workflow dispatch action is not available through current GitHub connector; preflight not launched. Automatic production rebuild disabled.

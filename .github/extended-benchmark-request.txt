@@ -1,1 +1,1 @@
-Verify canonical semantic JSON equivalence for all three cold/warm reports; preserve raw-byte parity telemetry and strict 6/6 cache hits.
+Benchmark all-hit warm fast path without process pool; require 6/6 verified cache hits and canonical equivalence to cold run 49202019650.

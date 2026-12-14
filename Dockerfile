@@ -14,6 +14,13 @@ COPY scripts/ ./scripts/
 COPY .github/workflows/ ./.github/workflows/
 ARG RAILWAY_GIT_COMMIT_SHA
 ENV NAV_SOURCE_COMMIT_SHA=${RAILWAY_GIT_COMMIT_SHA}
+# The fingerprint implementation requires git blob objects; construct an ephemeral
+# tree from the exact bytes copied into this image (not a source-commit claim).
+RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/* \
+    && git init -q && git config user.name "Stage15 Docker Snapshot" \
+    && git config user.email "stage15-snapshot@localhost" \
+    && git add -f pyproject.toml src data reports scripts .github/workflows \
+    && git commit -qm "Docker image input snapshot"
 RUN python scripts/workflows/build_knowledge_generation.py --reconcile --store /app/knowledge --receipt /app/generation-receipt.json
 ENV NAV_KB_GENERATION_RECEIPT=/app/generation-receipt.json
 CMD ["sh", "-c", "exec uvicorn nav_ai.mcp_http:create_http_app --factory --host 0.0.0.0 --port ${PORT:-8000}"]

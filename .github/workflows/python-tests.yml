@@ -1,6 +1,6 @@
 name: NAV Agent Tests
-# Full NAV regression runs weekly or by explicit manual dispatch.
-# Pull requests use focused tests; explicit request-file pushes run full tests and advance analysis.
+# Focused NAV validation gates explicit pipeline requests and pull requests.
+# Full regression has its own scheduled/manual workflow; optional manual full_suite is retained for compatibility.
 
 on:
   push:
@@ -21,8 +21,6 @@ on:
         description: Comma-separated test scopes (empty uses latest batch)
         type: string
         default: ''
-  schedule:
-    - cron: '0 2 * * 0'
   pull_request:
     branches: [datascrip]
     paths:

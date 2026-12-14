@@ -12,6 +12,7 @@ RUN python -c "import hashlib,json,pathlib; g=pathlib.Path('data/depgraph/datasc
 # Bake a verified generation into the image. Failure keeps the prior deployment live.
 COPY scripts/ ./scripts/
 COPY .github/workflows/ ./.github/workflows/
+COPY .github/actions/ ./.github/actions/
 ARG RAILWAY_GIT_COMMIT_SHA
 ENV NAV_SOURCE_COMMIT_SHA=${RAILWAY_GIT_COMMIT_SHA}
 # The fingerprint implementation requires git blob objects; construct an ephemeral
@@ -19,7 +20,7 @@ ENV NAV_SOURCE_COMMIT_SHA=${RAILWAY_GIT_COMMIT_SHA}
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/* \
     && git init -q && git config user.name "Stage15 Docker Snapshot" \
     && git config user.email "stage15-snapshot@localhost" \
-    && git add -f pyproject.toml src data reports scripts .github/workflows \
+    && git add -f pyproject.toml src data reports scripts .github/workflows .github/actions \
     && git commit -qm "Docker image input snapshot"
 RUN python scripts/workflows/build_knowledge_generation.py --reconcile --store /app/knowledge --receipt /app/generation-receipt.json
 ENV NAV_KB_GENERATION_RECEIPT=/app/generation-receipt.json

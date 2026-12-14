@@ -1,1 +1,1 @@
-Refresh exact Extended Validation provenance after Stage15 orchestration changes; focused NAV only; reuse compatible artifacts; continue Hardened downstream.
+Retry focused chain after staging contract regression fix 28a640c8; no production rebuild.

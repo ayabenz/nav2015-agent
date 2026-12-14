@@ -512,3 +512,9 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Knowledge Lifecycle Validation #49237626216 FAILED (2 stale mock artifact fixtures); corrected fixture batch #49237657420 SUCCESS at commit 8034c5b. This is verified focused validation, not full Stage 15 acceptance.
 - Commit cee7743 requires valid sha256:64hex digest metadata on every recovered candidate result, candidate manifest, and Global Analysis artifact. Commit 182a0fc updates test fixtures and adds digest-contract assertion. New focused validation #49238150554 in progress and #49238165623 pending at checkpoint.
 - Remaining P0: dedicated new-code cross-run aggregate execution, source Global Analysis contents/fingerprint proof, generation staging, equivalence and rollback E2E. Automatic production rebuild stays disabled. NAV full suite not triggered.
+
+
+### 2026-12-14 — Digest fixture CI failure diagnosed
+- Focused CI #49238150554 and #49238165623 FAILED: four tests in test_download_current_run_candidate_zips.py because mock candidate-manifest and Global Analysis artifacts omitted digest metadata. Root cause confirmed in job #151478330685 logs; implementation gate correctly rejected missing digests.
+- Commit d23190c adds sha256 digest to all fixture artifact types. Focused CI #49238608669 queued at checkpoint; no acceptance claim pending result. NAV full suite not dispatched.
+- P0 remains actual cross-run aggregation with current code and verified source artifacts. No automatic production rebuild.

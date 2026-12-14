@@ -359,3 +359,11 @@ Do not mark the project complete until all source-only acceptance criteria, full
 - Existing incomplete-coverage, parser/schema mismatch and source-member addition/deletion fail-closed rules are unchanged. No wider selective reuse enabled; no full 785-candidate rerun. Remote CI pending.
 
 Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap prose and linked Warehouse custom validation to accepted evidence. Updated manifest and regression: 78 source/reader tests passed. Final incremental suite: 58 passed.
+
+## Extended entrypoint cache verification — 2026-12-14
+
+- Immutable cold reference: GitHub Actions #49202019650, 193.941 s, 4,696 source objects, procedure parity passed.
+- Strict warm-cache acceptance: #49203623089, 30.431 s, all 6/6 shard cache hits, zero source archive reads, procedure parity passed (4,696/4,696; no missing/extra procedures).
+- All three cold/warm reports passed canonical JSON SHA-256 equivalence: extended_entrypoints.json 0b95fbc8a604e412ee3e7a054c3d8f4827d5101c49fdcae27d89d17cd7865a14; runtime_validation_summary.json 30802b991f8993330a463656058277527d9f1367c87e597d8d074845c24d56e3; procedure_index_validation.json 8a88ad3f9d06979512d838bbb4e7b774713c721d2f751ebfbef668983007878a.
+- Extended entrypoints JSON raw bytes differ despite identical canonical content; other two reports are byte-identical. Warm/cold speedup ~6.37x, NOT 10x. Warm-cache reuse only, not cold-path speedup or full Hardened end-to-end equivalence.
+- Next: profile cold extraction and move to per-object incremental cache with exact fingerprints; verify selective/full equivalence and artifact provenance; integrate into Hardened only after full integration/regression and end-to-end acceptance. Stage 15 remains OPEN. Automatic production rebuild stays disabled.

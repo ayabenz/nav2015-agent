@@ -20,6 +20,14 @@ jobs:
           SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           docker build --build-arg RAILWAY_GIT_COMMIT_SHA="$SOURCE_SHA" -t nav2015-stage15-provenance:${{ github.run_id }} .
+      - name: Compare exact source and analyzer fingerprints with checked-out commit
+        run: |
+          python scripts/verify_inventory_fingerprint.py --kind source > host-source-fingerprint.txt
+          python scripts/verify_inventory_fingerprint.py --kind analyzer > host-analyzer-fingerprint.txt
+          docker run --rm --entrypoint python nav2015-stage15-provenance:${{ github.run_id }} scripts/verify_inventory_fingerprint.py --kind source > image-source-fingerprint.txt
+          docker run --rm --entrypoint python nav2015-stage15-provenance:${{ github.run_id }} scripts/verify_inventory_fingerprint.py --kind analyzer > image-analyzer-fingerprint.txt
+          diff -u host-source-fingerprint.txt image-source-fingerprint.txt
+          diff -u host-analyzer-fingerprint.txt image-analyzer-fingerprint.txt
       - name: Verify generation receipt and runtime identity inside image
         run: |
           docker run --rm --entrypoint python nav2015-stage15-provenance:${{ github.run_id }} -c "import json,os,pathlib; r=json.loads(pathlib.Path('/app/generation-receipt.json').read_text()); assert r['generation']; assert os.environ['NAV_SOURCE_COMMIT_SHA']; print('staged generation',r['generation'])"

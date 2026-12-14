@@ -16,7 +16,8 @@ GROUPS = {
                  "test_cal_lexer.py", "test_entrypoint_call_mapping.py", "test_source_discovery.py"],
     "selector": ["test_nav_test_batch_selector.py"],
     "stage15": ["test_plan_candidate_matrix.py", "test_knowledge_lifecycle.py",
-                "test_knowledge_generation.py", "test_verify_remote_generation.py"],
+                "test_knowledge_generation.py", "test_verify_remote_generation.py",
+                "test_knowledge_trigger.py"],
 }
 
 

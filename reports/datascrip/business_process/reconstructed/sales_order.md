@@ -3,17 +3,17 @@
 Status: PARTIAL SOURCE-LEVEL RECONSTRUCTION; full control-flow coverage and runtime verification pending.
 
 ## Provenance
-Source commit: 600cee91b66b46d4cc44b71ee15e1d37c7d4a945
+Source commit: 5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d
 Source ZIP SHA256: d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86
-Global fingerprint: 2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6
-Candidate fingerprint: f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06
+Global fingerprint: 9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607
+Candidate fingerprint: dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f
 
 ## Candidate evidence
 
 ### Page 42
 Candidate: candidates/Page_42.md
 Source object: page/Page42.txt
-Candidate SHA256: b43fb3ef7362e71361364502615c46a5380c7258a8acc2dd98fb8b5d0ce44ba2
+Candidate SHA256: 76827ceae5ffeca904190b8665d3b42ef3f9029c59499937d878ac377e41d117
 Trace excerpts (not yet source-line verified):
 - > transaction commit, or actual business outcome.
 - - Maximum call depth: `5`
@@ -21,35 +21,35 @@ Trace excerpts (not yet source-line verified):
 - - Procedures with condition analysis: `240`
 - | Call edges | 325 |
 - | Unresolved call targets | 0 |
-- | Table usage DELETE | 42 |
-- | Table usage INSERT | 229 |
-- | Table usage MODIFY | 203 |
 - | Source effect commit | 12 |
 - | Source effect error | 87 |
 - ## 3. Procedure call paths
+- - Call path: Page 42.ActionPostInvoiceClick
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
 
 ### Codeunit 80
 Candidate: candidates/Codeunit_80.md
 Source object: codeunit/Codeunit80.txt
-Candidate SHA256: 1315d3d23c37c337b40ed2a3e6a081127740f77f021f7d836eb848911ec30166
+Candidate SHA256: 11d4b2428b5e4c30133be703dd0b069a259d79fb6dd6ad019ed6dfa83cb80ce5
 Trace excerpts (not yet source-line verified):
 - > transaction commit, or actual business outcome.
-- - Maximum call depth: `5`
-- - CALL edges: `1628`
-- - Procedures with condition analysis: `998`
-- | Call edges | 1628 |
+- - Maximum call depth: `6`
+- - CALL edges: `2207`
+- - Procedures with condition analysis: `1327`
+- | Call edges | 2207 |
 - | Unresolved call targets | 0 |
-- | Table usage DELETE | 115 |
-- | Table usage INSERT | 415 |
-- | Table usage MODIFY | 417 |
 - | Source effect commit | 16 |
-- | Source effect error | 177 |
+- | Source effect error | 202 |
 - ## 3. Procedure call paths
+- - Call path: Codeunit 80.AdjustFinalInvWith100PctPrepmt
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
 
 ### Codeunit 82
 Candidate: candidates/Codeunit_82.md
 Source object: codeunit/Codeunit82.txt
-Candidate SHA256: 804d4e4de82f268521227644f068162f6e19f6c1830816cf59cc1976208058e3
+Candidate SHA256: 1e13c603b58ef2849fad8cee88e4623513240b099b679afe09114e599e767119
 Trace excerpts (not yet source-line verified):
 - > transaction commit, or actual business outcome.
 - - Maximum call depth: `5`
@@ -57,17 +57,17 @@ Trace excerpts (not yet source-line verified):
 - - Procedures with condition analysis: `15`
 - | Call edges | 17 |
 - | Unresolved call targets | 0 |
-- | Table usage INSERT | 1 |
-- | Table usage MODIFY | 1 |
 - | Source effect commit | 1 |
 - | Source effect error | 2 |
 - ## 3. Procedure call paths
 - - Call path: Codeunit 82.Code
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
 
 ### Codeunit 5763
 Candidate: candidates/Codeunit_5763.md
 Source object: codeunit/Codeunit5763.txt
-Candidate SHA256: 4dd8256afbb5f06780aa12bbcd1f574881eb8c0c3ec087b650a25a5af1579c8b
+Candidate SHA256: 891be590ec19af7acfd3579e7df9c91573a9664c50d1a0c22f0759dc7e42d0b6
 Trace excerpts (not yet source-line verified):
 - > transaction commit, or actual business outcome.
 - - Maximum call depth: `5`
@@ -75,17 +75,17 @@ Trace excerpts (not yet source-line verified):
 - - Procedures with condition analysis: `169`
 - | Call edges | 197 |
 - | Unresolved call targets | 0 |
-- | Table usage DELETE | 19 |
-- | Table usage INSERT | 149 |
-- | Table usage MODIFY | 211 |
 - | Source effect commit | 3 |
 - | Source effect error | 37 |
 - ## 3. Procedure call paths
+- - Call path: Codeunit 5763.CheckDeptMAS
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
 
 ### Codeunit 12
 Candidate: candidates/Codeunit_12.md
 Source object: codeunit/Codeunit12.txt
-Candidate SHA256: afee55886d2557f1fa0fa0f2e1dd01a61f000f5568ef1719482ad23e2d9099d8
+Candidate SHA256: e7161f6e39fe5e5cfb169ff6d8d12a92a4931e26b75b864d744d464461d40f3b
 Trace excerpts (not yet source-line verified):
 - > transaction commit, or actual business outcome.
 - - Maximum call depth: `5`
@@ -93,17 +93,17 @@ Trace excerpts (not yet source-line verified):
 - - Procedures with condition analysis: `447`
 - | Call edges | 768 |
 - | Unresolved call targets | 0 |
-- | Table usage DELETE | 23 |
-- | Table usage INSERT | 97 |
-- | Table usage MODIFY | 161 |
 - | Source effect commit | 1 |
 - | Source effect error | 90 |
 - ## 3. Procedure call paths
+- - Call path: Codeunit 12.ABSMax
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
 
 ### Codeunit 22
 Candidate: candidates/Codeunit_22.md
 Source object: codeunit/Codeunit22.txt
-Candidate SHA256: d6771f41b00516f601be9855af9e4c95b8f492474b89dc9f7099d9fe5d861a4b
+Candidate SHA256: 85ff6922282b0c9759e1f7fde316c2297260125d2e8e02c20daef9c802ee3805
 Trace excerpts (not yet source-line verified):
 - > transaction commit, or actual business outcome.
 - - Maximum call depth: `5`
@@ -111,12 +111,12 @@ Trace excerpts (not yet source-line verified):
 - - Procedures with condition analysis: `592`
 - | Call edges | 1000 |
 - | Unresolved call targets | 0 |
-- | Table usage DELETE | 48 |
-- | Table usage INSERT | 100 |
-- | Table usage MODIFY | 137 |
 - | Source effect error | 88 |
 - ## 3. Procedure call paths
 - - Call path: Codeunit 22.AllowAdjmtOnPosting
+- - Condition analysis: analyzed
+- **Source-level effects by branch**
+- - Call path: Codeunit 22.AllowProdApplication
 
 ## Gaps
 Missing candidates: none

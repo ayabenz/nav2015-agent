@@ -267,3 +267,14 @@ def test_aggregate_only_retry_workflow_never_dispatches_workers():
     assert "workflow_dispatch:" in workflow
     assert "strategy:" not in workflow
     assert "run_candidate_inventory_shard.py" not in workflow
+
+def test_aggregate_retry_requires_unexpired_complete_artifact_pairs():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-aggregate-only-retry.yml").read_text()
+    assert "listWorkflowRunArtifacts" in workflow
+    assert "a.expired || a.size_in_bytes === 0" in workflow
+    assert "uniqueResults.size !== results.length" in workflow
+    assert "manifests.length !== results.length" in workflow
+    assert "resultIds.some(id => !manifestIds.includes(id))" in workflow
+    assert "candidate-global-analysis-" in workflow
+    assert "reRunWorkflowFailedJobs" in workflow

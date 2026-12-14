@@ -99,11 +99,19 @@ jobs:
           github-token: ${{ github.token }}
           name: candidate-global-analysis-${{ inputs.source_run_id }}
           path: global-analysis
+      - name: Download authenticated source lifecycle plan
+        uses: actions/download-artifact@v8
+        with:
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+          name: candidate-lifecycle-plan-${{ inputs.source_run_id }}
+          path: source-lifecycle-plan
       - name: Verify authoritative Global Analysis source manifest
         env:
           RUN_HEAD_SHA: ${{ inputs.source_sha }}
           SOURCE_COMMIT_SHA: ${{ inputs.source_commit_sha }}
           GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
         run: |
           python - <<'PY'
           import json
@@ -116,6 +124,13 @@ jobs:
               raise SystemExit("Source Global Analysis source commit mismatch")
           if manifest.get("global_analysis_fingerprint") != os.environ["GLOBAL_FINGERPRINT"]:
               raise SystemExit("Source Global Analysis fingerprint mismatch")
+          plan = json.loads(Path("source-lifecycle-plan/candidate-lifecycle-plan.json").read_text())
+          if plan.get("source_commit_sha") != os.environ["SOURCE_COMMIT_SHA"]:
+              raise SystemExit("Source lifecycle plan source commit mismatch")
+          if plan.get("global_analysis_fingerprint") != os.environ["GLOBAL_FINGERPRINT"]:
+              raise SystemExit("Source lifecycle plan global fingerprint mismatch")
+          if plan.get("legacy_analysis_fingerprint") != os.environ["ANALYSIS_FINGERPRINT"]:
+              raise SystemExit("Source lifecycle plan analysis fingerprint mismatch")
           if len(os.environ["RUN_HEAD_SHA"]) != 40 or len(os.environ["SOURCE_COMMIT_SHA"]) != 40:
               raise SystemExit("Source SHA identities must be full commit hashes")
           print("Authenticated Global Analysis source commit and fingerprint")

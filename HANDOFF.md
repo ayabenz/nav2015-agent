@@ -662,3 +662,9 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Draft PR #54 CI checks SUCCESS: incremental focused #49256635495 job #151539860167, 65 passed; NAV Agent Tests #49256635505 job #151539860373, 1256 passed / 1 skipped / 6931 subtests passed. This is Python regression evidence only, NOT a Docker build.
 - PR branch commit 3facff234d61e4c7fcbeff7929dbd43734678443 adds `.github/workflows/stage15-docker-generation-build.yml` to build the production Dockerfile with explicit `RAILWAY_GIT_COMMIT_SHA` and check image receipt. No Docker job/check had appeared by last inspection; verify triggering and actual image result before merge. PR remains draft.
 - WORKFLOW_FAILURES.md commit ce046492c994fd0aabaf28bde5f1d5687a22e61e records Railway failure and test evidence. NEXT: run/inspect isolated Docker build, resolve failures and prove Railway build arg, then review promotion gate. Stage15 OPEN, production auto rebuild disabled.
+
+
+### 2026-12-14 — Docker build repair iteration
+- PR #54 isolated Docker workflow #49257662471 job #151543324551 FAILED at `stage_repository` with `ValueError: mixed reconstruction lineage`. Prior `git` error resolved, depgraph provenance passed. Root cause Docker staging omitted `--reconcile`, unlike accepted lifecycle CI.
+- PR branch fix commit `34f2f34d8bda9b0d44abcdc34635197836434fa0` adds `--reconcile`. New Docker workflow #49258216911 job #151545228735 IN_PROGRESS at checkpoint; focused #49258217002 IN_PROGRESS; pytest #49258216925 QUEUED.
+- NEXT: inspect actual Docker result and image receipt; diagnose/retry failures, verify Railway build argument availability, preserve draft PR and no production promotion. Stage15 OPEN.

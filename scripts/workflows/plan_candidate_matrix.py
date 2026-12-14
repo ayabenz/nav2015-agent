@@ -112,6 +112,55 @@ def validate_lifecycle_decisions(decisions, selected_ids, retired_ids, reuse_cou
         raise ValueError("Candidate lifecycle plan does not reconcile with selected candidates")
 
 
+
+def verify_archived_lifecycle_plan(root=Path("global-analysis"),
+                                   plan_path=Path("candidate-lifecycle-plan.json"),
+                                   reuse_path=Path("validated_candidate_artifacts.json")):
+    """Fail closed if the persisted scheduling receipt is stale or contradictory."""
+    receipt = json.loads(plan_path.read_text())
+    manifest_path, catalog_path = root / "manifest.json", root / "candidate_catalog.json"
+    all_ids = validate_candidate_catalog(json.loads(catalog_path.read_text())["candidates"])
+    source_sha = json.loads(manifest_path.read_text())["source_commit_sha"]
+    snapshot = receipt.get("input_snapshot")
+    if not isinstance(snapshot, dict) or receipt.get("schema_version") != 1:
+        raise ValueError("Invalid lifecycle input snapshot")
+    selected = snapshot.get("selected_candidate_ids")
+    if not isinstance(selected, list) or len(selected) != len(set(selected)) or not set(selected) <= set(all_ids):
+        raise ValueError("Stale lifecycle candidate selection")
+    index = json.loads(reuse_path.read_text()) if reuse_path.exists() else {}
+    expected = {
+        "global_manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+        "catalog_sha256": hashlib.sha256(catalog_path.read_bytes()).hexdigest(),
+        "source_commit_sha": source_sha,
+        "selected_candidate_ids": selected,
+        "requested_depth": snapshot.get("requested_depth"),
+        "requested_nodes": snapshot.get("requested_nodes"),
+        "skip_completed": snapshot.get("skip_completed"),
+        "validated_reuse_index_sha256": hashlib.sha256(
+            json.dumps(index, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
+    }
+    sha = hashlib.sha256(json.dumps(expected, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    if (snapshot != expected or receipt.get("input_snapshot_sha256") != sha
+            or receipt.get("source_commit_sha") != source_sha
+            or receipt.get("catalog_sha256") != expected["catalog_sha256"]):
+        raise ValueError("Stale lifecycle plan input evidence")
+    if receipt.get("run_policy") != {"requested_max_depth": expected["requested_depth"],
+                                     "max_nodes": expected["requested_nodes"]}:
+        raise ValueError("Lifecycle plan run policy mismatch")
+    decisions = receipt.get("decisions")
+    counts = receipt.get("counts")
+    if not isinstance(decisions, list) or not isinstance(counts, dict):
+        raise ValueError("Lifecycle plan decisions missing")
+    retired = [r["candidate_id"] for r in decisions if isinstance(r, dict) and r.get("action") == "retire"]
+    validate_lifecycle_decisions(decisions, selected, retired, counts.get("reuse"), counts.get("rebuild"))
+    if any(r["candidate_id"] not in index for r in decisions if r["action"] == "reuse"):
+        raise ValueError("Lifecycle plan reuse evidence missing")
+    validate_reuse_index(set(index), index, source_sha)
+    if receipt.get("payload_verification") != "required_before_aggregation":
+        raise ValueError("Lifecycle plan payload verification contract mismatch")
+    return receipt
+
+
 def main() -> None:
     root = Path("global-analysis")
     manifest = json.loads((root / "manifest.json").read_text())

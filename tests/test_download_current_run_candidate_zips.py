@@ -345,3 +345,26 @@ def test_aggregate_retry_rejects_malformed_and_duplicate_job_identities():
     assert "prepareJobs.length !== 1" in workflow
     assert "bootstrapJobs.length !== 1" in workflow
     assert "aggregateJobs.length !== 1" in workflow
+
+def test_recovery_accepts_authenticated_run_head_when_dispatch_inputs_absent():
+    sha = "a" * 40
+    run = {"id": 42, "status": "completed", "event": "workflow_dispatch",
+           "head_branch": "datascrip", "head_sha": sha}
+    jobs = [{"name": "prepare", "conclusion": "success"},
+            {"name": "bootstrap", "conclusion": "success"},
+            {"name": "worker(shard 0, 1 candidates)", "conclusion": "success"}]
+    validate_recovery_run_metadata(run, jobs, expected_run_id="42", expected_source_sha=sha)
+    with pytest.raises(ValueError, match="not authenticated"):
+        validate_recovery_run_metadata({**run, "head_sha": "b" * 40}, jobs,
+                                       expected_run_id="42", expected_source_sha=sha)
+    with pytest.raises(ValueError, match="pinned source revision mismatch"):
+        validate_recovery_run_metadata({**run, "inputs": {"expected_commit_sha": "b" * 40}},
+                                       jobs, expected_run_id="42", expected_source_sha=sha)
+
+
+def test_aggregate_retry_accepts_immutable_run_head_without_dispatch_inputs():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-aggregate-only-retry.yml").read_text()
+    assert "const pinnedSha = run.inputs?.expected_commit_sha;" in workflow
+    assert 'run.head_sha || ""' in workflow
+    assert "authenticated immutable commit SHA" in workflow

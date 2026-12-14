@@ -1,0 +1,75 @@
+name: NAV Hardened Aggregate Publication Recovery
+
+on:
+  push:
+    branches: [datascrip]
+    paths:
+      - '.github/hardened-aggregate-recovery-request.txt'
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: nav-datascrip-analysis-inventory-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Download immutable successful aggregation snapshot
+        uses: actions/download-artifact@v8
+        with:
+          run-id: 49320616995
+          name: candidate-aggregate-snapshot-49320616995-1
+          github-token: ${{ github.token }}
+          path: recovery
+      - name: Verify archive, pinned inputs, and publish only unchanged candidate outputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          pinned='c9496356f87481697b64f016d1529057c8e9ed14'
+          allowed={'EXECUTION_PLAN.md','EXECUTION_STATE.json','EXECUTION_STATUS.md','EXECUTION_LOG.md','MASTER_PLAN.md','README.md','HANDOFF.md','WORKFLOW_FAILURES.md','.github/stage15-validation-request.json','.github/nav-pipeline-request.txt','.github/hardened-aggregate-recovery-request.txt','reports/datascrip/business_process/batch_state.json'}
+          # This recovery's own workflow and the reviewed aggregate publication guard are
+          # the only permitted executable changes. All other inputs are immutable.
+          allowed.update({'.github/workflows/nav-hardened-aggregate-recovery.yml','.github/workflows/datascrip-candidate-inventory-hardened.yml'})
+          changed=subprocess.check_output(['git','diff','--name-only',pinned,'HEAD'],text=True).splitlines()
+          unexpected=sorted(set(changed)-allowed)
+          if unexpected:
+              raise SystemExit('Unsafe snapshot drift; refuse recovery: '+repr(unexpected))
+          root=Path('recovery')
+          required=['candidate_manifest.json','candidate_inventory_summary.json','candidate_inventory_summary.md','candidate_zero_work_receipt.json']
+          for name in required:
+              matches=list(root.rglob(name))
+              if len(matches)!=1 or not matches[0].is_file() or matches[0].stat().st_size==0:
+                  raise SystemExit('Missing/ambiguous immutable aggregate output: '+name)
+          manifest=json.loads(next(root.rglob('candidate_manifest.json')).read_text())
+          summary=json.loads(next(root.rglob('candidate_inventory_summary.json')).read_text())
+          if not isinstance(manifest,dict) or not isinstance(summary,dict):
+              raise SystemExit('Invalid aggregate JSON')
+          candidate_files=list(root.rglob('candidates/*.json'))
+          if not candidate_files:
+              raise SystemExit('No candidate evidence files in aggregate')
+          print('Verified archive and input allowlist; candidate evidence files:',len(candidate_files))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cp recovery/candidate_manifest.json reports/datascrip/business_process/candidate_manifest.json
+          cp recovery/candidate_inventory_summary.json reports/datascrip/business_process/candidate_inventory_summary.json
+          cp recovery/candidate_inventory_summary.md reports/datascrip/business_process/candidate_inventory_summary.md
+          if [ -f recovery/candidate_summary_cache.json ]; then cp recovery/candidate_summary_cache.json reports/datascrip/business_process/candidate_summary_cache.json; fi
+          cp recovery/candidate_zero_work_receipt.json reports/datascrip/business_process/candidate_zero_work_receipt.json
+          cp -a recovery/candidates/. reports/datascrip/business_process/candidates/
+          git add reports/datascrip/business_process/candidate_manifest.json reports/datascrip/business_process/candidate_inventory_summary.json reports/datascrip/business_process/candidate_inventory_summary.md reports/datascrip/business_process/candidates/
+          git add -f reports/datascrip/business_process/candidate_zero_work_receipt.json
+          if [ -f reports/datascrip/business_process/candidate_summary_cache.json ]; then git add -f reports/datascrip/business_process/candidate_summary_cache.json; fi
+          if git diff --cached --quiet; then echo 'Candidate registry already matches recovered artifact'; exit 0; fi
+          git commit -m 'Recover verified Datascrip candidate inventory from immutable Hardened aggregate'
+          git push origin HEAD:refs/heads/datascrip

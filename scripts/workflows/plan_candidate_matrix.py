@@ -153,6 +153,9 @@ def verify_archived_lifecycle_plan(root=Path("global-analysis"),
         raise ValueError("Lifecycle plan decisions missing")
     retired = [r["candidate_id"] for r in decisions if isinstance(r, dict) and r.get("action") == "retire"]
     validate_lifecycle_decisions(decisions, selected, retired, counts.get("reuse"), counts.get("rebuild"))
+    if (receipt.get("decisions_sha256") != hashlib.sha256(
+            json.dumps(decisions, sort_keys=True, separators=(",", ":")).encode()).hexdigest()):
+        raise ValueError("Lifecycle plan decisions checksum mismatch")
     if any(r["candidate_id"] not in index for r in decisions if r["action"] == "reuse"):
         raise ValueError("Lifecycle plan reuse evidence missing")
     validate_reuse_index(set(index), index, source_sha)
@@ -458,7 +461,7 @@ def main() -> None:
         "run_policy": {"requested_max_depth": requested_depth, "max_nodes": requested_nodes},
         "catalog_sha256": hashlib.sha256((root / "candidate_catalog.json").read_bytes()).hexdigest(),
         "counts": {"reuse": artifact_skipped, "rebuild": len(pending), "retire": len(retired)},
-        "decisions": sorted(lifecycle_decisions, key=lambda item: item["candidate_id"]),
+        "decisions_sha256": hashlib.sha256(\n            json.dumps(sorted(lifecycle_decisions, key=lambda item: item["candidate_id"]),\n                       sort_keys=True, separators=(",", ":")).encode()).hexdigest(),\n        "decisions": sorted(lifecycle_decisions, key=lambda item: item["candidate_id"]),
         "payload_verification": "required_before_aggregation",
         "runtime_verified": False,
     }

@@ -480,3 +480,11 @@ def test_cross_run_replay_checks_all_embedded_candidate_provenance():
     assert 'metadata.get("analysis_fingerprint") != os.environ["ANALYSIS_FINGERPRINT"]' in workflow
     assert 'metadata.get("fingerprint_contract_version") != 3' in workflow
     assert "Unknown or duplicate recovered candidate" in workflow
+
+def test_cross_run_replay_fails_early_without_authoritative_global_analysis():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-cross-run-aggregate-replay.yml").read_text()
+    assert "Exactly one authoritative source Global Analysis artifact required" in workflow
+    assert "Source Global Analysis expired or empty; fail closed" in workflow
+    assert "Source Global Analysis missing authenticated SHA-256 digest" in workflow
+    assert workflow.index("Fail early if authoritative Global Analysis") < workflow.index("Authenticate source and download all candidate ZIPs")

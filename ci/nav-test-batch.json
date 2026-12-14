@@ -1,7 +1,8 @@
 {
-  "batch_id": "stage9-tight-response-regression-2",
+  "batch_id": "stage15-incremental-mcp-dependency-gate-20261214",
   "nav_scopes": [
-    "recursive"
+    "mcp",
+    "analysis"
   ],
   "candidate_retrace": false
 }

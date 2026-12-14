@@ -110,6 +110,29 @@ jobs:
           start="$SECONDS"
           python -u scripts/validate_extended_entrypoints.py --source data/input/datascrip/datascrip.zip --graph-db data/depgraph/datascrip/depgraph.db --output-dir reports/datascrip/runtime_validation/extended_entrypoints --source-object-cache "$SOURCE_OBJECT_CACHE_DIR" --extraction-cache .cache/extended-entrypoint-extraction 2>&1 | tee reports/datascrip/runtime_validation/extended_entrypoints/validation-live.log
           echo "Validator wall time: $((SECONDS-start)) seconds" >> "$GITHUB_STEP_SUMMARY"
+      - name: Download immutable cold-run acceptance evidence
+        uses: actions/download-artifact@v8
+        with:
+          name: extended-entrypoint-isolated-benchmark-49202019650
+          run-id: '49202019650'
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: cold-reference
+      - name: Verify exact warm versus cold evidence equivalence
+        run: |
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          warm=Path('reports/datascrip/runtime_validation/extended_entrypoints')
+          cold=Path('cold-reference')
+          names=['extended_entrypoints.json','runtime_validation_summary.json','procedure_index_validation.json']
+          for name in names:
+              left=(cold/name).read_bytes()
+              right=(warm/name).read_bytes()
+              if left != right:
+                  raise SystemExit(f'COLD_WARM_EQUIVALENCE_FAILED: {name} cold={hashlib.sha256(left).hexdigest()} warm={hashlib.sha256(right).hexdigest()}')
+              print(f'COLD_WARM_EQUIVALENCE_PASSED: {name} sha256={hashlib.sha256(right).hexdigest()}')
+          PY
       - name: Save verified content-addressed extraction cache
         if: success()
         uses: actions/cache/save@v4

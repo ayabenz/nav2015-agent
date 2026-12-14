@@ -169,3 +169,17 @@ def test_native_hardened_staging_shell_steps_execute_against_real_generation(tmp
         assert result.returncode == 0, f'{name}: {result.stdout} {result.stderr}'
     assert store.state() == initial
     assert (store.root / 'generations' / generation / 'generation.json').is_file()
+
+    # A passing status alone must never publish an unauthenticated generation.
+    validation = next(s for s in steps if s.get('name') == 'Validate immutable staged generation manifest and payload')
+    for tampered in (
+        {**receipt, 'authenticated_mcp': False},
+        {**receipt, 'integrity': False},
+        {**receipt, 'scope': 'authenticated_remote_deployment'},
+    ):
+        (tmp_path / 'generation-receipt.json').write_text(json.dumps(tampered))
+        command = validation['run'].replace('PYTHONPATH=scripts/workflows', f'PYTHONPATH={root / "scripts/workflows"}')
+        result = subprocess.run(['bash', '-e', '-c', command], cwd=tmp_path,
+                                env=env, capture_output=True, text=True)
+        assert result.returncode != 0, f'Invalid receipt accepted: {tampered}'
+        assert store.state() == initial

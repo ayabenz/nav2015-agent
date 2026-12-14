@@ -518,3 +518,10 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Focused CI #49238150554 and #49238165623 FAILED: four tests in test_download_current_run_candidate_zips.py because mock candidate-manifest and Global Analysis artifacts omitted digest metadata. Root cause confirmed in job #151478330685 logs; implementation gate correctly rejected missing digests.
 - Commit d23190c adds sha256 digest to all fixture artifact types. Focused CI #49238608669 queued at checkpoint; no acceptance claim pending result. NAV full suite not dispatched.
 - P0 remains actual cross-run aggregation with current code and verified source artifacts. No automatic production rebuild.
+
+
+### 2026-12-14 — Dedicated read-only cross-run preflight
+- Focused Knowledge Lifecycle Validation #49238608669 SUCCESS after digest fixture repair.
+- Authenticated GitHub API source #49222851037 reports 1610 artifacts; first page includes candidate result/manifest pairs with nonexpired SHA-256 metadata. Full pagination verification not yet executed against live source.
+- Commit 1804f88 adds manually dispatched .github/workflows/nav-hardened-cross-run-recovery-preflight.yml: verifies authenticated source SHA, successful worker matrix, expected candidate count, complete result/manifest artifact inventory and Global Analysis presence. It is intentionally read-only: no ZIP downloads, aggregation, publication or deployment. Commit bf4f941 adds static safety contract test.
+- This preflight has NOT been dispatched; no proof of its live completion yet. The actual current-code cross-run aggregate, fingerprint attestation, equivalence, immutable staging and rollback remain OPEN. Automatic production rebuild disabled.

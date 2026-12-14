@@ -91,7 +91,7 @@ jobs:
         uses: ./.github/actions/restore-nav-source-object-cache
       - name: Benchmark full Datascrip extraction only
         env:
-          NAV_EXTENDED_WORKERS: ${{ github.event_name == 'push' && '6' || inputs.workers }}
+          NAV_EXTENDED_WORKERS: ${{ github.event_name == 'push' && '4' || inputs.workers }}
           PYTHONUNBUFFERED: "1"
           SOURCE_OBJECT_CACHE_READY: ${{ steps.source_object_cache.outputs.cache-ready }}
           SOURCE_OBJECT_CACHE_DIR: ${{ steps.source_object_cache.outputs.cache-dir }}

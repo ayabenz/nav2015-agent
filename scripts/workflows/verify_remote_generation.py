@@ -56,7 +56,7 @@ def verify(store, generation, *, endpoint, token, opener=urllib.request.urlopen)
                         break
                 except ValueError:
                     continue
-    if not isinstance(parsed, dict) or not isinstance(parsed.get('result'), dict):
+    if (not isinstance(parsed, dict) or parsed.get('jsonrpc') != '2.0'\n            or parsed.get('id') != 1 or not isinstance(parsed.get('result'), dict)):
         raise ValueError('remote MCP initialize failed')
     # A health banner alone is not proof that MCP tools consume the staged generation.
     call = {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call',
@@ -82,7 +82,7 @@ def verify(store, generation, *, endpoint, token, opener=urllib.request.urlopen)
                         break
                 except ValueError:
                     continue
-    if not isinstance(tool_reply, dict) or not isinstance(tool_reply.get('result'), dict):
+    if (not isinstance(tool_reply, dict) or tool_reply.get('jsonrpc') != '2.0'\n            or tool_reply.get('id') != 2 or not isinstance(tool_reply.get('result'), dict)):
         raise ValueError('remote MCP tool call failed')
     result = tool_reply['result']
     if result.get('isError'):

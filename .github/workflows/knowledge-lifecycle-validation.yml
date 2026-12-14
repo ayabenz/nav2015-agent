@@ -372,6 +372,60 @@ jobs:
           Path('positive-generation-contract.json').write_text(json.dumps({
               'status': 'passed', 'scope': 'synthetic_contract_not_compatibility_or_mcp_attestation'}))
           PY
+      - name: Exercise atomic promotion rollback and stale-state rejection in isolated store
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json, tempfile
+          from pathlib import Path
+          from knowledge_generation import GenerationStore
+          from knowledge_lifecycle import digest
+          with tempfile.TemporaryDirectory() as directory:
+              root = Path(directory)
+              store = GenerationStore(root / 'store')
+              generations = []
+              for index in (1, 2):
+                  path = root / ('source-' + str(index))
+                  path.mkdir()
+                  (path / 'payload.txt').write_text('version-' + str(index))
+                  snapshot = {'revision': index, 'lifecycle_compatibility': 'verified',
+                              'scope': 'synthetic_atomic_rollback_contract'}
+                  generation = store.stage(path, snapshot=snapshot,
+                      files={'payload.txt': digest((path / 'payload.txt').read_bytes())},
+                      dependencies={'payload.txt': {}})
+                  generations.append((generation, snapshot))
+              original = store.state()
+              def evidence(pair):
+                  return {'generation': pair[0], 'snapshot': pair[1], 'status': 'passed',
+                          'authenticated_mcp': True, 'integrity': True,
+                          'scope': 'authenticated_remote_deployment'}
+              first = store.promote(generations[0][0], expected_state=original,
+                                    verification=evidence(generations[0]))
+              second = store.promote(generations[1][0], expected_state=first,
+                                     verification=evidence(generations[1]))
+              assert store.pin()[0].joinpath('payload.txt').read_text() == 'version-2'
+              try:
+                  store.promote(generations[0][0], expected_state=first,
+                                verification=evidence(generations[0]))
+              except ValueError as exc:
+                  assert 'stale promotion' in str(exc)
+              else:
+                  raise AssertionError('stale promotion accepted')
+              rolled = store.rollback(expected_state=second)
+              assert rolled['active'] == generations[0][0]
+              assert rolled['previous'] == generations[1][0]
+              assert store.pin()[0].joinpath('payload.txt').read_text() == 'version-1'
+              try:
+                  store.rollback(expected_state=second)
+              except ValueError as exc:
+                  assert 'stale rollback' in str(exc)
+              else:
+                  raise AssertionError('stale rollback accepted')
+              receipt = {'status': 'passed', 'scope': 'synthetic_isolated_store_not_remote_attestation',
+                         'cases': ['two_promotions', 'stale_promotion_rejected',
+                                   'rollback_restores_exact_bytes', 'stale_rollback_rejected'],
+                         'generation_ids': [pair[0] for pair in generations]}
+              Path('atomic-rollback-contract.json').write_text(json.dumps(receipt, sort_keys=True))
+          PY
       - name: Verify checkpoint recovery against actual staged receipts
         if: github.event_name != 'push' || steps.scope.outputs.full == 'true'
         run: |
@@ -439,3 +493,4 @@ jobs:
             checkpoint-recovery-receipt.json
             generation-identity-receipt.json
             positive-generation-contract.json
+            atomic-rollback-contract.json

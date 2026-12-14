@@ -58,11 +58,49 @@ def verify(store, generation, *, endpoint, token, opener=urllib.request.urlopen)
                     continue
     if not isinstance(parsed, dict) or not isinstance(parsed.get('result'), dict):
         raise ValueError('remote MCP initialize failed')
+    # A health banner alone is not proof that MCP tools consume the staged generation.
+    call = {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call',
+            'params': {'name': 'get_datascrip_context', 'arguments': {}}}
+    tool_request = urllib.request.Request(endpoint, data=json.dumps(call).encode(),
+                                          headers={**headers, 'Content-Type': 'application/json',
+                                                   'Accept': 'application/json, text/event-stream'},
+                                          method='POST')
+    with opener(tool_request, timeout=60) as response:
+        if response.status != 200:
+            raise ValueError('remote MCP tool HTTP status mismatch')
+        tool_raw = response.read()
+    try:
+        tool_reply = json.loads(tool_raw)
+    except (ValueError, UnicodeDecodeError):
+        tool_reply = None
+        for line in tool_raw.decode('utf-8').splitlines():
+            if line.startswith('data:'):
+                try:
+                    item = json.loads(line[5:].strip())
+                    if isinstance(item, dict) and item.get('id') == 2:
+                        tool_reply = item
+                        break
+                except ValueError:
+                    continue
+    if not isinstance(tool_reply, dict) or not isinstance(tool_reply.get('result'), dict):
+        raise ValueError('remote MCP tool call failed')
+    result = tool_reply['result']
+    if result.get('isError'):
+        raise ValueError('remote MCP tool returned error')
+    structured = result.get('structuredContent')
+    if not isinstance(structured, dict):
+        try:
+            structured = json.loads(result['content'][0]['text'])
+        except (KeyError, IndexError, ValueError, TypeError):
+            raise ValueError('remote MCP tool missing structured evidence') from None
+    if structured.get('knowledge_generation') != generation:
+        raise ValueError('remote MCP tool generation mismatch')
     return {'generation': generation, 'snapshot': manifest['snapshot'], 'status': 'passed',
             'authenticated_mcp': True, 'integrity': True,
             'scope': 'authenticated_remote_deployment',
             'evidence': {'remote_health_sha256': digest(json.dumps(payload, sort_keys=True).encode()),
-                         'remote_initialize_sha256': digest(raw)}}
+                         'remote_initialize_sha256': digest(raw),
+                         'remote_tool_sha256': digest(tool_raw)}}
 
 
 def main():

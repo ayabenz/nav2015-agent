@@ -146,8 +146,18 @@ jobs:
           from pathlib import Path
           baseline = json.loads(Path('reports/datascrip/runtime_validation/stage15/baseline.json').read_text())
           actual = json.loads(Path('lifecycle-audit.json').read_text())
-          assert actual['current_identities'] == baseline['current_identities']
-          assert actual['candidates'] == baseline['candidates']
+          changed = {key: {'baseline': baseline['current_identities'].get(key), 'current': value}
+                     for key, value in actual['current_identities'].items()
+                     if baseline['current_identities'].get(key) != value}
+          baseline_candidates = baseline['candidates']
+          actual_candidates = actual['candidates']
+          changed_candidates = [key for key in actual_candidates if actual_candidates[key] != baseline_candidates.get(key)]
+          print(json.dumps({'identity_differences': changed, 'candidate_differences_count': len(changed_candidates),
+                            'candidate_difference_sample': changed_candidates[:10],
+                            'baseline_candidate_count': len(baseline_candidates),
+                            'current_candidate_count': len(actual_candidates)}, indent=2), flush=True)
+          assert not changed, 'current analyzer identities differ from historical baseline'
+          assert actual_candidates == baseline_candidates, 'historical candidate records differ from baseline'
           PY
       - name: Verify pinned orchestration decision
         run: |

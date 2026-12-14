@@ -329,6 +329,23 @@ def verify_recovery_run_with_github(
         raise ValueError("Recovery run workflow path mismatch")
     if run.get("repository", {}).get("full_name") != repo:
         raise ValueError("Recovery run repository identity mismatch")
+    # Bind the caller's pending count to authenticated source worker declarations.
+    # Otherwise a recovery caller could silently request only a subset of shards.
+    import re
+    worker_counts = [
+        int(re.fullmatch(r"worker\\(shard (\\d+), (\\d+) candidates\\)", job["name"]).group(2))
+        for job in jobs if str(job.get("name", "")).startswith("worker(")
+    ]
+    authenticated_pending = sum(worker_counts)
+    try:
+        requested_pending = int(environment["EXPECTED_PENDING_COUNT"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError("Recovery pending candidate count is missing or invalid") from exc
+    if requested_pending != authenticated_pending:
+        raise ValueError(
+            f"Recovery pending candidate count mismatch: requested={requested_pending}, "
+            f"authenticated={authenticated_pending}"
+        )
     # Verify that the run actually produced a complete artifact set separately;
     # the downloader checks artifact count and each outer archive SHA-256.
     environment["RECOVERY_VERIFIED_RUN_ID"] = run_id

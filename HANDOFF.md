@@ -418,3 +418,9 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Artifact ID `16719619689` (`knowledge-lifecycle-validation-49218008952`), GitHub-reported digest `sha256:4807f3fc6c910c769f038e7ab9760e523ea8d6934452b664e5e9b9330efa7702`; archive bytes not independently rehashed.
 - This validates **isolated** staged generation and recovery, not authenticated remote MCP deployment, production promotion/rollback, or complete Hardened 10x E2E performance and provenance equivalence. Stage 15 remains OPEN; automatic production rebuild remains disabled.
 - Next: inspect acceptance receipts and complete Hardened E2E timing/digest parity, authenticated remote deployment and rollback/recovery proof; reconcile Stage 15 checklist only when supported by evidence.
+
+## Stage 15 isolated atomic rollback contract — 2026-12-14
+
+- [Knowledge Lifecycle Validation #49219135078](https://github.com/ayabenz/nav2015-agent/actions/runs/49219135078) **SUCCESS** at `9daff584ed0b92725a3312634dad0616e6fbcb9e`. New `Exercise atomic promotion rollback and stale-state rejection in isolated store` step **SUCCESS**. Tests two sequential generation promotions, stale promotion rejection, rollback to the exact previous generation bytes and stale rollback rejection.
+- This run was focused: full integration regression, real-source staged generation and checkpoint recovery were intentionally skipped. The prior explicit full acceptance [#49218008952](https://github.com/ayabenz/nav2015-agent/actions/runs/49218008952) passed those separate gates at `3dac1917ffde4f8f2ef945458359d3e23497014f`.
+- Isolated rollback contract uses synthetic verification evidence; it **does not** prove authenticated remote MCP deployment or production rollback. Hardened complete E2E timing/output equivalence and authenticated remote acceptance remain outstanding. Automatic production rebuild disabled; Stage 15 OPEN.

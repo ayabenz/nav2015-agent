@@ -38,9 +38,11 @@ jobs:
           docker run --rm --entrypoint python nav2015-stage15-provenance:${{ github.run_id }} scripts/verify_inventory_fingerprint.py --kind analyzer > image-analyzer-fingerprint.txt
           diff -u host-source-fingerprint.txt image-source-fingerprint.txt
           diff -u host-analyzer-fingerprint.txt image-analyzer-fingerprint.txt
-      - name: Verify generation receipt and runtime identity inside image
+      - name: Verify generation receipt and exact checkout identity inside image
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          docker run --rm --entrypoint python nav2015-stage15-provenance:${{ github.run_id }} -c "import json,os,pathlib; r=json.loads(pathlib.Path('/app/generation-receipt.json').read_text()); assert r['generation']; assert os.environ['NAV_SOURCE_COMMIT_SHA']; print('staged generation',r['generation'])"
+          docker run --rm -e EXPECTED_SOURCE_SHA="$SOURCE_SHA" --entrypoint python nav2015-stage15-provenance:${{ github.run_id }} -c "import json,os,pathlib; r=json.loads(pathlib.Path('/app/generation-receipt.json').read_text()); assert r['status']=='passed' and r['generation']; assert os.environ['NAV_SOURCE_COMMIT_SHA']==os.environ['EXPECTED_SOURCE_SHA']; print('verified generation',r['generation'],'source',os.environ['EXPECTED_SOURCE_SHA'])"
       - name: Verify independent same-image generation equivalence
         run: |
           docker run --rm --entrypoint python nav2015-stage15-provenance:${{ github.run_id }} -c "import json,pathlib; r=json.loads(pathlib.Path('/app/generation-receipt.json').read_text()); g=pathlib.Path('/app/knowledge/datascrip/generations')/r['generation']; print((g/'generation.json').read_text())" > first-generation.json

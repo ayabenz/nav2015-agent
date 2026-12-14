@@ -1,9 +1,5 @@
 name: NAV Hardened Cross-Run Aggregate Replay
 on:
-  push:
-    branches: [datascrip]
-    paths:
-      - '.github/recovery-triggers/replay-49222851037.txt'
   workflow_dispatch:
     inputs:
       source_run_id:
@@ -38,11 +34,10 @@ permissions:
   actions: read
   contents: read
 concurrency:
-  group: nav-hardened-cross-run-replay-${{ github.event_name == 'push' && '49222851037' || inputs.source_run_id }}
+  group: nav-hardened-cross-run-replay-${{ inputs.source_run_id }}
   cancel-in-progress: false
 jobs:
   replay:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/datascrip')
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -54,7 +49,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
-          SOURCE_RUN_ID: ${{ github.event_name == 'push' && '49222851037' || inputs.source_run_id }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
         run: |
           python - <<'PY'
           import json
@@ -91,32 +86,32 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
-          CANDIDATE_ARTIFACT_RUN_ID: ${{ github.event_name == 'push' && '49222851037' || inputs.source_run_id }}
-          SOURCE_SHA: ${{ github.event_name == 'push' && 'daab33fe6be2a81feab1e390c9039b71bed5d6b2' || inputs.source_sha }}
-          EXPECTED_PENDING_COUNT: ${{ github.event_name == 'push' && '785' || inputs.expected_pending_count }}
-          EXPECTED_GLOBAL_FINGERPRINT: ${{ github.event_name == 'push' && '2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6' || inputs.global_fingerprint }}
-          ANALYSIS_FINGERPRINT: ${{ github.event_name == 'push' && 'f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06' || inputs.analysis_fingerprint }}
+          CANDIDATE_ARTIFACT_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          EXPECTED_PENDING_COUNT: ${{ inputs.expected_pending_count }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
         run: python scripts/workflows/download_current_run_candidate_zips.py
       - name: Download source Global Analysis catalog
         uses: actions/download-artifact@v8
         with:
-          run-id: ${{ github.event_name == 'push' && '49222851037' || inputs.source_run_id }}
+          run-id: ${{ inputs.source_run_id }}
           github-token: ${{ github.token }}
-          name: candidate-global-analysis-${{ github.event_name == 'push' && '49222851037' || inputs.source_run_id }}
+          name: candidate-global-analysis-${{ inputs.source_run_id }}
           path: global-analysis
       - name: Download authenticated source lifecycle plan
         uses: actions/download-artifact@v8
         with:
-          run-id: ${{ github.event_name == 'push' && '49222851037' || inputs.source_run_id }}
+          run-id: ${{ inputs.source_run_id }}
           github-token: ${{ github.token }}
-          name: candidate-lifecycle-plan-${{ github.event_name == 'push' && '49222851037' || inputs.source_run_id }}
+          name: candidate-lifecycle-plan-${{ inputs.source_run_id }}
           path: source-lifecycle-plan
       - name: Verify authoritative Global Analysis source manifest
         env:
-          RUN_HEAD_SHA: ${{ github.event_name == 'push' && 'daab33fe6be2a81feab1e390c9039b71bed5d6b2' || inputs.source_sha }}
-          SOURCE_COMMIT_SHA: ${{ github.event_name == 'push' && 'f565289c909261ae48bf228cb8eb781d135b1f46' || inputs.source_commit_sha }}
-          GLOBAL_FINGERPRINT: ${{ github.event_name == 'push' && '2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6' || inputs.global_fingerprint }}
-          ANALYSIS_FINGERPRINT: ${{ github.event_name == 'push' && 'f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06' || inputs.analysis_fingerprint }}
+          RUN_HEAD_SHA: ${{ inputs.source_sha }}
+          SOURCE_COMMIT_SHA: ${{ inputs.source_commit_sha }}
+          GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
         run: |
           python - <<'PY'
           import json
@@ -142,11 +137,11 @@ jobs:
           PY
       - name: Validate downloaded Global Analysis catalog and exact candidate set
         env:
-          EXPECTED_CANDIDATE_COUNT: ${{ github.event_name == 'push' && '785' || inputs.expected_candidate_count }}
-          EXPECTED_PENDING_COUNT: ${{ github.event_name == 'push' && '785' || inputs.expected_pending_count }}
-          SOURCE_SHA: ${{ github.event_name == 'push' && 'f565289c909261ae48bf228cb8eb781d135b1f46' || inputs.source_commit_sha }}
-          EXPECTED_GLOBAL_FINGERPRINT: ${{ github.event_name == 'push' && '2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6' || inputs.global_fingerprint }}
-          ANALYSIS_FINGERPRINT: ${{ github.event_name == 'push' && 'f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06' || inputs.analysis_fingerprint }}
+          EXPECTED_CANDIDATE_COUNT: ${{ inputs.expected_candidate_count }}
+          EXPECTED_PENDING_COUNT: ${{ inputs.expected_pending_count }}
+          SOURCE_SHA: ${{ inputs.source_commit_sha }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
         run: |
           python - <<'PY'
           import json
@@ -193,17 +188,17 @@ jobs:
           PY
       - name: Validate and merge in isolated runner workspace
         env:
-          SOURCE_SHA: ${{ github.event_name == 'push' && 'f565289c909261ae48bf228cb8eb781d135b1f46' || inputs.source_commit_sha }}
-          EXPECTED_GLOBAL_FINGERPRINT: ${{ github.event_name == 'push' && '2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6' || inputs.global_fingerprint }}
-          ANALYSIS_FINGERPRINT: ${{ github.event_name == 'push' && 'f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06' || inputs.analysis_fingerprint }}
-          EXPECTED_CANDIDATE_COUNT: ${{ github.event_name == 'push' && '785' || inputs.expected_candidate_count }}
-          EXPECTED_PENDING_COUNT: ${{ github.event_name == 'push' && '785' || inputs.expected_pending_count }}
+          SOURCE_SHA: ${{ inputs.source_commit_sha }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
+          EXPECTED_CANDIDATE_COUNT: ${{ inputs.expected_candidate_count }}
+          EXPECTED_PENDING_COUNT: ${{ inputs.expected_pending_count }}
         run: python scripts/workflows/merge_candidate_results.py
       - name: Build consolidated inventory summary
         env:
-          EXPECTED_GLOBAL_FINGERPRINT: ${{ github.event_name == 'push' && '2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6' || inputs.global_fingerprint }}
-          ANALYSIS_FINGERPRINT: ${{ github.event_name == 'push' && 'f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06' || inputs.analysis_fingerprint }}
-          SOURCE_SHA: ${{ github.event_name == 'push' && 'f565289c909261ae48bf228cb8eb781d135b1f46' || inputs.source_commit_sha }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
+          SOURCE_SHA: ${{ inputs.source_commit_sha }}
         run: python scripts/workflows/build_candidate_inventory_summary.py
       - name: Preserve complete nonpublishing aggregate replay evidence
         uses: actions/upload-artifact@v7
@@ -219,10 +214,10 @@ jobs:
           retention-days: 30
       - name: Record nonpublishing replay receipt
         env:
-          SOURCE_RUN_ID: ${{ github.event_name == 'push' && '49222851037' || inputs.source_run_id }}
-          SOURCE_SHA: ${{ github.event_name == 'push' && 'f565289c909261ae48bf228cb8eb781d135b1f46' || inputs.source_commit_sha }}
-          GLOBAL_FINGERPRINT: ${{ github.event_name == 'push' && '2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6' || inputs.global_fingerprint }}
-          ANALYSIS_FINGERPRINT: ${{ github.event_name == 'push' && 'f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06' || inputs.analysis_fingerprint }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_SHA: ${{ inputs.source_commit_sha }}
+          GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
         run: |
           python - <<'PY'
           import hashlib

@@ -224,3 +224,11 @@ Commits `4110ac5` and `f250423` on `datascrip` add fail-closed validation for ma
 ## Hardened 10x throughput checkpoint — 2026-12-14
 
 Discovery run-history artifact enumeration concurrency increased from 6 to 12 in commit `029f1a8`, preserving complete per-run pagination, retries, and provenance validation. Hardened timing script and tests landed in `a0dc7ca`, `5122bbd`, `3e52e39`, `6fd7352`, `81a9120`, `414d471`, and `bc44703`. Timing report explicitly distinguishes parallel runner-seconds, critical worker wall time, and observed job span; no E2E or equivalence claim. Lifecycle CI #49187346105 succeeded on earlier timing instrumentation; #49188433630 was cancelled and #49188466147 was pending at last inspection. The discovery concurrency change is NOT verified by passing CI, and 10x performance is NOT verified. Next: inspect #49188466147 to completion, verify or fix CI, acquire real comparable Hardened runs and exact artifact digests, then measure end-to-end wall time and output equivalence. Stage 15 remains 4/12; production rebuild disabled.
+
+## Extended entrypoint cache verification — 2026-12-14
+
+- Immutable cold reference: GitHub Actions #49202019650, 193.941 s, 4,696 source objects, procedure parity passed.
+- Strict warm-cache acceptance: #49203623089, 30.431 s, all 6/6 shard cache hits, zero source archive reads, procedure parity passed (4,696/4,696; no missing/extra procedures).
+- All three cold/warm reports passed canonical JSON SHA-256 equivalence: extended_entrypoints.json 0b95fbc8a604e412ee3e7a054c3d8f4827d5101c49fdcae27d89d17cd7865a14; runtime_validation_summary.json 30802b991f8993330a463656058277527d9f1367c87e597d8d074845c24d56e3; procedure_index_validation.json 8a88ad3f9d06979512d838bbb4e7b774713c721d2f751ebfbef668983007878a.
+- Extended entrypoints JSON raw bytes differ despite identical canonical content; other two reports are byte-identical. Warm/cold speedup ~6.37x, NOT 10x. Warm-cache reuse only, not cold-path speedup or full Hardened end-to-end equivalence.
+- Next: profile cold extraction and move to per-object incremental cache with exact fingerprints; verify selective/full equivalence and artifact provenance; integrate into Hardened only after full integration/regression and end-to-end acceptance. Stage 15 remains OPEN. Automatic production rebuild stays disabled.

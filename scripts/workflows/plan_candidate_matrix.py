@@ -461,7 +461,10 @@ def main() -> None:
         "run_policy": {"requested_max_depth": requested_depth, "max_nodes": requested_nodes},
         "catalog_sha256": hashlib.sha256((root / "candidate_catalog.json").read_bytes()).hexdigest(),
         "counts": {"reuse": artifact_skipped, "rebuild": len(pending), "retire": len(retired)},
-        "decisions_sha256": hashlib.sha256(\n            json.dumps(sorted(lifecycle_decisions, key=lambda item: item["candidate_id"]),\n                       sort_keys=True, separators=(",", ":")).encode()).hexdigest(),\n        "decisions": sorted(lifecycle_decisions, key=lambda item: item["candidate_id"]),
+        "decisions_sha256": hashlib.sha256(
+            json.dumps(sorted(lifecycle_decisions, key=lambda item: item["candidate_id"]),
+                       sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
+        "decisions": sorted(lifecycle_decisions, key=lambda item: item["candidate_id"]),
         "payload_verification": "required_before_aggregation",
         "runtime_verified": False,
     }

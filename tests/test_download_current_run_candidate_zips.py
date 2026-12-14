@@ -422,3 +422,12 @@ def test_cross_run_recovery_preflight_is_read_only():
     assert "merge_candidate_results.py" not in workflow
     assert "git push" not in workflow
     assert "run_candidate_inventory_shard.py" not in workflow
+
+def test_cross_run_preflight_publishes_a_nonpromotion_receipt():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-cross-run-recovery-preflight.yml").read_text()
+    assert "recovery-preflight-receipt.json" in workflow
+    assert "recovery-preflight-receipt-${{ github.run_id }}" in workflow
+    assert '"aggregate_executed": False' in workflow
+    assert '"production_promoted": False' in workflow
+    assert "if-no-files-found: error" in workflow

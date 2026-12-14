@@ -80,3 +80,20 @@ def test_discovery_speedup_requires_both_candidate_identity_lists():
     after = receipt(elapsed=10)
     del after["validated_candidates"]
     assert compare(receipt(), after)["elapsed_speedup"] is None
+
+
+def test_discovery_rejects_invalid_history_types_and_bounds():
+    for history in (None, True, 0, 6, 2.5, "3"):
+        with pytest.raises(ValueError, match="history limit"):
+            summarize({**receipt(), "manifest_history_per_candidate": history})
+
+
+def test_discovery_rejects_more_validated_than_requested():
+    with pytest.raises(ValueError, match="exceeds requested"):
+        summarize(receipt(requested=7, validated=8))
+
+
+def test_discovery_rejects_blank_candidate_identities():
+    for identities in (["Page 1", ""], ["Page 1", "   "]):
+        with pytest.raises(ValueError, match="candidate identities"):
+            compare({**receipt(validated=2), "validated_candidates": identities}, receipt(validated=2))

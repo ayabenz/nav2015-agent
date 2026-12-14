@@ -75,7 +75,7 @@ jobs:
               "production_promoted": False,
           }
           Path("recovery-preflight-receipt.json").write_text(
-              json.dumps(receipt, indent=2, sort_keys=True) + "\\n"
+              json.dumps(receipt, indent=2, sort_keys=True) + chr(10)
           )
           PY
       - uses: actions/upload-artifact@v7

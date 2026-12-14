@@ -67,13 +67,14 @@ def _cross_revision_proof(
         raise ValueError("source archive member additions/deletions are not reusable")
     changed = changed_source_labels(previous_hashes, current_source_hashes)
     snapshot = manifest.get("dependency_snapshot")
-    impact = assess_candidate_source_impact(snapshot, changed)
+    identical_source = previous_hashes == current_source_hashes
+    impact = {"reusable": True} if identical_source else assess_candidate_source_impact(snapshot, changed)
     if not impact.get("reusable"):
         raise ValueError(
             "candidate source dependencies changed or snapshot is incomplete: "
             + str(impact.get("reason"))
         )
-    if str(snapshot.get("candidate_id")) != candidate_id:
+    if not isinstance(snapshot, dict) or str(snapshot.get("candidate_id")) != candidate_id:
         raise ValueError("dependency snapshot candidate identity mismatch")
     snapshot_digest = hashlib.sha256(
         json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -88,6 +89,7 @@ def _cross_revision_proof(
         "dependency_snapshot_sha256": snapshot_digest,
         "changed_source_labels": sorted(changed, key=str.casefold),
         "proof": "unchanged_candidate_source_dependencies",
+        "source_equivalence": "all_archive_members_identical" if identical_source else "dependency_impact",
     }
 
 

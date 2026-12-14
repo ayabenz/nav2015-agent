@@ -444,3 +444,19 @@ def test_cross_run_preflight_receipt_uses_real_newline():
     workflow = Path(".github/workflows/nav-hardened-cross-run-recovery-preflight.yml").read_text()
     assert 'json.dumps(receipt, indent=2, sort_keys=True) + chr(10)' in workflow
     assert 'json.dumps(receipt, indent=2, sort_keys=True) + "\\\\n"' not in workflow
+
+def test_cross_run_aggregate_replay_is_isolated_and_nonpublishing():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-cross-run-aggregate-replay.yml").read_text()
+    assert "workflow_dispatch:" in workflow
+    assert "actions: read" in workflow and "contents: read" in workflow
+    assert "download_current_run_candidate_zips.py" in workflow
+    assert "merge_candidate_results.py" in workflow
+    assert "build_candidate_inventory_summary.py" in workflow
+    assert "run-id: ${{ inputs.source_run_id }}" in workflow
+    assert '"equivalence_verified": False' in workflow
+    assert '"production_promoted": False' in workflow
+    assert "candidate_manifest_sha256" in workflow
+    assert "git push" not in workflow
+    assert "deploy" not in workflow.lower().split("steps:")[0]
+    assert "run_candidate_inventory_shard.py" not in workflow

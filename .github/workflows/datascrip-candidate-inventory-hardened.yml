@@ -890,7 +890,7 @@ jobs:
 
   aggregate:
     needs: [prepare, workers]
-    if: always() && needs.prepare.result == 'success' && needs.prepare.outputs.zero_work_verified != 'true' && (needs.prepare.outputs.pending_count == '0' || needs.workers.result != 'skipped')
+    if: always() && needs.prepare.result == 'success' && needs.prepare.outputs.zero_work_verified != 'true' && (needs.prepare.outputs.pending_count == '0' || needs.workers.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

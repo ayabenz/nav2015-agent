@@ -1,1 +1,1 @@
-Strict warm-cache verification after canonical cold run 49202019650; require 6/6 hits, no full extraction fallback.
+Warm cache exact evidence equivalence gate vs immutable cold reference run 49202019650; 6/6 hits required, 3 JSON evidence files byte identical.

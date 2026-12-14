@@ -336,3 +336,12 @@ def test_authenticated_recovery_uses_latest_job_attempt_only():
     from pathlib import Path
     script = (Path(__file__).resolve().parents[1] / "scripts/workflows/download_current_run_candidate_zips.py").read_text()
     assert 'f"{base}/jobs?filter=latest&per_page=100&page={page}"' in script
+
+def test_aggregate_retry_rejects_malformed_and_duplicate_job_identities():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-aggregate-only-retry.yml").read_text()
+    assert 'const allWorkerJobs = jobs.filter(job => job.name.startsWith("worker("));' in workflow
+    assert "workerJobs.length !== allWorkerJobs.length" in workflow
+    assert "prepareJobs.length !== 1" in workflow
+    assert "bootstrapJobs.length !== 1" in workflow
+    assert "aggregateJobs.length !== 1" in workflow

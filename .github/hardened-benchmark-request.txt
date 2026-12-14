@@ -1,8 +1,1 @@
-Hardened benchmark request 2026-12-14
-branch=datascrip
-mode=existing-completed-candidate-reuse
-max_depth=5
-max_nodes=1000
-max_candidate_per_shard=25
-stage_knowledge_generation=false
-production_rebuild=false
+Stage 15 verified index artifact recovery regression 2026-12-14; preserve production promotion disabled.

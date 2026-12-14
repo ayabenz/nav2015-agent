@@ -1,0 +1,108 @@
+name: NAV Extended Entry-point Isolated Benchmark
+
+on:
+  workflow_dispatch:
+    inputs:
+      incremental_run_id:
+        description: "Successful Incremental Analysis run with fingerprint-matched graph"
+        required: true
+        type: string
+      expected_commit_sha:
+        description: "Exact source commit SHA"
+        required: true
+        type: string
+      workers:
+        description: "Number of validation processes (1-32)"
+        required: false
+        default: "6"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.expected_commit_sha }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install validator dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Validate benchmark inputs and exact upstream artifact
+        id: upstream
+        uses: actions/github-script@v9
+        env:
+          UPSTREAM_RUN_ID: ${{ inputs.incremental_run_id }}
+          EXPECTED_SHA: ${{ inputs.expected_commit_sha }}
+        with:
+          script: |
+            const runId=Number(process.env.UPSTREAM_RUN_ID);
+            const sha=process.env.EXPECTED_SHA;
+            if(!Number.isSafeInteger(runId)||runId<=0||!/^[a-f0-9]{40}$/.test(sha)) throw Error('Invalid run ID or commit SHA');
+            const {data:run}=await github.rest.actions.getWorkflowRun({owner:context.repo.owner,repo:context.repo.repo,run_id:runId});
+            if(run.conclusion!=='success'||run.status!=='completed'||run.head_branch!=='datascrip'||run.path!=='.github/workflows/nav-incremental-analysis.yml') throw Error('Upstream is not successful Datascrip Incremental Analysis');
+            const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner:context.repo.owner,repo:context.repo.repo,run_id:runId,per_page:100});
+            const found=artifacts.filter(a=>!a.expired&&a.name.startsWith('nav-datascrip-analysis-indexes-'));
+            if(found.length!==1) throw Error('Expected one non-expired fingerprinted analysis index artifact');
+            core.setOutput('artifact',found[0].name);
+      - name: Download verified upstream index candidate
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ steps.upstream.outputs.artifact }}
+          run-id: ${{ inputs.incremental_run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: analysis-indexes
+      - name: Verify graph fingerprint, checksum, and integrity
+        env:
+          ARTIFACT_NAME: ${{ steps.upstream.outputs.artifact }}
+        run: |
+          python - <<'PY'
+          import hashlib,json,sqlite3,shutil,os
+          from pathlib import Path
+          root=Path('analysis-indexes')
+          manifest=json.loads((root/'analysis-index-manifest.json').read_text())
+          expected=os.environ['ARTIFACT_NAME'].removeprefix('nav-datascrip-analysis-indexes-')
+          if manifest.get('source_fingerprint')!=expected: raise SystemExit('Source fingerprint mismatch')
+          record=manifest['artifacts']['dependency_graph']
+          if record['source_fingerprint']!=expected: raise SystemExit('Graph fingerprint mismatch')
+          src=root/Path(record['path']).relative_to('data')
+          if hashlib.sha256(src.read_bytes()).hexdigest()!=record['sha256']: raise SystemExit('Graph checksum mismatch')
+          with sqlite3.connect(src) as db:
+              if db.execute('PRAGMA integrity_check').fetchone()[0]!='ok': raise SystemExit('Graph integrity failed')
+              tables={x[0] for x in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+              if not {'objects','procedures','edges','table_usage','custom_to_standard'}.issubset(tables): raise SystemExit('Missing graph tables')
+          dst=Path('data/depgraph/datascrip/depgraph.db')
+          dst.parent.mkdir(parents=True,exist_ok=True)
+          shutil.copy2(src,dst)
+          PY
+      - name: Restore verified NAV source object cache
+        id: source_object_cache
+        uses: ./.github/actions/restore-nav-source-object-cache
+      - name: Benchmark full Datascrip extraction only
+        env:
+          NAV_EXTENDED_WORKERS: ${{ inputs.workers }}
+          PYTHONUNBUFFERED: "1"
+          SOURCE_OBJECT_CACHE_READY: ${{ steps.source_object_cache.outputs.cache-ready }}
+          SOURCE_OBJECT_CACHE_DIR: ${{ steps.source_object_cache.outputs.cache-dir }}
+        run: |
+          set -euo pipefail
+          test "$SOURCE_OBJECT_CACHE_READY" = true
+          mkdir -p reports/datascrip/runtime_validation/extended_entrypoints
+          start="$SECONDS"
+          python -u scripts/validate_extended_entrypoints.py --source data/input/datascrip/datascrip.zip --graph-db data/depgraph/datascrip/depgraph.db --output-dir reports/datascrip/runtime_validation/extended_entrypoints --source-object-cache "$SOURCE_OBJECT_CACHE_DIR" 2>&1 | tee reports/datascrip/runtime_validation/extended_entrypoints/validation-live.log
+          echo "Validator wall time: $((SECONDS-start)) seconds" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload isolated benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: extended-entrypoint-isolated-benchmark-${{ github.run_id }}
+          path: reports/datascrip/runtime_validation/extended_entrypoints/
+          retention-days: 14

@@ -42,6 +42,14 @@ jobs:
           name: ${{ inputs.generation_artifact_name }}
           path: generation-store
           github-token: ${{ github.token }}
+      - name: Restore immutable generation store layout
+        env:
+          EXPECTED_GENERATION: ${{ inputs.generation }}
+        run: |
+          [[ "$EXPECTED_GENERATION" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::Invalid generation digest"; exit 1; }
+          test -f "generation-store/$EXPECTED_GENERATION/generation.json" || { echo "::error::Missing generation manifest"; exit 1; }
+          mkdir -p generation-layout/datascrip/generations
+          mv "generation-store/$EXPECTED_GENERATION" generation-layout/datascrip/generations/
       - name: Verify authenticated remote MCP exact generation and tool consumption
         env:
           MCP_URL: ${{ inputs.mcp_url }}
@@ -49,7 +57,7 @@ jobs:
           EXPECTED_GENERATION: ${{ inputs.generation }}
         run: |
           test -n "$NAV_MCP_BEARER_TOKEN" || { echo "::error::Missing NAV_MCP_BEARER_TOKEN"; exit 1; }
-          python scripts/workflows/verify_remote_generation.py --store generation-store --generation "$EXPECTED_GENERATION" --receipt remote-generation-attestation.json
+          python scripts/workflows/verify_remote_generation.py --store generation-layout --generation "$EXPECTED_GENERATION" --receipt remote-generation-attestation.json
       - name: Publish remote verification evidence
         if: always()
         uses: actions/upload-artifact@v4

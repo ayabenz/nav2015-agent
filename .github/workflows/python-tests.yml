@@ -215,8 +215,7 @@ jobs:
             const explicitRequest = context.eventName === 'push' &&
               context.ref === 'refs/heads/datascrip' &&
               context.payload.head_commit?.message?.startsWith('ci: request full NAV tests and verified downstream analysis pipeline') &&
-              (context.payload.commits || []).some(commit =>
-                [...(commit.added || []), ...(commit.modified || [])].includes('.github/nav-pipeline-request.txt'));
+              require('child_process').execFileSync('git', ['diff-tree', '--no-commit-id', '--name-only', '-r', context.sha], { encoding: 'utf8' }).split('\\n').includes('.github/nav-pipeline-request.txt');
             if (!isManual && context.ref === 'refs/heads/datascrip' && !explicitRequest) {
               core.notice('Automatic production analysis is held until Stage 15 migration acceptance and gated trigger integration.');
               return;

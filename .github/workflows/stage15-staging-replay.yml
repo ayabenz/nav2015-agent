@@ -110,6 +110,28 @@ jobs:
           source_store.validate(receipt['generation'])
           print('Corrupted copy rejected; original generation integrity preserved')
           PY
+      - name: Negative promotion regression - local evidence cannot authorize deployment
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json
+          from pathlib import Path
+          from knowledge_generation import GenerationStore
+          receipt = json.loads(Path('generation-receipt.json').read_text())
+          store = GenerationStore(Path('${{ runner.temp }}') / 'knowledge-generations')
+          initial = store.state()
+          if receipt.get('scope') != 'local_authenticated_http_not_remote_deployment':
+              raise AssertionError('Unexpected local verifier scope')
+          try:
+              store.promote(receipt['generation'], expected_state=initial, verification=receipt)
+          except ValueError as exc:
+              if 'verification' not in str(exc):
+                  raise
+          else:
+              raise AssertionError('Local-only verification improperly authorized promotion')
+          if store.state() != initial or store.state().get('active') is not None:
+              raise AssertionError('Rejected promotion mutated active pointer')
+          print('Local MCP receipt rejected for production promotion; active pointer unchanged')
+          PY
       - name: Publish immutable staged generation
         uses: actions/upload-artifact@v7
         with:

@@ -1,3 +1,10 @@
+### 2026-12-14 — Stage 15.5 Hardened completion and immutable staging replay handoff
+- Verified NAV Tests 49278012741 and downstream Source Cache 49278687551, Incremental 49278762607, Extended 49278918571, Global 49279130547 SUCCESS. Hardened 49279255332 SUCCESS (38 jobs, 36 success, 2 intentionally skipped), published inventory commit 9a13b7b00b899f2834b4705902c05cbd6f0e2a4e.
+- Exact Hardened replay inputs available: candidate-aggregate-snapshot-49279255332-1 artifact 16748639360, sha256 162e71862addd26e1a94cee2abad896e71a547aacba53bbcd0277261e0540f70; candidate-analysis-indexes-49279255332 artifact 16746838139. Global run 49279130547 artifact 16748666136, fingerprint 2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6.
+- prepare log: manifest-only reuse scan 18945 listed, 2355 checked, 0 reusable, 2355 rejected; one reason: candidate source revision differs despite matching global fingerprint. Never reuse across source revisions without exact proof.
+- Hardened stage-knowledge job SKIPPED because stage_knowledge_generation opt-in was not requested. Do not rerun 32 shards for staging alone. Next implement standalone **fail-closed** staging replay using authenticated run/artifact SHA, original source commit and pinned analyzer/graph identities; restore verified aggregate and index artifacts, run build_knowledge_generation.py --reconcile with local authenticated MCP receipt, upload immutable receipt and store, then compare selective/full equivalence. Existing cross-run aggregate replay workflow is not equivalent to stage-knowledge replay.
+- Stage15 OPEN; no authenticated remote deployment/rollback evidence, no production promotion, automatic production rebuild disabled.
+
 ### 2026-12-14 — Stage 15.5 focused CI trigger not observed
 - User requested batch execution and direct GitHub Actions run links whenever workflows are launched.
 - Latest default `datascrip` head verified: `a92162a85107c91c777ff27c7634485daa0c6239`, a minimal push-path change to `.github/workflows/knowledge-lifecycle-validation.yml` intended to trigger existing focused validation; workflow declares `push` on `datascrip` and includes its own path.

@@ -50,9 +50,17 @@ def test_real_datascrip_generation_authenticated_http_consumes_evidence(tmp_path
     import subprocess
     historical_ref='6a4e3960729190abb627941efc1aaec1da67df60'
     historical_root=tmp_path/'historical-repository'
-    subprocess.run(['git','worktree','add','--detach',str(historical_root),historical_ref],
+    subprocess.run(['git','worktree','add','--detach',str(historical_root),'HEAD'],
                    cwd=root,check=True,capture_output=True,text=True)
     try:
+        # Preserve current reconstruction/canonical artifacts; restore the
+        # complete original candidate catalog and reports into the isolated
+        # worktree. Git history retains the original report bytes.
+        subprocess.run(['git','restore','--source',historical_ref,'--',
+                        'reports/datascrip/business_process/candidate_manifest.json',
+                        'reports/datascrip/business_process/candidate_inventory_summary.json',
+                        'reports/datascrip/business_process/candidates'],
+                       cwd=historical_root,check=True,capture_output=True,text=True)
         generation=stage_repository(store,historical_root)
     finally:
         subprocess.run(['git','worktree','remove','--force',str(historical_root)],

@@ -1,3 +1,4 @@
 Explicit NAV full test and downstream analysis pipeline request — 2026-12-14. Production promotion remains disabled.
 Explicit re-run after Stage 15 analysis dispatch gate fix; 2026-12-14.
 Regression rerun after updating migration guard contract test.
+Rerun with verified request-file commit detection.

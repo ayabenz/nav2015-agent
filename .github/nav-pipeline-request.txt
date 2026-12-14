@@ -1,0 +1,1 @@
+Explicit NAV full test and downstream analysis pipeline request — 2026-12-14. Production promotion remains disabled.

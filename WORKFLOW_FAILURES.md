@@ -187,3 +187,8 @@ Stage14 deployment transition superseded:49006924522 SUCCESS,32 focused tests, e
 ### 2026-12-14 — Escaped newline broke JSON-RPC correlation guard (fix pending CI)
 - CI #49252687151 and #49252701930 FAILED at focused pytest collection. Job #151526883686: `SyntaxError: unexpected character after line continuation character` in `scripts/workflows/verify_remote_generation.py`, caused by literal `\\n` in two multiline conditions added by 45f8ae6. This is a code syntax defect, not remote authentication failure.
 - Commit cbf8817c390e5deac29bb6bed85e22edc0d74a2a replaces literal escaped newline with real newline in both guards; CI #49253139158 QUEUED at inspection. Verify final result and fix if necessary.
+
+
+### 2026-12-14 — Initialize-ID negative fixture masked mutation
+- CI #49253139158 job #151527992016 FAILED focused test `test_remote_attestation_exact_identity_and_fail_closed[initialize_id]`: 1 failed, 287 passed, 1 deselected. Root cause: fixture constructed a top-level mutated `id=999` but the conditional success dictionary was nested/returned as a separate expression, yielding actual `id=1`. The verifier correctly accepted the actual valid response; the negative fixture was wrong.
+- Fixed in e2c3d8f2e6cc584b8b3f78627d236f83f8e722f2 by composing the JSON-RPC response envelope with a single ID and conditional result/error keys. CI #49253582041 QUEUED at last inspection. Await evidence before marking fixed in CI.

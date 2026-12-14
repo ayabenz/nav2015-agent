@@ -5,6 +5,7 @@ All results are static source/configuration evidence, never runtime invocation p
 """
 from __future__ import annotations
 
+from collections import defaultdict
 import re
 from typing import Any
 

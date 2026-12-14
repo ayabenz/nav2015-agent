@@ -1,3 +1,3 @@
-Validate optimized extended-entrypoint publisher relinking; preserve exact evidence gates.
-optimization_commit=95f702c
+Benchmark optimized pre-split NAV extended entrypoint extraction; run NAV Tests then compatible analysis chain.
+optimization_commit=5dff493
 production_rebuild=false

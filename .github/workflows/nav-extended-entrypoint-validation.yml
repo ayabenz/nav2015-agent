@@ -208,6 +208,19 @@ jobs:
         id: source_object_cache
         uses: ./.github/actions/restore-nav-source-object-cache
 
+      # Layered report cache remains the authoritative short-circuit. This
+      # secondary cache accelerates a genuine validation cache miss only.
+      # Each shard and parsed snapshot is independently fingerprinted and
+      # integrity-checked by validate_extended_entrypoints.py.
+      - name: Restore content-addressed extended extraction and parsed snapshot
+        if: steps.validation-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/extended-entrypoint-extraction/
+          key: extended-extraction-v1-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            extended-extraction-v1-${{ runner.os }}-
+
       - name: Audit Codeunit 9180 from verified source-object cache
         if: steps.validation-cache.outputs.cache-hit != 'true'
         run: |
@@ -235,7 +248,15 @@ jobs:
             --source data/input/datascrip/datascrip.zip \
             --graph-db data/depgraph/datascrip/depgraph.db \
             --output-dir "$OUTPUT_DIR" \
-            --source-object-cache "$SOURCE_OBJECT_CACHE_DIR" 2>&1 | tee "$OUTPUT_DIR/validation-live.log"
+            --source-object-cache "$SOURCE_OBJECT_CACHE_DIR" \
+            --extraction-cache .cache/extended-entrypoint-extraction 2>&1 | tee "$OUTPUT_DIR/validation-live.log"
+
+      - name: Save verified extended extraction and parsed snapshot cache
+        if: steps.validation-cache.outputs.cache-hit != 'true' && success()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/extended-entrypoint-extraction/
+          key: extended-extraction-v1-${{ runner.os }}-${{ github.run_id }}
 
       - name: Stage extended validation result for cache
         if: steps.validation-cache.outputs.cache-hit != 'true' && success()

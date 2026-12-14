@@ -1141,7 +1141,8 @@ jobs:
 
   stage-knowledge:
     needs: [prepare, aggregate]
-    if: always() && (inputs.stage_knowledge_generation || (github.event_name == 'push' && github.event.head_commit.message == 'ci: request Stage 15 native knowledge staging validation')) && inputs.candidate_ids == '' && needs.prepare.result == 'success' && (needs.aggregate.result == 'success' || (needs.aggregate.result == 'skipped' && needs.prepare.outputs.zero_work_verified == 'true'))
+    if: >-
+      always() && (inputs.stage_knowledge_generation || (github.event_name == 'push' && github.event.head_commit.message == 'ci: request Stage 15 native knowledge staging validation')) && inputs.candidate_ids == '' && needs.prepare.result == 'success' && (needs.aggregate.result == 'success' || (needs.aggregate.result == 'skipped' && needs.prepare.outputs.zero_work_verified == 'true'))
     runs-on: ubuntu-latest
     permissions:
       contents: read

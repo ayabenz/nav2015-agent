@@ -7,7 +7,7 @@ on:
         required: true
         type: string
       source_sha:
-        description: "Exact immutable source commit SHA"
+        description: "Exact authenticated Hardened workflow run head SHA"
         required: true
         type: string
       source_commit_sha:
@@ -131,7 +131,7 @@ jobs:
               raise SystemExit("Source lifecycle plan global fingerprint mismatch")
           if plan.get("legacy_analysis_fingerprint") != os.environ["ANALYSIS_FINGERPRINT"]:
               raise SystemExit("Source lifecycle plan analysis fingerprint mismatch")
-          if len(os.environ["RUN_HEAD_SHA"]) != 40 or len(os.environ["SOURCE_COMMIT_SHA"]) != 40:
+          if any(len(value) != 40 or any(c not in "0123456789abcdef" for c in value) for value in (os.environ["RUN_HEAD_SHA"], os.environ["SOURCE_COMMIT_SHA"])):
               raise SystemExit("Source SHA identities must be full commit hashes")
           print("Authenticated Global Analysis source commit and fingerprint")
           PY

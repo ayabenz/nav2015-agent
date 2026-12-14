@@ -297,3 +297,12 @@ def test_lazy_manifest_discovery_receipt_reports_avoided_downloads():
     assert 'manifest_history_batch(history_by_candidate, valid, history_depth)' in validator
     assert 'receipt["download_requested_manifest_count"] = downloaded_manifest_count' in validator
     assert 'receipt["avoided_historical_download_count"] = len(newest_manifests) - downloaded_manifest_count' in validator
+
+
+def test_manifest_discovery_receipt_records_elapsed_and_round_timings():
+    validator = (ROOT / "scripts/workflows/validate_reusable_manifests.py").read_text()
+    assert 'discovery_started_at = time.monotonic()' in validator
+    assert 'round_started_at = time.monotonic()' in validator
+    assert 'receipt["discovery_elapsed_seconds"]' in validator
+    assert 'receipt["history_download_rounds"]' in validator
+    assert '"download_seconds": round(time.monotonic() - round_started_at, 3)' in validator

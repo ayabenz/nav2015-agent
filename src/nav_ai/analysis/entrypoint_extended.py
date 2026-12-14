@@ -185,6 +185,10 @@ def discover_extended_entrypoints(
                 offset = source.count("\n", 0, match.start())
                 lines = block.splitlines()
                 table_metadata = parse_table_metadata(block, display) if typ == "Table" else None
+                table_record_vars = parse_record_variables(block) if typ == "Table" else None
+                if table_record_vars is not None:
+                    table_record_vars.update({"rec": oid, "xrec": oid})
+                table_field_catalog = list(table_metadata["fields"].values()) if table_metadata else []
                 section = ""
                 vars_by_name: dict[str, dict[str, Any]] = {}
                 current_proc = "<object>"
@@ -303,12 +307,11 @@ def discover_extended_entrypoints(
                                     field_entry["branch_effects"] = summarize_all_branch_effects(flow.get("nodes", []))
                                     field_info = table_metadata["fields"].get(field_name.casefold(), {}) if table_metadata else {}
                                     field_entry["table_field_metadata"] = field_info or None
-                                    field_entry["table_field_catalog"] = list(table_metadata["fields"].values()) if table_metadata else []
+                                    field_entry["table_field_catalog"] = table_field_catalog
                                     # Table triggers have implicit Rec/XRec variables. Resolve qualified
                                     # references against the owning Table export and identify unqualified
                                     # field identifiers only when they match a unique field name.
-                                    record_vars = parse_record_variables(block)
-                                    record_vars.update({"rec": oid, "xrec": oid})
+                                    record_vars = table_record_vars
                                     field_refs = []
                                     option_member_refs = []
                                     seen_refs = set()

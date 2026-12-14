@@ -109,7 +109,8 @@ def candidate_plan(previous, current_ids, old_members, new_members, *, semantic_
             or not isinstance(old_members, dict) or not isinstance(new_members, dict)
             or any(not isinstance(k, str) or not isinstance(v, str) for members in (old_members, new_members) for k, v in members.items())
             or not isinstance(run_policy, dict)
-            or any(type(run_policy.get(k)) is not int or run_policy[k] < 1 for k in ('requested_max_depth', 'max_nodes'))):
+            or type(run_policy.get('requested_max_depth')) is not int or run_policy['requested_max_depth'] < 0
+            or type(run_policy.get('max_nodes')) is not int or run_policy['max_nodes'] < 1):
         raise ValueError('invalid lifecycle planning inputs')
     # Bind the decision receipt to the exact prior state, source members, policy and impact.
     # The absolute artifact directory is not an identity: payload digests are in previous.

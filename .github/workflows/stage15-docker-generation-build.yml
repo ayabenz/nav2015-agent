@@ -1,0 +1,26 @@
+name: Stage 15 Docker Generation Build
+on:
+  pull_request:
+    paths:
+      - 'Dockerfile'
+      - 'scripts/workflows/knowledge_lifecycle.py'
+      - 'scripts/workflows/build_knowledge_generation.py'
+      - '.github/workflows/stage15-docker-generation-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  docker-generation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production Dockerfile with explicit source commit
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          docker build --build-arg RAILWAY_GIT_COMMIT_SHA="$SOURCE_SHA" -t nav2015-stage15-provenance:${{ github.run_id }} .
+      - name: Verify generation receipt and runtime identity inside image
+        run: |
+          docker run --rm --entrypoint python nav2015-stage15-provenance:${{ github.run_id }} -c "import json,os,pathlib; r=json.loads(pathlib.Path('/app/generation-receipt.json').read_text()); assert r['generation']; assert os.environ['NAV_SOURCE_COMMIT_SHA']; print('staged generation',r['generation'])"
+# Isolated CI only. Does not deploy, promote, or enable automatic production rebuild.

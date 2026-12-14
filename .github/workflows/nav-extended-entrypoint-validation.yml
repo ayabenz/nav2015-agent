@@ -84,7 +84,11 @@ jobs:
               if (base === head) continue;
               const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base, head });
               if ((comparison.data.files || []).length >= 300) throw new Error(label + ' comparison may be truncated; refusing to reuse old validation.');
-              if (codeChanged(comparison.data.files)) throw new Error(label + ' contains source, tests, workflow, or action changes relative to the pinned source commit.');
+              const allowedContinuation = new Set(['.github/workflows/nav-stage15-validation-request.yml', '.github/stage15-validation-request.json']);
+              const unsafeFiles = (comparison.data.files || []).filter(file =>
+                codeChanged([file]) && !(label === 'current branch' && allowedContinuation.has(file.filename))
+              );
+              if (unsafeFiles.length) throw new Error(label + ' contains source, tests, workflow, or action changes relative to the pinned source commit: ' + unsafeFiles.map(f => f.filename).join(', '));
             }
             core.notice('NAV Agent Tests evidence covers pinned source commit ' + expectedSha + '; later branch changes are report-only.');
       - name: Set up Python

@@ -41,8 +41,15 @@ jobs:
             if (run.path?.split("@")[0] !== expectedPath ||
                 run.head_branch !== context.ref.replace("refs/heads/", "") ||
                 run.status !== "completed" || run.conclusion !== "failure" ||
+                run.event !== "workflow_dispatch" ||
                 run.repository?.full_name !== context.repo.owner + "/" + context.repo.repo) {
               core.setFailed("Source run identity, branch, or failed status mismatch");
+              return;
+            }
+            // A retry of the original workflow is safe only when the source was
+            // pinned to a full commit SHA; branch-moving inputs are not accepted.
+            if (!/^[0-9a-f]{40}$/.test(run.inputs?.expected_commit_sha || "")) {
+              core.setFailed("Source run lacks an immutable pinned commit SHA");
               return;
             }
             if (run.run_attempt > 3) {

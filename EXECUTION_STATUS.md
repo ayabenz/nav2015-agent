@@ -261,3 +261,9 @@ Discovery run-history artifact enumeration concurrency increased from 6 to 12 in
 - Historical baseline remains immutable; historical candidate reports restored only in temporary worktree for verification. New Hardened generation remains intact. Planner action `blocked`, reason `migration_acceptance_incomplete`; `production_dispatched=false`.
 - **Acceptance remains OPEN:** run #49213966472 was focused push validation, not full integration regression. Full regression, selective/full equivalence, Hardened 10x end-to-end target, remote authenticated deployment evidence and final acceptance are not verified. Automatic production rebuild/promotion stays disabled.
 - **Next:** run full Knowledge Lifecycle regression via explicit `workflow_dispatch(full_regression=true)` or scheduled full run, verify receipts and failure logs, then complete remaining Stage 15 acceptance evidence.
+
+## Stage 15 full regression verified — 2026-12-14
+
+- **SUCCESS** Knowledge Lifecycle Validation #49214916880 (commit `0ee0307700496f6bfe906ef1c2a818c9b0b2fc36`): 237 focused tests passed; **1198 full-suite tests passed, 1 skipped, 6931 subtests passed** in 118.00s. Full regression executed (not merely restored), receipt generated. Historical/current candidate audit verified exact drift and integrity; planner remained fail-closed (`migration_acceptance_incomplete`, production disabled).
+- **SUCCESS** Datascrip Business Process Reconstruction #49214897820 (commit `81d6482eed4e987ae68d8ddacc0f7d82c0edc6b9`): reconstruction workflow passed following independent Stage 9/current fingerprint contract fix.
+- Remaining Stage 15 acceptance: real-source selective/full output equivalence, Hardened 10x full E2E proof, remote authenticated deployment and final promotion/rollback/recovery acceptance. Do not treat full regression green as Stage 15 complete; automatic production rebuild/promotion remains disabled.

@@ -31,6 +31,8 @@ on:
       - 'tests/test_plan_candidate_matrix.py'
       - 'tests/test_incremental_source_tracing.py'
       - 'tests/test_knowledge_*.py'
+      - 'tests/test_verify_remote_generation.py'
+      - 'scripts/workflows/verify_remote_generation.py'
       - 'tests/test_inventory_fingerprint_contract.py'
       - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
       - '.github/workflows/knowledge-lifecycle-validation.yml'
@@ -105,7 +107,7 @@ jobs:
       - name: Verify real-source selective/full differential in an isolated process
         run: python -m pytest -q tests/test_incremental_full_equivalence.py::test_real_datascrip_source_mutation_selective_trace_matches_fresh_full
       - name: Verify lifecycle and differential contracts
-        run: python -m pytest -q tests/test_knowledge_*.py tests/test_regression_scope.py tests/test_compare_hardened_discovery.py tests/test_summarize_hardened_timings.py tests/test_download_current_run_candidate_zips.py tests/test_incremental_full_equivalence.py tests/test_incremental_impact_plan.py tests/test_plan_candidate_matrix.py tests/test_candidate_fingerprint_contract.py tests/test_incremental_source_tracing.py tests/test_merge_candidate_results.py tests/test_mcp_http.py tests/test_mcp_server.py tests/test_reconstruction_registry.py tests/test_process_reconstruction_reader.py --deselect=tests/test_incremental_full_equivalence.py::test_real_datascrip_source_mutation_selective_trace_matches_fresh_full --junitxml=lifecycle-tests.xml
+        run: python -m pytest -q tests/test_knowledge_*.py tests/test_verify_remote_generation.py tests/test_regression_scope.py tests/test_compare_hardened_discovery.py tests/test_summarize_hardened_timings.py tests/test_download_current_run_candidate_zips.py tests/test_incremental_full_equivalence.py tests/test_incremental_impact_plan.py tests/test_plan_candidate_matrix.py tests/test_candidate_fingerprint_contract.py tests/test_incremental_source_tracing.py tests/test_merge_candidate_results.py tests/test_mcp_http.py tests/test_mcp_server.py tests/test_reconstruction_registry.py tests/test_process_reconstruction_reader.py --deselect=tests/test_incremental_full_equivalence.py::test_real_datascrip_source_mutation_selective_trace_matches_fresh_full --junitxml=lifecycle-tests.xml
       - name: Calculate exact regression cache identity
         id: regression-key
         if: steps.scope.outputs.full == 'true'

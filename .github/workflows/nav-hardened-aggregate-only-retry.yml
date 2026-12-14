@@ -73,12 +73,16 @@ jobs:
             const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
               owner, repo, run_id, per_page: 100
             });
+            const expectedCandidateCount = workerJobs.reduce((total, job) => {
+              const match = job.name.match(/^worker\(shard \d+, (\d+) candidates\)$/);
+              return total + Number(match[1]);
+            }, 0);
             const results = artifacts.filter(a => a.name.startsWith("candidate-result-"));
             const manifests = artifacts.filter(a => a.name.startsWith("candidate-manifest-"));
             const resultIds = results.map(a => a.name.slice("candidate-result-".length));
             const manifestIds = manifests.map(a => a.name.slice("candidate-manifest-".length));
             const uniqueResults = new Set(resultIds);
-            if (results.length === 0 || results.some(a => a.expired || a.size_in_bytes === 0) ||
+            if (results.length !== expectedCandidateCount || results.some(a => a.expired || a.size_in_bytes === 0) ||
                 uniqueResults.size !== results.length ||
                 manifests.some(a => a.expired || a.size_in_bytes === 0) ||
                 new Set(manifestIds).size !== manifests.length ||

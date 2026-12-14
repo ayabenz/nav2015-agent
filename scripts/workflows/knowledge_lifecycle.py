@@ -107,8 +107,13 @@ def candidate_plan(previous, current_ids, old_members, new_members, *, semantic_
         raise ValueError('invalid/duplicate candidate IDs')
     changed = changed_source_labels(old_members, new_members)
     structural_change = set(old_members) != set(new_members)
-    full_fallback = not impact or impact.get('requires_full_analysis') is not False
-    affected = {v.casefold() for v in (impact or {}).get('affected_current_objects', [])}
+    # A malformed or incomplete graph-impact receipt must never authorize reuse.
+    proven_impact = (isinstance(impact, dict)
+                     and impact.get('requires_full_analysis') is False
+                     and isinstance(impact.get('affected_current_objects'), list)
+                     and all(isinstance(v, str) and v for v in impact['affected_current_objects']))
+    full_fallback = not proven_impact
+    affected = {v.casefold() for v in impact['affected_current_objects']} if proven_impact else set()
     decisions = []
     for key in sorted(set(ids) | set(previous)):
         record = previous.get(key)

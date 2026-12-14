@@ -100,8 +100,10 @@ jobs:
             echo "Full regression explicitly scheduled/requested"
             exit 0
           fi
-          if [[ "$EVENT_NAME" == push && -f ci/nav-test-batch.json ]]; then
-            python scripts/select_nav_test_batch.py >> "$GITHUB_OUTPUT"
+          if [[ "$EVENT_NAME" == push ]]; then
+            # A dedicated pipeline request runs bounded Stage 15 acceptance tests.
+            # Weekly and explicit full regression remain separate from this gate.
+            python scripts/select_nav_test_batch.py --scopes stage15 >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [[ "$EVENT_NAME" == workflow_dispatch ]]; then

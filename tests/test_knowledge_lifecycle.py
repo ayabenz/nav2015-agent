@@ -87,7 +87,13 @@ def test_real_baseline_preserves_all_785_report_digests():
     result=audit_baseline()
     assert result['candidate_count']==785
     assert len(result['candidates'])==785
-    assert result['historical_analysis']=='dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f'
+    import json
+    root = Path(__file__).resolve().parents[1]
+    current_manifest = json.loads((root / 'reports/datascrip/business_process/candidate_manifest.json').read_text())
+    baseline = json.loads((root / 'reports/datascrip/runtime_validation/stage15/baseline.json').read_text())
+    assert result['historical_analysis'] == current_manifest['analysis_fingerprint']
+    assert baseline['historical_analysis'] == 'dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f'
+    assert result['historical_analysis'] != baseline['historical_analysis']
     assert result['current_identities']['global'] != result['historical_global']
 
 

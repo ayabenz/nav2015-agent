@@ -295,6 +295,18 @@ def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog,
         connection.close()
 
 
+def _canonical_cache_value(value):
+    """Stable encoding of catalogs containing sets across Python hash seeds."""
+    if isinstance(value, dict):
+        return {str(key): _canonical_cache_value(item) for key, item in value.items()}
+    if isinstance(value, (set, frozenset)):
+        return sorted((_canonical_cache_value(item) for item in value),
+                      key=lambda item: json.dumps(item, ensure_ascii=False, sort_keys=True))
+    if isinstance(value, (list, tuple)):
+        return [_canonical_cache_value(item) for item in value]
+    return value
+
+
 def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog, extraction_cache=None):
     objects = _split_object_items(items)
     if len(objects) < WORKER_COUNT:
@@ -326,8 +338,9 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog, 
             analyzer.update(source_file.name.encode("utf-8"))
             analyzer.update(source_file.read_bytes())
         shared = hashlib.sha256(json.dumps(
-            [graph_hash, analyzer.hexdigest(), table_catalog, query_catalog],
-            sort_keys=True, ensure_ascii=False, default=str
+            [graph_hash, analyzer.hexdigest(), _canonical_cache_value(table_catalog),
+             _canonical_cache_value(query_catalog)],
+            sort_keys=True, ensure_ascii=False
         ).encode("utf-8")).hexdigest()
         for index, shard in enumerate(shards):
             digest = hashlib.sha256(shared.encode("ascii"))

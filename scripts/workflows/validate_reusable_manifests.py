@@ -99,12 +99,7 @@ def require_exact_source_or_cross_revision_proof(manifest: dict, fingerprint: st
     """
     if manifest.get("global_analysis_fingerprint") != fingerprint:
         return False
-    if manifest.get("source_commit_sha") != current_source_sha:
-        raise ValueError(
-            "Candidate source revision differs despite matching Global Analysis fingerprint; "
-            "cross-revision proof is required"
-        )
-    return True
+    return manifest.get("source_commit_sha") == current_source_sha
 
 
 def parse_requested_candidate_ids(raw: str) -> set[str] | None:

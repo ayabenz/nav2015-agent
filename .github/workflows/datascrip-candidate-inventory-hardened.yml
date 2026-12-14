@@ -1109,7 +1109,7 @@ jobs:
               # Equal global fingerprints alone would not prove artifact compatibility.
               # Only orchestration request and generated batch progress metadata are excluded;
               # executable inputs, source archive and candidate outputs remain strictly compared.
-              if ! git diff --quiet "$snapshot" "$remote" -- . ':(exclude)EXECUTION_PLAN.md' ':(exclude)EXECUTION_STATE.json' ':(exclude)EXECUTION_STATUS.md' ':(exclude)EXECUTION_LOG.md' ':(exclude)MASTER_PLAN.md' ':(exclude)README.md' ':(exclude).github/stage15-validation-request.json' ':(exclude)reports/datascrip/business_process/batch_state.json'; then
+              if ! git diff --quiet "$snapshot" "$remote" -- . ':(exclude)EXECUTION_PLAN.md' ':(exclude)EXECUTION_STATE.json' ':(exclude)EXECUTION_STATUS.md' ':(exclude)HANDOFF.md' ':(exclude)WORKFLOW_FAILURES.md' ':(exclude)EXECUTION_LOG.md' ':(exclude)MASTER_PLAN.md' ':(exclude)README.md' ':(exclude).github/stage15-validation-request.json' ':(exclude)reports/datascrip/business_process/batch_state.json'; then
                 echo "::error::Target inputs changed since the pinned snapshot; refusing stale inventory publication. Replan against the latest snapshot."
                 exit 1
               fi

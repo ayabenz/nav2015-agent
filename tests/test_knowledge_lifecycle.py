@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts/workflows'))
-from knowledge_lifecycle import audit_baseline, candidate_plan, safe_file
+from knowledge_lifecycle import audit_baseline, candidate_plan, safe_file, verify_plan
 
 
 def fixture(tmp_path):
@@ -307,3 +307,28 @@ def test_lifecycle_plan_accepts_zero_depth_policy(tmp_path):
     args = fixture(tmp_path)
     args['run_policy']['requested_max_depth'] = 0
     assert len(candidate_plan(**args)['input_snapshot_sha256']) == 64
+
+
+def test_persisted_lifecycle_plan_revalidates_exact_inputs_and_payloads(tmp_path):
+    args = fixture(tmp_path)
+    plan = candidate_plan(**args)
+    result = verify_plan(copy.deepcopy(plan), copy.deepcopy(args))
+    assert result['status'] == 'verified'
+    assert result['counts']['reuse'] == 1
+    changed = copy.deepcopy(args)
+    changed['new_members']['codeunit/Codeunit2.txt'] = 'another'
+    with pytest.raises(ValueError, match='stale'):
+        verify_plan(plan, changed)
+    altered = copy.deepcopy(plan)
+    altered['decisions'][0]['action'] = 'rebuild'
+    with pytest.raises(ValueError, match='decisions'):
+        verify_plan(altered, args)
+    (tmp_path / 'report.md').write_text('tampered')
+    with pytest.raises(ValueError, match='decisions'):
+        verify_plan(plan, args)
+
+
+@pytest.mark.parametrize('bad', [None, [], 'bad', {}, {'input_snapshot_sha256': '0' * 64}])
+def test_persisted_lifecycle_plan_rejects_invalid_receipts(tmp_path, bad):
+    with pytest.raises(ValueError, match='invalid|stale'):
+        verify_plan(bad, fixture(tmp_path))

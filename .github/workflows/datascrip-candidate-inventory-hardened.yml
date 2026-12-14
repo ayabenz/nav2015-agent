@@ -330,7 +330,8 @@ jobs:
             // Do not truncate history: older compatible worker artifacts may be needed.
             const started = Date.now();
             let cursor = 0;
-            const parallelism = Math.min(6, runs.length);
+            // Overlap independent run-artifact page fetches; each run's pagination and retries remain complete.
+            const parallelism = Math.min(12, runs.length);
             await Promise.all(Array.from({ length: parallelism }, async () => {
               while (cursor < runs.length) {
                 const run = runs[cursor++];

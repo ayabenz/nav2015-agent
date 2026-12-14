@@ -14,6 +14,8 @@ def test_parallel_workers_report_wall_time_and_runner_time_separately():
     result = summarize(jobs)
     assert result["phases"]["workers"] == {
         "count": 2, "max_seconds": 120.0, "sum_runner_seconds": 180.0}
+    assert result["observed_job_span_seconds"] == 120.0
+    assert result["job_span_is_not_workflow_elapsed"] is True
     assert result["end_to_end_10x_verified"] is False
     assert result["output_equivalence_verified"] is False
 
@@ -22,6 +24,7 @@ def test_incomplete_job_prevents_success_claim():
     result = summarize([job("worker(shard 1)", None, None,
                             status="in_progress", conclusion=None)])
     assert result["all_jobs_successful"] is False
+    assert result["observed_job_span_seconds"] is None
     assert result["unverified_jobs"] == ["worker(shard 1)"]
 
 

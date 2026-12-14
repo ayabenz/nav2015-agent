@@ -9,6 +9,7 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -52,6 +53,19 @@ def current_identities():
     }
 
 
+def source_commit_identity(root):
+    """Fail closed if neither a checkout nor an explicit build SHA exists."""
+    declared = os.environ.get('NAV_SOURCE_COMMIT_SHA', '').strip()
+    if declared:
+        if len(declared) != 40 or any(c not in '0123456789abcdef' for c in declared):
+            raise ValueError('invalid build source commit SHA')
+        return declared
+    try:
+        return subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
+    except (FileNotFoundError, subprocess.CalledProcessError) as exc:
+        raise ValueError('source commit SHA unavailable in build context') from exc
+
+
 def audit_baseline(root=ROOT):
     """Verify persisted bytes, recording compatibility separately from integrity."""
     root = Path(root)
@@ -87,7 +101,7 @@ def audit_baseline(root=ROOT):
                   'reports/datascrip/business_process/reconstruction_state.json',
                   'data/depgraph/datascrip/depgraph.db', 'data/depgraph/datascrip/depgraph_manifest.json'])
     files = {p: digest((root / p).read_bytes()) for p in sorted(paths)}
-    return {'schema_version': 1, 'commit_sha': subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(),
+    return {'schema_version': 1, 'commit_sha': source_commit_identity(root),
             'current_identities': identities, 'files': files, 'candidates': reports,
             'candidate_count': len(reports), 'historical_global': manifest['global_analysis_fingerprint'],
             'historical_analysis': manifest['analysis_fingerprint'],

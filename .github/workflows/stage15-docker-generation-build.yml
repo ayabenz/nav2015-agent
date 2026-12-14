@@ -1,0 +1,52 @@
+name: Stage 15 Docker Generation Build
+on:
+  pull_request:
+    paths:
+      - 'Dockerfile'
+      - 'scripts/workflows/knowledge_lifecycle.py'
+      - 'scripts/workflows/build_knowledge_generation.py'
+      - '.github/workflows/stage15-docker-generation-build.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  docker-generation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build production Dockerfile with explicit source commit
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          docker build --build-arg RAILWAY_GIT_COMMIT_SHA="$SOURCE_SHA" -t nav2015-stage15-provenance:${{ github.run_id }} .
+      - name: Reject missing or malformed source identity before generation
+        run: |
+          if docker build --build-arg RAILWAY_GIT_COMMIT_SHA=invalid -t nav2015-stage15-invalid:${{ github.run_id }} .; then
+            echo "ERROR: Docker accepted malformed source SHA" >&2
+            exit 1
+          fi
+          if docker build --build-arg RAILWAY_GIT_COMMIT_SHA= -t nav2015-stage15-empty:${{ github.run_id }} .; then
+            echo "ERROR: Docker accepted missing source SHA" >&2
+            exit 1
+          fi
+      - name: Compare exact source and analyzer fingerprints with checked-out commit
+        run: |
+          python scripts/verify_inventory_fingerprint.py --kind source > host-source-fingerprint.txt
+          python scripts/verify_inventory_fingerprint.py --kind analyzer > host-analyzer-fingerprint.txt
+          docker run --rm --entrypoint python nav2015-stage15-provenance:${{ github.run_id }} scripts/verify_inventory_fingerprint.py --kind source > image-source-fingerprint.txt
+          docker run --rm --entrypoint python nav2015-stage15-provenance:${{ github.run_id }} scripts/verify_inventory_fingerprint.py --kind analyzer > image-analyzer-fingerprint.txt
+          diff -u host-source-fingerprint.txt image-source-fingerprint.txt
+          diff -u host-analyzer-fingerprint.txt image-analyzer-fingerprint.txt
+      - name: Verify generation receipt and exact checkout identity inside image
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          docker run --rm -e EXPECTED_SOURCE_SHA="$SOURCE_SHA" --entrypoint python nav2015-stage15-provenance:${{ github.run_id }} -c "import json,os,pathlib; r=json.loads(pathlib.Path('/app/generation-receipt.json').read_text()); assert r['status']=='passed' and r['generation']; assert os.environ['NAV_SOURCE_COMMIT_SHA']==os.environ['EXPECTED_SOURCE_SHA']; print('verified generation',r['generation'],'source',os.environ['EXPECTED_SOURCE_SHA'])"
+      - name: Verify independent same-image generation equivalence
+        run: |
+          docker run --rm --entrypoint python nav2015-stage15-provenance:${{ github.run_id }} -c "import json,pathlib; r=json.loads(pathlib.Path('/app/generation-receipt.json').read_text()); g=pathlib.Path('/app/knowledge/datascrip/generations')/r['generation']; print((g/'generation.json').read_text())" > first-generation.json
+          docker run --rm --entrypoint sh nav2015-stage15-provenance:${{ github.run_id }} -c 'python scripts/workflows/build_knowledge_generation.py --reconcile --store /tmp/independent-knowledge --receipt /tmp/independent-receipt.json >/dev/null && python -c "import json,pathlib; r=json.loads(pathlib.Path(\"/tmp/independent-receipt.json\").read_text()); g=pathlib.Path(\"/tmp/independent-knowledge/datascrip/generations\")/r[\"generation\"]; print((g/\"generation.json\").read_text())"' > independent-generation.json
+          diff -u first-generation.json independent-generation.json
+          python -c "import json; a=json.load(open('first-generation.json')); b=json.load(open('independent-generation.json')); assert a == b; assert a['files'] and a['dependencies']; print('independent generation manifests equivalent:',len(a['files']),'checksummed files')"
+# Isolated CI only. Does not deploy, promote, or enable automatic production rebuild.

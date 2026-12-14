@@ -460,3 +460,13 @@ def test_cross_run_aggregate_replay_is_isolated_and_nonpublishing():
     assert "git push" not in workflow
     assert "deploy" not in workflow.lower().split("steps:")[0]
     assert "run_candidate_inventory_shard.py" not in workflow
+
+def test_cross_run_replay_requires_catalog_and_manifest_provenance():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-cross-run-aggregate-replay.yml").read_text()
+    assert 'Source candidate catalog identity/count mismatch' in workflow
+    assert 'Downloaded candidate ZIP count mismatch' in workflow
+    assert 'Replay manifest global fingerprint mismatch' in workflow
+    assert 'Replay manifest analysis fingerprint mismatch' in workflow
+    assert 'Replay manifest source SHA mismatch' in workflow
+    assert 'remaining_candidate_count' in workflow

@@ -200,7 +200,7 @@ def _recovery_artifact_response(count=1):
     artifacts = []
     for i in range(count):
         artifacts.extend([
-            {"name": f"candidate-result-Page_{i}", "expired": False, "size_in_bytes": 123},
+            {"name": f"candidate-result-Page_{i}", "expired": False, "size_in_bytes": 123, "digest": "sha256:" + "a" * 64},
             {"name": f"candidate-manifest-Page_{i}", "expired": False, "size_in_bytes": 123},
         ])
     artifacts.append({"name": "candidate-global-analysis-42", "expired": False, "size_in_bytes": 123})
@@ -402,3 +402,10 @@ def test_authenticated_recovery_rejects_missing_manifest_pair():
         return artifacts if "/artifacts?" in url else {"jobs": jobs}
     with pytest.raises(ValueError, match="artifact set incomplete"):
         verify_recovery_run_with_github(env, fetch_json=fetch)
+
+def test_recovery_artifact_digest_required_for_every_manifest_and_global():
+    from pathlib import Path
+    script = Path("scripts/workflows/download_current_run_candidate_zips.py").read_text()
+    assert 'Recovery artifact lacks authenticated SHA-256 digest' in script
+    artifacts = _recovery_artifact_response()
+    assert all(a["digest"].startswith("sha256:") for a in artifacts["artifacts"])

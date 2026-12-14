@@ -35,3 +35,14 @@ def test_missing_or_negative_timing_fails_closed():
         summarize([job("prepare", None, None)])
     with pytest.raises(ValueError):
         summarize([job("prepare", "2026-12-14T00:02:00Z", "2026-12-14T00:01:00Z")])
+
+
+def test_timezone_naive_timestamps_are_rejected():
+    with pytest.raises(ValueError, match="timezone"):
+        summarize([job("prepare", "2026-12-14T00:00:00", "2026-12-14T00:01:00")])
+
+
+def test_offset_aware_timestamps_normalize_to_same_duration():
+    result = summarize([job("prepare", "2026-12-14T07:00:00+07:00",
+                            "2026-12-14T00:01:00Z")])
+    assert result["observed_job_span_seconds"] == 60.0

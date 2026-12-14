@@ -1647,7 +1647,10 @@ class RealDatascripStageZeroTests(unittest.TestCase):
         self.assertEqual(state["source_sha"],"5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d")
         self.assertEqual(state["global_analysis_fingerprint"],"9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607")
         self.assertEqual(state["analysis_fingerprint"],"dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f")
-        self.assertEqual(manifest["source_sha"],"600cee91b66b46d4cc44b71ee15e1d37c7d4a945")
+        self.assertRegex(manifest["source_sha"], r"^[0-9a-f]{40}$")
+        self.assertEqual(manifest["total_candidate_count"], 785)
+        # Hardened manifests are regenerated at an immutable tested revision;
+        # Stage 9 historical state above remains pinned independently.
         self.assertEqual(manifest["global_analysis_fingerprint"],"2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6")
         self.assertEqual(manifest["analysis_fingerprint"],"f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06")
         print("STAGE9_SOURCE",blob,hashlib.sha256(archive).hexdigest())

@@ -210,9 +210,14 @@ jobs:
         with:
           script: |
             const isManual = context.eventName === 'workflow_dispatch';
-            // Stage 15 migration: automatic production dispatch is fail-closed.
-            // Explicit operator dispatch retains the existing manual recovery path.
-            if (!isManual && context.ref === 'refs/heads/datascrip') {
+            // Stage 15: ordinary pushes remain fail-closed. An explicit request-file
+            // push is an operator-authorized analysis run, never a production promotion.
+            const explicitRequest = context.eventName === 'push' &&
+              context.ref === 'refs/heads/datascrip' &&
+              context.payload.head_commit?.message?.startsWith('ci: request full NAV tests and verified downstream analysis pipeline') &&
+              (context.payload.commits || []).some(commit =>
+                [...(commit.added || []), ...(commit.modified || [])].includes('.github/nav-pipeline-request.txt'));
+            if (!isManual && context.ref === 'refs/heads/datascrip' && !explicitRequest) {
               core.notice('Automatic production analysis is held until Stage 15 migration acceptance and gated trigger integration.');
               return;
             }
@@ -246,7 +251,7 @@ jobs:
               'src/nav_ai/analysis/clean.py'
             ]);
 
-            if (!isManual && !productionBootstrap) {
+            if (!isManual && !productionBootstrap && !explicitRequest) {
               const before = context.payload.before;
               if (!before || /^0+$/.test(before)) {
                 dispatchReason = 'push has no comparable base commit; conservative full pipeline';
@@ -340,7 +345,7 @@ jobs:
               core.notice('Candidate-only changes found, but no compatible Global Analysis artifact exists; falling back to the verified analysis chain.');
             }
 
-            const mustRebuildSourceObjects = productionBootstrap || isManual || diffUncertain || !changedFiles.length || changedFiles.some(path => sourceObjectPaths.has(path));
+            const mustRebuildSourceObjects = productionBootstrap || isManual || explicitRequest || diffUncertain || !changedFiles.length || changedFiles.some(path => sourceObjectPaths.has(path));
             if (mustRebuildSourceObjects) {
               await github.rest.actions.createWorkflowDispatch({
                 owner: context.repo.owner, repo: context.repo.repo,

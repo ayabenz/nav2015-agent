@@ -500,3 +500,9 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Focused Knowledge Lifecycle Validation #49237094353 and #49237271755 SUCCESS. No NAV Agent Tests full suite triggered.
 - Commit bb08078 requires authenticated dispatch head SHA even when pinned expected_commit_sha is separately supplied in aggregate-only retry workflow. Previous recovery SHA fallback tests commit 4d25d3c.
 - Next: build actual cross-run aggregate-only execution path (do not rerun workers), validate complete 785 result+manifest pairs and Global Analysis digest/provenance, reconstruct aggregate using current code in isolated staging, compare full-run digest and validate rollback; only then consider promotion. Stage 15 OPEN and automatic production rebuild disabled.
+
+
+### 2026-12-14 — Cross-run artifact inventory completeness gate
+- Commit 3002113 extends authenticated cross-run verifier: paginates original run artifacts; requires exact result/manifest candidate ID sets, unique nonexpired nonempty artifacts, result count equal to authenticated worker matrix, and original Global Analysis artifact. The downloader already checks outer artifact SHA-256; this new preflight prevents partial manifests before download.
+- Commit 8034c5b updates verifier fixtures to model artifact API pagination and adds missing-manifest rejection test. Knowledge Lifecycle Validation #49237626216 in progress at checkpoint; not yet verified. No NAV full suite dispatched.
+- Critical pending: actual cross-run aggregate workflow with pinned new aggregator revision, Global Analysis fingerprint attestation from source artifact, immutable generation staging, digest equivalence and rollback. Do not claim full E2E recovery or Stage 15 acceptance. Production rebuild remains disabled.

@@ -1,0 +1,59 @@
+name: NAV Hardened Cross-Run Recovery Preflight
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Completed Hardened run with successful workers"
+        required: true
+        type: string
+      source_sha:
+        description: "Exact 40-character source commit SHA"
+        required: true
+        type: string
+      expected_pending_count:
+        description: "Exact candidate count authenticated against source worker jobs"
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Authenticate source run, workers and complete artifact pairs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          CANDIDATE_ARTIFACT_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          EXPECTED_PENDING_COUNT: ${{ inputs.expected_pending_count }}
+          EXPECTED_GLOBAL_FINGERPRINT: preflight-only
+          ANALYSIS_FINGERPRINT: preflight-only
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import sys
+          sys.path.insert(0, 'scripts/workflows')
+          from download_current_run_candidate_zips import verify_recovery_run_with_github
+          env = dict(os.environ)
+          verify_recovery_run_with_github(env)
+          print(json.dumps({
+              "source_run_id": env["RECOVERY_VERIFIED_RUN_ID"],
+              "source_sha": env["RECOVERY_SOURCE_SHA"],
+              "pending_candidate_count": int(env["EXPECTED_PENDING_COUNT"]),
+              "status": "artifact_metadata_verified_only",
+              "promotion": "disabled",
+          }, sort_keys=True))
+          PY
+      - name: Explicit non-promotion result
+        run: |
+          echo '## Cross-run recovery metadata preflight' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Authenticated source run and complete candidate artifact pairs. No artifacts downloaded, no aggregate executed, no publication or deployment.' >> "$GITHUB_STEP_SUMMARY"

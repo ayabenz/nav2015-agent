@@ -1,1 +1,1 @@
-Retry Hardened with cross-revision dependency proof routing fix d25a0f1 and regression 039dbd0; stage downstream only.
+Validate identical-source cross-revision reuse after 9a39de5; retain integrity and semantic gates.

@@ -551,3 +551,10 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Knowledge Lifecycle Validation #49240772890 SUCCESS for prior replay implementation.
 - Commit 0278f09 adds explicit source Global Analysis catalog uniqueness/expected-count check, downloaded ZIP count check, and resulting registry manifest source SHA/global fingerprint/analysis fingerprint validation before nonpublishing replay receipt. Commit 411aa37 adds focused static contract test.
 - Remaining: source fingerprint values are caller inputs and not yet independently authenticated from source Global Analysis/worker manifest; must anchor before acceptance. No actual replay dispatched (connector cannot dispatch workflows). Production automatic rebuild disabled.
+
+
+### 2026-12-14 — Recovered ZIP provenance validation
+- Knowledge Lifecycle Validation #49240772890 SUCCESS; #49241187130 IN_PROGRESS at inspection.
+- Source run #49222851037 candidate result artifacts show expires_at in 2027-01-13, not expired.
+- Commit d8d483f adds mandatory pre-merge inspection of EVERY recovered candidate ZIP: one candidate_metadata.json, candidate identity belongs to authenticated source catalog, no duplicate identity, embedded source_commit_sha equals authenticated run SHA, global/analysis fingerprints match requested values, fingerprint contract v3. Commit 7130034 adds static test.
+- This anchors supplied fingerprints to digest-verified ZIP content from authenticated source run, but cross-run replay has NOT been dispatched, and selective/full equivalence, rollback, remote deployment and production acceptance remain OPEN. Automatic production rebuild disabled.

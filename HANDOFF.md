@@ -636,3 +636,9 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - New negative/positive tests `tests/test_verify_remote_generation.py` commit 50533385730d0814cce3c3d137f3d45488538a46; wired to focused lifecycle workflow in d69dcebc1916bed65ff3b7397d60f1a75fe81967.
 - Knowledge Lifecycle Validation #49251720329 IN_PROGRESS, job #151523191422 at last inspection. Do not claim verifier tests pass until logs confirm. The test opener is mocked; it is NOT actual remote deployment evidence.
 - NEXT: inspect CI #49251720329, fix any failures. Then perform authenticated remote MCP generation verification against an actually deployed generation with credentials/endpoint and exact staged manifest; do not promote based solely on mock tests. Stage15 OPEN, automatic production rebuild disabled.
+
+
+### 2026-12-14 — JSON-RPC correlation guard syntax repaired, CI pending
+- Prior #49252136248 SUCCESS 286 focused passed. New response-ID guard 45f8ae6 introduced literal escaped newline syntax error; #49252687151 and #49252701930 failed at test collection. Corrected in cbf8817c390e5deac29bb6bed85e22edc0d74a2a, tracked in WORKFLOW_FAILURES.md.
+- Latest CI #49253139158 job #151527992016 IN_PROGRESS at inspection; check focused suite and audit. Exact response-ID negative cases added in 19c698a2a7f8c8a8b84804daca6dc562b76c9776. No live remote attestation yet.
+- NEXT: finish CI, then continue 15.5-15.12 integration and actual remote deployment verification. Production auto rebuild disabled; Stage15 OPEN.

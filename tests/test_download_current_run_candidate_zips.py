@@ -171,7 +171,9 @@ def test_cross_run_recovery_fails_closed_without_verified_provenance():
 def test_recovery_run_metadata_requires_completed_pinned_successful_workers():
     sha = "a" * 40
     run = {"id": 42, "status": "completed", "event": "workflow_dispatch",
-           "head_branch": "datascrip", "inputs": {"expected_commit_sha": sha}}
+           "head_branch": "datascrip", "inputs": {"expected_commit_sha": sha},
+           "path": ".github/workflows/datascrip-candidate-inventory-hardened.yml",
+           "repository": {"full_name": "ayabenz/nav2015-agent"}}
     jobs = [{"name": "prepare", "conclusion": "success"},
             {"name": "bootstrap", "conclusion": "success"},
             {"name": "worker(shard 0, 1 candidates)", "conclusion": "success"}]
@@ -233,3 +235,19 @@ def test_recovery_rejects_duplicate_or_missing_worker_shards():
         jobs = base + [{"name": name, "conclusion": "success"} for name in shard_names]
         with pytest.raises(ValueError, match="shard"):
             validate_recovery_run_metadata(run, jobs, expected_run_id="42", expected_source_sha=sha)
+
+def test_authenticated_recovery_rejects_unrelated_workflow():
+    sha = "a" * 40
+    env = {"GITHUB_RUN_ID": "99", "CANDIDATE_ARTIFACT_RUN_ID": "42",
+           "GH_REPOSITORY": "ayabenz/nav2015-agent", "GH_TOKEN": "test",
+           "SOURCE_SHA": sha, "EXPECTED_GLOBAL_FINGERPRINT": "b" * 64,
+           "ANALYSIS_FINGERPRINT": "c" * 64}
+    run = {"id": 42, "status": "completed", "event": "workflow_dispatch",
+           "head_branch": "datascrip", "inputs": {"expected_commit_sha": sha},
+           "path": ".github/workflows/unrelated.yml",
+           "repository": {"full_name": "ayabenz/nav2015-agent"}}
+    jobs = [{"name": "prepare", "conclusion": "success"},
+            {"name": "bootstrap", "conclusion": "success"},
+            {"name": "worker(shard 0, 1 candidates)", "conclusion": "success"}]
+    with pytest.raises(ValueError, match="workflow path mismatch"):
+        verify_recovery_run_with_github(env, fetch_json=lambda url: run if url.endswith("/42") else {"jobs": jobs})

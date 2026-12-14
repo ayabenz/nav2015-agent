@@ -1,0 +1,53 @@
+name: NAV Full Regression
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * 0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nav-full-regression-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  full-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            ci
+            src
+            tests
+            scripts
+            data
+            reports/datascrip/business_process
+            reports/datascrip/runtime_validation/stage14
+            reports/datascrip/runtime_validation/stage15
+            completed/business-process-reconstruction
+          sparse-checkout-cone-mode: true
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Restore reusable test environment
+        id: test-env
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: nav-py311-venv-v1-${{ runner.os }}-${{ hashFiles('pyproject.toml', 'requirements.txt', 'requirements-mcp.txt') }}
+      - name: Install dependencies on cache miss
+        if: steps.test-env.outputs.cache-hit != 'true'
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -e '.[dev]'
+          .venv/bin/python -m pip install -r requirements-mcp.txt pyyaml
+      - name: Run full regression
+        run: .venv/bin/python -m pytest -q --durations=20

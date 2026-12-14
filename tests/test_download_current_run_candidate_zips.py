@@ -438,3 +438,9 @@ def test_cross_run_preflight_never_claims_fingerprint_or_zip_verification():
     assert '"fingerprints_verified": False' in workflow
     assert '"zip_content_verified": False' in workflow
     assert "metadata-preflight-unattested" in workflow
+
+def test_cross_run_preflight_receipt_uses_real_newline():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-cross-run-recovery-preflight.yml").read_text()
+    assert 'json.dumps(receipt, indent=2, sort_keys=True) + chr(10)' in workflow
+    assert 'json.dumps(receipt, indent=2, sort_keys=True) + "\\\\n"' not in workflow

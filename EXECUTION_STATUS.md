@@ -314,3 +314,9 @@ Discovery run-history artifact enumeration concurrency increased from 6 to 12 in
 - Knowledge Lifecycle Validation #49248661040 COMPLETED SUCCESS, job #151512889481: isolated real-source differential **1 passed in 0.69s**, focused lifecycle/differential contracts **269 passed, 1 deselected in 18.99s**. This includes the two negative GenerationStore cases added in 82405d2 (tampered previous-generation rollback rejection; input checksum drift during staging leaves active pointer unchanged).
 - Commit 6dca3eff2769a7147dfabb81e847d919b573283d adds analyzer-fingerprint-change trigger contract: migration gate blocks unaccepted production rebuild, completed validation does not deduplicate production, only an exact accepted production run deduplicates, retries bounded to three. Test was NOT yet CI-verified at this checkpoint; do not claim acceptance.
 - No real remote authenticated generation deployment was performed or verified. Stage15 OPEN; automatic_production_rebuild remains false.
+
+
+### 2026-12-14 — Analyzer-change fallback accepted in focused CI; receipt/pin hardening pending
+- Knowledge Lifecycle Validation #49249464045 SUCCESS, job #151515603616: real-source selective/full **1 passed in 0.82s**; lifecycle/differential **270 passed, 1 deselected in 22.21s**. Includes bounded real Datascrip source/analyzer/corrupt/addition/deletion plan assertions from ba1fb787.
+- Commit f55553780739d9620b2fe543e9dd97bb94b02ee0 adds six negative exact-generation promotion receipt field tests and pinned-reader rollback/re-promotion test. CI #49249878151 QUEUED at inspection, unverified. These tests do not authenticate a real external deployment.
+- Stage15 OPEN. No 785-candidate full analyzer-change rebuild/equivalence or authenticated remote generation promotion yet. Automatic production rebuild remains disabled.

@@ -1,1 +1,1 @@
-Rerun benchmark after NameError fix 33a0ad4; upstream 49194693161; six workers.
+Isolated 4-worker contention benchmark; upstream verified incremental run 49194693161; reverted typed call regression; compare 128.8-second six-worker baseline.

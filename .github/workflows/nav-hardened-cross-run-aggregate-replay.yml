@@ -10,6 +10,10 @@ on:
         description: "Exact immutable source commit SHA"
         required: true
         type: string
+      source_commit_sha:
+        description: "Exact Global Analysis source_commit_sha (distinct from run head SHA)"
+        required: true
+        type: string
       expected_pending_count:
         description: "Worker-authenticated candidate count"
         required: true
@@ -95,11 +99,32 @@ jobs:
           github-token: ${{ github.token }}
           name: candidate-global-analysis-${{ inputs.source_run_id }}
           path: global-analysis
+      - name: Verify authoritative Global Analysis source manifest
+        env:
+          RUN_HEAD_SHA: ${{ inputs.source_sha }}
+          SOURCE_COMMIT_SHA: ${{ inputs.source_commit_sha }}
+          GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          manifest = json.loads(Path("global-analysis/manifest.json").read_text())
+          if manifest.get("schema_version") != 3 or manifest.get("complete") is not True:
+              raise SystemExit("Source Global Analysis manifest incomplete or unsupported")
+          if manifest.get("source_commit_sha") != os.environ["SOURCE_COMMIT_SHA"]:
+              raise SystemExit("Source Global Analysis source commit mismatch")
+          if manifest.get("global_analysis_fingerprint") != os.environ["GLOBAL_FINGERPRINT"]:
+              raise SystemExit("Source Global Analysis fingerprint mismatch")
+          if len(os.environ["RUN_HEAD_SHA"]) != 40 or len(os.environ["SOURCE_COMMIT_SHA"]) != 40:
+              raise SystemExit("Source SHA identities must be full commit hashes")
+          print("Authenticated Global Analysis source commit and fingerprint")
+          PY
       - name: Validate downloaded Global Analysis catalog and exact candidate set
         env:
           EXPECTED_CANDIDATE_COUNT: ${{ inputs.expected_candidate_count }}
           EXPECTED_PENDING_COUNT: ${{ inputs.expected_pending_count }}
-          SOURCE_SHA: ${{ inputs.source_sha }}
+          SOURCE_SHA: ${{ inputs.source_commit_sha }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
         run: |
@@ -148,7 +173,7 @@ jobs:
           PY
       - name: Validate and merge in isolated runner workspace
         env:
-          SOURCE_SHA: ${{ inputs.source_sha }}
+          SOURCE_SHA: ${{ inputs.source_commit_sha }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
           EXPECTED_CANDIDATE_COUNT: ${{ inputs.expected_candidate_count }}
@@ -158,12 +183,12 @@ jobs:
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
-          SOURCE_SHA: ${{ inputs.source_sha }}
+          SOURCE_SHA: ${{ inputs.source_commit_sha }}
         run: python scripts/workflows/build_candidate_inventory_summary.py
       - name: Record nonpublishing replay receipt
         env:
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
-          SOURCE_SHA: ${{ inputs.source_sha }}
+          SOURCE_SHA: ${{ inputs.source_commit_sha }}
           GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
         run: |

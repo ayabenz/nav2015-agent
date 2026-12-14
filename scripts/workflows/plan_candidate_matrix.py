@@ -402,6 +402,7 @@ def main() -> None:
     receipt = {
         "schema_version": 1, "source_commit_sha": source_sha,
         "input_snapshot_sha256": input_snapshot_sha256,
+        "input_snapshot": input_snapshot,
         "global_analysis_fingerprint": fingerprint,
         "candidate_semantic_fingerprint": semantic_fingerprint,
         "legacy_analysis_fingerprint": analysis_fingerprint,

@@ -470,3 +470,13 @@ def test_cross_run_replay_requires_catalog_and_manifest_provenance():
     assert 'Replay manifest analysis fingerprint mismatch' in workflow
     assert 'Replay manifest source SHA mismatch' in workflow
     assert 'remaining_candidate_count' in workflow
+
+def test_cross_run_replay_checks_all_embedded_candidate_provenance():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-cross-run-aggregate-replay.yml").read_text()
+    assert "for path in zips:" in workflow
+    assert 'metadata.get("source_commit_sha") != os.environ["SOURCE_SHA"]' in workflow
+    assert 'metadata.get("global_analysis_fingerprint") != os.environ["EXPECTED_GLOBAL_FINGERPRINT"]' in workflow
+    assert 'metadata.get("analysis_fingerprint") != os.environ["ANALYSIS_FINGERPRINT"]' in workflow
+    assert 'metadata.get("fingerprint_contract_version") != 3' in workflow
+    assert "Unknown or duplicate recovered candidate" in workflow

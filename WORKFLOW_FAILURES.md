@@ -198,3 +198,8 @@ Stage14 deployment transition superseded:49006924522 SUCCESS,32 focused tests, e
 - Railway production deployment `46e3b210-f000-4a4e-9490-1f84a0ebffbb`, source commit `f6347715b28dd416f5be234ce95ec61745e9d7ac`, FAILED at BUILD_IMAGE. Build logs end in `FileNotFoundError: [Errno 2] No such file or directory: 'git'` during `python scripts/workflows/build_knowledge_generation.py --store /app/knowledge --receipt /app/generation-receipt.json`.
 - Root cause: `knowledge_lifecycle.audit_baseline()` invokes `git rev-parse HEAD` in `python:3.11-slim` image without git; Dockerfile also did not copy `.github/workflows` used by fingerprint audit.
 - Draft PR #54 proposes fail-closed explicit source SHA and copies workflow inputs. PR checks SUCCESS: focused #49256635495 (65 passed) and full pytest #49256635505 (1256 passed, 1 skipped, 6931 subtests passed). **Not merged/deployed**: Docker image build and Railway build-ARG contract remain unverified. No remote generation attestation.
+
+
+### 2026-12-14 — Isolated Stage15 Docker build failed on unreconciled canonical lineage
+- PR #54 Docker CI #49257662471 job #151543324551 FAILED at Dockerfile RUN generation staging: `ValueError: mixed reconstruction lineage` in `knowledge_generation.stage_repository`. Prior `git` executable failure was resolved by explicit source SHA and workflow input COPY; depgraph provenance check passed.
+- Root cause: Docker build omitted `--reconcile` while successful lifecycle CI invokes `build_knowledge_generation.py --reconcile`. Repair commit 34f2f34d8bda9b0d44abcdc34635197836434fa0 adds `--reconcile` to isolated Docker generation build. New Docker CI queued at checkpoint. Do not merge or deploy until actual Docker build passes and Railway source SHA availability is established.

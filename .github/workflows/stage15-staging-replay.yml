@@ -37,6 +37,10 @@ jobs:
             core.setOutput('source_sha',request.source_commit_sha);
             core.setOutput('hardened_sha',sha);
             core.notice('Authenticated completed Hardened run and both exact artifact ZIP digests. No production promotion.');
+      - name: Validate current native Hardened staging contract before pinned checkout
+        run: |
+          python -m pip install pytest PyYAML
+          python -m pytest -q tests/test_knowledge_lifecycle.py -k test_native_hardened_staging_publishes_verified_immutable_generation
       - uses: actions/checkout@v7
         with:
           ref: ${{ steps.provenance.outputs.hardened_sha }}
@@ -60,8 +64,6 @@ jobs:
       - run: python -m pip install -e '.[dev,mcp]' PyYAML
       - name: Focused promotion rollback and remote-attestation guard regression
         run: python -m pytest -q tests/test_knowledge_generation.py tests/test_verify_remote_generation.py
-      - name: Native Hardened immutable staging contract regression
-        run: python -m pytest -q tests/test_knowledge_lifecycle.py -k test_native_hardened_staging_publishes_verified_immutable_generation
       - name: Fail-closed dynamic dependency and schema migration regression
         run: python -m pytest -q tests/test_knowledge_lifecycle.py -k 'test_fail_closed or test_malformed_dependency_proof_never_grants_reuse or test_verified_unrelated_change_reuses_without_relabelling or test_discovery_reconciles_new_and_retired'
       - name: Restore pinned source archive for differential tests

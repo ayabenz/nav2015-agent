@@ -39,3 +39,24 @@ def test_invalid_or_legacy_receipts_fail_closed():
 
 def test_zero_elapsed_does_not_divide_by_zero():
     assert compare(receipt(), receipt(elapsed=0))["elapsed_speedup"] is None
+
+
+def test_discovery_comparison_detects_identity_drift_even_with_equal_counts():
+    before = {**receipt(validated=2), "validated_candidates": ["Page 1", "Page 2"]}
+    after = {**receipt(validated=2), "validated_candidates": ["Page 1", "Page 3"]}
+    result = compare(before, after)
+    assert result["validated_candidate_counts_equal"] is True
+    assert result["validated_candidate_identities_equal"] is False
+    assert result["output_equivalence_verified"] is False
+
+
+def test_discovery_comparison_accepts_reordered_identical_identities():
+    before = {**receipt(validated=2), "validated_candidates": ["Page 1", "Page 2"]}
+    after = {**receipt(validated=2), "validated_candidates": ["Page 2", "Page 1"]}
+    assert compare(before, after)["validated_candidate_identities_equal"] is True
+
+
+def test_discovery_comparison_rejects_duplicate_or_mismatched_identities():
+    for ids in (["Page 1", "Page 1"], ["Page 1"], [1, 2]):
+        with pytest.raises(ValueError, match="candidate identities"):
+            compare({**receipt(validated=2), "validated_candidates": ids}, receipt(validated=2))

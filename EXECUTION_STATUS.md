@@ -209,3 +209,8 @@ Lazy history rounds now use a separately testable selector to download historica
 ## Hardened aggregation throughput — 2026-12-14
 
 Current-run candidate artifact downloader defaults to 24 concurrent verified downloads (formerly 10) with bounded CURRENT_RUN_DOWNLOAD_WORKERS=1..32 (ec88850). Existing artifact-count, outer ZIP size, GitHub SHA-256 digest and nested ZIP validation remain unchanged. Focused downloader regression tests added (5f0d904) and added to Knowledge Lifecycle Validation paths/test invocation (068efea). CI outcome and measured end-to-end speedup pending; larger concurrency may encounter GitHub API throttling, so tune downward if necessary. This is not evidence of 10x or output equivalence, and no production promotion is authorized.
+
+
+## Hardened discovery comparison acceptance guard — 2026-12-14
+
+The `scripts/workflows/compare_hardened_discovery.py` comparator now only reports a discovery-stage elapsed speedup when both receipts have the same requested candidate count, selected manifest count, history limit, and exact validated candidate identities. Missing identity lists or mismatched scope result in `elapsed_speedup: null` and `performance_comparable: false`. A matching candidate list is **not** evidence of identical candidate ZIPs or end-to-end output. Run `python scripts/workflows/compare_hardened_discovery.py baseline.json current.json --output comparison.json` on two real instrumented receipts. Actual Hardened end-to-end timing and output-digest acceptance remain outstanding.

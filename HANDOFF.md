@@ -480,3 +480,9 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Recovery verifier now requires EXPECTED_PENDING_COUNT equal to sum of authenticated successful source worker shard candidate counts (3fad762, corrected regex fd55653); test a6bccb7 covers partial recovery refusal and exact match. Prevents silent partial cross-run downloads. Existing same-run path unchanged.
 - Knowledge Lifecycle Validation #49236130329 pending after changes; do not assert new gate passed until complete. NAV Agent Tests #49235567745 SUCCESS was for prior revision.
 - Still OPEN: wire complete cross-run aggregate-only reconstruction (pinned code, source-run Global Analysis and reusable index, authenticated exact fingerprint/provenance, summary and publication guard), verify E2E digest equivalence and no worker recomputation; finish Stage 15 selective/full and remote deployment acceptance. Automatic production rebuild remains disabled.
+
+
+### 2026-12-14 — Latest-attempt recovery provenance, batched CI
+- Knowledge Lifecycle Validation #49236130329 SUCCESS for prior recovery-count batch. No NAV full-suite dispatch for this batch.
+- Commits a6e3715/e38341a: recovery metadata verifier requests GitHub jobs with filter=latest, requires uniquely successful prepare/bootstrap and rejects duplicate jobs across attempts. Added focused regression tests; not yet independently executed. No NAV full suite requested.
+- Next acceptance work: cross-run aggregate-only rebuild on new code using source-run artifacts with authenticated fingerprints, immutable staging and digest equivalence; retain production rebuild disabled until Stage 15 accepted.

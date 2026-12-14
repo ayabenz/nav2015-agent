@@ -919,6 +919,7 @@ jobs:
 
       - name: Revalidate candidate lifecycle plan before aggregate consumption
         env:
+          PYTHONPATH: scripts/workflows
           EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
           EXPECTED_PENDING_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}
           EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
@@ -928,7 +929,7 @@ jobs:
           python - <<'PY'
           import json, os
           from pathlib import Path
-          from scripts.workflows.plan_candidate_matrix import verify_archived_lifecycle_plan
+          from plan_candidate_matrix import verify_archived_lifecycle_plan
           plan = verify_archived_lifecycle_plan(
               plan_path=Path('candidate-lifecycle-plan/candidate-lifecycle-plan.json'),
               reuse_path=Path('candidate-reuse-index/validated_candidate_artifacts.json'))

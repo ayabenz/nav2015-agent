@@ -4,7 +4,7 @@
   "branch": "datascrip",
   "status": "static_scope_complete_runtime_deferred",
   "created_at": "2026-12-10",
-  "updated_at": "2026-12-13T01:59:00+07:00",
+  "updated_at": "2026-12-14",
   "baseline": {
     "source": "Live candidate manifest and reconstruction state agree; 785 candidates; RBP CI 48606100047 verified source archive. No UKR code-change fingerprint regression yet.",
     "candidate_count_expected": 785,
@@ -1335,7 +1335,7 @@
     "mandatory_selective_reuse": true,
     "full_rebuild_fallback": true,
     "runtime_verified": false,
-    "next_action": "Bind verified producer lifecycle identities; validate active generation retrieval; integrate actual cross-run artifact reuse and gated dispatch.",
+    "next_action": "Verify latest CI; execute Stage 15.5 Hardened benchmark and output-equivalence gates under immutable tested inputs. Preserve production dispatch/promotion hold.",
     "fingerprint_migration_gate": {
       "priority": "P0",
       "status": "pending",
@@ -1471,6 +1471,46 @@
       "status": "ci_passed",
       "run_id": 49030477092,
       "actual_hardened_transfer_verified": false
+    },
+    "hardened_throughput": {
+      "status": "implementation_ci_partially_verified_acceptance_pending",
+      "plan_commit": "9df55be7c00abbfb4883069df2cc8bee990cb430",
+      "implemented": [
+        "24_parallel_shards_explicit_planner",
+        "artifact_upload_zip_compression_zero",
+        "lazy_manifest_history_fallback",
+        "manifest_discovery_round_and_elapsed_telemetry",
+        "24_default_bounded_verified_aggregate_downloads",
+        "aggregate_download_elapsed_telemetry",
+        "strict_discovery_receipt_comparator",
+        "risk_based_focused_regression"
+      ],
+      "verified_ci_runs": [
+        49146277705,
+        49177662710,
+        49181259499,
+        49182409410,
+        49183132469,
+        49183883489
+      ],
+      "latest_comparability_ci": {
+        "run_id": 49186024317,
+        "status": "in_progress_at_2026_12_14_check"
+      },
+      "remaining_acceptance": [
+        "verify_latest_ci",
+        "pin_comparable_baseline_and_optimized_inputs",
+        "run_real_hardened_benchmark",
+        "collect_receipts_and_job_timing",
+        "measure_end_to_end_speedup",
+        "prove_candidate_zip_registry_and_summary_equivalence",
+        "full_acceptance_regression",
+        "record_go_no_go"
+      ],
+      "ten_x_verified": false,
+      "actual_end_to_end_benchmark_verified": false,
+      "output_equivalence_verified": false,
+      "production_promotion_authorized": false
     }
   }
 }

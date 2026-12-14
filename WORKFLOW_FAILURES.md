@@ -192,3 +192,9 @@ Stage14 deployment transition superseded:49006924522 SUCCESS,32 focused tests, e
 ### 2026-12-14 — Initialize-ID negative fixture masked mutation
 - CI #49253139158 job #151527992016 FAILED focused test `test_remote_attestation_exact_identity_and_fail_closed[initialize_id]`: 1 failed, 287 passed, 1 deselected. Root cause: fixture constructed a top-level mutated `id=999` but the conditional success dictionary was nested/returned as a separate expression, yielding actual `id=1`. The verifier correctly accepted the actual valid response; the negative fixture was wrong.
 - Fixed in e2c3d8f2e6cc584b8b3f78627d236f83f8e722f2 by composing the JSON-RPC response envelope with a single ID and conditional result/error keys. CI #49253582041 QUEUED at last inspection. Await evidence before marking fixed in CI.
+
+
+### 2026-12-14 — Railway Docker generation build lacks git executable
+- Railway production deployment `46e3b210-f000-4a4e-9490-1f84a0ebffbb`, source commit `f6347715b28dd416f5be234ce95ec61745e9d7ac`, FAILED at BUILD_IMAGE. Build logs end in `FileNotFoundError: [Errno 2] No such file or directory: 'git'` during `python scripts/workflows/build_knowledge_generation.py --store /app/knowledge --receipt /app/generation-receipt.json`.
+- Root cause: `knowledge_lifecycle.audit_baseline()` invokes `git rev-parse HEAD` in `python:3.11-slim` image without git; Dockerfile also did not copy `.github/workflows` used by fingerprint audit.
+- Draft PR #54 proposes fail-closed explicit source SHA and copies workflow inputs. PR checks SUCCESS: focused #49256635495 (65 passed) and full pytest #49256635505 (1256 passed, 1 skipped, 6931 subtests passed). **Not merged/deployed**: Docker image build and Railway build-ARG contract remain unverified. No remote generation attestation.

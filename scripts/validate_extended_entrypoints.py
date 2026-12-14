@@ -218,7 +218,24 @@ def _restore_line_offsets(value):
             _restore_line_offsets(child)
 
 
-def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog):
+def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog, cache_path=None):
+    if cache_path is not None:
+        cached = Path(cache_path)
+        if cached.is_file():
+            try:
+                payload = cached.read_bytes()
+                result = json.loads(payload)
+                if (result.get("schema") == 1
+                        and result.get("sha256") == hashlib.sha256(
+                            json.dumps(result["data"], ensure_ascii=False, sort_keys=True).encode("utf-8")
+                        ).hexdigest()
+                        and result["data"].get("counts") == {
+                            key: len(result["data"].get(key, [])) for key in EXTENDED_KEYS
+                        }):
+                    _log("EXTRACTION_CACHE_HIT", worker_id=worker_id, objects=len(shard))
+                    return worker_id, len(shard), result["data"]
+            except (OSError, ValueError, KeyError, TypeError):
+                _log("EXTRACTION_CACHE_INVALID", worker_id=worker_id)
     worker_started = time.perf_counter()
     connection = sqlite3.connect(f"file:{Path(graph_path).resolve()}?mode=ro", uri=True)
     aggregate = {key: [] for key in EXTENDED_KEYS}
@@ -254,6 +271,15 @@ def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog)
         _log("WORKER_COMPLETE", worker_id=worker_id, objects=len(shard),
              elapsed_seconds=round(time.perf_counter() - worker_started, 2),
              evidence_counts=aggregate["counts"])
+        if cache_path is not None:
+            target = Path(cache_path)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            data_bytes = json.dumps(aggregate, ensure_ascii=False, sort_keys=True).encode("utf-8")
+            payload = json.dumps({"schema": 1, "sha256": hashlib.sha256(data_bytes).hexdigest(),
+                                  "data": aggregate}, ensure_ascii=False, sort_keys=True).encode("utf-8")
+            temporary = target.with_name(target.name + f".{os.getpid()}.tmp")
+            temporary.write_bytes(payload)
+            os.replace(temporary, target)
         return worker_id, len(shard), aggregate
     except Exception as exc:
         _log("WORKER_FAILED", worker_id=worker_id, error=repr(exc))
@@ -262,7 +288,7 @@ def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog)
         connection.close()
 
 
-def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog):
+def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog, extraction_cache=None):
     objects = _split_object_items(items)
     if len(objects) < WORKER_COUNT:
         raise ValueError(f"Need at least as many NAV objects as configured workers; found {len(objects)}")
@@ -283,6 +309,26 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog):
     _log("WORKER_DISPATCH", worker_count=WORKER_COUNT,
          object_count=len(objects), worker_object_counts=counts,
          worker_payload_bytes=shard_bytes, chunk_size=WORKER_CHUNK_SIZE)
+    cache_paths = [None] * WORKER_COUNT
+    if extraction_cache is not None:
+        # Conservative key: graph bytes, source shard bytes, both shared catalogs,
+        # and every Python source file in the analysis package. No stale reuse.
+        graph_hash = hashlib.sha256(Path(graph_path).read_bytes()).hexdigest()
+        analyzer = hashlib.sha256()
+        for source_file in sorted((REPO_ROOT / "src/nav_ai/analysis").glob("*.py")):
+            analyzer.update(source_file.name.encode("utf-8"))
+            analyzer.update(source_file.read_bytes())
+        shared = hashlib.sha256(json.dumps(
+            [graph_hash, analyzer.hexdigest(), table_catalog, query_catalog],
+            sort_keys=True, ensure_ascii=False, default=str
+        ).encode("utf-8")).hexdigest()
+        for index, shard in enumerate(shards):
+            digest = hashlib.sha256(shared.encode("ascii"))
+            for item in shard:
+                for part in item:
+                    digest.update(str(part).encode("utf-8"))
+                    digest.update(b"\\0")
+            cache_paths[index] = str(Path(extraction_cache) / (digest.hexdigest() + ".json"))
     started = time.perf_counter()
     completed = {}
     pending = set()
@@ -290,7 +336,7 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog):
     with ProcessPoolExecutor(max_workers=WORKER_COUNT) as pool:
         futures = {
             pool.submit(_extended_worker, index + 1, shard, str(graph_path),
-                        table_catalog, query_catalog): index + 1
+                        table_catalog, query_catalog, cache_paths[index]): index + 1
             for index, shard in enumerate(shards)
         }
         pending = set(futures)
@@ -418,6 +464,7 @@ def main() -> int:
     parser.add_argument("--graph-db", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--source-object-cache", type=Path)
+    parser.add_argument("--extraction-cache", type=Path, help="Verified content-addressed extraction cache; cold runs still extract all objects")
     args = parser.parse_args()
     if not args.source.is_file() or not args.graph_db.is_file():
         parser.error("Source ZIP and dependency graph database must both exist")
@@ -451,7 +498,7 @@ def main() -> int:
     _log("PHASE_START", phase="six_worker_extended_entrypoint_extraction")
     extract_started = time.perf_counter()
     extracted, parallel_metrics = _parallel_extended_extract(
-        items, args.graph_db, table_catalog, query_catalog
+        items, args.graph_db, table_catalog, query_catalog, args.extraction_cache
     )
     extract_seconds = time.perf_counter() - extract_started
     _log("PHASE_COMPLETE", phase="six_worker_extended_entrypoint_extraction",

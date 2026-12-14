@@ -51,7 +51,7 @@ jobs:
               if (run.status === 'completed') break;
               await new Promise(resolve => setTimeout(resolve, 5000));
             }
-            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== context.ref.replace(/^refs\/heads\//, '') || run.path !== '.github/workflows/nav-incremental-analysis.yml') {
+            if (!run || run.status !== 'completed' || run.conclusion !== 'success' || run.head_sha !== expectedSha || run.head_branch !== context.ref.replace(/^refs\/heads\//, '') || run.path !== '.github/workflows/nav-incremental-analysis.yml') {
               throw new Error('Incremental Analysis run is not successful or does not match this commit.');
             }
             core.setOutput('run_id', String(run.id));

@@ -322,3 +322,24 @@ def test_manifest_discovery_routes_changed_revision_to_cross_revision_proof():
     assert not require_exact_source_or_cross_revision_proof(
         manifest, "e" * 64, current
     )
+
+
+def test_identical_source_cross_revision_allows_incomplete_trace(monkeypatch):
+    import pytest
+    import validate_reusable_manifests as validator
+    old, new = 'a'*40, 'b'*40
+    hashes = {'codeunit/Codeunit1.txt': 'c'*64}
+    monkeypatch.setattr(validator, '_source_hashes_for_commit', lambda sha, cache: hashes)
+    manifest = {'candidate_id': 'Codeunit 1', 'source_commit_sha': old,
+                'semantic_fingerprint_contract_version': 2, 'semantic_fingerprint': 'semantic',
+                'global_analysis_fingerprint': 'd'*64, 'analysis_fingerprint': 'e'*64,
+                'dependency_snapshot': {'schema_version': 2, 'candidate_id': 'Codeunit 1',
+                                        'coverage': {'frontier_count': 1}}}
+    proof = validator._cross_revision_proof(manifest, 'Codeunit 1', new, hashes, {}, 'semantic')
+    assert proof['source_equivalence'] == 'all_archive_members_identical'
+    assert proof['changed_source_labels'] == []
+    with pytest.raises(ValueError, match='incomplete_dependency_coverage'):
+        validator._cross_revision_proof(manifest, 'Codeunit 1', new,
+                                        {'codeunit/Codeunit1.txt': 'f'*64}, {}, 'semantic')
+    with pytest.raises(ValueError, match='semantic fingerprint'):
+        validator._cross_revision_proof(manifest, 'Codeunit 1', new, hashes, {}, 'different')

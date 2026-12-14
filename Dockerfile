@@ -14,6 +14,6 @@ COPY scripts/ ./scripts/
 COPY .github/workflows/ ./.github/workflows/
 ARG RAILWAY_GIT_COMMIT_SHA
 ENV NAV_SOURCE_COMMIT_SHA=${RAILWAY_GIT_COMMIT_SHA}
-RUN python scripts/workflows/build_knowledge_generation.py --store /app/knowledge --receipt /app/generation-receipt.json
+RUN python scripts/workflows/build_knowledge_generation.py --reconcile --store /app/knowledge --receipt /app/generation-receipt.json
 ENV NAV_KB_GENERATION_RECEIPT=/app/generation-receipt.json
 CMD ["sh", "-c", "exec uvicorn nav_ai.mcp_http:create_http_app --factory --host 0.0.0.0 --port ${PORT:-8000}"]

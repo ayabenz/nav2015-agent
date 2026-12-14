@@ -58,6 +58,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -e '.[dev,mcp]' PyYAML
+      - name: Focused promotion rollback and remote-attestation guard regression
+        run: python -m pytest -q tests/test_knowledge_generation.py tests/test_verify_remote_generation.py
       - name: Restore pinned source archive
         env:
           SOURCE_COMMIT_SHA: ${{ steps.provenance.outputs.source_sha }}

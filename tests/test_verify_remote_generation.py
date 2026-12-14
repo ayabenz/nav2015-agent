@@ -60,8 +60,8 @@ def test_remote_attestation_exact_identity_and_fail_closed(tmp_path, change):
             return Response(health)
         if len(calls) == 2:
             return Response({'jsonrpc': '2.0', 'id': 999 if change == 'initialize_id' else 1,
-                             'error': {'code': -1}} if change == 'initialize' else
-                            {'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-03-26'}})
+                             **({'error': {'code': -1}} if change == 'initialize' else
+                                {'result': {'protocolVersion': '2025-03-26'}})})
         return Response({'jsonrpc': '2.0', 'id': 999 if change == 'tool_id' else 2, 'result': {
             'isError': change == 'tool_error',
             'structuredContent': {'knowledge_generation': 'wrong' if change == 'tool_mismatch'

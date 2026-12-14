@@ -1,4 +1,5 @@
 name: Knowledge Lifecycle Validation
+# Stage 15.5 focused CI retrigger; preserve existing push-scoped validation.
 on:
   push:
     branches: [datascrip]

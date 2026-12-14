@@ -481,4 +481,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if os.environ.get("VERIFY_ARCHIVED_LIFECYCLE_PLAN") == "true":
+        verified = verify_archived_lifecycle_plan()
+        print("Verified native candidate lifecycle plan:", verified["input_snapshot_sha256"])
+    else:
+        main()

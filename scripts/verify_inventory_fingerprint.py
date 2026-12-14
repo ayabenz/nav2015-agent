@@ -3,6 +3,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import subprocess
+from pathlib import Path
+import os
 
 SOURCE_PATHS = (
     "data/input/datascrip/datascrip.zip",
@@ -42,12 +44,17 @@ GLOBAL_OPERATIONAL_PATHS = (
 
 
 def _tracked_paths() -> list[str]:
+    if os.getenv('NAV_FINGERPRINT_BUILD_TREE') == '1':
+        return sorted(p.as_posix() for p in Path('src/nav_ai/analysis').rglob('*.py') if p.is_file())
     return subprocess.check_output(
         ["git", "ls-tree", "-r", "--name-only", "HEAD"], text=True
     ).splitlines()
 
 
 def _blob(path: str) -> str:
+    if os.getenv('NAV_FINGERPRINT_BUILD_TREE') == '1':
+        data = Path(path).read_bytes()
+        return hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\x00' + data).hexdigest()
     try:
         return subprocess.check_output(
             ["git", "rev-parse", f"HEAD:{path}"], text=True,

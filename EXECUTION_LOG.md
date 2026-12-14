@@ -1037,3 +1037,13 @@ CI 49026162736 passed: 117 focused, 1121 full, 1 skipped, 6931 subtests; graph r
 ## Stage 15 orchestration and checkpoint — 2026-12-13
 
 Consolidated graph fixture CI 49026732099 and pinned orchestration no-op CI 49027187914 passed. Added checkpoint recovery validation against actual staged receipts in same workflow (7535896), exact snapshot rejection, bounded transient retries and semantic failure stop. This is isolated recovery, not actual cross-run resume. Step 15.6 in progress; 4/12 accepted. Actual Hardened bundle/zero-work, cross-run replanning and production dispatch/promotion remain open.
+
+
+## 2026-12-14 — Stage 15.5 Hardened optimization and execution-plan/state synchronization
+
+- Execution plan updated at commit `9df55be7c00abbfb4883069df2cc8bee990cb430` with a Stage 15.5 throughput implementation ledger, eight ordered acceptance gates, immutable baseline requirements, and explicit production hold.
+- Implemented: explicit 24-worker shard planner; upload ZIP compression level 0; newest-first lazy manifest history with fallback; manifest discovery round/elapsed metrics; bounded 24-default aggregate verified ZIP downloads with elapsed metric; strict manifest receipt comparison of requested/selected counts, history policy and exact candidate identities; risk-based focused regression.
+- Verified successful CI runs: `49146277705` (full skipped), `49177662710` (full passed), `49181259499` (full skipped), `49182409410` (full skipped), `49183132469` (full passed), `49183883489` (full skipped). Latest comparability CI `49186024317` was in progress when checked; not recorded as passed.
+- Comparator code/test commits: `f40e4a0be2b91cff36db6227c32631fb2af89741`, `efcc67d5a55f501811c15ed838d7df2075b6e8b3`. The discovery speedup ratio is suppressed when evidence is not comparable. Discovery-stage metrics cannot establish end-to-end speedup or output equivalence.
+- State synchronized at `030db65faf30fb120acb8775a97270de3af6ec67`. Stage 15 remains **4/12 accepted**, active Stage 15.5; no stage closure claimed.
+- OPEN: real Hardened baseline/optimized run pair with identical immutable inputs and controlled cache/reuse, job-level timings, manifest and candidate ZIP/registry/summary equivalence, final full regression and explicit acceptance decision. **10× unverified; production promotion/automatic rebuild not authorized.**

@@ -160,9 +160,27 @@ jobs:
           assert receipt['production_dispatched'] is False
           PY
       - name: Discover prior exact snapshot validation receipts
+        if: github.event_name != 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python scripts/workflows/discover_knowledge_runs.py --repository "${{ github.repository }}" --plan orchestration-receipt.json --output workflow-discovery.json
+      - name: Record intentionally unscanned history during focused push
+        if: github.event_name == 'push'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          Path('workflow-discovery.json').write_text(json.dumps({
+              'schema_version': 2,
+              'validation_matches': [],
+              'history_complete': False,
+              'scanned_runs': 0,
+              'active_runs': [],
+              'production_dispatched': False,
+              'discovery_skipped': True,
+              'reason': 'focused_push_iteration_not_acceptance',
+          }, sort_keys=True))
+          PY
       - name: Verify discovered validation evidence is not production dedup
         run: |
           python - <<'PY'

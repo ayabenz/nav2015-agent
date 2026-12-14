@@ -1,0 +1,61 @@
+name: Stage 15 Remote Generation Attestation
+on:
+  workflow_dispatch:
+    inputs:
+      generation_artifact_run_id:
+        description: 'Run ID containing immutable staged generation store artifact'
+        required: true
+        type: string
+      generation_artifact_name:
+        description: 'Exact artifact name containing generation store'
+        required: true
+        type: string
+      generation:
+        description: 'Exact 64-character immutable generation digest'
+        required: true
+        type: string
+      mcp_url:
+        description: 'Authenticated HTTPS MCP endpoint'
+        required: false
+        default: 'https://nav2015-agent-production.up.railway.app/'
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: stage15-remote-attestation-datascrip
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev,mcp]'
+      - name: Download immutable generation store
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.generation_artifact_run_id }}
+          name: ${{ inputs.generation_artifact_name }}
+          path: generation-store
+          github-token: ${{ github.token }}
+      - name: Verify authenticated remote MCP exact generation and tool consumption
+        env:
+          MCP_URL: ${{ inputs.mcp_url }}
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+          EXPECTED_GENERATION: ${{ inputs.generation }}
+        run: |
+          test -n "$NAV_MCP_BEARER_TOKEN" || { echo "::error::Missing NAV_MCP_BEARER_TOKEN"; exit 1; }
+          python scripts/workflows/verify_remote_generation.py --store generation-store --generation "$EXPECTED_GENERATION" --receipt remote-generation-attestation.json
+      - name: Publish remote verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage15-remote-generation-attestation-${{ github.run_id }}
+          path: remote-generation-attestation.json
+          if-no-files-found: warn
+          retention-days: 30
+# Manual verification only. Does not deploy, promote, or enable automatic production rebuild.

@@ -75,3 +75,30 @@ def test_local_authenticated_mcp_evidence_cannot_promote(tmp_path):
     with pytest.raises(ValueError, match='verification'):
         store.promote(generation, expected_state=store.state(), verification=receipt)
     assert store.state()['active'] is None
+
+
+def test_rollback_refuses_corrupt_previous_generation_without_pointer_change(tmp_path):
+    store = GenerationStore(tmp_path / 'store')
+    first, first_receipt = stage(tmp_path, store, 'first')
+    first_state = store.promote(first, expected_state=store.state(), verification=first_receipt)
+    second, second_receipt = stage(tmp_path, store, 'second')
+    active = store.promote(second, expected_state=first_state, verification=second_receipt)
+    (store.root / 'generations' / first / 'report.md').write_text('tampered')
+    with pytest.raises(ValueError, match='checksum'):
+        store.rollback(expected_state=active)
+    assert store.state() == active
+    assert store.pin()[1]['snapshot'] == 'second'
+
+
+def test_staging_rejects_corrupt_input_without_changing_active_pointer(tmp_path):
+    store = GenerationStore(tmp_path / 'store')
+    first, first_receipt = stage(tmp_path, store, 'first')
+    active = store.promote(first, expected_state=store.state(), verification=first_receipt)
+    source = tmp_path / 'input'
+    files = {p.name: digest(p.read_bytes()) for p in source.iterdir()}
+    dependencies = {'report.md': {'source.txt': files['source.txt']}, 'source.txt': {}}
+    (source / 'report.md').write_text('changed after manifest')
+    with pytest.raises(ValueError, match='input changed during staging'):
+        store.stage(source, snapshot='new', files=files, dependencies=dependencies)
+    assert store.state() == active
+    assert store.pin()[1]['snapshot'] == 'first'

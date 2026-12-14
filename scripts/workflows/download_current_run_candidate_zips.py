@@ -353,6 +353,34 @@ def verify_recovery_run_with_github(
             f"Recovery pending candidate count mismatch: requested={requested_pending}, "
             f"authenticated={authenticated_pending}"
         )
+    # Authenticate the complete artifact inventory before downloading any result.
+    # A count of result ZIPs alone cannot prove corresponding manifest retention.
+    artifact_names: set[str] = set()
+    artifact_page = 1
+    while True:
+        payload = fetch(
+            f"{base}/artifacts?per_page=100&page={artifact_page}"
+        )
+        batch = payload.get("artifacts", [])
+        if not isinstance(batch, list):
+            raise ValueError("Malformed recovery artifacts API response")
+        for artifact in batch:
+            name = str(artifact.get("name", ""))
+            if name.startswith(("candidate-result-", "candidate-manifest-")) or name == f"candidate-global-analysis-{run_id}":
+                if name in artifact_names:
+                    raise ValueError("Duplicate recovery artifact name")
+                if artifact.get("expired") or int(artifact.get("size_in_bytes") or 0) <= 0:
+                    raise ValueError("Recovery artifact expired or empty")
+                artifact_names.add(name)
+        if len(batch) < 100:
+            break
+        artifact_page += 1
+    results = {name.removeprefix("candidate-result-") for name in artifact_names if name.startswith("candidate-result-")}
+    manifests = {name.removeprefix("candidate-manifest-") for name in artifact_names if name.startswith("candidate-manifest-")}
+    if len(results) != authenticated_pending or results != manifests:
+        raise ValueError("Recovery candidate result/manifest artifact set incomplete")
+    if f"candidate-global-analysis-{run_id}" not in artifact_names:
+        raise ValueError("Recovery Global Analysis artifact missing")
     # Verify that the run actually produced a complete artifact set separately;
     # the downloader checks artifact count and each outer archive SHA-256.
     environment["RECOVERY_VERIFIED_RUN_ID"] = run_id

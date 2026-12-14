@@ -51,3 +51,10 @@ def test_hardened_aggregate_downloader_iteration_is_focused():
     assert classify(changed, event="push")["full_required"] is False
     assert classify(changed + [".github/workflows/knowledge-lifecycle-validation.yml"], event="push")["full_required"] is True
     assert classify(changed, event="workflow_dispatch")["full_required"] is True
+
+
+def test_discovery_comparator_iteration_skips_full_but_acceptance_does_not():
+    changed = ["scripts/workflows/compare_hardened_discovery.py",
+               "tests/test_compare_hardened_discovery.py"]
+    assert classify(changed, event="push")["full_required"] is False
+    assert classify(changed, event="workflow_dispatch")["full_required"] is True

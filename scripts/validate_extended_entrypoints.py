@@ -326,6 +326,15 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog):
     # Subscribers and publishers can be split across workers; relink after aggregation.
     connection = sqlite3.connect(f"file:{Path(graph_path).resolve()}?mode=ro", uri=True)
     try:
+        # Index publishers once: preserve their existing stable sort order and
+        # duplicate entries while avoiding a full scan for every subscriber.
+        publisher_index = defaultdict(list)
+        for publisher in merged["event_publishers"]:
+            publisher_index[(
+                publisher["publisher_object_type"].casefold(),
+                publisher["publisher_object_id"],
+                publisher["event_name"].casefold(),
+            )].append(publisher)
         for subscriber in merged["event_subscribers"]:
             target_id = subscriber.get("event_object_id")
             target_type = str(subscriber.get("event_object_type", ""))
@@ -337,10 +346,10 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog):
                 ).fetchall()
                 if len(rows) == 1:
                     target_id = int(rows[0][0])
-            matches = [publisher for publisher in merged["event_publishers"]
-                if publisher["publisher_object_type"].casefold() == target_type.casefold()
-                and publisher["publisher_object_id"] == target_id
-                and publisher["event_name"].casefold() == str(subscriber["event_name"]).casefold()]
+            matches = list(publisher_index.get((
+                target_type.casefold(), target_id,
+                str(subscriber["event_name"]).casefold(),
+            ), ()))
             subscriber["publisher_matches"] = matches
             subscriber["publisher_declaration_found"] = bool(matches)
             subscriber["publisher_invocation_proven"] = False

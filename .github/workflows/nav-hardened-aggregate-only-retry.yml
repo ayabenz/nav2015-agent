@@ -52,18 +52,23 @@ jobs:
             const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
               owner, repo, run_id, per_page: 100, filter: "latest"
             });
-            const workerJobs = jobs.filter(job => /^worker\(shard \d+, \d+ candidates\)$/.test(job.name));
+            const allWorkerJobs = jobs.filter(job => job.name.startsWith("worker("));
+            const workerJobs = allWorkerJobs.filter(job => /^worker\(shard \d+, [1-9]\d* candidates\)$/.test(job.name));
             const shardIds = workerJobs.map(job => Number(job.name.match(/^worker\(shard (\d+),/)[1]));
-            if (!workerJobs.length ||
+            if (!workerJobs.length || workerJobs.length !== allWorkerJobs.length ||
                 workerJobs.some(job => job.conclusion !== "success") ||
                 shardIds.sort((a,b) => a-b).some((value, index) => value !== index)) {
               core.setFailed("Workers are incomplete, unsuccessful, or have duplicate/missing shards");
               return;
             }
-            const prepare = jobs.find(job => job.name === "prepare");
-            const bootstrap = jobs.find(job => job.name === "bootstrap");
-            const aggregate = jobs.find(job => job.name === "aggregate");
-            if (prepare?.conclusion !== "success" ||
+            const prepareJobs = jobs.filter(job => job.name === "prepare");
+            const bootstrapJobs = jobs.filter(job => job.name === "bootstrap");
+            const aggregateJobs = jobs.filter(job => job.name === "aggregate");
+            const prepare = prepareJobs[0];
+            const bootstrap = bootstrapJobs[0];
+            const aggregate = aggregateJobs[0];
+            if (prepareJobs.length !== 1 || bootstrapJobs.length !== 1 || aggregateJobs.length !== 1 ||
+                prepare?.conclusion !== "success" ||
                 bootstrap?.conclusion !== "success" ||
                 aggregate?.conclusion !== "failure") {
               core.setFailed("Only failed aggregate with successful prepare/bootstrap can be retried");

@@ -158,6 +158,7 @@ def discover_extended_entrypoints(
     source_items: list[tuple[str, str, str]] | None = None,
     shared_table_catalog: dict[int, dict[str, Any]] | None = None,
     shared_query_catalog: dict[int, set[str]] | None = None,
+    source_items_are_objects: bool = False,
 ) -> dict[str, Any]:
     typed_calls, dynamic_runs, subscribers, publishers, job_queue, field_triggers = [], [], [], [], [], []
     object_sources: list[dict[str, Any]] = []
@@ -172,7 +173,10 @@ def discover_extended_entrypoints(
     else:
         table_catalog, query_catalog = shared_table_catalog, shared_query_catalog
     for display, label, source in source_items:
-        for match, block in split_objects(source):
+        object_blocks = ([(OBJECT_RE.match(source), source)] if source_items_are_objects else split_objects(source))
+        for match, block in object_blocks:
+                if match is None:
+                    raise ValueError('Expected a single NAV object with a valid header')
                 hm = OBJECT_RE.match(match.group(0).strip())
                 if not hm:
                     continue

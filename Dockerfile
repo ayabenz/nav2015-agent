@@ -14,6 +14,10 @@ COPY scripts/ ./scripts/
 COPY .github/workflows/ ./.github/workflows/
 COPY .github/actions/ ./.github/actions/
 ARG RAILWAY_GIT_COMMIT_SHA
+# Never stage an immutable generation without an explicit source identity.
+# Railway build ARG propagation must be proven separately before promotion.
+RUN case "${RAILWAY_GIT_COMMIT_SHA}" in ''|*[!0-9a-f]*) echo 'ERROR: valid RAILWAY_GIT_COMMIT_SHA build arg required' >&2; exit 1;; esac \
+    && test "${#RAILWAY_GIT_COMMIT_SHA}" -eq 40
 ENV NAV_SOURCE_COMMIT_SHA=${RAILWAY_GIT_COMMIT_SHA}
 # The fingerprint implementation requires git blob objects; construct an ephemeral
 # tree from the exact bytes copied into this image (not a source-commit claim).

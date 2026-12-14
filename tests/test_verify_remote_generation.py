@@ -37,7 +37,7 @@ class Response:
         return self.data
 
 
-@pytest.mark.parametrize('change', ['none', 'generation', 'snapshot', 'status', 'initialize', 'http', 'tool_error', 'tool_mismatch'])
+@pytest.mark.parametrize('change', ['none', 'generation', 'snapshot', 'status', 'initialize', 'http', 'tool_error', 'tool_mismatch', 'initialize_id', 'tool_id'])
 def test_remote_attestation_exact_identity_and_fail_closed(tmp_path, change):
     store, generation = staged(tmp_path)
     health = {'status': 'ok', 'knowledge_generation': generation,
@@ -59,10 +59,10 @@ def test_remote_attestation_exact_identity_and_fail_closed(tmp_path, change):
         if len(calls) == 1:
             return Response(health)
         if len(calls) == 2:
-            return Response({'jsonrpc': '2.0', 'id': 1,
+            return Response({'jsonrpc': '2.0', 'id': 999 if change == 'initialize_id' else 1,
                              'error': {'code': -1}} if change == 'initialize' else
                             {'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-03-26'}})
-        return Response({'jsonrpc': '2.0', 'id': 2, 'result': {
+        return Response({'jsonrpc': '2.0', 'id': 999 if change == 'tool_id' else 2, 'result': {
             'isError': change == 'tool_error',
             'structuredContent': {'knowledge_generation': 'wrong' if change == 'tool_mismatch'
                                   else generation}}})

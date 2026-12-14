@@ -33,6 +33,7 @@ on:
       - 'tests/test_inventory_fingerprint_contract.py'
       - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
       - '.github/workflows/knowledge-lifecycle-validation.yml'
+      - '.github/stage15-full-regression-request.json'
   schedule:
     - cron: '17 19 * * *' # 02:17 Asia/Jakarta (UTC+7), daily
   workflow_dispatch:
@@ -85,7 +86,12 @@ jobs:
           # Pushes are iteration checks; reserve full suite for scheduled/explicit acceptance.
           # High-risk push changes still run focused lifecycle contracts and audits.
           if event == 'push':
-              result = {'full_required': False, 'reason': 'iteration_focused_only'}
+              # A dedicated, reviewable acceptance request triggers full regression
+              # without enabling full runs for every iteration push.
+              acceptance_request = '.github/stage15-full-regression-request.json'
+              full_requested = acceptance_request in changed
+              result = {'full_required': full_requested,
+                        'reason': 'explicit_stage15_acceptance_request' if full_requested else 'iteration_focused_only'}
           elif event == 'workflow_dispatch' and os.environ.get('FORCE_FULL', 'true') == 'false':
               result = {'full_required': False, 'reason': 'explicit_focused_dispatch'}
           else:

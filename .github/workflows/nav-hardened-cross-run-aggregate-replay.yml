@@ -205,6 +205,18 @@ jobs:
           ANALYSIS_FINGERPRINT: ${{ github.event_name == 'push' && 'f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06' || inputs.analysis_fingerprint }}
           SOURCE_SHA: ${{ github.event_name == 'push' && 'f565289c909261ae48bf228cb8eb781d135b1f46' || inputs.source_commit_sha }}
         run: python scripts/workflows/build_candidate_inventory_summary.py
+      - name: Preserve complete nonpublishing aggregate replay evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: cross-run-replay-aggregate-evidence-${{ github.run_id }}
+          path: |
+            reports/datascrip/business_process/candidate_manifest.json
+            reports/datascrip/business_process/candidate_inventory_summary.json
+            reports/datascrip/business_process/candidate_inventory_summary.md
+            reports/datascrip/business_process/candidate_summary_cache.json
+            reports/datascrip/business_process/candidates/
+          if-no-files-found: error
+          retention-days: 30
       - name: Record nonpublishing replay receipt
         env:
           SOURCE_RUN_ID: ${{ github.event_name == 'push' && '49222851037' || inputs.source_run_id }}

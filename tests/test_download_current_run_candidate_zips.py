@@ -195,6 +195,18 @@ def test_recovery_run_metadata_requires_completed_pinned_successful_workers():
         with pytest.raises(ValueError):
             validate_recovery_run_metadata(run, changed_jobs, expected_run_id="42", expected_source_sha=sha)
 
+
+def _recovery_artifact_response(count=1):
+    artifacts = []
+    for i in range(count):
+        artifacts.extend([
+            {"name": f"candidate-result-Page_{i}", "expired": False, "size_in_bytes": 123},
+            {"name": f"candidate-manifest-Page_{i}", "expired": False, "size_in_bytes": 123},
+        ])
+    artifacts.append({"name": "candidate-global-analysis-42", "expired": False, "size_in_bytes": 123})
+    return {"artifacts": artifacts}
+
+
 def test_authenticated_recovery_fetches_all_job_pages_and_rejects_failure():
     sha = "a" * 40
     env = {
@@ -215,13 +227,13 @@ def test_authenticated_recovery_fetches_all_job_pages_and_rejects_failure():
         calls.append(url)
         if url.endswith("/42"):
             return run
-        return {"jobs": jobs}
+        return _recovery_artifact_response() if "/artifacts?" in url else {"jobs": jobs}
     verify_recovery_run_with_github(env, fetch_json=fetch)
     assert env["RECOVERY_VERIFIED_RUN_ID"] == "42"
-    assert len(calls) == 2
+    assert len(calls) == 3
     assert verified_artifact_run_id(env) == "42"
     with pytest.raises(ValueError, match="incomplete"):
-        verify_recovery_run_with_github(dict(env), fetch_json=lambda url: run if url.endswith("/42") else {"jobs": jobs[:-1]})
+        verify_recovery_run_with_github(dict(env), fetch_json=lambda url: run if url.endswith("/42") else (_recovery_artifact_response() if "/artifacts?" in url else {"jobs": jobs[:-1]}))
 
 def test_recovery_rejects_duplicate_or_missing_worker_shards():
     sha = "a" * 40
@@ -313,7 +325,7 @@ def test_authenticated_recovery_rejects_partial_worker_count():
             {"name": "bootstrap", "conclusion": "success"},
             {"name": "worker(shard 0, 25 candidates)", "conclusion": "success"},
             {"name": "worker(shard 1, 12 candidates)", "conclusion": "success"}]
-    fetch = lambda url: run if url.endswith("/42") else {"jobs": jobs}
+    fetch = lambda url: run if url.endswith("/42") else (_recovery_artifact_response(37) if "/artifacts?" in url else {"jobs": jobs})
     with pytest.raises(ValueError, match="pending candidate count mismatch"):
         verify_recovery_run_with_github(env, fetch_json=fetch)
     env["EXPECTED_PENDING_COUNT"] = "37"
@@ -368,3 +380,25 @@ def test_aggregate_retry_accepts_immutable_run_head_without_dispatch_inputs():
     assert "const pinnedSha = run.inputs?.expected_commit_sha;" in workflow
     assert 'run.head_sha || ""' in workflow
     assert "authenticated immutable commit SHA" in workflow
+
+def test_authenticated_recovery_rejects_missing_manifest_pair():
+    sha = "a" * 40
+    env = {"GITHUB_RUN_ID": "99", "CANDIDATE_ARTIFACT_RUN_ID": "42",
+           "GH_REPOSITORY": "ayabenz/nav2015-agent", "GH_TOKEN": "test",
+           "SOURCE_SHA": sha, "EXPECTED_PENDING_COUNT": "1",
+           "EXPECTED_GLOBAL_FINGERPRINT": "b" * 64, "ANALYSIS_FINGERPRINT": "c" * 64}
+    run = {"id": 42, "status": "completed", "event": "workflow_dispatch",
+           "head_branch": "datascrip", "head_sha": sha,
+           "path": ".github/workflows/datascrip-candidate-inventory-hardened.yml",
+           "repository": {"full_name": "ayabenz/nav2015-agent"}}
+    jobs = [{"name": "prepare", "conclusion": "success"},
+            {"name": "bootstrap", "conclusion": "success"},
+            {"name": "worker(shard 0, 1 candidates)", "conclusion": "success"}]
+    artifacts = _recovery_artifact_response()
+    artifacts["artifacts"] = [a for a in artifacts["artifacts"] if not a["name"].startswith("candidate-manifest-")]
+    def fetch(url):
+        if url.endswith("/42"):
+            return run
+        return artifacts if "/artifacts?" in url else {"jobs": jobs}
+    with pytest.raises(ValueError, match="artifact set incomplete"):
+        verify_recovery_run_with_github(env, fetch_json=fetch)

@@ -253,3 +253,17 @@ def test_authenticated_recovery_rejects_unrelated_workflow():
             {"name": "worker(shard 0, 1 candidates)", "conclusion": "success"}]
     with pytest.raises(ValueError, match="workflow path mismatch"):
         verify_recovery_run_with_github(env, fetch_json=lambda url: run if url.endswith("/42") else {"jobs": jobs})
+
+def test_aggregate_only_retry_workflow_never_dispatches_workers():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-aggregate-only-retry.yml").read_text()
+    assert "reRunWorkflowFailedJobs" in workflow
+    assert "aggregate?.conclusion !== \"failure\"" in workflow
+    assert "workerJobs.some(job => job.conclusion !== \"success\")" in workflow
+    assert "failures.length !== 1" in workflow
+    assert "run.run_attempt > 3" in workflow
+    assert "actions: write" in workflow
+    assert "contents: read" in workflow
+    assert "workflow_dispatch:" in workflow
+    assert "strategy:" not in workflow
+    assert "run_candidate_inventory_shard.py" not in workflow

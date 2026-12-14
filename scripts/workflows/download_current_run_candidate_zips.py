@@ -185,7 +185,7 @@ def _fetch_artifact_page(
     max_attempts: int = 6,
 ) -> dict:
     repository = os.environ["GH_REPOSITORY"]
-    run_id = os.environ["GITHUB_RUN_ID"]
+    run_id = verified_artifact_run_id(os.environ)
     token = os.environ["GH_TOKEN"]
     url = (
         f"https://api.github.com/repos/{repository}/actions/runs/{run_id}/artifacts"
@@ -247,6 +247,38 @@ def configured_download_workers(raw: str) -> int:
     if not 1 <= workers <= 32:
         raise ValueError("CURRENT_RUN_DOWNLOAD_WORKERS must be an integer from 1 to 32")
     return workers
+
+
+def verified_artifact_run_id(environment: dict[str, str]) -> str:
+    """Select a recovery run only with explicit immutable snapshot attestation.
+
+    A caller must supply the expected source SHA and both analysis fingerprints;
+    the actual candidate ZIP metadata is independently verified by the merger.
+    """
+    current = environment["GITHUB_RUN_ID"]
+    requested = environment.get("CANDIDATE_ARTIFACT_RUN_ID", "").strip()
+    if not requested:
+        return current
+    if not requested.isdecimal() or int(requested) <= 0:
+        raise ValueError("Recovery artifact run ID must be a positive integer")
+    if requested == current:
+        return current
+    required = (
+        "RECOVERY_SOURCE_SHA",
+        "RECOVERY_GLOBAL_FINGERPRINT",
+        "RECOVERY_ANALYSIS_FINGERPRINT",
+        "RECOVERY_VERIFIED_RUN_ID",
+    )
+    missing = [key for key in required if not environment.get(key)]
+    if missing or environment["RECOVERY_VERIFIED_RUN_ID"] != requested:
+        raise ValueError("Cross-run recovery requires verified immutable run provenance")
+    if environment.get("SOURCE_SHA") != environment["RECOVERY_SOURCE_SHA"]:
+        raise ValueError("Cross-run recovery source revision mismatch")
+    if environment.get("EXPECTED_GLOBAL_FINGERPRINT") != environment["RECOVERY_GLOBAL_FINGERPRINT"]:
+        raise ValueError("Cross-run recovery global fingerprint mismatch")
+    if environment.get("ANALYSIS_FINGERPRINT") != environment["RECOVERY_ANALYSIS_FINGERPRINT"]:
+        raise ValueError("Cross-run recovery analyzer fingerprint mismatch")
+    return requested
 
 
 def main() -> None:

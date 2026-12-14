@@ -249,6 +249,28 @@ def configured_download_workers(raw: str) -> int:
     return workers
 
 
+def validate_recovery_run_metadata(
+    run: dict, jobs: list[dict], *, expected_run_id: str, expected_source_sha: str
+) -> None:
+    """Fail closed unless GitHub confirms a completed worker generation."""
+    if str(run.get("id")) != expected_run_id:
+        raise ValueError("Recovery GitHub run ID mismatch")
+    if run.get("status") != "completed" or run.get("event") != "workflow_dispatch":
+        raise ValueError("Recovery run must be a completed explicit dispatch")
+    if run.get("head_branch") != "datascrip":
+        raise ValueError("Recovery run branch mismatch")
+    inputs = run.get("inputs") or {}
+    if inputs.get("expected_commit_sha") != expected_source_sha:
+        raise ValueError("Recovery run pinned source revision mismatch")
+    if not jobs or not any(job.get("name") == "prepare" and job.get("conclusion") == "success" for job in jobs):
+        raise ValueError("Recovery prepare job not verified")
+    if not any(job.get("name") == "bootstrap" and job.get("conclusion") == "success" for job in jobs):
+        raise ValueError("Recovery bootstrap job not verified")
+    workers = [job for job in jobs if str(job.get("name", "")).startswith("worker(")]
+    if not workers or any(job.get("conclusion") != "success" for job in workers):
+        raise ValueError("Recovery worker generation is incomplete")
+
+
 def verified_artifact_run_id(environment: dict[str, str]) -> str:
     """Select a recovery run only with explicit immutable snapshot attestation.
 

@@ -493,3 +493,10 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Recovery verifier previously strengthened to request filter=latest jobs and reject duplicate prepare/bootstrap; aggregate retry rejects malformed worker names and duplicate job identities.
 - No NAV Agent Tests full suite dispatched. Focused Knowledge Lifecycle Validation #49237094353 in progress, #49237240069 pending at checkpoint; do not claim these passed. Production rebuild remains disabled.
 - Remaining critical Stage 15 work: authenticated cross-run aggregate reconstruction using current code, complete candidate/global/reuse artifacts, immutable staging and rollback, selective/full equivalence, remote deployment evidence. Stage 15 OPEN.
+
+
+### 2026-12-14 — Real failed-run eligibility audit, recovery dispatch SHA attestation
+- Verified via GitHub latest jobs API: Hardened #49222851037 has 32 successful worker shards totaling 785 candidates, successful prepare/bootstrap, failed aggregate, skipped stage-knowledge. This is a candidate for cross-run recovery with new aggregate code, NOT for blindly rerunning old deterministic aggregate revision.
+- Focused Knowledge Lifecycle Validation #49237094353 and #49237271755 SUCCESS. No NAV Agent Tests full suite triggered.
+- Commit bb08078 requires authenticated dispatch head SHA even when pinned expected_commit_sha is separately supplied in aggregate-only retry workflow. Previous recovery SHA fallback tests commit 4d25d3c.
+- Next: build actual cross-run aggregate-only execution path (do not rerun workers), validate complete 785 result+manifest pairs and Global Analysis digest/provenance, reconstruct aggregate using current code in isolated staging, compare full-run digest and validate rollback; only then consider promotion. Stage 15 OPEN and automatic production rebuild disabled.

@@ -1,1 +1,1 @@
-Isolated 4-worker contention benchmark; upstream verified incremental run 49194693161; reverted typed call regression; compare 128.8-second six-worker baseline.
+Cold extraction-cache benchmark for content-addressed verified shard caching 0720b17 and eaffc4d; upstream 49194693161; 6 workers.

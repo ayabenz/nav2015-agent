@@ -473,3 +473,10 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Commit 7b459e7 adds GitHub API pagination over source-run artifacts and requires complete nonempty unexpired one-to-one candidate-result/candidate-manifest pairs plus source-run Global Analysis artifact before invoking reRunWorkflowFailedJobs. Test f509fcc; NAV Tests triggered by 1479daf, pending verification.
 - This retry path handles transient aggregate-only failure within the same immutable source run. It cannot apply code fixes to the original workflow revision. Cross-run reconstruction with new aggregator code remains a separate open acceptance item.
 - No eligible transient failure has yet been replayed and verified; no claim of worker-free end-to-end recovery or Stage 15 completion. Production rebuild remains disabled.
+
+
+### 2026-12-14 — Batched testing policy and authenticated recovery candidate count
+- Commit bd7c16a removes push trigger from NAV Agent Tests python-tests.yml; NAV full suite is now weekly or explicitly manually dispatched, while PR change-based tests remain. Do not change ci/nav-test-batch.json per small commit or trigger full suite until a meaningful acceptance batch. User explicitly required this efficiency correction.
+- Recovery verifier now requires EXPECTED_PENDING_COUNT equal to sum of authenticated successful source worker shard candidate counts (3fad762, corrected regex fd55653); test a6bccb7 covers partial recovery refusal and exact match. Prevents silent partial cross-run downloads. Existing same-run path unchanged.
+- Knowledge Lifecycle Validation #49236130329 pending after changes; do not assert new gate passed until complete. NAV Agent Tests #49235567745 SUCCESS was for prior revision.
+- Still OPEN: wire complete cross-run aggregate-only reconstruction (pinned code, source-run Global Analysis and reusable index, authenticated exact fingerprint/provenance, summary and publication guard), verify E2E digest equivalence and no worker recomputation; finish Stage 15 selective/full and remote deployment acceptance. Automatic production rebuild remains disabled.

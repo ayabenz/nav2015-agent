@@ -1,0 +1,33 @@
+name: Stage 15 Explicit Validation Continuation
+
+on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/stage15-validation-request.json']
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  continue-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify successful pinned NAV Tests and dispatch Source Object Cache
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs');
+            const request = JSON.parse(fs.readFileSync('.github/stage15-validation-request.json', 'utf8'));
+            const sha = request.expected_commit_sha;
+            const runId = Number(request.nav_test_run_id);
+            if (!/^[0-9a-f]{40}$/.test(sha || '') || !Number.isSafeInteger(runId) || runId <= 0) throw Error('Invalid pinned validation request');
+            const {data: run} = await github.rest.actions.getWorkflowRun({owner: context.repo.owner, repo: context.repo.repo, run_id: runId});
+            if (run.status !== 'completed' || run.conclusion !== 'success' || run.head_sha !== sha || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/python-tests.yml') throw Error('NAV Tests provenance mismatch');
+            const compare = await github.rest.repos.compareCommits({owner: context.repo.owner, repo: context.repo.repo, base: sha, head: context.sha});
+            if (compare.data.status !== 'ahead' || (compare.data.files || []).length >= 300) throw Error('Unverifiable continuation diff');
+            const allowed = new Set(['.github/stage15-validation-request.json', '.github/workflows/nav-stage15-validation-request.yml']);
+            if ((compare.data.files || []).some(f => !allowed.has(f.filename))) throw Error('Executable inputs changed after NAV Tests; rerun NAV Tests');
+            await github.rest.actions.createWorkflowDispatch({owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-datascrip-source-object-cache.yml', ref: 'datascrip', inputs: {nav_test_run_id: String(runId), expected_commit_sha: sha}});
+            core.notice('Dispatched pinned Stage 15 validation chain. Production promotion remains disabled.');

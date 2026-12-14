@@ -101,3 +101,33 @@ def test_validation_runs_cannot_suppress_production_or_bypass_gate():
     assert decide_trigger({}, current, policy=policy, acceptance=acceptance,
                           active_runs=[dict(validation, scope='production_generation',
                                             acceptance_receipt='wrong')])['action'] == 'dispatch'
+
+
+def test_analyzer_change_requires_accepted_migration_and_never_deduplicates_validation():
+    current = dict.fromkeys(
+        ['source', 'source_object', 'analyzer', 'candidate_semantic', 'search_index', 'depgraph_index'],
+        'baseline',
+    )
+    previous = dict(current)
+    current['analyzer'] = 'changed-analyzer-fingerprint'
+    validation = dict(snapshot=identity(current), status='completed', conclusion='success',
+                      scope='validation_only_not_production')
+    blocked = decide_trigger(previous, current, policy={'automatic_production_rebuild': False},
+                             active_runs=[validation])
+    assert blocked['action'] == 'blocked'
+    assert blocked['changed'] == ['analyzer']
+    acceptance = dict(status='passed', baseline_preserved=True,
+                      selective_full_equivalence=True, authenticated_remote_generation=True,
+                      rollback_verified=True, failure_recovery_verified=True)
+    receipt = identity(acceptance)
+    policy = dict(automatic_production_rebuild=True, migration_acceptance_receipt=receipt)
+    dispatched = decide_trigger(previous, current, policy=policy, acceptance=acceptance,
+                                active_runs=[validation])
+    assert dispatched['action'] == 'dispatch'
+    assert dispatched['changed'] == ['analyzer']
+    assert dispatched['maximum_attempts_per_failure_class'] == 3
+    production = dict(validation, scope='production_generation', acceptance_receipt=receipt,
+                      status='in_progress')
+    deduplicated = decide_trigger(previous, current, policy=policy, acceptance=acceptance,
+                                  active_runs=[production])
+    assert deduplicated['action'] == 'deduplicate'

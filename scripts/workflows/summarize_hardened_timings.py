@@ -22,6 +22,8 @@ def summarize(jobs: list[dict]) -> dict:
         raise ValueError("No jobs supplied")
     phases: dict[str, list[float]] = {}
     failures = []
+    run_starts = []
+    run_ends = []
     for job in jobs:
         if job.get("status") != "completed" or job.get("conclusion") != "success":
             failures.append(str(job.get("name", "unknown")))
@@ -29,6 +31,8 @@ def summarize(jobs: list[dict]) -> dict:
         start, end = job.get("started_at"), job.get("completed_at")
         if not start or not end:
             raise ValueError("Completed job lacks timing")
+        run_starts.append(datetime.fromisoformat(start.replace("Z", "+00:00")))
+        run_ends.append(datetime.fromisoformat(end.replace("Z", "+00:00")))
         name = str(job.get("name", ""))
         phase = "workers" if name.startswith("worker(") else name.split(" ")[0].lower()
         phases.setdefault(phase, []).append(seconds(start, end))
@@ -36,6 +40,8 @@ def summarize(jobs: list[dict]) -> dict:
         "schema_version": 1,
         "scope": "job_wall_time_only_not_end_to_end_or_output_equivalence",
         "all_jobs_successful": not failures,
+        "observed_job_span_seconds": round((max(run_ends) - min(run_starts)).total_seconds(), 3) if not failures and run_starts else None,
+        "job_span_is_not_workflow_elapsed": True,
         "unverified_jobs": failures,
         "phases": {k: {"count": len(v), "max_seconds": max(v),
                         "sum_runner_seconds": round(sum(v), 3)}

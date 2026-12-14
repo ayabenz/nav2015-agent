@@ -218,3 +218,18 @@ def test_authenticated_recovery_fetches_all_job_pages_and_rejects_failure():
     assert verified_artifact_run_id(env) == "42"
     with pytest.raises(ValueError, match="incomplete"):
         verify_recovery_run_with_github(dict(env), fetch_json=lambda url: run if url.endswith("/42") else {"jobs": jobs[:-1]})
+
+def test_recovery_rejects_duplicate_or_missing_worker_shards():
+    sha = "a" * 40
+    run = {"id": 42, "status": "completed", "event": "workflow_dispatch",
+           "head_branch": "datascrip", "inputs": {"expected_commit_sha": sha}}
+    base = [{"name": "prepare", "conclusion": "success"},
+            {"name": "bootstrap", "conclusion": "success"}]
+    for shard_names in (
+        ["worker(shard 0, 25 candidates)", "worker(shard 0, 25 candidates)"],
+        ["worker(shard 0, 25 candidates)", "worker(shard 2, 25 candidates)"],
+        ["worker(shard zero, 25 candidates)"],
+    ):
+        jobs = base + [{"name": name, "conclusion": "success"} for name in shard_names]
+        with pytest.raises(ValueError, match="shard"):
+            validate_recovery_run_metadata(run, jobs, expected_run_id="42", expected_source_sha=sha)

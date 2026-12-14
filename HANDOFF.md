@@ -593,3 +593,9 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Commit fae8213 adds strictly path-gated push trigger on datascrip for .github/recovery-triggers/replay-49222851037.txt; manual workflow_dispatch remains available. All push replay parameters pinned to authenticated source lifecycle plan. Commit 5cad578 creates trigger marker; no production publishing or automatic rebuild.
 - VERIFIED GitHub Actions run #49244246587, event=push, head_sha=5cad578aae7212c6ea4e2c4dbfc9af48188a00ad, status IN_PROGRESS. Checkout/setup Python SUCCESS, Global Analysis early availability check SUCCESS, downloading authenticated candidate ZIPs in progress; no failures at last inspection.
 - NEXT: inspect run #49244246587 through completion, diagnose failures, inspect receipt artifact and equivalence evidence; keep Stage 15 OPEN until acceptance, no production promotion.
+
+
+### 2026-12-14 — Cross-run replay SUCCESS; remaining Stage 15 acceptance
+- Run #49244246587 SUCCESS, job #151498053316. 785/785 candidate ZIPs merged, inventory summary completed (87 heuristic clusters; largest 127). Receipt artifact #16731546848 SHA-256 5d79f68cfff47dbe636abcfa76bbac4af749f949850fd26a9e54de2c82a12fa2. See EXECUTION_STATUS.md.
+- Replay is isolated, NONPUBLISHING. It does not prove selective/full equivalence or immutable staging/rollback, and provides no authenticated remote deployment evidence. Keep automatic production rebuild disabled.
+- NEXT: verify receipt contents and compare against accepted aggregate snapshot where fingerprint/provenance compatible; exercise selective/full equivalence and rollback acceptance. No need to rerun 785 workers for the now-verified aggregate recovery.

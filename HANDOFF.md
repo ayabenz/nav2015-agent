@@ -629,3 +629,10 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 ### 2026-12-14 — Full suite milestone verified
 - CI #49250271228 SUCCESS, job #151518287962: 1239 passed, 1 skipped, 6931 subtests passed in 124.01s. Cache miss `full-regression-v1-5b29f8c52745e8f103cea850037ffb49065a83d5bfe651d958c96cc8092b0818`; full pytest actually ran; receipt recorded and cache saved. Focused 277 passed and isolated real-source 1 passed.
 - Stage15 OPEN: bounded differential and generation fail-closed tests pass, but full 785-candidate analyzer-change parity, authenticated remote MCP deployment and full automatic trigger/recovery acceptance remain unproved. Do not enable automatic production rebuild. NEXT: implement or obtain authenticated remote deployment verifier and run exact-generation staged verification before any promotion; complete full-scale acceptance with artifact fingerprints and lineage.
+
+
+### 2026-12-14 — Remote exact-generation verifier implemented (CI pending)
+- New `scripts/workflows/verify_remote_generation.py` commit 8541788b20c4570071e335ce4125a9315ed543bf: read-only HTTPS bearer remote MCP health attestation matching immutable staged generation and snapshot, followed by authenticated JSON-RPC initialize. Emits `authenticated_remote_deployment` receipt only on successful matching responses; does not deploy or promote.
+- New negative/positive tests `tests/test_verify_remote_generation.py` commit 50533385730d0814cce3c3d137f3d45488538a46; wired to focused lifecycle workflow in d69dcebc1916bed65ff3b7397d60f1a75fe81967.
+- Knowledge Lifecycle Validation #49251720329 IN_PROGRESS, job #151523191422 at last inspection. Do not claim verifier tests pass until logs confirm. The test opener is mocked; it is NOT actual remote deployment evidence.
+- NEXT: inspect CI #49251720329, fix any failures. Then perform authenticated remote MCP generation verification against an actually deployed generation with credentials/endpoint and exact staged manifest; do not promote based solely on mock tests. Stage15 OPEN, automatic production rebuild disabled.

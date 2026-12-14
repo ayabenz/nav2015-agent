@@ -1,0 +1,79 @@
+name: Stage 15 Immutable Knowledge Staging Replay
+on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/stage15-staging-replay-request.json']
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: stage15-staging-replay
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Authenticate completed Hardened source and exact artifacts
+        id: provenance
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs');
+            const request = JSON.parse(fs.readFileSync('.github/stage15-staging-replay-request.json', 'utf8'));
+            const sha = request.hardened_head_sha;
+            if (!/^[a-f0-9]{40}$/.test(sha) || !/^[a-f0-9]{40}$/.test(request.source_commit_sha) || !Number.isSafeInteger(request.run_id) || request.run_id <= 0) throw Error('Invalid pinned source');
+            const {data: run} = await github.rest.actions.getWorkflowRun({owner:context.repo.owner,repo:context.repo.repo,run_id:request.run_id});
+            if (run.conclusion !== 'success' || run.status !== 'completed' || run.head_sha !== sha || run.head_branch !== 'datascrip' || !String(run.path).endsWith('datascrip-candidate-inventory-hardened.yml')) throw Error('Hardened provenance mismatch');
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner:context.repo.owner,repo:context.repo.repo,run_id:request.run_id,per_page:100});
+            for (const [key,name] of Object.entries({aggregate:'candidate-aggregate-snapshot-'+request.run_id+'-1',indexes:'candidate-analysis-indexes-'+request.run_id})) {
+              const matches=artifacts.filter(a=>a.name===name);
+              if(matches.length!==1 || matches[0].expired || !matches[0].size_in_bytes || matches[0].digest!==request[key+'_sha256']) throw Error('Missing or incompatible '+key+' artifact');
+            }
+            core.setOutput('run_id',String(request.run_id));
+            core.setOutput('source_sha',request.source_commit_sha);
+            core.setOutput('hardened_sha',sha);
+            core.notice('Authenticated completed Hardened run and both exact artifact ZIP digests. No production promotion.');
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.provenance.outputs.hardened_sha }}
+          fetch-depth: 0
+          clean: true
+      - uses: actions/download-artifact@v8
+        with:
+          run-id: ${{ steps.provenance.outputs.run_id }}
+          github-token: ${{ github.token }}
+          name: candidate-aggregate-snapshot-${{ steps.provenance.outputs.run_id }}-1
+          path: reports/datascrip/business_process
+      - uses: actions/download-artifact@v8
+        with:
+          run-id: ${{ steps.provenance.outputs.run_id }}
+          github-token: ${{ github.token }}
+          name: candidate-analysis-indexes-${{ steps.provenance.outputs.run_id }}
+          path: candidate-analysis-indexes
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev,mcp]' PyYAML
+      - name: Restore pinned source archive
+        env:
+          SOURCE_COMMIT_SHA: ${{ steps.provenance.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
+          test -s data/input/datascrip/datascrip.zip
+      - name: Verify source and graph identity
+        run: python scripts/workflows/restore_generation_graph.py candidate-analysis-indexes
+      - name: Reconcile and verify immutable local knowledge generation
+        run: python scripts/workflows/build_knowledge_generation.py --reconcile --store "${{ runner.temp }}/knowledge-generations" --receipt generation-receipt.json
+      - name: Upload immutable staging evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stage15-staging-replay-receipt-${{ github.run_id }}
+          path: generation-receipt.json
+          if-no-files-found: warn
+          retention-days: 90

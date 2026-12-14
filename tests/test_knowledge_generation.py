@@ -169,6 +169,12 @@ def test_native_hardened_staging_shell_steps_execute_against_real_generation(tmp
         assert result.returncode == 0, f'{name}: {result.stdout} {result.stderr}'
     assert store.state() == initial
     assert (store.root / 'generations' / generation / 'generation.json').is_file()
+    # Validate the native artifact upload path against the actual GenerationStore layout.
+    upload = next(s for s in steps if s.get('name') == 'Upload immutable staged generation')
+    upload_path = upload['with']['path']
+    assert upload_path == '${{ runner.temp }}/knowledge-generations/datascrip/generations/'
+    assert (store_root / 'datascrip' / 'generations' / generation / 'generation.json').is_file()
+    assert upload['with']['if-no-files-found'] == 'error'
 
     # A passing status alone must never publish an unauthenticated generation.
     validation = next(s for s in steps if s.get('name') == 'Validate immutable staged generation manifest and payload')

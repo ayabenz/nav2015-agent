@@ -549,6 +549,21 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: .
 
+      - name: Normalize recovered index artifact layout
+        if: steps.analysis_indexes.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          # upload-artifact stores paths relative to their least common ancestor (data/).
+          if [ ! -f data/analysis-index-manifest.json ] && [ -f analysis-index-manifest.json ]; then
+            mkdir -p data/search/datascrip data/depgraph/datascrip
+            mv analysis-index-manifest.json data/analysis-index-manifest.json
+            test -f search/datascrip/search.db && mv search/datascrip/search.db data/search/datascrip/search.db
+            test -f depgraph/datascrip/depgraph.db && mv depgraph/datascrip/depgraph.db data/depgraph/datascrip/depgraph.db
+          fi
+          test -s data/analysis-index-manifest.json
+          test -s data/search/datascrip/search.db
+          test -s data/depgraph/datascrip/depgraph.db
+
       - name: Validate restored Incremental Analysis indexes
         env:
           EXPECTED_SOURCE_FINGERPRINT: ${{ steps.index_fingerprint.outputs.source }}

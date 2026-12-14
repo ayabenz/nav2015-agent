@@ -1,1 +1,1 @@
-Rerun isolated benchmark after single-pass typed method call matching 6f2c22a; verified graph run 49194693161.
+Rerun benchmark after NameError fix 33a0ad4; upstream 49194693161; six workers.

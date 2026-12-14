@@ -158,3 +158,11 @@ Stage14 deployment transition superseded:49006924522 SUCCESS,32 focused tests, e
 - Hardened #49209121907 **SUCCESS**: artifact layout normalized, bootstrap, 31 worker shards, aggregation and finalization succeeded. No production promotion.
 - Knowledge Lifecycle #49211820815 **FAILED**: 2 focused tests failed (235 passed). Historical `reconstruction_state.json` and `canonical_evidence_manifest.json` have analysis fingerprint `dac7f527...` and source SHA `5845d289...`; committed `candidate_manifest.json` has analysis fingerprint `f7699042...` and source SHA `600cee91...`. This is a mixed-lineage artifact state; do not rewrite historic evidence, bypass assertions, or claim reuse equivalence. Diagnose provenance and preserve both generations in immutable storage before repairing the baseline checkout/acceptance fixture.
 - Next action: compare historical candidate reports and manifest against pinned historical baseline, isolate current-generation outputs, restore an internally consistent historical snapshot only with exact digest evidence, rerun Knowledge Lifecycle and full Stage 15 acceptance. Automatic production promotion remains disabled.
+
+### 2026-12-14 — Exact historical candidate divergence audit
+
+- Compared all 785 records from `reports/datascrip/runtime_validation/stage15/baseline.json` against current `reports/datascrip/business_process/candidate_manifest.json`.
+- **379/785 report SHA-256 digests differ**; all 785 source SHA and analysis fingerprints differ. Candidate paths, dependency-proof flags and semantic-fingerprint fields match for all 785.
+- This is real historical-vs-current generation divergence, not a cosmetic fingerprint mismatch. Do not overwrite historical baseline or rewrite current candidate manifest to force acceptance.
+- Knowledge Lifecycle #49211820815 failed 2 focused tests (235 passed): pinned historical analysis fingerprint assertion and `mixed reconstruction lineage` from `stage_repository`. Existing reconstruction state/canonical evidence remain historical while candidate manifest and inventory summary refer to current Hardened generation.
+- Required: immutable capture of both generations, provenance-complete reconstruction metadata for the current generation (or explicit historical-only validation), separate lineage-aware acceptance tests, and authenticated E2E evidence. Stage 15 remains OPEN.

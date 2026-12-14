@@ -488,3 +488,9 @@ def test_cross_run_replay_fails_early_without_authoritative_global_analysis():
     assert "Source Global Analysis expired or empty; fail closed" in workflow
     assert "Source Global Analysis missing authenticated SHA-256 digest" in workflow
     assert workflow.index("Fail early if authoritative Global Analysis") < workflow.index("Authenticate source and download all candidate ZIPs")
+
+def test_hardened_retains_authoritative_global_analysis_for_recovery():
+    from pathlib import Path
+    workflow = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text()
+    section = workflow.split("name: candidate-global-analysis-${{ github.run_id }}", 1)[1].split("\\n  bootstrap:", 1)[0]
+    assert "retention-days: 30" in section

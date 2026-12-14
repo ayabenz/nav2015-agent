@@ -58,3 +58,18 @@ def test_discovery_comparator_iteration_skips_full_but_acceptance_does_not():
                "tests/test_compare_hardened_discovery.py"]
     assert classify(changed, event="push")["full_required"] is False
     assert classify(changed, event="workflow_dispatch")["full_required"] is True
+
+
+def test_hardened_timing_only_changes_skip_full_regression_on_push():
+    assert classify(
+        ["scripts/workflows/summarize_hardened_timings.py",
+         "tests/test_summarize_hardened_timings.py"],
+        event="push",
+    )["full_required"] is False
+
+
+def test_hardened_workflow_changes_still_require_full_regression():
+    assert classify(
+        [".github/workflows/datascrip-candidate-inventory-hardened.yml"],
+        event="push",
+    )["full_required"] is True

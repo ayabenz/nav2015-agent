@@ -272,7 +272,7 @@ def validate_recovery_run_metadata(
     import re
     shard_ids = []
     for job in workers:
-        match = re.fullmatch(r"worker\\(shard (\\d+), (\\d+) candidates\\)", str(job["name"]))
+        match = re.fullmatch(r"worker\(shard (\d+), (\d+) candidates\)", str(job["name"]))
         if not match or int(match.group(2)) < 1:
             raise ValueError("Recovery worker shard identity is invalid")
         shard_ids.append(int(match.group(1)))

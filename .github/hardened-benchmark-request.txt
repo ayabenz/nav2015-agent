@@ -1,1 +1,1 @@
-Stage 15 verified index artifact recovery regression 2026-12-14; preserve production promotion disabled.
+Stage 15 immutable index artifact layout recovery regression 2026-12-14 run 2.

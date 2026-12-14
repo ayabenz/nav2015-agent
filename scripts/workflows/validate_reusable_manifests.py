@@ -91,6 +91,22 @@ def _cross_revision_proof(
     }
 
 
+def require_exact_source_or_cross_revision_proof(manifest: dict, fingerprint: str, current_source_sha: str) -> bool:
+    """Return True only for an exact Global Analysis and source revision match.
+
+    A matching analysis fingerprint does not by itself prove source-commit
+    equivalence; cross-revision reuse must use the dependency proof path.
+    """
+    if manifest.get("global_analysis_fingerprint") != fingerprint:
+        return False
+    if manifest.get("source_commit_sha") != current_source_sha:
+        raise ValueError(
+            "Candidate source revision differs despite matching Global Analysis fingerprint; "
+            "cross-revision proof is required"
+        )
+    return True
+
+
 def parse_requested_candidate_ids(raw: str) -> set[str] | None:
     return {x.strip() for x in re.split(r"[,;\n]+", raw) if x.strip()} if raw.strip() else None
 
@@ -307,9 +323,7 @@ def main() -> None:
                     raise ValueError("candidate ID mismatch")
                 if manifest.get("fingerprint_contract_version") != 2:
                     raise ValueError("unsupported candidate manifest fingerprint contract; re-tracing is required")
-                if manifest.get("global_analysis_fingerprint") == fingerprint:
-                    if manifest.get("source_commit_sha") != current_source_sha:
-                        raise ValueError("Candidate source revision differs despite matching Global Analysis fingerprint; cross-revision proof is required")
+                if require_exact_source_or_cross_revision_proof(manifest, fingerprint, current_source_sha):
                     if manifest.get("analysis_fingerprint") != analysis_fingerprint:
                         raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
                     source_proof = None

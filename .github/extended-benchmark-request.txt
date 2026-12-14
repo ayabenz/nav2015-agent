@@ -1,1 +1,1 @@
-Warm-cache validation using cache saved by run 49200889822; same graph 49194693161, same analyzer and six workers. Verify EXTRACTION_CACHE_HIT and output parity.
+Diagnose warm-cache key mismatch with strict fail-fast, no full extraction on cache miss; baseline cache run 49200889822.

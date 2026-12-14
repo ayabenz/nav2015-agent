@@ -229,3 +229,19 @@ def test_extended_validation_rejects_incremental_run_from_different_commit():
     assert "run.path !== '.github/workflows/nav-incremental-analysis.yml'" in script
     assert "run.head_branch !== context.ref.replace" in script
     assert script.index('run.head_sha !== expectedSha') < script.index("core.setOutput('run_id'")
+
+
+def test_native_staging_never_runs_after_failed_aggregate_even_with_zero_work():
+    import yaml
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    workflow = yaml.load(
+        (root / '.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    gate = workflow['jobs']['stage-knowledge']['if']
+    assert "needs.aggregate.result == 'success'" in gate
+    assert "needs.aggregate.result == 'skipped' && needs.prepare.outputs.zero_work_verified == 'true'" in gate
+    assert "needs.aggregate.result == 'success' || needs.prepare.outputs.zero_work_verified == 'true'" not in gate
+    assert "needs.prepare.result == 'success'" in gate

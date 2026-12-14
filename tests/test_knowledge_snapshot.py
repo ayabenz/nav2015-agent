@@ -44,7 +44,19 @@ def test_real_datascrip_generation_authenticated_http_consumes_evidence(tmp_path
     from starlette.testclient import TestClient
     root=Path(__file__).resolve().parents[1]
     store=GenerationStore(tmp_path/'store')
-    generation=stage_repository(store,root)
+    # Historical reconstruction and current Hardened candidate manifests are
+    # different producer generations. Stage the pinned historical repository,
+    # rather than weakening the lineage gate or rewriting current artifacts.
+    import subprocess
+    historical_ref='6a4e3960729190abb627941efc1aaec1da67df60'
+    historical_root=tmp_path/'historical-repository'
+    subprocess.run(['git','worktree','add','--detach',str(historical_root),historical_ref],
+                   cwd=root,check=True,capture_output=True,text=True)
+    try:
+        generation=stage_repository(store,historical_root)
+    finally:
+        subprocess.run(['git','worktree','remove','--force',str(historical_root)],
+                       cwd=root,check=True,capture_output=True,text=True)
     folder,manifest=store.validate(generation)
     monkeypatch.setenv('NAV_KB_GENERATION_DIR',str(folder))
     monkeypatch.setenv('NAV_MCP_BEARER_TOKEN','generation-test-secret')

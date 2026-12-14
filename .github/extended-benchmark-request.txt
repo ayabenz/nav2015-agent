@@ -1,1 +1,1 @@
-Populate fingerprinted parsed-source snapshot cache while enforcing six extraction shard hits and canonical cold equivalence.
+Validate warm parsed-source snapshot cache hit after successful population in run 49204213132; enforce 6/6 extraction cache hits and canonical cold parity.

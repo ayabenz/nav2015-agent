@@ -546,3 +546,20 @@ def test_original_apostrophe_in_comment_does_not_hide_or_shift_calls():
     call = next(r for r in result['dynamic_run_targets'] if r['expression']=='PAGE::"Item Ledger Entries"')
     assert call['line'] == 183
     assert 'PAGE.RUN' in text.splitlines()[call['line']-1]
+
+
+def test_presplit_object_fast_path_matches_legacy_extraction():
+    source = """OBJECT Codeunit 50002 Subscriber
+  CODE
+    VAR
+      Worker : Codeunit 50001;
+    BEGIN
+      Worker.DoWork;
+    END;
+"""
+    items = [("fixture.txt", "fixture.txt", source)]
+    legacy = discover_extended_entrypoints(source_items=items, graph=_graph())
+    optimized = discover_extended_entrypoints(
+        source_items=items, graph=_graph(), source_items_are_objects=True
+    )
+    assert optimized == legacy

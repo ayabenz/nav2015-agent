@@ -1,1 +1,1 @@
-Repair malformed workflow and diagnose exact first cold-warm evidence difference; strict 6/6 warm hits.
+Verify canonical semantic JSON equivalence for all three cold/warm reports; preserve raw-byte parity telemetry and strict 6/6 cache hits.

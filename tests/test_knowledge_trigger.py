@@ -30,7 +30,7 @@ def test_legacy_production_dispatch_held_during_migration():
     assert guard in workflow
     block = workflow.split(guard, 1)[1].split('}', 1)[0]
     assert 'return;' in block
-    assert "context.payload.head_commit?.message?.startsWith('ci: request full NAV tests and verified downstream analysis pipeline')" in workflow
+    assert "context.payload.head_commit?.message?.startsWith('ci: request full NAV tests and verified downstream analysis pipeline')" not in workflow
     assert "includes('.github/nav-pipeline-request.txt')" in workflow
     assert workflow.index(guard) < workflow.index('github.rest.actions.createWorkflowDispatch')
 

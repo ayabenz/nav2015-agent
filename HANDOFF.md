@@ -642,3 +642,10 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Prior #49252136248 SUCCESS 286 focused passed. New response-ID guard 45f8ae6 introduced literal escaped newline syntax error; #49252687151 and #49252701930 failed at test collection. Corrected in cbf8817c390e5deac29bb6bed85e22edc0d74a2a, tracked in WORKFLOW_FAILURES.md.
 - Latest CI #49253139158 job #151527992016 IN_PROGRESS at inspection; check focused suite and audit. Exact response-ID negative cases added in 19c698a2a7f8c8a8b84804daca6dc562b76c9776. No live remote attestation yet.
 - NEXT: finish CI, then continue 15.5-15.12 integration and actual remote deployment verification. Production auto rebuild disabled; Stage15 OPEN.
+
+
+### 2026-12-14 — Stage15 generation artifact handoff wired
+- Latest remote verifier focused CI #49253582041 job #151529502320 SUCCESS: 288 passed, 1 deselected; real-source selective/full 1 passed.
+- `knowledge-lifecycle-validation.yml` commit cc29638a79b304612861f60e65e04f79f6c8ddab exports immutable generation directories as `stage15-generation-store-<run_id>` artifact only after successful full/explicit validation. No deployment or promotion.
+- `stage15-remote-generation-attestation.yml` commit b9310aa9b83ab201a4de29110986c05235cb2f53 restores downloaded `<generation>/generation.json` under `generation-layout/datascrip/generations/<generation>/`, then invokes authenticated read-only remote verifier. Requires matching actually deployed generation and GitHub secret; no automatic production rebuild.
+- CI #49254208415 IN_PROGRESS at inspection for lifecycle workflow change. Remote attestation workflow not executed; artifact-producing full validation has not yet been rerun with export logic. Stage15 OPEN. NEXT: verify CI, run explicit full validation if warranted to produce artifact, inspect artifact structure, then authenticate against actual deployed exact generation; continue remaining 15.5–15.12 acceptance gates.

@@ -179,14 +179,38 @@ def candidate_plan(previous, current_ids, old_members, new_members, *, semantic_
             'runtime_verified':False}
 
 
+
+def verify_plan(plan, spec):
+    """Fail closed before executing a persisted plan against changed inputs.
+
+    Recompute the entire decision receipt, not only the snapshot identifier:
+    this also catches modified actions, altered provenance, and changed payloads.
+    """
+    if not isinstance(plan, dict) or not isinstance(spec, dict):
+        raise ValueError('invalid lifecycle plan verification inputs')
+    expected = candidate_plan(**spec)
+    if (not isinstance(plan.get('input_snapshot_sha256'), str)
+            or plan.get('input_snapshot_sha256') != expected['input_snapshot_sha256']):
+        raise ValueError('stale lifecycle plan input snapshot')
+    if plan != expected:
+        raise ValueError('lifecycle plan decisions or payload evidence changed')
+    return {'status': 'verified', 'input_snapshot_sha256': expected['input_snapshot_sha256'],
+            'counts': expected['counts']}
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('command', choices=['audit', 'plan'])
+    p.add_argument('command', choices=['audit', 'plan', 'verify-plan'])
     p.add_argument('--input', type=Path)
     p.add_argument('--output', required=True, type=Path)
     a = p.parse_args()
     if a.command == 'audit':
         result = audit_baseline()
+    elif a.command == 'verify-plan':
+        if not a.input:
+            p.error('verify-plan requires --input with plan and spec')
+        payload = json.loads(a.input.read_text())
+        result = verify_plan(payload['plan'], payload['spec'])
     else:
         spec = json.loads(a.input.read_text())
         result = candidate_plan(**spec)

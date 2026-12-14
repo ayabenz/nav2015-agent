@@ -200,7 +200,7 @@ def test_authenticated_recovery_fetches_all_job_pages_and_rejects_failure():
     env = {
         "GITHUB_RUN_ID": "99", "CANDIDATE_ARTIFACT_RUN_ID": "42",
         "GH_REPOSITORY": "ayabenz/nav2015-agent", "GH_TOKEN": "test",
-        "SOURCE_SHA": sha, "EXPECTED_GLOBAL_FINGERPRINT": "b" * 64,
+        "SOURCE_SHA": sha, "EXPECTED_PENDING_COUNT": "1", "EXPECTED_GLOBAL_FINGERPRINT": "b" * 64,
         "ANALYSIS_FINGERPRINT": "c" * 64,
     }
     run = {"id": 42, "status": "completed", "event": "workflow_dispatch",
@@ -242,7 +242,7 @@ def test_authenticated_recovery_rejects_unrelated_workflow():
     sha = "a" * 40
     env = {"GITHUB_RUN_ID": "99", "CANDIDATE_ARTIFACT_RUN_ID": "42",
            "GH_REPOSITORY": "ayabenz/nav2015-agent", "GH_TOKEN": "test",
-           "SOURCE_SHA": sha, "EXPECTED_GLOBAL_FINGERPRINT": "b" * 64,
+           "SOURCE_SHA": sha, "EXPECTED_PENDING_COUNT": "1", "EXPECTED_GLOBAL_FINGERPRINT": "b" * 64,
            "ANALYSIS_FINGERPRINT": "c" * 64}
     run = {"id": 42, "status": "completed", "event": "workflow_dispatch",
            "head_branch": "datascrip", "inputs": {"expected_commit_sha": sha},
@@ -295,3 +295,27 @@ def test_aggregate_retry_defaults_to_safe_preflight():
     assert 'if (process.env.DRY_RUN === "true")' in workflow
     assert "No jobs rerun." in workflow
     assert workflow.index('if (process.env.DRY_RUN === "true")') < workflow.index("reRunWorkflowFailedJobs")
+
+def test_authenticated_recovery_rejects_partial_worker_count():
+    sha = "a" * 40
+    env = {
+        "GITHUB_RUN_ID": "99", "CANDIDATE_ARTIFACT_RUN_ID": "42",
+        "GH_REPOSITORY": "ayabenz/nav2015-agent", "GH_TOKEN": "test",
+        "SOURCE_SHA": sha, "EXPECTED_PENDING_COUNT": "1",
+        "EXPECTED_GLOBAL_FINGERPRINT": "b" * 64,
+        "ANALYSIS_FINGERPRINT": "c" * 64,
+    }
+    run = {"id": 42, "status": "completed", "event": "workflow_dispatch",
+           "head_branch": "datascrip", "inputs": {"expected_commit_sha": sha},
+           "path": ".github/workflows/datascrip-candidate-inventory-hardened.yml",
+           "repository": {"full_name": "ayabenz/nav2015-agent"}}
+    jobs = [{"name": "prepare", "conclusion": "success"},
+            {"name": "bootstrap", "conclusion": "success"},
+            {"name": "worker(shard 0, 25 candidates)", "conclusion": "success"},
+            {"name": "worker(shard 1, 12 candidates)", "conclusion": "success"}]
+    fetch = lambda url: run if url.endswith("/42") else {"jobs": jobs}
+    with pytest.raises(ValueError, match="pending candidate count mismatch"):
+        verify_recovery_run_with_github(env, fetch_json=fetch)
+    env["EXPECTED_PENDING_COUNT"] = "37"
+    verify_recovery_run_with_github(env, fetch_json=fetch)
+    assert env["RECOVERY_VERIFIED_RUN_ID"] == "42"

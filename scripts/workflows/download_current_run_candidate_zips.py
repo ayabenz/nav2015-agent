@@ -260,8 +260,15 @@ def validate_recovery_run_metadata(
     if run.get("head_branch") != "datascrip":
         raise ValueError("Recovery run branch mismatch")
     inputs = run.get("inputs") or {}
-    if inputs.get("expected_commit_sha") != expected_source_sha:
-        raise ValueError("Recovery run pinned source revision mismatch")
+    pinned_sha = inputs.get("expected_commit_sha")
+    # The workflow-run REST response may omit dispatch inputs. A run whose
+    # immutable head SHA is exactly the expected source is still safe to reuse.
+    # Never allow an absent input to authorize a different source revision.
+    if pinned_sha:
+        if pinned_sha != expected_source_sha:
+            raise ValueError("Recovery run pinned source revision mismatch")
+    elif run.get("head_sha") != expected_source_sha:
+        raise ValueError("Recovery run source SHA is not authenticated by GitHub")
     if not jobs or sum(job.get("name") == "prepare" and job.get("conclusion") == "success" for job in jobs) != 1:
         raise ValueError("Recovery prepare job not uniquely verified")
     if sum(job.get("name") == "bootstrap" and job.get("conclusion") == "success" for job in jobs) != 1:

@@ -182,3 +182,25 @@ def test_global_dispatch_reconciles_complete_catalog_and_pins_hardened():
         for step in job.get('steps',[]):
             if step.get('uses','').startswith('actions/checkout@'):
                 assert step['with']['ref']=='${{ inputs.expected_commit_sha || github.sha }}'
+
+
+def test_native_hardened_staging_publishes_verified_immutable_generation():
+    """Native opt-in staging must persist the validated generation, not just its receipt."""
+    import yaml
+    root = Path(__file__).resolve().parents[1]
+    workflow = yaml.load(
+        (root / '.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    stage = workflow['jobs']['stage-knowledge']
+    assert 'inputs.stage_knowledge_generation' in stage['if']
+    steps = stage['steps']
+    validation = next(s for s in steps if s.get('name') == 'Validate immutable staged generation manifest and payload')
+    assert 'GenerationStore' in validation['run']
+    assert "store.validate(receipt['generation'])" in validation['run']
+    assert "store.state()['active'] is not None" in validation['run']
+    upload = next(s for s in steps if s.get('name') == 'Upload immutable staged generation')
+    assert upload['with']['if-no-files-found'] == 'error'
+    assert str(upload['with']['retention-days']) == '90'
+    assert '/datascrip/generations/' in upload['with']['path']
+    assert 'stage-knowledge' in workflow['jobs']['finalize']['needs']

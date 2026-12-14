@@ -209,3 +209,23 @@ def test_native_hardened_staging_publishes_verified_immutable_generation():
     assert str(upload['with']['retention-days']) == '90'
     assert '/datascrip/generations/' in upload['with']['path']
     assert 'stage-knowledge' in workflow['jobs']['finalize']['needs']
+
+
+def test_extended_validation_rejects_incremental_run_from_different_commit():
+    """An unrelated successful Incremental run cannot satisfy exact-source attestation."""
+    import yaml
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    workflow = yaml.load(
+        (root / '.github/workflows/nav-extended-entrypoint-validation.yml').read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    steps = workflow['jobs']['validate']['steps']
+    step = next(s for s in steps if s.get('name') == 'Require successful Incremental Analysis for this exact commit')
+    script = step['with']['script']
+    assert "run.head_sha !== expectedSha" in script
+    assert "run.conclusion !== 'success'" in script
+    assert "run.path !== '.github/workflows/nav-incremental-analysis.yml'" in script
+    assert "run.head_branch !== context.ref.replace" in script
+    assert script.index('run.head_sha !== expectedSha') < script.index("core.setOutput('run_id'")

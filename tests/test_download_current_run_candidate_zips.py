@@ -511,3 +511,12 @@ def test_replay_authenticates_fingerprints_against_source_lifecycle_plan():
     assert 'plan.get("source_commit_sha") != os.environ["SOURCE_COMMIT_SHA"]' in workflow
     assert 'plan.get("global_analysis_fingerprint") != os.environ["GLOBAL_FINGERPRINT"]' in workflow
     assert 'plan.get("legacy_analysis_fingerprint") != os.environ["ANALYSIS_FINGERPRINT"]' in workflow
+
+def test_replay_preserves_full_nonpublishing_aggregate_evidence():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-cross-run-aggregate-replay.yml").read_text()
+    assert "cross-run-replay-aggregate-evidence-${{ github.run_id }}" in workflow
+    assert "reports/datascrip/business_process/candidate_manifest.json" in workflow
+    assert "reports/datascrip/business_process/candidates/" in workflow
+    assert "retention-days: 30" in workflow
+    assert workflow.index("Preserve complete nonpublishing aggregate replay evidence") < workflow.index("Record nonpublishing replay receipt")

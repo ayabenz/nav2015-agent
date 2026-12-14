@@ -466,3 +466,10 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Added static workflow regression contract test 0e9ddd1 and triggered NAV Tests via e19f79b. At checkpoint NAV Tests #49233255431 queued, Knowledge Lifecycle Validation #49233243915 in progress. Prior NAV Tests #49232603934 and lifecycle #49232595553 SUCCESS.
 - Historical failed Hardened #49222851037 has 32 successful worker jobs and only aggregate failed, but its original aggregate implementation predates the publication guard fix. Do NOT retry blindly: a failed-jobs rerun executes the same original workflow revision and may repeat deterministic failure. The new retry path is intended for transient aggregate failures on compatible revisions.
 - Still OPEN: demonstrate end-to-end retry on an eligible failure with exact artifact preservation; test retry API permissions, no worker recomputation, output digest equivalence; implement cross-run recovery when aggregate code must change, immutable generation staging/rollback, and authenticated remote production acceptance. Stage 15 not accepted; automatic production rebuild remains disabled.
+
+
+### 2026-12-14 — Aggregate retry artifact retention gate
+- NAV Agent Tests #49233255431 SUCCESS; Knowledge Lifecycle Validation #49233243915 SUCCESS (aggregate-only retry contract).
+- Commit 7b459e7 adds GitHub API pagination over source-run artifacts and requires complete nonempty unexpired one-to-one candidate-result/candidate-manifest pairs plus source-run Global Analysis artifact before invoking reRunWorkflowFailedJobs. Test f509fcc; NAV Tests triggered by 1479daf, pending verification.
+- This retry path handles transient aggregate-only failure within the same immutable source run. It cannot apply code fixes to the original workflow revision. Cross-run reconstruction with new aggregator code remains a separate open acceptance item.
+- No eligible transient failure has yet been replayed and verified; no claim of worker-free end-to-end recovery or Stage 15 completion. Production rebuild remains disabled.

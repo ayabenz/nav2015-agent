@@ -606,3 +606,9 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Cross-run replay #49245937234 SUCCESS; 785 candidate Markdown report hashes identical to reference #49226170845. Authenticated source commit diff f565289...3ca2ade shows exactly four orchestration/metadata files; no source NAV/parser/analyzer changes in this bounded comparison.
 - After actual recovery evidence and CI validation, commit 780e0b24c3266297958876c34d639b3c620843ec **removed temporary push trigger and hardcoded replay inputs**, restored workflow_dispatch-only nonpublishing replay. Prevents future accidental replay of expiring artifacts. Full evidence artifact retention 30 days remains.
 - Stage 15 acceptance remains OPEN: representative selective/full source/analyzer-change equivalence, immutable generation staging, rollback, authenticated remote deployment and final automatic trigger acceptance not demonstrated. Keep automatic production rebuild disabled.
+
+
+### 2026-12-14 — Immutable generation failure-path acceptance extension
+- Added two explicit negative lifecycle tests in tests/test_knowledge_generation.py, commit 82405d2de7b68be52e3a0945b1a1c130792a0e4c: rollback refuses tampered previous-generation report without active pointer mutation; staging refuses source file checksum drift without active pointer mutation.
+- GitHub Actions Knowledge Lifecycle Validation #49248661040 triggered automatically by test path and IN_PROGRESS at inspection, job #151512889481. No acceptance credit until CI result checked.
+- Prior real-source selective/full #49247862404 SUCCESS: 1 isolated real-source parity passed, 267 focused passed. Stage15 still OPEN; no automatic production rebuild or production promotion authorized. NEXT: inspect #49248661040, fix any failures; expand analyzer-change equivalence and remote authenticated deployment evidence.

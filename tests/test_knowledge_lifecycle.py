@@ -94,7 +94,8 @@ def test_real_baseline_preserves_all_785_report_digests():
     assert result['historical_analysis'] == current_manifest['analysis_fingerprint']
     assert baseline['historical_analysis'] == 'dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f'
     assert result['historical_analysis'] != baseline['historical_analysis']
-    assert result['current_identities']['global'] != result['historical_global']
+    assert result['historical_global'] == current_manifest['global_analysis_fingerprint']
+    assert result['historical_global'] != baseline['historical_global']
 
 
 @pytest.mark.parametrize('change',['source','analyzer','corrupt','addition','deletion'])

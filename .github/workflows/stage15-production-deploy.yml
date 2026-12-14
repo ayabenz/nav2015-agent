@@ -1,0 +1,71 @@
+name: Stage 15 Explicit Production Deployment
+on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/stage15-production-deploy-request.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: stage15-production-deployment
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GENERATION: 2f76790d1d37256f0110f31d2d55b561bf7a88ce24d8d851970c426a283f5917
+      MCP_URL: https://nav2015-agent-production.up.railway.app/
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate explicit request and source evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jq -e --arg g "$GENERATION" '.generation == $g and .authorized == true' .github/stage15-production-deploy-request.json
+          gh api repos/${{ github.repository }}/actions/runs/49413480585 --jq '.conclusion' | grep -Fx success
+          gh api repos/${{ github.repository }}/actions/artifacts/16815952170 --jq '.digest' | grep -Fx 'sha256:447757bc29143289e9db5a33e30edfe05e1c34c1c6668e724e3c63f1fc846101'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49405886916
+          name: staged-knowledge-generation-49405886916-1
+          path: deployment-generation
+      - name: Prepare isolated deployment context
+        run: |
+          set -euo pipefail
+          mkdir -p deploy-context/deployment-generation-layout/datascrip/generations
+          mv "deployment-generation/$GENERATION" deploy-context/deployment-generation-layout/datascrip/generations/
+          cp -r src scripts pyproject.toml deploy-context/
+          sed "s/^ARG GENERATION$/ARG GENERATION=$GENERATION/" Dockerfile.generation > deploy-context/Dockerfile
+          docker build -t nav-stage15-production deploy-context
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Railway CLI
+        run: npm install -g @railway/cli
+      - name: Deploy exact validated context
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN"
+          cd deploy-context
+          railway up --ci --project aef54bff-13b8-4e79-a3f2-71d13557010c --environment de699456-3058-43af-a356-def7c48477ef --service 63f5fbb7-b0e0-4398-9e09-a98854a8ed21
+      - name: Authenticate and verify exact remote generation
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 12); do
+            if python scripts/workflows/verify_remote_generation.py --store deploy-context/deployment-generation-layout --generation "$GENERATION" --receipt remote-generation-attestation.json; then exit 0; fi
+            sleep 10
+          done
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-attestation-${{ github.run_id }}
+          path: remote-generation-attestation.json
+          if-no-files-found: warn

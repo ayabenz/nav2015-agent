@@ -20,6 +20,8 @@ SAFE_FILES = frozenset({
     "tests/test_candidate_fingerprint_contract.py",
     "scripts/workflows/download_current_run_candidate_zips.py",
     "tests/test_download_current_run_candidate_zips.py",
+    "scripts/workflows/compare_hardened_discovery.py",
+    "tests/test_compare_hardened_discovery.py",
 })
 SAFE_TEST_PREFIXES = (
     "tests/test_knowledge_",

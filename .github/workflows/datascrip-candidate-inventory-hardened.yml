@@ -1113,8 +1113,10 @@ jobs:
           from pathlib import Path
           from knowledge_generation import GenerationStore
           receipt = json.loads(Path('generation-receipt.json').read_text())
-          if receipt.get('status') != 'passed':
-              raise SystemExit('Staged generation receipt not passed')
+          if (receipt.get('status') != 'passed' or receipt.get('authenticated_mcp') is not True
+                  or receipt.get('integrity') is not True
+                  or receipt.get('scope') != 'local_authenticated_http_not_remote_deployment'):
+              raise SystemExit('Staged generation receipt lacks verified local MCP evidence')
           store = GenerationStore(Path(os.environ['STAGED_GENERATION_ROOT']))
           store.validate(receipt['generation'])
           if store.state()['active'] is not None:

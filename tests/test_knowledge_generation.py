@@ -136,3 +136,35 @@ def test_generation_reader_pin_survives_rollback_and_repromotion(tmp_path):
     assert (pinned_first / 'report.md').read_text() == 'one'
     assert (pinned_second / 'report.md').read_text() == 'two'
     assert (store.pin()[0] / 'report.md').read_text() == 'one'
+
+
+def test_native_hardened_staging_shell_steps_execute_against_real_generation(tmp_path):
+    """Execute the actual native workflow integrity and promotion-denial steps."""
+    import os
+    import subprocess
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    workflow = yaml.load(
+        (root / '.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    steps = workflow['jobs']['stage-knowledge']['steps']
+    store_root = tmp_path / 'knowledge-generations'
+    store = GenerationStore(store_root)
+    generation, receipt = stage(tmp_path, store)
+    receipt['scope'] = 'local_authenticated_http_not_remote_deployment'
+    (tmp_path / 'generation-receipt.json').write_text(json.dumps(receipt))
+    env = dict(os.environ, STAGED_GENERATION_ROOT=str(store_root))
+    env['PYTHONPATH'] = str(root / 'scripts/workflows')
+    initial = store.state()
+    for name in (
+        'Validate immutable staged generation manifest and payload',
+        'Reject local MCP receipt as production promotion evidence',
+    ):
+        step = next(s for s in steps if s.get('name') == name)
+        result = subprocess.run(['bash', '-e', '-c', step['run']], cwd=tmp_path,
+                                env=env, capture_output=True, text=True)
+        assert result.returncode == 0, f'{name}: {result.stdout} {result.stderr}'
+    assert store.state() == initial
+    assert (store.root / 'generations' / generation / 'generation.json').is_file()

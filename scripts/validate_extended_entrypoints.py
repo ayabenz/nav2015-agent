@@ -363,32 +363,45 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog, 
     completed = {}
     pending = set()
     _log("PHASE_START", phase="six_worker_extraction")
-    with ProcessPoolExecutor(max_workers=WORKER_COUNT) as pool:
-        futures = {
-            pool.submit(_extended_worker, index + 1, shard, str(graph_path),
-                        table_catalog, query_catalog, cache_paths[index]): index + 1
-            for index, shard in enumerate(shards)
-        }
-        pending = set(futures)
-        while pending:
-            done, pending = wait(pending, timeout=HEARTBEAT_SECONDS,
-                                 return_when=FIRST_COMPLETED)
-            if not done:
-                _log("WORKER_HEARTBEAT", completed_workers=len(completed),
-                     pending_workers=sorted(futures[item] for item in pending),
-                     worker_count=WORKER_COUNT, status="workers_still_processing")
-                continue
-            for future in done:
-                worker_id = futures[future]
-                try:
-                    worker_id, object_count, result = future.result()
-                except Exception as exc:
-                    _log("WORKER_FUTURE_FAILED", worker_id=worker_id, error=repr(exc))
-                    raise
-                completed[worker_id] = result
-                _log("WORKER_AGGREGATE_PROGRESS", worker_id=worker_id,
-                     objects=object_count, completed_workers=len(completed),
-                     worker_count=WORKER_COUNT)
+    # Warm path avoids launching six processes and serializing all source shards.
+    # Cache integrity is still verified by the same worker function.
+    if extraction_cache is not None and all(Path(path).is_file() for path in cache_paths):
+        _log("EXTRACTION_CACHE_FAST_PATH", worker_count=WORKER_COUNT)
+        for index, shard in enumerate(shards):
+            worker_id, object_count, result = _extended_worker(
+                index + 1, shard, str(graph_path), table_catalog, query_catalog, cache_paths[index]
+            )
+            completed[worker_id] = result
+            _log("WORKER_AGGREGATE_PROGRESS", worker_id=worker_id,
+                 objects=object_count, completed_workers=len(completed),
+                 worker_count=WORKER_COUNT)
+    else:
+        with ProcessPoolExecutor(max_workers=WORKER_COUNT) as pool:
+            futures = {
+                pool.submit(_extended_worker, index + 1, shard, str(graph_path),
+                            table_catalog, query_catalog, cache_paths[index]): index + 1
+                for index, shard in enumerate(shards)
+            }
+            pending = set(futures)
+            while pending:
+                done, pending = wait(pending, timeout=HEARTBEAT_SECONDS,
+                                     return_when=FIRST_COMPLETED)
+                if not done:
+                    _log("WORKER_HEARTBEAT", completed_workers=len(completed),
+                         pending_workers=sorted(futures[item] for item in pending),
+                         worker_count=WORKER_COUNT, status="workers_still_processing")
+                    continue
+                for future in done:
+                    worker_id = futures[future]
+                    try:
+                        worker_id, object_count, result = future.result()
+                    except Exception as exc:
+                        _log("WORKER_FUTURE_FAILED", worker_id=worker_id, error=repr(exc))
+                        raise
+                    completed[worker_id] = result
+                    _log("WORKER_AGGREGATE_PROGRESS", worker_id=worker_id,
+                         objects=object_count, completed_workers=len(completed),
+                         worker_count=WORKER_COUNT)
     _log("PHASE_COMPLETE", phase="six_worker_extraction")
 
     merged = {key: [] for key in EXTENDED_KEYS}

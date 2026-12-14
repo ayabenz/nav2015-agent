@@ -36,12 +36,27 @@ def test_full_catalog_source_change(tmp_path):
         return {p.relative_to(source).as_posix():hashlib.sha256(p.read_bytes()).hexdigest() for p in source.rglob('*.txt')}
     def graph(path):
         write_db(path, analyze({},load_objects(source),set(),set(),set()))
+    from nav_ai.analysis.business_inventory import _write_object_structure_report
+    from nav_ai.analysis.source_discovery import build_source_catalog
+    catalogs = {}
     def trace(db,key):
         with sqlite3.connect(db) as conn:
             conn.row_factory=sqlite3.Row
-            return trace_call_graph(conn,key,[str(source)],max_depth=2,max_nodes=500,analyze_conditions=True,checkpoint_identity='stage15-production-equivalence')
+            if db not in catalogs:
+                catalogs[db] = build_source_catalog([str(source)])
+            try:
+                return trace_call_graph(conn,key,[str(source)],max_depth=2,max_nodes=500,analyze_conditions=True,source_catalog=catalogs[db],checkpoint_identity='stage15-production-equivalence')
+            except ValueError as exc:
+                if str(exc) != f'Object has no indexed procedures or object-scope calls: {key}':
+                    raise
+                output = tmp_path/'structural'
+                output.mkdir(exist_ok=True)
+                report = _write_object_structure_report({'object': key}, catalogs[db], output)
+                assert report is not None, f'Missing structural evidence for {key}'
+                return {'terminal_structure': report, 'truncated': True}
+
     def comparable(value):
-        return {k:value.get(k) for k in ('procedures','call_edges','business_flow','process_summary','table_dependencies','unresolved_call_targets','truncated')}
+        return {k:value.get(k) for k in ('procedures','call_edges','business_flow','process_summary','table_dependencies','unresolved_call_targets','truncated','terminal_structure')}
     parsed=tmp_path/'parsed'; snaps=tmp_path/'snaps'
     ingest_directory(source,parsed,snaps)
     previous=tmp_path/'previous.json'

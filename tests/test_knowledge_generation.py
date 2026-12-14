@@ -102,3 +102,37 @@ def test_staging_rejects_corrupt_input_without_changing_active_pointer(tmp_path)
         store.stage(source, snapshot='new', files=files, dependencies=dependencies)
     assert store.state() == active
     assert store.pin()[1]['snapshot'] == 'first'
+
+
+@pytest.mark.parametrize('field,value', [
+    ('generation', '0' * 64),
+    ('snapshot', 'wrong-snapshot'),
+    ('status', 'failed'),
+    ('authenticated_mcp', False),
+    ('integrity', False),
+    ('scope', 'local_authenticated_http_not_remote_deployment'),
+])
+def test_promotion_rejects_receipt_mismatch_without_active_mutation(tmp_path, field, value):
+    store = GenerationStore(tmp_path / 'store')
+    generation, receipt = stage(tmp_path, store)
+    before = store.state()
+    receipt[field] = value
+    with pytest.raises(ValueError, match='verification'):
+        store.promote(generation, expected_state=before, verification=receipt)
+    assert store.state() == before
+    assert not (store.root / 'receipts' / (generation + '.json')).exists()
+
+
+def test_generation_reader_pin_survives_rollback_and_repromotion(tmp_path):
+    store = GenerationStore(tmp_path / 'store')
+    first, receipt1 = stage(tmp_path, store, 'one')
+    state1 = store.promote(first, expected_state=store.state(), verification=receipt1)
+    pinned_first, _ = store.pin()
+    second, receipt2 = stage(tmp_path, store, 'two')
+    state2 = store.promote(second, expected_state=state1, verification=receipt2)
+    pinned_second, _ = store.pin()
+    state3 = store.rollback(expected_state=state2)
+    assert state3['active'] == first
+    assert (pinned_first / 'report.md').read_text() == 'one'
+    assert (pinned_second / 'report.md').read_text() == 'two'
+    assert (store.pin()[0] / 'report.md').read_text() == 'one'

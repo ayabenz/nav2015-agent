@@ -333,7 +333,7 @@ def verify_recovery_run_with_github(
     # Otherwise a recovery caller could silently request only a subset of shards.
     import re
     worker_counts = [
-        int(re.fullmatch(r"worker\\(shard (\\d+), (\\d+) candidates\\)", job["name"]).group(2))
+        int(re.fullmatch(r"worker\(shard (\d+), (\d+) candidates\)", job["name"]).group(2))
         for job in jobs if str(job.get("name", "")).startswith("worker(")
     ]
     authenticated_pending = sum(worker_counts)

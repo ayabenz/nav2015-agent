@@ -1,0 +1,53 @@
+name: NAV Hardened Recovery Chain
+on:
+  workflow_run:
+    workflows:
+      - NAV Datascrip Source Object Cache
+      - NAV Incremental Source Analysis
+      - NAV Extended Entry-point Runtime Validation
+      - NAV Datascrip Global Business Process Analysis
+    types: [completed]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  advance:
+    if: ${{ github.event.workflow_run.head_branch == 'datascrip' && github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify upstream and dispatch next dependency
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const run=context.payload.workflow_run;
+            const {owner,repo}=context.repo;
+            const stages={
+              'NAV Datascrip Source Object Cache': ['nav-incremental-analysis.yml','source_cache_run_id'],
+              'NAV Incremental Source Analysis': ['nav-extended-entrypoint-validation.yml','incremental_run_id'],
+              'NAV Extended Entry-point Runtime Validation': ['datascrip-global-analysis.yml','validation_run_id'],
+              'NAV Datascrip Global Business Process Analysis': ['datascrip-candidate-inventory-hardened.yml',null]
+            };
+            const next=stages[run.name];
+            if(!next) throw Error('Unrecognized upstream workflow');
+            if(run.head_branch!=='datascrip'||run.conclusion!=='success'||run.status!=='completed') throw Error('Upstream not successful');
+            const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner,repo,run_id:run.id,per_page:100});
+            const required={
+              'NAV Datascrip Source Object Cache':'nav2015-source-bundle-',
+              'NAV Incremental Source Analysis':'nav-datascrip-analysis-index-',
+              'NAV Extended Entry-point Runtime Validation':'nav-extended-entrypoint-runtime-validation',
+              'NAV Datascrip Global Business Process Analysis':'nav-datascrip-global-'
+            };
+            if(!artifacts.some(a=>!a.expired && a.name.startsWith(required[run.name]))) throw Error('Missing unexpired required upstream evidence');
+            const inputs={expected_commit_sha:run.head_sha};
+            if(next[1]) inputs[next[1]]=String(run.id);
+            if(run.name==='NAV Datascrip Source Object Cache') inputs.mode='incremental';
+            if(run.name==='NAV Datascrip Global Business Process Analysis') {
+              // Hardened independently verifies exact Global fingerprint and producer provenance.
+              inputs.skip_completed_candidate='true';
+              inputs.max_candidate_per_shard='25';
+              inputs.max_depth='5';
+              inputs.max_nodes='1000';
+              inputs.stage_knowledge_generation='false';
+            }
+            await github.rest.actions.createWorkflowDispatch({owner,repo,workflow_id:next[0],ref:'datascrip',inputs});
+            core.notice('Dispatched '+next[0]+' from verified upstream run '+run.id);

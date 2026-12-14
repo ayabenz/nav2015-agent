@@ -183,3 +183,46 @@ def test_native_hardened_staging_shell_steps_execute_against_real_generation(tmp
                                 env=env, capture_output=True, text=True)
         assert result.returncode != 0, f'Invalid receipt accepted: {tampered}'
         assert store.state() == initial
+
+
+def test_concurrent_pinned_readers_never_mix_generation_during_promote_and_rollback(tmp_path):
+    """Readers retain immutable generation paths across concurrent pointer changes."""
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    store = GenerationStore(tmp_path / 'store')
+    first, receipt_first = stage(tmp_path, store, 'first')
+    active_first = store.promote(first, expected_state=store.state(), verification=receipt_first)
+    second, receipt_second = stage(tmp_path, store, 'second')
+    ready = Event()
+    release = Event()
+
+    def pinned_reader():
+        folder, manifest = store.pin()
+        ready.set()
+        assert release.wait(timeout=10)
+        return folder.name, manifest['snapshot'], (folder / 'report.md').read_text()
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        reader = executor.submit(pinned_reader)
+        assert ready.wait(timeout=10)
+        active_second = store.promote(second, expected_state=active_first, verification=receipt_second)
+        assert store.pin()[0].name == second
+        rolled_back = store.rollback(expected_state=active_second)
+        assert rolled_back['active'] == first
+        release.set()
+        assert reader.result(timeout=10) == (first, 'first', 'first')
+    assert store.pin()[0].name == first
+    assert store.validate(second)[0].name == second
+
+
+def test_corrupt_active_generation_rejected_without_switching_reader(tmp_path):
+    store = GenerationStore(tmp_path / 'store')
+    first, receipt = stage(tmp_path, store, 'first')
+    state = store.promote(first, expected_state=store.state(), verification=receipt)
+    second, receipt2 = stage(tmp_path, store, 'second')
+    (store.root / 'generations' / second / 'report.md').write_text('tampered')
+    with pytest.raises(ValueError, match='checksum'):
+        store.promote(second, expected_state=state, verification=receipt2)
+    assert store.state() == state
+    assert store.pin()[0].name == first

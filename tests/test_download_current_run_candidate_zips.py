@@ -285,3 +285,13 @@ def test_aggregate_retry_binds_artifact_count_to_worker_matrix():
     assert "const expectedCandidateCount = workerJobs.reduce(" in workflow
     assert "results.length !== expectedCandidateCount" in workflow
     assert "manifests.length !== results.length" in workflow
+
+def test_aggregate_retry_defaults_to_safe_preflight():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-aggregate-only-retry.yml").read_text()
+    assert "dry_run:" in workflow
+    assert "default: true" in workflow
+    assert 'DRY_RUN: ${{ inputs.dry_run }}' in workflow
+    assert 'if (process.env.DRY_RUN === "true")' in workflow
+    assert "No jobs rerun." in workflow
+    assert workflow.index('if (process.env.DRY_RUN === "true")') < workflow.index("reRunWorkflowFailedJobs")

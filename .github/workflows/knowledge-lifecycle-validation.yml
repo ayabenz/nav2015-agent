@@ -181,7 +181,8 @@ jobs:
           import json
           from pathlib import Path
           receipt = json.loads(Path('orchestration-receipt.json').read_text())
-          assert receipt['decision']['action'] == 'noop'
+          assert receipt['decision']['action'] == 'blocked'
+          assert receipt['decision']['reason'] == 'migration_acceptance_incomplete'
           assert receipt['production_dispatched'] is False
           PY
       - name: Discover prior exact snapshot validation receipts

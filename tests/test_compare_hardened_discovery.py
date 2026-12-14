@@ -1,0 +1,41 @@
+import pytest
+from scripts.workflows.compare_hardened_discovery import compare, summarize
+
+
+def receipt(*, elapsed=20.0, requested=10, validated=8, selected=24, downloaded=10):
+    return {
+        "selected_manifest_count": selected,
+        "checked_manifest_count": validated,
+        "rejected_manifest_count": 0,
+        "validated_candidate_count": validated,
+        "requested_candidate_count": requested,
+        "download_requested_manifest_count": downloaded,
+        "avoided_historical_download_count": selected - downloaded,
+        "discovery_elapsed_seconds": elapsed,
+    }
+
+
+def test_discovery_speedup_is_not_end_to_end_or_equivalence_proof():
+    result = compare(receipt(elapsed=20), receipt(elapsed=10))
+    assert result["elapsed_speedup"] == 2.0
+    assert result["scope"] == "manifest_discovery_only_not_end_to_end"
+    assert result["output_equivalence_verified"] is False
+    assert result["end_to_end_10x_verified"] is False
+
+
+def test_different_candidate_count_cannot_be_compared():
+    result = compare(receipt(), receipt(requested=11))
+    assert result["elapsed_speedup"] is None
+    assert result["candidate_count_comparable"] is False
+
+
+def test_invalid_or_legacy_receipts_fail_closed():
+    for invalid in ({}, {**receipt(), "download_requested_manifest_count": 25},
+                    {**receipt(), "discovery_elapsed_seconds": -1},
+                    {**receipt(), "checked_manifest_count": 7}):
+        with pytest.raises(ValueError):
+            summarize(invalid)
+
+
+def test_zero_elapsed_does_not_divide_by_zero():
+    assert compare(receipt(), receipt(elapsed=0))["elapsed_speedup"] is None

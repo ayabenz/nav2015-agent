@@ -390,6 +390,13 @@ jobs:
           set -euo pipefail
           python scripts/workflows/plan_candidate_matrix.py
 
+      - name: Verify candidate lifecycle plan against exact scheduling inputs
+        env:
+          VERIFY_ARCHIVED_LIFECYCLE_PLAN: 'true'
+        run: |
+          set -euo pipefail
+          python scripts/workflows/plan_candidate_matrix.py
+
       - name: Archive exact candidate lifecycle plan
         uses: actions/upload-artifact@v4
         with:

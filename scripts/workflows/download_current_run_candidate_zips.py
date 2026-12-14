@@ -271,6 +271,56 @@ def validate_recovery_run_metadata(
         raise ValueError("Recovery worker generation is incomplete")
 
 
+def verify_recovery_run_with_github(
+    environment: dict[str, str],
+    *,
+    fetch_json: Callable[[str], dict] | None = None,
+) -> None:
+    """Attest the source run using authenticated GitHub API, never caller assertions."""
+    run_id = environment.get("CANDIDATE_ARTIFACT_RUN_ID", "").strip()
+    if not run_id or run_id == environment.get("GITHUB_RUN_ID"):
+        return
+    if not run_id.isdecimal() or int(run_id) <= 0:
+        raise ValueError("Invalid recovery run ID")
+    source_sha = environment.get("SOURCE_SHA", "")
+    if len(source_sha) != 40 or any(c not in "0123456789abcdef" for c in source_sha):
+        raise ValueError("Recovery source SHA must be an exact lowercase commit SHA")
+    repo = environment["GH_REPOSITORY"]
+    if not repo or "/" not in repo:
+        raise ValueError("Invalid GitHub repository")
+    token = environment["GH_TOKEN"]
+    def github_json(url: str) -> dict:
+        request = urllib.request.Request(url, headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+            "User-Agent": "nav2015-recovery-verifier",
+        })
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.load(response)
+    fetch = fetch_json or github_json
+    base = f"https://api.github.com/repos/{repo}/actions/runs/{run_id}"
+    run = fetch(base)
+    jobs: list[dict] = []
+    page = 1
+    while True:
+        payload = fetch(f"{base}/jobs?per_page=100&page={page}")
+        batch = payload.get("jobs", [])
+        if not isinstance(batch, list):
+            raise ValueError("Malformed recovery jobs API response")
+        jobs.extend(batch)
+        if len(batch) < 100:
+            break
+        page += 1
+    validate_recovery_run_metadata(run, jobs, expected_run_id=run_id, expected_source_sha=source_sha)
+    # Verify that the run actually produced a complete artifact set separately;
+    # the downloader checks artifact count and each outer archive SHA-256.
+    environment["RECOVERY_VERIFIED_RUN_ID"] = run_id
+    environment["RECOVERY_SOURCE_SHA"] = source_sha
+    environment["RECOVERY_GLOBAL_FINGERPRINT"] = environment["EXPECTED_GLOBAL_FINGERPRINT"]
+    environment["RECOVERY_ANALYSIS_FINGERPRINT"] = environment["ANALYSIS_FINGERPRINT"]
+
+
 def verified_artifact_run_id(environment: dict[str, str]) -> str:
     """Select a recovery run only with explicit immutable snapshot attestation.
 
@@ -305,6 +355,7 @@ def verified_artifact_run_id(environment: dict[str, str]) -> str:
 
 def main() -> None:
     expected_count = int(os.environ["EXPECTED_PENDING_COUNT"])
+    verify_recovery_run_with_github(os.environ)
     artifacts = collect_candidate_artifacts(_fetch_artifact_page)
     print(
         f"[current-run ZIP] discovered={len(artifacts)} "

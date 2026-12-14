@@ -520,6 +520,35 @@ jobs:
           restore-keys: |
             nav-datascrip-analysis-indexes-${{ steps.index_fingerprint.outputs.source }}-${{ steps.index_fingerprint.outputs.analyzer }}-
 
+      - name: Discover immutable Incremental Analysis index artifact on cache miss
+        if: steps.analysis_indexes.outputs.cache-hit != 'true'
+        id: index_artifact
+        uses: actions/github-script@v9
+        env:
+          EXPECTED_SOURCE_FINGERPRINT: ${{ steps.index_fingerprint.outputs.source }}
+        with:
+          script: |
+            const name = 'nav-datascrip-analysis-indexes-' + process.env.EXPECTED_SOURCE_FINGERPRINT;
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {owner: context.repo.owner, repo: context.repo.repo, name, per_page: 100});
+            for (const artifact of artifacts.sort((a,b) => new Date(b.created_at) - new Date(a.created_at))) {
+              if (artifact.expired || artifact.name !== name || !artifact.workflow_run?.id) continue;
+              const {data: run} = await github.rest.actions.getWorkflowRun({owner: context.repo.owner, repo: context.repo.repo, run_id: artifact.workflow_run.id});
+              if (run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-incremental-analysis.yml') continue;
+              core.setOutput('run_id', String(run.id));
+              core.notice('Recovering immutable Incremental Analysis indexes from run ' + run.id);
+              return;
+            }
+            throw Error('No successful immutable Incremental Analysis index artifact found; refusing unverified reconstruction.');
+
+      - name: Recover Incremental Analysis indexes from verified artifact
+        if: steps.analysis_indexes.outputs.cache-hit != 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-datascrip-analysis-indexes-${{ steps.index_fingerprint.outputs.source }}
+          run-id: ${{ steps.index_artifact.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .
+
       - name: Validate restored Incremental Analysis indexes
         env:
           EXPECTED_SOURCE_FINGERPRINT: ${{ steps.index_fingerprint.outputs.source }}

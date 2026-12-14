@@ -506,3 +506,9 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Commit 3002113 extends authenticated cross-run verifier: paginates original run artifacts; requires exact result/manifest candidate ID sets, unique nonexpired nonempty artifacts, result count equal to authenticated worker matrix, and original Global Analysis artifact. The downloader already checks outer artifact SHA-256; this new preflight prevents partial manifests before download.
 - Commit 8034c5b updates verifier fixtures to model artifact API pagination and adds missing-manifest rejection test. Knowledge Lifecycle Validation #49237626216 in progress at checkpoint; not yet verified. No NAV full suite dispatched.
 - Critical pending: actual cross-run aggregate workflow with pinned new aggregator revision, Global Analysis fingerprint attestation from source artifact, immutable generation staging, digest equivalence and rollback. Do not claim full E2E recovery or Stage 15 acceptance. Production rebuild remains disabled.
+
+
+### 2026-12-14 — Recovery digest metadata acceptance
+- Knowledge Lifecycle Validation #49237626216 FAILED (2 stale mock artifact fixtures); corrected fixture batch #49237657420 SUCCESS at commit 8034c5b. This is verified focused validation, not full Stage 15 acceptance.
+- Commit cee7743 requires valid sha256:64hex digest metadata on every recovered candidate result, candidate manifest, and Global Analysis artifact. Commit 182a0fc updates test fixtures and adds digest-contract assertion. New focused validation #49238150554 in progress and #49238165623 pending at checkpoint.
+- Remaining P0: dedicated new-code cross-run aggregate execution, source Global Analysis contents/fingerprint proof, generation staging, equivalence and rollback E2E. Automatic production rebuild stays disabled. NAV full suite not triggered.

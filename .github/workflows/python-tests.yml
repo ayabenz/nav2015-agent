@@ -1,6 +1,6 @@
 name: NAV Agent Tests
-# NAV Agent Tests remain automatic; expensive NAV inventory stages are dispatched
-# only when an analysis input changes or an operator explicitly requests a run.
+# Full NAV regression runs weekly or by explicit manual dispatch.
+# Pull requests use focused change-based tests; ordinary branch commits do not trigger the suite.
 
 on:
   workflow_dispatch:
@@ -19,10 +19,6 @@ on:
         default: ''
   schedule:
     - cron: '0 2 * * 0'
-  push:
-    branches: [datascrip]
-    paths:
-      - "ci/nav-test-batch.json"
   pull_request:
     branches: [datascrip]
     paths:
@@ -138,7 +134,7 @@ jobs:
           assert "Run full test suite" in workflow
           assert "schedule:" in workflow
           triggers = data.get("on", data.get(True))
-          assert triggers["push"]["paths"] == ["ci/nav-test-batch.json"]
+          assert "push" not in triggers
           for event in ("pull_request",):
               paths = triggers[event]["paths"]
               assert paths.index("!.github/workflows/ukr-stage1-audit.yml") > paths.index(".github/workflows/**")

@@ -1,1 +1,1 @@
-Populate canonical deterministic extraction cache after set serialization fix ac7b616; 6 workers; exact upstream 49194693161.
+Strict warm-cache verification after canonical cold run 49202019650; require 6/6 hits, no full extraction fallback.

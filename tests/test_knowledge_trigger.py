@@ -70,11 +70,11 @@ def test_verified_aggregate_retained_before_publication():
     assert 'if-no-files-found: error' in step
 
 
-def test_hardened_downstream_staging_is_opt_in_and_never_promotes():
+def test_hardened_downstream_staging_defaults_on_and_never_promotes():
     root = Path(__file__).resolve().parents[1]
     workflow = (root / '.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text()
     config = workflow.split('stage_knowledge_generation:', 1)[1].split('candidate_ids:', 1)[0]
-    assert 'default: false' in config
+    assert 'default: true' in config
     stage = workflow.split('  stage-knowledge:', 1)[1].split('  finalize:', 1)[0]
     assert 'inputs.stage_knowledge_generation' in stage
     assert "inputs.candidate_ids == ''" in stage
@@ -85,6 +85,11 @@ def test_hardened_downstream_staging_is_opt_in_and_never_promotes():
     assert 'contents: read' in stage
     assert 'git push' not in stage
     assert 'generation-receipt.json' in stage
+    finalize = workflow.split('  finalize:', 1)[1].split('  report-failure:', 1)[0]
+    assert "needs.stage-knowledge.result == 'success'" in finalize
+    assert "workflow_id:'datascrip-business-process-reconstruction.yml'" in finalize
+    assert 'hardened_run_id:String(context.runId)' in finalize
+    assert 'production-deploy.yml' not in finalize
 
 def test_validation_runs_cannot_suppress_production_or_bypass_gate():
     current = dict.fromkeys(['source','source_object','analyzer','candidate_semantic',

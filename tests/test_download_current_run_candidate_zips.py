@@ -431,3 +431,10 @@ def test_cross_run_preflight_publishes_a_nonpromotion_receipt():
     assert '"aggregate_executed": False' in workflow
     assert '"production_promoted": False' in workflow
     assert "if-no-files-found: error" in workflow
+
+def test_cross_run_preflight_never_claims_fingerprint_or_zip_verification():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-cross-run-recovery-preflight.yml").read_text()
+    assert '"fingerprints_verified": False' in workflow
+    assert '"zip_content_verified": False' in workflow
+    assert "metadata-preflight-unattested" in workflow

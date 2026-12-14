@@ -48,8 +48,13 @@ jobs:
             }
             // A retry of the original workflow is safe only when the source was
             // pinned to a full commit SHA; branch-moving inputs are not accepted.
-            if (!/^[0-9a-f]{40}$/.test(run.inputs?.expected_commit_sha || "")) {
-              core.setFailed("Source run lacks an immutable pinned commit SHA");
+            const pinnedSha = run.inputs?.expected_commit_sha;
+            // GitHub's workflow-run REST response may omit dispatch inputs.
+            // In that case the immutable run head is the only safe fallback.
+            if (pinnedSha
+                ? !/^[0-9a-f]{40}$/.test(pinnedSha)
+                : !/^[0-9a-f]{40}$/.test(run.head_sha || "")) {
+              core.setFailed("Source run lacks an authenticated immutable commit SHA");
               return;
             }
             if (run.run_attempt > 3) {

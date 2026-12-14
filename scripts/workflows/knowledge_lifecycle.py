@@ -105,6 +105,17 @@ def candidate_plan(previous, current_ids, old_members, new_members, *, semantic_
     ids = list(current_ids)
     if len(ids) != len(set(ids)) or any(not isinstance(k, str) or not k for k in ids):
         raise ValueError('invalid/duplicate candidate IDs')
+    if (not isinstance(previous, dict) or any(not isinstance(k, str) or not isinstance(v, dict) for k, v in previous.items())
+            or not isinstance(old_members, dict) or not isinstance(new_members, dict)
+            or any(not isinstance(k, str) or not isinstance(v, str) for members in (old_members, new_members) for k, v in members.items())
+            or not isinstance(run_policy, dict)
+            or any(type(run_policy.get(k)) is not int or run_policy[k] < 1 for k in ('requested_max_depth', 'max_nodes'))):
+        raise ValueError('invalid lifecycle planning inputs')
+    # Bind the decision receipt to the exact prior state, source members, policy and impact.
+    # The absolute artifact directory is not an identity: payload digests are in previous.
+    input_snapshot = identity({'previous':previous, 'current_ids':sorted(ids),
+        'old_members':old_members, 'new_members':new_members,
+        'semantic_fingerprint':semantic_fingerprint, 'run_policy':run_policy, 'impact':impact})
     changed = changed_source_labels(old_members, new_members)
     structural_change = set(old_members) != set(new_members)
     # A malformed or incomplete graph-impact receipt must never authorize reuse.
@@ -160,7 +171,7 @@ def candidate_plan(previous, current_ids, old_members, new_members, *, semantic_
         decisions.append({'candidate_id':key,'action':action,'reason':reason,
                           'original_provenance':record if action == 'reuse' else None})
     counts = Counter(row['action'] for row in decisions)
-    return {'schema_version':1,'decisions':decisions,
+    return {'schema_version':1,'input_snapshot_sha256':input_snapshot,'decisions':decisions,
             'counts':{k:counts[k] for k in ('reuse','rebuild','retire')},
             'unknown_count':sum(r['reason'].startswith(('unproved','unknown','missing','incomplete')) for r in decisions),
             'changed_source_labels':sorted(changed),'full_fallback':full_fallback or structural_change,

@@ -199,6 +199,11 @@ def test_native_hardened_staging_publishes_verified_immutable_generation():
     assert 'GenerationStore' in validation['run']
     assert "store.validate(receipt['generation'])" in validation['run']
     assert "store.state()['active'] is not None" in validation['run']
+    rejection = next(s for s in steps if s.get('name') == 'Reject local MCP receipt as production promotion evidence')
+    assert 'store.promote(' in rejection['run']
+    assert "'verification' not in str(exc)" in rejection['run']
+    assert 'store.state() != previous' in rejection['run']
+    assert steps.index(rejection) < next(i for i, s in enumerate(steps) if s.get('name') == 'Upload immutable staged generation')
     upload = next(s for s in steps if s.get('name') == 'Upload immutable staged generation')
     assert upload['with']['if-no-files-found'] == 'error'
     assert str(upload['with']['retention-days']) == '90'

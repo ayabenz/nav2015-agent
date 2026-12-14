@@ -1,3 +1,7 @@
+### 2026-12-14 — Stage15 staging replay 49298565262 (fixed test checkout ordering)
+- Failure: job 151684438219, `Native Hardened immutable staging contract regression` exited 5 with `31 deselected`, zero tests collected. Root cause: replay checked out historical Hardened SHA before running newly added test, so test did not exist in historical checkout. This was a CI test selection error, **not** a generation failure or failed staging acceptance.
+- Fix: commit `9278008c8add9dd81b82a2b447268d31776e4129` runs current-branch native workflow contract test before checkout to pinned historical source; request commit `faea649100e5a665834d3f726a96f1a3ed1978ba` triggered [run 49298899478](https://github.com/ayabenz/nav2015-agent/actions/runs/49298899478). Pending verification at checkpoint. No full NAV/Hardened rerun.
+
 # GitHub Actions Failure Ledger
 
 Snapshot audited: 2026-11-30; 888 workflow runs returned across the repository history.

@@ -3,17 +3,17 @@
 Status: PARTIAL SOURCE-LEVEL RECONSTRUCTION; full control-flow coverage and runtime verification pending.
 
 ## Provenance
-Source commit: 5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d
+Source commit: 600cee91b66b46d4cc44b71ee15e1d37c7d4a945
 Source ZIP SHA256: d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86
-Global fingerprint: 9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607
-Candidate fingerprint: dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f
+Global fingerprint: 2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6
+Candidate fingerprint: f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06
 
 ## Candidate evidence
 
 ### Codeunit 90
 Candidate: candidates/Codeunit_90.md
 Source object: codeunit/Codeunit90.txt
-Candidate SHA256: 20f9a55263e657ff08a869ddd4f3e73b009e1231fa9d60f749beb9382bf2bd49
+Candidate SHA256: 71bafe5fe85dbd6552b771dda9acf350d4952fb35d87c1fa4b27ec75a4a9d872
 Trace excerpts (not yet source-line verified):
 - > transaction commit, or actual business outcome.
 - - Maximum call depth: `5`
@@ -21,17 +21,17 @@ Trace excerpts (not yet source-line verified):
 - - Procedures with condition analysis: `956`
 - | Call edges | 1549 |
 - | Unresolved call targets | 0 |
+- | Table usage DELETE | 115 |
+- | Table usage INSERT | 427 |
+- | Table usage MODIFY | 429 |
 - | Source effect commit | 14 |
 - | Source effect error | 164 |
 - ## 3. Procedure call paths
-- - Call path: Codeunit 90.AdjustFinalInvWith100PctPrepmt
-- - Condition analysis: analyzed
-- **Source-level effects by branch**
 
 ### Codeunit 5760
 Candidate: candidates/Codeunit_5760.md
 Source object: codeunit/Codeunit5760.txt
-Candidate SHA256: d23ee76939d8986dbb6cd01a9108b1faf4123078adfd8407a17481c65f277352
+Candidate SHA256: 165191066a49fd6feaa7c14fe9356b5c38bde36af41672d185e747e2411a927f
 Trace excerpts (not yet source-line verified):
 - > transaction commit, or actual business outcome.
 - - Maximum call depth: `5`
@@ -39,17 +39,17 @@ Trace excerpts (not yet source-line verified):
 - - Procedures with condition analysis: `103`
 - | Call edges | 123 |
 - | Unresolved call targets | 0 |
+- | Table usage DELETE | 18 |
+- | Table usage INSERT | 130 |
+- | Table usage MODIFY | 158 |
 - | Source effect commit | 2 |
 - | Source effect error | 17 |
 - ## 3. Procedure call paths
-- - Call path: Codeunit 5760.Code
-- - Condition analysis: analyzed
-- **Source-level effects by branch**
 
 ### Codeunit 12
 Candidate: candidates/Codeunit_12.md
 Source object: codeunit/Codeunit12.txt
-Candidate SHA256: e7161f6e39fe5e5cfb169ff6d8d12a92a4931e26b75b864d744d464461d40f3b
+Candidate SHA256: afee55886d2557f1fa0fa0f2e1dd01a61f000f5568ef1719482ad23e2d9099d8
 Trace excerpts (not yet source-line verified):
 - > transaction commit, or actual business outcome.
 - - Maximum call depth: `5`
@@ -57,17 +57,17 @@ Trace excerpts (not yet source-line verified):
 - - Procedures with condition analysis: `447`
 - | Call edges | 768 |
 - | Unresolved call targets | 0 |
+- | Table usage DELETE | 23 |
+- | Table usage INSERT | 97 |
+- | Table usage MODIFY | 161 |
 - | Source effect commit | 1 |
 - | Source effect error | 90 |
 - ## 3. Procedure call paths
-- - Call path: Codeunit 12.ABSMax
-- - Condition analysis: analyzed
-- **Source-level effects by branch**
 
 ### Codeunit 22
 Candidate: candidates/Codeunit_22.md
 Source object: codeunit/Codeunit22.txt
-Candidate SHA256: 85ff6922282b0c9759e1f7fde316c2297260125d2e8e02c20daef9c802ee3805
+Candidate SHA256: d6771f41b00516f601be9855af9e4c95b8f492474b89dc9f7099d9fe5d861a4b
 Trace excerpts (not yet source-line verified):
 - > transaction commit, or actual business outcome.
 - - Maximum call depth: `5`
@@ -75,12 +75,12 @@ Trace excerpts (not yet source-line verified):
 - - Procedures with condition analysis: `592`
 - | Call edges | 1000 |
 - | Unresolved call targets | 0 |
+- | Table usage DELETE | 48 |
+- | Table usage INSERT | 100 |
+- | Table usage MODIFY | 137 |
 - | Source effect error | 88 |
 - ## 3. Procedure call paths
 - - Call path: Codeunit 22.AllowAdjmtOnPosting
-- - Condition analysis: analyzed
-- **Source-level effects by branch**
-- - Call path: Codeunit 22.AllowProdApplication
 
 ## Gaps
 Missing candidates: none

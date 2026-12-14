@@ -5,6 +5,7 @@ on:
     paths: ['.github/workflows/stage15-docker-fingerprint.yml', 'scripts/verify_inventory_fingerprint.py', 'Dockerfile']
 permissions:
   contents: read
+  actions: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -17,5 +18,18 @@ jobs:
             expected=$(python scripts/verify_inventory_fingerprint.py --kind "$kind")
             NAV_FINGERPRINT_BUILD_TREE=1 python scripts/verify_inventory_fingerprint.py --kind "$kind" --expected "$expected"
           done
-      - name: Verify production Docker build
-        run: docker build -t nav-stage15-verified .
+      - name: Download pinned immutable generation
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49405886916
+          name: staged-knowledge-generation-49405886916-1
+          path: deployment-generation
+      - name: Verify pinned generation and build deployment image
+        run: |
+          set -euo pipefail
+          generation=2f76790d1d37256f0110f31d2d55b561bf7a88ce24d8d851970c426a283f5917
+          mkdir -p deployment-generation-layout/datascrip/generations
+          mv "deployment-generation/$generation" deployment-generation-layout/datascrip/generations/
+          docker build -f Dockerfile.generation --build-arg GENERATION="$generation" -t nav-stage15-verified .
+

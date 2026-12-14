@@ -587,3 +587,9 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Commit ddc08f6 now downloads original immutable source lifecycle plan and requires its source/global/legacy-analysis fingerprints match replay inputs. Commit 63279b8 adds focused regression guard. This closes caller-only fingerprint self-assertion but not execution acceptance.
 - Replay dispatch inputs now grounded: source_run_id=49222851037, source_sha=daab33fe6be2a81feab1e390c9039b71bed5d6b2, source_commit_sha=f565289c909261ae48bf228cb8eb781d135b1f46, expected_pending_count=785, expected_candidate_count=785, global_fingerprint=2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6, analysis_fingerprint=f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06.
 - NEXT: dispatch nav-hardened-cross-run-aggregate-replay.yml against datascrip while Global Analysis retained; inspect real result. Replay, equivalence, rollback, authenticated production deployment OPEN; production automatic rebuild disabled.
+
+
+### 2026-12-14 — Commit-triggered isolated recovery replay RUNNING
+- Commit fae8213 adds strictly path-gated push trigger on datascrip for .github/recovery-triggers/replay-49222851037.txt; manual workflow_dispatch remains available. All push replay parameters pinned to authenticated source lifecycle plan. Commit 5cad578 creates trigger marker; no production publishing or automatic rebuild.
+- VERIFIED GitHub Actions run #49244246587, event=push, head_sha=5cad578aae7212c6ea4e2c4dbfc9af48188a00ad, status IN_PROGRESS. Checkout/setup Python SUCCESS, Global Analysis early availability check SUCCESS, downloading authenticated candidate ZIPs in progress; no failures at last inspection.
+- NEXT: inspect run #49244246587 through completion, diagnose failures, inspect receipt artifact and equivalence evidence; keep Stage 15 OPEN until acceptance, no production promotion.

@@ -1146,6 +1146,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1161,7 +1162,7 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install -e '.[dev,mcp]' PyYAML
       - uses: actions/download-artifact@v8
-        if: needs.prepare.outputs.zero_work_verified != 'true'
+        if: needs.prepare.outputs.zero_work_verified != 'true' && needs.prepare.outputs.pending_count != '0'
         with:
           name: candidate-analysis-indexes-${{ github.run_id }}
           path: candidate-analysis-indexes
@@ -1173,6 +1174,121 @@ jobs:
           git fetch --no-tags --depth=1 origin "$SOURCE_COMMIT_SHA"
           git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
           test -s data/input/datascrip/datascrip.zip
+      - name: Compute source and analyzer fingerprints for shared analysis indexes
+        if: needs.prepare.outputs.pending_count == '0' && needs.prepare.outputs.zero_work_verified != 'true'
+        id: index_fingerprint
+        run: |
+          SOURCE_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind source)"
+          ANALYZER_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind analyzer)"
+          echo "source=$SOURCE_FINGERPRINT" >> "$GITHUB_OUTPUT"
+          echo "analyzer=$ANALYZER_FINGERPRINT" >> "$GITHUB_OUTPUT"
+
+      - name: Restore fingerprint-matched Incremental Analysis indexes
+        if: needs.prepare.outputs.pending_count == '0' && needs.prepare.outputs.zero_work_verified != 'true'
+        id: analysis_indexes
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            data/search/datascrip/search.db
+            data/depgraph/datascrip/depgraph.db
+            data/analysis-index-manifest.json
+          key: nav-datascrip-analysis-indexes-${{ steps.index_fingerprint.outputs.source }}-${{ steps.index_fingerprint.outputs.analyzer }}-hardened-${{ github.run_id }}
+          restore-keys: |
+            nav-datascrip-analysis-indexes-${{ steps.index_fingerprint.outputs.source }}-${{ steps.index_fingerprint.outputs.analyzer }}-
+
+      - name: Discover immutable Incremental Analysis index artifact on cache miss
+        if: needs.prepare.outputs.pending_count == '0' && needs.prepare.outputs.zero_work_verified != 'true' && steps.analysis_indexes.outputs.cache-hit != 'true'
+        id: index_artifact
+        uses: actions/github-script@v9
+        env:
+          EXPECTED_SOURCE_FINGERPRINT: ${{ steps.index_fingerprint.outputs.source }}
+        with:
+          script: |
+            const name = 'nav-datascrip-analysis-indexes-' + process.env.EXPECTED_SOURCE_FINGERPRINT;
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {owner: context.repo.owner, repo: context.repo.repo, name, per_page: 100});
+            for (const artifact of artifacts.sort((a,b) => new Date(b.created_at) - new Date(a.created_at))) {
+              if (artifact.expired || artifact.name !== name || !artifact.workflow_run?.id) continue;
+              const {data: run} = await github.rest.actions.getWorkflowRun({owner: context.repo.owner, repo: context.repo.repo, run_id: artifact.workflow_run.id});
+              if (run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-incremental-analysis.yml') continue;
+              core.setOutput('run_id', String(run.id));
+              core.notice('Recovering immutable Incremental Analysis indexes from run ' + run.id);
+              return;
+            }
+            throw Error('No successful immutable Incremental Analysis index artifact found; refusing unverified reconstruction.');
+
+      - name: Recover Incremental Analysis indexes from verified artifact
+        if: needs.prepare.outputs.pending_count == '0' && needs.prepare.outputs.zero_work_verified != 'true' && steps.analysis_indexes.outputs.cache-hit != 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-datascrip-analysis-indexes-${{ steps.index_fingerprint.outputs.source }}
+          run-id: ${{ steps.index_artifact.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .
+
+      - name: Normalize recovered index artifact layout
+        if: needs.prepare.outputs.pending_count == '0' && needs.prepare.outputs.zero_work_verified != 'true' && steps.analysis_indexes.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          # upload-artifact stores paths relative to their least common ancestor (data/).
+          if [ ! -f data/analysis-index-manifest.json ] && [ -f analysis-index-manifest.json ]; then
+            mkdir -p data/search/datascrip data/depgraph/datascrip
+            mv analysis-index-manifest.json data/analysis-index-manifest.json
+            test -f search/datascrip/search.db && mv search/datascrip/search.db data/search/datascrip/search.db
+            test -f depgraph/datascrip/depgraph.db && mv depgraph/datascrip/depgraph.db data/depgraph/datascrip/depgraph.db
+          fi
+          test -s data/analysis-index-manifest.json
+          test -s data/search/datascrip/search.db
+          test -s data/depgraph/datascrip/depgraph.db
+
+      - name: Validate restored Incremental Analysis indexes
+        if: needs.prepare.outputs.pending_count == '0' && needs.prepare.outputs.zero_work_verified != 'true'
+        env:
+          EXPECTED_SOURCE_FINGERPRINT: ${{ steps.index_fingerprint.outputs.source }}
+          EXPECTED_ANALYZER_FINGERPRINT: ${{ steps.index_fingerprint.outputs.analyzer }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, sqlite3
+          from pathlib import Path
+          manifest_path = Path("data/analysis-index-manifest.json")
+          if not manifest_path.is_file():
+              raise SystemExit("Missing Incremental Analysis index manifest; refusing to run Hardened workers without the symbol index.")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          if manifest.get("schema_version") != 1 or manifest.get("company") != "datascrip":
+              raise SystemExit("Unsupported Incremental Analysis index manifest.")
+          if manifest.get("source_fingerprint") != os.environ["EXPECTED_SOURCE_FINGERPRINT"]:
+              raise SystemExit("Incremental Analysis indexes have a stale source fingerprint.")
+          if manifest.get("analyzer_fingerprint") != os.environ["EXPECTED_ANALYZER_FINGERPRINT"]:
+              raise SystemExit("Incremental Analysis indexes have a stale analyzer fingerprint.")
+          specs = {
+              "symbol_index": (Path("data/search/datascrip/search.db"), {"symbols"}),
+              "dependency_graph": (Path("data/depgraph/datascrip/depgraph.db"), {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),
+          }
+          for name, (path, required) in specs.items():
+              record = manifest.get("artifacts", {}).get(name, {})
+              if not path.is_file() or not path.stat().st_size:
+                  raise SystemExit(f"Required Incremental Analysis database is missing: {path}")
+              if record.get("source_fingerprint") != os.environ["EXPECTED_SOURCE_FINGERPRINT"]:
+                  raise SystemExit(f"Stale source fingerprint in {name} manifest record.")
+              if hashlib.sha256(path.read_bytes()).hexdigest() != record.get("sha256"):
+                  raise SystemExit(f"Checksum mismatch for {name}: {path}")
+              with sqlite3.connect(path) as db:
+                  if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                      raise SystemExit(f"SQLite integrity failure: {path}")
+                  tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+              if not required.issubset(tables):
+                  raise SystemExit(f"Incomplete schema for {name}: {sorted(required - tables)}")
+          stage = Path("candidate-analysis-indexes")
+          for relative in (
+              Path("data/search/datascrip/search.db"),
+              Path("data/depgraph/datascrip/depgraph.db"),
+              Path("data/analysis-index-manifest.json"),
+          ):
+              destination = stage / relative
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              destination.write_bytes(relative.read_bytes())
+          print("Validated and staged fingerprint-matched symbol and dependency indexes.")
+          PY
+
       - name: Bind staged dependency graph to verified index inputs
         if: needs.prepare.outputs.zero_work_verified != 'true'
         run: python scripts/workflows/restore_generation_graph.py candidate-analysis-indexes

@@ -7,6 +7,7 @@ on:
     paths:
       - data/input/datascrip/datascrip.zip
       - data/input/original/original.zip
+      - .github/source-cache-rebuild-request.txt
   workflow_dispatch:
     inputs:
       nav_test_run_id:

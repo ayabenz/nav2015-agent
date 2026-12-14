@@ -163,7 +163,8 @@ def test_native_hardened_staging_shell_steps_execute_against_real_generation(tmp
         'Reject local MCP receipt as production promotion evidence',
     ):
         step = next(s for s in steps if s.get('name') == name)
-        result = subprocess.run(['bash', '-e', '-c', step['run']], cwd=tmp_path,
+        command = step['run'].replace('PYTHONPATH=scripts/workflows', f'PYTHONPATH={root / "scripts/workflows"}')
+        result = subprocess.run(['bash', '-e', '-c', command], cwd=tmp_path,
                                 env=env, capture_output=True, text=True)
         assert result.returncode == 0, f'{name}: {result.stdout} {result.stderr}'
     assert store.state() == initial

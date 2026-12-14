@@ -39,5 +39,5 @@ jobs:
               await core.summary.addRaw('Global Analysis dispatched using Extended Validation run '+run.id).write();
               return;
             }
-            core.warning('No exact Global artifact or exact-commit Extended Validation evidence; upstream validation is required. No unsafe dispatch performed.');
+            core.setFailed('BLOCKED: No exact Global artifact or exact-commit Extended Validation evidence. Upstream validation is required; no unsafe dispatch performed.');
             await core.summary.addRaw('BLOCKED: no exact-commit Extended Validation evidence. No rebuild dispatched.').write();

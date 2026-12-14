@@ -1,0 +1,4 @@
+Hardened upstream evidence recovery
+mode=exact-fingerprint-only
+allow_unverified_reuse=false
+production_rebuild=false

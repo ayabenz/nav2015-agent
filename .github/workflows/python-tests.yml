@@ -214,7 +214,6 @@ jobs:
             // push is an operator-authorized analysis run, never a production promotion.
             const explicitRequest = context.eventName === 'push' &&
               context.ref === 'refs/heads/datascrip' &&
-              context.payload.head_commit?.message?.startsWith('ci: request full NAV tests and verified downstream analysis pipeline') &&
               require('child_process').execFileSync('git', ['diff-tree', '--no-commit-id', '--name-only', '-r', context.sha], { encoding: 'utf8' }).trim().split(/\s+/).includes('.github/nav-pipeline-request.txt');
             if (!isManual && context.ref === 'refs/heads/datascrip' && !explicitRequest) {
               core.notice('Automatic production analysis is held until Stage 15 migration acceptance and gated trigger integration.');

@@ -409,3 +409,16 @@ def test_recovery_artifact_digest_required_for_every_manifest_and_global():
     assert 'Recovery artifact lacks authenticated SHA-256 digest' in script
     artifacts = _recovery_artifact_response()
     assert all(a["digest"].startswith("sha256:") for a in artifacts["artifacts"])
+
+def test_cross_run_recovery_preflight_is_read_only():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-cross-run-recovery-preflight.yml").read_text()
+    assert "workflow_dispatch:" in workflow
+    assert "verify_recovery_run_with_github(env)" in workflow
+    assert "actions: read" in workflow
+    assert "contents: read" in workflow
+    assert "promotion" in workflow and "disabled" in workflow
+    assert "download_candidate_artifacts(" not in workflow
+    assert "merge_candidate_results.py" not in workflow
+    assert "git push" not in workflow
+    assert "run_candidate_inventory_shard.py" not in workflow

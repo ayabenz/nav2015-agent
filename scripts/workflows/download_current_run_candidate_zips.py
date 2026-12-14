@@ -322,6 +322,13 @@ def verify_recovery_run_with_github(
             break
         page += 1
     validate_recovery_run_metadata(run, jobs, expected_run_id=run_id, expected_source_sha=source_sha)
+    # The source workflow must belong to the exact Hardened workflow definition.
+    # A successful unrelated dispatch must never authorize candidate recovery.
+    expected_workflow_path = ".github/workflows/datascrip-candidate-inventory-hardened.yml"
+    if run.get("path") != expected_workflow_path:
+        raise ValueError("Recovery run workflow path mismatch")
+    if run.get("repository", {}).get("full_name") != repo:
+        raise ValueError("Recovery run repository identity mismatch")
     # Verify that the run actually produced a complete artifact set separately;
     # the downloader checks artifact count and each outer archive SHA-256.
     environment["RECOVERY_VERIFIED_RUN_ID"] = run_id

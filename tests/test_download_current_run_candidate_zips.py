@@ -503,3 +503,11 @@ def test_replay_distinguishes_workflow_head_from_source_commit():
     assert 'manifest.get("global_analysis_fingerprint") != os.environ["GLOBAL_FINGERPRINT"]' in workflow
     assert "SOURCE_SHA: ${{ inputs.source_sha }}" in workflow
     assert workflow.count("SOURCE_SHA: ${{ inputs.source_commit_sha }}") >= 3
+
+def test_replay_authenticates_fingerprints_against_source_lifecycle_plan():
+    from pathlib import Path
+    workflow = Path(".github/workflows/nav-hardened-cross-run-aggregate-replay.yml").read_text()
+    assert "candidate-lifecycle-plan-${{ inputs.source_run_id }}" in workflow
+    assert 'plan.get("source_commit_sha") != os.environ["SOURCE_COMMIT_SHA"]' in workflow
+    assert 'plan.get("global_analysis_fingerprint") != os.environ["GLOBAL_FINGERPRINT"]' in workflow
+    assert 'plan.get("legacy_analysis_fingerprint") != os.environ["ANALYSIS_FINGERPRINT"]' in workflow

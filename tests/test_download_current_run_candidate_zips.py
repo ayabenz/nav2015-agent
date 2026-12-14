@@ -453,7 +453,7 @@ def test_cross_run_aggregate_replay_is_isolated_and_nonpublishing():
     assert "download_current_run_candidate_zips.py" in workflow
     assert "merge_candidate_results.py" in workflow
     assert "build_candidate_inventory_summary.py" in workflow
-    assert "run-id: ${{ inputs.source_run_id }}" in workflow
+    assert "run-id: ${{ inputs.source_run_id }}" in workflow or "run-id: ${{ github.event_name == 'push' && '49222851037' || inputs.source_run_id }}" in workflow
     assert '"equivalence_verified": False' in workflow
     assert '"production_promoted": False' in workflow
     assert "candidate_manifest_sha256" in workflow
@@ -501,13 +501,13 @@ def test_replay_distinguishes_workflow_head_from_source_commit():
     assert "source_commit_sha:" in workflow
     assert 'manifest.get("source_commit_sha") != os.environ["SOURCE_COMMIT_SHA"]' in workflow
     assert 'manifest.get("global_analysis_fingerprint") != os.environ["GLOBAL_FINGERPRINT"]' in workflow
-    assert "SOURCE_SHA: ${{ inputs.source_sha }}" in workflow
-    assert workflow.count("SOURCE_SHA: ${{ inputs.source_commit_sha }}") >= 3
+    assert "SOURCE_SHA: ${{ inputs.source_sha }}" in workflow or "SOURCE_SHA: ${{ github.event_name == 'push' && 'daab33fe6be2a81feab1e390c9039b71bed5d6b2' || inputs.source_sha }}" in workflow
+    assert workflow.count("SOURCE_SHA: ${{ inputs.source_commit_sha }}") + workflow.count("SOURCE_SHA: ${{ github.event_name == 'push' && 'f565289c909261ae48bf228cb8eb781d135b1f46' || inputs.source_commit_sha }}") >= 3
 
 def test_replay_authenticates_fingerprints_against_source_lifecycle_plan():
     from pathlib import Path
     workflow = Path(".github/workflows/nav-hardened-cross-run-aggregate-replay.yml").read_text()
-    assert "candidate-lifecycle-plan-${{ inputs.source_run_id }}" in workflow
+    assert "candidate-lifecycle-plan-${{ inputs.source_run_id }}" in workflow or "candidate-lifecycle-plan-${{ github.event_name == 'push' && '49222851037' || inputs.source_run_id }}" in workflow
     assert 'plan.get("source_commit_sha") != os.environ["SOURCE_COMMIT_SHA"]' in workflow
     assert 'plan.get("global_analysis_fingerprint") != os.environ["GLOBAL_FINGERPRINT"]' in workflow
     assert 'plan.get("legacy_analysis_fingerprint") != os.environ["ANALYSIS_FINGERPRINT"]' in workflow

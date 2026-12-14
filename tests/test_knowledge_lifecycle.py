@@ -245,3 +245,21 @@ def test_native_staging_never_runs_after_failed_aggregate_even_with_zero_work():
     assert "needs.aggregate.result == 'skipped' && needs.prepare.outputs.zero_work_verified == 'true'" in gate
     assert "needs.aggregate.result == 'success' || needs.prepare.outputs.zero_work_verified == 'true'" not in gate
     assert "needs.prepare.result == 'success'" in gate
+
+
+@pytest.mark.parametrize('impact', [
+    None, [], 'invalid', {}, {'requires_full_analysis': False},
+    {'requires_full_analysis': False, 'affected_current_objects': None},
+    {'requires_full_analysis': False, 'affected_current_objects': 'Codeunit 2'},
+    {'requires_full_analysis': False, 'affected_current_objects': [None]},
+    {'requires_full_analysis': False, 'affected_current_objects': [42]},
+    {'requires_full_analysis': False, 'affected_current_objects': ['']},
+    {'requires_full_analysis': 0, 'affected_current_objects': []},
+])
+def test_malformed_graph_impact_never_authorizes_selective_reuse(tmp_path, impact):
+    args = fixture(tmp_path)
+    args['impact'] = impact
+    plan = candidate_plan(**args)
+    assert plan['counts'] == {'reuse': 0, 'rebuild': 1, 'retire': 0}
+    assert plan['full_fallback'] is True
+    assert plan['decisions'][0]['reason'] == 'unproved_graph_impact'

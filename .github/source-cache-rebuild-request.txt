@@ -1,0 +1,5 @@
+Stage 15 attested source-cache and downstream analysis request
+branch=datascrip
+mode=incremental
+require_exact_provenance=true
+production_rebuild=false

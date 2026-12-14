@@ -1,1 +1,1 @@
-Retry focused chain after staging contract regression fix 28a640c8; no production rebuild.
+Refresh focused provenance for zero-pending staging index recovery 514472f; preserve candidate reuse; no production rebuild.

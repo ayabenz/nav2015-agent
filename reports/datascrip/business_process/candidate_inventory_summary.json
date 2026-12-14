@@ -2,7 +2,7 @@
   "schema_version": 2,
   "company": "PT DATASCRIP",
   "global_analysis_fingerprint": "2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6",
-  "source_sha": "647ef73fe53214a277d02918efcc294f18c3ed61",
+  "source_sha": "bd4dfd72ccdaffce32159417dc4207c0d5bee09f",
   "analysis_fingerprint": "f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06",
   "total_candidate_count": 785,
   "completed_candidate_count": 785,

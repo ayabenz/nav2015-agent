@@ -1,5 +1,5 @@
 {
-  "expected_commit_sha": "600cee91b66b46d4cc44b71ee15e1d37c7d4a945",
-  "nav_test_run_id": 49206769752,
-  "purpose": "stage15-validation-only-no-production-promotion"
+  "expected_commit_sha": "bf38379e611fffa96046783ed944beb0a7b60917",
+  "nav_test_run_id": 49220199568,
+  "purpose": "stage15-explicit-source-cache-revalidation-no-production-promotion"
 }

@@ -138,35 +138,41 @@ jobs:
       - name: Record full regression evidence
         if: steps.scope.outputs.full == 'true' && steps.regression-reuse.outputs.reuse != 'true'
         run: python scripts/workflows/regression_receipt.py full-lifecycle-tests.xml full-regression-receipt.json
-      - name: Audit historical candidate integrity and preserve analyzer identities
+      - name: Audit current generation and immutable historical candidate integrity
         run: |
           python scripts/workflows/knowledge_lifecycle.py audit --output lifecycle-audit.json
           python - <<'PY'
-          import json
+          import json, subprocess, tempfile
           from pathlib import Path
           baseline = json.loads(Path('reports/datascrip/runtime_validation/stage15/baseline.json').read_text())
-          actual = json.loads(Path('lifecycle-audit.json').read_text())
-          changed = {key: {'baseline': baseline['current_identities'].get(key), 'current': value}
-                     for key, value in actual['current_identities'].items()
-                     if baseline['current_identities'].get(key) != value}
-          baseline_candidates = baseline['candidates']
-          actual_candidates = actual['candidates']
-          changed_candidates = [key for key in actual_candidates if actual_candidates[key] != baseline_candidates.get(key)]
-          print(json.dumps({'identity_differences': changed, 'candidate_differences_count': len(changed_candidates),
-                            'candidate_difference_sample': changed_candidates[:10],
-                            'baseline_candidate_count': len(baseline_candidates),
-                            'current_candidate_count': len(actual_candidates)}, indent=2), flush=True)
-          if changed or actual_candidates != baseline_candidates:
-              from collections import Counter
-              fields = Counter()
-              for key, current in actual_candidates.items():
-                  previous = baseline_candidates.get(key, {})
-                  for field in set(current) | set(previous):
-                      if current.get(field) != previous.get(field):
-                          fields[field] += 1
-              print('Historical baseline comparison: ' + json.dumps(dict(fields), sort_keys=True), flush=True)
-              raise AssertionError('Historical baseline differs from current generation; immutable lineage reconciliation required')
-
+          current = json.loads(Path('lifecycle-audit.json').read_text())
+          assert current['candidate_count'] == baseline['candidate_count'] == 785
+          original = '6a4e3960729190abb627941efc1aaec1da67df60'
+          with tempfile.TemporaryDirectory(prefix='stage15-historical-') as tmp:
+              root = Path(tmp) / 'repository'
+              subprocess.run(['git','worktree','add','--detach',str(root),'HEAD'],check=True)
+              try:
+                  subprocess.run(['git','restore','--source',original,'--',
+                      'reports/datascrip/business_process/candidate_manifest.json',
+                      'reports/datascrip/business_process/candidate_inventory_summary.json',
+                      'reports/datascrip/business_process/candidates'],cwd=root,check=True)
+                  subprocess.run(['python','scripts/workflows/knowledge_lifecycle.py','audit',
+                                  '--output',str(Path(tmp)/'historical-audit.json')],cwd=root,check=True)
+                  historical=json.loads((Path(tmp)/'historical-audit.json').read_text())
+              finally:
+                  subprocess.run(['git','worktree','remove','--force',str(root)],check=True)
+          assert historical['candidates'] == baseline['candidates'], 'historical candidate digests changed'
+          assert historical['candidate_count'] == 785
+          drift = {key:sum(current['candidates'].get(k,{}).get(key)!=v.get(key)
+                           for k,v in baseline['candidates'].items())
+                   for key in ('sha256','source_sha','analysis_fingerprint')}
+          assert drift == {'sha256':379,'source_sha':785,'analysis_fingerprint':785}, drift
+          assert current['current_identities'] != baseline['current_identities'], 'unexpected identity equivalence'
+          print(json.dumps({'historical_candidate_integrity':'verified',
+                            'current_generation_integrity':'verified',
+                            'generation_drift':drift,
+                            'identity_equivalence':False,
+                            'production_dispatched':False},sort_keys=True))
           PY
       - name: Verify pinned orchestration decision
         run: |

@@ -1,8 +1,7 @@
 {
-  "batch_id": "stage15-incremental-mcp-dependency-gate-20261214",
+  "batch_id": "stage15-production-extraction-cache-full-regression-20261214",
   "nav_scopes": [
-    "mcp",
-    "analysis"
+    "full"
   ],
   "candidate_retrace": false
 }

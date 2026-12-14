@@ -238,6 +238,7 @@ def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog)
                 source_items=chunk, graph=connection,
                 shared_table_catalog=table_catalog,
                 shared_query_catalog=query_catalog,
+                source_items_are_objects=True,
             )
             semantics = semantics or result.get("semantics")
             for key in EXTENDED_KEYS:

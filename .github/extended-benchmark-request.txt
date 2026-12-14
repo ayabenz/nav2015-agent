@@ -1,1 +1,1 @@
-Diagnose exact first structural difference between warm cached and immutable cold extraction evidence, no full extraction; strict 6/6 hits.
+Repair malformed workflow and diagnose exact first cold-warm evidence difference; strict 6/6 warm hits.

@@ -558,3 +558,10 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Source run #49222851037 candidate result artifacts show expires_at in 2027-01-13, not expired.
 - Commit d8d483f adds mandatory pre-merge inspection of EVERY recovered candidate ZIP: one candidate_metadata.json, candidate identity belongs to authenticated source catalog, no duplicate identity, embedded source_commit_sha equals authenticated run SHA, global/analysis fingerprints match requested values, fingerprint contract v3. Commit 7130034 adds static test.
 - This anchors supplied fingerprints to digest-verified ZIP content from authenticated source run, but cross-run replay has NOT been dispatched, and selective/full equivalence, rollback, remote deployment and production acceptance remain OPEN. Automatic production rebuild disabled.
+
+
+### 2026-12-14 — Urgent Global Analysis retention blocker
+- Verified Knowledge Lifecycle Validation #49241345685 SUCCESS (prior code).
+- Authenticated GitHub API: source Hardened run #49222851037 authoritative candidate-global-analysis-49222851037 artifact is currently unexpired, size 12,326,347 bytes, expires_at **2026-12-15T05:55:16Z** (12:55:16 WIB). Candidate result/manifest artifacts expire in January 2027. The Global Analysis retention window is the immediate recovery blocker.
+- Commit 3f7f594 adds fail-fast API check requiring exactly one nonexpired, nonempty, SHA-256-digested authoritative Global Analysis before downloading 785 ZIPs. Commit 5d564ef adds regression contract test.
+- URGENT NEXT ACTION: dispatch isolated cross-run aggregate replay while source Global Analysis still exists; preserve source Global Analysis in immutable, digest-verified long-retention storage or regenerate only with proven equivalence. No workflow dispatch capability in current connector, so NOT executed here. Stage 15 OPEN; automatic production rebuild disabled.

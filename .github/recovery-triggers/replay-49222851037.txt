@@ -4,3 +4,5 @@ Run head: daab33fe6be2a81feab1e390c9039b71bed5d6b2
 NAV source commit: f565289c909261ae48bf228cb8eb781d135b1f46
 Candidate count: 785
 No production promotion. No automatic production rebuild.
+
+Second isolated replay: retain complete aggregate evidence for source-aware acceptance comparison; no production promotion.

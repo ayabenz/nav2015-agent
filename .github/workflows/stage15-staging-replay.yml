@@ -84,6 +84,32 @@ jobs:
               raise SystemExit('Staged generation manifest mismatch')
           print('Immutable staged generation validated:', folder.name)
           PY
+      - name: Negative integrity regression - corrupted copy must fail closed
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json, shutil, tempfile
+          from pathlib import Path
+          from knowledge_generation import GenerationStore
+          receipt = json.loads(Path('generation-receipt.json').read_text())
+          source_store = GenerationStore(Path('${{ runner.temp }}') / 'knowledge-generations')
+          original, manifest = source_store.validate(receipt['generation'])
+          with tempfile.TemporaryDirectory() as temporary:
+              copy_store = GenerationStore(temporary)
+              destination = copy_store.root / 'generations' / receipt['generation']
+              shutil.copytree(original, destination)
+              relative = sorted(manifest['files'])[0]
+              payload = destination / relative
+              payload.write_bytes(payload.read_bytes() + b'\nSTAGE15_CORRUPTION_TEST')
+              try:
+                  copy_store.validate(receipt['generation'])
+              except ValueError as exc:
+                  if 'checksum mismatch' not in str(exc):
+                      raise
+              else:
+                  raise AssertionError('Corrupted immutable generation accepted')
+          source_store.validate(receipt['generation'])
+          print('Corrupted copy rejected; original generation integrity preserved')
+          PY
       - name: Publish immutable staged generation
         uses: actions/upload-artifact@v7
         with:

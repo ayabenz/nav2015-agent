@@ -3,6 +3,6 @@
   "stage": 15,
   "purpose": "explicit_full_regression_acceptance_validation",
   "production_dispatched": false,
-  "request_id": "stage15-full-regression-2026-12-14-02",
-  "reason": "rerun_after_stage9_immutable_lineage_test_fix"
+  "request_id": "stage15-full-regression-2026-12-14-03",
+  "reason": "verify_restored_stage9_lineage_and_real_source_differential"
 }

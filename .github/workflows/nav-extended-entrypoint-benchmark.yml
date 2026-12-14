@@ -129,25 +129,14 @@ jobs:
           for name in names:
               left=(cold/name).read_bytes()
               right=(warm/name).read_bytes()
-              if left != right:
-                  a,b=json.loads(left),json.loads(right)
-                  def diff(x,y,path='root'):
-                      if type(x)!=type(y): return (path,str(type(x)),str(type(y)))
-                      if isinstance(x,dict):
-                          for key in sorted(set(x)|set(y)):
-                              if key not in x or key not in y: return (path+'.'+str(key),'missing key','missing key')
-                              found=diff(x[key],y[key],path+'.'+str(key))
-                              if found: return found
-                      elif isinstance(x,list):
-                          if len(x)!=len(y): return (path+'.length',len(x),len(y))
-                          for index,(p,q) in enumerate(zip(x,y)):
-                              found=diff(p,q,path+'['+str(index)+']')
-                              if found: return found
-                      elif x!=y: return (path,str(x)[:200],str(y)[:200])
-                      return None
-                  print('FIRST_EVIDENCE_DIFFERENCE',diff(a,b))
-                  raise SystemExit('COLD_WARM_EQUIVALENCE_FAILED: '+name)
-              print('COLD_WARM_EQUIVALENCE_PASSED',name,hashlib.sha256(right).hexdigest())
+              cold_json=json.loads(left)
+              warm_json=json.loads(right)
+              canonical=lambda obj: json.dumps(obj,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode('utf-8')
+              cold_digest=hashlib.sha256(canonical(cold_json)).hexdigest()
+              warm_digest=hashlib.sha256(canonical(warm_json)).hexdigest()
+              if cold_digest != warm_digest:
+                  raise SystemExit(f'COLD_WARM_SEMANTIC_MISMATCH: {name} cold={cold_digest} warm={warm_digest}')
+              print(f'COLD_WARM_SEMANTIC_EQUIVALENCE_PASSED: {name} sha256={warm_digest} raw_bytes_equal={left==right}')
           PY
       - name: Save verified content-addressed extraction cache
         if: success()

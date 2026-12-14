@@ -2,7 +2,7 @@ name: Stage 15 Immutable Knowledge Staging Replay
 on:
   push:
     branches: [datascrip]
-    paths: ['.github/stage15-staging-replay-request.json']
+    paths: ['.github/stage15-staging-replay-request.json', '.github/workflows/stage15-staging-replay.yml']
 permissions:
   actions: read
   contents: read
@@ -59,6 +59,11 @@ jobs:
         run: python -m pytest -q tests/test_knowledge_generation.py -k 'concurrent_pinned_readers or corrupt_active_generation'
       - name: Execute native Hardened integrity and promotion guard steps on synthetic generation
         run: python -m pytest -q tests/test_knowledge_generation.py -k test_native_hardened_staging_shell_steps_execute_against_real_generation
+      - name: Validate current implementation differential and rollback acceptance
+        run: |
+          python -m pip install -e '.[dev,mcp]' PyYAML
+          python -m pytest -q tests/test_knowledge_lifecycle.py -k test_real_source_selective_plan_equals_fresh_full
+          python -m pytest -q tests/test_knowledge_generation.py tests/test_verify_remote_generation.py
       - uses: actions/checkout@v7
         with:
           ref: ${{ steps.provenance.outputs.hardened_sha }}

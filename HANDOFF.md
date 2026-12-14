@@ -668,3 +668,9 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - PR #54 isolated Docker workflow #49257662471 job #151543324551 FAILED at `stage_repository` with `ValueError: mixed reconstruction lineage`. Prior `git` error resolved, depgraph provenance passed. Root cause Docker staging omitted `--reconcile`, unlike accepted lifecycle CI.
 - PR branch fix commit `34f2f34d8bda9b0d44abcdc34635197836434fa0` adds `--reconcile`. New Docker workflow #49258216911 job #151545228735 IN_PROGRESS at checkpoint; focused #49258217002 IN_PROGRESS; pytest #49258216925 QUEUED.
 - NEXT: inspect actual Docker result and image receipt; diagnose/retry failures, verify Railway build argument availability, preserve draft PR and no production promotion. Stage15 OPEN.
+
+
+### 2026-12-14 — Exact Docker source/analyzer fingerprint parity verified
+- PR #54 branch `bb0d0ecc1d0974a4b7dd2dbd2d47bd949dcfae2b`: Docker workflow #49260237367 job #151552097652 **SUCCESS**. Production Dockerfile built staged generation `0f8c2aff25374903328285dae15d89eb04468d1330e1e806f5b7ea7e3d231cd3`; checkout-vs-image `source` and `analyzer` fingerprint diff commands exited 0, receipt check passed. Focused #49260237318 SUCCESS; full pytest #49260237412 IN_PROGRESS at last inspection.
+- Proven: exact source/analyzer fingerprint equality for tested PR checkout and image, not entire immutable generation equivalence across different commits or trusted Railway source SHA. Railway build arg injection, remote authenticated MCP, deployment/rollback, selective/full equivalence and Stage15 acceptance remain open. Production rebuild disabled and PR draft.
+- NEXT: inspect full pytest final; validate Railway `RAILWAY_GIT_COMMIT_SHA` build ARG availability without promoting; compare image vs lifecycle generation only on exact same source commit and inputs; verify remaining stage criteria. Do not claim full acceptance.

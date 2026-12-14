@@ -545,3 +545,9 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 - Commit c96458c introduces manual .github/workflows/nav-hardened-cross-run-aggregate-replay.yml, read-only GitHub permissions and isolated runner. Downloads all source candidate ZIPs with existing GitHub SHA-256 checks, downloads source Global Analysis, runs current-code merge and consolidated summary, uploads nonpublishing receipt with manifest digest and explicit equivalence_verified=false. No worker rebuild, registry push, production promotion or deployment. Commit ecd2b9b adds static boundary test.
 - NOT YET EXECUTED: replay inputs require source run ID/SHA, 785 pending count, authoritative total candidate count and exact global/analyzer fingerprints. Caller-provided fingerprints must still be anchored to authenticated source evidence before any acceptance; current replay checks ZIP content consistency but does not independently prove source fingerprint inputs. No dispatch tool available. No equivalence or rollback acceptance.
 - Production automatic rebuild remains disabled. Next: verify focused CI, retrieve source authoritative fingerprint receipts, dispatch replay, inspect actual receipt and compare outputs to full reference before any promotion.
+
+
+### 2026-12-14 — Replay provenance hardening
+- Knowledge Lifecycle Validation #49240772890 SUCCESS for prior replay implementation.
+- Commit 0278f09 adds explicit source Global Analysis catalog uniqueness/expected-count check, downloaded ZIP count check, and resulting registry manifest source SHA/global fingerprint/analysis fingerprint validation before nonpublishing replay receipt. Commit 411aa37 adds focused static contract test.
+- Remaining: source fingerprint values are caller inputs and not yet independently authenticated from source Global Analysis/worker manifest; must anchor before acceptance. No actual replay dispatched (connector cannot dispatch workflows). Production automatic rebuild disabled.

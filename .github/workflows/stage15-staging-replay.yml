@@ -41,6 +41,8 @@ jobs:
         run: |
           python -m pip install pytest PyYAML
           python -m pytest -q tests/test_knowledge_lifecycle.py -k test_native_hardened_staging_publishes_verified_immutable_generation
+      - name: Verify persisted lifecycle plan against current inputs and artifact bytes
+        run: python -m pytest -q tests/test_knowledge_lifecycle.py -k persisted_lifecycle_plan
       - name: Verify exact input-bound lifecycle planning and invalid-input fallback
         run: python -m pytest -q tests/test_knowledge_lifecycle.py -k 'lifecycle_plan_snapshot_binds or lifecycle_plan_rejects_invalid or lifecycle_plan_accepts_zero_depth'
       - name: Reject malformed graph-impact evidence before selective reuse

@@ -1,1 +1,1 @@
-Diagnose warm-cache key mismatch with strict fail-fast, no full extraction on cache miss; baseline cache run 49200889822.
+Populate canonical deterministic extraction cache after set serialization fix ac7b616; 6 workers; exact upstream 49194693161.

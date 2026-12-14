@@ -62,11 +62,15 @@ jobs:
         env:
           EXPECTED_CANDIDATE_COUNT: ${{ inputs.expected_candidate_count }}
           EXPECTED_PENDING_COUNT: ${{ inputs.expected_pending_count }}
+          SOURCE_SHA: ${{ inputs.source_sha }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ inputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ inputs.analysis_fingerprint }}
         run: |
           python - <<'PY'
           import json
           import os
           from pathlib import Path
+          import zipfile
           catalog_path = Path("global-analysis/candidate_catalog.json")
           if not catalog_path.is_file():
               raise SystemExit("Source Global Analysis candidate catalog missing")
@@ -82,7 +86,28 @@ jobs:
           zips = list(Path("candidate-results/current-run").rglob("*.zip"))
           if len(zips) != pending:
               raise SystemExit("Downloaded candidate ZIP count mismatch")
-          print(f"Verified source catalog identities={expected} downloaded_zips={pending}")
+          observed = set()
+          for path in zips:
+              with zipfile.ZipFile(path) as archive:
+                  names = [n for n in archive.namelist() if n.endswith("/candidate_metadata.json") or n == "candidate_metadata.json"]
+                  if len(names) != 1:
+                      raise SystemExit(f"Missing or ambiguous candidate metadata: {path}")
+                  metadata = json.loads(archive.read(names[0]))
+              candidate_id = str(metadata.get("candidate_id", ""))
+              if candidate_id not in ids or candidate_id in observed:
+                  raise SystemExit(f"Unknown or duplicate recovered candidate: {candidate_id}")
+              if metadata.get("source_commit_sha") != os.environ["SOURCE_SHA"]:
+                  raise SystemExit(f"Recovered candidate source SHA mismatch: {candidate_id}")
+              if metadata.get("global_analysis_fingerprint") != os.environ["EXPECTED_GLOBAL_FINGERPRINT"]:
+                  raise SystemExit(f"Recovered candidate global fingerprint mismatch: {candidate_id}")
+              if metadata.get("analysis_fingerprint") != os.environ["ANALYSIS_FINGERPRINT"]:
+                  raise SystemExit(f"Recovered candidate analyzer fingerprint mismatch: {candidate_id}")
+              if metadata.get("fingerprint_contract_version") != 3:
+                  raise SystemExit(f"Recovered candidate fingerprint contract mismatch: {candidate_id}")
+              observed.add(candidate_id)
+          if len(observed) != pending:
+              raise SystemExit("Recovered candidate identity count mismatch")
+          print(f"Verified source catalog identities={expected} candidate ZIP provenance={pending}")
           PY
       - name: Validate and merge in isolated runner workspace
         env:

@@ -1,1 +1,1 @@
-Benchmark 6 workers against verified incremental graph run 49194693161; source fingerprint must match; measure <60 seconds.
+Rerun isolated six-worker benchmark after per-table trigger optimization 89f4c44; upstream 49194693161; do not rebuild pipeline.

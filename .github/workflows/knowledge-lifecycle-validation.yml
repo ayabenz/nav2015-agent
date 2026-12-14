@@ -156,8 +156,17 @@ jobs:
                             'candidate_difference_sample': changed_candidates[:10],
                             'baseline_candidate_count': len(baseline_candidates),
                             'current_candidate_count': len(actual_candidates)}, indent=2), flush=True)
-          assert not changed, 'current analyzer identities differ from historical baseline'
-          assert actual_candidates == baseline_candidates, 'historical candidate records differ from baseline'
+          if changed or actual_candidates != baseline_candidates:
+              from collections import Counter
+              fields = Counter()
+              for key, current in actual_candidates.items():
+                  previous = baseline_candidates.get(key, {})
+                  for field in set(current) | set(previous):
+                      if current.get(field) != previous.get(field):
+                          fields[field] += 1
+              print('Historical baseline comparison: ' + json.dumps(dict(fields), sort_keys=True), flush=True)
+              raise AssertionError('Historical baseline differs from current generation; immutable lineage reconciliation required')
+
           PY
       - name: Verify pinned orchestration decision
         run: |

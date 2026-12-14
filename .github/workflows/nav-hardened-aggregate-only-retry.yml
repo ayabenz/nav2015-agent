@@ -57,6 +57,13 @@ jobs:
               core.setFailed("Source run lacks an authenticated immutable commit SHA");
               return;
             }
+            // A pinned input may select a different commit than the dispatch head.
+            // GitHub must nevertheless attest both the source run and its repository.
+            // Never silently treat an explicit mismatched input as absent.
+            if (pinnedSha && !/^[0-9a-f]{40}$/.test(run.head_sha || "")) {
+              core.setFailed("Source dispatch head SHA is not authenticated");
+              return;
+            }
             if (run.run_attempt > 3) {
               core.setFailed("Retry budget exhausted (maximum three recovery attempts)");
               return;

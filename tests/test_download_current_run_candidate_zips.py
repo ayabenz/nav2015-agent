@@ -204,7 +204,9 @@ def test_authenticated_recovery_fetches_all_job_pages_and_rejects_failure():
         "ANALYSIS_FINGERPRINT": "c" * 64,
     }
     run = {"id": 42, "status": "completed", "event": "workflow_dispatch",
-           "head_branch": "datascrip", "inputs": {"expected_commit_sha": sha}}
+           "head_branch": "datascrip", "inputs": {"expected_commit_sha": sha},
+           "path": ".github/workflows/datascrip-candidate-inventory-hardened.yml",
+           "repository": {"full_name": "ayabenz/nav2015-agent"}}
     jobs = [{"name": "prepare", "conclusion": "success"},
             {"name": "bootstrap", "conclusion": "success"},
             {"name": "worker(shard 0, 1 candidates)", "conclusion": "success"}]

@@ -15,10 +15,10 @@ on:
         type: string
         default: ""
       stage_knowledge_generation:
-        description: "Opt-in Stage 15 downstream staging validation; never promotes or deploys"
+        description: "Stage 15 downstream staging validation; never promotes or deploys"
         required: false
         type: boolean
-        default: false
+        default: true
       candidate_ids:
         description: "Optional exact candidate object IDs, comma/newline separated. Leave empty for automatic pending candidates."
         required: false
@@ -1273,6 +1273,15 @@ jobs:
               .addRaw('Unfinished candidates remain eligible for retry; finalizer does not mark them complete.\n')
               .write();
             core.info(JSON.stringify(report, null, 2));
+
+      - name: Dispatch exact staged downstream reconstruction validation
+        if: needs.stage-knowledge.result == 'success' && needs.prepare.result == 'success'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            await github.rest.actions.createWorkflowDispatch({owner,repo,workflow_id:'datascrip-business-process-reconstruction.yml',ref:'datascrip',inputs:{mode:'incremental',hardened_run_id:String(context.runId),hardened_attempt:String(context.runAttempt || process.env.GITHUB_RUN_ATTEMPT)}});
+            core.notice('Dispatched read-only downstream acceptance for exact staged generation; no production rebuild.');
 
   report-failure:
     needs: [prepare, bootstrap, workers, aggregate]

@@ -9,6 +9,7 @@ import argparse
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 import hashlib
 import json
+import os
 import re
 import sqlite3
 import time
@@ -164,7 +165,9 @@ def _snapshot(source: Path, object_cache: Path | None = None) -> tuple[list[tupl
 
 
 
-WORKER_COUNT = 6
+WORKER_COUNT = int(os.environ.get('NAV_EXTENDED_WORKERS', '6'))
+if not 1 <= WORKER_COUNT <= 32:
+    raise ValueError('NAV_EXTENDED_WORKERS must be between 1 and 32')
 EXTENDED_KEYS = (
     "typed_variable_calls", "dynamic_run_targets", "event_subscribers",
     "event_publishers", "job_queue_evidence", "table_field_triggers",
@@ -261,7 +264,7 @@ def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog)
 def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog):
     objects = _split_object_items(items)
     if len(objects) < WORKER_COUNT:
-        raise ValueError(f"Need at least six NAV objects for six-worker execution; found {len(objects)}")
+        raise ValueError(f"Need at least as many NAV objects as configured workers; found {len(objects)}")
     shards = [[] for _ in range(WORKER_COUNT)]
     shard_bytes = [0] * WORKER_COUNT
     for item in sorted(objects, key=lambda row: len(row[2].encode("utf-8")), reverse=True):
@@ -272,7 +275,7 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog):
         shard.sort(key=lambda row: row[0].casefold())
     counts = [len(shard) for shard in shards]
     if any(not shard for shard in shards) or sum(counts) != len(objects):
-        raise RuntimeError(f"Invalid six-worker partition: {counts}")
+        raise RuntimeError(f"Invalid extended-worker partition: {counts}")
     _log("PARTITION_COMPLETE", total_objects=len(objects), worker_count=WORKER_COUNT,
          worker_object_counts=counts, worker_payload_bytes=shard_bytes,
          largest_shard_bytes=max(shard_bytes), smallest_shard_bytes=min(shard_bytes))

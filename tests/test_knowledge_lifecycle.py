@@ -263,3 +263,47 @@ def test_malformed_graph_impact_never_authorizes_selective_reuse(tmp_path, impac
     assert plan['counts'] == {'reuse': 0, 'rebuild': 1, 'retire': 0}
     assert plan['full_fallback'] is True
     assert plan['decisions'][0]['reason'] == 'unproved_graph_impact'
+
+
+def test_lifecycle_plan_snapshot_binds_every_reuse_input_without_mutating_provenance(tmp_path):
+    args = fixture(tmp_path)
+    original = copy.deepcopy(args)
+    first = candidate_plan(**args)
+    assert len(first['input_snapshot_sha256']) == 64
+    assert candidate_plan(**copy.deepcopy(args)) == first
+    assert args == original
+    changes = [
+        ('old_members', 'codeunit/Codeunit2.txt', 'changed-old'),
+        ('new_members', 'codeunit/Codeunit2.txt', 'changed-new'),
+        ('impact', 'affected_current_objects', ['Codeunit 1']),
+        ('run_policy', 'max_nodes', 101),
+        ('previous', 'Codeunit 1', {**args['previous']['Codeunit 1'], 'source_sha': 'another'}),
+    ]
+    for field, key, value in changes:
+        modified = copy.deepcopy(args)
+        modified[field][key] = value
+        assert candidate_plan(**modified)['input_snapshot_sha256'] != first['input_snapshot_sha256']
+    modified = copy.deepcopy(args)
+    modified['semantic_fingerprint'] = 'different'
+    assert candidate_plan(**modified)['input_snapshot_sha256'] != first['input_snapshot_sha256']
+
+
+@pytest.mark.parametrize('field,value', [
+    ('previous', []), ('previous', {'Codeunit 1': None}),
+    ('old_members', []), ('old_members', {'a': None}),
+    ('new_members', None), ('new_members', {'a': 7}),
+    ('run_policy', None), ('run_policy', {'requested_max_depth': -1, 'max_nodes': 100}),
+    ('run_policy', {'requested_max_depth': 1, 'max_nodes': 0}),
+    ('run_policy', {'requested_max_depth': True, 'max_nodes': 100}),
+])
+def test_lifecycle_plan_rejects_invalid_snapshot_inputs(tmp_path, field, value):
+    args = fixture(tmp_path)
+    args[field] = value
+    with pytest.raises(ValueError, match='invalid lifecycle planning inputs'):
+        candidate_plan(**args)
+
+
+def test_lifecycle_plan_accepts_zero_depth_policy(tmp_path):
+    args = fixture(tmp_path)
+    args['run_policy']['requested_max_depth'] = 0
+    assert len(candidate_plan(**args)['input_snapshot_sha256']) == 64

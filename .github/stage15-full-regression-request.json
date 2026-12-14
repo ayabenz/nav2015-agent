@@ -3,6 +3,6 @@
   "stage": 15,
   "purpose": "explicit_full_regression_acceptance_validation",
   "production_dispatched": false,
-  "request_id": "stage15-full-regression-2026-12-14-04",
-  "reason": "explicit_staged_generation_checkpoint_recovery_and_full_acceptance_validation"
+  "request_id": "stage15-full-regression-2026-12-14-05",
+  "reason": "post_analyzer_fallback_receipt_and_rollback_hardening_milestone_full_regression"
 }

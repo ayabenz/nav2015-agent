@@ -153,7 +153,19 @@ def test_real_source_selective_plan_equals_fresh_full(tmp_path,change):
     if change=='source':
         assert plan['counts']['reuse']==1
         assert comparable(old_outputs['Codeunit 8613'])!=comparable(full['Codeunit 8613'])
-    if change=='analyzer':assert plan['counts']['reuse']==0
+    if change=='analyzer':
+        assert plan['counts']=={'reuse':0,'rebuild':2,'retire':0}
+        assert {r['reason'] for r in plan['decisions']}=={'unproved_analyzer_compatibility'}
+        assert all(r['original_provenance'] is None for r in plan['decisions'])
+    if change=='corrupt':
+        assert plan['counts']['rebuild'] >= 1
+        assert any(r['reason']=='corrupt_payload' for r in plan['decisions'])
+    if change=='addition':
+        assert any(r['candidate_id']=='Codeunit 5603' and r['action']=='rebuild'
+                   for r in plan['decisions'])
+    if change=='deletion':
+        assert any(r['candidate_id']=='Codeunit 8613' and r['action']=='retire'
+                   for r in plan['decisions'])
 
 
 def test_global_dispatch_reconciles_complete_catalog_and_pins_hardened():

@@ -308,6 +308,8 @@ def main() -> None:
                 if manifest.get("fingerprint_contract_version") != 2:
                     raise ValueError("unsupported candidate manifest fingerprint contract; re-tracing is required")
                 if manifest.get("global_analysis_fingerprint") == fingerprint:
+                    if manifest.get("source_commit_sha") != current_source_sha:
+                        raise ValueError("Candidate source revision differs despite matching Global Analysis fingerprint; cross-revision proof is required")
                     if manifest.get("analysis_fingerprint") != analysis_fingerprint:
                         raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
                     source_proof = None

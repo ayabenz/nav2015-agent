@@ -4,8 +4,14 @@ on:
     branches: [datascrip]
     paths: ['.github/workflows/stage15-production-equivalence.yml']
   workflow_dispatch:
+    inputs:
+      bpr_run_id:
+        description: Exact successful downstream BPR producer
+        required: false
+        type: string
 permissions:
   contents: read
+  actions: read
 jobs:
   differential:
     runs-on: ubuntu-latest
@@ -14,6 +20,25 @@ jobs:
       NAV_STAGE15_PRODUCTION_EQUIVALENCE: '1'
     steps:
       - uses: actions/checkout@v4
+      - name: Verify exact downstream acceptance producer
+        if: inputs.bpr_run_id != ''
+        uses: actions/github-script@v9
+        env:
+          BPR_RUN: ${{ inputs.bpr_run_id }}
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            const run_id=Number(process.env.BPR_RUN);
+            if (!Number.isSafeInteger(run_id) || run_id<=0) throw Error('Invalid BPR run');
+            let run;
+            for(let i=0;i<60;i++){
+              run=(await github.rest.actions.getWorkflowRun({owner,repo,run_id})).data;
+              if(run.status==='completed') break;
+              await new Promise(r=>setTimeout(r,5000));
+            }
+            if(run.conclusion!=='success'||run.head_branch!=='datascrip'||run.path!=='.github/workflows/datascrip-business-process-reconstruction.yml') throw Error('BPR producer mismatch');
+            const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner,repo,run_id});
+            if(artifacts.filter(a=>a.name==='downstream-acceptance-'+run_id&&!a.expired&&a.size_in_bytes>0).length!==1) throw Error('Missing exact downstream acceptance artifact');
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'

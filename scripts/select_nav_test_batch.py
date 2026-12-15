@@ -15,7 +15,7 @@ GROUPS = {
     "analysis": ["test_depgraph_procedure_parser.py", "test_incremental_ingest.py",
                  "test_cal_lexer.py", "test_entrypoint_call_mapping.py", "test_source_discovery.py"],
     "selector": ["test_nav_test_batch_selector.py"],
-    "orchestration": ["test_business_process_orchestrator.py", "test_business_process_analysis.py",
+    "orchestration": ["test_business_process_orchestrator.py", "test_stage17_answer_baseline.py", "test_business_process_analysis.py",
                       "test_reconstruction_retrieval.py"],
     "stage15": ["test_plan_candidate_matrix.py", "test_knowledge_lifecycle.py",
                 "test_knowledge_generation.py", "test_verify_remote_generation.py",

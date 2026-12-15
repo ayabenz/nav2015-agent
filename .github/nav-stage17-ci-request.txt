@@ -4,4 +4,4 @@ Scopes: orchestration,mcp,selector
 Full suite: disabled
 Hardened and downstream production analysis: disabled
 Request: 2026-12-15
-Comparison two-sided source evidence CI trigger for 45db2e0f619fe0f31f82afc71694f95585bf751e; 2026-12-15.\nStage 17.1 answer scoring fail-closed regression trigger for f26e036aea0797b74cbb2daa0e2fc1a65c945db5.\n
+Comparison two-sided source evidence CI trigger for 45db2e0f619fe0f31f82afc71694f95585bf751e; 2026-12-15.\nStage 17.1 answer scoring fail-closed regression trigger for f26e036aea0797b74cbb2daa0e2fc1a65c945db5.\nInclude baseline scoring tests in focused orchestration scope.\n

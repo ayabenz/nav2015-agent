@@ -380,3 +380,9 @@ User authorized independent answer-quality work while Stage 16 final acceptance 
 - [ ] 17.10 Real-World NAV Question Acceptance: Score representative NAV questions >=90/100 with zero critical unsupported claims; focused CI and native staging E2E.
 
 Baseline: native ChatGPT MCP six successful calls (context, symbol search, orchestration, retrieval, source, table usage); generation 692bedd3e96df7655c8ce1346005382f3437708bf62b65eb28d0a45a05a1f7e5; 4696 objects, 785 candidates. Sales Order query returned ready=true, partial=true, complete_process_coverage=false, graph not_requested, zero matching roots, zero semantically verified claims and step_budget_reached. Codeunit81 lines 38–71 independently retrieved; Table112 INSERT indexed for Codeunit80. No runtime or full process proof. Baseline scoring portfolio pending. Next: inspect orchestrator intent routing and graph-request gating; reproduce with representative queries before changes.
+
+### Candidate summary aggregation optimization (2026-12-16)
+- [x] Profile standalone all-candidate baseline: workflow 49629678319, 785 candidates, summary build 186.78s, aggregate job 221s, zero digest cache hits.
+- [x] Implement bounded (4 threads) per-candidate ZIP checksum/trace/condition-metric processing with catalog-order deterministic reduction; implementation commit 36b2d54597cfcb61c2e199b05cb4cc608cc066e3.
+- [ ] Verify full-candidate test run 49634307905 and compare output equivalence, summary duration, cache behavior and failures; fix if slower or semantically divergent.
+- [ ] Revisit cache invalidation and manifest validation overhead after verified summary measurement. Do not run Hardened production.

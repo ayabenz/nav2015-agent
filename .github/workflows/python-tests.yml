@@ -224,7 +224,7 @@ jobs:
           script: |
             const isManual = context.eventName === 'workflow_dispatch';
             const testedSha = require('child_process').execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
-            const dispatchRef = context.ref.replace(/^refs\\/heads\\//, '');
+            const dispatchRef = context.ref.startsWith('refs/heads/') ? context.ref.slice(11) : context.ref;
             // Stage 15: ordinary pushes remain fail-closed. An explicit request-file
             // push is an operator-authorized analysis run, never a production promotion.
             const explicitRequest = context.eventName === 'push' &&

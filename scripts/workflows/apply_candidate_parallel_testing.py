@@ -6,6 +6,7 @@ No large process pools or per-procedure threads are created.
 """
 from pathlib import Path
 import re
+import textwrap
 
 root=Path("src/nav_ai/analysis")
 def once(text,old,new):
@@ -187,6 +188,18 @@ def interprocedural(text):
 
 def discovery(text):
     text=once(text,'import time\n','import time\nfrom concurrent.futures import ThreadPoolExecutor\nfrom threading import Lock\n')
+    text=once(text,'    def memoize_local(kind, inputs, compute):','    memo_locks = {}\n    memo_locks_guard = Lock()\n    def memoize_local(kind, inputs, compute):')
+    lock_start='        if key in local_cache:\n'
+    lock_end='\n\n    wanted_objects:'
+    assert text.count(lock_start)==1 and text.count(lock_end)==1
+    start=text.index(lock_start)
+    end=text.index(lock_end,start)
+    original=text[start:end]
+    text=text[:start]+'''        with memo_locks_guard:
+            key_lock = memo_locks.setdefault(key, Lock())
+        with key_lock:
+'''+textwrap.indent(original,'    ')+text[end:]
+
     begin='        condition_key = None\n'
     end='        procedures.append(item)\n'
     assert text.count(begin)==1 and text.count(end)==1

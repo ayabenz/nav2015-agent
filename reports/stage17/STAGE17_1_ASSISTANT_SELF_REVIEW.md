@@ -27,3 +27,6 @@ Scoring rubric per answer: intent /20; relevant evidence /25; claim provenance /
 - Retrieval and code inspection are static; no NAV runtime posting executed.
 - **Disposition:** baseline scored as self-review; answer #1 requires a corrected native answer and separate reassessment. Do not mark Stage17.1 independently accepted or production-ready solely from this review.
 - MCP staging candidate/canonical retrieval was separately verified by GitHub Actions run `49509970571`; that run does not score answer quality.
+
+## Corrected revision follow-up (2026-12-15)
+A corrected source-static Sales Order answer was finalized in `reports/stage17/sales_order_corrected_answer_candidate.md` at commit `e9efada`. Assistant self-review of the **revision**: intent 20, evidence 24, provenance 24, completeness 19, usefulness 9 = **96/100**, with zero material dispatch misstatements found in the checked source ranges. This is **not** a replacement score for frozen original answer #1 (64/100). Revised-document score is not a native MCP output score, independent reviewer attestation, or proof of runtime execution. The original baseline aggregate remains 87.25/100.

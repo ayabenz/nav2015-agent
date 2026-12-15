@@ -1389,3 +1389,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Recorded `reports/stage17/latest_generation_evidence_probe.json` with four question-aligned native MCP probes at generation `176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd` and verified Railway staging commit `50f398d`.
 - Confirmed canonical Sales Order artifact freshness; Codeunit80 active header validation and inactive C/AL partial-tax guard; Codeunit81 direct vs queue dispatch; static impact graph of 118 transitive caller nodes.
 - These are MCP tool evidence, not captured native user-visible answer text. Independent scores and critical unsupported claim count remain NULL. Stage 17.1 OPEN. Original native answer corpus unchanged.
+
+
+## Stage 17.1 four user-visible baseline responses (2026-12-15)
+- Four source-backed answer paragraphs rendered to user for Sales Order flow, Codeunit 80 function, impact, and Codeunit 80 vs 81. Based on native MCP generation 176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd, staging deployment 95dc0fcf-c56d-41ae-8b7e-79ddda52f474.
+- Live `orchestrate_business_process` Sales Order returned `answer_gate.ready=true` but `response_partial=true`, `claims_semantically_verified=0`, `step_budget_reached`. Canonical artifact separately verified; assistant response explicitly disclaims full execution path.
+- Exact user-visible response bytes and SHA256 are NOT yet archived in new corpus; independent review and critical unsupported claims counts remain pending. Do not treat displayed answers or tool success as acceptance score. Preserve original baseline.

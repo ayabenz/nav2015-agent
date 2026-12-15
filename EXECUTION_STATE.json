@@ -1564,7 +1564,8 @@
           "Live MCP search_symbols(query='Codeunit 80') failed ROUTING_MISMATCH object_detail on generation 79a7a19e; get_object_details Codeunit80/81 and analyze_impact Codeunit80 returned grounded data. Implemented explicit force_symbol_search routing and focused regression.",
           "CI 49492716035 failed only new canonical symbol-search regression: _terms strips canonical object tokens, leaving no terms and unresolved intent. Corrected forced search to include parsed canonical target.",
           "CI 49493557191 SUCCESS 1318 passed 2 skipped 6931 subtests. Railway staging deployment 95dc0fcf-c56d-41ae-8b7e-79ddda52f474 SUCCESS commit 50f398d. Native MCP search_symbols(company=datascrip,query='Codeunit 80') status answered intent symbol_search, 20 indexed source-backed candidates, generation 176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd.",
-          "New-generation four-question native MCP evidence probe captured at generation 176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd in reports/stage17/latest_generation_evidence_probe.json; explicit diagnostic-only, no fabricated user-visible answers or independent quality scores. Codeunit80:108-112 inactive comment verified; Codeunit81:38-71 dispatch; impact graph 118 static callers."
+          "New-generation four-question native MCP evidence probe captured at generation 176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd in reports/stage17/latest_generation_evidence_probe.json; explicit diagnostic-only, no fabricated user-visible answers or independent quality scores. Codeunit80:108-112 inactive comment verified; Codeunit81:38-71 dispatch; impact graph 118 static callers.",
+          "Native MCP orchestrate_business_process Sales Order SUCCESS generation 176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd: answer_gate.ready=true, response_partial=true, claims_semantically_verified=0, step_budget_reached. Canonical artifact get_reconstruction_artifact SUCCESS and Codeunit80 inactive-comment corrected. Four question-specific assistant answers rendered in user-visible chat, but exact byte-for-byte answer capture/SHA and independent review not yet persisted; do not count as scored corpus."
         ],
         "blockers": [
           "Independent answer-quality reviewer and scores not yet available.",
@@ -1708,7 +1709,7 @@
         ]
       }
     ],
-    "next_action": "Capture four actual native user-visible answers against generation 176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd; hash exact answer bytes and obtain independent reasoned review. Existing evidence probe is NOT acceptance scoring.",
+    "next_action": "Persist exact four user-visible answer bytes with SHA256 and source/generation provenance, then independent reasoned review and acceptance scoring; do not mark complete on tool readiness.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

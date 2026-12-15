@@ -1,3 +1,9 @@
+## 2026-12-15 — Verified Stage 15 operational acceptance and conservative gate
+- Latest source-to-production chain verified: Hardened 49435317106, BPR 49435921706, artifact validation 49436032837, authenticated Railway production deployment 49436433122, final acceptance 49436848264; all SUCCESS. Final receipt artifact 16832375632 sha256:f87cb038e90f0d33f0c2a17cae7fd34181b3e95671185b9e7e1dccdef8cc787e.
+- Policy refreshed in f9a28abe59d9d5c99826160fffa76e13a669e94a to exact final acceptance receipt; Conservative Dispatch 49437136741 SUCCESS, log notice 'Acceptance provenance verified; automatic dispatch remains disabled'. No rebuild triggered.
+- Operational validation-only accepted; strict migration gate OPEN: full-scale selective/full semantic equivalence for analyzer changes waived, live production rollback not exercised, automatic enabled-mode end-to-end not proven. Keep automatic_production_rebuild=false, migration_acceptance_receipt=null. Existing isolated differential test is not full-scale 785-candidate parity. No further production dispatch until exact semantic migration evidence and authorization; do not confuse green workflow with enabled-mode acceptance.
+- Next: obtain or execute bounded representative analyzer-change parity evidence and validate the exact migration receipt; only then exercise automatic enabled-mode in a controlled environment, and never turn on production automatic rebuild from a no-op validation run.
+
 ## Stage 15 plan-driven execution checkpoint (2026-12-15)
 - Followed MASTER_PLAN Stage 15 lifecycle integration, no new tests added in this batch.
 - Fixed NAV workflow_dispatch immutable checkout (742d98a62671c2e2e15bda1b32b4eff87a92f556), propagation of tested SHA rather than event SHA (f5bba0dd46f986307f9790cab018fe3d7649c982), and branch extraction for downstream dispatch (dcf014f8a9cf55ef927284e756a45f8d03691153).

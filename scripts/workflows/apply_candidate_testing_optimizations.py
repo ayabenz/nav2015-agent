@@ -65,6 +65,38 @@ def discovery(text):
     text = replace_once(text, '    prior_conditions = (checkpoint or {}).get("condition_cache", {}) if cache_version_valid else {}', '    condition_phase_started = time.monotonic()\n    prior_conditions = (checkpoint or {}).get("condition_cache", {}) if cache_version_valid else {}')
     text = replace_once(text, '    traversal_checkpoint["analysis_cache_version"] = 2', '    trace_log(f"PHASE COMPLETE: condition analysis; elapsed={time.monotonic()-condition_phase_started:.2f}s")\n    checkpoint_phase_started = time.monotonic()\n    traversal_checkpoint["analysis_cache_version"] = 2')
     text = replace_once(text, '    business_flow: list[dict[str, Any]] = []', '    trace_log(f"PHASE COMPLETE: checkpoint cache validation; elapsed={time.monotonic()-checkpoint_phase_started:.2f}s")\n    business_flow: list[dict[str, Any]] = []')
+    # Reuse exact stdlib JSON fragments for stable object and table context.
+    # The resulting SHA256 input is byte-identical to the original list encoding.
+    text = replace_once(text, '    condition_cache = {}\n', '''    condition_cache = {}
+    condition_source_fragments = {}
+    def condition_fragment(value):
+        return json.dumps(value, ensure_ascii=False, default=str).encode("utf-8")
+    condition_table_fragment = condition_fragment(tables)
+    condition_status_fragment = condition_fragment(table_source_status)
+    condition_identity_fragment = condition_fragment(checkpoint_identity)
+''')
+    old = '''            condition_key = hashlib.sha256(json.dumps(
+                [checkpoint_identity, node, source, tables, table_source_status,
+                 call_effects_by_procedure.get(node, {}),
+                 filter_effects_by_procedure.get(node, {})],
+                ensure_ascii=False, default=str,
+            ).encode("utf-8")).hexdigest()'''
+    new = '''            if key not in condition_source_fragments:
+                condition_source_fragments[key] = condition_fragment(source)
+            digest = hashlib.sha256()
+            digest.update(b"[")
+            for index, fragment in enumerate((
+                condition_identity_fragment, condition_fragment(node),
+                condition_source_fragments[key], condition_table_fragment,
+                condition_status_fragment, condition_fragment(call_effects_by_procedure.get(node, {})),
+                condition_fragment(filter_effects_by_procedure.get(node, {})),
+            )):
+                if index:
+                    digest.update(b", ")
+                digest.update(fragment)
+            digest.update(b"]")
+            condition_key = digest.hexdigest()'''
+    text = replace_once(text, old, new)
     return text
 
 patch("business_docs.py", json_writers)

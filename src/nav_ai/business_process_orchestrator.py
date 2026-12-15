@@ -614,7 +614,7 @@ def orchestrate_business_process(
     }
     if inspect_source and intent != "object_or_source" and not graph_consumed:
         unresolved.append({"reason": "no_correlated_dependency_graph_evidence"})
-    if inspect_source and not consumed_citations:
+    if inspect_source and not consumed_citations and not direct_source:
         unresolved.append({"reason": "no_verified_source_spans"})
     if not inspect_source:
         unresolved.append({"reason": "report_only_requested"})
@@ -622,7 +622,7 @@ def orchestrate_business_process(
         unresolved.append({"reason": "step_budget_reached"})
     if inspect_source and source_reads >= max_source_reads:
         unresolved.append({"reason": "source_read_budget_reached"})
-    if not steps:
+    if not steps and intent == "business_process":
         unresolved.append({"reason": "no_verified_canonical_steps"})
     # Exhausted reader budgets require bounded continuation, not automatic
     # recursive tracing. A graph procedure gap is a separate eligibility test.

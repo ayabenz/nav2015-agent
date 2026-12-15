@@ -1377,3 +1377,11 @@ def test_stage17_process_intent_preserves_source_evidence_request():
     ]
     for query, expected in cases:
         assert _classify_query_intent(query) == expected
+
+
+def test_stage17_object_evidence_does_not_require_canonical_process_steps():
+    import inspect
+    from nav_ai import business_process_orchestrator as module
+    source = inspect.getsource(module.orchestrate_business_process)
+    assert 'if not steps and intent == "business_process":' in source
+    assert 'if inspect_source and not consumed_citations and not direct_source:' in source

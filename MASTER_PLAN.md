@@ -357,3 +357,7 @@ User authorized independent answer-quality work while Stage 16 final acceptance 
 - [ ] 17.10 Real-World NAV Question Acceptance: Score representative NAV questions >=90/100 with zero critical unsupported claims; focused CI and native staging E2E.
 
 Baseline: native ChatGPT MCP six successful calls (context, symbol search, orchestration, retrieval, source, table usage); generation 692bedd3e96df7655c8ce1346005382f3437708bf62b65eb28d0a45a05a1f7e5; 4696 objects, 785 candidates. Sales Order query returned ready=true, partial=true, complete_process_coverage=false, graph not_requested, zero matching roots, zero semantically verified claims and step_budget_reached. Codeunit81 lines 38–71 independently retrieved; Table112 INSERT indexed for Codeunit80. No runtime or full process proof. Baseline scoring portfolio pending. Next: inspect orchestrator intent routing and graph-request gating; reproduce with representative queries before changes.
+
+
+### Stage 17 posting intent correction — 2026-12-15
+Native MCP reproduced Sales Order posting with source evidence incorrectly routed to object_or_source. Fix a669f99 routes posting/post without explicit numeric NAV object to business_process, preserving impact priority; d62bf42 extends existing classifier regression cases. Focused CI and native validation of the new revision pending. No Hardened, production deployment or acceptance claim. Next: inspect focused CI and validate staging output against exact deployed revision.

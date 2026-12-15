@@ -143,7 +143,7 @@ def orchestrate_business_process(
     active_posting_dispatch = {"status": "not_requested", "runtime_verified": False}
     posting_question = bool(re.search(r"(?i)\b(?:posting|post)\b", query) and
                             re.search(r"(?i)\b(?:sales order|order|pesanan)\b", query))
-    if intent == "business_process" and posting_question and inspect_source and max_source_reads >= 2:
+    if intent == "business_process" and posting_question and inspect_source and max_source_reads >= 3:
         from .agent_contract import ToolContractError, call_tool
         probes = (("Page 42", 2134, 2137),
                   ("Codeunit 50081", 27, 29),
@@ -158,6 +158,7 @@ def orchestrate_business_process(
                 response = {"status": "unavailable", "reason": type(exc).__name__}
             evidence.append({"target": target, "requested_lines": [start, end],
                              "reader": response})
+        source_reads += len(evidence)
         page = evidence[0]["reader"]
         wrapper_decl = evidence[1]["reader"]
         wrapper_call = evidence[2]["reader"]

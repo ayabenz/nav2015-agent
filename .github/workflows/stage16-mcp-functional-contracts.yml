@@ -1,0 +1,24 @@
+name: Stage 16 MCP Functional Contracts
+on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/stage16-functional-contracts-request.json']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe bounded authenticated MCP contracts
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: python scripts/workflows/stage16_mcp_functional_contracts.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage16-mcp-functional-contracts-${{ github.run_id }}
+          path: stage16-mcp-functional-contracts.json
+          if-no-files-found: warn
+          retention-days: 30

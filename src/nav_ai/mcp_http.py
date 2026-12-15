@@ -74,7 +74,7 @@ class BearerTokenMiddleware:
                         "headers": [(b"content-type", b"application/json")]})
             await send({"type": "http.response.body", "body": body})
             return
-        static_valid = bool(configured and hmac.compare_digest(supplied, expected))
+        static_valid = bool(configured and hmac.compare_digest(supplied.encode('latin-1'), expected.encode('utf-8')))
         authorized = static_valid or (oauth_enabled and await oauth_valid(supplied, issuer, audience))
         if not configured and not oauth_enabled:
             status = 503

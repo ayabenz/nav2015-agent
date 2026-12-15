@@ -28,7 +28,7 @@ This packet is a handoff, **not** an independent review or acceptance receipt.
 
 ## Source precheck findings (author self-check, not independent reviewer scores)
 - `datascrip.zip!/page/Page42.txt:2124-2137`: active Page 42 posting action calls **Codeunit 50081, Sales-Post (Y/N) Ship**, not Codeunit 81. The original `Sales-Post (Yes/No)` call is commented out at line 2136. The first native corpus answer mentions Codeunit 81 after Page 42 without distinguishing this active custom dispatch; reviewer must assess whether that wording implies an unsupported Page42→81 path. This is a material source-grounding risk, not a confirmed runtime trace.
-- `datascrip.zip!/codeunit/Codeunit50081.txt:100`: custom Codeunit 50081 calls `SalesPost.RUN(SalesHeader)`; correlate the declared `SalesPost` variable identity before accepting the complete path.
+- `datascrip.zip!/codeunit/Codeunit50081.txt:100`: custom Codeunit 50081 calls `SalesPost.RUN(SalesHeader)`; the `SalesPost` variable is declared as **Codeunit 80** at `Codeunit50081.txt:27-29`, establishing a source-static Page42→Codeunit50081→Codeunit80 path (not runtime execution).
 - `datascrip.zip!/codeunit/Codeunit81.txt:38-71`: Codeunit 81 selects Ship/Invoice or Receive/Invoice, then chooses Codeunit 88 job queue or Codeunit 80 direct posting. This is a valid Codeunit 81 flow but does **not** establish Page42's active dispatch to 81.
 - `datascrip.zip!/codeunit/Codeunit80.txt:100-154`: header checks and flag cases confirmed. The `Completely Shipped` test at lines 109-111 is inside a C/AL block comment (108-112).
 - `datascrip.zip!/codeunit/Codeunit5763.txt:73-114`: warehouse shipment quantity and posting-date checks confirmed.

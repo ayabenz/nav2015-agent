@@ -33,3 +33,5 @@ Benchmark prepare/bootstrap: skip oversized artifact cache for targeted push, co
 Benchmark pinned uv bootstrap vs pip version, preserve full Codeunit 80 tracing and targeted smoke
 
 Benchmark uv venv startup for Codeunit 80, preserve candidate artifact equality
+
+Validate prepare no-refetch SHA provenance and uv venv startup with Codeunit 80

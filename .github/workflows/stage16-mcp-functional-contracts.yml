@@ -15,19 +15,24 @@ jobs:
         run: |
           PYTHONPATH=src python - <<'PY'
           import json
+          import time
           from nav_ai.reconstruction_index import indexed_sections, _CACHE
           from nav_ai.reconstruction_search import search_reconstruction_sections
           assert len(_CACHE) == 0, "cache unexpectedly prepopulated"
           args = ("datascrip:bpr:sales_order", "reports/datascrip/business_process")
+          start = time.perf_counter()
           first = indexed_sections(*args)
+          cold_ms = round((time.perf_counter() - start) * 1000, 2)
+          start = time.perf_counter()
           second = indexed_sections(*args)
+          warm_ms = round((time.perf_counter() - start) * 1000, 2)
           assert first["status"] == second["status"] == "success", (first.get("status"), second.get("status"))
           assert first["cache_hit"] is False and second["cache_hit"] is True, "cache miss/hit transition invalid"
           assert first["artifact_sha256"] == second["artifact_sha256"] and first["source_sha"] == second["source_sha"]
           a = search_reconstruction_sections("sales order posting", limit=2, max_chars=1500)
           b = search_reconstruction_sections("sales order posting", limit=2, max_chars=1500)
           assert a["status"] == b["status"] == "success" and a["results"] == b["results"]
-          print("stage16.5 isolated cache", json.dumps({"cold_cache_hit": first["cache_hit"], "warm_cache_hit": second["cache_hit"], "digest": first["artifact_sha256"], "source_sha": first["source_sha"], "sections": len(first["sections"]), "query_equivalent": True}))
+          print("stage16.5 isolated cache", json.dumps({"cold_ms": cold_ms, "warm_ms": warm_ms, "cold_cache_hit": first["cache_hit"], "warm_cache_hit": second["cache_hit"], "digest": first["artifact_sha256"], "source_sha": first["source_sha"], "sections": len(first["sections"]), "query_equivalent": True}))
           PY
       - name: Probe bounded authenticated MCP contracts
         env:

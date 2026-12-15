@@ -57,3 +57,5 @@ Benchmark filtered sparse worker checkout Codeunit 80
 Benchmark batch parallel worker artifact downloads Codeunit 80
 
 Profile indexed condition and interprocedural VAR lookups Codeunit 80
+
+Benchmark cached direct CALL binding metadata and candidate lists Codeunit 80

@@ -46,6 +46,21 @@ def _trace_checkpoint_put(key: tuple, response: dict) -> None:
 
 
 
+def _classify_query_intent(query: str) -> str:
+    """Route by requested task, not incidental requests for source evidence."""
+    if re.search(r"\b(impact|dependency|dependensi|dampak|dipakai|references)\b", query, re.I):
+        return "impact"
+    if re.search(r"\b(rule|aturan|validasi|validation|data.flow|alur data|lineage)\b", query, re.I):
+        return "impact"
+    if re.search(r"\b(alur|proses|workflow|business process|process flow|end.to.end|posting flow|how does)\b", query, re.I):
+        return "business_process"
+    if re.search(r"\b(source|kode|code|procedure|fungsi|function|object|objek)\b", query, re.I):
+        return "object_or_source"
+    if re.fullmatch(r"\s*(?:codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\s*", query, re.I):
+        return "object_or_source"
+    return "business_process"
+
+
 def orchestrate_business_process(
     query: str,
     results_dir: str = "reports/datascrip/business_process",
@@ -70,16 +85,7 @@ def orchestrate_business_process(
     if company.casefold() != "datascrip":
         return {"status": "unresolved", "reason": "canonical_company_mismatch",
                 "steps": [], "trace_executed": False, "runtime_verified": False}
-    intent = "business_process"
-    lowered_query = query.casefold()
-    if re.search(r"(?i)\b(impact|dependency|dependensi|dampak|dipakai|references)\b", lowered_query):
-        intent = "impact"
-    elif re.search(r"(?i)\b(source|kode|code|procedure|fungsi|function|object|objek)\b", lowered_query):
-        intent = "object_or_source"
-    elif re.search(r"(?i)\b(rule|aturan|validasi|validation|data.flow|alur data|lineage)\b", lowered_query):
-        intent = "impact"
-    elif re.fullmatch(r"(?i)\s*(?:codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\s*", query):
-        intent = "object_or_source"
+    intent = _classify_query_intent(query)
     orchestration_started = time.perf_counter()
     source_timings_ms = {}
     discovery_started = time.perf_counter()
@@ -128,7 +134,8 @@ def orchestrate_business_process(
             else:
                 graph_analysis = result
     direct_source = None
-    if intent == "object_or_source" and inspect_source and max_source_reads > 0:
+    explicit_impact = intent == "impact" and bool(re.search(r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\b", query))
+    if intent in ("object_or_source", "impact") and inspect_source and max_source_reads > 0:
         explicit_object = re.search(
             r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*(\d{1,8})\b",
             query)
@@ -302,7 +309,7 @@ def orchestrate_business_process(
     import json
     from .reconstruction_registry import _archive_digest, _archive_identity
     graph_identity = {"status": "not_requested", "graph_source_verified": False}
-    if inspect_source:
+    if inspect_source and intent != "object_or_source":
         graph_path = Path(data_dir) / "depgraph" / company / "depgraph.db"
         manifest_path = graph_path.with_name("depgraph_manifest.json")
         expected = {e["source_zip_sha256"] for e in discovery.get("evidence", [])}
@@ -311,6 +318,8 @@ def orchestrate_business_process(
             try:
                 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
                 archive = Path(data_dir) / "input" / company / "datascrip.zip"
+                if explicit_impact and not expected:
+                    expected = {_archive_digest(archive, _archive_identity(archive))}
                 verified = (len(expected) == 1 and manifest.get("schema_version") == 1
                             and manifest.get("source_zip_sha256") in expected
                             and _archive_digest(archive, _archive_identity(archive)) in expected
@@ -324,6 +333,30 @@ def orchestrate_business_process(
             graph_processes = []
         if not graph_identity["graph_source_verified"]:
             unresolved.append({"reason": "graph_provenance_" + graph_identity["status"]})
+    explicit_impact_correlations = []
+    # Explicit impact requires indexed relationships, not a root label.
+    if explicit_impact and direct_source and graph_identity["graph_source_verified"]:
+        from .business_process_analysis import analyze_indexed_roots
+        import sqlite3
+        target = direct_source["target"]
+        try:
+            with sqlite3.connect(f"file:{graph_path.resolve().as_posix()}?mode=ro", uri=True) as db:
+                roots = [row[0] for row in db.execute(
+                    "SELECT node FROM procedures WHERE object_node = ? COLLATE NOCASE ORDER BY node LIMIT 9", (target,))]
+                callers = [dict(source=row[0], destination=row[1]) for row in db.execute(
+                    "SELECT DISTINCT src,dst FROM edges WHERE kind='CALL' AND (dst = ? COLLATE NOCASE OR substr(dst,1,length(?)+1) = (? || '.') COLLATE NOCASE) ORDER BY src,dst LIMIT 41", (target,target,target))]
+            impact_graph = analyze_indexed_roots(company, [{"identity": root, "source_evidence": []} for root in roots[:8]], data_dir, max_depth=2, max_nodes=40)
+            impact_graph["upstream_callers"] = callers[:40]
+            impact_graph["upstream_truncated"] = len(callers) > 40
+            impact_graph["procedure_root_limit"] = 8
+            impact_graph["procedure_roots_truncated"] = len(roots) > 8
+            impact_graph["runtime_executed"] = False
+            graph_processes = impact_graph["processes"]
+            graph_analysis = impact_graph
+            if callers or any(p.get("visited_count", 0) > 1 or p.get("table_usage") for p in graph_processes):
+                explicit_impact_correlations.append({"target": target, "evidence_class": "bounded_static_object_impact", "upstream_callers": callers[:40]})
+        except (sqlite3.Error, OSError, ValueError) as exc:
+            unresolved.append({"reason": "explicit_impact_graph_unavailable", "detail": type(exc).__name__})
     # Report why retrieved graph evidence cannot satisfy a canonical step.
     # Diagnostics are hints only; they never count as graph consumption.
     # Compare complete identity sets; truncation is only for presentation.
@@ -377,12 +410,13 @@ def orchestrate_business_process(
         "unmatched_canonical_objects": sorted(unmatched_canonical)[:30],
         "matching_object_count": len(matching_canonical),
         "canonical_graph_relevant": bool(matching_canonical),
+        "explicit_object_graph_relevant": bool(explicit_impact_correlations),
         "unrelated_indexed_roots": sorted(root for root in indexed_root_object_set
                                          if _correlation_identity(root) not in
                                          {_correlation_identity(x) for x in canonical_object_set})[:12],
         "unrelated_root_is_process_evidence": False,
     }
-    graph_consumed = []
+    graph_consumed = list(explicit_impact_correlations)
     for step in steps:
         objects = {_correlation_identity(p["object"]) for p in step["source_pointers"]}
         objects.update(_correlation_identity(str(x)) for x in step["object_references"])
@@ -578,7 +612,7 @@ def orchestrate_business_process(
         "reason": trace_plan["status"],
         "runtime_verified": False,
     }
-    if inspect_source and not graph_consumed:
+    if inspect_source and intent != "object_or_source" and not graph_consumed:
         unresolved.append({"reason": "no_correlated_dependency_graph_evidence"})
     if inspect_source and not consumed_citations:
         unresolved.append({"reason": "no_verified_source_spans"})
@@ -610,7 +644,8 @@ def orchestrate_business_process(
     # what the retrieval happened to return. This is a policy manifest, not proof.
     mandatory_evidence = {
         "business_process": ("canonical_catalog", "rbp", "dependency_graph", "source_objects"),
-        "impact": ("canonical_catalog", "dependency_graph", "source_objects"),
+        "impact": (("dependency_graph", "source_objects") if explicit_impact else
+                   ("canonical_catalog", "dependency_graph", "source_objects")),
         "object_or_source": ("source_objects",),
     }[intent]
     evidence_requirements = {
@@ -973,7 +1008,7 @@ def orchestrate_business_process(
     # Source-only requests can be answered by the bounded object reader even
     # without a matching RBP artifact. Do not imply verified business claims.
     direct_source_available = bool(
-        intent == "object_or_source" and direct_reader_retrieved)
+        intent in ("object_or_source", "impact") and direct_reader_retrieved)
     response_status = "success" if steps or direct_source_available else "unresolved"
     # A successful tool response must not be mistaken for complete mandatory
     # evidence. Consumers can fail closed without parsing narrative warnings.
@@ -984,7 +1019,7 @@ def orchestrate_business_process(
     # Transport success means a tool returned usable material, not that an
     # answer may assert a complete process or impact analysis.
     ambiguous_process = bool(
-        intent != "object_or_source" and discovery.get("ambiguous", False))
+        intent != "object_or_source" and not explicit_impact and discovery.get("ambiguous", False))
     answer_ready = bool(
         response_status == "success"
         and evidence_requirements["mandatory_satisfied"]

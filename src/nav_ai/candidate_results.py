@@ -221,3 +221,37 @@ def get_candidate_result(
         "report_markdown": report,
         "read_only": True,
     }
+
+
+def assess_candidate_lineage_compatibility(
+    candidate_manifest: dict[str, Any], knowledge_snapshot: dict[str, Any]
+) -> dict[str, Any]:
+    """Assess lineage only; never treat a historical match as live fusion approval.
+
+    A historical candidate lineage can match exactly while generation-level
+    lifecycle equivalence remains unproved. Fail closed on missing metadata.
+    """
+    fields = ("analysis_fingerprint", "global_analysis_fingerprint", "source_sha")
+    lineage = knowledge_snapshot.get("historical_candidate_lineage")
+    if not isinstance(lineage, dict):
+        return {"status": "unproved", "historical_lineage_matched": False,
+                "fusion_allowed": False, "reason": "candidate_lineage_missing"}
+    missing = [key for key in fields if not candidate_manifest.get(key) or not lineage.get(key)]
+    if missing:
+        return {"status": "unproved", "historical_lineage_matched": False,
+                "fusion_allowed": False, "reason": "lineage_fields_missing",
+                "fields": missing}
+    mismatches = [key for key in fields
+                  if candidate_manifest[key].lower() != lineage[key].lower()]
+    if mismatches:
+        return {"status": "incompatible", "historical_lineage_matched": False,
+                "fusion_allowed": False, "reason": "lineage_mismatch",
+                "fields": mismatches}
+    lifecycle = knowledge_snapshot.get("lifecycle_compatibility")
+    # The existing snapshot only attests a historical lineage; even a
+    # claimed lifecycle status cannot substitute for a verified immutable
+    # generation equivalence manifest, so never approve fusion here.
+    return {"status": "historical_lineage_matched",
+            "historical_lineage_matched": True, "fusion_allowed": False,
+            "reason": "generation_equivalence_not_verified",
+            "lifecycle_compatibility": lifecycle or "unproved"}

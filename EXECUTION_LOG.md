@@ -1412,3 +1412,6 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 
 ## Stage 17.1 live source re-review
 Live native source re-review: CI 49495309801 passed transcript integrity; Page42:2134-2137 active custom Codeunit50081 dispatch (Released, AddLotNo, Ship=true Invoice=false, Codeunit80 at line100) omitted from baseline. Four answers reviewed; independent scoring remains pending. Evidence reports/stage17/latest_generation_source_review.md commit 6a8ae703. Next: fix active entrypoint/custom wrapper retrieval and re-evaluate. No new CI or rebuild.
+
+
+Stage17.1: real-source draft run 49505259826 artifact 16861463428 resolved Page42:2137 to Codeunit50081; final reconstruction 49506099445 failed verbatim evidence check after comment masking. Fix ad9b52a passed focused CI 49506209253. Selected reconstruction retriggered by 2d405ab; next verify exact dispatch chain and artifact, integrate staging only, re-evaluate baseline and obtain independent scoring. No Hardened or production changes.

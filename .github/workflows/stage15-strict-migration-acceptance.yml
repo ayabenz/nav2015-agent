@@ -16,11 +16,33 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json
+          import json, os, subprocess
           from pathlib import Path
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/{path}'],text=True))
+          def artifact_verified(run_id, artifact_id, digest, workflow):
+              try:
+                  run=api(f'actions/runs/{run_id}')
+                  artifact=api(f'actions/artifacts/{artifact_id}')
+                  return (run.get('conclusion')=='success' and run.get('head_branch')=='datascrip'
+                      and run.get('path')==workflow and artifact.get('expired') is False
+                      and artifact.get('digest')==digest and artifact.get('workflow_run',{}).get('id')==run_id)
+              except (subprocess.CalledProcessError, ValueError, TypeError, KeyError):
+                  return False
           p = json.loads(Path('ci/knowledge-lifecycle-policy.json').read_text())
           operational = p.get('operational_acceptance', {})
+          deployment_verified=artifact_verified(
+              operational.get('authenticated_production_deployment_run'),
+              operational.get('authenticated_production_attestation_artifact'),
+              operational.get('authenticated_production_attestation_digest'),
+              '.github/workflows/stage15-authenticated-production-deployment.yml')
+          operational_verified=artifact_verified(
+              operational.get('run_id'),operational.get('artifact_id'),
+              operational.get('artifact_digest'),
+              '.github/workflows/stage15-final-acceptance.yml')
           checks = {
+              'operational_artifact_provenance_verified': operational_verified,
+              'authenticated_deployment_artifact_provenance_verified': deployment_verified,
               'operational_receipt_passed': operational.get('status') == 'passed',
               'full_scale_semantic_equivalence_proved': operational.get('full_scale_equivalence') == 'passed',
               'live_rollback_verified': operational.get('live_rollback') is True,

@@ -239,6 +239,25 @@ def stage_repository(store, repository):
         if digest((repository/relative).read_bytes()) != record['output_sha256']:
             raise ValueError('reconstructed draft checksum mismatch')
         paths.add(relative);dependencies[relative]=[source,prefix+'reconstruction_state.json',prefix+'candidate_manifest.json']
+    # Stage17 candidate draft is a separate immutable evidence class, never canonical.
+    stage17 = 'reports/stage17/staging_candidate_reconstruction/'
+    candidate_state_path = repository / (stage17+'reconstruction_state.json')
+    if candidate_state_path.is_file():
+        draft = json.loads(candidate_state_path.read_text())
+        for key in ('source_sha','analysis_fingerprint','global_analysis_fingerprint'):
+            if draft.get(key) != candidates.get(key):
+                raise ValueError('Stage17 candidate lineage mismatch: '+key)
+        if draft.get('source_zip_sha256') != source_digest or set(draft.get('processes',{})) != {'sales_order'}:
+            raise ValueError('Stage17 candidate scope or source mismatch')
+        item = draft['processes']['sales_order']
+        report = stage17+'reconstructed/sales_order.md'
+        if item.get('output') != report or item.get('status') not in ('partial_source_traced','partial_source_traced_with_gaps'):
+            raise ValueError('Stage17 candidate report declaration mismatch')
+        if digest((repository/report).read_bytes()) != item.get('output_sha256'):
+            raise ValueError('Stage17 candidate report checksum mismatch')
+        paths.update((stage17+'reconstruction_state.json',report))
+        dependencies[stage17+'reconstruction_state.json']=[source,prefix+'candidate_manifest.json']
+        dependencies[report]=[source,stage17+'reconstruction_state.json',prefix+'candidate_manifest.json']
     graph = 'data/depgraph/datascrip/depgraph.db'
     graph_manifest = 'data/depgraph/datascrip/depgraph_manifest.json'
     info = json.loads((repository/graph_manifest).read_text())

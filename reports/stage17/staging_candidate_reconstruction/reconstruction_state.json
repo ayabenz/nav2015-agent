@@ -7,7 +7,7 @@
       "discovered_procedures": 690,
       "fingerprint": "7838e1429f355ea108ef1785ab8b7d0c6d34ae441c5f2b423ef36f5bd26b7a6f",
       "missing": [],
-      "output": "reports/datascrip/business_process/reconstructed/sales_order.md",
+      "output": "reports/stage17/staging_candidate_reconstruction/reconstructed/sales_order.md",
       "output_sha256": "46fcdcd547ac8e0dd74ed71ddff034486b4268098d5f0dec746e9952df6936aa",
       "pending_nodes": 0,
       "source_edges": 6116,

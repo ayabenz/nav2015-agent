@@ -263,11 +263,9 @@ def orchestrate_business_process(
     inspected = {direct_source["target"]} if direct_source else set()
     citation_checks = {}
     consumed_citations = []
-    process_budget = max(1, max_steps // max(1, len(discovery.get("evidence", []))))
-    if continuation_cursor is not None:
-        # A resumed page uses the full bounded step budget; earlier pages have
-        # already handled the initial cross-artifact fairness allocation.
-        process_budget = max_steps
+    # Sequential section pagination across artifacts; per-artifact quotas
+    # would skip eligible sections and invalidate a single global cursor.
+    process_budget = max_steps
     for entry in discovery.get("evidence", []):
         artifact_id = entry["artifact_id"]
         indexed = indexed_sections(artifact_id, results_dir)

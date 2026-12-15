@@ -491,7 +491,13 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-          cache: pip
+
+      # Pinned installer action and uv version; cache is disabled to avoid
+      # costly cache restores/saves on short targeted testing runs.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.6"
+          enable-cache: false
 
       - name: Compute source and analyzer fingerprints for shared analysis indexes
         id: index_fingerprint
@@ -613,7 +619,7 @@ jobs:
           npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts --prefer-offline @actions/artifact@6.3.1 &
           npm_pid=$!
           # One resolver/install pass; dev extras already include Ruff.
-          .venv/bin/python -m pip install --disable-pip-version-check -e ".[dev]" "orjson==3.11.5"
+          uv pip install --python .venv/bin/python -e ".[dev]" "orjson==3.11.5"
           wait "$npm_pid"
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"

@@ -1706,7 +1706,8 @@
         "workflow_run_ids": [],
         "evidence": [
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
-          "Live impact Codeunit80 query graph and source consumed, ready for mandatory presence only, all semantic claim kinds not_observed, semantic verified=0, runtime=false. Cannot assert Stage17.7 semantic acceptance."
+          "Live impact Codeunit80 query graph and source consumed, ready for mandatory presence only, all semantic claim kinds not_observed, semantic verified=0, runtime=false. Cannot assert Stage17.7 semantic acceptance.",
+          "Focused authenticated exact source audit at reports/stage17/STAGE17_7_SOURCE_CLAIM_AUDIT.md: Codeunit81 Sales Order menu, flags, job queue and direct posting branch verified as static source; Codeunit80 inactive brace-comment excluded; general semantic acceptance remains OPEN."
         ]
       },
       {

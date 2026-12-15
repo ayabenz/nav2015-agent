@@ -33,5 +33,8 @@ jobs:
           assert re.search(r'Codeunit\s+80',decl)
           assert 'SalesPost.RUN(SalesHeader)' in call
           assert not re.search(r'(?m)^2137:\s*(?!//)CODEUNIT\.RUN\(CODEUNIT::"Sales-Post \(Y/N\) Ship"',page.replace('2137: CODEUNIT','2137: // CODEUNIT'))
-          print('Focused source dispatch contract and Python syntax PASS')
+          assert '"requested_scope": {' in src
+          assert '"requested_dispatch_scope_verified": dispatch_scope_verified' in src
+          assert 'source_reads >= max_source_reads and remaining_source_requests' in src
+          print('Focused dispatch, scope separation and Python syntax PASS')
           PY

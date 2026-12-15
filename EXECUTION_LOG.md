@@ -1342,3 +1342,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Railway staging deployment `44867b01-51a0-4107-935d-2a2825f72156` SUCCESS for `39738b34745d193a3767832f59c490d4aa4a4118`.
 - Live native MCP `analyze_business_process('Codeunit 80 Sales-Post')` returned nested `result.status=found`, `result.processes[0].root='Codeunit 80'`, source `codeunit/Codeunit80.txt:1`; bounded one-hop static edges and table usage present. No unrelated Codeunit100 root. Response wrapper `status=success` is transport, not analysis status.
 - Knowledge generation changed again with deployment; historical captured baseline generation is immutable. Stage17.1 answer-quality acceptance remains OPEN pending new-generation answer captures and independent review.
+
+
+## Stage 17.1 source-evidence correctness finding (2026-12-15)
+- Used MCP `search_business_knowledge('Sales Order posting shipment invoice')`, found verified artifact `datascrip:bpr:sales_order` digest `cc87edaf41f9ca5800159db57a7d2806ee9f6f41302183933b68bed125808fd4`; `get_reconstruction_artifact` returned source-static register.
+- Independently read original `get_object_source(Codeunit 80, lines 100-115)`, source SHA256 `5b84b4169f16b0fb84f55e46cb6f0c317b199efd3f4e4ae6b42b03addd4bf198`, generation `6bb5cd60c315dfd93d99d46597596eabaa2ce3cf26a605719b9d76d2f6c8eaf8`.
+- `Codeunit80.txt:107-112` braces comment out the `Order + Invoice + Tipe FP.::Parsial -> TESTFIELD(Completely Shipped,TRUE)` block. Reconstruction text currently references lines 109-111 as if a validation requirement; **this is inactive code and must not be asserted as executable**. Historical corpus is immutable; repair source narrative and add focused test rather than rewriting historical evidence.

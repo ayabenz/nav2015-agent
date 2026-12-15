@@ -409,3 +409,8 @@ Baseline: native ChatGPT MCP six successful calls (context, symbol search, orche
 - Four captured assistant answers have matching generation and Railway staging deployment commit; original responses are immutable baseline evidence.
 - Diagnostic-only assistant self-audit scores 76/90/73/93 (mean 83/100), not independent acceptance. Primary gaps: source-backed ordered Sales Order flow and concrete Codeunit80 impact/callsite analysis.
 - Next: targeted source retrieval and evidence-backed answer improvements; independently review improved captures and preserve baseline comparison. No Hardened or full suite for report-only changes.
+
+
+### Stage 17.1 active-code evidence correction — 2026-12-15
+- Source-grounded QA found a false-positive execution interpretation: `Codeunit80.txt:109-111` is inside a `{...}` comment (`107-112`). Treat as inactive code, not a runtime validation.
+- Correct the persisted Sales Order reconstruction and prevent comment-only evidence from supporting executable claims. Preserve original baseline, capture new-generation answers, and verify with focused tests.

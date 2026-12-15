@@ -90,6 +90,18 @@ jobs:
                 return;
               }
             }
+            // The artifact must be produced by the dedicated strict acceptance workflow,
+            // not an unrelated successful Actions run or the operational acceptance job.
+            if (policy.acceptance_mode !== 'validation_only') {
+              const strictRun = (await github.rest.actions.getWorkflowRun({owner,repo,
+                run_id:policy.migration_acceptance_evidence.run_id})).data;
+              if (strictRun.path !== '.github/workflows/stage15-strict-migration-acceptance.yml' ||
+                  strictRun.head_sha !== policy.migration_acceptance_evidence.head_sha ||
+                  !/^[a-f0-9]{40}$/.test(policy.migration_acceptance_evidence.head_sha || '')) {
+                core.notice('Strict acceptance workflow or pinned commit mismatch; dispatch blocked');
+                return;
+              }
+            }
             const migration = policy.migration_acceptance;
             const required = ['baseline_preserved','selective_full_equivalence',
               'authenticated_remote_generation','rollback_verified','failure_recovery_verified'];

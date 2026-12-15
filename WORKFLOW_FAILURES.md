@@ -323,3 +323,6 @@ Stage14 deployment transition superseded:49006924522 SUCCESS,32 focused tests, e
 
 ### Standalone candidate benchmark — run 49547571496
 Prepare job 152552802440 failed at matrix planning: shallow checkout lacked pinned Global Analysis source commit 1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd. Input provenance and Extended Validation 49435088592 passed. Fix f37ada1 fetches exact pinned commit only; retry request 769e4c6. Runtime verification pending; no production change.
+
+
+Codeunit 80 profiling run 49560975806: prepare passed, bootstrap job 152601540196 failed Ruff F823 (local shutil import shadowed module import). Removed local imports; retry fresh single candidate. Profile and optimization remain pending.

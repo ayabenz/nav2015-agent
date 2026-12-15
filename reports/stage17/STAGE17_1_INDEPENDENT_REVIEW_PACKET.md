@@ -38,3 +38,12 @@ These checks are recorded for reviewer efficiency. They do not assign a score or
 
 ## Corrected answer comparison ready
 The source-backed correction is at `reports/stage17/sales_order_corrected_answer_candidate.md` (commit `b96a366`). It preserves the original four-answer corpus and does not count as an independently reviewed native output. Compare its Page42→Codeunit50081→Codeunit80 chain against original answer #1 before assigning completeness/provenance scores. The historical baseline must be scored as originally captured; a corrected draft cannot retroactively change its score.
+
+## Stage17.1 live MCP follow-up evidence (2026-12-15)
+
+- Native authenticated staging source-backed Page42→Codeunit50081→Codeunit80 dispatch: `source_static_verified=true` for the requested narrow scope; runtime proof remains false. Deployment `bc5eb985-0122-42a5-b048-1069f00403a1` SUCCESS; focused CI `49515407378` SUCCESS.
+- Cursor continuation: staging deployment `cef606ea-f1c8-4ab5-871f-21fc854afe7b` SUCCESS, first 3 sections followed by 3 distinct sections; incompatible query cursor rejected; focused CI `49516034629` SUCCESS.
+- End-of-stream: deployment `937646fb-2e18-4fb0-97af-340c63c47300` SUCCESS, 20+14 canonical report sections, 34 unique, no overlap, `has_more=false` on final page; focused CI `49516725048` SUCCESS.
+- Source-probe suppression: deployment `940940a2-1160-4734-bebe-a5f3c12e81b8` SUCCESS, first page 3 source reads, resumed page 0 source reads and `not_reprobed_on_continuation`, no carried-over proof; focused CI `49517396792` SUCCESS.
+
+These are **implementation/transport/source-scope evidence**, not independent semantic scores. Preserve the immutable four-answer corpus and baseline; an independent reviewer must still score each original answer and confirm acceptance against the existing rubric. No reviewer scores are assigned by this update.

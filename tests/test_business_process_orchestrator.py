@@ -1401,3 +1401,30 @@ def test_stage17_intent_matrix_mutation_error_comparison_requires_impact_evidenc
     ]
     for query, expected in cases:
         assert _classify_query_intent(query) == expected, query
+
+
+def test_stage17_comparison_requires_both_source_objects(monkeypatch):
+    from nav_ai import business_process_orchestrator as module
+    from nav_ai import agent_contract
+    observed = []
+    def reader(name, args):
+        if name == "get_object_source":
+            observed.append(args["target"])
+            return {"status": "success", "result": {"source": "1: OBJECT " + args["target"]}}
+        return {"status": "unresolved", "result": {"processes": []}}
+    monkeypatch.setattr(agent_contract, "call_tool", reader)
+    monkeypatch.setattr(module, "retrieve_business_evidence",
+                        lambda *a, **kw: {"status": "unresolved", "evidence": []})
+    result = module.orchestrate_business_process(
+        "Bandingkan Codeunit 80 vs Codeunit 81", ROOT,
+        company="datascrip", max_steps=1, max_source_reads=2)
+    assert observed == ["Codeunit 80", "Codeunit 81"]
+    assert result["comparison_evidence"]["two_sided_source_retrieved"] is True
+    assert result["comparison_evidence"]["semantically_verified"] is False
+    assert result["source_reads"] == 2
+    limited = module.orchestrate_business_process(
+        "Bandingkan Codeunit 80 vs Codeunit 81", ROOT,
+        company="datascrip", max_steps=1, max_source_reads=1)
+    assert limited["comparison_evidence"]["two_sided_source_retrieved"] is False
+    assert limited["answer_gate"]["ready"] is False
+    assert "comparison_source_incomplete" in limited["answer_gate"]["unresolved_reasons"]

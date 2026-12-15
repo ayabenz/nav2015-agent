@@ -157,6 +157,40 @@ def orchestrate_business_process(
                 "verification_scope": "source_reader_unverified",
                 "runtime_verified": False,
             }
+    # A comparison must retrieve both explicit objects. Never present one-sided
+    # evidence as a complete comparison, even when the primary source is valid.
+    comparison_requested = bool(re.search(
+        r"(?i)\\b(?:bandingkan|perbandingan|dibandingkan|compare|comparison|versus|vs|beda|difference)\\b", query))
+    comparison_targets = list(dict.fromkeys(
+        f"{match.group(1).capitalize()} {int(match.group(2))}"
+        for match in re.finditer(
+            r"(?i)\\b(codeunit|page|table|report|xmlport|query)\\s*[-#:]?\\s*(\\d{1,8})\\b", query))) if comparison_requested else []
+    comparison_sources = []
+    for target in comparison_targets:
+        if direct_source and target == direct_source["target"]:
+            comparison_sources.append(direct_source)
+            continue
+        if not inspect_source or source_reads >= max_source_reads:
+            comparison_sources.append({"target": target, "reader": {"status": "not_requested", "reason": "source_budget_exhausted"}})
+            continue
+        source_reads += 1
+        try:
+            reader = call_tool("get_object_source", {
+                "company": company, "target": target, "data_dir": data_dir,
+                "start_line": 1, "max_chars": 4000})
+        except (ToolContractError, ValueError, OSError) as exc:
+            reader = {"status": "unavailable", "reason": type(exc).__name__}
+        comparison_sources.append({"target": target, "reader": reader})
+    comparison_source_ready = bool(
+        comparison_requested and len(comparison_targets) >= 2
+        and all(isinstance(item["reader"], dict)
+                and item["reader"].get("status") in ("success", "ok")
+                and isinstance(item["reader"].get("result"), dict)
+                and bool(item["reader"]["result"].get("source"))
+                for item in comparison_sources))
+    if comparison_requested and not comparison_source_ready:
+        unresolved.append({"reason": "comparison_source_incomplete",
+                           "targets": comparison_targets})
     inspected = {direct_source["target"]} if direct_source else set()
     citation_checks = {}
     consumed_citations = []
@@ -1027,7 +1061,8 @@ def orchestrate_business_process(
     answer_ready = bool(
         response_status == "success"
         and evidence_requirements["mandatory_satisfied"]
-        and not ambiguous_process)
+        and not ambiguous_process
+        and (not comparison_requested or comparison_source_ready))
     answer_gate = {
         "ready": answer_ready,
         "status": ("ready" if answer_ready else
@@ -1049,6 +1084,14 @@ def orchestrate_business_process(
             "answer_ready": answer_ready, "answer_gate": answer_gate,
             "query": query, "steps": steps, "source_reads": source_reads,
             "direct_source": direct_source,
+            "comparison_evidence": {
+                "requested": comparison_requested,
+                "targets": comparison_targets,
+                "sources": comparison_sources,
+                "two_sided_source_retrieved": comparison_source_ready,
+                "runtime_verified": False,
+                "semantically_verified": False,
+            },
             "direct_source_provenance": direct_source_provenance,
             "source_discovery": source_discovery, "graph_analysis": graph_analysis,
             "graph_fallback": graph_fallback,

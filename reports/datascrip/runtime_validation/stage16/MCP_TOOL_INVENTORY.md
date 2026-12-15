@@ -67,3 +67,10 @@ Date: 2026-12-15. Branch: `datascrip`. Source: `src/nav_ai/mcp_server.py`, `src/
 **Decision:** Stage 16.1 **PARTIAL**. Source inventory and live Railway service discovery completed; authenticated remote discovery and schema parity remain mandatory. No test suite, Hardened, production rebuild, Railway configuration change or deployment executed. Stage 15 strict production migration remains deferred; automatic production rebuild remains OFF.
 
 **Next action:** perform authenticated MCP `initialize` and `tools/list` against each endpoint using existing authorized secret handling; record tool name, description, JSON input schema, generation identity and source/remote differences without logging bearer tokens. If no authorized credential execution path is available, mark remote discovery BLOCKED and continue independent 16.2 source-contract inventory.
+
+
+## Authenticated remote discovery — verified 2026-12-15
+- GitHub Actions [Stage 16 MCP Remote Tool Inventory run 49456109438](https://github.com/ayabenz/nav2015-agent/actions/runs/49456109438), job 152241409406: SUCCESS; authenticated JSON-RPC `initialize` and `tools/list` executed for both production and staging with existing GitHub secret, no token values recorded.
+- Job log independently confirms `production tools 31 source_parity True` and `staging tools 31 source_parity True`; each returned tool had an object input schema. This proves tool **name** parity and schema presence, not schema equivalence against locally generated contracts or functional tool-call success.
+- Immutable workflow artifact ID `16840412657`, name `stage16-mcp-tool-inventory-49456109438`, SHA256 `c4c9e16c19d601e1b2eaf6d6bbefa3ab5d73db00ec22c1fb240f063f616962e8`, source commit `1ed25827b631c36f4e5a5c65cf9d9af7db5dae94`, non-expired at verification. Artifact contains remote tool descriptions and input JSON schemas.
+- **Stage 16.1 ACCEPTED** for authenticated discovery, 31-tool name parity, transport and schema presence. Exact source/remote schema-diff and functional calls are Stage 16.2 scope. No deployment or Hardened run.

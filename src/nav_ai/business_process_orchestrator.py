@@ -160,11 +160,11 @@ def orchestrate_business_process(
     # A comparison must retrieve both explicit objects. Never present one-sided
     # evidence as a complete comparison, even when the primary source is valid.
     comparison_requested = bool(re.search(
-        r"(?i)\\b(?:bandingkan|perbandingan|dibandingkan|compare|comparison|versus|vs|beda|difference)\\b", query))
+        r"(?i)\b(?:bandingkan|perbandingan|dibandingkan|compare|comparison|versus|vs|beda|difference)\b", query))
     comparison_targets = list(dict.fromkeys(
         f"{match.group(1).capitalize()} {int(match.group(2))}"
         for match in re.finditer(
-            r"(?i)\\b(codeunit|page|table|report|xmlport|query)\\s*[-#:]?\\s*(\\d{1,8})\\b", query))) if comparison_requested else []
+            r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*(\d{1,8})\b", query))) if comparison_requested else []
     comparison_sources = []
     for target in comparison_targets:
         if direct_source and target == direct_source["target"]:

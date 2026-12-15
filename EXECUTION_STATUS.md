@@ -779,3 +779,11 @@ Discovery run-history artifact enumeration concurrency increased from 6 to 12 in
 - Driver issued real GitHub Actions `createWorkflowDispatch` to `.github/workflows/stage15-enabled-dispatch-target.yml`, target run **49451356349**. Target job `verify` completed **SUCCESS** with exact pinned `expected_commit_sha` and nonce checks.
 - Scope is **isolated nonproduction enabled dispatch E2E**; this does **not** establish enabled production dispatch or independently accepted strict migration. `automatic_production_rebuild=false` remains unchanged; do not promote to production.
 - Railway staging runtime rollback/recovery previously passed: old deployment `04e271c2-f40a-48de-a8df-a13ca5365455`, restored new deployment `65cde74f-21d0-4bb3-922b-1b9504107b8e`. Authenticated remote MCP generation identity before/after rollback remains unverified.
+
+
+### 2026-12-15 — Authenticated remote MCP live staging rollback probe: 3/3 PASSED; cross-generation NOT proved
+- Before rollback: Railway deployment `65cde74f-21d0-4bb3-922b-1b9504107b8e`; GitHub Actions run `49451736764` SUCCESS; authenticated MCP health, initialize and `get_datascrip_context` passed.
+- Rollback: Railway deployment `deda18e7-4814-43b4-9385-ea828bedc43a` SUCCESS; GitHub Actions run `49451848167` SUCCESS; authenticated MCP health, initialize and tool passed.
+- Restored: Railway deployment `7c54872a-427c-4330-a753-159e41f4d422` SUCCESS; GitHub Actions run `49451966543` SUCCESS; authenticated MCP health, initialize and tool passed. Staging online, 1/1 replica. Production untouched.
+- **Critical finding:** all three live MCP responses report **the SAME generation** `de27c1c4345893e28ca565fd2dcba058c9d435c432b13622149568901230353b`. The two Docker revisions differ, but their knowledge generation identity does not. Therefore authenticated **runtime rollback/recovery verification PASSED**, while **cross-generation knowledge rollback remains NOT VERIFIED**. Do not set strict `live_rollback_verified=true` if it requires distinct generation rollback.
+- `automatic_production_rebuild=false` remains unchanged.

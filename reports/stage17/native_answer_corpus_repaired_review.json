@@ -1,0 +1,186 @@
+[
+  {
+    "question": "Jelaskan alur posting Sales Order beserta bukti source",
+    "generation": "388313948c97a26829a12a657a569c390af87fe127a84d1eead9e9670006d2e2",
+    "source_commit": "d139cfa6cb5958e5e00f5a4cf288f8f448a593c3",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "response_partial": true,
+      "claims_semantically_verified": 0
+    },
+    "actual_answer": "Codeunit 81 menentukan pilihan Ship/Invoice pada baris 38–46. Setelah itu, konfigurasi `Post with Job Queue` menentukan apakah dokumen dikirim melalui Codeunit 88 atau langsung ke Codeunit 80 (baris 68–71). Pada Codeunit 80, baris 100–105 memvalidasi sejumlah field Sales Header; baris 132–154 mengatur flag posting berdasarkan jenis dokumen dan menolak kondisi tanpa Ship, Invoice, atau Receive. Ini menjelaskan **alur awal posting yang didukung source aktif**, bukan seluruh transaksi hingga ledger.",
+    "actual_answer_sha256": "2da3cb97455a4a1f1fad1bd2e16cf8a529540ba1ebd810b4a240510de20f45a5",
+    "actual_answer_origin": "native_user_visible",
+    "critical_unsupported_claims": 0,
+    "review_status": "assistant_self_review_not_independent",
+    "review": {
+      "intent_match": {
+        "score": 20,
+        "reason": "Matches posting flow question but only returns bounded limitation"
+      },
+      "relevant_evidence": {
+        "score": 23,
+        "reason": "Direct active Codeunit81 38-46,68-71 and Codeunit80 100-105,132-154 source verified; full posting and ledger remain outside scope."
+      },
+      "claim_level_provenance": {
+        "score": 23,
+        "reason": "Every stated control flow step cites verified active source spans; no commented Codeunit80 109-111 claim."
+      },
+      "completeness_uncertainty": {
+        "score": 20,
+        "reason": "Correctly flags step-budget partial and runtime uncertainty"
+      },
+      "response_usefulness": {
+        "score": 9,
+        "reason": "Actionable bounded entrypoint flow, not full ledger reconstruction."
+      }
+    },
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "capture_document": "reports/stage17/STAGE17_10_FRESH_NATIVE_ANSWER_COHORT.md",
+      "railway_deployment_id": "90d31fc3-2fee-4b67-b4fc-c240d528dd35",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "reviewer": "assistant_self_review",
+      "note": "New user-visible answer in current conversation, source spans verified through authenticated native get_object_source; assistant self-review, not independent; original corpus unchanged."
+    }
+  },
+  {
+    "question": "Apa fungsi Codeunit 80?",
+    "generation": "388313948c97a26829a12a657a569c390af87fe127a84d1eead9e9670006d2e2",
+    "source_commit": "d139cfa6cb5958e5e00f5a4cf288f8f448a593c3",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "response_partial": false,
+      "claims_semantically_verified": 0
+    },
+    "actual_answer": "Codeunit 80 adalah `Sales-Post`, dengan `TableNo=36` (Sales Header). Source awal menunjukkan deklarasi permission dan validasi pada proses posting. Bukti: `datascrip.zip!/codeunit/Codeunit80.txt:1-96`. Ini belum membuktikan seluruh alur posting.",
+    "actual_answer_sha256": "8299d3888263f5f30e5365fc90303afcf1055cc5ece34d292ad689c59bf9db0f",
+    "actual_answer_origin": "native_user_visible",
+    "critical_unsupported_claims": 0,
+    "review_status": "assistant_self_review_not_independent",
+    "review": {
+      "intent_match": {
+        "score": 20,
+        "reason": "Identifies Sales-Post and TableNo 36 correctly"
+      },
+      "relevant_evidence": {
+        "score": 24,
+        "reason": "Exact Codeunit80:1-96 supports object and setup"
+      },
+      "claim_level_provenance": {
+        "score": 23,
+        "reason": "Cites bounded source range; permissions and OnRun supported"
+      },
+      "completeness_uncertainty": {
+        "score": 20,
+        "reason": "Explicitly avoids full flow and runtime claims"
+      },
+      "response_usefulness": {
+        "score": 10,
+        "reason": "Concise function overview"
+      }
+    },
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "capture_document": "reports/stage17/STAGE17_10_FRESH_NATIVE_ANSWER_COHORT.md",
+      "railway_deployment_id": "90d31fc3-2fee-4b67-b4fc-c240d528dd35",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "reviewer": "assistant_self_review",
+      "note": "Exact text SHA256 independently computed over UTF-8 string; this is not independent review."
+    }
+  },
+  {
+    "question": "Apa dampak perubahan Codeunit 80?",
+    "generation": "388313948c97a26829a12a657a569c390af87fe127a84d1eead9e9670006d2e2",
+    "source_commit": "d139cfa6cb5958e5e00f5a4cf288f8f448a593c3",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "response_partial": false,
+      "claims_semantically_verified": 0
+    },
+    "actual_answer": "Perubahan pada validasi baris 100–105 dapat memengaruhi persyaratan dokumen sebelum posting. Perubahan pada logika baris 132–154 dapat memengaruhi pemilihan Ship/Invoice/Receive dan kondisi penolakan posting. Codeunit 81 memanggil Codeunit 80 secara langsung pada baris 70–71 ketika job queue tidak digunakan. Ini merupakan **analisis area terdampak berdasarkan source**, bukan klaim bahwa perubahan tertentu sudah terjadi atau bahwa ledger telah berubah.",
+    "actual_answer_sha256": "2bfea1d0f8ff6abdde7cb5fa6d42106208daa6b15af8c0c6010218d998ab9222",
+    "actual_answer_origin": "native_user_visible",
+    "critical_unsupported_claims": 0,
+    "review_status": "assistant_self_review_not_independent",
+    "review": {
+      "intent_match": {
+        "score": 20,
+        "reason": "Addresses potential impact without inventing actual ledger effects"
+      },
+      "relevant_evidence": {
+        "score": 23,
+        "reason": "Codeunit80 100-105 and 132-154 directly ground validation and posting flag risk; Codeunit81 70-71 grounds direct caller."
+      },
+      "claim_level_provenance": {
+        "score": 23,
+        "reason": "Conditional impact only, with active line-specific evidence and no invented source diff or runtime ledger effect."
+      },
+      "completeness_uncertainty": {
+        "score": 20,
+        "reason": "Explicitly says impact requires concrete diff"
+      },
+      "response_usefulness": {
+        "score": 9,
+        "reason": "Identifies exact change-risk surfaces and direct caller while acknowledging unknown diff."
+      }
+    },
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "capture_document": "reports/stage17/STAGE17_10_FRESH_NATIVE_ANSWER_COHORT.md",
+      "railway_deployment_id": "90d31fc3-2fee-4b67-b4fc-c240d528dd35",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "reviewer": "assistant_self_review",
+      "note": "New user-visible answer in current conversation, source spans verified through authenticated native get_object_source; assistant self-review, not independent; original corpus unchanged."
+    }
+  },
+  {
+    "question": "Bandingkan Codeunit 80 vs Codeunit 81",
+    "generation": "388313948c97a26829a12a657a569c390af87fe127a84d1eead9e9670006d2e2",
+    "source_commit": "d139cfa6cb5958e5e00f5a4cf288f8f448a593c3",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "response_partial": false,
+      "claims_semantically_verified": 0
+    },
+    "actual_answer": "Codeunit 81 menentukan pilihan Ship/Invoice (`Codeunit81.txt:38-46`), kemudian menggunakan Codeunit 88 untuk jalur job queue (`Codeunit81.txt:31-34,68-69`) atau memanggil Codeunit 80 secara langsung (`Codeunit81.txt:70-71`). Ini adalah bukti source statis, bukan verifikasi runtime.",
+    "actual_answer_sha256": "f91ddef1279203a29b618b552dc1c50a970d99f523928deb39dceb31460a7a3c",
+    "actual_answer_origin": "native_user_visible",
+    "critical_unsupported_claims": 0,
+    "review_status": "assistant_self_review_not_independent",
+    "review": {
+      "intent_match": {
+        "score": 20,
+        "reason": "Directly contrasts choice vs posting behavior"
+      },
+      "relevant_evidence": {
+        "score": 25,
+        "reason": "Exact Codeunit81 lines show branch and Codeunit88 declaration"
+      },
+      "claim_level_provenance": {
+        "score": 25,
+        "reason": "All key claims have exact source spans"
+      },
+      "completeness_uncertainty": {
+        "score": 20,
+        "reason": "Explicitly static not runtime"
+      },
+      "response_usefulness": {
+        "score": 10,
+        "reason": "Direct actionable comparison"
+      }
+    },
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "capture_document": "reports/stage17/STAGE17_10_FRESH_NATIVE_ANSWER_COHORT.md",
+      "railway_deployment_id": "90d31fc3-2fee-4b67-b4fc-c240d528dd35",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "reviewer": "assistant_self_review",
+      "note": "Exact text SHA256 independently computed over UTF-8 string; this is not independent review."
+    }
+  }
+]

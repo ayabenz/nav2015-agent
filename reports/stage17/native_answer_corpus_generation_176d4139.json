@@ -15,7 +15,7 @@
     "review": {},
     "review_status": "pending_independent_review",
     "critical_unsupported_claims": null,
-    "actual_answer_sha256": null
+    "actual_answer_sha256": "0fc0fabd9c0214527e094ba4973ad31cddddf30aa2555dd3c3669e70a110e5a6"
   },
   {
     "question": "Apa fungsi Codeunit 80?",
@@ -33,7 +33,7 @@
     "review": {},
     "review_status": "pending_independent_review",
     "critical_unsupported_claims": null,
-    "actual_answer_sha256": null
+    "actual_answer_sha256": "4dfd1709fd1a59b3b81cdd5dd32af6ee8a6b6b0f72aa120bdae1f8b1f497557c"
   },
   {
     "question": "Apa dampak perubahan Codeunit 80?",
@@ -51,7 +51,7 @@
     "review": {},
     "review_status": "pending_independent_review",
     "critical_unsupported_claims": null,
-    "actual_answer_sha256": null
+    "actual_answer_sha256": "a6c153a8b185a884e68b03915f618614d83c246a3b9246053d3deed20698f130"
   },
   {
     "question": "Bandingkan Codeunit 80 vs Codeunit 81",
@@ -69,6 +69,6 @@
     "review": {},
     "review_status": "pending_independent_review",
     "critical_unsupported_claims": null,
-    "actual_answer_sha256": null
+    "actual_answer_sha256": "89ef906c5d744fe738f1f9a53b2914971af768db1511164937ac322a945e64ac"
   }
 ]

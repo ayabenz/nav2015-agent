@@ -29,3 +29,5 @@ Batch fingerprint benchmark
 Legacy baseline digest cache benchmark
 
 Warm legacy cache benchmark
+
+Zero-work snapshot and discovery benchmark

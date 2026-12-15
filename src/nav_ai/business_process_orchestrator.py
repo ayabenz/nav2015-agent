@@ -1192,16 +1192,16 @@ def orchestrate_business_process(
     # without the observed error, nor establish which lines were changed
     # without a before/after diff. Fail closed for these specific questions.
     diagnostic_question = bool(re.search(
-        r"(?i)\\b(?:mengapa|kenapa|why|root cause|penyebab)\\b.*"
-        r"\\b(?:error|gagal|failure|exception)\\b", query))
+        r"(?i)\b(?:mengapa|kenapa|why|root cause|penyebab)\b.*"
+        r"\b(?:error|gagal|failure|exception)\b", query))
     error_context_supplied = bool(re.search(
-        r"(?i)\\b(?:error code|kode error|stack trace|traceback|exception:|"
-        r"error:|log:|message:)\\b", query))
+        r"(?i)\b(?:error code|kode error|stack trace|traceback|exception:|"
+        r"error:|log:|message:)\b", query))
     mutation_diff_question = bool(re.search(
-        r"(?i)\\b(?:apa yang diubah|what changed|perubahan apa|which lines changed)\\b",
+        r"(?i)\b(?:apa yang diubah|what changed|perubahan apa|which lines changed)\b",
         query))
     diff_context_supplied = bool(re.search(
-        r"(?i)\\b(?:diff:|before:|after:|patch:|commit [0-9a-f]{7,40})\\b",
+        r"(?i)\b(?:diff:|before:|after:|patch:|commit [0-9a-f]{7,40})\b",
         query))
     diagnostic_context_missing = diagnostic_question and not error_context_supplied
     mutation_diff_missing = mutation_diff_question and not diff_context_supplied

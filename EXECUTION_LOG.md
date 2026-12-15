@@ -1285,3 +1285,8 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Live MCP orchestration returned evidence for Sales Order flow, Codeunit80 impact, and Codeunit80/81 comparison; all runtime_verified=false and claims_semantically_verified=0; process and comparison partial.
 - Captured three additional ChatGPT user-visible responses with SHA256, preserving prior Codeunit80 answer; four of four now captured in separate native_answer_corpus.json.
 - Independent scoring, source identity revalidation and focused CI remain pending. Do not claim Stage17.1 acceptance.
+
+
+## Stage 17.1 native corpus integrity verification (2026-12-15)
+- Added focused test for actual four-answer native corpus, verifying SHA256 against exact UTF-8 text and capture provenance; no fabricated independent scoring.
+- Important: source_commit and generation fields are inherited from the earlier evidence corpus, not independently verified as the exact live MCP generation used for each new ChatGPT reply. Must reconcile before acceptance.

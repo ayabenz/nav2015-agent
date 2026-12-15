@@ -1546,7 +1546,8 @@
           "CI 49487995979 failed: 8 passed, 1 failed because sparse checkout omitted reports/stage17/answer_baseline_corpus.json; corrected sparse-checkout path and queued focused rerun.",
           "CI 49488138181 verified success: selected tests/test_nav_test_batch_selector.py and tests/test_stage17_answer_baseline.py; 24 passed in 0.07s; sparse checkout reports/stage17 corrected.",
           "Separate native answer corpus captures one user-visible assistant answer for Codeunit80 with SHA256 and source reference; independent review pending; original evaluation-only corpus retained unchanged.",
-          "Four user-visible ChatGPT answers captured against live MCP evidence in reports/stage17/native_answer_corpus.json with SHA256; independent scoring and CI verification pending; static source only."
+          "Four user-visible ChatGPT answers captured against live MCP evidence in reports/stage17/native_answer_corpus.json with SHA256; independent scoring and CI verification pending; static source only.",
+          "Added focused native corpus integrity test: four unique questions, per-answer SHA256, capture query identity, pending independent review; CI pending."
         ]
       },
       {

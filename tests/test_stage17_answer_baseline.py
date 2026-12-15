@@ -124,3 +124,22 @@ def test_committed_stage17_corpus_is_reproducible_and_not_native_accepted():
     assert report["acceptance"] == "incomplete"
     assert report["quality_target_met"] is False
     assert report["cases"][1]["actual_answer_origin"] == "evaluation_generated"
+
+
+def test_native_answer_corpus_digest_and_capture_provenance():
+    import json
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / "reports/stage17/native_answer_corpus.json"
+    cases = json.loads(path.read_text(encoding="utf-8"))
+    assert len(cases) == 4
+    assert len({case["question"] for case in cases}) == 4
+    for case in cases:
+        assert case["actual_answer_origin"] == "native_user_visible"
+        assert case["actual_answer"]
+        assert hashlib.sha256(case["actual_answer"].encode("utf-8")).hexdigest() == case["actual_answer_sha256"]
+        assert case["capture_provenance"]["query"] == case["question"]
+        assert case["review_status"] == "pending_independent_review"
+    report = score_corpus(cases)
+    assert report["scored_count"] == 0
+    assert report["unscored_count"] == 4
+    assert report["quality_target_met"] is False

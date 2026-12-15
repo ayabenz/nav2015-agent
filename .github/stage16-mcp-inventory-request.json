@@ -1,0 +1,7 @@
+{
+  "purpose": "stage16.1_authenticated_remote_inventory",
+  "environments": [
+    "production",
+    "staging"
+  ]
+}

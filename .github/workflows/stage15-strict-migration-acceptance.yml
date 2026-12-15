@@ -55,6 +55,8 @@ jobs:
               operational.get('run_id'),operational.get('artifact_id'),
               operational.get('artifact_digest'),
               '.github/workflows/stage15-final-acceptance.yml')
+          remote = {}
+          final = {}
           try:
               remote = json.loads(Path('evidence/deployment/remote-generation-attestation.json').read_text())
               final = json.loads(Path('evidence/operational/final-acceptance.json').read_text())

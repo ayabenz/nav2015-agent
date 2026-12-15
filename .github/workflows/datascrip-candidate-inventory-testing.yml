@@ -824,12 +824,40 @@ jobs:
             src/nav_ai
           sparse-checkout-cone-mode: false
 
-      - name: Download validated reusable artifact index for this shard
-        if: needs.prepare.outputs.reuse_count != '0'
+      - name: Download current-run bootstrap and planning artifacts concurrently
+        # Each artifact retains its own directory; action v8 verifies its digest.
+        # Matches only immutable artifacts suffixed with this run ID (not candidate
+        # result ZIPs, which are named by candidate and uploaded by workers).
         uses: actions/download-artifact@v8
         with:
-          name: candidate-reuse-index-${{ github.run_id }}
-          path: candidate-reuse-index
+          pattern: candidate-*-${{ github.run_id }}
+          path: worker-artifacts
+          merge-multiple: false
+
+      - name: Link downloaded artifacts into the unchanged worker layout
+        env:
+          EXPECT_REUSE_INDEX: ${{ needs.prepare.outputs.reuse_count }}
+        run: |
+          set -euo pipefail
+          for spec in \
+            "candidate-source-objects:worker-source-cache" \
+            "candidate-global-analysis:global-analysis" \
+            "candidate-analysis-indexes:candidate-analysis-indexes" \
+            "candidate-lifecycle-plan:candidate-lifecycle-plan" \
+            "candidate-tracing-runtime:tracing-runtime" \
+            "candidate-python-env:bootstrap-env"; do
+            prefix="${spec%%:*}"
+            destination="${spec#*:}"
+            source_dir="worker-artifacts/${prefix}-${GITHUB_RUN_ID}"
+            test -d "$source_dir" || { echo "::error::Missing current-run artifact $prefix"; exit 1; }
+            ln -s "$source_dir" "$destination"
+          done
+          if [ "$EXPECT_REUSE_INDEX" != '0' ]; then
+            source_dir="worker-artifacts/candidate-reuse-index-${GITHUB_RUN_ID}"
+            test -d "$source_dir" || { echo "::error::Missing reusable candidate index"; exit 1; }
+            ln -s "$source_dir" candidate-reuse-index
+          fi
+          echo "Verified required current-run artifact directories and linked existing worker paths."
 
       - name: Restore prior candidate checkpoints for depth extensions
         if: needs.prepare.outputs.reuse_count != '0'
@@ -839,11 +867,6 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/workflows/download_reusable_zips.py
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: candidate-source-objects-${{ github.run_id }}
-          path: worker-source-cache
 
       - name: Restore and verify shared source-object bundle
         env:
@@ -855,22 +878,6 @@ jobs:
           python scripts/nav_source_object_cache.py verify --cache-dir .cache/nav-source-objects --expected-source-sha256 "$EXPECTED_SOURCE_SHA256"
           echo "NAV_SOURCE_ROOT=$GITHUB_WORKSPACE/.cache/nav-source-objects/objects" >> "$GITHUB_ENV"
           echo "Restored and verified the bootstrap source-object bundle."
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: candidate-global-analysis-${{ github.run_id }}
-          path: global-analysis
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: candidate-analysis-indexes-${{ github.run_id }}
-          path: candidate-analysis-indexes
-
-      - name: Download immutable candidate lifecycle plan for this worker
-        uses: actions/download-artifact@v8
-        with:
-          name: candidate-lifecycle-plan-${{ github.run_id }}
-          path: candidate-lifecycle-plan
 
       - name: Verify shard assignment against exact lifecycle input snapshot
         env:
@@ -911,11 +918,6 @@ jobs:
           cp candidate-analysis-indexes/data/analysis-index-manifest.json data/analysis-index-manifest.json
           echo "Restored fingerprint-validated Incremental Analysis indexes for this worker."
 
-      - uses: actions/download-artifact@v8
-        with:
-          name: candidate-tracing-runtime-${{ github.run_id }}
-          path: tracing-runtime
-
       - name: Restore shared tracing runtime and instrumented source
         run: |
           set -euo pipefail
@@ -925,11 +927,6 @@ jobs:
           cp candidate-tracing-runtime/upload_candidate_artifact.mjs ./upload_candidate_artifact.mjs
           test -d candidate-tracing-runtime/node_modules/@actions/artifact
           cp -a candidate-tracing-runtime/node_modules/. ./node_modules/
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: candidate-python-env-${{ github.run_id }}
-          path: bootstrap-env
 
       - name: Restore shared Python environment
         run: |

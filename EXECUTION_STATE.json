@@ -1618,7 +1618,8 @@
         "evidence": [
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
           "2026-12-15 authenticated staging Stage17.3: canonical Sales Order artifact exact success, search_symbols Codeunit80 returns 20 fuzzy references including Codeunit57 (must not use first hit as exact object), exact direct Codeunit80 reader + four canonical sections succeeds but independent source hash unverified. 785 completed candidate reports exist, yet historical analysis fingerprint differs from candidate fingerprint and knowledge snapshot lifecycle_compatibility=unproved; candidate fusion not accepted. Audit reports/stage17/STAGE17_3_HYBRID_RETRIEVAL_AUDIT.md commit b69a9deb.",
-          "2026-12-15 reconciled historical candidate lineage triple exactly matches candidate manifest analysis f7699042, global 2cc545b4, source 1fbf0e4b. Different historical analysis/global fingerprints are different scopes, not mismatch. Added assess_candidate_lineage_compatibility (89c2f9a) with fail-closed fusion_allowed=false until immutable generation equivalence; focused tests 0d6cc69, workflow selector 7500af9, CI 49520492674 SUCCESS. Report 4c9ef5d. Stage17.3 remains pending generation-equivalence proof and normalized cross-channel correlation."
+          "2026-12-15 reconciled historical candidate lineage triple exactly matches candidate manifest analysis f7699042, global 2cc545b4, source 1fbf0e4b. Different historical analysis/global fingerprints are different scopes, not mismatch. Added assess_candidate_lineage_compatibility (89c2f9a) with fail-closed fusion_allowed=false until immutable generation equivalence; focused tests 0d6cc69, workflow selector 7500af9, CI 49520492674 SUCCESS. Report 4c9ef5d. Stage17.3 remains pending generation-equivalence proof and normalized cross-channel correlation.",
+          "2026-12-15 authenticated canonical active generation: source_sha 5845d289, source_zip_sha256 d448bdcb, analysis_fp dac7f527; candidate manifest source_sha 1fbf0e4b, analysis_fp f7699042, global_fp 2cc545b4, no candidate source ZIP equivalence proof. Different scope/values => generation compatibility UNPROVED, not categorical mismatch; historical lineage match does not authorize fusion. Report 2e5875e."
         ]
       },
       {
@@ -1720,7 +1721,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.3: historical candidate lineage triple verified matched, fail-closed compatibility gate implemented, focused CI 49520492674 SUCCESS. NEXT inspect immutable generation manifests and compare candidate source/analysis/provenance with canonical active generation; do not fuse candidates unless equivalence is proven. Validate exact normalized symbol/graph identities with focused tests and authenticated staging E2E. Stage17.1 independent review remains open; no Hardened/full suite/production.",
+    "next_action": "Stage17.3 generation compatibility remains UNPROVED after exact active canonical/candidate comparison. Canonical source_sha 5845d289 and source_zip d448bdcb vs candidate source_sha 1fbf0e4b with no candidate source_zip proof. Historical candidate lineage triple matches but not active generation. Candidate fusion must remain disabled. NEXT verify normalized exact object/source/graph identity across read-only tools, focused E2E, and identify whether existing immutable manifests can prove equivalence without rebuild. Do not fabricate acceptance or trigger Hardened/full suite/production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

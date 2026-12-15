@@ -46,6 +46,21 @@ def _trace_checkpoint_put(key: tuple, response: dict) -> None:
 
 
 
+def _classify_query_intent(query: str) -> str:
+    """Route by requested task, not incidental requests for source evidence."""
+    if re.search(r"\b(impact|dependency|dependensi|dampak|dipakai|references)\b", query, re.I):
+        return "impact"
+    if re.search(r"\b(rule|aturan|validasi|validation|data.flow|alur data|lineage)\b", query, re.I):
+        return "impact"
+    if re.search(r"\b(alur|proses|workflow|business process|process flow|end.to.end|posting flow|how does)\b", query, re.I):
+        return "business_process"
+    if re.search(r"\b(source|kode|code|procedure|fungsi|function|object|objek)\b", query, re.I):
+        return "object_or_source"
+    if re.fullmatch(r"\s*(?:codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\s*", query, re.I):
+        return "object_or_source"
+    return "business_process"
+
+
 def orchestrate_business_process(
     query: str,
     results_dir: str = "reports/datascrip/business_process",
@@ -70,16 +85,7 @@ def orchestrate_business_process(
     if company.casefold() != "datascrip":
         return {"status": "unresolved", "reason": "canonical_company_mismatch",
                 "steps": [], "trace_executed": False, "runtime_verified": False}
-    intent = "business_process"
-    lowered_query = query.casefold()
-    if re.search(r"(?i)\b(impact|dependency|dependensi|dampak|dipakai|references)\b", lowered_query):
-        intent = "impact"
-    elif re.search(r"(?i)\b(source|kode|code|procedure|fungsi|function|object|objek)\b", lowered_query):
-        intent = "object_or_source"
-    elif re.search(r"(?i)\b(rule|aturan|validasi|validation|data.flow|alur data|lineage)\b", lowered_query):
-        intent = "impact"
-    elif re.fullmatch(r"(?i)\s*(?:codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\s*", query):
-        intent = "object_or_source"
+    intent = _classify_query_intent(query)
     orchestration_started = time.perf_counter()
     source_timings_ms = {}
     discovery_started = time.perf_counter()

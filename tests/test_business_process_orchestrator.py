@@ -1361,3 +1361,19 @@ def test_stage10_12_graph_roots_are_stable_and_span_verification_is_not_direct_r
         assert result["direct_source_provenance"]["independent_hash_verified"] is False
         assert result["runtime_verified"] is False
     assert shapes[0] == shapes[1]
+
+
+def test_stage17_process_intent_preserves_source_evidence_request():
+    from nav_ai.business_process_orchestrator import _classify_query_intent
+    cases = [
+        ("Jelaskan alur posting Sales Order beserta bukti source", "business_process"),
+        ("Jelaskan alur posting Sales Order", "business_process"),
+        ("Explain business process with code and procedure evidence", "business_process"),
+        ("Apa fungsi Codeunit 80?", "object_or_source"),
+        ("lihat source Codeunit 80", "object_or_source"),
+        ("Codeunit 80", "object_or_source"),
+        ("Apa dampak perubahan Codeunit 80?", "impact"),
+        ("alur data Sales Order", "impact"),
+    ]
+    for query, expected in cases:
+        assert _classify_query_intent(query) == expected

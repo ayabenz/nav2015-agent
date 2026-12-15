@@ -195,6 +195,42 @@ def create_server() -> MCPServer:
         return fetch(f'datascrip:bpr:{process}', results_dir, max_chars)
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_stage17_candidate_sales_order(max_chars: int = 2400, offset: int = 0) -> dict[str, Any]:
+        """Read explicitly registered, immutable Stage17 candidate evidence (not canonical or runtime proof)."""
+        import hashlib
+        from pathlib import Path
+        if type(max_chars) is not int or not 1000 <= max_chars <= 10000 or type(offset) is not int or offset < 0:
+            return {'status': 'invalid_limit'}
+        if snapshot is None:
+            return {'status': 'artifact_unavailable', 'reason': 'immutable_generation_required'}
+        prefix = 'reports/stage17/staging_candidate_reconstruction/'
+        report = prefix + 'reconstructed/sales_order.md'
+        state_path = prefix + 'reconstruction_state.json'
+        manifest_path = 'reports/datascrip/business_process/candidate_manifest.json'
+        if not all(p in snapshot.manifest['files'] for p in (report,state_path,manifest_path)):
+            return {'status': 'artifact_unavailable', 'reason': 'candidate_not_registered_in_generation'}
+        state = json.loads(snapshot.path(state_path).read_text())
+        manifest = json.loads(snapshot.path(manifest_path).read_text())
+        for key in ('source_sha','analysis_fingerprint','global_analysis_fingerprint'):
+            if state.get(key) != manifest.get(key):
+                return {'status': 'artifact_stale', 'reason': key+'_mismatch'}
+        if state.get('source_zip_sha256') != snapshot.snapshot.get('source_zip_sha256'):
+            return {'status': 'artifact_stale', 'reason': 'source_zip_sha256_mismatch'}
+        item = state.get('processes',{}).get('sales_order',{})
+        if item.get('output') != report:
+            return {'status': 'artifact_invalid', 'reason': 'unexpected_output_path'}
+        data = snapshot.path(report).read_bytes()
+        checksum = hashlib.sha256(data).hexdigest()
+        if checksum != item.get('output_sha256') or checksum != snapshot.manifest['files'][report]:
+            return {'status': 'artifact_invalid', 'reason': 'checksum_mismatch'}
+        content = data.decode('utf-8')
+        return {'status': 'success', 'process': 'sales_order', 'evidence_class': 'stage17_candidate_source_reconstruction',
+                'runtime_verified': False, 'coverage_status': item.get('status'), 'source_sha': state['source_sha'],
+                'analysis_fingerprint': state['analysis_fingerprint'], 'source_zip_sha256': state['source_zip_sha256'],
+                'artifact_sha256': checksum, 'content': content[offset:offset+max_chars], 'offset': offset,
+                'total_chars': len(content), 'truncated': offset+max_chars < len(content)}
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def discover_business_process(company: str, query: str, data_dir: str = "data",
                                   candidate_results_dir: str | None = None) -> dict[str, Any]:
         """Start here for WMS, posting, sales, inventory or unknown custom NAV business questions. Return ranked source-backed entrypoints, graph evidence and limitations before tracing."""

@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1: User authorized ChatGPT self-review. Four frozen native answers scored 64,97,92,96 (mean 87.25) with one material misleading/omitted active Page42->Codeunit50081->Codeunit80 dispatch in answer #1. Evidence reports/stage17/STAGE17_1_ASSISTANT_SELF_REVIEW.md commit 203f6b1. Corrected answer draft exists at reports/stage17/sales_order_corrected_answer_candidate.md; corpus unchanged. Same-assistant review is NOT independent and cannot satisfy an explicit independent-review acceptance gate. NEXT evaluate/issue corrected native answer #1, verify source citations, decide documented acceptance criterion handling explicitly without misrepresenting reviewer independence. MCP authenticated staging run 49509970571 PASS. No Hardened/full suite/production.",
+    "next_action": "Stage17.1: User-requested correction completed: source-static Sales Order answer revision at reports/stage17/sales_order_corrected_answer_candidate.md commit e9efada, self-reviewed 96/100 (not independent; no material dispatch error found). Original frozen corpus score #1 remains 64/100 and historical aggregate 87.25; no retroactive rewriting. Review record updated bdff210. NEXT ensure live/native answer-generation path actually returns corrected active Page42->Codeunit50081->Codeunit80 narrative; run only focused evidence/response verification, then address independent-review gate explicitly. Authenticated staging MCP transport previously PASS 49509970571; no new live response E2E evidence yet. No Hardened/full suite/production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

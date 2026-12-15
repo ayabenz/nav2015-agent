@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1 technical E2E fully verified: staging source-probe suppression deployment 940940a2 SUCCESS; initial 3 source reads vs continuation 0, 3 distinct sections, no proof carryover. Evidence diagnostic commit 9262b9b, independent packet commit 1d5a932. PR #57 draft OPEN updated with technical evidence, no assigned reviewer and list_pull_request_reviews returned [] (no submitted independent reviews). NEXT requires independent reviewer to assess original four-answer immutable corpus with frozen rubric 20/25/25/20/10 and critical unsupported claims; then reconcile results and acceptance. Do not self-approve or merge; no Hardened/full suite/production. Stage17.1 remains BLOCKED on independent review, not technical MCP.",
+    "next_action": "Stage17.1 author semantic self-review completed commit 04cbad3e31a84292e1f8e39657e4e505fc4818af: frozen corpus original answers scored as NON-INDEPENDENT estimates 69/96/95/96 using rubric 20/25/25/20/10. Source verified via native MCP Page42:2136 commented Codeunit81, :2137 active Codeunit50081, Codeunit50081:29 declares Codeunit80 and :100 RUN; 118 distinct static graph node names confirmed; answer #1 one material omission, others no critical unsupported claims identified. Original corpus unchanged. Self-review does not satisfy independent acceptance; Stage17.1 OPEN. NEXT independent reviewer validate original four answers and rubric, evaluate corrected answer separately; no merge, Hardened, full suite or production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

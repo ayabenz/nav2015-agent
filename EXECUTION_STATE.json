@@ -1732,7 +1732,8 @@
           "Codeunit80/81 fail-closed grounded_answer source-only with 3 citations implemented 152f810f, focused regression 1dd55f90 and workflow selector ded97eef; initial malformed commit 39521558 CI 49531182997 failed, fixed before new CI; acceptance awaits focused green and staging.",
           "Focused Stage17 CI run 49531315080 SUCCESS on ded97eef including grounded comparison regression; new server output staging E2E pending authenticated deployment.",
           "Railway staging deployment 48900719-6e65-4f0c-a7e5-4fd6dc760209 SUCCESS code commit 152f810f; authenticated native comparison returned grounded_answer status source_static_verified with 3 exact citations, no runtime or semantic overclaim. CI 49531315080 SUCCESS.",
-          "Authenticated negative staging comparison with max_source_reads=1 returned grounded_answer=null, answer_ready=false, comparison_source_incomplete; paired positive budget2 result verifies bounded fail-closed E2E."
+          "Authenticated negative staging comparison with max_source_reads=1 returned grounded_answer=null, answer_ready=false, comparison_source_incomplete; paired positive budget2 result verifies bounded fail-closed E2E.",
+          "Codeunit80 native server-grounded bounded function answer source commit 5efcb55e, focused CI 49545104800 SUCCESS at 1252b5c8, Railway staging deployment 0afc2e62 SUCCESS. Authenticated budget1 grounded_answer.status=source_static_verified, 3 static claims, runtime_verified=false; budget0 grounded_answer=null and answer_ready=false reason no_verified_source_spans."
         ]
       },
       {
@@ -1770,7 +1771,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.10 repaired four-answer scorer passed focused CI 49544520977; independently validate actual capture provenance and source completeness as required, and finish Stage17.6 App MCP cursor schema refresh and Stage17.9 matched baseline. No production promotion.",
+    "next_action": "Stage17.8 bounded Codeunit80 function and Codeunit80/81 comparison server-grounded answers pass CI/staging positive-negative. Remaining Stage17.6 connector schema continuation_cursor, Stage17.7 generic semantics, Stage17.9 historical matched baseline and Stage17.10 broader acceptance review. No production promotion.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

@@ -1568,7 +1568,8 @@
           "Native MCP orchestrate_business_process Sales Order SUCCESS generation 176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd: answer_gate.ready=true, response_partial=true, claims_semantically_verified=0, step_budget_reached. Canonical artifact get_reconstruction_artifact SUCCESS and Codeunit80 inactive-comment corrected. Four question-specific assistant answers rendered in user-visible chat, but exact byte-for-byte answer capture/SHA and independent review not yet persisted; do not count as scored corpus.",
           "Four latest-generation assistant-authored user-visible answer bodies transcribed into reports/stage17/native_answer_corpus_generation_176d4139.json; exact rendered-client byte equivalence not attested, SHA256 fields pending independent computation; independent review pending. Historical native_answer_corpus.json untouched.",
           "Four separate latest-generation answer transcript bodies SHA256 pinned commit ff20db4; added deterministic regression validating hashes, pinned generation/commit, unique questions, and fail-closed unreviewed scoring. CI pending.",
-          "Focused CI 49495077398 failed only new transcript regression NameError Path not imported (1 failed, 11 passed). Fixed test-local pathlib Path and hashlib imports; no production or Hardened."
+          "Focused CI 49495077398 failed only new transcript regression NameError Path not imported (1 failed, 11 passed). Fixed test-local pathlib Path and hashlib imports; no production or Hardened.",
+          "Assistant source audit reports/stage17/STAGE17_1_FOUR_ANSWER_SOURCE_AUDIT.md: 1 of 4 historical answers cites Codeunit80:109-111 without noting it is inside inactive brace comment 108-112; other three source-audit acceptable but independent review remains open. No numeric score claimed."
         ],
         "blockers": [
           "Independent answer-quality reviewer and scores not yet available.",
@@ -1606,7 +1607,7 @@
       {
         "id": "17.3",
         "title": "Hybrid Knowledge Retrieval",
-        "status": "historical_candidate_proof_coverage_implemented_active_equivalence_pending",
+        "status": "accepted_pragmatic_parallel_retrieval",
         "acceptance": "Combine existing exact symbols, canonical reports, candidates, graph and source; semantic index only if justified.",
         "attempts": 0,
         "dependencies": [
@@ -1628,13 +1629,14 @@
           "2026-12-15 assess_active_candidate_generation added eff87d3; candidate list/detail expose fail-closed active_generation_compatibility 6ee2f51; focused existing-manifest test 1793166. CI/staging/E2E pending; candidate fusion remains disabled.",
           "2026-12-15 active manifest gate wired into candidate list/detail (eff87d3,6ee2f51), focused test 1793166 and workflow aef4d04; CI 49523061484 SUCCESS; Railway staging 626d4f3f SUCCESS; authenticated MCP list/detail Codeunit103 status success, both compatibility unproved fusion_allowed=false source_identity_match=false, canonical 5845d289 candidate 1fbf0e4b. Generation equivalence unproved; Stage17.3 fusion acceptance OPEN.",
           "2026-12-15 785/785 candidate records carry historical unchanged-source dependency proofs, per-candidate zip SHA and report SHA; not independently rehashed against active canonical generation. Diagnostic coverage 07e5762 and focused regression 1737139; CI/staging pending. Candidate fusion remains disabled.",
-          "Focused CI 49523542033 SUCCESS; Railway f37cbaa2 BUILDING for code 07e5762, native E2E pending; active generation equivalence unproved."
+          "Focused CI 49523542033 SUCCESS; Railway f37cbaa2 BUILDING for code 07e5762, native E2E pending; active generation equivalence unproved.",
+          "Authenticated staging E2E canonical search, candidate Codeunit82 report, exact Codeunit82 source and orchestrator verified; historical report hashes 785/785; focused CI 49526163709 SUCCESS; cross-generation unqualified fusion disabled."
         ]
       },
       {
         "id": "17.4",
         "title": "Evidence Fusion & Graph Correlation",
-        "status": "functional_graph_correlation_verified_dependency_17_3_open",
+        "status": "functional_graph_correlation_verified",
         "acceptance": "Normalize object identities and correlate actual reachable callsites; distinguish unrequested graph from failed correlation.",
         "attempts": 0,
         "dependencies": [

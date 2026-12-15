@@ -1,4 +1,8 @@
 FROM python:3.11-slim
+# Some lifecycle provenance helpers invoke git during image construction.
+# Install the executable; repository-independent fingerprints still use
+# NAV_FINGERPRINT_BUILD_TREE=1 because .git is not shipped in the image.
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY pyproject.toml ./

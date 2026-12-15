@@ -1669,7 +1669,8 @@
         "workflow_run_ids": [],
         "evidence": [
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
-          "Native MCP Codeunit82 recursive trace depth1 nodes12 => node_budget visited12; nodes40 => depth_budget visited15 checkpoint reused true elapsed 0.565945s; get_trace_status confirms same checkpoint identity, frontier6; runtime false. Focused regression CI pending."
+          "Native MCP Codeunit82 recursive trace depth1 nodes12 => node_budget visited12; nodes40 => depth_budget visited15 checkpoint reused true elapsed 0.565945s; get_trace_status confirms same checkpoint identity, frontier6; runtime false. Focused regression CI pending.",
+          "Selected 3 existing focused recursive trace/checkpoint/timeout regression tests in workflow commit b26cb1178dea6835936f3ca84550a3904ef34584; CI pending. No new tests, no Hardened/full suite."
         ]
       },
       {

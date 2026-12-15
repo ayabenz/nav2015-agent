@@ -24,6 +24,17 @@ def _loads_archive_json(data: bytes) -> Any:
     return _orjson.loads(data) if _orjson is not None else json.loads(data)
 
 
+SUMMARY_CACHE_IDENTITY = "candidate-summary-metrics-v1"
+# Accept the exact previous builder source via its Git blob identity.
+LEGACY_BUILDER_BLOB = "20629412d31afce119063331688d211b7ac76294"
+
+def accepted_cache_identity(identity):
+    if identity == SUMMARY_CACHE_IDENTITY:
+        return True
+    import subprocess
+    result = subprocess.run(["git", "cat-file", "blob", LEGACY_BUILDER_BLOB], capture_output=True)
+    return result.returncode == 0 and identity == hashlib.sha256(result.stdout).hexdigest()
+
 DEFAULT_THRESHOLDS = (0.25, 0.35, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90)
 
 
@@ -293,14 +304,14 @@ def build_inventory_summary(
     for path in available_zips:
         zip_index.setdefault(path.name, []).append(path)
     cache_path = output_dir / "candidate_summary_cache.json"
-    cache_identity = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    cache_identity = SUMMARY_CACHE_IDENTITY
     cache = {}
     if cache_path.is_file():
         try:
-            cache = json.loads(cache_path.read_text(encoding="utf-8"))
+            cache = _loads_archive_json(cache_path.read_bytes())
         except (ValueError, OSError):
             pass
-    if cache.get("identity") != cache_identity:
+    if not accepted_cache_identity(cache.get("identity")):
         cache = {}
     previous_metrics = cache.get("metrics", {})
     next_metrics = {}
@@ -417,6 +428,8 @@ def build_inventory_summary(
     # Verify and parse independent candidate archives concurrently; fold results
     # in stable candidate order so all summary bytes remain deterministic.
     def load_candidate(candidate_id: str):
+        phase = time.monotonic()
+        timings = {}
         candidate = catalog_by_id[candidate_id]
         record = manifest_candidates[candidate_id]
         if record.get("status") != "completed":
@@ -438,6 +451,7 @@ def build_inventory_summary(
                 raise ValueError(f"{candidate_id}: registry ZIP checksum mismatch")
         else:
             key = record["zip_sha256"]
+        timings["checksum"] = time.monotonic() - phase
         cached = previous_metrics.get(candidate_id, {})
         if cached.get("sha256") == key:
             trace = cached["trace"]
@@ -452,26 +466,34 @@ def build_inventory_summary(
                 for name, value in condition_metrics.items()
             }
             with zipfile.ZipFile(zip_matches[0]) as archive:
+                phase = time.monotonic()
                 trace = _read_trace(zip_matches[0], candidate_id, opened=archive)
+                timings["trace_read"] = time.monotonic() - phase
                 if trace.get("analysis_kind") == "call_graph":
-                    _accumulate_condition_metrics(
-                        _read_candidate_detail(zip_matches[0], candidate_id, opened=archive), local_metrics
-                    )
+                    phase = time.monotonic()
+                    detail = _read_candidate_detail(zip_matches[0], candidate_id, opened=archive)
+                    timings["detail_read"] = time.monotonic() - phase
+                    phase = time.monotonic()
+                    _accumulate_condition_metrics(detail, local_metrics)
+                    timings["condition_metrics"] = time.monotonic() - phase
             local_metrics = {
                 name: list(value.items()) if isinstance(value, Counter) else value
                 for name, value in local_metrics.items()
             }
             trace = {name: trace.get(name) for name in ("status", "analysis_kind", "evidence_class")}
     
-        return key, trace, local_metrics, cache_hit
+        return key, trace, local_metrics, cache_hit, timings
 
     ordered_ids = sorted(catalog_by_id, key=lambda value: value.casefold())
+    profile = Counter()
+    fold_started = time.monotonic()
     with ThreadPoolExecutor(max_workers=4) as pool:
-        for candidate_id, (key, trace, local_metrics, cache_hit) in zip(
+        for candidate_id, (key, trace, local_metrics, cache_hit, timings) in zip(
             ordered_ids, pool.map(load_candidate, ordered_ids)
         ):
             candidate = catalog_by_id[candidate_id]
             record = manifest_candidates[candidate_id]
+            profile.update(timings)
             hits += int(cache_hit)
             next_metrics[candidate_id] = {"sha256": key, "trace": trace, "metrics": local_metrics}
             trace_status = str(trace.get("status") or "unknown")
@@ -532,6 +554,8 @@ def build_inventory_summary(
     candidate_nodes = [str(item["object"]) for item in catalog_candidates]
     similarities = catalog.get("similarities", [])
     default_threshold = 0.50
+    print(f"[summary profile] candidate phase wall={time.monotonic()-fold_started:.3f}s worker cumulative={dict(profile)}", flush=True)
+    cluster_started = time.monotonic()
     cluster_cache = cache.get("clusters", {})
     if cluster_cache.get("catalog_sha256") == catalog_digest:
         sensitivity = cluster_cache["sensitivity"]
@@ -541,6 +565,8 @@ def build_inventory_summary(
         stored_clusters = similarity_clusters(candidate_nodes, similarities, default_threshold)
     cluster_cache = {"catalog_sha256": catalog_digest, "sensitivity": sensitivity,
                      "stored_clusters": stored_clusters}
+    print(f"[summary profile] cluster phase wall={time.monotonic()-cluster_started:.3f}s", flush=True)
+    output_started = time.monotonic()
     largest_cluster = max(stored_clusters, key=lambda item: len(item.get("members", [])), default={})
     largest_members = [str(item) for item in largest_cluster.get("members", [])]
     shared_tables = _top_tables(catalog_candidates, largest_members)
@@ -764,8 +790,9 @@ def build_inventory_summary(
         flush=True,
     )
     temporary_cache = cache_path.with_suffix(".tmp")
-    temporary_cache.write_text(json.dumps({"identity": cache_identity, "metrics": next_metrics,
-                                          "clusters": cluster_cache}, ensure_ascii=False), encoding="utf-8")
+    payload = {"identity": cache_identity, "metrics": next_metrics, "clusters": cluster_cache}
+    temporary_cache.write_bytes(_orjson.dumps(payload) if _orjson is not None else json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+    print(f"[summary profile] output and cache wall={time.monotonic()-output_started:.3f}s", flush=True)
     temporary_cache.replace(cache_path)
     print(f"Summary metrics cache: {hits} hits, {total - hits} misses; elapsed={time.monotonic()-started:.2f}s", flush=True)
     return summary

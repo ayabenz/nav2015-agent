@@ -296,7 +296,7 @@ jobs:
             const discoverRun = async (run) => {
               const cached = cachedRuns[run.id];
               // Refresh nonempty listings periodically to detect manual deletion.
-              if (cached && cached.attempt === run.run_attempt && Date.now() - cached.checked_at < 300000 && Array.isArray(cached.artifacts)) {
+              if (cached && cached.attempt === run.run_attempt && Date.now() - cached.checked_at < 1800000 && Array.isArray(cached.artifacts)) {
                 const live = cached.artifacts.filter(a => Date.parse(a.expires_at) > Date.now());
                 nextRuns[run.id] = {...cached, artifacts: live};
                 candidates.push(...live);
@@ -396,13 +396,29 @@ jobs:
               if artifact:
                   with zipfile.ZipFile(io.BytesIO(download_artifact(artifact["id"]))) as archive:
                       Path("consolidated-candidate-manifest.json").write_bytes(archive.read("consolidated-candidate-manifest.json"))
+                       Path("consolidated-candidate-manifest.previous.json").write_bytes(Path("consolidated-candidate-manifest.json").read_bytes())
                   print("Restored consolidated manifest", artifact["id"])
           except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
               print("Consolidated manifest unavailable:", type(exc).__name__)
           PY
           PUBLISH_LEGACY_FINGERPRINT_HASHES=true CONSOLIDATED_MANIFEST=true python scripts/workflows/validate_reusable_manifests.py
 
+      - name: Check whether consolidated manifest changed
+        id: consolidated-change
+        run: |
+          python - <<'PY'
+          import hashlib, os
+          from pathlib import Path
+          current = Path("consolidated-candidate-manifest.json")
+          previous = Path("consolidated-candidate-manifest.previous.json")
+          changed = not previous.is_file() or hashlib.sha256(current.read_bytes()).digest() != hashlib.sha256(previous.read_bytes()).digest()
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"changed={str(changed).lower()}\n")
+          print("Consolidated manifest changed:", changed)
+          PY
+
       - name: Publish consolidated candidate manifest
+        if: steps.consolidated-change.outputs.changed == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: consolidated-candidate-manifest
@@ -473,6 +489,14 @@ jobs:
           # Keep the pinned analyzer and workflow code. Only refresh publication data.
           git restore --source=FETCH_HEAD --worktree -- reports/datascrip/business_process
           echo "Refreshed published inventory from $(git rev-parse FETCH_HEAD); digest and fingerprint validation follows."
+
+      - name: Restore verified aggregate snapshot for zero-work verification
+        if: steps.plan.outputs.pending_count == '0' && (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          python scripts/workflows/restore_aggregate_snapshot.py
 
       - name: Verify published inventory for zero-work fast path
         id: zero_work

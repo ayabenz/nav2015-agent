@@ -1,0 +1,64 @@
+name: Stage 15 Cross Generation Rollback Evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [datascrip]
+    paths: ['.github/workflows/stage15-cross-generation-evidence.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download independently produced authenticated remote MCP receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for run in 49452670058 49452821620 49452941456; do
+            mkdir -p "evidence/$run"
+            gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "stage15-staging-mcp-probe-$run" --dir "evidence/$run"
+          done
+      - name: Verify provenance, content, and exact generation transitions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,subprocess
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',f'repos/{os.environ["GITHUB_REPOSITORY"]}/{path}'],text=True))
+          specs=[
+            ('before',49452670058,16838357953,'sha256:c7acedb8130dc2c18a794b7b51e1b2dd507bb069157c985c0648a734c15e3fcd','c352700c-ab4d-4e48-96f0-74b6e2247f27','383f95c0a428c9693a5e31bef9a93117565fea09570b9125bd66e2ff8588993a'),
+            ('rollback',49452821620,16838288503,'sha256:3c904be0289f1ab8d00d52ec72770de3bdca951ebaafd802272b9a704abe2bd9','358105d3-3c53-4eef-a5ef-22e9797b814f','de27c1c4345893e28ca565fd2dcba058c9d435c432b13622149568901230353b'),
+            ('restored',49452941456,16838611477,'sha256:79237bcbc89c4996ad9e51c0f6a21343769fd0b5597257dcd37c890d3609a48e','40f75ce3-c8f5-4a32-8cbd-90e18c0eb772','383f95c0a428c9693a5e31bef9a93117565fea09570b9125bd66e2ff8588993a')]
+          evidence=[]
+          for phase,run_id,artifact_id,digest,deployment,generation in specs:
+              run=api(f'actions/runs/{run_id}')
+              artifact=api(f'actions/artifacts/{artifact_id}')
+              assert run['conclusion']=='success' and run['head_branch']=='datascrip'
+              assert run['path']=='.github/workflows/stage15-staging-mcp-probe.yml'
+              assert artifact['expired'] is False and artifact['digest']==digest
+              assert artifact['workflow_run']['id']==run_id
+              assert artifact['name']==f'stage15-staging-mcp-probe-{run_id}'
+              receipt=json.loads(pathlib.Path(f'evidence/{run_id}/staging-mcp-probe.json').read_text())
+              assert receipt['status']=='passed' and receipt['phase']==phase
+              assert receipt['deployment_id']==deployment and receipt['generation']==generation
+              assert receipt['scope']=='staging_authenticated_remote_mcp'
+              assert receipt['authenticated_mcp'] is True and receipt['tool']=='get_datascrip_context'
+              assert isinstance(receipt.get('tool_sha256'),str) and len(receipt['tool_sha256'])==64
+              assert isinstance(receipt.get('snapshot'),dict) and receipt['snapshot'].get('source_zip_sha256')
+              evidence.append({'phase':phase,'run_id':run_id,'artifact_id':artifact_id,'artifact_digest':digest,'deployment_id':deployment,'generation':generation})
+          assert evidence[0]['generation'] != evidence[1]['generation']
+          assert evidence[0]['generation'] == evidence[2]['generation']
+          report={'status':'passed','scope':'staging_live_cross_generation_rollback_independent_evidence','authenticated_remote_mcp':True,'cross_generation_rollback':True,'production_promotion':False,'automatic_production_rebuild':False,'evidence':evidence}
+          pathlib.Path('cross-generation-rollback-evidence.json').write_text(json.dumps(report,sort_keys=True,indent=2)+'\n')
+          print(json.dumps(report,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage15-cross-generation-evidence-${{ github.run_id }}
+          path: cross-generation-rollback-evidence.json
+          if-no-files-found: error

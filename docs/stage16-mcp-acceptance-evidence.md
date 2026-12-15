@@ -1,6 +1,6 @@
 # Stage 16 — MCP acceptance evidence register (2026-12-15)
 
-**Status:** PARTIAL / NOT COMPLETE. Stage 16.1–16.4 and 16.6 ACCEPTED; 16.5 PARTIAL; 16.7 BLOCKED on supported ChatGPT-client connector authorization; 16.8 final acceptance OPEN. These are composite, focused checks; a successful GitHub workflow does not by itself establish full Stage acceptance.
+**Status:** PARTIAL / NOT COMPLETE. Stage 16.1–16.6 ACCEPTED; 16.7 BLOCKED on supported ChatGPT-client connector authorization; 16.8 final acceptance OPEN. These are composite, focused checks; a successful GitHub workflow does not by itself establish full Stage acceptance.
 
 ## Identity and production safeguards
 
@@ -58,10 +58,11 @@
 
 - Workflow [49463478635](https://github.com/ayabenz/nav2015-agent/actions/runs/49463478635): canonical artifact `datascrip:bpr:sales_order`, digest `cc87edaf41f9ca5800159db57a7d2806ee9f6f41302183933b68bed125808fd4`, source SHA `5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d`, analysis fingerprint `dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f`. Verified **119/119 citation spans**, 0 unverified; no claim of statement correctness, graph reachability, or runtime verification. Missing artifact ID rejected.
 
-## Performance/cache — 16.5 PARTIAL
+## Performance/cache — 16.5 ACCEPTED (isolated cold/miss + remote warm evidence)
 
 - Workflow [49463579273](https://github.com/ayabenz/nav2015-agent/actions/runs/49463579273): 4 representative first/repeat read-only queries per environment; repeated source/generation identities stable and recursive trace checkpoint reused. Production response latencies (ms) search 43.3/48.6, evidence 45.0/71.5, source 38.7/53.1, recursive trace 73.1/88.8; staging 47.4/65.1, 86.3/94.2, 53.3/43.2, 93.0/87.1. These are observed samples, not guaranteed percentiles or cold-cache latency.
 - Workflow [49463814283](https://github.com/ayabenz/nav2015-agent/actions/runs/49463814283): new search key production 200.1/202.6 ms, staging 216.4/209.2 ms; **cache_hit=true on all four calls**, so a true cold miss remains unverified. Artifact digest, source SHA, result count and generation unchanged.
+- Workflow [49464761958](https://github.com/ayabenz/nav2015-agent/actions/runs/49464761958): isolated GitHub Actions process with existing repository canonical BPR artifact (no production cache reset) verified first access `cache_hit=false`, second access `cache_hit=true`, exact artifact digest `cc87edaf41f9ca5800159db57a7d2806ee9f6f41302183933b68bed125808fd4`, source SHA `5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d`, 35 sections, and identical repeated search results. This proves cold/warm cache transition for the same implementation and artifact in an isolated process, **not a production cold-cache latency percentile**. Combined with remote warm/cache reuse latency and generation-equivalence evidence, Stage16.5 is accepted for the scoped representative checks.
 - Railway service metrics 1-hour window: production CPU current 0.001299, average 0.136630, memory current 0.265 GB, average 0.338 GB; staging CPU current 0.001554, average 0.264389, memory current 0.281 GB, average 0.499 GB. CPU unit is Railway's returned measurement, not normalized here. These metrics do **not** prove cache miss/hit. Avoid disruptive cache reset solely for this test.
 
 ## Security/reliability — 16.6 ACCEPTED for tested boundaries
@@ -74,4 +75,4 @@
 
 ## Stage 16.8 final gate
 
-**OPEN**, pending 16.5 safe true cold miss/hit evidence or explicit acceptance waiver/criterion revision, and 16.7 native ChatGPT client authorization/E2E. Production/staging deployment source commit provenance is now independently established as `799c551335cf1c544e241cb0730b20ca1dff6c5e`. Do not mark Stage 16 COMPLETE while these are unresolved.
+**OPEN**, pending 16.7 native ChatGPT client authorization/E2E. Stage16.5 cold miss/hit verified in isolated CI without touching production cache; production cold-cache latency remains unmeasured and is not claimed. Production/staging deployment source commit provenance is now independently established as `799c551335cf1c544e241cb0730b20ca1dff6c5e`. Do not mark Stage 16 COMPLETE while these are unresolved.

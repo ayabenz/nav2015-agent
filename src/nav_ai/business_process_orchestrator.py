@@ -333,6 +333,30 @@ def orchestrate_business_process(
             graph_processes = []
         if not graph_identity["graph_source_verified"]:
             unresolved.append({"reason": "graph_provenance_" + graph_identity["status"]})
+    explicit_impact_correlations = []
+    # Explicit impact requires indexed relationships, not a root label.
+    if explicit_impact and direct_source and graph_identity["graph_source_verified"]:
+        from .business_process_analysis import analyze_indexed_roots
+        import sqlite3
+        target = direct_source["target"]
+        try:
+            with sqlite3.connect(f"file:{graph_path.resolve().as_posix()}?mode=ro", uri=True) as db:
+                roots = [row[0] for row in db.execute(
+                    "SELECT node FROM procedures WHERE object_node = ? COLLATE NOCASE ORDER BY node LIMIT 9", (target,))]
+                callers = [dict(source=row[0], destination=row[1]) for row in db.execute(
+                    "SELECT DISTINCT src,dst FROM edges WHERE kind='CALL' AND (dst = ? COLLATE NOCASE OR substr(dst,1,length(?)+1) = (? || '.') COLLATE NOCASE) ORDER BY src,dst LIMIT 41", (target,target,target))]
+            impact_graph = analyze_indexed_roots(company, [{"identity": root, "source_evidence": []} for root in roots[:8]], data_dir, max_depth=2, max_nodes=40)
+            impact_graph["upstream_callers"] = callers[:40]
+            impact_graph["upstream_truncated"] = len(callers) > 40
+            impact_graph["procedure_root_limit"] = 8
+            impact_graph["procedure_roots_truncated"] = len(roots) > 8
+            impact_graph["runtime_executed"] = False
+            graph_processes = impact_graph["processes"]
+            graph_analysis = impact_graph
+            if callers or any(p.get("visited_count", 0) > 1 or p.get("table_usage") for p in graph_processes):
+                explicit_impact_correlations.append({"target": target, "evidence_class": "bounded_static_object_impact", "upstream_callers": callers[:40]})
+        except (sqlite3.Error, OSError, ValueError) as exc:
+            unresolved.append({"reason": "explicit_impact_graph_unavailable", "detail": type(exc).__name__})
     # Report why retrieved graph evidence cannot satisfy a canonical step.
     # Diagnostics are hints only; they never count as graph consumption.
     # Compare complete identity sets; truncation is only for presentation.
@@ -386,34 +410,13 @@ def orchestrate_business_process(
         "unmatched_canonical_objects": sorted(unmatched_canonical)[:30],
         "matching_object_count": len(matching_canonical),
         "canonical_graph_relevant": bool(matching_canonical),
+        "explicit_object_graph_relevant": bool(explicit_impact_correlations),
         "unrelated_indexed_roots": sorted(root for root in indexed_root_object_set
                                          if _correlation_identity(root) not in
                                          {_correlation_identity(x) for x in canonical_object_set})[:12],
         "unrelated_root_is_process_evidence": False,
     }
-    graph_consumed = []
-    # Explicit impact requires indexed relationships, not a root label.
-    if explicit_impact and direct_source and graph_identity["graph_source_verified"]:
-        from .business_process_analysis import analyze_indexed_roots
-        import sqlite3
-        target = direct_source["target"]
-        try:
-            with sqlite3.connect(f"file:{graph_path.resolve().as_posix()}?mode=ro", uri=True) as db:
-                roots = [row[0] for row in db.execute(
-                    "SELECT node FROM procedures WHERE object_node = ? COLLATE NOCASE ORDER BY node LIMIT 8", (target,))]
-                callers = [dict(source=row[0], destination=row[1]) for row in db.execute(
-                    "SELECT DISTINCT src,dst FROM edges WHERE kind='CALL' AND (dst = ? COLLATE NOCASE OR substr(dst,1,length(?)+1) = (? || '.') COLLATE NOCASE) ORDER BY src,dst LIMIT 41", (target,target,target))]
-            impact_graph = analyze_indexed_roots(company, [{"identity": root, "source_evidence": []} for root in roots], data_dir, max_depth=2, max_nodes=40)
-            impact_graph["upstream_callers"] = callers[:40]
-            impact_graph["upstream_truncated"] = len(callers) > 40
-            impact_graph["procedure_root_limit"] = 8
-            impact_graph["runtime_executed"] = False
-            graph_processes = impact_graph["processes"]
-            graph_analysis = impact_graph
-            if callers or any(p.get("visited_count", 0) > 1 or p.get("table_usage") for p in graph_processes):
-                graph_consumed.append({"target": target, "evidence_class": "bounded_static_object_impact", "upstream_callers": callers[:40]})
-        except (sqlite3.Error, OSError, ValueError) as exc:
-            unresolved.append({"reason": "explicit_impact_graph_unavailable", "detail": type(exc).__name__})
+    graph_consumed = list(explicit_impact_correlations)
     for step in steps:
         objects = {_correlation_identity(p["object"]) for p in step["source_pointers"]}
         objects.update(_correlation_identity(str(x)) for x in step["object_references"])

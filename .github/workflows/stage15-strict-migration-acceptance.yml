@@ -75,6 +75,9 @@ jobs:
           except (OSError, ValueError, TypeError, AttributeError):
               remote_content_verified = operational_content_verified = False
           content_diagnostics = {
+              'remote_generation':remote.get('generation') if isinstance(remote,dict) else None,
+              'operational_generation':final.get('active_generation') if isinstance(final,dict) else None,
+              'registry_generation':json.loads(Path('ci/active-production-generation.json').read_text()).get('generation'),
               'remote_fields':sorted(remote) if isinstance(remote,dict) else [],
               'operational_fields':sorted(final) if isinstance(final,dict) else [],
               'remote_generation_matches':remote.get('generation') == json.loads(Path('ci/active-production-generation.json').read_text()).get('generation') if isinstance(remote,dict) else False,

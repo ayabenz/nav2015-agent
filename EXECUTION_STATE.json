@@ -1606,7 +1606,7 @@
       {
         "id": "17.3",
         "title": "Hybrid Knowledge Retrieval",
-        "status": "active_manifest_diagnostic_integrated_validation_pending",
+        "status": "active_manifest_gate_verified_fusion_equivalence_unproved",
         "acceptance": "Combine existing exact symbols, canonical reports, candidates, graph and source; semantic index only if justified.",
         "attempts": 0,
         "dependencies": [
@@ -1615,7 +1615,8 @@
         "workflow_run_ids": [
           49520492674,
           49521092117,
-          49521191742
+          49521191742,
+          49523061484
         ],
         "evidence": [
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
@@ -1623,7 +1624,8 @@
           "2026-12-15 reconciled historical candidate lineage triple exactly matches candidate manifest analysis f7699042, global 2cc545b4, source 1fbf0e4b. Different historical analysis/global fingerprints are different scopes, not mismatch. Added assess_candidate_lineage_compatibility (89c2f9a) with fail-closed fusion_allowed=false until immutable generation equivalence; focused tests 0d6cc69, workflow selector 7500af9, CI 49520492674 SUCCESS. Report 4c9ef5d. Stage17.3 remains pending generation-equivalence proof and normalized cross-channel correlation.",
           "2026-12-15 authenticated canonical active generation: source_sha 5845d289, source_zip_sha256 d448bdcb, analysis_fp dac7f527; candidate manifest source_sha 1fbf0e4b, analysis_fp f7699042, global_fp 2cc545b4, no candidate source ZIP equivalence proof. Different scope/values => generation compatibility UNPROVED, not categorical mismatch; historical lineage match does not authorize fusion. Report 2e5875e.",
           "2026-12-15 normalized exact object/graph cross-channel verification: Codeunit80 details type/id=Codeunit/80, source citation Codeunit80.txt:1-15 SHA 5b84b416, impact 118 graph nodes, symbols 20 fuzzy hits (first Codeunit57 reference), graph provenance verified and hint-only. Fixed duplicate alias diagnostic counts (0d2173a), Railway deployment ede9d8df SUCCESS, native E2E canonical 8 aliases→4 unique, matched 2→1, roots 2→1. Focused CI 49521092117 failed due pandas-heavy fixture selected in lightweight workflow; 49521191742 SUCCESS after narrowing selector. Report 4067964.",
-          "2026-12-15 assess_active_candidate_generation added eff87d3; candidate list/detail expose fail-closed active_generation_compatibility 6ee2f51; focused existing-manifest test 1793166. CI/staging/E2E pending; candidate fusion remains disabled."
+          "2026-12-15 assess_active_candidate_generation added eff87d3; candidate list/detail expose fail-closed active_generation_compatibility 6ee2f51; focused existing-manifest test 1793166. CI/staging/E2E pending; candidate fusion remains disabled.",
+          "2026-12-15 active manifest gate wired into candidate list/detail (eff87d3,6ee2f51), focused test 1793166 and workflow aef4d04; CI 49523061484 SUCCESS; Railway staging 626d4f3f SUCCESS; authenticated MCP list/detail Codeunit103 status success, both compatibility unproved fusion_allowed=false source_identity_match=false, canonical 5845d289 candidate 1fbf0e4b. Generation equivalence unproved; Stage17.3 fusion acceptance OPEN."
         ]
       },
       {
@@ -1732,7 +1734,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.3 validate active_generation_compatibility integration via focused CI, Railway staging, authenticated MCP candidate list/detail. Keep fusion_allowed=false unless immutable cross-generation equivalence is independently proven; no Hardened/full suite.",
+    "next_action": "Stage17.3 active manifest gate is verified on CI 49523061484 and Railway 626d4f3f native MCP E2E, but candidate/canonical immutable generation equivalence remains unproved; fusion disabled. NEXT locate producer scope/source archive attestation for candidate generation or implement independently verified equivalent generation provenance (no rebuild without impact proof); then validate cross-source fusion. Stage17.1 independent reviewer remains open.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

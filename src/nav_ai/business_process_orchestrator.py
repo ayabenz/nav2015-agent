@@ -1188,8 +1188,30 @@ def orchestrate_business_process(
     # answer may assert a complete process or impact analysis.
     ambiguous_process = bool(
         intent != "object_or_source" and not explicit_impact and discovery.get("ambiguous", False))
+    # A generic static dependency graph cannot diagnose a particular failure
+    # without the observed error, nor establish which lines were changed
+    # without a before/after diff. Fail closed for these specific questions.
+    diagnostic_question = bool(re.search(
+        r"(?i)\\b(?:mengapa|kenapa|why|root cause|penyebab)\\b.*"
+        r"\\b(?:error|gagal|failure|exception)\\b", query))
+    error_context_supplied = bool(re.search(
+        r"(?i)\\b(?:error code|kode error|stack trace|traceback|exception:|"
+        r"error:|log:|message:)\\b", query))
+    mutation_diff_question = bool(re.search(
+        r"(?i)\\b(?:apa yang diubah|what changed|perubahan apa|which lines changed)\\b",
+        query))
+    diff_context_supplied = bool(re.search(
+        r"(?i)\\b(?:diff:|before:|after:|patch:|commit [0-9a-f]{7,40})\\b",
+        query))
+    diagnostic_context_missing = diagnostic_question and not error_context_supplied
+    mutation_diff_missing = mutation_diff_question and not diff_context_supplied
+    if diagnostic_context_missing:
+        unresolved.append({"reason": "specific_error_context_missing"})
+    if mutation_diff_missing:
+        unresolved.append({"reason": "source_diff_missing"})
     answer_ready = bool(
-        response_status == "success"
+        not diagnostic_context_missing and not mutation_diff_missing
+        and response_status == "success"
         and evidence_requirements["mandatory_satisfied"]
         and not ambiguous_process
         and (not comparison_requested or comparison_source_ready))

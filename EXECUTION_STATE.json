@@ -1813,6 +1813,15 @@
       "digest_mismatches": 0,
       "unavailable": 0,
       "verified": true
-    }
+    },
+    "candidate_analysis_fingerprint": "f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06",
+    "canonical_analysis_fingerprint": "dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f",
+    "candidate_global_analysis_fingerprint": "2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6",
+    "canonical_global_analysis_fingerprint": "9fe850b617324e1c45a9a997f1acaff553c0acfee077e0494468344452582607",
+    "fingerprint_values_equal": false,
+    "fingerprint_scope_contract_attested": false,
+    "fingerprint_diagnostic_commit": "c7774fe687f3f91785f8d4f2b8a816a4b8d51a5d",
+    "fingerprint_diagnostic_ci_run": 49526132500,
+    "fingerprint_diagnostic_ci_status": "queued_at_inspection"
   }
 }

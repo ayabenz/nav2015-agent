@@ -1,9 +1,10 @@
 {
   "authorized": true,
-  "source_run": 49423179275,
-  "artifact_id": 16824809087,
-  "bpr_run": 49423926307,
-  "validation_run": 49426695690,
+  "source_run": 49435317106,
+  "artifact_id": 16831436957,
+  "bpr_run": 49435921706,
+  "validation_run": 49436032837,
   "regression_run": 49426990747,
-  "previous_deployment": "2ce9c8b2-24ea-4461-b9e7-7655515b8d26"
+  "previous_deployment": "436f70d6-d81e-4a64-9109-d07402c96993",
+  "artifact_digest": "sha256:fbd9e24da99e7d1cb4660f3117a976fcb58a0ab5c7b2ee37433b5d4aea45b33d"
 }

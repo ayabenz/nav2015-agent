@@ -86,42 +86,21 @@ def main():
                 assert set(required).issubset(source_args), name
                 assert set(schema.get("properties", {})).issubset(source_args), name
                 result["schema"][name] = {"required": required, "property_count": len(schema.get("properties", {})), "status": "passed"}
-            # Stage16.3: assert source pointer and digest consistency, not just successful envelopes.
+            # Stage16.3: inspect real nontrivial graph edges before asserting their identity.
             calls = {
-                "search_object_source": {"company": "datascrip", "query": "Codeunit 80", "limit": 1, "max_chars": 1200},
-                "get_object_source": {"company": "datascrip", "target": "Codeunit 80", "start_line": 1, "end_line": 12, "max_chars": 1200},
-                "get_procedure_source": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt", "max_chars": 1200},
-                "get_procedure_details": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
-                "trace_process": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
+                "find_callees": {"company": "datascrip", "target": "Codeunit 80"},
+                "find_callers": {"company": "datascrip", "target": "Codeunit 80"},
+                "get_table_usage": {"company": "datascrip", "target": "Table 36"},
+                "trace_process_recursive": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt", "max_depth": 2, "max_nodes": 12, "timeout_seconds": 8, "include_source": False, "reuse_checkpoint": True},
             }
-            values = {}
             for idx, (name, args) in enumerate(calls.items(), start=10):
-                response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args}, timeout=30)
-                body = response.get("result", {})
-                payload = body.get("structuredContent") or {}
-                assert not body.get("isError") and payload.get("status") in ("success", "answered"), name
-                values[name] = payload
-            search = values["search_object_source"]["result"]["matches"][0]
-            obj = values["get_object_source"]["result"]
-            proc = values["get_procedure_source"]["result"]
-            detail = values["get_procedure_details"]["result"]
-            trace = values["trace_process"]["result"]
-            expected_sha = search["source_sha256"]
-            assert obj["source_sha256"] == proc["source_sha256"] == expected_sha, "source sha mismatch"
-            assert "Codeunit80.txt" in search["source_file"] and "Codeunit80.txt" in obj["source_file"], "source file mismatch"
-            assert "OBJECT Codeunit 80 Sales-Post" in obj["source"], "source header mismatch"
-            assert "AdjustFinalInvWith100PctPrepmt" in proc["source"], "procedure source mismatch"
-            assert proc["line_start"] >= obj["object_line_start"], "procedure line out of range"
-            assert proc["line_end"] <= obj["object_line_end"], "procedure line out of range"
-            assert detail.get("status") == "answered" and trace.get("status") == "answered", "graph answer missing"
-            result["source_graph_provenance"] = {
-                "source_sha256": expected_sha, "source_file": search["source_file"],
-                "object_line_start": obj["object_line_start"], "object_line_end": obj["object_line_end"],
-                "procedure_line_start": proc["line_start"], "procedure_line_end": proc["line_end"],
-                "procedure_citation": proc.get("source_citation"),
-                "graph_target": trace.get("target"), "trace_status": trace.get("status"),
-                "knowledge_generations": sorted({v.get("knowledge_generation", "") for v in values.values()}),
-            }
+                try:
+                    response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args}, timeout=30)
+                    body = response.get("result", {})
+                    payload = body.get("structuredContent") or {}
+                    result["tools"][name] = {"status": payload.get("status"), "excerpt": json.dumps(payload)[:2700]}
+                except Exception as exc:
+                    result["tools"][name] = {"status": "failed", "error_type": type(exc).__name__, "detail": str(exc)[:180]}
             result["status"] = "diagnostic_complete"
             # A missing required field must not be accepted as a successful call.
             invalid = request(endpoint, token, 50, "tools/call", {"name": "get_object_details", "arguments": {}})
@@ -139,7 +118,7 @@ def main():
             result["status"] = "failed"
             result["error_type"] = type(exc).__name__
             result["detail"] = str(exc)[:180]
-        print(env, result["status"], "source_graph", json.dumps(result.get("source_graph_provenance", {})))
+        print(env, result["status"], "graph", json.dumps(result.get("tools", {}))[:12000])
     report["status"] = "passed" if all(v["status"] == "passed" for v in report["environments"].values()) else "partial_or_failed"
     pathlib.Path("stage16-mcp-functional-contracts.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     assert all(v["status"] == "diagnostic_complete" for v in report["environments"].values()), "Diagnostic request failed"

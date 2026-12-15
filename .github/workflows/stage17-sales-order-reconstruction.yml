@@ -25,7 +25,9 @@ jobs:
           state=json.loads((root/'reconstruction_state.json').read_text())
           report=root/'reconstructed/sales_order.md'
           assert hashlib.sha256(report.read_bytes()).hexdigest()==state['processes']['sales_order']['output_sha256']
-          print('Report checksum verified')
+          assert 'Page 42:2137 → Codeunit 50081 (symbolic_resolved)' in report.read_text()
+          assert 'Codeunit 50081:100 → Codeunit 80 (typed_variable)' in report.read_text()
+          print('Report checksum and active dispatch chain verified')
           for line in report.read_text().splitlines():
               if '50081' in line or ('Page 42:2137' in line):
                   print(line)

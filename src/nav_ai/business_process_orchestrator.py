@@ -703,10 +703,24 @@ def orchestrate_business_process(
         unresolved.append({"reason": "no_verified_source_spans"})
     if not inspect_source:
         unresolved.append({"reason": "report_only_requested"})
+    # Exhaustion of a numeric limit is not evidence that the requested,
+    # narrowly scoped answer is missing. Preserve whole-process partiality
+    # separately from the verified active-dispatch contract.
+    dispatch_scope_verified = bool(
+        active_posting_dispatch.get("source_static_verified") is True)
+    remaining_source_requests = any(
+        not pointer.get("source_line_verified", False)
+        and pointer.get("object") not in inspected
+        for step in steps for pointer in step.get("source_pointers", [])
+    )
     if len(steps) >= max_steps:
-        unresolved.append({"reason": "step_budget_reached"})
-    if inspect_source and source_reads >= max_source_reads:
-        unresolved.append({"reason": "source_read_budget_reached"})
+        unresolved.append({"reason": "step_budget_reached",
+                           "scope": "whole_process",
+                           "requested_dispatch_scope_verified": dispatch_scope_verified})
+    if inspect_source and source_reads >= max_source_reads and remaining_source_requests:
+        unresolved.append({"reason": "source_read_budget_reached",
+                           "scope": "whole_process",
+                           "requested_dispatch_scope_verified": dispatch_scope_verified})
     if not steps and intent == "business_process":
         unresolved.append({"reason": "no_verified_canonical_steps"})
     # Exhausted reader budgets require bounded continuation, not automatic
@@ -1197,5 +1211,14 @@ def orchestrate_business_process(
             "diagnostics": discovery.get("diagnostics", []),
             "unresolved": unresolved,
             "next_step": "inspect_unresolved_source_and_call_edges",
+            "requested_scope": {
+                "kind": "active_sales_order_posting_dispatch" if posting_question else "general_process",
+                "source_static_verified": dispatch_scope_verified if posting_question else False,
+                "runtime_verified": False,
+                "whole_process_complete": False,
+                "budget_limited_whole_process": bool(len(steps) >= max_steps or
+                                                       (source_reads >= max_source_reads and
+                                                        remaining_source_requests)),
+            },
             "active_posting_dispatch": active_posting_dispatch,
             "evidence_policy": "static_canonical_artifact_not_executed_control_flow"}

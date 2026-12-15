@@ -1383,3 +1383,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Railway staging deployment 95dc0fcf-c56d-41ae-8b7e-79ddda52f474 SUCCESS, exact commit 50f398d52198434ce0277bd475e1c4c65f361002.
 - Native MCP `search_symbols(company='datascrip',query='Codeunit 80')`: status `answered`, intent `symbol_search`, 20 source-backed symbol candidates; generation `176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd`. Previously failing ROUTING_MISMATCH resolved in live staging.
 - Stage 17.1 remains OPEN pending fresh answer corpus and independent scoring. No production/Hardened rebuild.
+
+
+## Stage 17.1 latest-generation source-backed evidence probes (2026-12-15)
+- Recorded `reports/stage17/latest_generation_evidence_probe.json` with four question-aligned native MCP probes at generation `176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd` and verified Railway staging commit `50f398d`.
+- Confirmed canonical Sales Order artifact freshness; Codeunit80 active header validation and inactive C/AL partial-tax guard; Codeunit81 direct vs queue dispatch; static impact graph of 118 transitive caller nodes.
+- These are MCP tool evidence, not captured native user-visible answer text. Independent scores and critical unsupported claim count remain NULL. Stage 17.1 OPEN. Original native answer corpus unchanged.

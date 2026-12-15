@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "type": "native_mcp_evidence_probe_not_user_visible_answer",
+  "review_status": "pending_independent_review",
+  "generation": "176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd",
+  "staging_deployment_id": "95dc0fcf-c56d-41ae-8b7e-79ddda52f474",
+  "staging_commit": "50f398d52198434ce0277bd475e1c4c65f361002",
+  "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+  "checks": [
+    {
+      "question": "Jelaskan alur posting Sales Order beserta bukti source",
+      "tool": "search_business_knowledge",
+      "status": "success",
+      "artifact_id": "datascrip:bpr:sales_order",
+      "freshness": "manifest_state_identity_matched",
+      "limitation": "Full ordered runtime posting path not independently proven; use canonical artifact and cited source before answering."
+    },
+    {
+      "question": "Apa fungsi Codeunit 80?",
+      "tool": "get_object_source",
+      "status": "success",
+      "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:75-160",
+      "source_sha256": "5b84b4169f16b0fb84f55e46cb6f0c317b199efd3f4e4ae6b42b03addd4bf198",
+      "verified_claims": [
+        "Active header TESTFIELD validations lines 100-105",
+        "Order Invoice partial tax TESTFIELD Completely Shipped lines 109-111 is INACTIVE inside C/AL brace comment lines 108-112",
+        "Document Type CASE and Ship/Invoice/Receive flags lines 132-149"
+      ],
+      "limitation": "Static source only; no runtime proof."
+    },
+    {
+      "question": "Apa dampak perubahan Codeunit 80?",
+      "tool": "analyze_impact",
+      "status": "answered",
+      "static_reachable_callers": 118,
+      "limitation": "Graph reachability does not establish affected behavior or specific change impact without a diff."
+    },
+    {
+      "question": "Bandingkan Codeunit 80 vs Codeunit 81",
+      "tool": "get_object_source",
+      "status": "success",
+      "source_citation": "datascrip.zip!/codeunit/Codeunit81.txt:34-78",
+      "source_sha256": "91f0e4dc1062b07da3dfad21befb4ef91a1f28258398fd7143f3e720e8c6e9b5",
+      "verified_claims": [
+        "Codeunit 81 selects Ship/Invoice for Order lines 38-46",
+        "Codeunit 81 selects Receive/Invoice for Return Order lines 47-57",
+        "Codeunit 81 dispatches to Codeunit 88 queue or Codeunit 80 direct lines 68-71"
+      ],
+      "limitation": "Conditional static dispatch; not a complete comparison of all Codeunit 80 procedures."
+    }
+  ],
+  "quality_score": null,
+  "critical_unsupported_claims": null,
+  "native_user_visible_answers_captured": 0,
+  "acceptance": "not_scored"
+}

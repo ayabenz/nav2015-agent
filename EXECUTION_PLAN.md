@@ -414,3 +414,9 @@ Baseline: native ChatGPT MCP six successful calls (context, symbol search, orche
 ### Stage 17.1 active-code evidence correction — 2026-12-15
 - Source-grounded QA found a false-positive execution interpretation: `Codeunit80.txt:109-111` is inside a `{...}` comment (`107-112`). Treat as inactive code, not a runtime validation.
 - Correct the persisted Sales Order reconstruction and prevent comment-only evidence from supporting executable claims. Preserve original baseline, capture new-generation answers, and verify with focused tests.
+
+
+### Stage 17.1 latest-generation evidence probe — 2026-12-15
+- Captured four question-aligned native MCP source/graph probes at generation `176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd`, deployment `95dc0fcf-c56d-41ae-8b7e-79ddda52f474`, commit `50f398d` in `reports/stage17/latest_generation_evidence_probe.json`. This is a tool-evidence diagnostic, NOT four captured user-visible answers or independent review.
+- Confirmed Codeunit 80 active validations and inactive brace-comment partial-tax guard (`Codeunit80:100-112`); Codeunit 81 posting selection and queue/direct dispatch (`Codeunit81:38-71`); 118 static transitive caller nodes for Codeunit 80 (not verified change impact). Sales Order canonical artifact freshness matched.
+- Next: produce four actual user-visible answers pinned to this generation, capture their exact bytes/SHA and reviewer assessment; target >=90/100 with zero critical unsupported claims. Preserve original immutable corpus. No full Hardened rebuild.

@@ -1,3 +1,8 @@
+## 2026-12-15 — Strict dispatch parity gate verified
+- Commits 0cf629505d73cc37b9faf6de4f9b390e6c624536 and ad86f1470f4f1628bd2652e53afa6ff31693f258 make strict Python planner require conservative_dispatch_verified=true, matching GitHub Actions conservative dispatch gate. Negative and positive fixtures covered.
+- Stage 15 Trigger Contract run 49440177033 SUCCESS: 11 passed. Knowledge Lifecycle Validation run 49440177149 SUCCESS: 327 passed, 1 deselected; separate isolated differential 1 passed. Artifact 16832993202 digest sha256:e37fdccfaa5b7ba68045bc047b19f2820ce15d2d990efa70e930280b45321fc7, head ad86f147.
+- No full candidate rebuild, no production dispatch. User waiver of full-scale semantic equivalence remains in force; it is WAIVED, not PASSED. Strict migration acceptance remains OPEN and automatic_production_rebuild remains false. Next: isolate independent authenticated migration evidence and dispatch behavior without full candidate rebuild, or retain explicit strict gate block.
+
 ## 2026-12-15 — Python/Actions fail-closed parity CI verified
 - Python trigger change 9517c0b4 and regression tests a35fc1b7 passed Stage 15 Trigger Contract run 49439066950 (10 passed) and Knowledge Lifecycle Validation run 49439067063 (326 passed, 1 deselected; isolated real-source differential separately passed). Both SUCCESS.
 - Lifecycle audit verified integrity of 785 existing candidates without rebuilding them. Historical/current identity equivalence remains false; audit explicitly recorded source/fingerprint drift and production_dispatched=false. Validation artifact 16832986267 SHA256 bc627d91c38a0d5b9f55835f7be77a96dbc8d7a3f5a9adcf48172df072cbc5af.

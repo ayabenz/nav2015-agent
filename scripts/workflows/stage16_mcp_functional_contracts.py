@@ -87,29 +87,36 @@ def main():
                 assert set(required).issubset(source_args), name
                 assert set(schema.get("properties", {})).issubset(source_args), name
                 result["schema"][name] = {"required": required, "property_count": len(schema.get("properties", {})), "status": "passed"}
-            # Stage16.5: measured first/repeat latency, output identity, and cache metadata.
+            # Stage16.6: non-destructive authenticated security, input-bound, and fail-closed checks.
             cases = {
-                "search_reconstruction_sections": {"query": "sales order", "limit": 2, "max_chars": 1500},
-                "retrieve_business_evidence": {"query": "sales order posting", "limit": 2, "max_chars": 1500},
-                "get_object_source": {"company": "datascrip", "target": "Codeunit 80", "start_line": 1, "end_line": 12, "max_chars": 1200},
-                "trace_process_recursive": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt", "max_depth": 2, "max_nodes": 12, "timeout_seconds": 8, "include_source": False, "reuse_checkpoint": True},
+                "missing_source": ("get_object_source", {"company": "datascrip", "target": "Codeunit 999999", "start_line": 1, "end_line": 12, "max_chars": 1200}),
+                "source_bound": ("get_object_source", {"company": "datascrip", "target": "Codeunit 80", "start_line": 1, "end_line": 12, "max_chars": 1}),
+                "invalid_process": ("get_analysis_coverage", {"process": "__stage16_invalid__"}),
+                "missing_artifact": ("get_reconstruction_artifact", {"artifact_id": "datascrip:bpr:__stage16_missing__", "max_chars": 1200}),
+                "valid_read": ("get_object_source", {"company": "datascrip", "target": "Codeunit 80", "start_line": 1, "end_line": 3, "max_chars": 1200}),
             }
-            timings = {}
-            for idx, (name, args) in enumerate(cases.items(), start=10):
-                readings = []
-                for repeat in range(2):
-                    start = time.perf_counter()
-                    response = request(endpoint, token, idx * 10 + repeat, "tools/call", {"name": name, "arguments": args}, timeout=30)
-                    elapsed = round((time.perf_counter() - start) * 1000, 1)
+            outcomes = {}
+            for idx, (label, (name, args)) in enumerate(cases.items(), start=10):
+                try:
+                    response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args}, timeout=15)
                     body = response.get("result", {})
                     payload = body.get("structuredContent") or {}
-                    assert not body.get("isError") and payload.get("status") in ("success", "answered"), name
-                    result_body = payload.get("result") or payload
-                    readings.append({"latency_ms": elapsed, "status": payload.get("status"), "cache_hit": result_body.get("cache_hit"), "checkpoint_reused": result_body.get("recursive_checkpoint_reused"), "fingerprint": result_body.get("source_sha256") or result_body.get("artifact_sha256") or result_body.get("source_fingerprint") or (result_body.get("budget_provenance") or {}).get("source_fingerprint"), "generation": payload.get("knowledge_generation")})
-                assert readings[0]["fingerprint"] == readings[1]["fingerprint"], "cold/warm fingerprint changed"
-                assert readings[0]["generation"] == readings[1]["generation"], "cold/warm generation changed"
-                timings[name] = readings
-            result["performance"] = timings
+                    outcomes[label] = {"mcp_error": bool(body.get("isError") or "error" in response), "semantic_status": payload.get("status"), "error_code": (payload.get("error") or {}).get("code") if isinstance(payload.get("error"), dict) else None}
+                except Exception as exc:
+                    outcomes[label] = {"exception_type": type(exc).__name__, "detail": str(exc)[:100]}
+            assert outcomes["valid_read"]["semantic_status"] == "success"
+            assert outcomes["invalid_process"]["semantic_status"] == "invalid_process"
+            assert outcomes["missing_artifact"]["semantic_status"] != "success"
+            assert outcomes["missing_source"].get("semantic_status") != "success"
+            assert outcomes["source_bound"].get("semantic_status") != "success"
+            # A syntactically valid but incorrect bearer must be rejected at transport.
+            bad = urllib.request.Request(endpoint, data=b'{}', headers={"Content-Type": "application/json", "Authorization": "Bearer stage16-invalid-token"}, method="POST")
+            try:
+                urllib.request.urlopen(bad, timeout=15)
+                raise AssertionError("incorrect bearer accepted")
+            except urllib.error.HTTPError as exc:
+                assert exc.code == 401, f"incorrect bearer returned {exc.code}"
+            result["security"] = {"invalid_bearer_http": 401, "cases": outcomes}
             result["status"] = "diagnostic_complete"
             # A missing required field must not be accepted as a successful call.
             invalid = request(endpoint, token, 50, "tools/call", {"name": "get_object_details", "arguments": {}})
@@ -127,7 +134,7 @@ def main():
             result["status"] = "failed"
             result["error_type"] = type(exc).__name__
             result["detail"] = str(exc)[:180]
-        print(env, result["status"], "performance", json.dumps(result.get("performance", {})))
+        print(env, result["status"], "security", json.dumps(result.get("security", {})))
     report["status"] = "passed" if all(v["status"] == "passed" for v in report["environments"].values()) else "partial_or_failed"
     pathlib.Path("stage16-mcp-functional-contracts.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     assert all(v["status"] == "diagnostic_complete" for v in report["environments"].values()), "Diagnostic request failed"

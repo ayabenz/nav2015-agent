@@ -463,7 +463,10 @@ jobs:
                   require(payload["analysis_fingerprint"] == os.environ["ANALYSIS_FINGERPRINT"], "analysis mismatch")
                   require(payload["source_sha"] == os.environ["SOURCE_SHA"], "source mismatch")
                   require(payload["total_candidate_count"] == payload["completed_candidate_count"] == len(ids) and payload["remaining_candidate_count"] == 0, "incomplete inventory")
-              require(cache["identity"] == digest(Path("scripts/workflows/build_candidate_inventory_summary.py")), "builder changed")
+              import sys
+              sys.path.insert(0, "scripts/workflows")
+              from build_candidate_inventory_summary import accepted_cache_identity
+              require(accepted_cache_identity(cache["identity"]), "builder changed")
               require(cache["clusters"]["catalog_sha256"] == digest(Path("global-analysis/candidate_catalog.json")), "catalog changed")
               names = ("candidate_manifest.json", "candidate_inventory_summary.json", "candidate_inventory_summary.md", "candidate_summary_cache.json")
               require(receipt == {name: digest(base / name) for name in names}, "publication digest mismatch")

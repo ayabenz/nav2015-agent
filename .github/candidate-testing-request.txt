@@ -53,3 +53,5 @@ Benchmark four concurrent bootstrap artifact uploads for Codeunit 80
 Retry parallel four bootstrap uploads with scoped artifact runtime credentials Codeunit 80
 
 Benchmark filtered sparse worker checkout Codeunit 80
+
+Benchmark batch parallel worker artifact downloads Codeunit 80

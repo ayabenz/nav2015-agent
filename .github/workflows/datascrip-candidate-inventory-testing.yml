@@ -274,8 +274,35 @@ jobs:
               }));
             }
             const candidates = [];
+            const fs = require("node:fs");
+            const cachedRuns = {};
+            const indexName = "candidate-discovery-index-" + currentBranch.replace(/[^A-Za-z0-9_.-]/g, "_");
+            try {
+              const prior = await github.rest.actions.listArtifactsForRepo({owner: context.repo.owner, repo: context.repo.repo, name: indexName, per_page: 10});
+              const artifact = prior.data.artifacts.find(a => !a.expired && runs.some(r => r.id === a.workflow_run?.id));
+              if (artifact) {
+                const response = await github.rest.actions.downloadArtifact({owner: context.repo.owner, repo: context.repo.repo, artifact_id: artifact.id, archive_format: "zip"});
+                fs.writeFileSync("prior-discovery-index.zip", Buffer.from(response.data));
+                const raw = require("node:child_process").execFileSync("unzip", ["-p", "prior-discovery-index.zip", "candidate-discovery-index.json"], {maxBuffer: 64 * 1024 * 1024});
+                const index = JSON.parse(raw);
+                if (index.schema_version === 1 && index.branch === currentBranch) Object.assign(cachedRuns, index.runs);
+              }
+            } catch (error) {
+              core.warning("Discovery index unavailable: " + error.message);
+            }
+            const nextRuns = {};
+            let cachedCount = 0;
             const retryable = new Set([408, 425, 429, 500, 502, 503, 504]);
             const discoverRun = async (run) => {
+              const cached = cachedRuns[run.id];
+              // Refresh nonempty listings periodically to detect manual deletion.
+              if (cached && cached.attempt === run.run_attempt && Date.now() - cached.checked_at < 300000 && Array.isArray(cached.artifacts)) {
+                const live = cached.artifacts.filter(a => Date.parse(a.expires_at) > Date.now());
+                nextRuns[run.id] = {...cached, artifacts: live};
+                candidates.push(...live);
+                cachedCount++;
+                return;
+              }
               let artifacts = null;
               for (let attempt = 1; attempt <= 6; attempt++) {
                 try {
@@ -294,19 +321,23 @@ jobs:
                   await new Promise(resolve => setTimeout(resolve, delay));
                 }
               }
+              const entries = [];
               for (const artifact of artifacts || []) {
                 if (!artifact.expired && (
                   artifact.name.startsWith("candidate-result-") ||
                   artifact.name.startsWith("candidate-manifest-")
                 )) {
-                  candidates.push({
+                  entries.push({
                     id: artifact.id,
                     name: artifact.name,
                     size_in_bytes: artifact.size_in_bytes,
-                    created_at: artifact.created_at
+                    created_at: artifact.created_at,
+                    expires_at: artifact.expires_at
                   });
                 }
               }
+              nextRuns[run.id] = {attempt: run.run_attempt, checked_at: Date.now(), artifacts: entries};
+              candidates.push(...entries);
             };
             // Bounded concurrency preserves complete pagination and fail-closed retries.
             // Do not truncate history: older compatible worker artifacts may be needed.
@@ -322,9 +353,18 @@ jobs:
             }));
             core.notice(`Artifact discovery scanned ${runs.length} runs with concurrency ${parallelism} in ${((Date.now() - started) / 1000).toFixed(1)}s.`);
             candidates.sort((a, b) => b.created_at.localeCompare(a.created_at));
-            const fs = require("node:fs");
+            fs.writeFileSync("candidate-discovery-index.json", JSON.stringify({schema_version: 1, branch: currentBranch, runs: nextRuns}));
+            core.setOutput("index_name", indexName);
+            core.notice("Cached completed run listings: " + cachedCount);
             fs.writeFileSync("existing_candidate_artifacts.json", JSON.stringify(candidates));
             core.notice(`Found ${candidates.filter(a => a.name.startsWith("candidate-manifest-")).length} reusable manifests and ${candidates.filter(a => a.name.startsWith("candidate-result-")).length} candidate ZIP artifacts; index written to existing_candidate_artifacts.json.`);
+
+      - name: Publish incremental discovery index
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.existing.outputs.index_name }}
+          path: candidate-discovery-index.json
+          retention-days: 14
 
       - name: Download and validate reusable candidate manifests
         id: reuse

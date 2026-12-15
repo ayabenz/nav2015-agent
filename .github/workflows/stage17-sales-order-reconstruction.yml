@@ -1,4 +1,5 @@
 name: Stage 17 Sales Order reconstruction
+# Re-run against verbatim evidence fix ad9b52a.
 on:
   push:
     branches: [stage17-staging-integration]

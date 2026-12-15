@@ -143,3 +143,12 @@ def test_native_answer_corpus_digest_and_capture_provenance():
     assert report["scored_count"] == 0
     assert report["unscored_count"] == 4
     assert report["quality_target_met"] is False
+
+
+def test_sales_order_report_marks_commented_partial_tax_invoice_guard_inactive():
+    from pathlib import Path
+    report = (Path(__file__).resolve().parents[1] / "reports/datascrip/business_process/sales_order_stage1_evidence.md").read_text(encoding="utf-8")
+    assert "codeunit/Codeunit80.txt:107-112" in report
+    assert "commented out inside C/AL" in report
+    assert "Inactive code; no enforced" in report
+    assert "Requires `Completely Shipped = TRUE`" not in report

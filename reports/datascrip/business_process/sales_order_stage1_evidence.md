@@ -57,7 +57,7 @@ Do not infer runtime success or complete control-flow coverage from the static s
 ### Direct posting: Codeunit 80 and Codeunit 82
 
 - `codeunit/Codeunit80.txt:101-105` (`OnRun`): document type, sell-to/bill-to customers and posting/document dates checked.
-- `codeunit/Codeunit80.txt:109-111`: for Order + Invoice + partial tax invoice type, `Completely Shipped` is required.
+- `codeunit/Codeunit80.txt:107-112`: the Order + Invoice + partial tax invoice `TESTFIELD("Completely Shipped",TRUE)` statement is **commented out inside C/AL `{ ... }`**. It is **inactive** and cannot establish an enforced posting requirement.
 - `codeunit/Codeunit80.txt:132-159`: document-type branching and rejection when none of Ship, Invoice, Receive is selected.
 - `codeunit/Codeunit80.txt:192-207`: separate Order and Return Order invoice-without-ship/receive conditions.
 - `codeunit/Codeunit80.txt:215-216`: Due Date requirement on invoice outside Return Order/Credit Memo.
@@ -239,7 +239,7 @@ This matrix is a static control-flow reconstruction from original C/AL lines; it
 | Document and requested operation | OnRun branch predicate / guard | Outcome or next gate | Original source |
 | --- | --- | --- | --- |
 | Any supported Sales Header | Mandatory Document Type, Sell-to, Bill-to, Posting Date and Document Date | Validation errors precede posting | `Codeunit80:101-105` |
-| Order + Invoice + partial tax-invoice type | `Invoice AND ("Tipe FP." = Parsial)` | Requires `Completely Shipped = TRUE`; **custom Datascrip restriction** | `Codeunit80:109-111` |
+| Order + Invoice + partial tax-invoice type | `Invoice AND ("Tipe FP." = Parsial)` appears only inside a C/AL `{ ... }` comment | **Inactive code; no enforced `Completely Shipped = TRUE` requirement established by this block** | `Codeunit80:107-112` |
 | Any document without posting flags | `NOT (Ship OR Invoice OR Receive)` | Error, except separately guarded assignment-only posting case later | `Codeunit80:132-159,275-277` |
 | Order + Ship | Filter Sales Lines by Order and nonzero `Qty. to Ship`; exclude assigned Shipment No. | Direct shipping is distinguished from `WhseShip OR WhseReceive OR InvtPickPutaway`; quantity error can occur | `Codeunit80:218-254` |
 | Order + Invoice, no Ship | `Invoice AND NOT Ship` | Examines invoice-eligible Sales Lines; due date required outside Return Order/Credit Memo | `Codeunit80:189-216` |

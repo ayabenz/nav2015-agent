@@ -412,13 +412,21 @@ def orchestrate_business_process(
     graph_processes = graph_payload.get("processes", [])
     # Fall back to explicit report references, never invent an entrypoint.
     graph_fallback = None
+    def _graph_object_identity(value: str) -> str:
+        match = re.fullmatch(
+            r"\s*(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*(\d{1,8})\s*",
+            value, flags=re.IGNORECASE)
+        return (f"{match.group(1).casefold()}:{int(match.group(2))}"
+                if match else value.strip().casefold())
+
     canonical_graph_objects = {
-        str(obj).casefold() for step in steps
+        _graph_object_identity(str(obj)) for step in steps
         for obj in ([p.get("object") for p in step["source_pointers"]]
                     + list(step["object_references"])) if obj
     }
     initial_graph_correlated = any(
-        str(node.get("node", "")).split(".", 1)[0].casefold() in canonical_graph_objects
+        _graph_object_identity(str(node.get("node", "")).split(".", 1)[0])
+        in canonical_graph_objects
         for process in graph_processes for node in process.get("steps", [])
     )
     # Generic query roots (e.g. Codeunit 100) are not Sales Order evidence.

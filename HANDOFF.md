@@ -1192,3 +1192,7 @@ Final canonical sweep also removed obsolete Purchase Open/active/INSERT-gap pros
 
 ### 2026-12-15 — Stage17 three-file checkpoint rule and exact resume point
 User requires every meaningful execution/completion to synchronize MASTER_PLAN.md, EXECUTION_STATE.json, EXECUTION_STATUS.md; keep this HANDOFF.md synchronized, and WORKFLOW_FAILURES.md for failures. Current branch `stage17-staging-integration`. Stage17.2 functional acceptance VERIFIED (`49519541671`). Stage17.3 historical candidate lineage matched but active generation equivalence UNPROVED; candidate fusion fail-closed. Normalized object/graph identity E2E PASS, focused CI `49521191742` SUCCESS, Railway staging `ede9d8df-5f95-4f63-b4cb-2c87e79edd2e` SUCCESS. Stage17.1 independent reviewer OPEN. Next: inspect existing immutable generation-equivalence evidence; if absent preserve fail-closed and proceed Stage17.4 focused graph evidence; no Hardened/full suite/production.
+
+
+### 2026-12-15 — Stage17.4 graph relevance normalization
+- Implemented `90ba137c0805d71df0137ca4ec38d2b25a7c5633`: initial graph relevance now compares normalized NAV object type+numeric ID (`Codeunit80` = `Codeunit 80`) before deciding whether to execute a fallback graph query. Existing downstream hint-only correlation and provenance safeguards unchanged. Focused CI and authenticated staging E2E pending; no acceptance claim. Stage17.3 candidate fusion remains fail-closed because active-generation equivalence is unproved.

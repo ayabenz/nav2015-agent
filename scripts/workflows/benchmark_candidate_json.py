@@ -17,7 +17,7 @@ with zipfile.ZipFile(sys.argv[1]) as outer:
         entries = sorted((i for i in archive.infolist() if i.filename.endswith(".json")), key=lambda i: i.file_size, reverse=True)
         assert entries
         print("Largest JSON entries:", [(i.filename, i.file_size) for i in entries[:10]])
-        selected = entries[0]
+        selected = next(i for i in entries if i.filename == sys.argv[2]) if len(sys.argv) > 2 else entries[0]
         data = json.loads(archive.read(selected))
 
 methods = {
@@ -30,6 +30,7 @@ methods = {
 results = []
 for name, encode in methods.items():
     timings = []
+    decode_timings = []
     try:
         for _ in range(3):
             gc.collect()
@@ -37,9 +38,13 @@ for name, encode in methods.items():
             output = encode()
             timings.append(time.perf_counter() - start)
             size = len(output)
-            assert json.loads(output) == data, "Round-trip mismatch"
+            start = time.perf_counter()
+            decoded = orjson.loads(output) if name.startswith("orjson") else msgspec.json.decode(output) if name == "msgspec" else json.loads(output)
+            decode_timings.append(time.perf_counter() - start)
+            assert decoded == data, "Round-trip mismatch"
+            del decoded
             del output
-        row = {"method": name, "seconds": timings, "median_seconds": statistics.median(timings), "bytes": size, "equivalent": True}
+        row = {"method": name, "seconds": timings, "median_seconds": statistics.median(timings), "bytes": size, "median_decode_seconds": statistics.median(decode_timings), "equivalent": True}
     except (ValueError, TypeError, AssertionError) as exc:
         row = {"method": name, "equivalent": False, "error": str(exc)}
     results.append(row)

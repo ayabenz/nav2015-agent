@@ -1327,3 +1327,10 @@ PREPARE/BOOTSTRAP OPTIMIZATION ACCEPTED (focused standalone testing, Dec 15 2026
 - Run `49601780680`: prepare and bootstrap completed successfully for source archive blob reuse and transport compression; Codeunit 80 worker was still running at inspection; final artifact equivalence not yet established.
 - Commit `0b19ff0a101261e9ae43aa7b3634d2b42c373253`: bootstrap checkout uses partial clone (`filter: blob:none`) and sparse working tree for `.github/actions`, `scripts`, `src`, `pyproject.toml`, `data/input`. All Git tree fingerprints and pinned source archive Git blob verification remain unchanged.
 - Trigger commit `3ad7b32d36d180fca2c7e6591d91fac98e5fd9f0` requests targeted Codeunit 80 run. Acceptance: bootstrap checkout shorter than approximately 9 seconds and output artifacts checksum-equivalent; check CI before promotion. No Hardened/full regression/production promotion.
+
+
+### Codeunit 80 critical-path reduction (targeted; pending validation)
+- Run `49601780680`: prepare/bootstrap/worker/aggregate/finalizer all succeeded. Worker trace step 17:25:31–17:27:07 UTC (~96s); aggregate restore artifact cache 17:27:24–17:27:40 UTC (~16s); bootstrap npm+uv installation ~14s. Measured bottleneck is worker tracing, not only bootstrap.
+- Run `49602440083`: sparse bootstrap checkout step improved from ~9.4s to ~2.0s in its logs; complete acceptance and artifact SHA equivalence still pending.
+- Commit `1027a8dc268cbc7fe0fdf3736faf5a308c7c4bd7`: skip heavyweight cross-run NAV artifact cache for Codeunit 80 targeted aggregate, use partial-clone sparse aggregate checkout. Retains current-run ZIP download, exact lifecycle validation, candidate checksums, smoke validation, and upload evidence.
+- Trigger `9757447deb8359232ad657d8727ca853d7f833fc`: targeted Codeunit 80 comparison run. Next: inspect run, verify smoke artifacts/checksums; optimize trace hot spots through profiling only if exact output is preserved. Do not run Hardened/full regression for startup experiments.

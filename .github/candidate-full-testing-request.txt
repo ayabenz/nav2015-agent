@@ -25,3 +25,5 @@ Seed prepare manifest bundle and verify aggregate reuse
 Prepare incremental discovery seed benchmark
 
 Batch fingerprint benchmark
+
+Legacy baseline digest cache benchmark

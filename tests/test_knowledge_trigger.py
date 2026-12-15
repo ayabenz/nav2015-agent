@@ -243,4 +243,9 @@ def test_strict_acceptance_producer_cannot_issue_unverified_success_artifact():
     assert 'live_rollback_verified' in producer
     assert 'enabled_mode_e2e_verified' in producer
     assert 'independent evidence content and provenance verification producer not implemented' in producer
-    assert 'actions/upload-artifact' not in producer
+    assert 'name: stage15-strict-readiness-blocked-' in producer
+    assert "'acceptance_artifact_issued':False" in producer
+    assert "'status':'blocked'" in producer
+    assert 'Enforce fail-closed strict acceptance' in producer
+    assert 'exit 1' in producer
+    assert 'name: stage15-strict-acceptance-' not in producer

@@ -1822,6 +1822,12 @@
     "fingerprint_scope_contract_attested": false,
     "fingerprint_diagnostic_commit": "c7774fe687f3f91785f8d4f2b8a816a4b8d51a5d",
     "fingerprint_diagnostic_ci_run": 49526132500,
-    "fingerprint_diagnostic_ci_status": "queued_at_inspection"
+    "fingerprint_diagnostic_ci_status": "queued_at_inspection",
+    "acceptance_policy": "independent_provenance_labeled_parallel_retrieval",
+    "cross_generation_fingerprint_equivalence_required": false,
+    "rebuild_to_equalize_fingerprints_required": false,
+    "parallel_candidate_canonical_retrieval_allowed": true,
+    "automatic_unqualified_fusion_allowed": false,
+    "stage17_3_remaining": "Focused integration and authenticated staging E2E for labeled parallel evidence and exact source links"
   }
 }

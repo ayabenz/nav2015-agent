@@ -1,0 +1,30 @@
+name: Datascrip JSON Serialization Benchmark
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths: ['.github/json-benchmark-request.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install orjson msgspec
+      - name: Download pinned Codeunit 80 artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16890683884/zip > artifact.zip
+          echo 'f941c5c8ec8974aa5ae5a5c87a415c72c583596186d0ef5120703b7bd39fd17b  artifact.zip' | sha256sum -c -
+      - run: python scripts/workflows/benchmark_candidate_json.py artifact.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: json-benchmark-results
+          path: json-benchmark-results.json

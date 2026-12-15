@@ -44,16 +44,53 @@ jobs:
                   assert len(names) == 1
                   return zipfile.ZipFile(io.BytesIO(outer.read(names[0])))
           def digest(z, name):
-              h = hashlib.sha256()
+              # Incremental hash of JSON semantics: object member order is
+              # irrelevant; array order and scalar types remain significant.
+              stack = []
+              final = None
+              def absorb(value):
+                  nonlocal final
+                  if not stack:
+                      final = value
+                      return
+                  frame = stack[-1]
+                  if frame["kind"] == "array":
+                      frame["hash"].update(value)
+                      frame["count"] += 1
+                  else:
+                      key = frame["key"]
+                      assert key is not None, "map value without key"
+                      pair = hashlib.sha256(b"pair" + key + value).digest()
+                      frame["sum"] = (frame["sum"] + int.from_bytes(pair, "big")) % (1 << 256)
+                      frame["xor"] ^= int.from_bytes(pair, "big")
+                      frame["count"] += 1
+                      frame["key"] = None
               with z.open(name) as stream:
                   for event, value in ijson.basic_parse(stream):
-                      # Decimal normalizes equivalent numeric spellings without float rounding.
-                      if event == "number":
-                          from decimal import Decimal
-                          value = str(Decimal(value).normalize())
-                      h.update(orjson.dumps([event, value]))
-                      h.update(b"\\n")
-              return h.hexdigest()
+                      if event == "start_map":
+                          stack.append({"kind": "map", "count": 0, "sum": 0, "xor": 0, "key": None})
+                      elif event == "start_array":
+                          stack.append({"kind": "array", "count": 0, "hash": hashlib.sha256(b"array")})
+                      elif event == "map_key":
+                          stack[-1]["key"] = hashlib.sha256(b"key" + value.encode("utf-8")).digest()
+                      elif event in ("end_map", "end_array"):
+                          frame = stack.pop()
+                          if event == "end_array":
+                              frame["hash"].update(frame["count"].to_bytes(8, "big"))
+                              absorb(frame["hash"].digest())
+                          else:
+                              payload = (b"map" + frame["count"].to_bytes(8, "big")
+                                         + frame["sum"].to_bytes(32, "big") + frame["xor"].to_bytes(32, "big"))
+                              absorb(hashlib.sha256(payload).digest())
+                      else:
+                          if event == "number":
+                              from decimal import Decimal
+                              value = str(Decimal(value).normalize())
+                          absorb(hashlib.sha256(
+                              event.encode("ascii") + b":" + orjson.dumps(value)
+                          ).digest())
+              assert not stack and final is not None
+              return final.hex()
           with open_candidate("baseline.zip") as a, open_candidate("optimized.zip") as b:
               names = ["objects/Codeunit_80.json", "checkpoints/Codeunit_80.json"]
               results = []

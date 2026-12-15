@@ -25,7 +25,7 @@ jobs:
       - name: Focused Stage17.2 intent and cursor regressions
         env:
           PYTHONPATH: src
-        run: python -m pytest -q tests/test_business_process_orchestrator.py -k 'stateless_continuation_cursor or stage17_process_intent or stage17_intent_matrix or stage17_comparison_requires or stage17_2_specific_error'
+        run: python -m pytest -q tests/test_business_process_orchestrator.py -k 'stateless_continuation_cursor or stage17_process_intent or stage17_intent_matrix or stage17_comparison_requires or stage17_2_specific_error or canonical_graph_fallback_consumes_indexed_edges'
       - name: Focused Stage17.3 candidate lineage gate
         env:
           PYTHONPATH: src

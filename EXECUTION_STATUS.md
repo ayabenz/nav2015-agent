@@ -1105,3 +1105,9 @@ PREPARE/BOOTSTRAP OPTIMIZATION ACCEPTED (focused standalone testing, Dec 15 2026
 - Artifact evidence: retained `candidate-result-Codeunit_80` (16908586591), `candidate-manifest-Codeunit_80` (16906363906), `targeted-smoke-evidence` (16908865456), all unexpired. Aggregate targeted smoke passed; raw cross-run SHA256 comparison was not independently performed in this checkpoint.
 - Changes validated on testing branch only. Production/Hardened remains unchanged.
 - Next: profile checkout, exact-source archive restore, and environment dependency install; reduce startup critical path without rerunning existing tracing or full regression unless changes require bounded Codeunit 80 integration verification. Confirm artifact equality with digest comparison before claiming canonical equivalence.
+
+
+### Startup transport optimization — pending CI
+- Commit `5b75becff26b5ce08f4b009c877c160b7996ea65`: reuse checked-out source archive only if its Git blob matches the pinned producer commit; fetch commit metadata with blob filtering; fallback to exact source extraction and verify blob. Fast gzip for Python environment and disable redundant outer compression on three gzip transport artifacts.
+- Trigger `2efaffd2bc8141b730fd2fd6e2e2e835a4e13dec`: targeted Codeunit 80 only. Pending timing and artifact equivalence; no production promotion.
+- Next: inspect CI and compare against 33s prepare / 58s bootstrap baseline; investigate dependency caching only if measured beneficial.

@@ -986,3 +986,7 @@ Discovery run-history artifact enumeration concurrency increased from 6 to 12 in
 - 17.3 candidate historical lineage matches its own manifest, but active canonical `source_sha=5845d289…`, candidate `source_sha=1fbf0e4b…` and missing candidate source ZIP equivalence attestation leave fusion UNPROVED and fail-closed. Normalized graph identities corrected in `0d2173a`, CI `49521191742` SUCCESS, staging deployment `ede9d8df-5f95-4f63-b4cb-2c87e79edd2e` SUCCESS and authenticated MCP E2E PASS (canonical aliases 8 → 4 unique, matching 2 → 1 unique, roots 2 → 1 unique).
 - CI `49521092117` FAILED due to pandas-dependent graph fixture in lightweight workflow (8 passed, 1 failed); selector corrected `b86a496` and CI `49521191742` SUCCESS. No Hardened/full suite/production.
 - Exact next action: verify any existing immutable generation-equivalence proof, otherwise retain candidate fusion disabled and continue Stage17.4 focused graph-evidence acceptance. Stage17.1 independent reviewer still outstanding.
+
+
+### 2026-12-15 — Stage17.4 graph relevance normalization
+- Implemented `90ba137c0805d71df0137ca4ec38d2b25a7c5633`: initial graph relevance now compares normalized NAV object type+numeric ID (`Codeunit80` = `Codeunit 80`) before deciding whether to execute a fallback graph query. Existing downstream hint-only correlation and provenance safeguards unchanged. Focused CI and authenticated staging E2E pending; no acceptance claim. Stage17.3 candidate fusion remains fail-closed because active-generation equivalence is unproved.

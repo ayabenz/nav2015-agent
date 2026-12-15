@@ -8,6 +8,11 @@ import re
 import zipfile
 import time
 
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
 try:
     import orjson as _orjson
 except ImportError:
@@ -18,10 +23,6 @@ def _loads_archive_json(data: bytes) -> Any:
     """Decode potentially large candidate JSON with a native parser when available."""
     return _orjson.loads(data) if _orjson is not None else json.loads(data)
 
-from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
-from typing import Any
 
 DEFAULT_THRESHOLDS = (0.25, 0.35, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90)
 

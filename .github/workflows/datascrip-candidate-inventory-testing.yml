@@ -60,7 +60,8 @@ jobs:
       analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
       max_depth: ${{ steps.plan.outputs.max_depth }}
       max_nodes: ${{ steps.plan.outputs.max_nodes }}
-      reuse_count: ${{ steps.scheduled-reuse.outputs.count }}
+      reuse_count: ${{ steps.reuse.outputs.count }}
+      scheduled_reuse_count: ${{ steps.scheduled-reuse.outputs.count }}
       zero_work_verified: ${{ steps.zero_work.outputs.verified }}
     steps:
       - uses: actions/checkout@v7
@@ -951,7 +952,7 @@ jobs:
           EXPECTED_SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
           EXPECTED_PENDING_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}
           EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
-          EXPECTED_REUSE_COUNT: ${{ needs.prepare.outputs.reuse_count }}
+          EXPECTED_REUSE_COUNT: ${{ needs.prepare.outputs.scheduled_reuse_count }}
         run: |
           set -euo pipefail
           python - <<'PY'

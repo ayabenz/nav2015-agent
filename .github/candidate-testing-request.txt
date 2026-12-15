@@ -29,3 +29,5 @@ Retry after bootstrap SyntaxError; include generated-source diagnostic context
 Fix generated except indentation and remove duplicate procedure append
 
 Benchmark prepare/bootstrap: skip oversized artifact cache for targeted push, concurrent pip/npm, one Python resolver pass
+
+Benchmark pinned uv bootstrap vs pip version, preserve full Codeunit 80 tracing and targeted smoke

@@ -5,7 +5,7 @@ from collections import deque
 PROC = re.compile(r'^\s*(?:LOCAL\s+)?PROCEDURE\s+(?:"([^"]+)"|([A-Za-z_][\w]*))(?:@\d+)?\s*\(',re.I)
 ONRUN_TRIGGER = re.compile(r'^\s*OnRun\s*=\s*(?:VAR\b|BEGIN\b|$)',re.I)
 OBJECT = re.compile(r'^OBJECT\s+(Table|Page|Codeunit|Report|XMLport)\s+(\d+)\b',re.I)
-CALL = re.compile(r'\b(?:CODEUNIT|Codeunit)\s*\.\s*RUN(?:MODAL)?\s*\(\s*(\d+)\b|\b(?:CODEUNIT|Codeunit)\s*\.\s*RUN(?:MODAL)?\s*\(\s*CODEUNIT\s*::\s*([^,;)]+)',re.I)
+CALL = re.compile(r'\bCODEUNIT\s*\.\s*RUN(?:MODAL)?\s*\(\s*(?:(\d+)\b|CODEUNIT\s*::\s*("(?:[^"]|"")*"|[A-Za-z_][\w]*))\s*(?=[,;)])',re.I)
 EFFECT = re.compile(r'\b(INSERT|INSERTTRUE|MODIFY|MODIFYALL|DELETE|DELETEALL|COMMIT|ERROR|TESTFIELD|VALIDATE|TRANSFERFIELDS|LOCKTABLE|CALCFIELDS|FINDSET|FIND|NEXT|SETRANGE|SETFILTER)\s*\(',re.I)
 BRANCH = re.compile(r'\b(IF\b.*\bTHEN\b|CASE\b.*\bOF\b|ELSE\b|REPEAT\b|UNTIL\b|WHILE\b.*\bDO\b)',re.I)
 ASSIGN = re.compile(r'(?<![<>=])\b(?:Status|Document Type|Posting Date|Quantity|Qty\. to Ship|Qty\. to Invoice)\b\s*:=',re.I)
@@ -79,6 +79,24 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
     with zipfile.ZipFile(archive) as z:
         entries={n.lower():n for n in z.namelist()}
         parsed={}
+        symbolic_codeunits=None
+        def resolve_codeunit(symbol):
+            nonlocal symbolic_codeunits
+            if symbolic_codeunits is None:
+                symbolic_codeunits={}
+                for name in entries.values():
+                    if not re.fullmatch(r"codeunit/Codeunit\d+\.txt",name,re.I):
+                        continue
+                    with z.open(name) as source:
+                        header=source.readline().decode("utf-8-sig",errors="replace").strip()
+                    match=re.fullmatch(r"OBJECT\s+Codeunit\s+(\d+)\s+(.+)",header,re.I)
+                    if match:
+                        symbolic_codeunits.setdefault(match.group(2).casefold(),set()).add("Codeunit "+match.group(1))
+            name=symbol.strip()
+            if name.startswith('"') and name.endswith('"'):
+                name=name[1:-1].replace('""','"')
+            targets=symbolic_codeunits.get(name.casefold(),set())
+            return next(iter(targets)) if len(targets)==1 else None
         def load(oid):
             if oid in parsed:return parsed[oid]
             kind,number=oid.split()
@@ -163,7 +181,10 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                             edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":target,"resolution":"numeric"})
                             if depth<3:queue.append((target,None,depth+1))
                         else:
-                            edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":m.group(2).strip(),"resolution":"symbolic_unresolved"})
+                            symbol=m.group(2).strip()
+                            target=resolve_codeunit(symbol)
+                            edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":target or symbol,"resolution":"symbolic_resolved" if target else "symbolic_unresolved"})
+                            if target and depth<3:queue.append((target,None,depth+1))
                     for m in VARIABLE_RUN.finditer(line):
                         var=m.group(1)
                         target_id=codeunit_declarations.get(var.lower())

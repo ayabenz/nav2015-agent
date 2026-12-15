@@ -60,13 +60,31 @@
       "failure_recovery": {
         "status": "passed_scoped",
         "scope": "isolated_checkpoint_and_staging_cross_generation_rollback"
+      },
+      "decision": "accepted_with_explicit_waiver",
+      "acceptance_scope": "stage15_operational_validation_only",
+      "provenance": {
+        "operational_run_id": 49436848264,
+        "operational_artifact_id": 16832375632,
+        "authenticated_production_attestation_run_id": 49436433122,
+        "staging_rollback_evidence_run_id": 49453199998,
+        "staging_rollback_evidence_artifact_id": 16839830542,
+        "strict_readiness_run_id": 49454081335,
+        "strict_readiness_artifact_id": 16838597708
       }
     },
     "strict_production_migration": {
       "status": "blocked",
       "waiver_satisfies_strict_equivalence": false,
       "required_independent_acceptance_artifact": true,
-      "requires_authenticated_production_evidence": true
+      "requires_authenticated_production_evidence": true,
+      "blockers": [
+        "full_scale_equivalence_waived_not_proved",
+        "production_scoped_live_rollback_not_verified",
+        "enabled_production_dispatch_e2e_not_verified",
+        "independent_strict_acceptance_receipt_absent"
+      ],
+      "decision": "not_accepted"
     },
     "production_authorization": {
       "automatic_rebuild_allowed": false,

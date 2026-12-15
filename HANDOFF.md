@@ -1228,3 +1228,6 @@ Fresh single-candidate push benchmark; depth 5, nodes 1000, interprocedural dept
 
 
 Codeunit 80 profiling run 49560975806: prepare passed, bootstrap job 152601540196 failed Ruff F823 (local shutil import shadowed module import). Removed local imports; retry fresh single candidate. Profile and optimization remain pending.
+
+
+Codeunit 80 run 49561791807: worker success, aggregate lifecycle count mismatch. cProfile 603.02s, json.dumps 457.716s cumulative, report writer 287.602s. Standalone experiment: compact report JSON via runtime patch, scheduled reuse count from verified lifecycle plan, profiling disabled for timing. Output bytes will differ; semantic comparison pending. No production changes.

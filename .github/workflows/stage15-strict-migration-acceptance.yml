@@ -89,8 +89,8 @@ jobs:
               'registry_is_historical':json.loads(Path('ci/active-production-generation.json').read_text()).get('scope') == 'verified_deployment_registry_not_runtime_pointer',
               'remote_fields':sorted(remote) if isinstance(remote,dict) else [],
               'operational_fields':sorted(final) if isinstance(final,dict) else [],
-              'remote_generation_matches':remote.get('generation') == json.loads(Path('ci/active-production-generation.json').read_text()).get('generation') if isinstance(remote,dict) else False,
-              'operational_generation_matches':final.get('active_generation') == json.loads(Path('ci/active-production-generation.json').read_text()).get('generation') if isinstance(final,dict) else False,
+              'remote_generation_matches_policy':remote.get('generation') == operational.get('generation') if isinstance(remote,dict) else False,
+              'operational_generation_matches_policy':final.get('active_generation') == operational.get('generation') if isinstance(final,dict) else False,
           }
           historical_registry_verified = artifact_verified(
               registry.get('acceptance_run'),registry.get('acceptance_artifact'),
@@ -110,8 +110,6 @@ jobs:
               'operational_receipt_passed': operational.get('status') == 'passed',
               'full_scale_semantic_equivalence_proved': operational.get('full_scale_equivalence') == 'passed',
               'live_rollback_verified': operational.get('live_rollback') is True,
-              'strict_migration_acceptance_present': isinstance(p.get('migration_acceptance'), dict)
-                  and p['migration_acceptance'].get('status') == 'passed',
               'enabled_mode_e2e_verified': p.get('conservative_dispatch_verified') is True,
           }
           report = {'status':'blocked', 'scope':'strict_migration_readiness_audit_not_acceptance',

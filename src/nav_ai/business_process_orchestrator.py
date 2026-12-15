@@ -277,6 +277,7 @@ def orchestrate_business_process(
         code81 = sources["Codeunit 81"]["source"]
         required = (
             '1: OBJECT Codeunit 81 Sales-Post (Yes/No)',
+            '34:       SalesPostViaJobQueue@1000 : Codeunit 88;',
             '41:               Selection := STRMENU(Text000,3);',
             '42:               IF Selection = 0 THEN',
             '43:                 EXIT;',
@@ -300,6 +301,17 @@ def orchestrate_business_process(
                     {"source": sources["Codeunit 80"]["source_file"], "start": 1, "end": 1},
                 ],
                 "semantic_claims_verified": 0,
+                "source_static_claims_verified": 3,
+                "source_static_claims": [
+                    {"claim": "sales_order_ship_invoice_selection", "source": sources["Codeunit 81"]["source_file"],
+                     "start": 38, "end": 46, "verification": "exact_active_source_lines"},
+                    {"claim": "job_queue_codeunit88_branch", "source": sources["Codeunit 81"]["source_file"],
+                     "start": 31, "end": 34, "additional_span": [68, 69],
+                     "verification": "exact_declaration_and_branch_lines"},
+                    {"claim": "direct_sales_post_codeunit80_branch",
+                     "source": sources["Codeunit 81"]["source_file"], "start": 70, "end": 71,
+                     "additional_span": [1, 1], "verification": "exact_active_source_lines"},
+                ],
                 "runtime_verified": False,
                 "complete_process_coverage": False,
             }

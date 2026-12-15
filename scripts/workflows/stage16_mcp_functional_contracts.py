@@ -95,7 +95,8 @@ def main():
                     assert body.get("structuredContent") is not None or body.get("content"), name
                     result["tools"][name] = {"status": "passed", "result_kind": "structured" if body.get("structuredContent") is not None else "content"}
                 except Exception as exc:
-                    result["tools"][name] = {"status": "failed", "error_type": type(exc).__name__, "detail": str(exc)[:180]}\n                    print(env, name, "failure", type(exc).__name__, str(exc)[:180])
+                    result["tools"][name] = {"status": "failed", "error_type": type(exc).__name__, "detail": str(exc)[:180]}
+                    print(env, name, "failure", type(exc).__name__, str(exc)[:180])
             # A missing required field must not be accepted as a successful call.
             invalid = request(endpoint, token, 50, "tools/call", {"name": "get_object_details", "arguments": {}})
             assert "error" in invalid or invalid.get("result", {}).get("isError") is True, "missing required args unexpectedly accepted"

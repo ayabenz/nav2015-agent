@@ -37,7 +37,7 @@ jobs:
           const valid = {acceptance_mode:'strict', automatic_production_rebuild:true,
             conservative_dispatch_verified:true, migration_acceptance:migration,
             migration_acceptance_receipt:digest(migration)};
-          const eligible = p => p.acceptance_mode !== 'validation_only' &&
+          const eligible = p => p.acceptance_mode === 'strict' &&
             p.automatic_production_rebuild === true && p.conservative_dispatch_verified === true &&
             p.migration_acceptance?.status === 'passed' &&
             p.migration_acceptance_receipt === digest(p.migration_acceptance) &&
@@ -73,7 +73,7 @@ jobs:
             // Never treat a policy-local hash as independent acceptance provenance.
             // Strict receipts must reference a separate successful, immutable Actions artifact.
             const evidence = policy.migration_acceptance_evidence;
-            if (policy.acceptance_mode !== 'validation_only') {
+            if (policy.acceptance_mode === 'strict') {
               if (!evidence || !Number.isSafeInteger(evidence.run_id) ||
                   !Number.isSafeInteger(evidence.artifact_id) ||
                   !/^sha256:[a-f0-9]{64}$/.test(evidence.artifact_digest || '') ||
@@ -114,7 +114,7 @@ jobs:
             };
             const migrationDigest = migration && crypto.createHash('sha256')
               .update(canonical(migration)).digest('hex');
-            if (policy.acceptance_mode === 'validation_only' ||
+            if (policy.acceptance_mode !== 'strict' ||
                 !policy.migration_acceptance_receipt ||
                 !migration || migrationDigest !== policy.migration_acceptance_receipt ||
                 migration.status !== 'passed' ||

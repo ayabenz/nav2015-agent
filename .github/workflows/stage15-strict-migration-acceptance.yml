@@ -33,7 +33,7 @@ jobs:
                     'full_scale_equivalence':operational.get('full_scale_equivalence'),
                     'live_rollback':operational.get('live_rollback'),
                     'automatic_production_rebuild':p.get('automatic_production_rebuild')}
-          Path('strict-readiness-audit.json').write_text(json.dumps(report,sort_keys=True,indent=2)+'\\n')
+          Path('strict-readiness-audit.json').write_text(json.dumps(report,sort_keys=True,indent=2)+'\n')
           print(json.dumps(report,sort_keys=True))
           if not all(checks.values()):
               print('Strict migration acceptance BLOCKED: prerequisites missing; no acceptance artifact issued')

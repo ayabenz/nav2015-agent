@@ -1241,3 +1241,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Captured four native MCP contract observations pinned to generation 857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d. Process remains partial, object and impact retrieve source, comparison now retrieves both Codeunit80 and Codeunit81 source.
 - Orchestrator returns structured evidence rather than a final prose answer. The corpus explicitly stores actual_answer=null and unscored reviews; no synthetic 90/100 or unsupported semantic claims.
 - Fixed JSON output newline in baseline scorer and added review validation. Acceptance 17.1 remains open pending actual final-answer capture and independent scoring.
+
+
+## Stage 17 focused CI selection verified (2026-12-15)
+- Run 49486962125 succeeded at commit 3087a8a7660f6525220a2af062728304fa58cc28. Job log: `TEST_FILES: tests/test_stage17_answer_baseline.py`; `5 passed in 0.02s`. This is pytest execution time, not workflow wall time.
+- Stage17 integration branch now uses changed-file selection instead of unconditional orchestration,mcp,selector union. MCP suite is not required for baseline-only changes. Production rebuild remains disabled.
+- Stage 17.1 still OPEN: actual final prose answer capture and independent five-dimension scoring not completed.

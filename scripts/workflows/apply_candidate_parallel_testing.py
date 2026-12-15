@@ -95,6 +95,8 @@ def interprocedural(text):
     # Keep the per-worker parser/call caches private. Pre-resolve graph nodes on
     # the caller thread to avoid racing the source and node-info dictionaries.
     prefix='''    for edge in edges:
+        if "." not in edge["src"] or "." not in edge["dst"]:
+            continue
         for endpoint in (edge["src"], edge["dst"]):
             if "." in endpoint:
                 try:

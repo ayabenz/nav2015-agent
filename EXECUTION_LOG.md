@@ -1055,3 +1055,10 @@ Consolidated graph fixture CI 49026732099 and pinned orchestration no-op CI 4902
 - Baseline: branch `datascrip`; source baseline SHA not independently re-fetched in this checkpoint; no new tests/workflow run IDs/artifacts. Prior Railway service health is not authenticated MCP functional proof.
 - Stage 15 strict migration is user-deferred and remains blocked; production automatic rebuild remains OFF. Do not interpret Stage 16 plan as strict Stage 15 acceptance.
 - Next: Stage 16.1 remote MCP tool inventory and authenticated protocol verification; record exact tool contracts and deployed identity before subsequent functional validation.
+
+
+## 2026-12-15 — Stage 16.1 MCP source inventory checkpoint
+- Enumerated 31 actual `@tool` registrations from `src/nav_ai/mcp_server.py`, grouped by context, business evidence, NAV object/graph, trace, agents, candidate reports. Source and Railway configuration evidence published at `reports/datascrip/runtime_validation/stage16/MCP_TOOL_INVENTORY.md`, commit `74e8725d2b9608c95f3740cb0769a95c0a37af5e`.
+- Verified `src/nav_ai/mcp_http.py` stateless Streamable HTTP `/` and bearer middleware contract; Railway production/staging active SUCCESS deployments and source repo/branch, `NAV_MCP_BEARER_TOKEN` variable name (not secret value). These are **not** authenticated live `tools/list` proofs.
+- Stage 16.1 PARTIAL: source inventory VERIFIED; remote authenticated discovery, exact tool schemas and deployed/source parity PENDING. Stage 16 overall 0/8 fully accepted. No test, workflow, Hardened, deployment or production config changes.
+- NEXT: authenticated initialize/tools/list in both environments through an approved secret-safe execution path; then compare remote tool schemas and generation identities. Keep Stage 15 strict migration deferred and production auto-rebuild OFF.

@@ -1449,3 +1449,5 @@ PREPARE/BOOTSTRAP OPTIMIZATION ACCEPTED (focused standalone testing, Dec 15 2026
 - Bundle seed run 49638649925: prepare verified 785 reusable, workers skipped, aggregate still running with user-reported 403; logs unavailable (404). Recovery commits cece760c and 0787d8de preserve partial digest-verified bundle on failure and bound download step to 12 minutes. Retry triggered; root cause and acceptance remain unverified.
 
 - 2026-12-16: User requested rollback of single/sharded bundle transport to per-candidate downloads. Workflow adb76d42, downloader 7dd8b5aa (retains shared rate-limit cooldown), inventory utilities 48e36974. Existing bundles retained as historical artifacts; no production change. CI verification pending.
+
+- 2026-12-16: Consolidated raw manifest cache in standalone testing (3019ba81, 711a6984). Seed triggered at 22762918; subsequent full reuse benchmark and lifecycle equivalence pending. Result ZIP transport remains individual. No production change.

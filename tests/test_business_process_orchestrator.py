@@ -1428,3 +1428,36 @@ def test_stage17_comparison_requires_both_source_objects(monkeypatch):
     assert limited["comparison_evidence"]["two_sided_source_retrieved"] is False
     assert limited["answer_gate"]["ready"] is False
     assert "comparison_source_incomplete" in limited["answer_gate"]["unresolved_reasons"]
+
+
+def test_stateless_continuation_cursor_advances_without_repeating_report_sections():
+    query = "jelaskan alur posting order di datascrip"
+    first = orchestrate_business_process(query, ROOT, inspect_source=False, max_steps=3)
+    cursor = first["continuation"]["cursor"]
+    assert cursor and cursor["offset"] > 0
+    second = orchestrate_business_process(
+        query, ROOT, inspect_source=False, max_steps=3, continuation_cursor=cursor)
+    assert second["status"] == "success"
+    assert second["continuation"]["resumed"] is True
+    assert second["continuation"]["current_offset"] == cursor["offset"]
+    first_spans = {(s["artifact_id"], s["report_line_start"], s["report_line_end"])
+                   for s in first["steps"]}
+    second_spans = {(s["artifact_id"], s["report_line_start"], s["report_line_end"])
+                    for s in second["steps"]}
+    assert second_spans and not (first_spans & second_spans)
+    assert second["runtime_verified"] is False
+
+
+def test_stateless_continuation_cursor_rejects_wrong_query_and_offset():
+    query = "jelaskan alur posting order di datascrip"
+    first = orchestrate_business_process(query, ROOT, inspect_source=False, max_steps=3)
+    cursor = first["continuation"]["cursor"]
+    assert cursor
+    wrong = orchestrate_business_process(
+        "posting order WMS", ROOT, inspect_source=False,
+        max_steps=3, continuation_cursor=cursor)
+    assert wrong["status"] == "invalid_continuation_cursor"
+    malformed = orchestrate_business_process(
+        query, ROOT, inspect_source=False, max_steps=3,
+        continuation_cursor={"identity": cursor["identity"], "offset": -1})
+    assert malformed["status"] == "invalid_continuation_cursor"

@@ -168,7 +168,7 @@ def orchestrate_business_process(
         verified = (all(isinstance(e["reader"], dict) and
                         e["reader"].get("source_citation") and
                         not e["reader"].get("truncated", True) for e in evidence)
-                    and bool(re.search(r'(?m)^2137:.*CODEUNIT\.RUN\(CODEUNIT::"Sales-Post \(Y/N\) Ship"', page_source))
+                    and bool(re.search(r'(?m)^2137:\s*(?!//)CODEUNIT\.RUN\(CODEUNIT::"Sales-Post \(Y/N\) Ship"', page_source))
                     and bool(re.search(r'(?m)^2136:.*//.*Sales-Post \(Yes/No\)', page_source))
                     and bool(re.search(r'Codeunit\s+80', decl_source))
                     and "SalesPost.RUN(SalesHeader)" in call_source)

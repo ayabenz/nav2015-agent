@@ -3,5 +3,6 @@
   "environments": [
     "production",
     "staging"
-  ]
+  ],
+  "attempt": 2
 }

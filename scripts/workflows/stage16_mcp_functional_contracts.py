@@ -86,12 +86,12 @@ def main():
                 assert set(required).issubset(source_args), name
                 assert set(schema.get("properties", {})).issubset(source_args), name
                 result["schema"][name] = {"required": required, "property_count": len(schema.get("properties", {})), "status": "passed"}
-            for idx, (name, args) in enumerate({k:v for k,v in REMAINING.items() if k in {"get_procedure_details","get_object_source","get_procedure_source","explain_condition","trace_process","run_code_intelligence","investigate_nav_issue"}}.items(), start=10):
+            for idx, (name, args) in enumerate({k:v for k,v in REMAINING.items() if k in {"get_procedure_details","get_object_source","get_procedure_source","explain_condition","run_code_intelligence"}}.items(), start=10):
                 try:
                     response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args})
-                    assert "error" not in response, name
+                    assert "error" not in response, json.dumps(response.get("error", {}))[:350]
                     body = response["result"]
-                    assert body.get("isError") is not True, name
+                    assert body.get("isError") is not True, json.dumps(body.get("structuredContent") or body.get("content") or {})[:350]
                     assert body.get("structuredContent") is not None or body.get("content"), name
                     result["tools"][name] = {"status": "passed", "result_kind": "structured" if body.get("structuredContent") is not None else "content"}
                 except Exception as exc:

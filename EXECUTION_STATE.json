@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1 targeted source probe: initial live staging invocation returned active_posting_dispatch=unresolved despite valid C/AL because call_tool returns envelope {status:'success',result:{source,source_citation}}. Fixed envelope unwrapping commit d19d2b0. Focused GitHub Actions syntax/contract run 49512340974 SUCCESS; latest focused run 49512513165 step Verify SUCCESS (final conclusion pending). Railway staging auto-deploy 8a32f3dc-a893-4237-b340-230645587abd for commit d19d2b0 BUILDING at checkpoint. NEXT monitor deploy SUCCESS, rerun exact authenticated staging orchestrate_business_process query with max_source_reads=3; require active_posting_dispatch.source_static_verified=true, 3 exact source citations and runtime_verified=false. If unresolved inspect reader payload and fix. No Hardened/full suite/production.",
+    "next_action": "Stage17.1: source-specific active posting dispatch FIX VERIFIED in authenticated Railway staging: deployment 8a32f3dc-a893-4237-b340-230645587abd SUCCESS at d19d2b0; focused CI 49512513165 SUCCESS; exact MCP orchestrate query returned active_posting_dispatch.source_static_verified=true with Page42:2134-2137 and Codeunit50081:27-29,95-101, runtime_verified=false. Partial remains (source_read_budget_reached,step_budget_reached); complete process not proven. Evidence reports/stage17/STAGE17_1_LIVE_RESPONSE_DIAGNOSTIC.md commit c1a97af. NEXT assess acceptance rubric and independent-review gate; original frozen native corpus unchanged and assistant self-review cannot be independent. No Hardened/full suite/production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

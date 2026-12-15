@@ -210,9 +210,11 @@ def discovery(text):
     end='        procedures.append(item)\n'
     assert text.count(begin)==1 and text.count(end)==1
     body=text[text.index(begin):text.index(end,text.index(begin))]
+    # Remove longer-indented lines first. Otherwise substring replacement
+    # leaves four leading spaces and misindents the following except clause.
+    body=body.replace('                condition_analysis_count += 1\n','')
     body=body.replace('            condition_analysis_count += 1\n','')
     body=body.replace('            condition_cache_hits += 1\n','')
-    body=body.replace('                condition_analysis_count += 1\n','')
     body=body.replace('        if condition_key and item.get("condition_analysis", {}).get("status") == "analyzed":\n            condition_cache[node] = {"key": condition_key, "result": item["condition_analysis"]}\n','')
     # Keep parsed-object cache protected while parsing; all other per-procedure
     # mutations stay local to an individual item.

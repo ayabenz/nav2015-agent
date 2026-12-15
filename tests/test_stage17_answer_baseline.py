@@ -20,6 +20,7 @@ def test_reviewed_actual_answer_scored_on_100_point_rubric():
     case["generation"] = "generation-sha"
     case["source_commit"] = "source-sha"
     case["actual_answer_sha256"] = hashlib.sha256(case["actual_answer"].encode()).hexdigest()
+    case["critical_unsupported_claims"] = 0
     report = score_corpus([case])
     assert report["mean_score"] == 100
     assert report["acceptance"] == "baseline_scored"
@@ -34,6 +35,7 @@ def test_invalid_review_and_missing_answer_fail_closed():
     case["generation"] = "generation-sha"
     case["source_commit"] = "source-sha"
     case["actual_answer_sha256"] = hashlib.sha256(b"answer").hexdigest()
+    case["critical_unsupported_claims"] = 0
     case["review"]["intent_match"]["score"] = 21
     with pytest.raises(ValueError, match="invalid intent_match"):
         score_case(case)
@@ -47,7 +49,24 @@ def test_scored_baseline_requires_pinned_answer_digest():
     with pytest.raises(ValueError, match="SHA256"):
         score_case(case)
     case["actual_answer_sha256"] = hashlib.sha256(b"A").hexdigest()
+    case["critical_unsupported_claims"] = 0
     assert score_case(case)["status"] == "scored"
     case["actual_answer"] = "B"
     with pytest.raises(ValueError, match="SHA256"):
         score_case(case)
+
+
+def test_critical_unsupported_claims_prevent_quality_acceptance():
+    case = {"question": "Q", "generation": "g", "source_commit": "s",
+            "actual_answer": "answer",
+            "actual_answer_sha256": hashlib.sha256(b"answer").hexdigest(),
+            "review": {name: {"score": maximum, "reason": "verified against source"}
+                       for name, maximum in WEIGHTS.items()}}
+    with pytest.raises(ValueError, match="critical unsupported claims"):
+        score_case(case)
+    case["critical_unsupported_claims"] = 1
+    report = score_corpus([case])
+    assert report["mean_score"] == 100
+    assert report["quality_target_met"] is False
+    case["critical_unsupported_claims"] = 0
+    assert score_corpus([case])["quality_target_met"] is True

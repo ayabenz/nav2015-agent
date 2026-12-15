@@ -43,6 +43,11 @@ def score_case(case: dict) -> dict:
                      if isinstance(case.get("actual_answer"), str) and case["actual_answer"].strip() else None)
     if complete and case.get("actual_answer_sha256") != answer_digest:
         raise ValueError("cannot score without matching actual answer SHA256")
+    if complete and case.get("critical_unsupported_claims") is None:
+        raise ValueError("cannot score without explicit critical unsupported claims review")
+    if complete and (type(case["critical_unsupported_claims"]) is not int
+                     or case["critical_unsupported_claims"] < 0):
+        raise ValueError("invalid critical unsupported claims count")
     return {"question": case.get("question"), "generation": case.get("generation"),
             "source_commit": case.get("source_commit"), "dimensions": dimensions,
             "total": sum(item["score"] for item in dimensions.values()) if complete else None,
@@ -50,7 +55,8 @@ def score_case(case: dict) -> dict:
             "tool_status": case.get("tool_status"),
             "answer_gate": case.get("answer_gate"),
             "actual_answer_captured": bool(case.get("actual_answer")),
-            "actual_answer_sha256": answer_digest}
+            "actual_answer_sha256": answer_digest,
+            "critical_unsupported_claims": case.get("critical_unsupported_claims")}
 
 
 def score_corpus(cases: list[dict]) -> dict:
@@ -58,10 +64,16 @@ def score_corpus(cases: list[dict]) -> dict:
         raise ValueError("baseline corpus must not be empty")
     results = [score_case(case) for case in cases]
     totals = [item["total"] for item in results if item["total"] is not None]
+    critical = [item["critical_unsupported_claims"] for item in results
+                if item["status"] == "scored"]
     return {"rubric": WEIGHTS, "cases": results, "scored_count": len(totals),
             "unscored_count": len(results) - len(totals),
             "mean_score": round(sum(totals) / len(totals), 2) if totals else None,
-            "acceptance": "baseline_scored" if len(totals) == len(results) else "incomplete",
+            "acceptance": ("baseline_scored" if len(totals) == len(results)
+                           else "incomplete"),
+            "quality_target_met": (len(totals) == len(results)
+                                   and sum(totals) / len(totals) >= 90
+                                   and all(count == 0 for count in critical)),
             "note": "This is answer-quality scoring, not semantic or runtime verification."}
 
 

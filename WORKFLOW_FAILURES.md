@@ -1,3 +1,8 @@
+## 2026-12-15 — Explicit strict-mode parity and regression recovery
+- Conservative Dispatch 49441470405 SUCCESS (commit 0c285bff); rejects unknown/null acceptance modes. Planner commit 4e7e361e now blocks any mode other than explicit `strict`, with regression test commit ed514068.
+- Trigger Contract 49441684905 FAILED: 3 existing positive fixtures omitted explicit strict mode, 10 passed. Root cause: fixtures relied on old implicit mode; no production dispatch or rebuild occurred. Fixed all three fixtures at fc46dc18d8ec2180b9d447621c2eb230f3cd8b5b without weakening gate.
+- Recovery validation Trigger Contract 49441812693 and Knowledge Lifecycle Validation 49441812761 triggered; both not yet verified at checkpoint. Do not mark fixed until CI passes. Strict acceptance remains OPEN, automatic_production_rebuild=false; no candidate rebuild.
+
 ## Validation-only trigger contract regression
 
 49430809287: 324 focused tests passed, historical/current integrity passed; orchestration assertion expected obsolete migration_acceptance_incomplete instead of conservative_dispatch_not_enabled. Fixed workflow assertion in 56d8a883f50548a325f2b22f1759ffe092ef5af8, awaiting rerun. Focused Trigger Contract 49430827180 passed. No production dispatch or candidate rebuild. Next: verify corrected lifecycle run and implement actual conservative dispatch integration.

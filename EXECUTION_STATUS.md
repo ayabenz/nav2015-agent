@@ -1,3 +1,7 @@
+## 2026-12-15 — Unknown acceptance-mode dereference fix
+- Audit found workflow strict evidence lookup guarded by `acceptance_mode !== validation_only`, which incorrectly dereferenced absent evidence for unknown/null modes despite downstream fail-closed block. Fixed to explicit `=== strict` at 573ae1124e909107777d999833e57a5d869115ff; Conservative Dispatch run 49442990057 SUCCESS.
+- Added focused regression assertion at 6a51dcb308003a3c7b329646331b523121d10b04; Trigger Contract 49443012697 and Lifecycle Validation 49443012301 in progress at checkpoint, not yet verified. No production dispatch or candidate rebuild. Strict migration acceptance OPEN; automatic_production_rebuild=false.
+
 ## 2026-12-15 — Strict evidence metadata planner parity VERIFIED
 - Commits e724bf7e7a47a8c83bbc040673cb3fe7e63debfc and 9c5ebea196a91fd6656bc26808c61d77ff656dd3 verified by Trigger Contract 49442423932 SUCCESS (14 passed), Knowledge Lifecycle Validation 49442423950 SUCCESS (330 passed, 1 deselected; isolated differential 1 passed). Artifact 16833961806 digest sha256:9d34e20913017c3cdaf07098e97e0fbd506faa8ba9d87dad6e42bb9bc548c5d6.
 - Planner checks strict evidence metadata shape only; workflow independently checks remote run/artifact metadata. Strict producer absent; strict acceptance OPEN. User-waived full-scale equivalence is not PASSED; automatic_production_rebuild=false. No candidate rebuild or production dispatch. Next: do not enable production until independent strict producer, semantic compatibility proof and actual end-to-end enabled-mode evidence are available.

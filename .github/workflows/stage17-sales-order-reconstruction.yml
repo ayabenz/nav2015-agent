@@ -1,5 +1,5 @@
 name: Stage 17 Sales Order reconstruction
-# Re-run against verbatim evidence fix ad9b52a.
+# Verify CODE global variable fix 41d0fe9.
 on:
   push:
     branches: [stage17-staging-integration]
@@ -34,6 +34,7 @@ jobs:
                   print(line)
           PY
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: stage17-sales-order-draft
           path: |

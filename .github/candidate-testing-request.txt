@@ -43,3 +43,5 @@ Benchmark sparse partial checkout bootstrap Codeunit 80
 Benchmark Codeunit 80 aggregate cache skip and sparse checkout
 
 Benchmark prepare sparse checkout and minimal Python bootstrap Codeunit 80
+
+Validate parallel runtime-prepare and prepare Codeunit 80

@@ -1713,17 +1713,20 @@
       {
         "id": "17.8",
         "title": "Context-Aware Answer Generation",
-        "status": "grounded_answer_implemented_focused_ci_and_staging_pending",
+        "status": "grounded_answer_focused_ci_verified_staging_pending",
         "acceptance": "Produce concise relevant answers with citations and explicit unresolved claims.",
         "attempts": 0,
         "dependencies": [
           "17.7"
         ],
-        "workflow_run_ids": [],
+        "workflow_run_ids": [
+          49531315080
+        ],
         "evidence": [
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
           "Authenticated native Codeunit80 vs Codeunit81 budget1 ready=false comparison_source_incomplete; budget2 two-sided source retrieved ready=true, semantic=0 runtime=false. Bounded example answer in reports/stage17/STAGE17_8_BOUNDED_ANSWER_CONTRACT_AUDIT.md; server prose generation unverified.",
-          "Codeunit80/81 fail-closed grounded_answer source-only with 3 citations implemented 152f810f, focused regression 1dd55f90 and workflow selector ded97eef; initial malformed commit 39521558 CI 49531182997 failed, fixed before new CI; acceptance awaits focused green and staging."
+          "Codeunit80/81 fail-closed grounded_answer source-only with 3 citations implemented 152f810f, focused regression 1dd55f90 and workflow selector ded97eef; initial malformed commit 39521558 CI 49531182997 failed, fixed before new CI; acceptance awaits focused green and staging.",
+          "Focused Stage17 CI run 49531315080 SUCCESS on ded97eef including grounded comparison regression; new server output staging E2E pending authenticated deployment."
         ]
       },
       {

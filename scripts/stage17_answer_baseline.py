@@ -17,6 +17,8 @@ def score_case(case: dict) -> dict:
     dimension assessment. Tool status/answer_gate.ready is NOT an answer score.
     """
     review = case.get("review", {})
+    if not isinstance(review, dict):
+        raise ValueError("review must be an object")
     dimensions = {}
     for key, maximum in WEIGHTS.items():
         entry = review.get(key)
@@ -28,7 +30,7 @@ def score_case(case: dict) -> dict:
             raise ValueError(f"invalid {key} score")
         dimensions[key] = {"score": value, "max": maximum, "reason": entry["reason"]}
     complete = all(item["score"] is not None for item in dimensions.values())
-    if complete and not case.get("actual_answer"):
+    if complete and not isinstance(case.get("actual_answer"), str):
         raise ValueError("cannot score without captured actual answer")
     return {"question": case.get("question"), "generation": case.get("generation"),
             "source_commit": case.get("source_commit"), "dimensions": dimensions,
@@ -59,7 +61,7 @@ def main():
     cases = json.loads(args.corpus.read_text(encoding="utf-8"))
     report = score_corpus(cases)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"scored={report['scored_count']} unscored={report['unscored_count']} mean={report['mean_score']}")
 
 

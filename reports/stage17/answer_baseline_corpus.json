@@ -1,0 +1,82 @@
+[
+  {
+    "question": "Jelaskan alur posting Sales Order beserta bukti source",
+    "generation": "857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d",
+    "source_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "intent": "business_process",
+      "response_partial": true,
+      "claims_semantically_verified": 0
+    },
+    "observed": {
+      "source_citations": 28,
+      "claim_citations": 10,
+      "source_reads": 0
+    },
+    "actual_answer": null,
+    "review": {},
+    "review_status": "pending_actual_final_answer_capture"
+  },
+  {
+    "question": "Apa fungsi Codeunit 80?",
+    "generation": "857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d",
+    "source_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "intent": "object_or_source",
+      "response_partial": false,
+      "claims_semantically_verified": 0
+    },
+    "observed": {
+      "source_citations": 0,
+      "claim_citations": 0,
+      "source_reads": 1
+    },
+    "actual_answer": null,
+    "review": {},
+    "review_status": "pending_actual_final_answer_capture"
+  },
+  {
+    "question": "Apa dampak perubahan Codeunit 80?",
+    "generation": "857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d",
+    "source_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "intent": "impact",
+      "response_partial": false,
+      "claims_semantically_verified": 0
+    },
+    "observed": {
+      "source_citations": 0,
+      "claim_citations": 0,
+      "source_reads": 1
+    },
+    "actual_answer": null,
+    "review": {},
+    "review_status": "pending_actual_final_answer_capture"
+  },
+  {
+    "question": "Bandingkan Codeunit 80 vs Codeunit 81",
+    "generation": "857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d",
+    "source_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "intent": "impact",
+      "response_partial": true,
+      "claims_semantically_verified": 0
+    },
+    "observed": {
+      "source_citations": 0,
+      "claim_citations": 0,
+      "source_reads": 2
+    },
+    "actual_answer": null,
+    "review": {},
+    "review_status": "pending_actual_final_answer_capture"
+  }
+]

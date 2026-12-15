@@ -1235,3 +1235,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Railway staging deployment a2602f2c SUCCESS for d14c1b8; omitted company parameter now works. MCP generation 35ff2bdd0ea8419ee3320b50bca9bde08c18a1af734510b20102824250867988.
 - Five native MCP query contracts checked. Sales Order process: 28 source citations, 10 claim citations, partial due step budget. Codeunit80 function: reader-attested source, zero claim citations. Impact: graph consumed. Comparison Codeunit80 vs Codeunit81: only Codeunit80 direct source retrieved. Posting error: graph+source spans, partial. All semantically verified=0.
 - 17.1 awaits scored final answers; 17.2 awaits two-sided comparison and specialized error reasoning. No production promotion.
+
+
+## Stage 17.1 reproducible baseline corpus (2026-12-15)
+- Captured four native MCP contract observations pinned to generation 857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d. Process remains partial, object and impact retrieve source, comparison now retrieves both Codeunit80 and Codeunit81 source.
+- Orchestrator returns structured evidence rather than a final prose answer. The corpus explicitly stores actual_answer=null and unscored reviews; no synthetic 90/100 or unsupported semantic claims.
+- Fixed JSON output newline in baseline scorer and added review validation. Acceptance 17.1 remains open pending actual final-answer capture and independent scoring.

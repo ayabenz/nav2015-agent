@@ -207,7 +207,7 @@ def discovery(text):
     body=body.replace('            condition_analysis_count += 1\n','')
     body=body.replace('            condition_cache_hits += 1\n','')
     body=body.replace('                condition_analysis_count += 1\n','')
-    body=body.replace('            condition_cache[node] = {"key": condition_key, "result": item["condition_analysis"]}\n','')
+    body=body.replace('        if condition_key and item.get("condition_analysis", {}).get("status") == "analyzed":\n            condition_cache[node] = {"key": condition_key, "result": item["condition_analysis"]}\n','')
     # Keep parsed-object cache protected while parsing; all other per-procedure
     # mutations stay local to an individual item.
     old='''                if key not in parsed_object_cache:

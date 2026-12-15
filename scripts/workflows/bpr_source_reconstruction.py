@@ -165,8 +165,13 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
             implicit_table=oid.split()[1] if oid.startswith("Table ") else None
             statements=[]
             for start,end,scope in ranges:
+                scan_lines=obj["lines"][start:end]
+                if proc:
+                    # Only executable procedure scopes: export braces outside these scopes are structural.
+                    from nav_ai.analysis.semantic_diff import strip_cal_comments
+                    scan_lines=strip_cal_comments("\n".join(scan_lines)).split("\n")
                 for i in range(start,min(end,start+max_lines)):
-                    line=obj["lines"][i].strip()
+                    line=scan_lines[i-start].strip()
                     if not line or line.startswith("//"):continue
                     kinds=[]
                     if EFFECT.search(line) or re.search(r"\bCOMMIT\s*;",line,re.I):kinds.append("data_or_transaction")

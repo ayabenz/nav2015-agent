@@ -37,3 +37,5 @@ Benchmark uv venv startup for Codeunit 80, preserve candidate artifact equality
 Validate prepare no-refetch SHA provenance and uv venv startup with Codeunit 80
 
 Benchmark exact Git blob reuse and fast transport compression for Codeunit 80
+
+Benchmark sparse partial checkout bootstrap Codeunit 80

@@ -1616,7 +1616,8 @@
           49520492674,
           49521092117,
           49521191742,
-          49523061484
+          49523061484,
+          49523542033
         ],
         "evidence": [
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
@@ -1626,7 +1627,8 @@
           "2026-12-15 normalized exact object/graph cross-channel verification: Codeunit80 details type/id=Codeunit/80, source citation Codeunit80.txt:1-15 SHA 5b84b416, impact 118 graph nodes, symbols 20 fuzzy hits (first Codeunit57 reference), graph provenance verified and hint-only. Fixed duplicate alias diagnostic counts (0d2173a), Railway deployment ede9d8df SUCCESS, native E2E canonical 8 aliases→4 unique, matched 2→1, roots 2→1. Focused CI 49521092117 failed due pandas-heavy fixture selected in lightweight workflow; 49521191742 SUCCESS after narrowing selector. Report 4067964.",
           "2026-12-15 assess_active_candidate_generation added eff87d3; candidate list/detail expose fail-closed active_generation_compatibility 6ee2f51; focused existing-manifest test 1793166. CI/staging/E2E pending; candidate fusion remains disabled.",
           "2026-12-15 active manifest gate wired into candidate list/detail (eff87d3,6ee2f51), focused test 1793166 and workflow aef4d04; CI 49523061484 SUCCESS; Railway staging 626d4f3f SUCCESS; authenticated MCP list/detail Codeunit103 status success, both compatibility unproved fusion_allowed=false source_identity_match=false, canonical 5845d289 candidate 1fbf0e4b. Generation equivalence unproved; Stage17.3 fusion acceptance OPEN.",
-          "2026-12-15 785/785 candidate records carry historical unchanged-source dependency proofs, per-candidate zip SHA and report SHA; not independently rehashed against active canonical generation. Diagnostic coverage 07e5762 and focused regression 1737139; CI/staging pending. Candidate fusion remains disabled."
+          "2026-12-15 785/785 candidate records carry historical unchanged-source dependency proofs, per-candidate zip SHA and report SHA; not independently rehashed against active canonical generation. Diagnostic coverage 07e5762 and focused regression 1737139; CI/staging pending. Candidate fusion remains disabled.",
+          "Focused CI 49523542033 SUCCESS; Railway f37cbaa2 BUILDING for code 07e5762, native E2E pending; active generation equivalence unproved."
         ]
       },
       {
@@ -1735,7 +1737,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.3 verify focused CI/staging of candidate historical proof coverage (07e5762), then obtain source-object-level equivalence proof linking historical candidate source dependencies to active canonical generation; avoid false whole-ZIP vs per-object ZIP comparisons and unnecessary Hardened rebuild.",
+    "next_action": "Check Railway staging f37cbaa2 deployment and native MCP candidate coverage; then investigate candidate source-object equivalence to canonical generation with independent hashes. Focused CI 49523542033 SUCCESS; fusion remains disabled.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

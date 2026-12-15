@@ -1307,3 +1307,11 @@ PREPARE/BOOTSTRAP OPTIMIZATION ACCEPTED (focused standalone testing, Dec 15 2026
 - Earlier run `49596126057`: prepare completed success in 43s, bootstrap completed success in 60s; environment build step 18s. No wall-time improvement established against previous 33s/58s baseline.
 - Combined test trigger `fd8a1ec4ac02ca816e95298195c5e147c627eb80`; run `49596635152` pending at checkpoint.
 - Pending gate: confirm combined prepare/bootstrap success and timings, Codeunit 80 candidate equality, complete worker/aggregate/final status. Keep changes on testing branch until evidence is sufficient.
+
+
+### 2026-12-15 — Combined startup optimization validation result
+- Combined testing workflow `49596635152` on commit `fd8a1ec4ac02ca816e95298195c5e147c627eb80` **SUCCESS**: prepare, bootstrap, Codeunit 80 worker, aggregate targeted smoke, and final status all completed successfully.
+- Measurements: prepare 38s (17:02:54–17:03:32 UTC), bootstrap 69s (17:03:36–17:04:45 UTC); Python env/uploader build 17s. Historical baseline run `49585305016`: prepare 33s, bootstrap 58s, env build 20s. No end-to-end startup speed improvement established; observed prepare slowdown is influenced by checkout/API latency.
+- Artifact evidence: retained `candidate-result-Codeunit_80` (16908586591), `candidate-manifest-Codeunit_80` (16906363906), `targeted-smoke-evidence` (16908865456), all unexpired. Aggregate targeted smoke passed; raw cross-run SHA256 comparison was not independently performed in this checkpoint.
+- Changes validated on testing branch only. Production/Hardened remains unchanged.
+- Next: profile checkout, exact-source archive restore, and environment dependency install; reduce startup critical path without rerunning existing tracing or full regression unless changes require bounded Codeunit 80 integration verification. Confirm artifact equality with digest comparison before claiming canonical equivalence.

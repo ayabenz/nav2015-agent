@@ -1754,7 +1754,7 @@
       {
         "id": "17.10",
         "title": "Real-World NAV Question Acceptance",
-        "status": "historical_native_baseline_scored_quality_gate_failed",
+        "status": "fresh_native_backed_four_answer_cohort_captured_sha_and_review_pending",
         "acceptance": "Score representative NAV questions >=90/100 with zero critical unsupported claims; focused CI and native staging E2E.",
         "attempts": 0,
         "dependencies": [
@@ -1763,11 +1763,12 @@
         "workflow_run_ids": [],
         "evidence": [
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
-          "Assistant self-review of pinned four native answers 76/98/92/100, mean91.5, one critical unsupported inactive Codeunit80 citation; separate reviewed corpus and STAGE17_10_ASSISTANT_REVIEW.md; historical corpus unchanged. Zero-critical gate FAIL, not independently reviewed."
+          "Assistant self-review of pinned four native answers 76/98/92/100, mean91.5, one critical unsupported inactive Codeunit80 citation; separate reviewed corpus and STAGE17_10_ASSISTANT_REVIEW.md; historical corpus unchanged. Zero-critical gate FAIL, not independently reviewed.",
+          "Fresh four authenticated staging native-backed assistant user-visible answers captured in reports/stage17/STAGE17_10_FRESH_NATIVE_ANSWER_COHORT.md commit 7ae31e93; excludes inactive Codeunit80 comment claim; pending exact SHA and scorer-compatible review, so quality gate not yet accepted."
         ]
       }
     ],
-    "next_action": "Stage17.9 repeated current samples recorded but matched historical baseline unavailable. Stage17.6 App MCP tool schema refresh required for continuation_cursor; Stage17.10 fresh native answer cohort and quality gate remain open. Preserve source and historical corpus.",
+    "next_action": "Stage17.10 capture complete but exact answer SHA256 and reasoned rubric review pending. Preserve original historical corpus; run existing scorer on new pinned native cohort. Stage17.6 schema registration and Stage17.9 matched baseline remain open.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

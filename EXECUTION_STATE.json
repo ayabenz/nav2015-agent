@@ -1533,7 +1533,7 @@
       {
         "id": "17.2",
         "title": "Intelligent Query Planning",
-        "status": "implementation_pending_ci",
+        "status": "implementation_pending_integration",
         "acceptance": "Route object, process, mutation, error, impact and comparison intents to appropriate evidence.",
         "attempts": 1,
         "dependencies": [
@@ -1541,7 +1541,8 @@
         ],
         "workflow_run_ids": [],
         "evidence": [
-          "76f83a592b8967335e23f9ca8de8efc522135685 on stage17-answer-quality; draft PR 55; eight classifier regression cases added; CI pending."
+          "76f83a592b8967335e23f9ca8de8efc522135685 on stage17-answer-quality; draft PR 55; eight classifier regression cases added; CI pending.",
+          "76f83a5 CI success 49476535141/49476535056; 3a4ecac CI success 49477432359/49477432373; selector 3134c96 focused batch verified 49478090499 and incremental 49478090594; impact graph 74defd4 pending CI."
         ]
       },
       {
@@ -1641,7 +1642,7 @@
         "evidence": []
       }
     ],
-    "next_action": "Inspect PR 55 focused CI, then correct explicit-object impact retrieval and evidence gating; keep production branch source unchanged until deployment safety verified.",
+    "next_action": "Verify 74defd4 focused CI and explicit impact graph correlation/response consistency; complete staging integration and scored baseline.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false
   }

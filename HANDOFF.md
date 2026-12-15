@@ -1215,3 +1215,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Native default-budget A/B confirmed source keyword misroutes Sales Order process query; plain query consumes graph. Direct Codeunit80 source ready; impact query mandatory evidence missing/stale. Four semantic verification counts zero. Baseline scoring still pending.
 - Source patch 76f83a592b8967335e23f9ca8de8efc522135685 on stage17-answer-quality, draft PR #55; eight classifier regression cases added. Remote branch verified; CI not yet verified. No production source merge or deployment, no Hardened.
 - NEXT: inspect PR CI, fix explicit-object impact routing and evidence gating, complete scored baseline. Production merge held because Railway source watch may trigger deployment.
+
+
+## Stage 17 — impact analysis checkpoint
+- 76f83a5 and 3a4ecac CI passed. Selector 3134c96 verified selected test batch run 49478090499 and incremental 49478090594, both success.
+- 74defd4 implements bounded explicit object impact graph, upstream callers, downstream procedure roots, archive/graph checksum verification and object-specific mandatory evidence. CI and native staging acceptance pending. Draft PR #55 remains unmerged.
+- Next: verify focused CI and graph correlation/response consistency, then staging integration and scored baseline. No Hardened or production deployment.

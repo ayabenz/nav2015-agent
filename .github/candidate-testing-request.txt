@@ -21,3 +21,5 @@ Optimize interprocedural memoization and record filter timing
 Batch source parsing, filter mapping, metadata lookup and checkpoint validation
 
 Final bounded-parallel five-area integration validation: condition / CALL / record filters / source / checkpoint
+
+Review fix: preserve valid condition reducer syntax in bounded-parallel bootstrap

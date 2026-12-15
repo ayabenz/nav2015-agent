@@ -176,3 +176,16 @@ def test_strict_receipt_requires_verified_dispatch_gate():
     assert decide_trigger({}, current, policy=policy, acceptance=acceptance)['action'] == 'blocked'
     policy['conservative_dispatch_verified'] = True
     assert decide_trigger({}, current, policy=policy, acceptance=acceptance)['action'] == 'dispatch'
+
+
+def test_conservative_workflow_requires_independent_strict_provenance():
+    root = Path(__file__).resolve().parents[1]
+    workflow = (root / '.github/workflows/stage15-conservative-dispatch.yml').read_text()
+    assert 'policy.migration_acceptance_evidence' in workflow
+    assert "strictRun.path !== '.github/workflows/stage15-strict-migration-acceptance.yml'" in workflow
+    assert 'strictRun.head_sha !== policy.migration_acceptance_evidence.head_sha' in workflow
+    assert 'strictArtifact.digest !== evidence.artifact_digest' in workflow
+    assert 'strictArtifact.workflow_run?.id !== strictRun.id' in workflow
+    assert workflow.index('Independent strict acceptance artifact missing') < workflow.index('createWorkflowDispatch')
+    assert workflow.index('Strict acceptance workflow or pinned commit mismatch') < workflow.index('createWorkflowDispatch')
+    assert workflow.index('Strict migration acceptance is absent') < workflow.index('createWorkflowDispatch')

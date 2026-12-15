@@ -233,3 +233,14 @@ def test_conservative_workflow_unknown_mode_does_not_dereference_strict_evidence
     assert workflow.count("if (policy.acceptance_mode === 'strict') {") == 2
     assert workflow.index("if (policy.acceptance_mode === 'strict') {", workflow.index('The artifact must be produced')) < workflow.index(marker)
     assert "if (policy.acceptance_mode !== 'validation_only') {" not in workflow
+
+
+def test_strict_acceptance_producer_cannot_issue_unverified_success_artifact():
+    root = Path(__file__).resolve().parents[1]
+    producer = (root / '.github/workflows/stage15-strict-migration-acceptance.yml').read_text()
+    assert 'workflow_dispatch:' in producer
+    assert 'full_scale_semantic_equivalence_proved' in producer
+    assert 'live_rollback_verified' in producer
+    assert 'enabled_mode_e2e_verified' in producer
+    assert 'independent evidence content and provenance verification producer not implemented' in producer
+    assert 'actions/upload-artifact' not in producer

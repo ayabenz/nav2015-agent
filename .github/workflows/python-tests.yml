@@ -223,6 +223,7 @@ jobs:
         with:
           script: |
             const isManual = context.eventName === 'workflow_dispatch';
+            const testedSha = require('child_process').execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
             // Stage 15: ordinary pushes remain fail-closed. An explicit request-file
             // push is an operator-authorized analysis run, never a production promotion.
             const explicitRequest = context.eventName === 'push' &&
@@ -348,7 +349,7 @@ jobs:
                   owner: context.repo.owner, repo: context.repo.repo,
                   workflow_id: 'datascrip-candidate-inventory-hardened.yml',
                   ref: context.ref.replace(/^refs\/heads\//, ''),
-                  inputs: { skip_completed_candidate: 'true', candidate_ids: '', expected_commit_sha: context.sha, max_depth: '5', max_nodes: '1000' }
+                  inputs: { skip_completed_candidate: 'true', candidate_ids: '', expected_commit_sha: testedSha, max_depth: '5', max_nodes: '1000' }
                 });
                 core.notice('NAV Test passed; candidate-only changes dispatched Hardened directly with compatible Global Analysis run ' + compatibleGlobalRun.id + '.');
                 return;
@@ -364,7 +365,7 @@ jobs:
                 ref: context.ref.replace(/^refs\/heads\//, ''),
                 inputs: {
                   nav_test_run_id: String(context.runId),
-                  expected_commit_sha: context.sha
+                  expected_commit_sha: testedSha
                 }
               });
               core.notice('NAV Test passed; Source Object Cache dispatched because source archive/parser/builder inputs changed or no safe cache could be selected: ' + dispatchReason);
@@ -405,7 +406,7 @@ jobs:
                 ref: context.ref.replace(/^refs\/heads\//, ''),
                 inputs: {
                   nav_test_run_id: String(context.runId),
-                  expected_commit_sha: context.sha
+                  expected_commit_sha: testedSha
                 }
               });
               core.notice('NAV Test passed; no compatible Source Object Cache artifact found, so a fresh source cache was dispatched.');
@@ -419,7 +420,7 @@ jobs:
               inputs: {
                 mode: 'incremental',
                 source_cache_run_id: String(reusableCacheRun.id),
-                expected_commit_sha: context.sha,
+                expected_commit_sha: testedSha,
                 nav_test_run_id: String(context.runId)
               }
             });

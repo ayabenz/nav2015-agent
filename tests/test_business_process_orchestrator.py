@@ -1573,7 +1573,7 @@ def test_stage17_grounded_comparison_answer_requires_exact_active_source(monkeyp
     assert limited["grounded_answer"] is None
     assert limited["answer_ready"] is False
     # Reuse the same focused regression for the bounded Codeunit80 object answer.
-    source80 = "\\n".join((
+    source80 = "\n".join((
         "1: OBJECT Codeunit 80 Sales-Post",
         "12:     TableNo=36;",
         "13:     Permissions=TableData 37=imd,",

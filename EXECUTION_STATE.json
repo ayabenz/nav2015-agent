@@ -1528,7 +1528,8 @@
           49486962125,
           49487432894,
           49487807095,
-          49487995979
+          49487995979,
+          49488138181
         ],
         "evidence": [
           "Native MCP six-call baseline; partial process coverage; graph not requested; source retrieval successful.",
@@ -1542,7 +1543,8 @@
           "One source-backed evaluation-generated answer for Codeunit80 captured and reviewed 89/100; explicitly excluded from native acceptance. Three native answers remain uncaptured. Focused CI 49487432894 passed 6 tests.",
           "Scoring provenance corrected: evaluation-only complete corpus reports evaluation_only, not baseline_scored; native-only corpus can report baseline_scored. CI run 49487432894 passed 6 focused tests.",
           "CI 49487807095 succeeded: 8 focused baseline tests. Added regression against committed 4-case corpus: one evaluation answer 89/100, three unscored, quality_target_met=false; no native acceptance.",
-          "CI 49487995979 failed: 8 passed, 1 failed because sparse checkout omitted reports/stage17/answer_baseline_corpus.json; corrected sparse-checkout path and queued focused rerun."
+          "CI 49487995979 failed: 8 passed, 1 failed because sparse checkout omitted reports/stage17/answer_baseline_corpus.json; corrected sparse-checkout path and queued focused rerun.",
+          "CI 49488138181 verified success: selected tests/test_nav_test_batch_selector.py and tests/test_stage17_answer_baseline.py; 24 passed in 0.07s; sparse checkout reports/stage17 corrected."
         ]
       },
       {

@@ -1269,3 +1269,8 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 ## Stage 17.1 CI sparse checkout recovery (2026-12-15)
 - Focused CI 49487995979: 8 passed, 1 failed; root cause `FileNotFoundError` for `reports/stage17/answer_baseline_corpus.json` because sparse checkout omitted Stage17 reports, not a scorer failure.
 - Added `reports/stage17` to checkout paths. Rerun only focused baseline tests; no full suite/Hardened.
+
+
+## Stage 17.1 sparse checkout recovery verified (2026-12-15)
+- Run 49488138181 at e40f7793b3fc30955117d7cc64de00c2c5d6e452 completed SUCCESS. Log: `TEST_FILES: tests/test_nav_test_batch_selector.py tests/test_stage17_answer_baseline.py`, `24 passed in 0.07s`.
+- Baseline still contains one evaluation-generated 89/100 answer and three uncaptured final answers; no native user-visible response provenance. Stage 17.1 OPEN; no claim of native acceptance.

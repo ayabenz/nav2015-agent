@@ -11,3 +11,5 @@ Do not dispatch Hardened or production promotion.
 Bundle seed benchmark 2026-12-16
 
 Retry bundle seed with partial recovery
+
+Rate limit coordinated retry

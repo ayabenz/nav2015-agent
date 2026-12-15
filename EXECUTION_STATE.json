@@ -1526,20 +1526,23 @@
         "dependencies": [],
         "workflow_run_ids": [],
         "evidence": [
-          "Native MCP six-call baseline; partial process coverage; graph not requested; source retrieval successful."
+          "Native MCP six-call baseline; partial process coverage; graph not requested; source retrieval successful.",
+          "Native MCP default-budget A/B: process query with source keyword routes object_or_source and graph missing; without keyword business_process and graph consumed. Direct Codeunit80 source ready; impact Codeunit80 mandatory evidence missing/stale. All four semantic verification counts zero."
         ]
       },
       {
         "id": "17.2",
         "title": "Intelligent Query Planning",
-        "status": "pending",
+        "status": "implementation_pending_ci",
         "acceptance": "Route object, process, mutation, error, impact and comparison intents to appropriate evidence.",
-        "attempts": 0,
+        "attempts": 1,
         "dependencies": [
           "17.1"
         ],
         "workflow_run_ids": [],
-        "evidence": []
+        "evidence": [
+          "76f83a592b8967335e23f9ca8de8efc522135685 on stage17-answer-quality; draft PR 55; eight classifier regression cases added; CI pending."
+        ]
       },
       {
         "id": "17.3",
@@ -1638,7 +1641,7 @@
         "evidence": []
       }
     ],
-    "next_action": "Inspect orchestrator intent routing and graph-request gating; establish scored baseline.",
+    "next_action": "Inspect PR 55 focused CI, then correct explicit-object impact retrieval and evidence gating; keep production branch source unchanged until deployment safety verified.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false
   }

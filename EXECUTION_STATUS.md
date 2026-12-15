@@ -999,3 +999,9 @@ Record reproducible native MCP baseline, source/generation identities and scored
 - [ ] 17.9 Retrieval & Response Optimization: Measure latency and payload against baseline; preserve compatible artifacts and security.
 - [ ] 17.10 Real-World NAV Question Acceptance: Score representative NAV questions >=90/100 with zero critical unsupported claims; focused CI and native staging E2E.
 No source changes, CI or deployment performed in this checkpoint. Stage 16 final acceptance remains open.
+
+
+## 2026-12-15 — Stage17 routing implementation checkpoint
+- Native default-budget A/B confirmed source keyword misroutes Sales Order process query; plain query consumes graph. Direct Codeunit80 source ready; impact query mandatory evidence missing/stale. Four semantic verification counts zero. Baseline scoring still pending.
+- Source patch 76f83a592b8967335e23f9ca8de8efc522135685 on stage17-answer-quality, draft PR #55; eight classifier regression cases added. Remote branch verified; CI not yet verified. No production source merge or deployment, no Hardened.
+- NEXT: inspect PR CI, fix explicit-object impact routing and evidence gating, complete scored baseline. Production merge held because Railway source watch may trigger deployment.

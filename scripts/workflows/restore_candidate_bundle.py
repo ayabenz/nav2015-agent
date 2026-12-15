@@ -13,13 +13,15 @@ from inventory_utils import write_cached_artifact
 
 NAME = "candidate-reusable-bundle"
 
-def restore():
+def restore(selected=None):
     index = Path("candidate-reuse-index/validated_candidate_artifacts.json")
     if not index.exists():
         return
     records = json.loads(index.read_text())
     pending = set(json.loads(os.environ.get("PENDING_CANDIDATE_IDS") or "[]"))
     records = {cid: row for cid, row in records.items() if cid not in pending}
+    if selected is not None:
+        records = {cid: row for cid, row in records.items() if cid in selected}
     if not records:
         return
     try:

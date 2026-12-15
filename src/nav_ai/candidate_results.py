@@ -223,6 +223,47 @@ def get_candidate_result(
     }
 
 
+def assess_active_candidate_generation(results_dir: str | Path = DEFAULT_RESULTS_DIR) -> dict[str, Any]:
+    """Compare active persisted manifests without equating fingerprint scopes.
+
+    Candidate reports remain independently readable. This gate never authorizes
+    cross-generation evidence fusion without an explicit immutable equivalence proof.
+    """
+    root, candidate = _load_manifest(Path(results_dir))
+    canonical_path = root / "canonical_evidence_manifest.json"
+    state_path = root / "reconstruction_state.json"
+    try:
+        canonical = json.loads(canonical_path.read_text(encoding="utf-8"))
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return {"status": "unproved", "fusion_allowed": False,
+                "reason": "active_canonical_manifest_unavailable"}
+    if not isinstance(canonical, dict) or not isinstance(state, dict):
+        return {"status": "unproved", "fusion_allowed": False,
+                "reason": "active_canonical_manifest_invalid"}
+    canonical_fields = ("source_sha", "source_zip_sha256", "analysis_fingerprint")
+    if any(not isinstance(canonical.get(k), str) or not canonical[k] or
+           canonical.get(k) != state.get(k) for k in canonical_fields):
+        return {"status": "unproved", "fusion_allowed": False,
+                "reason": "canonical_manifest_state_identity_unverified"}
+    candidate_source = candidate.get("source_sha")
+    canonical_source = canonical["source_sha"]
+    source_identity_match = (isinstance(candidate_source, str) and
+                             bool(candidate_source) and
+                             candidate_source.lower() == canonical_source.lower())
+    return {
+        "status": "active_source_identity_matched" if source_identity_match else "unproved",
+        "fusion_allowed": False,
+        "reason": "immutable_generation_equivalence_not_attested",
+        "source_identity_match": source_identity_match,
+        "candidate_source_sha": candidate_source,
+        "canonical_source_sha": canonical_source,
+        "canonical_source_zip_sha256": canonical["source_zip_sha256"],
+        "candidate_source_zip_sha256": None,
+        "fingerprint_scopes_comparable": False,
+    }
+
+
 def assess_candidate_lineage_compatibility(
     candidate_manifest: dict[str, Any], knowledge_snapshot: dict[str, Any]
 ) -> dict[str, Any]:

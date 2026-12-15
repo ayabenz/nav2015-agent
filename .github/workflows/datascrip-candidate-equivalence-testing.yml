@@ -9,7 +9,7 @@ on:
         description: "Candidate testing workflow run ID to compare"
         required: false
         type: string
-        default: "49578943876"
+        default: "49580307694"
 permissions:
   contents: read
   actions: read
@@ -27,7 +27,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api repos/${{ github.repository }}/actions/artifacts/16890683884/zip > baseline.zip
-          TARGET_RUN_ID="${{ inputs.candidate_run_id || '49578943876' }}"
+          TARGET_RUN_ID="${{ inputs.candidate_run_id || '49580307694' }}"
           ARTIFACT_LINE="$(gh api "repos/${{ github.repository }}/actions/runs/${TARGET_RUN_ID}/artifacts?per_page=100" --jq '.artifacts[] | select(.name == "candidate-result-Codeunit_80" and .expired == false) | [.id,.digest] | @tsv' | head -n 1)"
           test -n "$ARTIFACT_LINE" || { echo "Candidate artifact not available for run $TARGET_RUN_ID"; exit 1; }
           read -r ARTIFACT_ID ARTIFACT_DIGEST <<< "$ARTIFACT_LINE"

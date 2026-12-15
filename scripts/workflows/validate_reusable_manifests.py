@@ -290,7 +290,7 @@ def main() -> None:
         round_started_at = time.monotonic()
         manifest_payloads = download_artifacts_parallel(
             manifest_ids, max_workers=max_workers, artifact_sizes=manifest_sizes
-        )
+        ) if manifest_ids else {}
         history_rounds.append({"depth": history_depth + 1, "requested": len(batch),
                                "download_seconds": round(time.monotonic() - round_started_at, 3)})
         for artifact in batch:
@@ -301,10 +301,8 @@ def main() -> None:
                 continue
             seen_candidates.add(candidate_id)
             checked += 1
-            print(
-                f"[manifest-only] START name={name} id={artifact.get('id')} candidate={candidate_id}",
-                flush=True,
-            )
+            if os.environ.get("MANIFEST_VERBOSE") == "true":
+                print(f"[manifest-only] START name={name} id={artifact.get('id')} candidate={candidate_id}", flush=True)
             try:
                 key = str(artifact["id"])
                 if key in consolidated:
@@ -425,10 +423,8 @@ def main() -> None:
                     "run_policy": manifest.get("run_policy"),
                     "dependency_snapshot": dependency_snapshot,
                 }
-                print(
-                    f"[manifest-only] VALID name={name} candidate={candidate_id} zip={expected_zip}",
-                    flush=True,
-                )
+                if os.environ.get("MANIFEST_VERBOSE") == "true":
+                    print(f"[manifest-only] VALID name={name} candidate={candidate_id} zip={expected_zip}", flush=True)
             except Exception as exc:
                 rejected += 1
                 rejection_reasons.append({"candidate_id": candidate_id, "manifest_artifact_id": artifact.get("id"), "reason_type": type(exc).__name__, "reason": str(exc)[:500]})

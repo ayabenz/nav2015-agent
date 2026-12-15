@@ -1408,3 +1408,7 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 
 ## Stage 17.1 focused CI recovery (2026-12-15)
 - CI 49495077398 failed in new transcript test due to missing `Path` import (1 failed, 11 passed in 0.04s). Added explicit test-local `from pathlib import Path` and `import hashlib`; focused rerun requested. No production or Hardened changes.
+
+
+## Stage 17.1 live source re-review
+Live native source re-review: CI 49495309801 passed transcript integrity; Page42:2134-2137 active custom Codeunit50081 dispatch (Released, AddLotNo, Ship=true Invoice=false, Codeunit80 at line100) omitted from baseline. Four answers reviewed; independent scoring remains pending. Evidence reports/stage17/latest_generation_source_review.md commit 6a8ae703. Next: fix active entrypoint/custom wrapper retrieval and re-evaluate. No new CI or rebuild.

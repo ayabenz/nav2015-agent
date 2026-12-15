@@ -10,6 +10,13 @@ def decide_trigger(previous, current, *, policy, active_runs=(), acceptance=None
     snapshot=identity(current)
     changed=sorted(k for k in current if previous.get(k)!=current[k])
     if not changed:return {'action':'noop','reason':'unchanged_inputs','snapshot':snapshot}
+    # Validation-only acceptance permits planning, not implicit reuse or deployment.
+    if policy.get('acceptance_mode') == 'validation_only':
+        operational = policy.get('operational_acceptance', {})
+        if (operational.get('status') == 'passed' and operational.get('generation')
+                and operational.get('artifact_digest') and policy.get('unknown_compatibility_action') == 'full_rebuild'):
+            return {'action':'blocked','reason':'conservative_dispatch_not_enabled',
+                    'snapshot':snapshot,'changed':changed,'required_build_mode':'full_if_compatibility_unproved'}
     receipt=policy.get('migration_acceptance_receipt')
     if (policy.get('automatic_production_rebuild') is not True or not receipt or not acceptance
             or identity(acceptance)!=receipt or acceptance.get('status')!='passed'

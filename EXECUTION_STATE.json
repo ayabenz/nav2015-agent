@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1: User-requested correction completed: source-static Sales Order answer revision at reports/stage17/sales_order_corrected_answer_candidate.md commit e9efada, self-reviewed 96/100 (not independent; no material dispatch error found). Original frozen corpus score #1 remains 64/100 and historical aggregate 87.25; no retroactive rewriting. Review record updated bdff210. NEXT ensure live/native answer-generation path actually returns corrected active Page42->Codeunit50081->Codeunit80 narrative; run only focused evidence/response verification, then address independent-review gate explicitly. Authenticated staging MCP transport previously PASS 49509970571; no new live response E2E evidence yet. No Hardened/full suite/production.",
+    "next_action": "Stage17.1 live staging query executed with orchestrate_business_process company=datascrip inspect_source=true max_steps=8 max_source_reads=3. Status success, answer_gate.ready=true but response_partial=true, unresolved step_budget_reached, claims_semantically_verified=0; selected Page42 spans omit active :2137 and Codeunit50081:100; canonical graph objects omit 50081. Documented precise gap reports/stage17/STAGE17_1_LIVE_RESPONSE_DIAGNOSTIC.md commit 82e362f. NEXT implement focused active-dispatch evidence selection in source/orchestrator or generation-pinned candidate route, then rerun exact staging query. Do not claim native answer fixed yet. Avoid full suite/Hardened/production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

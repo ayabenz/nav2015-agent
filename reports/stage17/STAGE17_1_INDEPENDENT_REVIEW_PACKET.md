@@ -35,3 +35,6 @@ This packet is a handoff, **not** an independent review or acceptance receipt.
 - `analyze_impact(company=datascrip,target=Codeunit 80)` returns 118 **transitive graph nodes**, including procedures and objects; it does not establish 118 unique NAV objects, affected production transactions, or executed paths. Runtime flag false; incomplete edges possible.
 
 These checks are recorded for reviewer efficiency. They do not assign a score or claim independent review completion.
+
+## Corrected answer comparison ready
+The source-backed correction is at `reports/stage17/sales_order_corrected_answer_candidate.md` (commit `b96a366`). It preserves the original four-answer corpus and does not count as an independently reviewed native output. Compare its Page42→Codeunit50081→Codeunit80 chain against original answer #1 before assigning completeness/provenance scores. The historical baseline must be scored as originally captured; a corrected draft cannot retroactively change its score.

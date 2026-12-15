@@ -1319,3 +1319,7 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 ## Stage 17 explicit-object graph relevance fix (2026-12-15)
 - Native MCP `analyze_business_process('Codeunit 80 Sales-Post')` previously returned Codeunit100 roots; unrelated generic behavior fallback polluted results.
 - Added exact object-identity filter after discovery and before graph traversal, with fail-closed `insufficient_evidence` when no exact matching root. Two focused regressions added; no graph artifact rebuild.
+
+
+## Stage 17 root-filter CI failure and fix (2026-12-15)
+- Focused run 49489490132 FAILED: 164 passed, 2 failed. Root cause: raw regex doubled backslashes; corrected to single backslash tokens. Rerun focused CI; no Hardened.

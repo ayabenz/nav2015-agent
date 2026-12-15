@@ -33,7 +33,7 @@ def analyze_business_process(company: str, query: str, data_dir: str = "data",
     if discovery["status"] != "found":
         return result
     candidates = discovery["candidates"]
-    explicit = re.search(r"(?i)\\b(codeunit|page|table|report|xmlport|query)\\s*[-#:]?\\s*(\\d{1,8})\\b", query)
+    explicit = re.search(r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*(\d{1,8})\b", query)
     if explicit:
         target = f"{explicit.group(1).casefold()} {int(explicit.group(2))}"
         candidates = [item for item in candidates

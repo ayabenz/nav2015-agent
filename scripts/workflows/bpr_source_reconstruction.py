@@ -205,7 +205,9 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                             edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":target,"resolution":"typed_variable"})
                             if depth<3:queue.append((target,None,depth+1))
                     if depth<8:
-                        for m in LOCALCALL.finditer(line):
+                        # Quoted identifiers and string literals are not bare local calls.
+                        local_line=re.sub(r""" "(?:[^"]|"")*" | '(?:[^']|'')*' """,lambda m:" "*len(m.group()),line,flags=re.X)
+                        for m in LOCALCALL.finditer(local_line):
                             name=m.group(1)
                             if name.upper() not in IGNORE and name.lower() in obj["procedures"] and (not proc or name.lower()!=proc.lower()):
                                 edges.append({"from":oid,"from_procedure":scope,"line":i+1,"to":oid+"."+name,"resolution":"local"})

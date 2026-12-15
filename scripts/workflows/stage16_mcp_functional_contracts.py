@@ -88,9 +88,7 @@ def main():
                 result["schema"][name] = {"required": required, "property_count": len(schema.get("properties", {})), "status": "passed"}
             # Diagnose only semantic errors and discover an existing candidate ID.
             targets = {
-                "search_symbols": {"company": "datascrip", "query": "Sales-Post"},
-                "search_object_source": {"company": "datascrip", "query": "Codeunit 80", "limit": 1, "max_chars": 1200},
-                "list_candidate_results": {"limit": 1},
+                "get_candidate_result": {"candidate_id": "Codeunit 103"},
             }
             for idx, (name, args) in enumerate(targets.items(), start=10):
                 try:

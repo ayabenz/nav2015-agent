@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1 canonical cursor EOF E2E VERIFIED: Railway staging 937646fb-2e18-4fb0-97af-340c63c47300 SUCCESS commit 8870b1df, focused CI 49516725048 SUCCESS. Authenticated native MCP max_steps=20 inspect_source=false yielded 20+14 sections, eligible_total=34, zero overlap, final has_more=false. Evidence diagnostic report commit abbbcdf. NEXT implement source-read reuse only if bounded and provenance-safe, add focused test, stage deploy/E2E. Existing active posting source probe reissues 3 reads on each inspect_source=true call. Independent review still pending; no Hardened/full suite/production.",
+    "next_action": "Stage17.1 source read reuse optimization: skip three active Page42/Codeunit50081 posting probes on resumed canonical report pages, mark active_posting_dispatch.status=not_reprobed_on_continuation and source_static_verified=false to avoid claiming previous-page proof. Code commit 6251619508807f285aa72f67b85bd42d8e2752d3, focused regression commit 5a17ee73a6a68a2f96be41df1e1e6248a59c18f4, focused CI 49517396792 SUCCESS. Railway staging deployment 940940a2-1160-4734-bebe-a5f3c12e81b8 BUILDING at checkpoint. NEXT verify deploy SUCCESS; authenticated MCP initial posting query inspect_source=true max_steps=3 max_source_reads=3, continuation cursor; resumed result must report not_reprobed_on_continuation, source_static_verified=false, posting_dispatch_reprobe_skipped=true, and zero duplicate sections. Does not implement persistent source cache or preserve source evidence across pages. Independent review pending; no Hardened/full suite/production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

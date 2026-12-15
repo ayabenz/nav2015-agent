@@ -1486,3 +1486,29 @@ def test_stateless_continuation_cursor_reaches_eof_without_phantom_page():
     else:
         raise AssertionError("cursor did not reach EOF within 100 pages")
     assert len(seen) > 20
+
+
+def test_stateless_continuation_cursor_does_not_reprobe_posting_dispatch(monkeypatch):
+    from nav_ai import agent_contract
+    query = "jelaskan alur posting order di datascrip"
+    initial = orchestrate_business_process(query, ROOT, inspect_source=False, max_steps=3)
+    cursor = initial["continuation"]["cursor"]
+    assert cursor
+    probes = []
+
+    def fake_tool(name, params):
+        if name == "get_object_source":
+            probes.append((params.get("target"), params.get("start_line")))
+        return {"status": "unavailable"}
+
+    monkeypatch.setattr(agent_contract, "call_tool", fake_tool)
+    resumed = orchestrate_business_process(
+        query, ROOT, inspect_source=True, max_steps=3,
+        max_source_reads=3, continuation_cursor=cursor)
+    assert resumed["status"] == "success"
+    assert resumed["active_posting_dispatch"]["status"] == "not_reprobed_on_continuation"
+    assert resumed["active_posting_dispatch"]["source_static_verified"] is False
+    assert resumed["continuation"]["posting_dispatch_reprobe_skipped"] is True
+    assert not any(target == "Page 42" and line == 2134 for target, line in probes)
+    assert not any(target == "Codeunit 50081" and line in (27, 95)
+                   for target, line in probes)

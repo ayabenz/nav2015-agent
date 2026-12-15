@@ -1553,11 +1553,14 @@
           "Live get_datascrip_context confirms generation 857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d, source_sha 1fbf0e4b..., source_zip_sha256 d448bdcb...; observed_build_identities_status=unavailable_no_git_metadata. Generation matches all four captures, source commit remains unverified.",
           "Railway staging successful deployment 10306467-dd61-4f20-994d-bc840ac4f769 at 2026-12-15T07:12:00.909Z has commit b1b3430485216cbc6044c4336086adad8466ac8b, matching four captures; newer deployments SKIPPED. Live MCP separately confirms knowledge generation.",
           "Diagnostic-only assistant self-audit of four native answers: 76,90,73,93 (mean 83); independent review remains pending, critical unsupported claims provisionally zero within retrieved excerpts, not full semantic proof.",
-          "Root-cause fix: explicit NAV object queries filter discovery candidates to exact object identity; unrelated Codeunit100 roots rejected, no speculative graph evidence. Focused tests and CI pending."
+          "Root-cause fix: explicit NAV object queries filter discovery candidates to exact object identity; unrelated Codeunit100 roots rejected, no speculative graph evidence. Focused tests and CI pending.",
+          "Focused CI 49489702103 SUCCESS: 166 passed in 30.54s. Railway staging deployment 080e39a4-f7f9-4160-94d7-cc2bc4f25bd2 SUCCESS at a2d95b0. Live MCP Codeunit80 query now returns insufficient_evidence instead of unrelated Codeunit100 roots."
         ],
         "blockers": [
           "Independent answer-quality reviewer and scores not yet available.",
-          "Independent answer-quality review not yet completed."
+          "Independent answer-quality review not yet completed.",
+          "Exact-object retrieval needs canonical indexed root fallback: current Codeunit80 query returns insufficient_evidence.",
+          "Live MCP generation changed to 764a22404f0a22c65f6c7923dabc1341636fc184055b150e61c322846ccf4e3d; original four-answer corpus is historical generation 857e6adb..., do not silently relabel."
         ]
       },
       {
@@ -1696,7 +1699,7 @@
         ]
       }
     ],
-    "next_action": "Improve Sales Order and Codeunit80 impact answers with concrete source-backed chain/callsites, then obtain independent review; preserve captured originals, no full-suite or Hardened.",
+    "next_action": "Implement source-index-verified canonical Codeunit80 root fallback (no unrelated roots); focused tests/CI; verify new generation and answers on staging.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

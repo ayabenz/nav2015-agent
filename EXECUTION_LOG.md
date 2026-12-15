@@ -1323,3 +1323,10 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 
 ## Stage 17 root-filter CI failure and fix (2026-12-15)
 - Focused run 49489490132 FAILED: 164 passed, 2 failed. Root cause: raw regex doubled backslashes; corrected to single backslash tokens. Rerun focused CI; no Hardened.
+
+
+## Stage 17 root relevance focused CI and live staging validation (2026-12-15)
+- Run 49489702103 SUCCESS: 166 passed in 30.54s; focused batch, no Hardened.
+- Railway staging deployment `080e39a4-f7f9-4160-94d7-cc2bc4f25bd2` SUCCESS at commit `a2d95b0c10207dce401721d04bb6343ab769f217`.
+- Live MCP `analyze_business_process(company=datascrip,query='Codeunit 80 Sales-Post')`: `insufficient_evidence`, reason `explicit_object_not_in_discovery_candidates`, no unrelated Codeunit100 roots. Correct fail-closed, but canonical root discovery still needs repair.
+- Live knowledge generation now `764a22404f0a22c65f6c7923dabc1341636fc184055b150e61c322846ccf4e3d` (prior baseline `857e6adb...`); source_sha remains `1fbf0e4b...`. Preserve old baseline generation, require new generation-specific captures.

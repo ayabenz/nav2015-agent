@@ -305,3 +305,10 @@ Stage14 deployment transition superseded:49006924522 SUCCESS,32 focused tests, e
 - Historical staging deployment `9f14f11c-17a9-433f-934c-79dc5b69745e` ended REMOVED after BUILD FAILURE, with Docker build log `FileNotFoundError: [Errno 2] No such file or directory: 'git'`. It never became a valid previous runtime generation; **live cross-generation rollback NOT verified**.
 - Recovery deployment `90ca331a-c3d7-4fc3-b9c0-79d094137c28` SUCCESS, running commit `d5873b43044ee544d5fb33cb2819e542aef5c8ae`, Uvicorn startup complete, Railway staging service online, replicas 1/1. Production unchanged. This is verified healthy recovery, not live cross-generation rollback.
 - Strict conservative dispatch gate still requires an independent strict acceptance artifact, strict receipt, and `automatic_production_rebuild=true`. Current policy is `validation_only`, `migration_acceptance_receipt=null`, `automatic_production_rebuild=false`. Thus actual enabled production dispatch is intentionally fail-closed; a safe isolated E2E harness or approved strict acceptance path is needed before attempting it. Do not claim E2E passed.
+
+
+### 2026-12-15 — Live staging deployment rollback and recovery PASSED (runtime level)
+- New Dockerfile commit `31b395a54204fdf8cf495a45823916222a83edae` built/deployed on staging as `a9a601a8-98f9-4e70-a9ec-ba099ff398bc`: SUCCESS, service online 1/1.
+- Actual Railway staging rollback to prior successful image commit `d5873b43044ee544d5fb33cb2819e542aef5c8ae`: deployment `04e271c2-f40a-48de-a8df-a13ca5365455` SUCCESS, online 1/1.
+- Actual Railway staging recovery to newer successful image commit `31b395a54204fdf8cf495a45823916222a83edae`: deployment `65cde74f-21d0-4bb3-922b-1b9504107b8e` SUCCESS, online 1/1, sole active deployment. Production unchanged.
+- Scope limitation: **live runtime deployment rollback/recovery PASSED**, but authenticated remote MCP generation identity before/after and cross-generation semantic equivalence were NOT verified by these Railway status checks. Do not upgrade strict `live_rollback_verified` acceptance until remote MCP generation evidence is captured and compared.

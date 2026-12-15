@@ -5,7 +5,7 @@ on:
     branches: [stage17-staging-integration]
     paths: ['.github/workflows/stage17-sales-order-reconstruction.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
   reconstruct:
     runs-on: ubuntu-latest
@@ -42,3 +42,25 @@ jobs:
             reports/datascrip/business_process/reconstructed/sales_order.md
             reports/datascrip/business_process/reconstruction_state.json
           if-no-files-found: error
+
+      - name: Integrate selected Sales Order draft into staging branch only
+        if: success()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path('reports/datascrip/business_process')
+          state=json.loads((root/'reconstruction_state.json').read_text())
+          canonical=json.loads((root/'canonical_evidence_manifest.json').read_text())
+          for key in ('source_sha','analysis_fingerprint','source_zip_sha256'):
+              assert state[key]==canonical[key], f'Lineage mismatch: {key}'
+          assert state['processes']['sales_order']['status'].startswith('partial_source_traced')
+          print('Canonical source and candidate lineage verified')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/datascrip/business_process/reconstructed/sales_order.md reports/datascrip/business_process/reconstruction_state.json
+          if git diff --cached --quiet; then echo 'No staging changes'; exit 0; fi
+          git commit -m "docs(stage17): integrate verified Sales Order reconstruction into staging"
+          git pull --rebase origin stage17-staging-integration
+          git push origin HEAD:stage17-staging-integration

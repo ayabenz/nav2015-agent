@@ -312,3 +312,9 @@ Stage14 deployment transition superseded:49006924522 SUCCESS,32 focused tests, e
 - Actual Railway staging rollback to prior successful image commit `d5873b43044ee544d5fb33cb2819e542aef5c8ae`: deployment `04e271c2-f40a-48de-a8df-a13ca5365455` SUCCESS, online 1/1.
 - Actual Railway staging recovery to newer successful image commit `31b395a54204fdf8cf495a45823916222a83edae`: deployment `65cde74f-21d0-4bb3-922b-1b9504107b8e` SUCCESS, online 1/1, sole active deployment. Production unchanged.
 - Scope limitation: **live runtime deployment rollback/recovery PASSED**, but authenticated remote MCP generation identity before/after and cross-generation semantic equivalence were NOT verified by these Railway status checks. Do not upgrade strict `live_rollback_verified` acceptance until remote MCP generation evidence is captured and compared.
+
+
+### 2026-12-15 — Stage17.3 lightweight focused CI pandas dependency (RECOVERED)
+- Workflow run `49521092117`: FAILED (8 passed, 1 failed) because pre-existing graph fixture `test_canonical_graph_fallback_consumes_indexed_edges` imports `pandas`, absent in lightweight focused runner. This is a test-environment dependency, not proof that normalized identity implementation failed.
+- Recovery: remove pandas-heavy fixture from lightweight selector, retain existing assertions for appropriate environment, commit `b86a49622fbdf58311e54bffda85e213358072bc`; focused run `49521191742` SUCCESS. Railway staging deployment `ede9d8df-5f95-4f63-b4cb-2c87e79edd2e` SUCCESS and authenticated MCP graph unique-count E2E PASS.
+- Unresolved: candidate/canonical active-generation equivalence unproved; not a CI failure, do not waive fusion gate.

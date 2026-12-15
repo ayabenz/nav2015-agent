@@ -1,6 +1,9 @@
 name: NAV Datascrip Candidate Inventory - Standalone Testing
 
 on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths: ['.github/candidate-testing-request.txt']
   workflow_dispatch:
     inputs:
       expected_commit_sha:

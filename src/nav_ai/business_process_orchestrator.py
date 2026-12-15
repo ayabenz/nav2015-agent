@@ -165,7 +165,19 @@ def orchestrate_business_process(
     active_posting_dispatch = {"status": "not_requested", "runtime_verified": False}
     posting_question = bool(re.search(r"(?i)\b(?:posting|post)\b", query) and
                             re.search(r"(?i)\b(?:sales order|order|pesanan)\b", query))
-    if intent == "business_process" and posting_question and inspect_source and max_source_reads >= 3:
+    if posting_question and inspect_source and continuation_cursor is not None:
+        # The dispatch probe belongs to the initial page. A continuation
+        # consumes only new section evidence and never asserts that a
+        # previous page's source evidence has been carried forward.
+        active_posting_dispatch = {
+            "status": "not_reprobed_on_continuation",
+            "source_static_verified": False,
+            "runtime_verified": False,
+            "evidence": [],
+            "reason": "previous_page_evidence_not_persisted",
+        }
+    if (intent == "business_process" and posting_question and inspect_source
+            and max_source_reads >= 3 and continuation_cursor is None):
         from .agent_contract import ToolContractError, call_tool
         probes = (("Page 42", 2134, 2137),
                   ("Codeunit 50081", 27, 29),
@@ -1210,6 +1222,7 @@ def orchestrate_business_process(
                 "resumed": continuation_cursor is not None,
                 "runtime_verified": False,
                 "prior_page_evidence_not_replayed": continuation_cursor is not None,
+                "posting_dispatch_reprobe_skipped": bool(continuation_cursor is not None and posting_question and inspect_source),
             },
             "query": query, "steps": steps, "source_reads": source_reads,
             "direct_source": direct_source,

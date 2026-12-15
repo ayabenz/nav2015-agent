@@ -15,6 +15,10 @@ def decide_trigger(previous, current, *, policy, active_runs=(), acceptance=None
         operational = policy.get('operational_acceptance', {})
         if (operational.get('status') == 'passed' and operational.get('generation')
                 and operational.get('artifact_digest') and policy.get('unknown_compatibility_action') == 'full_rebuild'):
+            if policy.get('automatic_production_rebuild') is True and policy.get('conservative_dispatch_verified') is True:
+                return {'action':'dispatch','workflow':'python-tests.yml','snapshot':snapshot,'changed':changed,
+                        'inputs':{'advance_analysis':'true','full_suite':'false'},
+                        'required_build_mode':'full_if_compatibility_unproved','maximum_attempts_per_failure_class':3}
             return {'action':'blocked','reason':'conservative_dispatch_not_enabled',
                     'snapshot':snapshot,'changed':changed,'required_build_mode':'full_if_compatibility_unproved'}
     receipt=policy.get('migration_acceptance_receipt')

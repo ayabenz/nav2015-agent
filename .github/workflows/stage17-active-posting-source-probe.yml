@@ -28,10 +28,10 @@ jobs:
           page='2134: //start\n2136: // original code -> CODEUNIT.RUN(CODEUNIT::"Sales-Post (Yes/No)",Rec);\n2137: CODEUNIT.RUN(CODEUNIT::"Sales-Post (Y/N) Ship",Rec);'
           decl='29: SalesPost@1001 : Codeunit 80;'
           call='100: SalesPost.RUN(SalesHeader);'
-          assert re.search(r'(?m)^2137:.*CODEUNIT\.RUN\(CODEUNIT::"Sales-Post \(Y/N\) Ship"',page)
+          assert re.search(r'(?m)^2137:\s*(?!//)CODEUNIT\.RUN\(CODEUNIT::"Sales-Post \(Y/N\) Ship"',page)
           assert re.search(r'(?m)^2136:.*//.*Sales-Post \(Yes/No\)',page)
           assert re.search(r'Codeunit\s+80',decl)
           assert 'SalesPost.RUN(SalesHeader)' in call
-          assert not re.search(r'(?m)^2137:.*CODEUNIT\.RUN\(CODEUNIT::"Sales-Post \(Y/N\) Ship"',page.replace('2137: CODEUNIT','2137: // CODEUNIT'))
+          assert not re.search(r'(?m)^2137:\s*(?!//)CODEUNIT\.RUN\(CODEUNIT::"Sales-Post \(Y/N\) Ship"',page.replace('2137: CODEUNIT','2137: // CODEUNIT'))
           print('Focused source dispatch contract and Python syntax PASS')
           PY

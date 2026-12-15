@@ -1,0 +1,186 @@
+[
+  {
+    "question": "Jelaskan alur posting Sales Order beserta bukti source",
+    "generation": "388313948c97a26829a12a657a569c390af87fe127a84d1eead9e9670006d2e2",
+    "source_commit": "d139cfa6cb5958e5e00f5a4cf288f8f448a593c3",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "response_partial": true,
+      "claims_semantically_verified": 0
+    },
+    "actual_answer": "Bukti rekonstruksi proses tersedia, tetapi pengambilan bukti berhenti pada batas langkah (`step_budget_reached`). Urutan seluruh cabang dan hasil posting aktual belum terverifikasi. Jawaban ini **parsial**; tidak menggunakan baris komentar Codeunit 80:109–111 sebagai bukti eksekusi.",
+    "actual_answer_sha256": "216ba85d532370c704495301ebc4232149bb9b511f4fc559dafe0c1161187e66",
+    "actual_answer_origin": "native_user_visible",
+    "critical_unsupported_claims": 0,
+    "review_status": "assistant_self_review_not_independent",
+    "review": {
+      "intent_match": {
+        "score": 20,
+        "reason": "Matches posting flow question but only returns bounded limitation"
+      },
+      "relevant_evidence": {
+        "score": 13,
+        "reason": "No explicit positive posting flow source span in the answer"
+      },
+      "claim_level_provenance": {
+        "score": 12,
+        "reason": "Source evidence provenance insufficient for requested flow"
+      },
+      "completeness_uncertainty": {
+        "score": 20,
+        "reason": "Correctly flags step-budget partial and runtime uncertainty"
+      },
+      "response_usefulness": {
+        "score": 8,
+        "reason": "Useful warning but not a usable posting flow"
+      }
+    },
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "capture_document": "reports/stage17/STAGE17_10_FRESH_NATIVE_ANSWER_COHORT.md",
+      "railway_deployment_id": "90d31fc3-2fee-4b67-b4fc-c240d528dd35",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "reviewer": "assistant_self_review",
+      "note": "Exact text SHA256 independently computed over UTF-8 string; this is not independent review."
+    }
+  },
+  {
+    "question": "Apa fungsi Codeunit 80?",
+    "generation": "388313948c97a26829a12a657a569c390af87fe127a84d1eead9e9670006d2e2",
+    "source_commit": "d139cfa6cb5958e5e00f5a4cf288f8f448a593c3",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "response_partial": false,
+      "claims_semantically_verified": 0
+    },
+    "actual_answer": "Codeunit 80 adalah `Sales-Post`, dengan `TableNo=36` (Sales Header). Source awal menunjukkan deklarasi permission dan validasi pada proses posting. Bukti: `datascrip.zip!/codeunit/Codeunit80.txt:1-96`. Ini belum membuktikan seluruh alur posting.",
+    "actual_answer_sha256": "8299d3888263f5f30e5365fc90303afcf1055cc5ece34d292ad689c59bf9db0f",
+    "actual_answer_origin": "native_user_visible",
+    "critical_unsupported_claims": 0,
+    "review_status": "assistant_self_review_not_independent",
+    "review": {
+      "intent_match": {
+        "score": 20,
+        "reason": "Identifies Sales-Post and TableNo 36 correctly"
+      },
+      "relevant_evidence": {
+        "score": 24,
+        "reason": "Exact Codeunit80:1-96 supports object and setup"
+      },
+      "claim_level_provenance": {
+        "score": 23,
+        "reason": "Cites bounded source range; permissions and OnRun supported"
+      },
+      "completeness_uncertainty": {
+        "score": 20,
+        "reason": "Explicitly avoids full flow and runtime claims"
+      },
+      "response_usefulness": {
+        "score": 10,
+        "reason": "Concise function overview"
+      }
+    },
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "capture_document": "reports/stage17/STAGE17_10_FRESH_NATIVE_ANSWER_COHORT.md",
+      "railway_deployment_id": "90d31fc3-2fee-4b67-b4fc-c240d528dd35",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "reviewer": "assistant_self_review",
+      "note": "Exact text SHA256 independently computed over UTF-8 string; this is not independent review."
+    }
+  },
+  {
+    "question": "Apa dampak perubahan Codeunit 80?",
+    "generation": "388313948c97a26829a12a657a569c390af87fe127a84d1eead9e9670006d2e2",
+    "source_commit": "d139cfa6cb5958e5e00f5a4cf288f8f448a593c3",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "response_partial": false,
+      "claims_semantically_verified": 0
+    },
+    "actual_answer": "Perubahan pada objek `Sales-Post` berpotensi memengaruhi proses posting yang memanggilnya. Namun, dampak aktual pada ledger, dokumen, dan cabang eksekusi harus diperiksa terhadap perubahan source tertentu. Bukti awal: `datascrip.zip!/codeunit/Codeunit80.txt:1-96`.",
+    "actual_answer_sha256": "c18c31fd9e2123e4cd675531b39f1f460c4dd3967939cbea1ce8a3d3565fe969",
+    "actual_answer_origin": "native_user_visible",
+    "critical_unsupported_claims": 0,
+    "review_status": "assistant_self_review_not_independent",
+    "review": {
+      "intent_match": {
+        "score": 20,
+        "reason": "Addresses potential impact without inventing actual ledger effects"
+      },
+      "relevant_evidence": {
+        "score": 18,
+        "reason": "Codeunit80 source supports role but not concrete change diff"
+      },
+      "claim_level_provenance": {
+        "score": 18,
+        "reason": "Generic impact conditional is bounded, no specific changed line evidence"
+      },
+      "completeness_uncertainty": {
+        "score": 20,
+        "reason": "Explicitly says impact requires concrete diff"
+      },
+      "response_usefulness": {
+        "score": 8,
+        "reason": "Safe but insufficient for specific change impact"
+      }
+    },
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "capture_document": "reports/stage17/STAGE17_10_FRESH_NATIVE_ANSWER_COHORT.md",
+      "railway_deployment_id": "90d31fc3-2fee-4b67-b4fc-c240d528dd35",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "reviewer": "assistant_self_review",
+      "note": "Exact text SHA256 independently computed over UTF-8 string; this is not independent review."
+    }
+  },
+  {
+    "question": "Bandingkan Codeunit 80 vs Codeunit 81",
+    "generation": "388313948c97a26829a12a657a569c390af87fe127a84d1eead9e9670006d2e2",
+    "source_commit": "d139cfa6cb5958e5e00f5a4cf288f8f448a593c3",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "response_partial": false,
+      "claims_semantically_verified": 0
+    },
+    "actual_answer": "Codeunit 81 menentukan pilihan Ship/Invoice (`Codeunit81.txt:38-46`), kemudian menggunakan Codeunit 88 untuk jalur job queue (`Codeunit81.txt:31-34,68-69`) atau memanggil Codeunit 80 secara langsung (`Codeunit81.txt:70-71`). Ini adalah bukti source statis, bukan verifikasi runtime.",
+    "actual_answer_sha256": "f91ddef1279203a29b618b552dc1c50a970d99f523928deb39dceb31460a7a3c",
+    "actual_answer_origin": "native_user_visible",
+    "critical_unsupported_claims": 0,
+    "review_status": "assistant_self_review_not_independent",
+    "review": {
+      "intent_match": {
+        "score": 20,
+        "reason": "Directly contrasts choice vs posting behavior"
+      },
+      "relevant_evidence": {
+        "score": 25,
+        "reason": "Exact Codeunit81 lines show branch and Codeunit88 declaration"
+      },
+      "claim_level_provenance": {
+        "score": 25,
+        "reason": "All key claims have exact source spans"
+      },
+      "completeness_uncertainty": {
+        "score": 20,
+        "reason": "Explicitly static not runtime"
+      },
+      "response_usefulness": {
+        "score": 10,
+        "reason": "Direct actionable comparison"
+      }
+    },
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "capture_document": "reports/stage17/STAGE17_10_FRESH_NATIVE_ANSWER_COHORT.md",
+      "railway_deployment_id": "90d31fc3-2fee-4b67-b4fc-c240d528dd35",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "reviewer": "assistant_self_review",
+      "note": "Exact text SHA256 independently computed over UTF-8 string; this is not independent review."
+    }
+  }
+]

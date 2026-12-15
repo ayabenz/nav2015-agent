@@ -1743,7 +1743,7 @@
       {
         "id": "17.10",
         "title": "Real-World NAV Question Acceptance",
-        "status": "acceptance_pending",
+        "status": "historical_native_baseline_scored_quality_gate_failed",
         "acceptance": "Score representative NAV questions >=90/100 with zero critical unsupported claims; focused CI and native staging E2E.",
         "attempts": 0,
         "dependencies": [
@@ -1751,11 +1751,12 @@
         ],
         "workflow_run_ids": [],
         "evidence": [
-          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E."
+          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
+          "Assistant self-review of pinned four native answers 76/98/92/100, mean91.5, one critical unsupported inactive Codeunit80 citation; separate reviewed corpus and STAGE17_10_ASSISTANT_REVIEW.md; historical corpus unchanged. Zero-critical gate FAIL, not independently reviewed."
         ]
       }
     ],
-    "next_action": "Check Railway staging f37cbaa2 deployment and native MCP candidate coverage; then investigate candidate source-object equivalence to canonical generation with independent hashes. Focused CI 49523542033 SUCCESS; fusion remains disabled.",
+    "next_action": "Capture and score fresh four-case native answer cohort with exact generation/source SHA and zero critical unsupported claims; resolve connector continuation_cursor schema for authenticated E2E; integrate source-specific semantic verification; obtain matched latency/payload baseline. Keep production promotion disabled.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",
@@ -1769,7 +1770,7 @@
       49478527801
     ],
     "integration_ci_status": "success",
-    "baseline_scoring": "assistant_self_review_completed_87.25_mean_one_material_answer_issue_independent_review_not_met",
+    "baseline_scoring": "assistant_self_review_4_native_answers_mean_91_5_one_critical_unsupported_claim_quality_gate_failed",
     "scoring_rubric": {
       "intent_match": 20,
       "relevant_evidence": 25,

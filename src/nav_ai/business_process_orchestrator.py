@@ -156,8 +156,12 @@ def orchestrate_business_process(
                     "start_line": start, "end_line": end, "max_chars": 2400})
             except (ToolContractError, ValueError, OSError) as exc:
                 response = {"status": "unavailable", "reason": type(exc).__name__}
+            # call_tool returns a ToolContract envelope; inspect its validated
+            # result rather than mistaking the envelope for raw source.
+            payload = (response.get("result") if isinstance(response, dict) and
+                       response.get("status") == "success" else None)
             evidence.append({"target": target, "requested_lines": [start, end],
-                             "reader": response})
+                             "reader": payload if isinstance(payload, dict) else response})
         source_reads += len(evidence)
         page = evidence[0]["reader"]
         wrapper_decl = evidence[1]["reader"]

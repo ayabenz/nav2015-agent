@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1 cursor EOF and cross-artifact sequential pagination patch commits 2fccd445 and 8870b1df; focused EOF regression test commit 7e357e7c; GitHub Actions 49516725048 SUCCESS (only cursor-focused tests plus static syntax). Railway staging deployment 937646fb-2e18-4fb0-97af-340c63c47300 BUILDING at checkpoint. NEXT verify deployment SUCCESS, authenticated MCP paginate to EOF with max_steps=20 inspect_source=false and verify cursor.has_more false, eligible_total, zero duplicate sections; then review source-read reuse independently. Prior two-page E2E already PASS on bbeccdd. No Hardened/full suite/production; Stage17 independent review pending.",
+    "next_action": "Stage17.1 canonical cursor EOF E2E VERIFIED: Railway staging 937646fb-2e18-4fb0-97af-340c63c47300 SUCCESS commit 8870b1df, focused CI 49516725048 SUCCESS. Authenticated native MCP max_steps=20 inspect_source=false yielded 20+14 sections, eligible_total=34, zero overlap, final has_more=false. Evidence diagnostic report commit abbbcdf. NEXT implement source-read reuse only if bounded and provenance-safe, add focused test, stage deploy/E2E. Existing active posting source probe reissues 3 reads on each inspect_source=true call. Independent review still pending; no Hardened/full suite/production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

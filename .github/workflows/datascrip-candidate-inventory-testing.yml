@@ -109,19 +109,6 @@ jobs:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.expected.outputs.fingerprint }}
         with:
           script: |
-            // Honor primary/secondary rate limits before issuing another API request.
-            github.hook.error("request", async (error, options) => {
-              const headers = error.response?.headers || {};
-              if (![403, 429].includes(error.status)) throw error;
-              const retry = Number(headers["retry-after"] || 0);
-              const reset = headers["x-ratelimit-remaining"] === "0"
-                ? Number(headers["x-ratelimit-reset"] || 0) - Date.now() / 1000 : 0;
-              const wait = Math.max(retry, reset);
-              if (!(wait > 0) || wait > 3700 || options.__rateLimitRetried) throw error;
-              core.warning("GitHub API rate limited; waiting " + Math.ceil(wait + 5) + "s");
-              await new Promise(resolve => setTimeout(resolve, (wait + 5) * 1000));
-              return github.request({...options, __rateLimitRetried: true});
-            });
             const expectedFingerprint = process.env.EXPECTED_GLOBAL_FINGERPRINT;
             const artifactName = "nav-datascrip-global-" + expectedFingerprint;
 
@@ -247,19 +234,6 @@ jobs:
           EXPECTED_VALIDATION_RUN_ID: ${{ steps.global-provenance.outputs.validation_run_id }}
         with:
           script: |
-            // Honor primary/secondary rate limits before issuing another API request.
-            github.hook.error("request", async (error, options) => {
-              const headers = error.response?.headers || {};
-              if (![403, 429].includes(error.status)) throw error;
-              const retry = Number(headers["retry-after"] || 0);
-              const reset = headers["x-ratelimit-remaining"] === "0"
-                ? Number(headers["x-ratelimit-reset"] || 0) - Date.now() / 1000 : 0;
-              const wait = Math.max(retry, reset);
-              if (!(wait > 0) || wait > 3700 || options.__rateLimitRetried) throw error;
-              core.warning("GitHub API rate limited; waiting " + Math.ceil(wait + 5) + "s");
-              await new Promise(resolve => setTimeout(resolve, (wait + 5) * 1000));
-              return github.request({...options, __rateLimitRetried: true});
-            });
             const expectedSha = process.env.EXPECTED_VALIDATED_SHA;
             const validationRunId = Number(process.env.EXPECTED_VALIDATION_RUN_ID);
             if (!/^[0-9a-f]{40}$/.test(expectedSha || '') || !Number.isSafeInteger(validationRunId) || validationRunId <= 0) {
@@ -280,19 +254,6 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            // Honor primary/secondary rate limits before issuing another API request.
-            github.hook.error("request", async (error, options) => {
-              const headers = error.response?.headers || {};
-              if (![403, 429].includes(error.status)) throw error;
-              const retry = Number(headers["retry-after"] || 0);
-              const reset = headers["x-ratelimit-remaining"] === "0"
-                ? Number(headers["x-ratelimit-reset"] || 0) - Date.now() / 1000 : 0;
-              const wait = Math.max(retry, reset);
-              if (!(wait > 0) || wait > 3700 || options.__rateLimitRetried) throw error;
-              core.warning("GitHub API rate limited; waiting " + Math.ceil(wait + 5) + "s");
-              await new Promise(resolve => setTimeout(resolve, (wait + 5) * 1000));
-              return github.request({...options, __rateLimitRetried: true});
-            });
             // Candidate artifacts are produced by this workflow. Do not scan the
             // repository-wide artifact collection: it grows without bound and can
             // require hundreds of pages, making discovery vulnerable to transient
@@ -374,18 +335,7 @@ jobs:
           REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) }}
         run: |
           set -euo pipefail
-          python scripts/workflows/candidate_manifest_bundle.py
-          NAV_BUNDLE_ONLY=true python scripts/workflows/validate_reusable_manifests.py
-          python scripts/workflows/candidate_manifest_bundle.py --build
-
-      - name: Upload reusable manifest bundle
-        uses: actions/upload-artifact@v7
-        with:
-          name: candidate-manifest-bundle
-          path: candidate-manifest-bundle.zip
-          compression-level: 0
-          if-no-files-found: ignore
-          retention-days: 14
+          python scripts/workflows/validate_reusable_manifests.py
 
       - name: Archive candidate discovery reconciliation receipt
         uses: actions/upload-artifact@v7
@@ -594,19 +544,6 @@ jobs:
           EXPECTED_SOURCE_FINGERPRINT: ${{ steps.index_fingerprint.outputs.source }}
         with:
           script: |
-            // Honor primary/secondary rate limits before issuing another API request.
-            github.hook.error("request", async (error, options) => {
-              const headers = error.response?.headers || {};
-              if (![403, 429].includes(error.status)) throw error;
-              const retry = Number(headers["retry-after"] || 0);
-              const reset = headers["x-ratelimit-remaining"] === "0"
-                ? Number(headers["x-ratelimit-reset"] || 0) - Date.now() / 1000 : 0;
-              const wait = Math.max(retry, reset);
-              if (!(wait > 0) || wait > 3700 || options.__rateLimitRetried) throw error;
-              core.warning("GitHub API rate limited; waiting " + Math.ceil(wait + 5) + "s");
-              await new Promise(resolve => setTimeout(resolve, (wait + 5) * 1000));
-              return github.request({...options, __rateLimitRetried: true});
-            });
             const name = 'nav-datascrip-analysis-indexes-' + process.env.EXPECTED_SOURCE_FINGERPRINT;
             const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {owner: context.repo.owner, repo: context.repo.repo, name, per_page: 100});
             for (const artifact of artifacts.sort((a,b) => new Date(b.created_at) - new Date(a.created_at))) {
@@ -760,19 +697,6 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            // Honor primary/secondary rate limits before issuing another API request.
-            github.hook.error("request", async (error, options) => {
-              const headers = error.response?.headers || {};
-              if (![403, 429].includes(error.status)) throw error;
-              const retry = Number(headers["retry-after"] || 0);
-              const reset = headers["x-ratelimit-remaining"] === "0"
-                ? Number(headers["x-ratelimit-reset"] || 0) - Date.now() / 1000 : 0;
-              const wait = Math.max(retry, reset);
-              if (!(wait > 0) || wait > 3700 || options.__rateLimitRetried) throw error;
-              core.warning("GitHub API rate limited; waiting " + Math.ceil(wait + 5) + "s");
-              await new Promise(resolve => setTimeout(resolve, (wait + 5) * 1000));
-              return github.request({...options, __rateLimitRetried: true});
-            });
             const token = process.env.ACTIONS_RUNTIME_TOKEN;
             const resultsUrl = process.env.ACTIONS_RESULTS_URL;
             if (!token || !resultsUrl) {
@@ -942,7 +866,7 @@ jobs:
           GH_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          NAV_BUNDLE_ONLY=true python scripts/workflows/download_reusable_zips.py
+          python scripts/workflows/download_reusable_zips.py
 
       - name: Restore and verify shared source-object bundle
         env:
@@ -1017,19 +941,6 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            // Honor primary/secondary rate limits before issuing another API request.
-            github.hook.error("request", async (error, options) => {
-              const headers = error.response?.headers || {};
-              if (![403, 429].includes(error.status)) throw error;
-              const retry = Number(headers["retry-after"] || 0);
-              const reset = headers["x-ratelimit-remaining"] === "0"
-                ? Number(headers["x-ratelimit-reset"] || 0) - Date.now() / 1000 : 0;
-              const wait = Math.max(retry, reset);
-              if (!(wait > 0) || wait > 3700 || options.__rateLimitRetried) throw error;
-              core.warning("GitHub API rate limited; waiting " + Math.ceil(wait + 5) + "s");
-              await new Promise(resolve => setTimeout(resolve, (wait + 5) * 1000));
-              return github.request({...options, __rateLimitRetried: true});
-            });
             const token = process.env.ACTIONS_RUNTIME_TOKEN;
             const resultsUrl = process.env.ACTIONS_RESULTS_URL;
             if (!token || !resultsUrl) {
@@ -1108,8 +1019,6 @@ jobs:
           merge-multiple: true
 
       - name: Download reusable ZIPs not covered by verified registry and report digests
-        id: reusable-download
-        timeout-minutes: 75
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
@@ -1120,23 +1029,8 @@ jobs:
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: |
           set -euo pipefail
-          python scripts/workflows/restore_candidate_bundle.py
-          NAV_BUNDLE_ONLY=true python scripts/workflows/download_reusable_zips.py
+          python scripts/workflows/download_reusable_zips.py
 
-
-      - name: Preserve partial reusable bundle after download failure
-        if: failure() && steps.reusable-download.conclusion == 'failure'
-        run: python scripts/workflows/restore_candidate_bundle.py --build --partial
-
-      - name: Upload partial reusable bundle for retry
-        if: failure() && steps.reusable-download.conclusion == 'failure'
-        uses: actions/upload-artifact@v7
-        with:
-          name: candidate-reusable-bundle
-          path: candidate-bundle.zip
-          compression-level: 0
-          if-no-files-found: ignore
-          retention-days: 14
 
       - name: Download verified Global Analysis artifact for consolidated summary
         uses: actions/download-artifact@v8
@@ -1251,20 +1145,6 @@ jobs:
           (base / "candidate_zero_work_receipt.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
           PY
 
-      - name: Build reusable candidate bundle
-        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
-        run: python scripts/workflows/restore_candidate_bundle.py --build
-
-      - name: Upload reusable candidate bundle
-        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
-        uses: actions/upload-artifact@v7
-        with:
-          name: candidate-reusable-bundle
-          path: candidate-bundle.zip
-          compression-level: 0
-          if-no-files-found: ignore
-          retention-days: 14
-
       - name: Preserve verified aggregate for snapshot replanning
         if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         uses: actions/upload-artifact@v7
@@ -1290,19 +1170,6 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            // Honor primary/secondary rate limits before issuing another API request.
-            github.hook.error("request", async (error, options) => {
-              const headers = error.response?.headers || {};
-              if (![403, 429].includes(error.status)) throw error;
-              const retry = Number(headers["retry-after"] || 0);
-              const reset = headers["x-ratelimit-remaining"] === "0"
-                ? Number(headers["x-ratelimit-reset"] || 0) - Date.now() / 1000 : 0;
-              const wait = Math.max(retry, reset);
-              if (!(wait > 0) || wait > 3700 || options.__rateLimitRetried) throw error;
-              core.warning("GitHub API rate limited; waiting " + Math.ceil(wait + 5) + "s");
-              await new Promise(resolve => setTimeout(resolve, (wait + 5) * 1000));
-              return github.request({...options, __rateLimitRetried: true});
-            });
             const run = await github.rest.actions.getWorkflowRun({
               owner: context.repo.owner, repo: context.repo.repo, run_id: context.runId
             });

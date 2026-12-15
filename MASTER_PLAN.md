@@ -389,3 +389,7 @@ For every meaningful Stage 17 implementation, verification, failure/recovery, or
 
 ### 2026-12-15 — Focused Stage17.3 archive verifier CI accepted
 - GitHub Actions Stage 17 Active Posting Source Probe run `49525327536`, head `31b7c367c9`, status `completed`, conclusion `success`. This validates the newly selected `tests/test_stage17_source_archive_equivalence.py` together with existing focused workflow steps; no Hardened/full regression. Source ZIP Git object identity is verified, but full analysis/report provenance remains unproved and `fusion_allowed=false`.
+
+### 2026-12-15 — Stage17.3 persisted candidate report independent SHA256 verification
+- Implemented read-only streaming SHA256 verification of every persisted candidate report against `candidate_manifest.json` record `report_sha256` in `src/nav_ai/candidate_results.py` (`458381fd1797d6117beef3733c9a9248343791c8`). Diagnostics `historical_report_integrity` report total, independently_rehashed, digest_mismatches, unavailable, verified. This is historical report integrity, not active generation equivalence; fusion remains denied.
+- Added focused tamper regression `tests/test_candidate_results.py` (`4565736ea0e894711a7de4eb79ab9caf37b7e4c7`) and selected only this test in existing lightweight workflow (`9463c387593cd17b428d268f27930a1878d74bb6`). At inspection latest Actions run `49525562251` for earlier commit `458381f` was in_progress; new test CI not yet verified. Do not claim CI or staging E2E success for this revision until observed. No Hardened/full regression/production.

@@ -1750,6 +1750,14 @@
     },
     "native_baseline_blocker": "Native answer corpus captured (4 user-visible answers); remote candidate/canonical generation-pinned MCP retrieval verified in Actions run 49509970571. Independent source-backed reviewer scoring and critical-claim assessment remain outstanding; authored Markdown capture not independently attested as byte-identical rendered client output.",
     "integration_ci_run_id": 49485010263,
-    "integration_ci_commit": "3326f3af174f881d9b522eece95bba51f91b0bae"
+    "integration_ci_commit": "3326f3af174f881d9b522eece95bba51f91b0bae",
+    "documentation_checkpoint": {
+      "date": "2026-12-15",
+      "rule": "For every meaningful implementation, verification, failure/recovery or completion update MASTER_PLAN.md, EXECUTION_STATE.json, EXECUTION_STATUS.md; synchronize HANDOFF.md and WORKFLOW_FAILURES.md for failures.",
+      "plan_commit": "d74d1d9addce335688a1afc5c0e2812a7f4c5f8e",
+      "log_commit": "805a58738f0cc62cf1585f633be6ebb7e13b9ad9",
+      "handoff_commit": "51c47ae746cd2bbe55b7a961d7da56cda8d4d079",
+      "failures_commit": "ffd286521f62a673056767b9751e01805e48e0b7"
+    }
   }
 }

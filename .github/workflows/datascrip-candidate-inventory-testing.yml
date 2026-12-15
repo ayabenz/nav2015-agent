@@ -614,7 +614,9 @@ jobs:
       - name: Build shared Python environment and uploader dependencies concurrently
         run: |
           set -euo pipefail
-          python -m venv --copies .venv
+          # uv creates the same isolated Python 3.11 environment without running ensurepip.
+          # The worker restore remains guarded by its existing runtime sanity checks.
+          uv venv --python "$(command -v python)" .venv
           # Independent npm and pip installs overlap network and filesystem latency.
           npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts --prefer-offline @actions/artifact@6.3.1 &
           npm_pid=$!

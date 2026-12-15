@@ -54,6 +54,8 @@ def _classify_query_intent(query: str) -> str:
         return "impact"
     if re.search(r"\b(alur|proses|workflow|business process|process flow|end.to.end|posting flow|how does)\b", query, re.I):
         return "business_process"
+    if re.search(r"\b(posting|post)\b", query, re.I) and not re.search(r"\b(?:codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\b", query, re.I):
+        return "business_process"
     if re.search(r"\b(source|kode|code|procedure|fungsi|function|object|objek)\b", query, re.I):
         return "object_or_source"
     if re.fullmatch(r"\s*(?:codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\s*", query, re.I):

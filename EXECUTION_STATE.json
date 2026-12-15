@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1: Stage17 candidate source artifact is published by workflow 49509037084 and staging deploy 36e68e4f SUCCESS. Added immutable-generation registration in commit 24c21e0 and explicit generation-pinned get_stage17_candidate_sales_order MCP tool in 6433055, retaining canonical default and fail-closed override. Railway staging deployment a6b5dd3b-64f4-461d-8718-2eccab0e9913 BUILDING for commit 6433055 at last check. NEXT verify build SUCCESS, probe new tool authenticated and compare exact source SHA 1fbf0e4b..., report SHA256 46fcdcd5..., generation id; ensure canonical tool still source 5845d289...; fix build/runtime errors if any. Then focused tests and independent reviewer baseline scoring. No Hardened/full regression or production.",
+    "next_action": "Stage17.1: Railway staging a6b5dd3b-64f4-461d-8718-2eccab0e9913 SUCCESS at 6433055 with immutable candidate generation registration. Focused authenticated remote candidate+canonical MCP probe workflow 49509970571 (commit 3ec48d84) IN_PROGRESS; step Verify remote authenticated candidate and canonical evidence running at last check. NEXT inspect actual job result/logs; fix any remote tool/schema/token issues; rerun only focused probe. Verify source_sha 1fbf0e4b..., artifact_sha256 46fcdcd5..., canonical source_sha 5845d289..., matching knowledge_generation. Independent Stage17.1 reviewer baseline scoring remains pending. No Hardened/full regression or production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

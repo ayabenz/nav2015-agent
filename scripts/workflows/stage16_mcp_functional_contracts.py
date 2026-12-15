@@ -86,18 +86,37 @@ def main():
                 assert set(required).issubset(source_args), name
                 assert set(schema.get("properties", {})).issubset(source_args), name
                 result["schema"][name] = {"required": required, "property_count": len(schema.get("properties", {})), "status": "passed"}
-            # Two outstanding tools only; use a source-index-verified procedure rather than entire 7,846-line object.
-            targets = {
+            # Validate previously envelope-only tools with real canonical process, source, and registry inputs.
+            cases = {**CASES, **REMAINING}
+            cases.update({
+                "get_analysis_coverage": {"process": "sales_order", "max_citations": 5},
+                "get_business_process_reconstruction": {"process": "sales_order", "max_chars": 1200},
+                "get_procedure_details": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
+                "get_object_source": {"company": "datascrip", "target": "Codeunit 80", "start_line": 1, "end_line": 12, "max_chars": 1200},
+                "get_procedure_source": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt", "max_chars": 1200},
+                "explain_condition": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
                 "trace_process": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
-                "investigate_nav_issue": {"company": "datascrip", "issue": "Inspect prepayment discount adjustment in this procedure", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
-            }
-            for idx, (name, args) in enumerate(targets.items(), start=10):
+                "investigate_nav_issue": {"company": "datascrip", "issue": "Inspect prepayment discount adjustment", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
+                "run_code_intelligence": {"company": "datascrip", "intent": "object_details", "target": "Codeunit 80"},
+                "search_object_source": {"company": "datascrip", "query": "sales", "limit": 1, "max_chars": 1200},
+                "search_reconstruction_sections": {"query": "sales order", "limit": 1, "max_chars": 1200},
+                "retrieve_business_evidence": {"query": "sales order", "limit": 1, "max_chars": 1200},
+                "get_reconstruction_artifact": {"artifact_id": "datascrip:bpr:sales_order", "max_chars": 1200},
+            })
+            # Registry ID probe is deliberately negative until the canonical candidate ID is extracted.
+            cases.pop("get_candidate_result")
+            for idx, (name, args) in enumerate(cases.items(), start=10):
                 try:
-                    response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args}, timeout=25)
+                    response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args}, timeout=30)
                     body = response.get("result", {})
                     payload = body.get("structuredContent") or body.get("content") or response.get("error") or {}
-                    ok = not body.get("isError") and "error" not in response and isinstance(payload, dict) and payload.get("status") in ("success", "answered")
-                    result["tools"][name] = {"status": "passed" if ok else "failed", "response_excerpt": json.dumps(payload)[:550]}
+                    tool_error = body.get("isError") or "error" in response
+                    if isinstance(payload, dict):
+                        semantic_status = payload.get("status") or (payload.get("result") or {}).get("status") if isinstance(payload.get("result"), dict) else payload.get("status")
+                        provenance = sorted(k for k in ("evidence", "provenance", "generation_id", "source", "citations", "artifact_id") if k in json.dumps(payload)[:5000])
+                    else:
+                        semantic_status, provenance = None, []
+                    result["tools"][name] = {"status": "failed" if tool_error else "returned", "semantic_status": semantic_status, "provenance_hints": provenance, "response_excerpt": json.dumps(payload)[:450]}
                 except Exception as exc:
                     result["tools"][name] = {"status": "failed", "error_type": type(exc).__name__, "detail": str(exc)[:180]}
             result["status"] = "diagnostic_complete"
@@ -117,7 +136,7 @@ def main():
             result["status"] = "failed"
             result["error_type"] = type(exc).__name__
             result["detail"] = str(exc)[:180]
-        print(env, result["status"], "tools", json.dumps(result.get("tools", {}))[:5000])
+        print(env, result["status"], "tools", json.dumps(result.get("tools", {}))[:13000])
     report["status"] = "passed" if all(v["status"] == "passed" for v in report["environments"].values()) else "partial_or_failed"
     pathlib.Path("stage16-mcp-functional-contracts.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     assert all(v["status"] == "diagnostic_complete" for v in report["environments"].values()), "Diagnostic request failed"

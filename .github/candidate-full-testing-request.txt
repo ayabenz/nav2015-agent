@@ -31,3 +31,5 @@ Legacy baseline digest cache benchmark
 Warm legacy cache benchmark
 
 Zero-work snapshot and discovery benchmark
+
+Retry corrected consolidated manifest restore

@@ -57,14 +57,15 @@ jobs:
           assert state['processes']['sales_order']['status'].startswith('partial_source_traced')
           import shutil
           staging=Path('reports/stage17/staging_candidate_reconstruction')
-          staging.mkdir(parents=True,exist_ok=True)
-          shutil.copy2(root/'reconstructed/sales_order.md',staging/'sales_order.md')
-          (staging/'reconstruction_state.json').write_text(json.dumps({**state,'processes':{'sales_order':state['processes']['sales_order']}},indent=2,sort_keys=True)+'\n')
+          (staging/'reconstructed').mkdir(parents=True,exist_ok=True)
+          shutil.copy2(root/'reconstructed/sales_order.md',staging/'reconstructed/sales_order.md')
+          item={**state['processes']['sales_order'],'output':str(staging/'reconstructed/sales_order.md')}
+          (staging/'reconstruction_state.json').write_text(json.dumps({**state,'processes':{'sales_order':item}},indent=2,sort_keys=True)+'\n')
           print('Candidate lineage verified; canonical registry unchanged')
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add reports/stage17/staging_candidate_reconstruction/sales_order.md reports/stage17/staging_candidate_reconstruction/reconstruction_state.json
+          git add reports/stage17/staging_candidate_reconstruction/reconstructed/sales_order.md reports/stage17/staging_candidate_reconstruction/reconstruction_state.json
           if git diff --cached --quiet; then echo 'No staging changes'; exit 0; fi
           git commit -m "docs(stage17): archive candidate-lineage Sales Order draft separately"
           # Reconstruction also updates the canonical working tree; never commit those files.

@@ -58,6 +58,11 @@ jobs:
                 return;
               }
             }
+            const head = (await github.rest.repos.getBranch({owner,repo,branch:'datascrip'})).data.commit.sha;
+            if (head !== context.sha) {
+              core.notice('Superseded source snapshot; newer push will own dispatch');
+              return;
+            }
             const active = await github.rest.actions.listWorkflowRuns({
               owner,repo,workflow_id:'python-tests.yml',branch:'datascrip',per_page:30
             });

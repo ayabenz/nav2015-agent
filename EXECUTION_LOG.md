@@ -1258,3 +1258,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 ## Stage 17.1 provenance acceptance correction (2026-12-15)
 - Corrected misleading scorer acceptance: a fully scored evaluation-generated corpus must say `evaluation_only`, never `baseline_scored`; native-only captured answers are required for native acceptance.
 - Added one focused regression. Prior capture-focused CI 49487432894 passed 6 tests; new correction requires its own focused CI.
+
+
+## Stage 17.1 committed corpus regression (2026-12-15)
+- CI 49487807095 succeeded: 8 focused baseline tests, no MCP suite.
+- Added test loading the real committed four-case corpus, asserting one evaluation-generated 89/100 score, three unscored, incomplete acceptance and no native quality acceptance. This prevents fixture-only tests from masking corpus corruption.
+- Native final answer capture remains pending; no production changes.

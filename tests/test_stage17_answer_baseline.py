@@ -109,3 +109,18 @@ def test_mixed_or_evaluation_corpus_never_claims_native_baseline_scored():
     assert result["quality_target_met"] is False
     case["actual_answer_origin"] = "native_user_visible"
     assert score_corpus([case])["acceptance"] == "baseline_scored"
+
+
+def test_committed_stage17_corpus_is_reproducible_and_not_native_accepted():
+    import json
+    from pathlib import Path
+    corpus = json.loads((Path(__file__).resolve().parents[1] /
+                         "reports/stage17/answer_baseline_corpus.json").read_text(encoding="utf-8"))
+    report = score_corpus(corpus)
+    assert len(corpus) == 4
+    assert report["scored_count"] == 1
+    assert report["unscored_count"] == 3
+    assert report["mean_score"] == 89
+    assert report["acceptance"] == "incomplete"
+    assert report["quality_target_met"] is False
+    assert report["cases"][1]["actual_answer_origin"] == "evaluation_generated"

@@ -7,6 +7,7 @@ on:
       - 'data/input/**'
       - 'src/nav_ai/analysis/**'
       - 'scripts/verify_inventory_fingerprint.py'
+      - 'ci/knowledge-lifecycle-policy.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - name: Verify acceptance and dispatch gate
         uses: actions/github-script@v9
         with:
@@ -37,5 +40,35 @@ jobs:
               core.notice('Acceptance provenance verified; automatic dispatch remains disabled');
               return;
             }
-            // Do not dispatch until the downstream fallback and promotion contract is implemented.
-            throw Error('Conservative downstream execution contract not yet enabled');
+            if (context.eventName === 'push' && context.payload.before &&
+                !/^0+$/.test(context.payload.before)) {
+              const comparison = await github.rest.repos.compareCommits({
+                owner,repo,base:context.payload.before,head:context.sha
+              });
+              if ((comparison.data.files || []).length === 0) {
+                core.notice('No source changes; no analysis required');
+                return;
+              }
+              const relevant = (comparison.data.files || []).some(f =>
+                f.filename.startsWith('data/input/') ||
+                f.filename.startsWith('src/nav_ai/analysis/') ||
+                f.filename === 'scripts/verify_inventory_fingerprint.py');
+              if (!relevant) {
+                core.notice('Policy-only or workflow-only change; no rebuild');
+                return;
+              }
+            }
+            const active = await github.rest.actions.listWorkflowRuns({
+              owner,repo,workflow_id:'python-tests.yml',branch:'datascrip',per_page:30
+            });
+            if (active.data.workflow_runs.some(r => r.head_sha === context.sha &&
+                (r.status === 'queued' || r.status === 'in_progress' || r.conclusion === 'success'))) {
+              core.notice('Exact snapshot already dispatched or completed');
+              return;
+            }
+            await github.rest.actions.createWorkflowDispatch({
+              owner,repo,workflow_id:'python-tests.yml',ref:'datascrip',
+              inputs:{full_suite:'false',advance_analysis:'true',nav_scopes:'stage15',
+                      expected_commit_sha:context.sha}
+            });
+            core.notice('Dispatched focused NAV validation for exact source snapshot ' + context.sha);

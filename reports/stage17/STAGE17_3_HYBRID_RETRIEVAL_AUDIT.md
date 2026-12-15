@@ -18,3 +18,7 @@ Status: **PARTIAL; NOT ACCEPTED**. This is an authenticated live staging audit, 
 4. Preserve immutable accepted artifacts, avoid Hardened/full regression and production deployment.
 
 No claims of Stage17.3 acceptance or candidate equivalence are made.
+
+## Provenance reconciliation — explicit correction
+
+Further live lookup confirmed `knowledge_snapshot.historical_candidate_lineage` **exactly matches** the candidate manifest triple: `analysis_fingerprint=f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06`, `global_analysis_fingerprint=2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6`, and `source_sha=1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd`. The distinct `historical_analysis_fingerprint=dac7f527...` and `historical_global_fingerprint=9fe850b6...` refer to **other fingerprint scopes**, so their difference alone is *not* proof of candidate mismatch. Earlier shorthand saying candidate fingerprints differ from the canonical historical analysis fingerprint was misleading. The decisive remaining gate is still `lifecycle_compatibility=unproved` and absent verified generation-to-candidate equivalence; a historical lineage match is not permission for automatic evidence fusion.

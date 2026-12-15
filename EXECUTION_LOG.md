@@ -1062,3 +1062,10 @@ Consolidated graph fixture CI 49026732099 and pinned orchestration no-op CI 4902
 - Verified `src/nav_ai/mcp_http.py` stateless Streamable HTTP `/` and bearer middleware contract; Railway production/staging active SUCCESS deployments and source repo/branch, `NAV_MCP_BEARER_TOKEN` variable name (not secret value). These are **not** authenticated live `tools/list` proofs.
 - Stage 16.1 PARTIAL: source inventory VERIFIED; remote authenticated discovery, exact tool schemas and deployed/source parity PENDING. Stage 16 overall 0/8 fully accepted. No test, workflow, Hardened, deployment or production config changes.
 - NEXT: authenticated initialize/tools/list in both environments through an approved secret-safe execution path; then compare remote tool schemas and generation identities. Keep Stage 15 strict migration deferred and production auto-rebuild OFF.
+
+
+## 2026-12-15 — Stage 16.1 remote MCP inventory automation submitted, trigger not observed
+- Added `.github/workflows/stage16-mcp-tool-inventory.yml` commit `90fe9e87e0b018d2033ce28c56d57bf1167bd393`, bounded authenticated MCP initialize + tools/list for production/staging using existing GitHub Actions secret (no token values printed), compares names with 31 actual source registrations and captures inputSchema in artifact.
+- Created `.github/stage16-mcp-inventory-request.json` trigger commit `87bb8f866861f234fd1f147f9fd2bdf28df83bdd`, retried with attempt marker commit `1ed25827b631c36f4e5a5c65cf9d9af7db5dae94` after first commit showed no runs. `fetch_commit_workflow_runs` returned **zero** push runs for both inspected trigger commits. Cause not yet established (workflow registration, branch policy or delayed indexing). Do not claim workflow execution or remote inventory acceptance.
+- Stage 16.1 remains PARTIAL, 31 repository tools registered; authenticated remote tools/list and schema parity UNVERIFIED. No Hardened, full test suite, Railway deployment or production config change.
+- Exact next action: inspect GitHub Actions workflow registration and push trigger restrictions, then obtain a real run ID, inspect logs and artifact. Avoid repeated blind triggers.

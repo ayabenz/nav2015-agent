@@ -1,0 +1,39 @@
+name: Stage 17 BPR dispatch focused
+on:
+  push:
+    branches: [stage17-staging-integration]
+    paths:
+      - '.github/workflows/stage17-bpr-dispatch-focused.yml'
+      - 'scripts/workflows/bpr_source_reconstruction.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]'
+      - run: python -m pytest -q tests/test_bpr_reconstruction_workflow.py
+      - name: Verify quoted custom dispatch and typed delegation
+        run: |
+          python - <<'PY'
+          import tempfile, zipfile
+          from pathlib import Path
+          from scripts.workflows.bpr_source_reconstruction import extract
+          with tempfile.TemporaryDirectory() as tmp:
+              archive = Path(tmp) / 'source.zip'
+              with zipfile.ZipFile(archive, 'w') as z:
+                  z.writestr('page/Page42.txt', 'OBJECT Page 42 Sales Order\nPROCEDURE Post@1();\nBEGIN\nCODEUNIT.RUN(CODEUNIT::"Sales-Post (Y/N) Ship",Rec);\nEND;\n')
+                  z.writestr('codeunit/Codeunit50081.txt', 'OBJECT Codeunit 50081 Sales-Post (Y/N) Ship\nSalesPost@1 : Codeunit 80;\nPROCEDURE Post@1();\nBEGIN\nSalesPost.RUN(Rec);\nEND;\n')
+                  z.writestr('codeunit/Codeunit80.txt', 'OBJECT Codeunit 80 Sales-Post\n')
+              result = extract(archive, ['Page 42'])
+              edges = result['edges']
+              assert any(e['from']=='Page 42' and e['to']=='Codeunit 50081' and e['resolution']=='symbolic_resolved' for e in edges), edges
+              assert any(e['from']=='Codeunit 50081' and e['to']=='Codeunit 80' and e['resolution']=='typed_variable' for e in edges), edges
+              print('Custom dispatch chain PASS')
+          PY

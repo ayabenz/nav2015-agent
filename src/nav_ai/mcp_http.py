@@ -4,6 +4,7 @@ from __future__ import annotations
 import hmac
 import os
 import json
+from functools import lru_cache
 from urllib.parse import urlsplit
 
 import anyio
@@ -13,6 +14,11 @@ from typing import Any, Awaitable, Callable
 from mcp.server.transport_security import TransportSecuritySettings
 
 from .mcp_server import create_server
+
+
+@lru_cache(maxsize=4)
+def jwks_client(issuer: str) -> jwt.PyJWKClient:
+    return jwt.PyJWKClient(issuer + ".well-known/jwks.json", timeout=5)
 
 
 async def oauth_valid(supplied: str, issuer: str, audience: str) -> bool:
@@ -25,10 +31,14 @@ async def oauth_valid(supplied: str, issuer: str, audience: str) -> bool:
         return False
     def verify() -> bool:
         try:
-            key = jwt.PyJWKClient(issuer + ".well-known/jwks.json", timeout=5).get_signing_key_from_jwt(token)
+            key = jwks_client(issuer).get_signing_key_from_jwt(token)
             claims = jwt.decode(token, key.key, algorithms=["RS256"], issuer=issuer,
                                 audience=audience, options={"require": ["exp", "iss", "aud", "sub"]})
-            return "nav:read" in claims.get("scope", "").split()
+            allowed = set(os.environ.get("NAV_MCP_OAUTH_ALLOWED_SUBJECTS", "").split())
+            client = os.environ.get("NAV_MCP_OAUTH_CLIENT_ID", "")
+            return bool(allowed and client and claims["sub"] in allowed
+                        and claims.get("azp") == client
+                        and "nav:read" in claims.get("scope", "").split())
         except (jwt.PyJWTError, OSError, ValueError, TypeError, AttributeError):
             return False
     return await anyio.to_thread.run_sync(verify)

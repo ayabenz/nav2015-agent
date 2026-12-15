@@ -1727,7 +1727,8 @@
           "Authenticated native Codeunit80 vs Codeunit81 budget1 ready=false comparison_source_incomplete; budget2 two-sided source retrieved ready=true, semantic=0 runtime=false. Bounded example answer in reports/stage17/STAGE17_8_BOUNDED_ANSWER_CONTRACT_AUDIT.md; server prose generation unverified.",
           "Codeunit80/81 fail-closed grounded_answer source-only with 3 citations implemented 152f810f, focused regression 1dd55f90 and workflow selector ded97eef; initial malformed commit 39521558 CI 49531182997 failed, fixed before new CI; acceptance awaits focused green and staging.",
           "Focused Stage17 CI run 49531315080 SUCCESS on ded97eef including grounded comparison regression; new server output staging E2E pending authenticated deployment.",
-          "Railway staging deployment 48900719-6e65-4f0c-a7e5-4fd6dc760209 SUCCESS code commit 152f810f; authenticated native comparison returned grounded_answer status source_static_verified with 3 exact citations, no runtime or semantic overclaim. CI 49531315080 SUCCESS."
+          "Railway staging deployment 48900719-6e65-4f0c-a7e5-4fd6dc760209 SUCCESS code commit 152f810f; authenticated native comparison returned grounded_answer status source_static_verified with 3 exact citations, no runtime or semantic overclaim. CI 49531315080 SUCCESS.",
+          "Authenticated negative staging comparison with max_source_reads=1 returned grounded_answer=null, answer_ready=false, comparison_source_incomplete; paired positive budget2 result verifies bounded fail-closed E2E."
         ]
       },
       {
@@ -1761,7 +1762,7 @@
         ]
       }
     ],
-    "next_action": "Verify focused CI for ded97eef and run authenticated staging comparison grounded_answer after deployment; then tackle connector continuation schema and claim-specific semantic integration. Preserve historical baseline; production rebuild disabled.",
+    "next_action": "Stage17.8 bounded Codeunit80/81 positive+negative staging E2E verified. Remaining: refresh connector schema to expose continuation_cursor, implement claim-specific static semantic verification without runtime overclaim, evaluate fresh native four-answer cohort, and matched performance baseline; no production promotion.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

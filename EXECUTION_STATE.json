@@ -1774,12 +1774,12 @@
     }
   },
   "stage17_candidate_canonical_source_verification": {
-    "status": "blocked_missing_full_historical_candidate_source_archive",
+    "status": "source_zip_git_blob_identity_verified_generation_equivalence_pending",
     "verifier": "scripts/verify_candidate_canonical_source.py",
     "implementation_commit": "a52634a0526dbcd192c52dbf008f46001c03d8ec",
     "canonical_archive": "data/input/datascrip/datascrip.zip",
     "canonical_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
-    "historical_full_candidate_archive_available": false,
+    "historical_full_candidate_archive_available": true,
     "historical_candidate_manifest_count": 785,
     "independently_rehashed": false,
     "fusion_allowed": false,
@@ -1787,6 +1787,11 @@
     "staging_deployment_status": "SUCCESS",
     "focused_ci_run": 49523542033,
     "focused_ci_status": "SUCCESS",
-    "next_action": "Locate immutable full historical candidate source ZIP; verify member-by-member equivalence and separate analysis/report provenance without rebuilding all candidates."
+    "next_action": "Verify per-candidate report and analysis fingerprint/generation provenance compatibility; source ZIP byte identity is verified but not sufficient for fusion.",
+    "historical_source_commit": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+    "canonical_source_commit": "5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d",
+    "git_blob_sha_both": "7264aa4b9c93a48d8a076349be4081e6f3ba4a60",
+    "git_blob_size_bytes": 13974879,
+    "source_zip_byte_identity_verified_via_git_object": true
   }
 }

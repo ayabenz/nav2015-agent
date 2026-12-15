@@ -692,36 +692,81 @@ jobs:
           JS
           tar -czf candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime .
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: candidate-source-objects-${{ github.run_id }}
-          path: candidate-source-objects.tar.gz
-          compression-level: 0
-          if-no-files-found: error
-          retention-days: 1
+      - name: Upload four bootstrap artifacts concurrently
+        # The Node artifact client is already installed for worker uploads.
+        # Keep the existing artifact names, directory layout, compression and TTL.
+        # One runner and four independent uploads avoid extra job startup cost.
+        env:
+          BOOTSTRAP_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          cat > .candidate-bootstrap-parallel-upload.mjs <<'JS'
+          import fs from "node:fs";
+          import path from "node:path";
+          import { DefaultArtifactClient } from "@actions/artifact";
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: candidate-tracing-runtime-${{ github.run_id }}
-          path: candidate-tracing-runtime.tar.gz
-          compression-level: 0
-          if-no-files-found: error
-          retention-days: 1
+          const root = process.cwd();
+          const runId = process.env.BOOTSTRAP_RUN_ID;
+          if (!/^\d+$/.test(runId || "")) throw new Error("Invalid GitHub run ID");
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: candidate-analysis-indexes-${{ github.run_id }}
-          path: candidate-analysis-indexes/
-          if-no-files-found: error
-          retention-days: 1
+          const requiredFiles = (directory) => {
+            const result = [];
+            const walk = (dir) => {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const entryPath = path.join(dir, entry.name);
+                if (entry.isDirectory()) walk(entryPath);
+                else if (entry.isFile()) result.push(entryPath);
+                else throw new Error("Unsupported non-regular artifact input: " + entryPath);
+              }
+            };
+            walk(directory);
+            return result.sort();
+          };
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: candidate-python-env-${{ github.run_id }}
-          path: nav-candidate-python-env.tar.gz
-          compression-level: 0
-          if-no-files-found: error
-          retention-days: 1
+          const specs = [
+            ["candidate-source-objects", "candidate-source-objects.tar.gz"],
+            ["candidate-tracing-runtime", "candidate-tracing-runtime.tar.gz"],
+            ["candidate-analysis-indexes", "candidate-analysis-indexes"],
+            ["candidate-python-env", "nav-candidate-python-env.tar.gz"],
+          ];
+          const uploads = specs.map(([prefix, input]) => {
+            const absolute = path.resolve(root, input);
+            if (!absolute.startsWith(root + path.sep)) throw new Error("Unexpected artifact path: " + input);
+            const stat = fs.statSync(absolute);
+            const files = stat.isDirectory() ? requiredFiles(absolute) : [absolute];
+            if (!files.length || files.some(file => !fs.statSync(file).size)) {
+              throw new Error("Missing or empty artifact inputs: " + input);
+            }
+            // Match upload-artifact's single-file and directory layout exactly.
+            const rootDirectory = stat.isDirectory() ? absolute : path.dirname(absolute);
+            return { name: prefix + "-" + runId, files, rootDirectory };
+          });
+
+          const start = Date.now();
+          const results = await Promise.allSettled(uploads.map(async ({ name, files, rootDirectory }) => {
+            const client = new DefaultArtifactClient();
+            const result = await client.uploadArtifact(name, files, rootDirectory, {
+              retentionDays: 1,
+              compressionLevel: 0,
+            });
+            console.log("BOOTSTRAP_ARTIFACT_UPLOADED", JSON.stringify({
+              name,
+              id: result.id ?? result.artifactId ?? null,
+              size: result.size ?? null,
+              elapsed_ms: Date.now() - start,
+            }));
+            return name;
+          }));
+          const failures = results.flatMap((item, index) =>
+            item.status === "rejected" ? [uploads[index].name + ": " + (item.reason?.stack ?? item.reason)] : []);
+          console.log("BOOTSTRAP_UPLOAD_TOTAL_MS", Date.now() - start);
+          if (failures.length) {
+            for (const message of failures) console.error("BOOTSTRAP_ARTIFACT_UPLOAD_FAILED", message);
+            process.exitCode = 1;
+          }
+          JS
+          node .candidate-bootstrap-parallel-upload.mjs
+          rm .candidate-bootstrap-parallel-upload.mjs
 
   workers:
     if: needs.prepare.outputs.pending_count != '0'

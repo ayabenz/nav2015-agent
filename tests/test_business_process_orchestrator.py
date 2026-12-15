@@ -1512,3 +1512,20 @@ def test_stateless_continuation_cursor_does_not_reprobe_posting_dispatch(monkeyp
     assert not any(target == "Page 42" and line == 2134 for target, line in probes)
     assert not any(target == "Codeunit 50081" and line in (27, 95)
                    for target, line in probes)
+
+
+def test_stage17_2_specific_error_and_mutation_diff_require_observed_context():
+    error = orchestrate_business_process(
+        "Mengapa posting Sales Order gagal error?", ROOT,
+        company="datascrip", inspect_source=False, max_steps=1)
+    assert error["answer_gate"]["ready"] is False
+    assert "specific_error_context_missing" in error["answer_gate"]["unresolved_reasons"]
+    mutation = orchestrate_business_process(
+        "Apa yang diubah Codeunit 80?", ROOT,
+        company="datascrip", inspect_source=False, max_steps=1)
+    assert mutation["answer_gate"]["ready"] is False
+    assert "source_diff_missing" in mutation["answer_gate"]["unresolved_reasons"]
+    generic = orchestrate_business_process(
+        "Apa dampak perubahan Codeunit 80?", ROOT,
+        company="datascrip", inspect_source=False, max_steps=1)
+    assert "source_diff_missing" not in generic["answer_gate"]["unresolved_reasons"]

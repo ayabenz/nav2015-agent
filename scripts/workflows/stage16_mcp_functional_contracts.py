@@ -44,7 +44,7 @@ REMAINING = {
     "trace_process_recursive": {"company": "datascrip", "target": "Codeunit 80", "max_depth": 1, "max_nodes": 5, "timeout_seconds": 8, "include_source": False, "reuse_checkpoint": True},
     "search_object_source": {"company": "datascrip", "query": "sales", "limit": 1, "max_chars": 500},
     "get_trace_status": {"company": "datascrip", "target": "Codeunit 80"},
-    "run_code_intelligence": {"company": "datascrip", "intent": "get_object_details", "target": "Codeunit 80"},
+    "run_code_intelligence": {"company": "datascrip", "intent": "object_details", "target": "Codeunit 80"},
     "investigate_nav_issue": {"company": "datascrip", "issue": "Inspect source-backed posting behavior", "target": "Codeunit 80"},
     "get_candidate_result": {"candidate_id": "datascrip:missing-stage16-probe"},
 }
@@ -89,8 +89,8 @@ def main():
             # Source-backed identifiers verified by previous authenticated discovery.
             targets = {
                 "get_procedure_details": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
-                "get_object_source": {"company": "datascrip", "target": "Codeunit 80", "start_line": 1, "end_line": 12, "max_chars": 600},
-                "get_procedure_source": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt", "max_chars": 600},
+                "get_object_source": {"company": "datascrip", "target": "Codeunit 80", "start_line": 1, "end_line": 12, "max_chars": 1200},
+                "get_procedure_source": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt", "max_chars": 1200},
                 "explain_condition": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
                 "run_code_intelligence": {"company": "datascrip", "intent": "get_object_details", "target": "Codeunit 80"},
             }

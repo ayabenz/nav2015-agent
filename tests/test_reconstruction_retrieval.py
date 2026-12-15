@@ -140,3 +140,34 @@ def test_section_digest_mismatch_fails_closed(tmp_path, monkeypatch):
     assert result["evidence"] == []
     assert result["diagnostics"][0]["reason"] == "section_digest_mismatch"
     assert result["trace_executed"] is False
+
+
+def test_stage17_3_candidate_lineage_matches_historical_but_fusion_stays_blocked():
+    from nav_ai.candidate_results import assess_candidate_lineage_compatibility
+    manifest = {"analysis_fingerprint": "a" * 64,
+                "global_analysis_fingerprint": "b" * 64,
+                "source_sha": "c" * 40}
+    snapshot = {"historical_candidate_lineage": dict(manifest),
+                "historical_analysis_fingerprint": "d" * 64,
+                "lifecycle_compatibility": "unproved"}
+    result = assess_candidate_lineage_compatibility(manifest, snapshot)
+    assert result["status"] == "historical_lineage_matched"
+    assert result["historical_lineage_matched"] is True
+    assert result["fusion_allowed"] is False
+    assert result["reason"] == "generation_equivalence_not_verified"
+
+
+def test_stage17_3_candidate_lineage_mismatch_and_missing_fields_fail_closed():
+    from nav_ai.candidate_results import assess_candidate_lineage_compatibility
+    manifest = {"analysis_fingerprint": "a" * 64,
+                "global_analysis_fingerprint": "b" * 64,
+                "source_sha": "c" * 40}
+    snapshot = {"historical_candidate_lineage": dict(manifest)}
+    snapshot["historical_candidate_lineage"]["source_sha"] = "f" * 40
+    mismatch = assess_candidate_lineage_compatibility(manifest, snapshot)
+    assert mismatch["status"] == "incompatible"
+    assert mismatch["fields"] == ["source_sha"]
+    assert mismatch["fusion_allowed"] is False
+    missing = assess_candidate_lineage_compatibility(manifest, {})
+    assert missing["status"] == "unproved"
+    assert missing["fusion_allowed"] is False

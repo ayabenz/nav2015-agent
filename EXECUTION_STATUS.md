@@ -1007,3 +1007,7 @@ Native MCP reproduced Sales Order posting with source evidence incorrectly route
 
 ### Candidate pipeline optimization — isolated testing (2026-12-15)
 Stage 17 paused. Branch optimize-candidate-pipeline from e7313e085e36. Standalone Hardened-derived workflow datascrip-candidate-inventory-testing.yml created at 30a33254c9b4: manual only, read-only repository, exact-fingerprint/checksum Global Analysis reuse from datascrip, independent candidate artifact discovery, no registry push, staging or downstream dispatch. Test-only candidate code changes do not require new Extended Validation; input provenance remains checked. Next: register/dispatch workflow if available, benchmark prepare/bootstrap/workers/aggregate; runtime validation pending. Production Hardened unchanged.
+
+
+### Standalone candidate baseline — verified run 49551082539
+All 785 candidates completed, 32/32 workers successful; aggregate and finalize successful. Prepare 67s, bootstrap 75s, worker wall span 522s, aggregate 373s, finalize 5s (1042s excluding inter-job gaps). Summary 283s, 0 cache hits/785 misses, ZIP download 34s (1,051,682,168 bytes verified). Shard 0 468s, Codeunit 80 candidate 378.86s, interprocedural CALL effects 66.9s/1480 edges. Primary optimization: parallel independent summary metrics with deterministic merge, then profile heavy candidate and scheduling. No production changes; equivalence and speedup not yet tested. Pinned source fetch fix f37ada1 verified.

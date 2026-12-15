@@ -9,6 +9,9 @@ on:
         description: Exact successful downstream BPR producer
         required: false
         type: string
+concurrency:
+  group: stage15-production-equivalence-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
   actions: read
@@ -21,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Verify exact downstream acceptance producer
-        if: inputs.bpr_run_id != ''
+        if: github.event_name == 'workflow_dispatch' && inputs.bpr_run_id != ''
         uses: actions/github-script@v9
         env:
           BPR_RUN: ${{ inputs.bpr_run_id }}

@@ -7,6 +7,17 @@ import json
 import re
 import zipfile
 import time
+
+try:
+    import orjson as _orjson
+except ImportError:
+    _orjson = None
+
+
+def _loads_archive_json(data: bytes) -> Any:
+    """Decode potentially large candidate JSON with a native parser when available."""
+    return _orjson.loads(data) if _orjson is not None else json.loads(data)
+
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -127,7 +138,7 @@ def _read_trace(candidate_zip: Path, candidate_id: str, *, opened=None) -> dict[
                 f"{candidate_id}: expected one process_inventory.json in {candidate_zip}; "
                 f"found {len(matches)}"
             )
-        payload = json.loads(archive.read(matches[0]))
+        payload = _loads_archive_json(archive.read(matches[0]))
         traces = payload.get("traces", {})
         trace = traces.get(candidate_id)
         if trace is None:
@@ -142,7 +153,7 @@ def _read_trace(candidate_zip: Path, candidate_id: str, *, opened=None) -> dict[
             if not name.endswith("/") and name.endswith("candidate_metadata.json")
         ]
         if len(metadata_names) == 1:
-            metadata = json.loads(archive.read(metadata_names[0]))
+            metadata = _loads_archive_json(archive.read(metadata_names[0]))
             metadata_id = metadata.get("candidate_id")
             if metadata_id and str(metadata_id).casefold() != candidate_id.casefold():
                 raise ValueError(
@@ -160,7 +171,7 @@ def _read_candidate_detail(candidate_zip: Path, candidate_id: str, *, opened=Non
     with (nullcontext(opened) if opened is not None else zipfile.ZipFile(candidate_zip)) as archive:
         if expected not in archive.namelist():
             raise ValueError(f"{candidate_id}: detailed trace JSON is missing ({expected})")
-        detail = json.loads(archive.read(expected))
+        detail = _loads_archive_json(archive.read(expected))
     if not isinstance(detail, dict):
         raise ValueError(f"{candidate_id}: detailed trace JSON is not an object")
     return detail

@@ -61,7 +61,7 @@ jobs:
               remote = json.loads(Path('evidence/deployment/remote-generation-attestation.json').read_text())
               final = json.loads(Path('evidence/operational/final-acceptance.json').read_text())
               registry = json.loads(Path('ci/active-production-generation.json').read_text())
-              generation = registry.get('generation')
+              generation = remote.get('generation')
               remote_content_verified = (
                   remote.get('status') == 'passed' and remote.get('generation') == generation
                   and remote.get('authenticated_mcp') is True and remote.get('integrity') is True
@@ -85,6 +85,7 @@ jobs:
           }
           checks = {
               'operational_artifact_content_verified': operational_content_verified and operational_verified,
+              'registry_generation_matches_verified_deployment': generation == registry.get('generation'),
               'authenticated_deployment_artifact_content_verified': remote_content_verified and deployment_verified,
               'operational_artifact_provenance_verified': operational_verified,
               'authenticated_deployment_artifact_provenance_verified': deployment_verified,

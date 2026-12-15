@@ -692,12 +692,29 @@ jobs:
           JS
           tar -czf candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime .
 
+      - name: Export scoped bootstrap artifact runtime credentials
+        id: bootstrap-artifact-runtime
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const token = process.env.ACTIONS_RUNTIME_TOKEN;
+            const resultsUrl = process.env.ACTIONS_RESULTS_URL;
+            if (!token || !resultsUrl) {
+              core.setFailed("GitHub Actions artifact runtime credentials are unavailable.");
+              return;
+            }
+            core.setSecret(token);
+            core.setOutput("runtime_token", token);
+            core.setOutput("results_url", resultsUrl);
+
       - name: Upload four bootstrap artifacts concurrently
         # The Node artifact client is already installed for worker uploads.
         # Keep the existing artifact names, directory layout, compression and TTL.
         # One runner and four independent uploads avoid extra job startup cost.
         env:
           BOOTSTRAP_RUN_ID: ${{ github.run_id }}
+          ACTIONS_RUNTIME_TOKEN: ${{ steps.bootstrap-artifact-runtime.outputs.runtime_token }}
+          ACTIONS_RESULTS_URL: ${{ steps.bootstrap-artifact-runtime.outputs.results_url }}
         run: |
           set -euo pipefail
           cat > .candidate-bootstrap-parallel-upload.mjs <<'JS'

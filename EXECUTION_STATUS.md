@@ -1045,3 +1045,6 @@ Equivalence run 49573841179 job 152646338918 failed orjson allocation parsing 2.
 
 
 Verified equivalence run 49574067436 SUCCESS: report streaming digest d593f08856e7f24a97c919200c4753c0c21ac67dbf7bfa8666c3c11996dad19f and checkpoint digest 1c5e7448319499ab8216f31771d4ee7d7dcd472f574d93366783d14a07c98108 match baseline exactly under streaming event normalization. P1-P4 implemented subset accepted for Codeunit 80 testing only. Remaining scope unchanged; next focused condition phase optimization. No production promotion.
+
+
+Condition key optimization 7f45d0b: reuse exact stdlib encoded source/table context fragments, incremental SHA256 preserving original separators. Assumes context remains unchanged during condition loop; verify retained artifact equivalence before acceptance. Focused Codeunit 80 trigger 5e06b89, phase timing enabled. Record filter and parallel execution unchanged. No production changes.

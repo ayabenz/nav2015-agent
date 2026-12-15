@@ -366,6 +366,12 @@ jobs:
           path: candidate-discovery-index.json
           retention-days: 14
 
+      - name: Restore immutable legacy fingerprint hashes
+        uses: actions/cache@v5
+        with:
+          path: legacy-fingerprint-code-hashes.json
+          key: legacy-fingerprint-b6801976-v1-${{ hashFiles('src/nav_ai/analysis/*.py') }}
+
       - name: Download and validate reusable candidate manifests
         id: reuse
         env:
@@ -394,7 +400,7 @@ jobs:
           except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
               print("Consolidated manifest unavailable:", type(exc).__name__)
           PY
-          CONSOLIDATED_MANIFEST=true python scripts/workflows/validate_reusable_manifests.py
+          PUBLISH_LEGACY_FINGERPRINT_HASHES=true CONSOLIDATED_MANIFEST=true python scripts/workflows/validate_reusable_manifests.py
 
       - name: Publish consolidated candidate manifest
         uses: actions/upload-artifact@v7

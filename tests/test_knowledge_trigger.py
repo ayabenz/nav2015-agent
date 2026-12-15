@@ -230,7 +230,7 @@ def test_conservative_workflow_unknown_mode_does_not_dereference_strict_evidence
     root = Path(__file__).resolve().parents[1]
     workflow = (root / '.github/workflows/stage15-conservative-dispatch.yml').read_text()
     marker = "run_id:policy.migration_acceptance_evidence.run_id"
-    assert workflow.count("if (policy.acceptance_mode === 'strict') {") == 2
+    assert workflow.count("if (policy.acceptance_mode === 'strict') {") == 3
     assert workflow.index("if (policy.acceptance_mode === 'strict') {", workflow.index('The artifact must be produced')) < workflow.index(marker)
     assert "if (policy.acceptance_mode !== 'validation_only') {" not in workflow
 

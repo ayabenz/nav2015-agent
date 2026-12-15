@@ -28,11 +28,17 @@
       "source_citation": "Codeunit82.txt:81; Codeunit5763.txt:1205-1209; Codeunit80.txt:109-111,132-159",
       "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending.",
       "generation_identity_status": "confirmed_live_mcp_context_generation",
-      "source_commit_identity_status": "unverified_live_mcp_reports_git_metadata_unavailable",
+      "source_commit_identity_status": "railway_success_deployment_commit_confirmed",
       "independent_review_status": "pending",
       "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
       "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
-      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit"
+      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit",
+      "railway_deployment_id": "10306467-dd61-4f20-994d-bc840ac4f769",
+      "railway_deployment_status": "SUCCESS",
+      "railway_deployment_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+      "railway_deployment_created_at": "2026-12-15T07:12:00.909Z",
+      "railway_service_id": "63f5fbb7-b0e0-4398-9e09-a98854a8ed21",
+      "railway_evidence_scope": "deployment_commit_identity; does not independently prove runtime instance is serving exact generation; live MCP context separately confirms generation"
     }
   },
   {
@@ -65,11 +71,17 @@
       "source_sha256": "5b84b4169f16b0fb84f55e46cb6f0c317b199efd3f4e4ae6b42b03addd4bf198",
       "note": "Text must appear verbatim in the accompanying assistant reply; not a server-generated MCP natural-language response.",
       "generation_identity_status": "confirmed_live_mcp_context_generation",
-      "source_commit_identity_status": "unverified_live_mcp_reports_git_metadata_unavailable",
+      "source_commit_identity_status": "railway_success_deployment_commit_confirmed",
       "independent_review_status": "pending",
       "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
       "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
-      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit"
+      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit",
+      "railway_deployment_id": "10306467-dd61-4f20-994d-bc840ac4f769",
+      "railway_deployment_status": "SUCCESS",
+      "railway_deployment_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+      "railway_deployment_created_at": "2026-12-15T07:12:00.909Z",
+      "railway_service_id": "63f5fbb7-b0e0-4398-9e09-a98854a8ed21",
+      "railway_evidence_scope": "deployment_commit_identity; does not independently prove runtime instance is serving exact generation; live MCP context separately confirms generation"
     }
   },
   {
@@ -101,11 +113,17 @@
       "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:1-96",
       "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending.",
       "generation_identity_status": "confirmed_live_mcp_context_generation",
-      "source_commit_identity_status": "unverified_live_mcp_reports_git_metadata_unavailable",
+      "source_commit_identity_status": "railway_success_deployment_commit_confirmed",
       "independent_review_status": "pending",
       "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
       "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
-      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit"
+      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit",
+      "railway_deployment_id": "10306467-dd61-4f20-994d-bc840ac4f769",
+      "railway_deployment_status": "SUCCESS",
+      "railway_deployment_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+      "railway_deployment_created_at": "2026-12-15T07:12:00.909Z",
+      "railway_service_id": "63f5fbb7-b0e0-4398-9e09-a98854a8ed21",
+      "railway_evidence_scope": "deployment_commit_identity; does not independently prove runtime instance is serving exact generation; live MCP context separately confirms generation"
     }
   },
   {
@@ -137,11 +155,17 @@
       "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:1-96; datascrip.zip!/codeunit/Codeunit81.txt:1-81",
       "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending.",
       "generation_identity_status": "confirmed_live_mcp_context_generation",
-      "source_commit_identity_status": "unverified_live_mcp_reports_git_metadata_unavailable",
+      "source_commit_identity_status": "railway_success_deployment_commit_confirmed",
       "independent_review_status": "pending",
       "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
       "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
-      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit"
+      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit",
+      "railway_deployment_id": "10306467-dd61-4f20-994d-bc840ac4f769",
+      "railway_deployment_status": "SUCCESS",
+      "railway_deployment_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+      "railway_deployment_created_at": "2026-12-15T07:12:00.909Z",
+      "railway_service_id": "63f5fbb7-b0e0-4398-9e09-a98854a8ed21",
+      "railway_evidence_scope": "deployment_commit_identity; does not independently prove runtime instance is serving exact generation; live MCP context separately confirms generation"
     }
   }
 ]

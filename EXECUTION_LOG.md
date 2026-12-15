@@ -1302,3 +1302,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Called native MCP `get_datascrip_context`. `knowledge_generation=857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d`, matching all four native answer records.
 - `source_sha=1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd`; `source_zip_sha256=d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86`.
 - MCP explicitly returns `observed_build_identities_status=unavailable_no_git_metadata`; source_commit in corpus remains inherited and not attested as live build commit. Marked per-capture generation confirmed and source commit unverified; no invented independent review.
+
+
+## Stage 17.1 Railway staging deployment provenance (2026-12-15)
+- Railway `list_deployments` SUCCESS staging service `63f5fbb7-b0e0-4398-9e09-a98854a8ed21`: deployment `10306467-dd61-4f20-994d-bc840ac4f769`, created `2026-12-15T07:12:00.909Z`, commit `b1b3430485216cbc6044c4336086adad8466ac8b`, branch `stage17-staging-integration`.
+- This matches all four captured source_commit values; newer observed deployment events SKIPPED. Live MCP `get_datascrip_context` separately confirmed generation `857e6adb...` but lacks build Git metadata. Do not claim direct runtime generation-to-deployment cryptographic binding.
+- Remaining acceptance blocker: independent answer-quality review, not source commit mismatch. No deployment/rebuild initiated.

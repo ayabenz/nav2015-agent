@@ -86,7 +86,7 @@ def main():
                 assert set(required).issubset(source_args), name
                 assert set(schema.get("properties", {})).issubset(source_args), name
                 result["schema"][name] = {"required": required, "property_count": len(schema.get("properties", {})), "status": "passed"}
-            # Stage16.4: inspect generation-scoped BPR retrieval and canonical manifest metadata.
+            # Stage16.4 acceptance: compare canonical manifest identity, retrieved digest, and complete citation coverage.
             calls = {
                 "list_reconstruction_artifacts": {},
                 "get_reconstruction_artifact": {"artifact_id": "datascrip:bpr:sales_order", "max_chars": 1500},
@@ -94,15 +94,36 @@ def main():
                 "retrieve_business_evidence": {"query": "sales order posting", "limit": 2, "max_chars": 1500},
                 "search_reconstruction_sections": {"query": "sales order", "limit": 2, "max_chars": 1500},
                 "get_analysis_coverage": {"process": "sales_order", "max_citations": 200},
+                "get_reconstruction_artifact_missing": {"artifact_id": "datascrip:bpr:__missing_stage16__", "max_chars": 1500},
             }
-            for idx, (name, args) in enumerate(calls.items(), start=10):
-                try:
-                    response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args}, timeout=30)
-                    body = response.get("result", {})
-                    payload = body.get("structuredContent") or {}
-                    result["tools"][name] = {"status": payload.get("status"), "excerpt": json.dumps(payload)[:2100], "generation": payload.get("knowledge_generation")}
-                except Exception as exc:
-                    result["tools"][name] = {"status": "failed", "error_type": type(exc).__name__, "detail": str(exc)[:180]}
+            values = {}
+            for idx, (label, args) in enumerate(calls.items(), start=10):
+                name = "get_reconstruction_artifact" if label.endswith("_missing") else label
+                response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args}, timeout=30)
+                body = response.get("result", {})
+                assert not body.get("isError"), label
+                values[label] = body.get("structuredContent") or {}
+            manifest = values["list_reconstruction_artifacts"]
+            artifacts = manifest.get("artifacts", [])
+            entry = next(x for x in artifacts if x.get("artifact_id") == "datascrip:bpr:sales_order")
+            direct = values["get_reconstruction_artifact"]
+            process = values["get_business_process_reconstruction"]
+            evidence = values["retrieve_business_evidence"]["evidence"][0]
+            section = values["search_reconstruction_sections"]
+            coverage = values["get_analysis_coverage"]
+            expected_digest = entry["digest_sha256"]
+            assert all(x.get("status") == "success" for x in (manifest, direct, process, section, coverage, values["retrieve_business_evidence"]))
+            assert evidence["artifact_sha256"] == section["artifact_sha256"] == expected_digest, "BPR artifact digest mismatch"
+            assert evidence["source_sha"] == section["source_sha"] == entry["source_sha"], "BPR source SHA mismatch"
+            assert evidence["analysis_fingerprint"] == entry["analysis_fingerprint"], "BPR analysis lineage mismatch"
+            assert direct["content"] == process["content"], "BPR reader content mismatch"
+            assert coverage["checked"] == coverage["total_citations"] == coverage["verified_source_spans"] == 119
+            assert coverage["unverified_source_spans"] == 0 and coverage["truncated"] is False
+            assert coverage["runtime_verified"] is False and evidence["runtime_verified"] is False
+            assert values["get_reconstruction_artifact_missing"].get("status") != "success", "missing artifact incorrectly accepted"
+            generations = sorted({x.get("knowledge_generation", "") for x in values.values() if x.get("knowledge_generation")})
+            assert len(generations) == 1, "mixed knowledge generations"
+            result["business_lineage"] = {"artifact_id": entry["artifact_id"], "artifact_sha256": expected_digest, "source_sha": entry["source_sha"], "source_zip_sha256": entry["source_zip_sha256"], "analysis_fingerprint": entry["analysis_fingerprint"], "verified_citations": coverage["verified_source_spans"], "unverified_citations": coverage["unverified_source_spans"], "missing_artifact_status": values["get_reconstruction_artifact_missing"].get("status"), "knowledge_generation": generations[0]}
             result["status"] = "diagnostic_complete"
             # A missing required field must not be accepted as a successful call.
             invalid = request(endpoint, token, 50, "tools/call", {"name": "get_object_details", "arguments": {}})
@@ -120,7 +141,7 @@ def main():
             result["status"] = "failed"
             result["error_type"] = type(exc).__name__
             result["detail"] = str(exc)[:180]
-        print(env, result["status"], "business_lineage", json.dumps(result.get("tools", {}))[:14000])
+        print(env, result["status"], "business_lineage", json.dumps(result.get("business_lineage", {})))
     report["status"] = "passed" if all(v["status"] == "passed" for v in report["environments"].values()) else "partial_or_failed"
     pathlib.Path("stage16-mcp-functional-contracts.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     assert all(v["status"] == "diagnostic_complete" for v in report["environments"].values()), "Diagnostic request failed"

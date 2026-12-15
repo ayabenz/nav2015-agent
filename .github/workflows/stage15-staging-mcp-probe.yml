@@ -41,7 +41,7 @@ jobs:
           health=request('GET')
           assert health.get('status')=='ok'
           generation=health['knowledge_generation'];snapshot=health['knowledge_snapshot']
-          assert isinstance(generation,str) and len(generation)==64 and isinstance(snapshot,str) and len(snapshot)==64, f'Invalid remote generation metadata: generation={generation!r}, snapshot={snapshot!r}'
+          assert isinstance(generation,str) and len(generation)==64 and isinstance(snapshot,dict) and snapshot.get('source_zip_sha256'), 'Invalid remote generation metadata'
           init=request('POST',{'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-03-26','capabilities':{},'clientInfo':{'name':'stage15-staging-probe','version':'1'}}})
           assert isinstance(init.get('result'),dict),init
           tool=request('POST',{'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'get_datascrip_context','arguments':{}}})

@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "company": "datascrip",
+  "generation": "375a688411609d364fbeeaa4f271ccb88dbbb3e347bbae174449fab5f206cbcf",
+  "previous_generation": "2f76790d1d37256f0110f31d2d55b561bf7a88ce24d8d851970c426a283f5917",
+  "deployment_id": "436f70d6-d81e-4a64-9109-d07402c96993",
+  "acceptance_run": 49427969649,
+  "acceptance_artifact": 16826749134,
+  "acceptance_digest": "sha256:0b8d1630e768c9e1ebf7492134c9417fc65f89c554a3e869d7fc0278032ca71b",
+  "lifecycle_compatibility": "unproved",
+  "scope": "verified_deployment_registry_not_runtime_pointer"
+}

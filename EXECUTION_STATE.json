@@ -1691,7 +1691,8 @@
         "evidence": [
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
           "Native MCP object Codeunit80 max_steps2 source_reads1 ready=true partial=false; Sales Order max_steps2 ready=true only mandatory evidence, partial=true step_budget_reached cursor offset2 eligible34; runtime=false semantic=0. Cursor resume E2E pending.",
-          "Existing focused CI 49527754547 SUCCESS includes stateless_continuation_cursor tests; server MCP wrapper accepts cursor but exposed native connector schema lacks continuation_cursor; authenticated native resume E2E blocked until connector refresh."
+          "Existing focused CI 49527754547 SUCCESS includes stateless_continuation_cursor tests; server MCP wrapper accepts cursor but exposed native connector schema lacks continuation_cursor; authenticated native resume E2E blocked until connector refresh.",
+          "App plugin plugin_asdk_app_6b20d1168a8881918f3f05ee7a136002 release splugrel_6b20d11e5ca48191919b8e772b8fe7a3 inspected; only app binding .app.json and presentation plugin.json, no MCP schema file. Creator updates preserve App MCP binding. Underlying App tool schema registration refresh/reconnect required."
         ]
       },
       {
@@ -1765,7 +1766,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.7 three exact static claims accepted only within narrow Codeunit80/81 scope. Next resolve native connector continuation_cursor exposure, fresh native answer cohort with zero critical unsupported claims, and matched latency/payload baseline. Production promotion disabled.",
+    "next_action": "Stage17.6 underlying App MCP tool schema registration must refresh/reconnect to expose continuation_cursor; do not edit presentation-only plugin manifest. Stage17.7 narrow static E2E verified. Stage17.10 new native cohort and Stage17.9 matched baseline pending.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

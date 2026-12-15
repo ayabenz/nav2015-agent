@@ -22,6 +22,38 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+      - name: Exercise isolated enabled-mode dispatch gate contracts (no dispatch)
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const crypto = require('node:crypto');
+          const canonical = value => Array.isArray(value) ? '[' + value.map(canonical).join(',') + ']' :
+            value !== null && typeof value === 'object' ? '{' + Object.keys(value).sort()
+              .map(k => JSON.stringify(k) + ':' + canonical(value[k])).join(',') + '}' : JSON.stringify(value);
+          const digest = value => crypto.createHash('sha256').update(canonical(value)).digest('hex');
+          const required = ['baseline_preserved','selective_full_equivalence',
+            'authenticated_remote_generation','rollback_verified','failure_recovery_verified'];
+          const migration = {status:'passed', ...Object.fromEntries(required.map(k => [k,true]))};
+          const valid = {acceptance_mode:'strict', automatic_production_rebuild:true,
+            conservative_dispatch_verified:true, migration_acceptance:migration,
+            migration_acceptance_receipt:digest(migration)};
+          const eligible = p => p.acceptance_mode !== 'validation_only' &&
+            p.automatic_production_rebuild === true && p.conservative_dispatch_verified === true &&
+            p.migration_acceptance?.status === 'passed' &&
+            p.migration_acceptance_receipt === digest(p.migration_acceptance) &&
+            required.every(k => p.migration_acceptance[k] === true);
+          assert.equal(eligible(valid),true);
+          for(const patch of [
+            {acceptance_mode:'validation_only'}, {automatic_production_rebuild:false},
+            {conservative_dispatch_verified:false}, {migration_acceptance_receipt:'invalid'},
+            {migration_acceptance:{...migration, selective_full_equivalence:false}},
+            {migration_acceptance:null}, {migration_acceptance_receipt:null}
+          ]) assert.equal(eligible({...valid,...patch}),false,JSON.stringify(patch));
+          const production = JSON.parse(require('node:fs').readFileSync('ci/knowledge-lifecycle-policy.json'));
+          assert.equal(eligible(production),false);
+          assert.equal(production.automatic_production_rebuild,false);
+          console.log('Isolated positive/negative dispatch gate contracts passed; no workflow dispatched');
+          JS
       - name: Verify acceptance and dispatch gate
         uses: actions/github-script@v9
         with:

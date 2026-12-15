@@ -1628,20 +1628,22 @@
       {
         "id": "17.4",
         "title": "Evidence Fusion & Graph Correlation",
-        "status": "staging_graph_routing_verified_reachability_negative_regression_pending",
+        "status": "functional_graph_correlation_verified_dependency_17_3_open",
         "acceptance": "Normalize object identities and correlate actual reachable callsites; distinguish unrequested graph from failed correlation.",
         "attempts": 0,
         "dependencies": [
           "17.3"
         ],
         "workflow_run_ids": [
-          49521895421
+          49521895421,
+          49522426313
         ],
         "evidence": [
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
           "2026-12-15 commit 90ba137c: initial graph relevance now normalizes NAV type+numeric ID before fallback decision, avoiding Codeunit80/Codeunit 80 false misses; CI/staging verification pending. Plan/log/handoff synchronized.",
           "2026-12-15 focused CI 49521895421 SUCCESS for graph normalization 90ba137c; Railway deployment 17f3dcd2 BUILDING at last check, native MCP E2E not yet run on deployed revision.",
-          "2026-12-15 Railway staging 17f3dcd2 SUCCESS for 90ba137c; focused CI 49521895421 SUCCESS. Authenticated native MCP positive graph intent: provenance verified, consumed, 8 indexed roots, explicit Codeunit80 CALL edges, no fallback; negative/non-graph intent: provenance and consumption not_requested, 0 indexed processes, no fallback. Both status success. Remaining: explicit reachability negative regression; no Stage17.4 full acceptance yet."
+          "2026-12-15 Railway staging 17f3dcd2 SUCCESS for 90ba137c; focused CI 49521895421 SUCCESS. Authenticated native MCP positive graph intent: provenance verified, consumed, 8 indexed roots, explicit Codeunit80 CALL edges, no fallback; negative/non-graph intent: provenance and consumption not_requested, 0 indexed processes, no fallback. Both status success. Remaining: explicit reachability negative regression; no Stage17.4 full acceptance yet.",
+          "2026-12-15 existing negative graph correlation tests selected (57e8107), focused CI 49522426313 SUCCESS. Combined with Railway 17f3dcd2 SUCCESS and native positive graph CALL/not_requested E2E, Stage17.4 functional graph-correlation acceptance VERIFIED. Dependency 17.3 candidate generation equivalence still open; no overall Stage17 acceptance."
         ]
       },
       {
@@ -1729,7 +1731,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.4 native staging graph requested and not_requested paths verified (Railway 17f3dcd2, CI 49521895421). NEXT add/execute focused negative reachability regression and verify no false graph proof; checkpoint plan/state/log/handoff. Stage17.3 candidate generation fusion remains unproved and disabled.",
+    "next_action": "Stage17.4 functional graph correlation verified: focused CI 49522426313 SUCCESS, Railway staging 17f3dcd2 SUCCESS, native positive/negative graph E2E. Stage17.3 candidate/canonical generation equivalence remains UNPROVED; do not fuse candidates. NEXT inspect immutable manifest proof or keep fail-closed and progress independent Stage17.5 per plan. Stage17.1 independent reviewer remains open.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

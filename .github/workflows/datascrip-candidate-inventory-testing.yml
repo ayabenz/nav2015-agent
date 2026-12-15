@@ -605,11 +605,16 @@ jobs:
           print("Validated and staged fingerprint-matched symbol and dependency indexes.")
           PY
 
-      - name: Build shared Python environment once
+      - name: Build shared Python environment and uploader dependencies concurrently
         run: |
+          set -euo pipefail
           python -m venv --copies .venv
+          # Independent npm and pip installs overlap network and filesystem latency.
+          npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts --prefer-offline @actions/artifact@6.3.1 &
+          npm_pid=$!
           # One resolver/install pass; dev extras already include Ruff.
           .venv/bin/python -m pip install --disable-pip-version-check -e ".[dev]" "orjson==3.11.5"
+          wait "$npm_pid"
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
           tar -czf nav-candidate-python-env.tar.gz .venv
@@ -640,7 +645,8 @@ jobs:
       - name: Prepare shared artifact uploader runtime once
         run: |
           set -euo pipefail
-          npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts --prefer-offline @actions/artifact@6.3.1
+          # Node packages were installed alongside pip in bootstrap.
+          test -d node_modules/@actions/artifact
           mkdir -p candidate-tracing-runtime/src/nav_ai/analysis candidate-tracing-runtime/node_modules
           cp src/nav_ai/analysis/{source_discovery,business_docs,business_inventory,trace_filters,trace_interprocedural}.py candidate-tracing-runtime/src/nav_ai/analysis/
           cp -a node_modules/. candidate-tracing-runtime/node_modules/

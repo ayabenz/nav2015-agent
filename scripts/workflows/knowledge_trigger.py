@@ -17,7 +17,9 @@ def decide_trigger(previous, current, *, policy, active_runs=(), acceptance=None
                 'snapshot':snapshot,'changed':changed,
                 'required_build_mode':'full_if_compatibility_unproved'}
     receipt=policy.get('migration_acceptance_receipt')
-    if (policy.get('automatic_production_rebuild') is not True or not receipt or not acceptance
+    if (policy.get('automatic_production_rebuild') is not True
+            or policy.get('conservative_dispatch_verified') is not True
+            or not receipt or not acceptance
             or identity(acceptance)!=receipt or acceptance.get('status')!='passed'
             or not all(acceptance.get(k) is True for k in (
                 'baseline_preserved','selective_full_equivalence','authenticated_remote_generation',

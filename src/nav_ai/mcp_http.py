@@ -3,11 +3,35 @@ from __future__ import annotations
 
 import hmac
 import os
+import json
+from urllib.parse import urlsplit
+
+import anyio
+import jwt
 from typing import Any, Awaitable, Callable
 
 from mcp.server.transport_security import TransportSecuritySettings
 
 from .mcp_server import create_server
+
+
+async def oauth_valid(supplied: str, issuer: str, audience: str) -> bool:
+    if not supplied.startswith("Bearer ") or not issuer or not audience:
+        return False
+    if urlsplit(issuer).scheme != "https" or not issuer.endswith("/"):
+        return False
+    token = supplied[7:]
+    if len(token) > 16384:
+        return False
+    def verify() -> bool:
+        try:
+            key = jwt.PyJWKClient(issuer + ".well-known/jwks.json", timeout=5).get_signing_key_from_jwt(token)
+            claims = jwt.decode(token, key.key, algorithms=["RS256"], issuer=issuer,
+                                audience=audience, options={"require": ["exp", "iss", "aud", "sub"]})
+            return "nav:read" in claims.get("scope", "").split()
+        except (jwt.PyJWTError, OSError, ValueError, TypeError, AttributeError):
+            return False
+    return await anyio.to_thread.run_sync(verify)
 
 
 class BearerTokenMiddleware:
@@ -29,16 +53,29 @@ class BearerTokenMiddleware:
         supplied = headers.get(b"authorization", b"").decode("latin-1")
         expected = f"Bearer {configured}" if configured else ""
 
-        if not configured:
+        issuer = os.environ.get("NAV_MCP_OAUTH_ISSUER", "")
+        audience = os.environ.get("NAV_MCP_OAUTH_AUDIENCE", "")
+        resource = os.environ.get("NAV_MCP_OAUTH_RESOURCE", "")
+        oauth_enabled = bool(issuer and audience and resource)
+        if oauth_enabled and scope.get("method") == "GET" and scope.get("path") == "/.well-known/oauth-protected-resource":
+            body = json.dumps({"resource": resource, "authorization_servers": [issuer],
+                               "scopes_supported": ["nav:read"], "bearer_methods_supported": ["header"]}).encode()
+            await send({"type": "http.response.start", "status": 200,
+                        "headers": [(b"content-type", b"application/json")]})
+            await send({"type": "http.response.body", "body": body})
+            return
+        static_valid = bool(configured and hmac.compare_digest(supplied, expected))
+        authorized = static_valid or (oauth_enabled and await oauth_valid(supplied, issuer, audience))
+        if not configured and not oauth_enabled:
             status = 503
             body = b'{"error":"remote MCP authentication is not configured"}'
             extra_headers = [(b"content-type", b"application/json")]
-        elif not hmac.compare_digest(supplied, expected):
+        elif not authorized:
             status = 401
             body = b'{"error":"unauthorized"}'
             extra_headers = [
                 (b"content-type", b"application/json"),
-                (b"www-authenticate", b"Bearer"),
+                (b"www-authenticate", (f'Bearer resource_metadata="{resource.rstrip("/")}/.well-known/oauth-protected-resource", scope="nav:read"' if oauth_enabled else "Bearer").encode("ascii")),
             ]
         else:
             health_check = (
@@ -46,7 +83,6 @@ class BearerTokenMiddleware:
                 and headers.get(b"x-nav-mcp-health-check") == b"1"
             )
             if health_check:
-                import json
                 health = {
                     "status": "ok",
                     "commit_sha": os.environ.get("NAV_DEPLOYMENT_COMMIT_SHA") or os.environ.get("RAILWAY_GIT_COMMIT_SHA", ""),

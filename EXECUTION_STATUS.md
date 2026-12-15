@@ -1015,3 +1015,6 @@ All 785 candidates completed, 32/32 workers successful; aggregate and finalize s
 
 ### Codeunit 80 focused optimization
 Fresh single-candidate push benchmark; depth 5, nodes 1000, interprocedural depth 2. Opt-in cProfile cumulative output (9f4f439). Pending runtime profile, hotspot fixes, independent parallelism, Kotlin evaluation, unprofiled baseline comparison. Production unchanged.
+
+
+Codeunit 80 profiling run 49560975806: prepare passed, bootstrap job 152601540196 failed Ruff F823 (local shutil import shadowed module import). Removed local imports; retry fresh single candidate. Profile and optimization remain pending.

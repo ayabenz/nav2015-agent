@@ -4,7 +4,7 @@
   "branch": "datascrip",
   "status": "static_scope_complete_runtime_deferred",
   "created_at": "2026-12-10",
-  "updated_at": "2026-12-14",
+  "updated_at": "2026-12-15",
   "baseline": {
     "source": "Live candidate manifest and reconstruction state agree; 785 candidates; RBP CI 48606100047 verified source archive. No UKR code-change fingerprint regression yet.",
     "candidate_count_expected": 785,
@@ -1512,5 +1512,134 @@
       "output_equivalence_verified": false,
       "production_promotion_authorized": false
     }
+  },
+  "stage17": {
+    "status": "in_progress",
+    "baseline_commit_sha": "82ffb9b36c5c494db68a3721e5e0289212c02a04",
+    "stages": [
+      {
+        "id": "17.1",
+        "title": "Answer Quality Baseline",
+        "status": "in_progress",
+        "acceptance": "Record reproducible native MCP baseline, source/generation identities and scored representative questions.",
+        "attempts": 0,
+        "dependencies": [],
+        "workflow_run_ids": [],
+        "evidence": [
+          "Native MCP six-call baseline; partial process coverage; graph not requested; source retrieval successful."
+        ]
+      },
+      {
+        "id": "17.2",
+        "title": "Intelligent Query Planning",
+        "status": "pending",
+        "acceptance": "Route object, process, mutation, error, impact and comparison intents to appropriate evidence.",
+        "attempts": 0,
+        "dependencies": [
+          "17.1"
+        ],
+        "workflow_run_ids": [],
+        "evidence": []
+      },
+      {
+        "id": "17.3",
+        "title": "Hybrid Knowledge Retrieval",
+        "status": "pending",
+        "acceptance": "Combine existing exact symbols, canonical reports, candidates, graph and source; semantic index only if justified.",
+        "attempts": 0,
+        "dependencies": [
+          "17.2"
+        ],
+        "workflow_run_ids": [],
+        "evidence": []
+      },
+      {
+        "id": "17.4",
+        "title": "Evidence Fusion & Graph Correlation",
+        "status": "pending",
+        "acceptance": "Normalize object identities and correlate actual reachable callsites; distinguish unrequested graph from failed correlation.",
+        "attempts": 0,
+        "dependencies": [
+          "17.3"
+        ],
+        "workflow_run_ids": [],
+        "evidence": []
+      },
+      {
+        "id": "17.5",
+        "title": "Adaptive Recursive Reasoning",
+        "status": "pending",
+        "acceptance": "Bound targeted tracing by relevance, time and node budget; preserve partial diagnostics.",
+        "attempts": 0,
+        "dependencies": [
+          "17.4"
+        ],
+        "workflow_run_ids": [],
+        "evidence": []
+      },
+      {
+        "id": "17.6",
+        "title": "Automatic Gap Resolution",
+        "status": "pending",
+        "acceptance": "Resolve mandatory unanswered claims with bounded follow-up retrieval; never equate ready with complete.",
+        "attempts": 0,
+        "dependencies": [
+          "17.5"
+        ],
+        "workflow_run_ids": [],
+        "evidence": []
+      },
+      {
+        "id": "17.7",
+        "title": "Claim-Level Semantic Verification",
+        "status": "pending",
+        "acceptance": "Verify claim-specific source spans, branches and mutations; distinguish static from runtime.",
+        "attempts": 0,
+        "dependencies": [
+          "17.6"
+        ],
+        "workflow_run_ids": [],
+        "evidence": []
+      },
+      {
+        "id": "17.8",
+        "title": "Context-Aware Answer Generation",
+        "status": "pending",
+        "acceptance": "Produce concise relevant answers with citations and explicit unresolved claims.",
+        "attempts": 0,
+        "dependencies": [
+          "17.7"
+        ],
+        "workflow_run_ids": [],
+        "evidence": []
+      },
+      {
+        "id": "17.9",
+        "title": "Retrieval & Response Optimization",
+        "status": "pending",
+        "acceptance": "Measure latency and payload against baseline; preserve compatible artifacts and security.",
+        "attempts": 0,
+        "dependencies": [
+          "17.8"
+        ],
+        "workflow_run_ids": [],
+        "evidence": []
+      },
+      {
+        "id": "17.10",
+        "title": "Real-World NAV Question Acceptance",
+        "status": "pending",
+        "acceptance": "Score representative NAV questions >=90/100 with zero critical unsupported claims; focused CI and native staging E2E.",
+        "attempts": 0,
+        "dependencies": [
+          "17.9"
+        ],
+        "workflow_run_ids": [],
+        "evidence": []
+      }
+    ],
+    "next_action": "Inspect orchestrator intent routing and graph-request gating; establish scored baseline.",
+    "production_promotion_authorized": false,
+    "hardened_rebuild_requested": false
   }
 }

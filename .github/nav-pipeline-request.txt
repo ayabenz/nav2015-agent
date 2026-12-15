@@ -6,3 +6,4 @@ Stage 15 consolidated native lifecycle acceptance request; 2026-12-14; one gated
 Explicit request after commit-message-independent trigger correction; Stage15 acceptance, production promotion disabled.
 Focused Stage15 validation after separating independent weekly full regression; production promotion disabled.
 Stage 15 consolidated acceptance execution 2026-12-15: focused NAV -> source cache -> incremental -> extended -> global -> hardened; production promotion disabled.
+Retry consolidated Stage 15 lifecycle chain after correcting two existing fingerprint contract assertions; 2026-12-15. No production promotion.

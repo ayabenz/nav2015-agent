@@ -189,3 +189,18 @@ def test_conservative_workflow_requires_independent_strict_provenance():
     assert workflow.index('Independent strict acceptance artifact missing') < workflow.index('createWorkflowDispatch')
     assert workflow.index('Strict acceptance workflow or pinned commit mismatch') < workflow.index('createWorkflowDispatch')
     assert workflow.index('Strict migration acceptance is absent') < workflow.index('createWorkflowDispatch')
+
+
+def test_unknown_acceptance_modes_fail_closed_even_with_valid_receipt():
+    current = dict.fromkeys(['source','source_object','analyzer','candidate_semantic',
+                             'search_index','depgraph_index'], 'changed')
+    acceptance = dict(status='passed', baseline_preserved=True,
+                      selective_full_equivalence=True, authenticated_remote_generation=True,
+                      rollback_verified=True, failure_recovery_verified=True)
+    policy = dict(automatic_production_rebuild=True, conservative_dispatch_verified=True,
+                  migration_acceptance_receipt=identity(acceptance))
+    for mode in (None, 'unknown', 'validation_only', ''):
+        policy['acceptance_mode'] = mode
+        result = decide_trigger({}, current, policy=policy, acceptance=acceptance)
+        assert result['action'] == 'blocked', mode
+        assert result['reason'] == 'conservative_dispatch_not_enabled', mode

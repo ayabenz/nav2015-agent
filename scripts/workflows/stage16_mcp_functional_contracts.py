@@ -122,7 +122,7 @@ def main():
             result["error_type"] = type(exc).__name__
             result["detail"] = str(exc)[:180]
         print(env, result["status"], "cold_warm", json.dumps(result.get("cold_warm", {})))
-    report["status"] = "passed" if all(v["status"] == "passed" for v in report["environments"].values()) else "partial_or_failed"
+    report["status"] = "diagnostic_complete" if all(v["status"] == "diagnostic_complete" for v in report["environments"].values()) else "partial_or_failed"
     pathlib.Path("stage16-mcp-functional-contracts.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     assert all(v["status"] == "diagnostic_complete" for v in report["environments"].values()), "Diagnostic request failed"
 

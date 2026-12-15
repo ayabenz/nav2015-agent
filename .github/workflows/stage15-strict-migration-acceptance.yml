@@ -1,0 +1,35 @@
+name: Stage 15 Strict Migration Acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  strict-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify independent strict acceptance prerequisites
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = json.loads(Path('ci/knowledge-lifecycle-policy.json').read_text())
+          operational = p.get('operational_acceptance', {})
+          checks = {
+              'operational_receipt_passed': operational.get('status') == 'passed',
+              'full_scale_semantic_equivalence_proved': operational.get('full_scale_equivalence') == 'passed',
+              'live_rollback_verified': operational.get('live_rollback') is True,
+              'strict_migration_acceptance_present': isinstance(p.get('migration_acceptance'), dict)
+                  and p['migration_acceptance'].get('status') == 'passed',
+              'enabled_mode_e2e_verified': p.get('conservative_dispatch_verified') is True,
+          }
+          print(json.dumps({'scope':'strict_migration_prerequisites','checks':checks},sort_keys=True))
+          if not all(checks.values()):
+              raise SystemExit('Strict migration acceptance BLOCKED: independent required evidence absent; no acceptance artifact issued')
+          raise SystemExit('Strict migration acceptance BLOCKED: independent evidence content and provenance verification producer not implemented; do not issue a success artifact')
+          PY

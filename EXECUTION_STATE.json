@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1 technical integration VERIFIED by remote authenticated MCP Actions run 49509970571. Frozen native corpus preserved; source-backed corrected Sales Order candidate b96a366 documented. Independent review explicitly requested in GitHub issue #57 comment 7730467255 (https://github.com/ayabenz/nav2015-agent/issues/57#issuecomment-7730467255), with four-answer frozen rubric and source checks. NEXT await actual independent reviewer scoring/claim dispositions; do not fabricate scores or mark Stage17.1 accepted. Other Stage17 stages may proceed independently per plan if safe. No Hardened/full suite or production.",
+    "next_action": "Stage17.1: User authorized ChatGPT self-review. Four frozen native answers scored 64,97,92,96 (mean 87.25) with one material misleading/omitted active Page42->Codeunit50081->Codeunit80 dispatch in answer #1. Evidence reports/stage17/STAGE17_1_ASSISTANT_SELF_REVIEW.md commit 203f6b1. Corrected answer draft exists at reports/stage17/sales_order_corrected_answer_candidate.md; corpus unchanged. Same-assistant review is NOT independent and cannot satisfy an explicit independent-review acceptance gate. NEXT evaluate/issue corrected native answer #1, verify source citations, decide documented acceptance criterion handling explicitly without misrepresenting reviewer independence. MCP authenticated staging run 49509970571 PASS. No Hardened/full suite/production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",
@@ -1726,7 +1726,7 @@
       49478527801
     ],
     "integration_ci_status": "success",
-    "baseline_scoring": "pending",
+    "baseline_scoring": "assistant_self_review_completed_87.25_mean_one_material_answer_issue_independent_review_not_met",
     "scoring_rubric": {
       "intent_match": 20,
       "relevant_evidence": 25,
@@ -1734,7 +1734,7 @@
       "completeness_uncertainty": 20,
       "usefulness": 10,
       "total": 100,
-      "score_status": "unscored_missing_reproducible_native_outputs"
+      "score_status": "assistant_self_review_scored_independent_not_met"
     },
     "native_baseline_blocker": "Native answer corpus captured (4 user-visible answers); remote candidate/canonical generation-pinned MCP retrieval verified in Actions run 49509970571. Independent source-backed reviewer scoring and critical-claim assessment remain outstanding; authored Markdown capture not independently attested as byte-identical rendered client output.",
     "integration_ci_run_id": 49485010263,

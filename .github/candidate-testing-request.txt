@@ -23,3 +23,5 @@ Batch source parsing, filter mapping, metadata lookup and checkpoint validation
 Final bounded-parallel five-area integration validation: condition / CALL / record filters / source / checkpoint
 
 Review fix: preserve valid condition reducer syntax in bounded-parallel bootstrap
+
+Retry after bootstrap SyntaxError; include generated-source diagnostic context

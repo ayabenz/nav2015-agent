@@ -148,6 +148,15 @@ def discovery(text):
         ))
     for node, depth in sorted(depth_by_node.items(), key=lambda item: (item[1], item[0].casefold())):
         row = procedure_rows.get(node)''')
+    # Validate shared subtrees once, retaining references for identity safety.
+    text = replace_once(text, '    traversal_checkpoint["analysis_cache_version"] = 2', '''    safe_cache = {}
+    def cached_json_safe(value):
+        identity = id(value)
+        if identity not in safe_cache:
+            safe_cache[identity] = (value, _json_cache_safe(value))
+        return safe_cache[identity][1]
+    traversal_checkpoint["analysis_cache_version"] = 2''')
+    text = text.replace('if _json_cache_safe(v)}', 'if cached_json_safe(v)}')
     return text
 
 def filters(text):

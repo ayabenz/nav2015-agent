@@ -1335,3 +1335,10 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 ## Stage 17 canonical source-index fallback (2026-12-15)
 - Root relevance filter was correct but live Codeunit80 returned insufficient_evidence because generic business discovery omitted canonical object identity.
 - Implemented read-only `object_resolver.discover(company, 'Codeunit 80', kind='object')` fallback when explicit object missing; requires exact indexed identity and source file/line; otherwise fail closed. Added targeted regression.
+
+
+## Stage 17 canonical root fallback accepted on staging (2026-12-15)
+- Focused GitHub Actions `49490149123` SUCCESS: 167 tests passed in 21.17s.
+- Railway staging deployment `44867b01-51a0-4107-935d-2a2825f72156` SUCCESS for `39738b34745d193a3767832f59c490d4aa4a4118`.
+- Live native MCP `analyze_business_process('Codeunit 80 Sales-Post')` returned nested `result.status=found`, `result.processes[0].root='Codeunit 80'`, source `codeunit/Codeunit80.txt:1`; bounded one-hop static edges and table usage present. No unrelated Codeunit100 root. Response wrapper `status=success` is transport, not analysis status.
+- Knowledge generation changed again with deployment; historical captured baseline generation is immutable. Stage17.1 answer-quality acceptance remains OPEN pending new-generation answer captures and independent review.

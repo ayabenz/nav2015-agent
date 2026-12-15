@@ -1555,12 +1555,12 @@
           "Diagnostic-only assistant self-audit of four native answers: 76,90,73,93 (mean 83); independent review remains pending, critical unsupported claims provisionally zero within retrieved excerpts, not full semantic proof.",
           "Root-cause fix: explicit NAV object queries filter discovery candidates to exact object identity; unrelated Codeunit100 roots rejected, no speculative graph evidence. Focused tests and CI pending.",
           "Focused CI 49489702103 SUCCESS: 166 passed in 30.54s. Railway staging deployment 080e39a4-f7f9-4160-94d7-cc2bc4f25bd2 SUCCESS at a2d95b0. Live MCP Codeunit80 query now returns insufficient_evidence instead of unrelated Codeunit100 roots.",
-          "Implemented canonical source-index fallback for explicitly requested NAV object absent from generic discovery; exact indexed identity and source pointer required; focused CI pending."
+          "Implemented canonical source-index fallback for explicitly requested NAV object absent from generic discovery; exact indexed identity and source pointer required; focused CI pending.",
+          "CI 49490149123 SUCCESS: 167 passed in 21.17s; Railway staging deployment 44867b01-51a0-4107-935d-2a2825f72156 SUCCESS at commit 39738b3; live MCP result.status=found root Codeunit 80 source codeunit/Codeunit80.txt:1, static one-hop edges to 5763/5760/427/439 and table usage 110-115,120-121."
         ],
         "blockers": [
           "Independent answer-quality reviewer and scores not yet available.",
           "Independent answer-quality review not yet completed.",
-          "Exact-object retrieval needs canonical indexed root fallback: current Codeunit80 query returns insufficient_evidence.",
           "Live MCP generation changed to 764a22404f0a22c65f6c7923dabc1341636fc184055b150e61c322846ccf4e3d; original four-answer corpus is historical generation 857e6adb..., do not silently relabel."
         ]
       },
@@ -1700,7 +1700,7 @@
         ]
       }
     ],
-    "next_action": "Implement source-index-verified canonical Codeunit80 root fallback (no unrelated roots); focused tests/CI; verify new generation and answers on staging.",
+    "next_action": "Capture new-generation source-backed improved answers using exact Codeunit80 graph and canonical Sales Order reconstruction, then independently score answer quality. No Hardened.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

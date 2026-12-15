@@ -1754,7 +1754,7 @@
       {
         "id": "17.10",
         "title": "Real-World NAV Question Acceptance",
-        "status": "fresh_native_cohort_sha_pinned_assistant_review_quality_gate_failed_mean_88_5",
+        "status": "repaired_four_answer_native_cohort_existing_scorer_focused_ci_pass_assistant_review_only",
         "acceptance": "Score representative NAV questions >=90/100 with zero critical unsupported claims; focused CI and native staging E2E.",
         "attempts": 0,
         "dependencies": [
@@ -1765,11 +1765,12 @@
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
           "Assistant self-review of pinned four native answers 76/98/92/100, mean91.5, one critical unsupported inactive Codeunit80 citation; separate reviewed corpus and STAGE17_10_ASSISTANT_REVIEW.md; historical corpus unchanged. Zero-critical gate FAIL, not independently reviewed.",
           "Fresh four authenticated staging native-backed assistant user-visible answers captured in reports/stage17/STAGE17_10_FRESH_NATIVE_ANSWER_COHORT.md commit 7ae31e93; excludes inactive Codeunit80 comment claim; pending exact SHA and scorer-compatible review, so quality gate not yet accepted.",
-          "Fresh SHA256-pinned four-answer corpus f631ed6e and reasoned assistant self-review 6d52352a; totals 73,97,84,100 mean 88.5 <90; 0 critical unsupported by assistant review; scorer CI execution pending; historical corpus preserved."
+          "Fresh SHA256-pinned four-answer corpus f631ed6e and reasoned assistant self-review 6d52352a; totals 73,97,84,100 mean 88.5 <90; 0 critical unsupported by assistant review; scorer CI execution pending; historical corpus preserved.",
+          "Two source-grounded revised user-visible answers captured SHA256 in repaired cohort 0aba0b58; assistant rubric 95/97/95/100 mean 96.75 zero critical unsupported in self-review; existing scorer executed in focused CI 49544520977 SUCCESS at workflow commit 5097361b; historical corpus unchanged. No independent review, full Stage17 acceptance pending."
         ]
       }
     ],
-    "next_action": "Improve bounded Sales Order positive active source citations and Codeunit80 impact specific source evidence, recapture new native answers, then run existing stage17_answer_baseline.py scorer focused; do not inflate scores. Stage17.6 App connector cursor schema and Stage17.9 matched historical baseline remain open.",
+    "next_action": "Stage17.10 repaired four-answer scorer passed focused CI 49544520977; independently validate actual capture provenance and source completeness as required, and finish Stage17.6 App MCP cursor schema refresh and Stage17.9 matched baseline. No production promotion.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

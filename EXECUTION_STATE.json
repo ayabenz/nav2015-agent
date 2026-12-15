@@ -1772,5 +1772,21 @@
       "handoff_commit": "51c47ae746cd2bbe55b7a961d7da56cda8d4d079",
       "failures_commit": "ffd286521f62a673056767b9751e01805e48e0b7"
     }
+  },
+  "stage17_candidate_canonical_source_verification": {
+    "status": "blocked_missing_full_historical_candidate_source_archive",
+    "verifier": "scripts/verify_candidate_canonical_source.py",
+    "implementation_commit": "a52634a0526dbcd192c52dbf008f46001c03d8ec",
+    "canonical_archive": "data/input/datascrip/datascrip.zip",
+    "canonical_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+    "historical_full_candidate_archive_available": false,
+    "historical_candidate_manifest_count": 785,
+    "independently_rehashed": false,
+    "fusion_allowed": false,
+    "staging_deployment": "f37cbaa2-9388-4720-a671-a038682c48df",
+    "staging_deployment_status": "SUCCESS",
+    "focused_ci_run": 49523542033,
+    "focused_ci_status": "SUCCESS",
+    "next_action": "Locate immutable full historical candidate source ZIP; verify member-by-member equivalence and separate analysis/report provenance without rebuilding all candidates."
   }
 }

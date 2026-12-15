@@ -1,3 +1,8 @@
+## 2026-12-15 — User-authorized full-scale equivalence waiver
+- User explicitly declines full-scale semantic equivalence if it requires rebuilding all candidates from scratch. Do not dispatch all-candidate Hardened rebuild, full-scale differential, or full regression merely to satisfy this gate.
+- Preserve accepted candidate artifacts. Prefer exact fingerprint/dependency/digest/provenance reuse, selective impacted-candidate tests, and isolated fixture contracts. If compatibility is unproved, block reuse/promotion for that scope or use conservative fallback only with separate authorization; never claim semantic equivalence from integrity alone.
+- Full-scale semantic equivalence is WAIVED, not PASSED. Strict migration acceptance remains OPEN for other required evidence, particularly safe automatic enabled-mode behavior. Automatic production rebuild remains false; no implicit production dispatch.
+
 ## 2026-12-15 — Conservative dispatch strict-gate verification
 - GitHub Actions 49438052046 SUCCESS at c4a4f694; notice: `Strict migration acceptance is absent; automatic production dispatch blocked`. Prior 49437460375 SUCCESS. No automatic production rebuild triggered.
 - Dispatch gate now requires non-validation-only mode, canonical SHA256 matching migration_acceptance_receipt, status passed, and five migration proof flags. Policy remains validation_only, automatic_production_rebuild=false, migration_acceptance_receipt=null.

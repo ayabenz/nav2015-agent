@@ -1047,3 +1047,11 @@ Consolidated graph fixture CI 49026732099 and pinned orchestration no-op CI 4902
 - Comparator code/test commits: `f40e4a0be2b91cff36db6227c32631fb2af89741`, `efcc67d5a55f501811c15ed838d7df2075b6e8b3`. The discovery speedup ratio is suppressed when evidence is not comparable. Discovery-stage metrics cannot establish end-to-end speedup or output equivalence.
 - State synchronized at `030db65faf30fb120acb8775a97270de3af6ec67`. Stage 15 remains **4/12 accepted**, active Stage 15.5; no stage closure claimed.
 - OPEN: real Hardened baseline/optimized run pair with identical immutable inputs and controlled cache/reuse, job-level timings, manifest and candidate ZIP/registry/summary equivalence, final full regression and explicit acceptance decision. **10× unverified; production promotion/automatic rebuild not authorized.**
+
+
+## 2026-12-15 — Stage 16 execution planning checkpoint
+- Workstream: Stage 16 MCP Production Readiness & Functional Validation; newly documented tasks 16.1–16.8 in `MASTER_PLAN.md`, with execution queue in `EXECUTION_STATUS.md` and handoff in `HANDOFF.md`.
+- Scope: plan/state/log documentation only. No source, fingerprints, knowledge artifacts, Railway settings, MCP configuration, tests, CI workflow or deployment modified by this planning checkpoint.
+- Baseline: branch `datascrip`; source baseline SHA not independently re-fetched in this checkpoint; no new tests/workflow run IDs/artifacts. Prior Railway service health is not authenticated MCP functional proof.
+- Stage 15 strict migration is user-deferred and remains blocked; production automatic rebuild remains OFF. Do not interpret Stage 16 plan as strict Stage 15 acceptance.
+- Next: Stage 16.1 remote MCP tool inventory and authenticated protocol verification; record exact tool contracts and deployed identity before subsequent functional validation.

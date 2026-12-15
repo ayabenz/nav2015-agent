@@ -811,6 +811,8 @@ jobs:
           # A shallow sparse checkout avoids fetching full repository history and reports.
           ref: ${{ inputs.expected_commit_sha || github.sha }}
           fetch-depth: 1
+          fetch-tags: false
+          filter: blob:none
           sparse-checkout: |
             scripts/run_candidate_inventory_shard.py
             scripts/nav_source_object_cache.py

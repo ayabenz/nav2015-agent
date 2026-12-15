@@ -1660,23 +1660,26 @@
       {
         "id": "17.5",
         "title": "Adaptive Recursive Reasoning",
-        "status": "functional_staging_e2e_verified_focused_ci_pending",
+        "status": "functional_acceptance_verified",
         "acceptance": "Bound targeted tracing by relevance, time and node budget; preserve partial diagnostics.",
         "attempts": 0,
         "dependencies": [
           "17.4"
         ],
-        "workflow_run_ids": [],
+        "workflow_run_ids": [
+          49527754547
+        ],
         "evidence": [
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
           "Native MCP Codeunit82 recursive trace depth1 nodes12 => node_budget visited12; nodes40 => depth_budget visited15 checkpoint reused true elapsed 0.565945s; get_trace_status confirms same checkpoint identity, frontier6; runtime false. Focused regression CI pending.",
-          "Selected 3 existing focused recursive trace/checkpoint/timeout regression tests in workflow commit b26cb1178dea6835936f3ca84550a3904ef34584; CI pending. No new tests, no Hardened/full suite."
+          "Selected 3 existing focused recursive trace/checkpoint/timeout regression tests in workflow commit b26cb1178dea6835936f3ca84550a3904ef34584; CI pending. No new tests, no Hardened/full suite.",
+          "Focused CI 49527754547 SUCCESS for existing bounded checkpoint/timeout tests; live native MCP two-budget trace, checkpoint reuse and status verified. Stage17.5 functional acceptance complete."
         ]
       },
       {
         "id": "17.6",
         "title": "Automatic Gap Resolution",
-        "status": "implemented_partial_acceptance_pending",
+        "status": "live_readiness_partial_gate_verified_continuation_pending",
         "acceptance": "Resolve mandatory unanswered claims with bounded follow-up retrieval; never equate ready with complete.",
         "attempts": 0,
         "dependencies": [
@@ -1684,7 +1687,8 @@
         ],
         "workflow_run_ids": [],
         "evidence": [
-          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E."
+          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
+          "Native MCP object Codeunit80 max_steps2 source_reads1 ready=true partial=false; Sales Order max_steps2 ready=true only mandatory evidence, partial=true step_budget_reached cursor offset2 eligible34; runtime=false semantic=0. Cursor resume E2E pending."
         ]
       },
       {

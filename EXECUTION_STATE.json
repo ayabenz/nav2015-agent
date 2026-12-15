@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1: selected Sales Order workflow 49509037084 SUCCESS, staging candidate report/state published with source_sha 1fbf0e4b... and output_sha256 46fcdcd5...; Railway staging deployment 36e68e4f-9e70-4972-bf39-5a6e0d1acd62 SUCCESS at bdf519b7.... Canonical MCP get_reconstruction_artifact SUCCESS source 5845d289.... Candidate MCP path override is BLOCKED by KnowledgeSnapshot.tool generation pinning (results_dir only canonical), not by Railway or report layout. Next implement explicit immutable-generation-registered candidate evidence exposure with exact source/analysis/output checksum and authenticated MCP test, preserving canonical default and fail-closed path guard; then independent Stage17 baseline scoring. Do not bypass guard, rerun Hardened, or change production.",
+    "next_action": "Stage17.1: Stage17 candidate source artifact is published by workflow 49509037084 and staging deploy 36e68e4f SUCCESS. Added immutable-generation registration in commit 24c21e0 and explicit generation-pinned get_stage17_candidate_sales_order MCP tool in 6433055, retaining canonical default and fail-closed override. Railway staging deployment a6b5dd3b-64f4-461d-8718-2eccab0e9913 BUILDING for commit 6433055 at last check. NEXT verify build SUCCESS, probe new tool authenticated and compare exact source SHA 1fbf0e4b..., report SHA256 46fcdcd5..., generation id; ensure canonical tool still source 5845d289...; fix build/runtime errors if any. Then focused tests and independent reviewer baseline scoring. No Hardened/full regression or production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

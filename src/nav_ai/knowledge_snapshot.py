@@ -39,7 +39,9 @@ class KnowledgeSnapshot:
         receipt_path = os.environ.get('NAV_KB_GENERATION_RECEIPT')
         if not folder and receipt_path:
             receipt = json.loads(Path(receipt_path).read_text())
-            if receipt.get('status') != 'passed' or not receipt.get('authenticated_mcp'):
+            if (receipt.get('status') != 'passed' or receipt.get('authenticated_mcp') is not True
+                    or receipt.get('integrity') is not True
+                    or receipt.get('scope') != 'local_authenticated_http_not_remote_deployment'):
                 raise ValueError('unverified knowledge build receipt')
             snapshot = cls(receipt['generation_path'])
             if snapshot.generation != receipt['generation'] or snapshot.snapshot != receipt['snapshot']:

@@ -1011,3 +1011,8 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - 76f83a5 and 3a4ecac CI passed. Selector 3134c96 verified selected test batch run 49478090499 and incremental 49478090594, both success.
 - 74defd4 implements bounded explicit object impact graph, upstream callers, downstream procedure roots, archive/graph checksum verification and object-specific mandatory evidence. CI and native staging acceptance pending. Draft PR #55 remains unmerged.
 - Next: verify focused CI and graph correlation/response consistency, then staging integration and scored baseline. No Hardened or production deployment.
+
+
+## 2026-12-15 — OAuth deployment monitoring terminal checkpoint
+- Railway deployment c1ab0e5d-61f2-49cc-911f-6c4a6f402921 (a0738513723174673cb7c345b77efdcb330a715c) REMOVED, no failure metadata; superseded by SUCCESS 9e541e24-bc19-4f76-af64-96c352a7c8c8 (b5089499de4d3b4debab0231419d6ad3a33e9c80).
+- Fresh native get_datascrip_context succeeded, 4696 objects, generation 692bedd3e96df7655c8ce1346005382f3437708bf62b65eb28d0a45a05a1f7e5. Existing run 49475707212 smoke and focused-auth jobs both SUCCESS; discovery and negative HTTP checks on staging, legacy bearer and malformed header in isolated fixture only. Live legacy bearer not independently verified; no credential exposure. Stage16.7 scoped staging accepted, 16.8 open. No production action or Hardened/full regression.

@@ -379,3 +379,6 @@ Codeunit 80 run 49561791807: worker success, aggregate lifecycle count mismatch.
 
 
 Isolated JSON benchmark: workflow datascrip-json-serialization-benchmark.yml, pinned artifact 16890683884 from run 49561791807, three iterations each stdlib pretty/compact, orjson pretty/compact, msgspec; round-trip equality. Trigger f64f9c5. Largest retained JSON may be compacted; no tracing or production changes. Results pending. Prior compact tracing run 49566193186 cancelled.
+
+
+Verified JSON benchmark run 49567188598 job 152622521568 SUCCESS. Dataset objects/Codeunit_80.json 2175607289 bytes. Median seconds: stdlib pretty 55.877113, compact 10.484056, orjson pretty 1.709422, compact 1.210175, msgspec 1.396436. All three round trips per method equal. Compact 1156682513 bytes; pretty 2175607288 bytes. Recommend orjson compact for report output, preserve fingerprint serialization; runtime compatibility and end-to-end validation pending. No production changes. Next: test checkpoint JSON and actual writer compatibility, then one focused Codeunit 80 run.

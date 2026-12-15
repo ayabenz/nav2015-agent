@@ -287,8 +287,6 @@ def trace_one(position: int, item: dict) -> dict:
         semantic_fingerprint,
     ]
     if os.environ.get('NAV_PROFILE_CODEUNIT80') == '1':
-        import shutil
-        import sys
         entrypoint = shutil.which(command[0])
         if not entrypoint:
             raise RuntimeError('nav-intel entrypoint not found')

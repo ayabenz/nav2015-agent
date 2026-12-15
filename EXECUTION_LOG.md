@@ -1230,3 +1230,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Added optional `orjson` for archive JSON decoding (`e922689643df23bfa1c60f940a80c41c863f4c25`) and aggregate-only setup (`43ca73cd692802429c0b6fbfbd07438b2b0a5cbe`); triggered 785-candidate benchmark `49636407348` via `fc6a32e1c574fcebfee21fba219b3f8ff32f6305`.
 - Run `49636407348`: native parser installation 1s; consolidated summary 20:14:18–20:16:40 UTC = 142s; reusable ZIP download 64s; success.
 - Downloaded/inspected GitHub snapshot ZIP artifacts `16924670241`, `16925755081`, `16923629872`: all 790 file names equal; summary JSON/MD bytes equal; cache metrics/clusters equal; 785 completed, 0 remaining. Only registry, cache identity, receipt differ. Accepted summary computation optimization, ~24% lower step duration. This is not production deployment.
+
+
+### Persistent reusable ZIP bundle — pending acceptance (2026-12-16)
+- Standalone testing only: workflow commit `bbff7caa`, bundle implementation `56f1abb3`, import fix `4abdd0d5`, full-catalog seed trigger `7ecd7538`.
+- Restore prior bundle into existing result cache only after exact validated index size/SHA-256 match; individual fallback retained. Build ZIP_STORED bundle only with complete local registry digest coverage.
+- Next: verify seed run and bundle artifact, trigger second all-candidate run, inspect restored count and timings, compare summary hashes with baseline. No production or Hardened changes; acceptance pending.

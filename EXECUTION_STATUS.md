@@ -1,3 +1,8 @@
+## Stage 15 explicit deployment parameterization (2026-12-15)
+- Production deploy workflow commits f1ce29e427f1a127f7b70e6834c469a379ebe9c8, 93371c18c134f31797d1498610ebe4140b9b0ea2, 50fd4018d28449fbf9a3c9458ffe1f9444ece8d6 remove fixed historical run IDs and read explicit request source/BPR/validation/regression IDs; check successful datascrip producer workflow paths, unexpired source artifact provenance and staged generation artifact naming including retry attempts.
+- Existing deployment remains request-file triggered and requires authenticated remote verification. No deployment triggered by workflow-only changes.
+- Conservative Dispatch fail-closed run 49433548155 SUCCESS; enabled-mode end-to-end dispatch and production automation acceptance remain unverified. automatic_production_rebuild=false; Stage 15 NOT COMPLETE.
+
 ## Stage 15 conservative dispatch integration checkpoint (2026-12-15)
 - Implemented immutable NAV workflow_dispatch snapshot guard at commit e5f2065751d36e29849f6705238d82051b2ef4c2.
 - Added authenticated acceptance provenance gate at commit 5d313a4f196021498a9f986581d230c24e420359; initial gate run 49433251223 SUCCESS with automatic production rebuild disabled.

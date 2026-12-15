@@ -11,7 +11,7 @@ def test_documentation_noop_and_migration_gate():
     assert decide_trigger({},current,policy={})['action']=='blocked'
     acceptance=dict(status='passed',baseline_preserved=True,selective_full_equivalence=True,
                     authenticated_remote_generation=True,rollback_verified=True,failure_recovery_verified=True)
-    policy=dict(automatic_production_rebuild=True,migration_acceptance_receipt=identity(acceptance))
+    policy=dict(automatic_production_rebuild=True,conservative_dispatch_verified=True,migration_acceptance_receipt=identity(acceptance))
     assert decide_trigger({},current,policy=policy,acceptance=acceptance)['action']=='dispatch'
     runs=[dict(snapshot=identity(current),status='in_progress',scope='production_generation',
                acceptance_receipt=identity(acceptance))]
@@ -98,7 +98,7 @@ def test_validation_runs_cannot_suppress_production_or_bypass_gate():
                       selective_full_equivalence=True, authenticated_remote_generation=True,
                       rollback_verified=True, failure_recovery_verified=True)
     receipt = identity(acceptance)
-    policy = dict(automatic_production_rebuild=True, migration_acceptance_receipt=receipt)
+    policy = dict(automatic_production_rebuild=True, conservative_dispatch_verified=True, migration_acceptance_receipt=receipt)
     validation = dict(snapshot=identity(current), status='completed', conclusion='success',
                       scope='validation_only_not_production', acceptance_receipt=receipt)
     assert decide_trigger({}, current, policy=policy, acceptance=acceptance,
@@ -127,7 +127,7 @@ def test_analyzer_change_requires_accepted_migration_and_never_deduplicates_vali
                       selective_full_equivalence=True, authenticated_remote_generation=True,
                       rollback_verified=True, failure_recovery_verified=True)
     receipt = identity(acceptance)
-    policy = dict(automatic_production_rebuild=True, migration_acceptance_receipt=receipt)
+    policy = dict(automatic_production_rebuild=True, conservative_dispatch_verified=True, migration_acceptance_receipt=receipt)
     dispatched = decide_trigger(previous, current, policy=policy, acceptance=acceptance,
                                 active_runs=[validation])
     assert dispatched['action'] == 'dispatch'
@@ -163,3 +163,16 @@ def test_validation_only_never_dispatches_even_when_flags_are_enabled():
     run = dict(snapshot=identity(current), acceptance_receipt=identity(operational),
                status='in_progress', scope='production_generation')
     assert decide_trigger({}, current, policy=policy, active_runs=[run])['action'] == 'blocked'
+
+
+def test_strict_receipt_requires_verified_dispatch_gate():
+    current = dict.fromkeys(['source','source_object','analyzer','candidate_semantic',
+                             'search_index','depgraph_index'], 'changed')
+    acceptance = dict(status='passed', baseline_preserved=True,
+                      selective_full_equivalence=True, authenticated_remote_generation=True,
+                      rollback_verified=True, failure_recovery_verified=True)
+    policy = dict(acceptance_mode='strict', automatic_production_rebuild=True,
+                  migration_acceptance_receipt=identity(acceptance))
+    assert decide_trigger({}, current, policy=policy, acceptance=acceptance)['action'] == 'blocked'
+    policy['conservative_dispatch_verified'] = True
+    assert decide_trigger({}, current, policy=policy, acceptance=acceptance)['action'] == 'dispatch'

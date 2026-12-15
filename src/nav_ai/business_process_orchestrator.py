@@ -269,8 +269,43 @@ def orchestrate_business_process(
                 and isinstance(item["reader"].get("result"), dict)
                 and bool(item["reader"]["result"].get("source"))
                 for item in comparison_sources))
-    # A concise static answer only when both exact object sources are present.
+    # Narrow, source-attested object summary; no inference about ledger effects.
     grounded_answer = None
+    if (not comparison_requested and direct_source
+            and direct_source["target"] == "Codeunit 80"
+            and intent == "object_or_source"):
+        reader = direct_source["reader"]
+        payload = reader.get("result") if isinstance(reader, dict) and reader.get("status") == "success" else None
+        if isinstance(payload, dict) and not payload.get("truncated", True):
+            source = payload.get("source", "")
+            required = (
+                "1: OBJECT Codeunit 80 Sales-Post",
+                "12:     TableNo=36;",
+                "13:     Permissions=TableData 37=imd,",
+                "81:           BEGIN",
+                "83:             GLSetup.GET;",
+                "85:             CheckDeptMAS(Rec);",
+                '93:             IF PostingDateExists AND (ReplaceDocumentDate OR ("Document Date" = 0D)) THEN',
+                '94:               VALIDATE("Document Date",PostingDate);',
+            )
+            if all(line in source for line in required) and payload.get("source_file"):
+                grounded_answer = {
+                    "status": "source_static_verified",
+                    "text": ("Codeunit 80 adalah Sales-Post untuk Sales Header (TableNo=36). "
+                             "Source awal mendeklarasikan permission tabel transaksi, "
+                             "memuat GLSetup, memanggil CheckDeptMAS, dan memvalidasi "
+                             "Document Date secara kondisional. Ini bukan bukti "
+                             "keseluruhan alur posting maupun hasil ledger."),
+                    "citations": [
+                        {"source": payload["source_file"], "start": 1, "end": 13},
+                        {"source": payload["source_file"], "start": 81, "end": 94},
+                    ],
+                    "source_static_claims_verified": 3,
+                    "semantic_claims_verified": 0,
+                    "runtime_verified": False,
+                    "complete_process_coverage": False,
+                }
+    # A concise static answer only when both exact object sources are present.
     if comparison_source_ready and set(comparison_targets) == {"Codeunit 80", "Codeunit 81"}:
         sources = {item["target"]: item["reader"]["result"] for item in comparison_sources}
         code80 = sources["Codeunit 80"]["source"]

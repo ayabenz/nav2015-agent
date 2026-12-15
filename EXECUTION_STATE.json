@@ -1802,7 +1802,10 @@
     "historical_report_rehash_implementation_commit": "458381fd1797d6117beef3733c9a9248343791c8",
     "historical_report_rehash_test_commit": "4565736ea0e894711a7de4eb79ab9caf37b7e4c7",
     "historical_report_rehash_ci_selector_commit": "9463c387593cd17b428d268f27930a1878d74bb6",
-    "historical_report_rehash_ci_status": "pending",
-    "historical_report_rehash_staging_e2e_status": "pending"
+    "historical_report_rehash_ci_status": "SUCCESS",
+    "historical_report_rehash_staging_e2e_status": "pending_old_payload",
+    "historical_report_rehash_ci_run": 49525594867,
+    "historical_report_rehash_staging_deployment": "a45814f5-fb77-4c02-8ea6-913f2521f41f",
+    "historical_report_rehash_staging_deployment_status": "BUILDING"
   }
 }

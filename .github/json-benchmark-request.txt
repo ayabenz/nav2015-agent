@@ -1,1 +1,3 @@
 Benchmark pinned Codeunit 80 artifact without tracing
+
+P2 checkpoint serialization and deserialization benchmark

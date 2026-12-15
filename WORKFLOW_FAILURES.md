@@ -1,3 +1,7 @@
+## Validation-only trigger contract regression
+
+49430809287: 324 focused tests passed, historical/current integrity passed; orchestration assertion expected obsolete migration_acceptance_incomplete instead of conservative_dispatch_not_enabled. Fixed workflow assertion in 56d8a883f50548a325f2b22f1759ffe092ef5af8, awaiting rerun. Focused Trigger Contract 49430827180 passed. No production dispatch or candidate rebuild. Next: verify corrected lifecycle run and implement actual conservative dispatch integration.
+
 ## 2026-12-15 — Final artifact acceptance passed
 
 Run 49427969649, job 152145277407, commit 38bf19e982e851a11de766061b4364c5db344063, artifact 16826749134, digest sha256:0b8d1630e768c9e1ebf7492134c9417fc65f89c554a3e869d7fc0278032ca71b. Verified exact producer metadata, both immutable generations, fresh authenticated remote identity, real artifact rollback and restoration in isolated store, planner noop and blocked. Production generation 375a688411609d364fbeeaa4f271ccb88dbbb3e347bbae174449fab5f206cbcf; previous 2f76790d1d37256f0110f31d2d55b561bf7a88ce24d8d851970c426a283f5917. Validation-only operational acceptance passed. Original migration acceptance remains OPEN: lifecycle compatibility unproved, full-scale equivalence and full regression not evaluated, live rollback not exercised. Do not fabricate compatibility or enable automatic rebuild. Next action: resolve explicit acceptance policy for these remaining gates; retain verified production deployment.

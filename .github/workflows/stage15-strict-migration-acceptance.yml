@@ -31,6 +31,12 @@ jobs:
           run-id: 49427969649
           name: stage15-final-acceptance-49427969649
           path: evidence/registry-history
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49453199998
+          name: stage15-cross-generation-evidence-49453199998
+          path: evidence/staging-rollback
       - name: Verify independent strict acceptance prerequisites
         env:
           GH_TOKEN: ${{ github.token }}
@@ -100,6 +106,42 @@ jobs:
               historical_registry_verified and historical.get('status') == 'passed'
               and historical.get('active_generation') == registry.get('generation')
               and registry.get('scope') == 'verified_deployment_registry_not_runtime_pointer')
+          scoped_contract = p.get('acceptance_contract', {})
+          operational_scope = scoped_contract.get('operational_validation', {})
+          waiver = operational_scope.get('full_scale_semantic_equivalence', {})
+          staging_policy = p.get('staging_cross_generation_rollback', {})
+          staging_receipt = {}
+          staging_provenance = artifact_verified(
+              staging_policy.get('run_id'), staging_policy.get('artifact_id'),
+              staging_policy.get('artifact_digest'),
+              '.github/workflows/stage15-cross-generation-evidence.yml')
+          try:
+              staging_receipt = json.loads(Path('evidence/staging-rollback/cross-generation-rollback-evidence.json').read_text())
+          except (OSError, ValueError, TypeError):
+              pass
+          staging_content_verified = (
+              staging_provenance and staging_receipt.get('status') == 'passed'
+              and staging_receipt.get('scope') == 'staging_live_cross_generation_rollback_independent_evidence'
+              and staging_receipt.get('authenticated_remote_mcp') is True
+              and staging_receipt.get('cross_generation_rollback') is True
+              and staging_receipt.get('production_promotion') is False
+              and staging_receipt.get('automatic_production_rebuild') is False
+              and isinstance(staging_receipt.get('evidence'), list)
+              and len(staging_receipt['evidence']) == 3
+              and [x.get('phase') for x in staging_receipt['evidence']] == ['before','rollback','restored']
+              and staging_receipt['evidence'][0].get('generation') != staging_receipt['evidence'][1].get('generation')
+              and staging_receipt['evidence'][0].get('generation') == staging_receipt['evidence'][2].get('generation')
+              and staging_receipt['evidence'][0].get('generation') == staging_policy.get('before_generation')
+              and staging_receipt['evidence'][1].get('generation') == staging_policy.get('rollback_generation')
+              and staging_receipt['evidence'][2].get('generation') == staging_policy.get('restored_generation'))
+          waiver_consistent = (
+              waiver.get('disposition') == 'waived_by_user'
+              and waiver.get('claim_proved') is False
+              and waiver.get('waiver_scope') == 'skip_full_scale_rerun_only'
+              and operational.get('full_scale_equivalence') == 'waived_by_user'
+              and p.get('automatic_production_rebuild') is False
+              and p.get('migration_acceptance_receipt') is None
+              and p.get('acceptance_mode') == 'validation_only')
           checks = {
               'historical_registry_provenance_and_content_verified': historical_content_verified,
               'operational_artifact_content_verified': operational_content_verified and operational_verified,
@@ -112,8 +154,16 @@ jobs:
               'live_rollback_verified': operational.get('live_rollback') is True,
               'enabled_mode_e2e_verified': p.get('conservative_dispatch_verified') is True,
           }
+          scoped_evidence = {
+              'waiver_contract_consistent': waiver_consistent,
+              'staging_cross_generation_rollback_independently_verified': staging_content_verified,
+              'staging_evidence_does_not_authorize_production': staging_receipt.get('production_promotion') is False,
+              'production_dispatch_still_disabled': p.get('automatic_production_rebuild') is False,
+              'selective_reuse_scope': operational_scope.get('selective_reuse', {}).get('scope'),
+              'failure_recovery_scope': operational_scope.get('failure_recovery', {}).get('scope'),
+          }
           report = {'status':'blocked', 'scope':'strict_migration_readiness_audit_not_acceptance',
-                    'checks':checks, 'content_diagnostics':content_diagnostics, 'acceptance_artifact_issued':False,
+                    'checks':checks, 'scoped_evidence':scoped_evidence, 'content_diagnostics':content_diagnostics, 'acceptance_artifact_issued':False,
                     'full_scale_equivalence':operational.get('full_scale_equivalence'),
                     'live_rollback':operational.get('live_rollback'),
                     'automatic_production_rebuild':p.get('automatic_production_rebuild')}

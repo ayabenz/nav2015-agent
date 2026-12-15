@@ -5,6 +5,8 @@ never triggers candidate traversal or a new tracing engine.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -73,6 +75,7 @@ def orchestrate_business_process(
     inspect_source: bool = True,
     max_steps: int = 8,
     max_source_reads: int = 2,
+    continuation_cursor: dict | None = None,
 ) -> dict:
     """Compose verified canonical reports and optional bounded source reads."""
     if type(max_steps) is not int or not 1 <= max_steps <= 20:
@@ -98,6 +101,25 @@ def orchestrate_business_process(
         (time.perf_counter() - discovery_started) * 1000, 3)
     if discovery["status"] not in ("success", "unresolved"):
         return discovery
+    # Stateless cursor binds traversal to the exact canonical artifact digests,
+    # query and company. It skips previously returned report sections without
+    # reissuing their source-reader calls. It does not persist prior evidence.
+    cursor_identity = hashlib.sha256(json.dumps({
+        "company": company.casefold(), "query": query,
+        "artifacts": sorted((item["artifact_id"], item["artifact_sha256"])
+                            for item in discovery.get("evidence", [])),
+    }, sort_keys=True).encode("utf-8")).hexdigest()
+    if continuation_cursor is not None:
+        if (not isinstance(continuation_cursor, dict)
+                or continuation_cursor.get("identity") != cursor_identity
+                or type(continuation_cursor.get("offset")) is not int
+                or continuation_cursor["offset"] < 0):
+            return {"status": "invalid_continuation_cursor",
+                    "reason": "identity_mismatch_or_invalid_offset",
+                    "runtime_verified": False}
+    cursor_offset = continuation_cursor["offset"] if continuation_cursor else 0
+    eligible_seen = 0
+    cursor_has_more = False
     steps = []
     unresolved = []
     source_reads = 0
@@ -242,6 +264,10 @@ def orchestrate_business_process(
     citation_checks = {}
     consumed_citations = []
     process_budget = max(1, max_steps // max(1, len(discovery.get("evidence", []))))
+    if continuation_cursor is not None:
+        # A resumed page uses the full bounded step budget; earlier pages have
+        # already handled the initial cross-artifact fairness allocation.
+        process_budget = max_steps
     for entry in discovery.get("evidence", []):
         artifact_id = entry["artifact_id"]
         indexed = indexed_sections(artifact_id, results_dir)
@@ -283,6 +309,9 @@ def orchestrate_business_process(
                     break
             if not references and not any(t.casefold() in body.casefold() for t in
                                        ("posting", "warehouse", "journal", "ledger", "approval", "commit")):
+                continue
+            eligible_seen += 1
+            if eligible_seen <= cursor_offset:
                 continue
             observations = []
             for line in body.splitlines():
@@ -348,6 +377,10 @@ def orchestrate_business_process(
             process_steps += 1
         if len(steps) >= max_steps:
             break
+    # Offset is over eligible indexed sections, not raw report lines. A next
+    # cursor is returned conservatively when this page fills its step budget.
+    cursor_next = ({"identity": cursor_identity, "offset": eligible_seen}
+                   if len(steps) >= max_steps else None)
     # Contract success is transport success, not evidence availability.
     graph_payload = (graph_analysis or {}).get("result", graph_analysis) or {}
     graph_processes = graph_payload.get("processes", [])
@@ -1154,6 +1187,15 @@ def orchestrate_business_process(
     return {"status": response_status,
             "evidence_completeness": evidence_completeness,
             "answer_ready": answer_ready, "answer_gate": answer_gate,
+            "continuation": {
+                "cursor": cursor_next,
+                "current_offset": cursor_offset,
+                "next_offset": eligible_seen if cursor_next else None,
+                "identity": cursor_identity,
+                "resumed": continuation_cursor is not None,
+                "runtime_verified": False,
+                "prior_page_evidence_not_replayed": continuation_cursor is not None,
+            },
             "query": query, "steps": steps, "source_reads": source_reads,
             "direct_source": direct_source,
             "comparison_evidence": {

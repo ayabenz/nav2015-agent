@@ -181,3 +181,8 @@ def test_stage17_3_active_candidate_generation_reports_unproved_without_fusing()
     assert result["fusion_allowed"] is False
     assert result["candidate_source_zip_sha256"] is None
     assert result["fingerprint_scopes_comparable"] is False
+    coverage = result["candidate_dependency_proof_coverage"]
+    assert coverage["total"] == 785
+    assert coverage["manifest_attested"] == 785
+    assert coverage["not_attested"] == 0
+    assert coverage["independently_rehashed"] is False

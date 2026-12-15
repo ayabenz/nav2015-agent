@@ -424,7 +424,6 @@ def orchestrate_business_process(
                 graph_fallback = {"status": "unavailable", "reason": type(exc).__name__}
     # Existing graphs without a manifest remain useful hints, not source-bound proof.
     from pathlib import Path
-    import json
     from .reconstruction_registry import _archive_digest, _archive_identity
     graph_identity = {"status": "not_requested", "graph_source_verified": False}
     if inspect_source and intent != "object_or_source":

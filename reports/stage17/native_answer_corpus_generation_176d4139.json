@@ -1,0 +1,74 @@
+[
+  {
+    "question": "Jelaskan alur posting Sales Order beserta bukti source",
+    "generation": "176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd",
+    "source_commit": "50f398d52198434ce0277bd475e1c4c65f361002",
+    "tool_status": "success",
+    "actual_answer": "Pada jalur yang teridentifikasi, Page 42 menyediakan pemeriksaan data Sales Order sebelum posting (`Page42.txt:339-425`, `2124-2137`). Codeunit 81 menyediakan pilihan *Ship*, *Invoice*, atau keduanya, kemudian menggunakan Codeunit 88 jika posting melalui job queue diaktifkan, atau Codeunit 80 untuk posting langsung (`Codeunit81.txt:38-71`). Codeunit 80 memvalidasi header dan menentukan flag posting berdasarkan jenis dokumen (`Codeunit80.txt:100-105`, `132-154`). Jalur warehouse shipment melibatkan Codeunit 5763, termasuk pemeriksaan kuantitas dan tanggal (`Codeunit5763.txt:73-114`). Ini merupakan beberapa jalur yang teridentifikasi, bukan satu urutan eksekusi universal. Hasil posting aktual dan seluruh percabangan belum terverifikasi.",
+    "actual_answer_origin": "native_user_visible",
+    "capture_provenance": {
+      "method": "transcribed_from_prior_assistant_user_visible_message",
+      "source": "immediately preceding Stage 17.1 four-answer message",
+      "staging_deployment_id": "95dc0fcf-c56d-41ae-8b7e-79ddda52f474",
+      "capture_limit": "Exact rendered-client byte equivalence not independently attested; Markdown body transcribed as authored."
+    },
+    "review": {},
+    "review_status": "pending_independent_review",
+    "critical_unsupported_claims": null,
+    "actual_answer_sha256": null
+  },
+  {
+    "question": "Apa fungsi Codeunit 80?",
+    "generation": "176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd",
+    "source_commit": "50f398d52198434ce0277bd475e1c4c65f361002",
+    "tool_status": "success",
+    "actual_answer": "Codeunit 80, **Sales-Post**, merupakan komponen posting dokumen penjualan. Source menunjukkan pemeriksaan tipe dokumen, pelanggan, serta tanggal posting/dokumen (`Codeunit80.txt:100-105`), diikuti pengaturan flag *Ship*, *Invoice*, dan *Receive* berdasarkan jenis dokumen (`132-154`). Validasi `Completely Shipped = TRUE` pada baris 109–111 **tidak aktif** karena berada di dalam komentar C/AL (`108-112`). Pemeriksaan source ini tidak membuktikan hasil transaksi tertentu.",
+    "actual_answer_origin": "native_user_visible",
+    "capture_provenance": {
+      "method": "transcribed_from_prior_assistant_user_visible_message",
+      "source": "immediately preceding Stage 17.1 four-answer message",
+      "staging_deployment_id": "95dc0fcf-c56d-41ae-8b7e-79ddda52f474",
+      "capture_limit": "Exact rendered-client byte equivalence not independently attested; Markdown body transcribed as authored."
+    },
+    "review": {},
+    "review_status": "pending_independent_review",
+    "critical_unsupported_claims": null,
+    "actual_answer_sha256": null
+  },
+  {
+    "question": "Apa dampak perubahan Codeunit 80?",
+    "generation": "176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd",
+    "source_commit": "50f398d52198434ce0277bd475e1c4c65f361002",
+    "tool_status": "success",
+    "actual_answer": "Analisis dependency graph menemukan **118 node pemanggil transitif** yang dapat dijangkau secara statis dari Codeunit 80. Perubahan pada Codeunit tersebut berpotensi memengaruhi jalur pemanggil yang relevan, tetapi tidak berarti seluruh 118 node pasti terdampak secara fungsional. Untuk menentukan dampak aktual, diperlukan diff prosedur/baris yang berubah, pemetaan callsite terkait, dan pengujian pada jalur yang terpengaruh. Tanpa diff, dampak spesifik belum dapat disimpulkan.",
+    "actual_answer_origin": "native_user_visible",
+    "capture_provenance": {
+      "method": "transcribed_from_prior_assistant_user_visible_message",
+      "source": "immediately preceding Stage 17.1 four-answer message",
+      "staging_deployment_id": "95dc0fcf-c56d-41ae-8b7e-79ddda52f474",
+      "capture_limit": "Exact rendered-client byte equivalence not independently attested; Markdown body transcribed as authored."
+    },
+    "review": {},
+    "review_status": "pending_independent_review",
+    "critical_unsupported_claims": null,
+    "actual_answer_sha256": null
+  },
+  {
+    "question": "Bandingkan Codeunit 80 vs Codeunit 81",
+    "generation": "176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd",
+    "source_commit": "50f398d52198434ce0277bd475e1c4c65f361002",
+    "tool_status": "success",
+    "actual_answer": "Codeunit 81, **Sales-Post (Yes/No)**, menangani pemilihan opsi posting: *Ship/Invoice* untuk Sales Order dan *Receive/Invoice* untuk Return Order (`Codeunit81.txt:38-57`). Selanjutnya, Codeunit 81 mendelegasikan posting ke Codeunit 88 melalui job queue atau langsung ke Codeunit 80 (`68-71`). Sementara itu, Codeunit 80 berisi logika posting dan validasi dokumen (`Codeunit80.txt:100-159`). Dengan demikian, perbedaan yang terbukti dari source adalah **pemilihan/delegasi pada Codeunit 81** dibandingkan **pemrosesan posting pada Codeunit 80**.",
+    "actual_answer_origin": "native_user_visible",
+    "capture_provenance": {
+      "method": "transcribed_from_prior_assistant_user_visible_message",
+      "source": "immediately preceding Stage 17.1 four-answer message",
+      "staging_deployment_id": "95dc0fcf-c56d-41ae-8b7e-79ddda52f474",
+      "capture_limit": "Exact rendered-client byte equivalence not independently attested; Markdown body transcribed as authored."
+    },
+    "review": {},
+    "review_status": "pending_independent_review",
+    "critical_unsupported_claims": null,
+    "actual_answer_sha256": null
+  }
+]

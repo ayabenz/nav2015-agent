@@ -420,3 +420,8 @@ Baseline: native ChatGPT MCP six successful calls (context, symbol search, orche
 - Captured four question-aligned native MCP source/graph probes at generation `176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd`, deployment `95dc0fcf-c56d-41ae-8b7e-79ddda52f474`, commit `50f398d` in `reports/stage17/latest_generation_evidence_probe.json`. This is a tool-evidence diagnostic, NOT four captured user-visible answers or independent review.
 - Confirmed Codeunit 80 active validations and inactive brace-comment partial-tax guard (`Codeunit80:100-112`); Codeunit 81 posting selection and queue/direct dispatch (`Codeunit81:38-71`); 118 static transitive caller nodes for Codeunit 80 (not verified change impact). Sales Order canonical artifact freshness matched.
 - Next: produce four actual user-visible answers pinned to this generation, capture their exact bytes/SHA and reviewer assessment; target >=90/100 with zero critical unsupported claims. Preserve original immutable corpus. No full Hardened rebuild.
+
+
+### Stage 17.1 four-answer transcription checkpoint — 2026-12-15
+- New separate `reports/stage17/native_answer_corpus_generation_176d4139.json` contains four answer bodies transcribed from prior assistant user-visible message, pinned to generation `176d4139...` and staging commit `50f398d`. Historical `native_answer_corpus.json` untouched.
+- Exact client-rendered byte equivalence is not attested; SHA256 values and independent review intentionally NULL until verified. Do not conflate authored Markdown with rendered client bytes. Next: compute deterministic content digests and independent source-based scoring.

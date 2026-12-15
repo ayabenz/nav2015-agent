@@ -1395,3 +1395,7 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Four source-backed answer paragraphs rendered to user for Sales Order flow, Codeunit 80 function, impact, and Codeunit 80 vs 81. Based on native MCP generation 176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd, staging deployment 95dc0fcf-c56d-41ae-8b7e-79ddda52f474.
 - Live `orchestrate_business_process` Sales Order returned `answer_gate.ready=true` but `response_partial=true`, `claims_semantically_verified=0`, `step_budget_reached`. Canonical artifact separately verified; assistant response explicitly disclaims full execution path.
 - Exact user-visible response bytes and SHA256 are NOT yet archived in new corpus; independent review and critical unsupported claims counts remain pending. Do not treat displayed answers or tool success as acceptance score. Preserve original baseline.
+
+
+## Stage 17.1 separate new-generation answer transcription (2026-12-15)
+- Persisted four assistant-authored answer bodies in `reports/stage17/native_answer_corpus_generation_176d4139.json`, with generation, staging commit, provenance and explicit rendered-byte limitation. Original corpus immutable. Digest fields and independent reviewer assessments remain pending; no fabricated acceptance.

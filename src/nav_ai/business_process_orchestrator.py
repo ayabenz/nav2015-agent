@@ -377,10 +377,26 @@ def orchestrate_business_process(
             process_steps += 1
         if len(steps) >= max_steps:
             break
-    # Offset is over eligible indexed sections, not raw report lines. A next
-    # cursor is returned conservatively when this page fills its step budget.
-    cursor_next = ({"identity": cursor_identity, "offset": eligible_seen}
-                   if len(steps) >= max_steps else None)
+    # Count eligible sections across *all* verified canonical artifacts, even
+    # when the current page reached its step limit. This avoids issuing a
+    # phantom cursor at EOF and works across artifact boundaries.
+    eligible_total = 0
+    for cursor_entry in discovery.get("evidence", []):
+        cursor_index = indexed_sections(cursor_entry["artifact_id"], results_dir)
+        if (cursor_index.get("status") != "success"
+                or cursor_index.get("artifact_sha256") != cursor_entry["artifact_sha256"]):
+            continue
+        for cursor_section in cursor_index["sections"]:
+            cursor_body = cursor_section["body"]
+            if (_SOURCE.search(cursor_body) or any(
+                    token in cursor_body.casefold()
+                    for token in ("posting", "warehouse", "journal", "ledger",
+                                  "approval", "commit"))):
+                eligible_total += 1
+    # The next offset counts only sections actually emitted, not lookahead.
+    next_offset = cursor_offset + len(steps)
+    cursor_next = ({"identity": cursor_identity, "offset": next_offset}
+                   if next_offset < eligible_total and steps else None)
     # Contract success is transport success, not evidence availability.
     graph_payload = (graph_analysis or {}).get("result", graph_analysis) or {}
     graph_processes = graph_payload.get("processes", [])
@@ -1189,7 +1205,9 @@ def orchestrate_business_process(
             "continuation": {
                 "cursor": cursor_next,
                 "current_offset": cursor_offset,
-                "next_offset": eligible_seen if cursor_next else None,
+                "next_offset": next_offset if cursor_next else None,
+                "eligible_total": eligible_total,
+                "has_more": bool(cursor_next),
                 "identity": cursor_identity,
                 "resumed": continuation_cursor is not None,
                 "runtime_verified": False,

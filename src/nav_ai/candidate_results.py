@@ -304,6 +304,18 @@ def assess_active_candidate_generation(results_dir: str | Path = DEFAULT_RESULTS
         "scope": "candidate_historical_source_dependencies_not_active_canonical_generation",
         "independently_rehashed": False,
     }
+    # Fingerprints are recorded separately; equality is meaningful only when
+    # their generation contracts and scopes have been independently attested.
+    fingerprint_comparison = {
+        "candidate_analysis_fingerprint": candidate.get("analysis_fingerprint"),
+        "canonical_analysis_fingerprint": canonical.get("analysis_fingerprint"),
+        "candidate_global_analysis_fingerprint": candidate.get("global_analysis_fingerprint"),
+        "canonical_global_analysis_fingerprint": state.get("global_analysis_fingerprint"),
+        "analysis_fingerprint_values_equal": candidate.get("analysis_fingerprint") == canonical.get("analysis_fingerprint"),
+        "global_analysis_fingerprint_values_equal": candidate.get("global_analysis_fingerprint") == state.get("global_analysis_fingerprint"),
+        "scope_contract_attested": False,
+        "fusion_allowed": False,
+    }
     candidate_source = candidate.get("source_sha")
     canonical_source = canonical["source_sha"]
     source_identity_match = (isinstance(candidate_source, str) and
@@ -321,6 +333,7 @@ def assess_active_candidate_generation(results_dir: str | Path = DEFAULT_RESULTS
         "fingerprint_scopes_comparable": False,
         "candidate_dependency_proof_coverage": candidate_dependency_proof_coverage,
         "historical_report_integrity": historical_report_integrity,
+        "fingerprint_comparison": fingerprint_comparison,
     }
 
 

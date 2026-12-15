@@ -60,7 +60,12 @@ def discovery(text):
             ).encode("utf-8")).hexdigest()
             if immutable_key is not None:
                 source_parse_keys[immutable_key] = key'''
-    return replace_once(text, old, new)
+    text = replace_once(text, old, new)
+    # Measure the previously uninstrumented phase without cProfile overhead.
+    text = replace_once(text, '    prior_conditions = (checkpoint or {}).get("condition_cache", {}) if cache_version_valid else {}', '    condition_phase_started = time.monotonic()\n    prior_conditions = (checkpoint or {}).get("condition_cache", {}) if cache_version_valid else {}')
+    text = replace_once(text, '    traversal_checkpoint["analysis_cache_version"] = 2', '    trace_log(f"PHASE COMPLETE: condition analysis; elapsed={time.monotonic()-condition_phase_started:.2f}s")\n    checkpoint_phase_started = time.monotonic()\n    traversal_checkpoint["analysis_cache_version"] = 2')
+    text = replace_once(text, '    business_flow: list[dict[str, Any]] = []', '    trace_log(f"PHASE COMPLETE: checkpoint cache validation; elapsed={time.monotonic()-checkpoint_phase_started:.2f}s")\n    business_flow: list[dict[str, Any]] = []')
+    return text
 
 patch("business_docs.py", json_writers)
 patch("business_inventory.py", inventory)

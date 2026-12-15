@@ -137,6 +137,48 @@ def orchestrate_business_process(
                 source_discovery = result
             else:
                 graph_analysis = result
+    # Source-grounded custom posting dispatch: canonical report source spans alone
+    # do not prove which action Page 42 actually invokes. Keep this separate
+    # from the immutable canonical reconstruction and from runtime proof.
+    active_posting_dispatch = {"status": "not_requested", "runtime_verified": False}
+    posting_question = bool(re.search(r"(?i)\\b(?:posting|post)\\b", query) and
+                            re.search(r"(?i)\\b(?:sales order|order|pesanan)\\b", query))
+    if intent == "business_process" and posting_question and inspect_source and max_source_reads >= 2:
+        from .agent_contract import ToolContractError, call_tool
+        probes = (("Page 42", 2134, 2137),
+                  ("Codeunit 50081", 27, 29),
+                  ("Codeunit 50081", 95, 101))
+        evidence = []
+        for target, start, end in probes:
+            try:
+                response = call_tool("get_object_source", {
+                    "company": company, "target": target, "data_dir": data_dir,
+                    "start_line": start, "end_line": end, "max_chars": 2400})
+            except (ToolContractError, ValueError, OSError) as exc:
+                response = {"status": "unavailable", "reason": type(exc).__name__}
+            evidence.append({"target": target, "requested_lines": [start, end],
+                             "reader": response})
+        page = evidence[0]["reader"]
+        wrapper_decl = evidence[1]["reader"]
+        wrapper_call = evidence[2]["reader"]
+        page_source = page.get("source", "") if isinstance(page, dict) else ""
+        decl_source = wrapper_decl.get("source", "") if isinstance(wrapper_decl, dict) else ""
+        call_source = wrapper_call.get("source", "") if isinstance(wrapper_call, dict) else ""
+        verified = (all(isinstance(e["reader"], dict) and
+                        e["reader"].get("source_citation") and
+                        not e["reader"].get("truncated", True) for e in evidence)
+                    and bool(re.search(r'(?m)^2137:.*CODEUNIT\\.RUN\\(CODEUNIT::"Sales-Post \\(Y/N\\) Ship"', page_source))
+                    and bool(re.search(r'(?m)^2136:.*//.*Sales-Post \\(Yes/No\\)', page_source))
+                    and bool(re.search(r'Codeunit\\s+80', decl_source))
+                    and "SalesPost.RUN(SalesHeader)" in call_source)
+        active_posting_dispatch = {
+            "status": "source_static_verified" if verified else "unresolved",
+            "source_static_verified": verified,
+            "runtime_verified": False,
+            "canonical_artifact_unchanged": True,
+            "evidence": evidence,
+            "scope": "Page42_custom_posting_dispatch_only",
+        }
     direct_source = None
     explicit_impact = intent == "impact" and bool(re.search(r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\b", query))
     if intent in ("object_or_source", "impact") and inspect_source and max_source_reads > 0:
@@ -1150,4 +1192,5 @@ def orchestrate_business_process(
             "diagnostics": discovery.get("diagnostics", []),
             "unresolved": unresolved,
             "next_step": "inspect_unresolved_source_and_call_edges",
+            "active_posting_dispatch": active_posting_dispatch,
             "evidence_policy": "static_canonical_artifact_not_executed_control_flow"}

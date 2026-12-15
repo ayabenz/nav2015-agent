@@ -1224,3 +1224,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Inspected last all-candidate run `49629678319`: aggregate step `Build consolidated candidate inventory summary` 19:47:11–19:50:18 UTC (~187s); aggregate job 19:46:41–19:50:22 (~221s).
 - Changed `scripts/workflows/build_candidate_inventory_summary.py` to process independent ZIPs using four bounded threads and reduce results in sorted candidate order; commit `36b2d54597cfcb61c2e199b05cb4cc608cc066e3`.
 - Triggered full candidate benchmark with commit `50e943595879ede7fc3a50ff58b569e07c28053b` (workflow run `49634307905`). Outcome pending; do not classify as validated yet.
+
+### 2026-12-16 — Summary aggregation final verification
+- Run `49634307905`: 4-thread bounded processing, aggregate summary 20:06:14–20:09:08 UTC = 174s, success; reusable download 170s.
+- Added optional `orjson` for archive JSON decoding (`e922689643df23bfa1c60f940a80c41c863f4c25`) and aggregate-only setup (`43ca73cd692802429c0b6fbfbd07438b2b0a5cbe`); triggered 785-candidate benchmark `49636407348` via `fc6a32e1c574fcebfee21fba219b3f8ff32f6305`.
+- Run `49636407348`: native parser installation 1s; consolidated summary 20:14:18–20:16:40 UTC = 142s; reusable ZIP download 64s; success.
+- Downloaded/inspected GitHub snapshot ZIP artifacts `16924670241`, `16925755081`, `16923629872`: all 790 file names equal; summary JSON/MD bytes equal; cache metrics/clusters equal; 785 completed, 0 remaining. Only registry, cache identity, receipt differ. Accepted summary computation optimization, ~24% lower step duration. This is not production deployment.

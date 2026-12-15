@@ -36,6 +36,18 @@ jobs:
                run.path !== '.github/workflows/stage15-final-acceptance.yml' ||
                artifact.expired || artifact.digest !== a.artifact_digest ||
                artifact.workflow_run?.id !== run.id) throw Error('Acceptance provenance mismatch');
+            // Operational validation-only acceptance never authorizes automatic production rebuild.
+            // The dispatch gate must require a separately verified semantic migration receipt.
+            const migration = policy.migration_acceptance;
+            const required = ['baseline_preserved','selective_full_equivalence',
+              'authenticated_remote_generation','rollback_verified','failure_recovery_verified'];
+            if (policy.acceptance_mode === 'validation_only' ||
+                !policy.migration_acceptance_receipt ||
+                !migration || migration.status !== 'passed' ||
+                required.some(key => migration[key] !== true)) {
+              core.notice('Strict migration acceptance is absent; automatic production dispatch blocked');
+              return;
+            }
             if(policy.automatic_production_rebuild !== true || policy.conservative_dispatch_verified !== true) {
               core.notice('Acceptance provenance verified; automatic dispatch remains disabled');
               return;

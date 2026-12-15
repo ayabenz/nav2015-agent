@@ -630,7 +630,8 @@ jobs:
           set -euo pipefail
           python scripts/apply_trace_instrumentation.py
           python scripts/workflows/apply_candidate_testing_optimizations.py
-          python -m compileall -q src/nav_ai/analysis/source_discovery.py
+          python scripts/workflows/apply_candidate_parallel_testing.py
+          python -m compileall -q src/nav_ai/analysis/{source_discovery,trace_filters,trace_interprocedural}.py
           .venv/bin/python -m ruff check --select E4,E7,E9,F scripts/run_candidate_inventory_shard.py scripts/apply_trace_instrumentation.py
           .venv/bin/python -m compileall -q scripts/run_candidate_inventory_shard.py scripts/apply_trace_instrumentation.py
 
@@ -639,7 +640,7 @@ jobs:
           set -euo pipefail
           npm install --no-save --no-package-lock @actions/artifact@6.3.1
           mkdir -p candidate-tracing-runtime/src/nav_ai/analysis candidate-tracing-runtime/node_modules
-          cp src/nav_ai/analysis/{source_discovery,business_docs,business_inventory,trace_filters}.py candidate-tracing-runtime/src/nav_ai/analysis/
+          cp src/nav_ai/analysis/{source_discovery,business_docs,business_inventory,trace_filters,trace_interprocedural}.py candidate-tracing-runtime/src/nav_ai/analysis/
           cp -a node_modules/. candidate-tracing-runtime/node_modules/
           cat > candidate-tracing-runtime/upload_candidate_artifact.mjs <<'JS'
           import path from "node:path";
@@ -819,7 +820,7 @@ jobs:
           set -euo pipefail
           mkdir -p candidate-tracing-runtime
           tar -xzf tracing-runtime/candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime
-          cp candidate-tracing-runtime/src/nav_ai/analysis/{source_discovery,business_docs,business_inventory,trace_filters}.py src/nav_ai/analysis/
+          cp candidate-tracing-runtime/src/nav_ai/analysis/{source_discovery,business_docs,business_inventory,trace_filters,trace_interprocedural}.py src/nav_ai/analysis/
           cp candidate-tracing-runtime/upload_candidate_artifact.mjs ./upload_candidate_artifact.mjs
           test -d candidate-tracing-runtime/node_modules/@actions/artifact
           cp -a candidate-tracing-runtime/node_modules/. ./node_modules/

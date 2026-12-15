@@ -1090,3 +1090,10 @@ PREPARE/BOOTSTRAP OPTIMIZATION ACCEPTED (focused standalone testing, Dec 15 2026
 - Test trigger: commit `c899878ebefc9e4ff4cb275673254a1b8cb80844`; run `49596126057` in progress at checkpoint.
 - Acceptance pending: inspect prepare/bootstrap timing, Codeunit 80 worker, final job status, candidate manifest and artifact equivalence; no unverified performance claims.
 - Next: collect run `49596126057` evidence and improve prepare using measured slow steps; do not run full hardened or unrelated regression.
+
+
+### 2026-12-15 — Prepare source-fetch removal / dual benchmark
+- Patch commits `58a47456047f3cda327eec838a7d6951655ad071` (planner SHA format validation) and `562f85eba0356685d3b4032bc997832228d73742` (remove redundant prepare `git fetch`). Verified upstream Global Analysis manifest/checksums remain mandatory, and bootstrap still fetches the source commit for extraction.
+- Earlier run `49596126057`: prepare completed success in 43s, bootstrap completed success in 60s; environment build step 18s. No wall-time improvement established against previous 33s/58s baseline.
+- Combined test trigger `fd8a1ec4ac02ca816e95298195c5e147c627eb80`; run `49596635152` pending at checkpoint.
+- Pending gate: confirm combined prepare/bootstrap success and timings, Codeunit 80 candidate equality, complete worker/aggregate/final status. Keep changes on testing branch until evidence is sufficient.

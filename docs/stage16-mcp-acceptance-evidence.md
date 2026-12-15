@@ -9,7 +9,7 @@
 - Matching source-index knowledge generation: `383f95c0a428c9693a5e31bef9a93117565fea09570b9125bd66e2ff8588993a`.
 - Source zip SHA256 (BPR canonical evidence): `d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86`.
 - No Hardened rebuild, no production deployment, no cache reset; Stage15 strict migration acceptance remains open. `automatic_production_rebuild=false`.
-- Live Railway deployment commit IDs were **not independently established** by this evidence register; do not infer from GitHub workflow commits.
+- Railway production live deployment `1155b722-6830-4ef3-ac5f-d78be3ba040a` (SUCCESS, 2026-12-15T03:07:52Z), staging live deployment `40f75ce3-c8f5-4a32-8cbd-90e18c0eb772` (SUCCESS, 2026-12-15T03:10:45Z); both have **source commit `799c551335cf1c544e241cb0730b20ca1dff6c5e`** on branch `datascrip`, independently read from Railway deployment metadata. Subsequent docs/CI-only commits are marked SKIPPED by Railway; no production rebuild was triggered.
 
 ## Tool-by-tool evidence (production and staging)
 
@@ -74,4 +74,4 @@
 
 ## Stage 16.8 final gate
 
-**OPEN**, pending 16.5 safe true cold miss/hit evidence or explicit acceptance waiver/criterion revision, and 16.7 native ChatGPT client authorization/E2E. Exact production deployment commit provenance should also be captured before final acceptance. Do not mark Stage 16 COMPLETE while these are unresolved.
+**OPEN**, pending 16.5 safe true cold miss/hit evidence or explicit acceptance waiver/criterion revision, and 16.7 native ChatGPT client authorization/E2E. Production/staging deployment source commit provenance is now independently established as `799c551335cf1c544e241cb0730b20ca1dff6c5e`. Do not mark Stage 16 COMPLETE while these are unresolved.

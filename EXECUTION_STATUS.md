@@ -1033,3 +1033,6 @@ Verified JSON benchmark run 49567188598 job 152622521568 SUCCESS. Dataset object
 
 
 Integrated orjson==3.11.5 compact bytes writer for business process report in standalone bootstrap runtime only (8595a5b); preserve newline, default=str and original fingerprint serializers. Trigger bb319b4 for fresh Codeunit 80 without cProfile. Checkpoint serialization unchanged. End-to-end timing, native type compatibility and semantic equivalence pending; experimental artifacts not approved for canonical reuse or production.
+
+
+P1-P4 testing runtime batch 3e48b5b: compact orjson report/inventory/checkpoint writers with stdlib fallback, checkpoint read, shared fresh condition result, memoized immutable source_parse digest. External schema and digest format unchanged. Partial scope: on-disk normalization and other deepcopy/memoization sites not implemented; other pipeline scripts still stdlib. Focused Codeunit 80 validation pending; experimental output not canonical. P2 separate encoder comparison superseded by user direction.

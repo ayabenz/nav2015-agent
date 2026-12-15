@@ -60,7 +60,7 @@ jobs:
       analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
       max_depth: ${{ steps.plan.outputs.max_depth }}
       max_nodes: ${{ steps.plan.outputs.max_nodes }}
-      reuse_count: ${{ steps.reuse.outputs.count }}
+      reuse_count: ${{ steps.scheduled-reuse.outputs.count }}
       zero_work_verified: ${{ steps.zero_work.outputs.verified }}
     steps:
       - uses: actions/checkout@v7
@@ -374,6 +374,11 @@ jobs:
           set -euo pipefail
           python scripts/workflows/plan_candidate_matrix.py
 
+      - name: Export scheduled reuse count
+        id: scheduled-reuse
+        run: |
+          python -c 'import json; print("count=" + str(json.load(open("candidate-lifecycle-plan.json"))["counts"]["reuse"]))' >> "$GITHUB_OUTPUT"
+
       - name: Archive exact candidate lifecycle plan
         uses: actions/upload-artifact@v4
         with:
@@ -623,6 +628,16 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/apply_trace_instrumentation.py
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('src/nav_ai/analysis/business_docs.py')
+          s = p.read_text()
+          old = 'json.dumps(trace, ensure_ascii=False, indent=2, default=str)'
+          assert s.count(old) == 1
+          s = s.replace(old, 'json.dumps(trace, ensure_ascii=False, separators=(\",\", \":\"), default=str)')
+          compile(s, str(p), 'exec')
+          p.write_text(s)
+          PY
           python -m compileall -q src/nav_ai/analysis/source_discovery.py
           .venv/bin/python -m ruff check --select E4,E7,E9,F scripts/run_candidate_inventory_shard.py scripts/apply_trace_instrumentation.py
           .venv/bin/python -m compileall -q scripts/run_candidate_inventory_shard.py scripts/apply_trace_instrumentation.py
@@ -632,7 +647,7 @@ jobs:
           set -euo pipefail
           npm install --no-save --no-package-lock @actions/artifact@6.3.1
           mkdir -p candidate-tracing-runtime/src/nav_ai/analysis candidate-tracing-runtime/node_modules
-          cp src/nav_ai/analysis/source_discovery.py candidate-tracing-runtime/src/nav_ai/analysis/source_discovery.py
+          cp src/nav_ai/analysis/{source_discovery,business_docs}.py candidate-tracing-runtime/src/nav_ai/analysis/
           cp -a node_modules/. candidate-tracing-runtime/node_modules/
           cat > candidate-tracing-runtime/upload_candidate_artifact.mjs <<'JS'
           import path from "node:path";
@@ -812,7 +827,7 @@ jobs:
           set -euo pipefail
           mkdir -p candidate-tracing-runtime
           tar -xzf tracing-runtime/candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime
-          cp candidate-tracing-runtime/src/nav_ai/analysis/source_discovery.py src/nav_ai/analysis/source_discovery.py
+          cp candidate-tracing-runtime/src/nav_ai/analysis/{source_discovery,business_docs}.py src/nav_ai/analysis/
           cp candidate-tracing-runtime/upload_candidate_artifact.mjs ./upload_candidate_artifact.mjs
           test -d candidate-tracing-runtime/node_modules/@actions/artifact
           cp -a candidate-tracing-runtime/node_modules/. ./node_modules/
@@ -848,7 +863,7 @@ jobs:
       - name: Trace candidates in parallel within this shard (max 6)
         id: trace
         env:
-          NAV_PROFILE_CODEUNIT80: ${{ github.event_name == 'push' && '1' || '0' }}
+          NAV_PROFILE_CODEUNIT80: '0'
           ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
         run: |

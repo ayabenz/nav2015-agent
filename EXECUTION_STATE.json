@@ -1787,7 +1787,7 @@
     "staging_deployment_status": "SUCCESS",
     "focused_ci_run": 49523542033,
     "focused_ci_status": "SUCCESS",
-    "next_action": "Verify per-candidate report and analysis fingerprint/generation provenance compatibility; source ZIP byte identity is verified but not sufficient for fusion.",
+    "next_action": "Verify focused CI and native staging 785 report digest rehash; inspect mismatches; then separately verify candidate analysis generation contract.",
     "historical_source_commit": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
     "canonical_source_commit": "5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d",
     "git_blob_sha_both": "7264aa4b9c93a48d8a076349be4081e6f3ba4a60",
@@ -1798,6 +1798,11 @@
     "focused_workflow_commit": "31b7c367c9ed45629182373d48a9dc3913f4aabc",
     "new_focused_ci_status": "SUCCESS",
     "new_focused_ci_run": 49525327536,
-    "new_focused_ci_head": "31b7c367c9"
+    "new_focused_ci_head": "31b7c367c9",
+    "historical_report_rehash_implementation_commit": "458381fd1797d6117beef3733c9a9248343791c8",
+    "historical_report_rehash_test_commit": "4565736ea0e894711a7de4eb79ab9caf37b7e4c7",
+    "historical_report_rehash_ci_selector_commit": "9463c387593cd17b428d268f27930a1878d74bb6",
+    "historical_report_rehash_ci_status": "pending",
+    "historical_report_rehash_staging_e2e_status": "pending"
   }
 }

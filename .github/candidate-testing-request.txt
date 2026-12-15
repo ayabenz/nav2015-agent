@@ -25,3 +25,5 @@ Final bounded-parallel five-area integration validation: condition / CALL / reco
 Review fix: preserve valid condition reducer syntax in bounded-parallel bootstrap
 
 Retry after bootstrap SyntaxError; include generated-source diagnostic context
+
+Fix generated except indentation and remove duplicate procedure append

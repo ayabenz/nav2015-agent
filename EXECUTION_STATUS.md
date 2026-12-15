@@ -1,3 +1,9 @@
+## 2026-12-15 — Independent strict provenance gate (fail-closed)
+- Conservative Dispatch run 49440803707 SUCCESS at commit 7693a8fd; job 152189449106 confirmed isolated gate tests passed and strict dispatch remained blocked. Added immutable artifact/run provenance requirement for strict migration acceptance.
+- Follow-up commit 5eccacb71e20e6c1116baf92748081137975dde7 pins strict acceptance evidence to dedicated workflow path and commit SHA; run 49440911837 was in_progress at checkpoint (not yet acceptance evidence).
+- BLOCKER: `.github/workflows/stage15-strict-migration-acceptance.yml` does not currently exist. Consequently strict automatic dispatch intentionally remains fail-closed; this new provenance gate is NOT an implemented strict acceptance producer. Implement a separately reviewed strict acceptance workflow with verifiable semantic evidence and explicit authorization before considering enabling dispatch. Do not fabricate an acceptance receipt or repurpose the operational validation-only artifact.
+- User waived expensive all-candidate semantic equivalence; full-scale equivalence WAIVED, not PASSED. Preserve artifacts, no full rebuild, automatic_production_rebuild=false.
+
 ## 2026-12-15 — Strict dispatch parity gate verified
 - Commits 0cf629505d73cc37b9faf6de4f9b390e6c624536 and ad86f1470f4f1628bd2652e53afa6ff31693f258 make strict Python planner require conservative_dispatch_verified=true, matching GitHub Actions conservative dispatch gate. Negative and positive fixtures covered.
 - Stage 15 Trigger Contract run 49440177033 SUCCESS: 11 passed. Knowledge Lifecycle Validation run 49440177149 SUCCESS: 327 passed, 1 deselected; separate isolated differential 1 passed. Artifact 16832993202 digest sha256:e37fdccfaa5b7ba68045bc047b19f2820ce15d2d990efa70e930280b45321fc7, head ad86f147.

@@ -1,0 +1,39 @@
+name: Stage 15 Deployment Contract
+on:
+  push:
+    branches: [datascrip]
+    paths:
+      - '.github/workflows/stage15-production-deploy.yml'
+      - '.github/workflows/stage15-deployment-contract.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate explicit-only deployment contract without deploying
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet pyyaml
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+          path=Path('.github/workflows/stage15-production-deploy.yml')
+          raw=path.read_text()
+          doc=yaml.safe_load(raw)
+          events=doc.get('on',doc.get(True))
+          assert list(events)==['push'],events
+          assert events['push']['paths']==['.github/stage15-production-deploy-request.json']
+          assert 'workflow_dispatch' not in events
+          assert 'RAILWAY_TOKEN' in raw and 'NAV_MCP_BEARER_TOKEN' in raw
+          assert 'verify_remote_generation.py' in raw
+          assert 'ARTIFACT_ID' in raw and 'ARTIFACT_JSON' in raw
+          assert 'staged-knowledge-generation-' in raw
+          assert 'SOURCE_RUN' in raw and 'BPR_RUN' in raw
+          assert 'VALIDATION_RUN' in raw and 'REGRESSION_RUN' in raw
+          assert 'production-attestation-' in raw
+          assert 'automatic_production_rebuild' not in raw
+          print('Explicit-only production deployment contract: PASS')
+          PY

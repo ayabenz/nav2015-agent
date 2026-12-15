@@ -150,15 +150,16 @@ def test_validation_only_policy_requires_conservative_fallback():
     assert decision['required_build_mode']=='full_if_compatibility_unproved'
 
 
-def test_conservative_dispatch_deduplicates_only_exact_production():
-    current = dict.fromkeys(['source','source_object','analyzer','candidate_semantic','search_index','depgraph_index'], 'new')
+def test_validation_only_never_dispatches_even_when_flags_are_enabled():
+    current = dict.fromkeys(['source','source_object','analyzer','candidate_semantic',
+                             'search_index','depgraph_index'], 'new')
     operational = dict(status='passed', generation='g', artifact_digest='d')
     policy = dict(acceptance_mode='validation_only', automatic_production_rebuild=True,
-                  conservative_dispatch_verified=True, unknown_compatibility_action='full_rebuild', operational_acceptance=operational)
-    decision = decide_trigger({},current,policy=policy)
-    assert decision['action']=='dispatch'
-    assert decision['inputs']['full_suite']=='false'
-    run = dict(snapshot=identity(current), acceptance_receipt=identity(operational), status='in_progress', scope='validation_only')
-    assert decide_trigger({},current,policy=policy,active_runs=[run])['action']=='dispatch'
-    assert decide_trigger({},current,policy=policy,active_runs=[dict(run,scope='production_generation')])['action']=='deduplicate'
-    assert decide_trigger({},current,policy=policy,active_runs=[dict(run,scope='production_generation',acceptance_receipt='wrong')])['action']=='dispatch'
+                  conservative_dispatch_verified=True, unknown_compatibility_action='full_rebuild',
+                  operational_acceptance=operational)
+    decision = decide_trigger({}, current, policy=policy)
+    assert decision['action'] == 'blocked'
+    assert decision['reason'] == 'conservative_dispatch_not_enabled'
+    run = dict(snapshot=identity(current), acceptance_receipt=identity(operational),
+               status='in_progress', scope='production_generation')
+    assert decide_trigger({}, current, policy=policy, active_runs=[run])['action'] == 'blocked'

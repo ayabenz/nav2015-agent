@@ -19,3 +19,5 @@ Verify existing 785 candidate transport bundle
 Seed prepare manifest bundle and verify aggregate reuse
 
 2026-12-16 consolidated manifest seed
+
+2026-12-16 persistent summary cache profile P1-P6

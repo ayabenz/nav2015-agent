@@ -15,3 +15,5 @@ Retry bundle seed with partial recovery
 Rate limit coordinated retry
 
 Verify existing 785 candidate transport bundle
+
+Seed prepare manifest bundle and verify aggregate reuse

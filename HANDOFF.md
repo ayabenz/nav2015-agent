@@ -1,3 +1,8 @@
+## 2026-12-15 — Planner strict evidence metadata parity pending CI
+- Commit e724bf7e7a47a8c83bbc040673cb3fe7e63debfc adds fail-closed requirement for migration_acceptance_evidence metadata (positive run/artifact IDs, SHA-256 digest, pinned commit SHA) in Python planner, matching GitHub workflow's independent provenance metadata contract. Planner itself does not authenticate remote provenance; workflow checks that separately.
+- Commit 9c5ebea196a91fd6656bc26808c61d77ff656dd3 updates positive fixtures and adds missing/invalid evidence regression. Trigger Contract 49442423932 and Lifecycle Validation 49442423950 pending completion at checkpoint. Earlier baseline 49441812693 (13 passed) and 49441812761 (329 passed, 1 deselected plus isolated differential passed) SUCCESS.
+- Strict migration acceptance OPEN; no strict evidence producer exists. User waived full-scale equivalence; not PASSED. automatic_production_rebuild=false. No production dispatch or candidate rebuild. Next: inspect CI 49442423932/49442423950; repair any failure before acceptance.
+
 ## 2026-12-15 — Strict-mode fixture recovery VERIFIED
 - Commit fc46dc18d8ec2180b9d447621c2eb230f3cd8b5b repaired three pre-existing positive fixtures by explicitly setting acceptance_mode=strict. No production gate weakening.
 - Stage 15 Trigger Contract 49441812693 SUCCESS, 13 passed. Knowledge Lifecycle Validation 49441812761 SUCCESS, 329 passed, 1 deselected; separate isolated differential 1 passed. Artifact 16833014239 digest sha256:a8feda3bdeb5419c5191a3a53fb96572f9935013b7aa4631a66e6a83fe515321, unexpired at inspection.

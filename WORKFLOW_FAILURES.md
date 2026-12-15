@@ -292,3 +292,10 @@ Stage14 deployment transition superseded:49006924522 SUCCESS,32 focused tests, e
 ### 2026-12-15 — Focused lifecycle CI failure: brittle strict-dispatch assertion
 - Workflow `Knowledge Lifecycle Validation` run `49448123107`, job `152214482434`, FAILED at focused lifecycle suite: 331 passed, 1 failed, 1 deselected. Real-source differential passed (1 test). Failure: `tests/test_knowledge_trigger.py::test_conservative_workflow_unknown_mode_does_not_dereference_strict_evidence` asserted exactly 2 strict guards while current `.github/workflows/stage15-conservative-dispatch.yml` has 3 guards (independent provenance, pinned workflow/commit, artifact content). All 3 guards are fail-closed and must remain intact.
 - Fixed only the existing assertion (2 -> 3), commit `434ad2d7318aacce5ab28160eaf1babed9bb2067`. No new tests, no Hardened rebuild, no full regression requested. CI outcome for fix PENDING verification; do not mark test passed until a new run confirms it.
+
+
+### 2026-12-15 — Authorized staging live rollback attempt, in progress
+- User explicitly authorized temporary Railway STAGING deployment/rollback; production must remain unchanged.
+- Submitted staging deployment of historical commit `9d5409eead80a95ee46a1d7aaeb4e3cd721ade45`: deployment `9f14f11c-17a9-433f-934c-79dc5b69745e` (BUILDING at last check). WARNING: that historical commit previously FAILED startup due to missing git metadata in Docker, so it is NOT a verified healthy previous generation. Never call this successful live rollback.
+- Submitted restore of known healthy image from deployment `03375c19-7153-4840-8395-a6727c628de1`: new staging deployment `90ca331a-c3d7-4fc3-b9c0-79d094137c28` (BUILDING at last check). MUST inspect terminal statuses, ensure known healthy image active and 1/1 replicas before acceptance. Avoid any production action.
+- Enabled-mode E2E remains unexecuted because the current conservative dispatch requires independent strict acceptance and production rebuild enablement; do not disable security checks to force a green result.

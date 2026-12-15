@@ -1404,3 +1404,7 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 ## Stage 17.1 transcript SHA-256 and fail-closed scoring verification (2026-12-15)
 - Separate latest-generation corpus persisted at 0749d5a; four SHA-256 digests computed with a SHA-256 implementation checked against the standard `abc` vector and committed at ff20db4.
 - Added focused regression to recompute SHA-256 with Python hashlib, enforce four unique questions and pinned identities, and verify no independent review means no acceptance. CI pending. Rendered client byte equivalence remains unattested; independent review remains OPEN.
+
+
+## Stage 17.1 focused CI recovery (2026-12-15)
+- CI 49495077398 failed in new transcript test due to missing `Path` import (1 failed, 11 passed in 0.04s). Added explicit test-local `from pathlib import Path` and `import hashlib`; focused rerun requested. No production or Hardened changes.

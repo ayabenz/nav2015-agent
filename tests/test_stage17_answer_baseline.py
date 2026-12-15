@@ -156,6 +156,8 @@ def test_sales_order_report_marks_commented_partial_tax_invoice_guard_inactive()
 
 def test_latest_generation_answer_transcript_sha256_and_review_fail_closed():
     import json
+    import hashlib
+    from pathlib import Path
     corpus_path = Path(__file__).resolve().parents[1] / "reports/stage17/native_answer_corpus_generation_176d4139.json"
     cases = json.loads(corpus_path.read_text(encoding="utf-8"))
     assert len(cases) == 4

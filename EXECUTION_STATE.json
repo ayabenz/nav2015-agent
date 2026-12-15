@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1: run 49507588188 verified selected Sales Order draft artifact 16863536361; run 49507899186 integration BLOCKED by strict canonical source_sha mismatch. Canonical source 5845d289..., analysis dac7f527... vs candidate source 1fbf0e4b..., analysis f7699042.... Do not overwrite canonical. Next create generation-scoped staging artifact/registry with explicit candidate lineage, or rebuild canonical compatibility via authorized process; validate MCP consumes exact generation and independent baseline scoring. No production/Hardened.",
+    "next_action": "Stage17.1: selected Sales Order workflow 49509037084 SUCCESS, staging candidate report/state published with source_sha 1fbf0e4b... and output_sha256 46fcdcd5...; Railway staging deployment 36e68e4f-9e70-4972-bf39-5a6e0d1acd62 SUCCESS at bdf519b7.... Canonical MCP get_reconstruction_artifact SUCCESS source 5845d289.... Candidate MCP path override is BLOCKED by KnowledgeSnapshot.tool generation pinning (results_dir only canonical), not by Railway or report layout. Next implement explicit immutable-generation-registered candidate evidence exposure with exact source/analysis/output checksum and authenticated MCP test, preserving canonical default and fail-closed path guard; then independent Stage17 baseline scoring. Do not bypass guard, rerun Hardened, or change production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

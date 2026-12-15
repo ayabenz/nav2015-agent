@@ -1,0 +1,39 @@
+name: Stage 17 Sales Order reconstruction
+on:
+  push:
+    branches: [stage17-staging-integration]
+    paths: ['.github/workflows/stage17-sales-order-reconstruction.yml']
+permissions:
+  contents: read
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -e '.[dev]'
+      - name: Reconstruct selected process without publishing
+        run: |
+          python scripts/workflows/reconstruct_business_process.py --mode selected --process sales_order
+          python - <<'PY'
+          from pathlib import Path
+          import json, hashlib
+          root=Path('reports/datascrip/business_process')
+          state=json.loads((root/'reconstruction_state.json').read_text())
+          report=root/'reconstructed/sales_order.md'
+          assert hashlib.sha256(report.read_bytes()).hexdigest()==state['processes']['sales_order']['output_sha256']
+          print('Report checksum verified')
+          for line in report.read_text().splitlines():
+              if '50081' in line or ('Page 42:2137' in line):
+                  print(line)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage17-sales-order-draft
+          path: |
+            reports/datascrip/business_process/reconstructed/sales_order.md
+            reports/datascrip/business_process/reconstruction_state.json
+          if-no-files-found: error

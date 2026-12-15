@@ -1183,3 +1183,36 @@ Consolidated graph fixture CI 49026732099 and pinned orchestration no-op CI 4902
 - Stage16.4 portfolio expansion run `49464995430` SUCCESS both environments: all eight canonical process artifact IDs (sales_order, purchase_order, warehouse, sales_return, p2b, purchase_return, general_journal, cross_cutting) retrieved with status success and identical source SHA `5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d` / generation `383f95c0a428c9693a5e31bef9a93117565fea09570b9125bd66e2ff8588993a`; completed candidate Codeunit 103 positive. No runtime semantics claimed.
 - Authoritative MASTER_PLAN.md 16.1–16.6 checked, 16.7/16.8 unchecked; evidence matrix `docs/stage16-mcp-acceptance-evidence.md` updated with deployment, full process portfolio, isolated cache latency. **6/8 accepted**, Stage16.7 BLOCKED because native NAV2015 MCP connector unavailable/unauthorized in this ChatGPT session; 16.8 OPEN. HTTP MCP E2E through GitHub Actions remains separately verified, cannot substitute for native client.
 - Exact next action requiring user/admin: register and authorize a supported custom MCP connector to `https://nav2015-agent-production.up.railway.app/` with secret bearer configured outside chat, expose it to this conversation, then invoke `tools/list`, `get_datascrip_context`, `get_object_source` Codeunit 80 and `retrieve_business_evidence` sales order and compare pinned source SHA/generation. Until authorization, STOP condition external blocker. Keep Stage15 strict migration OPEN, automatic production rebuild OFF, no deploy or secret disclosure.
+
+
+## 2026-12-15 — Stage 17 initialized; native MCP baseline observed
+Record reproducible native MCP baseline, source/generation identities and scored representative questions.
+- [ ] 17.2 Intelligent Query Planning: Route object, process, mutation, error, impact and comparison intents to appropriate evidence.
+- [ ] 17.3 Hybrid Knowledge Retrieval: Combine existing exact symbols, canonical reports, candidates, graph and source; semantic index only if justified.
+- [ ] 17.4 Evidence Fusion & Graph Correlation: Normalize object identities and correlate actual reachable callsites; distinguish unrequested graph from failed correlation.
+- [ ] 17.5 Adaptive Recursive Reasoning: Bound targeted tracing by relevance, time and node budget; preserve partial diagnostics.
+- [ ] 17.6 Automatic Gap Resolution: Resolve mandatory unanswered claims with bounded follow-up retrieval; never equate ready with complete.
+- [ ] 17.7 Claim-Level Semantic Verification: Verify claim-specific source spans, branches and mutations; distinguish static from runtime.
+- [ ] 17.8 Context-Aware Answer Generation: Produce concise relevant answers with citations and explicit unresolved claims.
+- [ ] 17.9 Retrieval & Response Optimization: Measure latency and payload against baseline; preserve compatible artifacts and security.
+- [ ] 17.10 Real-World NAV Question Acceptance: Score representative NAV questions >=90/100 with zero critical unsupported claims; focused CI and native staging E2E.
+No source changes, CI or deployment performed in this checkpoint. Stage 16 final acceptance remains open.
+
+
+## 2026-12-15 — Stage17 routing implementation checkpoint
+- Native default-budget A/B confirmed source keyword misroutes Sales Order process query; plain query consumes graph. Direct Codeunit80 source ready; impact query mandatory evidence missing/stale. Four semantic verification counts zero. Baseline scoring still pending.
+- Source patch 76f83a592b8967335e23f9ca8de8efc522135685 on stage17-answer-quality, draft PR #55; eight classifier regression cases added. Remote branch verified; CI not yet verified. No production source merge or deployment, no Hardened.
+- NEXT: inspect PR CI, fix explicit-object impact routing and evidence gating, complete scored baseline. Production merge held because Railway source watch may trigger deployment.
+
+
+## Stage 17 — impact analysis checkpoint
+- 76f83a5 and 3a4ecac CI passed. Selector 3134c96 verified selected test batch run 49478090499 and incremental 49478090594, both success.
+- 74defd4 implements bounded explicit object impact graph, upstream callers, downstream procedure roots, archive/graph checksum verification and object-specific mandatory evidence. CI and native staging acceptance pending. Draft PR #55 remains unmerged.
+- Next: verify focused CI and graph correlation/response consistency, then staging integration and scored baseline. No Hardened or production deployment.
+
+
+## Stage 17 — audit and state reconciliation (2026-12-15)
+- Audited authoritative datascrip plan/state/log against stage17-staging-integration source at 906ac3838cfabb725e66fa18ab944e624c1ac1ba. Historical Stage17 docs were absent on integration branch; synchronized docs and classified implementation vs acceptance separately.
+- Four Stage17 source/test files have matching Git blob SHA across retired answer-quality and active integration branches. PR #55 closed. Historical focused CI 49478527692 / 49478527801 passed for d3e3d1a, not the current integration commit. Integration branch has no observed Actions runs; CI pending.
+- 17.1–17.6 and 17.8 contain partial implementation; 17.7 claim-level semantic proof, 17.9 benchmark and 17.10 acceptance remain unverified. No Stage17 substage marked completed. Baseline scoring remains pending.
+- NEXT: score baseline and complete 17.2 intent routing on stage17-staging-integration; run focused CI once after a meaningful code batch. No Hardened, production rebuild or deployment.

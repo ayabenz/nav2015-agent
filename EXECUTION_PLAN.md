@@ -363,3 +363,36 @@ Defer dedicated CAS/backend migration, standalone dependency graph service, adap
 8. [ ] **Decision and documentation.** Update `EXECUTION_STATUS.md`, this execution plan and README with measured baseline/current wall time, observed speedup, test results, risks and explicit go/no-go. **10× remains an unverified target**, not a completed milestone; if below target, prioritize measured bottlenecks rather than speculative rewrites.
 
 **Exit criteria:** A reproducible baseline/current benchmark with comparable immutable inputs, verified exact outputs, complete CI/acceptance evidence and explicit promotion decision. Until all criteria pass, status is **implemented/CI-validated in part; end-to-end benchmark and output equivalence pending**.
+
+
+## Stage 17 — Intelligent Retrieval, Reasoning & Answer Quality (2026-12-15)
+User authorized independent answer-quality work while Stage 16 final acceptance remains open. Preserve Stage 15 strict gate, immutable artifacts and automatic production rebuild OFF. No Hardened rerun unless compatibility requires it; no production deployment without authorization.
+
+- [ ] 17.1 Answer Quality Baseline: Record reproducible native MCP baseline, source/generation identities and scored representative questions.
+- [ ] 17.2 Intelligent Query Planning: Route object, process, mutation, error, impact and comparison intents to appropriate evidence.
+- [ ] 17.3 Hybrid Knowledge Retrieval: Combine existing exact symbols, canonical reports, candidates, graph and source; semantic index only if justified.
+- [ ] 17.4 Evidence Fusion & Graph Correlation: Normalize object identities and correlate actual reachable callsites; distinguish unrequested graph from failed correlation.
+- [ ] 17.5 Adaptive Recursive Reasoning: Bound targeted tracing by relevance, time and node budget; preserve partial diagnostics.
+- [ ] 17.6 Automatic Gap Resolution: Resolve mandatory unanswered claims with bounded follow-up retrieval; never equate ready with complete.
+- [ ] 17.7 Claim-Level Semantic Verification: Verify claim-specific source spans, branches and mutations; distinguish static from runtime.
+- [ ] 17.8 Context-Aware Answer Generation: Produce concise relevant answers with citations and explicit unresolved claims.
+- [ ] 17.9 Retrieval & Response Optimization: Measure latency and payload against baseline; preserve compatible artifacts and security.
+- [ ] 17.10 Real-World NAV Question Acceptance: Score representative NAV questions >=90/100 with zero critical unsupported claims; focused CI and native staging E2E.
+
+Baseline: native ChatGPT MCP six successful calls (context, symbol search, orchestration, retrieval, source, table usage); generation 692bedd3e96df7655c8ce1346005382f3437708bf62b65eb28d0a45a05a1f7e5; 4696 objects, 785 candidates. Sales Order query returned ready=true, partial=true, complete_process_coverage=false, graph not_requested, zero matching roots, zero semantically verified claims and step_budget_reached. Codeunit81 lines 38–71 independently retrieved; Table112 INSERT indexed for Codeunit80. No runtime or full process proof. Baseline scoring portfolio pending. Next: inspect orchestrator intent routing and graph-request gating; reproduce with representative queries before changes.
+
+
+### Stage 17 audit reconciliation — 2026-12-15 (branch stage17-staging-integration)
+- Active implementation branch: stage17-staging-integration, HEAD before checkpoint 906ac3838cfabb725e66fa18ab944e624c1ac1ba; includes Stage 16 OAuth ancestry. Stage17-answer-quality is retired from active development; PR #55 closed. Do not delete source history or infer deployment.
+- Stage 17.1: native MCP six-call baseline and generation identity recorded; scored representative question portfolio and reproducibility still OPEN.
+- Stage 17.2: classifier/intent routing and source/impact handling implemented in part; mutation/error/comparison coverage and integrated E2E OPEN. Historical focused CI: 49478527692 and incremental 49478527801 passed for d3e3d1a, not the integration head.
+- Stage 17.3: canonical report retrieval, indexed source, bounded direct source and graph retrieval exist; unified exact-symbol/candidate/semantic relevance and ranking acceptance OPEN. No semantic index required without measured benefit.
+- Stage 17.4: graph identity, provenance and correlation diagnostics implemented in part; verified callsite/claim alignment and staging acceptance OPEN.
+- Stage 17.5: bounded tracing, checkpoint and cache tests exist; relevance/time/node acceptance OPEN.
+- Stage 17.6: mandatory-evidence assessment and recovery actions exist; automatic bounded gap closure OPEN.
+- Stage 17.7: citation/claim coverage exists, but claim-level semantic verification OPEN; zero semantically verified claims in baseline must not be promoted.
+- Stage 17.8: structured evidence and answer gate exist; scored final answer quality OPEN.
+- Stage 17.9: bounded/concurrent retrieval exists; comparable latency/payload benchmark OPEN.
+- Stage 17.10: >=90/100 with zero critical unsupported claims, focused CI on integration HEAD, and native staging MCP E2E OPEN.
+- Evidence guard: equal SHA for four Stage17 files on both branches at 906ac38: orchestrator, its tests, test selector and selector tests. This is file equivalence, NOT runtime acceptance. No Actions runs observed on integration branch at audit. Stage 15 strict acceptance remains unresolved, automatic production rebuild OFF, no Hardened rerun or production promotion.
+- Ordered next actions: (1) score fixed baseline portfolio against existing generation; (2) close 17.2 intent matrix with focused tests; (3) implement/measure hybrid retrieval 17.3 and graph evidence 17.4; (4) bounded gap/claim verification and response 17.5–17.8; (5) latency benchmark 17.9 and native staging acceptance 17.10. Keep CI selective and do not trigger production deployment.

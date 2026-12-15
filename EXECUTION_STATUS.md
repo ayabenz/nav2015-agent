@@ -1,3 +1,9 @@
+## Stage 15 conservative dispatch integration checkpoint (2026-12-15)
+- Implemented immutable NAV workflow_dispatch snapshot guard at commit e5f2065751d36e29849f6705238d82051b2ef4c2.
+- Added authenticated acceptance provenance gate at commit 5d313a4f196021498a9f986581d230c24e420359; initial gate run 49433251223 SUCCESS with automatic production rebuild disabled.
+- Wired source/analyzer push changes through provenance-gated focused NAV Tests with exact-head dedup at commit 999fde45f869465c688cbbe630f1a26573942047. Policy/workflow-only changes do not rebuild.
+- NOT ACCEPTED: downstream fallback and production promotion remain unverified; automatic_production_rebuild=false. Validate changed-source dispatch and no-op workflow paths, then propagate full_if_compatibility_unproved through Hardened and authenticated deployment before enabling production automation. Never trigger a full 785-candidate rebuild solely for acceptance comparison.
+
 ## 2026-12-15 — Conservative dispatch checkpoint
 
 Focused trigger contract 49432488478 passed at e17106f6f684f9577d93536b734364f68e8551c5. Validation-only operational acceptance passed; active deployment registry ci/active-production-generation.json recorded in 03fa4ab2b64c41d0b7759462b460f100fcbefbc0. Pure planner dispatch/deduplication tested, but actual automatic workflow dispatch, propagation of full fallback to Hardened, authenticated production run discovery and generalized deployment remain unverified. Automatic production rebuild remains false. Next: integrate pinned workflow dispatch and propagate fallback through the chain, test without candidate rebuild, then verify acceptance. No full-scale comparison required by user.

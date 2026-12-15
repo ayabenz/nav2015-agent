@@ -280,3 +280,10 @@ Stage14 deployment transition superseded:49006924522 SUCCESS,32 focused tests, e
 - Pinned commit `c9496356f87481697b64f016d1529057c8e9ed14` versus branch head at failure `a9fae13a08a3bd95466972aa0d2e83845871f8da`: changed paths were `EXECUTION_STATUS.md`, `HANDOFF.md`, `WORKFLOW_FAILURES.md`, and `reports/datascrip/business_process/batch_state.json`. `HANDOFF.md` and `WORKFLOW_FAILURES.md` were missing from the documentation-only publication allowlist.
 - Fix `994d4d4d2f52e9bec2da296c29c03ba53758ea96` adds these two paths to the existing exact Git diff exclusion; source/executable/artifact input changes remain fail-closed.
 - Aggregate snapshot artifact `16771953740` preserved. **Recovery pending**: failed-job rerun uses original workflow revision and cannot apply the fix; a new explicitly authorized recovery/publish path must verify the archived snapshot against current inputs before publishing. Do not launch full Hardened merely to retry publication.
+
+
+### 2026-12-15 — Railway staging failures resolved; attestation blocked
+- Staging deployment e2a7414c-e2e3-422f-973d-630ea90cbc0b failed mixed reconstruction lineage. Commit 9d5409eead80a95ee46a1d7aaeb4e3cd721ade45 preserves independent candidate and BPR historical identities without rewriting candidate report hashes.
+- Staging deployment c0e4a21b-6c80-481c-9ac5-59be66863894 failed FileNotFoundError git in Docker. Commit d5873b43044ee544d5fb33cb2819e542aef5c8ae marks Git-backed identities unavailable instead of claiming equivalence.
+- Deployment 8e48bbba-2aaf-44bf-8fe9-f431cf6735c3 SUCCESS and same-build recovery 03375c19-7153-4840-8395-a6727c628de1 SUCCESS. Local build receipt passed for generation de27c1c4345893e28ca565fd2dcba058c9d435c432b13622149568901230353b.
+- Authenticated remote staging attestation remains blocked: endpoint DNS resolution from execution environment failed; bearer token value redacted; available generation artifact 16735877154 from workflow 49254684470 is a different generation (745f9a258f5953e117cd5c6c05e0a62250f984d0b6c7f4cfe1cdd4a951a81548). No mismatched artifact reuse or false attestation. Stage15 OPEN; automatic production rebuild disabled.

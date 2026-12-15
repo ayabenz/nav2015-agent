@@ -103,6 +103,7 @@ jobs:
           checks = {
               'historical_registry_provenance_and_content_verified': historical_content_verified,
               'operational_artifact_content_verified': operational_content_verified and operational_verified,
+              'policy_generation_matches_verified_receipts': operational.get('generation') == generation and operational_content_verified and remote_content_verified,
               'authenticated_deployment_artifact_content_verified': remote_content_verified and deployment_verified,
               'operational_artifact_provenance_verified': operational_verified,
               'authenticated_deployment_artifact_provenance_verified': deployment_verified,

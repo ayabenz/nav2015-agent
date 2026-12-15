@@ -434,15 +434,6 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload reusable candidate artifact index
-        if: steps.reuse.outputs.count != '0'
-        uses: actions/upload-artifact@v7
-        with:
-          name: candidate-reuse-index-${{ github.run_id }}
-          path: validated_candidate_artifacts.json
-          if-no-files-found: error
-          retention-days: 1
-
       # The producer source SHA and full file hashes were already verified by
       # the Global Analysis provenance gate above. Planning needs only the
       # immutable SHA; bootstrap fetches and reads the exact source commit.
@@ -556,6 +547,17 @@ jobs:
               out.write(f"verified={str(verified).lower()}\n")
           print(f"Verified zero-work fast path: {verified}")
           PY
+
+      # Aggregate is skipped on verified zero-work runs; avoid uploading its
+      # short-lived input artifact when no consumer will execute.
+      - name: Upload reusable candidate artifact index for aggregation
+        if: steps.reuse.outputs.count != '0' && steps.zero_work.outputs.verified != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidate-reuse-index-${{ github.run_id }}
+          path: validated_candidate_artifacts.json
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Upload verified Global Analysis files for workers
         if: steps.zero_work.outputs.verified != 'true'

@@ -1,3 +1,8 @@
+## Stage 15 deployment contract checkpoint (2026-12-15)
+- Fixed production artifact-name jq precedence and added optional source artifact digest pin: commit 9bd7ba13aed4709aa791185479b0f4b3342b8c9f.
+- Added isolated deployment contract workflow that does not deploy: commit 8a10963682eb913bb2513bb7ff88ff60e4be08ce, CI run 49433763732 (in_progress at last observation). Verify conclusion and fix if needed.
+- Production request-file remains the sole deployment trigger; automatic rebuild and promotion remain disabled. Still required: validated enabled-mode dispatch, full-if-unproved fallback and authenticated production promotion integration. Do not mark Stage 15 complete from contract tests alone.
+
 ## Stage 15 dispatch checkpoint — 2026-12-15
 - Commit 999fde45f869465c688cbbe630f1a26573942047 connects provenance-gated source/analyzer changes to focused NAV workflow dispatch with exact snapshot dedup; Conservative Dispatch run 49433435267 succeeded in disabled/fail-closed mode.
 - Commit c9a6dd252c3e9de872a56d0989cb0cc1ac9e9bfe removes unreachable recovery-chain producer lookup; Hardened still performs fingerprint-proven candidate reuse.

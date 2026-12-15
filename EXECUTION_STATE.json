@@ -1697,7 +1697,7 @@
       {
         "id": "17.7",
         "title": "Claim-Level Semantic Verification",
-        "status": "semantic_claim_verification_open",
+        "status": "three_exact_static_comparison_claims_implemented_ci_staging_pending",
         "acceptance": "Verify claim-specific source spans, branches and mutations; distinguish static from runtime.",
         "attempts": 0,
         "dependencies": [
@@ -1707,7 +1707,8 @@
         "evidence": [
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
           "Live impact Codeunit80 query graph and source consumed, ready for mandatory presence only, all semantic claim kinds not_observed, semantic verified=0, runtime=false. Cannot assert Stage17.7 semantic acceptance.",
-          "Focused authenticated exact source audit at reports/stage17/STAGE17_7_SOURCE_CLAIM_AUDIT.md: Codeunit81 Sales Order menu, flags, job queue and direct posting branch verified as static source; Codeunit80 inactive brace-comment excluded; general semantic acceptance remains OPEN."
+          "Focused authenticated exact source audit at reports/stage17/STAGE17_7_SOURCE_CLAIM_AUDIT.md: Codeunit81 Sales Order menu, flags, job queue and direct posting branch verified as static source; Codeunit80 inactive brace-comment excluded; general semantic acceptance remains OPEN.",
+          "Codeunit81 exact source selection, Codeunit88 declaration+queue branch, and direct Codeunit80 dispatch reported as three source_static_claims in d139cfa6; regression 2280aa73. Generic semantic and runtime verification still false. Focused CI and staging for change pending."
         ]
       },
       {
@@ -1762,7 +1763,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.8 bounded Codeunit80/81 positive+negative staging E2E verified. Remaining: refresh connector schema to expose continuation_cursor, implement claim-specific static semantic verification without runtime overclaim, evaluate fresh native four-answer cohort, and matched performance baseline; no production promotion.",
+    "next_action": "Verify focused CI for 2280aa73 and authenticated Railway staging 3 static claim output, then continue connector cursor schema and remaining Stage17 acceptance; production remains disabled.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

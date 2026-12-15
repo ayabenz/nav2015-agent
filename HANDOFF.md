@@ -1,3 +1,9 @@
+## Stage 15 dispatch checkpoint — 2026-12-15
+- Commit 999fde45f869465c688cbbe630f1a26573942047 connects provenance-gated source/analyzer changes to focused NAV workflow dispatch with exact snapshot dedup; Conservative Dispatch run 49433435267 succeeded in disabled/fail-closed mode.
+- Commit c9a6dd252c3e9de872a56d0989cb0cc1ac9e9bfe removes unreachable recovery-chain producer lookup; Hardened still performs fingerprint-proven candidate reuse.
+- Commit eb88625289103ebc6e14248abaf0a132740f552b suppresses superseded push snapshots before dispatch.
+- NEXT: Validate enabled-mode dispatch with controlled non-production fixture and confirm full_if_compatibility_unproved propagation through Global->Hardened and downstream authenticated remote deploy. Do not set automatic_production_rebuild=true before verified end-to-end acceptance. No full-scale rebuild solely for equivalence comparison.
+
 ## 2026-12-15 — Conservative dispatch checkpoint
 
 Focused trigger contract 49432488478 passed at e17106f6f684f9577d93536b734364f68e8551c5. Validation-only operational acceptance passed; active deployment registry ci/active-production-generation.json recorded in 03fa4ab2b64c41d0b7759462b460f100fcbefbc0. Pure planner dispatch/deduplication tested, but actual automatic workflow dispatch, propagation of full fallback to Hardened, authenticated production run discovery and generalized deployment remain unverified. Automatic production rebuild remains false. Next: integrate pinned workflow dispatch and propagate fallback through the chain, test without candidate rebuild, then verify acceptance. No full-scale comparison required by user.

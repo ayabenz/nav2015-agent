@@ -32,3 +32,11 @@ Three returned source citations:
 - A second authenticated probe with `max_steps=20`, `max_source_reads=8` still returned `step_budget_reached` with 20 report sections, so merely increasing the budget does not establish complete-process coverage.
 
 These are **scope-aware continuation decisions**, not an implemented persistent resumable cursor or cached continuation. Do not represent them as resumable whole-process traversal. Stage17.1 independent reviewer acceptance remains pending.
+
+## Resumable canonical report cursor: authenticated staging E2E PASS (2026-12-15)
+
+Railway staging deployment `cef606ea-f1c8-4ab5-871f-21fc854afe7b` **SUCCESS**, source commit `bbeccdd1d6dba3dc617f25d940bc5f69001f6693`; focused CI run `49516034629` **SUCCESS** after fixing shadowed `json` import.
+
+Authenticated native MCP `orchestrate_business_process(query="jelaskan alur posting order di datascrip", company="datascrip", inspect_source=false, max_steps=3, max_source_reads=0)` returned sections `sales_order:1-8,9-20,21-26`, cursor offset `3`, identity `fab7d9803a7a9a6b6f5560a850d7e39de3bd2f34950e9786be1f4d31102d3df6`. Repeating same call with `continuation_cursor` returned sections `sales_order:27-36,37-47,50-56`, next offset `6`, zero duplicate sections. Reusing cursor with query `posting order WMS` returned `invalid_continuation_cursor` with `identity_mismatch_or_invalid_offset`.
+
+**Scope limits:** the cursor is stateless, binds query/company/canonical artifact digest, and skips previously emitted *report sections*. Canonical retrieval and other orchestration work may still repeat; source object cache/persistent state is not implemented. Runtime NAV posting is not verified. A cursor on a full page is conservatively returned and is not yet proof that another eligible section exists. Whole-process completion and independent reviewer acceptance remain outstanding.

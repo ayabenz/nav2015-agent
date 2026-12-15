@@ -13,6 +13,10 @@ from inventory_utils import write_cached_artifact
 
 NAME = "candidate-reusable-bundle"
 
+def shard(cid):
+    return int(hashlib.sha256(cid.encode()).hexdigest()[:8], 16) % 32
+
+
 def restore(selected=None):
     index = Path("candidate-reuse-index/validated_candidate_artifacts.json")
     if not index.exists():
@@ -23,6 +27,33 @@ def restore(selected=None):
     if selected is not None:
         records = {cid: row for cid, row in records.items() if cid in selected}
     if not records:
+        return
+    if selected is not None:
+        from inventory_utils import download_artifact
+        for bucket in sorted({shard(cid) for cid in records}):
+            name = f"candidate-result-bundle-{bucket:02d}"
+            try:
+                req = urllib.request.Request(f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/artifacts?name={name}&per_page=10", headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"})
+                with urllib.request.urlopen(req, timeout=30) as response:
+                    artifacts = json.load(response)["artifacts"]
+                artifact = next((a for a in artifacts if not a["expired"]), None)
+                if not artifact:
+                    continue
+                import io
+                with zipfile.ZipFile(io.BytesIO(download_artifact(artifact["id"]))) as outer:
+                    with zipfile.ZipFile(io.BytesIO(outer.read(f"{name}.zip"))) as archive:
+                        for cid, row in records.items():
+                            if shard(cid) != bucket:
+                                continue
+                            try:
+                                payload = archive.read(f"candidates/{row['zip_sha256']}.zip")
+                                if len(payload) == int(row["zip_size_bytes"]) and hashlib.sha256(payload).hexdigest() == row["zip_sha256"]:
+                                    write_cached_artifact("results", int(row["result_artifact_id"]), payload)
+                            except KeyError:
+                                continue
+                print(f"[shard bundle] Restored shard {bucket:02d}")
+            except Exception as exc:
+                print(f"[shard bundle] Unavailable shard {bucket:02d}: {type(exc).__name__}")
         return
     try:
         repo = os.environ["GH_REPOSITORY"]
@@ -102,6 +133,16 @@ def build():
         archive.writestr("bundle_manifest.json", json.dumps({"schema_version": 1, "digests": sorted(found)}))
     Path("candidate-bundle.zip.tmp").replace("candidate-bundle.zip")
     print(f"[bundle] Built {len(found)} verified ZIPs")
+    if not partial:
+        root = Path("candidate-shard-bundles")
+        root.mkdir(exist_ok=True)
+        for bucket in range(32):
+            digests = {row.get("zip_sha256") for cid, row in registry.items() if shard(cid) == bucket}
+            if not digests or not digests.issubset(found):
+                continue
+            with zipfile.ZipFile(root / f"candidate-result-bundle-{bucket:02d}.zip", "w", compression=zipfile.ZIP_STORED) as archive:
+                for digest in sorted(digests):
+                    archive.write(found[digest], f"candidates/{digest}.zip")
 
 if __name__ == "__main__":
     build() if "--build" in sys.argv else restore()

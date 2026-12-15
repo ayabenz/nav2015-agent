@@ -1,3 +1,7 @@
+## 2026-12-15 — Unknown-mode strict evidence dereference regression VERIFIED
+- Workflow fix 573ae1124e909107777d999833e57a5d869115ff and test 6a51dcb308003a3c7b329646331b523121d10b04 verified: Conservative Dispatch 49442990057 SUCCESS; Trigger Contract 49443012697 SUCCESS (15 passed); Knowledge Lifecycle Validation 49443012301 SUCCESS (331 passed, 1 deselected; isolated differential 1 passed). Artifact 16834672560 SHA256 sha256:30a578974061af3a02be3e22ed93a7edc5b3cf148453f0362e68b2f4cd208830 (unexpired at inspection).
+- Strict acceptance remains OPEN: dedicated strict acceptance producer absent; full-scale semantic equivalence user-waived, not passed; live rollback not exercised; enabled-mode automatic dispatch end-to-end not verified. automatic_production_rebuild=false. No candidate rebuild or production dispatch.
+
 ## 2026-12-15 — Unknown acceptance-mode dereference fix
 - Audit found workflow strict evidence lookup guarded by `acceptance_mode !== validation_only`, which incorrectly dereferenced absent evidence for unknown/null modes despite downstream fail-closed block. Fixed to explicit `=== strict` at 573ae1124e909107777d999833e57a5d869115ff; Conservative Dispatch run 49442990057 SUCCESS.
 - Added focused regression assertion at 6a51dcb308003a3c7b329646331b523121d10b04; Trigger Contract 49443012697 and Lifecycle Validation 49443012301 in progress at checkpoint, not yet verified. No production dispatch or candidate rebuild. Strict migration acceptance OPEN; automatic_production_rebuild=false.

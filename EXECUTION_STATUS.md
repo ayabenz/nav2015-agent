@@ -1039,3 +1039,6 @@ P1-P4 testing runtime batch 3e48b5b: compact orjson report/inventory/checkpoint 
 
 
 P1-P4 batch run 49571677015: worker 152641973943 success, targeted smoke success; run status completed/success. Codeunit 80 duration 118.06s vs 378.86s baseline (3.21x), CALL effects 18.9s vs 66.9s, ZIP 32093563 vs 57836393 bytes. 128 objects, 998 procedures, 1628 edges, 1480 analyzed edges unchanged. Remaining uninstrumented post-CALL phase 80.5s. Artifact 16896541483. Phase timing only, no cProfile; semantic equality and full P1-P4 scope pending. Next: compare existing artifacts without tracing, inspect post-CALL hotspots. No production promotion.
+
+
+Equivalence run 49573841179 job 152646338918 failed orjson allocation parsing 2.176 GB report. Retry with ijson streaming event digest (order-sensitive; mismatch requires investigation, not proof of semantic inequality). No retracing. Baseline archive SHA verified. Condition phase instrumentation a59f056 pending next focused run.

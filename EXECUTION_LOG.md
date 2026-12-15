@@ -1365,3 +1365,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Railway staging deployment 236d7ad0-04f9-421e-b1b5-69c17af0d56b SUCCESS at commit 98713d27d8efdee4bf444946bfa2140082e276dc (explicit commit deploy; automatic push deployment was SKIPPED).
 - Live native MCP `get_reconstruction_artifact(artifact_id='datascrip:bpr:sales_order')`: SUCCESS, generation 79a7a19ef3ae42d00d29bfd8f9d07f9dfe9b290589092b9ff23e8beb9821474c. Contains corrected `Codeunit80.txt:107-112` commented-out validation statement, and no longer contains obsolete active `Completely Shipped` claim.
 - Stage 17.1 remains OPEN for fresh native answer corpus and independent quality scoring. No Hardened/production rebuild.
+
+
+## Stage 17 canonical symbol-search intent defect (2026-12-15)
+- Native MCP `search_symbols(company=datascrip, query='Codeunit 80')` returned `ROUTING_MISMATCH`: canonical object text was reclassified as `object_detail` even though caller explicitly selected search_symbols. This is a functional contract defect, not missing source evidence.
+- `get_object_details` for Codeunit 80 and 81 returned indexed metadata; `analyze_impact(Codeunit 80)` returned 118 transitively reachable caller nodes (static graph only).
+- Fix forces `symbol_search` for explicit search_symbols calls while preserving natural-language routing for other tools; focused regression added. Await CI/staging verification.

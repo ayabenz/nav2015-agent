@@ -219,7 +219,7 @@ def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
     return evidence
 
 
-def answer_question(company: str, question: str, data_dir: str | Path = "data") -> dict[str, Any]:
+def answer_question(company: str, question: str, data_dir: str | Path = "data", *, force_symbol_search: bool = False) -> dict[str, Any]:
     """Answer a bounded NAV question using existing SQLite indexes only."""
     if not question.strip():
         raise ValueError("Question must not be empty")
@@ -239,7 +239,7 @@ def answer_question(company: str, question: str, data_dir: str | Path = "data") 
     condition_intent = any(term in q for term in ("kondisi", "syarat", "condition", "if/else", "case", "conditional"))
     process_intent = any(term in q for term in ("alur proses", "telusuri alur", "trace alur", "process trace", "business process"))
 
-    if target is None:
+    if target is None or force_symbol_search:
         terms = _terms(question)
         if not terms:
             return {

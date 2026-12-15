@@ -461,3 +461,14 @@ def test_business_analysis_contract_bounded_validation(tmp_path):
     for bad in ({"max_depth": 11}, {"max_nodes": 0}, {"limit": 21}, {"max_depth": True}):
         with pytest.raises(ToolContractError):
             agent_contract.call_tool("analyze_business_process", {**base, **bad})
+
+
+def test_search_symbols_canonical_identity_does_not_route_to_object_detail(tmp_path):
+    from nav_ai.agent import answer_question
+    from unittest.mock import patch
+    with patch("nav_ai.agent._connect") as connect, patch("nav_ai.agent.symbol_search", return_value=[]) as search:
+        connect.return_value.__enter__.return_value = object()
+        with patch("nav_ai.agent._attach_symbol_sources", return_value=[]):
+            result = answer_question("datascrip", "Cari Codeunit 80", tmp_path, force_symbol_search=True)
+    assert result["intent"] == "symbol_search"
+    assert search.called

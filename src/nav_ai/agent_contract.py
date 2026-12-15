@@ -566,6 +566,7 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
             args["company"],
             _question(name, args),
             Path(args["data_dir"]),
+            **({"force_symbol_search": True} if name == "search_symbols" else {}),
         )
         actual_intent = result.get("intent")
         if actual_intent != expected_intent:

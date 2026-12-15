@@ -1579,7 +1579,7 @@
       {
         "id": "17.2",
         "title": "Intelligent Query Planning",
-        "status": "focused_ci_passed_live_staging_e2e_pending",
+        "status": "functional_acceptance_verified",
         "acceptance": "Route object, process, mutation, error, impact and comparison intents to appropriate evidence.",
         "attempts": 1,
         "dependencies": [
@@ -1599,7 +1599,8 @@
           "Mutation/error/comparison routed conservatively to impact evidence policy; regression matrix added; specialized reasoning pending.",
           "Live six-query routing: process (2), object (1), impact (3), all correct intent; specialized comparison/error reasoning not accepted.",
           "Focused CI 49485010263 SUCCESS commit 3326f3a. Staging default company succeeded. Comparison Codeunit80 vs Codeunit81 only retrieved Codeunit80 source.",
-          "2026-12-15 Stage17.2 six native staging queries verified process/object/impact/comparison routing; comparison 80 vs 81 two exact sources with budget2, budget1 fails closed; error diagnosis and changed-lines questions were falsely ready without actual error/diff context. Fixed in 8de0854 then regex correction 4f18e38. Focused CI 49519436251 failed 7 pass 1 fail, root cause literal double-escaped regex word boundary; focused CI 49519541671 SUCCESS. Railway staging bfb7595c BUILDING, native E2E of corrected gates pending. Report reports/stage17/STAGE17_2_INTENT_MATRIX.md."
+          "2026-12-15 Stage17.2 six native staging queries verified process/object/impact/comparison routing; comparison 80 vs 81 two exact sources with budget2, budget1 fails closed; error diagnosis and changed-lines questions were falsely ready without actual error/diff context. Fixed in 8de0854 then regex correction 4f18e38. Focused CI 49519436251 failed 7 pass 1 fail, root cause literal double-escaped regex word boundary; focused CI 49519541671 SUCCESS. Railway staging bfb7595c BUILDING, native E2E of corrected gates pending. Report reports/stage17/STAGE17_2_INTENT_MATRIX.md.",
+          "Stage17.2 authenticated native staging E2E PASS: deployment bfb7595c-7c76-4de6-b71f-17520880bc05 SUCCESS code 4f18e38; focused CI 49519541671 SUCCESS. Error without log ready=false specific_error_context_missing; changed-lines without diff ready=false source_diff_missing; generic impact ready=true; comparison budget2 two sources ready=true, budget1 ready=false comparison_source_incomplete; process active Page42 dispatch source_static_verified. Evidence report commit 3db6699e. This closes Stage17.2 functional acceptance, not Stage17 overall."
         ]
       },
       {
@@ -1715,7 +1716,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.2: focused CI 49519541671 SUCCESS on 4f18e38; deployment bfb7595c-7c76-4de6-b71f-17520880bc05 BUILDING. NEXT wait for Railway SUCCESS then authenticated native MCP error question must answer_gate.ready=false + specific_error_context_missing, changed-lines question must ready=false + source_diff_missing, generic impact unaffected, comparison two sources budget2 and fail-closed budget1. Record results in Stage17.2 report, update acceptance state. Do not run Hardened/full suite or deploy production. Stage17.1 independent review remains open.",
+    "next_action": "Stage17.2 functional acceptance VERIFIED: focused CI 49519541671 SUCCESS, Railway staging bfb7595c SUCCESS commit 4f18e38, six authenticated MCP E2E scenarios PASS; report reports/stage17/STAGE17_2_INTENT_MATRIX.md commit 3db6699e. Stage17.1 independent answer review remains OPEN and must not be self-certified. NEXT inspect Stage17.3 acceptance and proceed with focused work; no Hardened/full suite/production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

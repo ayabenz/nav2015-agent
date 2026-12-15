@@ -1,0 +1,95 @@
+name: Stage 15 Final Artifact Acceptance
+on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/workflows/stage15-final-acceptance.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact acceptance producers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for pair in '49423179275 16824809087 0ac18c8d6779bb0b8a66afce061cb96dc70294198de2716c4806ef19b74d579b' '49405886916 16815952170 447757bc29143289e9db5a33e30edfe05e1c34c1c6668e724e3c63f1fc846101' '49414526525 16818089829 15b181b7e109f3fe2501bf63e539dd7701e41d8540e739b08443a57e1740fddb' '49427342789 16827825486 edb3ff42457892dd5fab3a52d9a5474091f65c9d824c06337f3a222d393bd669' '49426695690 16826327404 c3056a1c9f1972c9fb695c41ac3faa4a7bd4c68fb549cafa2ec24fbb35057e21' '49426990747 16826364683 8c6d6e10f7360d9ae64ffa726c101bb771281c6fbb624c62628c8f23eb6c8c23'; do
+            read -r run artifact digest <<< "$pair"
+            gh api repos/${{ github.repository }}/actions/runs/$run | jq -e '.conclusion=="success" and .head_branch=="datascrip"'
+            gh api repos/${{ github.repository }}/actions/artifacts/$artifact | jq -e --arg d "sha256:$digest" --argjson r "$run" '.digest==$d and .expired==false and .workflow_run.id==$r'
+          done
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49423179275
+          name: staged-knowledge-generation-49423179275-1
+          path: store/datascrip/generations
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49405886916
+          name: staged-knowledge-generation-49405886916-1
+          path: store/datascrip/generations
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49414526525
+          name: production-attestation-49414526525
+          path: previous
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49427342789
+          name: production-attestation-49427342789
+          path: current
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49426695690
+          name: stage15-production-validation-49426695690
+          path: validation
+      - name: Verify real generation rollback and active identity in isolated store
+        env:
+          PYTHONPATH: scripts/workflows
+          MCP_URL: https://nav2015-agent-production.up.railway.app/
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from knowledge_generation import GenerationStore, atomic_json
+          from verify_remote_generation import verify
+          from knowledge_trigger import decide_trigger
+          store=GenerationStore('store')
+          old=json.loads(Path('previous/remote-generation-attestation.json').read_text())
+          new=json.loads(Path('current/remote-generation-attestation.json').read_text())
+          validation=json.loads(Path('validation/stage15-production-validation.json').read_text())
+          assert validation['status']=='passed' and validation['generation']==new['generation']
+          assert validation['candidate_rebuilds']==0
+          assert old['generation']!=new['generation']
+          assert new['generation']=='375a688411609d364fbeeaa4f271ccb88dbbb3e347bbae174449fab5f206cbcf'
+          live=verify(store,new['generation'],endpoint=os.environ['MCP_URL'],token=os.environ['NAV_MCP_BEARER_TOKEN'])
+          first=store.promote(old['generation'],expected_state=store.state(),verification=old)
+          second=store.promote(new['generation'],expected_state=first,verification=live)
+          rolled=store.rollback(expected_state=second)
+          assert rolled['active']==old['generation']
+          store.pin()
+          active=store.promote(new['generation'],expected_state=rolled,verification=live)
+          _,manifest=store.pin()
+          assert active['active']==new['generation']
+          observed=manifest['snapshot']['observed_build_identities']
+          policy=json.loads(Path('ci/knowledge-lifecycle-policy.json').read_text())
+          assert decide_trigger(observed,observed,policy=policy)['action']=='noop'
+          changed={**observed,'source':'changed'}
+          assert decide_trigger(observed,changed,policy=policy)['action']=='blocked'
+          atomic_json(Path('final-acceptance.json'),{'status':'passed','scope':'artifact_validation_and_isolated_real_generation_rollback','active_generation':new['generation'],'previous_generation':old['generation'],'observed_build_identities':observed,'lifecycle_compatibility':manifest['snapshot']['lifecycle_compatibility'],'authenticated_remote_generation':True,'isolated_real_generation_rollback':True,'live_rollback':False,'full_scale_equivalence':'not_evaluated','full_regression':'not_evaluated','automatic_production_rebuild':False})
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage15-final-acceptance-${{ github.run_id }}
+          path: final-acceptance.json
+          if-no-files-found: error

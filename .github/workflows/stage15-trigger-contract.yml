@@ -1,0 +1,17 @@
+name: Stage 15 Trigger Contract
+on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/workflows/stage15-trigger-contract.yml', 'scripts/workflows/knowledge_trigger.py', 'tests/test_knowledge_trigger.py']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -e '.[dev]'
+      - run: python -m pytest -q tests/test_knowledge_trigger.py

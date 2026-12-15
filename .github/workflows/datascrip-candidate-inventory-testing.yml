@@ -479,9 +479,17 @@ jobs:
           SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin "$SOURCE_COMMIT_SHA"
-          git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
-          test -s data/input/datascrip/datascrip.zip
+          source_path=data/input/datascrip/datascrip.zip
+          if ! git cat-file -e "${SOURCE_COMMIT_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 --filter=blob:none origin "$SOURCE_COMMIT_SHA"
+          fi
+          expected_blob="$(git rev-parse "$SOURCE_COMMIT_SHA:$source_path")"
+          if [ ! -s "$source_path" ] || [ "$(git hash-object "$source_path")" != "$expected_blob" ]; then
+            git show "$SOURCE_COMMIT_SHA:$source_path" > "$source_path.tmp"
+            mv "$source_path.tmp" "$source_path"
+          fi
+          test -s "$source_path"
+          test "$(git hash-object "$source_path")" = "$expected_blob"
 
       - uses: actions/setup-python@v7
         with:
@@ -620,7 +628,7 @@ jobs:
           wait "$npm_pid"
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
-          tar -czf nav-candidate-python-env.tar.gz .venv
+          tar -cf - .venv | gzip -1 > nav-candidate-python-env.tar.gz
 
       - name: Build or restore verified source-object cache once for all workers
         if: needs.prepare.outputs.pending_count != '0'
@@ -673,6 +681,7 @@ jobs:
         with:
           name: candidate-source-objects-${{ github.run_id }}
           path: candidate-source-objects.tar.gz
+          compression-level: 0
           if-no-files-found: error
           retention-days: 1
 
@@ -680,6 +689,7 @@ jobs:
         with:
           name: candidate-tracing-runtime-${{ github.run_id }}
           path: candidate-tracing-runtime.tar.gz
+          compression-level: 0
           if-no-files-found: error
           retention-days: 1
 
@@ -694,6 +704,7 @@ jobs:
         with:
           name: candidate-python-env-${{ github.run_id }}
           path: nav-candidate-python-env.tar.gz
+          compression-level: 0
           if-no-files-found: error
           retention-days: 1
 

@@ -1,0 +1,20 @@
+# Stage 17.3 — Hybrid Knowledge Retrieval audit (2026-12-15)
+
+Status: **PARTIAL; NOT ACCEPTED**. This is an authenticated live staging audit, not a new index or rebuild.
+
+## Live read-only checks
+- `search_business_knowledge("posting Sales Order")` returned exact canonical `datascrip:bpr:sales_order`, `status=success`, `freshness=manifest_state_identity_matched`, source-static coverage, knowledge generation `7765ed9a579ca2acf136e09d2a8cae4e3fbd52d8fda9a56c462f1db511d7c0c5`.
+- `search_symbols("Codeunit 80")` returned 20 symbol candidates, including references *to* Codeunit80 in other objects (example Codeunit57 SalesPost variable). **Do not equate token/symbol hits with an exact object identity.** Exact object requests should resolve `Codeunit 80` by type+ID via `get_object_source`, not the first symbol hit.
+- `list_candidate_results(limit=3)` reports 785 completed candidate records, no remaining candidates, with candidate `analysis_fingerprint=f7699042...`, `global_analysis_fingerprint=2cc545b4...`, and `source_sha=1fbf0e4b...`. The canonical knowledge snapshot reports `historical_analysis_fingerprint=dac7f527...` and `lifecycle_compatibility=unproved`. Candidate availability alone **does not establish compatibility** for blending into canonical process evidence.
+- `orchestrate_business_process("Apa fungsi Codeunit 80 dan kaitannya dengan posting Sales Order?",inspect_source=true,max_steps=4,max_source_reads=2)` returned canonical sections (4), exact direct Codeunit80 source (`status=success`), `direct_source_provenance.status=reader_attested`, `independent_hash_verified=false`, `runtime_verified=false`. Thus canonical+exact source hybrid retrieval works, but independent source hash proof is absent.
+
+## Existing safety
+`retrieve_business_evidence` verifies artifact digest and optionally source SHA/ZIP/analysis fingerprint; rejects stale or cross-artifact provenance conflicts, and never triggers a trace automatically. Relevant focused tests exist in `tests/test_reconstruction_retrieval.py`.
+
+## Outstanding Stage17.3 acceptance
+1. Establish exact source/analysis/generation equivalence for candidate results before using them in fused evidence; currently **unproved**, so candidate evidence must remain a separate diagnostic channel.
+2. Verify graph and exact symbol results are joined by normalized type+ID and source identity, not fuzzy search rank.
+3. Run focused retrieval compatibility regression and authenticated staging E2E for all allowed channels. No semantic/vector index is justified by current evidence; do not create one by default.
+4. Preserve immutable accepted artifacts, avoid Hardened/full regression and production deployment.
+
+No claims of Stage17.3 acceptance or candidate equivalence are made.

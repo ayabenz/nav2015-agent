@@ -1,3 +1,7 @@
+## 2026-12-15 — User-directed validation-only pipeline
+
+Commit 308dc911 replaces automatic production differential rebuild with exact successful BPR receipt validation, no candidate rebuild. Existing expensive differential test retained outside automatic workflow. Full rebuild equivalence is explicitly not evaluated by this receipt; do not claim it passed. Automatic production rebuild remains disabled. CI verification pending.
+
 ## 2026-12-15 — Verified zero-rebuild Hardened and downstream
 
 Hardened 49423179275 SUCCESS: 785/785 manifests reusable, zero rejected, zero pending, bootstrap/workers skipped; aggregate passed (zero-work fast path not verified). Stage knowledge recovered immutable indexes from successful Incremental 49422746080 and validated fingerprints, checksums, SQLite integrity and local authenticated generation. Generation artifact 16824809087 sha256:0ac18c8d6779bb0b8a66afce061cb96dc70294198de2716c4806ef19b74d579b; receipt 16826425195. Exact downstream BPR 49423926307 SUCCESS, acceptance artifact 16826580079. Fixes d25a0f1, 9a39de5, 514472f; supersedes failed 49420869665 missing bootstrap indexes. Stage 15 remains open: production-scale equivalence failure Codeunit 103, final regression and remote/rollback acceptance for current generation. Automatic production rebuild disabled. Next: repair terminal no-trace handling in production equivalence harness without weakening acceptance.

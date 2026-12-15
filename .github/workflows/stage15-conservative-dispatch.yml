@@ -41,9 +41,19 @@ jobs:
             const migration = policy.migration_acceptance;
             const required = ['baseline_preserved','selective_full_equivalence',
               'authenticated_remote_generation','rollback_verified','failure_recovery_verified'];
+            const crypto = require('crypto');
+            const canonical = value => {
+              if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+              if (value !== null && typeof value === 'object') return '{' +
+                Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + canonical(value[k])).join(',') + '}';
+              return JSON.stringify(value);
+            };
+            const migrationDigest = migration && crypto.createHash('sha256')
+              .update(canonical(migration)).digest('hex');
             if (policy.acceptance_mode === 'validation_only' ||
                 !policy.migration_acceptance_receipt ||
-                !migration || migration.status !== 'passed' ||
+                !migration || migrationDigest !== policy.migration_acceptance_receipt ||
+                migration.status !== 'passed' ||
                 required.some(key => migration[key] !== true)) {
               core.notice('Strict migration acceptance is absent; automatic production dispatch blocked');
               return;

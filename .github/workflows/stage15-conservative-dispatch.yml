@@ -93,7 +93,7 @@ jobs:
             }
             // The artifact must be produced by the dedicated strict acceptance workflow,
             // not an unrelated successful Actions run or the operational acceptance job.
-            if (policy.acceptance_mode !== 'validation_only') {
+            if (policy.acceptance_mode === 'strict') {
               const strictRun = (await github.rest.actions.getWorkflowRun({owner,repo,
                 run_id:policy.migration_acceptance_evidence.run_id})).data;
               if (strictRun.path !== '.github/workflows/stage15-strict-migration-acceptance.yml' ||

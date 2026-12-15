@@ -1098,7 +1098,7 @@ jobs:
 
       - name: Download reusable ZIPs not covered by verified registry and report digests
         id: reusable-download
-        timeout-minutes: 12
+        timeout-minutes: 75
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}

@@ -729,6 +729,17 @@ def orchestrate_business_process(
     budget_exhausted = sorted({item["reason"] for item in unresolved
                                if isinstance(item, dict)
                                and item.get("reason") in budget_reasons})
+    # A verified narrow dispatch request needs no automatic broad traversal.
+    # Keep the whole-process continuation available but do not prescribe it
+    # as necessary for answering the requested scope.
+    requested_scope_continuation_required = bool(
+        budget_exhausted and not (posting_question and dispatch_scope_verified))
+    trace_plan["requested_scope_continuation"] = {
+        "required": requested_scope_continuation_required,
+        "reason": ("verified_source_dispatch" if posting_question and dispatch_scope_verified
+                   else "budget_limited_or_unverified"),
+        "runtime_verified": False,
+    }
     trace_plan["coverage_continuation"] = {
         "required": bool(budget_exhausted),
         "reasons": budget_exhausted,
@@ -1214,6 +1225,7 @@ def orchestrate_business_process(
             "requested_scope": {
                 "kind": "active_sales_order_posting_dispatch" if posting_question else "general_process",
                 "source_static_verified": dispatch_scope_verified if posting_question else False,
+                "continuation_required": requested_scope_continuation_required,
                 "runtime_verified": False,
                 "whole_process_complete": False,
                 "budget_limited_whole_process": bool(len(steps) >= max_steps or

@@ -1051,3 +1051,6 @@ Condition key optimization 7f45d0b: reuse exact stdlib encoded source/table cont
 
 
 Run 49574933034 in_progress/null: worker success, Codeunit 80 91.32s vs 118.06s (22.65% reduction), baseline 378.86s (4.15x). CALL effects 19s, post-CALL pre-condition interval 32.84s, condition 18.86s, cache validation 1.90s. Coverage 128 objects/998 procedures/1628 edges/1480 analyzed unchanged. Artifact 16897128401, ZIP 32093565 bytes. Latest semantic comparison pending. Next target filter analysis. No production changes.
+
+
+Interprocedural memoization batch b47c988: reuse exact JSON fragments for direct_binding source descriptors, var_local source and filter_local table metadata; identity cache retains references. Assumes descriptors read-only; preserve existing digest bytes. Added separate record filter timing. Trigger d3dd563, Codeunit 80 only. Performance and semantic validation pending; no parallel execution or production change.

@@ -1,1 +1,3 @@
 baseline benchmark: standalone candidate pipeline
+
+retry baseline after pinned source fetch fix

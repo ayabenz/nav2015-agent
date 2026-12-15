@@ -1,3 +1,8 @@
+## 2026-12-15 — Provenance ordering regression verified
+- Conservative Dispatch 49440911837 SUCCESS (commit 5eccacb7), verifying fail-closed gate for validation-only. Added static regression contract commit 54dec124900cc9eebd54a8e6fc955d472ecf5c95 ensuring strict independent evidence checks precede createWorkflowDispatch.
+- Trigger Contract run 49441061946 SUCCESS: 12 passed. Knowledge Lifecycle Validation 49441062011 SUCCESS: 328 passed, 1 deselected; separate isolated differential 1 passed. Validation artifact 16832609906 SHA256 sha256:774876270a41a66651d3557e82244f50d6b775559a6802d2db0bb45275d4f330.
+- Strict migration acceptance remains OPEN: dedicated strict producer workflow absent; static contract is not an actual enabled-mode dispatch proof. Full-scale semantic equivalence waived by user, not passed. automatic_production_rebuild=false; no candidate rebuild or production promotion. Next: implement real independent strict producer only with independently verifiable semantic/compatibility acceptance; otherwise keep dispatch blocked.
+
 ## 2026-12-15 — Independent strict provenance gate (fail-closed)
 - Conservative Dispatch run 49440803707 SUCCESS at commit 7693a8fd; job 152189449106 confirmed isolated gate tests passed and strict dispatch remained blocked. Added immutable artifact/run provenance requirement for strict migration acceptance.
 - Follow-up commit 5eccacb71e20e6c1116baf92748081137975dde7 pins strict acceptance evidence to dedicated workflow path and commit SHA; run 49440911837 was in_progress at checkpoint (not yet acceptance evidence).

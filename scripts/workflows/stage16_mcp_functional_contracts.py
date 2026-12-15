@@ -92,7 +92,7 @@ def main():
                 "get_object_source": {"company": "datascrip", "target": "Codeunit 80", "start_line": 1, "end_line": 12, "max_chars": 1200},
                 "get_procedure_source": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt", "max_chars": 1200},
                 "explain_condition": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
-                "run_code_intelligence": {"company": "datascrip", "intent": "get_object_details", "target": "Codeunit 80"},
+                "run_code_intelligence": {"company": "datascrip", "intent": "object_details", "target": "Codeunit 80"},
             }
             for idx, (name, args) in enumerate(targets.items(), start=10):
                 try:

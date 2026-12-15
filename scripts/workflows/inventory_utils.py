@@ -111,7 +111,24 @@ def compute_legacy_analysis_fingerprint(global_fingerprint: str) -> str:
         root / ".github/workflows/datascrip-candidate-inventory-hardened.yml",
         *sorted((root / "src/nav_ai/analysis").glob("*.py")),
     ]
-    code_hashes = _committed_file_hashes(root, LEGACY_FINGERPRINT_BASE_COMMIT, code_paths, allow_missing=True)
+    # The historical baseline is immutable. Persist its exact file digests,
+    # bound to the baseline revision and the current path inventory.
+    cache_path = root / "legacy-fingerprint-code-hashes.json"
+    relative_paths = [str(path.relative_to(root)) for path in code_paths]
+    code_hashes = None
+    if cache_path.is_file():
+        try:
+            cached = json.loads(cache_path.read_text(encoding="utf-8"))
+            if cached.get("revision") == LEGACY_FINGERPRINT_BASE_COMMIT and cached.get("paths") == relative_paths:
+                hashes = cached["hashes"]
+                if isinstance(hashes, dict) and all(k in relative_paths and re.fullmatch(r"[0-9a-f]{64}", v) for k, v in hashes.items()):
+                    code_hashes = hashes
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    if code_hashes is None:
+        code_hashes = _committed_file_hashes(root, LEGACY_FINGERPRINT_BASE_COMMIT, code_paths, allow_missing=True)
+        if os.environ.get("PUBLISH_LEGACY_FINGERPRINT_HASHES") == "true":
+            cache_path.write_text(json.dumps({"revision": LEGACY_FINGERPRINT_BASE_COMMIT, "paths": relative_paths, "hashes": code_hashes}, sort_keys=True), encoding="utf-8")
     config = {
         "global_analysis_fingerprint": global_fingerprint,
         "candidate_analyzer_code": code_hashes,

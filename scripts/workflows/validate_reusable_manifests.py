@@ -190,10 +190,12 @@ def build_discovery_receipt(selected, checked, rejected, validated, wanted, hist
 
 
 def main() -> None:
+    phase = time.monotonic()
     catalog = json.loads(Path("global-analysis/candidate_catalog.json").read_text())
     candidates = catalog.get("candidates", [])
     from plan_candidate_matrix import validate_candidate_catalog
     catalog_ids = set(validate_candidate_catalog(candidates))
+    print(f'[prepare profile] catalog={time.monotonic()-phase:.3f}s', flush=True)
     requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()
     requested = parse_requested_candidate_ids(requested_raw)
     if requested is not None and not requested.issubset(catalog_ids):
@@ -227,8 +229,12 @@ def main() -> None:
     )
 
     fingerprint = os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+    phase = time.monotonic()
     analysis_fingerprint = compute_legacy_analysis_fingerprint(fingerprint)
+    print(f'[prepare profile] legacy fingerprint={time.monotonic()-phase:.3f}s', flush=True)
+    phase = time.monotonic()
     semantic_fingerprint = compute_candidate_semantic_fingerprint()
+    print(f'[prepare profile] semantic fingerprint={time.monotonic()-phase:.3f}s', flush=True)
     global_manifest = json.loads(Path("global-analysis/manifest.json").read_text())
     current_source_sha = str(global_manifest.get("source_commit_sha") or "")
     source_hash_cache: dict[str, dict[str, str]] = {}
@@ -259,6 +265,7 @@ def main() -> None:
     checked = rejected = 0
     rejection_reasons = []
 
+    phase = time.monotonic()
     consolidated_path = Path("consolidated-candidate-manifest.json")
     consolidated = {}
     if os.environ.get("CONSOLIDATED_MANIFEST") == "true" and consolidated_path.is_file():
@@ -272,6 +279,7 @@ def main() -> None:
             consolidated = {}
     active_ids = {str(item["id"]) for item in manifests}
     consolidated = {key: value for key, value in consolidated.items() if key in active_ids and isinstance(value, dict)}
+    print(f'[prepare profile] consolidated load={time.monotonic()-phase:.3f}s', flush=True)
     cache_hits = 0
     discovery_started_at = time.monotonic()
     history_rounds = []

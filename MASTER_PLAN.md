@@ -292,3 +292,14 @@ Extend existing components before introducing new abstractions. Keep the existin
 - 15.11–15.12: atomic promotion/rollback, authenticated MCP verification, minimal structured build receipt and GitHub Actions summary (counts, reasons, timings, failure/checkpoint, generation and exact fingerprints). Preserve existing retention policy; no automatic deletion during migration.
 
 Defer dedicated CAS/backend migration, standalone dependency graph service, adaptive sharding, custom dashboard, automated garbage collection and advanced cost optimization until measured need and separate approval. Do not weaken compatibility proofs, fingerprint preservation, or end-to-end acceptance to reduce complexity. No new infrastructure by default. Planning only; no workflow dispatch or code change.
+
+
+### Stage 15 acceptance contract reconciliation — 2026-12-15
+
+The user's explicit waiver of **full-scale semantic equivalence reruns** applies to **operational validation only**. It is a scoped waiver of execution cost, **not** a positive equivalence result, an authorization to reuse unproved candidate artifacts, or a substitute for production promotion evidence. Existing representative real-source selective/full differential checks, conservative compatibility checks, historical candidate integrity, isolated checkpoint recovery, and authenticated staging cross-generation rollback retain their original verified scopes. Evidence inventory: `reports/datascrip/runtime_validation/stage15/STRICT_EVIDENCE_GAP_AUDIT.md`.
+
+**Two independent acceptance decisions:**
+- **Operational validation** may be recorded as `passed` with `full_scale_semantic_equivalence.disposition=waived_by_user` and `claim_proved=false`; its result never enables automatic production rebuild.
+- **Strict production migration** remains **blocked** unless the independent strict acceptance producer proves its required content and provenance, the receipt matches the exact pinned artifact, and the production-specific rollback/recovery and compatibility requirements are met. No staging/sandbox result is relabeled as production proof. The current strict workflow intentionally fails closed; no strict acceptance receipt exists.
+
+**Security invariants unchanged:** `automatic_production_rebuild=false`, `acceptance_mode=validation_only`, `migration_acceptance_receipt=null`. The `knowledge_trigger.py` and `stage15-conservative-dispatch.yml` gates are unchanged. A waiver never sets `selective_full_equivalence=true`, `conservative_dispatch_verified=true`, or any production authorization. Unknown compatibility still requires full rebuild. No production dispatch/promotion is authorized by this contract clarification.

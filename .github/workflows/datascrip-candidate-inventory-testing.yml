@@ -374,7 +374,18 @@ jobs:
           REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) }}
         run: |
           set -euo pipefail
+          python scripts/workflows/candidate_manifest_bundle.py
           python scripts/workflows/validate_reusable_manifests.py
+          python scripts/workflows/candidate_manifest_bundle.py --build
+
+      - name: Upload reusable manifest bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidate-manifest-bundle
+          path: candidate-manifest-bundle.zip
+          compression-level: 0
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Archive candidate discovery reconciliation receipt
         uses: actions/upload-artifact@v7

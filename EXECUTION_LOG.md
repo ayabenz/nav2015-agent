@@ -1371,3 +1371,8 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Native MCP `search_symbols(company=datascrip, query='Codeunit 80')` returned `ROUTING_MISMATCH`: canonical object text was reclassified as `object_detail` even though caller explicitly selected search_symbols. This is a functional contract defect, not missing source evidence.
 - `get_object_details` for Codeunit 80 and 81 returned indexed metadata; `analyze_impact(Codeunit 80)` returned 118 transitively reachable caller nodes (static graph only).
 - Fix forces `symbol_search` for explicit search_symbols calls while preserving natural-language routing for other tools; focused regression added. Await CI/staging verification.
+
+
+## Stage 17 canonical symbol-search regression root cause (2026-12-15)
+- CI 49492716035 FAILED 1 regression (1317 passed, 2 skipped): forced symbol-search branch still returned `unresolved` because `_terms('Cari Codeunit 80')` strips `_NODE` and `cari`, leaving empty terms.
+- Fix retains parsed canonical target as explicit search term when `force_symbol_search=True`; no generic routing changes. Re-run focused CI, no Hardened.

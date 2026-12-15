@@ -1561,7 +1561,8 @@
           "Corrected persisted sales_order_stage1_evidence.md both inactive Codeunit80:109-111 claims to source-verified comment-block 107-112; added focused report regression.",
           "CI 49490713523 failed 51 dependent tests due canonical evidence manifest checksum mismatch after report correction; repaired manifest sales_order git_blob_sha to 11e5a12db382982a6a7b2b57f8b088ad0450021a",
           "CI 49491471742 SUCCESS: 1317 passed, 2 skipped, 6931 subtests. Railway explicit staging deployment 236d7ad0-04f9-421e-b1b5-69c17af0d56b SUCCESS commit 98713d2. Live MCP get_reconstruction_artifact datascrip:bpr:sales_order SUCCESS generation 79a7a19ef3ae42d00d29bfd8f9d07f9dfe9b290589092b9ff23e8beb9821474c; corrected inactive Codeunit80:107-112 present, obsolete active claim absent.",
-          "Live MCP search_symbols(query='Codeunit 80') failed ROUTING_MISMATCH object_detail on generation 79a7a19e; get_object_details Codeunit80/81 and analyze_impact Codeunit80 returned grounded data. Implemented explicit force_symbol_search routing and focused regression."
+          "Live MCP search_symbols(query='Codeunit 80') failed ROUTING_MISMATCH object_detail on generation 79a7a19e; get_object_details Codeunit80/81 and analyze_impact Codeunit80 returned grounded data. Implemented explicit force_symbol_search routing and focused regression.",
+          "CI 49492716035 failed only new canonical symbol-search regression: _terms strips canonical object tokens, leaving no terms and unresolved intent. Corrected forced search to include parsed canonical target."
         ],
         "blockers": [
           "Independent answer-quality reviewer and scores not yet available.",
@@ -1705,7 +1706,7 @@
         ]
       }
     ],
-    "next_action": "Verify focused CI for canonical search_symbols routing and Railway staging live MCP; then capture new-generation user-visible answers and independent quality review.",
+    "next_action": "Verify focused CI canonical search_symbols fix, staging live MCP, then answer-quality captures.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

@@ -241,6 +241,8 @@ def answer_question(company: str, question: str, data_dir: str | Path = "data", 
 
     if target is None or force_symbol_search:
         terms = _terms(question)
+        if force_symbol_search and target is not None:
+            terms = [target, *terms]
         if not terms:
             return {
                 "status": "needs_clarification",

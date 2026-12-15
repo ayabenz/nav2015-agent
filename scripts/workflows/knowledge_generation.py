@@ -266,7 +266,13 @@ def stage_repository(store, repository):
     # Observed build inputs are not an attestation of historical artifact compatibility.
     # Keep them separate until the selective/full acceptance gate supplies proof.
     if repository == Path(__file__).resolve().parents[2]:
-        snapshot['observed_build_identities'] = current_identities()
+        # Git-backed semantic identities cannot be computed in the minimal Docker
+        # context (no .git metadata). Never replace them with working-tree hashes:
+        # those would claim a different identity. Record the limitation explicitly.
+        if (repository / '.git').exists():
+            snapshot['observed_build_identities'] = current_identities()
+        else:
+            snapshot['observed_build_identities_status'] = 'unavailable_no_git_metadata'
     snapshot['lifecycle_compatibility'] = 'unproved'
     return store.stage(repository,snapshot=snapshot,files=files,dependencies=bound)
 

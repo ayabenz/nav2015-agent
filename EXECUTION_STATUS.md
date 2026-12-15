@@ -864,3 +864,10 @@ Discovery run-history artifact enumeration concurrency increased from 6 to 12 in
 - Created `.github/stage16-mcp-inventory-request.json` trigger commit `87bb8f866861f234fd1f147f9fd2bdf28df83bdd`, retried with attempt marker commit `1ed25827b631c36f4e5a5c65cf9d9af7db5dae94` after first commit showed no runs. `fetch_commit_workflow_runs` returned **zero** push runs for both inspected trigger commits. Cause not yet established (workflow registration, branch policy or delayed indexing). Do not claim workflow execution or remote inventory acceptance.
 - Stage 16.1 remains PARTIAL, 31 repository tools registered; authenticated remote tools/list and schema parity UNVERIFIED. No Hardened, full test suite, Railway deployment or production config change.
 - Exact next action: inspect GitHub Actions workflow registration and push trigger restrictions, then obtain a real run ID, inspect logs and artifact. Avoid repeated blind triggers.
+
+
+## 2026-12-15 — Stage 16.1 ACCEPTED: authenticated production/staging MCP tool discovery
+- Verified actual GitHub Actions run `49456109438` SUCCESS, job `152241409406` SUCCESS: remote authenticated initialize + tools/list; production 31 tools source-name parity true; staging 31 tools source-name parity true. Input schemas present and object-typed. No source-vs-remote schema equivalence or per-tool functional result claimed.
+- Artifact `16840412657` digest `sha256:c4c9e16c19d601e1b2eaf6d6bbefa3ab5d73db00ec22c1fb240f063f616962e8`, source SHA `1ed25827b631c36f4e5a5c65cf9d9af7db5dae94`. Inventory report updated in `reports/datascrip/runtime_validation/stage16/MCP_TOOL_INVENTORY.md` commit `23bb33ba3aa56f337bd75a92ffdb6e5c38a6a36e`.
+- Stage 16 progress: **1/8 accepted**. 16.2 next: validate schema details and bounded positive/negative tool calls, prioritize retrieval, source/graph and failure modes; batch focused checks, no Hardened/full regression unless impacted.
+- Stage 15 strict production migration remains deferred, production auto-rebuild OFF. No Railway deployment or production configuration change.

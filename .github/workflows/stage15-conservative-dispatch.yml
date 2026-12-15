@@ -1,0 +1,41 @@
+name: Stage 15 Conservative Dispatch
+on:
+  push:
+    branches: [datascrip]
+    paths:
+      - '.github/workflows/stage15-conservative-dispatch.yml'
+      - 'data/input/**'
+      - 'src/nav_ai/analysis/**'
+      - 'scripts/verify_inventory_fingerprint.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: stage15-conservative-dispatch
+  cancel-in-progress: false
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify acceptance and dispatch gate
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs');
+            const policy = JSON.parse(fs.readFileSync('ci/knowledge-lifecycle-policy.json'));
+            const a = policy.operational_acceptance;
+            const {owner,repo} = context.repo;
+            const run = (await github.rest.actions.getWorkflowRun({owner,repo,run_id:a.run_id})).data;
+            const artifact = (await github.rest.actions.getArtifact({owner,repo,artifact_id:a.artifact_id})).data;
+            if(run.conclusion !== 'success' || run.head_branch !== 'datascrip' ||
+               run.path !== '.github/workflows/stage15-final-acceptance.yml' ||
+               artifact.expired || artifact.digest !== a.artifact_digest ||
+               artifact.workflow_run?.id !== run.id) throw Error('Acceptance provenance mismatch');
+            if(policy.automatic_production_rebuild !== true || policy.conservative_dispatch_verified !== true) {
+              core.notice('Acceptance provenance verified; automatic dispatch remains disabled');
+              return;
+            }
+            // Do not dispatch until the downstream fallback and promotion contract is implemented.
+            throw Error('Conservative downstream execution contract not yet enabled');

@@ -1330,3 +1330,8 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Railway staging deployment `080e39a4-f7f9-4160-94d7-cc2bc4f25bd2` SUCCESS at commit `a2d95b0c10207dce401721d04bb6343ab769f217`.
 - Live MCP `analyze_business_process(company=datascrip,query='Codeunit 80 Sales-Post')`: `insufficient_evidence`, reason `explicit_object_not_in_discovery_candidates`, no unrelated Codeunit100 roots. Correct fail-closed, but canonical root discovery still needs repair.
 - Live knowledge generation now `764a22404f0a22c65f6c7923dabc1341636fc184055b150e61c322846ccf4e3d` (prior baseline `857e6adb...`); source_sha remains `1fbf0e4b...`. Preserve old baseline generation, require new generation-specific captures.
+
+
+## Stage 17 canonical source-index fallback (2026-12-15)
+- Root relevance filter was correct but live Codeunit80 returned insufficient_evidence because generic business discovery omitted canonical object identity.
+- Implemented read-only `object_resolver.discover(company, 'Codeunit 80', kind='object')` fallback when explicit object missing; requires exact indexed identity and source file/line; otherwise fail closed. Added targeted regression.

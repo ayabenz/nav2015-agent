@@ -10,6 +10,7 @@ from pathlib import Path
 import sqlite3
 
 from .business_discovery import discover_business_process
+from .object_resolver import discover
 
 
 def analyze_business_process(company: str, query: str, data_dir: str = "data",
@@ -38,6 +39,17 @@ def analyze_business_process(company: str, query: str, data_dir: str = "data",
         target = f"{explicit.group(1).casefold()} {int(explicit.group(2))}"
         candidates = [item for item in candidates
                       if str(item.get("object_identity", "")).casefold() == target]
+        if not candidates:
+            canonical = f"{explicit.group(1).capitalize()} {int(explicit.group(2))}"
+            resolved = discover(company, canonical, data_dir=data_dir, limit=5, kind="object")
+            candidates = [
+                {**item, "source_evidence": {"file": item["source_file"], "line": item["line"]}}
+                for item in resolved.get("candidates", [])
+                if str(item.get("object_identity", "")).casefold() == target
+                and item.get("source_file") and item.get("line") is not None
+            ]
+            if candidates:
+                result["resolution"] = "canonical_source_index_fallback"
         if not candidates:
             result["status"] = "insufficient_evidence"
             result["reason"] = "explicit_object_not_in_discovery_candidates"

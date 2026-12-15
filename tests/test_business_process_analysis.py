@@ -91,3 +91,25 @@ def test_explicit_object_query_fails_closed_without_matching_root(monkeypatch):
     assert result["status"] == "insufficient_evidence"
     assert result["processes"] == []
     assert result["requested_object"] == "codeunit 80"
+
+
+def test_explicit_object_uses_only_canonical_source_index_fallback(monkeypatch):
+    import nav_ai.business_process_analysis as analysis
+    monkeypatch.setattr(analysis, "discover_business_process", lambda *a, **k: {
+        "status": "found", "candidates": [{"identity": "Codeunit 100.CheckGLAcc",
+        "object_identity": "Codeunit 100"}]})
+    observed = []
+    def canonical(*args, **kwargs):
+        observed.append((args, kwargs))
+        return {"status": "found", "candidates": [{"identity": "Codeunit 80",
+            "object_identity": "Codeunit 80", "source_file": "codeunit/Codeunit80.txt",
+            "line": 1, "kind": "object"}]}
+    monkeypatch.setattr(analysis, "discover", canonical)
+    monkeypatch.setattr(analysis, "analyze_indexed_roots", lambda company, candidates, data_dir, **kwargs: {
+        "status": "found", "processes": [x["identity"] for x in candidates],
+        "resolution": kwargs["result"].get("resolution")})
+    result = analysis.analyze_business_process("datascrip", "Codeunit 80 Sales-Post")
+    assert result["processes"] == ["Codeunit 80"]
+    assert result["resolution"] == "canonical_source_index_fallback"
+    assert observed[0][0][1] == "Codeunit 80"
+    assert observed[0][1]["kind"] == "object"

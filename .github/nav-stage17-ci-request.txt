@@ -1,0 +1,6 @@
+Stage 17.1/17.2 focused CI request
+Target: d14c1b84c461cc0c53af1eff80b0f552dde7baa4
+Scopes: orchestration,mcp,selector
+Full suite: disabled
+Hardened and downstream production analysis: disabled
+Request: 2026-12-15

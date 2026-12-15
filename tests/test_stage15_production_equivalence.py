@@ -5,6 +5,7 @@ import json
 import shutil
 import sqlite3
 import zipfile
+import time
 from pathlib import Path
 import pytest
 
@@ -39,13 +40,19 @@ def test_full_catalog_source_change(tmp_path):
     from nav_ai.analysis.business_inventory import _write_object_structure_report
     from nav_ai.analysis.source_discovery import build_source_catalog
     catalogs = {}
+    indexes = {}
+    started = time.monotonic()
     def trace(db,key):
-        with sqlite3.connect(db) as conn:
+        with __import__('contextlib').closing(sqlite3.connect(db)) as conn:
             conn.row_factory=sqlite3.Row
             if db not in catalogs:
                 catalogs[db] = build_source_catalog([str(source)])
+                adjacency = {}
+                for src, dst in conn.execute("SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"):
+                    adjacency.setdefault(src, []).append(dst)
+                indexes[db] = (adjacency, {row[0] for row in conn.execute('SELECT node FROM procedures')})
             try:
-                return trace_call_graph(conn,key,[str(source)],max_depth=2,max_nodes=500,analyze_conditions=True,source_catalog=catalogs[db],checkpoint_identity='stage15-production-equivalence')
+                return trace_call_graph(conn,key,[str(source)],max_depth=2,max_nodes=500,analyze_conditions=True,source_catalog=catalogs[db],call_graph_index=indexes[db],checkpoint_identity='stage15-production-equivalence')
             except ValueError as exc:
                 if str(exc) != f'Object has no indexed procedures or object-scope calls: {key}':
                     raise
@@ -66,6 +73,8 @@ def test_full_catalog_source_change(tmp_path):
     records={}; old={}
     for i,key in enumerate(keys):
         value=trace(old_db,key); old[key]=comparable(value)
+        if (i+1)%25 == 0:
+            print(f'Baseline {i+1}/{len(keys)} elapsed={time.monotonic()-started:.1f}s', flush=True)
         relative=f'candidate-{i}.json'
         data=json.dumps(value,sort_keys=True).encode()
         (tmp_path/relative).write_bytes(data)
@@ -82,14 +91,16 @@ def test_full_catalog_source_change(tmp_path):
     plan=candidate_plan(records,keys,old_hashes,hashes(),semantic_fingerprint='same-analyzer',
         artifact_root=tmp_path,run_policy={'requested_max_depth':2,'max_nodes':500},impact=impact)
     mismatches=[]; changed=0
-    for row in plan['decisions']:
+    for i,row in enumerate(plan['decisions'],1):
         key=row['candidate_id']
         fresh=comparable(trace(new_db,key))
         selective=old[key] if row['action']=='reuse' else comparable(trace(new_db,key))
         changed+=fresh!=old[key]
         if selective!=fresh: mismatches.append(key)
+        if i%25 == 0:
+            print(f'Differential {i}/{len(keys)} elapsed={time.monotonic()-started:.1f}s', flush=True)
     receipt={'candidate_count':len(keys),'source_object_count':len(old_hashes),'counts':plan['counts'],
-        'changed_outputs':changed,'mismatches':mismatches,'plan_snapshot':plan['input_snapshot_sha256']}
+        'elapsed_seconds':round(time.monotonic()-started,2),'changed_outputs':changed,'mismatches':mismatches,'plan_snapshot':plan['input_snapshot_sha256']}
     Path('stage15-production-equivalence.json').write_text(json.dumps(receipt,indent=2))
     assert not mismatches
     assert changed > 0

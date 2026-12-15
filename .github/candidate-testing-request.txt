@@ -17,3 +17,5 @@ P1-P4 combined candidate runtime optimization, Codeunit 80 only
 Optimize repeated condition context hashing and measure phase timings
 
 Optimize interprocedural memoization and record filter timing
+
+Batch source parsing, filter mapping, metadata lookup and checkpoint validation

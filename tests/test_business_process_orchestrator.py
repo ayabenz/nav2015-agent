@@ -185,6 +185,10 @@ def test_canonical_graph_fallback_consumes_indexed_edges(monkeypatch, tmp_path):
     verified = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path), max_steps=20)
     assert verified["multi_source_present"] is True
     assert verified["evidence_consumption"]["dependency_graph"]["status"] == "consumed"
+    diag = verified["graph_correlation_diagnostics"]
+    assert diag["matching_root_identity_count"] <= diag["matching_root_object_count"]
+    assert diag["matching_unique_identity_count"] <= diag["matching_object_count"]
+    assert diag["canonical_unique_identity_count"] <= diag["canonical_object_total"]
     assert verified["multi_source_complete"] is False
     graph.with_name("depgraph_manifest.json").write_text("{}")
     stale = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path), max_steps=20)

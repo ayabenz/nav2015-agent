@@ -4,5 +4,17 @@
   "automatic_production_rebuild": false,
   "migration_acceptance_receipt": null,
   "maximum_attempts_per_failure_class": 3,
-  "reason": "Enable only after complete Stage 15 migration, selective reuse, remote generation promotion and rollback acceptance."
+  "reason": "Validation-only operational acceptance authorized; automatic production dispatch remains disabled until a safe conservative dispatch path is verified. Never infer analyzer compatibility from artifact integrity.",
+  "acceptance_mode": "validation_only",
+  "operational_acceptance": {
+    "status": "passed",
+    "run_id": 49427969649,
+    "artifact_id": 16826749134,
+    "artifact_digest": "sha256:0b8d1630e768c9e1ebf7492134c9417fc65f89c554a3e869d7fc0278032ca71b",
+    "generation": "375a688411609d364fbeeaa4f271ccb88dbbb3e347bbae174449fab5f206cbcf",
+    "full_scale_equivalence": "waived_by_user",
+    "isolated_rollback": "passed",
+    "live_rollback": "not_exercised"
+  },
+  "unknown_compatibility_action": "full_rebuild"
 }

@@ -1,3 +1,8 @@
+## 2026-12-15 — Conservative dispatch strict-gate verification
+- GitHub Actions 49438052046 SUCCESS at c4a4f694; notice: `Strict migration acceptance is absent; automatic production dispatch blocked`. Prior 49437460375 SUCCESS. No automatic production rebuild triggered.
+- Dispatch gate now requires non-validation-only mode, canonical SHA256 matching migration_acceptance_receipt, status passed, and five migration proof flags. Policy remains validation_only, automatic_production_rebuild=false, migration_acceptance_receipt=null.
+- Blocked/no-dispatch path verified; positive enabled-mode, full-scale analyzer-change equivalence and live production rollback not verified. Strict Stage 15 OPEN. Next: independent semantic migration evidence and controlled enabled-mode end-to-end validation without promoting unproved generation.
+
 ## 2026-12-15 — Stage 15 validation-only operational final acceptance verified
 - Consolidated analysis chain NAV 49434730478, Source Cache 49434801150, Incremental 49434873295, Extended 49435088592, Global 49435213686, Hardened 49435317106, BPR 49435921706, Artifact Validation 49436032837: all SUCCESS.
 - Explicit production deployment 49436433122 SUCCESS; exact immutable generation artifact 16831436957 digest sha256:fbd9e24da99e7d1cb4660f3117a976fcb58a0ab5c7b2ee37433b5d4aea45b33d; authenticated remote generation verification step SUCCESS; production attestation artifact 16832001200 digest sha256:3fadfc399e6aced6326059f4cd2bf40f9be889823801a9f5afdb42d0d8d2e5f6.

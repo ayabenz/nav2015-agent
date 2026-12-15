@@ -70,6 +70,26 @@ jobs:
                artifact.workflow_run?.id !== run.id) throw Error('Acceptance provenance mismatch');
             // Operational validation-only acceptance never authorizes automatic production rebuild.
             // The dispatch gate must require a separately verified semantic migration receipt.
+            // Never treat a policy-local hash as independent acceptance provenance.
+            // Strict receipts must reference a separate successful, immutable Actions artifact.
+            const evidence = policy.migration_acceptance_evidence;
+            if (policy.acceptance_mode !== 'validation_only') {
+              if (!evidence || !Number.isSafeInteger(evidence.run_id) ||
+                  !Number.isSafeInteger(evidence.artifact_id) ||
+                  !/^sha256:[a-f0-9]{64}$/.test(evidence.artifact_digest || '') ||
+                  evidence.run_id === a.run_id || evidence.artifact_id === a.artifact_id) {
+                core.notice('Independent strict acceptance artifact missing; automatic dispatch blocked');
+                return;
+              }
+              const strictRun = (await github.rest.actions.getWorkflowRun({owner,repo,run_id:evidence.run_id})).data;
+              const strictArtifact = (await github.rest.actions.getArtifact({owner,repo,artifact_id:evidence.artifact_id})).data;
+              if (strictRun.conclusion !== 'success' || strictRun.head_branch !== 'datascrip' ||
+                  strictArtifact.expired || strictArtifact.digest !== evidence.artifact_digest ||
+                  strictArtifact.workflow_run?.id !== strictRun.id) {
+                core.notice('Independent strict acceptance artifact provenance mismatch; dispatch blocked');
+                return;
+              }
+            }
             const migration = policy.migration_acceptance;
             const required = ['baseline_preserved','selective_full_equivalence',
               'authenticated_remote_generation','rollback_verified','failure_recovery_verified'];

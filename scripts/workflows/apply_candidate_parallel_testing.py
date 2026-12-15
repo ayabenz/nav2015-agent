@@ -230,6 +230,7 @@ def discovery(text):
     prefix='''        condition_tasks.append((item, row, source, proc_info, key, object_type, object_id, node))
 '''
     text=segment(text,begin,end,prefix)
+    text=once(text,'        procedures.append(item)\n','')
     text=once(text,'    parsed_object_cache: dict[str, dict[str, Any]] = {}\n','''    parsed_object_cache: dict[str, dict[str, Any]] = {}
     parsed_lock = Lock()
     condition_tasks = []

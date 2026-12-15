@@ -266,7 +266,7 @@ def call_bindings(text):
     call_candidates = list(direct_candidates)''')
     text = replace_once(text, '''    if same_object:
         call_candidates.extend(_unqualified_procedure_calls(caller_block, callee_procedure))''', '''    if same_object:
-        unqualified_key = ("candidate_unqualified", *calls_key, callee_procedure.casefold())
+        unqualified_key = ("candidate_unqualified", *calls_key, callee_procedure)
         if unqualified_key not in calls_cache:
             calls_cache[unqualified_key] = _unqualified_procedure_calls(caller_block, callee_procedure)
         call_candidates.extend(calls_cache[unqualified_key])''')

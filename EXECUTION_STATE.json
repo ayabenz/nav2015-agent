@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1 stateless canonical section cursor E2E VERIFIED: Railway staging cef606ea-f1c8-4ab5-871f-21fc854afe7b SUCCESS commit bbeccdd; focused CI 49516034629 SUCCESS. Authenticated native MCP inspect_source=false max_steps=3 returned sales_order sections 1-8,9-20,21-26 cursor offset3; continuation returned 27-36,37-47,50-56 offset6, overlap0; wrong query cursor rejected invalid_continuation_cursor. Evidence reports/stage17/STAGE17_1_LIVE_RESPONSE_DIAGNOSTIC.md commit 7ffa94f. NEXT harden cursor end-of-stream detection, multi-artifact pagination/fingerprint, and source read reuse; focused tests and staging validation. Do not claim persistent cache/whole-process completion. Independent review pending; no Hardened/full suite/production.",
+    "next_action": "Stage17.1 cursor EOF and cross-artifact sequential pagination patch commits 2fccd445 and 8870b1df; focused EOF regression test commit 7e357e7c; GitHub Actions 49516725048 SUCCESS (only cursor-focused tests plus static syntax). Railway staging deployment 937646fb-2e18-4fb0-97af-340c63c47300 BUILDING at checkpoint. NEXT verify deployment SUCCESS, authenticated MCP paginate to EOF with max_steps=20 inspect_source=false and verify cursor.has_more false, eligible_total, zero duplicate sections; then review source-read reuse independently. Prior two-page E2E already PASS on bbeccdd. No Hardened/full suite/production; Stage17 independent review pending.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

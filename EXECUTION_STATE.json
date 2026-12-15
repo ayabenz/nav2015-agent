@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Verify rerun focused CI for answer corpus SHA256/fail-closed scoring, then independently review answers.",
+    "next_action": "Live native source re-review: CI 49495309801 passed transcript integrity; Page42:2134-2137 active custom Codeunit50081 dispatch (Released, AddLotNo, Ship=true Invoice=false, Codeunit80 at line100) omitted from baseline. Four answers reviewed; independent scoring remains pending. Evidence reports/stage17/latest_generation_source_review.md commit 6a8ae703. Next: fix active entrypoint/custom wrapper retrieval and re-evaluate. No new CI or rebuild.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

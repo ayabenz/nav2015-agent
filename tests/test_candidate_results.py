@@ -164,3 +164,27 @@ def test_candidate_list_rejects_invalid_pagination(tmp_path):
         list_candidate_results(root, limit=0)
     with pytest.raises(CandidateResultError, match="offset"):
         list_candidate_results(root, offset=-1)
+
+
+def test_stage17_3_historical_report_digest_is_independently_rehashed(tmp_path):
+    import hashlib
+    from nav_ai.candidate_results import assess_active_candidate_generation
+    root = _candidate_store(tmp_path)
+    manifest_path = root / "candidate_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    report = root / "candidates" / "Codeunit_80.md"
+    manifest["candidates"]["Codeunit 80"]["report_sha256"] = hashlib.sha256(report.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    canonical = {"source_sha": "source-123", "source_zip_sha256": "zip-sha",
+                 "analysis_fingerprint": "analysis-def"}
+    (root / "canonical_evidence_manifest.json").write_text(json.dumps(canonical), encoding="utf-8")
+    (root / "reconstruction_state.json").write_text(json.dumps(canonical), encoding="utf-8")
+    result = assess_active_candidate_generation(root)
+    assert result["historical_report_integrity"]["verified"] is True
+    assert result["historical_report_integrity"]["independently_rehashed"] == 1
+    assert result["fusion_allowed"] is False
+    report.write_text("tampered", encoding="utf-8")
+    changed = assess_active_candidate_generation(root)
+    assert changed["historical_report_integrity"]["digest_mismatches"] == 1
+    assert changed["historical_report_integrity"]["verified"] is False
+    assert changed["fusion_allowed"] is False

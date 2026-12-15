@@ -14,7 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      GENERATION: 2f76790d1d37256f0110f31d2d55b561bf7a88ce24d8d851970c426a283f5917
       MCP_URL: https://nav2015-agent-production.up.railway.app/
     steps:
       - uses: actions/checkout@v4
@@ -23,18 +22,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          jq -e --arg g "$GENERATION" '.generation == $g and .authorized == true' .github/stage15-production-deploy-request.json
-          gh api repos/${{ github.repository }}/actions/runs/49413480585 --jq '.conclusion' | grep -Fx success
-          gh api repos/${{ github.repository }}/actions/artifacts/16815952170 --jq '.digest' | grep -Fx 'sha256:447757bc29143289e9db5a33e30edfe05e1c34c1c6668e724e3c63f1fc846101'
+          jq -e '.authorized == true and .source_run == 49423179275 and .validation_run == 49426695690 and .regression_run == 49426990747' .github/stage15-production-deploy-request.json
+          for run in 49423179275 49423926307 49426695690 49426990747; do
+            gh api repos/${{ github.repository }}/actions/runs/$run --jq '.conclusion' | grep -Fx success
+          done
+          gh api repos/${{ github.repository }}/actions/artifacts/16824809087 --jq '.digest' | grep -Fx 'sha256:0ac18c8d6779bb0b8a66afce061cb96dc70294198de2716c4806ef19b74d579b'
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 49405886916
-          name: staged-knowledge-generation-49405886916-1
+          run-id: 49423179275
+          name: staged-knowledge-generation-49423179275-1
           path: deployment-generation
       - name: Prepare isolated deployment context
         run: |
           set -euo pipefail
+          GENERATION=$(python - <<'PY'
+          import pathlib,re
+          dirs=list(pathlib.Path('deployment-generation').iterdir())
+          assert len(dirs)==1 and dirs[0].is_dir() and re.fullmatch('[a-f0-9]{64}',dirs[0].name)
+          print(dirs[0].name)
+          PY
+          )
+          echo "GENERATION=$GENERATION" >> "$GITHUB_ENV"
           mkdir -p deploy-context/deployment-generation-layout/datascrip/generations
           mv "deployment-generation/$GENERATION" deploy-context/deployment-generation-layout/datascrip/generations/
           cp -r src scripts pyproject.toml deploy-context/

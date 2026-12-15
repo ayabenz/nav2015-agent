@@ -1606,7 +1606,7 @@
       {
         "id": "17.3",
         "title": "Hybrid Knowledge Retrieval",
-        "status": "implemented_partial_acceptance_pending",
+        "status": "live_hybrid_audited_candidate_provenance_unproved",
         "acceptance": "Combine existing exact symbols, canonical reports, candidates, graph and source; semantic index only if justified.",
         "attempts": 0,
         "dependencies": [
@@ -1614,7 +1614,8 @@
         ],
         "workflow_run_ids": [],
         "evidence": [
-          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E."
+          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
+          "2026-12-15 authenticated staging Stage17.3: canonical Sales Order artifact exact success, search_symbols Codeunit80 returns 20 fuzzy references including Codeunit57 (must not use first hit as exact object), exact direct Codeunit80 reader + four canonical sections succeeds but independent source hash unverified. 785 completed candidate reports exist, yet historical analysis fingerprint differs from candidate fingerprint and knowledge snapshot lifecycle_compatibility=unproved; candidate fusion not accepted. Audit reports/stage17/STAGE17_3_HYBRID_RETRIEVAL_AUDIT.md commit b69a9deb."
         ]
       },
       {
@@ -1716,7 +1717,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.2 functional acceptance VERIFIED: focused CI 49519541671 SUCCESS, Railway staging bfb7595c SUCCESS commit 4f18e38, six authenticated MCP E2E scenarios PASS; report reports/stage17/STAGE17_2_INTENT_MATRIX.md commit 3db6699e. Stage17.1 independent answer review remains OPEN and must not be self-certified. NEXT inspect Stage17.3 acceptance and proceed with focused work; no Hardened/full suite/production.",
+    "next_action": "Stage17.3 ACTIVE. Audit report b69a9deb: canonical+exact source hybrid works, but candidate analysis fingerprint f7699042 differs from canonical historical analysis fingerprint dac7f527 and lifecycle compatibility unproved. NEXT verify candidate/source/analysis identity equivalence before mixing candidate results, normalize exact symbol+graph identities, focused compatibility tests, staging E2E. Do not mark Stage17.3 accepted, run Hardened/full suite, or promote production. Stage17.1 independent review still open.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

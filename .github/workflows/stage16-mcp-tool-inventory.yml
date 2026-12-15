@@ -1,0 +1,63 @@
+name: Stage 16 MCP Remote Tool Inventory
+on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/stage16-mcp-inventory-request.json']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Authenticated MCP initialize and tools/list
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: |
+          python - <<'PY'
+          import ast,hashlib,json,os,pathlib,urllib.request
+          token=os.environ.get('NAV_MCP_BEARER_TOKEN','')
+          assert token, 'Missing authorized NAV_MCP_BEARER_TOKEN secret'
+          source=pathlib.Path('src/nav_ai/mcp_server.py').read_text()
+          tree=ast.parse(source)
+          registered=sorted(n.name for n in ast.walk(tree) if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and any(isinstance(d,ast.Call) and isinstance(d.func,ast.Name) and d.func.id=='tool' for d in n.decorator_list))
+          assert len(registered)==31 and len(set(registered))==31
+          out={'scope':'stage16_authenticated_remote_tool_inventory','source_registered_count':len(registered),'source_registered_names':registered,'environments':{}}
+          for env in ('production','staging'):
+              url=f'https://nav2015-agent-{env}.up.railway.app/'
+              headers={'Authorization':'Bearer '+token,'Accept':'application/json, text/event-stream','Content-Type':'application/json'}
+              def rpc(id,method,params):
+                  payload={'jsonrpc':'2.0','id':id,'method':method,'params':params}
+                  with urllib.request.urlopen(urllib.request.Request(url,data=json.dumps(payload).encode(),headers=headers,method='POST'),timeout=60) as response:
+                      assert response.status==200
+                      raw=response.read()
+                  try: obj=json.loads(raw)
+                  except ValueError:
+                      obj=next(json.loads(line[5:].strip()) for line in raw.decode().splitlines() if line.startswith('data:'))
+                  assert obj.get('id')==id and 'error' not in obj,obj
+                  return obj['result']
+              init=rpc(1,'initialize',{'protocolVersion':'2025-03-26','capabilities':{},'clientInfo':{'name':'stage16-inventory','version':'1'}})
+              assert init.get('serverInfo') and init.get('protocolVersion')
+              listing=rpc(2,'tools/list',{})
+              tools=listing.get('tools',[])
+              assert isinstance(tools,list)
+              names=[t['name'] for t in tools]
+              assert len(names)==len(set(names))
+              details=[{'name':t['name'],'description':t.get('description',''),'inputSchema':t.get('inputSchema',{})} for t in tools]
+              for tool in details:
+                  assert tool['inputSchema'].get('type')=='object',tool['name']
+              out['environments'][env]={'status':'passed','serverInfo':init['serverInfo'],'protocolVersion':init['protocolVersion'],'tool_count':len(names),'tools':details,'missing_from_remote':sorted(set(registered)-set(names)),'unexpected_remote':sorted(set(names)-set(registered))}
+              out['environments'][env]['source_parity']=not(out['environments'][env]['missing_from_remote'] or out['environments'][env]['unexpected_remote'])
+              print(env,'tools',len(names),'source_parity',out['environments'][env]['source_parity'])
+          out['status']='passed' if all(v['source_parity'] for v in out['environments'].values()) else 'mismatch'
+          pathlib.Path('stage16-mcp-tool-inventory.json').write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')
+          assert out['status']=='passed','Remote tool list differs from source; see inventory artifact'
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage16-mcp-tool-inventory-${{ github.run_id }}
+          path: stage16-mcp-tool-inventory.json
+          if-no-files-found: warn
+          retention-days: 30

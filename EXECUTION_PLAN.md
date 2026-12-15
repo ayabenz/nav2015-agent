@@ -403,3 +403,9 @@ Baseline: native ChatGPT MCP six successful calls (context, symbol search, orche
 - Historical observations (NOT scored): six-call native MCP baseline; Sales Order returned ready=true but partial=true and semantic verification=0; direct Codeunit 80 source returned ready; explicit Codeunit 80 impact had missing/stale mandatory evidence. Generation 692bedd3e96df7655c8ce1346005382f3437708bf62b65eb28d0a45a05a1f7e5. Actual per-question outputs not retained as a comparable scored corpus; historical observations cannot be converted into numerical scores.
 - Current native MCP orchestrate_business_process invocation for Codeunit 80 failed with tool execution error on 2026-12-15. Treat this as a live baseline BLOCKER, not a zero-quality answer or a successful acceptance run. Recover authenticated staging MCP availability and capture reproducible per-question responses before marking 17.1 complete.
 - 17.2 implementation extends routing of mutation, failure/debugging and comparison queries to impact evidence policy. This is an explicit conservative evidence-routing fallback, not specialized comparison/error reasoning; focused CI and native integration remain required.
+
+
+### Stage 17.1 quality diagnostic follow-up — 2026-12-15
+- Four captured assistant answers have matching generation and Railway staging deployment commit; original responses are immutable baseline evidence.
+- Diagnostic-only assistant self-audit scores 76/90/73/93 (mean 83/100), not independent acceptance. Primary gaps: source-backed ordered Sales Order flow and concrete Codeunit80 impact/callsite analysis.
+- Next: targeted source retrieval and evidence-backed answer improvements; independently review improved captures and preserve baseline comparison. No Hardened or full suite for report-only changes.

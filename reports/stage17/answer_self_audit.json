@@ -1,0 +1,68 @@
+{
+  "type": "assistant_self_audit_not_independent_review",
+  "scope": "diagnostic_only_do_not_import_into_native_corpus_review",
+  "rubric_max": {
+    "intent_match": 20,
+    "relevant_evidence": 25,
+    "claim_level_provenance": 25,
+    "completeness_uncertainty": 20,
+    "response_usefulness": 10
+  },
+  "mean_score": 83,
+  "quality_target_met": false,
+  "reason": "Self-audit cannot substitute independent evaluation. Scores reflect answer specificity, evidence and explicit uncertainty; claim audit limited to returned excerpts, not full semantic verification.",
+  "cases": [
+    {
+      "question": "Jelaskan alur posting Sales Order beserta bukti source",
+      "scores": {
+        "intent_match": 15,
+        "relevant_evidence": 18,
+        "claim_level_provenance": 18,
+        "completeness_uncertainty": 18,
+        "response_usefulness": 7
+      },
+      "critical_unsupported_claims": 0,
+      "limitations": "Only broad process stages, no ordered source-backed execution chain; references are excerpt-token correlations and partial.",
+      "total": 76
+    },
+    {
+      "question": "Apa fungsi Codeunit 80?",
+      "scores": {
+        "intent_match": 20,
+        "relevant_evidence": 22,
+        "claim_level_provenance": 20,
+        "completeness_uncertainty": 19,
+        "response_usefulness": 9
+      },
+      "critical_unsupported_claims": 0,
+      "limitations": "Accurate scoped description; source only first 96 of 7847 lines and reader-attested rather than independent semantic verification.",
+      "total": 90
+    },
+    {
+      "question": "Apa dampak perubahan Codeunit 80?",
+      "scores": {
+        "intent_match": 14,
+        "relevant_evidence": 17,
+        "claim_level_provenance": 17,
+        "completeness_uncertainty": 19,
+        "response_usefulness": 6
+      },
+      "critical_unsupported_claims": 0,
+      "limitations": "No concrete changed lines, affected callsites, mutation graph or verified impact; appropriately hedged but not actionable.",
+      "total": 73
+    },
+    {
+      "question": "Bandingkan Codeunit 80 vs Codeunit 81",
+      "scores": {
+        "intent_match": 20,
+        "relevant_evidence": 23,
+        "claim_level_provenance": 22,
+        "completeness_uncertainty": 19,
+        "response_usefulness": 9
+      },
+      "critical_unsupported_claims": 0,
+      "limitations": "Direct Codeunit81 source supports dispatch and option selection; Codeunit80 full implementation not inspected.",
+      "total": 93
+    }
+  ]
+}

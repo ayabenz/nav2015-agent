@@ -1308,3 +1308,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Railway `list_deployments` SUCCESS staging service `63f5fbb7-b0e0-4398-9e09-a98854a8ed21`: deployment `10306467-dd61-4f20-994d-bc840ac4f769`, created `2026-12-15T07:12:00.909Z`, commit `b1b3430485216cbc6044c4336086adad8466ac8b`, branch `stage17-staging-integration`.
 - This matches all four captured source_commit values; newer observed deployment events SKIPPED. Live MCP `get_datascrip_context` separately confirmed generation `857e6adb...` but lacks build Git metadata. Do not claim direct runtime generation-to-deployment cryptographic binding.
 - Remaining acceptance blocker: independent answer-quality review, not source commit mismatch. No deployment/rebuild initiated.
+
+
+## Stage 17.1 answer quality diagnostic (2026-12-15)
+- Performed a separate assistant self-audit, **not** an independent evaluation: scores 76 (Sales Order), 90 (Codeunit80 function), 73 (Codeunit80 impact), 93 (Codeunit80/81 comparison), mean 83/100.
+- Most significant deficits are incomplete source-backed execution ordering for Sales Order and generic/non-actionable change impact for Codeunit80. Critical unsupported claims not identified within reviewed excerpts; this does not prove semantic verification.
+- Stored `reports/stage17/answer_self_audit.json`; original native corpus and independent-review-pending flags unchanged. Target >=90 not met on diagnostic. Next work should improve evidence and answer specificity, not add unrelated tests.

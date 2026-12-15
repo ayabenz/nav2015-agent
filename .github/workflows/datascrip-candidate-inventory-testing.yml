@@ -848,6 +848,7 @@ jobs:
       - name: Trace candidates in parallel within this shard (max 6)
         id: trace
         env:
+          NAV_PROFILE_CODEUNIT80: ${{ github.event_name == 'push' && '1' || '0' }}
           ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
         run: |

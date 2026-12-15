@@ -1679,22 +1679,25 @@
       {
         "id": "17.6",
         "title": "Automatic Gap Resolution",
-        "status": "live_readiness_partial_gate_verified_continuation_pending",
+        "status": "focused_cursor_regressions_passed_native_connector_cursor_schema_blocked",
         "acceptance": "Resolve mandatory unanswered claims with bounded follow-up retrieval; never equate ready with complete.",
         "attempts": 0,
         "dependencies": [
           "17.5"
         ],
-        "workflow_run_ids": [],
+        "workflow_run_ids": [
+          49527754547
+        ],
         "evidence": [
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
-          "Native MCP object Codeunit80 max_steps2 source_reads1 ready=true partial=false; Sales Order max_steps2 ready=true only mandatory evidence, partial=true step_budget_reached cursor offset2 eligible34; runtime=false semantic=0. Cursor resume E2E pending."
+          "Native MCP object Codeunit80 max_steps2 source_reads1 ready=true partial=false; Sales Order max_steps2 ready=true only mandatory evidence, partial=true step_budget_reached cursor offset2 eligible34; runtime=false semantic=0. Cursor resume E2E pending.",
+          "Existing focused CI 49527754547 SUCCESS includes stateless_continuation_cursor tests; server MCP wrapper accepts cursor but exposed native connector schema lacks continuation_cursor; authenticated native resume E2E blocked until connector refresh."
         ]
       },
       {
         "id": "17.7",
         "title": "Claim-Level Semantic Verification",
-        "status": "acceptance_pending",
+        "status": "semantic_claim_verification_open",
         "acceptance": "Verify claim-specific source spans, branches and mutations; distinguish static from runtime.",
         "attempts": 0,
         "dependencies": [
@@ -1702,7 +1705,8 @@
         ],
         "workflow_run_ids": [],
         "evidence": [
-          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E."
+          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
+          "Live impact Codeunit80 query graph and source consumed, ready for mandatory presence only, all semantic claim kinds not_observed, semantic verified=0, runtime=false. Cannot assert Stage17.7 semantic acceptance."
         ]
       },
       {

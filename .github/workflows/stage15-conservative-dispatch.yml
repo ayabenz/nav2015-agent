@@ -84,7 +84,7 @@ jobs:
               try {
                 const zip = path.join(tmp,'acceptance.zip');
                 fs.writeFileSync(zip,Buffer.from(archive));
-                const names = execFileSync('unzip',['-Z','-1',zip],{encoding:'utf8'}).trim().split('\\n');
+                const names = execFileSync('unzip',['-Z','-1',zip],{encoding:'utf8'}).trim().split('\n');
                 if (names.length !== 1 || names[0] !== 'strict-migration-acceptance.json') {
                   core.notice('Unexpected strict acceptance archive contents; dispatch blocked');
                   return;

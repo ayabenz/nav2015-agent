@@ -60,7 +60,8 @@ jobs:
           try:
               remote = json.loads(Path('evidence/deployment/remote-generation-attestation.json').read_text())
               final = json.loads(Path('evidence/operational/final-acceptance.json').read_text())
-              generation = operational.get('generation')
+              registry = json.loads(Path('ci/active-production-generation.json').read_text())
+              generation = registry.get('generation')
               remote_content_verified = (
                   remote.get('status') == 'passed' and remote.get('generation') == generation
                   and remote.get('authenticated_mcp') is True and remote.get('integrity') is True
@@ -76,8 +77,8 @@ jobs:
           content_diagnostics = {
               'remote_fields':sorted(remote) if isinstance(remote,dict) else [],
               'operational_fields':sorted(final) if isinstance(final,dict) else [],
-              'remote_generation_matches':remote.get('generation') == operational.get('generation') if isinstance(remote,dict) else False,
-              'operational_generation_matches':final.get('active_generation') == operational.get('generation') if isinstance(final,dict) else False,
+              'remote_generation_matches':remote.get('generation') == json.loads(Path('ci/active-production-generation.json').read_text()).get('generation') if isinstance(remote,dict) else False,
+              'operational_generation_matches':final.get('active_generation') == json.loads(Path('ci/active-production-generation.json').read_text()).get('generation') if isinstance(final,dict) else False,
           }
           checks = {
               'operational_artifact_content_verified': operational_content_verified and operational_verified,

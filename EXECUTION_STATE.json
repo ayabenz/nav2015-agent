@@ -1643,16 +1643,32 @@
     "hardened_rebuild_requested": false
   },
   "summary_aggregation_optimization": {
-    "status": "validation_in_progress",
+    "status": "verified",
     "baseline_run_id": 49629678319,
-    "baseline_candidate_count": 785,
-    "baseline_summary_seconds": 186.78,
-    "baseline_aggregate_seconds": 221,
-    "implementation_commit": "36b2d54597cfcb61c2e199b05cb4cc608cc066e3",
-    "trigger_commit": "50e943595879ede7fc3a50ff58b569e07c28053b",
-    "validation_run_id": 49634307905,
-    "change": "bounded_four_thread_zip_processing_ordered_deterministic_reduction",
-    "acceptance": "Pending candidate coverage, checksum/evidence equality, CI result and measured performance",
-    "next_action": "Inspect run 49634307905 aggregate step, compare baseline and artifact equivalence; fix any regression."
+    "baseline_summary_seconds": 187,
+    "threaded_run_id": 49634307905,
+    "threaded_summary_seconds": 174,
+    "native_json_run_id": 49636407348,
+    "native_json_summary_seconds": 142,
+    "improvement_percent": 24.06,
+    "artifact_ids": [
+      16924670241,
+      16925755081,
+      16923629872
+    ],
+    "verified_snapshot_entry_count": 790,
+    "candidate_count": 785,
+    "completed_count": 785,
+    "remaining_count": 0,
+    "summary_json_sha256": "981584d0e239f35a7e1135d10403e34f15d35cbfecd70c4c0aa8de71e9ef74ff",
+    "summary_json_byte_equal": true,
+    "summary_markdown_byte_equal": true,
+    "metrics_equal": true,
+    "clusters_equal": true,
+    "production_deployed": false,
+    "remaining_performance_bottlenecks": [
+      "reusable artifact download (64–170 seconds observed)",
+      "prepare validation (~60 seconds in baseline)"
+    ]
   }
 }

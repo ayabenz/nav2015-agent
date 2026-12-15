@@ -16,6 +16,12 @@ def decide_trigger(previous, current, *, policy, active_runs=(), acceptance=None
         if (operational.get('status') == 'passed' and operational.get('generation')
                 and operational.get('artifact_digest') and policy.get('unknown_compatibility_action') == 'full_rebuild'):
             if policy.get('automatic_production_rebuild') is True and policy.get('conservative_dispatch_verified') is True:
+                operational_receipt = identity(operational)
+                if any(r.get('snapshot') == snapshot and r.get('scope') == 'production_generation'
+                       and r.get('acceptance_receipt') == operational_receipt
+                       and r.get('status') in ('queued','in_progress','completed')
+                       and (r.get('status') != 'completed' or r.get('conclusion') == 'success') for r in active_runs):
+                    return {'action':'deduplicate','reason':'exact_snapshot_already_active_or_verified','snapshot':snapshot}
                 return {'action':'dispatch','workflow':'python-tests.yml','snapshot':snapshot,'changed':changed,
                         'inputs':{'advance_analysis':'true','full_suite':'false'},
                         'required_build_mode':'full_if_compatibility_unproved','maximum_attempts_per_failure_class':3}

@@ -89,11 +89,12 @@ def create_server() -> MCPServer:
         inspect_source: bool = True,
         max_steps: int = 8,
         max_source_reads: int = 2,
+        continuation_cursor: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """FIRST for NAV/Datascrip business-process questions, including custom NAV aliases: resolve canonical process and checksum-verified RBP, then correlate dependency graph and cited C/AL source spans. Enforce answer_gate.ready before presenting a complete answer; if false, report mandatory_unmet and next_actions instead of claiming complete coverage. Read structured_evidence, evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; preserve artifact IDs, line citations, source provenance, continuation/partial flags and unresolved gaps; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
         from .business_process_orchestrator import orchestrate_business_process as orchestrate
         result = orchestrate(query, results_dir, company, data_dir, inspect_source,
-                             max_steps, max_source_reads)
+                             max_steps, max_source_reads, continuation_cursor)
         # Server-side guard: the MCP client must not infer completeness from
         # transport success or an optimistic model instruction.
         gate = result.get("answer_gate")

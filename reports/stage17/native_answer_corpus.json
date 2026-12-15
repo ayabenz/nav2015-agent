@@ -26,7 +26,10 @@
       "tool": "mcp__Nav2015_Agent__orchestrate_business_process",
       "query": "Jelaskan alur posting Sales Order beserta bukti source",
       "source_citation": "Codeunit82.txt:81; Codeunit5763.txt:1205-1209; Codeunit80.txt:109-111,132-159",
-      "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending."
+      "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending.",
+      "generation_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
+      "source_commit_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
+      "independent_review_status": "pending"
     }
   },
   {
@@ -57,7 +60,10 @@
       "query": "Apa fungsi Codeunit 80?",
       "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:1-96",
       "source_sha256": "5b84b4169f16b0fb84f55e46cb6f0c317b199efd3f4e4ae6b42b03addd4bf198",
-      "note": "Text must appear verbatim in the accompanying assistant reply; not a server-generated MCP natural-language response."
+      "note": "Text must appear verbatim in the accompanying assistant reply; not a server-generated MCP natural-language response.",
+      "generation_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
+      "source_commit_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
+      "independent_review_status": "pending"
     }
   },
   {
@@ -87,7 +93,10 @@
       "tool": "mcp__Nav2015_Agent__orchestrate_business_process",
       "query": "Apa dampak perubahan Codeunit 80?",
       "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:1-96",
-      "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending."
+      "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending.",
+      "generation_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
+      "source_commit_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
+      "independent_review_status": "pending"
     }
   },
   {
@@ -117,7 +126,10 @@
       "tool": "mcp__Nav2015_Agent__orchestrate_business_process",
       "query": "Bandingkan Codeunit 80 vs Codeunit 81",
       "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:1-96; datascrip.zip!/codeunit/Codeunit81.txt:1-81",
-      "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending."
+      "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending.",
+      "generation_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
+      "source_commit_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
+      "independent_review_status": "pending"
     }
   }
 ]

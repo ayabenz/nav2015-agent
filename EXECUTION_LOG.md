@@ -1290,3 +1290,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 ## Stage 17.1 native corpus integrity verification (2026-12-15)
 - Added focused test for actual four-answer native corpus, verifying SHA256 against exact UTF-8 text and capture provenance; no fabricated independent scoring.
 - Important: source_commit and generation fields are inherited from the earlier evidence corpus, not independently verified as the exact live MCP generation used for each new ChatGPT reply. Must reconcile before acceptance.
+
+
+## Stage 17.1 native answer CI and provenance audit (2026-12-15)
+- Run 49488744176 SUCCESS: only tests/test_stage17_answer_baseline.py, 10 passed in 0.03s.
+- Audited all four native answer capture records. Generation and source_commit are inherited from earlier baseline evidence, not proven to be the exact identity for subsequent live calls. Explicitly marked both identity fields unverified for each capture; independent review pending.
+- This prevents treating digest-valid captures as source-generation-attested or independently quality-reviewed. Stage 17.1 OPEN.

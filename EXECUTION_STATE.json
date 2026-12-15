@@ -1713,7 +1713,7 @@
       {
         "id": "17.8",
         "title": "Context-Aware Answer Generation",
-        "status": "implemented_partial_acceptance_pending",
+        "status": "bounded_native_answer_gate_verified_prose_acceptance_open",
         "acceptance": "Produce concise relevant answers with citations and explicit unresolved claims.",
         "attempts": 0,
         "dependencies": [
@@ -1721,7 +1721,8 @@
         ],
         "workflow_run_ids": [],
         "evidence": [
-          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E."
+          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
+          "Authenticated native Codeunit80 vs Codeunit81 budget1 ready=false comparison_source_incomplete; budget2 two-sided source retrieved ready=true, semantic=0 runtime=false. Bounded example answer in reports/stage17/STAGE17_8_BOUNDED_ANSWER_CONTRACT_AUDIT.md; server prose generation unverified."
         ]
       },
       {

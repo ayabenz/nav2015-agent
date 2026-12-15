@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1: source-specific active posting dispatch FIX VERIFIED in authenticated Railway staging: deployment 8a32f3dc-a893-4237-b340-230645587abd SUCCESS at d19d2b0; focused CI 49512513165 SUCCESS; exact MCP orchestrate query returned active_posting_dispatch.source_static_verified=true with Page42:2134-2137 and Codeunit50081:27-29,95-101, runtime_verified=false. Partial remains (source_read_budget_reached,step_budget_reached); complete process not proven. Evidence reports/stage17/STAGE17_1_LIVE_RESPONSE_DIAGNOSTIC.md commit c1a97af. NEXT assess acceptance rubric and independent-review gate; original frozen native corpus unchanged and assistant self-review cannot be independent. No Hardened/full suite/production.",
+    "next_action": "Stage17.1 budget semantics targeted patch commit 5c8d7be: separate requested_scope.source_static_verified from whole_process_complete; source_read_budget_reached only when there are remaining unverified/uninspected source pointers in returned sections; step_budget_reached still denotes whole-process truncation, not requested dispatch failure. Focused syntax/contract CI run 49513377690 SUCCESS. Railway staging deployment 85d4b3c4-fd22-4551-a7e2-38d468bf4eb0 BUILDING at checkpoint. NEXT wait for SUCCESS, run exact authenticated MCP query max_steps=8 max_source_reads=3 and confirm requested_scope.source_static_verified=true, whole_process_complete=false, no unsupported full coverage claim; then consider true section continuation/dynamic budgets separately. No Hardened/full regression/production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

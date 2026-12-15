@@ -1572,3 +1572,39 @@ def test_stage17_grounded_comparison_answer_requires_exact_active_source(monkeyp
                                                   ROOT, max_steps=1, max_source_reads=1)
     assert limited["grounded_answer"] is None
     assert limited["answer_ready"] is False
+    # Reuse the same focused regression for the bounded Codeunit80 object answer.
+    source80 = "\\n".join((
+        "1: OBJECT Codeunit 80 Sales-Post",
+        "12:     TableNo=36;",
+        "13:     Permissions=TableData 37=imd,",
+        "81:           BEGIN",
+        "83:             GLSetup.GET;",
+        "85:             CheckDeptMAS(Rec);",
+        '93:             IF PostingDateExists AND (ReplaceDocumentDate OR ("Document Date" = 0D)) THEN',
+        '94:               VALIDATE("Document Date",PostingDate);',
+        "96:             CLEARALL;",
+    ))
+    def direct_reader(name, args):
+        if name == "get_object_source":
+            return {"status": "success", "result": {
+                "source": source80,
+                "source_file": "datascrip.zip!/codeunit/Codeunit80.txt",
+                "truncated": True}}
+        return {"status": "unresolved", "result": {"processes": []}}
+    monkeypatch.setattr(agent_contract, "call_tool", direct_reader)
+    obj = module.orchestrate_business_process("Apa fungsi Codeunit 80?",
+                                               ROOT, max_steps=1, max_source_reads=1)
+    assert obj["grounded_answer"]["status"] == "source_static_verified"
+    assert obj["grounded_answer"]["source_static_claims_verified"] == 3
+    assert obj["grounded_answer"]["runtime_verified"] is False
+    missing = source80.replace("83:             GLSetup.GET;", "")
+    def missing_reader(name, args):
+        if name == "get_object_source":
+            return {"status": "success", "result": {
+                "source": missing,
+                "source_file": "datascrip.zip!/codeunit/Codeunit80.txt"}}
+        return {"status": "unresolved", "result": {"processes": []}}
+    monkeypatch.setattr(agent_contract, "call_tool", missing_reader)
+    incomplete = module.orchestrate_business_process("Apa fungsi Codeunit 80?",
+                                                      ROOT, max_steps=1, max_source_reads=1)
+    assert incomplete["grounded_answer"] is None

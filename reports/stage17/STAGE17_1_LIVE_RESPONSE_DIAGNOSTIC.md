@@ -11,3 +11,16 @@ Source ground truth: Page42:2134-2137 comments out Codeunit81 and invokes Codeun
 **Finding:** transport and mandatory-evidence readiness PASS, but source-specific active dispatch selection **FAIL/NOT PROVEN** in this live query. A narrative document correction does not establish native answer behavior.
 
 **Required targeted fix:** route posting-order queries through immutable Stage17 candidate evidence where explicitly authorized, or source-resolve active Page42 dispatch and Codeunit50081 wrapper with precise cited lines; do not silently replace canonical artifacts or bypass generation pins. Require explicit chain evidence before treating active Page42 dispatch as semantically established. Re-run this exact focused query and verify citations; no Hardened/full suite required. The original four-answer corpus remains frozen.
+
+## Follow-up: deployed staging probe PASS (2026-12-15)
+
+Railway staging deployment `8a32f3dc-a893-4237-b340-230645587abd` **SUCCESS**, source commit `d19d2b008d3805f97efeeab2c94d1abe37a34b75`. Focused GitHub Actions run `49512513165` **SUCCESS** (syntax and static contract only, not full suite).
+
+Authenticated native MCP `orchestrate_business_process` was invoked again with the **same** question, `company=datascrip`, `inspect_source=true`, `max_steps=8`, `max_source_reads=3`. Observed `status=success`, `answer_gate.ready=true`, `active_posting_dispatch.status=source_static_verified`, `source_static_verified=true`, `runtime_verified=false`.
+
+Three returned source citations:
+- `datascrip.zip!/page/Page42.txt:2134-2137` — Codeunit81 call commented out, active call to custom Sales-Post (Y/N) Ship.
+- `datascrip.zip!/codeunit/Codeunit50081.txt:27-29` — SalesPost declared as Codeunit80.
+- `datascrip.zip!/codeunit/Codeunit50081.txt:95-101` — `SalesPost.RUN(SalesHeader)` at line 100.
+
+`answer_gate.response_partial=true` and `unresolved_reasons=[source_read_budget_reached,step_budget_reached]`. These do not negate the narrow verified active-dispatch chain; they **do** prohibit a complete-process-coverage claim. This is live MCP evidence contract validation, not proof that a separately authored native prose answer was rendered or that NAV posting executed. Historical corpus unchanged; same-assistant self-review is not independent acceptance.

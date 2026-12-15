@@ -49,10 +49,10 @@ REMAINING = {
     "get_candidate_result": {"candidate_id": "datascrip:missing-stage16-probe"},
 }
 
-def request(endpoint, token, id, method, params):
+def request(endpoint, token, id, method, params, timeout=100):
     payload = {"jsonrpc": "2.0", "id": id, "method": method, "params": params}
     headers = {"Authorization": "Bearer " + token, "Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
-    with urllib.request.urlopen(urllib.request.Request(endpoint, data=json.dumps(payload).encode(), headers=headers, method="POST"), timeout=100) as response:
+    with urllib.request.urlopen(urllib.request.Request(endpoint, data=json.dumps(payload).encode(), headers=headers, method="POST"), timeout=timeout) as response:
         assert response.status == 200
         raw = response.read()
     try:
@@ -86,21 +86,18 @@ def main():
                 assert set(required).issubset(source_args), name
                 assert set(schema.get("properties", {})).issubset(source_args), name
                 result["schema"][name] = {"required": required, "property_count": len(schema.get("properties", {})), "status": "passed"}
-            # Source-backed identifiers verified by previous authenticated discovery.
+            # Two outstanding tools only; use a source-index-verified procedure rather than entire 7,846-line object.
             targets = {
-                "get_procedure_details": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
-                "get_object_source": {"company": "datascrip", "target": "Codeunit 80", "start_line": 1, "end_line": 12, "max_chars": 1200},
-                "get_procedure_source": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt", "max_chars": 1200},
-                "explain_condition": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
-                "run_code_intelligence": {"company": "datascrip", "intent": "object_details", "target": "Codeunit 80"},
+                "trace_process": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
+                "investigate_nav_issue": {"company": "datascrip", "issue": "Inspect prepayment discount adjustment in this procedure", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
             }
             for idx, (name, args) in enumerate(targets.items(), start=10):
                 try:
-                    response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args})
+                    response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args}, timeout=25)
                     body = response.get("result", {})
                     payload = body.get("structuredContent") or body.get("content") or response.get("error") or {}
-                    ok = not body.get("isError") and "error" not in response
-                    result["tools"][name] = {"status": "passed" if ok else "failed", "response_excerpt": json.dumps(payload)[:400]}
+                    ok = not body.get("isError") and "error" not in response and isinstance(payload, dict) and payload.get("status") in ("success", "answered")
+                    result["tools"][name] = {"status": "passed" if ok else "failed", "response_excerpt": json.dumps(payload)[:550]}
                 except Exception as exc:
                     result["tools"][name] = {"status": "failed", "error_type": type(exc).__name__, "detail": str(exc)[:180]}
             result["status"] = "diagnostic_complete"

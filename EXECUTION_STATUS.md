@@ -1016,3 +1016,7 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 ## 2026-12-15 — OAuth deployment monitoring terminal checkpoint
 - Railway deployment c1ab0e5d-61f2-49cc-911f-6c4a6f402921 (a0738513723174673cb7c345b77efdcb330a715c) REMOVED, no failure metadata; superseded by SUCCESS 9e541e24-bc19-4f76-af64-96c352a7c8c8 (b5089499de4d3b4debab0231419d6ad3a33e9c80).
 - Fresh native get_datascrip_context succeeded, 4696 objects, generation 692bedd3e96df7655c8ce1346005382f3437708bf62b65eb28d0a45a05a1f7e5. Existing run 49475707212 smoke and focused-auth jobs both SUCCESS; discovery and negative HTTP checks on staging, legacy bearer and malformed header in isolated fixture only. Live legacy bearer not independently verified; no credential exposure. Stage16.7 scoped staging accepted, 16.8 open. No production action or Hardened/full regression.
+
+
+## 2026-12-15 — OAuth branch merged
+PR #56 merged into datascrip at c79b344863b4adc9bfbf0c0a28a29dfdb7a9b1ca; merged middleware verified by branch read. Focused premerge CI 49475707212 passed. Production watch suppression and automatic rebuild=false verified before merge. No production deployment authorized. Stage16.8 remains open pending postmerge checks and live legacy bearer evidence.

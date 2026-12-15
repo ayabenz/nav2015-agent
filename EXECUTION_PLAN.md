@@ -400,3 +400,5 @@ Baseline: native ChatGPT MCP six successful calls (context, symbol search, orche
 - Next: verify seed run and bundle artifact, trigger second all-candidate run, inspect restored count and timings, compare summary hashes with baseline. No production or Hardened changes; acceptance pending.
 
 - 2026-12-16: User requested rollback of single/sharded bundle transport to per-candidate downloads. Workflow adb76d42, downloader 7dd8b5aa (retains shared rate-limit cooldown), inventory utilities 48e36974. Existing bundles retained as historical artifacts; no production change. CI verification pending.
+
+- 2026-12-16: Consolidated raw manifest cache in standalone testing (3019ba81, 711a6984). Seed triggered at 22762918; subsequent full reuse benchmark and lifecycle equivalence pending. Result ZIP transport remains individual. No production change.

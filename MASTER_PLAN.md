@@ -361,3 +361,8 @@ For every meaningful Stage 17 implementation, verification, failure/recovery, or
 
 ### 2026-12-15 — Stage17.3 active generation gate integrated
 - Added `assess_active_candidate_generation` (`eff87d3`) to compare persisted candidate and canonical manifest + reconstruction state, without equating differently scoped fingerprints or granting unsafe fusion. Exposed `active_generation_compatibility` in both candidate list/detail (`6ee2f51`). Added focused regression using existing manifests (`1793166`). Existing canonical source SHA `5845d289…` differs from candidate source SHA `1fbf0e4b…`; candidate source ZIP equivalence unavailable; `fusion_allowed=false` remains mandatory. CI, Railway staging, and authenticated MCP E2E pending at this checkpoint; no acceptance claim.
+
+
+### 2026-12-15 — Stage17.3 candidate active generation gate verified in staging
+- Code: `eff87d3` added active canonical-vs-candidate manifest diagnostics; `6ee2f51` wired it into `list_candidate_results` and `get_candidate_result`; focused test `1793166`; workflow selector `aef4d04`. Focused CI run `49523061484` SUCCESS (including active manifest test). Railway staging deployment `626d4f3f-fae9-44b0-8cff-fd4efcb1d8f1` SUCCESS for code `6ee2f51`.
+- Authenticated native MCP E2E list candidate (limit 1) and detail Codeunit 103: both status success and expose `active_generation_compatibility.status=unproved`, `fusion_allowed=false`, `source_identity_match=false`, canonical SHA `5845d289…`, candidate SHA `1fbf0e4b…`, missing candidate source ZIP SHA, `fingerprint_scopes_comparable=false`. Existing candidate reading remains available independently. No immutable cross-generation equivalence proof; **do not mark Stage17.3 fusion accepted**. No Hardened/full regression/production.

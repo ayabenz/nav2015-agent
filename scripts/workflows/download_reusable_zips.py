@@ -135,6 +135,8 @@ def download_one(
         print(f"[artifact cache] INVALID kind=results id={artifact_id} checksum mismatch; evicted", flush=True)
         zip_bytes = None
 
+    if zip_bytes is None and os.environ.get('NAV_BUNDLE_ONLY') == 'true':
+        raise RuntimeError(f'Result bundle missing artifact {artifact_id}; individual download disabled')
     if zip_bytes is None:
         # prepare already downloaded and validated this immutable artifact while
         # checking its manifest. Reuse that outer artifact ZIP instead of making

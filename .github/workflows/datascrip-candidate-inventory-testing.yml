@@ -1017,6 +1017,14 @@ jobs:
             reports/datascrip/business_process
             pyproject.toml
 
+      - name: Restore previous verified aggregate snapshot
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          python scripts/workflows/restore_aggregate_snapshot.py
+
       - name: Restore NAV artifact download cache
         # The smoke test validates a single candidate, not a full inventory.
         # Skip unbounded cross-run download caches (observed ~16s restore).

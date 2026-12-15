@@ -56,3 +56,24 @@ def test_stage17_orchestrator_changes_select_focused_tests():
     assert mode == "selected"
     assert "tests/test_business_process_orchestrator.py" in files
     assert "tests/test_business_process_analysis.py" in files
+
+
+def test_stage17_baseline_change_runs_only_baseline_tests():
+    from scripts.select_nav_test_batch import select_changed
+    mode, files = select_changed(["scripts/stage17_answer_baseline.py",
+                                  ".github/nav-stage17-ci-request.txt",
+                                  "EXECUTION_STATE.json"])
+    assert mode == "selected"
+    assert files == ["tests/test_stage17_answer_baseline.py"]
+
+
+def test_stage17_request_does_not_trigger_mcp_suite():
+    from scripts.select_nav_test_batch import select_changed
+    assert select_changed([".github/nav-stage17-ci-request.txt"]) == (
+        "selected", ["tests/test_stage17_answer_baseline.py"])
+
+
+def test_stage17_corpus_change_is_focused():
+    from scripts.select_nav_test_batch import select_changed
+    assert select_changed(["reports/stage17/answer_baseline_corpus.json"]) == (
+        "selected", ["tests/test_stage17_answer_baseline.py"])

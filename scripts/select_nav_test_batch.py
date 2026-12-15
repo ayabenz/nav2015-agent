@@ -17,6 +17,9 @@ GROUPS = {
     "selector": ["test_nav_test_batch_selector.py"],
     "orchestration": ["test_business_process_orchestrator.py", "test_stage17_answer_baseline.py", "test_business_process_analysis.py",
                       "test_reconstruction_retrieval.py"],
+    "stage17_baseline": ["test_stage17_answer_baseline.py"],
+    "stage17_request": ["test_stage17_answer_baseline.py"],
+    "stage17_core": ["test_business_process_orchestrator.py", "test_stage17_answer_baseline.py", "test_nav_test_batch_selector.py"],
     "stage15": ["test_plan_candidate_matrix.py", "test_knowledge_lifecycle.py",
                 "test_knowledge_generation.py", "test_verify_remote_generation.py",
                 "test_knowledge_trigger.py"],
@@ -50,11 +53,15 @@ def select_changed(paths):
         "src/nav_ai/business_discovery.py": ("discovery",),
         "src/nav_ai/business_process_analysis.py": ("discovery", "orchestration"),
         "src/nav_ai/business_process_orchestrator.py": ("orchestration",),
+        "scripts/stage17_answer_baseline.py": ("stage17_baseline",),
+        ".github/nav-stage17-ci-request.txt": ("stage17_request",),
         "src/nav_ai/knowledge_snapshot.py": ("mcp",),
     }
     for path in filter(None, paths):
         if path in exact:
             scopes.update(exact[path])
+        elif path.startswith("reports/stage17/") and path.endswith(".json"):
+            scopes.add("stage17_baseline")
         elif path.startswith("tests/test_") and path.endswith(".py"):
             if not Path(path).is_file():
                 return "full", []

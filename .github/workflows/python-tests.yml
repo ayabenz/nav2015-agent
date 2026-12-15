@@ -113,8 +113,19 @@ jobs:
             exit 0
           fi
           if [[ "$EVENT_NAME" == push && "${GITHUB_REF:-}" == "refs/heads/stage17-staging-integration" ]]; then
-            # Stage 17 request is focused and MUST NOT advance production analysis.
-            python scripts/select_nav_test_batch.py --scopes orchestration,mcp,selector >> "$GITHUB_OUTPUT"
+            # Run only tests affected by the request commit; never automatically run MCP suite.
+            # Fall back to the small Stage 17 core when a push has no usable parent SHA.
+            if [[ ! "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ || "$BEFORE_SHA" =~ ^0+$ ]]; then
+              python scripts/select_nav_test_batch.py --scopes stage17_core >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if ! git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
+              git -c protocol.version=2 fetch --no-tags --depth=1 origin "$BEFORE_SHA" || {
+                python scripts/select_nav_test_batch.py --scopes stage17_core >> "$GITHUB_OUTPUT"
+                exit 0
+              }
+            fi
+            git diff --name-only -z "$BEFORE_SHA" HEAD | python scripts/select_nav_test_batch.py --changed >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [[ "$EVENT_NAME" == push ]]; then

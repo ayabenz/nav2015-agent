@@ -141,8 +141,8 @@ def orchestrate_business_process(
     # do not prove which action Page 42 actually invokes. Keep this separate
     # from the immutable canonical reconstruction and from runtime proof.
     active_posting_dispatch = {"status": "not_requested", "runtime_verified": False}
-    posting_question = bool(re.search(r"(?i)\\b(?:posting|post)\\b", query) and
-                            re.search(r"(?i)\\b(?:sales order|order|pesanan)\\b", query))
+    posting_question = bool(re.search(r"(?i)\b(?:posting|post)\b", query) and
+                            re.search(r"(?i)\b(?:sales order|order|pesanan)\b", query))
     if intent == "business_process" and posting_question and inspect_source and max_source_reads >= 2:
         from .agent_contract import ToolContractError, call_tool
         probes = (("Page 42", 2134, 2137),
@@ -167,9 +167,9 @@ def orchestrate_business_process(
         verified = (all(isinstance(e["reader"], dict) and
                         e["reader"].get("source_citation") and
                         not e["reader"].get("truncated", True) for e in evidence)
-                    and bool(re.search(r'(?m)^2137:.*CODEUNIT\\.RUN\\(CODEUNIT::"Sales-Post \\(Y/N\\) Ship"', page_source))
-                    and bool(re.search(r'(?m)^2136:.*//.*Sales-Post \\(Yes/No\\)', page_source))
-                    and bool(re.search(r'Codeunit\\s+80', decl_source))
+                    and bool(re.search(r'(?m)^2137:.*CODEUNIT\.RUN\(CODEUNIT::"Sales-Post \(Y/N\) Ship"', page_source))
+                    and bool(re.search(r'(?m)^2136:.*//.*Sales-Post \(Yes/No\)', page_source))
+                    and bool(re.search(r'Codeunit\s+80', decl_source))
                     and "SalesPost.RUN(SalesHeader)" in call_source)
         active_posting_dispatch = {
             "status": "source_static_verified" if verified else "unresolved",

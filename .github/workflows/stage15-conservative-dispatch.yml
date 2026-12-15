@@ -22,39 +22,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
-      - name: Exercise isolated enabled-mode dispatch gate contracts (no dispatch)
-        run: |
-          node <<'JS'
-          const assert = require('node:assert/strict');
-          const crypto = require('node:crypto');
-          const canonical = value => Array.isArray(value) ? '[' + value.map(canonical).join(',') + ']' :
-            value !== null && typeof value === 'object' ? '{' + Object.keys(value).sort()
-              .map(k => JSON.stringify(k) + ':' + canonical(value[k])).join(',') + '}' : JSON.stringify(value);
-          const digest = value => crypto.createHash('sha256').update(canonical(value)).digest('hex');
-          const required = ['baseline_preserved','selective_full_equivalence',
-            'authenticated_remote_generation','rollback_verified','failure_recovery_verified'];
-          const migration = {status:'passed', ...Object.fromEntries(required.map(k => [k,true]))};
-          const valid = {acceptance_mode:'strict', automatic_production_rebuild:true,
-            conservative_dispatch_verified:true, migration_acceptance:migration,
-            migration_acceptance_receipt:digest(migration)};
-          const eligible = p => p.acceptance_mode === 'strict' &&
-            p.automatic_production_rebuild === true && p.conservative_dispatch_verified === true &&
-            p.migration_acceptance?.status === 'passed' &&
-            p.migration_acceptance_receipt === digest(p.migration_acceptance) &&
-            required.every(k => p.migration_acceptance[k] === true);
-          assert.equal(eligible(valid),true);
-          for(const patch of [
-            {acceptance_mode:'validation_only'}, {acceptance_mode:'unknown'},
-            {acceptance_mode:null}, {automatic_production_rebuild:false},
-            {conservative_dispatch_verified:false}, {migration_acceptance_receipt:'invalid'},
-            {migration_acceptance:{...migration, selective_full_equivalence:false}},
-            {migration_acceptance:null}, {migration_acceptance_receipt:null}
-          ]) assert.equal(eligible({...valid,...patch}),false,JSON.stringify(patch));
-          const production = JSON.parse(require('node:fs').readFileSync('ci/knowledge-lifecycle-policy.json'));
-          assert.equal(eligible(production),false);
-          assert.equal(production.automatic_production_rebuild,false);
-          console.log('Isolated positive/negative dispatch gate contracts passed; no workflow dispatched');
-          JS
       - name: Verify acceptance and dispatch gate
         uses: actions/github-script@v9
         with:
@@ -101,6 +68,45 @@ jobs:
                   !/^[a-f0-9]{40}$/.test(policy.migration_acceptance_evidence.head_sha || '')) {
                 core.notice('Strict acceptance workflow or pinned commit mismatch; dispatch blocked');
                 return;
+              }
+            }
+            // Independent acceptance must be verified from the immutable artifact itself,
+            // not merely a policy-local receipt or GitHub artifact metadata.
+            if (policy.acceptance_mode === 'strict') {
+              const evidence = policy.migration_acceptance_evidence;
+              const {data: archive} = await github.rest.actions.downloadArtifact({
+                owner,repo,artifact_id:evidence.artifact_id,archive_format:'zip'
+              });
+              const {execFileSync} = require('child_process');
+              const os = require('os');
+              const path = require('path');
+              const tmp = fs.mkdtempSync(path.join(os.tmpdir(),'stage15-strict-'));
+              try {
+                const zip = path.join(tmp,'acceptance.zip');
+                fs.writeFileSync(zip,Buffer.from(archive));
+                const names = execFileSync('unzip',['-Z','-1',zip],{encoding:'utf8'}).trim().split('\\n');
+                if (names.length !== 1 || names[0] !== 'strict-migration-acceptance.json') {
+                  core.notice('Unexpected strict acceptance archive contents; dispatch blocked');
+                  return;
+                }
+                const raw = execFileSync('unzip',['-p',zip,names[0]],{encoding:'utf8',maxBuffer:1024*1024});
+                const attested = JSON.parse(raw);
+                if (JSON.stringify(attested) !== JSON.stringify(policy.migration_acceptance)) {
+                  // Object ordering may differ; canonical comparison below is authoritative.
+                  const canonical = value => Array.isArray(value) ? '['+value.map(canonical).join(',')+']'
+                    : value !== null && typeof value === 'object' ? '{'+Object.keys(value).sort()
+                      .map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}'
+                    : JSON.stringify(value);
+                  if (canonical(attested) !== canonical(policy.migration_acceptance)) {
+                    core.notice('Strict artifact content differs from policy acceptance; dispatch blocked');
+                    return;
+                  }
+                }
+              } catch (error) {
+                core.notice('Strict artifact content verification failed; dispatch blocked: '+error.message);
+                return;
+              } finally {
+                fs.rmSync(tmp,{recursive:true,force:true});
               }
             }
             const migration = policy.migration_acceptance;

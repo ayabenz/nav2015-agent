@@ -333,3 +333,9 @@ The user's explicit waiver of **full-scale semantic equivalence reruns** applies
 **Initial status:** PLANNED, 0/8 verified.
 
 **Verified execution update (2026-12-15):** 16.1–16.6 accepted (6/8) using production/staging authenticated evidence and isolated cold/warm CI; 16.7 BLOCKED on supported ChatGPT MCP connector authorization; 16.8 OPEN. Evidence register: `docs/stage16-mcp-acceptance-evidence.md`. Railway deployed source commit `799c551335cf1c544e241cb0730b20ca1dff6c5e` in both environments; Stage15 strict acceptance still deferred and automatic production rebuild remains OFF. Do not interpret the historical initial-status line as current status. No Stage 16 tests or authenticated client checks executed by this planning update.
+
+
+### Stage 17 execution bookkeeping rule — 2026-12-15
+For every meaningful Stage 17 implementation, verification, failure/recovery, or completed subtask, update **MASTER_PLAN.md (plan)**, **EXECUTION_STATE.json (structured state)**, and **EXECUTION_STATUS.md (chronological execution log)** in the same logical checkpoint. Keep **HANDOFF.md** synchronized with exact next action and blockers; append **WORKFLOW_FAILURES.md** when a failure occurs. Record commit SHA, workflow/deployment IDs, evidence and acceptance gate. Do not treat a single passing test or commit as stage acceptance; do not rerun Hardened/full suite without necessity.
+
+**Current Stage17:** 17.2 functional acceptance verified (CI `49519541671`, staging E2E); 17.3 historical candidate lineage verified but active-generation candidate fusion **unproved**, and normalized object/graph identity staging E2E verified (CI `49521191742`, Railway `ede9d8df-5f95-4f63-b4cb-2c87e79edd2e`). 17.1 independent reviewer remains outstanding. Next: immutable generation-equivalence proof or retain fail-closed fusion; proceed to 17.4 graph-evidence acceptance independently. See `reports/stage17/STAGE17_3_HYBRID_RETRIEVAL_AUDIT.md`.

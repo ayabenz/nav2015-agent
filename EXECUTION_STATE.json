@@ -1787,7 +1787,7 @@
     "staging_deployment_status": "SUCCESS",
     "focused_ci_run": 49523542033,
     "focused_ci_status": "SUCCESS",
-    "next_action": "Verify focused CI and native staging 785 report digest rehash; inspect mismatches; then separately verify candidate analysis generation contract.",
+    "next_action": "Determine exact analysis fingerprint and candidate/canonical generation contract compatibility; source ZIP and historical report integrity are verified but cross-generation fusion remains denied.",
     "historical_source_commit": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
     "canonical_source_commit": "5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d",
     "git_blob_sha_both": "7264aa4b9c93a48d8a076349be4081e6f3ba4a60",
@@ -1803,9 +1803,16 @@
     "historical_report_rehash_test_commit": "4565736ea0e894711a7de4eb79ab9caf37b7e4c7",
     "historical_report_rehash_ci_selector_commit": "9463c387593cd17b428d268f27930a1878d74bb6",
     "historical_report_rehash_ci_status": "SUCCESS",
-    "historical_report_rehash_staging_e2e_status": "pending_old_payload",
+    "historical_report_rehash_staging_e2e_status": "VERIFIED",
     "historical_report_rehash_ci_run": 49525594867,
     "historical_report_rehash_staging_deployment": "a45814f5-fb77-4c02-8ea6-913f2521f41f",
-    "historical_report_rehash_staging_deployment_status": "BUILDING"
+    "historical_report_rehash_staging_deployment_status": "SUCCESS",
+    "historical_report_rehash_e2e": {
+      "total": 785,
+      "independently_rehashed": 785,
+      "digest_mismatches": 0,
+      "unavailable": 0,
+      "verified": true
+    }
   }
 }

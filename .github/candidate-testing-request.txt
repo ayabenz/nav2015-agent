@@ -5,3 +5,5 @@ retry baseline after pinned source fetch fix
 Codeunit 80 fresh cumulative profiling benchmark
 
 Retry Codeunit 80 profiling after F823 fix
+
+Codeunit 80 compact JSON unprofiled benchmark

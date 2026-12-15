@@ -1539,6 +1539,7 @@ def test_stage17_grounded_comparison_answer_requires_exact_active_source(monkeyp
     from nav_ai import business_process_orchestrator as module, agent_contract
     source81 = "\\n".join((
         "1: OBJECT Codeunit 81 Sales-Post (Yes/No)",
+        "34:       SalesPostViaJobQueue@1000 : Codeunit 88;",
         "41:               Selection := STRMENU(Text000,3);",
         "42:               IF Selection = 0 THEN",
         "43:                 EXIT;",
@@ -1563,6 +1564,8 @@ def test_stage17_grounded_comparison_answer_requires_exact_active_source(monkeyp
                                                ROOT, max_steps=1, max_source_reads=2)
     assert full["grounded_answer"]["status"] == "source_static_verified"
     assert len(full["grounded_answer"]["citations"]) == 3
+    assert full["grounded_answer"]["source_static_claims_verified"] == 3
+    assert len(full["grounded_answer"]["source_static_claims"]) == 3
     assert full["grounded_answer"]["runtime_verified"] is False
     assert full["answer_gate"]["claims_semantically_verified"] == 0
     limited = module.orchestrate_business_process("Bandingkan Codeunit 80 vs Codeunit 81",

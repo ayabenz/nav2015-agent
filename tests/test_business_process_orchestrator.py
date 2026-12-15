@@ -1533,3 +1533,39 @@ def test_stage17_2_specific_error_and_mutation_diff_require_observed_context():
         "Apa dampak perubahan Codeunit 80?", ROOT,
         company="datascrip", inspect_source=False, max_steps=1)
     assert "source_diff_missing" not in generic["answer_gate"]["unresolved_reasons"]
+
+
+def test_stage17_grounded_comparison_answer_requires_exact_active_source(monkeypatch):
+    from nav_ai import business_process_orchestrator as module, agent_contract
+    source81 = "\\n".join((
+        "1: OBJECT Codeunit 81 Sales-Post (Yes/No)",
+        "41:               Selection := STRMENU(Text000,3);",
+        "42:               IF Selection = 0 THEN",
+        "43:                 EXIT;",
+        "44:               Ship := Selection IN [1,3];",
+        "45:               Invoice := Selection IN [2,3];",
+        '68:         IF SalesSetup."Post with Job Queue" THEN',
+        "69:           SalesPostViaJobQueue.EnqueueSalesDoc(SalesHeader)",
+        "70:         ELSE",
+        '71:           CODEUNIT.RUN(CODEUNIT::"Sales-Post",SalesHeader);',
+    ))
+    def reader(name, args):
+        if name == "get_object_source":
+            target = args["target"]
+            return {"status": "success", "result": {
+                "source": ("1: OBJECT Codeunit 80 Sales-Post" if target == "Codeunit 80" else source81),
+                "source_file": "datascrip.zip!/codeunit/Codeunit" + target.split()[-1] + ".txt"}}
+        return {"status": "unresolved", "result": {"processes": []}}
+    monkeypatch.setattr(agent_contract, "call_tool", reader)
+    monkeypatch.setattr(module, "retrieve_business_evidence",
+                        lambda *a, **kw: {"status": "unresolved", "evidence": []})
+    full = module.orchestrate_business_process("Bandingkan Codeunit 80 vs Codeunit 81",
+                                               ROOT, max_steps=1, max_source_reads=2)
+    assert full["grounded_answer"]["status"] == "source_static_verified"
+    assert len(full["grounded_answer"]["citations"]) == 3
+    assert full["grounded_answer"]["runtime_verified"] is False
+    assert full["answer_gate"]["claims_semantically_verified"] == 0
+    limited = module.orchestrate_business_process("Bandingkan Codeunit 80 vs Codeunit 81",
+                                                  ROOT, max_steps=1, max_source_reads=1)
+    assert limited["grounded_answer"] is None
+    assert limited["answer_ready"] is False

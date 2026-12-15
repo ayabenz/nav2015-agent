@@ -7,7 +7,7 @@
   "artifacts": {
     "sales_order": {
       "path": "sales_order_stage1_evidence.md",
-      "git_blob_sha": "148087bb0b0c3261af1347fd947785adfda315eb",
+      "git_blob_sha": "11e5a12db382982a6a7b2b57f8b088ad0450021a",
       "narrative": {
         "path": "reconstructed/sales_order_process_narrative.md",
         "git_blob_sha": "56230d246f370fb0e1b08e51233175c203fcf7f5"

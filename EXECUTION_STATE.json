@@ -1558,7 +1558,8 @@
           "Implemented canonical source-index fallback for explicitly requested NAV object absent from generic discovery; exact indexed identity and source pointer required; focused CI pending.",
           "CI 49490149123 SUCCESS: 167 passed in 21.17s; Railway staging deployment 44867b01-51a0-4107-935d-2a2825f72156 SUCCESS at commit 39738b3; live MCP result.status=found root Codeunit 80 source codeunit/Codeunit80.txt:1, static one-hop edges to 5763/5760/427/439 and table usage 110-115,120-121.",
           "Verified canonical Sales Order artifact datascrip:bpr:sales_order SHA256 cc87edaf..., generation 6bb5cd60...; direct source Codeunit80.txt:107-112 shows partial-tax-invoice TESTFIELD Completely Shipped inside brace comment, NOT executable. Must not cite as active validation.",
-          "Corrected persisted sales_order_stage1_evidence.md both inactive Codeunit80:109-111 claims to source-verified comment-block 107-112; added focused report regression."
+          "Corrected persisted sales_order_stage1_evidence.md both inactive Codeunit80:109-111 claims to source-verified comment-block 107-112; added focused report regression.",
+          "CI 49490713523 failed 51 dependent tests due canonical evidence manifest checksum mismatch after report correction; repaired manifest sales_order git_blob_sha to 11e5a12db382982a6a7b2b57f8b088ad0450021a"
         ],
         "blockers": [
           "Independent answer-quality reviewer and scores not yet available.",
@@ -1702,7 +1703,7 @@
         ]
       }
     ],
-    "next_action": "Run focused CI for inactive-code evidence correction, validate canonical artifact on staging and capture new generation answers; independent quality acceptance remains pending.",
+    "next_action": "Verify canonical evidence manifest SHA repair in focused CI and staging MCP artifact lookup; then new generation answer quality capture.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

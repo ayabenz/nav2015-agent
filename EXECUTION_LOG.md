@@ -1353,3 +1353,8 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 ## Stage 17 source-static report correction (2026-12-15)
 - Corrected two statements in `reports/datascrip/business_process/sales_order_stage1_evidence.md` that incorrectly treated `Codeunit80.txt:109-111` as active posting validation. Source lines 107-112 enclose the condition in C/AL brace comment; both narrative and branch matrix now mark it inactive.
 - Added focused regression to prevent the same incorrect claim from reappearing; no changes to immutable historical answer corpus, no Hardened rebuild.
+
+
+## Stage 17 canonical manifest repair (2026-12-15)
+- CI 49490713523 FAILED (51 failures, 1266 passed, 2 skipped) after report edit because canonical evidence manifest retained prior Git blob SHA `148087bb...`; verified checked-in report now SHA `11e5a12db382982a6a7b2b57f8b088ad0450021a`. Checksum mismatch caused dependent MCP/reconstruction failures. Root cause is manifest drift, not 51 independent bugs.
+- Updated only sales_order `git_blob_sha` in `canonical_evidence_manifest.json`, preserving other artifact identities and historical source SHA. Re-run focused CI; no Hardened.

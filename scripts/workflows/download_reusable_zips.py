@@ -267,6 +267,9 @@ def main() -> None:
         print("[reusable ZIP] No reusable ZIPs to download.")
         return
 
+    if os.environ.get("NAV_BUNDLE_ONLY") == "true":
+        from restore_candidate_bundle import restore
+        restore(records)
     max_workers = max(1, min(6, int(os.environ.get("REUSABLE_DOWNLOAD_WORKERS", "4"))))
     max_attempts = max(1, min(8, int(os.environ.get("REUSABLE_DOWNLOAD_ATTEMPTS", "6"))))
     print(

@@ -1,5 +1,5 @@
 name: Stage 17 Sales Order reconstruction
-# Verify CODE global variable fix 41d0fe9.
+# Verify quoted identifier false-positive fix e0bccfc.
 on:
   push:
     branches: [stage17-staging-integration]
@@ -28,7 +28,8 @@ jobs:
           assert hashlib.sha256(report.read_bytes()).hexdigest()==state['processes']['sales_order']['output_sha256']
           assert 'Page 42:2137 → Codeunit 50081 (symbolic_resolved)' in report.read_text()
           assert 'Codeunit 50081:100 → Codeunit 80 (typed_variable)' in report.read_text()
-          print('Report checksum and active dispatch chain verified')
+          assert 'Page 42:2137 → Page 42.Post (local)' not in report.read_text()
+          print('Report checksum, active dispatch chain and false-positive exclusion verified')
           for line in report.read_text().splitlines():
               if '50081' in line or ('Page 42:2137' in line):
                   print(line)

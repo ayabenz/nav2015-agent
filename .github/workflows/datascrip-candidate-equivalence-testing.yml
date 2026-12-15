@@ -1,0 +1,55 @@
+name: Datascrip Candidate Equivalence Testing
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths: ['.github/candidate-equivalence-request.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install orjson
+      - name: Download existing candidate artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/actions/artifacts/16890683884/zip > baseline.zip
+          gh api repos/${{ github.repository }}/actions/artifacts/16896541483/zip > optimized.zip
+          echo 'f941c5c8ec8974aa5ae5a5c87a415c72c583596186d0ef5120703b7bd39fd17b  baseline.zip' | sha256sum -c -
+      - name: Compare decoded evidence
+        run: |
+          python - <<'PY'
+          import gc, io, zipfile, orjson, hashlib
+          def open_candidate(path):
+              with zipfile.ZipFile(path) as outer:
+                  names = [n for n in outer.namelist() if n.endswith(".zip")]
+                  assert len(names) == 1
+                  return zipfile.ZipFile(io.BytesIO(outer.read(names[0])))
+          def digest(z, name):
+              data = orjson.loads(z.read(name))
+              result = hashlib.sha256(orjson.dumps(data, option=orjson.OPT_SORT_KEYS)).hexdigest()
+              del data
+              gc.collect()
+              return result
+          with open_candidate("baseline.zip") as a, open_candidate("optimized.zip") as b:
+              names = ["objects/Codeunit_80.json", "checkpoints/Codeunit_80.json"]
+              results = []
+              for name in names:
+                  left, right = digest(a, name), digest(b, name)
+                  row = {"file": name, "baseline": left, "optimized": right, "equal": left == right}
+                  print(row, flush=True)
+                  results.append(row)
+              open("equivalence.json", "wb").write(orjson.dumps(results))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-equivalence
+          path: equivalence.json
+      - run: python -c 'import json; assert all(x["equal"] for x in json.load(open("equivalence.json")))'

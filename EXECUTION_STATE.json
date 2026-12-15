@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1: remote authenticated candidate/canonical MCP probe 49509970571 PASS. Live source self-review confirms Page42 active Codeunit50081->Codeunit80 (Page42:2137, Codeunit50081:27-29,100), not commented Codeunit81; Codeunit50081:43 Released, :47-52 Ship=true Invoice=false. Source-grounded corrected answer candidate committed b96a366 at reports/stage17/sales_order_corrected_answer_candidate.md; original four-answer corpus and hashes unchanged. Independent review packet updated a4f4bc9. NEXT independent reviewer scores original four answers and assesses corrected candidate separately; critical unsupported claim/omission disposition and frozen rubric required before Stage17.1 acceptance. Do not claim independent review completed; no Hardened/full regression/production.",
+    "next_action": "Stage17.1 technical integration VERIFIED by remote authenticated MCP Actions run 49509970571. Frozen native corpus preserved; source-backed corrected Sales Order candidate b96a366 documented. Independent review explicitly requested in GitHub issue #57 comment 7730467255 (https://github.com/ayabenz/nav2015-agent/issues/57#issuecomment-7730467255), with four-answer frozen rubric and source checks. NEXT await actual independent reviewer scoring/claim dispositions; do not fabricate scores or mark Stage17.1 accepted. Other Stage17 stages may proceed independently per plan if safe. No Hardened/full suite or production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

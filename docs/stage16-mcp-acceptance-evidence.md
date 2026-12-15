@@ -58,6 +58,8 @@
 
 - Workflow [49463478635](https://github.com/ayabenz/nav2015-agent/actions/runs/49463478635): canonical artifact `datascrip:bpr:sales_order`, digest `cc87edaf41f9ca5800159db57a7d2806ee9f6f41302183933b68bed125808fd4`, source SHA `5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d`, analysis fingerprint `dac7f527305ac3b9542ccd71e3508a8c250af5bce15000c19d147b87d6fb697f`. Verified **119/119 citation spans**, 0 unverified; no claim of statement correctness, graph reachability, or runtime verification. Missing artifact ID rejected.
 
+- Workflow [49464995430](https://github.com/ayabenz/nav2015-agent/actions/runs/49464995430): **all eight** canonical process artifacts (`sales_order`, `purchase_order`, `warehouse`, `sales_return`, `p2b`, `purchase_return`, `general_journal`, `cross_cutting`) returned `success` on production and staging; all eight have identical source SHA `5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d` and generation `383f95c0a428c9693a5e31bef9a93117565fea09570b9125bd66e2ff8588993a`. Candidate `Codeunit 103` returned `success`. This extends the earlier single-process BPR check to the full published process portfolio; it does not prove NAV runtime execution.
+
 ## Performance/cache — 16.5 ACCEPTED (isolated cold/miss + remote warm evidence)
 
 - Workflow [49463579273](https://github.com/ayabenz/nav2015-agent/actions/runs/49463579273): 4 representative first/repeat read-only queries per environment; repeated source/generation identities stable and recursive trace checkpoint reused. Production response latencies (ms) search 43.3/48.6, evidence 45.0/71.5, source 38.7/53.1, recursive trace 73.1/88.8; staging 47.4/65.1, 86.3/94.2, 53.3/43.2, 93.0/87.1. These are observed samples, not guaranteed percentiles or cold-cache latency.

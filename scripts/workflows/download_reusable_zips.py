@@ -236,8 +236,8 @@ def main() -> None:
         try:
             registry = json.loads((base / "candidate_manifest.json").read_text())
             cache = json.loads((base / "candidate_summary_cache.json").read_text())
-            identity = hashlib.sha256(Path(__file__).with_name("build_candidate_inventory_summary.py").read_bytes()).hexdigest()
-            if (cache.get("identity") == identity
+            from build_candidate_inventory_summary import accepted_cache_identity
+            if (accepted_cache_identity(cache.get("identity"))
                     and registry.get("global_analysis_fingerprint") == os.environ.get("EXPECTED_GLOBAL_FINGERPRINT")
                     and registry.get("analysis_fingerprint") == os.environ.get("ANALYSIS_FINGERPRINT")
                     and registry.get("source_sha") == os.environ.get("SOURCE_SHA")):

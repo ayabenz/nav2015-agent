@@ -5,10 +5,11 @@ import json
 import os
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
-from inventory_utils import slug, write_cached_artifact
+from inventory_utils import write_cached_artifact
 
 NAME = "candidate-reusable-bundle"
 
@@ -36,7 +37,6 @@ def restore():
         class NoRedirect(urllib.request.HTTPRedirectHandler):
             def redirect_request(self, req, fp, code, msg, headers, newurl):
                 return None
-        import urllib.error
         endpoint = f"https://api.github.com/repos/{repo}/actions/artifacts/{artifact['id']}/zip"
         try:
             urllib.request.build_opener(NoRedirect()).open(urllib.request.Request(endpoint, headers=headers), timeout=30)

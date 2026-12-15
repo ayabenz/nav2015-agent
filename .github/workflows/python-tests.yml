@@ -9,6 +9,10 @@ on:
       - '.github/nav-pipeline-request.txt'
   workflow_dispatch:
     inputs:
+      expected_commit_sha:
+        description: Immutable lifecycle dispatch snapshot
+        type: string
+        default: ''
       full_suite:
         description: Run full regression instead of focused tests
         type: boolean
@@ -78,6 +82,14 @@ jobs:
             reports/datascrip/runtime_validation/stage15
             completed/business-process-reconstruction
           sparse-checkout-cone-mode: true
+      - name: Verify dispatched snapshot
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_commit_sha || '' }}
+        run: |
+          if [[ -n "$EXPECTED_SHA" && "$EXPECTED_SHA" != "$(git rev-parse HEAD)" ]]; then
+            echo 'Dispatch snapshot changed; refusing stale execution' >&2
+            exit 1
+          fi
       - name: Set up Python
         uses: actions/setup-python@v7
         with:

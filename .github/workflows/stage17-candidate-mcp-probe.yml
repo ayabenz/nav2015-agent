@@ -1,0 +1,43 @@
+name: Stage 17 Candidate MCP Focused Probe
+on:
+  push:
+    branches: [stage17-staging-integration]
+    paths: ['.github/workflows/stage17-candidate-mcp-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify remote authenticated candidate and canonical evidence
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json,os,urllib.request,hashlib
+          url='https://nav2015-agent-staging.up.railway.app/'
+          token=os.environ['NAV_MCP_BEARER_TOKEN']
+          assert token, 'missing staging MCP token'
+          headers={'Authorization':'Bearer '+token,'Accept':'application/json, text/event-stream','Content-Type':'application/json'}
+          def call(name,args,number):
+              payload={'jsonrpc':'2.0','id':number,'method':'tools/call','params':{'name':name,'arguments':args}}
+              req=urllib.request.Request(url,data=json.dumps(payload).encode(),headers=headers)
+              with urllib.request.urlopen(req,timeout=90) as response: raw=response.read()
+              try: body=json.loads(raw)
+              except ValueError:
+                  body=next(json.loads(x[5:].strip()) for x in raw.decode().splitlines() if x.startswith('data:'))
+              result=body['result']
+              assert not result.get('isError'),(name,result)
+              return result.get('structuredContent') or json.loads(result['content'][0]['text'])
+          candidate=call('get_stage17_candidate_sales_order',{'max_chars':1200},1)
+          assert candidate['status']=='success',candidate
+          assert candidate['source_sha']=='1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd'
+          assert candidate['artifact_sha256']=='46fcdcd547ac8e0dd74ed71ddff034486b4268098d5f0dec746e9952df6936aa'
+          assert candidate['runtime_verified'] is False and candidate['content']
+          canonical=call('get_reconstruction_artifact',{'artifact_id':'datascrip:bpr:sales_order','max_chars':1000},2)
+          assert canonical['status']=='success' and canonical['source_sha']=='5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d'
+          assert candidate['knowledge_generation']==canonical['knowledge_generation']
+          print(json.dumps({'status':'passed','candidate_source_sha':candidate['source_sha'],'candidate_artifact_sha256':candidate['artifact_sha256'],'canonical_source_sha':canonical['source_sha'],'knowledge_generation':candidate['knowledge_generation'],'candidate_runtime_verified':False,'scope':'staging_authenticated_remote_mcp'},sort_keys=True))
+          PY

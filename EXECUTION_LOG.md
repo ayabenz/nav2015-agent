@@ -1279,3 +1279,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 ## Stage 17.1 native answer capture initiated (2026-12-15)
 - Created separate `reports/stage17/native_answer_corpus.json` preserving the four-case baseline identities; one Codeunit80 user-visible assistant answer captured with SHA256 and source reference, three pending.
 - Original evaluation-generated corpus preserved; no reviewer scores or semantic/runtime verification invented. The captured answer is authored by ChatGPT after MCP evidence retrieval, not returned as natural-language text by the MCP server.
+
+
+## Stage 17.1 four user-visible answers captured (2026-12-15)
+- Live MCP orchestration returned evidence for Sales Order flow, Codeunit80 impact, and Codeunit80/81 comparison; all runtime_verified=false and claims_semantically_verified=0; process and comparison partial.
+- Captured three additional ChatGPT user-visible responses with SHA256, preserving prior Codeunit80 answer; four of four now captured in separate native_answer_corpus.json.
+- Independent scoring, source identity revalidation and focused CI remain pending. Do not claim Stage17.1 acceptance.

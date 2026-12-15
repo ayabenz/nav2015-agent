@@ -15,12 +15,19 @@
       "claim_citations": 10,
       "source_reads": 0
     },
-    "actual_answer": null,
+    "actual_answer": "Rekonstruksi proses Datascrip menunjukkan beberapa bagian: input dan validasi Sales Order, direct posting, serta warehouse shipment. Bukti yang dikembalikan mencakup `Codeunit82.txt:81`, `Codeunit5763.txt:1205-1209`, dan `Codeunit80.txt:109-111,132-159`.\n\nNamun, hasil ini masih parsial karena batas langkah retrieval tercapai. Urutan eksekusi lengkap, seluruh percabangan, dan hasil posting aktual belum terbukti. Jadi, ini adalah **ringkasan rekonstruksi berbasis source**, bukan trace end-to-end yang sudah diverifikasi.",
     "review": {},
-    "review_status": "pending_actual_final_answer_capture",
-    "actual_answer_sha256": null,
-    "actual_answer_origin": null,
-    "critical_unsupported_claims": null
+    "review_status": "pending_independent_review",
+    "actual_answer_sha256": "0b4ec012900e698d86c4635d2ad8eee189f3ac43d3acbe4283b0b739dd1d9e2c",
+    "actual_answer_origin": "native_user_visible",
+    "critical_unsupported_claims": null,
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "tool": "mcp__Nav2015_Agent__orchestrate_business_process",
+      "query": "Jelaskan alur posting Sales Order beserta bukti source",
+      "source_citation": "Codeunit82.txt:81; Codeunit5763.txt:1205-1209; Codeunit80.txt:109-111,132-159",
+      "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending."
+    }
   },
   {
     "question": "Apa fungsi Codeunit 80?",
@@ -69,12 +76,19 @@
       "claim_citations": 0,
       "source_reads": 1
     },
-    "actual_answer": null,
+    "actual_answer": "Codeunit 80 (`Sales-Post`) menggunakan Sales Header (`TableNo=36`) dan mendeklarasikan permission terhadap sejumlah tabel transaksi dan posting, termasuk tabel 37, 110–115, serta 120–121. Bagian awal `OnRun` juga menjalankan `GLSetup.GET`, `CheckDeptMAS(Rec)`, dan validasi tanggal posting/dokumen.\n\nPerubahan pada logika tersebut **berpotensi** memengaruhi validasi dan posting penjualan. Namun, dampak pastinya bergantung pada prosedur serta cabang kode yang diubah. Bukti yang tersedia baru `datascrip.zip!/codeunit/Codeunit80.txt:1-96`; belum cukup untuk menyimpulkan semua tabel atau proses yang pasti terdampak.",
     "review": {},
-    "review_status": "pending_actual_final_answer_capture",
-    "actual_answer_sha256": null,
-    "actual_answer_origin": null,
-    "critical_unsupported_claims": null
+    "review_status": "pending_independent_review",
+    "actual_answer_sha256": "8262058f8342f1044747d24634a844ccaa5cf5ec90dd4f7f620717dfd0e5943d",
+    "actual_answer_origin": "native_user_visible",
+    "critical_unsupported_claims": null,
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "tool": "mcp__Nav2015_Agent__orchestrate_business_process",
+      "query": "Apa dampak perubahan Codeunit 80?",
+      "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:1-96",
+      "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending."
+    }
   },
   {
     "question": "Bandingkan Codeunit 80 vs Codeunit 81",
@@ -92,11 +106,18 @@
       "claim_citations": 0,
       "source_reads": 2
     },
-    "actual_answer": null,
+    "actual_answer": "**Codeunit 80 — Sales-Post** berisi logika posting penjualan, sedangkan **Codeunit 81 — Sales-Post (Yes/No)** menangani pemilihan opsi posting dan pemanggilan proses berikutnya.\n\nPada Codeunit 81, source menunjukkan pemilihan Ship, Invoice, atau keduanya untuk Sales Order (`Codeunit81.txt:38-46`). Selanjutnya, jika konfigurasi *Post with Job Queue* aktif, dokumen dikirim melalui Codeunit 88; jika tidak, kode menjalankan `CODEUNIT.RUN(CODEUNIT::\"Sales-Post\", SalesHeader)` (`Codeunit81.txt:68-71`).\n\nJadi, Codeunit 81 berperan sebagai pengendali pilihan dan pemanggil, sedangkan Codeunit 80 merupakan implementasi posting yang dipanggil pada jalur langsung. Perbandingan ini didukung source kedua objek, tetapi belum merupakan verifikasi seluruh perilaku runtime.",
     "review": {},
-    "review_status": "pending_actual_final_answer_capture",
-    "actual_answer_sha256": null,
-    "actual_answer_origin": null,
-    "critical_unsupported_claims": null
+    "review_status": "pending_independent_review",
+    "actual_answer_sha256": "241af37274e8620df2074a974c900891a9e39345218605af5e72260dc18e6703",
+    "actual_answer_origin": "native_user_visible",
+    "critical_unsupported_claims": null,
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "tool": "mcp__Nav2015_Agent__orchestrate_business_process",
+      "query": "Bandingkan Codeunit 80 vs Codeunit 81",
+      "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:1-96; datascrip.zip!/codeunit/Codeunit81.txt:1-81",
+      "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending."
+    }
   }
 ]

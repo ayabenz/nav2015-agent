@@ -27,3 +27,5 @@ Prepare incremental discovery seed benchmark
 Batch fingerprint benchmark
 
 Legacy baseline digest cache benchmark
+
+Warm legacy cache benchmark

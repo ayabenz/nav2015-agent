@@ -1021,3 +1021,6 @@ Codeunit 80 profiling run 49560975806: prepare passed, bootstrap job 15260154019
 
 
 Codeunit 80 run 49561791807: worker success, aggregate lifecycle count mismatch. cProfile 603.02s, json.dumps 457.716s cumulative, report writer 287.602s. Standalone experiment: compact report JSON via runtime patch, scheduled reuse count from verified lifecycle plan, profiling disabled for timing. Output bytes will differ; semantic comparison pending. No production changes.
+
+
+Run 49565317424 worker 152617482479 failed stale lifecycle input evidence: scheduled reuse count incorrectly controlled index download. Restore discovered count for downloads, use separate scheduled count for aggregate validation. Retry compact JSON benchmark; no tracing executed in failed run.

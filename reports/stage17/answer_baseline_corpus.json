@@ -35,9 +35,33 @@
       "claim_citations": 0,
       "source_reads": 1
     },
-    "actual_answer": null,
-    "review": {},
-    "review_status": "pending_actual_final_answer_capture"
+    "actual_answer": "Codeunit 80 bernama Sales-Post dan menangani logika posting dokumen penjualan pada NAV Datascrip. Pada source yang dibaca, objek ini menggunakan TableNo=36 (Sales Header), memiliki izin akses terhadap tabel posting seperti 37, 110–115, dan 120–121, serta OnRun memulai dengan GLSetup.GET dan CheckDeptMAS(Rec). Referensi: datascrip.zip!/codeunit/Codeunit80.txt:1-31 dan :81-96. Potongan yang tersedia hanya sampai baris 96 dari 7847 baris; karena itu rincian semua jalur posting, ledger entry, dan hasil runtime belum dapat dipastikan.",
+    "review": {
+      "intent_match": {
+        "score": 20,
+        "reason": "Directly identifies Codeunit 80 Sales-Post and its posting purpose."
+      },
+      "relevant_evidence": {
+        "score": 22,
+        "reason": "Source citation 1-31 and 81-96 supports TableNo, permissions and OnRun; only 96/7847 lines read."
+      },
+      "claim_level_provenance": {
+        "score": 19,
+        "reason": "Citations for object properties and OnRun; posting role is inferred from object name and permissions, no full call graph."
+      },
+      "completeness_uncertainty": {
+        "score": 19,
+        "reason": "Explicitly limits claims to source excerpt; no runtime or complete posting coverage claimed."
+      },
+      "response_usefulness": {
+        "score": 9,
+        "reason": "Provides concise object purpose, code facts and verification limitations."
+      }
+    },
+    "review_status": "evaluation_example_reviewed_not_native_acceptance",
+    "actual_answer_origin": "evaluation_generated",
+    "actual_answer_sha256": "056e289482868b3905190a87e78209e6520aaafb85e33da9929c11741d2d5d03",
+    "critical_unsupported_claims": 0
   },
   {
     "question": "Apa dampak perubahan Codeunit 80?",

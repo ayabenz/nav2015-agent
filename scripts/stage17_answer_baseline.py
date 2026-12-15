@@ -56,7 +56,8 @@ def score_case(case: dict) -> dict:
             "answer_gate": case.get("answer_gate"),
             "actual_answer_captured": bool(case.get("actual_answer")),
             "actual_answer_sha256": answer_digest,
-            "critical_unsupported_claims": case.get("critical_unsupported_claims")}
+            "critical_unsupported_claims": case.get("critical_unsupported_claims"),
+            "actual_answer_origin": case.get("actual_answer_origin")}
 
 
 def score_corpus(cases: list[dict]) -> dict:
@@ -66,15 +67,16 @@ def score_corpus(cases: list[dict]) -> dict:
     totals = [item["total"] for item in results if item["total"] is not None]
     critical = [item["critical_unsupported_claims"] for item in results
                 if item["status"] == "scored"]
+    native = all(item["actual_answer_origin"] == "native_user_visible" for item in results)
     return {"rubric": WEIGHTS, "cases": results, "scored_count": len(totals),
             "unscored_count": len(results) - len(totals),
             "mean_score": round(sum(totals) / len(totals), 2) if totals else None,
             "acceptance": ("baseline_scored" if len(totals) == len(results)
                            else "incomplete"),
-            "quality_target_met": (len(totals) == len(results)
+            "quality_target_met": (native and len(totals) == len(results)
                                    and sum(totals) / len(totals) >= 90
                                    and all(count == 0 for count in critical)),
-            "note": "This is answer-quality scoring, not semantic or runtime verification."}
+            "note": "Evaluation-generated examples are scored for diagnostics only; native user-visible answers are required for quality acceptance. This is not semantic or runtime verification."}
 
 
 def capture_answer(case: dict, answer: str, *, origin: str) -> dict:

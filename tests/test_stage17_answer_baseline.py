@@ -21,6 +21,7 @@ def test_reviewed_actual_answer_scored_on_100_point_rubric():
     case["source_commit"] = "source-sha"
     case["actual_answer_sha256"] = hashlib.sha256(case["actual_answer"].encode()).hexdigest()
     case["critical_unsupported_claims"] = 0
+    case["actual_answer_origin"] = "native_user_visible"
     report = score_corpus([case])
     assert report["mean_score"] == 100
     assert report["acceptance"] == "baseline_scored"
@@ -69,6 +70,7 @@ def test_critical_unsupported_claims_prevent_quality_acceptance():
     assert report["mean_score"] == 100
     assert report["quality_target_met"] is False
     case["critical_unsupported_claims"] = 0
+    case["actual_answer_origin"] = "native_user_visible"
     assert score_corpus([case])["quality_target_met"] is True
 
 
@@ -83,3 +85,14 @@ def test_capture_actual_answer_preserves_digest_and_never_auto_scores():
         capture_answer(captured, "replacement", origin="native_user_visible")
     with pytest.raises(ValueError, match="origin"):
         capture_answer(case, "answer", origin="unknown")
+
+
+def test_evaluation_generated_answer_cannot_pass_native_acceptance():
+    case = {"question": "Q", "generation": "g", "source_commit": "s",
+            "actual_answer": "A", "actual_answer_sha256": hashlib.sha256(b"A").hexdigest(),
+            "actual_answer_origin": "evaluation_generated", "critical_unsupported_claims": 0,
+            "review": {name: {"score": maximum, "reason": "checked"}
+                       for name, maximum in WEIGHTS.items()}}
+    report = score_corpus([case])
+    assert report["scored_count"] == 1
+    assert report["quality_target_met"] is False

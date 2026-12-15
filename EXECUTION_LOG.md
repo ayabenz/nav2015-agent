@@ -1247,3 +1247,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Run 49486962125 succeeded at commit 3087a8a7660f6525220a2af062728304fa58cc28. Job log: `TEST_FILES: tests/test_stage17_answer_baseline.py`; `5 passed in 0.02s`. This is pytest execution time, not workflow wall time.
 - Stage17 integration branch now uses changed-file selection instead of unconditional orchestration,mcp,selector union. MCP suite is not required for baseline-only changes. Production rebuild remains disabled.
 - Stage 17.1 still OPEN: actual final prose answer capture and independent five-dimension scoring not completed.
+
+
+## Stage 17.1 evaluation answer baseline (2026-12-15)
+- Recorded one explicitly `evaluation_generated` Codeunit80 answer with source citations and SHA256, reviewed 89/100 (20+22+19+19+9), zero critical unsupported claims; diagnostic only, not native MCP answer acceptance.
+- Added fail-closed native-origin acceptance requirement so generated evaluation answers cannot satisfy 17.1 quality target. Three other corpus cases still unscored.
+- Focused CI 49487432894 succeeded with six tests; no Hardened/full regression.

@@ -1520,7 +1520,7 @@
       {
         "id": "17.1",
         "title": "Answer Quality Baseline",
-        "status": "reproducible_native_contract_corpus_recorded_final_answer_scoring_pending",
+        "status": "evaluation_answer_scored_native_portfolio_pending",
         "acceptance": "Record reproducible native MCP baseline, source/generation identities and scored representative questions.",
         "attempts": 0,
         "dependencies": [],
@@ -1535,7 +1535,8 @@
           "Six native MCP queries returned success with company=datascrip, pinned generation 55448de9; intent, graph/source status, partial and semantic=0 recorded; no numerical final-answer scoring.",
           "Staging MCP generation 35ff2bdd verified five queries: process source 28 citations/10 claim citations/partial; Codeunit80 object source reader attested/no claim citations; impact and comparison graph consumed but reader-attested source; error posting span verified/partial. Semantic verified=0. Not scored final prose.",
           "Four-query native MCP contract corpus pinned to generation 857e6adb and source b1b3430; comparison two-sided source retrieved; actual prose answers unavailable from orchestrator output. No numeric scores fabricated.",
-          "Focused CI 49486962125 at commit 3087a8a: TEST_FILES exactly tests/test_stage17_answer_baseline.py; 5 passed in 0.02s. Unconditional 11-file Stage17 scope removed."
+          "Focused CI 49486962125 at commit 3087a8a: TEST_FILES exactly tests/test_stage17_answer_baseline.py; 5 passed in 0.02s. Unconditional 11-file Stage17 scope removed.",
+          "One source-backed evaluation-generated answer for Codeunit80 captured and reviewed 89/100; explicitly excluded from native acceptance. Three native answers remain uncaptured. Focused CI 49487432894 passed 6 tests."
         ]
       },
       {
@@ -1674,7 +1675,7 @@
         ]
       }
     ],
-    "next_action": "Capture actual user-facing answers, review all five rubric dimensions, run baseline scorer; 17.1 remains open until independently scored corpus.",
+    "next_action": "Capture native user-visible answers for four pinned questions, independently score, verify >=90 and zero critical unsupported claims; evaluation-generated sample is not acceptance evidence.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

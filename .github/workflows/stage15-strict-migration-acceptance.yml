@@ -13,6 +13,18 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49436433122
+          name: production-attestation-49436433122
+          path: evidence/deployment
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49436848264
+          name: stage15-final-acceptance-49436848264
+          path: evidence/operational
       - name: Verify independent strict acceptance prerequisites
         env:
           GH_TOKEN: ${{ github.token }}
@@ -43,7 +55,25 @@ jobs:
               operational.get('run_id'),operational.get('artifact_id'),
               operational.get('artifact_digest'),
               '.github/workflows/stage15-final-acceptance.yml')
+          try:
+              remote = json.loads(Path('evidence/deployment/remote-generation-attestation.json').read_text())
+              final = json.loads(Path('evidence/operational/final-acceptance.json').read_text())
+              generation = operational.get('generation')
+              remote_content_verified = (
+                  remote.get('status') == 'passed' and remote.get('generation') == generation
+                  and remote.get('authenticated_mcp') is True and remote.get('integrity') is True
+                  and remote.get('scope') == 'authenticated_remote_deployment')
+              operational_content_verified = (
+                  final.get('status') == 'passed' and final.get('active_generation') == generation
+                  and final.get('authenticated_remote_generation') is True
+                  and final.get('isolated_real_generation_rollback') is True
+                  and final.get('live_rollback') is False
+                  and final.get('automatic_production_rebuild') is False)
+          except (OSError, ValueError, TypeError, AttributeError):
+              remote_content_verified = operational_content_verified = False
           checks = {
+              'operational_artifact_content_verified': operational_content_verified and operational_verified,
+              'authenticated_deployment_artifact_content_verified': remote_content_verified and deployment_verified,
               'operational_artifact_provenance_verified': operational_verified,
               'authenticated_deployment_artifact_provenance_verified': deployment_verified,
               'operational_receipt_passed': operational.get('status') == 'passed',

@@ -4,6 +4,8 @@ on:
     branches: [stage17-staging-integration]
     paths:
       - 'src/nav_ai/business_process_orchestrator.py'
+      - 'src/nav_ai/mcp_server.py'
+      - 'tests/test_business_process_orchestrator.py'
       - '.github/workflows/stage17-active-posting-source-probe.yml'
 permissions:
   contents: read
@@ -16,6 +18,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Install focused test dependencies
+        run: python -m pip install -q pytest
+      - name: Focused cursor continuation regression
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_business_process_orchestrator.py -k 'stateless_continuation_cursor'
       - name: Verify syntax and active dispatch source contract only
         run: |
           python - <<'PY'

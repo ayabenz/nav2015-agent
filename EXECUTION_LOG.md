@@ -1197,3 +1197,11 @@ Record reproducible native MCP baseline, source/generation identities and scored
 - [ ] 17.9 Retrieval & Response Optimization: Measure latency and payload against baseline; preserve compatible artifacts and security.
 - [ ] 17.10 Real-World NAV Question Acceptance: Score representative NAV questions >=90/100 with zero critical unsupported claims; focused CI and native staging E2E.
 No source changes, CI or deployment performed in this checkpoint. Stage 16 final acceptance remains open.
+
+
+### 2026-12-16 — Codeunit 80 scoped condition/CALL optimization and validation
+1. Profiled prior run `49624054574`: CALL effects 16.6s, condition 16.84s, interprocedural filters 7.37s.
+2. Implemented parsed procedure/globals/source-table cache and repeated VAR lookup indexes (`548e224e`, `ceb75587`), propagated source patches to worker runtime (`7bce2f1a`). Tested run `49625517978`: all required jobs SUCCESS; condition 15.51s, CALL 18.2s.
+3. Identified repeated per-edge caller receiver-type, direct-call candidate, callee procedure and same-object unqualified-call rescans. Added bounded per-worker metadata indexes (`1f1d31da`), preserved exact callee spelling (`eb5d0172`) and propagated patched `interprocedural.py` (`8bab6b86`). Targeted trigger `39e8ae5e` → run `49626545094`: all required jobs SUCCESS; CALL 13.8s, condition 15.66s, traced 128 objects/998 procedures/1628 edges, analyzed 1480.
+4. Retrieved archived result/manifests from baseline `49624054574` and optimized `49626545094`. Parsed all 3,104 checkpoint-local cache entries and compared SHA256 of canonical JSON payloads by identical key; 0 missing/changed entries. Compared remaining bytes of 439 MB checkpoint and 1.15 GB object report outside cache: identical. Two Markdown reports and candidate metadata: exact hashes equal. Progress and inventory: only elapsed duration differs. Debug diagnostics: expected per-run timestamp/PID differences. Manifest differences limited to ZIP ID/size/SHA; therefore normalized semantic equivalence VERIFIED but raw ZIP byte equality NOT claimed.
+5. No new Hardened run, full regression, production rebuild or deployment. Optimization remains on testing branch. Record evidence: `/mnt/data/nav2015_codeunit80_optimization_evidence.json` (conversation artifact); external run IDs above.

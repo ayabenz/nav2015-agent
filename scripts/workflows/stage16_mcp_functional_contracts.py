@@ -86,21 +86,23 @@ def main():
                 assert set(required).issubset(source_args), name
                 assert set(schema.get("properties", {})).issubset(source_args), name
                 result["schema"][name] = {"required": required, "property_count": len(schema.get("properties", {})), "status": "passed"}
-            # Discover real canonical targets from live source-index search before testing.
-            discovery = {}
-            for idx, (name, args) in enumerate([
-                ("search_symbols", {"company": "datascrip", "query": "Sales-Post"}),
-                ("search_object_source", {"company": "datascrip", "query": "Sales-Post", "limit": 2, "max_chars": 400}),
-                ("get_object_details", {"company": "datascrip", "target": "Codeunit 80"}),
-                ("list_candidate_results", {"limit": 1}),
-            ], start=10):
+            # Source-backed identifiers verified by previous authenticated discovery.
+            targets = {
+                "get_procedure_details": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
+                "get_object_source": {"company": "datascrip", "target": "Codeunit 80", "start_line": 1, "end_line": 12, "max_chars": 600},
+                "get_procedure_source": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt", "max_chars": 600},
+                "explain_condition": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt"},
+                "run_code_intelligence": {"company": "datascrip", "intent": "get_object_details", "target": "Codeunit 80"},
+            }
+            for idx, (name, args) in enumerate(targets.items(), start=10):
                 try:
                     response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args})
                     body = response.get("result", {})
-                    discovery[name] = {"isError": body.get("isError"), "payload": json.dumps(body.get("structuredContent") or body.get("content") or response.get("error") or {})[:1200]}
+                    payload = body.get("structuredContent") or body.get("content") or response.get("error") or {}
+                    ok = not body.get("isError") and "error" not in response
+                    result["tools"][name] = {"status": "passed" if ok else "failed", "response_excerpt": json.dumps(payload)[:400]}
                 except Exception as exc:
-                    discovery[name] = {"error_type": type(exc).__name__, "detail": str(exc)[:160]}
-            result["discovery"] = discovery
+                    result["tools"][name] = {"status": "failed", "error_type": type(exc).__name__, "detail": str(exc)[:180]}
             result["status"] = "diagnostic_complete"
             # A missing required field must not be accepted as a successful call.
             invalid = request(endpoint, token, 50, "tools/call", {"name": "get_object_details", "arguments": {}})
@@ -118,7 +120,7 @@ def main():
             result["status"] = "failed"
             result["error_type"] = type(exc).__name__
             result["detail"] = str(exc)[:180]
-        print(env, result["status"], "discovery", json.dumps(result.get("discovery", {}))[:5500])
+        print(env, result["status"], "tools", json.dumps(result.get("tools", {}))[:5000])
     report["status"] = "passed" if all(v["status"] == "passed" for v in report["environments"].values()) else "partial_or_failed"
     pathlib.Path("stage16-mcp-functional-contracts.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     assert all(v["status"] == "diagnostic_complete" for v in report["environments"].values()), "Diagnostic request failed"

@@ -1029,6 +1029,7 @@ jobs:
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: |
           set -euo pipefail
+          python scripts/workflows/restore_candidate_bundle.py
           python scripts/workflows/download_reusable_zips.py
 
 
@@ -1144,6 +1145,20 @@ jobs:
           receipt = {name: hashlib.sha256((base / name).read_bytes()).hexdigest() for name in names}
           (base / "candidate_zero_work_receipt.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
           PY
+
+      - name: Build reusable candidate bundle
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        run: python scripts/workflows/restore_candidate_bundle.py --build
+
+      - name: Upload reusable candidate bundle
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidate-reusable-bundle
+          path: candidate-bundle.zip
+          compression-level: 0
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Preserve verified aggregate for snapshot replanning
         if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''

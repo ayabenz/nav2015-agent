@@ -9,3 +9,5 @@ Do not dispatch Hardened or production promotion.
 [all-candidates] Benchmark 4-thread summary aggregation plus orjson decode; compare 785-candidate canonical summary byte-for-byte (2026-12-16).
 
 Bundle seed benchmark 2026-12-16
+
+Retry bundle seed with partial recovery

@@ -48,6 +48,10 @@ def _trace_checkpoint_put(key: tuple, response: dict) -> None:
 
 def _classify_query_intent(query: str) -> str:
     """Route by requested task, not incidental requests for source evidence."""
+    # Mutation, failures and comparisons require dependency/source evidence;
+    # do not silently route them as source-only or canonical-process questions.
+    if re.search(r"\\b(?:mutation|mutasi|mengubah|diubah|perubahan|modify|insert|delete|update|write|rollback|error|gagal|failure|exception|bug|debug|troubleshoot|dibandingkan|bandingkan|perbandingan|compare|comparison|versus|vs\\.?|difference|beda)\\b", query, re.I):
+        return "impact"
     if re.search(r"\b(impact|dependency|dependensi|dampak|dipakai|references)\b", query, re.I):
         return "impact"
     if re.search(r"\b(rule|aturan|validasi|validation|data.flow|alur data|lineage)\b", query, re.I):

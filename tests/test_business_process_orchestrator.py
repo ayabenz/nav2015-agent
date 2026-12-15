@@ -1385,3 +1385,19 @@ def test_stage17_object_evidence_does_not_require_canonical_process_steps():
     source = inspect.getsource(module.orchestrate_business_process)
     assert 'if not steps and intent == "business_process":' in source
     assert 'if inspect_source and not consumed_citations and not direct_source:' in source
+
+
+def test_stage17_intent_matrix_mutation_error_comparison_requires_impact_evidence():
+    from nav_ai.business_process_orchestrator import _classify_query_intent
+    cases = [
+        ("Apa yang diubah Codeunit 80?", "impact"),
+        ("Where does Codeunit 80 MODIFY Sales Header?", "impact"),
+        ("Mengapa error saat posting Sales Order?", "impact"),
+        ("Debug failure pada Codeunit 80", "impact"),
+        ("Bandingkan Codeunit 80 vs Codeunit 81", "impact"),
+        ("Apa beda Table 36 dan Table 37?", "impact"),
+        ("Jelaskan alur posting Sales Order beserta source", "business_process"),
+        ("Apa fungsi Codeunit 80?", "object_or_source"),
+    ]
+    for query, expected in cases:
+        assert _classify_query_intent(query) == expected, query

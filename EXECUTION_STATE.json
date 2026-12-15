@@ -1520,7 +1520,7 @@
       {
         "id": "17.1",
         "title": "Answer Quality Baseline",
-        "status": "in_progress",
+        "status": "blocked_native_baseline_capture",
         "acceptance": "Record reproducible native MCP baseline, source/generation identities and scored representative questions.",
         "attempts": 0,
         "dependencies": [],
@@ -1528,13 +1528,14 @@
         "evidence": [
           "Native MCP six-call baseline; partial process coverage; graph not requested; source retrieval successful.",
           "Native MCP default-budget A/B: process query with source keyword routes object_or_source and graph missing; without keyword business_process and graph consumed. Direct Codeunit80 source ready; impact Codeunit80 mandatory evidence missing/stale. All four semantic verification counts zero.",
-          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E."
+          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
+          "100-point rubric defined; historical results unscored; native orchestrator tool execution error reproduced."
         ]
       },
       {
         "id": "17.2",
         "title": "Intelligent Query Planning",
-        "status": "implemented_partial_acceptance_pending",
+        "status": "implementation_pending_focused_ci",
         "acceptance": "Route object, process, mutation, error, impact and comparison intents to appropriate evidence.",
         "attempts": 1,
         "dependencies": [
@@ -1547,7 +1548,8 @@
         "evidence": [
           "76f83a592b8967335e23f9ca8de8efc522135685 on stage17-answer-quality; draft PR 55; eight classifier regression cases added; CI pending.",
           "76f83a5 CI success 49476535141/49476535056; 3a4ecac CI success 49477432359/49477432373; selector 3134c96 focused batch verified 49478090499 and incremental 49478090594; impact graph 74defd4 pending CI.",
-          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E."
+          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
+          "Mutation/error/comparison routed conservatively to impact evidence policy; regression matrix added; specialized reasoning pending."
         ]
       },
       {
@@ -1677,6 +1679,16 @@
       49478527801
     ],
     "integration_ci_status": "not_observed",
-    "baseline_scoring": "pending"
+    "baseline_scoring": "pending",
+    "scoring_rubric": {
+      "intent_match": 20,
+      "relevant_evidence": 25,
+      "claim_provenance": 25,
+      "completeness_uncertainty": 20,
+      "usefulness": 10,
+      "total": 100,
+      "score_status": "unscored_missing_reproducible_native_outputs"
+    },
+    "native_baseline_blocker": "Native orchestrate_business_process Codeunit80 returned tool execution error on 2026-12-15; historical outputs insufficient for scoring"
   }
 }

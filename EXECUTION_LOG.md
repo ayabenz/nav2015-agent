@@ -1216,3 +1216,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Four Stage17 source/test files have matching Git blob SHA across retired answer-quality and active integration branches. PR #55 closed. Historical focused CI 49478527692 / 49478527801 passed for d3e3d1a, not the current integration commit. Integration branch has no observed Actions runs; CI pending.
 - 17.1–17.6 and 17.8 contain partial implementation; 17.7 claim-level semantic proof, 17.9 benchmark and 17.10 acceptance remain unverified. No Stage17 substage marked completed. Baseline scoring remains pending.
 - NEXT: score baseline and complete 17.2 intent routing on stage17-staging-integration; run focused CI once after a meaningful code batch. No Hardened, production rebuild or deployment.
+
+
+## Stage 17.1/17.2 — evidence-scoring rubric and intent matrix (2026-12-15)
+- Added fixed 100-point answer-quality rubric (intent 20, evidence 25, provenance 25, completeness 20, usefulness 10). Historical six-call observations insufficient for numeric scoring; no score fabricated. Native MCP orchestrator call for Codeunit80 returned tool execution error; 17.1 remains blocked on reproducible native answer capture.
+- Added conservative mutation/error/comparison query routing to impact evidence policy and regression matrix, preserving process/source intent priority. Specialized comparison reasoning not claimed. Focused CI pending on integration branch.
+- Next: run selected orchestration tests, inspect failures, then collect live native baseline with source/generation identity and score actual answers; proceed to 17.3 only after 17.1/17.2 gates.

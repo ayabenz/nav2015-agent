@@ -4,7 +4,7 @@
   "automatic_production_rebuild": false,
   "migration_acceptance_receipt": null,
   "maximum_attempts_per_failure_class": 3,
-  "reason": "Operational acceptance generation aligned with independently verified immutable deployment and final-acceptance receipts (runs 49436433122 and 49436848264). Historical deployment registry intentionally unchanged; strict semantic migration acceptance and enabled-mode E2E unverified; automatic production rebuild disabled.",
+  "reason": "Operational acceptance and authenticated production attestation preserved. Independent staging cross-generation live rollback and isolated enabled dispatch E2E passed; neither authorizes automatic production rebuild. Full-scale equivalence waived by user, not falsely marked passed. Strict migration acceptance receipt remains absent; production rebuild disabled.",
   "acceptance_mode": "validation_only",
   "operational_acceptance": {
     "status": "passed",
@@ -19,5 +19,23 @@
     "authenticated_production_attestation_artifact": 16832001200,
     "authenticated_production_attestation_digest": "sha256:3fadfc399e6aced6326059f4cd2bf40f9be889823801a9f5afdb42d0d8d2e5f6"
   },
-  "unknown_compatibility_action": "full_rebuild"
+  "unknown_compatibility_action": "full_rebuild",
+  "staging_cross_generation_rollback": {
+    "status": "passed",
+    "scope": "staging_live_cross_generation_rollback_independent_evidence",
+    "run_id": 49453199998,
+    "artifact_id": 16839830542,
+    "artifact_digest": "sha256:3ba6c79cd3cd63dbf3f259e7d2faeaf017ab0b1b7ad17ed135bdbe68c097eb3e",
+    "before_generation": "383f95c0a428c9693a5e31bef9a93117565fea09570b9125bd66e2ff8588993a",
+    "rollback_generation": "de27c1c4345893e28ca565fd2dcba058c9d435c432b13622149568901230353b",
+    "restored_generation": "383f95c0a428c9693a5e31bef9a93117565fea09570b9125bd66e2ff8588993a",
+    "production_scope": false
+  },
+  "isolated_enabled_dispatch_e2e": {
+    "status": "passed",
+    "scope": "isolated_nonproduction_dispatch",
+    "driver_run_id": 49451344513,
+    "target_run_id": 49451356349,
+    "production_scope": false
+  }
 }

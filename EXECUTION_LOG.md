@@ -1296,3 +1296,9 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Run 49488744176 SUCCESS: only tests/test_stage17_answer_baseline.py, 10 passed in 0.03s.
 - Audited all four native answer capture records. Generation and source_commit are inherited from earlier baseline evidence, not proven to be the exact identity for subsequent live calls. Explicitly marked both identity fields unverified for each capture; independent review pending.
 - This prevents treating digest-valid captures as source-generation-attested or independently quality-reviewed. Stage 17.1 OPEN.
+
+
+## Stage 17.1 live knowledge generation verification (2026-12-15)
+- Called native MCP `get_datascrip_context`. `knowledge_generation=857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d`, matching all four native answer records.
+- `source_sha=1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd`; `source_zip_sha256=d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86`.
+- MCP explicitly returns `observed_build_identities_status=unavailable_no_git_metadata`; source_commit in corpus remains inherited and not attested as live build commit. Marked per-capture generation confirmed and source commit unverified; no invented independent review.

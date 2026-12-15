@@ -27,9 +27,12 @@
       "query": "Jelaskan alur posting Sales Order beserta bukti source",
       "source_citation": "Codeunit82.txt:81; Codeunit5763.txt:1205-1209; Codeunit80.txt:109-111,132-159",
       "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending.",
-      "generation_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
-      "source_commit_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
-      "independent_review_status": "pending"
+      "generation_identity_status": "confirmed_live_mcp_context_generation",
+      "source_commit_identity_status": "unverified_live_mcp_reports_git_metadata_unavailable",
+      "independent_review_status": "pending",
+      "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit"
     }
   },
   {
@@ -61,9 +64,12 @@
       "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:1-96",
       "source_sha256": "5b84b4169f16b0fb84f55e46cb6f0c317b199efd3f4e4ae6b42b03addd4bf198",
       "note": "Text must appear verbatim in the accompanying assistant reply; not a server-generated MCP natural-language response.",
-      "generation_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
-      "source_commit_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
-      "independent_review_status": "pending"
+      "generation_identity_status": "confirmed_live_mcp_context_generation",
+      "source_commit_identity_status": "unverified_live_mcp_reports_git_metadata_unavailable",
+      "independent_review_status": "pending",
+      "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit"
     }
   },
   {
@@ -94,9 +100,12 @@
       "query": "Apa dampak perubahan Codeunit 80?",
       "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:1-96",
       "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending.",
-      "generation_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
-      "source_commit_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
-      "independent_review_status": "pending"
+      "generation_identity_status": "confirmed_live_mcp_context_generation",
+      "source_commit_identity_status": "unverified_live_mcp_reports_git_metadata_unavailable",
+      "independent_review_status": "pending",
+      "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit"
     }
   },
   {
@@ -127,9 +136,12 @@
       "query": "Bandingkan Codeunit 80 vs Codeunit 81",
       "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:1-96; datascrip.zip!/codeunit/Codeunit81.txt:1-81",
       "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending.",
-      "generation_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
-      "source_commit_identity_status": "inherited_from_baseline_not_verified_for_live_capture",
-      "independent_review_status": "pending"
+      "generation_identity_status": "confirmed_live_mcp_context_generation",
+      "source_commit_identity_status": "unverified_live_mcp_reports_git_metadata_unavailable",
+      "independent_review_status": "pending",
+      "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit"
     }
   }
 ]

@@ -1549,11 +1549,13 @@
           "Separate native answer corpus captures one user-visible assistant answer for Codeunit80 with SHA256 and source reference; independent review pending; original evaluation-only corpus retained unchanged.",
           "Four user-visible ChatGPT answers captured against live MCP evidence in reports/stage17/native_answer_corpus.json with SHA256; independent scoring and CI verification pending; static source only.",
           "Added focused native corpus integrity test: four unique questions, per-answer SHA256, capture query identity, pending independent review; CI pending.",
-          "CI 49488744176 success: 10 focused baseline tests, including native answer digest verification."
+          "CI 49488744176 success: 10 focused baseline tests, including native answer digest verification.",
+          "Live get_datascrip_context confirms generation 857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d, source_sha 1fbf0e4b..., source_zip_sha256 d448bdcb...; observed_build_identities_status=unavailable_no_git_metadata. Generation matches all four captures, source commit remains unverified."
         ],
         "blockers": [
-          "Native answer capture generation/source commit inherited from baseline; exact live tool provenance not yet verified.",
-          "Independent answer-quality reviewer and scores not yet available."
+          "Independent answer-quality reviewer and scores not yet available.",
+          "Live MCP reports no Git build identity: source_commit linkage to current generation unverified.",
+          "Independent answer-quality review not yet completed."
         ]
       },
       {

@@ -175,7 +175,7 @@ def test_stage17_3_candidate_lineage_mismatch_and_missing_fields_fail_closed():
 
 def test_stage17_3_active_candidate_generation_reports_unproved_without_fusing():
     from nav_ai.candidate_results import assess_active_candidate_generation
-    result = assess_active_candidate_generation(ROOT)
+    result = assess_active_candidate_generation(Path(__file__).resolve().parents[1] / "reports/datascrip/business_process")
     assert result["status"] == "unproved"
     assert result["source_identity_match"] is False
     assert result["fusion_allowed"] is False

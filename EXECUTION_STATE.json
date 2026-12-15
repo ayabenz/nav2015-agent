@@ -1606,16 +1606,19 @@
       {
         "id": "17.3",
         "title": "Hybrid Knowledge Retrieval",
-        "status": "live_hybrid_audited_candidate_provenance_unproved",
+        "status": "historical_lineage_verified_fusion_generation_equivalence_pending",
         "acceptance": "Combine existing exact symbols, canonical reports, candidates, graph and source; semantic index only if justified.",
         "attempts": 0,
         "dependencies": [
           "17.2"
         ],
-        "workflow_run_ids": [],
+        "workflow_run_ids": [
+          49520492674
+        ],
         "evidence": [
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
-          "2026-12-15 authenticated staging Stage17.3: canonical Sales Order artifact exact success, search_symbols Codeunit80 returns 20 fuzzy references including Codeunit57 (must not use first hit as exact object), exact direct Codeunit80 reader + four canonical sections succeeds but independent source hash unverified. 785 completed candidate reports exist, yet historical analysis fingerprint differs from candidate fingerprint and knowledge snapshot lifecycle_compatibility=unproved; candidate fusion not accepted. Audit reports/stage17/STAGE17_3_HYBRID_RETRIEVAL_AUDIT.md commit b69a9deb."
+          "2026-12-15 authenticated staging Stage17.3: canonical Sales Order artifact exact success, search_symbols Codeunit80 returns 20 fuzzy references including Codeunit57 (must not use first hit as exact object), exact direct Codeunit80 reader + four canonical sections succeeds but independent source hash unverified. 785 completed candidate reports exist, yet historical analysis fingerprint differs from candidate fingerprint and knowledge snapshot lifecycle_compatibility=unproved; candidate fusion not accepted. Audit reports/stage17/STAGE17_3_HYBRID_RETRIEVAL_AUDIT.md commit b69a9deb.",
+          "2026-12-15 reconciled historical candidate lineage triple exactly matches candidate manifest analysis f7699042, global 2cc545b4, source 1fbf0e4b. Different historical analysis/global fingerprints are different scopes, not mismatch. Added assess_candidate_lineage_compatibility (89c2f9a) with fail-closed fusion_allowed=false until immutable generation equivalence; focused tests 0d6cc69, workflow selector 7500af9, CI 49520492674 SUCCESS. Report 4c9ef5d. Stage17.3 remains pending generation-equivalence proof and normalized cross-channel correlation."
         ]
       },
       {
@@ -1717,7 +1720,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.3 ACTIVE. Audit report b69a9deb: canonical+exact source hybrid works, but candidate analysis fingerprint f7699042 differs from canonical historical analysis fingerprint dac7f527 and lifecycle compatibility unproved. NEXT verify candidate/source/analysis identity equivalence before mixing candidate results, normalize exact symbol+graph identities, focused compatibility tests, staging E2E. Do not mark Stage17.3 accepted, run Hardened/full suite, or promote production. Stage17.1 independent review still open.",
+    "next_action": "Stage17.3: historical candidate lineage triple verified matched, fail-closed compatibility gate implemented, focused CI 49520492674 SUCCESS. NEXT inspect immutable generation manifests and compare candidate source/analysis/provenance with canonical active generation; do not fuse candidates unless equivalence is proven. Validate exact normalized symbol/graph identities with focused tests and authenticated staging E2E. Stage17.1 independent review remains open; no Hardened/full suite/production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

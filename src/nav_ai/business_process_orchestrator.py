@@ -134,7 +134,7 @@ def orchestrate_business_process(
             else:
                 graph_analysis = result
     direct_source = None
-    if intent == "object_or_source" and inspect_source and max_source_reads > 0:
+    if intent in ("object_or_source", "impact") and inspect_source and max_source_reads > 0:
         explicit_object = re.search(
             r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*(\d{1,8})\b",
             query)
@@ -308,7 +308,7 @@ def orchestrate_business_process(
     import json
     from .reconstruction_registry import _archive_digest, _archive_identity
     graph_identity = {"status": "not_requested", "graph_source_verified": False}
-    if inspect_source:
+    if inspect_source and intent != "object_or_source":
         graph_path = Path(data_dir) / "depgraph" / company / "depgraph.db"
         manifest_path = graph_path.with_name("depgraph_manifest.json")
         expected = {e["source_zip_sha256"] for e in discovery.get("evidence", [])}
@@ -584,7 +584,7 @@ def orchestrate_business_process(
         "reason": trace_plan["status"],
         "runtime_verified": False,
     }
-    if inspect_source and not graph_consumed:
+    if inspect_source and intent != "object_or_source" and not graph_consumed:
         unresolved.append({"reason": "no_correlated_dependency_graph_evidence"})
     if inspect_source and not consumed_citations:
         unresolved.append({"reason": "no_verified_source_spans"})
@@ -979,7 +979,7 @@ def orchestrate_business_process(
     # Source-only requests can be answered by the bounded object reader even
     # without a matching RBP artifact. Do not imply verified business claims.
     direct_source_available = bool(
-        intent == "object_or_source" and direct_reader_retrieved)
+        intent in ("object_or_source", "impact") and direct_reader_retrieved)
     response_status = "success" if steps or direct_source_available else "unresolved"
     # A successful tool response must not be mistaken for complete mandatory
     # evidence. Consumers can fail closed without parsing narrative warnings.

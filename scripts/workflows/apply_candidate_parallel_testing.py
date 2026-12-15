@@ -90,6 +90,16 @@ def filters(text):
 
 def interprocedural(text):
     text=once(text,'from copy import deepcopy\n','from copy import deepcopy\nfrom concurrent.futures import ThreadPoolExecutor\nfrom threading import local\n')
+    # Build the procedure-name index exactly once per parsed source. VAR
+    # summaries reuse it across seed and composition rounds, retaining all
+    # duplicate-name candidates for the existing strict uniqueness check.
+    text=once(text, '''            parsed_source_cache[key] = _object(source['raw_block'], source['source_path'])''', '''            parsed_source_cache[key] = _object(source['raw_block'], source['source_path'])
+            parsed = parsed_source_cache[key][0]
+            lookup = {}
+            for procedure in parsed.get("procedures", []):
+                lookup.setdefault(procedure["name"].casefold(), []).append(procedure)
+            parsed["_candidate_procedure_index"] = lookup''')
+
     begin='    for edge_index, edge in enumerate(edges, 1):\n'
     end='    report(f"INTERPROC CALL EDGE BINDING COMPLETE:'
     assert text.count(begin)==1 and text.count(end)==1

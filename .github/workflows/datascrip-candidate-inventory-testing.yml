@@ -916,8 +916,16 @@ jobs:
           ref: ${{ inputs.expected_commit_sha || github.sha }}
           fetch-depth: 1
           fetch-tags: false
+          filter: blob:none
+          sparse-checkout: |
+            scripts
+            reports/datascrip/business_process
+            pyproject.toml
 
       - name: Restore NAV artifact download cache
+        # The smoke test validates a single candidate, not a full inventory.
+        # Skip unbounded cross-run download caches (observed ~16s restore).
+        if: github.event_name != 'push' && inputs.candidate_ids == ''
         uses: actions/cache@v6
         with:
           path: .cache/nav-artifacts

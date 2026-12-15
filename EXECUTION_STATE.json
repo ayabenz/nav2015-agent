@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1: authenticated staging MCP integration VERIFIED (Actions 49509970571 PASS; generation 936c8602cec28aee8c716b6c7b2b1bc4c6754e1ec00c28b7f4370d642071c0d2). Independent review handoff created at reports/stage17/STAGE17_1_INDEPENDENT_REVIEW_PACKET.md (commit fedbd99). NEXT obtain genuinely independent source-backed scoring of all four corpus answers, validate citations including 118-node graph count and Page42 dispatch, resolve unsupported claims, then apply frozen rubric/acceptance gates and update plan/log/state. Do not mark completed from MCP transport PASS; no Hardened/full suite/production.",
+    "next_action": "Stage17.1: independent reviewer still required; source precheck recorded in reports/stage17/STAGE17_1_INDEPENDENT_REVIEW_PACKET.md (commit 261b6f6). Verified Page42.txt:2136 commented Codeunit81; active Page42.txt:2137 calls Codeunit50081, whose SalesPost variable is Codeunit80 (Codeunit50081.txt:27-29) and invoked at line100. Native answer #1 risks implying Page42->81; reviewer must flag and require clarification. Codeunit80.txt:108-112 comment correctly identified; Codeunit81.txt:38-71 supported as separate path; Codeunit5763.txt:73-114 supported; analyze_impact Codeunit80 returns 118 graph nodes, not unique objects/runtime effects. No independent scores or acceptance receipt yet. Next obtain independent source-backed rubric scoring and correct answer baseline if reviewer confirms claim ambiguity; focused retest only. No Hardened/full suite/production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

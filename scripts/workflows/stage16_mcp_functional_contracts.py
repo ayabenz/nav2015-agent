@@ -1,0 +1,94 @@
+"""Stage 16 bounded authenticated MCP functional-contract probe."""
+import ast
+import json
+import os
+import pathlib
+import urllib.error
+import urllib.request
+
+ENDPOINTS = {
+    "production": "https://nav2015-agent-production.up.railway.app/",
+    "staging": "https://nav2015-agent-staging.up.railway.app/",
+}
+# Representative read-only calls across retrieval, source, graph and registry.
+CASES = {
+    "get_datascrip_context": {},
+    "list_specialized_agents": {},
+    "list_reconstruction_artifacts": {},
+    "list_candidate_results": {"limit": 2},
+    "search_business_knowledge": {"query": "sales order posting", "limit": 2},
+    "get_analysis_coverage": {"process": "__invalid_stage16_process__"},
+    "get_business_process_reconstruction": {"process": "__invalid_stage16_process__"},
+    "search_symbols": {"company": "datascrip", "query": "Codeunit 80"},
+    "get_object_details": {"company": "datascrip", "target": "Codeunit 80"},
+}
+def request(endpoint, token, id, method, params):
+    payload = {"jsonrpc": "2.0", "id": id, "method": method, "params": params}
+    headers = {"Authorization": "Bearer " + token, "Accept": "application/json, text/event-stream", "Content-Type": "application/json"}
+    with urllib.request.urlopen(urllib.request.Request(endpoint, data=json.dumps(payload).encode(), headers=headers, method="POST"), timeout=65) as response:
+        assert response.status == 200
+        raw = response.read()
+    try:
+        result = json.loads(raw)
+    except ValueError:
+        result = next(json.loads(line[5:].strip()) for line in raw.decode().splitlines() if line.startswith("data:"))
+    assert result.get("id") == id, "JSON-RPC ID mismatch"
+    return result
+
+def main():
+    token = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
+    assert token, "Missing authorized MCP secret"
+    tree = ast.parse(pathlib.Path("src/nav_ai/mcp_server.py").read_text())
+    functions = {n.name: n for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and any(isinstance(d, ast.Call) and isinstance(d.func, ast.Name) and d.func.id == "tool" for d in n.decorator_list)}
+    report = {"scope": "stage16_bounded_authenticated_mcp_functional_contracts", "source_tool_count": len(functions), "environments": {}}
+    for env, endpoint in ENDPOINTS.items():
+        result = {"tools": {}, "schema": {}, "status": "pending"}
+        report["environments"][env] = result
+        try:
+            init = request(endpoint, token, 1, "initialize", {"protocolVersion": "2025-03-26", "capabilities": {}, "clientInfo": {"name": "stage16-functional-contracts", "version": "1"}})
+            assert init.get("result", {}).get("serverInfo"), "initialize failed"
+            listing = request(endpoint, token, 2, "tools/list", {})
+            tools = {t["name"]: t for t in listing["result"]["tools"]}
+            assert set(tools) == set(functions), "tool name mismatch"
+            for name, t in tools.items():
+                schema = t["inputSchema"]
+                assert schema.get("type") == "object", name
+                required = schema.get("required", [])
+                assert isinstance(required, list) and all(k in schema.get("properties", {}) for k in required), name
+                source_args = {a.arg for a in functions[name].args.args}
+                assert set(required).issubset(source_args), name
+                assert set(schema.get("properties", {})).issubset(source_args), name
+                result["schema"][name] = {"required": required, "property_count": len(schema.get("properties", {})), "status": "passed"}
+            for idx, (name, args) in enumerate(CASES.items(), start=10):
+                try:
+                    response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args})
+                    assert "error" not in response, name
+                    body = response["result"]
+                    assert body.get("isError") is not True, name
+                    assert body.get("structuredContent") is not None or body.get("content"), name
+                    result["tools"][name] = {"status": "passed", "result_kind": "structured" if body.get("structuredContent") is not None else "content"}
+                except Exception as exc:
+                    result["tools"][name] = {"status": "failed", "error_type": type(exc).__name__, "detail": str(exc)[:180]}
+            # A missing required field must not be accepted as a successful call.
+            invalid = request(endpoint, token, 50, "tools/call", {"name": "get_object_details", "arguments": {}})
+            assert "error" in invalid or invalid.get("result", {}).get("isError") is True, "missing required args unexpectedly accepted"
+            result["invalid_required_args"] = "rejected"
+            # Unauthorized transport must reject without disclosing secrets.
+            try:
+                urllib.request.urlopen(urllib.request.Request(endpoint, data=b'{}', headers={"Content-Type": "application/json"}, method="POST"), timeout=15)
+                raise AssertionError("unauthorized request accepted")
+            except urllib.error.HTTPError as exc:
+                assert exc.code == 401, f"expected 401, got {exc.code}"
+            result["unauthorized_http"] = 401
+            result["status"] = "passed" if all(v["status"] == "passed" for v in result["tools"].values()) else "partial"
+        except Exception as exc:
+            result["status"] = "failed"
+            result["error_type"] = type(exc).__name__
+            result["detail"] = str(exc)[:180]
+        print(env, result["status"], "schema", len(result["schema"]), "calls", {k:v["status"] for k,v in result["tools"].items()})
+    report["status"] = "passed" if all(v["status"] == "passed" for v in report["environments"].values()) else "partial_or_failed"
+    pathlib.Path("stage16-mcp-functional-contracts.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    assert report["status"] == "passed", "See artifact for functional failures"
+
+if __name__ == "__main__":
+    main()

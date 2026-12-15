@@ -1,0 +1,255 @@
+[
+  {
+    "question": "Jelaskan alur posting Sales Order beserta bukti source",
+    "generation": "857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d",
+    "source_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "intent": "business_process",
+      "response_partial": true,
+      "claims_semantically_verified": 0
+    },
+    "observed": {
+      "source_citations": 28,
+      "claim_citations": 10,
+      "source_reads": 0
+    },
+    "actual_answer": "Rekonstruksi proses Datascrip menunjukkan beberapa bagian: input dan validasi Sales Order, direct posting, serta warehouse shipment. Bukti yang dikembalikan mencakup `Codeunit82.txt:81`, `Codeunit5763.txt:1205-1209`, dan `Codeunit80.txt:109-111,132-159`.\n\nNamun, hasil ini masih parsial karena batas langkah retrieval tercapai. Urutan eksekusi lengkap, seluruh percabangan, dan hasil posting aktual belum terbukti. Jadi, ini adalah **ringkasan rekonstruksi berbasis source**, bukan trace end-to-end yang sudah diverifikasi.",
+    "review": {
+      "intent_match": {
+        "score": 19,
+        "reason": "Question addresses process but only high-level phases."
+      },
+      "relevant_evidence": {
+        "score": 18,
+        "reason": "Misleading Codeunit80:109-111 reference points to inactive brace-comment; other cited spans are relevant."
+      },
+      "claim_level_provenance": {
+        "score": 12,
+        "reason": "Claim-to-source provenance is weakened by inactive-code citation; no runtime proof claimed."
+      },
+      "completeness_uncertainty": {
+        "score": 19,
+        "reason": "Explicitly states partial retrieval and unresolved branches."
+      },
+      "response_usefulness": {
+        "score": 8,
+        "reason": "Readable but does not establish ordered flow."
+      }
+    },
+    "review_status": "assistant_self_review_not_independent",
+    "actual_answer_sha256": "0b4ec012900e698d86c4635d2ad8eee189f3ac43d3acbe4283b0b739dd1d9e2c",
+    "actual_answer_origin": "native_user_visible",
+    "critical_unsupported_claims": 1,
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "tool": "mcp__Nav2015_Agent__orchestrate_business_process",
+      "query": "Jelaskan alur posting Sales Order beserta bukti source",
+      "source_citation": "Codeunit82.txt:81; Codeunit5763.txt:1205-1209; Codeunit80.txt:109-111,132-159",
+      "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending.",
+      "generation_identity_status": "confirmed_live_mcp_context_generation",
+      "source_commit_identity_status": "railway_success_deployment_commit_confirmed",
+      "independent_review_status": "pending",
+      "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit",
+      "railway_deployment_id": "10306467-dd61-4f20-994d-bc840ac4f769",
+      "railway_deployment_status": "SUCCESS",
+      "railway_deployment_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+      "railway_deployment_created_at": "2026-12-15T07:12:00.909Z",
+      "railway_service_id": "63f5fbb7-b0e0-4398-9e09-a98854a8ed21",
+      "railway_evidence_scope": "deployment_commit_identity; does not independently prove runtime instance is serving exact generation; live MCP context separately confirms generation"
+    }
+  },
+  {
+    "question": "Apa fungsi Codeunit 80?",
+    "generation": "857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d",
+    "source_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "intent": "object_or_source",
+      "response_partial": false,
+      "claims_semantically_verified": 0
+    },
+    "observed": {
+      "source_citations": 0,
+      "claim_citations": 0,
+      "source_reads": 1
+    },
+    "actual_answer": "Codeunit 80 bernama Sales-Post, yaitu objek yang digunakan untuk posting dokumen penjualan pada NAV Datascrip. Source menunjukkan TableNo=36 (Sales Header) dan deklarasi Permissions untuk sejumlah tabel terkait, termasuk TableData 37, 110–115, dan 120–121. Pada awal OnRun, kode menjalankan GLSetup.GET dan CheckDeptMAS(Rec), lalu memeriksa dan memvalidasi tanggal posting/dokumen. Bukti: datascrip.zip!/codeunit/Codeunit80.txt:1-31 dan :81-96. Source yang terbaca baru baris 1–96 dari 7.847 baris; keseluruhan jalur posting, dampak ledger, dan perilaku runtime belum diverifikasi.",
+    "review": {
+      "intent_match": {
+        "score": 20,
+        "reason": "Directly answers object identity and function."
+      },
+      "relevant_evidence": {
+        "score": 24,
+        "reason": "Source references cover TableNo, permissions and initial OnRun."
+      },
+      "claim_level_provenance": {
+        "score": 24,
+        "reason": "Specific source spans support cited assertions."
+      },
+      "completeness_uncertainty": {
+        "score": 20,
+        "reason": "States 96/7847 lines and no runtime/ledger proof."
+      },
+      "response_usefulness": {
+        "score": 10,
+        "reason": "Concise and useful."
+      }
+    },
+    "review_status": "assistant_self_review_not_independent",
+    "actual_answer_origin": "native_user_visible",
+    "actual_answer_sha256": "23324c52a40dc2abbf2cb49681eb7b6a8f324e25887285a9d0f153c16237c632",
+    "critical_unsupported_claims": 0,
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "tool": "mcp__Nav2015_Agent__orchestrate_business_process",
+      "query": "Apa fungsi Codeunit 80?",
+      "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:1-96",
+      "source_sha256": "5b84b4169f16b0fb84f55e46cb6f0c317b199efd3f4e4ae6b42b03addd4bf198",
+      "note": "Text must appear verbatim in the accompanying assistant reply; not a server-generated MCP natural-language response.",
+      "generation_identity_status": "confirmed_live_mcp_context_generation",
+      "source_commit_identity_status": "railway_success_deployment_commit_confirmed",
+      "independent_review_status": "pending",
+      "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit",
+      "railway_deployment_id": "10306467-dd61-4f20-994d-bc840ac4f769",
+      "railway_deployment_status": "SUCCESS",
+      "railway_deployment_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+      "railway_deployment_created_at": "2026-12-15T07:12:00.909Z",
+      "railway_service_id": "63f5fbb7-b0e0-4398-9e09-a98854a8ed21",
+      "railway_evidence_scope": "deployment_commit_identity; does not independently prove runtime instance is serving exact generation; live MCP context separately confirms generation"
+    }
+  },
+  {
+    "question": "Apa dampak perubahan Codeunit 80?",
+    "generation": "857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d",
+    "source_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "intent": "impact",
+      "response_partial": false,
+      "claims_semantically_verified": 0
+    },
+    "observed": {
+      "source_citations": 0,
+      "claim_citations": 0,
+      "source_reads": 1
+    },
+    "actual_answer": "Codeunit 80 (`Sales-Post`) menggunakan Sales Header (`TableNo=36`) dan mendeklarasikan permission terhadap sejumlah tabel transaksi dan posting, termasuk tabel 37, 110–115, serta 120–121. Bagian awal `OnRun` juga menjalankan `GLSetup.GET`, `CheckDeptMAS(Rec)`, dan validasi tanggal posting/dokumen.\n\nPerubahan pada logika tersebut **berpotensi** memengaruhi validasi dan posting penjualan. Namun, dampak pastinya bergantung pada prosedur serta cabang kode yang diubah. Bukti yang tersedia baru `datascrip.zip!/codeunit/Codeunit80.txt:1-96`; belum cukup untuk menyimpulkan semua tabel atau proses yang pasti terdampak.",
+    "review": {
+      "intent_match": {
+        "score": 20,
+        "reason": "Directly addresses impact as conditional."
+      },
+      "relevant_evidence": {
+        "score": 22,
+        "reason": "Source supports object and initial validations, not broad effects."
+      },
+      "claim_level_provenance": {
+        "score": 22,
+        "reason": "Distinguishes potential impact from verified mutations."
+      },
+      "completeness_uncertainty": {
+        "score": 19,
+        "reason": "Notes modified branch and downstream effects unknown."
+      },
+      "response_usefulness": {
+        "score": 9,
+        "reason": "Provides useful bounded impact framing."
+      }
+    },
+    "review_status": "assistant_self_review_not_independent",
+    "actual_answer_sha256": "8262058f8342f1044747d24634a844ccaa5cf5ec90dd4f7f620717dfd0e5943d",
+    "actual_answer_origin": "native_user_visible",
+    "critical_unsupported_claims": 0,
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "tool": "mcp__Nav2015_Agent__orchestrate_business_process",
+      "query": "Apa dampak perubahan Codeunit 80?",
+      "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:1-96",
+      "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending.",
+      "generation_identity_status": "confirmed_live_mcp_context_generation",
+      "source_commit_identity_status": "railway_success_deployment_commit_confirmed",
+      "independent_review_status": "pending",
+      "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit",
+      "railway_deployment_id": "10306467-dd61-4f20-994d-bc840ac4f769",
+      "railway_deployment_status": "SUCCESS",
+      "railway_deployment_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+      "railway_deployment_created_at": "2026-12-15T07:12:00.909Z",
+      "railway_service_id": "63f5fbb7-b0e0-4398-9e09-a98854a8ed21",
+      "railway_evidence_scope": "deployment_commit_identity; does not independently prove runtime instance is serving exact generation; live MCP context separately confirms generation"
+    }
+  },
+  {
+    "question": "Bandingkan Codeunit 80 vs Codeunit 81",
+    "generation": "857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d",
+    "source_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "intent": "impact",
+      "response_partial": true,
+      "claims_semantically_verified": 0
+    },
+    "observed": {
+      "source_citations": 0,
+      "claim_citations": 0,
+      "source_reads": 2
+    },
+    "actual_answer": "**Codeunit 80 — Sales-Post** berisi logika posting penjualan, sedangkan **Codeunit 81 — Sales-Post (Yes/No)** menangani pemilihan opsi posting dan pemanggilan proses berikutnya.\n\nPada Codeunit 81, source menunjukkan pemilihan Ship, Invoice, atau keduanya untuk Sales Order (`Codeunit81.txt:38-46`). Selanjutnya, jika konfigurasi *Post with Job Queue* aktif, dokumen dikirim melalui Codeunit 88; jika tidak, kode menjalankan `CODEUNIT.RUN(CODEUNIT::\"Sales-Post\", SalesHeader)` (`Codeunit81.txt:68-71`).\n\nJadi, Codeunit 81 berperan sebagai pengendali pilihan dan pemanggil, sedangkan Codeunit 80 merupakan implementasi posting yang dipanggil pada jalur langsung. Perbandingan ini didukung source kedua objek, tetapi belum merupakan verifikasi seluruh perilaku runtime.",
+    "review": {
+      "intent_match": {
+        "score": 20,
+        "reason": "Direct comparison addresses both objects."
+      },
+      "relevant_evidence": {
+        "score": 25,
+        "reason": "Both objects' source evidence and dispatch are cited."
+      },
+      "claim_level_provenance": {
+        "score": 25,
+        "reason": "Choice and dispatch branch citations are exact active code."
+      },
+      "completeness_uncertainty": {
+        "score": 20,
+        "reason": "Explicitly avoids full runtime assertion."
+      },
+      "response_usefulness": {
+        "score": 10,
+        "reason": "Clear actionable comparison."
+      }
+    },
+    "review_status": "assistant_self_review_not_independent",
+    "actual_answer_sha256": "241af37274e8620df2074a974c900891a9e39345218605af5e72260dc18e6703",
+    "actual_answer_origin": "native_user_visible",
+    "critical_unsupported_claims": 0,
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "tool": "mcp__Nav2015_Agent__orchestrate_business_process",
+      "query": "Bandingkan Codeunit 80 vs Codeunit 81",
+      "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:1-96; datascrip.zip!/codeunit/Codeunit81.txt:1-81",
+      "note": "Assistant-authored user-visible answer based on live MCP evidence, not MCP server natural-language output; independently reviewed scoring pending.",
+      "generation_identity_status": "confirmed_live_mcp_context_generation",
+      "source_commit_identity_status": "railway_success_deployment_commit_confirmed",
+      "independent_review_status": "pending",
+      "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+      "source_sha": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
+      "generation_verification_method": "get_datascrip_context knowledge_generation; generation identity matches corpus, but does not prove git source commit",
+      "railway_deployment_id": "10306467-dd61-4f20-994d-bc840ac4f769",
+      "railway_deployment_status": "SUCCESS",
+      "railway_deployment_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+      "railway_deployment_created_at": "2026-12-15T07:12:00.909Z",
+      "railway_service_id": "63f5fbb7-b0e0-4398-9e09-a98854a8ed21",
+      "railway_evidence_scope": "deployment_commit_identity; does not independently prove runtime instance is serving exact generation; live MCP context separately confirms generation"
+    }
+  }
+]

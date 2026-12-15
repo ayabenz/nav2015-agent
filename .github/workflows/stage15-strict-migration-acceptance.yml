@@ -84,7 +84,7 @@ jobs:
               'enabled_mode_e2e_verified': p.get('conservative_dispatch_verified') is True,
           }
           report = {'status':'blocked', 'scope':'strict_migration_readiness_audit_not_acceptance',
-                    'checks':checks, 'acceptance_artifact_issued':False,
+                    'checks':checks, 'content_diagnostics':content_diagnostics, 'acceptance_artifact_issued':False,
                     'full_scale_equivalence':operational.get('full_scale_equivalence'),
                     'live_rollback':operational.get('live_rollback'),
                     'automatic_production_rebuild':p.get('automatic_production_rebuild')}

@@ -1,4 +1,4 @@
 {
-  "phase": "before",
-  "deployment_id": "c352700c-ab4d-4e48-96f0-74b6e2247f27"
+  "phase": "rollback",
+  "deployment_id": "358105d3-3c53-4eef-a5ef-22e9797b814f"
 }

@@ -1273,3 +1273,6 @@ Optimization batch 2026-12-15: bounded two-thread ordered executor.map for direc
 
 
 Bootstrap failure run 49578943876 job 152666144220: generated source_discovery.py SyntaxError line 957 near safe_cache after parallel transformation. No candidate tracing was started. Added precise generated-code diagnostics in commit 966020c and triggered focused retry commit 4d34947, run 49579700888. Acceptance still blocked pending source syntax fix, run success and report/checkpoint semantic equivalence; production unaffected.
+
+
+Run 49579700888 bootstrap job 152668321179 failed generated Python syntax: a 12-space substring removal matched inside the 16-space `condition_analysis_count` line, preserving four stray spaces before `except` (generated source line 957). Fixed removal order in 15f4202 and removed duplicate original `procedures.append(item)` in 9baeff5. Focused retry ccc15fb triggered. No tracing was executed in either failed bootstrap; no artifacts produced. Verify syntax and worker results before acceptance.

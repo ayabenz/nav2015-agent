@@ -138,3 +138,13 @@ def test_analyzer_change_requires_accepted_migration_and_never_deduplicates_vali
     deduplicated = decide_trigger(previous, current, policy=policy, acceptance=acceptance,
                                   active_runs=[production])
     assert deduplicated['action'] == 'deduplicate'
+
+
+def test_validation_only_policy_requires_conservative_fallback():
+    current = dict.fromkeys(['source','source_object','analyzer','candidate_semantic','search_index','depgraph_index'], 'new')
+    policy = dict(acceptance_mode='validation_only', automatic_production_rebuild=False,
+                  unknown_compatibility_action='full_rebuild', operational_acceptance=dict(status='passed', generation='g', artifact_digest='d'))
+    assert decide_trigger(current,current,policy=policy)['action']=='noop'
+    decision = decide_trigger({},current,policy=policy)
+    assert decision['action']=='blocked'
+    assert decision['required_build_mode']=='full_if_compatibility_unproved'

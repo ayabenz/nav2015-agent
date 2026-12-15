@@ -181,6 +181,8 @@ def test_stage17_3_historical_report_digest_is_independently_rehashed(tmp_path):
     (root / "reconstruction_state.json").write_text(json.dumps(canonical), encoding="utf-8")
     result = assess_active_candidate_generation(root)
     assert result["historical_report_integrity"]["verified"] is True
+    assert result["fingerprint_comparison"]["scope_contract_attested"] is False
+    assert result["fingerprint_comparison"]["fusion_allowed"] is False
     assert result["historical_report_integrity"]["independently_rehashed"] == 1
     assert result["fusion_allowed"] is False
     report.write_text("tampered", encoding="utf-8")

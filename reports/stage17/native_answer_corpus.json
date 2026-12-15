@@ -1,0 +1,102 @@
+[
+  {
+    "question": "Jelaskan alur posting Sales Order beserta bukti source",
+    "generation": "857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d",
+    "source_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "intent": "business_process",
+      "response_partial": true,
+      "claims_semantically_verified": 0
+    },
+    "observed": {
+      "source_citations": 28,
+      "claim_citations": 10,
+      "source_reads": 0
+    },
+    "actual_answer": null,
+    "review": {},
+    "review_status": "pending_actual_final_answer_capture",
+    "actual_answer_sha256": null,
+    "actual_answer_origin": null,
+    "critical_unsupported_claims": null
+  },
+  {
+    "question": "Apa fungsi Codeunit 80?",
+    "generation": "857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d",
+    "source_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "intent": "object_or_source",
+      "response_partial": false,
+      "claims_semantically_verified": 0
+    },
+    "observed": {
+      "source_citations": 0,
+      "claim_citations": 0,
+      "source_reads": 1
+    },
+    "actual_answer": "Codeunit 80 bernama Sales-Post, yaitu objek yang digunakan untuk posting dokumen penjualan pada NAV Datascrip. Source menunjukkan TableNo=36 (Sales Header) dan deklarasi Permissions untuk sejumlah tabel terkait, termasuk TableData 37, 110–115, dan 120–121. Pada awal OnRun, kode menjalankan GLSetup.GET dan CheckDeptMAS(Rec), lalu memeriksa dan memvalidasi tanggal posting/dokumen. Bukti: datascrip.zip!/codeunit/Codeunit80.txt:1-31 dan :81-96. Source yang terbaca baru baris 1–96 dari 7.847 baris; keseluruhan jalur posting, dampak ledger, dan perilaku runtime belum diverifikasi.",
+    "review": {},
+    "review_status": "pending_independent_review",
+    "actual_answer_origin": "native_user_visible",
+    "actual_answer_sha256": "23324c52a40dc2abbf2cb49681eb7b6a8f324e25887285a9d0f153c16237c632",
+    "critical_unsupported_claims": null,
+    "capture_provenance": {
+      "method": "assistant_user_visible_reply",
+      "tool": "mcp__Nav2015_Agent__orchestrate_business_process",
+      "query": "Apa fungsi Codeunit 80?",
+      "source_citation": "datascrip.zip!/codeunit/Codeunit80.txt:1-96",
+      "source_sha256": "5b84b4169f16b0fb84f55e46cb6f0c317b199efd3f4e4ae6b42b03addd4bf198",
+      "note": "Text must appear verbatim in the accompanying assistant reply; not a server-generated MCP natural-language response."
+    }
+  },
+  {
+    "question": "Apa dampak perubahan Codeunit 80?",
+    "generation": "857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d",
+    "source_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "intent": "impact",
+      "response_partial": false,
+      "claims_semantically_verified": 0
+    },
+    "observed": {
+      "source_citations": 0,
+      "claim_citations": 0,
+      "source_reads": 1
+    },
+    "actual_answer": null,
+    "review": {},
+    "review_status": "pending_actual_final_answer_capture",
+    "actual_answer_sha256": null,
+    "actual_answer_origin": null,
+    "critical_unsupported_claims": null
+  },
+  {
+    "question": "Bandingkan Codeunit 80 vs Codeunit 81",
+    "generation": "857e6adb404a36a80143139bc4d3c90dc0964544924eec702f3d3b70b83cb46d",
+    "source_commit": "b1b3430485216cbc6044c4336086adad8466ac8b",
+    "tool_status": "success",
+    "answer_gate": {
+      "ready": true,
+      "intent": "impact",
+      "response_partial": true,
+      "claims_semantically_verified": 0
+    },
+    "observed": {
+      "source_citations": 0,
+      "claim_citations": 0,
+      "source_reads": 2
+    },
+    "actual_answer": null,
+    "review": {},
+    "review_status": "pending_actual_final_answer_capture",
+    "actual_answer_sha256": null,
+    "actual_answer_origin": null,
+    "critical_unsupported_claims": null
+  }
+]

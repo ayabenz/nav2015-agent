@@ -1520,7 +1520,7 @@
       {
         "id": "17.1",
         "title": "Answer Quality Baseline",
-        "status": "evaluation_answer_scored_native_portfolio_pending",
+        "status": "one_native_assistant_answer_captured_three_pending_independent_review",
         "acceptance": "Record reproducible native MCP baseline, source/generation identities and scored representative questions.",
         "attempts": 0,
         "dependencies": [],
@@ -1544,7 +1544,8 @@
           "Scoring provenance corrected: evaluation-only complete corpus reports evaluation_only, not baseline_scored; native-only corpus can report baseline_scored. CI run 49487432894 passed 6 focused tests.",
           "CI 49487807095 succeeded: 8 focused baseline tests. Added regression against committed 4-case corpus: one evaluation answer 89/100, three unscored, quality_target_met=false; no native acceptance.",
           "CI 49487995979 failed: 8 passed, 1 failed because sparse checkout omitted reports/stage17/answer_baseline_corpus.json; corrected sparse-checkout path and queued focused rerun.",
-          "CI 49488138181 verified success: selected tests/test_nav_test_batch_selector.py and tests/test_stage17_answer_baseline.py; 24 passed in 0.07s; sparse checkout reports/stage17 corrected."
+          "CI 49488138181 verified success: selected tests/test_nav_test_batch_selector.py and tests/test_stage17_answer_baseline.py; 24 passed in 0.07s; sparse checkout reports/stage17 corrected.",
+          "Separate native answer corpus captures one user-visible assistant answer for Codeunit80 with SHA256 and source reference; independent review pending; original evaluation-only corpus retained unchanged."
         ]
       },
       {
@@ -1683,7 +1684,7 @@
         ]
       }
     ],
-    "next_action": "Capture native user-visible answers for four pinned questions, independently score, verify >=90 and zero critical unsupported claims; evaluation-generated sample is not acceptance evidence.",
+    "next_action": "Independently review one captured native assistant answer, capture three remaining native answers; validate generation identity and acceptance; no claim of server-rendered answer.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

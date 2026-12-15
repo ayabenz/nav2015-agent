@@ -1399,3 +1399,8 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 
 ## Stage 17.1 separate new-generation answer transcription (2026-12-15)
 - Persisted four assistant-authored answer bodies in `reports/stage17/native_answer_corpus_generation_176d4139.json`, with generation, staging commit, provenance and explicit rendered-byte limitation. Original corpus immutable. Digest fields and independent reviewer assessments remain pending; no fabricated acceptance.
+
+
+## Stage 17.1 transcript SHA-256 and fail-closed scoring verification (2026-12-15)
+- Separate latest-generation corpus persisted at 0749d5a; four SHA-256 digests computed with a SHA-256 implementation checked against the standard `abc` vector and committed at ff20db4.
+- Added focused regression to recompute SHA-256 with Python hashlib, enforce four unique questions and pinned identities, and verify no independent review means no acceptance. CI pending. Rendered client byte equivalence remains unattested; independent review remains OPEN.

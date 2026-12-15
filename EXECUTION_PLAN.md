@@ -425,3 +425,7 @@ Baseline: native ChatGPT MCP six successful calls (context, symbol search, orche
 ### Stage 17.1 four-answer transcription checkpoint — 2026-12-15
 - New separate `reports/stage17/native_answer_corpus_generation_176d4139.json` contains four answer bodies transcribed from prior assistant user-visible message, pinned to generation `176d4139...` and staging commit `50f398d`. Historical `native_answer_corpus.json` untouched.
 - Exact client-rendered byte equivalence is not attested; SHA256 values and independent review intentionally NULL until verified. Do not conflate authored Markdown with rendered client bytes. Next: compute deterministic content digests and independent source-based scoring.
+
+
+### Stage 17.1 answer transcript digest acceptance check — 2026-12-15
+- Latest-generation four-answer transcript has SHA-256 per authored Markdown body. Added Python hashlib regression for byte-level digest consistency and fail-closed independent review gate. Do not mark >=90 quality until independent scoring and zero critical unsupported claims are established. Client-rendered bytes are outside this transcript checksum claim.

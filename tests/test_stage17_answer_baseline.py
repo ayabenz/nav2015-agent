@@ -152,3 +152,21 @@ def test_sales_order_report_marks_commented_partial_tax_invoice_guard_inactive()
     assert "commented out inside C/AL" in report
     assert "Inactive code; no enforced" in report
     assert "Requires `Completely Shipped = TRUE`" not in report
+
+
+def test_latest_generation_answer_transcript_sha256_and_review_fail_closed():
+    import json
+    corpus_path = Path(__file__).resolve().parents[1] / "reports/stage17/native_answer_corpus_generation_176d4139.json"
+    cases = json.loads(corpus_path.read_text(encoding="utf-8"))
+    assert len(cases) == 4
+    assert len({case["question"] for case in cases}) == 4
+    assert len({case["generation"] for case in cases}) == 1
+    assert len({case["source_commit"] for case in cases}) == 1
+    for case in cases:
+        assert hashlib.sha256(case["actual_answer"].encode("utf-8")).hexdigest() == case["actual_answer_sha256"]
+        assert case["actual_answer_origin"] == "native_user_visible"
+        assert case["review_status"] == "pending_independent_review"
+    scored = score_corpus(cases)
+    assert scored["acceptance"] == "incomplete"
+    assert scored["unscored_count"] == 4
+    assert scored["quality_target_met"] is False

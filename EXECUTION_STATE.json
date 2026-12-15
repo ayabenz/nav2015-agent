@@ -1566,7 +1566,8 @@
           "CI 49493557191 SUCCESS 1318 passed 2 skipped 6931 subtests. Railway staging deployment 95dc0fcf-c56d-41ae-8b7e-79ddda52f474 SUCCESS commit 50f398d. Native MCP search_symbols(company=datascrip,query='Codeunit 80') status answered intent symbol_search, 20 indexed source-backed candidates, generation 176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd.",
           "New-generation four-question native MCP evidence probe captured at generation 176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd in reports/stage17/latest_generation_evidence_probe.json; explicit diagnostic-only, no fabricated user-visible answers or independent quality scores. Codeunit80:108-112 inactive comment verified; Codeunit81:38-71 dispatch; impact graph 118 static callers.",
           "Native MCP orchestrate_business_process Sales Order SUCCESS generation 176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd: answer_gate.ready=true, response_partial=true, claims_semantically_verified=0, step_budget_reached. Canonical artifact get_reconstruction_artifact SUCCESS and Codeunit80 inactive-comment corrected. Four question-specific assistant answers rendered in user-visible chat, but exact byte-for-byte answer capture/SHA and independent review not yet persisted; do not count as scored corpus.",
-          "Four latest-generation assistant-authored user-visible answer bodies transcribed into reports/stage17/native_answer_corpus_generation_176d4139.json; exact rendered-client byte equivalence not attested, SHA256 fields pending independent computation; independent review pending. Historical native_answer_corpus.json untouched."
+          "Four latest-generation assistant-authored user-visible answer bodies transcribed into reports/stage17/native_answer_corpus_generation_176d4139.json; exact rendered-client byte equivalence not attested, SHA256 fields pending independent computation; independent review pending. Historical native_answer_corpus.json untouched.",
+          "Four separate latest-generation answer transcript bodies SHA256 pinned commit ff20db4; added deterministic regression validating hashes, pinned generation/commit, unique questions, and fail-closed unreviewed scoring. CI pending."
         ],
         "blockers": [
           "Independent answer-quality reviewer and scores not yet available.",
@@ -1710,7 +1711,7 @@
         ]
       }
     ],
-    "next_action": "Compute and verify SHA256 for transcribed answer bodies in CI, then independent reviewer scores and critical claim audit. Do not claim rendered-client byte equivalence.",
+    "next_action": "Verify focused CI for new answer corpus hash/fail-closed test; independent reviewer must provide reasoned dimensions and unsupported critical claim counts before Stage17.1 acceptance.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

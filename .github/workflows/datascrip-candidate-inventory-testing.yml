@@ -69,6 +69,12 @@ jobs:
           ref: ${{ inputs.expected_commit_sha || github.sha }}
           fetch-depth: 1
           fetch-tags: false
+          filter: blob:none
+          sparse-checkout: |
+            scripts
+            src
+            pyproject.toml
+            reports/datascrip/business_process
 
       - name: Restore NAV artifact download cache
         # Targeted push runs regenerate Codeunit 80; large cache restore is slower
@@ -631,8 +637,9 @@ jobs:
           # Independent npm and pip installs overlap network and filesystem latency.
           npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts --prefer-offline @actions/artifact@6.3.1 &
           npm_pid=$!
-          # One resolver/install pass; dev extras already include Ruff.
-          uv pip install --python .venv/bin/python -e ".[dev]" "orjson==3.11.5"
+          # Workers only need runtime requirements; bootstrap lint needs Ruff.
+          # Pytest is not executed in this targeted workflow, so omit dev extras.
+          uv pip install --python .venv/bin/python -e . "ruff>=0.11" "orjson==3.11.5"
           wait "$npm_pid"
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"

@@ -128,8 +128,43 @@ def discovery(text):
             digest.update(b"]")
             condition_key = digest.hexdigest()'''
     text = replace_once(text, old, new)
+    # Reuse parsed source from the earlier table dependency discovery pass.
+    text = replace_once(text, '''                    parsed_object_cache[key] = parse_nav_text(
+                        source["raw_block"], source["source_path"]
+                    )''', '''                    compute = lambda: parse_nav_text(source["raw_block"], source["source_path"])
+                    parsed_object_cache[key] = memoize_local("source_parse", [source["raw_block"], source["source_path"]], compute) if checkpoint_identity else compute()''')
+    # Batch procedure metadata lookup instead of one SQLite query per node.
+    text = replace_once(text, '''    for node, depth in sorted(depth_by_node.items(), key=lambda item: (item[1], item[0].casefold())):
+        row = graph.execute(
+            "SELECT node,object_node,name,line,is_local,origin FROM procedures WHERE node=?",
+            (node,),
+        ).fetchone()''', '''    procedure_rows = {}
+    node_ids = list(depth_by_node)
+    for start in range(0, len(node_ids), 500):
+        batch = node_ids[start:start + 500]
+        placeholders = ",".join("?" for _ in batch)
+        procedure_rows.update((row["node"], row) for row in graph.execute(
+            f"SELECT node,object_node,name,line,is_local,origin FROM procedures WHERE node IN ({placeholders})", batch
+        ))
+    for node, depth in sorted(depth_by_node.items(), key=lambda item: (item[1], item[0].casefold())):
+        row = procedure_rows.get(node)''')
     return text
 
+def filters(text):
+    # Cache pure mapping for each edge and unchanged callee summary across rounds.
+    text = replace_once(text, '    def map_summary(edge:', '    def compute_map_summary(edge:')
+    text = replace_once(text, '    propagated_hops = 0', '''    mapped_cache = {}
+    def map_summary(edge, summary):
+        key = (id(edge), id(summary))
+        if key not in mapped_cache:
+            mapped_cache[key] = (edge, summary, compute_map_summary(edge, summary))
+        # Consumers may mutate propagated effects; keep the cached mapping isolated.
+        return deepcopy(mapped_cache[key][2])
+
+    propagated_hops = 0''')
+    return text
+
+patch("trace_filters.py", filters)
 patch("business_docs.py", json_writers)
 patch("business_inventory.py", inventory)
 patch("source_discovery.py", discovery)

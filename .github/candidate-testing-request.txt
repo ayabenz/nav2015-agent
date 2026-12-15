@@ -9,3 +9,5 @@ Retry Codeunit 80 profiling after F823 fix
 Codeunit 80 compact JSON unprofiled benchmark
 
 Retry compact JSON with separate lifecycle counts
+
+Fresh Codeunit 80 orjson compact integration benchmark

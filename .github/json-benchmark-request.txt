@@ -1,0 +1,1 @@
+Benchmark pinned Codeunit 80 artifact without tracing

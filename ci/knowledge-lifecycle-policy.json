@@ -4,17 +4,20 @@
   "automatic_production_rebuild": false,
   "migration_acceptance_receipt": null,
   "maximum_attempts_per_failure_class": 3,
-  "reason": "Validation-only operational acceptance authorized; automatic production dispatch remains disabled until a safe conservative dispatch path is verified. Never infer analyzer compatibility from artifact integrity.",
+  "reason": "Operational validation-only acceptance refreshed to latest authenticated production and isolated rollback receipt. Strict semantic migration acceptance and automatic dispatch enabled-mode remain unverified; automatic production rebuild disabled.",
   "acceptance_mode": "validation_only",
   "operational_acceptance": {
     "status": "passed",
-    "run_id": 49427969649,
-    "artifact_id": 16826749134,
-    "artifact_digest": "sha256:0b8d1630e768c9e1ebf7492134c9417fc65f89c554a3e869d7fc0278032ca71b",
+    "run_id": 49436848264,
+    "artifact_id": 16832375632,
+    "artifact_digest": "sha256:f87cb038e90f0d33f0c2a17cae7fd34181b3e95671185b9e7e1dccdef8cc787e",
     "generation": "375a688411609d364fbeeaa4f271ccb88dbbb3e347bbae174449fab5f206cbcf",
     "full_scale_equivalence": "waived_by_user",
     "isolated_rollback": "passed",
-    "live_rollback": "not_exercised"
+    "live_rollback": "not_exercised",
+    "authenticated_production_deployment_run": 49436433122,
+    "authenticated_production_attestation_artifact": 16832001200,
+    "authenticated_production_attestation_digest": "sha256:3fadfc399e6aced6326059f4cd2bf40f9be889823801a9f5afdb42d0d8d2e5f6"
   },
   "unknown_compatibility_action": "full_rebuild"
 }

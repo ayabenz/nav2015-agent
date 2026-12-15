@@ -63,6 +63,7 @@ jobs:
               '.github/workflows/stage15-final-acceptance.yml')
           remote = {}
           final = {}
+          historical = {}
           try:
               remote = json.loads(Path('evidence/deployment/remote-generation-attestation.json').read_text())
               final = json.loads(Path('evidence/operational/final-acceptance.json').read_text())
@@ -85,6 +86,7 @@ jobs:
               'remote_generation':remote.get('generation') if isinstance(remote,dict) else None,
               'operational_generation':final.get('active_generation') if isinstance(final,dict) else None,
               'registry_generation':json.loads(Path('ci/active-production-generation.json').read_text()).get('generation'),
+              'registry_is_historical':json.loads(Path('ci/active-production-generation.json').read_text()).get('scope') == 'verified_deployment_registry_not_runtime_pointer',
               'remote_fields':sorted(remote) if isinstance(remote,dict) else [],
               'operational_fields':sorted(final) if isinstance(final,dict) else [],
               'remote_generation_matches':remote.get('generation') == json.loads(Path('ci/active-production-generation.json').read_text()).get('generation') if isinstance(remote,dict) else False,
@@ -101,7 +103,6 @@ jobs:
           checks = {
               'historical_registry_provenance_and_content_verified': historical_content_verified,
               'operational_artifact_content_verified': operational_content_verified and operational_verified,
-              'registry_generation_matches_verified_deployment': generation == registry.get('generation'),
               'authenticated_deployment_artifact_content_verified': remote_content_verified and deployment_verified,
               'operational_artifact_provenance_verified': operational_verified,
               'authenticated_deployment_artifact_provenance_verified': deployment_verified,

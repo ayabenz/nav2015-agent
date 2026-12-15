@@ -1231,3 +1231,9 @@ PREPARE/BOOTSTRAP OPTIMIZATION ACCEPTED (focused standalone testing, Dec 15 2026
 - Baseline all candidates: run `49629678319` success, summary ~187s, aggregate 221s. Bounded four-thread run `49634307905` success, summary 174s. Four-thread + native JSON decoder run `49636407348` success, summary 142s (~24% faster than baseline).
 - Compared all 790 snapshot files for baseline and both optimized runs. Final candidate summary JSON and Markdown are byte-for-byte equal (summary JSON SHA-256 `981584d0e239f35a7e1135d10403e34f15d35cbfecd70c4c0aa8de71e9ef74ff`). Cache metrics/clusters equal; exact fingerprint unchanged; coverage 785 completed, 0 remaining. Changed files limited to registry provenance/receipt and script cache identity.
 - Aggregate-only `orjson` setup passed; native JSON parser retains stdlib fallback outside the workflow. Verified production rebuild remains disabled. Artifact download 64–170s is a separate remaining bottleneck.
+
+
+### Persistent reusable ZIP bundle — pending acceptance (2026-12-16)
+- Standalone testing only: workflow commit `bbff7caa`, bundle implementation `56f1abb3`, import fix `4abdd0d5`, full-catalog seed trigger `7ecd7538`.
+- Restore prior bundle into existing result cache only after exact validated index size/SHA-256 match; individual fallback retained. Build ZIP_STORED bundle only with complete local registry digest coverage.
+- Next: verify seed run and bundle artifact, trigger second all-candidate run, inspect restored count and timings, compare summary hashes with baseline. No production or Hardened changes; acceptance pending.

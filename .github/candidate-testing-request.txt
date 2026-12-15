@@ -55,3 +55,5 @@ Retry parallel four bootstrap uploads with scoped artifact runtime credentials C
 Benchmark filtered sparse worker checkout Codeunit 80
 
 Benchmark batch parallel worker artifact downloads Codeunit 80
+
+Profile indexed condition and interprocedural VAR lookups Codeunit 80

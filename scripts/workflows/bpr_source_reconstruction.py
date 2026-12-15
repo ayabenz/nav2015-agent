@@ -280,7 +280,7 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
             # reachable subgraph was truncated. Report scoped gaps only.
             return effects,("incomplete" if gaps else "bounded_static_local_graph"),gaps
         for edge in edges:
-            if edge["resolution"] not in ("numeric","typed_variable"):continue
+            if edge["resolution"] not in ("numeric","typed_variable","symbolic_resolved"):continue
             target=parsed.get(edge["to"])
             entrypoint=target and target["procedures"].get("onrun")
             edge["target_entrypoint"]=("OnRun" if entrypoint else None)
@@ -304,7 +304,7 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
         # Do not infer that any guarded call was executed or committed.
         for edge in edges:
             effects=(edge.get("callee_record_effects") if edge["resolution"]=="local"
-                     else edge.get("target_record_effects") if edge["resolution"] in ("numeric","typed_variable")
+                     else edge.get("target_record_effects") if edge["resolution"] in ("numeric","typed_variable","symbolic_resolved")
                      else None)
             if effects is None:continue
             edge["guarded_record_effects"]=[
@@ -367,7 +367,7 @@ def markdown(evidence):
     out.append("")
     out+=["## Cross-object OnRun entrypoint source (static, not transitive reachability)"]
     for edge in evidence["edges"]:
-        if edge["resolution"] not in ("numeric","typed_variable"):continue
+        if edge["resolution"] not in ("numeric","typed_variable","symbolic_resolved"):continue
         out.append("- "+edge["from"]+":"+str(edge["line"])+" -> "+edge["to"]+
                    " [OnRun: "+edge.get("target_entrypoint_status","unverified")+"]")
         for effect in edge.get("entrypoint_record_effects",[]):
@@ -376,7 +376,7 @@ def markdown(evidence):
     out.append("")
     out+=["## OnRun bounded local-call effects (static reachability only)"]
     for edge in evidence["edges"]:
-        if edge["resolution"] not in ("numeric","typed_variable"):continue
+        if edge["resolution"] not in ("numeric","typed_variable","symbolic_resolved"):continue
         out.append("- "+edge["from"]+":"+str(edge["line"])+" -> "+edge["to"]+
                    " [coverage: "+edge.get("onrun_local_reachability_status","unavailable")+
                    ", gaps: "+str(edge.get("onrun_local_reachability_gaps",[]))+"]")
@@ -388,7 +388,7 @@ def markdown(evidence):
     out.append("")
     out+=["## Cross-object dispatch to target record inventory (not proven execution)"]
     for edge in evidence["edges"]:
-        if edge["resolution"] not in ("numeric","typed_variable"):continue
+        if edge["resolution"] not in ("numeric","typed_variable","symbolic_resolved"):continue
         for effect in edge.get("target_record_effects",[]):
             if not effect["table"]:continue
             out.append("- "+edge["from"]+":"+str(edge["line"])+" -> "+edge["to"]+

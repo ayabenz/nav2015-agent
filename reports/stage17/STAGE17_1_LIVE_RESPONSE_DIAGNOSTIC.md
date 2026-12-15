@@ -24,3 +24,11 @@ Three returned source citations:
 - `datascrip.zip!/codeunit/Codeunit50081.txt:95-101` — `SalesPost.RUN(SalesHeader)` at line 100.
 
 `answer_gate.response_partial=true` and `unresolved_reasons=[source_read_budget_reached,step_budget_reached]`. These do not negate the narrow verified active-dispatch chain; they **do** prohibit a complete-process-coverage claim. This is live MCP evidence contract validation, not proof that a separately authored native prose answer was rendered or that NAV posting executed. Historical corpus unchanged; same-assistant self-review is not independent acceptance.
+
+## Scoped budget and continuation validation (2026-12-15)
+
+- Railway staging deployment `85d4b3c4-fd22-4551-a7e2-38d468bf4eb0` **SUCCESS** for `5c8d7bec0afd386cf4c457d8729617de7fd1ef47`. Authenticated MCP returned `requested_scope.source_static_verified=true`, `whole_process_complete=false`, and `unresolved_reasons=[step_budget_reached]`; the former `source_read_budget_reached` was no longer emitted for the narrow request.
+- Railway staging deployment `bc5eb985-0122-42a5-b048-1069f00403a1` **SUCCESS** for `7097cafe6c7db1d0eb1eb68a5e0930f15e29c311`. Focused GitHub Actions `49515407378` **SUCCESS**. Repeated authenticated MCP query (`max_steps=8`, `max_source_reads=3`) returned `requested_scope.continuation_required=false`, `requested_scope.source_static_verified=true`, `targeted_trace.requested_scope_continuation.required=false`, `targeted_trace.coverage_continuation.required=true` with `step_budget_reached`. Runtime verification remains false.
+- A second authenticated probe with `max_steps=20`, `max_source_reads=8` still returned `step_budget_reached` with 20 report sections, so merely increasing the budget does not establish complete-process coverage.
+
+These are **scope-aware continuation decisions**, not an implemented persistent resumable cursor or cached continuation. Do not represent them as resumable whole-process traversal. Stage17.1 independent reviewer acceptance remains pending.

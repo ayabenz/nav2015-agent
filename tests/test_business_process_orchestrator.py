@@ -1461,3 +1461,28 @@ def test_stateless_continuation_cursor_rejects_wrong_query_and_offset():
         query, ROOT, inspect_source=False, max_steps=3,
         continuation_cursor={"identity": cursor["identity"], "offset": -1})
     assert malformed["status"] == "invalid_continuation_cursor"
+
+
+def test_stateless_continuation_cursor_reaches_eof_without_phantom_page():
+    query = "jelaskan alur posting order di datascrip"
+    cursor = None
+    seen = set()
+    for _ in range(100):
+        result = orchestrate_business_process(
+            query, ROOT, inspect_source=False, max_steps=20,
+            continuation_cursor=cursor)
+        assert result["status"] == "success"
+        for step in result["steps"]:
+            key = (step["artifact_id"], step["report_line_start"], step["report_line_end"])
+            assert key not in seen
+            seen.add(key)
+        next_cursor = result["continuation"]["cursor"]
+        if next_cursor is None:
+            assert result["continuation"]["has_more"] is False
+            assert result["continuation"]["eligible_total"] == len(seen)
+            break
+        assert next_cursor["offset"] == len(seen)
+        cursor = next_cursor
+    else:
+        raise AssertionError("cursor did not reach EOF within 100 pages")
+    assert len(seen) > 20

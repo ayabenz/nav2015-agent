@@ -633,13 +633,10 @@ jobs:
           from pathlib import Path
           p = Path('src/nav_ai/analysis/business_docs.py')
           s = p.read_text()
-          old = '''json_path.write_text(
-                  json.dumps(trace, ensure_ascii=False, indent=2, default=str) + "\\n",
-                  encoding="utf-8",
-              )'''
+          old = "    json_path.write_text(\n        json.dumps(trace, ensure_ascii=False, indent=2, default=str) + \"\\n\",\n        encoding=\"utf-8\",\n    )\n"
           assert s.count(old) == 1
-          s = s.replace(old, '''json_path.write_bytes(orjson.dumps(trace, default=str, option=orjson.OPT_APPEND_NEWLINE))''')
-          s = s.replace('import json\n'.replace('\\n', chr(10)), 'import json' + chr(10) + 'import orjson' + chr(10), 1)
+          s = s.replace(old, "    json_path.write_bytes(orjson.dumps(trace, default=str, option=orjson.OPT_APPEND_NEWLINE))\n")
+          s = s.replace('import json' + chr(10), 'import json' + chr(10) + 'import orjson' + chr(10), 1)
           compile(s, str(p), 'exec')
           p.write_text(s)
           PY

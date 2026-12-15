@@ -361,3 +361,7 @@ Baseline: native ChatGPT MCP six successful calls (context, symbol search, orche
 
 ### Stage 17 posting intent correction — 2026-12-15
 Native MCP reproduced Sales Order posting with source evidence incorrectly routed to object_or_source. Fix a669f99 routes posting/post without explicit numeric NAV object to business_process, preserving impact priority; d62bf42 extends existing classifier regression cases. Focused CI and native validation of the new revision pending. No Hardened, production deployment or acceptance claim. Next: inspect focused CI and validate staging output against exact deployed revision.
+
+
+### Candidate pipeline optimization — isolated testing (2026-12-15)
+Stage 17 paused. Branch optimize-candidate-pipeline from e7313e085e36. Standalone Hardened-derived workflow datascrip-candidate-inventory-testing.yml created at 30a33254c9b4: manual only, read-only repository, exact-fingerprint/checksum Global Analysis reuse from datascrip, independent candidate artifact discovery, no registry push, staging or downstream dispatch. Test-only candidate code changes do not require new Extended Validation; input provenance remains checked. Next: register/dispatch workflow if available, benchmark prepare/bootstrap/workers/aggregate; runtime validation pending. Production Hardened unchanged.

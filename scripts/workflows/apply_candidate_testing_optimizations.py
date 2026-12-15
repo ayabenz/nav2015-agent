@@ -1,0 +1,67 @@
+"""Apply experimental candidate-only runtime changes after fingerprint checks."""
+from pathlib import Path
+import re
+
+root = Path("src/nav_ai/analysis")
+
+def replace_once(text, old, new):
+    if text.count(old) != 1:
+        raise RuntimeError(f"Unexpected patch anchor: {old[:100]}")
+    return text.replace(old, new, 1)
+
+def patch(name, transform):
+    path = root / name
+    text = transform(path.read_text())
+    compile(text, str(path), "exec")
+    path.write_text(text)
+
+def json_writers(text):
+    text = replace_once(text, "import json\n", "import json\nimport orjson\n")
+    # Keep stdlib semantics for unsupported native values; no changes to digest writers.
+    helper = """
+def _candidate_json_bytes(value, *, default=None, newline=True):
+    try:
+        return orjson.dumps(value, default=default, option=orjson.OPT_NON_STR_KEYS | (orjson.OPT_APPEND_NEWLINE if newline else 0))
+    except (TypeError, OverflowError):
+        return (json.dumps(value, ensure_ascii=False, separators=(",", ":"), default=default) + ("\\n" if newline else "")).encode("utf-8")
+
+"""
+    # Insert after imports, immediately before first top-level function.
+    pos = re.search(r"(?m)^def ", text).start()
+    text = text[:pos] + helper + text[pos:]
+    pattern = r'\.write_text\(\s*json\.dumps\(([^\n]+?), ensure_ascii=False, indent=2(, default=str)?\)\s*(\+ "\\n")?\s*,\s*encoding="utf-8"\s*,?\s*\)'
+    def convert(match):
+        value, default, newline = match.groups()
+        return ".write_bytes(_candidate_json_bytes(" + value + (", default=str" if default else "") + ("" if newline else ", newline=False") + "))"
+    text, count = re.subn(pattern, convert, text)
+    if not count:
+        raise RuntimeError("No JSON writers patched")
+    print("JSON writers patched:", count)
+    return text
+
+def inventory(text):
+    text = json_writers(text)
+    return replace_once(text, 'candidate_checkpoint = json.loads(\n                        checkpoint_path.read_text(encoding="utf-8")\n                    )', 'candidate_checkpoint = orjson.loads(checkpoint_path.read_bytes())')
+
+def discovery(text):
+    # Condition results are complete at this point. Share the fresh result with
+    # the checkpoint until serialization, but retain isolation from prior input.
+    text = replace_once(text, 'condition_cache[node] = {"key": condition_key, "result": deepcopy(item["condition_analysis"])}', 'condition_cache[node] = {"key": condition_key, "result": item["condition_analysis"]}')
+    # Avoid hashing the same immutable source text/path repeatedly.
+    text = replace_once(text, '    local_cache = {}\n', '    local_cache = {}\n    source_parse_keys = {}\n')
+    old = '''        key = hashlib.sha256(json.dumps(
+            [checkpoint_identity, kind, inputs], ensure_ascii=False, default=str
+        ).encode("utf-8")).hexdigest()'''
+    new = '''        immutable_key = tuple(inputs) if kind == "source_parse" and all(type(v) is str for v in inputs) else None
+        key = source_parse_keys.get(immutable_key) if immutable_key is not None else None
+        if key is None:
+            key = hashlib.sha256(json.dumps(
+                [checkpoint_identity, kind, inputs], ensure_ascii=False, default=str
+            ).encode("utf-8")).hexdigest()
+            if immutable_key is not None:
+                source_parse_keys[immutable_key] = key'''
+    return replace_once(text, old, new)
+
+patch("business_docs.py", json_writers)
+patch("business_inventory.py", inventory)
+patch("source_discovery.py", discovery)

@@ -67,5 +67,7 @@ jobs:
           git add reports/stage17/staging_candidate_reconstruction/sales_order.md reports/stage17/staging_candidate_reconstruction/reconstruction_state.json
           if git diff --cached --quiet; then echo 'No staging changes'; exit 0; fi
           git commit -m "docs(stage17): archive candidate-lineage Sales Order draft separately"
+          # Reconstruction also updates the canonical working tree; never commit those files.
+          git restore --worktree reports/datascrip/business_process/reconstructed reports/datascrip/business_process/reconstruction_state.json
           git pull --rebase origin stage17-staging-integration
           git push origin HEAD:stage17-staging-integration

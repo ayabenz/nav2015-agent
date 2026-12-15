@@ -73,6 +73,12 @@ jobs:
                   and final.get('automatic_production_rebuild') is False)
           except (OSError, ValueError, TypeError, AttributeError):
               remote_content_verified = operational_content_verified = False
+          content_diagnostics = {
+              'remote_fields':sorted(remote) if isinstance(remote,dict) else [],
+              'operational_fields':sorted(final) if isinstance(final,dict) else [],
+              'remote_generation_matches':remote.get('generation') == operational.get('generation') if isinstance(remote,dict) else False,
+              'operational_generation_matches':final.get('active_generation') == operational.get('generation') if isinstance(final,dict) else False,
+          }
           checks = {
               'operational_artifact_content_verified': operational_content_verified and operational_verified,
               'authenticated_deployment_artifact_content_verified': remote_content_verified and deployment_verified,

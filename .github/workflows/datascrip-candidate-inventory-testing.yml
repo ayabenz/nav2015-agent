@@ -639,7 +639,7 @@ jobs:
           set -euo pipefail
           npm install --no-save --no-package-lock @actions/artifact@6.3.1
           mkdir -p candidate-tracing-runtime/src/nav_ai/analysis candidate-tracing-runtime/node_modules
-          cp src/nav_ai/analysis/{source_discovery,business_docs,business_inventory}.py candidate-tracing-runtime/src/nav_ai/analysis/
+          cp src/nav_ai/analysis/{source_discovery,business_docs,business_inventory,trace_filters}.py candidate-tracing-runtime/src/nav_ai/analysis/
           cp -a node_modules/. candidate-tracing-runtime/node_modules/
           cat > candidate-tracing-runtime/upload_candidate_artifact.mjs <<'JS'
           import path from "node:path";
@@ -819,7 +819,7 @@ jobs:
           set -euo pipefail
           mkdir -p candidate-tracing-runtime
           tar -xzf tracing-runtime/candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime
-          cp candidate-tracing-runtime/src/nav_ai/analysis/{source_discovery,business_docs,business_inventory}.py src/nav_ai/analysis/
+          cp candidate-tracing-runtime/src/nav_ai/analysis/{source_discovery,business_docs,business_inventory,trace_filters}.py src/nav_ai/analysis/
           cp candidate-tracing-runtime/upload_candidate_artifact.mjs ./upload_candidate_artifact.mjs
           test -d candidate-tracing-runtime/node_modules/@actions/artifact
           cp -a candidate-tracing-runtime/node_modules/. ./node_modules/

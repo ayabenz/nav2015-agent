@@ -17,9 +17,20 @@ def decide_trigger(previous, current, *, policy, active_runs=(), acceptance=None
                 'snapshot':snapshot,'changed':changed,
                 'required_build_mode':'full_if_compatibility_unproved'}
     receipt=policy.get('migration_acceptance_receipt')
+    evidence=policy.get('migration_acceptance_evidence')
+    evidence_present=(isinstance(evidence,dict)
+        and type(evidence.get('run_id')) is int and evidence['run_id'] > 0
+        and type(evidence.get('artifact_id')) is int and evidence['artifact_id'] > 0
+        and isinstance(evidence.get('artifact_digest'),str)
+        and len(evidence['artifact_digest']) == 71
+        and evidence['artifact_digest'].startswith('sha256:')
+        and all(c in '0123456789abcdef' for c in evidence['artifact_digest'][7:])
+        and isinstance(evidence.get('head_sha'),str)
+        and len(evidence['head_sha']) == 40
+        and all(c in '0123456789abcdef' for c in evidence['head_sha']))
     if (policy.get('automatic_production_rebuild') is not True
             or policy.get('conservative_dispatch_verified') is not True
-            or not receipt or not acceptance
+            or not evidence_present or not receipt or not acceptance
             or identity(acceptance)!=receipt or acceptance.get('status')!='passed'
             or not all(acceptance.get(k) is True for k in (
                 'baseline_preserved','selective_full_equivalence','authenticated_remote_generation',

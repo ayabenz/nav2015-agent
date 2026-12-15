@@ -51,3 +51,5 @@ Profile sequential prepare/bootstrap after rollback on Codeunit 80 (2026-12-16)
 Benchmark four concurrent bootstrap artifact uploads for Codeunit 80
 
 Retry parallel four bootstrap uploads with scoped artifact runtime credentials Codeunit 80
+
+Benchmark filtered sparse worker checkout Codeunit 80

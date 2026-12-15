@@ -116,7 +116,14 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                 elif oid.startswith("Codeunit ") and ONRUN_TRIGGER.match(line):starts.append((i,"OnRun"))
             global_end=starts[0][0] if starts else len(lines)
             variable_records={}
-            for declaration in lines[:global_end]:
+            global_declarations=lines[:global_end]
+            # Codeunit export places OnRun in PROPERTIES before CODE global VAR.
+            if oid.startswith("Codeunit "):
+                code_start=next((i for i,line in enumerate(lines) if re.fullmatch(r"\s{2}CODE\s*",line,re.I)),None)
+                if code_start is not None:
+                    first_proc=next((i for i in range(code_start+1,len(lines)) if PROC.search(lines[i])),len(lines))
+                    global_declarations=lines[code_start+1:first_proc]
+            for declaration in global_declarations:
                 match=VARIABLE_DECL.match(declaration)
                 if match:variable_codeunits[match.group(1).lower()]=match.group(2)
                 record_match=RECORD_DECL.match(declaration)

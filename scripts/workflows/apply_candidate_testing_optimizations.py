@@ -133,6 +133,31 @@ def discovery(text):
                         source["raw_block"], source["source_path"]
                     )''', '''                    compute = lambda: parse_nav_text(source["raw_block"], source["source_path"])
                     parsed_object_cache[key] = memoize_local("source_parse", [source["raw_block"], source["source_path"]], compute) if checkpoint_identity else compute()''')
+    # Reuse immutable per-object procedure metadata across all condition tasks.
+    # The parallel testing patch serializes initial parse-cache insertion using
+    # parsed_lock; each parsed tree then remains read-only.
+    text = replace_once(text, '    parsed_object_cache: dict[str, dict[str, Any]] = {}', '''    parsed_object_cache: dict[str, dict[str, Any]] = {}
+    condition_procedure_indices = {}
+    condition_global_variable_sources = {}
+    condition_default_table_ids = {}''')
+    text = replace_once(text, '''                proc_matches = [
+                    proc for proc in parsed_object["procedures"]
+                    if proc["name"].casefold() == row["name"].casefold()
+                ]''', '''                with parsed_lock:
+                    if key not in condition_procedure_indices:
+                        lookup = {}
+                        for proc in parsed_object["procedures"]:
+                            lookup.setdefault(proc["name"].casefold(), []).append(proc)
+                        condition_procedure_indices[key] = lookup
+                        condition_global_variable_sources[key] = "\\n".join(
+                            variable["raw"] for variable in parsed_object["variables"]
+                        )
+                        condition_default_table_ids[key] = parse_source_table_id(source["raw_block"])
+                    proc_matches = condition_procedure_indices[key].get(row["name"].casefold(), [])''')
+    text = replace_once(text, '''                variable_source = "\\n".join(
+                    variable["raw"] for variable in parsed_object["variables"]
+                ) + "\\n" + selected_proc["raw"]''', '''                variable_source = condition_global_variable_sources[key] + "\\n" + selected_proc["raw"]''')
+    text = replace_once(text, '                default_table_id = parse_source_table_id(source["raw_block"])', '                default_table_id = condition_default_table_ids[key]')
     # Batch procedure metadata lookup instead of one SQLite query per node.
     text = replace_once(text, '''    for node, depth in sorted(depth_by_node.items(), key=lambda item: (item[1], item[0].casefold())):
         row = graph.execute(
@@ -173,7 +198,20 @@ def filters(text):
     propagated_hops = 0''')
     return text
 
+def var_mutations(text):
+    # VAR seed/compose repeatedly selects a procedure from the same immutable
+    # parsed NAV object. Accept a prebuilt lookup while preserving duplicate
+    # procedure detection and the original fallback for other callers.
+    return replace_once(text, '''    matches = [p for p in parsed.get("procedures", [])
+               if p["name"].casefold() == procedure_name.casefold()]''', '''    index = parsed.get("_candidate_procedure_index")
+    matches = (index.get(procedure_name.casefold(), [])
+               if index is not None else
+               [p for p in parsed.get("procedures", [])
+                if p["name"].casefold() == procedure_name.casefold()])''')
+
+
 patch("trace_filters.py", filters)
 patch("business_docs.py", json_writers)
 patch("business_inventory.py", inventory)
 patch("source_discovery.py", discovery)
+patch("var_mutation.py", var_mutations)

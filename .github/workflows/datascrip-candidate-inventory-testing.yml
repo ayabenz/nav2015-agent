@@ -71,6 +71,9 @@ jobs:
           fetch-tags: false
 
       - name: Restore NAV artifact download cache
+        # Targeted push runs regenerate Codeunit 80; large cache restore is slower
+        # than verified manifest fetches and is not needed for this test.
+        if: github.event_name != 'push'
         uses: actions/cache@v6
         with:
           path: .cache/nav-artifacts
@@ -605,9 +608,8 @@ jobs:
       - name: Build shared Python environment once
         run: |
           python -m venv --copies .venv
-          .venv/bin/python -m pip install --upgrade pip
-          .venv/bin/python -m pip install -e ".[dev]"
-          .venv/bin/python -m pip install "ruff>=0.11" "orjson==3.11.5"
+          # One resolver/install pass; dev extras already include Ruff.
+          .venv/bin/python -m pip install --disable-pip-version-check -e ".[dev]" "orjson==3.11.5"
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
           tar -czf nav-candidate-python-env.tar.gz .venv
@@ -638,7 +640,7 @@ jobs:
       - name: Prepare shared artifact uploader runtime once
         run: |
           set -euo pipefail
-          npm install --no-save --no-package-lock @actions/artifact@6.3.1
+          npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts --prefer-offline @actions/artifact@6.3.1
           mkdir -p candidate-tracing-runtime/src/nav_ai/analysis candidate-tracing-runtime/node_modules
           cp src/nav_ai/analysis/{source_discovery,business_docs,business_inventory,trace_filters,trace_interprocedural}.py candidate-tracing-runtime/src/nav_ai/analysis/
           cp -a node_modules/. candidate-tracing-runtime/node_modules/

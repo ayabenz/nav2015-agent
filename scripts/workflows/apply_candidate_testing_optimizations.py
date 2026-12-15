@@ -198,6 +198,81 @@ def filters(text):
     propagated_hops = 0''')
     return text
 
+def call_bindings(text):
+    # A caller object is often visited by hundreds of distinct CALL edges.
+    # Existing parsed_call_cache is worker-local, so caller metadata and
+    # parsed direct-call candidates can be shared without cross-thread races.
+    text = replace_once(text, '''    targets = [p for p in callee.get("procedures", [])
+               if p["name"].casefold() == callee_procedure.casefold()]''', '''    lookup = callee.get("_candidate_callee_procedure_index")
+    if lookup is None:
+        lookup = {}
+        for candidate in callee.get("procedures", []):
+            lookup.setdefault(candidate["name"].casefold(), []).append(candidate)
+        callee["_candidate_callee_procedure_index"] = lookup
+    targets = lookup.get(callee_procedure.casefold(), [])''')
+    text = replace_once(text, '''    receiver_types = _record_types(caller, caller_block)
+    for variable in _VAR.finditer(caller_block):
+        name = (variable.group("quoted") or variable.group("name") or "").strip()
+        data_type = variable.group("type")
+        if name:
+            record_match = re.search(r"\\bRecord\\s+(\\d+)\\b", data_type, re.I)
+            receiver_types[name.casefold()] = (
+                f"Table {record_match.group(1)}" if record_match else data_type.title()
+            )
+    target_object = f"{callee['object']['type']} {callee['object']['id']}"
+    bindings = []
+    calls_cache = _calls_cache if _calls_cache is not None else {}
+    calls_key = (caller_file, hash(caller_block))
+    if calls_key not in calls_cache:
+        calls_cache[calls_key] = list(_calls(caller_block))
+    call_candidates = [
+        {
+            "procedure": match.group("procedure").strip('"'),
+            "receiver": match.group("receiver").strip('"'),
+            "actuals": actuals,
+            "start": match.start(),
+            "evidence": "direct_static_call_syntax",
+        }
+        for match, actuals in calls_cache[calls_key]
+    ]''', '''    target_object = f"{callee['object']['type']} {callee['object']['id']}"
+    bindings = []
+    calls_cache = _calls_cache if _calls_cache is not None else {}
+    calls_key = (caller_file, hash(caller_block))
+    metadata_key = ("candidate_direct_call_metadata", *calls_key)
+    if metadata_key not in calls_cache:
+        receiver_types = _record_types(caller, caller_block)
+        for variable in _VAR.finditer(caller_block):
+            name = (variable.group("quoted") or variable.group("name") or "").strip()
+            data_type = variable.group("type")
+            if name:
+                record_match = re.search(r"\\bRecord\\s+(\\d+)\\b", data_type, re.I)
+                receiver_types[name.casefold()] = (
+                    f"Table {record_match.group(1)}" if record_match else data_type.title()
+                )
+        if calls_key not in calls_cache:
+            calls_cache[calls_key] = list(_calls(caller_block))
+        direct_candidates = [
+            {
+                "procedure": match.group("procedure").strip('"'),
+                "receiver": match.group("receiver").strip('"'),
+                "actuals": actuals,
+                "start": match.start(),
+                "evidence": "direct_static_call_syntax",
+            }
+            for match, actuals in calls_cache[calls_key]
+        ]
+        calls_cache[metadata_key] = (receiver_types, direct_candidates)
+    receiver_types, direct_candidates = calls_cache[metadata_key]
+    call_candidates = list(direct_candidates)''')
+    text = replace_once(text, '''    if same_object:
+        call_candidates.extend(_unqualified_procedure_calls(caller_block, callee_procedure))''', '''    if same_object:
+        unqualified_key = ("candidate_unqualified", *calls_key, callee_procedure.casefold())
+        if unqualified_key not in calls_cache:
+            calls_cache[unqualified_key] = _unqualified_procedure_calls(caller_block, callee_procedure)
+        call_candidates.extend(calls_cache[unqualified_key])''')
+    return text
+
+
 def var_mutations(text):
     # VAR seed/compose repeatedly selects a procedure from the same immutable
     # parsed NAV object. Accept a prebuilt lookup while preserving duplicate
@@ -215,3 +290,4 @@ patch("business_docs.py", json_writers)
 patch("business_inventory.py", inventory)
 patch("source_discovery.py", discovery)
 patch("var_mutation.py", var_mutations)
+patch("interprocedural.py", call_bindings)

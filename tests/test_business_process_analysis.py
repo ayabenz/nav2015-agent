@@ -61,3 +61,33 @@ def test_no_evidence_is_not_found(tmp_path):
 def test_reject_invalid_bounds(tmp_path, options):
     with pytest.raises(ValueError):
         analyze_business_process("datascrip", "PostShipment", str(tmp_path), **options)
+
+
+def test_explicit_object_query_does_not_trace_unrelated_roots(monkeypatch):
+    import nav_ai.business_process_analysis as analysis
+    def fake_discovery(*args, **kwargs):
+        return {"status": "found", "candidates": [
+            {"identity": "Codeunit 100.CheckGLAcc", "object_identity": "Codeunit 100",
+             "source_evidence": {"file": "codeunit/Codeunit100.txt", "line": 1}},
+            {"identity": "Codeunit 80.Post", "object_identity": "Codeunit 80",
+             "source_evidence": {"file": "codeunit/Codeunit80.txt", "line": 1}}]}
+    seen = []
+    monkeypatch.setattr(analysis, "discover_business_process", fake_discovery)
+    def fake_roots(company, candidates, data_dir, **kwargs):
+        seen.extend(candidates)
+        return {"status": "found", "processes": [c["identity"] for c in candidates]}
+    monkeypatch.setattr(analysis, "analyze_indexed_roots", fake_roots)
+    result = analysis.analyze_business_process("datascrip", "Apa dampak perubahan Codeunit 80?")
+    assert result["processes"] == ["Codeunit 80.Post"]
+    assert len(seen) == 1
+
+
+def test_explicit_object_query_fails_closed_without_matching_root(monkeypatch):
+    import nav_ai.business_process_analysis as analysis
+    monkeypatch.setattr(analysis, "discover_business_process", lambda *a, **k: {
+        "status": "found", "candidates": [{"identity": "Codeunit 100.CheckGLAcc",
+        "object_identity": "Codeunit 100"}]})
+    result = analysis.analyze_business_process("datascrip", "Codeunit 80 Sales-Post")
+    assert result["status"] == "insufficient_evidence"
+    assert result["processes"] == []
+    assert result["requested_object"] == "codeunit 80"

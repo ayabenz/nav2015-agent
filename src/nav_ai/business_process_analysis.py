@@ -5,6 +5,7 @@ Edges and table operations are static references, never runtime observations.
 from __future__ import annotations
 
 from collections import deque
+import re
 from pathlib import Path
 import sqlite3
 
@@ -31,7 +32,18 @@ def analyze_business_process(company: str, query: str, data_dir: str = "data",
     }
     if discovery["status"] != "found":
         return result
-    return analyze_indexed_roots(company, discovery["candidates"], data_dir,
+    candidates = discovery["candidates"]
+    explicit = re.search(r"(?i)\\b(codeunit|page|table|report|xmlport|query)\\s*[-#:]?\\s*(\\d{1,8})\\b", query)
+    if explicit:
+        target = f"{explicit.group(1).casefold()} {int(explicit.group(2))}"
+        candidates = [item for item in candidates
+                      if str(item.get("object_identity", "")).casefold() == target]
+        if not candidates:
+            result["status"] = "insufficient_evidence"
+            result["reason"] = "explicit_object_not_in_discovery_candidates"
+            result["requested_object"] = target
+            return result
+    return analyze_indexed_roots(company, candidates, data_dir,
                                  max_depth=max_depth, max_nodes=max_nodes, result=result)
 
 

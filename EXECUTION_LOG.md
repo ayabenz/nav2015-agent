@@ -1314,3 +1314,8 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Performed a separate assistant self-audit, **not** an independent evaluation: scores 76 (Sales Order), 90 (Codeunit80 function), 73 (Codeunit80 impact), 93 (Codeunit80/81 comparison), mean 83/100.
 - Most significant deficits are incomplete source-backed execution ordering for Sales Order and generic/non-actionable change impact for Codeunit80. Critical unsupported claims not identified within reviewed excerpts; this does not prove semantic verification.
 - Stored `reports/stage17/answer_self_audit.json`; original native corpus and independent-review-pending flags unchanged. Target >=90 not met on diagnostic. Next work should improve evidence and answer specificity, not add unrelated tests.
+
+
+## Stage 17 explicit-object graph relevance fix (2026-12-15)
+- Native MCP `analyze_business_process('Codeunit 80 Sales-Post')` previously returned Codeunit100 roots; unrelated generic behavior fallback polluted results.
+- Added exact object-identity filter after discovery and before graph traversal, with fail-closed `insufficient_evidence` when no exact matching root. Two focused regressions added; no graph artifact rebuild.

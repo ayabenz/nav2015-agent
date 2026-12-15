@@ -1530,7 +1530,8 @@
           49487807095,
           49487995979,
           49488138181,
-          49488744176
+          49488744176,
+          49527397478
         ],
         "evidence": [
           "Native MCP six-call baseline; partial process coverage; graph not requested; source retrieval successful.",
@@ -1570,7 +1571,8 @@
           "Four separate latest-generation answer transcript bodies SHA256 pinned commit ff20db4; added deterministic regression validating hashes, pinned generation/commit, unique questions, and fail-closed unreviewed scoring. CI pending.",
           "Focused CI 49495077398 failed only new transcript regression NameError Path not imported (1 failed, 11 passed). Fixed test-local pathlib Path and hashlib imports; no production or Hardened.",
           "Assistant source audit reports/stage17/STAGE17_1_FOUR_ANSWER_SOURCE_AUDIT.md: 1 of 4 historical answers cites Codeunit80:109-111 without noting it is inside inactive brace comment 108-112; other three source-audit acceptable but independent review remains open. No numeric score claimed.",
-          "Corrected Sales Order answer added as separate immutable variant at reports/stage17/STAGE17_1_CORRECTED_SALES_ORDER_ANSWER.md, source-verified active Codeunit82:74-82 and Codeunit80:100-105,113-140; historical corpus unchanged; focused test and workflow commit 4deb372 pending CI; independent review still open."
+          "Corrected Sales Order answer added as separate immutable variant at reports/stage17/STAGE17_1_CORRECTED_SALES_ORDER_ANSWER.md, source-verified active Codeunit82:74-82 and Codeunit80:100-105,113-140; historical corpus unchanged; focused test and workflow commit 4deb372 pending CI; independent review still open.",
+          "Focused CI 49527397478 SUCCESS for corrected answer citation regression at 4deb372; independent review and numeric scoring still pending."
         ],
         "blockers": [
           "Independent answer-quality reviewer and scores not yet available.",

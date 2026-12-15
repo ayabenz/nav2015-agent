@@ -1352,3 +1352,10 @@ PREPARE/BOOTSTRAP OPTIMIZATION ACCEPTED (focused standalone testing, Dec 15 2026
 - User reported that splitting `runtime-prepare` from `prepare` made startup slower; the experimental parallel workflow is rejected for now.
 - Commit `07c391d79e8de882e08fa31170f1b9721e726d5d` restores `.github/workflows/datascrip-candidate-inventory-testing.yml` byte-for-byte to the tested pre-parallel blob `8cc33b5fb51bf837d2875b8ec215193cd495b283` (ref `4a29b6339affad1e0bc3f0bb53663ac0a646ffb3`). Sequential prepare -> bootstrap -> workers returned; previously implemented sparse checkout, minimal dependencies, and targeted aggregate optimizations preserved.
 - No new heavy Codeunit 80 run triggered for this exact rollback. Prior targeted validation `49607566742` is the reference workflow; the parallel run `49618216783` is historical evidence only. Next action: use restored sequential design; if optimizing, measure critical path and avoid extra runner/artifact transfers.
+
+
+### Sequential prepare/bootstrap profiling — 2026-12-16
+- User-requested fresh run triggered via `.github/candidate-testing-request.txt`, commit `818a949b99a1448e41a2128b5017660c29cc9200`; targeted run `49619087766`.
+- Observed successful prepare job `152809087723`: 18:47:00.945 to last action 18:47:28.608 (~28s action path, ~31s until post-cleanup); checkout ~8.05s, candidate artifact discovery 18:47:14.409–18:47:19.900 ~5.49s, reusable manifest validation 18:47:19.900–18:47:25.054 ~5.15s.
+- Observed successful bootstrap job `152809540710`: 18:47:40.016–18:48:20.530 (~40.5s action path); pip/npm/venv build 18:47:49.005–18:48:00.956 ~11.95s; 4 artifact upload actions 18:48:09.331–18:48:20.530 ~11.20s; source cache restore/verify and compression and tracing instrumentation fill the remainder. Combined sequential steps ~69–72s excluding runner scheduling.
+- At checkpoint the worker and aggregate were not yet confirmed complete; do not mark artifact equivalence verified. No additional changes to build logic in this profiling run. Next: inspect final run status, candidate manifests/artifacts; measure each costly substep and optimize only evidence-backed bottlenecks.

@@ -23,7 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           REQUEST=.github/stage15-production-deploy-request.json
-          jq -e '.authorized == true and (.source_run|type=="number") and (.artifact_id|type=="number") and (.bpr_run|type=="number") and (.validation_run|type=="number") and (.regression_run|type=="number")' "$REQUEST"
+          jq -e '.authorized == true and (.source_run|type=="number") and (.artifact_id|type=="number") and (.artifact_digest|type=="string") and (.bpr_run|type=="number") and (.validation_run|type=="number") and (.regression_run|type=="number")' "$REQUEST"
           SOURCE_RUN=$(jq -r .source_run "$REQUEST")
           ARTIFACT_ID=$(jq -r .artifact_id "$REQUEST")
           BPR_RUN=$(jq -r .bpr_run "$REQUEST")
@@ -37,10 +37,9 @@ jobs:
           ARTIFACT_JSON=$(gh api "repos/${{ github.repository }}/actions/artifacts/$ARTIFACT_ID")
           echo "$ARTIFACT_JSON" | jq -e --argjson run "$SOURCE_RUN" '.expired == false and .workflow_run.id == $run and (.digest|startswith("sha256:")) and (.size_in_bytes > 0)'
           echo "$ARTIFACT_JSON" | jq -e --arg run "$SOURCE_RUN" '(.name | startswith("staged-knowledge-generation-" + $run + "-")) and (.name | split("-") | last | test("^[1-9][0-9]*$"))'
-          EXPECTED_DIGEST=$(jq -r '.artifact_digest // empty' "$REQUEST")
-          if [[ -n "$EXPECTED_DIGEST" ]]; then
-            echo "$ARTIFACT_JSON" | jq -e --arg digest "$EXPECTED_DIGEST" '.digest == $digest'
-          fi
+          EXPECTED_DIGEST=$(jq -r '.artifact_digest' "$REQUEST")
+          [[ "$EXPECTED_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "$ARTIFACT_JSON" | jq -e --arg digest "$EXPECTED_DIGEST" '.digest == $digest'
           echo "SOURCE_RUN=$SOURCE_RUN" >> "$GITHUB_ENV"
           echo "ARTIFACT_NAME=$(echo "$ARTIFACT_JSON" | jq -r .name)" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@v4

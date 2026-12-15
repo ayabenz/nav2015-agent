@@ -1434,3 +1434,8 @@ PREPARE/BOOTSTRAP OPTIMIZATION ACCEPTED (focused standalone testing, Dec 15 2026
 ### 2026-12-16 — In-progress summary aggregation optimization
 - Branch `optimize-candidate-pipeline`, code commit `36b2d54597cfcb61c2e199b05cb4cc608cc066e3`, trigger `50e943595879ede7fc3a50ff58b569e07c28053b`.
 - Compare workflow `49634307905` with baseline `49629678319` (summary 186.78s, aggregate 221s, 785 candidates). Check ordered summary, trace/condition counts, digests and candidate coverage; diagnose regressions before acceptance. Preserve production rebuild disabled.
+
+### 2026-12-16 — Summary aggregation verified checkpoint
+- Branch `optimize-candidate-pipeline`; latest changes: `36b2d54597cfcb61c2e199b05cb4cc608cc066e3` four-thread ordered aggregation, `e922689643df23bfa1c60f940a80c41c863f4c25` optional native decoder, `43ca73cd692802429c0b6fbfbd07438b2b0a5cbe` aggregate-only orjson installation.
+- Workflow runs baseline `49629678319` (187s), threads `49634307905` (174s), threads+orjson `49636407348` (142s), all success. Artifact IDs baseline `16924670241`, threads `16925755081`, native `16923629872`. 790 entries in each; summary JSON and MD identical, cache metrics/clusters identical, 785/785 coverage; SHA-256 JSON `981584d0e239f35a7e1135d10403e34f15d35cbfecd70c4c0aa8de71e9ef74ff`.
+- Next bottleneck outside summary computation: 64–170s reusable candidate ZIP download and prepare ~100s. Do not claim production publication.

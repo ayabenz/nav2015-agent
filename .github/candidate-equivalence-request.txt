@@ -1,3 +1,5 @@
 Compare existing Codeunit 80 artifacts
 
 Retry with streaming JSON parser
+
+Compare optimized Codeunit 80 from run 49580307694 (artifact 16898999703) with baseline via streaming semantic hash

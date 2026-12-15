@@ -310,3 +310,24 @@ The user's explicit waiver of **full-scale semantic equivalence reruns** applies
 **ACCEPTED ONLY within bounded operational validation scope; Stage 15 strict production gate remains OPEN.** The operational decision in `ci/knowledge-lifecycle-policy.json` is `accepted_with_explicit_waiver`, with immutable operational acceptance (run 49436848264, artifact 16832375632), authenticated production attestation (run 49436433122), independently verified live *staging* cross-generation rollback (run 49453199998, artifact 16839830542), and blocked strict readiness (run 49454081335, artifact 16838597708). These sources are not equivalent in scope and must not be combined into a claim of production migration acceptance.
 
 **Remaining strict blockers:** full-scale semantic equivalence explicitly waived and not proved; production-scoped live rollback unverified; enabled production dispatch E2E unverified (isolated nonproduction dispatch passed); independently verified strict migration receipt absent. Do not mark checklist 15.5–15.12 completed solely on bounded validation, or imply that operational acceptance authorizes production. `automatic_production_rebuild=false`, `acceptance_mode=validation_only`, `migration_acceptance_receipt=null` remain mandatory. Production promotion requires independent strict gate and appropriate production authorization; no silent promotion.
+
+
+## Stage 16 — MCP Production Readiness & Functional Validation (P1, planned 2026-12-15)
+
+**Goal:** verify that the deployed NAV2015 MCP tools provide correct, authenticated, source-grounded functionality—not merely an online container. This is the next independent workstream after Stage 15 *scoped operational* acceptance; Stage 15 strict production migration remains deferred and explicitly OPEN. Do not represent Stage 16 acceptance as closing Stage 15 strict migration.
+
+### Execution checklist and acceptance evidence
+- [ ] **16.1 MCP inventory:** enumerate the actual production/staging MCP tools, tool schemas, HTTP endpoints and advertised capabilities using authenticated MCP discovery. Record tool names, required inputs and deployed generation/revision; do not assume repository registration proves remote availability.
+- [ ] **16.2 Functional contracts:** execute a bounded positive/negative case for every critical MCP tool, checking response shape, error behavior, result limits and provenance; identify unavailable tools explicitly rather than silently passing.
+- [ ] **16.3 NAV source/graph correctness:** validate object search, procedure resolution, call graph, dependencies and citation pointers against pinned actual NAV source and immutable fingerprints; distinguish static evidence from runtime proof.
+- [ ] **16.4 Business knowledge retrieval:** validate BPR/RBP, Global Analysis, canonical manifests, generation-scoped reconstruction and artifact-first retrieval; reject stale/mixed lineage and unsupported claims.
+- [ ] **16.5 Performance and cache:** measure cold/warm latency and cache hit/miss behavior for representative real queries; optimize only measured bottlenecks while preserving output/provenance equivalence and existing accepted baselines.
+- [ ] **16.6 Security and reliability:** validate bearer authentication, unauthorized access rejection, input bounds, timeout/error handling, deployment health and fail-closed corruption/missing-evidence behavior; never expose tokens in reports.
+- [ ] **16.7 ChatGPT MCP integration:** perform an authenticated end-to-end MCP tool discovery and tool invocation from the supported client/connector where available; if client authorization is missing, report this as BLOCKED and retain independently verified HTTP protocol evidence separately.
+- [ ] **16.8 Final acceptance:** publish a reproducible tool-by-tool evidence matrix with exact source/deployment identities, focused test and workflow IDs, defects and fixes, security results, latency metrics, unresolved blockers, and documentation; mark COMPLETE only after all mandatory checks pass.
+
+**Dependencies:** existing Stage 14/15 accepted immutable evidence, current deployed MCP, GitHub Actions and authorized authenticated access. **Execution order:** 16.1 → 16.2/16.3/16.4 → 16.5/16.6 → 16.7 → 16.8. Run focused tests in logical batches; do not rerun Hardened or full regression unless a real impacted contract requires it. Do not change accepted historical artifacts/fingerprints without exact provenance proof.
+
+**Production safety:** Stage 15 strict acceptance remains deferred; `automatic_production_rebuild=false`, `acceptance_mode=validation_only`, `migration_acceptance_receipt=null`. Railway production source watch-pattern suppression remains in force. No production promotion, auto-rebuild enablement, production rollback, credential changes or destructive operation without separate authorization.
+
+**Initial status:** PLANNED, 0/8 verified. No Stage 16 tests or authenticated client checks executed by this planning update.

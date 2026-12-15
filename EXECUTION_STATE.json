@@ -1520,7 +1520,7 @@
       {
         "id": "17.1",
         "title": "Answer Quality Baseline",
-        "status": "baseline_recorded_scoring_pending",
+        "status": "native_baseline_evidence_captured_scoring_pending",
         "acceptance": "Record reproducible native MCP baseline, source/generation identities and scored representative questions.",
         "attempts": 0,
         "dependencies": [],
@@ -1530,13 +1530,14 @@
           "Native MCP default-budget A/B: process query with source keyword routes object_or_source and graph missing; without keyword business_process and graph consumed. Direct Codeunit80 source ready; impact Codeunit80 mandatory evidence missing/stale. All four semantic verification counts zero.",
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
           "100-point rubric defined; historical results unscored; native orchestrator tool execution error reproduced.",
-          "Six native MCP queries returned success with company=datascrip, pinned generation 55448de9; intent, graph/source status, partial and semantic=0 recorded; no numerical final-answer scoring."
+          "Six native MCP queries returned success with company=datascrip, pinned generation 55448de9; intent, graph/source status, partial and semantic=0 recorded; no numerical final-answer scoring.",
+          "Staging MCP generation 35ff2bdd verified five queries: process source 28 citations/10 claim citations/partial; Codeunit80 object source reader attested/no claim citations; impact and comparison graph consumed but reader-attested source; error posting span verified/partial. Semantic verified=0. Not scored final prose."
         ]
       },
       {
         "id": "17.2",
         "title": "Intelligent Query Planning",
-        "status": "implementation_pending_focused_ci",
+        "status": "focused_ci_passed_comparison_evidence_pending",
         "acceptance": "Route object, process, mutation, error, impact and comparison intents to appropriate evidence.",
         "attempts": 1,
         "dependencies": [
@@ -1544,14 +1545,16 @@
         ],
         "workflow_run_ids": [
           49478527692,
-          49478527801
+          49478527801,
+          49485010263
         ],
         "evidence": [
           "76f83a592b8967335e23f9ca8de8efc522135685 on stage17-answer-quality; draft PR 55; eight classifier regression cases added; CI pending.",
           "76f83a5 CI success 49476535141/49476535056; 3a4ecac CI success 49477432359/49477432373; selector 3134c96 focused batch verified 49478090499 and incremental 49478090594; impact graph 74defd4 pending CI.",
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
           "Mutation/error/comparison routed conservatively to impact evidence policy; regression matrix added; specialized reasoning pending.",
-          "Live six-query routing: process (2), object (1), impact (3), all correct intent; specialized comparison/error reasoning not accepted."
+          "Live six-query routing: process (2), object (1), impact (3), all correct intent; specialized comparison/error reasoning not accepted.",
+          "Focused CI 49485010263 SUCCESS commit 3326f3a. Staging default company succeeded. Comparison Codeunit80 vs Codeunit81 only retrieved Codeunit80 source."
         ]
       },
       {
@@ -1667,7 +1670,7 @@
         ]
       }
     ],
-    "next_action": "Verify snapshot company=None fix on staging, run focused CI for snapshot/orchestration, retain actual answers and score 17.1 before 17.3.",
+    "next_action": "Implement two-sided comparison evidence, verify focused CI/staging; score final-answer baseline without equating ready with semantic proof.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",
@@ -1680,7 +1683,7 @@
       49478527692,
       49478527801
     ],
-    "integration_ci_status": "not_observed",
+    "integration_ci_status": "success",
     "baseline_scoring": "pending",
     "scoring_rubric": {
       "intent_match": 20,
@@ -1691,6 +1694,8 @@
       "total": 100,
       "score_status": "unscored_missing_reproducible_native_outputs"
     },
-    "native_baseline_blocker": "Root cause found: immutable knowledge wrapper rejected optional company=None; patched; live staging redeploy verification pending."
+    "native_baseline_blocker": "Root cause found: immutable knowledge wrapper rejected optional company=None; patched; live staging redeploy verification pending.",
+    "integration_ci_run_id": 49485010263,
+    "integration_ci_commit": "3326f3af174f881d9b522eece95bba51f91b0bae"
   }
 }

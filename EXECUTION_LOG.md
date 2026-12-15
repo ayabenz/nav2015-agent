@@ -1228,3 +1228,10 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Railway staging deployment f5c7d1fa-1498-41b0-b74d-e236d830dc3e SUCCESS at d7336e7. Runtime traceback: knowledge_snapshot.py wrapper rejects optional company=None with ValueError('generation is bound to datascrip'), even though orchestrator defaults company=None and internally normalizes to datascrip. Explicit company='datascrip' succeeds; this is a wrapper default bug, not missing source data.
 - Verified six live native MCP queries with explicit company=datascrip, all transport status success; process source queries intent business_process/graph consumed/span_verified/8 steps/partial=true, Codeunit80 source intent object_or_source/reader_attested, impact Codeunit80 intent impact/graph consumed, comparison and error routed impact. All reported semantically_verified=0; no final-answer quality score asserted. Generation 55448de9078046b3a0055667ee192b45186d207e7152e143d99be9a8e442430b. Static evidence is not semantic proof.
 - Fixed optional company=None in snapshot wrapper without accepting other companies; added regression test and focused test selector dependency mapping. New staging deployment and CI still require verification.
+
+
+## Stage 17 focused CI and staging evidence (2026-12-15)
+- Custom branch-isolated trigger commit 3326f3a; NAV Agent Tests run 49485010263 SUCCESS, pytest job 152337451897 SUCCESS; no full suite/Hardened.
+- Railway staging deployment a2602f2c SUCCESS for d14c1b8; omitted company parameter now works. MCP generation 35ff2bdd0ea8419ee3320b50bca9bde08c18a1af734510b20102824250867988.
+- Five native MCP query contracts checked. Sales Order process: 28 source citations, 10 claim citations, partial due step budget. Codeunit80 function: reader-attested source, zero claim citations. Impact: graph consumed. Comparison Codeunit80 vs Codeunit81: only Codeunit80 direct source retrieved. Posting error: graph+source spans, partial. All semantically verified=0.
+- 17.1 awaits scored final answers; 17.2 awaits two-sided comparison and specialized error reasoning. No production promotion.

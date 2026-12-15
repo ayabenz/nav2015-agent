@@ -1196,3 +1196,5 @@ User requires every meaningful execution/completion to synchronize MASTER_PLAN.m
 
 ### 2026-12-15 — Stage17.4 graph relevance normalization
 - Implemented `90ba137c0805d71df0137ca4ec38d2b25a7c5633`: initial graph relevance now compares normalized NAV object type+numeric ID (`Codeunit80` = `Codeunit 80`) before deciding whether to execute a fallback graph query. Existing downstream hint-only correlation and provenance safeguards unchanged. Focused CI and authenticated staging E2E pending; no acceptance claim. Stage17.3 candidate fusion remains fail-closed because active-generation equivalence is unproved.
+
+- Verification update: focused CI `49521895421` SUCCESS for code commit `90ba137c`; Railway staging deployment `17f3dcd2-b73a-4253-b9ee-c0460fcf0170` still BUILDING at last check. Authenticated MCP E2E against this exact commit is pending; do not mark Stage17.4 accepted.

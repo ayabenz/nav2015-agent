@@ -1054,3 +1054,6 @@ Run 49574933034 in_progress/null: worker success, Codeunit 80 91.32s vs 118.06s 
 
 
 Interprocedural memoization batch b47c988: reuse exact JSON fragments for direct_binding source descriptors, var_local source and filter_local table metadata; identity cache retains references. Assumes descriptors read-only; preserve existing digest bytes. Added separate record filter timing. Trigger d3dd563, Codeunit 80 only. Performance and semantic validation pending; no parallel execution or production change.
+
+
+Combined optimization: 7e92296 parsed source reuse, batched procedure SQL, cached filter maps with defensive copies; 2c33b5c runtime bundle includes trace_filters. Shared top-level cache validation identity memo added. Parallel procedure/CALL analysis and further deepcopy elimination remain unimplemented; no claim of full five-point completion. Focused testing only, equivalence pending.

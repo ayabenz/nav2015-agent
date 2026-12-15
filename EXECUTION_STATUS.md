@@ -1101,3 +1101,6 @@ Discovery run-history artifact enumeration concurrency increased from 6 to 12 in
 
 ### 2026-12-15 — Stage17.8 corrective focused CI verified
 - GitHub Actions Stage17 Active Posting Source Probe `49531315080` SUCCESS at `ded97eefc22ad347f090f5c18c15a747c2a1a214` including new `stage17_grounded_comparison_answer` regression. Earlier `49531297191` SUCCESS (`1dd55f90`) and `49531223236` SUCCESS (`152f810f`). Initial malformed `39521558` run `49531182997` FAILED and was superseded by passing corrected commits. **Focused CI verified; staging deployment of new grounded_answer remains unverified.**
+
+### 2026-12-15 — Stage17.8 authenticated Railway staging E2E verified
+- Railway staging `nav2015-agent` deployment `48900719-6e65-4f0c-a7e5-4fd6dc760209` SUCCESS from commit `152f810fa204e793fc3c1d8ecb598a6e4384cf9b`. Native authenticated `orchestrate_business_process` comparison Codeunit80 vs81 budget2 returned `grounded_answer.status=source_static_verified`, concise Indonesian answer, three exact source citations Codeunit81:38-46,68-71 and Codeunit80:1, `semantic_claims_verified=0`, `runtime_verified=false`, `complete_process_coverage=false`, `answer_ready=true`. Focused CI `49531315080` SUCCESS. **Stage17.8 narrow Codeunit80/81 answer E2E VERIFIED**; generic answers and full stage acceptance remain pending. No production promotion.

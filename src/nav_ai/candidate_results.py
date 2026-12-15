@@ -1,6 +1,7 @@
 """Read-only access to persisted business-process Candidate Results."""
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -266,6 +267,36 @@ def assess_active_candidate_generation(results_dir: str | Path = DEFAULT_RESULTS
         and len(record["report_sha256"]) == 64
         for record, proof in zip(records, dependency_proofs)
     )
+    # Independently verify persisted report bytes against the manifest. This
+    # attests historical report integrity only, never active generation fusion.
+    report_rehashed = 0
+    report_mismatch = 0
+    report_unavailable = 0
+    for record in records:
+        report_path = _report_path(root, record.get("report"))
+        expected = record.get("report_sha256")
+        if report_path is None or not isinstance(expected, str) or len(expected) != 64:
+            report_unavailable += 1
+            continue
+        digest = hashlib.sha256()
+        try:
+            with report_path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+        except OSError:
+            report_unavailable += 1
+            continue
+        report_rehashed += 1
+        if digest.hexdigest() != expected.lower():
+            report_mismatch += 1
+    historical_report_integrity = {
+        "total": len(records),
+        "independently_rehashed": report_rehashed,
+        "digest_mismatches": report_mismatch,
+        "unavailable": report_unavailable,
+        "scope": "persisted_historical_candidate_reports_not_active_canonical_generation",
+        "verified": report_rehashed == len(records) and report_mismatch == 0,
+    }
     candidate_dependency_proof_coverage = {
         "total": len(records),
         "manifest_attested": independently_attested,
@@ -289,6 +320,7 @@ def assess_active_candidate_generation(results_dir: str | Path = DEFAULT_RESULTS
         "candidate_source_zip_sha256": None,
         "fingerprint_scopes_comparable": False,
         "candidate_dependency_proof_coverage": candidate_dependency_proof_coverage,
+        "historical_report_integrity": historical_report_integrity,
     }
 
 

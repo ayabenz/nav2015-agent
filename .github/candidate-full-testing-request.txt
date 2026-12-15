@@ -1,0 +1,5 @@
+Execute full Datascrip candidate inventory in standalone testing branch.
+Candidate IDs: ALL (automatic discovery).
+Reuse: enabled; exact fingerprint and artifact checksums required.
+Policy: max depth 5, max nodes 1000, max 25 candidates per shard.
+Do not dispatch Hardened or production promotion.

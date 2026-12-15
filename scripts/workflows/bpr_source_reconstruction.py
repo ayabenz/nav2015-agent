@@ -179,7 +179,7 @@ def extract(archive, object_ids, max_nodes=250, max_lines=1200):
                     if ASSIGN.search(line):kinds.append("state_assignment")
                     if CALL.search(line):kinds.append("codeunit_dispatch")
                     if kinds:
-                        statements.append({"line":i+1,"scope":scope,"kinds":kinds,"semantic":[name for name,pattern in SEMANTIC_PATTERNS.items() if pattern.search(line)],"record_operations":record_operations(line,declarations,implicit_table),"text":line[:400]})
+                        statements.append({"line":i+1,"scope":scope,"kinds":kinds,"semantic":[name for name,pattern in SEMANTIC_PATTERNS.items() if pattern.search(line)],"record_operations":record_operations(line,declarations,implicit_table),"text":obj["lines"][i].strip()[:400]})
                     for m in CALL.finditer(line):
                         if m.group(1):
                             target="Codeunit "+m.group(1)

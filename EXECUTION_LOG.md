@@ -1358,3 +1358,10 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 ## Stage 17 canonical manifest repair (2026-12-15)
 - CI 49490713523 FAILED (51 failures, 1266 passed, 2 skipped) after report edit because canonical evidence manifest retained prior Git blob SHA `148087bb...`; verified checked-in report now SHA `11e5a12db382982a6a7b2b57f8b088ad0450021a`. Checksum mismatch caused dependent MCP/reconstruction failures. Root cause is manifest drift, not 51 independent bugs.
 - Updated only sales_order `git_blob_sha` in `canonical_evidence_manifest.json`, preserving other artifact identities and historical source SHA. Re-run focused CI; no Hardened.
+
+
+## Stage 17.1 corrected artifact deployed and verified (2026-12-15)
+- GitHub Actions 49491471742 SUCCESS: 1317 passed, 2 skipped, 6931 subtests in 221.53s. Canonical evidence manifest checksum repair accepted.
+- Railway staging deployment 236d7ad0-04f9-421e-b1b5-69c17af0d56b SUCCESS at commit 98713d27d8efdee4bf444946bfa2140082e276dc (explicit commit deploy; automatic push deployment was SKIPPED).
+- Live native MCP `get_reconstruction_artifact(artifact_id='datascrip:bpr:sales_order')`: SUCCESS, generation 79a7a19ef3ae42d00d29bfd8f9d07f9dfe9b290589092b9ff23e8beb9821474c. Contains corrected `Codeunit80.txt:107-112` commented-out validation statement, and no longer contains obsolete active `Completely Shipped` claim.
+- Stage 17.1 remains OPEN for fresh native answer corpus and independent quality scoring. No Hardened/production rebuild.

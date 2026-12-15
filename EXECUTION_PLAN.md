@@ -429,3 +429,7 @@ Baseline: native ChatGPT MCP six successful calls (context, symbol search, orche
 
 ### Stage 17.1 answer transcript digest acceptance check — 2026-12-15
 - Latest-generation four-answer transcript has SHA-256 per authored Markdown body. Added Python hashlib regression for byte-level digest consistency and fail-closed independent review gate. Do not mark >=90 quality until independent scoring and zero critical unsupported claims are established. Client-rendered bytes are outside this transcript checksum claim.
+
+
+## Stage 17.1 live source re-review
+Live native source re-review: CI 49495309801 passed transcript integrity; Page42:2134-2137 active custom Codeunit50081 dispatch (Released, AddLotNo, Ship=true Invoice=false, Codeunit80 at line100) omitted from baseline. Four answers reviewed; independent scoring remains pending. Evidence reports/stage17/latest_generation_source_review.md commit 6a8ae703. Next: fix active entrypoint/custom wrapper retrieval and re-evaluate. No new CI or rebuild.

@@ -1,0 +1,26 @@
+name: Stage 15 Enabled Dispatch Sandbox Target
+on:
+  workflow_dispatch:
+    inputs:
+      expected_commit_sha:
+        required: true
+        type: string
+      dispatch_nonce:
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify exact pinned snapshot and sandbox identity
+        env:
+          EXPECTED: ${{ inputs.expected_commit_sha }}
+          NONCE: ${{ inputs.dispatch_nonce }}
+          ACTUAL: ${{ github.sha }}
+        run: |
+          test "${#EXPECTED}" -eq 40
+          test "$ACTUAL" = "$EXPECTED"
+          test -n "$NONCE"
+          printf 'sandbox dispatch verified sha=%s nonce=%s\n' "$ACTUAL" "$NONCE"

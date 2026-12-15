@@ -88,22 +88,23 @@ def main():
                 assert set(required).issubset(source_args), name
                 assert set(schema.get("properties", {})).issubset(source_args), name
                 result["schema"][name] = {"required": required, "property_count": len(schema.get("properties", {})), "status": "passed"}
-            # Stage16.5 cold-key/warm-key: never clear or mutate production caches.
-            args = {"query": "stage16 source-backed prepayment posting adjustment 20261215", "limit": 2, "max_chars": 1500}
-            readings = []
-            for repeat in range(2):
-                start = time.perf_counter()
-                response = request(endpoint, token, 70 + repeat, "tools/call", {"name": "search_reconstruction_sections", "arguments": args}, timeout=20)
-                elapsed = round((time.perf_counter() - start) * 1000, 1)
+            # Stage16.4: verify all eight persisted business-process artifacts and candidate/global lineage.
+            processes = ("sales_order", "purchase_order", "warehouse", "sales_return", "p2b", "purchase_return", "general_journal", "cross_cutting")
+            items = {}
+            for idx, process in enumerate(processes, start=30):
+                response = request(endpoint, token, idx, "tools/call", {"name": "get_reconstruction_artifact", "arguments": {"artifact_id": "datascrip:bpr:" + process, "max_chars": 1200}}, timeout=25)
                 body = response.get("result", {})
                 payload = body.get("structuredContent") or {}
-                assert not body.get("isError") and payload.get("status") == "success"
-                readings.append({"latency_ms": elapsed, "cache_hit": payload.get("cache_hit"), "artifact_sha256": payload.get("artifact_sha256"), "source_sha": payload.get("source_sha"), "result_count": len(payload.get("results", [])), "generation": payload.get("knowledge_generation")})
-            assert readings[0]["artifact_sha256"] == readings[1]["artifact_sha256"]
-            assert readings[0]["source_sha"] == readings[1]["source_sha"]
-            assert readings[0]["result_count"] == readings[1]["result_count"]
-            assert readings[0]["generation"] == readings[1]["generation"]
-            result["cold_warm"] = readings
+                assert not body.get("isError") and payload.get("status") == "success", (process, payload.get("status"))
+                assert payload.get("artifact_sha256") and payload.get("source_sha"), process
+                items[process] = {"artifact_sha256": payload["artifact_sha256"], "source_sha": payload["source_sha"], "generation": payload.get("knowledge_generation")}
+            assert len({v["source_sha"] for v in items.values()}) == 1, "mixed BPR source lineage"
+            assert len({v["generation"] for v in items.values()}) == 1, "mixed BPR generation"
+            response = request(endpoint, token, 60, "tools/call", {"name": "get_candidate_result", "arguments": {"candidate_id": "Codeunit 103"}}, timeout=25)
+            body = response.get("result", {})
+            candidate = body.get("structuredContent") or {}
+            assert not body.get("isError") and candidate.get("status") == "success"
+            result["business_portfolio"] = {"processes": items, "candidate_status": candidate.get("status"), "candidate_generation": candidate.get("knowledge_generation")}
             result["status"] = "diagnostic_complete"
             # A missing required field must not be accepted as a successful call.
             invalid = request(endpoint, token, 50, "tools/call", {"name": "get_object_details", "arguments": {}})
@@ -121,7 +122,7 @@ def main():
             result["status"] = "failed"
             result["error_type"] = type(exc).__name__
             result["detail"] = str(exc)[:180]
-        print(env, result["status"], "cold_warm", json.dumps(result.get("cold_warm", {})))
+        print(env, result["status"], "business_portfolio", json.dumps(result.get("business_portfolio", {})))
     report["status"] = "diagnostic_complete" if all(v["status"] == "diagnostic_complete" for v in report["environments"].values()) else "partial_or_failed"
     pathlib.Path("stage16-mcp-functional-contracts.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     assert all(v["status"] == "diagnostic_complete" for v in report["environments"].values()), "Diagnostic request failed"

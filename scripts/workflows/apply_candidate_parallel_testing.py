@@ -21,7 +21,13 @@ def segment(text,begin,end,replacement):
 def patch(name,fn):
     path=root/name
     text=fn(path.read_text())
-    compile(text,str(path),"exec")
+    try:
+        compile(text,str(path),"exec")
+    except SyntaxError as exc:
+        lines=text.splitlines()
+        for index in range(max(0,exc.lineno-13),min(len(lines),exc.lineno+12)):
+            print(f"PATCH DEBUG {name}:{index+1}: {lines[index]}",flush=True)
+        raise
     path.write_text(text)
 
 def filters(text):

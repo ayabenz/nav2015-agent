@@ -1321,3 +1321,9 @@ PREPARE/BOOTSTRAP OPTIMIZATION ACCEPTED (focused standalone testing, Dec 15 2026
 - Commit `5b75becff26b5ce08f4b009c877c160b7996ea65`: reuse checked-out source archive only if its Git blob matches the pinned producer commit; fetch commit metadata with blob filtering; fallback to exact source extraction and verify blob. Fast gzip for Python environment and disable redundant outer compression on three gzip transport artifacts.
 - Trigger `2efaffd2bc8141b730fd2fd6e2e2e835a4e13dec`: targeted Codeunit 80 only. Pending timing and artifact equivalence; no production promotion.
 - Next: inspect CI and compare against 33s prepare / 58s bootstrap baseline; investigate dependency caching only if measured beneficial.
+
+
+### Sparse bootstrap checkout experiment — pending targeted validation
+- Run `49601780680`: prepare and bootstrap completed successfully for source archive blob reuse and transport compression; Codeunit 80 worker was still running at inspection; final artifact equivalence not yet established.
+- Commit `0b19ff0a101261e9ae43aa7b3634d2b42c373253`: bootstrap checkout uses partial clone (`filter: blob:none`) and sparse working tree for `.github/actions`, `scripts`, `src`, `pyproject.toml`, `data/input`. All Git tree fingerprints and pinned source archive Git blob verification remain unchanged.
+- Trigger commit `3ad7b32d36d180fca2c7e6591d91fac98e5fd9f0` requests targeted Codeunit 80 run. Acceptance: bootstrap checkout shorter than approximately 9 seconds and output artifacts checksum-equivalent; check CI before promotion. No Hardened/full regression/production promotion.

@@ -375,7 +375,7 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/workflows/candidate_manifest_bundle.py
-          python scripts/workflows/validate_reusable_manifests.py
+          NAV_BUNDLE_ONLY=true python scripts/workflows/validate_reusable_manifests.py
           python scripts/workflows/candidate_manifest_bundle.py --build
 
       - name: Upload reusable manifest bundle
@@ -942,7 +942,7 @@ jobs:
           GH_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          python scripts/workflows/download_reusable_zips.py
+          NAV_BUNDLE_ONLY=true python scripts/workflows/download_reusable_zips.py
 
       - name: Restore and verify shared source-object bundle
         env:
@@ -1121,7 +1121,7 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/workflows/restore_candidate_bundle.py
-          python scripts/workflows/download_reusable_zips.py
+          NAV_BUNDLE_ONLY=true python scripts/workflows/download_reusable_zips.py
 
 
       - name: Preserve partial reusable bundle after download failure

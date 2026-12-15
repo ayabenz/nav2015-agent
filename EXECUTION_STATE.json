@@ -1728,7 +1728,7 @@
       {
         "id": "17.9",
         "title": "Retrieval & Response Optimization",
-        "status": "acceptance_pending",
+        "status": "staging_latency_payload_measured_matched_baseline_pending",
         "acceptance": "Measure latency and payload against baseline; preserve compatible artifacts and security.",
         "attempts": 0,
         "dependencies": [
@@ -1736,7 +1736,8 @@
         ],
         "workflow_run_ids": [],
         "evidence": [
-          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E."
+          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
+          "Native staging measured Codeunit80 8.522ms/19052 chars, comparison 2357.637ms/40286 chars, Sales Order 6267.162ms/83097 chars partial; report STAGE17_9_LATENCY_PAYLOAD_AUDIT.md. Server elapsed != network latency, JS chars != wire bytes; no matched baseline or performance acceptance."
         ]
       },
       {

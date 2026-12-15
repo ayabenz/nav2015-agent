@@ -171,3 +171,13 @@ def test_stage17_3_candidate_lineage_mismatch_and_missing_fields_fail_closed():
     missing = assess_candidate_lineage_compatibility(manifest, {})
     assert missing["status"] == "unproved"
     assert missing["fusion_allowed"] is False
+
+
+def test_stage17_3_active_candidate_generation_reports_unproved_without_fusing():
+    from nav_ai.candidate_results import assess_active_candidate_generation
+    result = assess_active_candidate_generation(ROOT)
+    assert result["status"] == "unproved"
+    assert result["source_identity_match"] is False
+    assert result["fusion_allowed"] is False
+    assert result["candidate_source_zip_sha256"] is None
+    assert result["fingerprint_scopes_comparable"] is False

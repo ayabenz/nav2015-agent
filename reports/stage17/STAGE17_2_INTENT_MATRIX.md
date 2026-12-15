@@ -23,3 +23,10 @@ Code commit `8de0854038ff5067ee1d42bb466ae47d59c90e90` adds explicit fail-closed
 - Focused CI must pass actual Stage17.2 selector; previous cursor-only CI `49519239627` succeeded but **did not run** the new Stage17.2 test and is not evidence of its acceptance.
 - Railway staging must deploy corrected implementation and authenticated native MCP must return both new unresolved reasons and preserve two-sided comparison with sufficient budget.
 - Check branch state and documentation, then update acceptance. No Hardened/full suite/production.
+
+## Focused CI execution
+
+- Run `49519239627` SUCCESS, but selected only cursor tests (4 passed); explicitly **not** Stage17.2 evidence.
+- Run `49519436251` FAILED: 7 passed, 1 failed. Root cause: newly inserted raw-regex strings mistakenly used escaped `\\b` literals, so `specific_error_context_missing` was never set. This was a real test defect in implementation, not a flaky runner.
+- Fixed word-boundary escapes in commit `4f18e38af41ee28f977cbfa323e39a1c4af7a6e9`.
+- Focused run `49519541671` SUCCESS, selected Stage17.2 intent/comparison/diagnostic and cursor tests. Railway staging deployment `bfb7595c-7c76-4de6-b71f-17520880bc05` BUILDING at this report update; authenticated live E2E still required.

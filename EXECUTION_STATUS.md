@@ -1226,3 +1226,8 @@ PREPARE/BOOTSTRAP OPTIMIZATION ACCEPTED (focused standalone testing, Dec 15 2026
 - Baseline: 49629678319 success, 785/785 candidates, summary 186.78s / aggregate 221s; zero cache hits, 785 misses.
 - Implemented on `optimize-candidate-pipeline`: bounded four-thread independent ZIP checksum/decompression/JSON metric parsing with ordered deterministic fold (commit `36b2d54597cfcb61c2e199b05cb4cc608cc066e3`).
 - Trigger commit `50e943595879ede7fc3a50ff58b569e07c28053b`; full candidate testing run `49634307905` started; verification pending. NOT yet proven faster/equivalent, no Hardened/production publication.
+
+### 2026-12-16 — Summary aggregation performance acceptance VERIFIED
+- Baseline all candidates: run `49629678319` success, summary ~187s, aggregate 221s. Bounded four-thread run `49634307905` success, summary 174s. Four-thread + native JSON decoder run `49636407348` success, summary 142s (~24% faster than baseline).
+- Compared all 790 snapshot files for baseline and both optimized runs. Final candidate summary JSON and Markdown are byte-for-byte equal (summary JSON SHA-256 `981584d0e239f35a7e1135d10403e34f15d35cbfecd70c4c0aa8de71e9ef74ff`). Cache metrics/clusters equal; exact fingerprint unchanged; coverage 785 completed, 0 remaining. Changed files limited to registry provenance/receipt and script cache identity.
+- Aggregate-only `orjson` setup passed; native JSON parser retains stdlib fallback outside the workflow. Verified production rebuild remains disabled. Artifact download 64–170s is a separate remaining bottleneck.

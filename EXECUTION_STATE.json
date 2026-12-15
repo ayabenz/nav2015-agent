@@ -1606,7 +1606,7 @@
       {
         "id": "17.3",
         "title": "Hybrid Knowledge Retrieval",
-        "status": "historical_lineage_verified_fusion_generation_equivalence_pending",
+        "status": "active_manifest_diagnostic_integrated_validation_pending",
         "acceptance": "Combine existing exact symbols, canonical reports, candidates, graph and source; semantic index only if justified.",
         "attempts": 0,
         "dependencies": [
@@ -1622,7 +1622,8 @@
           "2026-12-15 authenticated staging Stage17.3: canonical Sales Order artifact exact success, search_symbols Codeunit80 returns 20 fuzzy references including Codeunit57 (must not use first hit as exact object), exact direct Codeunit80 reader + four canonical sections succeeds but independent source hash unverified. 785 completed candidate reports exist, yet historical analysis fingerprint differs from candidate fingerprint and knowledge snapshot lifecycle_compatibility=unproved; candidate fusion not accepted. Audit reports/stage17/STAGE17_3_HYBRID_RETRIEVAL_AUDIT.md commit b69a9deb.",
           "2026-12-15 reconciled historical candidate lineage triple exactly matches candidate manifest analysis f7699042, global 2cc545b4, source 1fbf0e4b. Different historical analysis/global fingerprints are different scopes, not mismatch. Added assess_candidate_lineage_compatibility (89c2f9a) with fail-closed fusion_allowed=false until immutable generation equivalence; focused tests 0d6cc69, workflow selector 7500af9, CI 49520492674 SUCCESS. Report 4c9ef5d. Stage17.3 remains pending generation-equivalence proof and normalized cross-channel correlation.",
           "2026-12-15 authenticated canonical active generation: source_sha 5845d289, source_zip_sha256 d448bdcb, analysis_fp dac7f527; candidate manifest source_sha 1fbf0e4b, analysis_fp f7699042, global_fp 2cc545b4, no candidate source ZIP equivalence proof. Different scope/values => generation compatibility UNPROVED, not categorical mismatch; historical lineage match does not authorize fusion. Report 2e5875e.",
-          "2026-12-15 normalized exact object/graph cross-channel verification: Codeunit80 details type/id=Codeunit/80, source citation Codeunit80.txt:1-15 SHA 5b84b416, impact 118 graph nodes, symbols 20 fuzzy hits (first Codeunit57 reference), graph provenance verified and hint-only. Fixed duplicate alias diagnostic counts (0d2173a), Railway deployment ede9d8df SUCCESS, native E2E canonical 8 aliases→4 unique, matched 2→1, roots 2→1. Focused CI 49521092117 failed due pandas-heavy fixture selected in lightweight workflow; 49521191742 SUCCESS after narrowing selector. Report 4067964."
+          "2026-12-15 normalized exact object/graph cross-channel verification: Codeunit80 details type/id=Codeunit/80, source citation Codeunit80.txt:1-15 SHA 5b84b416, impact 118 graph nodes, symbols 20 fuzzy hits (first Codeunit57 reference), graph provenance verified and hint-only. Fixed duplicate alias diagnostic counts (0d2173a), Railway deployment ede9d8df SUCCESS, native E2E canonical 8 aliases→4 unique, matched 2→1, roots 2→1. Focused CI 49521092117 failed due pandas-heavy fixture selected in lightweight workflow; 49521191742 SUCCESS after narrowing selector. Report 4067964.",
+          "2026-12-15 assess_active_candidate_generation added eff87d3; candidate list/detail expose fail-closed active_generation_compatibility 6ee2f51; focused existing-manifest test 1793166. CI/staging/E2E pending; candidate fusion remains disabled."
         ]
       },
       {
@@ -1731,7 +1732,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.4 functional graph correlation verified: focused CI 49522426313 SUCCESS, Railway staging 17f3dcd2 SUCCESS, native positive/negative graph E2E. Stage17.3 candidate/canonical generation equivalence remains UNPROVED; do not fuse candidates. NEXT inspect immutable manifest proof or keep fail-closed and progress independent Stage17.5 per plan. Stage17.1 independent reviewer remains open.",
+    "next_action": "Stage17.3 validate active_generation_compatibility integration via focused CI, Railway staging, authenticated MCP candidate list/detail. Keep fusion_allowed=false unless immutable cross-generation equivalence is independently proven; no Hardened/full suite.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

@@ -259,6 +259,20 @@ def main() -> None:
     checked = rejected = 0
     rejection_reasons = []
 
+    consolidated_path = Path("consolidated-candidate-manifest.json")
+    consolidated = {}
+    if os.environ.get("CONSOLIDATED_MANIFEST") == "true" and consolidated_path.is_file():
+        try:
+            document = json.loads(consolidated_path.read_text())
+            if document.get("schema_version") == 1:
+                consolidated = document["manifests"]
+                if not isinstance(consolidated, dict):
+                    consolidated = {}
+        except (OSError, ValueError, KeyError, TypeError):
+            consolidated = {}
+    active_ids = {str(item["id"]) for item in manifests}
+    consolidated = {key: value for key, value in consolidated.items() if key in active_ids and isinstance(value, dict)}
+    cache_hits = 0
     discovery_started_at = time.monotonic()
     history_rounds = []
     downloaded_manifest_count = 0
@@ -266,11 +280,13 @@ def main() -> None:
         batch = manifest_history_batch(history_by_candidate, valid, history_depth)
         if not batch:
             break
-        downloaded_manifest_count += len(batch)
-        manifest_ids = [int(item["id"]) for item in batch]
+        missing = [item for item in batch if str(item["id"]) not in consolidated]
+        downloaded_manifest_count += len(missing)
+        cache_hits += len(batch) - len(missing)
+        manifest_ids = [int(item["id"]) for item in missing]
         manifest_sizes = {int(item["id"]): int(item["size_in_bytes"])
                           for item in batch if item.get("size_in_bytes") is not None}
-        print(f"[manifest-only] History round {history_depth + 1}: downloading {len(batch)} manifests", flush=True)
+        print(f"[manifest-only] History round {history_depth + 1}: downloading {len(missing)} manifests; consolidated hits={len(batch)-len(missing)}", flush=True)
         round_started_at = time.monotonic()
         manifest_payloads = download_artifacts_parallel(
             manifest_ids, max_workers=max_workers, artifact_sizes=manifest_sizes
@@ -290,18 +306,23 @@ def main() -> None:
                 flush=True,
             )
             try:
-                payload = manifest_payloads[int(artifact["id"])]
-                with zipfile.ZipFile(io.BytesIO(payload)) as outer:
-                    entries = [
-                        entry
-                        for entry in outer.namelist()
-                        if entry.endswith("candidate-manifest.json")
-                    ]
-                    if len(entries) != 1:
-                        raise ValueError(
-                            f"expected one candidate-manifest.json; found {len(entries)}"
-                        )
-                    manifest = json.loads(outer.read(entries[0]))
+                key = str(artifact["id"])
+                if key in consolidated:
+                    manifest = consolidated[key]
+                else:
+                    payload = manifest_payloads[int(artifact["id"])]
+                    with zipfile.ZipFile(io.BytesIO(payload)) as outer:
+                        entries = [
+                            entry
+                            for entry in outer.namelist()
+                            if entry.endswith("candidate-manifest.json")
+                        ]
+                        if len(entries) != 1:
+                            raise ValueError(
+                                f"expected one candidate-manifest.json; found {len(entries)}"
+                            )
+                        manifest = json.loads(outer.read(entries[0]))
+                    consolidated[key] = manifest
 
                 expected_zip = "candidate-result-" + candidate_slug
                 required = {
@@ -419,6 +440,9 @@ def main() -> None:
     receipt = build_discovery_receipt(
         newest_manifests, checked, rejected, valid, wanted, max_history, rejection_reasons
     )
+    if os.environ.get("CONSOLIDATED_MANIFEST") == "true":
+        consolidated_path.write_text(json.dumps({"schema_version": 1, "manifests": consolidated}, ensure_ascii=False, separators=(",", ":")))
+    receipt["consolidated_manifest_hits"] = cache_hits
     receipt["discovery_elapsed_seconds"] = round(time.monotonic() - discovery_started_at, 3)
     receipt["history_download_rounds"] = history_rounds
     receipt["download_requested_manifest_count"] = downloaded_manifest_count

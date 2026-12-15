@@ -1747,7 +1747,8 @@
         "workflow_run_ids": [],
         "evidence": [
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
-          "Native staging measured Codeunit80 8.522ms/19052 chars, comparison 2357.637ms/40286 chars, Sales Order 6267.162ms/83097 chars partial; report STAGE17_9_LATENCY_PAYLOAD_AUDIT.md. Server elapsed != network latency, JS chars != wire bytes; no matched baseline or performance acceptance."
+          "Native staging measured Codeunit80 8.522ms/19052 chars, comparison 2357.637ms/40286 chars, Sales Order 6267.162ms/83097 chars partial; report STAGE17_9_LATENCY_PAYLOAD_AUDIT.md. Server elapsed != network latency, JS chars != wire bytes; no matched baseline or performance acceptance.",
+          "Two additional authenticated staging repetitions per query at same request settings recorded in reports/stage17/STAGE17_9_LATENCY_PAYLOAD_AUDIT.md commit 11f320b6; historical matched baseline still missing; server elapsed not E2E and JSON chars not wire bytes."
         ]
       },
       {
@@ -1766,7 +1767,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.6 underlying App MCP tool schema registration must refresh/reconnect to expose continuation_cursor; do not edit presentation-only plugin manifest. Stage17.7 narrow static E2E verified. Stage17.10 new native cohort and Stage17.9 matched baseline pending.",
+    "next_action": "Stage17.9 repeated current samples recorded but matched historical baseline unavailable. Stage17.6 App MCP tool schema refresh required for continuation_cursor; Stage17.10 fresh native answer cohort and quality gate remain open. Preserve source and historical corpus.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

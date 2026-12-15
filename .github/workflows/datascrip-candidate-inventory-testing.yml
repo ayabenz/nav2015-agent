@@ -348,15 +348,10 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-      - name: Fetch pinned Global Analysis source commit
-        env:
-          SOURCE_COMMIT_SHA: ${{ steps.global-provenance.outputs.source_commit_sha }}
-        run: |
-          set -euo pipefail
-          if ! git cat-file -e "${SOURCE_COMMIT_SHA}^{commit}" 2>/dev/null; then
-            git fetch --no-tags --depth=1 origin "$SOURCE_COMMIT_SHA"
-          fi
-          git cat-file -e "${SOURCE_COMMIT_SHA}^{commit}"
+      # The producer source SHA and full file hashes were already verified by
+      # the Global Analysis provenance gate above. Planning needs only the
+      # immutable SHA; bootstrap fetches and reads the exact source commit.
+      # Avoid redundant ~8s git fetch during prepare.
 
       - name: Validate Global Analysis and build pending candidate matrix
         id: plan

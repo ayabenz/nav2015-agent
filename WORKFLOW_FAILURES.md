@@ -332,3 +332,6 @@ Codeunit 80 run 49561791807: worker success, aggregate lifecycle count mismatch.
 
 
 Run 49565317424 worker 152617482479 failed stale lifecycle input evidence: scheduled reuse count incorrectly controlled index download. Restore discovered count for downloads, use separate scheduled count for aggregate validation. Retry compact JSON benchmark; no tracing executed in failed run.
+
+
+Equivalence run 49573841179 job 152646338918 failed orjson allocation parsing 2.176 GB report. Retry with ijson streaming event digest (order-sensitive; mismatch requires investigation, not proof of semantic inequality). No retracing. Baseline archive SHA verified. Condition phase instrumentation a59f056 pending next focused run.

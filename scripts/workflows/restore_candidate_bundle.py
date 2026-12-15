@@ -76,15 +76,22 @@ def restore():
 
 def build():
     base = Path("reports/datascrip/business_process")
-    registry = json.loads((base / "candidate_manifest.json").read_text())["candidates"]
+    partial = "--partial" in sys.argv
+    index = Path("candidate-reuse-index/validated_candidate_artifacts.json")
+    if partial and not index.exists():
+        return
+    registry = json.loads(index.read_text()) if partial else json.loads((base / "candidate_manifest.json").read_text())["candidates"]
     expected = {row["zip_sha256"] for row in registry.values() if row.get("zip_sha256")}
     found = {}
-    for path in Path("candidate-results").rglob("*.zip"):
+    paths = list(Path("candidate-results").rglob("*.zip"))
+    if partial:
+        paths += list(Path(".cache/nav-artifacts/results").glob("*.zip"))
+    for path in paths:
         with path.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         if digest in expected:
             found[digest] = path
-    if not expected or set(found) != expected:
+    if not found or (not partial and set(found) != expected):
         print(f"[bundle] Incomplete local ZIP coverage {len(found)}/{len(expected)}; preserve previous bundle")
         return
     with zipfile.ZipFile("candidate-bundle.zip.tmp", "w", compression=zipfile.ZIP_STORED) as archive:

@@ -44,7 +44,8 @@ jobs:
             required.every(k => p.migration_acceptance[k] === true);
           assert.equal(eligible(valid),true);
           for(const patch of [
-            {acceptance_mode:'validation_only'}, {automatic_production_rebuild:false},
+            {acceptance_mode:'validation_only'}, {acceptance_mode:'unknown'},
+            {acceptance_mode:null}, {automatic_production_rebuild:false},
             {conservative_dispatch_verified:false}, {migration_acceptance_receipt:'invalid'},
             {migration_acceptance:{...migration, selective_full_equivalence:false}},
             {migration_acceptance:null}, {migration_acceptance_receipt:null}

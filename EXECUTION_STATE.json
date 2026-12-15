@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1 selected Sales Order reconstruction VERIFIED: run 49507588188 success, artifact 16863536361 sha256:4e421be44c47bfdbf450ba296d3fd8386d137d237619d69e9f114794d20ff19b, Page42:2137 -> Codeunit50081 -> Codeunit80, false local edge absent, report checksum verified. Next integrate draft into staging with generation/provenance validation, rerun native answer baseline and independent scoring; production untouched.",
+    "next_action": "Stage17.1: run 49507588188 verified selected Sales Order draft artifact 16863536361; run 49507899186 integration BLOCKED by strict canonical source_sha mismatch. Canonical source 5845d289..., analysis dac7f527... vs candidate source 1fbf0e4b..., analysis f7699042.... Do not overwrite canonical. Next create generation-scoped staging artifact/registry with explicit candidate lineage, or rebuild canonical compatibility via authorized process; validate MCP consumes exact generation and independent baseline scoring. No production/Hardened.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

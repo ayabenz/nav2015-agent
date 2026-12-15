@@ -36,5 +36,7 @@ jobs:
           assert '"requested_scope": {' in src
           assert '"requested_dispatch_scope_verified": dispatch_scope_verified' in src
           assert 'source_reads >= max_source_reads and remaining_source_requests' in src
-          print('Focused dispatch, scope separation and Python syntax PASS')
+          assert '"requested_scope_continuation"' in src
+          assert '"continuation_required": requested_scope_continuation_required' in src
+          print('Focused dispatch, budget scope, continuation contract and syntax PASS')
           PY

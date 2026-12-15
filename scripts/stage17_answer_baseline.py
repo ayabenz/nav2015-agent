@@ -68,12 +68,13 @@ def score_corpus(cases: list[dict]) -> dict:
     critical = [item["critical_unsupported_claims"] for item in results
                 if item["status"] == "scored"]
     native = all(item["actual_answer_origin"] == "native_user_visible" for item in results)
+    complete = len(totals) == len(results)
     return {"rubric": WEIGHTS, "cases": results, "scored_count": len(totals),
             "unscored_count": len(results) - len(totals),
             "mean_score": round(sum(totals) / len(totals), 2) if totals else None,
-            "acceptance": ("baseline_scored" if len(totals) == len(results)
-                           else "incomplete"),
-            "quality_target_met": (native and len(totals) == len(results)
+            "acceptance": ("incomplete" if not complete else
+                           "baseline_scored" if native else "evaluation_only"),
+            "quality_target_met": (native and complete
                                    and sum(totals) / len(totals) >= 90
                                    and all(count == 0 for count in critical)),
             "note": "Evaluation-generated examples are scored for diagnostics only; native user-visible answers are required for quality acceptance. This is not semantic or runtime verification."}

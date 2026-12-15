@@ -1525,7 +1525,8 @@
         "attempts": 0,
         "dependencies": [],
         "workflow_run_ids": [
-          49486962125
+          49486962125,
+          49487432894
         ],
         "evidence": [
           "Native MCP six-call baseline; partial process coverage; graph not requested; source retrieval successful.",
@@ -1536,7 +1537,8 @@
           "Staging MCP generation 35ff2bdd verified five queries: process source 28 citations/10 claim citations/partial; Codeunit80 object source reader attested/no claim citations; impact and comparison graph consumed but reader-attested source; error posting span verified/partial. Semantic verified=0. Not scored final prose.",
           "Four-query native MCP contract corpus pinned to generation 857e6adb and source b1b3430; comparison two-sided source retrieved; actual prose answers unavailable from orchestrator output. No numeric scores fabricated.",
           "Focused CI 49486962125 at commit 3087a8a: TEST_FILES exactly tests/test_stage17_answer_baseline.py; 5 passed in 0.02s. Unconditional 11-file Stage17 scope removed.",
-          "One source-backed evaluation-generated answer for Codeunit80 captured and reviewed 89/100; explicitly excluded from native acceptance. Three native answers remain uncaptured. Focused CI 49487432894 passed 6 tests."
+          "One source-backed evaluation-generated answer for Codeunit80 captured and reviewed 89/100; explicitly excluded from native acceptance. Three native answers remain uncaptured. Focused CI 49487432894 passed 6 tests.",
+          "Scoring provenance corrected: evaluation-only complete corpus reports evaluation_only, not baseline_scored; native-only corpus can report baseline_scored. CI run 49487432894 passed 6 focused tests."
         ]
       },
       {

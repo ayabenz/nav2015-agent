@@ -96,3 +96,16 @@ def test_evaluation_generated_answer_cannot_pass_native_acceptance():
     report = score_corpus([case])
     assert report["scored_count"] == 1
     assert report["quality_target_met"] is False
+
+
+def test_mixed_or_evaluation_corpus_never_claims_native_baseline_scored():
+    case = {"question": "Q", "generation": "g", "source_commit": "s",
+            "actual_answer": "A", "actual_answer_sha256": hashlib.sha256(b"A").hexdigest(),
+            "actual_answer_origin": "evaluation_generated", "critical_unsupported_claims": 0,
+            "review": {name: {"score": maximum, "reason": "checked"}
+                       for name, maximum in WEIGHTS.items()}}
+    result = score_corpus([case])
+    assert result["acceptance"] == "evaluation_only"
+    assert result["quality_target_met"] is False
+    case["actual_answer_origin"] = "native_user_visible"
+    assert score_corpus([case])["acceptance"] == "baseline_scored"

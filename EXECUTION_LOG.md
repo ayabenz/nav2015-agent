@@ -1253,3 +1253,8 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Recorded one explicitly `evaluation_generated` Codeunit80 answer with source citations and SHA256, reviewed 89/100 (20+22+19+19+9), zero critical unsupported claims; diagnostic only, not native MCP answer acceptance.
 - Added fail-closed native-origin acceptance requirement so generated evaluation answers cannot satisfy 17.1 quality target. Three other corpus cases still unscored.
 - Focused CI 49487432894 succeeded with six tests; no Hardened/full regression.
+
+
+## Stage 17.1 provenance acceptance correction (2026-12-15)
+- Corrected misleading scorer acceptance: a fully scored evaluation-generated corpus must say `evaluation_only`, never `baseline_scored`; native-only captured answers are required for native acceptance.
+- Added one focused regression. Prior capture-focused CI 49487432894 passed 6 tests; new correction requires its own focused CI.

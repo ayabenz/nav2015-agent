@@ -1445,3 +1445,5 @@ PREPARE/BOOTSTRAP OPTIMIZATION ACCEPTED (focused standalone testing, Dec 15 2026
 - Standalone testing only: workflow commit `bbff7caa`, bundle implementation `56f1abb3`, import fix `4abdd0d5`, full-catalog seed trigger `7ecd7538`.
 - Restore prior bundle into existing result cache only after exact validated index size/SHA-256 match; individual fallback retained. Build ZIP_STORED bundle only with complete local registry digest coverage.
 - Next: verify seed run and bundle artifact, trigger second all-candidate run, inspect restored count and timings, compare summary hashes with baseline. No production or Hardened changes; acceptance pending.
+
+- Bundle seed run 49638649925: prepare verified 785 reusable, workers skipped, aggregate still running with user-reported 403; logs unavailable (404). Recovery commits cece760c and 0787d8de preserve partial digest-verified bundle on failure and bound download step to 12 minutes. Retry triggered; root cause and acceptance remain unverified.

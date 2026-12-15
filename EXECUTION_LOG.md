@@ -1376,3 +1376,10 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 ## Stage 17 canonical symbol-search regression root cause (2026-12-15)
 - CI 49492716035 FAILED 1 regression (1317 passed, 2 skipped): forced symbol-search branch still returned `unresolved` because `_terms('Cari Codeunit 80')` strips `_NODE` and `cari`, leaving empty terms.
 - Fix retains parsed canonical target as explicit search term when `force_symbol_search=True`; no generic routing changes. Re-run focused CI, no Hardened.
+
+
+## Stage 17.1 canonical symbol search live verification (2026-12-15)
+- GitHub Actions 49493557191 SUCCESS: 1318 passed, 2 skipped, 6931 subtests, 224.41s.
+- Railway staging deployment 95dc0fcf-c56d-41ae-8b7e-79ddda52f474 SUCCESS, exact commit 50f398d52198434ce0277bd475e1c4c65f361002.
+- Native MCP `search_symbols(company='datascrip',query='Codeunit 80')`: status `answered`, intent `symbol_search`, 20 source-backed symbol candidates; generation `176d41396a620be9094f4857b8b3aa8899bfc0728225eb355cd0cff5dc8e52dd`. Previously failing ROUTING_MISMATCH resolved in live staging.
+- Stage 17.1 remains OPEN pending fresh answer corpus and independent scoring. No production/Hardened rebuild.

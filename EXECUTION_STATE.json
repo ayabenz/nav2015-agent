@@ -1796,6 +1796,8 @@
     "focused_test_path": "tests/test_stage17_source_archive_equivalence.py",
     "focused_test_commit": "7d0917596a9db1a361d95cf2543e9b76305f883e",
     "focused_workflow_commit": "31b7c367c9ed45629182373d48a9dc3913f4aabc",
-    "new_focused_ci_status": "pending_not_observed"
+    "new_focused_ci_status": "SUCCESS",
+    "new_focused_ci_run": 49525327536,
+    "new_focused_ci_head": "31b7c367c9"
   }
 }

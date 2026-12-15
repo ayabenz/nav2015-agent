@@ -1,6 +1,9 @@
 name: Stage 15 Strict Migration Acceptance
 on:
   workflow_dispatch:
+  push:
+    branches: [datascrip]
+    paths: ['.github/workflows/stage15-strict-migration-acceptance.yml']
 permissions:
   contents: read
   actions: read
@@ -35,7 +38,7 @@ jobs:
               operational.get('authenticated_production_deployment_run'),
               operational.get('authenticated_production_attestation_artifact'),
               operational.get('authenticated_production_attestation_digest'),
-              '.github/workflows/stage15-authenticated-production-deployment.yml')
+              '.github/workflows/stage15-production-deploy.yml')
           operational_verified=artifact_verified(
               operational.get('run_id'),operational.get('artifact_id'),
               operational.get('artifact_digest'),

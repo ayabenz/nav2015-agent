@@ -322,7 +322,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
-          REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
+          REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && 'Codeunit 80' || inputs.candidate_ids) }}
         run: |
           set -euo pipefail
           python scripts/workflows/validate_reusable_manifests.py
@@ -358,8 +358,8 @@ jobs:
         id: plan
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
-          REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
-          SKIP_COMPLETED_CANDIDATE: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
+          REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && 'Codeunit 80' || inputs.candidate_ids) }}
+          SKIP_COMPLETED_CANDIDATE: ${{ github.event_name != 'push' && inputs.skip_completed_candidate != false }}
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard || 25 }}
           CANDIDATE_MAX_DEPTH: ${{ inputs.max_depth || 5 }}
           CANDIDATE_MAX_NODES: ${{ inputs.max_nodes || 1000 }}
@@ -383,7 +383,7 @@ jobs:
           retention-days: 30
 
       - name: Refresh published inventory snapshot after waiting for concurrency
-        if: steps.plan.outputs.pending_count == '0' && inputs.candidate_ids == ''
+        if: steps.plan.outputs.pending_count == '0' && (github.event_name == 'push' && 'Codeunit 80' || inputs.candidate_ids) == ''
         run: |
           set -euo pipefail
           git fetch --no-tags --depth=1 origin "refs/heads/$GITHUB_REF_NAME"
@@ -393,7 +393,7 @@ jobs:
 
       - name: Verify published inventory for zero-work fast path
         id: zero_work
-        if: steps.plan.outputs.pending_count == '0' && inputs.candidate_ids == ''
+        if: steps.plan.outputs.pending_count == '0' && (github.event_name == 'push' && 'Codeunit 80' || inputs.candidate_ids) == ''
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ steps.plan.outputs.analysis_fingerprint }}
@@ -908,7 +908,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
           PENDING_CANDIDATE_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}
-          SUMMARY_CACHE_REUSE: ${{ inputs.candidate_ids == '' && 'true' || 'false' }}
+          SUMMARY_CACHE_REUSE: ${{ (github.event_name == 'push' && 'Codeunit 80' || inputs.candidate_ids) == '' && 'true' || 'false' }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
@@ -956,14 +956,14 @@ jobs:
           PY
 
       - name: Validate targeted smoke results without publishing full inventory
-        if: inputs.candidate_ids != ''
+        if: (github.event_name == 'push' && 'Codeunit 80' || inputs.candidate_ids) != ''
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
           EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
           EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
-          SMOKE_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
+          SMOKE_CANDIDATE_IDS: ${{ (github.event_name == 'push' && 'Codeunit 80' || inputs.candidate_ids) }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -989,7 +989,7 @@ jobs:
           PY
 
       - name: Upload targeted smoke evidence
-        if: inputs.candidate_ids != ''
+        if: (github.event_name == 'push' && 'Codeunit 80' || inputs.candidate_ids) != ''
         uses: actions/upload-artifact@v7
         with:
           name: targeted-smoke-evidence
@@ -997,7 +997,7 @@ jobs:
           if-no-files-found: error
 
       - name: Merge candidate results into durable registry
-        if: inputs.candidate_ids == ''
+        if: (github.event_name == 'push' && 'Codeunit 80' || inputs.candidate_ids) == ''
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
@@ -1009,13 +1009,13 @@ jobs:
           python scripts/workflows/merge_candidate_results.py
 
       - name: Build consolidated candidate inventory summary (digest-bound cache)
-        if: inputs.candidate_ids == ''
+        if: (github.event_name == 'push' && 'Codeunit 80' || inputs.candidate_ids) == ''
         run: |
           set -euo pipefail
           python scripts/workflows/build_candidate_inventory_summary.py
 
       - name: Record verified publication digests
-        if: inputs.candidate_ids == ''
+        if: (github.event_name == 'push' && 'Codeunit 80' || inputs.candidate_ids) == ''
         run: |
           python - <<'PY'
           import hashlib, json
@@ -1027,7 +1027,7 @@ jobs:
           PY
 
       - name: Preserve verified aggregate for snapshot replanning
-        if: inputs.candidate_ids == ''
+        if: (github.event_name == 'push' && 'Codeunit 80' || inputs.candidate_ids) == ''
         uses: actions/upload-artifact@v7
         with:
           name: candidate-aggregate-snapshot-${{ github.run_id }}-${{ github.run_attempt }}

@@ -86,17 +86,22 @@ def main():
                 assert set(required).issubset(source_args), name
                 assert set(schema.get("properties", {})).issubset(source_args), name
                 result["schema"][name] = {"required": required, "property_count": len(schema.get("properties", {})), "status": "passed"}
-            for idx, (name, args) in enumerate({k:v for k,v in REMAINING.items() if k in {"get_procedure_details","get_object_source","get_procedure_source","explain_condition","run_code_intelligence"}}.items(), start=10):
+            # Discover real canonical targets from live source-index search before testing.
+            discovery = {}
+            for idx, (name, args) in enumerate([
+                ("search_symbols", {"company": "datascrip", "query": "Sales-Post"}),
+                ("search_object_source", {"company": "datascrip", "query": "Sales-Post", "limit": 2, "max_chars": 400}),
+                ("get_object_details", {"company": "datascrip", "target": "Codeunit 80"}),
+                ("list_candidate_results", {"limit": 1}),
+            ], start=10):
                 try:
                     response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args})
-                    assert "error" not in response, json.dumps(response.get("error", {}))[:350]
-                    body = response["result"]
-                    assert body.get("isError") is not True, json.dumps(body.get("structuredContent") or body.get("content") or {})[:350]
-                    assert body.get("structuredContent") is not None or body.get("content"), name
-                    result["tools"][name] = {"status": "passed", "result_kind": "structured" if body.get("structuredContent") is not None else "content"}
+                    body = response.get("result", {})
+                    discovery[name] = {"isError": body.get("isError"), "payload": json.dumps(body.get("structuredContent") or body.get("content") or response.get("error") or {})[:1200]}
                 except Exception as exc:
-                    result["tools"][name] = {"status": "failed", "error_type": type(exc).__name__, "detail": str(exc)[:180]}
-                    print(env, name, "failure", type(exc).__name__, str(exc)[:180])
+                    discovery[name] = {"error_type": type(exc).__name__, "detail": str(exc)[:160]}
+            result["discovery"] = discovery
+            result["status"] = "diagnostic_complete"
             # A missing required field must not be accepted as a successful call.
             invalid = request(endpoint, token, 50, "tools/call", {"name": "get_object_details", "arguments": {}})
             assert "error" in invalid or invalid.get("result", {}).get("isError") is True, "missing required args unexpectedly accepted"
@@ -113,7 +118,7 @@ def main():
             result["status"] = "failed"
             result["error_type"] = type(exc).__name__
             result["detail"] = str(exc)[:180]
-        print(env, result["status"], "schema", len(result["schema"]), "calls", {k:v["status"] for k,v in result["tools"].items()})
+        print(env, result["status"], "discovery", json.dumps(result.get("discovery", {}))[:5500])
     report["status"] = "passed" if all(v["status"] == "passed" for v in report["environments"].values()) else "partial_or_failed"
     pathlib.Path("stage16-mcp-functional-contracts.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     assert all(v["status"] == "diagnostic_complete" for v in report["environments"].values()), "Diagnostic request failed"

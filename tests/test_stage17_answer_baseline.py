@@ -172,3 +172,13 @@ def test_latest_generation_answer_transcript_sha256_and_review_fail_closed():
     assert scored["acceptance"] == "incomplete"
     assert scored["unscored_count"] == 4
     assert scored["quality_target_met"] is False
+
+
+def test_corrected_sales_order_answer_excludes_inactive_partial_invoice_validation():
+    from pathlib import Path
+    corrected = Path("reports/stage17/STAGE17_1_CORRECTED_SALES_ORDER_ANSWER.md").read_text(encoding="utf-8")
+    assert 'Codeunit82.txt:74-82' in corrected
+    assert 'Codeunit80.txt:100-105' in corrected
+    assert 'Codeunit80.txt:109-111' in corrected
+    assert 'bukan validasi aktif' in corrected
+    assert 'runtime' in corrected

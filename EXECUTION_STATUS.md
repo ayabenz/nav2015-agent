@@ -850,3 +850,10 @@ Discovery run-history artifact enumeration concurrency increased from 6 to 12 in
 - Queue: 16.1 inventory [P0, pending, depends: authenticated endpoint]; 16.2 tool contracts [P0, pending, depends:16.1]; 16.3 source/graph [P0, pending, depends:16.1]; 16.4 BPR/RBP/Global Analysis [P0, pending, depends:16.1]; 16.5 latency/cache [P1, pending, depends:16.2-16.4]; 16.6 security/reliability [P0, pending, depends:16.1]; 16.7 client E2E [P0, pending, depends:16.2,16.6 and client authorization]; 16.8 final acceptance [P0, pending, depends:16.1-16.7]. Attempts: 0; new Stage 16 workflow/artifact IDs: none.
 - Safety: production automatic rebuild OFF, strict acceptance receipt absent, Railway source watch-pattern suppression retained; no promotion or rebuild authorized.
 - Exact next action: inventory live MCP tools and source tool registrations, then run bounded authenticated functional probes; checkpoint tool-by-tool evidence and blockers before proceeding.
+
+
+## 2026-12-15 — Stage 16.1 MCP source inventory checkpoint
+- Enumerated 31 actual `@tool` registrations from `src/nav_ai/mcp_server.py`, grouped by context, business evidence, NAV object/graph, trace, agents, candidate reports. Source and Railway configuration evidence published at `reports/datascrip/runtime_validation/stage16/MCP_TOOL_INVENTORY.md`, commit `74e8725d2b9608c95f3740cb0769a95c0a37af5e`.
+- Verified `src/nav_ai/mcp_http.py` stateless Streamable HTTP `/` and bearer middleware contract; Railway production/staging active SUCCESS deployments and source repo/branch, `NAV_MCP_BEARER_TOKEN` variable name (not secret value). These are **not** authenticated live `tools/list` proofs.
+- Stage 16.1 PARTIAL: source inventory VERIFIED; remote authenticated discovery, exact tool schemas and deployed/source parity PENDING. Stage 16 overall 0/8 fully accepted. No test, workflow, Hardened, deployment or production config changes.
+- NEXT: authenticated initialize/tools/list in both environments through an approved secret-safe execution path; then compare remote tool schemas and generation identities. Keep Stage 15 strict migration deferred and production auto-rebuild OFF.

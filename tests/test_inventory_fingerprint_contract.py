@@ -226,7 +226,7 @@ def test_nav_tests_dispatches_the_pipeline_with_run_and_commit_attestation():
     tests = Path(".github/workflows/python-tests.yml").read_text(encoding="utf-8")
     assert "github.event_name == 'workflow_dispatch'" in tests
     assert "nav_test_run_id: String(context.runId)" in tests
-    assert "expected_commit_sha: context.sha" in tests
+    assert "expected_commit_sha: testedSha" in tests
 
 
 def test_validation_evidence_is_uploaded_before_global_analysis_dispatch():
@@ -257,7 +257,7 @@ def test_workflow_handoffs_wait_for_completion_and_pin_the_attested_commit():
 
 def test_workflow_dispatch_uses_branch_refs_but_checks_out_exact_attested_sha():
     tests = Path(".github/workflows/python-tests.yml").read_text(encoding="utf-8")
-    assert "ref: context.ref.replace(" in tests
+    assert "ref: dispatchRef" in tests
     cache = Path(".github/workflows/nav-datascrip-source-object-cache.yml").read_text(encoding="utf-8")
     assert "ref: context.ref.replace(" in cache
     incremental = Path(".github/workflows/nav-incremental-analysis.yml").read_text(encoding="utf-8")

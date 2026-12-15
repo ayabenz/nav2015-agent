@@ -1641,5 +1641,18 @@
     "next_action": "Inspect orchestrator intent routing and graph-request gating; establish scored baseline.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false
+  },
+  "summary_aggregation_optimization": {
+    "status": "validation_in_progress",
+    "baseline_run_id": 49629678319,
+    "baseline_candidate_count": 785,
+    "baseline_summary_seconds": 186.78,
+    "baseline_aggregate_seconds": 221,
+    "implementation_commit": "36b2d54597cfcb61c2e199b05cb4cc608cc066e3",
+    "trigger_commit": "50e943595879ede7fc3a50ff58b569e07c28053b",
+    "validation_run_id": 49634307905,
+    "change": "bounded_four_thread_zip_processing_ordered_deterministic_reduction",
+    "acceptance": "Pending candidate coverage, checksum/evidence equality, CI result and measured performance",
+    "next_action": "Inspect run 49634307905 aggregate step, compare baseline and artifact equivalence; fix any regression."
   }
 }

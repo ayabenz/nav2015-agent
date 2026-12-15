@@ -164,6 +164,7 @@ def list_candidate_results(
         "has_more": next_offset < matched_count,
         "filters": {key: value for key, value in filters.items() if value is not None},
         "last_updated_run_id": manifest.get("last_updated_run_id"),
+        "active_generation_compatibility": assess_active_candidate_generation(root),
         "candidates": page,
         "results_dir": str(root),
         "read_only": True,
@@ -218,6 +219,7 @@ def get_candidate_result(
         "source_sha": record.get("source_sha"),
         "report_path": record.get("report"),
         "report_status": report_status,
+        "active_generation_compatibility": assess_active_candidate_generation(root),
         "report_markdown": report,
         "read_only": True,
     }

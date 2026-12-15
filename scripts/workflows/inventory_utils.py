@@ -421,6 +421,8 @@ def download_artifacts_parallel(
             except (OSError, zipfile.BadZipFile, ValueError):
                 artifact_cache_path("manifests", artifact_id).unlink(missing_ok=True)
                 print(f"[artifact cache] INVALID kind=manifests id={artifact_id}; ZIP validation failed; evicted", flush=True)
+        if os.environ.get('NAV_BUNDLE_ONLY') == 'true':
+            raise RuntimeError(f'Manifest bundle missing artifact {artifact_id}; individual download disabled')
         payload = _download_with_retry(artifact_id)
         if expected_size is not None and len(payload) != int(expected_size):
             raise ValueError(f"manifest artifact {artifact_id} size mismatch")

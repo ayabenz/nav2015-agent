@@ -80,6 +80,7 @@ jobs:
             scripts
             data
             reports/datascrip/business_process
+            reports/stage17
             reports/datascrip/runtime_validation/stage14
             reports/datascrip/runtime_validation/stage15
             completed/business-process-reconstruction

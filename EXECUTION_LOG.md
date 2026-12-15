@@ -1264,3 +1264,8 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - CI 49487807095 succeeded: 8 focused baseline tests, no MCP suite.
 - Added test loading the real committed four-case corpus, asserting one evaluation-generated 89/100 score, three unscored, incomplete acceptance and no native quality acceptance. This prevents fixture-only tests from masking corpus corruption.
 - Native final answer capture remains pending; no production changes.
+
+
+## Stage 17.1 CI sparse checkout recovery (2026-12-15)
+- Focused CI 49487995979: 8 passed, 1 failed; root cause `FileNotFoundError` for `reports/stage17/answer_baseline_corpus.json` because sparse checkout omitted Stage17 reports, not a scorer failure.
+- Added `reports/stage17` to checkout paths. Rerun only focused baseline tests; no full suite/Hardened.

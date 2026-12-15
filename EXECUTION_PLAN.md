@@ -392,3 +392,9 @@ Baseline: native ChatGPT MCP six successful calls (context, symbol search, orche
 - [x] ZIP artifact evidence compared locally across baseline, threaded and threaded+orjson snapshots (790 entries each). `candidate_inventory_summary.json` and `.md` byte-for-byte identical; cache `metrics` and `clusters` semantically identical; 785 complete, zero remaining. Summary JSON SHA-256 `981584d0e239f35a7e1135d10403e34f15d35cbfecd70c4c0aa8de71e9ef74ff`.
 - [x] Optional `orjson` archive decoding and aggregate-only runtime setup; production/Hardened untouched.
 - [ ] Future independent optimization: reusable ZIP downloads (64–170s variable network) and 59.6s prepare validation; not a prerequisite for summary aggregation acceptance.
+
+
+### Persistent reusable ZIP bundle — pending acceptance (2026-12-16)
+- Standalone testing only: workflow commit `bbff7caa`, bundle implementation `56f1abb3`, import fix `4abdd0d5`, full-catalog seed trigger `7ecd7538`.
+- Restore prior bundle into existing result cache only after exact validated index size/SHA-256 match; individual fallback retained. Build ZIP_STORED bundle only with complete local registry digest coverage.
+- Next: verify seed run and bundle artifact, trigger second all-candidate run, inspect restored count and timings, compare summary hashes with baseline. No production or Hardened changes; acceptance pending.

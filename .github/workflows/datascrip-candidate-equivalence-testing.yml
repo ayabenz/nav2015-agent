@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install orjson
+      - run: pip install orjson ijson
       - name: Download existing candidate artifacts
         env:
           GH_TOKEN: ${{ github.token }}
@@ -26,18 +26,23 @@ jobs:
       - name: Compare decoded evidence
         run: |
           python - <<'PY'
-          import gc, io, zipfile, orjson, hashlib
+          import io, zipfile, orjson, hashlib, ijson
           def open_candidate(path):
               with zipfile.ZipFile(path) as outer:
                   names = [n for n in outer.namelist() if n.endswith(".zip")]
                   assert len(names) == 1
                   return zipfile.ZipFile(io.BytesIO(outer.read(names[0])))
           def digest(z, name):
-              data = orjson.loads(z.read(name))
-              result = hashlib.sha256(orjson.dumps(data, option=orjson.OPT_SORT_KEYS)).hexdigest()
-              del data
-              gc.collect()
-              return result
+              h = hashlib.sha256()
+              with z.open(name) as stream:
+                  for event, value in ijson.basic_parse(stream):
+                      # Decimal normalizes equivalent numeric spellings without float rounding.
+                      if event == "number":
+                          from decimal import Decimal
+                          value = str(Decimal(value).normalize())
+                      h.update(orjson.dumps([event, value]))
+                      h.update(b"\\n")
+              return h.hexdigest()
           with open_candidate("baseline.zip") as a, open_candidate("optimized.zip") as b:
               names = ["objects/Codeunit_80.json", "checkpoints/Codeunit_80.json"]
               results = []

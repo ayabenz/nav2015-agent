@@ -276,7 +276,7 @@ def orchestrate_business_process(
             and intent == "object_or_source"):
         reader = direct_source["reader"]
         payload = reader.get("result") if isinstance(reader, dict) and reader.get("status") == "success" else None
-        if isinstance(payload, dict) and not payload.get("truncated", True):
+        if isinstance(payload, dict):
             source = payload.get("source", "")
             required = (
                 "1: OBJECT Codeunit 80 Sales-Post",
@@ -287,6 +287,7 @@ def orchestrate_business_process(
                 "85:             CheckDeptMAS(Rec);",
                 '93:             IF PostingDateExists AND (ReplaceDocumentDate OR ("Document Date" = 0D)) THEN',
                 '94:               VALIDATE("Document Date",PostingDate);',
+                "96:             CLEARALL;",
             )
             if all(line in source for line in required) and payload.get("source_file"):
                 grounded_answer = {

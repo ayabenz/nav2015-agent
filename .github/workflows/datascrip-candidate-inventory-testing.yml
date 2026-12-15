@@ -1019,6 +1019,8 @@ jobs:
           merge-multiple: true
 
       - name: Download reusable ZIPs not covered by verified registry and report digests
+        id: reusable-download
+        timeout-minutes: 12
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
@@ -1032,6 +1034,20 @@ jobs:
           python scripts/workflows/restore_candidate_bundle.py
           python scripts/workflows/download_reusable_zips.py
 
+
+      - name: Preserve partial reusable bundle after download failure
+        if: failure() && steps.reusable-download.conclusion == 'failure'
+        run: python scripts/workflows/restore_candidate_bundle.py --build --partial
+
+      - name: Upload partial reusable bundle for retry
+        if: failure() && steps.reusable-download.conclusion == 'failure'
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidate-reusable-bundle
+          path: candidate-bundle.zip
+          compression-level: 0
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Download verified Global Analysis artifact for consolidated summary
         uses: actions/download-artifact@v8

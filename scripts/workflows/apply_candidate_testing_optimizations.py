@@ -65,6 +65,37 @@ def discovery(text):
     text = replace_once(text, '    prior_conditions = (checkpoint or {}).get("condition_cache", {}) if cache_version_valid else {}', '    condition_phase_started = time.monotonic()\n    prior_conditions = (checkpoint or {}).get("condition_cache", {}) if cache_version_valid else {}')
     text = replace_once(text, '    traversal_checkpoint["analysis_cache_version"] = 2', '    trace_log(f"PHASE COMPLETE: condition analysis; elapsed={time.monotonic()-condition_phase_started:.2f}s")\n    checkpoint_phase_started = time.monotonic()\n    traversal_checkpoint["analysis_cache_version"] = 2')
     text = replace_once(text, '    business_flow: list[dict[str, Any]] = []', '    trace_log(f"PHASE COMPLETE: checkpoint cache validation; elapsed={time.monotonic()-checkpoint_phase_started:.2f}s")\n    business_flow: list[dict[str, Any]] = []')
+    # Source descriptors and table metadata are read-only during these callbacks.
+    # Cache their encoded bytes by identity, retaining the object to prevent id reuse.
+    text = replace_once(text, '    source_parse_keys = {}\n', '''    source_parse_keys = {}
+    memo_fragments = {}
+    def memo_fragment(value):
+        identity = id(value)
+        if identity not in memo_fragments:
+            memo_fragments[identity] = (value, json.dumps(value, ensure_ascii=False, default=str).encode("utf-8"))
+        return memo_fragments[identity][1]
+''')
+    old = '''            key = hashlib.sha256(json.dumps(
+                [checkpoint_identity, kind, inputs], ensure_ascii=False, default=str
+            ).encode("utf-8")).hexdigest()'''
+    new = '''            if kind in ("direct_binding", "var_local", "filter_local"):
+                stable_indices = {"direct_binding": (0, 1), "var_local": (0,), "filter_local": (2,)}[kind]
+                digest = hashlib.sha256()
+                digest.update(json.dumps([checkpoint_identity, kind], ensure_ascii=False, default=str).encode("utf-8")[:-1])
+                digest.update(b", [")
+                for index, value in enumerate(inputs):
+                    if index:
+                        digest.update(b", ")
+                    digest.update(memo_fragment(value) if index in stable_indices else json.dumps(value, ensure_ascii=False, default=str).encode("utf-8"))
+                digest.update(b"]]")
+                key = digest.hexdigest()
+            else:
+                key = hashlib.sha256(json.dumps(
+                    [checkpoint_identity, kind, inputs], ensure_ascii=False, default=str
+                ).encode("utf-8")).hexdigest()'''
+    text = replace_once(text, old, new)
+    text = replace_once(text, '    filter_interprocedural_analysis = analyze_trace_filter_edges(', '    filter_phase_started = time.monotonic()\n    filter_interprocedural_analysis = analyze_trace_filter_edges(')
+    text = replace_once(text, '    filter_effects_by_procedure: dict[str, dict[int, list[dict[str, Any]]]] = {}', '    trace_log(f"PHASE COMPLETE: interprocedural record filters; elapsed={time.monotonic()-filter_phase_started:.2f}s")\n    filter_effects_by_procedure: dict[str, dict[int, list[dict[str, Any]]]] = {}')
     # Reuse exact stdlib JSON fragments for stable object and table context.
     # The resulting SHA256 input is byte-identical to the original list encoding.
     text = replace_once(text, '    condition_cache = {}\n', '''    condition_cache = {}

@@ -1,3 +1,9 @@
+## Stage 15 plan-driven execution checkpoint (2026-12-15)
+- Followed MASTER_PLAN Stage 15 lifecycle integration, no new tests added in this batch.
+- Fixed NAV workflow_dispatch immutable checkout (742d98a62671c2e2e15bda1b32b4eff87a92f556), propagation of tested SHA rather than event SHA (f5bba0dd46f986307f9790cab018fe3d7649c982), and branch extraction for downstream dispatch (dcf014f8a9cf55ef927284e756a45f8d03691153).
+- Existing isolated deployment contract run 49433763732 SUCCESS; this does not prove automatic production dispatch.
+- NEXT: verify actual source-triggered enabled-mode lifecycle through focused NAV -> source cache -> incremental -> extended -> global -> hardened, enforce conservative unknown-compatibility fallback and authenticated deployment gate. Policy automatic_production_rebuild=false pending acceptance. Avoid additional standalone tests and full-scale comparison.
+
 ## Stage 15 deployment contract checkpoint (2026-12-15)
 - Fixed production artifact-name jq precedence and added optional source artifact digest pin: commit 9bd7ba13aed4709aa791185479b0f4b3342b8c9f.
 - Added isolated deployment contract workflow that does not deploy: commit 8a10963682eb913bb2513bb7ff88ff60e4be08ce, CI run 49433763732 (in_progress at last observation). Verify conclusion and fix if needed.

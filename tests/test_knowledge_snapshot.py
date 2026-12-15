@@ -97,3 +97,17 @@ def test_real_datascrip_generation_authenticated_http_consumes_evidence(tmp_path
         store.promote(generation,expected_state=store.state(),verification=verification)
     assert store.state()['active'] is None
     assert store.validate(generation)[0] == folder
+
+
+def test_optional_company_defaults_to_pinned_datascrip_generation(tmp_path):
+    snapshot = KnowledgeSnapshot(make_snapshot(tmp_path))
+    def tool(query, company=None, data_dir='data'):
+        return {'query': query, 'company': company, 'data_dir': data_dir}
+    bound = snapshot.tool(tool)
+    result = bound('posting Sales Order')
+    assert result['company'] is None
+    assert result['knowledge_generation'] == snapshot.generation
+    assert result['data_dir'] == str(snapshot.root / 'data')
+    assert bound('posting Sales Order', company='datascrip')['knowledge_generation'] == snapshot.generation
+    with pytest.raises(ValueError, match='generation is bound'):
+        bound('posting Sales Order', company='other')

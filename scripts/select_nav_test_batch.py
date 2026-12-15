@@ -50,6 +50,7 @@ def select_changed(paths):
         "src/nav_ai/business_discovery.py": ("discovery",),
         "src/nav_ai/business_process_analysis.py": ("discovery", "orchestration"),
         "src/nav_ai/business_process_orchestrator.py": ("orchestration",),
+        "src/nav_ai/knowledge_snapshot.py": ("mcp",),
     }
     for path in filter(None, paths):
         if path in exact:

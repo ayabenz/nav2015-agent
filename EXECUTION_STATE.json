@@ -1520,7 +1520,7 @@
       {
         "id": "17.1",
         "title": "Answer Quality Baseline",
-        "status": "blocked_native_baseline_capture",
+        "status": "baseline_recorded_scoring_pending",
         "acceptance": "Record reproducible native MCP baseline, source/generation identities and scored representative questions.",
         "attempts": 0,
         "dependencies": [],
@@ -1529,7 +1529,8 @@
           "Native MCP six-call baseline; partial process coverage; graph not requested; source retrieval successful.",
           "Native MCP default-budget A/B: process query with source keyword routes object_or_source and graph missing; without keyword business_process and graph consumed. Direct Codeunit80 source ready; impact Codeunit80 mandatory evidence missing/stale. All four semantic verification counts zero.",
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
-          "100-point rubric defined; historical results unscored; native orchestrator tool execution error reproduced."
+          "100-point rubric defined; historical results unscored; native orchestrator tool execution error reproduced.",
+          "Six native MCP queries returned success with company=datascrip, pinned generation 55448de9; intent, graph/source status, partial and semantic=0 recorded; no numerical final-answer scoring."
         ]
       },
       {
@@ -1549,7 +1550,8 @@
           "76f83a592b8967335e23f9ca8de8efc522135685 on stage17-answer-quality; draft PR 55; eight classifier regression cases added; CI pending.",
           "76f83a5 CI success 49476535141/49476535056; 3a4ecac CI success 49477432359/49477432373; selector 3134c96 focused batch verified 49478090499 and incremental 49478090594; impact graph 74defd4 pending CI.",
           "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
-          "Mutation/error/comparison routed conservatively to impact evidence policy; regression matrix added; specialized reasoning pending."
+          "Mutation/error/comparison routed conservatively to impact evidence policy; regression matrix added; specialized reasoning pending.",
+          "Live six-query routing: process (2), object (1), impact (3), all correct intent; specialized comparison/error reasoning not accepted."
         ]
       },
       {
@@ -1665,7 +1667,7 @@
         ]
       }
     ],
-    "next_action": "Score Stage17.1 baseline and complete Stage17.2 intent matrix on stage17-staging-integration, then focused CI; proceed through 17.3-17.10 acceptance without Hardened or production deployment.",
+    "next_action": "Verify snapshot company=None fix on staging, run focused CI for snapshot/orchestration, retain actual answers and score 17.1 before 17.3.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",
@@ -1689,6 +1691,6 @@
       "total": 100,
       "score_status": "unscored_missing_reproducible_native_outputs"
     },
-    "native_baseline_blocker": "Native orchestrate_business_process Codeunit80 returned tool execution error on 2026-12-15; historical outputs insufficient for scoring"
+    "native_baseline_blocker": "Root cause found: immutable knowledge wrapper rejected optional company=None; patched; live staging redeploy verification pending."
   }
 }

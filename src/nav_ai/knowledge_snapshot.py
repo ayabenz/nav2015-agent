@@ -67,7 +67,9 @@ class KnowledgeSnapshot:
         def wrapped(*args, **kwargs):
             arguments = signature.bind(*args, **kwargs)
             arguments.apply_defaults()
-            if arguments.arguments.get('company', 'datascrip') != 'datascrip':
+            # Optional company=None means the default pinned Datascrip generation.
+            # Reject every explicit non-Datascrip company without weakening binding.
+            if arguments.arguments.get('company') not in (None, 'datascrip'):
                 raise ValueError('generation is bound to datascrip')
             for key, relative in path_parameters.items():
                 if key not in signature.parameters: continue

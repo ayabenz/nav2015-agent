@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1 live staging query executed with orchestrate_business_process company=datascrip inspect_source=true max_steps=8 max_source_reads=3. Status success, answer_gate.ready=true but response_partial=true, unresolved step_budget_reached, claims_semantically_verified=0; selected Page42 spans omit active :2137 and Codeunit50081:100; canonical graph objects omit 50081. Documented precise gap reports/stage17/STAGE17_1_LIVE_RESPONSE_DIAGNOSTIC.md commit 82e362f. NEXT implement focused active-dispatch evidence selection in source/orchestrator or generation-pinned candidate route, then rerun exact staging query. Do not claim native answer fixed yet. Avoid full suite/Hardened/production.",
+    "next_action": "Stage17.1 targeted source fix committed 3c374e3 on stage17-staging-integration: business_process_orchestrator now probes Page42:2134-2137, Codeunit50081:27-29 and :95-101 for Sales Order posting queries, returns active_posting_dispatch with static source citations and fail-closed source_static_verified flag, counts three source reads against budget, canonical unchanged. Preexisting connected staging query showed missing active dispatch; staging deployment has NOT been updated with this commit and no CI run for this commit was found. NEXT focused test of source probe and syntax, deploy to staging only with appropriate authorization/configuration, re-run same MCP query and verify source_static_verified=true and exact citations. Do not claim fixed E2E or independent acceptance. No Hardened/full suite/production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

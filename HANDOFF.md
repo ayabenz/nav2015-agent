@@ -1,3 +1,7 @@
+## Final acceptance batch requested
+
+Commit 38bf19e adds stage15-final-acceptance.yml, validating pinned production and previous artifacts, live remote identity, isolated rollback of real generations and planner noop/blocked decisions. No rebuild or live rollback. Await CI receipt before updating acceptance status. Original lifecycle compatibility remains unproved; do not set automatic rebuild or mark original acceptance complete based solely on this audit.
+
 ## 2026-12-15 — Current generation production deployment verified
 
 Run 49427342789 SUCCESS, job 152143069092, commit 8cd75cc6ba0786d6eea27f5c805377c24f425807. Generation 375a688411609d364fbeeaa4f271ccb88dbbb3e347bbae174449fab5f206cbcf from immutable artifact 16824809087. Railway deployment 436f70d6-d81e-4a64-9109-d07402c96993; rollback target 2ce9c8b2-24ea-4461-b9e7-7655515b8d26. Authenticated remote verification passed after one startup retry. Receipt artifact 16827825486 sha256:edb3ff42457892dd5fab3a52d9a5474091f65c9d824c06337f3a222d393bd669. No candidate rebuild. Validation-only and focused regression passed; original full-scale equivalence and full suite not evaluated, live rollback not exercised, automatic production rebuild remains disabled. Do not mark original Stage 15 acceptance complete without resolving these gates. Next: reconcile acceptance policy and verified active generation identity; no redundant rebuild.

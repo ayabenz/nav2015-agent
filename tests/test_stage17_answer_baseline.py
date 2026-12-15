@@ -1,5 +1,6 @@
 """Stage 17.1 scoring is fail-closed and requires captured answers."""
 import pytest
+import hashlib
 from scripts.stage17_answer_baseline import WEIGHTS, score_case, score_corpus
 
 
@@ -16,6 +17,9 @@ def test_reviewed_actual_answer_scored_on_100_point_rubric():
     case = {"question": "Apa fungsi Codeunit 80?", "actual_answer": "Source-backed answer",
             "review": {name: {"score": maximum, "reason": "independently checked"}
                        for name, maximum in WEIGHTS.items()}}
+    case["generation"] = "generation-sha"
+    case["source_commit"] = "source-sha"
+    case["actual_answer_sha256"] = hashlib.sha256(case["actual_answer"].encode()).hexdigest()
     report = score_corpus([case])
     assert report["mean_score"] == 100
     assert report["acceptance"] == "baseline_scored"
@@ -27,6 +31,23 @@ def test_invalid_review_and_missing_answer_fail_closed():
     with pytest.raises(ValueError, match="actual answer"):
         score_case(case)
     case["actual_answer"] = "answer"
+    case["generation"] = "generation-sha"
+    case["source_commit"] = "source-sha"
+    case["actual_answer_sha256"] = hashlib.sha256(b"answer").hexdigest()
     case["review"]["intent_match"]["score"] = 21
     with pytest.raises(ValueError, match="invalid intent_match"):
+        score_case(case)
+
+
+def test_scored_baseline_requires_pinned_answer_digest():
+    case = {"question": "Apa fungsi Codeunit 80?", "generation": "generation-sha",
+            "source_commit": "source-sha", "actual_answer": "A",
+            "review": {name: {"score": maximum, "reason": "reviewed"}
+                       for name, maximum in WEIGHTS.items()}}
+    with pytest.raises(ValueError, match="SHA256"):
+        score_case(case)
+    case["actual_answer_sha256"] = hashlib.sha256(b"A").hexdigest()
+    assert score_case(case)["status"] == "scored"
+    case["actual_answer"] = "B"
+    with pytest.raises(ValueError, match="SHA256"):
         score_case(case)

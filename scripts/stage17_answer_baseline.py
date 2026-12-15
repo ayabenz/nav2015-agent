@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import hashlib
 from pathlib import Path
 
 WEIGHTS = {"intent_match": 20, "relevant_evidence": 25,
@@ -30,15 +31,26 @@ def score_case(case: dict) -> dict:
             raise ValueError(f"invalid {key} score")
         dimensions[key] = {"score": value, "max": maximum, "reason": entry["reason"]}
     complete = all(item["score"] is not None for item in dimensions.values())
-    if complete and not isinstance(case.get("actual_answer"), str):
+    if complete and (not isinstance(case.get("actual_answer"), str) or not case["actual_answer"].strip()):
         raise ValueError("cannot score without captured actual answer")
+    if complete and (not isinstance(case.get("question"), str) or not case["question"].strip()):
+        raise ValueError("cannot score without question")
+    if complete and (not isinstance(case.get("generation"), str) or not case["generation"].strip()):
+        raise ValueError("cannot score without pinned generation")
+    if complete and (not isinstance(case.get("source_commit"), str) or not case["source_commit"].strip()):
+        raise ValueError("cannot score without pinned source commit")
+    answer_digest = (hashlib.sha256(case["actual_answer"].encode("utf-8")).hexdigest()
+                     if isinstance(case.get("actual_answer"), str) and case["actual_answer"].strip() else None)
+    if complete and case.get("actual_answer_sha256") != answer_digest:
+        raise ValueError("cannot score without matching actual answer SHA256")
     return {"question": case.get("question"), "generation": case.get("generation"),
             "source_commit": case.get("source_commit"), "dimensions": dimensions,
             "total": sum(item["score"] for item in dimensions.values()) if complete else None,
             "status": "scored" if complete else "unscored",
             "tool_status": case.get("tool_status"),
             "answer_gate": case.get("answer_gate"),
-            "actual_answer_captured": bool(case.get("actual_answer"))}
+            "actual_answer_captured": bool(case.get("actual_answer")),
+            "actual_answer_sha256": answer_digest}
 
 
 def score_corpus(cases: list[dict]) -> dict:

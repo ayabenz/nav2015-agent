@@ -1787,7 +1787,7 @@
     "staging_deployment_status": "SUCCESS",
     "focused_ci_run": 49523542033,
     "focused_ci_status": "SUCCESS",
-    "next_action": "Determine exact analysis fingerprint and candidate/canonical generation contract compatibility; source ZIP and historical report integrity are verified but cross-generation fusion remains denied.",
+    "next_action": "Inspect Stage17 remaining authoritative acceptance criteria, prioritize next open task without rerunning Hardened or full regression.",
     "historical_source_commit": "1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd",
     "canonical_source_commit": "5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d",
     "git_blob_sha_both": "7264aa4b9c93a48d8a076349be4081e6f3ba4a60",
@@ -1828,6 +1828,14 @@
     "rebuild_to_equalize_fingerprints_required": false,
     "parallel_candidate_canonical_retrieval_allowed": true,
     "automatic_unqualified_fusion_allowed": false,
-    "stage17_3_remaining": "Focused integration and authenticated staging E2E for labeled parallel evidence and exact source links"
+    "stage17_3_remaining": "Focused integration and authenticated staging E2E for labeled parallel evidence and exact source links",
+    "stage17_3_pragmatic_acceptance": "ACCEPTED",
+    "stage17_3_acceptance_scope": "read_only_parallel_canonical_candidate_source_retrieval_with_independent_provenance",
+    "stage17_3_authenticated_staging_e2e": "VERIFIED",
+    "stage17_3_focused_ci_run": 49526163709,
+    "stage17_3_focused_ci_status": "SUCCESS",
+    "exact_source_object_verified": "Codeunit 82",
+    "exact_source_citation": "datascrip.zip!/codeunit/Codeunit82.txt:1-12",
+    "remaining_nonblocking_limitation": "large candidate reports may return too_large; no runtime semantics claimed"
   }
 }

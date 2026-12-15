@@ -12,7 +12,7 @@ def decide_trigger(previous, current, *, policy, active_runs=(), acceptance=None
     if not changed:return {'action':'noop','reason':'unchanged_inputs','snapshot':snapshot}
     # Operational validation-only acceptance never authorizes automatic dispatch.
     # Reuse and production promotion require independently accepted migration evidence.
-    if policy.get('acceptance_mode') == 'validation_only':
+    if policy.get('acceptance_mode') != 'strict':
         return {'action':'blocked','reason':'conservative_dispatch_not_enabled',
                 'snapshot':snapshot,'changed':changed,
                 'required_build_mode':'full_if_compatibility_unproved'}

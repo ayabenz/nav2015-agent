@@ -111,7 +111,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      actions: read
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - name: Authenticate exact completed Hardened producer
@@ -166,3 +166,13 @@ jobs:
           name: downstream-acceptance-${{ github.run_id }}
           path: downstream-receipt.json
           if-no-files-found: error
+      - name: Dispatch production-scale equivalence acceptance
+        uses: actions/github-script@v9
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner, repo: context.repo.repo,
+              workflow_id: 'stage15-production-equivalence.yml',
+              ref: 'datascrip',
+              inputs: {bpr_run_id: String(context.runId)}
+            });

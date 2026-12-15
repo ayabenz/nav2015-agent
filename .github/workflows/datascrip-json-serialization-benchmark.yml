@@ -23,7 +23,7 @@ jobs:
         run: |
           gh api repos/${{ github.repository }}/actions/artifacts/16890683884/zip > artifact.zip
           echo 'f941c5c8ec8974aa5ae5a5c87a415c72c583596186d0ef5120703b7bd39fd17b  artifact.zip' | sha256sum -c -
-      - run: python scripts/workflows/benchmark_candidate_json.py artifact.zip
+      - run: python scripts/workflows/benchmark_candidate_json.py artifact.zip checkpoints/Codeunit_80.json
       - uses: actions/upload-artifact@v4
         with:
           name: json-benchmark-results

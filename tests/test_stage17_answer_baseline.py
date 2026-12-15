@@ -1,7 +1,7 @@
 """Stage 17.1 scoring is fail-closed and requires captured answers."""
 import pytest
 import hashlib
-from scripts.stage17_answer_baseline import WEIGHTS, score_case, score_corpus
+from scripts.stage17_answer_baseline import WEIGHTS, score_case, score_corpus, capture_answer
 
 
 def test_unreviewed_tool_success_never_becomes_quality_score():
@@ -70,3 +70,16 @@ def test_critical_unsupported_claims_prevent_quality_acceptance():
     assert report["quality_target_met"] is False
     case["critical_unsupported_claims"] = 0
     assert score_corpus([case])["quality_target_met"] is True
+
+
+def test_capture_actual_answer_preserves_digest_and_never_auto_scores():
+    case = {"question": "Q", "generation": "g", "source_commit": "s",
+            "actual_answer": None, "review": {}}
+    captured = capture_answer(case, "A source-backed answer", origin="native_user_visible")
+    assert captured["actual_answer_sha256"] == hashlib.sha256(b"A source-backed answer").hexdigest()
+    assert captured["actual_answer_origin"] == "native_user_visible"
+    assert score_case(captured)["status"] == "unscored"
+    with pytest.raises(ValueError, match="overwrite"):
+        capture_answer(captured, "replacement", origin="native_user_visible")
+    with pytest.raises(ValueError, match="origin"):
+        capture_answer(case, "answer", origin="unknown")

@@ -77,12 +77,47 @@ def score_corpus(cases: list[dict]) -> dict:
             "note": "This is answer-quality scoring, not semantic or runtime verification."}
 
 
+def capture_answer(case: dict, answer: str, *, origin: str) -> dict:
+    """Attach a captured final answer without inventing reviewer scores.
+
+    Origin distinguishes a native user-visible answer from a synthetic example.
+    The scorer must never treat either as an independent review.
+    """
+    if origin not in ("native_user_visible", "evaluation_generated"):
+        raise ValueError("unknown answer origin")
+    if not isinstance(answer, str) or not answer.strip():
+        raise ValueError("actual answer must be nonempty")
+    if case.get("actual_answer") is not None:
+        raise ValueError("refusing to overwrite previously captured answer")
+    return {**case, "actual_answer": answer,
+            "actual_answer_origin": origin,
+            "actual_answer_sha256": hashlib.sha256(answer.encode("utf-8")).hexdigest(),
+            "review_status": "pending_independent_review"}
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("corpus", type=Path)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--capture-answer", type=Path,
+                        help="UTF-8 file containing the actual user-visible answer")
+    parser.add_argument("--question", help="Exact corpus question to attach answer to")
+    parser.add_argument("--answer-origin", choices=("native_user_visible", "evaluation_generated"))
     args = parser.parse_args()
     cases = json.loads(args.corpus.read_text(encoding="utf-8"))
+    if args.capture_answer:
+        if not args.question or not args.answer_origin:
+            parser.error("--capture-answer requires --question and --answer-origin")
+        matches = [i for i, case in enumerate(cases) if case.get("question") == args.question]
+        if len(matches) != 1:
+            parser.error("question must match exactly one corpus case")
+        cases[matches[0]] = capture_answer(
+            cases[matches[0]], args.capture_answer.read_text(encoding="utf-8"),
+            origin=args.answer_origin)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(cases, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+        print("Captured answer with digest; independent review remains pending")
+        return
     report = score_corpus(cases)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

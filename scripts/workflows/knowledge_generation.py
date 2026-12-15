@@ -198,11 +198,16 @@ def stage_repository(store, repository):
     source_digest = digest((repository / source).read_bytes())
     if state['source_zip_sha256'] != source_digest or canonical['source_zip_sha256'] != source_digest:
         raise ValueError('stale reconstruction source')
-    for key in ('analysis_fingerprint','source_sha'):
-        if len({m[key] for m in (state,candidates,canonical)}) != 1:
-            raise ValueError('mixed reconstruction lineage')
-    if state['global_analysis_fingerprint'] != candidates['global_analysis_fingerprint']:
-        raise ValueError('mixed candidate lineage')
+    # Canonical BPR and reconstructed drafts must share their producer lineage.
+    # Candidate inventory is a separate historical producer with its own immutable
+    # report hashes; it need not share the BPR producer commit/fingerprint.
+    for key in ('analysis_fingerprint', 'source_sha'):
+        if state[key] != canonical[key]:
+            raise ValueError('mixed canonical reconstruction lineage')
+        if not isinstance(candidates.get(key), str) or not candidates[key]:
+            raise ValueError('missing candidate provenance: ' + key)
+    if not isinstance(candidates.get('global_analysis_fingerprint'), str) or not candidates['global_analysis_fingerprint']:
+        raise ValueError('missing candidate global provenance')
     paths = {'pyproject.toml',source}
     dependencies = {source:[], 'pyproject.toml':[]}
     prefix = 'reports/datascrip/business_process/'
@@ -252,6 +257,8 @@ def stage_repository(store, repository):
     snapshot = {'source_zip_sha256':source_digest,'historical_analysis_fingerprint':state['analysis_fingerprint'],
                 'historical_global_fingerprint':state['global_analysis_fingerprint'],
                 'candidate_count':len(candidates['candidates']),
+                'historical_candidate_lineage':{key:candidates[key] for key in
+                    ('analysis_fingerprint','source_sha','global_analysis_fingerprint')},
                 'scope':'artifact_migration_original_producer_provenance_retained',
                 'retrieval_implementation':{str(p.relative_to(repository)):digest(p.read_bytes())
                     for p in sorted((repository/'src/nav_ai').glob('*.py'))}}

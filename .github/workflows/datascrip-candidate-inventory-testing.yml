@@ -607,7 +607,7 @@ jobs:
           python -m venv --copies .venv
           .venv/bin/python -m pip install --upgrade pip
           .venv/bin/python -m pip install -e ".[dev]"
-          .venv/bin/python -m pip install "ruff>=0.11"
+          .venv/bin/python -m pip install "ruff>=0.11" "orjson==3.11.5"
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
           tar -czf nav-candidate-python-env.tar.gz .venv
@@ -633,9 +633,13 @@ jobs:
           from pathlib import Path
           p = Path('src/nav_ai/analysis/business_docs.py')
           s = p.read_text()
-          old = 'json.dumps(trace, ensure_ascii=False, indent=2, default=str)'
+          old = '''json_path.write_text(
+                  json.dumps(trace, ensure_ascii=False, indent=2, default=str) + "\\n",
+                  encoding="utf-8",
+              )'''
           assert s.count(old) == 1
-          s = s.replace(old, 'json.dumps(trace, ensure_ascii=False, separators=(\",\", \":\"), default=str)')
+          s = s.replace(old, '''json_path.write_bytes(orjson.dumps(trace, default=str, option=orjson.OPT_APPEND_NEWLINE))''')
+          s = s.replace('import json\n'.replace('\\n', chr(10)), 'import json' + chr(10) + 'import orjson' + chr(10), 1)
           compile(s, str(p), 'exec')
           p.write_text(s)
           PY

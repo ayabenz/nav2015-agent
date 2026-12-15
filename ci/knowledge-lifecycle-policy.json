@@ -4,7 +4,7 @@
   "automatic_production_rebuild": false,
   "migration_acceptance_receipt": null,
   "maximum_attempts_per_failure_class": 3,
-  "reason": "Operational acceptance and authenticated production attestation preserved. Independent staging cross-generation live rollback and isolated enabled dispatch E2E passed; neither authorizes automatic production rebuild. Full-scale equivalence waived by user, not falsely marked passed. Strict migration acceptance receipt remains absent; production rebuild disabled.",
+  "reason": "Explicit full-scale equivalence waiver applies only to operational validation and does not satisfy strict production migration. Bounded selective/full, fail-closed compatibility, isolated recovery and authenticated staging rollback verified. Strict independent production migration receipt absent; automatic production rebuild remains disabled.",
   "acceptance_mode": "validation_only",
   "operational_acceptance": {
     "status": "passed",
@@ -37,5 +37,41 @@
     "driver_run_id": 49451344513,
     "target_run_id": 49451356349,
     "production_scope": false
+  },
+  "acceptance_contract": {
+    "schema_version": 1,
+    "operational_validation": {
+      "status": "passed",
+      "scope": "bounded_verified_validation",
+      "full_scale_semantic_equivalence": {
+        "disposition": "waived_by_user",
+        "claim_proved": false,
+        "waiver_scope": "skip_full_scale_rerun_only",
+        "evidence_scope": "representative_real_source_differential"
+      },
+      "compatibility": {
+        "status": "passed",
+        "scope": "conservative_fail_closed_and_historical_integrity"
+      },
+      "selective_reuse": {
+        "status": "passed_bounded",
+        "scope": "representative_real_source_fixture_not_production_scale"
+      },
+      "failure_recovery": {
+        "status": "passed_scoped",
+        "scope": "isolated_checkpoint_and_staging_cross_generation_rollback"
+      }
+    },
+    "strict_production_migration": {
+      "status": "blocked",
+      "waiver_satisfies_strict_equivalence": false,
+      "required_independent_acceptance_artifact": true,
+      "requires_authenticated_production_evidence": true
+    },
+    "production_authorization": {
+      "automatic_rebuild_allowed": false,
+      "enabled_dispatch_allowed": false,
+      "production_promotion_allowed": false
+    }
   }
 }

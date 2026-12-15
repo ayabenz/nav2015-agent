@@ -469,10 +469,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # Local composite actions and workflow tooling must come from the workflow commit.
+          # Bootstrap only executes local workflow actions and Python analysis code.
+          # Git object fingerprints remain accessible in the sparse repository tree.
           ref: ${{ inputs.expected_commit_sha || github.sha }}
           fetch-depth: 1
           fetch-tags: false
+          filter: blob:none
+          sparse-checkout: |
+            .github/actions
+            scripts
+            src
+            pyproject.toml
+            data/input
 
       - name: Restore exact source archive selected by candidate planning
         env:

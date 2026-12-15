@@ -248,6 +248,31 @@ def assess_active_candidate_generation(results_dir: str | Path = DEFAULT_RESULTS
            canonical.get(k) != state.get(k) for k in canonical_fields):
         return {"status": "unproved", "fusion_allowed": False,
                 "reason": "canonical_manifest_state_identity_unverified"}
+    records = list(candidate["candidates"].values())
+    dependency_proofs = [
+        record.get("source_compatibility_proof")
+        for record in records
+    ]
+    independently_attested = sum(
+        isinstance(proof, dict)
+        and proof.get("proof") == "unchanged_candidate_source_dependencies"
+        and proof.get("source_equivalence") == "all_archive_members_identical"
+        and proof.get("changed_source_labels") == []
+        and isinstance(proof.get("semantic_fingerprint"), str)
+        and len(proof["semantic_fingerprint"]) == 64
+        and isinstance(proof.get("dependency_snapshot_sha256"), str)
+        and len(proof["dependency_snapshot_sha256"]) == 64
+        and isinstance(record.get("report_sha256"), str)
+        and len(record["report_sha256"]) == 64
+        for record, proof in zip(records, dependency_proofs)
+    )
+    candidate_dependency_proof_coverage = {
+        "total": len(records),
+        "manifest_attested": independently_attested,
+        "not_attested": len(records) - independently_attested,
+        "scope": "candidate_historical_source_dependencies_not_active_canonical_generation",
+        "independently_rehashed": False,
+    }
     candidate_source = candidate.get("source_sha")
     canonical_source = canonical["source_sha"]
     source_identity_match = (isinstance(candidate_source, str) and
@@ -263,6 +288,7 @@ def assess_active_candidate_generation(results_dir: str | Path = DEFAULT_RESULTS
         "canonical_source_zip_sha256": canonical["source_zip_sha256"],
         "candidate_source_zip_sha256": None,
         "fingerprint_scopes_comparable": False,
+        "candidate_dependency_proof_coverage": candidate_dependency_proof_coverage,
     }
 
 

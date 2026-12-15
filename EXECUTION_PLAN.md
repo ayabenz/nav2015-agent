@@ -386,3 +386,9 @@ Baseline: native ChatGPT MCP six successful calls (context, symbol search, orche
 - [x] Implement bounded (4 threads) per-candidate ZIP checksum/trace/condition-metric processing with catalog-order deterministic reduction; implementation commit 36b2d54597cfcb61c2e199b05cb4cc608cc066e3.
 - [ ] Verify full-candidate test run 49634307905 and compare output equivalence, summary duration, cache behavior and failures; fix if slower or semantically divergent.
 - [ ] Revisit cache invalidation and manifest validation overhead after verified summary measurement. Do not run Hardened production.
+
+#### Summary aggregation acceptance — verified 2026-12-16
+- [x] Full 785-candidate benchmark complete: `49636407348` success; build 142s versus baseline 187s (~24% faster); four-thread-only run `49634307905` build 174s.
+- [x] ZIP artifact evidence compared locally across baseline, threaded and threaded+orjson snapshots (790 entries each). `candidate_inventory_summary.json` and `.md` byte-for-byte identical; cache `metrics` and `clusters` semantically identical; 785 complete, zero remaining. Summary JSON SHA-256 `981584d0e239f35a7e1135d10403e34f15d35cbfecd70c4c0aa8de71e9ef74ff`.
+- [x] Optional `orjson` archive decoding and aggregate-only runtime setup; production/Hardened untouched.
+- [ ] Future independent optimization: reusable ZIP downloads (64–170s variable network) and 59.6s prepare validation; not a prerequisite for summary aggregation acceptance.

@@ -396,7 +396,7 @@ jobs:
               if artifact:
                   with zipfile.ZipFile(io.BytesIO(download_artifact(artifact["id"]))) as archive:
                       Path("consolidated-candidate-manifest.json").write_bytes(archive.read("consolidated-candidate-manifest.json"))
-                       Path("consolidated-candidate-manifest.previous.json").write_bytes(Path("consolidated-candidate-manifest.json").read_bytes())
+                      Path("consolidated-candidate-manifest.previous.json").write_bytes(Path("consolidated-candidate-manifest.json").read_bytes())
                   print("Restored consolidated manifest", artifact["id"])
           except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
               print("Consolidated manifest unavailable:", type(exc).__name__)

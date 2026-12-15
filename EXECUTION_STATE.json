@@ -1628,7 +1628,7 @@
       {
         "id": "17.4",
         "title": "Evidence Fusion & Graph Correlation",
-        "status": "implemented_partial_acceptance_pending",
+        "status": "graph_relevance_normalization_implemented_ci_staging_pending",
         "acceptance": "Normalize object identities and correlate actual reachable callsites; distinguish unrequested graph from failed correlation.",
         "attempts": 0,
         "dependencies": [
@@ -1636,7 +1636,8 @@
         ],
         "workflow_run_ids": [],
         "evidence": [
-          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E."
+          "2026-12-15 audit: implementation presence is not acceptance; integration HEAD 906ac38 has no verified branch CI or native staging E2E.",
+          "2026-12-15 commit 90ba137c: initial graph relevance now normalizes NAV type+numeric ID before fallback decision, avoiding Codeunit80/Codeunit 80 false misses; CI/staging verification pending. Plan/log/handoff synchronized."
         ]
       },
       {
@@ -1724,7 +1725,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.3 exact object+graph normalized correlation verified on Railway staging ede9d8df and focused CI 49521191742 SUCCESS. Candidate fusion still blocked by unproved active-generation equivalence (canonical source 5845d289 vs candidate 1fbf0e4b). NEXT inspect available immutable manifest and provenance scope for equivalence; if not possible, explicitly leave candidate fusion fail-closed and advance independent Stage17.4 graph evidence acceptance without re-running Hardened/full suite. Stage17.1 independent review still open.",
+    "next_action": "Stage17.4 commit 90ba137c initial graph relevance normalized, CI and authenticated staging E2E pending. Verify focused tests and Railway deployment, then inspect graph reachability/negative cases; Stage17.3 candidate fusion remains fail-closed.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

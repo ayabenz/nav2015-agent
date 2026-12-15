@@ -13,3 +13,5 @@ Retry compact JSON with separate lifecycle counts
 Fresh Codeunit 80 orjson compact integration benchmark
 
 P1-P4 combined candidate runtime optimization, Codeunit 80 only
+
+Optimize repeated condition context hashing and measure phase timings

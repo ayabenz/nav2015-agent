@@ -86,21 +86,34 @@ def main():
                 assert set(required).issubset(source_args), name
                 assert set(schema.get("properties", {})).issubset(source_args), name
                 result["schema"][name] = {"required": required, "property_count": len(schema.get("properties", {})), "status": "passed"}
-            # Stage16.3: inspect real nontrivial graph edges before asserting their identity.
+            # Stage16.3 acceptance: nonzero real CALL edges, table usage, and immutable graph provenance.
             calls = {
                 "find_callees": {"company": "datascrip", "target": "Codeunit 80"},
                 "find_callers": {"company": "datascrip", "target": "Codeunit 80"},
                 "get_table_usage": {"company": "datascrip", "target": "Table 36"},
                 "trace_process_recursive": {"company": "datascrip", "target": "Codeunit 80.AdjustFinalInvWith100PctPrepmt", "max_depth": 2, "max_nodes": 12, "timeout_seconds": 8, "include_source": False, "reuse_checkpoint": True},
             }
+            values = {}
             for idx, (name, args) in enumerate(calls.items(), start=10):
-                try:
-                    response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args}, timeout=30)
-                    body = response.get("result", {})
-                    payload = body.get("structuredContent") or {}
-                    result["tools"][name] = {"status": payload.get("status"), "excerpt": json.dumps(payload)[:2700]}
-                except Exception as exc:
-                    result["tools"][name] = {"status": "failed", "error_type": type(exc).__name__, "detail": str(exc)[:180]}
+                response = request(endpoint, token, idx, "tools/call", {"name": name, "arguments": args}, timeout=30)
+                body = response.get("result", {})
+                payload = body.get("structuredContent") or {}
+                assert not body.get("isError") and payload.get("status") in ("success", "answered"), name
+                values[name] = payload
+            callees = values["find_callees"]["result"]
+            callers = values["find_callers"]["result"]
+            table = values["get_table_usage"]["result"]
+            trace = values["trace_process_recursive"]["result"]
+            assert callees["target"] == callers["target"] == "Codeunit 80"
+            assert len(callees.get("evidence", [])) > 0 and len(callers.get("evidence", [])) > 0
+            assert any(e.get("node") == "Codeunit 22.CollectValueEntryRelation" for e in callees["evidence"]), "known CALL edge absent"
+            assert any(e.get("node") == "Codeunit 5760.PostSourceDocument" for e in callers["evidence"]), "known caller absent"
+            assert table["target"] == "Table 36" and any(e.get("table_node") == "Table 36" for e in table.get("evidence", []))
+            provenance = trace["budget_provenance"]
+            assert provenance["graph_digest"] == "ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6", "graph digest changed"
+            assert provenance["source_fingerprint"] == "ed9d032b21575d6ae0737fa806c74940d2827383f038b380292f68bac8d7557a", "source fingerprint changed"
+            assert trace["runtime_executed"] is False and provenance["runtime_verified"] is False
+            result["graph_provenance"] = {"call_targets": len(callees["evidence"]), "callers": len(callers["evidence"]), "table_usage_evidence": len(table["evidence"]), "graph_digest": provenance["graph_digest"], "source_fingerprint": provenance["source_fingerprint"], "checkpoint_identity": provenance["checkpoint_identity"], "knowledge_generations": sorted({v.get("knowledge_generation", "") for v in values.values()})}
             result["status"] = "diagnostic_complete"
             # A missing required field must not be accepted as a successful call.
             invalid = request(endpoint, token, 50, "tools/call", {"name": "get_object_details", "arguments": {}})
@@ -118,7 +131,7 @@ def main():
             result["status"] = "failed"
             result["error_type"] = type(exc).__name__
             result["detail"] = str(exc)[:180]
-        print(env, result["status"], "graph", json.dumps(result.get("tools", {}))[:12000])
+        print(env, result["status"], "graph_provenance", json.dumps(result.get("graph_provenance", {})))
     report["status"] = "passed" if all(v["status"] == "passed" for v in report["environments"].values()) else "partial_or_failed"
     pathlib.Path("stage16-mcp-functional-contracts.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     assert all(v["status"] == "diagnostic_complete" for v in report["environments"].values()), "Diagnostic request failed"

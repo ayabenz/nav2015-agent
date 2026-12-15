@@ -47,3 +47,5 @@ Benchmark prepare sparse checkout and minimal Python bootstrap Codeunit 80
 Validate parallel runtime-prepare and prepare Codeunit 80
 
 Profile sequential prepare/bootstrap after rollback on Codeunit 80 (2026-12-16)
+
+Benchmark four concurrent bootstrap artifact uploads for Codeunit 80

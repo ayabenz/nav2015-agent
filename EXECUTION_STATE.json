@@ -1712,7 +1712,7 @@
         ]
       }
     ],
-    "next_action": "Stage17.1: Railway staging a6b5dd3b-64f4-461d-8718-2eccab0e9913 SUCCESS at 6433055 with immutable candidate generation registration. Focused authenticated remote candidate+canonical MCP probe workflow 49509970571 (commit 3ec48d84) IN_PROGRESS; step Verify remote authenticated candidate and canonical evidence running at last check. NEXT inspect actual job result/logs; fix any remote tool/schema/token issues; rerun only focused probe. Verify source_sha 1fbf0e4b..., artifact_sha256 46fcdcd5..., canonical source_sha 5845d289..., matching knowledge_generation. Independent Stage17.1 reviewer baseline scoring remains pending. No Hardened/full regression or production.",
+    "next_action": "Stage17.1 remote candidate MCP integration VERIFIED: GitHub Actions focused authenticated probe 49509970571 SUCCESS, staging Railway a6b5dd3b SUCCESS; candidate source 1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd artifact SHA256 46fcdcd547ac8e0dd74ed71ddff034486b4268098d5f0dec746e9952df6936aa; canonical source 5845d2897ba41e8cda5c230eb9d2ee1014e4aa0d; shared knowledge generation 936c8602cec28aee8c716b6c7b2b1bc4c6754e1ec00c28b7f4370d642071c0d2; runtime_verified=false. NEXT independent reviewer scoring against Stage17 native answer baseline and acceptance criteria, then update stage status only with actual scoring evidence. Do not rerun Hardened/full suite or modify production.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "active_branch": "stage17-staging-integration",

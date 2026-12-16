@@ -153,6 +153,7 @@ def discovery(text):
     text = replace_once(text, '    parsed_object_cache: dict[str, dict[str, Any]] = {}', '''    parsed_object_cache: dict[str, dict[str, Any]] = {}
     condition_procedure_indices = {}
     condition_global_variable_sources = {}
+    condition_global_variable_maps = {}
     condition_default_table_ids = {}''')
     text = replace_once(text, '''                proc_matches = [
                     proc for proc in parsed_object["procedures"]
@@ -166,12 +167,17 @@ def discovery(text):
                         condition_global_variable_sources[key] = "\\n".join(
                             variable["raw"] for variable in parsed_object["variables"]
                         )
+                        condition_global_variable_maps[key] = parse_record_variables(condition_global_variable_sources[key])
                         condition_default_table_ids[key] = parse_source_table_id(source["raw_block"])
                     proc_matches = condition_procedure_indices[key].get(row["name"].casefold(), [])''')
     text = replace_once(text, '''                variable_source = "\\n".join(
                     variable["raw"] for variable in parsed_object["variables"]
                 ) + "\\n" + selected_proc["raw"]''', '''                variable_source = condition_global_variable_sources[key] + "\\n" + selected_proc["raw"]''')
     text = replace_once(text, '                default_table_id = parse_source_table_id(source["raw_block"])', '                default_table_id = condition_default_table_ids[key]')
+    # Record declarations from object-wide globals are invariant per procedure.
+    # Parse them once, then overlay procedure locals/parameters in original order.
+    text = replace_once(text, '                variables = parse_record_variables(variable_source)', '''                variables = condition_global_variable_maps[key].copy()
+                variables.update(parse_record_variables(selected_proc["raw"]))''')
     # Shared immutable table-key metadata is identical for every procedure.
     text = replace_once(text, '                missing_table_ids = sorted(required_for_procedure - set(tables))', '                missing_table_ids = sorted(required_for_procedure - condition_table_ids)')
     text = replace_once(text, '                        "table_ids_loaded": sorted(tables),', '                        "table_ids_loaded": condition_sorted_table_ids.copy(),')

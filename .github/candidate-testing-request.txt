@@ -59,3 +59,5 @@ Benchmark batch parallel worker artifact downloads Codeunit 80
 Profile indexed condition and interprocedural VAR lookups Codeunit 80
 
 Benchmark cached direct CALL binding metadata and candidate lists Codeunit 80
+
+Benchmark gzip level 1 bootstrap packaging Codeunit 80

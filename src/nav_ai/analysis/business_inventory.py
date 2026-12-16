@@ -5,15 +5,9 @@ import hashlib
 import orjson
 
 
-def _json_dumps(value, *, ensure_ascii=False, indent=None, sort_keys=False, default=None):
-    """Serialize with orjson while preserving existing UTF-8 artifact layout."""
-    options = 0
-    if indent == 2:
-        options |= orjson.OPT_INDENT_2
-    elif indent is not None:
-        raise ValueError("Only two-space JSON indentation is supported")
-    if sort_keys:
-        options |= orjson.OPT_SORT_KEYS
+def _json_dumps(value, *, ensure_ascii=False, indent=None, sort_keys=False, separators=None, default=None):
+    """Compact orjson serialization; legacy formatting kwargs are ignored."""
+    options = orjson.OPT_SORT_KEYS if sort_keys else 0
     return orjson.dumps(value, option=options, default=default).decode("utf-8")
 
 import re

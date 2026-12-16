@@ -13,7 +13,7 @@ import subprocess
 import urllib.request
 import zipfile
 
-from inventory_utils import assess_candidate_source_impact, slug
+from inventory_utils import assess_candidate_source_impact, download_artifact, slug
 
 
 def read(path: str) -> dict:
@@ -186,15 +186,10 @@ def github_artifacts(run_id: str) -> list[dict]:
 
 
 def github_download(artifact_id: int) -> bytes:
-    req = urllib.request.Request(
-        f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts/{artifact_id}/zip",
-        headers={
-            "Authorization": "Bearer " + os.environ["GH_TOKEN"],
-            "Accept": "application/vnd.github+json",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=60) as response:
-        return response.read()
+    # GitHub's artifact API redirects to an Azure Blob URL. Do not forward
+    # the GitHub bearer token to the blob host; use the shared tested downloader.
+    os.environ.setdefault("GH_REPOSITORY", os.environ["GITHUB_REPOSITORY"])
+    return download_artifact(artifact_id)
 
 
 def verify(args) -> None:

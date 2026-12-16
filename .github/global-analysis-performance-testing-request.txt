@@ -3,3 +3,5 @@ Run ACTUAL full Global Analysis six-worker computation and emit stage timing plu
 P1 optimization: sample per-TXT progress logs every 250 instead of thousands of flushes, preserving full actual compute and SHA256 equivalence.
 
 P2 optimization: eliminate repeated full scans of table_usage (54,491 records; no src index) by one rowid-ordered in-memory lookup for per-entrypoint CALL mapping, with narrow timing-only summary normalization.
+
+P3: eliminate repeated typed-call regex scans per variable and repeated unindexed procedure SELECT in extended entrypoint analysis; verify tests and fresh 11 output equivalence.

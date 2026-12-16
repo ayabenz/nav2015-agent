@@ -32,3 +32,5 @@ Extended entrypoint optimization: pre-split object fast path; profile worker sta
 Extended entrypoint SQL lookup cache: focused contract and six-worker artifact semantic equivalence.
 
 RUN assignment prefix scan optimization: verify six-worker performance and 11/11 semantic outputs.
+
+Revert RUN assignment optimization after 53.6s regression; retest cached SQLite baseline.

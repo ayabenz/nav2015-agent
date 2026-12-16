@@ -1,3 +1,7 @@
+## 2026-12-16 — Same-runner Rust CALL-effects ABBA recovery
+- Run 49794821934 failed in profiler digest only: orjson rejects integer line-key dictionaries unless `OPT_NON_STR_KEYS` is set. Native mapping parity on 1,480 Codeunit 80 bindings had already PASS. Fix commit `63cfa11a0710ad18d1cd7c67065b685daeeda324`.
+- Rerun 49795001378 SUCCESS; 4/4 ABBA output digests match; verified Rust 5.9294x slower than Python for direct mapping batch. Not acceptable as speed optimization.
+
 ## 2026-12-16 — Rust CALL effects recovery and final focused evidence
 - Native editable path CI import failures (#49788156945/#49788293898/#49788354051/#49788362559) fixed; focused native CI 49788540304 9 passed.
 - Missing fingerprint artifact caused candidate 49788702340 to fail safely; fresh verified Global Analysis 49788827249 SUCCESS then candidate 49789048496 SUCCESS.

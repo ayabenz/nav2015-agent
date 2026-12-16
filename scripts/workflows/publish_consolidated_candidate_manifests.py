@@ -73,10 +73,12 @@ def dependency_metadata(manifests: dict) -> dict:
     selective source-change reuse.
     """
     metadata = {}
-    for manifest in manifests.values():
+    # Generations retain older artifact IDs for fallback; select the newest
+    # manifest for each candidate without discarding immutable history.
+    for artifact_id, manifest in sorted(manifests.items(), key=lambda item: int(item[0])):
         candidate_id = str(manifest.get("candidate_id") or "")
-        if not candidate_id or candidate_id in metadata:
-            raise ValueError("Missing or duplicate candidate in consolidated generation")
+        if not candidate_id:
+            raise ValueError("Missing candidate identity in consolidated generation")
         snapshot = manifest.get("dependency_snapshot")
         if not isinstance(snapshot, dict) or snapshot.get("candidate_id") != candidate_id:
             metadata[candidate_id] = {"coverage_complete": False, "reason": "missing_dependency_snapshot"}

@@ -90,3 +90,11 @@ Migration gate for each phase: Rust CLI with typed internal data; focused tests 
 - Commits `40e5ea87b546925dca35654c4507c6ab9aeaf6f9`, `5fa9243fb68db445be323f13432f695fc1c57ddb`, `55abb4f1430cdea78905fc619606f9ba7bfed269` on testing branch.
 - **Unverified:** no CI run triggered for final commit; no cargo test evidence, actual-argument/receiver binding or E2E artifact parity. Do not treat R-03 as complete.
 - Next: run focused Rust cargo tests on a GitHub runner; fix failures; implement actual argument extraction and symbol table binding; compare real Codeunit 80 output against canonical Python; then proceed to R-04.
+
+## 2026-12-16 — Native R-03/R-04/R-06 primitive implementation (CI pending)
+- Fixed malformed quoted identifier escaping in `bindings.rs`, commit `6945c98d5d4bf43f4b4489c006ae6a665de469c7`.
+- Added `call_effects.rs`: nested actual argument splitting, typed formal/actual matching with unresolved states, monotone VAR propagation across CALL cycles; exposed in `lib.rs`, commit `756a291aa80eb1b75a598b4150381fe5cc6109d7`.
+- Added `conditions.rs`: conservative three-valued boolean/comparison primitives, unknown remains unknown; exposed in `lib.rs`, commit `d2e4729c7b0b20b3a3e34c6b2aea96fefad4a966`.
+- GitHub Actions native migration workflow latest run `49821438072` IN PROGRESS when checked; earlier runs `49820842032` and `49820809491` FAILED on pre-fix commits; `49820800997` SUCCESS before parser was exposed. No claim of passing latest Cargo tests or E2E parity.
+- **Not integrated** into candidate tracing: these are native primitives only, not complete receiver/symbol resolution, CALL effect parity or condition analysis. Do not switch default or mark stage complete.
+- Exact next action: inspect run `49821438072` job logs; fix compile/test errors; add real Codeunit 80 binding/effect/condition parity and Rust CLI integration; rerun focused CI; then update testing workflow only after parity.

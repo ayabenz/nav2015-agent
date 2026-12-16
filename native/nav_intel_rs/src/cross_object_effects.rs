@@ -312,7 +312,19 @@ mod tests{
         let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
         let sources=BTreeMap::from([(("codeunit".into(),80),callee.to_string())]);
         let report=analyze(&typed,&scopes,caller,&sources,&mut TargetEffectsCache::default());
-        assert_eq!(report.unresolved_by_category.get("var_type_unresolved_or_mismatch"),Some(&1));
+        assert_eq!(report.unresolved_by_category.get("var_actual_type_mismatch"),Some(&1));
+    }
+    #[test]
+    fn undeclared_var_actual_remains_unknown(){
+        let caller="PROCEDURE Call@1();\nVAR\nPost : Codeunit 80;\nBEGIN\nPost.Process(Unknown);\nEND;";
+        let callee="OBJECT Codeunit 80 Test\nPROCEDURE Process@1(VAR N : Integer);\nBEGIN\nN := N + 1;\nEND;";
+        let sites=extract_call_sites(caller).unwrap();
+        let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
+        let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
+        let sources=BTreeMap::from([(("codeunit".into(),80),callee.to_string())]);
+        let report=analyze(&typed,&scopes,caller,&sources,&mut TargetEffectsCache::default());
+        assert_eq!(report.unresolved_by_category.get("var_actual_type_unknown"),Some(&1));
+        assert_eq!(report.verified_parameter_bindings,0);
     }
     #[test]
     fn missing_target_is_explicitly_unresolved(){

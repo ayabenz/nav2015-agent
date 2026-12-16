@@ -78,3 +78,5 @@ Retry after fixing summary company provenance for datascrip and global-analysis 
 Warm wheel cache validation rerun; unchanged Rust source and cache key.
 
 Profile optimized extended entrypoint newline offsets and verify 11 semantic artifacts.
+
+Internal cProfile of extended entrypoints on worker 6, preserve 11-artifact equivalence.

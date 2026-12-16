@@ -1,4 +1,4 @@
-name: NAV Rust CALL Effects Artifact Parity
+name: NAV Rust CALL Effects and Condition Artifact Parity
 on:
   push:
     branches: [optimize-candidate-pipeline]
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: candidate-result-Codeunit_80
-          run-id: 49785969471
+          run-id: 49819018439
           repository: ${{ github.repository }}
           github-token: ${{ github.token }}
           path: python-candidate
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: candidate-result-Codeunit_80
-          run-id: 49789048496
+          run-id: 49834394793
           repository: ${{ github.repository }}
           github-token: ${{ github.token }}
           path: rust-candidate
@@ -137,7 +137,7 @@ jobs:
                       detailed[name]=diff(left,right)
                   except (ValueError,UnicodeError): pass
               changed.append({'path':name,'reason':reason,'python_sha256':hashlib.sha256(a[name]).hexdigest(),'rust_sha256':hashlib.sha256(b[name]).hexdigest()})
-          result={'python_run':49785969471,'rust_run':49789048496,'file_count_python':len(a),'file_count_rust':len(b),'matched_semantic_files':len(same),'excluded_runtime_diagnostic_files':diagnostics,'different_files':changed,'differences_by_file':detailed,'content_equivalent':not changed}
+          result={'python_run':49819018439,'rust_run':49834394793,'file_count_python':len(a),'file_count_rust':len(b),'matched_semantic_files':len(same),'excluded_runtime_diagnostic_files':diagnostics,'different_files':changed,'differences_by_file':detailed,'content_equivalent':not changed}
           Path('rust-call-effects-parity.json').write_text(json.dumps(result,indent=2)+'\n')
           print(json.dumps(result,indent=2)[:30000])
           for filename, differences in detailed.items():

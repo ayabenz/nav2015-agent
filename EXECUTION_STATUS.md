@@ -1,3 +1,10 @@
+## 2026-12-16 — Rust CALL + condition Codeunit 80 E2E accepted; full 785 testing in progress
+- Native PyO3 condition AST parity 204/204 expressions; focused CI 49833579697 SUCCESS.
+- Fresh exact Global Analysis 49834099954 SUCCESS, digest-attested 11-file testing evidence.
+- Candidate 49834394793 SUCCESS, native CALL+condition, Codeunit 80 worker/aggregate/finalizer, 55.80s. Content parity against Python baseline 49819018439 verified by 49835250443 SUCCESS: 7/7 substantive files equivalent, one debug diagnostic excluded, zero substantive diffs.
+- Full 785 native candidates workflow 49835554106 triggered for acceptance; monitor jobs and artifacts. Hardened opt-in backend remains off by default, no production.
+- Next: verify all worker shards, final consolidated manifest, 785 candidate coverage and exact provenance; compare cross-run semantic artifacts and complete final acceptance before enabling native default.
+
 ## 2026-12-16 — Rust native CALL effects + condition analysis opt-in testing
 - Branch `optimize-candidate-pipeline`. Hardened workflow now has opt-in `native_analysis_backends` flag (defaults to Python), one-time wheel build in bootstrap, worker Rust environment selection. Testing workflow activates both native backends on `[rust-call-effects]` request.
 - PyO3 Rust condition AST implementation matches Python on **204 Codeunit 80 conditions** (0 differences), workflow 49833579697 **SUCCESS**, artifact 17016886592.

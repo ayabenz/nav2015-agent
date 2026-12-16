@@ -224,7 +224,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 receiver_calls:receiver.len(),calls_with_arguments:actuals.len(),
                 call_actual_argument_count:actuals.iter().map(|call|call.arguments.len()).sum(),
                 conditions_scanned:cond_count,conditions_unknown:cond_unknown,condition_asts,
-                receiver_bindings_unresolved:scoped_receiver_analysis.unresolved,record_analysis,record_analysis_unavailable,
+                receiver_bindings_unresolved:scoped_unresolved,record_analysis,record_analysis_unavailable,
                 scoped_receiver_analysis,semantic_lineage,semantic_lineage_unavailable,
                 canonical_equivalent:false,
             };

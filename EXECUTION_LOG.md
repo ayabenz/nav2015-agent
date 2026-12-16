@@ -1,5 +1,10 @@
 # EXECUTION_LOG — Unified Knowledge Retrieval & Business Process Orchestration
 
+## 2026-12-16 — Requested full standalone testing rebuild (forced, all catalog candidates)
+- User explicitly requested a full rebuild in TESTING, not a reusable zero-work run. Standalone testing workflow push trigger implemented support for `[full-rebuild]` with `SKIP_COMPLETED_CANDIDATE=false` in planner; `[all-candidates]` selects entire catalog, rather than default Codeunit 80. Workflow change commit `a582dcefcc1852f314c07788a6a40c020c6098a4`; trigger commit `26488264b4aec4ef88694b16e5c1a63cdb7acc18`.
+- Actual GitHub Actions run: 49686568745 (`optimize-candidate-pipeline`); status in progress at checkpoint. Acceptance requires Prepare matrix pending=785/reuse=0, all worker shard completion, verified aggregate, artifact fingerprints/provenance, regression diagnostics, final success. Do NOT mark completed on trigger or plan alone. Production workflow/deployment unchanged.
+
+
 ## 2026-12-16 — Direct immutable analysis-index reuse accepted (Codeunit 80)
 - E2E workflow 49682211143 SUCCESS: Prepare 38s, Bootstrap 26s, Worker Codeunit 80 126s, Aggregate 22s, Finalize 8s, all success. Immutable index source run 49434873295, Worker validated source/analyzer fingerprints, file SHA-256, SQLite integrity and required schema.
 - Bootstrap published only three artifacts (source objects 16945917564, Python env 16945632772, tracing runtime 16944939920), parallel upload 1330ms; avoided redundant ~48MB index upload. npm cache hit; `@actions/artifact@6.3.1` reused. Compared to warm baseline Bootstrap 51s (run 49681291667), observed 25s reduction (49%). Runtime variability caveat.

@@ -97,7 +97,7 @@ def map_entrypoint_calls(
         owner_key = owner.casefold()
         if owner_key not in pattern_cache:
             pattern_cache[owner_key] = [
-                (re.compile(r'(?<![\\w."])' + re.escape(name.strip('"')) + r"\\s*(?:\\(|;)", re.I), node)
+                (re.compile(r'(?<![\w."])' + re.escape(name.strip('"')) + r"\s*(?:\(|;)", re.I), node)
                 for name, node in by_object.get(owner_key, [])
             ]
         for pattern, proc_node in pattern_cache[owner_key]:

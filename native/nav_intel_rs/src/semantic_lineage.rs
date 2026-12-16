@@ -32,10 +32,21 @@ pub struct VarCallEvidence {
 #[derive(Debug,Clone,Serialize,Deserialize)]
 pub struct SemanticEvidence {
     pub field_lineage:Vec<FieldLineage>,
+    pub filter_snapshots:Vec<FilterSnapshot>,
     pub var_calls:Vec<VarCallEvidence>,
     pub propagated_var_mutations:BTreeMap<String,BTreeSet<String>>,
     pub condition_lineage:Vec<ConditionEvidence>,
     pub limitations:Vec<String>,
+}
+#[derive(Debug,Clone,Serialize,Deserialize)]
+pub struct FilterSnapshot {
+    pub procedure:Option<String>,
+    pub receiver:String,
+    pub table_id:Option<u32>,
+    pub byte_offset:usize,
+    pub definite_filters:BTreeMap<String,Vec<String>>,
+    pub possible_filters:BTreeSet<String>,
+    pub path_ambiguous:bool,
 }
 #[derive(Debug,Clone,Serialize,Deserialize)]
 pub struct ConditionEvidence {
@@ -75,6 +86,9 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
     }
     let mut direct:BTreeMap<String,BTreeSet<String>>=BTreeMap::new();
     let mut lineage=Vec::new();
+    let mut filter_snapshots=Vec::new();
+    let mut definite_filters:BTreeMap<(String,String),BTreeMap<String,Vec<String>>>=BTreeMap::new();
+    let mut uncertain_filters:BTreeMap<(String,String),BTreeSet<String>>=BTreeMap::new();
     let mut condition_lineage=Vec::new();
     let mut edges:BTreeMap<String,Vec<(String,String,String)>>=BTreeMap::new();
     let mut var_calls=Vec::new();
@@ -83,6 +97,38 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
         let op=site.method.to_ascii_uppercase();
         let conditional=branch_condition(source,site.byte_offset);
         if is_record_method(&op) {
+            let scope_key=(receiver.procedure.as_deref().unwrap_or("<object>").to_ascii_lowercase(),
+                           site.receiver.to_ascii_lowercase());
+            let definite=definite_filters.entry(scope_key.clone()).or_default();
+            let uncertain=uncertain_filters.entry(scope_key.clone()).or_default();
+            match op.as_str() {
+                "RESET" => {
+                    if conditional.is_none() {definite.clear();uncertain.clear();}
+                    else {uncertain.extend(definite.keys().cloned());definite.clear();}
+                }
+                "SETRANGE"|"SETFILTER" if !site.arguments.is_empty() => {
+                    if let Some(field)=field_arg(site.arguments.first()) {
+                        let key=field.to_ascii_lowercase();
+                        if conditional.is_none() {
+                            uncertain.remove(&key);
+                            if op=="SETRANGE" && site.arguments.len()==1 {definite.remove(&key);}
+                            else {definite.insert(key,site.arguments[1..].to_vec());}
+                        } else {
+                            definite.remove(&key);
+                            uncertain.insert(key);
+                        }
+                    }
+                }
+                "FIND"|"FINDFIRST"|"FINDLAST"|"FINDSET"|"GET" => {
+                    filter_snapshots.push(FilterSnapshot{
+                        procedure:receiver.procedure.clone(),receiver:site.receiver.clone(),
+                        table_id:receiver.table_id,byte_offset:site.byte_offset,
+                        definite_filters:definite.clone(),possible_filters:uncertain.clone(),
+                        path_ambiguous:!uncertain.is_empty()||receiver.table_id.is_none()
+                    });
+                }
+                _=>{}
+            }
             let field=if matches!(op.as_str(),"SETRANGE"|"SETFILTER"|"VALIDATE"){field_arg(site.arguments.first())}else{None};
             // A source-order SETRANGE is NOT definite if this method may be conditional.
             let definite=receiver.table_id.is_some()&&conditional.is_none();
@@ -142,7 +188,7 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
             truth:"unknown".into()});
     }
     let propagated_var_mutations=propagate_mutations(&direct,&edges);
-    Ok(SemanticEvidence{field_lineage:lineage,var_calls,propagated_var_mutations,
+    Ok(SemanticEvidence{field_lineage:lineage,filter_snapshots,var_calls,propagated_var_mutations,
         condition_lineage,limitations:vec![
             "CALL propagation is limited to explicitly qualified same-object SELF/THIS invocations.".into(),
             "Unqualified calls and cross-object variable receiver dispatch remain unresolved.".into(),
@@ -167,6 +213,9 @@ mod tests{
         assert!(!report.field_lineage[0].definitely_applied);
         assert!(report.field_lineage[1].definitely_applied);
         assert_eq!(report.condition_lineage.len(),1);
+        assert_eq!(report.filter_snapshots.len(),1);
+        assert!(report.filter_snapshots[0].path_ambiguous);
+        assert!(report.filter_snapshots[0].possible_filters.contains("no."));
     }
     #[test]
     fn var_mutations_require_proven_binding(){

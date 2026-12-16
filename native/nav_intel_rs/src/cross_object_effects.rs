@@ -78,7 +78,7 @@ fn caller_types(source:&str,procedure:&str,scope:&crate::procedure_scopes::Proce
 }
 /// Mask C/AL literals and comments without shifting byte offsets. Assignment
 /// evidence must come from executable source, not captions or quoted strings.
-fn mask_non_code(source:&str)->String{
+pub(crate) fn mask_non_code(source:&str)->String{
     let input=source.as_bytes();
     let mut output=input.to_vec();
     let mut i=0usize;

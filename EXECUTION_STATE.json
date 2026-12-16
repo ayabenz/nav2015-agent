@@ -1906,7 +1906,7 @@
     "r03_to_r11": "pending",
     "production_enabled": false,
     "python_default_preserved": true,
-    "next_action": "Before adoption, compare Python optimized linear byte-offset scanner and Rust pure kernel separately; keep Python production default.",
+    "next_action": "Run targeted real Codeunit 80 candidate end-to-end with verified immutable Global Analysis provenance and compare Python/Rust candidate evidence before full Hardened acceptance; do not publish production.",
     "r03": {
       "status": "in_progress",
       "receiver_scanner": "verified",
@@ -1960,6 +1960,29 @@
       "cpu_time_limit": "Rust measured zero due /usr/bin/time centisecond CPU reporting resolution",
       "scope": "single source TXT receiver scanner; no graph/tracing/full Hardened",
       "production_enabled": false
+    },
+    "hardened_candidate_tokenizer": {
+      "status": "focused_integration_verified",
+      "branch": "optimize-candidate-pipeline",
+      "implementation_commit": "ac1a40a47aed283bac46dc5dcc6c7cae79303cfc",
+      "worker_integration_commit": "92e95f8b037ff5db4f1a7a98a783148ad0bb08f7",
+      "workflow_run_id": 49812880502,
+      "artifact_id": 17006669048,
+      "artifact_digest": "sha256:6c7621249f54545f0e350d8af067623229e13e3e720a78d4fd588a3388a31fb5",
+      "token_count": 11962,
+      "source_bytes": 390766,
+      "strict_parity": true,
+      "focused_regression_tests_passed": 19,
+      "python_ms": 330.4636,
+      "rust_ms": 17.1041,
+      "rust_over_python_ratio": 0.0518,
+      "unicode_fallback": true,
+      "both_candidate_worker_workflows_enabled": true,
+      "full_candidate_e2e_tested": false,
+      "full_hardened_tested": false,
+      "production_enabled": false,
+      "first_failed_run_id": 49812234092,
+      "recovery_success_run_id": 49812511819
     }
   },
   "hardened_rust_runtime_smoke": {

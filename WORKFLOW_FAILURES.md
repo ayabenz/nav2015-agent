@@ -1,3 +1,8 @@
+## 2026-12-17 — path-filter memory increase measured; optimization validation pending
+- New path alternative static filter analysis `1fe8fdc` passed [full #49936433138](https://github.com/ayabenz/nav2015-agent/actions/runs/49936433138): 70 tests, 785 native self-digests, 41.01s; peak RSS 310,084 KB vs earlier CFG-only ~144,020 KB. Memory increase is a performance concern, not a failed test.
+- `58d058f` changes path-state queue to retain a single per-node visited set instead of duplicate incoming/processed sets. Full #49936731369 and focused #49936731032 in progress at checkpoint; do not assert improved memory until measured.
+- Canonical Rust–Python semantic parity not run or proven.
+
 ## 2026-12-17 — new path-filter state CI pending; no confirmed failure
 - Full Rust #49935960627 SUCCESS with structured CFG and guard join, 68 Rust tests, 785 native output SHA256, 46.51s workload (compared prior #49935191374 33.48s without CFG).
 - New branch-alternative filter feature in `1fe8fdc`; #49936433138 native and #49936433140 focused were in progress at checkpoint. No success/failure claim until actual CI evidence; if performance grows beyond reasonable bounds diagnose per-node path-state explosion and cap behavior.

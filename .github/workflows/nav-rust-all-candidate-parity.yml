@@ -4,7 +4,6 @@ on:
     branches: [optimize-candidate-pipeline]
     paths:
       - '.github/native-all-candidate-parity-request.txt'
-      - '.github/workflows/nav-rust-all-candidate-parity.yml'
   workflow_dispatch:
 permissions:
   contents: read

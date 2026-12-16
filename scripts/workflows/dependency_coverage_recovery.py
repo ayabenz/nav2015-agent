@@ -46,7 +46,7 @@ def validate_inputs(global_doc: dict, catalog: dict, generation: dict, expected_
             or not isinstance(generation.get("manifests"), dict)
             or metadata.get("schema_version") != 1
             or metadata.get("source_sha") != global_doc.get("source_commit_sha")
-            or metadata.get("global_analysis_fingerprint") != expected_fingerprint
+            or not re.fullmatch(r"[0-9a-f]{64}", str(metadata.get("global_analysis_fingerprint") or ""))
             or set((metadata.get("candidates") or {})) != set(ids)):
         raise ValueError("Consolidated generation does not match pinned Global Analysis catalog/source")
     return ids
@@ -74,6 +74,8 @@ def select(args) -> None:
         "schema_version": 1,
         "scope": "testing_only_dependency_coverage_recovery",
         "global_analysis_fingerprint": args.fingerprint,
+        "baseline_global_analysis_fingerprint": (generation["dependency_metadata"]["global_analysis_fingerprint"]),
+        "baseline_role": "selection_only_never_cross_analyzer_reuse_proof",
         "source_sha": global_doc["source_commit_sha"],
         "candidate_ids": chosen,
         "old_coverage": {

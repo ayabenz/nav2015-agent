@@ -1994,5 +1994,19 @@
     "worker_restore": "success",
     "full_hardened_tested": false,
     "production_enabled": false
+  },
+  "rust_hardened_testing_rerun": {
+    "trigger_commit": "0c4be1c26b028b03fbb8a4e8d75f2c7df0392053",
+    "new_run_id": 49817797338,
+    "status": "pending",
+    "preceding_run_id": 49817585075,
+    "preceding_status": "in_progress",
+    "scope": "Codeunit 80",
+    "fix_commits": [
+      "3647adf6f8241faac7e0a4cc52aa79d70a23f124",
+      "28743e9219179be42eb7c3eb55e862d27d4ea76a"
+    ],
+    "production": false,
+    "acceptance": "not_verified"
   }
 }

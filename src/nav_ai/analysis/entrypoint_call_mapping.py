@@ -83,6 +83,9 @@ def map_entrypoint_calls(
     table_usage_by_source = index["table_usage_by_source"]
     labels = index["labels"]
 
+    # Reuse compiled patterns across entrypoints of the same NAV object.
+    pattern_cache: dict[str, list[tuple[re.Pattern[str], str]]] = {}
+    named_run_cache: dict[tuple[str, str], list[str]] = {}
     mapped: list[dict[str, Any]] = []
     for entry in entry_bodies.get("entries", []):
         owner = str(entry.get("object", ""))
@@ -91,13 +94,13 @@ def map_entrypoint_calls(
         unresolved: list[dict[str, Any]] = []
         seen: set[str] = set()
 
-        for proc_name, proc_node in by_object.get(owner.casefold(), []):
-            pattern = re.compile(
-                r'(?<![\w."])'
-                + re.escape(proc_name.strip('"'))
-                + r"\s*(?:\(|;)",
-                re.I,
-            )
+        owner_key = owner.casefold()
+        if owner_key not in pattern_cache:
+            pattern_cache[owner_key] = [
+                (re.compile(r'(?<![\\w."])' + re.escape(name.strip('"')) + r"\\s*(?:\\(|;)", re.I), node)
+                for name, node in by_object.get(owner_key, [])
+            ]
+        for pattern, proc_node in pattern_cache[owner_key]:
             if pattern.search(body) and proc_node.casefold() not in seen:
                 seen.add(proc_node.casefold())
                 direct.append({
@@ -117,12 +120,15 @@ def map_entrypoint_calls(
             if match.group(2):
                 object_node = f"{kind} {int(match.group(2))}"
             elif match.group(3):
-                rows = graph.execute(
-                    "SELECT node FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
-                    (kind, match.group(3)),
-                ).fetchall()
+                lookup_key = (kind.casefold(), match.group(3).casefold())
+                if lookup_key not in named_run_cache:
+                    named_run_cache[lookup_key] = [str(row[0]) for row in graph.execute(
+                        "SELECT node FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
+                        (kind, match.group(3)),
+                    ).fetchall()]
+                rows = named_run_cache[lookup_key]
                 if len(rows) == 1:
-                    object_node = str(rows[0][0])
+                    object_node = rows[0]
             if object_node and object_node.casefold() in objects:
                 target = objects[object_node.casefold()]
                 if target.casefold() not in seen:

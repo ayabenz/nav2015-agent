@@ -1670,5 +1670,20 @@
       "reusable artifact download (64–170 seconds observed)",
       "prepare validation (~60 seconds in baseline)"
     ]
+  },
+  "bootstrap_index_transfer_optimization": {
+    "status": "bootstrap_and_worker_index_verification_passed_e2e_pending",
+    "branch": "optimize-candidate-pipeline",
+    "implementation_commits": ["9ea8de71c24ebcf27311c106ac84e9d0655571f5", "ffa6fc40d3267c374bf8953ffdb762f5f6c0877b"],
+    "validation_run_id": 49682211143,
+    "baseline_run_id": 49681291667,
+    "baseline_bootstrap_seconds": 51,
+    "optimized_bootstrap_seconds": 26,
+    "immutable_analysis_index_source_run_id": 49434873295,
+    "immutable_index_worker_verification": "passed",
+    "artifact_upload_count": 3,
+    "artifact_upload_total_milliseconds": 1330,
+    "pending": ["worker_candidate_completion", "aggregate", "artifact_equivalence", "final_workflow_success"],
+    "production_promotion_authorized": false
   }
 }

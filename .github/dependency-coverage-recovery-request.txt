@@ -1,0 +1,2 @@
+Trigger bounded dependency-coverage recovery from an exact verified Global Analysis snapshot.
+Max default candidates: 3. No production dispatch.

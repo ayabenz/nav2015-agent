@@ -1,3 +1,9 @@
+## 2026-12-16 — Native CALL/condition migration CI recovery
+- Native condition PyO3 focused run 49833357974 failed at `cargo test` because extension-module test binaries cannot resolve Python symbols in the current runner; changed CI to `cargo check` plus built-wheel functional parity (93d56874). Replacement run 49833579697 **SUCCESS**: 204 Codeunit 80 condition ASTs matched Python, 0 mismatches.
+- Candidate focused run 49833893128 failed at exact-fingerprint Global Analysis artifact discovery (fingerprint 8055423aee3ea48539c3ea2639f7d35a432bb9e3eb9ce3f08f8b5f32b9379e29), before candidate tracing; no bypass.
+- Recovery-only run 49834037739 correctly failed because semantic inputs changed beyond trace_call_graph. Full Global Analysis testing run 49834099954 **SUCCESS**, new attested `nav-datascrip-global-testing-8055423a...` artifact 17016469329, 11/11 semantically equal outputs excluding runtime durations.
+- Retried focused Codeunit 80 candidate run 49834394793 using new fingerprint. At checkpoint: prepare **SUCCESS**, bootstrap in progress. Await worker and artifact parity before promoting native backend.
+
 ## 2026-12-16 — Rust tokenizer regex validation failure recovered
 - Run 49812234092 failed: native Rust tokenizer regex PUNC class was rejected (unclosed character class); corrected by explicit alternatives in 3897767d; 49812511819 and 49812880502 both SUCCESS. No production impact.
 

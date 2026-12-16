@@ -25,6 +25,7 @@ jobs:
         run: |
           maturin build --release --manifest-path native/nav_call_effects/Cargo.toml --out dist
           python -m pip install dist/nav_call_effects*.whl
+          python -c "import glob,zipfile; w=zipfile.ZipFile(glob.glob('dist/*.whl')[0]); libs=[p for p in w.namelist() if p.startswith('nav_ai/') and p.endswith('.so')]; assert len(libs)==1, libs; w.extract(libs[0], '.')"
       - name: Compare Rust and Python CALL effects
         env:
           NAV_CALL_EFFECTS_BACKEND: rust

@@ -184,11 +184,23 @@ jobs:
         with:
           tool: maturin
 
-      - name: Build and enable native Rust receiver scanner
+      - name: Restore cached native Rust extension wheel
+        id: rust-wheel-cache
+        uses: actions/cache@v4
+        with:
+          path: native-wheel-cache
+          key: nav-entrypoint-wheel-${{ runner.os }}-${{ runner.arch }}-python311-${{ hashFiles('native/nav_entrypoint_scan/Cargo.toml', 'native/nav_entrypoint_scan/Cargo.lock', 'native/nav_entrypoint_scan/pyproject.toml', 'native/nav_entrypoint_scan/src/**') }}
+
+      - name: Build native Rust extension wheel on cache miss
+        if: steps.rust-wheel-cache.outputs.cache-hit != 'true'
         run: |
+          mkdir -p native-wheel-cache
           maturin --version
-          maturin build --release --manifest-path native/nav_entrypoint_scan/Cargo.toml --out dist
-          python -m pip install dist/nav_entrypoint_scan-*.whl
+          maturin build --release --manifest-path native/nav_entrypoint_scan/Cargo.toml --out native-wheel-cache
+
+      - name: Install cached or freshly built native Rust extension
+        run: |
+          python -m pip install native-wheel-cache/nav_entrypoint_scan-*.whl
           python -c "import _nav_entrypoint_scan; print('Rust receiver scanner enabled')"
 
       - name: Focused Global Analysis behavior contracts

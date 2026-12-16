@@ -80,6 +80,7 @@ pub struct NativeManifest {
     pub cross_object_evidence_unavailable_candidates:usize,
     pub cross_object_verified_var_bindings:usize,
     pub cross_object_direct_may_var_effects:usize,
+    pub cross_object_intraobject_propagated_var_effects:usize,
     pub cross_object_unresolved_call_effects:usize,
     pub semantic_evidence_unavailable_candidates: usize,
     pub record_evidence_unavailable_candidates: usize,
@@ -206,6 +207,8 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         let (mut semantic_unavailable,mut record_unavailable)=(0usize,0usize);
         let (mut typed_cross_object_calls,mut cross_object_unavailable)=(0usize,0usize);
         let (mut cross_var_verified,mut cross_var_effects,mut cross_var_unresolved)=(0usize,0usize,0usize);
+    let mut cross_var_intraobject=0usize;
+        let mut cross_var_intraobject=0usize;
         let (mut semantic_errors,mut record_errors)=(BTreeMap::new(),BTreeMap::new());
         let mut semantic_partial_errors=BTreeMap::new();
         let mut call_scan_errors=BTreeMap::new();
@@ -236,6 +239,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             if let Some(effects)=&cross_object_effects{
                 cross_var_verified+=effects.verified_parameter_bindings;
                 cross_var_effects+=effects.directly_observed_var_effects;
+                cross_var_intraobject+=effects.intraobject_propagated_var_effects;
                 cross_var_unresolved+=effects.unresolved_calls;
             }
             let (semantic_lineage,semantic_lineage_unavailable)=match crate::semantic_lineage::analyze(block,&actuals,&scoped_receiver_analysis){
@@ -323,6 +327,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             cross_object_evidence_unavailable_candidates:cross_object_unavailable,
             cross_object_verified_var_bindings:cross_var_verified,
             cross_object_direct_may_var_effects:cross_var_effects,
+            cross_object_intraobject_propagated_var_effects:cross_var_intraobject,
             cross_object_unresolved_call_effects:cross_var_unresolved,
             semantic_evidence_unavailable_candidates:semantic_unavailable,
             record_evidence_unavailable_candidates:record_unavailable,
@@ -427,6 +432,7 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
        || cross_object_unavailable!=manifest.cross_object_evidence_unavailable_candidates
        || cross_var_verified!=manifest.cross_object_verified_var_bindings
        || cross_var_effects!=manifest.cross_object_direct_may_var_effects
+       || cross_var_intraobject!=manifest.cross_object_intraobject_propagated_var_effects
        || cross_var_unresolved!=manifest.cross_object_unresolved_call_effects
        || semantic_errors!=manifest.semantic_errors
        || semantic_partial_errors!=manifest.semantic_partial_errors

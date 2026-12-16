@@ -36,6 +36,7 @@ pub struct SemanticEvidence {
     pub var_calls:Vec<VarCallEvidence>,
     pub propagated_var_mutations:BTreeMap<String,BTreeSet<String>>,
     pub condition_lineage:Vec<ConditionEvidence>,
+    pub bare_scan_errors:Vec<String>,
     pub limitations:Vec<String>,
 }
 #[derive(Debug,Clone,Serialize,Deserialize)]
@@ -211,32 +212,42 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
         }
         var_calls.push(evidence);
     }
-    // NAV permits Record.MODIFY; / DELETE; without parentheses. These must
-    // participate in VAR mutation evidence and retain source byte provenance.
-    for bare in crate::bare_calls::extract(source)? {
-        let Some(scope)=scoped.procedures.iter().find(|p|
-            bare.byte_offset>=p.start&&bare.byte_offset<p.end) else{continue;};
-        let Some(&table_id)=scope.records.get(&bare.receiver.to_ascii_lowercase()) else{continue;};
-        let prior=&source[scope.start..bare.byte_offset];
-        let conditional=branch_keyword.is_match(prior);
-        lineage.push(FieldLineage{
-            procedure:Some(scope.procedure.clone()),receiver:bare.receiver.clone(),
-            table_id:Some(table_id),operation:bare.method.clone(),field:None,
-            inputs:Vec::new(),byte_offset:bare.byte_offset,
-            condition:None,conditional,definitely_applied:!conditional,
-        });
-        if matches!(bare.method.as_str(),"MODIFY"|"INSERT"|"DELETE"|"MODIFYALL"|"DELETEALL"){
-            if let Some(signature)=signatures_by_name.get(&scope.procedure.to_ascii_lowercase()){
-                if signature.parameters.iter().any(|p|
-                    p.by_ref&&p.name.eq_ignore_ascii_case(&bare.receiver)){
-                    direct.entry(scope.procedure.to_ascii_lowercase()).or_default()
-                        .insert(bare.receiver.to_ascii_lowercase());
+    // Report/XMLport metadata can contain unmatched apostrophes that are not
+    // executable C/AL. Never scan the entire object as a code region.
+    let mut bare_scan_errors=Vec::new();
+    for scope in &scoped.procedures {
+        let section=&source[scope.start..scope.end];
+        let bare_calls=match crate::bare_calls::extract(section){
+            Ok(calls)=>calls,
+            Err(error)=>{
+                bare_scan_errors.push(format!("{}: {}",scope.procedure,error));
+                continue; // Other procedure evidence remains available, never fabricate missing calls.
+            }
+        };
+        for bare in bare_calls {
+            let absolute_offset=scope.start+bare.byte_offset;
+            let Some(&table_id)=scope.records.get(&bare.receiver.to_ascii_lowercase()) else{continue;};
+            let prior=&source[scope.start..absolute_offset];
+            let conditional=branch_keyword.is_match(prior);
+            lineage.push(FieldLineage{
+                procedure:Some(scope.procedure.clone()),receiver:bare.receiver.clone(),
+                table_id:Some(table_id),operation:bare.method.clone(),field:None,
+                inputs:Vec::new(),byte_offset:absolute_offset,
+                condition:None,conditional,definitely_applied:!conditional,
+            });
+            if matches!(bare.method.as_str(),"MODIFY"|"INSERT"|"DELETE"|"MODIFYALL"|"DELETEALL"){
+                if let Some(signature)=signatures_by_name.get(&scope.procedure.to_ascii_lowercase()){
+                    if signature.parameters.iter().any(|p|
+                        p.by_ref&&p.name.eq_ignore_ascii_case(&bare.receiver)){
+                        direct.entry(scope.procedure.to_ascii_lowercase()).or_default()
+                            .insert(bare.receiver.to_ascii_lowercase());
+                    }
                 }
             }
         }
     }
     lineage.sort_by_key(|record|record.byte_offset);
-    // An IF expression is evidence of a condition, not a proof of either branch.
+        // An IF expression is evidence of a condition, not a proof of either branch.
     let re=regex::Regex::new(r"(?i)\bIF\s+([^\r\n;]+?)\s+THEN\b").map_err(|e|e.to_string())?;
     for found in re.captures_iter(source){
         let Some(expression)=found.get(1) else{continue};
@@ -248,13 +259,14 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
     }
     let propagated_var_mutations=propagate_mutations(&direct,&edges);
     Ok(SemanticEvidence{field_lineage:lineage,filter_snapshots,var_calls,propagated_var_mutations,
-        condition_lineage,limitations:vec![
+        condition_lineage,bare_scan_errors,limitations:vec![
             "CALL propagation requires verified same-object procedures, including standalone unqualified calls.".into(),
             "Expression-context calls, duplicate local names and cross-object receiver dispatch remain unresolved.".into(),
             "Bare Record RESET/INIT effects are emitted as evidence; filter-state snapshots do not yet consume them.".into(),
             "Same-line IF evidence is conservative; nested IF/CASE/ELSE and multi-line CFG not modeled.".into(),
             "Filter events are evidence only; no canonical path-sensitive state or table-field validation.".into(),
             "VAR effects record static mutation candidates, not verified runtime mutations.".into(),
+            "Bare mutation scan is limited to explicit PROCEDURE scopes; triggers and other executable regions are not yet covered.".into(),
         ]})
 }
 #[cfg(test)]
@@ -285,6 +297,15 @@ mod tests{
         let report=analyze(src,&calls,&scopes).unwrap();
         assert!(!report.field_lineage[0].definitely_applied);
         assert!(report.filter_snapshots[0].path_ambiguous);
+    }
+    #[test]
+    fn malformed_report_metadata_does_not_drop_procedure_evidence(){
+        let src="OBJECT Report 27\nCaption='Unterminated object metadata\nPROCEDURE Run@1();\nVAR\nH : Record 36;\nBEGIN\nH.MODIFY;\nEND;";
+        let calls=extract_call_sites(src).unwrap();
+        let scopes=procedure_scopes::analyze(src,&calls).unwrap();
+        let report=analyze(src,&calls,&scopes).unwrap();
+        assert!(report.bare_scan_errors.is_empty());
+        assert!(report.field_lineage.iter().any(|x|x.operation=="MODIFY"&&x.table_id==Some(36)));
     }
     #[test]
     fn bare_modify_propagates_var_mutation(){

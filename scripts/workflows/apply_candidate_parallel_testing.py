@@ -130,7 +130,7 @@ def interprocedural(text):
 '''
     replacement=prefix+body+'''        return item
 
-    with ThreadPoolExecutor(max_workers=1) as workers:
+    with ThreadPoolExecutor(max_workers=2) as workers:
         edge_info = list(workers.map(analyze_edge, enumerate(edges, 1)))
 
 '''
@@ -160,7 +160,7 @@ def interprocedural(text):
             return node, None
         report(f"INTERPROC VAR SUMMARY COMPLETE: {node}; elapsed={time.monotonic()-analysis_started:.1f}s")
         return node, result
-    with ThreadPoolExecutor(max_workers=1) as workers:
+    with ThreadPoolExecutor(max_workers=2) as workers:
         for node, result in workers.map(local_var, enumerate(node_info.items(), 1)):
             if result is not None:
                 summaries[node] = result
@@ -194,7 +194,7 @@ def interprocedural(text):
                 return node, result
             except (ValueError, KeyError, OSError):
                 return node, None
-        with ThreadPoolExecutor(max_workers=1) as workers:
+        with ThreadPoolExecutor(max_workers=2) as workers:
             for node, result in workers.map(compose_var, list(effects_by_caller.items())):
                 if result is not None:
                     updated[node] = result

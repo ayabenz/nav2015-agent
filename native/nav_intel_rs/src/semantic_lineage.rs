@@ -161,10 +161,13 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
     for (site,receiver) in calls.iter().zip(&scoped.receivers) {
         if site.byte_offset!=receiver.byte_offset{return Err("CALL offset mismatch".into());}
         let op=site.method.to_ascii_uppercase();
-        let conditional=receiver.procedure.as_deref()
-            .and_then(|procedure|crate::control_flow::predicate_for_offset(&control_flow,procedure,site.byte_offset))
-            .or_else(||guarded_condition(&guard_regions,site.byte_offset))
-            .or_else(||branch_condition(source,site.byte_offset));
+        let conditional=match receiver.procedure.as_deref()
+            .and_then(|procedure|crate::control_flow::guard_context(&control_flow,procedure,site.byte_offset)){
+                Some(guards) if guards.is_empty()=>None,
+                Some(guards)=>Some(guards.join(" AND ")),
+                None=>guarded_condition(&guard_regions,site.byte_offset)
+                    .or_else(||branch_condition(source,site.byte_offset)),
+            };
         // After any potentially branching statement in the current procedure,
         // linear order cannot establish must-execute effects without a CFG.
         let procedure_start=scoped.procedures.iter().find(|p|site.byte_offset>=p.start&&site.byte_offset<p.end)
@@ -315,8 +318,11 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
             let absolute_offset=scope.start+bare.byte_offset;
             let Some(&table_id)=scope.records.get(&bare.receiver.to_ascii_lowercase()) else{continue;};
             let prior=&source[scope.start..absolute_offset];
-            let guard=crate::control_flow::predicate_for_offset(&control_flow,&scope.procedure,absolute_offset)
-                .or_else(||guarded_condition(&guard_regions,absolute_offset));
+            let guard=match crate::control_flow::guard_context(&control_flow,&scope.procedure,absolute_offset){
+                Some(guards) if guards.is_empty()=>None,
+                Some(guards)=>Some(guards.join(" AND ")),
+                None=>guarded_condition(&guard_regions,absolute_offset),
+            };
             let conditional=guard.is_some()||branch_keyword.is_match(prior);
             lineage.push(FieldLineage{
                 procedure:Some(scope.procedure.clone()),receiver:bare.receiver.clone(),
@@ -386,6 +392,16 @@ mod tests{
         let report=analyze(src,&calls,&scopes).unwrap();
         assert!(!report.field_lineage[0].definitely_applied);
         assert!(report.filter_snapshots[0].path_ambiguous);
+    }
+    #[test]
+    fn statement_after_if_join_does_not_inherit_branch_predicate(){
+        let src="PROCEDURE Run@1();\nVAR\nH : Record 36;\nBEGIN\nIF Flag THEN BEGIN H.RESET(); END;\nH.FINDSET();\nEND;";
+        let calls=extract_call_sites(src).unwrap();
+        let scoped=procedure_scopes::analyze(src,&calls).unwrap();
+        let result=analyze(src,&calls,&scoped).unwrap();
+        assert_eq!(result.field_lineage.len(),2);
+        assert_eq!(result.field_lineage[0].condition.as_deref(),Some("Flag"));
+        assert_eq!(result.field_lineage[1].condition,None);
     }
     #[test]
     fn nested_multiline_if_guards_are_reported_in_field_lineage(){

@@ -11,3 +11,5 @@ Rerun P3 after focused test checkout includes data/input/datascrip/datascrip.zip
 P4: avoid scanning method tokens in scopes with no typed object variables; prior P3 full run had extended-entrypoint performance regression despite output equivalence.
 
 P5: rollback extended-entrypoint optimization based on slower measured 255s run; keep confirmed fast table_usage CALL mapping, benchmark full output equivalence.
+
+P6: record cProfile hottest functions inside critical six-worker extended-entrypoint worker for real-source optimization; source/analyzer outputs equivalence required.

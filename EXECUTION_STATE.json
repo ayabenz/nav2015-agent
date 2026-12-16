@@ -1704,7 +1704,7 @@
     "production_promotion_authorized": false
   },
   "full_testing_rebuild_20261216": {
-    "status": "running_pending_acceptance",
+    "status": "prepare_verified_bootstrap_running",
     "branch": "optimize-candidate-pipeline",
     "workflow_run_id": 49686568745,
     "workflow_trigger_sha": "26488264b4aec4ef88694b16e5c1a63cdb7acc18",
@@ -1712,7 +1712,7 @@
     "selection": "all-candidates",
     "skip_completed_candidate": false,
     "expected_candidate_count": 785,
-    "verified_pending_count": null,
+    "verified_pending_count": 785,
     "verification_requirements": [
       "prepare_matrix_all_candidates",
       "worker_all_shards",
@@ -1721,6 +1721,9 @@
       "finalize",
       "final_workflow_conclusion"
     ],
-    "production_rebuild_enabled": false
+    "production_rebuild_enabled": false,
+    "verified_reuse_count": 0,
+    "verified_shards": 32,
+    "prepare_conclusion": "success"
   }
 }

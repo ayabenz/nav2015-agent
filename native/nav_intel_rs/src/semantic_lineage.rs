@@ -220,8 +220,24 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
         let bare_calls=match crate::bare_calls::extract(section){
             Ok(calls)=>calls,
             Err(error)=>{
-                bare_scan_errors.push(format!("{}: {}",scope.procedure,error));
-                continue; // Other procedure evidence remains available, never fabricate missing calls.
+                // A trailing unterminated NAV quote must not erase mutation
+                // evidence *before* that byte. Recover the valid prefix only.
+                // The remainder stays explicitly incomplete in the receipt.
+                let prefix=error.rsplit_once(" at byte ")
+                    .and_then(|(_,value)|value.parse::<usize>().ok())
+                    .and_then(|offset|section.get(..offset));
+                match prefix.and_then(|before|crate::bare_calls::extract(before).ok()){
+                    Some(calls)=>{
+                        bare_scan_errors.push(format!(
+                            "{}: {}; recovered {} preceding operations, suffix unavailable",
+                            scope.procedure,error,calls.len()));
+                        calls
+                    }
+                    None=>{
+                        bare_scan_errors.push(format!("{}: {}",scope.procedure,error));
+                        continue; // Preserve all other valid procedure evidence.
+                    }
+                }
             }
         };
         for bare in bare_calls {
@@ -305,6 +321,16 @@ mod tests{
         let scopes=procedure_scopes::analyze(src,&calls).unwrap();
         let report=analyze(src,&calls,&scopes).unwrap();
         assert!(report.bare_scan_errors.is_empty());
+        assert!(report.field_lineage.iter().any(|x|x.operation=="MODIFY"&&x.table_id==Some(36)));
+    }
+    #[test]
+    fn malformed_suffix_preserves_preceding_bare_mutation_as_partial(){
+        let src="PROCEDURE Run@1();\nVAR\nH : Record 36;\nBEGIN\nH.MODIFY;\nEND;\nCaption='dangling";
+        let calls=extract_call_sites(src).unwrap();
+        let scopes=procedure_scopes::analyze(src,&calls).unwrap();
+        let report=analyze(src,&calls,&scopes).unwrap();
+        assert_eq!(report.bare_scan_errors.len(),1);
+        assert!(report.bare_scan_errors[0].contains("suffix unavailable"));
         assert!(report.field_lineage.iter().any(|x|x.operation=="MODIFY"&&x.table_id==Some(36)));
     }
     #[test]

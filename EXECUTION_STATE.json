@@ -1772,7 +1772,7 @@
     "production_rebuild_enabled": false
   },
   "selective_changed_candidate_simulation_20261216": {
-    "status": "running",
+    "status": "verified_e2e",
     "workflow_run_id": 49690713087,
     "trigger_sha": "fcd674b4dffdb880c935caaeb5e19cd6b644047a",
     "branch": "optimize-candidate-pipeline",
@@ -1793,6 +1793,32 @@
       "aggregate verified",
       "generation artifact published",
       "follow-up generation 785 cache hits"
+    ],
+    "workflow_conclusion": "success",
+    "prepare_seconds": 27,
+    "bootstrap_seconds": 32,
+    "worker_seconds_by_candidate": {
+      "Page 41": 49,
+      "Page 46": 55,
+      "Page 50": 63
+    },
+    "aggregate_seconds": 28,
+    "verified_rebuild_count": 3,
+    "verified_reuse_count": 782,
+    "aggregate_completed_candidate_count": 785,
+    "aggregate_snapshot_artifact_id": 16950868031,
+    "consolidated_generation_artifact_id": 16950771686,
+    "consolidated_generation_entry_count": 1576,
+    "followup_run_id": 49691240633,
+    "followup_workflow_conclusion": "success",
+    "followup_prepare_seconds": 30,
+    "followup_consolidated_hits": 785,
+    "followup_manifest_download_count": 0,
+    "followup_pending_count": 0,
+    "followup_snapshot_verified": true,
+    "followup_workers_skipped": true,
+    "remaining_limitations": [
+      "Does not prove automatic source dependency impact classification because source files were not changed."
     ]
   }
 }

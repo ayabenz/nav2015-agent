@@ -45,6 +45,7 @@ pub fn extract(source:&str,scopes:&ScopedAnalysis,signatures:&[ProcedureSignatur
     let re=Regex::new(r"(?mi)^[ \t]*(?:(?:IF\b[^\r\n;]*?\bTHEN[ \t]+))?([A-Za-z_][A-Za-z0-9_]*)[ \t]*\(")
         .map_err(|e|e.to_string())?;
     let mut result=Vec::new();
+    let begin=Regex::new(r"(?i)\bBEGIN\b").map_err(|e|e.to_string())?;
     for cap in re.captures_iter(source){
         let Some(name)=cap.get(1) else{continue};
         let Some(whole)=cap.get(0) else{continue};
@@ -53,7 +54,6 @@ pub fn extract(source:&str,scopes:&ScopedAnalysis,signatures:&[ProcedureSignatur
         let Some(caller)=scopes.procedures.iter().find(|p|name.start()>=p.start&&name.start()<p.end) else{continue;};
         // Exclude declarations and local variable declaration sections.
         let before=&source[caller.start..name.start()];
-        let begin=Regex::new(r"(?i)\bBEGIN\b").map_err(|e|e.to_string())?;
         if !begin.is_match(before){continue;}
         let open=whole.end()-1;
         let close=closing_paren(source,open)?;

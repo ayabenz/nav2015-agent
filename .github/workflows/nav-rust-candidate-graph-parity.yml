@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/nav-rust-candidate-graph-parity.yml'
       - 'tests/test_native_candidate_graph_parity.py'
+      - 'tests/test_incremental_source_tracing.py'
+      - 'src/nav_ai/analysis/source_discovery.py'
+      - 'native/nav_entrypoint_scan/src/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -36,6 +39,8 @@ jobs:
       - name: Exact trace checkpoint/recovery and receiver scanner parity
         env:
           NAV_CONTROL_FLOW_TOKENIZER: rust
+          NAV_CALL_GRAPH_BACKEND: rust
+          NAV_RECEIVER_CALL_SCANNER: rust
         run: |
           set -euo pipefail
           .venv/bin/python -m pytest -q tests/test_native_candidate_graph_parity.py tests/test_native_entrypoint_scan.py tests/test_source_discovery.py -k 'native or trace_call_graph or depth_boundary or table_metadata or receiver'

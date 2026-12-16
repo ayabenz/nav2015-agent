@@ -1,3 +1,6 @@
+## 2026-12-16 — Rust scope change GitHub CI run IDs
+- Commit a386573b triggered Full Rust native-only run [49852414069](https://github.com/ayabenz/nav2015-agent/actions/runs/49852414069) (pending at inspection) and standalone Rust migration validation [49852414027](https://github.com/ayabenz/nav2015-agent/actions/runs/49852414027) (source-catalog-parity in progress). No compile/test result yet. Do not mark verified; inspect actual jobs and artifact before acceptance.
+
 ## 2026-12-16 — Procedure-scoped receiver binding implementation (CI pending)
 - Rust-only migration branch `optimize-candidate-pipeline`; added `native/nav_intel_rs/src/procedure_scopes.rs` (commit 2f146d37), exported resolver in `lib.rs` (892eec52), and emitted `scoped_receiver_analysis` in all native candidate JSON through `hardened.rs` (a386573b).
 - Models procedure-local Record declarations before BEGIN and binds source CALL offsets to procedure scopes. A name reused with different Record table IDs in separate procedures is no longer inherently ambiguous in the new scoped evidence. Same-scope conflicts fail closed; unresolved global, implicit Rec/xRec, WITH, cross-object aliases remain unknown. Added three focused Rust unit tests; **not yet verified in CI**.

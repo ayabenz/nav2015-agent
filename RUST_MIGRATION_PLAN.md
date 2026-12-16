@@ -16,7 +16,7 @@ Updated 2026-12-16. Testing branch: `optimize-candidate-pipeline`. This is a sta
 |---|---|---|---|---|
 | R-01 | Standalone native CLI and ZIP/TXT source + procedure catalog | none | 4,696 Datascrip object/procedure exact parity, Rust focused tests, artifact evidence | **VERIFIED** CI 49800386594 |
 | R-02 | Native SQLite graph ingestion and bounded CALL traversal | R-01 | read-only, exact Codeunit 80 graph traversal output parity, focused CI | **VERIFIED** CI 49800903869 |
-| R-03 | Port NAV source symbol resolution, object dependency index and caller/callee bindings | R-02 | real call edge and ambiguity parity | PENDING |
+| R-03 | Port NAV source symbol resolution, object dependency index and caller/callee bindings | R-02 | real call edge and ambiguity parity | **IN PROGRESS** (receiver syntax scanner verified; binding resolution outstanding) |
 | R-04 | Port VAR mutation propagation and complete interprocedural CALL effects in native engine | R-03 | multihop/cycle parity, Codeunit 80 full evidence equality | PENDING |
 | R-05 | Port record filters, value resolution, lookup lineage | R-03 | scoped reference parity | PENDING |
 | R-06 | Port condition expression/control-flow/assignment effects | R-04,R-05 | exact reachable branch/evidence parity | PENDING |
@@ -30,8 +30,9 @@ Updated 2026-12-16. Testing branch: `optimize-candidate-pipeline`. This is a sta
 - Initial single Rust CALL effect PyO3/JSON adapter was semantically valid but **5.93x slower** on same-runner Codeunit 80 direct mapping (GitHub Actions 49795001378), dominated by serializing 122 MB of JSON. Do not reuse its JSON adapter in the target native runtime.
 - R-01 standalone Rust `native/nav_intel_rs`, `nav-intel-rs catalog SOURCE --output JSON`, catalog input from actual Datascrip archive. CI 49800386594 SUCCESS: 4,696/4,696 objects, zero mismatches against Python source and procedure regex, unit tests PASS; artifact 17000234426 (outer SHA256 `25af7f5ee2fab95bb9b3961c3fc652c49c3dd209c913cafa8e76e28383f58e83`). Rust wall 5.04s/RSS 16,264KB on that runner; no controlled Python A/B claim.
 - R-02 `graph-call-reachability` VERIFIED in CI 49800903869, immutable SQLite input from producer 49434873295: Codeunit 80 depth 3, **479 nodes / 610 CALL edges**, no truncation; exact Python parity; artifact 17001365105, SHA256 `80eb80e4378d401fcc5966181dc290b54b2253c04cf6e7683db32377931ddd10`.
+- R-03 receiver scanner primitive implemented in `scanner.rs` and `scan-object` CLI; real Codeunit 80 **1,317 receiver calls matched** the Python regex exactly, with stable UTF-8 byte offsets. CI 49801562411 SUCCESS, artifact 17000422599 / digest `3d7d2871f7ee68ed6a9cbc17435374dff3994399c806719c54e3b53bd1c47586`. This is only syntax-level scanning, **not** typed binding resolution or complete interprocedural CALL effects.
 - R-01 recovery: new crate initially failed due no Cargo.lock and test workflow `--locked`; changed initial build to resolve dependency lock. Python reference runner had no pandas because importing semantic_diff; removed that import. Reference regex escaped incorrectly once; fixed. R-02 first graph code compilation failed due crate doc comment ordering, corrected.
-- Exact next action: start R-03 source-level CALL receiver/binding resolution against real Codeunit 80, using the immutable graph and source catalog; keep production unchanged.
+- Exact next action: finish R-03 formal-parameter parsing, typed receiver and actual-argument binding resolution against real Codeunit 80, using immutable graph and source catalog. Then R-04 VAR mutation propagation. Keep production unchanged.
 
 ## Usage (testing)
 ```bash
@@ -39,7 +40,8 @@ cargo test --manifest-path native/nav_intel_rs/Cargo.toml
 cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
 native/nav_intel_rs/target/release/nav-intel-rs catalog data/input/datascrip/datascrip.zip --output rust-engine-artifacts/source_catalog.json
 native/nav_intel_rs/target/release/nav-intel-rs graph-call-reachability data/depgraph/datascrip/depgraph.db "Codeunit 80" --max-depth 3 --max-nodes 5000 rust-engine-artifacts/codeunit80_call_graph.json
+native/nav_intel_rs/target/release/nav-intel-rs scan-object data/input/datascrip/datascrip.zip Codeunit 80 --output rust-engine-artifacts/codeunit80_receiver_calls.json
 ```
 
 ## Work intentionally not yet migrated
-Python `nav-intel` still owns source resolution, condition/control-flow, candidate generation, report schemas, checkpoints, and Python/GitHub Actions orchestrator. **Do not label overall Rust migration complete** until R-10 passes. The current CLI supports source catalog and bounded graph reachability only.
+Python `nav-intel` still owns source resolution, condition/control-flow, candidate generation, report schemas, checkpoints, and Python/GitHub Actions orchestrator. **Do not label overall Rust migration complete** until R-10 passes. The current CLI supports source catalog, bounded graph reachability, and source-level receiver CALL syntax scanning only; full typed CALL binding and the rest of NAV analysis are NOT migrated.

@@ -1,3 +1,6 @@
+## 2026-12-16 — Coverage recovery gate blocked on missing Global Analysis
+- New workflow run 49695772548 failed at Select before running workers because exact current Global Analysis fingerprint `289695c7190170da657cf4fb168962f7364b5b1d8f8ce6bc8492995f0f9c8c45` has no successful nonexpired datascrip artifact. Expected fail-closed; no stale source, no production dispatch, no candidate re-tracing. Recovery requires compatible authenticated upstream Global Analysis; do not blindly rerun identical failing request. Focused selector contract CI 49696025327 and 49696224803 both SUCCESS (29 and 30 tests).
+
 ## 2026-12-15 — Strict-mode fixture recovery VERIFIED
 - Commit fc46dc18d8ec2180b9d447621c2eb230f3cd8b5b repaired three pre-existing positive fixtures by explicitly setting acceptance_mode=strict. No production gate weakening.
 - Stage 15 Trigger Contract 49441812693 SUCCESS, 13 passed. Knowledge Lifecycle Validation 49441812761 SUCCESS, 329 passed, 1 deselected; separate isolated differential 1 passed. Artifact 16833014239 digest sha256:a8feda3bdeb5419c5191a3a53fb96572f9935013b7aa4631a66e6a83fe515321, unexpired at inspection.

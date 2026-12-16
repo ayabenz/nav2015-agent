@@ -9,3 +9,5 @@ P3: eliminate repeated typed-call regex scans per variable and repeated unindexe
 Rerun P3 after focused test checkout includes data/input/datascrip/datascrip.zip fixture; keep real global compute test-only.
 
 P4: avoid scanning method tokens in scopes with no typed object variables; prior P3 full run had extended-entrypoint performance regression despite output equivalence.
+
+P5: rollback extended-entrypoint optimization based on slower measured 255s run; keep confirmed fast table_usage CALL mapping, benchmark full output equivalence.

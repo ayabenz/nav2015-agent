@@ -1,3 +1,10 @@
+## 2026-12-16 — Rust CALL effects native pilot (testing branch; IN PROGRESS)
+- Scope: one isolated PyO3/maturin crate `native/nav_call_effects` for direct CALL VAR-effect mapping; Python default, native opt-in via `NAV_CALL_EFFECTS_BACKEND=rust`. Changes live only on `optimize-candidate-pipeline`; production Hardened and automatic rebuild remain unchanged.
+- Focused validation [49788540304](https://github.com/ayabenz/nav2015-agent/actions/runs/49788540304) SUCCESS: compiled native wheel and 9/9 targeted parity/integration tests passed. Prior CI failures were native extension extraction into wrong directory, corrected before success.
+- Candidate [49788702340](https://github.com/ayabenz/nav2015-agent/actions/runs/49788702340) FAILED in prepare because exact changed Global Analysis fingerprint artifact was absent; candidate tracing was not reached. No unverified provenance reuse attempted.
+- Fresh standalone Global Analysis [49788827249](https://github.com/ayabenz/nav2015-agent/actions/runs/49788827249) launched to produce tested, fingerprint-bound Global Analysis for changed analyzer, pending verification.
+- Next action: inspect Global Analysis CI and output digests; rerun targeted Codeunit 80 with `[rust-call-effects]` only if producer succeeds; compare true CPU/wall time and candidate artifact semantic/manifest equivalence against Python run 49785969471; fix any regression. Do not promote to production before exact acceptance proof.
+
 # EXECUTION_PLAN — Unified Knowledge Retrieval & Business Process Orchestration
 
 ## 2026-12-16 — Selective changed-object simulation ACCEPTED

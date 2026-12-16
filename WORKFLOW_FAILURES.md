@@ -1,3 +1,9 @@
+## 2026-12-16 — Rust CALL effects focused pilot CI failures and mitigation
+- 49788156945, 49788293898, 49788354051, 49788362559: native wheel built but editable package could not load extension due extraction path; fixed by extracting into `src/nav_ai`. 49788540304 SUCCESS 9 tests.
+- 49788702340 candidate prepare refused because new Global Analysis fingerprint lacked matching artifact; recovered safely using verified fresh producer 49788827249 SUCCESS then Codeunit 80 run 49789048496 SUCCESS.
+- 49789789069 strict byte/JSON comparison correctly failed on generation fingerprint, duration, timestamp and fingerprint-bound condition cache keys. 49790028857 invalid workflow YAML after diagnostic edit; repaired in de8f323d8bb0e0d0c28d765263a30bd5631124dc. 49790078607 and 49790403630 provided nested JSON diagnosis. Normalized scoped parity #49790660796 pending; do not suppress nonvolatile differences.
+- Not accepted as performance optimization. Production untouched.
+
 ## 2026-12-16 — Rust CALL effects pilot failure recovery
 - Early native CI 49788156945, 49788293898, 49788354051 and 49788362559 failed module import: successful maturin wheel produced extension but extraction targeted repository root rather than editable `src/nav_ai`; fixed, focused CI 49788540304 SUCCESS (9 tests).
 - Candidate testing 49788702340 failed during prepare: `No successful testing-only Global Analysis equivalence artifact for exact fingerprint`; corrected by launching fresh producer 49788827249 rather than relaxing fingerprints. Pending completion/retry.

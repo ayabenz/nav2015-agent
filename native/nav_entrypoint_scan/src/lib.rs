@@ -1,4 +1,12 @@
 use pyo3::prelude::*;
+mod condition_normalizer;
+
+#[pyfunction]
+fn normalize_condition_ascii(source: &str) -> PyResult<String> {
+    condition_normalizer::normalize_condition_ascii(source)
+        .map_err(pyo3::exceptions::PyValueError::new_err)
+}
+
 use regex::Regex;
 use std::sync::OnceLock;
 
@@ -15,7 +23,7 @@ fn receiver_calls(source: &str) -> Vec<(String, String, usize)> {
 /// Regex semantics match control_flow._TOKEN for ASCII C/AL source.
 /// UTF-8 positions are bytes; Python adapter explicitly falls back for non-ASCII.
 #[pyfunction]
-fn tokenize_cal_ascii(source: &str) -> PyResult<Vec<(String, String, String, usize, usize, usize)>> {
+pub(crate) fn tokenize_cal_ascii(source: &str) -> PyResult<Vec<(String, String, String, usize, usize, usize)>> {
     if !source.is_ascii() {
         return Err(pyo3::exceptions::PyValueError::new_err("tokenize_cal_ascii requires ASCII source"));
     }
@@ -131,5 +139,6 @@ fn _nav_entrypoint_scan(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(receiver_calls, m)?)?;
     m.add_function(wrap_pyfunction!(traverse_candidate_call_graph, m)?)?;
     m.add_function(wrap_pyfunction!(tokenize_cal_ascii, m)?)?;
+    m.add_function(wrap_pyfunction!(normalize_condition_ascii, m)?)?;
     Ok(())
 }

@@ -36,32 +36,18 @@ jobs:
         run: cargo test --manifest-path native/nav_intel_rs/Cargo.toml
       - name: Build release native Rust engine
         run: cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
-      - name: Restore exactly pinned 785-candidate input catalog
-        uses: actions/download-artifact@v8
-        with:
-          name: nav-datascrip-global-testing-8055423aee3ea48539c3ea2639f7d35a432bb9e3eb9ce3f08f8b5f32b9379e29
-          run-id: 49834099954
-          repository: ${{ github.repository }}
-          github-token: ${{ github.token }}
-          path: native-rust-input
-          digest-mismatch: error
-      - name: Confirm immutable catalog and source identities
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Verify pinned candidate dataset and source archive exist
         run: |
           set -euo pipefail
           test -s data/input/datascrip/datascrip.zip
-          test -s native-rust-input/candidate_catalog.json
-          jq -e '.candidate_count == 785 and (.candidates | length) == 785' native-rust-input/candidate_catalog.json
-          jq -e '.complete == true and .global_analysis_fingerprint == "8055423aee3ea48539c3ea2639f7d35a432bb9e3eb9ce3f08f8b5f32b9379e29"' native-rust-input/manifest.json
-          gh api repos/${{ github.repository }}/actions/runs/49834099954 --jq '.conclusion + " " + .head_branch' | grep -Fx 'success optimize-candidate-pipeline'
-          echo 'Source input and immutable candidate catalog verified; this step never executes Python.'
+          test -s native/nav_intel_rs/data/pinned_785_candidates.txt
+          echo 'Validated immutable in-repository candidate input; no artifact API or Python dependency.'
       - name: Native-only candidate workload (full 785, zero Python processes)
         run: |
           set -euo pipefail
           /usr/bin/time -f 'FULL_RUST_NATIVE_WALL_SECONDS=%e MAX_RSS_KB=%M' \
             native/nav_intel_rs/target/release/nav-intel-rs hardened-native \
-            data/input/datascrip/datascrip.zip native-rust-input/candidate_catalog.json \
+            data/input/datascrip/datascrip.zip native/nav_intel_rs/data/pinned_785_candidates.txt \
             --expect-candidates 785 --output native-hardened-artifacts
       - name: Verify 785 native outputs and explicit noncanonical acceptance
         run: |

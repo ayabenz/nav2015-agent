@@ -758,6 +758,7 @@ jobs:
           sparse-checkout: |
             .github/actions
             native/nav_entrypoint_scan
+            native/nav_call_effects
             scripts
             src
             pyproject.toml
@@ -960,6 +961,36 @@ jobs:
           .venv/bin/python -m ruff check --select E4,E7,E9,F scripts/run_candidate_inventory_shard.py scripts/apply_trace_instrumentation.py
           .venv/bin/python -m compileall -q scripts/run_candidate_inventory_shard.py scripts/apply_trace_instrumentation.py
 
+      - name: Restore cached Rust CALL effects wheel (targeted benchmark only)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[rust-call-effects]')
+        uses: actions/cache@v6
+        with:
+          path: .cache/nav-call-effects-wheel
+          key: ${{ runner.os }}-${{ runner.arch }}-nav-call-effects-wheel-v1-${{ hashFiles('native/nav_call_effects/Cargo.toml', 'native/nav_call_effects/src/lib.rs') }}
+
+      - name: Build or restore Rust CALL effects in bootstrap (targeted benchmark only)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[rust-call-effects]')
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/nav-call-effects-wheel
+          if ! compgen -G '.cache/nav-call-effects-wheel/*.whl' > /dev/null; then
+            .venv/bin/python -m pip install 'maturin>=1.7,<2'
+            .venv/bin/maturin build --release --manifest-path native/nav_call_effects/Cargo.toml --out .cache/nav-call-effects-wheel
+          fi
+          .venv/bin/python - <<'PY'
+          import glob, zipfile
+          wheels = glob.glob('.cache/nav-call-effects-wheel/*.whl')
+          assert len(wheels) == 1, wheels
+          with zipfile.ZipFile(wheels[0]) as wheel:
+              modules = [name for name in wheel.namelist() if name.startswith('nav_ai/') and name.endswith('.so')]
+              assert len(modules) == 1, modules
+              wheel.extract(modules[0], 'src')
+          import sys
+          sys.path.insert(0, 'src')
+          from nav_ai import _nav_call_effects
+          print('Verified Rust CALL effects:', _nav_call_effects.__file__)
+          PY
+
       - name: Prepare shared artifact uploader runtime once
         run: |
           set -euo pipefail
@@ -967,6 +998,10 @@ jobs:
           test -d node_modules/@actions/artifact
           mkdir -p candidate-tracing-runtime/src/nav_ai/analysis candidate-tracing-runtime/node_modules
           cp src/nav_ai/analysis/{source_discovery,business_docs,business_inventory,trace_filters,trace_interprocedural,var_mutation,interprocedural,record_filters}.py candidate-tracing-runtime/src/nav_ai/analysis/
+          if compgen -G 'src/nav_ai/_nav_call_effects*.so' > /dev/null; then
+            mkdir -p candidate-tracing-runtime/src/nav_ai
+            cp src/nav_ai/_nav_call_effects*.so candidate-tracing-runtime/src/nav_ai/
+          fi
           cp -a node_modules/. candidate-tracing-runtime/node_modules/
           cat > candidate-tracing-runtime/upload_candidate_artifact.mjs <<'JS'
           import path from "node:path";
@@ -1277,6 +1312,9 @@ jobs:
           mkdir -p candidate-tracing-runtime
           tar -xzf tracing-runtime/candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime
           cp candidate-tracing-runtime/src/nav_ai/analysis/{source_discovery,business_docs,business_inventory,trace_filters,trace_interprocedural,var_mutation,interprocedural,record_filters}.py src/nav_ai/analysis/
+          if compgen -G 'candidate-tracing-runtime/src/nav_ai/_nav_call_effects*.so' > /dev/null; then
+            cp candidate-tracing-runtime/src/nav_ai/_nav_call_effects*.so src/nav_ai/
+          fi
           cp candidate-tracing-runtime/upload_candidate_artifact.mjs ./upload_candidate_artifact.mjs
           test -d candidate-tracing-runtime/node_modules/@actions/artifact
           cp -a candidate-tracing-runtime/node_modules/. ./node_modules/
@@ -1315,6 +1353,7 @@ jobs:
         id: trace
         env:
           NAV_PROFILE_CODEUNIT80: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[cpu-profile]') && '1' || '0' }}
+          NAV_CALL_EFFECTS_BACKEND: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[rust-call-effects]') && 'rust' || 'python' }}
           ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
         run: |

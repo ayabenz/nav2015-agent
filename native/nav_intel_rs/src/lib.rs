@@ -10,6 +10,7 @@ pub mod graph;
 pub mod hardened;
 pub mod scanner;
 pub mod record_semantics;
+pub mod scoped_record_analysis;
 pub mod condition_ast;
 pub mod procedure_scopes;
 pub mod semantic_lineage;

@@ -1,5 +1,12 @@
 # EXECUTION_LOG — Unified Knowledge Retrieval & Business Process Orchestration
 
+## 2026-12-16 — Simulated selective changes (3 NAV objects)
+- Goal: exercise real nonzero selective rebuild + post-Aggregate consolidated generation publisher without modifying source Datascrip or production. Simulated changed candidates: Page 46, Page 50, Page 41; unchanged candidates should reuse verified prior generation.
+- Implemented testing-only SIMULATED_CHANGED_CANDIDATE_IDS planner override with catalog selection validation; only those selected IDs force action=rebuild with reason=simulated_changed_object, while SKIP_COMPLETED_CANDIDATE remains true for all other candidates. Commits c5ab8ac6346b952266f71f01458575bc0f2b7093, 2ef6c470aad511428ed71bbd78622812be1bd78d, 818f5bd6a56b2f76ba7bb6651d633a1ad87e94e4.
+- Trigger commit fcd674b4dffdb880c935caaeb5e19cd6b644047a with [all-candidates] [simulate-changed]; workflow 49690713087. Expected Prepare catalog=785, pending=3, reuse=782, followed by only changed-object workers, Aggregate, successful post-Aggregate generation publication and next-run 785/785 reuse without downloads. Current status pending CI evidence; tests are not yet accepted.
+- Production rebuild disabled; real source unchanged. Simulated invalidation is not proof of dependency-impact classification for actual NAV source modifications.
+
+
 ## 2026-12-16 — Consolidated manifest lifecycle repair and verified reuse
 - Root cause: full rebuild run 49686568745 published consolidated-candidate-manifest during Prepare (artifact 16948422310), before 785 new manifest IDs existed, and Aggregate had no later consolidated manifest publication. Subsequent run 49688331898 fetched old cache, downloaded 785 manifests, then the aggregate snapshot restorer only scanned the first 100 artifacts per run, missed >1,500 candidate artifacts and restored stale snapshot, leading to candidate digest mismatch; run was cancelled.
 - Fixed snapshot lookup to query exact candidate-aggregate-snapshot by run ID and attempt across latest successful workflow runs (scripts/workflows/restore_aggregate_snapshot.py, commit c4a46ae2697d2e444b0c5fb2c50baf4a23246561).

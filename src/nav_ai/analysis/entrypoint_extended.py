@@ -14,6 +14,23 @@ from .branch_effects import summarize_all_branch_effects
 from .semantic_conditions import parse_table_metadata, parse_record_variables, resolve_condition
 from .parser import OBJECT_RE, split_objects
 
+# Optional native scanner; Python remains the canonical fallback.
+try:
+    from _nav_entrypoint_scan import receiver_calls as _native_receiver_calls
+except ImportError:
+    _native_receiver_calls = None
+
+_RECEIVER_CALL_RE = re.compile(r"\\b([A-Za-z_][\\w]*)\\s*\\.\\s*([A-Za-z_][\\w]*)\\s*(?:\\(|;)", re.I)
+
+
+def _receiver_calls(source: str):
+    # Rust reports UTF-8 byte offsets; restrict the fast path to ASCII so
+    # offsets and Python character positions are identical. Preserve Python
+    # regex behavior for Unicode NAV exports.
+    if _native_receiver_calls is not None and source.isascii():
+        return _native_receiver_calls(source)
+    return [(m.group(1), m.group(2), m.start()) for m in _RECEIVER_CALL_RE.finditer(source)]
+
 SECTION_RE = re.compile(r"^ {2}([A-Z][A-Z0-9 -]*)\s*$")
 VAR_RE = re.compile(r'^\s*(?:"([^"]+)"|([A-Za-z_][\w ]*?))(?:@\d+)?\s*:\s*(Codeunit|Page|Report|XMLport|Query|Record)\s+(\d+)\s*;', re.I)
 PROC_RE = re.compile(r"^\s*(?:LOCAL\s+)?PROCEDURE\s+([^ (]+)", re.I)
@@ -474,16 +491,13 @@ def discover_extended_entrypoints(
                             "source": display, "runtime_executed": False,
                         })
                     receiver_calls = {}
-                    for call in re.finditer(
-                        r"\b([A-Za-z_][\w]*)\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)", clean, re.I,
-                    ):
-                        receiver_calls.setdefault(call.group(1).casefold(), []).append(call)
+                    for receiver_name, method_name, call_offset in _receiver_calls(clean):
+                        receiver_calls.setdefault(receiver_name.casefold(), []).append((method_name, call_offset))
                     for receiver, var in scope_vars.items():
                         if var["type"] not in {"Codeunit", "Page", "Report", "XMLport", "Query"}:
                             continue
-                        for call in receiver_calls.get(receiver.casefold(), ()):
+                        for method, call_offset in receiver_calls.get(receiver.casefold(), ()):
                             target = f"{var['type']} {var['object_id']}"
-                            method = call.group(2)
                             target_node = unique_procedure(target, method) if graph is not None else None
                             method_key = method.upper()
                             if target_node:
@@ -516,7 +530,7 @@ def discover_extended_entrypoints(
                                 "target_procedure": target_node,
                                 "resolution": resolution, "method_semantics": method_semantics,
                                 "source": display,
-                                "line": offset + scope_start_line + clean.count("\n", 0, call.start()) + 1,
+                                "line": offset + scope_start_line + clean.count("\n", 0, call_offset) + 1,
                                 "runtime_executed": False,
                             })
                 # Job Queue contracts: identify standard Job Queue Entry consumers and

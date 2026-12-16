@@ -70,3 +70,17 @@ native/nav_intel_rs/target/release/nav-intel-rs scan-object data/input/datascrip
 
 ## Work intentionally not yet migrated
 Python `nav-intel` still owns source resolution, condition/control-flow, candidate generation, report schemas, checkpoints, and Python/GitHub Actions orchestrator. **Do not label overall Rust migration complete** until R-10 passes. The current CLI supports source catalog, bounded graph reachability, and source-level receiver CALL syntax scanning only; full typed CALL binding and the rest of NAV analysis are NOT migrated.
+
+## 2026-12-16 — Expanded scope: eliminate Python from Hardened Testing
+User requested migration of every Python script executed by `.github/workflows/datascrip-candidate-inventory-testing.yml`, not only analysis hot paths. This supersedes the narrower engine-only target **for testing**; production remains unchanged.
+
+Acceptance inventory (must audit transitive Python invocations from composite actions and scripts, not only `python` strings in YAML):
+1. Prepare: artifact discovery, consolidated manifests, fingerprint/provenance verification, scheduling and reuse matrix.
+2. Bootstrap: source-object archive/index validation, runtime cache, artifact packaging and uploader contracts.
+3. Worker: source resolution, symbol/receiver binding, graph traversal, interprocedural VAR/CALL effects, record filters, conditions, candidate inventory, checkpoint/recovery and deterministic report generation.
+4. Aggregate: artifact downloads, candidate registry, digest-bound summary cache, smoke/full inventory validation, immutable generation publication and rollback.
+5. Finalize/failure reporting: deterministic status, error evidence and lifecycle records.
+
+Migration gate for each phase: Rust CLI with typed internal data; focused tests using immutable real Datascrip input; strict semantic and artifact parity with Python; wall/CPU/RSS benchmark; provenance and failure-mode tests; integrate into testing workflow only after verification. No per-binding 122MB JSON adapter. Python fallback only while a phase is explicitly pending; no silent success or claim of all-Rust completion. Retain existing GitHub Actions/Node artifact transport where GitHub APIs require it. Avoid full rebuild until phase-level gates pass. Preserve all accepted candidate artifacts and keep automatic production rebuild disabled.
+
+**Current acceptance: NOT COMPLETE.** Rust source catalog, graph traversal and scanner primitives exist, but Python still implements most lifecycle and analysis phases. Next implementation: R-03 typed receiver and actual-argument resolution, followed by R-04 effects, R-05/R-06 conditions, R-07/R-08 candidate generation, then workflow orchestration/aggregate conversion and full 785-candidate E2E acceptance.

@@ -1,0 +1,50 @@
+name: NAV Hardened Rust C-AL Tokenizer Focused Validation
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - '.github/workflows/nav-hardened-rust-tokenizer-validation.yml'
+      - 'scripts/workflows/verify_rust_candidate_tokenizer.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rust-tokenizer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github/actions/setup-nav-ai-runtime
+            native/nav_entrypoint_scan
+            pyproject.toml
+            src
+            tests/test_control_flow.py
+            tests/test_record_filters.py
+            scripts/workflows/verify_rust_candidate_tokenizer.py
+            data/input/datascrip/datascrip.zip
+      - name: Restore unified cached native Python runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
+        with:
+          python-version: '3.11'
+          native-extension: 'true'
+          install-ruff: 'true'
+      - name: Focused control flow and record filter regression in Rust mode
+        env:
+          NAV_CONTROL_FLOW_TOKENIZER: rust
+        run: |
+          set -euo pipefail
+          .venv/bin/python -m pytest -q tests/test_control_flow.py tests/test_record_filters.py
+      - name: Real Codeunit 80 strict tokenizer parity plus ABBA
+        run: |
+          set -euo pipefail
+          .venv/bin/python scripts/workflows/verify_rust_candidate_tokenizer.py
+      - name: Archive exact tokenizer evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-hardened-rust-tokenizer-${{ github.run_id }}
+          path: rust-tokenizer-evidence.json
+          if-no-files-found: warn
+          retention-days: 30

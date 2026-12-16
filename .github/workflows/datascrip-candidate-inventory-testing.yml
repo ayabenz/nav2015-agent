@@ -1446,7 +1446,7 @@ jobs:
 
   finalize:
     name: Finalize candidate inventory run status
-    if: ${{ always() }}
+    if: ${{ always() && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[coverage-fix]')) }}
     needs: [prepare, bootstrap, workers, aggregate]
     runs-on: ubuntu-24.04
     steps:

@@ -49,7 +49,17 @@ pub struct NativeCandidate {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+pub struct NativeCheckpoint {
+    pub schema_version:u32,
+    pub object:String,
+    pub source_block_sha256:String,
+    pub candidate_result_sha256:String,
+    pub result_state:String,
+    pub canonical_equivalent:bool,
+}
+#[derive(Debug, Serialize, Deserialize)]
 pub struct NativeManifest {
+    pub checkpoint_files:BTreeMap<String,String>,
     pub schema_version: u32,
     pub engine: String,
     pub source_sha256: String,
@@ -174,6 +184,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
     fs::create_dir_all(&temp).map_err(|e|e.to_string())?;
     let result=(|| -> Result<NativeManifest,String> {
         let mut files=BTreeMap::new();
+        let mut checkpoints=BTreeMap::new();
         let (mut calls,mut actual_calls,mut scanned,mut unknown)=(0,0,0,0);
         for candidate in &parsed.candidates {
             let key=(candidate.object_type.to_ascii_lowercase(),candidate.object_id);
@@ -220,7 +231,21 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             let target=temp.join(&filename);
             if let Some(parent)=target.parent(){fs::create_dir_all(parent).map_err(|e|e.to_string())?;}
             fs::write(target,&bytes).map_err(|e|e.to_string())?;
-            files.insert(filename,hash(&bytes));
+            let result_digest=hash(&bytes);
+            let checkpoint=NativeCheckpoint{
+                schema_version:1,object:candidate.object.clone(),
+                source_block_sha256:hash(block.as_bytes()),
+                candidate_result_sha256:result_digest.clone(),
+                result_state:"native_evidence_only".into(),
+                canonical_equivalent:false,
+            };
+            let checkpoint_name=format!("checkpoints/{}_{}.json",candidate.object_type,candidate.object_id);
+            let checkpoint_bytes=serde_json::to_vec(&checkpoint).map_err(|e|e.to_string())?;
+            let checkpoint_target=temp.join(&checkpoint_name);
+            if let Some(parent)=checkpoint_target.parent(){fs::create_dir_all(parent).map_err(|e|e.to_string())?;}
+            fs::write(checkpoint_target,&checkpoint_bytes).map_err(|e|e.to_string())?;
+            checkpoints.insert(checkpoint_name,hash(&checkpoint_bytes));
+            files.insert(filename,result_digest);
             calls+=receiver.len();
             actual_calls+=actuals.len();
             scanned+=cond_count;
@@ -229,7 +254,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         let manifest=NativeManifest{
             schema_version:1,engine:"nav-intel-rs/native-only-v1".into(),
             source_sha256:hash(&source_bytes),candidate_catalog_sha256:hash(&catalog_bytes),
-            candidate_count:files.len(),candidate_files:files,
+            candidate_count:files.len(),candidate_files:files,checkpoint_files:checkpoints,
             receiver_calls:calls,calls_with_arguments:actual_calls,
             conditions_scanned:scanned,conditions_unknown:unknown,
             unresolved_receiver_bindings:calls,
@@ -258,6 +283,7 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
     if manifest.engine!="nav-intel-rs/native-only-v1"
        || manifest.candidate_count!=expected_count
        || manifest.candidate_files.len()!=expected_count
+       || manifest.checkpoint_files.len()!=expected_count
        || !manifest.rust_only_execution
        || manifest.canonical_equivalent || manifest.complete_hardened_analysis {
         return Err("Native manifest identity/coverage/acceptance flags invalid".into());
@@ -283,6 +309,23 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
             return Err(format!("Candidate identity mismatch: {name}"));
         }
     }
+    for (name,expected_hash) in &manifest.checkpoint_files {
+        if !name.starts_with("checkpoints/")||!name.ends_with(".json")
+            ||name.contains("..")||name.contains('\\'){
+            return Err("Unsafe checkpoint path".into());
+        }
+        let bytes=fs::read(output.join(name)).map_err(|e|format!("{name}: {e}"))?;
+        if hash(&bytes)!=*expected_hash {return Err(format!("Checkpoint digest mismatch: {name}"));}
+        let checkpoint:NativeCheckpoint=serde_json::from_slice(&bytes).map_err(|e|e.to_string())?;
+        let corresponding=name.replacen("checkpoints/","candidates/",1);
+        let result_hash=manifest.candidate_files.get(&corresponding)
+            .ok_or_else(||format!("Orphan checkpoint: {name}"))?;
+        if &checkpoint.candidate_result_sha256!=result_hash || checkpoint.canonical_equivalent
+           || checkpoint.result_state!="native_evidence_only" || checkpoint.schema_version!=1
+           || !name.ends_with(&format!("{}.json",checkpoint.object.replace(' ',"_"))) {
+            return Err(format!("Invalid checkpoint provenance: {name}"));
+        }
+    }
     Ok(manifest)
 }
 
@@ -306,6 +349,7 @@ mod tests {
         assert!(!report.complete_hardened_analysis);
         assert!(report.rust_only_execution);
         assert_eq!(verify_native(&output,1).unwrap().candidate_count,1);
+        assert_eq!(report.checkpoint_files.len(),1);
         fs::write(output.join("candidates/Codeunit_80.json"),b"tampered").unwrap();
         assert!(verify_native(&output,1).is_err());
         assert!(run_native(&source,&catalog,&output,1).is_err());

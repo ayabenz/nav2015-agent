@@ -69,6 +69,66 @@ fn branch_condition(source:&str,offset:usize)->Option<String>{
     let then=upper[start+3..].find(" THEN")?+start+3;
     Some(prefix[start+3..then].trim().to_string())
 }
+#[derive(Debug)]
+struct GuardRegion {
+    start:usize,
+    end:usize,
+    predicate:String,
+}
+/// Recover provable lexical IF/THEN/ELSE BEGIN regions without claiming that
+/// this is a complete C/AL CFG. Opaque CASE/loops remain conservative unknowns.
+fn structured_guard_regions(source:&str,scoped:&ScopedAnalysis)->Result<Vec<GuardRegion>,String>{
+    let masked=crate::cross_object_effects::mask_non_code(source);
+    let branch=regex::Regex::new(r"(?is)\bIF\s+([^;]{1,500}?)\s+THEN\s+(BEGIN)\b")
+        .map_err(|e|e.to_string())?;
+    let block=regex::Regex::new(r"(?i)\b(?:BEGIN|END)\b").map_err(|e|e.to_string())?;
+    let else_begin=regex::Regex::new(r"(?i)^\s*ELSE\s+BEGIN\b").map_err(|e|e.to_string())?;
+    let begin_keyword=regex::Regex::new(r"(?i)\bBEGIN\b").map_err(|e|e.to_string())?;
+    let mut regions=Vec::new();
+    for scope in &scoped.procedures {
+        let code=&masked[scope.start..scope.end];
+        for cap in branch.captures_iter(code){
+            let Some(condition)=cap.get(1) else {continue};
+            // Reject accidental matches that swallowed another structured IF.
+            let raw=condition.as_str();
+            if regex::Regex::new(r"(?i)\b(?:THEN|BEGIN|END|IF)\b")
+                .map_err(|e|e.to_string())?.is_match(raw){continue;}
+            let Some(open)=cap.get(2) else{continue};
+            let matching_end=|from:usize|->Option<(usize,usize)>{
+                let mut depth=1usize;
+                for word in block.find_iter(&code[from..]){
+                    if word.as_str().eq_ignore_ascii_case("BEGIN"){depth+=1;}
+                    else {depth-=1;if depth==0{return Some((from+word.start(),from+word.end()));}}
+                }
+                None
+            };
+            let Some((end_start,end_end))=matching_end(open.end()) else{continue};
+            let predicate=source[scope.start+condition.start()..scope.start+condition.end()].trim().to_string();
+            regions.push(GuardRegion{
+                start:scope.start+open.end(),end:scope.start+end_start,predicate:predicate.clone(),
+            });
+            let rest=&code[end_end..];
+            if let Some(other)=else_begin.find(rest){
+                if let Some(else_open)=begin_keyword.find(&rest[..other.end()]){
+                    let start=end_end+else_open.end();
+                    if let Some((else_end,_))=matching_end(start){
+                        regions.push(GuardRegion{
+                            start:scope.start+start,end:scope.start+else_end,
+                            predicate:format!("NOT ({predicate})"),
+                        });
+                    }
+                }
+            }
+        }
+    }
+    Ok(regions)
+}
+fn guarded_condition(regions:&[GuardRegion],offset:usize)->Option<String>{
+    let conditions=regions.iter().filter(|region|region.start<=offset&&offset<region.end)
+        .map(|region|region.predicate.as_str()).collect::<Vec<_>>();
+    if conditions.is_empty(){None}else{Some(conditions.join(" AND "))}
+}
+
 fn field_arg(value:Option<&String>)->Option<String>{
     value.map(|s|s.trim().trim_matches('"').replace("\"\"","\""))
         .filter(|s|!s.is_empty())
@@ -93,11 +153,13 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
     let mut condition_lineage=Vec::new();
     let mut edges:BTreeMap<String,Vec<(String,String,String)>>=BTreeMap::new();
     let mut var_calls=Vec::new();
+    let guard_regions=structured_guard_regions(source,scoped)?;
     let branch_keyword=regex::Regex::new(r"(?i)\b(?:IF|CASE|ELSE|REPEAT|WHILE|FOR)\b").map_err(|e|e.to_string())?;
     for (site,receiver) in calls.iter().zip(&scoped.receivers) {
         if site.byte_offset!=receiver.byte_offset{return Err("CALL offset mismatch".into());}
         let op=site.method.to_ascii_uppercase();
-        let conditional=branch_condition(source,site.byte_offset);
+        let conditional=guarded_condition(&guard_regions,site.byte_offset)
+            .or_else(||branch_condition(source,site.byte_offset));
         // After any potentially branching statement in the current procedure,
         // linear order cannot establish must-execute effects without a CFG.
         let procedure_start=scoped.procedures.iter().find(|p|site.byte_offset>=p.start&&site.byte_offset<p.end)
@@ -248,12 +310,13 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
             let absolute_offset=scope.start+bare.byte_offset;
             let Some(&table_id)=scope.records.get(&bare.receiver.to_ascii_lowercase()) else{continue;};
             let prior=&source[scope.start..absolute_offset];
-            let conditional=branch_keyword.is_match(prior);
+            let guard=guarded_condition(&guard_regions,absolute_offset);
+            let conditional=guard.is_some()||branch_keyword.is_match(prior);
             lineage.push(FieldLineage{
                 procedure:Some(scope.procedure.clone()),receiver:bare.receiver.clone(),
                 table_id:Some(table_id),operation:bare.method.clone(),field:None,
                 inputs:Vec::new(),byte_offset:absolute_offset,
-                condition:None,conditional,definitely_applied:!conditional,
+                condition:guard,conditional,definitely_applied:!conditional,
             });
             if matches!(bare.method.as_str(),"MODIFY"|"INSERT"|"DELETE"|"MODIFYALL"|"DELETEALL"){
                 if let Some(signature)=signatures_by_name.get(&scope.procedure.to_ascii_lowercase()){
@@ -283,7 +346,7 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
             "CALL propagation requires verified same-object procedures, including standalone unqualified calls.".into(),
             "Expression-context calls, duplicate local names and cross-object receiver dispatch remain unresolved.".into(),
             "Bare Record RESET/INIT effects are emitted as evidence; filter-state snapshots do not yet consume them.".into(),
-            "Same-line IF evidence is conservative; nested IF/CASE/ELSE and multi-line CFG not modeled.".into(),
+            "Structured IF/ELSE BEGIN nested predicates are recovered; CASE, loops, exceptional exits and complete CFG joins are not modeled.".into(),
             "Filter events are evidence only; no canonical path-sensitive state or table-field validation.".into(),
             "VAR effects record static mutation candidates, not verified runtime mutations.".into(),
             "Bare mutation scan is limited to explicit PROCEDURE scopes; triggers and other executable regions are not yet covered.".into(),
@@ -317,6 +380,24 @@ mod tests{
         let report=analyze(src,&calls,&scopes).unwrap();
         assert!(!report.field_lineage[0].definitely_applied);
         assert!(report.filter_snapshots[0].path_ambiguous);
+    }
+    #[test]
+    fn nested_multiline_if_guards_are_reported_in_field_lineage(){
+        let src="PROCEDURE Run@1();\nVAR\nH : Record 36;\nBEGIN\nIF First THEN BEGIN\n IF Second THEN BEGIN\n  H.SETRANGE(\"No.\",X);\n END;\nEND;\nEND;";
+        let calls=extract_call_sites(src).unwrap();
+        let scopes=procedure_scopes::analyze(src,&calls).unwrap();
+        let report=analyze(src,&calls,&scopes).unwrap();
+        assert_eq!(report.field_lineage[0].condition.as_deref(),Some("First AND Second"));
+        assert!(!report.field_lineage[0].definitely_applied);
+    }
+    #[test]
+    fn multiline_else_guard_keeps_negated_condition(){
+        let src="PROCEDURE Run@1();\nVAR\nH : Record 36;\nBEGIN\nIF Flag THEN BEGIN\n H.RESET();\nEND ELSE BEGIN\n H.SETRANGE(\"No.\",X);\nEND;\nEND;";
+        let calls=extract_call_sites(src).unwrap();
+        let scopes=procedure_scopes::analyze(src,&calls).unwrap();
+        let report=analyze(src,&calls,&scopes).unwrap();
+        assert_eq!(report.field_lineage[1].condition.as_deref(),Some("NOT (Flag)"));
+        assert!(!report.field_lineage[1].definitely_applied);
     }
     #[test]
     fn malformed_report_metadata_does_not_drop_procedure_evidence(){

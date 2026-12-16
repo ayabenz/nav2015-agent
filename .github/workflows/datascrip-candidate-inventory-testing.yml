@@ -297,7 +297,8 @@ jobs:
                           or derivation.get('upstream_global_run_id') != 49435213686
                           or derivation.get('upstream_global_fingerprint') != '2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6'
                           or derivation.get('prior_validation_attests_to_upstream_analyzer_only') is not True
-                          or derivation.get('unchanged_global_analysis_outputs') != manifest.get('files')):
+                          or derivation.get('fresh_global_analysis_outputs') != manifest.get('files')
+                          or not isinstance(derivation.get('canonical_changed_outputs'), list)):
                       raise SystemExit('Fresh standalone Global Analysis provenance invalid')
               elif derivation.get('mode') == 'verified_global_stage_equivalence_no_candidate_trace_reuse':
                   if (derivation.get('proof') != 'unchanged_nontracer_ast_and_global_only_early_return'

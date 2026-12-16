@@ -98,11 +98,21 @@ def discovery(text):
                     [checkpoint_identity, kind, inputs], ensure_ascii=False, default=str
                 ).encode("utf-8")).hexdigest()'''
     text = replace_once(text, old, new)
+    # Candidate reports depend on call evidence, not thousands of per-edge log lines.
+    # Preserve phase summaries and diagnostics while avoiding heavy synchronous logging.
+    text = replace_once(text, '    interprocedural_analysis = analyze_trace_call_edges(', '''    def concise_call_progress(message):
+        if not message.startswith(("INTERPROC CALL EDGE START:", "INTERPROC CALL EDGE COMPLETE:",
+                                   "INTERPROC VAR SUMMARY START:", "INTERPROC VAR SUMMARY COMPLETE:")):
+            trace_log(message)
+    interprocedural_analysis = analyze_trace_call_edges(''')
+    text = replace_once(text, '        progress_callback=trace_log,', '        progress_callback=concise_call_progress,')
     text = replace_once(text, '    filter_interprocedural_analysis = analyze_trace_filter_edges(', '    filter_phase_started = time.monotonic()\n    filter_interprocedural_analysis = analyze_trace_filter_edges(')
     text = replace_once(text, '    filter_effects_by_procedure: dict[str, dict[int, list[dict[str, Any]]]] = {}', '    trace_log(f"PHASE COMPLETE: interprocedural record filters; elapsed={time.monotonic()-filter_phase_started:.2f}s")\n    filter_effects_by_procedure: dict[str, dict[int, list[dict[str, Any]]]] = {}')
     # Reuse exact stdlib JSON fragments for stable object and table context.
     # The resulting SHA256 input is byte-identical to the original list encoding.
     text = replace_once(text, '    condition_cache = {}\n', '''    condition_cache = {}
+    condition_table_ids = set(tables)
+    condition_sorted_table_ids = sorted(tables)
     condition_source_fragments = {}
     def condition_fragment(value):
         return json.dumps(value, ensure_ascii=False, default=str).encode("utf-8")
@@ -162,6 +172,9 @@ def discovery(text):
                     variable["raw"] for variable in parsed_object["variables"]
                 ) + "\\n" + selected_proc["raw"]''', '''                variable_source = condition_global_variable_sources[key] + "\\n" + selected_proc["raw"]''')
     text = replace_once(text, '                default_table_id = parse_source_table_id(source["raw_block"])', '                default_table_id = condition_default_table_ids[key]')
+    # Shared immutable table-key metadata is identical for every procedure.
+    text = replace_once(text, '                missing_table_ids = sorted(required_for_procedure - set(tables))', '                missing_table_ids = sorted(required_for_procedure - condition_table_ids)')
+    text = replace_once(text, '                        "table_ids_loaded": sorted(tables),', '                        "table_ids_loaded": condition_sorted_table_ids.copy(),')
     # Batch procedure metadata lookup instead of one SQLite query per node.
     text = replace_once(text, '''    for node, depth in sorted(depth_by_node.items(), key=lambda item: (item[1], item[0].casefold())):
         row = graph.execute(

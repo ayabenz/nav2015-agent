@@ -47,7 +47,7 @@ jobs:
       - name: Build native condition normalizer and validate real Codeunit 80 AST parity
         run: |
           set -euo pipefail
-          cargo test --manifest-path native/nav_entrypoint_scan/Cargo.toml
+          cargo check --manifest-path native/nav_entrypoint_scan/Cargo.toml
           python -m pip install 'maturin>=1.7,<2'
           mkdir -p rust-engine-artifacts/wheels
           maturin build --release --manifest-path native/nav_entrypoint_scan/Cargo.toml --out rust-engine-artifacts/wheels

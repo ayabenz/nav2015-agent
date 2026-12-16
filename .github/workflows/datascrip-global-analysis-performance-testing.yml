@@ -192,12 +192,13 @@ jobs:
         with:
           build-on-miss: 'true'
 
-      - name: Run ACTUAL full Global Analysis with six workers (no global-output cache)
+      - name: Run ACTUAL full Global Analysis with ten workers (no global-output cache)
         env:
           CANDIDATE_MAX_DEPTH: ${{ inputs.max_depth || 2 }}
           CANDIDATE_MAX_NODES: ${{ inputs.max_nodes || 500 }}
           MAX_INTERPROCEDURAL_DEPTH: ${{ inputs.max_interprocedural_depth || 1 }}
           SOURCE_CACHE_DIR: ${{ steps.source-cache.outputs.cache-dir }}
+          NAV_GLOBAL_WORKER_COUNT: '10'
           NAV_GLOBAL_CPROFILE: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[global-hotspot]') && '1' || '0' }}
         run: |
           set -euo pipefail

@@ -2,3 +2,5 @@
 Canonical source/analyzer provenance and immutable output equality required; no production dispatch.
 
 Generate fingerprint-matched testing-only Global Analysis provenance for candidate hardened testing.
+
+2026-12-16: derive exact compatible global analysis for Rust condition + CALL effects testing fingerprint.

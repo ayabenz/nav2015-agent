@@ -217,6 +217,8 @@ jobs:
 
       - name: Profile stage bottlenecks and compare every output SHA256
         if: success()
+        env:
+          NAV_GLOBAL_WORKER_COUNT: '8'
         run: |
           python scripts/workflows/profile_global_analysis.py \
             --log global-analysis-profiling/global-analysis-live.log \

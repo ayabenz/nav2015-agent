@@ -61,6 +61,9 @@ jobs:
              .canonical_equivalent == false and
              .complete_hardened_analysis == false' native-hardened-artifacts/manifest.json
           test "$(find native-hardened-artifacts/candidates -type f -name '*.json' | wc -l)" -eq 785
+          jq -r '"Native tracing audit: semantic_unavailable=\(.semantic_evidence_unavailable_candidates), record_unavailable=\(.record_evidence_unavailable_candidates), unresolved_receivers=\(.unresolved_receiver_bindings)"' native-hardened-artifacts/manifest.json
+          echo '### Native candidate coverage (noncanonical)' >> "$GITHUB_STEP_SUMMARY"
+          jq -r '"- Candidates: \(.candidate_count)\n- Semantic evidence unavailable: \(.semantic_evidence_unavailable_candidates)\n- Record evidence unavailable: \(.record_evidence_unavailable_candidates)\n- Unresolved receivers: \(.unresolved_receiver_bindings)\n- Canonical parity verified: \(.canonical_equivalent)"' native-hardened-artifacts/manifest.json >> "$GITHUB_STEP_SUMMARY"
           echo 'Native Rust execution complete. Canonical Hardened equivalence NOT YET IMPLEMENTED.'
           echo 'Native-only benchmark is not a drop-in replacement for Hardened candidate artifacts.'
       - name: Preserve digest-bound native results and timing evidence

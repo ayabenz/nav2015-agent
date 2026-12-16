@@ -71,6 +71,8 @@ pub struct NativeManifest {
     pub conditions_scanned: usize,
     pub conditions_unknown: usize,
     pub unresolved_receiver_bindings: usize,
+    pub semantic_evidence_unavailable_candidates: usize,
+    pub record_evidence_unavailable_candidates: usize,
     pub canonical_equivalent: bool,
     pub complete_hardened_analysis: bool,
     pub rust_only_execution: bool,
@@ -186,6 +188,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         let mut files=BTreeMap::new();
         let mut checkpoints=BTreeMap::new();
         let (mut calls,mut actual_calls,mut scanned,mut unknown,mut unresolved)=(0,0,0,0,0);
+        let (mut semantic_unavailable,mut record_unavailable)=(0usize,0usize);
         for candidate in &parsed.candidates {
             let key=(candidate.object_type.to_ascii_lowercase(),candidate.object_id);
             let block=blocks.get(&key).ok_or("Missing source despite prevalidation")?;
@@ -202,6 +205,8 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 Ok(analysis)=>(Some(analysis),None),
                 Err(reason)=>(None,Some(reason)),
             };
+            if semantic_lineage_unavailable.is_some(){semantic_unavailable+=1;}
+            if record_analysis_unavailable.is_some(){record_unavailable+=1;}
             // Deliberately conservative: no fabricated typed receiver resolution.
             // Full Hardened CALL effects/condition record lineage still require migration.
             let condition_re=Regex::new(r"(?i)\bIF\s+([^\r\n;]+?)\s+THEN\b").map_err(|e|e.to_string())?;
@@ -260,6 +265,8 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             receiver_calls:calls,calls_with_arguments:actual_calls,
             conditions_scanned:scanned,conditions_unknown:unknown,
             unresolved_receiver_bindings:unresolved,
+            semantic_evidence_unavailable_candidates:semantic_unavailable,
+            record_evidence_unavailable_candidates:record_unavailable,
             canonical_equivalent:false,complete_hardened_analysis:false,
             rust_only_execution:true,elapsed_ms:begin.elapsed().as_millis(),
         };
@@ -296,6 +303,7 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
         || name.contains("..") || name.contains('\\')) {
         return Err("Unsafe candidate result path".into());
     }
+    let (mut semantic_unavailable,mut record_unavailable,mut unresolved)=(0usize,0usize,0usize);
     for (name,expected_hash) in &manifest.candidate_files{
         let bytes=fs::read(output.join(name)).map_err(|e|format!("{name}: {e}"))?;
         if hash(&bytes)!=*expected_hash {
@@ -303,6 +311,13 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
         }
         let record:NativeCandidate=serde_json::from_slice(&bytes)
             .map_err(|e|format!("Native candidate {name}: {e}"))?;
+        if record.semantic_lineage_unavailable.is_some(){semantic_unavailable+=1;}
+        if record.record_analysis_unavailable.is_some(){record_unavailable+=1;}
+        unresolved+=record.receiver_bindings_unresolved;
+        if record.receiver_bindings_unresolved!=record.scoped_receiver_analysis.unresolved
+            || record.scoped_receiver_analysis.receivers.len()!=record.calls_with_arguments {
+            return Err(format!("Inconsistent scoped CALL evidence: {name}"));
+        }
         let identity=record.object.replace(' ',"_");
         if !name.ends_with(&format!("{identity}.json"))
            || record.engine!=manifest.engine
@@ -310,6 +325,11 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
             // Even resolved Record-variable syntax does not certify full lineage.
             return Err(format!("Candidate identity mismatch: {name}"));
         }
+    }
+    if semantic_unavailable!=manifest.semantic_evidence_unavailable_candidates
+       || record_unavailable!=manifest.record_evidence_unavailable_candidates
+       || unresolved!=manifest.unresolved_receiver_bindings {
+        return Err("Native semantic coverage manifest mismatch".into());
     }
     for (name,expected_hash) in &manifest.checkpoint_files {
         if !name.starts_with("checkpoints/")||!name.ends_with(".json")

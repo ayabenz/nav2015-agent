@@ -1893,14 +1893,19 @@
       "source_parity": true
     },
     "r02": {
-      "status": "in_progress",
-      "first_failed_run_id": 49800768189,
-      "fix_commit": "fc25044be835141f3b4d1ca30d1dc9addcfa62a6",
-      "current_workflow_run_id": 49800903869
+      "status": "verified",
+      "run_id": 49800903869,
+      "artifact_id": 17001365105,
+      "source_catalog_count": 4696,
+      "codeunit80_nodes": 479,
+      "call_edges": 610,
+      "python_graph_parity": true,
+      "depth": 3,
+      "max_nodes": 5000
     },
     "r03_to_r11": "pending",
     "production_enabled": false,
     "python_default_preserved": true,
-    "next_action": "Verify R-02 real SQLite Codeunit 80 CALL traversal, fix failing CI, then implement R-03 source bindings."
+    "next_action": "R-03: port source-level receiver CALL scanner and binding resolver with scoped Codeunit 80 parity; do not promote production."
   }
 }

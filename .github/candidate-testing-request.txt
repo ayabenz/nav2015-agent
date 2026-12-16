@@ -131,3 +131,5 @@ Repeat Codeunit 80 optimized filter parser benchmark, testing-only, same algorit
 Benchmark native JSON cloning for interprocedural CALL and record-filter lookup snapshots on Codeunit 80.
 
 Final isolate filter path statement parser cache on Codeunit 80 without native clone experiments.
+
+Benchmark condition analysis global Record declaration parsing cache on Codeunit 80 with validated filter statement cache.

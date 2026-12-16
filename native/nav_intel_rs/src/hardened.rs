@@ -147,6 +147,42 @@ fn source_blocks(path: &Path, wanted: &BTreeSet<(String,u32)>)
     Ok(blocks)
 }
 
+/// Read only available dependency objects from the same immutable ZIP.
+/// Unlike candidate objects, external target references may be absent.
+fn source_blocks_optional(path:&Path,targets:&BTreeSet<(String,u32)>)
+    ->Result<BTreeMap<(String,u32),String>,String>
+{
+    if targets.is_empty(){return Ok(BTreeMap::new());}
+    // Keep the strict candidate loader's invariant for each available target:
+    // discover which referenced objects actually exist before requiring them.
+    let header=Regex::new(r"(?mi)^OBJECT\\s+(Table|Page|Codeunit|Report|XMLport|MenuSuite|Form|Dataport|Query)\\s+(\\d+)\\s+.+?$")
+        .map_err(|e|e.to_string())?;
+    let mut found=BTreeSet::new();
+    let mut scan=|raw:&[u8]|{
+        let text=String::from_utf8_lossy(raw);
+        for caps in header.captures_iter(&text){
+            if let (Some(kind),Some(id))=(caps.get(1),caps.get(2)){
+                if let Ok(id)=id.as_str().parse::<u32>(){
+                    let key=(kind.as_str().to_ascii_lowercase(),id);
+                    if targets.contains(&key){found.insert(key);}
+                }
+            }
+        }
+    };
+    if path.extension().is_some_and(|ext|ext.eq_ignore_ascii_case("zip")){
+        let mut archive=zip::ZipArchive::new(fs::File::open(path).map_err(|e|e.to_string())?)
+            .map_err(|e|e.to_string())?;
+        for i in 0..archive.len(){
+            let mut file=archive.by_index(i).map_err(|e|e.to_string())?;
+            if !file.name().to_ascii_lowercase().ends_with(".txt"){continue;}
+            let mut bytes=Vec::new();
+            file.read_to_end(&mut bytes).map_err(|e|e.to_string())?;
+            scan(&bytes);
+        }
+    }else{scan(&fs::read(path).map_err(|e|e.to_string())?);}
+    source_blocks(path,&found)
+}
+
 /// Parse JSON catalog or a pinned, reviewable type:comma-separated-ID input file.
 fn parse_catalog(bytes:&[u8])->Result<CandidateCatalog,String>{
     if bytes.iter().copied().find(|byte|!byte.is_ascii_whitespace())==Some(b'{'){
@@ -195,7 +231,26 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         }
         if !wanted.insert(key){return Err(format!("Duplicate candidate {}",candidate.object));}
     }
-    let blocks=source_blocks(source,&wanted)?;
+    // The candidate catalog is a workload boundary, NOT the complete NAV
+    // dependency universe. Load only explicitly declared object targets in a
+    // second pinned-source pass; never invent a missing callee signature.
+    let candidate_blocks=source_blocks(source,&wanted)?;
+    let object_ref=Regex::new(r"(?i)\\b(Codeunit|Page|Report|XMLport|Query)\\s+(\\d+)\\b")
+        .map_err(|e|e.to_string())?;
+    let mut referenced=BTreeSet::new();
+    for body in candidate_blocks.values(){
+        for caps in object_ref.captures_iter(body){
+            if let (Some(kind),Some(id))=(caps.get(1),caps.get(2)){
+                if let Ok(id)=id.as_str().parse::<u32>(){
+                    let key=(kind.as_str().to_ascii_lowercase(),id);
+                    if !wanted.contains(&key){referenced.insert(key);}
+                }
+            }
+        }
+    }
+    let target_blocks=source_blocks_optional(source,&referenced)?;
+    let mut blocks=candidate_blocks;
+    blocks.extend(target_blocks);
     let source_bytes=fs::read(source).map_err(|e|e.to_string())?;
     let temp=output.with_extension(format!("native-staging-{}",std::process::id()));
     if temp.exists(){return Err(format!("Staging path exists {}",temp.display()));}

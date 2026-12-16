@@ -247,10 +247,10 @@ jobs:
               --max-nodes "$CANDIDATE_MAX_NODES" \
               --max-interprocedural-depth "$MAX_INTERPROCEDURAL_DEPTH" \
               --global-analysis-only --parallel-global-analysis \
-              --output-dir "$destination/output" > "$destination/live.log" 2>&1
+              --output-dir "$destination/global-analysis" > "$destination/live.log" 2>&1
             python scripts/workflows/profile_global_analysis.py \
               --log "$destination/live.log" --baseline canonical-reference \
-              --output "$destination/output" \
+              --output "$destination/global-analysis" \
               --timing "$destination/resource-usage.log" \
               --report "$destination/profile.json" --summary "$destination/profile.md"
             grep -E 'Measured inventory duration|Semantic equivalence' "$destination/profile.md"

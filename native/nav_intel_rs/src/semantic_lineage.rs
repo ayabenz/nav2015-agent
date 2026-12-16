@@ -217,7 +217,7 @@ mod tests{
         assert_eq!(report.field_lineage.len(),2);
         assert!(report.field_lineage[0].conditional);
         assert!(!report.field_lineage[0].definitely_applied);
-        assert!(report.field_lineage[1].definitely_applied);
+        assert!(!report.field_lineage[1].definitely_applied); // Prior IF makes reachability unknown without CFG.
         assert_eq!(report.condition_lineage.len(),1);
         assert_eq!(report.filter_snapshots.len(),1);
         assert!(report.filter_snapshots[0].path_ambiguous);

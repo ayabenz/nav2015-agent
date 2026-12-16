@@ -99,3 +99,5 @@ Retry hardened after consistent testing provenance flag fix.
 Validate repaired testing index analyzer fingerprint and unified runtime.
 
 Verify obsolete JSON patch fix against current orjson inventory.
+
+Validate canonical orjson detection after instrumentation.

@@ -51,18 +51,6 @@ def discovery(text):
     # Condition results are complete at this point. Share the fresh result with
     # the checkpoint until serialization, but retain isolation from prior input.
     text = replace_once(text, 'condition_cache[node] = {"key": condition_key, "result": deepcopy(item["condition_analysis"])}', 'condition_cache[node] = {"key": condition_key, "result": item["condition_analysis"]}')
-    # Native C-level cloning for JSON-native VAR and filter summaries.
-    # These summaries consist exclusively of JSON scalar/list/dict evidence.
-    # Source parses and other cache values continue using deepcopy.
-    text = replace_once(text, 'import json\n', 'import json\nimport orjson\n')
-    text = replace_once(text, '    def memoize_local(kind, inputs, compute):', '''    def clone_local_cache(kind, value):
-        if kind in ("var_local", "filter_local"):
-            return orjson.loads(orjson.dumps(value))
-        return deepcopy(value)
-    def memoize_local(kind, inputs, compute):''')
-    text = replace_once(text, "else deepcopy(local_cache[key])", "else clone_local_cache(kind, local_cache[key])")
-    text = replace_once(text, "else deepcopy(prior_local[key])", "else clone_local_cache(kind, prior_local[key])")
-    text = replace_once(text, "else deepcopy(result)", "else clone_local_cache(kind, result)")
     # Avoid hashing the same immutable source text/path repeatedly.
     text = replace_once(text, '    local_cache = {}\n', '    local_cache = {}\n    source_parse_keys = {}\n')
     old = '''        key = hashlib.sha256(json.dumps(
@@ -201,22 +189,8 @@ def discovery(text):
     return text
 
 def record_filter_compaction(text):
-    # Filter details are replaced rather than edited in place across branches.
-    # Native JSON cloning preserves independent lookups/effect snapshots while
-    # avoiding millions of recursive Python deepcopy dispatches.
-    text = replace_once(text, '    from copy import deepcopy\n',
-                             '    from copy import deepcopy\n    import orjson\n')
-    original = 'deepcopy(list(record_filters.values()))'
-    if text.count(original) != 2:
-        raise RuntimeError("Unexpected record filter snapshot count")
-    text = text.replace(original, 'orjson.loads(orjson.dumps(list(record_filters.values())))')
-    text = replace_once(text, 'deepcopy(list(state["filters"].get(key, {}).values()))',
-                             'orjson.loads(orjson.dumps(list(state["filters"].get(key, {}).values())))')
-    text = replace_once(text, 'deepcopy(effect.get("arguments", []))',
-                             'orjson.loads(orjson.dumps(effect.get("arguments", [])))')
+    # Immutable branch details can be shared and reused between forked paths.
     text = replace_once(text, 'field_key: deepcopy(detail)', 'field_key: detail')
-    # Branch forks retain the same immutable detail references until replaced.
-    # Identity is sufficient when both branches hold the exact same object.
     text = replace_once(text,
         'if all(state["filters"].get(record_key, {}).get(field_key) == detail',
         'if all(((candidate := state["filters"].get(record_key, {}).get(field_key)) is detail or candidate == detail)')
@@ -380,20 +354,6 @@ def call_bindings(text):
     return text
 
 
-def fast_call_copies(text):
-    # CALL propagation snapshots are JSON-native symbolic data and must
-    # remain independent of mutable callee summaries and cached bindings.
-    text = replace_once(text, 'from copy import deepcopy\n',
-                             'from copy import deepcopy\nimport orjson\n')
-    text = replace_once(text, 'deepcopy(effect["mutations"])',
-                             'orjson.loads(orjson.dumps(effect["mutations"]))')
-    text = replace_once(text, 'deepcopy(enriched)',
-                             'orjson.loads(orjson.dumps(enriched))')
-    text = replace_once(text, 'deepcopy(binding)',
-                             'orjson.loads(orjson.dumps(binding))')
-    return text
-
-
 def var_mutations(text):
     # VAR seed/compose repeatedly selects a procedure from the same immutable
     # parsed NAV object. Accept a prebuilt lookup while preserving duplicate
@@ -407,7 +367,6 @@ def var_mutations(text):
 
 
 patch("record_filters.py", record_filter_compaction)
-patch("trace_interprocedural.py", fast_call_copies)
 patch("trace_filters.py", filters)
 patch("business_docs.py", json_writers)
 patch("business_inventory.py", inventory)

@@ -155,7 +155,7 @@ fn source_blocks_optional(path:&Path,targets:&BTreeSet<(String,u32)>)
     if targets.is_empty(){return Ok(BTreeMap::new());}
     // Keep the strict candidate loader's invariant for each available target:
     // discover which referenced objects actually exist before requiring them.
-    let header=Regex::new(r"(?mi)^OBJECT\\s+(Table|Page|Codeunit|Report|XMLport|MenuSuite|Form|Dataport|Query)\\s+(\\d+)\\s+.+?$")
+    let header=Regex::new(r"(?mi)^OBJECT\s+(Table|Page|Codeunit|Report|XMLport|MenuSuite|Form|Dataport|Query)\s+(\d+)\s+.+?$")
         .map_err(|e|e.to_string())?;
     let mut found=BTreeSet::new();
     let mut scan=|raw:&[u8]|{
@@ -235,7 +235,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
     // dependency universe. Load only explicitly declared object targets in a
     // second pinned-source pass; never invent a missing callee signature.
     let candidate_blocks=source_blocks(source,&wanted)?;
-    let object_ref=Regex::new(r"(?i)\\b(Codeunit|Page|Report|XMLport|Query)\\s+(\\d+)\\b")
+    let object_ref=Regex::new(r"(?i)\b(Codeunit|Page|Report|XMLport|Query)\s+(\d+)\b")
         .map_err(|e|e.to_string())?;
     let mut referenced=BTreeSet::new();
     for body in candidate_blocks.values(){

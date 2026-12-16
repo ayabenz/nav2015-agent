@@ -26,7 +26,8 @@ def test_python_baseline(monkeypatch):
     assert build_caller_var_effect_map(sample()) == baseline(sample())
 
 def test_rust_native_exact_equivalence(monkeypatch):
-    pytest.importorskip("nav_ai._nav_call_effects")
+    import importlib
+    importlib.import_module("nav_ai._nav_call_effects")
     monkeypatch.setenv("NAV_CALL_EFFECTS_BACKEND", "rust")
     cases = [sample(), {"call_sites": []}]
     for binding in cases:

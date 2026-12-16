@@ -44,7 +44,7 @@ pub fn parse_formals(input: &str) -> Result<Vec<FormalParameter>, String> {
         let (names, type_name) = group.split_once(':')
             .ok_or_else(|| format!("Missing parameter type: {group}"))?;
         let names = names.trim();
-        let (by_ref, names) = if names.len() >= 4 && names[..4].eq_ignore_ascii_case("VAR ") {
+        let (by_ref, names) = if names.get(..4).is_some_and(|prefix| prefix.eq_ignore_ascii_case("VAR ")) {
             (true, names[4..].trim())
         } else { (false, names) };
         if type_name.trim().is_empty() { return Err(format!("Empty parameter type: {group}")); }

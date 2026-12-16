@@ -20,7 +20,6 @@ PROC_RE = re.compile(r"^\s*(?:LOCAL\s+)?PROCEDURE\s+([^ (]+)", re.I)
 PUBLISHER_RE = re.compile(r"\[(IntegrationEvent|BusinessEvent|InternalEvent)\s*\(", re.I)
 EVENT_RE = re.compile(r"""EventSubscriber\s*\(\s*ObjectType\s*::\s*(Codeunit|Page|Table|Report|XMLport)\s*,\s*(?:\1\s*::\s*)?(\d+|"([^"]+)")\s*,\s*'([^']+)'""", re.I)
 RUN_START_RE = re.compile(r"\b(CODEUNIT|PAGE|REPORT|XMLPORT)\s*\.\s*RUN(?:MODAL)?\s*\(", re.I)
-TYPED_METHOD_RE = re.compile(r"\b([A-Za-z_][\w]*)\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)", re.I)
 ASSIGN_VALUE_RE = re.compile(r'\b([A-Za-z_][\w ]*)\s*:=\s*(\d+|[A-Za-z_][\w]*)\s*;', re.I)
 FIELD_START_RE = re.compile(r'^\s*\{\s*(\d+)\s*;\s*;\s*([^;]+?)\s*;', re.I)
 TRIGGER_LINE_RE = re.compile(r"\b(OnValidate|OnLookup|OnDrillDown|OnAssistEdit)\s*=\s*(.*)$", re.I)
@@ -173,17 +172,6 @@ def discover_extended_entrypoints(
         table_catalog, query_catalog = build_entrypoint_source_catalog(source_items)
     else:
         table_catalog, query_catalog = shared_table_catalog, shared_query_catalog
-    # The immutable graph lacks an (object_node, name) index on procedures.
-    # Resolve typed methods from one catalog read rather than issuing a full
-    # procedures-table scan for every variable-method call.
-    typed_procedure_index: dict[tuple[str, str], list[str]] = {}
-    if graph is not None:
-        for proc_node, object_node, proc_name in graph.execute(
-            "SELECT node,object_node,name FROM procedures"
-        ):
-            typed_procedure_index.setdefault(
-                (str(object_node).casefold(), str(proc_name).casefold()), []
-            ).append(str(proc_node))
     for display, label, source in source_items:
         object_blocks = ([(OBJECT_RE.match(source), source)] if source_items_are_objects else split_objects(source))
         for match, block in object_blocks:
@@ -462,29 +450,25 @@ def discover_extended_entrypoints(
                             "resolution_evidence": evidence, "unresolved_reason": reason,
                             "source": display, "runtime_executed": False,
                         })
-                    # Most scopes have NO typed object variables: do not scan
-                    # their entire bodies looking for methods unnecessarily.
-                    # For eligible scopes, scan once, then preserve original
-                    # receiver-first output order.
-                    typed_scope_vars = {
-                        receiver: var for receiver, var in scope_vars.items()
-                        if var["type"] in {"Codeunit", "Page", "Report", "XMLport", "Query"}
-                    }
-                    calls_by_receiver: dict[str, list] = {}
-                    if typed_scope_vars:
-                        for call in TYPED_METHOD_RE.finditer(clean):
-                            calls_by_receiver.setdefault(call.group(1).casefold(), []).append(call)
-                    for receiver, var in typed_scope_vars.items():
-                        for call in calls_by_receiver.get(receiver.casefold(), ()):
+                    for receiver, var in scope_vars.items():
+                        if var["type"] not in {"Codeunit", "Page", "Report", "XMLport", "Query"}:
+                            continue
+                        for call in re.finditer(
+                            r"\b([A-Za-z_][\w]*)\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)",
+                            clean, re.I,
+                        ):
+                            if call.group(1).casefold() != receiver.casefold():
+                                continue
                             target = f"{var['type']} {var['object_id']}"
                             method = call.group(2)
                             target_node = None
                             if graph is not None:
-                                rows = typed_procedure_index.get(
-                                    (target.casefold(), method.casefold()), ()
-                                )
+                                rows = graph.execute(
+                                    "SELECT node FROM procedures WHERE object_node=? COLLATE NOCASE AND name=? COLLATE NOCASE",
+                                    (target, method),
+                                ).fetchall()
                                 if len(rows) == 1:
-                                    target_node = rows[0]
+                                    target_node = str(rows[0][0])
                             method_key = method.upper()
                             if target_node:
                                 resolution = "unique_typed_procedure"

@@ -45,3 +45,5 @@ Checkout sparse reports elimination benchmark
 2026-12-16 retry all-candidates skip-completed true after cancelled run 49688331898
 
 Verify latest full rebuild aggregate and backfill consolidated generation with skip completed true
+
+Verify immutable consolidated generation from successful previous run, no manifest redownload

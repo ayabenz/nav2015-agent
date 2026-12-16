@@ -65,3 +65,5 @@ Benchmark gzip level 1 bootstrap packaging Codeunit 80
 Benchmark bootstrap pinned npm dependency cache (cold)
 
 Verify corrected ESM bootstrap cache and artifact uploads
+
+Benchmark warm pinned npm cache Codeunit 80

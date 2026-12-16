@@ -194,8 +194,8 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             let block=blocks.get(&key).ok_or("Missing source despite prevalidation")?;
             let receiver=scan_receiver_calls(block);
             let actuals=extract_call_sites(block)?;
-            let record_result=crate::record_semantics::analyze_record_calls(block,&actuals);
             let scoped_receiver_analysis=crate::procedure_scopes::analyze(block,&actuals)?;
+            let record_result=crate::scoped_record_analysis::analyze(block,&actuals,&scoped_receiver_analysis);
             let scoped_unresolved=scoped_receiver_analysis.unresolved;
             let (semantic_lineage,semantic_lineage_unavailable)=match crate::semantic_lineage::analyze(block,&actuals,&scoped_receiver_analysis){
                 Ok(report)=>(Some(report),None),

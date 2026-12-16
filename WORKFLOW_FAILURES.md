@@ -1,3 +1,8 @@
+## 2026-12-16 — Rust CALL effects recovery and final focused evidence
+- Native editable path CI import failures (#49788156945/#49788293898/#49788354051/#49788362559) fixed; focused native CI 49788540304 9 passed.
+- Missing fingerprint artifact caused candidate 49788702340 to fail safely; fresh verified Global Analysis 49788827249 SUCCESS then candidate 49789048496 SUCCESS.
+- Strict raw artifact parity 49789789069 FAILED on six files because runtime fingerprints, timing and cache identities changed. Broken diagnostic YAML 49790028857 fixed. Diagnostic field-level 49790403630 and partial normalized 49790660796 identified only generation-bound cache identity differences.
+- **Final scoped semantic parity 49790915364 SUCCESS** (7/7 semantic file content matched; 1 runtime diagnostic file excluded; cache value equality checked). Native performance improvement NOT established: observed 54.82s -> 66.29s, so Rust remains experimental, production disabled.
 ## 2026-12-16 — Rust CALL effects focused pilot CI failures and mitigation
 - 49788156945, 49788293898, 49788354051, 49788362559: native wheel built but editable package could not load extension due extraction path; fixed by extracting into `src/nav_ai`. 49788540304 SUCCESS 9 tests.
 - 49788702340 candidate prepare refused because new Global Analysis fingerprint lacked matching artifact; recovered safely using verified fresh producer 49788827249 SUCCESS then Codeunit 80 run 49789048496 SUCCESS.

@@ -187,7 +187,8 @@ jobs:
       - name: Build and enable native Rust receiver scanner
         run: |
           maturin --version
-          python -m pip install --no-build-isolation ./native/nav_entrypoint_scan
+          maturin build --release --manifest-path native/nav_entrypoint_scan/Cargo.toml --out dist
+          python -m pip install dist/nav_entrypoint_scan-*.whl
           python -c "import _nav_entrypoint_scan; print('Rust receiver scanner enabled')"
 
       - name: Focused Global Analysis behavior contracts

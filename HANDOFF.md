@@ -1,3 +1,10 @@
+## 2026-12-16 — Rust migration exact continuation checkpoint
+- Active branch: `optimize-candidate-pipeline`; Rust condition normalizer in `native/nav_entrypoint_scan/src/condition_normalizer.rs`, Python adapter `src/nav_ai/analysis/condition_expression.py`. CALL effects already use `native/nav_call_effects` via `src/nav_ai/analysis/rust_call_effects.py`.
+- Hardened opt-in flag `native_analysis_backends` wired to wheel bootstrap and worker variables; safe Python default until candidate parity is certified.
+- Verified CI: 49833579697 **SUCCESS** (204 condition ASTs equal, source/catalog/graph checks passed); fresh testing Global Analysis 49834099954 **SUCCESS** with correct fingerprint `8055423aee3ea48539c3ea2639f7d35a432bb9e3eb9ce3f08f8b5f32b9379e29` and artifact ID 17016469329.
+- Current candidate CI: [49834394793](https://github.com/ayabenz/nav2015-agent/actions/runs/49834394793), prepare passed, bootstrap underway at checkpoint. Prior 49833893128 failed missing provenance; reuse-only 49834037739 intentionally rejected changed analyzer inputs.
+- Exact next action: inspect run 49834394793 jobs/logs/artifacts; fix bootstrap/trace if needed; compare Python baseline Codeunit 80 artifact run 49819018439 vs new Rust candidate; do not declare integration complete until equivalence is documented. No production changes.
+
 
 ## 2026-12-16 — Hardened Testing bootstrap instrumentation recovery
 - Failed candidate standalone run 49815815188: bootstrap `Apply tracing instrumentation once in bootstrap` failed because old 16-space BFS anchor was moved under Rust/Python backend switch to 12-space indentation. Failure also reproduced in 49817797338.

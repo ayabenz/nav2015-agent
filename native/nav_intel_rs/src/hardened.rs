@@ -193,6 +193,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             let actuals=extract_call_sites(block)?;
             let record_result=crate::record_semantics::analyze_record_calls(block,&actuals);
             let scoped_receiver_analysis=crate::procedure_scopes::analyze(block,&actuals)?;
+            let scoped_unresolved=scoped_receiver_analysis.unresolved;
             let (semantic_lineage,semantic_lineage_unavailable)=match crate::semantic_lineage::analyze(block,&actuals,&scoped_receiver_analysis){
                 Ok(report)=>(Some(report),None),
                 Err(error)=>(None,Some(error)),
@@ -247,7 +248,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             checkpoints.insert(checkpoint_name,hash(&checkpoint_bytes));
             files.insert(filename,result_digest);
             calls+=receiver.len();
-            unresolved+=scoped_receiver_analysis.unresolved;
+            unresolved+=scoped_unresolved;
             actual_calls+=actuals.len();
             scanned+=cond_count;
             unknown+=cond_unknown;

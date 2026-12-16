@@ -1,3 +1,10 @@
+## 2026-12-16 — Hardened Rust runtime smoke VERIFIED
+- Branch `optimize-candidate-pipeline`; runtime integration commit `c500698b00773a13fc4799513bf04c841cb10ebf`; smoke workflow commit `a1807be69eaa52b7c3f109e08acd9db9894f215a`.
+- [GitHub Actions 49807089309](https://github.com/ayabenz/nav2015-agent/actions/runs/49807089309) SUCCESS: `bootstrap` and `worker-restore` both PASS. Shared cached Python/native-wheel runtime packaged in bootstrap and verified in separate worker.
+- Artifact ID `17004274056`, SHA256 `c5218669d135e4a90a6d067e4f28d313915ab5859df3697b6114975e9e6ec10c`.
+- This validates scanner availability and parity within Hardened runtime packaging, NOT actual candidate tracing speedup or full Hardened acceptance. Rust receiver scan is consumed in Global Analysis `entrypoint_extended`; candidate-only tracing consumes immutable Global Analysis artifacts. No production promotion or full Hardened rebuild.
+- Next: verify full Hardened runtime behavior only when required; benchmark relevant Global Analysis/entrypoint phase if measuring speedup. Preserve Python fallback and provenance.
+
 ## 2026-12-16 — Receiver CALL scanner Python vs standalone Rust ABBA verified (one additional module)
 - **GitHub Actions [49806161962](https://github.com/ayabenz/nav2015-agent/actions/runs/49806161962) SUCCESS** on commit `7fadce7f4279489c4e27dd70ffeea99b60eb299a`, focused workflow `NAV Rust Receiver CALL Scanner ABBA` (`.github/workflows/nav-rust-receiver-abba.yml`). Existing standalone Rust source scanner `native/nav_intel_rs/src/scanner.rs` was tested, not enabled in production.
 - Source: original Datascrip ZIP extracted only once before timed runs to one genuine Codeunit 80 TXT block of **390,766 bytes**. Detected **1,317 receiver CALL sites**. Strict output parity `true` for every 12 runs, output SHA-256 `d22b66e0a54eb7623e01a76dd6bba064f8f19cdd2f8c8b8d56c632d9a7621b20`.

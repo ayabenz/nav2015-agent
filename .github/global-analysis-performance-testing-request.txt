@@ -24,3 +24,5 @@ P1-P4 focused validation: receiver regex grouping, CALL pattern/lookup caching, 
 Regex escape correction included in focused acceptance run.
 
 orjson migration: validate focused contracts, exact canonical output hashes, and runtime profile.
+
+Compact orjson recovery: rerun six-worker full compute and semantic artifact equivalence verification.

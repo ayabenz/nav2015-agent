@@ -32,6 +32,10 @@ struct TargetSummary{
     signatures:Vec<ProcedureSignature>,
     direct:BTreeMap<String,BTreeSet<String>>,
 }
+#[derive(Default)]
+pub struct TargetEffectsCache{
+    targets:BTreeMap<(String,u32),Result<TargetSummary,String>>,
+}
 fn may_mutate(method:&str)->bool{
     matches!(method.to_ascii_uppercase().as_str(),
         "SETRANGE"|"SETFILTER"|"SETCURRENTKEY"|"SETVIEW"|"RESET"|"INIT"|
@@ -74,13 +78,13 @@ pub fn analyze(
     typed:&ObjectReceiverEvidence,
     caller:&ScopedAnalysis,
     sources:&BTreeMap<(String,u32),String>,
+    cache:&mut TargetEffectsCache,
 )->CrossObjectEffectsEvidence{
-    let mut cache:BTreeMap<(String,u32),Result<TargetSummary,String>>=BTreeMap::new();
     let mut calls=Vec::new();
     let (mut verified,mut direct_effects,mut unresolved)=(0usize,0usize,0usize);
     for site in &typed.calls{
         let key=(site.target.object_type.to_ascii_lowercase(),site.target.object_id);
-        let summary=cache.entry(key.clone()).or_insert_with(||match sources.get(&key){
+        let summary=cache.targets.entry(key.clone()).or_insert_with(||match sources.get(&key){
             Some(source)=>summarize_target(source),
             None=>Err("target object absent from candidate source snapshot".into())
         });
@@ -145,11 +149,25 @@ mod tests{
         let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
         let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
         let sources=BTreeMap::from([(("codeunit".into(),80),callee.to_string())]);
-        let r=analyze(&typed,&scopes,&sources);
+        let r=analyze(&typed,&scopes,&sources,&mut TargetEffectsCache::default());
         assert_eq!(r.verified_parameter_bindings,1);
         assert_eq!(r.directly_observed_var_effects,1);
         assert_eq!(r.calls[0].possibly_mutated_actuals,vec!["Header"]);
         assert_eq!(r.calls[0].status,"direct_may_mutate_var");
+    }
+    #[test]
+    fn caches_target_summary_across_callers(){
+        let caller="PROCEDURE Call@1();\nVAR\nHeader : Record 36;\nPost : Codeunit 80;\nBEGIN\nPost.Process(Header);\nEND;";
+        let callee="OBJECT Codeunit 80 Test\nPROCEDURE Process@1(VAR H : Record 36);\nBEGIN\nH.MODIFY;\nEND;";
+        let sites=extract_call_sites(caller).unwrap();
+        let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
+        let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
+        let sources=BTreeMap::from([(("codeunit".into(),80),callee.to_string())]);
+        let mut cache=TargetEffectsCache::default();
+        let first=analyze(&typed,&scopes,&sources,&mut cache);
+        let second=analyze(&typed,&scopes,&sources,&mut cache);
+        assert_eq!(cache.targets.len(),1);
+        assert_eq!(first.directly_observed_var_effects,second.directly_observed_var_effects);
     }
     #[test]
     fn missing_target_is_explicitly_unresolved(){
@@ -157,7 +175,7 @@ mod tests{
         let sites=extract_call_sites(caller).unwrap();
         let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
         let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
-        let r=analyze(&typed,&scopes,&BTreeMap::new());
+        let r=analyze(&typed,&scopes,&BTreeMap::new(),&mut TargetEffectsCache::default());
         assert_eq!(r.unresolved_calls,1);
         assert!(r.calls[0].reason.as_ref().unwrap().contains("absent"));
     }

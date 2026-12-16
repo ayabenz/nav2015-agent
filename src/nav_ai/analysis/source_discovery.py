@@ -470,6 +470,7 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         f"CALL GRAPH START: {start_label}; roots={len(starts)}; "
         f"max_depth={max_depth}; max_nodes={max_nodes}"
     )
+    deferred_frontier = deque()
     while queue and not truncated:
         node = queue.popleft()
         current_object = node.rsplit(".", 1)[0] if "." in node else node
@@ -486,8 +487,8 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
             ):
                 expanded_nodes.add(node)
                 continue
-            queue.appendleft(node)
-            break
+            deferred_frontier.append(node)
+            continue
         for target in adjacency.get(node, []):
             if target not in procedure_nodes:
                 if target in known_object_nodes:
@@ -510,6 +511,12 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         if truncated:
             break
         expanded_nodes.add(node)
+
+    # Keep unexpanded boundary nodes in their original traversal order.
+    # All terminal/closed-cycle nodes at this depth have been consumed;
+    # node-budget truncation still preserves every remaining frontier item.
+    if deferred_frontier:
+        queue.extendleft(reversed(deferred_frontier))
 
     # -1 means even the root layer is not fully expanded (e.g. max_depth=0
     # or a node budget exhausted before the first root completed).

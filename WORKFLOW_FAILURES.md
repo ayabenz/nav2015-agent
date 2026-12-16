@@ -1,3 +1,6 @@
+## 2026-12-16 — Rust tokenizer regex validation failure recovered
+- Run 49812234092 failed: native Rust tokenizer regex PUNC class was rejected (unclosed character class); corrected by explicit alternatives in 3897767d; 49812511819 and 49812880502 both SUCCESS. No production impact.
+
 ## 2026-12-16 — New Rust engine migration focused CI recovery
 - Run 49799937272 failed because first standalone Rust crate had no Cargo.lock while workflow used `--locked`. Initial build changed to permit lock generation (6ca96bf).
 - Run 49800043036 failed in the Python reference script importing `semantic_diff`, which required absent pandas; replaced with standalone canonical PROC regex (e11d036).

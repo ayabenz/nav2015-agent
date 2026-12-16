@@ -78,12 +78,34 @@ def _worker(
 
             current_stage["name"] = "discover_extended_entrypoints"
             _log("worker_stage_started", current_stage["name"], worker_id=worker_id)
-            extended = discover_extended_entrypoints(
-                graph=graph,
-                source_items=source_items,
-                shared_table_catalog=table_catalog,
-                shared_query_catalog=query_catalog,
-            )
+            if os.environ.get("NAV_GLOBAL_CPROFILE") == "1" and worker_id == WORKER_COUNT:
+                # Testing-only CPU sampling on the critical-path worker.
+                # No profile is enabled by default, and outputs are untouched.
+                import cProfile
+                import io
+                import pstats
+                profiler = cProfile.Profile()
+                extended = profiler.runcall(
+                    discover_extended_entrypoints,
+                    graph=graph,
+                    source_items=source_items,
+                    shared_table_catalog=table_catalog,
+                    shared_query_catalog=query_catalog,
+                )
+                stream = io.StringIO()
+                pstats.Stats(profiler, stream=stream).strip_dirs().sort_stats(
+                    "cumulative"
+                ).print_stats(55)
+                print("[global-analysis-cprofile] worker=" + str(worker_id)
+                      + " extended-entrypoints cumulative CPU hotspots\n"
+                      + stream.getvalue(), flush=True)
+            else:
+                extended = discover_extended_entrypoints(
+                    graph=graph,
+                    source_items=source_items,
+                    shared_table_catalog=table_catalog,
+                    shared_query_catalog=query_catalog,
+                )
             _log("worker_stage_completed", current_stage["name"], worker_id=worker_id,
                  counts={key: len(value) for key, value in extended.items() if isinstance(value, list)})
         finally:

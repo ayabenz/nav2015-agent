@@ -151,7 +151,7 @@ jobs:
         uses: actions/github-script@v9
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.expected.outputs.fingerprint }}
-          TESTING_GLOBAL_EQUIVALENCE: ${{ inputs.testing_global_equivalence || false }}
+          TESTING_GLOBAL_EQUIVALENCE: ${{ github.event_name == 'push' || inputs.testing_global_equivalence || false }}
         with:
           script: |
             const expectedFingerprint = process.env.EXPECTED_GLOBAL_FINGERPRINT;
@@ -169,7 +169,7 @@ jobs:
                 });
                 if (run.status !== 'completed' || run.conclusion !== 'success'
                   || run.head_branch !== 'optimize-candidate-pipeline'
-                  || run.path !== '.github/workflows/datascrip-testing-global-analysis.yml') continue;
+                  || !['.github/workflows/datascrip-global-analysis-performance-testing.yml', '.github/workflows/datascrip-testing-global-analysis.yml'].includes(run.path)) continue;
                 core.setOutput("run_id", String(run.id));
                 core.setOutput("fingerprint", expectedFingerprint);
                 core.setOutput("artifact_name", artifactName);
@@ -287,17 +287,28 @@ jobs:
           derivation = manifest.get('testing_derivation')
           testing = os.environ.get('TESTING_GLOBAL_EQUIVALENCE') == 'true'
           if testing:
-              if (not isinstance(derivation, dict)
-                      or derivation.get('schema_version') != 1
-                      or derivation.get('testing_only') is not True
-                      or derivation.get('mode') != 'verified_global_stage_equivalence_no_candidate_trace_reuse'
-                      or derivation.get('proof') != 'unchanged_nontracer_ast_and_global_only_early_return'
-                      or derivation.get('upstream_global_run_id') != 49435213686
-                      or derivation.get('immutable_source_commit_sha') != source_commit
-                      or derivation.get('upstream_global_fingerprint') != '2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6'
-                      or derivation.get('prior_validation_attests_to_upstream_analyzer_only') is not True
-                      or derivation.get('unchanged_global_analysis_outputs') != manifest.get('files')):
-                  raise SystemExit('Testing Global Analysis derivation proof invalid')
+              if not isinstance(derivation, dict) or derivation.get('schema_version') != 1 or derivation.get('testing_only') is not True:
+                  raise SystemExit('Testing-only provenance required')
+              if derivation.get('mode') == 'fresh_standalone_global_analysis_verified':
+                  if (derivation.get('producer_workflow') != 'datascrip-global-analysis-performance-testing.yml'
+                          or not isinstance(derivation.get('producer_run_id'), int)
+                          or not re.fullmatch(r'[0-9a-f]{40}', derivation.get('producer_commit_sha', ''))
+                          or derivation.get('immutable_source_commit_sha') != source_commit
+                          or derivation.get('upstream_global_run_id') != 49435213686
+                          or derivation.get('upstream_global_fingerprint') != '2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6'
+                          or derivation.get('prior_validation_attests_to_upstream_analyzer_only') is not True
+                          or derivation.get('unchanged_global_analysis_outputs') != manifest.get('files')):
+                      raise SystemExit('Fresh standalone Global Analysis provenance invalid')
+              elif derivation.get('mode') == 'verified_global_stage_equivalence_no_candidate_trace_reuse':
+                  if (derivation.get('proof') != 'unchanged_nontracer_ast_and_global_only_early_return'
+                          or derivation.get('upstream_global_run_id') != 49435213686
+                          or derivation.get('immutable_source_commit_sha') != source_commit
+                          or derivation.get('upstream_global_fingerprint') != '2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6'
+                          or derivation.get('prior_validation_attests_to_upstream_analyzer_only') is not True
+                          or derivation.get('unchanged_global_analysis_outputs') != manifest.get('files')):
+                      raise SystemExit('Legacy testing Global Analysis proof invalid')
+              else:
+                  raise SystemExit('Unknown testing Global Analysis producer')
               import subprocess
               source_blob = subprocess.check_output([
                   'git','rev-parse','HEAD:data/input/datascrip/datascrip.zip'
@@ -321,6 +332,24 @@ jobs:
               output.write(f'validation_run_id={validation_run_id}\n')
           print(f'Validated Global Analysis provenance for pinned source {source_commit}.')
           PY
+      - name: Verify fresh testing producer identity
+        if: github.event_name == 'push' || inputs.testing_global_equivalence
+        uses: actions/github-script@v9
+        env:
+          EXPECTED_PRODUCER_RUN_ID: ${{ steps.discover.outputs.run_id }}
+        with:
+          script: |
+            const id=Number(process.env.EXPECTED_PRODUCER_RUN_ID);
+            const {data: run}=await github.rest.actions.getWorkflowRun({
+              owner:context.repo.owner,repo:context.repo.repo,run_id:id
+            });
+            if (run.status!=='completed' || run.conclusion!=='success'
+                || run.head_branch!=='optimize-candidate-pipeline'
+                || !['.github/workflows/datascrip-global-analysis-performance-testing.yml',
+                     '.github/workflows/datascrip-testing-global-analysis.yml'].includes(run.path)) {
+              throw new Error('Testing Global Analysis producer identity mismatch');
+            }
+
       - name: Verify Extended Validation provenance of reused Global Analysis
         uses: actions/github-script@v9
         env:

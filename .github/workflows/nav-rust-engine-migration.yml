@@ -52,6 +52,12 @@ jobs:
           SOURCE=data/input/datascrip/datascrip.zip
           native/nav_intel_rs/target/release/nav-intel-rs scan-object "$SOURCE" Codeunit 80 --output rust-engine-artifacts/codeunit80_receiver_calls.json
           PYTHONPATH=src python scripts/workflows/verify_rust_receiver_calls.py --source "$SOURCE" --rust rust-engine-artifacts/codeunit80_receiver_calls.json --report rust-engine-artifacts/receiver_call_parity.json
+      - name: Native Codeunit 80 CALL actual-argument extraction smoke
+        run: |
+          set -euo pipefail
+          native/nav_intel_rs/target/release/nav-intel-rs scan-call-arguments data/input/datascrip/datascrip.zip Codeunit 80 --output rust-engine-artifacts/codeunit80_call_arguments.json
+          test -s rust-engine-artifacts/codeunit80_call_arguments.json
+          python -c 'import json; p="rust-engine-artifacts/codeunit80_call_arguments.json"; data=json.load(open(p)); assert data and all("arguments" in item and "byte_offset" in item for item in data); print("Native CALL argument sites:",len(data))'
       - name: Restore exact immutable dependency graph (no Python graph rebuild)
         uses: actions/download-artifact@v8
         with:

@@ -12,7 +12,7 @@ def test_receiver_scan_matches_python_regex():
         '"Quoted.Name".Call(); Real.Call();',
         "Ä.Variable(); Obj.Method();",
     ]
-    pattern = re.compile(r"\\b([A-Za-z_][\\w]*)\\s*\\.\\s*([A-Za-z_][\\w]*)\\s*(?:\\(|;)", re.I)
+    pattern = re.compile(r"\b([A-Za-z_][\w]*)\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)", re.I)
     for sample in samples:
         expected = [(m.group(1), m.group(2), m.start()) for m in pattern.finditer(sample)]
         assert ext._receiver_calls(sample) == expected

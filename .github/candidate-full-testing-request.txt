@@ -37,3 +37,5 @@ Retry corrected consolidated manifest restore
 Profile conditional reuse-index upload optimization
 
 Checkout sparse reports elimination benchmark
+
+2026-12-16: force full testing rebuild of all catalog candidates, no reuse

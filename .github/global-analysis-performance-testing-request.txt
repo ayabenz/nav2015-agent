@@ -17,3 +17,5 @@ P6: record cProfile hottest functions inside critical six-worker extended-entryp
 P7: share one immutable graph index across repeated table field branch CALL mappings, replace 509 re-reads per worker with single preload; require focused tests and full 11-output equality.
 
 P7 focused retry: fix shared index builder misplacement after targeted CI NameError; run full real source once tests pass.
+
+P8: optimize entrypoint tracing procedure lookup, candidate procedure/table-usage indexes, and six-worker lexical masking. Validate all Global Analysis outputs against canonical.

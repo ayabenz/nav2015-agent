@@ -1672,7 +1672,7 @@
     ]
   },
   "bootstrap_index_transfer_optimization": {
-    "status": "bootstrap_and_worker_index_verification_passed_e2e_pending",
+    "status": "verified_targeted_codeunit_80_e2e",
     "branch": "optimize-candidate-pipeline",
     "implementation_commits": ["9ea8de71c24ebcf27311c106ac84e9d0655571f5", "ffa6fc40d3267c374bf8953ffdb762f5f6c0877b"],
     "validation_run_id": 49682211143,
@@ -1683,7 +1683,14 @@
     "immutable_index_worker_verification": "passed",
     "artifact_upload_count": 3,
     "artifact_upload_total_milliseconds": 1330,
-    "pending": ["worker_candidate_completion", "aggregate", "artifact_equivalence", "final_workflow_success"],
+    "worker_seconds": 126,
+    "aggregate_seconds": 22,
+    "finalize_seconds": 8,
+    "workflow_conclusion": "success",
+    "manifest_semantic_equal_excluding_run_artifact_metadata": true,
+    "compared_manifest_artifact_ids": [16945917306, 16947367099],
+    "manifest_differences": [".zip_artifact_id", ".zip_sha256", ".zip_size_bytes"],
+    "pending": [],
     "production_promotion_authorized": false
   }
 }

@@ -1843,5 +1843,42 @@
     "semantic_parity_result": "success_7_semantic_files_equal_1_runtime_debug_file_excluded",
     "output_restrictions": "Normalized exact generation fingerprints, timing, checkpoint identity and cache hash names; compared all retained evidence and fingerprint-neutral cache values",
     "next_action": "Do not promote Rust for speed. Profile native map conversion/serialization and run same-runner A/B only if further optimization justified."
+  },
+  "rust_call_effects_abba": {
+    "status": "verified_rust_performance_rejected",
+    "run_id": 49795001378,
+    "failed_initial_run_id": 49794821934,
+    "source_codeunit80_candidate_run_id": 49789048496,
+    "bindings": 1480,
+    "call_sites": 6510,
+    "effect_groups": 3065,
+    "effects": 1176,
+    "order": [
+      "python",
+      "rust",
+      "rust",
+      "python"
+    ],
+    "python_wall_ms": [
+      149.231738,
+      148.342173
+    ],
+    "rust_wall_ms": [
+      883.296971,
+      881.136797
+    ],
+    "python_mean_wall_ms": 148.787,
+    "rust_mean_wall_ms": 882.2169,
+    "rust_over_python": 5.9294,
+    "python_mean_cpu_ms": 148.7032,
+    "rust_mean_cpu_ms": 882.0773,
+    "rust_serialized_input_mb": 122.2256,
+    "json_encode_ms": 79.609778,
+    "rust_parse_compute_serialize_ms": 805.343661,
+    "json_decode_ms": 1.497755,
+    "equal_digest": "cb961e4787730ec9e7a5d706e326e35df5e68407038b9617ec2531751076f26f",
+    "production_enabled": false,
+    "backend_default": "python",
+    "next_action": "If further optimizing, batch compact typed fields across PyO3 instead of full serde_json binding; same-runner validation required before promotion"
   }
 }

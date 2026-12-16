@@ -7,7 +7,7 @@ use serde::{Serialize,Deserialize};
 pub enum ConditionAst {
     Boolean { operator:String, operands:Vec<ConditionAst> },
     Not { operand:Box<ConditionAst> },
-    Comparison { operator:String, left:String, right:String },
+    Comparison { operator:String, left:String, right:String, #[serde(skip_serializing_if="Option::is_none")] values:Option<Vec<String>> },
     Operand { value:String },
 }
 #[derive(Clone,Copy,PartialEq,Eq)]
@@ -118,8 +118,21 @@ pub fn normalize_condition(expression:&str)->ConditionAst{
                 let lhs=expr[..i].trim();
                 let rhs=expr[i+op.len()..].trim();
                 if !lhs.is_empty()&&!rhs.is_empty(){
+                    let values=if op=="IN" && rhs.starts_with('[') && rhs.ends_with(']') {
+                        let inner=&rhs[1..rhs.len()-1];
+                        let mut from=0;
+                        let mut parts=Vec::new();
+                        for (pos,ch) in top_level(inner){
+                            if ch==b',' as usize {
+                                parts.push(inner[from..pos].trim().to_string());
+                                from=pos+1;
+                            }
+                        }
+                        if from<inner.len(){parts.push(inner[from..].trim().to_string());}
+                        Some(parts)
+                    }else{None};
                     return ConditionAst::Comparison{
-                        operator:op.into(),left:lhs.into(),right:rhs.into(),
+                        operator:op.into(),left:lhs.into(),right:rhs.into(),values,
                     };
                 }
             }
@@ -143,7 +156,7 @@ mod tests {
     #[test]
     fn quoted_operator_is_not_a_comparison(){
         let ast=normalize_condition("Text = 'A AND B = C'");
-        assert_eq!(ast,ConditionAst::Comparison{operator:"=".into(),left:"Text".into(),right:"'A AND B = C'".into()});
+        assert_eq!(ast,ConditionAst::Comparison{operator:"=".into(),left:"Text".into(),right:"'A AND B = C'".into(),values:None});
     }
     #[test]
     fn opaque_function_call_is_not_guessed(){

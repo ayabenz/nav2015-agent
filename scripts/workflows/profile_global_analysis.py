@@ -121,10 +121,11 @@ def analyze(log_path: Path, baseline_dir: Path, output_dir: Path, timing_path: P
         semantic_matched = matched
         if not matched:
             if name == "global_analysis_summary.json":
-                semantic_matched = (
-                    summary_without_timing((baseline_dir / name).read_bytes())
-                    == summary_without_timing(file.read_bytes())
-                )
+                canonical_summary = summary_without_timing((baseline_dir / name).read_bytes())
+                actual_summary = summary_without_timing(file.read_bytes())
+                semantic_matched = canonical_summary == actual_summary
+                if not semantic_matched:
+                    print("Summary semantic mismatch top-level keys:", [key for key in sorted(set(canonical_summary) | set(actual_summary)) if canonical_summary.get(key) != actual_summary.get(key)], flush=True)
             else:
                 # Compact JSON changes byte hashes, never the evidence values.
                 semantic_matched = (

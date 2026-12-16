@@ -52,3 +52,5 @@ Benchmark eight workers against six (13.9s) and ten (20.7s); require focused tes
 Retry eight workers: propagate worker count to profiler; verify partition totals and canonical semantic parity.
 
 Same-runner paired ABBA benchmark 6,8,8,6; verify canonical artifact semantics each run.
+
+Diagnose paired benchmark canonical summary mismatch before accepting 6 versus 8 comparison.

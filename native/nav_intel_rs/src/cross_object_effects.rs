@@ -56,10 +56,10 @@ fn caller_types(source:&str,procedure:&str,scope:&crate::procedure_scopes::Proce
             types.insert(formal.name.to_ascii_lowercase(),formal.type_name.clone());
         }
     }
-    let begin=regex::Regex::new(r"(?i)\\bBEGIN\\b").map_err(|e|e.to_string())?;
+    let begin=regex::Regex::new(r"(?i)\bBEGIN\b").map_err(|e|e.to_string())?;
     let header=&section[..begin.find(section).map_or(section.len(),|m|m.start())];
     let declarations=regex::Regex::new(
-        r#"(?mi)^[ \\t]*(?:"([^"]+)"|([A-Za-z_][A-Za-z_0-9]*))(?:@\\d+)?[ \\t]*:[ \\t]*(?:TEMPORARY[ \\t]+)?(Record[ \\t]+\\d+|Codeunit[ \\t]+\\d+|Page[ \\t]+\\d+|Report[ \\t]+\\d+|Integer|BigInteger|Decimal|Boolean|Date|Time|DateTime|Text\\[\\d+\\]|Code\\[\\d+\\])[ \\t]*;"#
+        r#"(?mi)^[ \t]*(?:"([^"]+)"|([A-Za-z_][A-Za-z_0-9]*))(?:@\d+)?[ \t]*:[ \t]*(?:TEMPORARY[ \t]+)?(Record[ \t]+\d+|Codeunit[ \t]+\d+|Page[ \t]+\d+|Report[ \t]+\d+|Integer|BigInteger|Decimal|Boolean|Date|Time|DateTime|Text\[\d+\]|Code\[\d+\])[ \t]*;"#
     ).map_err(|e|e.to_string())?;
     for cap in declarations.captures_iter(header){
         let name=cap.get(1).or_else(||cap.get(2)).ok_or("Missing typed declaration name")?.as_str();

@@ -61,13 +61,41 @@ def select(args) -> None:
         cid for cid in ids
         if active_dependency_metadata(generation, cid).get("coverage_complete") is False
     }
+    # Rank actionable unfinished CALL frontiers first. Historic candidate
+    # snapshots are selection hints only: the actual recovery always retraces.
+    footprints = {}
+    for manifest in generation["manifests"].values():
+        cid = manifest.get("candidate_id")
+        if cid not in incomplete:
+            continue
+        snapshot = manifest.get("dependency_snapshot")
+        if not isinstance(snapshot, dict):
+            continue
+        encoded = json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        expected_sha = active_dependency_metadata(generation, cid).get("snapshot_sha256")
+        if hashlib.sha256(encoded).hexdigest() != expected_sha:
+            continue
+        footprints[cid] = snapshot.get("coverage") or {}
+
+    def selection_rank(cid: str) -> tuple:
+        evidence = footprints.get(cid, {})
+        frontier = evidence.get("frontier_count")
+        dispatch = evidence.get("object_dispatch_target_count") or 0
+        if isinstance(frontier, int) and frontier > 0:
+            category = 0 if dispatch == 0 else 1
+        elif frontier == 0:
+            category = 2
+        else:
+            category = 3
+        return category, cid.casefold()
+
     if args.candidate_ids.strip():
         requested = [s.strip() for s in re.split(r"[,;\n]+", args.candidate_ids) if s.strip()]
         if len(set(requested)) != len(requested) or not set(requested) <= incomplete:
             raise ValueError("Requested candidates must be unique and in the incomplete catalog")
         chosen = requested
     else:
-        chosen = sorted(incomplete, key=str.casefold)[:args.max_candidates]
+        chosen = sorted(incomplete, key=selection_rank)[:args.max_candidates]
     if not 1 <= args.max_candidates <= 25 or len(chosen) > args.max_candidates:
         raise ValueError("Selected candidate count outside bounded recovery limit (1..25)")
     report = {
@@ -82,6 +110,7 @@ def select(args) -> None:
             cid: active_dependency_metadata(generation, cid).get("coverage_complete")
             for cid in chosen
         },
+        "selection_evidence": {cid: footprints.get(cid, {}) for cid in chosen},
         "incomplete_catalog_count": len(incomplete),
         "max_candidates": args.max_candidates,
     }

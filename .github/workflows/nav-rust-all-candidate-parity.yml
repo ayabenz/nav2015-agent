@@ -1,0 +1,135 @@
+name: NAV Rust CALL and Condition Full Candidate Artifact Parity
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - '.github/native-all-candidate-parity-request.txt'
+      - '.github/workflows/nav-rust-all-candidate-parity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts/workflows/verify_all_native_candidate_parity.py
+      - name: Validate Python and Rust producer runs and enumerate exact artifact pairs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import json, os, re, urllib.request
+          from pathlib import Path
+          repository=os.environ['REPO']
+          headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],
+                   'Accept':'application/vnd.github+json'}
+          def get(path):
+              req=urllib.request.Request('https://api.github.com/repos/'+repository+'/'+path,headers=headers)
+              with urllib.request.urlopen(req,timeout=90) as response:
+                  return json.load(response)
+          def collect(run_id):
+              producer=get(f'actions/runs/{run_id}')
+              if (producer.get('conclusion')!='success' or producer.get('status')!='completed'
+                      or producer.get('head_branch')!='optimize-candidate-pipeline'
+                      or not str(producer.get('path','')).endswith('datascrip-candidate-inventory-testing.yml')):
+                  raise SystemExit(f'Unverified candidate workflow producer: {run_id}')
+              rows={}
+              page=1
+              while True:
+                  batch=get(f'actions/runs/{run_id}/artifacts?per_page=100&page={page}')['artifacts']
+                  if not batch: break
+                  for item in batch:
+                      if item['name'].startswith('candidate-result-'):
+                          if item['name'] in rows or item.get('expired') or not re.fullmatch(r'sha256:[a-f0-9]{64}',item.get('digest') or ''):
+                              raise SystemExit('Duplicate, expired or non-attested result: '+item['name'])
+                          rows[item['name']]={'id':item['id'],'name':item['name'],'digest':item['digest']}
+                  page+=1
+              if len(rows)!=785: raise SystemExit(f'Run {run_id} has {len(rows)} results, expected 785')
+              return rows
+          python=collect(49839514020)
+          rust=collect(49835554106)
+          if set(python)!=set(rust): raise SystemExit('Candidate sets differ between native and Python')
+          Path('native-parity-index.json').write_text(json.dumps({
+              'repository':repository, 'python_run':49839514020, 'rust_run':49835554106,
+              'python':python,'rust':rust},indent=2)+'\n')
+          print('Exact paired artifact index ready:',len(python))
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: native-candidate-parity-index-${{ github.run_id }}
+          path: native-parity-index.json
+          retention-days: 14
+  compare:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        batch: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts/workflows/verify_all_native_candidate_parity.py
+      - uses: actions/download-artifact@v8
+        with:
+          name: native-candidate-parity-index-${{ github.run_id }}
+      - name: Compare 25 candidate ZIPs against same-fingerprint Python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/workflows/verify_all_native_candidate_parity.py --index native-parity-index.json --batch ${{ matrix.batch }} --report parity-reports/batch-${{ matrix.batch }}.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: native-candidate-parity-batch-${{ matrix.batch }}
+          path: parity-reports/
+          if-no-files-found: warn
+          retention-days: 30
+  finalize:
+    needs: [prepare, compare]
+    if: always() && needs.prepare.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: native-candidate-parity-batch-*
+          merge-multiple: true
+          path: parity-reports
+      - name: Verify every candidate and all 32 batches matched
+        env:
+          COMPARE_RESULT: ${{ needs.compare.result }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          paths=sorted(Path('parity-reports').glob('batch-*.json'))
+          if len(paths)!=32: raise SystemExit(f'Missing parity batches: {len(paths)}/32')
+          reports=[json.loads(p.read_text()) for p in paths]
+          batch_ids={r['batch'] for r in reports}
+          if batch_ids!=set(range(32)): raise SystemExit('Parity batch IDs incomplete or duplicated')
+          names=[c['name'] for r in reports for c in r['candidate_reports']]
+          failed=[c for r in reports for c in r['candidate_reports'] if not c['match']]
+          summary={'python_run':49839514020,'rust_run':49835554106,
+                   'batches':len(reports),'candidate_count':len(names),
+                   'unique_candidates':len(set(names)),'differences':failed[:100],
+                   'match':len(names)==785 and len(set(names))==785 and not failed
+                       and os.environ['COMPARE_RESULT']=='success'}
+          Path('native-full-parity.json').write_text(json.dumps(summary,indent=2)+'\n')
+          print(json.dumps({k:v for k,v in summary.items() if k!='differences'}))
+          if not summary['match']: raise SystemExit('Native full-candidate parity acceptance FAILED')
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: native-full-candidate-parity-${{ github.run_id }}
+          path: native-full-parity.json
+          if-no-files-found: warn
+          retention-days: 30

@@ -216,7 +216,11 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
     // executable C/AL. Never scan the entire object as a code region.
     let mut bare_scan_errors=Vec::new();
     for scope in &scoped.procedures {
-        let section=&source[scope.start..scope.end];
+        let entire_section=&source[scope.start..scope.end];
+        let section=match crate::procedure_body::body_end(entire_section){
+            Some(end)=>&entire_section[..end],
+            None=>entire_section, // preserve partial receipts when body is ambiguous
+        };
         let bare_calls=match crate::bare_calls::extract(section){
             Ok(calls)=>calls,
             Err(error)=>{
@@ -325,12 +329,21 @@ mod tests{
     }
     #[test]
     fn malformed_suffix_preserves_preceding_bare_mutation_as_partial(){
-        let src="PROCEDURE Run@1();\nVAR\nH : Record 36;\nBEGIN\nH.MODIFY;\nEND;\nCaption='dangling";
+        let src="PROCEDURE Run@1();\nVAR\nH : Record 36;\nBEGIN\nH.MODIFY;\nMessage('dangling);\nEND;";
         let calls=extract_call_sites(src).unwrap();
         let scopes=procedure_scopes::analyze(src,&calls).unwrap();
         let report=analyze(src,&calls,&scopes).unwrap();
         assert_eq!(report.bare_scan_errors.len(),1);
         assert!(report.bare_scan_errors[0].contains("suffix unavailable"));
+        assert!(report.field_lineage.iter().any(|x|x.operation=="MODIFY"&&x.table_id==Some(36)));
+    }
+    #[test]
+    fn balanced_body_excludes_unmatched_report_metadata(){
+        let src="PROCEDURE Run@1();\nVAR\nH : Record 36;\nBEGIN\nH.MODIFY;\nEND;\nCaption='dangling";
+        let calls=extract_call_sites(src).unwrap();
+        let scopes=procedure_scopes::analyze(src,&calls).unwrap();
+        let report=analyze(src,&calls,&scopes).unwrap();
+        assert!(report.bare_scan_errors.is_empty());
         assert!(report.field_lineage.iter().any(|x|x.operation=="MODIFY"&&x.table_id==Some(36)));
     }
     #[test]

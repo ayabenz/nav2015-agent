@@ -4,6 +4,9 @@ on:
     branches: [optimize-candidate-pipeline]
     paths:
       - 'native/nav_intel_rs/**'
+      - 'native/nav_entrypoint_scan/**'
+      - 'src/nav_ai/analysis/condition_expression.py'
+      - 'scripts/workflows/verify_rust_condition_parity.py'
       - 'scripts/workflows/verify_rust_source_catalog.py'
       - 'scripts/workflows/verify_rust_graph_reachability.py'
       - 'scripts/workflows/verify_rust_receiver_calls.py'
@@ -21,10 +24,12 @@ jobs:
         with:
           sparse-checkout: |
             native/nav_intel_rs
+            native/nav_entrypoint_scan
             src
             scripts/workflows/verify_rust_source_catalog.py
             scripts/workflows/verify_rust_graph_reachability.py
             scripts/workflows/verify_rust_receiver_calls.py
+            scripts/workflows/verify_rust_condition_parity.py
             data/input/datascrip
             pyproject.toml
       - uses: dtolnay/rust-toolchain@stable
@@ -39,6 +44,15 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
+      - name: Build native condition normalizer and validate real Codeunit 80 AST parity
+        run: |
+          set -euo pipefail
+          cargo test --manifest-path native/nav_entrypoint_scan/Cargo.toml
+          python -m pip install 'maturin>=1.7,<2'
+          mkdir -p rust-engine-artifacts/wheels
+          maturin build --release --manifest-path native/nav_entrypoint_scan/Cargo.toml --out rust-engine-artifacts/wheels
+          python -m pip install rust-engine-artifacts/wheels/nav_entrypoint_scan-*.whl
+          PYTHONPATH=src:scripts/workflows NAV_CONTROL_FLOW_TOKENIZER=rust python scripts/workflows/verify_rust_condition_parity.py --source data/input/datascrip/datascrip.zip --report rust-engine-artifacts/codeunit80_condition_parity.json
       - name: Real Datascrip ZIP source object/procedure parity
         run: |
           set -euo pipefail

@@ -108,6 +108,12 @@ def analyze(log_path: Path, baseline_dir: Path, output_dir: Path, timing_path: P
             if not isinstance(execution[field], (int, float)):
                 raise ValueError("Unexpected timing metric: " + field)
             del execution[field]
+        # The canonical snapshot may carry a different company label; the
+        # benchmark CLI explicitly fixes --company datascrip. Preserve the
+        # label as provenance and compare all computed evidence independently.
+        if not isinstance(summary.get("company"), str) or not summary["company"]:
+            raise ValueError("Missing company provenance in Global Analysis summary")
+        summary.pop("company")
         return summary
 
     for name, digest in expected.items():

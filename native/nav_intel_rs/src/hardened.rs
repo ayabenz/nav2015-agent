@@ -43,6 +43,9 @@ pub struct NativeCandidate {
     /// Static VAR/branch/field evidence; never a canonical completeness receipt.
     semantic_lineage: Option<crate::semantic_lineage::SemanticEvidence>,
     semantic_lineage_unavailable: Option<String>,
+    /// Typed NAV object receiver dispatch, not yet verified against target procedures.
+    object_receiver_analysis: Option<crate::cross_object::ObjectReceiverEvidence>,
+    object_receiver_analysis_unavailable: Option<String>,
     call_scan_errors: Vec<String>,
     /// NOT a canonical candidate artifact or proof of semantic completeness.
     canonical_equivalent: bool,
@@ -71,6 +74,8 @@ pub struct NativeManifest {
     pub conditions_scanned: usize,
     pub conditions_unknown: usize,
     pub unresolved_receiver_bindings: usize,
+    pub typed_cross_object_calls:usize,
+    pub cross_object_evidence_unavailable_candidates:usize,
     pub semantic_evidence_unavailable_candidates: usize,
     pub record_evidence_unavailable_candidates: usize,
     pub semantic_errors: BTreeMap<String,String>,
@@ -193,6 +198,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         let mut checkpoints=BTreeMap::new();
         let (mut calls,mut actual_calls,mut scanned,mut unknown,mut unresolved)=(0,0,0,0,0);
         let (mut semantic_unavailable,mut record_unavailable)=(0usize,0usize);
+        let (mut typed_cross_object_calls,mut cross_object_unavailable)=(0usize,0usize);
         let (mut semantic_errors,mut record_errors)=(BTreeMap::new(),BTreeMap::new());
         let mut semantic_partial_errors=BTreeMap::new();
         let mut call_scan_errors=BTreeMap::new();
@@ -209,6 +215,15 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             let scoped_receiver_analysis=crate::procedure_scopes::analyze(block,&actuals)?;
             let record_result=crate::scoped_record_analysis::analyze(block,&actuals,&scoped_receiver_analysis);
             let scoped_unresolved=scoped_receiver_analysis.unresolved;
+            let (object_receiver_analysis,object_receiver_analysis_unavailable)=
+                match crate::cross_object::analyze(block,&actuals,&scoped_receiver_analysis){
+                    Ok(evidence)=>(Some(evidence),None),
+                    Err(error)=>(None,Some(error)),
+                };
+            if let Some(evidence)=&object_receiver_analysis{
+                typed_cross_object_calls+=evidence.typed_receiver_sites;
+            }
+            if object_receiver_analysis_unavailable.is_some(){cross_object_unavailable+=1;}
             let (semantic_lineage,semantic_lineage_unavailable)=match crate::semantic_lineage::analyze(block,&actuals,&scoped_receiver_analysis){
                 Ok(report)=>(Some(report),None),
                 Err(error)=>(None,Some(error)),
@@ -254,6 +269,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 conditions_scanned:cond_count,conditions_unknown:cond_unknown,condition_asts,
                 receiver_bindings_unresolved:scoped_unresolved,record_analysis,record_analysis_unavailable,
                 scoped_receiver_analysis,semantic_lineage,semantic_lineage_unavailable,
+                object_receiver_analysis,object_receiver_analysis_unavailable,
                 call_scan_errors:scoped_scan_errors,
                 canonical_equivalent:false,
             };
@@ -289,6 +305,8 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             receiver_calls:calls,calls_with_arguments:actual_calls,
             conditions_scanned:scanned,conditions_unknown:unknown,
             unresolved_receiver_bindings:unresolved,
+            typed_cross_object_calls,
+            cross_object_evidence_unavailable_candidates:cross_object_unavailable,
             semantic_evidence_unavailable_candidates:semantic_unavailable,
             record_evidence_unavailable_candidates:record_unavailable,
             semantic_errors,semantic_partial_errors,call_scan_errors,record_errors,
@@ -329,6 +347,7 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
         return Err("Unsafe candidate result path".into());
     }
     let (mut semantic_unavailable,mut record_unavailable,mut unresolved)=(0usize,0usize,0usize);
+    let (mut typed_cross_object_calls,mut cross_object_unavailable)=(0usize,0usize);
     let (mut semantic_errors,mut record_errors)=(BTreeMap::new(),BTreeMap::new());
     let mut semantic_partial_errors=BTreeMap::new();
     let mut call_scan_errors=BTreeMap::new();
@@ -347,6 +366,13 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
                 semantic_partial_errors.insert(record.object.clone(),report.bare_scan_errors.clone());
             }
         }
+        if let Some(evidence)=&record.object_receiver_analysis{
+            typed_cross_object_calls+=evidence.typed_receiver_sites;
+            if evidence.typed_receiver_sites!=evidence.calls.len(){
+                return Err(format!("Object CALL evidence count mismatch: {name}"));
+            }
+        }
+        if record.object_receiver_analysis_unavailable.is_some(){cross_object_unavailable+=1;}
         if let Some(error)=&record.semantic_lineage_unavailable{
             semantic_unavailable+=1;
             semantic_errors.insert(record.object.clone(),error.clone());
@@ -371,6 +397,8 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
     if semantic_unavailable!=manifest.semantic_evidence_unavailable_candidates
        || record_unavailable!=manifest.record_evidence_unavailable_candidates
        || unresolved!=manifest.unresolved_receiver_bindings
+       || typed_cross_object_calls!=manifest.typed_cross_object_calls
+       || cross_object_unavailable!=manifest.cross_object_evidence_unavailable_candidates
        || semantic_errors!=manifest.semantic_errors
        || semantic_partial_errors!=manifest.semantic_partial_errors
        || call_scan_errors!=manifest.call_scan_errors

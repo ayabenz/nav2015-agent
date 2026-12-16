@@ -1,3 +1,8 @@
+## 2026-12-17 — Rust VAR performance regression recovered; CFG integration validation pending
+- Full Rust #49934003862 (post recursive-source closure) SUCCESS but 192.78s workload vs previous native-only ~8.56s: repeated transitive DFS is performance regression. Memoized acyclic results `8727553` accepted by [#49935191374](https://github.com/ayabenz/nav2015-agent/actions/runs/49935191374) SUCCESS 33.48s (5.76x faster), 785 native digest-matched. No regression in unresolved histogram (496).
+- Scalar source-literal mutation false-positive risk fixed in `10321bb` and validated [#49935359286](https://github.com/ayabenz/nav2015-agent/actions/runs/49935359286) SUCCESS.
+- New structured CFG `39fe73b`→`817ee65` has focused and full workflows outstanding. No confirmed failure or acceptance yet; inspect latest logs before diagnosis. Candidate hashes alone DO NOT establish canonical parity.
+
 ## 2026-12-17 — scalar VAR assignment regex regression diagnosed and corrected
 - [Native #49933395939](https://github.com/ayabenz/nav2015-agent/actions/runs/49933395939) FAILED: `cross_object_effects::tests::scalar_var_assignment_is_direct_mutation`, actual 0 vs expected 1, 59/60 tests passed. Root cause in `664692d`: Rust raw regex contained literal `\\b` and `\\s` instead of regex word boundary and whitespace escapes.
 - Corrected regex in commit `b4b5aaf`. [Standalone Rust #49933795785](https://github.com/ayabenz/nav2015-agent/actions/runs/49933795785) SUCCESS on corrected commit. Full 785 native workload still running at checkpoint; do not classify as green.

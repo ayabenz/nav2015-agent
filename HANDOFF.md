@@ -1,3 +1,11 @@
+## 2026-12-16 — Isolated Codeunit 80 Rust/Python CALL graph ABBA VERIFIED
+- Focused workflow [49802895453](https://github.com/ayabenz/nav2015-agent/actions/runs/49802895453) SUCCESS, same ubuntu-24.04 runner, immutable depgraph artifact from 49434873295; no Global Analysis or Hardened rebuild.
+- Strict semantic JSON parity for 479 nodes/610 CALL edges, depth 3, max 5000. All 12 Python/Rust runs identical SHA256 `31166cc15d12918d3adaead9534e67a085c93caa7b47390aecdf9d5a1d175764`.
+- 3 x Python-Rust-Rust-Python, 6 invocations each (cold subprocess with SQLite open, BFS, JSON serialization and file write). Wall mean Python 68.1106ms, Rust 34.3188ms (**Rust 1.9845x faster**, Rust/Python ratio 0.5039). CPU mean Python 56.6667ms, Rust 25.0000ms; native CPU 2.27x more efficient. Median RSS Python 21,348KB vs Rust 12,662KB (~40.7% lower).
+- Output artifact `nav-rust-graph-abba-49802895453`, ID **17001866824**, outer digest `sha256:d49f5608e54e7c44252687caed2e2d02b40edd1c539224b0c39e46ede05746ab`.
+- Relevant code: `native/nav_intel_rs/src/graph.rs`; `scripts/workflows/profile_rust_graph_abba.py`; `.github/workflows/nav-rust-graph-abba.yml`.
+- **Scope strictly limited to one module**: read-only CALL graph loader + bounded traversal. Does not establish full interprocedural, condition, candidate, or Hardened performance; user requested one script experiment. Python remains canonical production; no further Rust porting triggered by this benchmark.
+
 ## 2026-12-16 — R-03 native receiver CALL syntax scanner VERIFIED (R-03 overall STILL IN PROGRESS)
 - `native/nav_intel_rs/src/scanner.rs`: no-PyO3 NAV object ZIP/TXT reader with fail-closed duplicate/missing object handling; `nav-intel-rs scan-object SOURCE Codeunit 80 --output JSON`; UTF-8 byte-offset receiver CALL scanner.
 - Real Datascrip focused CI [49801562411](https://github.com/ayabenz/nav2015-agent/actions/runs/49801562411) SUCCESS: **1,317 receiver CALL matches exactly equal** Python reference on Codeunit 80, exact order/receiver/method/offset; 4,696 source/procedure catalog parity PASS; native SQLite Codeunit 80 depth3 479 nodes/610 CALL edges parity PASS.

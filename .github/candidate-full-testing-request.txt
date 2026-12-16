@@ -35,3 +35,5 @@ Zero-work snapshot and discovery benchmark
 Retry corrected consolidated manifest restore
 
 Profile conditional reuse-index upload optimization
+
+Checkout sparse reports elimination benchmark

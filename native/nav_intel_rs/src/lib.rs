@@ -4,6 +4,7 @@
 
 pub mod bindings;
 pub mod call_effects;
+pub mod call_sites;
 pub mod conditions;
 pub mod graph;
 pub mod scanner;

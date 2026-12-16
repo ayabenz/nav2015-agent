@@ -5,3 +5,5 @@ P1 optimization: sample per-TXT progress logs every 250 instead of thousands of 
 P2 optimization: eliminate repeated full scans of table_usage (54,491 records; no src index) by one rowid-ordered in-memory lookup for per-entrypoint CALL mapping, with narrow timing-only summary normalization.
 
 P3: eliminate repeated typed-call regex scans per variable and repeated unindexed procedure SELECT in extended entrypoint analysis; verify tests and fresh 11 output equivalence.
+
+Rerun P3 after focused test checkout includes data/input/datascrip/datascrip.zip fixture; keep real global compute test-only.

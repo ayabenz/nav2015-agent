@@ -969,12 +969,12 @@ jobs:
       - name: Link downloaded artifacts into the unchanged worker layout
         env:
           EXPECT_REUSE_INDEX: ${{ needs.prepare.outputs.reuse_count }}
+          IMMUTABLE_INDEX_RUN_ID: ${{ needs.bootstrap.outputs.immutable_index_run_id }}
         run: |
           set -euo pipefail
           for spec in \
             "candidate-source-objects:worker-source-cache" \
             "candidate-global-analysis:global-analysis" \
-            \
             "candidate-lifecycle-plan:candidate-lifecycle-plan" \
             "candidate-tracing-runtime:tracing-runtime" \
             "candidate-python-env:bootstrap-env"; do
@@ -988,6 +988,13 @@ jobs:
             source_dir="worker-artifacts/candidate-reuse-index-${GITHUB_RUN_ID}"
             test -d "$source_dir" || { echo "::error::Missing reusable candidate index"; exit 1; }
             ln -s "$source_dir" candidate-reuse-index
+          fi
+          if [ -z "$IMMUTABLE_INDEX_RUN_ID" ]; then
+            source_dir="worker-artifacts/candidate-analysis-indexes-${GITHUB_RUN_ID}"
+            test -d "$source_dir" || { echo "::error::Missing current-run analysis indexes"; exit 1; }
+            ln -s "$source_dir" candidate-analysis-indexes
+          else
+            test -d candidate-analysis-indexes || { echo "::error::Missing immutable analysis indexes"; exit 1; }
           fi
           echo "Verified required current-run artifact directories and linked existing worker paths."
 

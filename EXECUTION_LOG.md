@@ -1,3 +1,9 @@
+## 2026-12-16 — Hardened Testing Codeunit 80 rerun after Rust traversal
+- Previous standalone hardened-testing run [49815815188](https://github.com/ayabenz/nav2015-agent/actions/runs/49815815188) FAILED in bootstrap instrumentation: `Instrumentation anchor mismatch (0)` after Python BFS was nested below Rust/Python backend switch.
+- Fixed instrumentation anchor and nested log line indentation in commits `3647adf6`, `28743e92`, no production changes.
+- New Codeunit 80-focused test run [49817797338](https://github.com/ayabenz/nav2015-agent/actions/runs/49817797338) triggered by request-file commit `0c4be1c26b028b03fbb8a4e8d75f2c7df0392053`; status PENDING because earlier branch run [49817585075](https://github.com/ayabenz/nav2015-agent/actions/runs/49817585075) was IN_PROGRESS (prepare and bootstrap success, 1 candidate tracing). Concurrency cancel-in-progress=false. No result or artifact equality claimed until jobs and manifests verified.
+- Next: inspect 49817585075 completion, then 49817797338 prepare/bootstrap/worker/aggregate, errors, candidate SHA and provenance. Production automatic rebuild disabled.
+
 ## 2026-12-16 — Hardened candidate C/AL tokenizer Rust integration verified in focused CI
 - New module in actual candidate tracing: `src/nav_ai/analysis/control_flow.py` now supports `NAV_CONTROL_FLOW_TOKENIZER=rust` backed by `_nav_entrypoint_scan.tokenize_cal_ascii` in `native/nav_entrypoint_scan/src/lib.rs`. Non-ASCII C/AL input uses canonical Python fallback, Python remains default when opt-in unset. This is a real control-flow/record-filter tokenizer in `source_discovery.trace_call_graph`, unlike the separate Global Analysis receiver-call scanner.
 - Hardened and standalone candidate testing worker `Trace candidates in parallel within this shard` steps explicitly opt in to Rust; standalone cached native wheel is already built and distributed by shared bootstrap. Integration commit `92e95f8b037ff5db4f1a7a98a783148ad0bb08f7`.

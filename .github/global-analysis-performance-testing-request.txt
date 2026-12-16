@@ -86,3 +86,5 @@ Benchmark C-backed newline offset indexing without profiler overhead; validate s
 Reprofile worker 6 cProfile after C-backed newline indexing optimization.
 
 Benchmark deduplicated procedure regex and source masking; assert 11-artifact parity.
+
+Run same-run ABBA A=baseline B=regex-masking optimization with semantic parity checks.

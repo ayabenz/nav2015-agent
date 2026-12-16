@@ -114,3 +114,5 @@ Validate fresh-output provenance with changed coverage retained as actual digest
 Validate and populate unified NAV runtime cache v3.
 
 Rust CALL effects isolated testing provenance for changed analyzer fingerprint 2026-12-16
+
+2026-12-16 Rust receiver scanner explicitly used in six-worker Global Analysis; regenerate exact fingerprint-bound testing artifact for Rust CALL graph Codeunit 80 candidate acceptance.

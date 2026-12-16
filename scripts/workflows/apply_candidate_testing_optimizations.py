@@ -215,6 +215,14 @@ def discovery(text):
     text = text.replace('if _json_cache_safe(v)}', 'if cached_json_safe(v)}')
     return text
 
+def record_filter_compaction(text):
+    # Filter details are immutable snapshots: scan_statement and propagated
+    # effects replace entries rather than mutating existing detail dictionaries.
+    # Forked path maps are already copied, so the same detail may be shared
+    # across conservative branch compactions without changing JSON evidence.
+    return replace_once(text, 'field_key: deepcopy(detail)\\n', 'field_key: detail\\n')
+
+
 def filters(text):
     # Cache pure mapping for each edge and unchanged callee summary across rounds.
     text = replace_once(text, '    def map_summary(edge:', '    def compute_map_summary(edge:')
@@ -316,6 +324,7 @@ def var_mutations(text):
                 if p["name"].casefold() == procedure_name.casefold()])''')
 
 
+patch("record_filters.py", record_filter_compaction)
 patch("trace_filters.py", filters)
 patch("business_docs.py", json_writers)
 patch("business_inventory.py", inventory)

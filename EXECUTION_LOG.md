@@ -1,5 +1,14 @@
 # EXECUTION_LOG — Unified Knowledge Retrieval & Business Process Orchestration
 
+## 2026-12-16 — Consolidated manifest lifecycle repair and verified reuse
+- Root cause: full rebuild run 49686568745 published consolidated-candidate-manifest during Prepare (artifact 16948422310), before 785 new manifest IDs existed, and Aggregate had no later consolidated manifest publication. Subsequent run 49688331898 fetched old cache, downloaded 785 manifests, then the aggregate snapshot restorer only scanned the first 100 artifacts per run, missed >1,500 candidate artifacts and restored stale snapshot, leading to candidate digest mismatch; run was cancelled.
+- Fixed snapshot lookup to query exact candidate-aggregate-snapshot by run ID and attempt across latest successful workflow runs (scripts/workflows/restore_aggregate_snapshot.py, commit c4a46ae2697d2e444b0c5fb2c50baf4a23246561).
+- Added post-Aggregate verified manifest-generation builder and publication on rebuild (scripts/workflows/publish_consolidated_candidate_manifests.py, commit 9161435dfe3581480cc0c2d0deb3b8d71924013b; workflow commit ce24e4c075934b75fe6727852fb4d1017d2536bc). Prepare prefers generation from a successful run and validates per-candidate evidence. Zero-work verified run backfills this generation when missing (commit 022b747640b376c554c244329e425d3a665d7398).
+- Acceptance run 49689853935 SUCCESS: Prepare 41s, restored prior consolidated artifact 16950096936, 785 consolidated hits, zero manifest downloads, 785 reusable, zero pending; restored verified aggregate snapshot 16949811603, zero-work verified=true, published validated generation artifact 16949207890; all Worker/Aggregate skipped.
+- Follow-up acceptance run 49690074192 SUCCESS: Prepare 21s, restored consolidated-candidate-manifest-generation 16949207890, 785 cache hits, zero manifest downloads, 785 reused, zero pending, latest aggregate 16949811603 verified, zero-work true, Bootstrap/Worker/Aggregate skipped. No production rebuild.
+- Post-Aggregate publisher is implemented but its execution with a NEW nonzero rebuild is not yet exercised by these zero-work acceptance runs; leave this specific path pending future scoped rebuild, without forcing a redundant full 785-candidate retrace.
+
+
 ## 2026-12-16 — Full-catalog reuse verification rerun
 - Previous forced full rebuilding workflow 49686568745 finished SUCCESS; new testing rerun with `[all-candidates]` and WITHOUT `[full-rebuild]` sets `SKIP_COMPLETED_CANDIDATE=true`. Trigger commit `6e40d9c35f64be96ea2e13698d1f1b59be70a5c1`, workflow 49688331898 (queued at checkpoint).
 - Acceptance: check Prepare log explicitly reports `SKIP_COMPLETED_CANDIDATE: true`, candidate catalog 785, pending/reuse reconciled, zero-work artifact receipt verification or required selective worker execution, Aggregate/Finalize and full GitHub conclusion. Do not claim 785/785 reuse unless verified. Production untouched.

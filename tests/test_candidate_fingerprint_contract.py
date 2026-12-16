@@ -14,6 +14,30 @@ from inventory_utils import (  # noqa: E402
 )
 
 
+def test_dependency_snapshot_reports_real_incomplete_reasons_without_authorizing_reuse():
+    from inventory_utils import build_candidate_dependency_snapshot, assess_candidate_source_impact
+
+    fallback = build_candidate_dependency_snapshot({}, "Codeunit 103")
+    assert "missing_traversal_checkpoint" in fallback["coverage"]["incomplete_reasons"]
+    assert fallback["coverage"]["static_call_graph_complete"] is False
+    assert assess_candidate_source_impact(fallback, {"Codeunit103.txt"})["reusable"] is False
+
+    partial = build_candidate_dependency_snapshot({
+        "procedures": [{
+            "object_node": "Codeunit 12",
+            "source": {"status": "resolved", "source_label": "Codeunit12.txt"},
+        }],
+        "table_dependencies": [],
+        "traversal_checkpoint": {"frontier": ["Codeunit 12.DoWork"]},
+        "table_dependency_coverage_complete": True,
+        "truncated": False,
+        "unresolved_call_targets": [],
+        "object_dispatch_targets": [],
+    }, "Codeunit 12")
+    assert partial["coverage"]["incomplete_reasons"] == ["unfinished_call_frontier"]
+    assert assess_candidate_source_impact(partial, {"Unrelated.txt"})["reusable"] is False
+
+
 def test_semantic_fingerprint_is_independent_of_depth_and_node_policy():
     shallow_policy = candidate_run_policy(max_depth=2, max_nodes=500)
     deep_policy = candidate_run_policy(max_depth=5, max_nodes=5000)

@@ -9,6 +9,7 @@ pub mod conditions;
 pub mod graph;
 pub mod hardened;
 pub mod scanner;
+pub mod record_semantics;
 
 use regex::Regex;
 use serde::{Deserialize, Serialize};

@@ -75,3 +75,5 @@ Verify consolidated generation dependency metadata and three-object selective re
 Validate 785-candidate zero-work reuse after embedded dependency metadata generation
 
 Verify newest consolidated dependency generation selection and 785-candidate zero-work reuse
+
+Focused coverage leaf-depth and fail-closed diagnostics validation

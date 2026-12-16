@@ -56,55 +56,52 @@ pub fn analyze(calls:&[CallSite],scoped:&ScopedAnalysis,graphs:&[ProcedureGraph]
         }
         for list in events.values_mut(){list.sort_by_key(|(call,_)|call.byte_offset);}
         if lookups.is_empty(){continue;}
-        let mut incoming=vec![BTreeSet::<State>::new();graph.nodes.len()];
-        let mut processed=vec![BTreeSet::<State>::new();graph.nodes.len()];
-        incoming[graph.entry].insert(State::empty());
-        let mut queue=VecDeque::from([graph.entry]);
+        // One visited set per CFG node; enqueue only newly discovered states.
+        // Avoid retaining the same full filter map in incoming AND processed sets.
+        let mut visited=vec![BTreeSet::<State>::new();graph.nodes.len()];
+        let initial=State::empty();
+        visited[graph.entry].insert(initial.clone());
+        let mut queue=VecDeque::from([(graph.entry,initial)]);
         let mut at_lookup:BTreeMap<usize,BTreeSet<State>>=BTreeMap::new();
         let mut incomplete=!graph.unmodeled.is_empty();
         let mut iterations=0usize;
-        while let Some(id)=queue.pop_front(){
+        while let Some((id,mut state))=queue.pop_front(){
             if iterations>=100_000 {incomplete=true;break;}
-            let unprocessed=incoming[id].difference(&processed[id]).cloned().collect::<Vec<_>>();
-            for original in unprocessed {
-                iterations+=1;
-                processed[id].insert(original.clone());
-                let mut state=original;
-                if let Some(operations)=events.get(&id){
-                    for (call,receiver) in operations {
-                        let var=call.receiver.to_ascii_lowercase();
-                        let method=call.method.to_ascii_uppercase();
-                        match method.as_str() {
-                            "RESET"=>{
-                                state.filters.retain(|(r,_),_|r!=&var);
-                            }
-                            "SETRANGE"|"SETFILTER"=>{
-                                if let Some(arg)=call.arguments.first(){
-                                    let field=arg.trim().trim_matches('"').replace("\"\"","\"").to_ascii_lowercase();
-                                    if field.is_empty(){state.unknown=true;continue;}
-                                    let key=(var.clone(),field);
-                                    if method=="SETRANGE"&&call.arguments.len()==1{state.filters.remove(&key);}
-                                    else{state.filters.insert(key,call.arguments[1..].to_vec());}
-                                }else{state.unknown=true;}
-                            }
-                            "SETVIEW"|"SETCURRENTKEY"=>{
-                                state.unknown=true;
-                            }
-                            _=>{}
+            iterations+=1;
+            if let Some(operations)=events.get(&id){
+                for (call,receiver) in operations {
+                    let var=call.receiver.to_ascii_lowercase();
+                    let method=call.method.to_ascii_uppercase();
+                    match method.as_str() {
+                        "RESET"=>{
+                            state.filters.retain(|(r,_),_|r!=&var);
                         }
-                        if lookup(&method)&&receiver.table_id.is_some(){
-                            at_lookup.entry(call.byte_offset).or_default().insert(state.clone());
+                        "SETRANGE"|"SETFILTER"=>{
+                            if let Some(arg)=call.arguments.first(){
+                                let field=arg.trim().trim_matches('"').replace("\"\"","\"").to_ascii_lowercase();
+                                if field.is_empty(){state.unknown=true;continue;}
+                                let key=(var.clone(),field);
+                                if method=="SETRANGE"&&call.arguments.len()==1{state.filters.remove(&key);}
+                                else{state.filters.insert(key,call.arguments[1..].to_vec());}
+                            }else{state.unknown=true;}
                         }
+                        "SETVIEW"|"SETCURRENTKEY"=>{
+                            state.unknown=true;
+                        }
+                        _=>{}
+                    }
+                    if lookup(&method)&&receiver.table_id.is_some(){
+                        at_lookup.entry(call.byte_offset).or_default().insert(state.clone());
                     }
                 }
-                for edge in &graph.nodes[id].edges{
-                    let mut next=state.clone();
-                    if let Some(condition)=&edge.predicate{next.guards.insert(condition.clone());}
-                    if incoming[edge.to].contains(&next){continue;}
-                    if incoming[edge.to].len()>=64{incomplete=true;continue;}
-                    incoming[edge.to].insert(next);
-                    queue.push_back(edge.to);
-                }
+            }
+            for edge in &graph.nodes[id].edges{
+                let mut next=state.clone();
+                if let Some(condition)=&edge.predicate{next.guards.insert(condition.clone());}
+                if visited[edge.to].contains(&next){continue;}
+                if visited[edge.to].len()>=64{incomplete=true;continue;}
+                visited[edge.to].insert(next.clone());
+                queue.push_back((edge.to,next));
             }
         }
         for (offset,(receiver,table_id)) in lookups {

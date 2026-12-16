@@ -81,3 +81,5 @@ Focused coverage leaf-depth and fail-closed diagnostics validation
 Retry scoped coverage contracts with Hardened fixture included
 
 Verify active ZIP SHA-bound dependency metadata and safe frontier completion
+
+Verify bounded frontier completion with unfinished and terminal roots

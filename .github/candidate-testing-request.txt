@@ -147,3 +147,5 @@ Rust CALL effects Codeunit 80 rerun after verified fresh Global Analysis produce
 2026-12-16: retry Codeunit 80 Hardened Testing after correcting nested Python/Rust graph instrumentation anchor (edc62d9); reuse immutable Global Analysis run 49815306421; validate candidate parity.
 
 2026-12-16: rerun Hardened Testing Codeunit 80 after native CALL traversal integration and tracing instrumentation fix (checkpoint 28743e92).
+
+Retry Codeunit 80 Hardened Testing after Rust BFS instrumentation indentation repair (2026-12-16)

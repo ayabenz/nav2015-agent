@@ -1,0 +1,12 @@
+[package]
+name = "nav_entrypoint_scan"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "_nav_entrypoint_scan"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.22", features = ["extension-module"] }
+regex = "1"

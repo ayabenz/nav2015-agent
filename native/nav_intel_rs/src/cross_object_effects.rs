@@ -105,6 +105,20 @@ fn summarize_target(source:&str)->Result<TargetSummary,String>{
             }
         }
     }
+    // Assignments to VAR scalar formals mutate the caller even without a
+    // receiver method. Match only a complete assignment target, never equality.
+    let assignment=regex::Regex::new(r"(?i)\\b([A-Za-z_][A-Za-z_0-9]*)\\s*:=").map_err(|e|e.to_string())?;
+    for proc in &scoped.procedures {
+        let section=&source[proc.start..proc.end];
+        let Some(begin)=regex::Regex::new(r"(?i)\\bBEGIN\\b").map_err(|e|e.to_string())?.find(section) else {continue;};
+        let Some(sig)=signatures.iter().find(|sig|sig.name.eq_ignore_ascii_case(&proc.procedure)) else {continue;};
+        for cap in assignment.captures_iter(&section[begin.end()..]) {
+            let Some(name)=cap.get(1) else {continue;};
+            if sig.parameters.iter().any(|formal|formal.by_ref&&formal.name.eq_ignore_ascii_case(name.as_str())) {
+                direct.entry(proc.procedure.to_ascii_lowercase()).or_default().insert(name.as_str().to_ascii_lowercase());
+            }
+        }
+    }
     // The existing intra-object Rust VAR fixed point can prove a possible
     // mutation via local calls, but NOT through a second external Codeunit.
     // Failure to analyze stays unavailable rather than implying purity.
@@ -302,6 +316,18 @@ mod tests{
         assert_eq!(report.verified_parameter_bindings,1);
         assert_eq!(report.unresolved_calls,0);
         assert_eq!(report.calls[0].bindings,vec![("N".into(),"Count".into())]);
+    }
+    #[test]
+    fn scalar_var_assignment_is_direct_mutation(){
+        let caller="PROCEDURE Call@1();\nVAR\nCount : Integer;\nPost : Codeunit 80;\nBEGIN\nPost.Process(Count);\nEND;";
+        let callee="OBJECT Codeunit 80 Test\nPROCEDURE Process@1(VAR N : Integer);\nBEGIN\nN := N + 1;\nEND;";
+        let sites=extract_call_sites(caller).unwrap();
+        let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
+        let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
+        let sources=BTreeMap::from([(("codeunit".into(),80),callee.to_string())]);
+        let report=analyze(&typed,&scopes,caller,&sources,&mut TargetEffectsCache::default());
+        assert_eq!(report.directly_observed_var_effects,1);
+        assert_eq!(report.calls[0].possibly_mutated_actuals,vec!["Count"]);
     }
     #[test]
     fn scalar_var_mismatch_stays_unresolved(){

@@ -5,7 +5,7 @@ from pathlib import Path
 source_file = Path("src/nav_ai/analysis/source_discovery.py")
 source_text = source_file.read_text(encoding="utf-8")
 replacements = [
-    ('            node = queue.popleft()\n            current_object =', '            node = queue.popleft()\n            trace_log(f"CALL GRAPH NODE START: {node}; depth={depth_by_node[node]}; queue_remaining={len(queue)}")\n                current_object ='),
+    ('            node = queue.popleft()\n            current_object =', '            node = queue.popleft()\n            trace_log(f"CALL GRAPH NODE START: {node}; depth={depth_by_node[node]}; queue_remaining={len(queue)}")\n            current_object ='),
     ('    # -1 means even the root layer', '    trace_log(f"CALL GRAPH BFS COMPLETE: discovered_nodes={len(depth_by_node)}; frontier={len(queue)}; truncated={truncated}")\n    # -1 means even the root layer'),
     ('    catalog = dict(source_catalog) if source_catalog is not None else {}', '    trace_log(f"PHASE START: source catalog; wanted_objects={len(wanted_objects)}")\n    catalog = dict(source_catalog) if source_catalog is not None else {}'),
     ('    table_dependencies = []', '    trace_log(f"PHASE COMPLETE: source catalog; catalog_objects={len(catalog)}")\n    table_dependencies = []'),

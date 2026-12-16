@@ -64,3 +64,5 @@ Profile optimized discover_extended_entrypoints: incremental assignment scan, fo
 Python-only six-worker extended entrypoint optimization validation; no Rust build, no ABBA benchmark.
 
 Validate six-worker Rust scanner using taiki-e/install-action maturin installation.
+
+Validate Swatinem/rust-cache@v2 for six-worker native scanner build.

@@ -42,8 +42,13 @@ OBJECT_DISPATCH_METHODS = {
 }
 
 
+_NON_NEWLINE_RE = re.compile(r"[^\n]+")
+
+
 def _blank_preserving_lines(match: re.Match[str]) -> str:
-    return "".join("\n" if char == "\n" else " " for char in match.group(0))
+    # C-level regex substitution avoids Python iteration over every character
+    # of every comment/string while preserving identical line offsets.
+    return _NON_NEWLINE_RE.sub(lambda token: " " * len(token.group(0)), match.group(0))
 
 
 # Consume whole lexical tokens so an apostrophe inside a // comment cannot

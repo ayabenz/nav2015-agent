@@ -757,6 +757,7 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             .github/actions
+            native/nav_entrypoint_scan
             scripts
             src
             pyproject.toml
@@ -784,9 +785,9 @@ jobs:
         uses: ./.github/actions/setup-nav-ai-runtime
         with:
           python-version: '3.11'
-          install-pytest: 'false'
+          install-pytest: 'true'
           install-ruff: 'true'
-          native-extension: 'false'
+          native-extension: 'true'
 
       - name: Report candidate runtime cache status
         run: echo "Candidate bootstrap runtime cache hit = ${{ steps.candidate-runtime.outputs.cache-hit }}"

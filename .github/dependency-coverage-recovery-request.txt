@@ -2,3 +2,5 @@ Trigger bounded dependency-coverage recovery from an exact verified Global Analy
 Max default candidates: 3. No production dispatch.
 
 2026-12-16: run first three incomplete candidates using verified testing Global Analysis 289695c7190170da657cf4fb168962f7364b5b1d8f8ce6bc8492995f0f9c8c45.
+
+2026-12-16: retry bounded recovery with exact upstream index-analyzer equivalence provenance (no full rebuild).

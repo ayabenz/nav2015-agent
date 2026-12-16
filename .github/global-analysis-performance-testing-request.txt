@@ -44,3 +44,5 @@ Single-job Rust hybrid: eliminate duplicate checkout/setup/build, run focused co
 Fix pytest shell continuation in consolidated Rust profiling job; verify focused contracts and 11 outputs.
 
 Benchmark NAV_GLOBAL_WORKER_COUNT=10 versus verified six-worker run 49714779612; require 11/11 semantic parity.
+
+Rerun 10-worker Global Analysis after configurable profiler acceptance fix; compare 6-worker 13.9s baseline.

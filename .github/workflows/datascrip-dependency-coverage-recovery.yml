@@ -82,8 +82,8 @@ jobs:
                 + '. Run the authenticated upstream Global Analysis chain first; no stale fallback.');
             }
             const global = await newest(
-              'nav-datascrip-global-' + fingerprint, 'datascrip',
-              '.github/workflows/datascrip-global-analysis.yml');
+              'nav-datascrip-global-testing-' + fingerprint, 'optimize-candidate-pipeline',
+              '.github/workflows/datascrip-testing-global-analysis.yml');
             const generation = await newest(
               'consolidated-candidate-manifest-generation', 'optimize-candidate-pipeline',
               '.github/workflows/datascrip-candidate-inventory-testing.yml');
@@ -135,6 +135,7 @@ jobs:
       expected_commit_sha: ${{ github.sha }}
       candidate_ids: ${{ needs.select.outputs.candidate_ids }}
       skip_completed_candidate: false
+      testing_global_equivalence: true
       max_candidate_per_shard: 5
       max_depth: ${{ inputs.max_depth || 8 }}
       max_nodes: ${{ inputs.max_nodes || 2000 }}

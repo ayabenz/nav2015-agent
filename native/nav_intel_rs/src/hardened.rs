@@ -320,7 +320,11 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
         let corresponding=name.replacen("checkpoints/","candidates/",1);
         let result_hash=manifest.candidate_files.get(&corresponding)
             .ok_or_else(||format!("Orphan checkpoint: {name}"))?;
-        if &checkpoint.candidate_result_sha256!=result_hash || checkpoint.canonical_equivalent
+        let result_bytes=fs::read(output.join(&corresponding)).map_err(|e|e.to_string())?;
+        let result:NativeCandidate=serde_json::from_slice(&result_bytes).map_err(|e|e.to_string())?;
+        if checkpoint.source_block_sha256!=result.source_sha256
+           || checkpoint.object!=result.object
+           || &checkpoint.candidate_result_sha256!=result_hash || checkpoint.canonical_equivalent
            || checkpoint.result_state!="native_evidence_only" || checkpoint.schema_version!=1
            || !name.ends_with(&format!("{}.json",checkpoint.object.replace(' ',"_"))) {
             return Err(format!("Invalid checkpoint provenance: {name}"));
@@ -353,6 +357,29 @@ mod tests {
         fs::write(output.join("candidates/Codeunit_80.json"),b"tampered").unwrap();
         assert!(verify_native(&output,1).is_err());
         assert!(run_native(&source,&catalog,&output,1).is_err());
+        let _=fs::remove_dir_all(&temp);
+    }
+    #[test]
+    fn forged_checkpoint_rejected_even_when_digest_rewritten(){
+        let temp=std::env::temp_dir().join(format!("nav-native-forged-checkpoint-{}",std::process::id()));
+        let _=fs::remove_dir_all(&temp);
+        fs::create_dir_all(&temp).unwrap();
+        let source=temp.join("s.txt");
+        fs::write(&source,"OBJECT Codeunit 80 Test\n CODE\n {\n PROCEDURE Go@1();\n BEGIN\n END;\n }").unwrap();
+        let catalog=temp.join("c.txt");
+        fs::write(&catalog,"Codeunit:80").unwrap();
+        let output=temp.join("out");
+        let report=run_native(&source,&catalog,&output,1).unwrap();
+        let name=report.checkpoint_files.keys().next().unwrap();
+        let mut forged:NativeCheckpoint=serde_json::from_slice(&fs::read(output.join(name)).unwrap()).unwrap();
+        forged.source_block_sha256="deadbeef".into();
+        let bytes=serde_json::to_vec(&forged).unwrap();
+        fs::write(output.join(name),&bytes).unwrap();
+        let manifest_path=output.join("manifest.json");
+        let mut updated:NativeManifest=serde_json::from_slice(&fs::read(&manifest_path).unwrap()).unwrap();
+        updated.checkpoint_files.insert(name.clone(),hash(&bytes));
+        fs::write(&manifest_path,serde_json::to_vec(&updated).unwrap()).unwrap();
+        assert!(verify_native(&output,1).is_err());
         let _=fs::remove_dir_all(&temp);
     }
     #[test]

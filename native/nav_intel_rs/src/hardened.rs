@@ -3,10 +3,9 @@
 use crate::call_sites::extract_call_sites;
 use crate::conditions::{evaluate_simple, Truth};
 use crate::scanner::scan_receiver_calls;
-use crate::{hash, Inventory};
+use crate::hash;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Read;
@@ -41,21 +40,21 @@ pub struct NativeCandidate {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct NativeManifest {
-    schema_version: u32,
-    engine: String,
-    source_sha256: String,
-    candidate_catalog_sha256: String,
-    candidate_count: usize,
-    candidate_files: BTreeMap<String,String>,
-    receiver_calls: usize,
-    calls_with_arguments: usize,
-    conditions_scanned: usize,
-    conditions_unknown: usize,
-    unresolved_receiver_bindings: usize,
-    canonical_equivalent: bool,
-    complete_hardened_analysis: bool,
-    rust_only_execution: bool,
-    elapsed_ms: u128,
+    pub schema_version: u32,
+    pub engine: String,
+    pub source_sha256: String,
+    pub candidate_catalog_sha256: String,
+    pub candidate_count: usize,
+    pub candidate_files: BTreeMap<String,String>,
+    pub receiver_calls: usize,
+    pub calls_with_arguments: usize,
+    pub conditions_scanned: usize,
+    pub conditions_unknown: usize,
+    pub unresolved_receiver_bindings: usize,
+    pub canonical_equivalent: bool,
+    pub complete_hardened_analysis: bool,
+    pub rust_only_execution: bool,
+    pub elapsed_ms: u128,
 }
 
 fn source_blocks(path: &Path, wanted: &BTreeSet<(String,u32)>)

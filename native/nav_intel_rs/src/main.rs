@@ -4,6 +4,20 @@ use std::{env, fs, path::PathBuf, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
+    if args.len()==5 && args[1]=="verify-native" && args[3]=="--expect-candidates" {
+        let expected=match args[4].parse::<usize>(){
+            Ok(value) if value>0=>value,
+            _=>return ExitCode::from(2)
+        };
+        return match nav_intel_rs::hardened::verify_native(&PathBuf::from(&args[2]),expected){
+            Ok(manifest)=>{
+                eprintln!("Native Rust SHA256 verification: {} candidate results, all digest-matched; canonical_equivalent={}",
+                    manifest.candidate_count,manifest.canonical_equivalent);
+                ExitCode::SUCCESS
+            }
+            Err(error)=>{eprintln!("Native verification failed: {error}");ExitCode::FAILURE}
+        };
+    }
     if args.len()==8 && args[1]=="hardened-native" && args[4]=="--expect-candidates" && args[6]=="--output" {
         let expected=match args[5].parse::<usize>(){
             Ok(value) if value>0=>value,

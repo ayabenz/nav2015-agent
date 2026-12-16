@@ -1,3 +1,12 @@
+## 2026-12-16 — Standalone native Rust engine migration initiated (NOT FULLY COMPLETE)
+- Master migration queue and acceptance criteria: `RUST_MIGRATION_PLAN.md` (R-01 through R-11, dependencies and per-stage proof).
+- `native/nav_intel_rs` standalone binary, no PyO3, supports `catalog` for TXT/ZIP and `graph-call-reachability` for read-only immutable SQLite graph traversal. Python `nav-intel` and production Hardened unchanged; no auto rebuild.
+- **R-01 VERIFIED**: focused CI [49800386594](https://github.com/ayabenz/nav2015-agent/actions/runs/49800386594) SUCCESS. 4,696 real Datascrip objects/procedures exact-matched Python; unit tests pass; artifact ID **17000234426**, outer digest `sha256:25af7f5ee2fab95bb9b3961c3fc652c49c3dd209c913cafa8e76e28383f58e83`; Rust source catalog 5.04s, RSS 16,264KB (not paired benchmark).
+- **R-02 IN PROGRESS**: SQLite graph reader + bounded CALL BFS added; exact Python reference test using immutable real depgraph, target Codeunit 80. Pending CI on current testing branch; first R-02 compile failure E0753 crate docs fixed in `fc25044be835141f3b4d1ca30d1dc9addcfa62a6`.
+- R-03–R-11 pending: source bindings, complete interprocedural CALL, filters, conditions, candidate generation, artifact provenance, A/B, full acceptance, authorized production promotion.
+- Important previous pilot: Rust JSON PyO3 mapping 5.93x slower than Python due 122MB JSON; full native design avoids per-call adapter. No assertion that full native engine will be faster until measured.
+- Next: verify Rust graph parity CI, fix failures, checkpoint then proceed to bounded source+graph integration. Do not claim all-Python-to-Rust completed.
+
 ## 2026-12-16 — Rust CALL effects real Codeunit 80 same-runner ABBA: VERIFIED / Rust SLOWER
 - New isolated same-runner profiling workflow `nav-rust-call-effects-abba.yml` and script `scripts/workflows/profile_rust_call_effects_abba.py`. Source immutable Codeunit 80 result from run 49789048496, no full Hardened, no re-tracing. Native wheel and unified NAV runtime restored from verified caches.
 - First ABBA [49794821934](https://github.com/ayabenz/nav2015-agent/actions/runs/49794821934) reached all 1,480 binding inputs and verified Rust/Python semantic parity, then failed on profiler-only JSON digest lacking `OPT_NON_STR_KEYS`; fixed in commit `63cfa11a0710ad18d1cd7c67065b685daeeda324`.

@@ -41,6 +41,23 @@ def map_entrypoint_calls(
     for src, dst in graph.execute("SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"):
         adjacency.setdefault(str(src).casefold(), []).append(str(dst))
 
+    # Existing immutable NAV depgraph has no table_usage(src) index.
+    # Running SELECT ... WHERE src=? for every reached procedure causes
+    # repeated full scans of ~54K rows. One rowid-ordered read preserves
+    # exactly the former per-procedure result order and indexed evidence.
+    table_usage_by_source: dict[str, list[tuple]] = {}
+    try:
+        for src, table_node, table_name, usage, count in graph.execute(
+            "SELECT src,table_node,table_name,usage,count FROM table_usage ORDER BY rowid"
+        ):
+            table_usage_by_source.setdefault(str(src), []).append(
+                (table_node, table_name, usage, count)
+            )
+    except sqlite3.OperationalError:
+        # Older graphs may have no table_usage table.
+        table_usage_by_source = {}
+    labels = {str(row[0]).casefold(): str(row[0]) for row in procedures}
+
     mapped: list[dict[str, Any]] = []
     for entry in entry_bodies.get("entries", []):
         owner = str(entry.get("object", ""))
@@ -117,7 +134,6 @@ def map_entrypoint_calls(
                     parents[target.casefold()] = key
                     queue.append((target, depth + 1))
 
-        labels = {str(row[0]).casefold(): str(row[0]) for row in procedures}
         procedures_out = []
         for key, depth in sorted(reached.items(), key=lambda item: (item[1], item[0])):
             path = [labels.get(key, key)]
@@ -137,13 +153,7 @@ def map_entrypoint_calls(
         # or that a particular IF/ELSE branch invoked the procedure.
         usage_by_table: dict[str, dict[str, Any]] = {}
         for procedure_item in procedures_out:
-            try:
-                usage_rows = graph.execute(
-                    "SELECT table_node, table_name, usage, count FROM table_usage WHERE src=?",
-                    (procedure_item["node"],),
-                ).fetchall()
-            except sqlite3.OperationalError:
-                usage_rows = []
+            usage_rows = table_usage_by_source.get(procedure_item["node"], ())
             for table_node, table_name, usage, count in usage_rows:
                 key = str(table_node)
                 table_item = usage_by_table.setdefault(key, {

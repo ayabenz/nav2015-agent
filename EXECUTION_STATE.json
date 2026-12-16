@@ -1730,5 +1730,22 @@
     "worker_shards_total": 32,
     "worker_shards_running_at_checkpoint": 20,
     "worker_shards_queued_at_checkpoint": 12
+  },
+  "full_catalog_reuse_test_20261216": {
+    "status": "queued_pending_acceptance",
+    "branch": "optimize-candidate-pipeline",
+    "workflow_run_id": 49688331898,
+    "trigger_sha": "6e40d9c35f64be96ea2e13698d1f1b59be70a5c1",
+    "catalog_scope": "all-candidates",
+    "skip_completed_candidate": true,
+    "baseline_full_rebuild_run_id": 49686568745,
+    "verification_requirements": [
+      "prepare_skip_flag_true",
+      "candidate_catalog_785",
+      "reconciled_pending_and_reuse",
+      "zero_work_or_required_workers",
+      "final_github_success"
+    ],
+    "production_rebuild_enabled": false
   }
 }

@@ -1770,5 +1770,29 @@
     "ci_conclusion": "success",
     "remaining_validation": "post-aggregate generation publishing when nonzero candidates are rebuilt has not been exercised in current zero-work runs",
     "production_rebuild_enabled": false
+  },
+  "selective_changed_candidate_simulation_20261216": {
+    "status": "running",
+    "workflow_run_id": 49690713087,
+    "trigger_sha": "fcd674b4dffdb880c935caaeb5e19cd6b644047a",
+    "branch": "optimize-candidate-pipeline",
+    "simulated_changed_ids": [
+      "Page 46",
+      "Page 50",
+      "Page 41"
+    ],
+    "expected_catalog_count": 785,
+    "expected_rebuild_count": 3,
+    "expected_reuse_count": 782,
+    "changes_to_nav_source": false,
+    "production_rebuild_enabled": false,
+    "acceptance": [
+      "planner counts match",
+      "three candidates rebuilt",
+      "782 reused",
+      "aggregate verified",
+      "generation artifact published",
+      "follow-up generation 785 cache hits"
+    ]
   }
 }

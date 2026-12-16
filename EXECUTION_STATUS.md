@@ -1,3 +1,10 @@
+## 2026-12-16 — R-02 native CALL graph traversal VERIFIED
+- CI [49800903869](https://github.com/ayabenz/nav2015-agent/actions/runs/49800903869) SUCCESS: Rust unit tests, release binary, real 4,696-object Datascrip catalog parity, and immutable SQLite CALL-graph traversal against Python reference for `Codeunit 80` at depth 3 / max nodes 5000.
+- Rust reached **479 graph nodes**, enumerated **610 CALL edges**, `truncated=false`; Python graph reference matched exactly. Graph loaded read-only from canonical authenticated artifact run 49434873295, with digest check; no regeneration of Global Analysis.
+- Workflow output artifact ID **17001365105**, outer SHA256 `80eb80e4378d401fcc5966181dc290b54b2253c04cf6e7683db32377931ddd10`.
+- Source catalog 4,696/4,696 matched, Rust wall 6.34s and RSS 17,056 KB on this runner (not A/B).
+- Status: **R-01/R-02 verified primitives**, standalone Rust still not parity-complete `nav-intel`, Python/Hardened production unchanged. Next R-03 source-level binding and typed call resolution.
+
 ## 2026-12-16 — Standalone native Rust engine migration initiated (NOT FULLY COMPLETE)
 - Master migration queue and acceptance criteria: `RUST_MIGRATION_PLAN.md` (R-01 through R-11, dependencies and per-stage proof).
 - `native/nav_intel_rs` standalone binary, no PyO3, supports `catalog` for TXT/ZIP and `graph-call-reachability` for read-only immutable SQLite graph traversal. Python `nav-intel` and production Hardened unchanged; no auto rebuild.

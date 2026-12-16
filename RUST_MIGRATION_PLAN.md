@@ -111,3 +111,9 @@ Migration gate for each phase: Rust CLI with typed internal data; focused tests 
 - Extended `.github/workflows/nav-rust-engine-migration.yml` with real Datascrip Codeunit 80 argument-extraction smoke and JSON evidence, commit `313a55c1ba68e240e8555e80e2285923f178b3cb`.
 - Latest relevant GitHub run `49828995221` QUEUED when checked. **No new success or parity claim**. Prior run `49821950279` SUCCESS covers previous primitives only.
 - Next: inspect `49828995221` Cargo and Codeunit 80 extraction logs, fix failures, compare typed binding/effect/condition outputs to Python, then integrate only after parity. Candidate Hardened testing and production remain unchanged.
+
+## 2026-12-16 — CALL argument scanner consistency gate
+- Verified workflow `49828995221` SUCCESS: 16 Rust unit tests passed; Datascrip catalog 4696 objects; receiver scanner 1317 sites; argument extractor 882 sites; graph reachability 479 nodes. These are smoke/parity checks for existing components, not full CALL effect or condition parity.
+- Added focused CI consistency check comparing `(receiver, method, byte_offset)` for each native argument site against native receiver scanner, writing `call_argument_scanner_comparison.json` and failing on discrepancies. Commit `10f996b6ea2bd6bc72e4c540a954bba825307f2e`. New run not yet observed.
+- Inspected actual Python backends: `src/nav_ai/analysis/rust_call_effects.py` uses `_nav_call_effects.map_call_effects` via JSON; `condition_expression.py` constructs boolean expression trees; `branch_effects.py` classifies branch effects. Standalone Rust primitives do **not** yet replace these. Retain Python backend until strict output parity.
+- Next: inspect consistency CI result; resolve any scanner mismatch, implement native condition tree and effect schema equivalence, then focused Codeunit 80 candidate tracing parity. Production unchanged.

@@ -29,6 +29,9 @@ def main() -> None:
     failure = None
     try:
         runpy.run_path(command[0], run_name="__main__")
+    except SystemExit as exc:
+        if exc.code not in (None, 0):
+            failure = exc
     except BaseException as exc:
         failure = exc
     finally:

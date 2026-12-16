@@ -54,7 +54,7 @@ def discovery(text):
     # Native C-level cloning for JSON-native VAR and filter summaries.
     # These summaries consist exclusively of JSON scalar/list/dict evidence.
     # Source parses and other cache values continue using deepcopy.
-    text = replace_once(text, 'import json\\n', 'import json\\nimport orjson\\n')
+    text = replace_once(text, 'import json\n', 'import json\nimport orjson\n')
     text = replace_once(text, '    def memoize_local(kind, inputs, compute):', '''    def clone_local_cache(kind, value):
         if kind in ("var_local", "filter_local"):
             return orjson.loads(orjson.dumps(value))

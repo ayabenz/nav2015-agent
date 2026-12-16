@@ -207,7 +207,6 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         let (mut semantic_unavailable,mut record_unavailable)=(0usize,0usize);
         let (mut typed_cross_object_calls,mut cross_object_unavailable)=(0usize,0usize);
         let (mut cross_var_verified,mut cross_var_effects,mut cross_var_unresolved)=(0usize,0usize,0usize);
-    let mut cross_var_intraobject=0usize;
         let mut cross_var_intraobject=0usize;
         let (mut semantic_errors,mut record_errors)=(BTreeMap::new(),BTreeMap::new());
         let mut semantic_partial_errors=BTreeMap::new();
@@ -371,6 +370,7 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
     let (mut semantic_unavailable,mut record_unavailable,mut unresolved)=(0usize,0usize,0usize);
     let (mut typed_cross_object_calls,mut cross_object_unavailable)=(0usize,0usize);
     let (mut cross_var_verified,mut cross_var_effects,mut cross_var_unresolved)=(0usize,0usize,0usize);
+    let mut cross_var_intraobject=0usize;
     let (mut semantic_errors,mut record_errors)=(BTreeMap::new(),BTreeMap::new());
     let mut semantic_partial_errors=BTreeMap::new();
     let mut call_scan_errors=BTreeMap::new();

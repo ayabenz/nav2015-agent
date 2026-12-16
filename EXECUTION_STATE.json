@@ -4,7 +4,7 @@
   "branch": "datascrip",
   "status": "static_scope_complete_runtime_deferred",
   "created_at": "2026-12-10",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-16",
   "baseline": {
     "source": "Live candidate manifest and reconstruction state agree; 785 candidates; RBP CI 48606100047 verified source archive. No UKR code-change fingerprint regression yet.",
     "candidate_count_expected": 785,
@@ -1674,7 +1674,10 @@
   "bootstrap_index_transfer_optimization": {
     "status": "verified_targeted_codeunit_80_e2e",
     "branch": "optimize-candidate-pipeline",
-    "implementation_commits": ["9ea8de71c24ebcf27311c106ac84e9d0655571f5", "ffa6fc40d3267c374bf8953ffdb762f5f6c0877b"],
+    "implementation_commits": [
+      "9ea8de71c24ebcf27311c106ac84e9d0655571f5",
+      "ffa6fc40d3267c374bf8953ffdb762f5f6c0877b"
+    ],
     "validation_run_id": 49682211143,
     "baseline_run_id": 49681291667,
     "baseline_bootstrap_seconds": 51,
@@ -1688,9 +1691,36 @@
     "finalize_seconds": 8,
     "workflow_conclusion": "success",
     "manifest_semantic_equal_excluding_run_artifact_metadata": true,
-    "compared_manifest_artifact_ids": [16945917306, 16947367099],
-    "manifest_differences": [".zip_artifact_id", ".zip_sha256", ".zip_size_bytes"],
+    "compared_manifest_artifact_ids": [
+      16945917306,
+      16947367099
+    ],
+    "manifest_differences": [
+      ".zip_artifact_id",
+      ".zip_sha256",
+      ".zip_size_bytes"
+    ],
     "pending": [],
     "production_promotion_authorized": false
+  },
+  "full_testing_rebuild_20261216": {
+    "status": "running_pending_acceptance",
+    "branch": "optimize-candidate-pipeline",
+    "workflow_run_id": 49686568745,
+    "workflow_trigger_sha": "26488264b4aec4ef88694b16e5c1a63cdb7acc18",
+    "workflow_change_sha": "a582dcefcc1852f314c07788a6a40c020c6098a4",
+    "selection": "all-candidates",
+    "skip_completed_candidate": false,
+    "expected_candidate_count": 785,
+    "verified_pending_count": null,
+    "verification_requirements": [
+      "prepare_matrix_all_candidates",
+      "worker_all_shards",
+      "aggregate",
+      "artifact_provenance",
+      "finalize",
+      "final_workflow_conclusion"
+    ],
+    "production_rebuild_enabled": false
   }
 }

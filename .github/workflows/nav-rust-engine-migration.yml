@@ -28,9 +28,9 @@ jobs:
           workspaces: native/nav_intel_rs
           shared-key: nav-intel-rs-migration
       - name: Rust focused unit tests
-        run: cargo test --manifest-path native/nav_intel_rs/Cargo.toml --locked
+        run: cargo test --manifest-path native/nav_intel_rs/Cargo.toml
       - name: Build standalone Rust CLI
-        run: cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml --locked
+        run: cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'

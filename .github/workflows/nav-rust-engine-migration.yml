@@ -6,6 +6,7 @@ on:
       - 'native/nav_intel_rs/**'
       - 'scripts/workflows/verify_rust_source_catalog.py'
       - 'scripts/workflows/verify_rust_graph_reachability.py'
+      - 'scripts/workflows/verify_rust_receiver_calls.py'
       - '.github/workflows/nav-rust-engine-migration.yml'
   workflow_dispatch:
 permissions:
@@ -23,6 +24,7 @@ jobs:
             src
             scripts/workflows/verify_rust_source_catalog.py
             scripts/workflows/verify_rust_graph_reachability.py
+            scripts/workflows/verify_rust_receiver_calls.py
             data/input/datascrip
             pyproject.toml
       - uses: dtolnay/rust-toolchain@stable
@@ -44,6 +46,12 @@ jobs:
           test -s "$SOURCE"
           /usr/bin/time -f 'Rust wall %e sec; RSS %M KB' native/nav_intel_rs/target/release/nav-intel-rs catalog "$SOURCE" --output rust-engine-artifacts/source_catalog.json
           PYTHONPATH=src python scripts/workflows/verify_rust_source_catalog.py --source "$SOURCE" --rust-catalog rust-engine-artifacts/source_catalog.json --report rust-engine-artifacts/parity.json
+      - name: Rust vs Python source-level receiver CALL scanning on Codeunit 80
+        run: |
+          set -euo pipefail
+          SOURCE=data/input/datascrip/datascrip.zip
+          native/nav_intel_rs/target/release/nav-intel-rs scan-object "$SOURCE" Codeunit 80 --output rust-engine-artifacts/codeunit80_receiver_calls.json
+          PYTHONPATH=src python scripts/workflows/verify_rust_receiver_calls.py --source "$SOURCE" --rust rust-engine-artifacts/codeunit80_receiver_calls.json --report rust-engine-artifacts/receiver_call_parity.json
       - name: Restore exact immutable dependency graph (no Python graph rebuild)
         uses: actions/download-artifact@v8
         with:

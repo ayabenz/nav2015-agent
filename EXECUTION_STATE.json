@@ -1747,5 +1747,28 @@
       "final_github_success"
     ],
     "production_rebuild_enabled": false
+  },
+  "consolidated_manifest_generation_fix_20261216": {
+    "status": "verified_zero_work_reuse",
+    "root_cause": "Full rebuild's consolidated manifest published during Prepare, not after newly generated candidate artifacts; snapshot restorer limited artifact scan to first 100.",
+    "implementation_commits": [
+      "9161435dfe3581480cc0c2d0deb3b8d71924013b",
+      "c4a46ae2697d2e444b0c5fb2c50baf4a23246561",
+      "ce24e4c075934b75fe6727852fb4d1017d2536bc",
+      "022b747640b376c554c244329e425d3a665d7398"
+    ],
+    "backfill_validation_run_id": 49689853935,
+    "followup_validation_run_id": 49690074192,
+    "generation_artifact_id": 16949207890,
+    "latest_verified_aggregate_snapshot_artifact_id": 16949811603,
+    "candidate_count": 785,
+    "reuse_count": 785,
+    "redownload_manifest_count": 0,
+    "pending_count": 0,
+    "zero_work_verified": true,
+    "worker_rebuild_triggered": false,
+    "ci_conclusion": "success",
+    "remaining_validation": "post-aggregate generation publishing when nonzero candidates are rebuilt has not been exercised in current zero-work runs",
+    "production_rebuild_enabled": false
   }
 }

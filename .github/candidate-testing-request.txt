@@ -119,3 +119,5 @@ Benchmark recursive shared checkpoint JSON-safe memoization on Codeunit 80 witho
 Benchmark Codeunit 80 checkpoint cache memo and filter-detail sharing (no CPU profiler).
 
 Retry bounded Codeunit 80 CPU optimization after fixing record-filter patch anchor.
+
+Benchmark isolated immutable filter detail sharing and identity-aware branch compaction; baseline checkpoint implementation.

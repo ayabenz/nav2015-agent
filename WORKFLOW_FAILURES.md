@@ -1,3 +1,8 @@
+## 2026-12-16 — Rust CALL effects pilot failure recovery
+- Early native CI 49788156945, 49788293898, 49788354051 and 49788362559 failed module import: successful maturin wheel produced extension but extraction targeted repository root rather than editable `src/nav_ai`; fixed, focused CI 49788540304 SUCCESS (9 tests).
+- Candidate testing 49788702340 failed during prepare: `No successful testing-only Global Analysis equivalence artifact for exact fingerprint`; corrected by launching fresh producer 49788827249 rather than relaxing fingerprints. Pending completion/retry.
+- These failures are testing-only; no production changes.
+
 ## 2026-12-16 — P8 optimized entrypoint tracing, candidate catalog, six workers: VERIFIED
 - Real full-compute profiling run **49707547768 SUCCESS** at commit `194c8578c5a859aa921a8709795b1f2875df06e3`, focused contracts **41 passed**, full actual NAV Datascrip source (4,696 objects), six workers, all **785 candidates**.
 - Immutable profiling artifact **16958810692**, GitHub Actions artifact outer SHA256 `ac5af357c0bbe3ac3a706f60bab047302ad129b3e5237904be67e309a334c27d`. Locally inspected report in ZIP: `outputs_semantically_equal_except_timing=true`, ten Global Analysis JSON outputs byte-for-byte identical and only four runtime measurements differ in `global_analysis_summary.json`; raw 11/11 SHA identity deliberately NOT claimed. Peak RSS **1,205,564 kB**.

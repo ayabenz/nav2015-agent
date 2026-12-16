@@ -13,6 +13,7 @@ pub mod record_semantics;
 pub mod condition_ast;
 pub mod procedure_scopes;
 pub mod semantic_lineage;
+pub mod local_invocations;
 
 use regex::Regex;
 use serde::{Deserialize, Serialize};

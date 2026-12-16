@@ -91,6 +91,7 @@ def _worker(
                     source_items=source_items,
                     shared_table_catalog=table_catalog,
                     shared_query_catalog=query_catalog,
+                    source_items_are_objects=True,
                 )
                 stream = io.StringIO()
                 pstats.Stats(profiler, stream=stream).strip_dirs().sort_stats(

@@ -13,6 +13,18 @@ pub fn extract(source:&str)->Result<Vec<BareRecordCall>,String>{
     let bytes=source.as_bytes();
     let mut p=0usize;
     while p<bytes.len(){
+        if bytes[p]==b'"' {
+            let begin=p;p+=1;
+            let mut closed=false;
+            while p<bytes.len(){
+                if bytes[p]==b'"'{
+                    if bytes.get(p+1)==Some(&b'"'){p+=2;}else{p+=1;closed=true;break;}
+                }else{p+=1;}
+            }
+            if !closed{return Err(format!("Unterminated C/AL quoted identifier at byte {begin}"));}
+            for c in &mut masked[begin..p]{if *c!=b'\n'{*c=b' ';}}
+            continue;
+        }
         if bytes[p]==b'\''{
             let begin=p;p+=1;
             let mut closed=false;
@@ -57,7 +69,7 @@ mod tests{
     use super::*;
     #[test]
     fn ignores_literals_comments_and_parenthesized_calls(){
-        let s="Header.MODIFY; // Bad.DELETE;\n(* Fake.RESET; *)\nTxt := 'Fake.MODIFY;';\nHeader.DELETE();";
+        let s="Header.MODIFY; // Bad.DELETE;\n(* Fake.RESET; *)\nTxt := 'Fake.MODIFY;';\n\"Quoted.DELETE;\" := 1;\nHeader.DELETE();";
         let calls=extract(s).unwrap();
         assert_eq!(calls.len(),1);
         assert_eq!(calls[0].receiver,"Header");

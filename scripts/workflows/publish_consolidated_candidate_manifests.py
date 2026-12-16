@@ -70,19 +70,35 @@ def previous_generation() -> dict:
     return {}
 
 
-def dependency_metadata(manifests: dict) -> dict:
-    """Summarize existing dependency snapshots without a separate persistent index.
+def dependency_metadata(manifests: dict, registry_candidates: dict) -> dict:
+    """Bind dependency metadata to the active aggregate ZIP digest, not artifact ID.
 
-    Incomplete snapshots remain visible for diagnostics but must never authorize
-    selective source-change reuse.
+    Historical manifests remain intact; GitHub artifact IDs are not a valid
+    chronological or active-generation ordering. Incomplete snapshots remain
+    fail-closed for source-change reuse.
     """
-    metadata = {}
-    # Generations retain older artifact IDs for fallback; select the newest
-    # manifest for each candidate without discarding immutable history.
-    for artifact_id, manifest in sorted(manifests.items(), key=lambda item: int(item[0])):
+    by_candidate = {}
+    for manifest in manifests.values():
         candidate_id = str(manifest.get("candidate_id") or "")
-        if not candidate_id:
-            raise ValueError("Missing candidate identity in consolidated generation")
+        if candidate_id not in registry_candidates:
+            raise ValueError("Unknown candidate in consolidated generation")
+        record = registry_candidates[candidate_id]
+        if manifest.get("zip_sha256") == record.get("zip_sha256"):
+            by_candidate.setdefault(candidate_id, []).append(manifest)
+    if set(by_candidate) != set(registry_candidates):
+        raise ValueError("Consolidated dependency metadata lacks active ZIP digest evidence")
+
+    metadata = {}
+    for candidate_id in sorted(by_candidate, key=str.casefold):
+        versions = by_candidate[candidate_id]
+        # Identical ZIP digests must have identical dependency snapshots.
+        snapshots = [
+            json.dumps(item.get("dependency_snapshot"), sort_keys=True, separators=(",", ":"))
+            for item in versions
+        ]
+        if len(set(snapshots)) != 1:
+            raise ValueError("Conflicting dependency snapshots for active ZIP: " + candidate_id)
+        manifest = versions[0]
         snapshot = manifest.get("dependency_snapshot")
         if not isinstance(snapshot, dict) or snapshot.get("candidate_id") != candidate_id:
             metadata[candidate_id] = {"coverage_complete": False, "reason": "missing_dependency_snapshot"}
@@ -195,7 +211,7 @@ def main() -> None:
     # Only cache entries from this run or the previous verified generation.
     # The Prepare consumer filters again by live non-expired artifact IDs.
     target = Path("consolidated-candidate-manifest.json")
-    metadata = dependency_metadata(consolidated)
+    metadata = dependency_metadata(consolidated, registry["candidates"])
     if set(metadata) != registry_ids:
         raise SystemExit("Consolidated dependency metadata does not cover the candidate catalog")
     target.write_text(json.dumps({

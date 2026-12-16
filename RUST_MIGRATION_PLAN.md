@@ -15,7 +15,7 @@ Updated 2026-12-16. Testing branch: `optimize-candidate-pipeline`. This is a sta
 | ID | Scope | Depends | Gate | Current status |
 |---|---|---|---|---|
 | R-01 | Standalone native CLI and ZIP/TXT source + procedure catalog | none | 4,696 Datascrip object/procedure exact parity, Rust focused tests, artifact evidence | **VERIFIED** CI 49800386594 |
-| R-02 | Native SQLite graph ingestion and bounded CALL traversal | R-01 | read-only, exact Codeunit 80 graph traversal output parity, focused CI | **IN PROGRESS** |
+| R-02 | Native SQLite graph ingestion and bounded CALL traversal | R-01 | read-only, exact Codeunit 80 graph traversal output parity, focused CI | **VERIFIED** CI 49800903869 |
 | R-03 | Port NAV source symbol resolution, object dependency index and caller/callee bindings | R-02 | real call edge and ambiguity parity | PENDING |
 | R-04 | Port VAR mutation propagation and complete interprocedural CALL effects in native engine | R-03 | multihop/cycle parity, Codeunit 80 full evidence equality | PENDING |
 | R-05 | Port record filters, value resolution, lookup lineage | R-03 | scoped reference parity | PENDING |
@@ -29,9 +29,9 @@ Updated 2026-12-16. Testing branch: `optimize-candidate-pipeline`. This is a sta
 ## Evidence and latest observations
 - Initial single Rust CALL effect PyO3/JSON adapter was semantically valid but **5.93x slower** on same-runner Codeunit 80 direct mapping (GitHub Actions 49795001378), dominated by serializing 122 MB of JSON. Do not reuse its JSON adapter in the target native runtime.
 - R-01 standalone Rust `native/nav_intel_rs`, `nav-intel-rs catalog SOURCE --output JSON`, catalog input from actual Datascrip archive. CI 49800386594 SUCCESS: 4,696/4,696 objects, zero mismatches against Python source and procedure regex, unit tests PASS; artifact 17000234426 (outer SHA256 `25af7f5ee2fab95bb9b3961c3fc652c49c3dd209c913cafa8e76e28383f58e83`). Rust wall 5.04s/RSS 16,264KB on that runner; no controlled Python A/B claim.
-- R-02 `graph-call-reachability` added, traversal over read-only immutable SQLite `edges` with `kind='CALL'`; parity workflow targets Codeunit 80, bounded depth 3, max 5,000 nodes; outcome awaits CI.
+- R-02 `graph-call-reachability` VERIFIED in CI 49800903869, immutable SQLite input from producer 49434873295: Codeunit 80 depth 3, **479 nodes / 610 CALL edges**, no truncation; exact Python parity; artifact 17001365105, SHA256 `80eb80e4378d401fcc5966181dc290b54b2253c04cf6e7683db32377931ddd10`.
 - R-01 recovery: new crate initially failed due no Cargo.lock and test workflow `--locked`; changed initial build to resolve dependency lock. Python reference runner had no pandas because importing semantic_diff; removed that import. Reference regex escaped incorrectly once; fixed. R-02 first graph code compilation failed due crate doc comment ordering, corrected.
-- Exact next action: check latest `NAV Standalone Rust Engine Migration Validation` CI on `optimize-candidate-pipeline`. Fix R-02 until graph parity succeeds, checkpoint evidence, then start R-03 using the immutable graph/procedure source, not production rebuild.
+- Exact next action: start R-03 source-level CALL receiver/binding resolution against real Codeunit 80, using the immutable graph and source catalog; keep production unchanged.
 
 ## Usage (testing)
 ```bash

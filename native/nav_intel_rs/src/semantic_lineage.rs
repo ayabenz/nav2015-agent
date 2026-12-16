@@ -183,6 +183,34 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
         }else{record.reason=Some("callee not declared on current object".into());}
         var_calls.push(record);
     }
+    // Unqualified same-object calls (Foo(Header)) are common in C/AL.
+    // Admit only standalone statements resolving to a unique local procedure.
+    for site in crate::local_invocations::extract(source,scoped,&signatures)? {
+        let caller_key=site.caller.to_ascii_lowercase();
+        let callee_key=site.callee.to_ascii_lowercase();
+        let mut evidence=VarCallEvidence{
+            caller:site.caller.clone(),callee:site.callee.clone(),
+            byte_offset:site.byte_offset,bindings:Vec::new(),
+            status:"unresolved".into(),reason:None,
+        };
+        if let Some(target)=signatures_by_name.get(&callee_key) {
+            let symbols=scoped.procedures.iter().find(|p|p.procedure.eq_ignore_ascii_case(&site.caller))
+                .map(|p|p.records.iter().map(|(k,v)|(k.clone(),format!("Record {v}"))).collect::<BTreeMap<_,_>>())
+                .unwrap_or_default();
+            match bind_call(&target.parameters,&site.arguments,&symbols)
+                .and_then(|args|validated_var_edges(&caller_key,&callee_key,&args)){
+                Ok(validated)=>{
+                    evidence.status="resolved".into();
+                    evidence.bindings=validated.iter().map(|(_,formal,actual)|
+                        (formal.clone(),actual.clone())).collect();
+                    edges.entry(caller_key).or_default().extend(validated.into_iter().map(|(c,f,a)|
+                        (c,f.to_ascii_lowercase(),a.to_ascii_lowercase())));
+                }
+                Err(error)=>evidence.reason=Some(error),
+            }
+        }
+        var_calls.push(evidence);
+    }
     // An IF expression is evidence of a condition, not a proof of either branch.
     let re=regex::Regex::new(r"(?i)\bIF\s+([^\r\n;]+?)\s+THEN\b").map_err(|e|e.to_string())?;
     for found in re.captures_iter(source){
@@ -196,8 +224,8 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
     let propagated_var_mutations=propagate_mutations(&direct,&edges);
     Ok(SemanticEvidence{field_lineage:lineage,filter_snapshots,var_calls,propagated_var_mutations,
         condition_lineage,limitations:vec![
-            "CALL propagation is limited to explicitly qualified same-object SELF/THIS invocations.".into(),
-            "Unqualified calls and cross-object variable receiver dispatch remain unresolved.".into(),
+            "CALL propagation requires verified same-object procedures, including standalone unqualified calls.".into(),
+            "Expression-context calls, duplicate local names and cross-object receiver dispatch remain unresolved.".into(),
             "Same-line IF evidence is conservative; nested IF/CASE/ELSE and multi-line CFG not modeled.".into(),
             "Filter events are evidence only; no canonical path-sensitive state or table-field validation.".into(),
             "VAR effects record static mutation candidates, not verified runtime mutations.".into(),
@@ -231,6 +259,16 @@ mod tests{
         let report=analyze(src,&calls,&scopes).unwrap();
         assert!(!report.field_lineage[0].definitely_applied);
         assert!(report.filter_snapshots[0].path_ambiguous);
+    }
+    #[test]
+    fn unqualified_var_propagation(){
+        let src="PROCEDURE Caller@1();\nVAR\nHeader : Record 36;\nBEGIN\nChange(Header);\nEND;\nPROCEDURE Change@2(VAR H : Record 36);\nBEGIN\nH.MODIFY();\nEND;";
+        let calls=extract_call_sites(src).unwrap();
+        let scopes=procedure_scopes::analyze(src,&calls).unwrap();
+        let report=analyze(src,&calls,&scopes).unwrap();
+        assert_eq!(report.var_calls.len(),1);
+        assert_eq!(report.var_calls[0].status,"resolved");
+        assert!(report.propagated_var_mutations.get("caller").unwrap().contains("header"));
     }
     #[test]
     fn var_mutations_require_proven_binding(){

@@ -19,6 +19,11 @@ on:
         required: false
         type: boolean
         default: true
+      native_analysis_backends:
+        description: "Opt in to Rust CALL effects and condition normalization for focused parity validation; default remains Python"
+        required: false
+        type: boolean
+        default: false
       candidate_ids:
         description: "Optional exact candidate object IDs, comma/newline separated. Leave empty for automatic pending candidates."
         required: false
@@ -631,6 +636,35 @@ jobs:
           install-ruff: 'true'
           native-extension: 'true'
 
+      - name: Restore cached Rust CALL effects wheel for opted-in native analysis
+        if: inputs.native_analysis_backends == true
+        uses: actions/cache@v6
+        with:
+          path: .cache/nav-call-effects-wheel
+          key: ${{ runner.os }}-${{ runner.arch }}-nav-call-effects-wheel-v2-${{ hashFiles('native/nav_call_effects/Cargo.toml', 'native/nav_call_effects/src/lib.rs') }}
+
+      - name: Build native CALL effects only once in bootstrap
+        if: inputs.native_analysis_backends == true
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/nav-call-effects-wheel
+          if ! compgen -G '.cache/nav-call-effects-wheel/*.whl' > /dev/null; then
+            .venv/bin/python -m pip install 'maturin>=1.7,<2'
+            .venv/bin/maturin build --release --manifest-path native/nav_call_effects/Cargo.toml --out .cache/nav-call-effects-wheel
+          fi
+          .venv/bin/python - <<'PY'
+          import glob, zipfile
+          wheels = glob.glob('.cache/nav-call-effects-wheel/*.whl')
+          assert len(wheels) == 1, wheels
+          with zipfile.ZipFile(wheels[0]) as wheel:
+              modules = [name for name in wheel.namelist() if name.startswith('nav_ai/') and name.endswith('.so')]
+              assert len(modules) == 1, modules
+              wheel.extract(modules[0], 'src')
+          from nav_ai import _nav_call_effects
+          from _nav_entrypoint_scan import normalize_condition_ascii
+          print('Hardened native CALL effects and condition backend verified')
+          PY
+
       - name: Validate and package candidate Python and Rust runtime once
         run: |
           set -euo pipefail
@@ -675,6 +709,11 @@ jobs:
           npm install --no-save --no-package-lock @actions/artifact@6.3.1
           mkdir -p candidate-tracing-runtime/src/nav_ai/analysis candidate-tracing-runtime/node_modules
           cp src/nav_ai/analysis/source_discovery.py candidate-tracing-runtime/src/nav_ai/analysis/source_discovery.py
+          if [ "${{ inputs.native_analysis_backends }}" = "true" ]; then
+            test -f src/nav_ai/analysis/condition_expression.py
+            cp src/nav_ai/analysis/{condition_expression,rust_call_effects}.py candidate-tracing-runtime/src/nav_ai/analysis/
+            cp src/nav_ai/_nav_call_effects*.so candidate-tracing-runtime/src/nav_ai/
+          fi
           cp -a node_modules/. candidate-tracing-runtime/node_modules/
           cat > candidate-tracing-runtime/upload_candidate_artifact.mjs <<'JS'
           import path from "node:path";
@@ -855,6 +894,10 @@ jobs:
           mkdir -p candidate-tracing-runtime
           tar -xzf tracing-runtime/candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime
           cp candidate-tracing-runtime/src/nav_ai/analysis/source_discovery.py src/nav_ai/analysis/source_discovery.py
+          if [ "${{ inputs.native_analysis_backends }}" = "true" ]; then
+            cp candidate-tracing-runtime/src/nav_ai/analysis/{condition_expression,rust_call_effects}.py src/nav_ai/analysis/
+            cp candidate-tracing-runtime/src/nav_ai/_nav_call_effects*.so src/nav_ai/
+          fi
           cp candidate-tracing-runtime/upload_candidate_artifact.mjs ./upload_candidate_artifact.mjs
           test -d candidate-tracing-runtime/node_modules/@actions/artifact
           cp -a candidate-tracing-runtime/node_modules/. ./node_modules/
@@ -897,6 +940,8 @@ jobs:
           # Validated on real Codeunit 80, with Unicode Python fallback.
           NAV_CONTROL_FLOW_TOKENIZER: rust
           NAV_CALL_GRAPH_BACKEND: rust
+          NAV_CALL_EFFECTS_BACKEND: ${{ inputs.native_analysis_backends && 'rust' || 'python' }}
+          NAV_CONDITION_ANALYSIS_BACKEND: ${{ inputs.native_analysis_backends && 'rust' || 'python' }}
         run: |
           set -euo pipefail
           python scripts/run_candidate_inventory_shard.py

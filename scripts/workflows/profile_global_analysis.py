@@ -97,6 +97,12 @@ def analyze(log_path: Path, baseline_dir: Path, output_dir: Path, timing_path: P
         configured_workers = int(os.environ.get("NAV_GLOBAL_WORKER_COUNT", "6"))
         if summary.get("source_analysis_execution", {}).get("worker_count") not in (6, configured_workers):
             raise ValueError("Unexpected Global Analysis worker count in summary")
+        # Partition diagnostics vary with worker count; require conserved totals.
+        for field, expected_total in (("worker_shard_object_counts", execution.get("source_objects_split")), ("worker_shard_bytes", execution.get("source_text_bytes"))):
+            values = execution.get(field)
+            if not isinstance(values, list) or len(values) != summary["source_analysis_execution"]["worker_count"] or not all(isinstance(x, int) and x >= 0 for x in values) or sum(values) != expected_total:
+                raise ValueError("Invalid worker partition evidence: " + field)
+            del execution[field]
         execution.pop("worker_count", None)
         for field in timing_only_fields:
             if not isinstance(execution[field], (int, float)):

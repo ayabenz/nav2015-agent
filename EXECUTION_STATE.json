@@ -1906,6 +1906,20 @@
     "r03_to_r11": "pending",
     "production_enabled": false,
     "python_default_preserved": true,
-    "next_action": "R-03: port source-level receiver CALL scanner and binding resolver with scoped Codeunit 80 parity; do not promote production."
+    "next_action": "Implement formal/actual argument parser and typed CALL binding resolver within nav_intel_rs, test Codeunit 80 equivalence before proceeding R-04; production untouched.",
+    "r03": {
+      "status": "in_progress",
+      "receiver_scanner": "verified",
+      "workflow_run_id": 49801562411,
+      "artifact_id": 17000422599,
+      "receiver_calls": 1317,
+      "python_parity": true,
+      "still_required": [
+        "formal parameter and actual arguments",
+        "typed receiver resolution",
+        "ambiguity and unknown classification",
+        "interprocedural integration and evidence equality"
+      ]
+    }
   }
 }

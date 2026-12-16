@@ -178,12 +178,39 @@ def discovery(text):
     for node, depth in sorted(depth_by_node.items(), key=lambda item: (item[1], item[0].casefold())):
         row = procedure_rows.get(node)''')
     # Validate shared subtrees once, retaining references for identity safety.
-    text = replace_once(text, '    traversal_checkpoint["analysis_cache_version"] = 2', '''    safe_cache = {}
+    text = replace_once(text, '    traversal_checkpoint["analysis_cache_version"] = 2', '''    # Validate immutable checkpoint snapshots once per object identity.
+    # The cache is local to final serialization, after all analysis mutations.
+    # Keep objects referenced so id() cannot be reused, and reject cycles.
+    import math
+    safe_cache = {}
+    safe_active = set()
     def cached_json_safe(value):
         identity = id(value)
-        if identity not in safe_cache:
-            safe_cache[identity] = (value, _json_cache_safe(value))
-        return safe_cache[identity][1]
+        cached = safe_cache.get(identity)
+        if cached is not None:
+            return cached[1]
+        if identity in safe_active:
+            return False
+        safe_active.add(identity)
+        try:
+            kind = type(value)
+            if kind is str or kind is int or kind is bool or value is None:
+                result = True
+            elif kind is float:
+                result = math.isfinite(value)
+            elif kind is list:
+                result = all(cached_json_safe(child) for child in value)
+            elif kind is dict:
+                result = all(type(key) is str and cached_json_safe(child)
+                             for key, child in value.items())
+            else:
+                result = False
+        except (TypeError, ValueError, OverflowError, RecursionError):
+            result = False
+        finally:
+            safe_active.remove(identity)
+        safe_cache[identity] = (value, result)
+        return result
     traversal_checkpoint["analysis_cache_version"] = 2''')
     text = text.replace('if _json_cache_safe(v)}', 'if cached_json_safe(v)}')
     return text

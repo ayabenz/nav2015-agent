@@ -712,7 +712,10 @@ jobs:
       immutable_index_run_id: ${{ steps.index_artifact.outputs.run_id }}
       immutable_index_name: nav-datascrip-analysis-indexes-${{ steps.index_fingerprint.outputs.source }}
       index_source_fingerprint: ${{ steps.index_fingerprint.outputs.source }}
-      index_analyzer_fingerprint: ${{ steps.index_fingerprint.outputs.analyzer }}
+      # In explicit testing equivalence mode the immutable source indexes were
+      # produced by the old analyzer. Only trace_call_graph changed, and Prepare
+      # verifies the Global Analysis proof before this job is allowed to run.
+      index_analyzer_fingerprint: ${{ inputs.testing_global_equivalence && 'a1b07bff7d32335fe1a52577a8de5b69c90d87edef4e6df98cedd766dc1a5862' || steps.index_fingerprint.outputs.analyzer }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -828,7 +831,7 @@ jobs:
       - name: Validate restored Incremental Analysis indexes
         env:
           EXPECTED_SOURCE_FINGERPRINT: ${{ steps.index_fingerprint.outputs.source }}
-          EXPECTED_ANALYZER_FINGERPRINT: ${{ steps.index_fingerprint.outputs.analyzer }}
+          EXPECTED_ANALYZER_FINGERPRINT: ${{ inputs.testing_global_equivalence && 'a1b07bff7d32335fe1a52577a8de5b69c90d87edef4e6df98cedd766dc1a5862' || steps.index_fingerprint.outputs.analyzer }}
         run: |
           python - <<'PY'
           import hashlib, json, os, sqlite3

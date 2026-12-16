@@ -18,6 +18,7 @@ pub mod cross_object;
 pub mod cross_object_effects;
 pub mod procedure_body;
 pub mod semantic_lineage;
+pub mod control_flow;
 pub mod local_invocations;
 pub mod bare_calls;
 

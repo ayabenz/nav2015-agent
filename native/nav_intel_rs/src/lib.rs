@@ -15,6 +15,7 @@ pub mod scoped_record_analysis;
 pub mod condition_ast;
 pub mod procedure_scopes;
 pub mod cross_object;
+pub mod cross_object_effects;
 pub mod procedure_body;
 pub mod semantic_lineage;
 pub mod local_invocations;

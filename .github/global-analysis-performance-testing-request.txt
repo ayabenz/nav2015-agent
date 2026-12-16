@@ -74,3 +74,5 @@ Retry native extension: direct maturin wheel build and cached cargo target, bypa
 Validate prebuilt Rust wheel cache; skip maturin build on compatible cache hit, six-worker Global Analysis.
 
 Retry after fixing summary company provenance for datascrip and global-analysis output labels.
+
+Warm wheel cache validation rerun; unchanged Rust source and cache key.

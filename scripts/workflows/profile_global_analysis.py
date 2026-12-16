@@ -1,4 +1,3 @@
-import os
 #!/usr/bin/env python3
 """Profile an actual Global Analysis computation and verify immutable outputs.
 
@@ -7,6 +6,8 @@ equivalence checks. This script never copies baseline analysis outputs to the
 fresh output directory.
 """
 from __future__ import annotations
+
+import os
 
 import argparse
 from collections import defaultdict

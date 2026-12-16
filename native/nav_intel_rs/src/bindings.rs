@@ -52,7 +52,7 @@ pub fn parse_formals(input: &str) -> Result<Vec<FormalParameter>, String> {
             let name = name.trim();
             if name.is_empty() { return Err(format!("Empty parameter name: {group}")); }
             parameters.push(FormalParameter {
-                name: name.trim_matches('"').replace("""", """),
+                name: name.trim_matches('"').replace("\"\"", "\""),
                 by_ref,
                 type_name: type_name.trim().to_string(),
             });
@@ -78,7 +78,7 @@ pub fn procedure_signatures(source: &str) -> Result<Vec<ProcedureSignature>, Str
             } else if c == ')' && !quoted { end = Some(index); break; }
         }
         let end = end.ok_or_else(|| format!("Unterminated parameters at offset {}",whole.start()))?;
-        let name = capture.get(1).ok_or("Missing procedure name")?.as_str().trim_matches('"').replace("""", """);
+        let name = capture.get(1).ok_or("Missing procedure name")?.as_str().trim_matches('"').replace("\"\"", "\"");
         signatures.push(ProcedureSignature { name, parameters: parse_formals(&tail[..end])? });
     }
     Ok(signatures)

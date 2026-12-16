@@ -133,3 +133,5 @@ Benchmark native JSON cloning for interprocedural CALL and record-filter lookup 
 Final isolate filter path statement parser cache on Codeunit 80 without native clone experiments.
 
 Benchmark condition analysis global Record declaration parsing cache on Codeunit 80 with validated filter statement cache.
+
+Benchmark current orjson native cloning experiment against Codeunit 80 baseline; no cpu-profiler.

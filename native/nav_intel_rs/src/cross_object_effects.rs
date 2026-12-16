@@ -149,6 +149,24 @@ pub fn analyze(
                 .or_insert_with(||caller_types(caller_source,caller_proc,caller_symbols))
                 .as_ref().map_err(Clone::clone)?;
             let bound=bind_call(&matches[0].parameters,&site.arguments,&types)?;
+            // Diagnose the exact VAR failure before propagation. A missing
+            // caller declaration and a genuine type mismatch are distinct.
+            for arg in &bound {
+                if !arg.by_ref {continue;}
+                if !arg.actual.chars().all(|c|c.is_ascii_alphanumeric()||c=='_')
+                    || arg.actual.chars().next().is_some_and(|c|c.is_ascii_digit()){
+                    return Err(format!("Non-variable VAR actual: {}",arg.actual));
+                }
+                match arg.type_matches {
+                    None=>return Err(format!("Unknown VAR actual type: {} -> {} (formal {})",
+                        arg.actual,site.method,arg.formal)),
+                    Some(false)=>return Err(format!("Mismatched VAR actual type: {} has {}, expected {}",
+                        arg.actual,arg.resolved_type.as_deref().unwrap_or("unknown"),
+                        matches[0].parameters.iter().find(|p|p.name==arg.formal)
+                            .map_or("unknown",|p|p.type_name.as_str()))),
+                    Some(true)=>{},
+                }
+            }
             let edges=validated_var_edges(caller_proc,&site.method,&bound)?;
             event.bindings=edges.iter().map(|(_,formal,actual)|(formal.clone(),actual.clone())).collect();
             let direct=target.direct.get(&site.method.to_ascii_lowercase());
@@ -198,6 +216,8 @@ pub fn analyze(
                     else if error.contains("Argument count mismatch"){"argument_count_mismatch"}
                     else if error.contains("Caller procedure not resolved")||error.contains("Caller scope missing"){"caller_scope_missing"}
                     else if error.contains("Non-variable VAR actual"){"var_actual_expression"}
+                    else if error.contains("Unknown VAR actual type"){"var_actual_type_unknown"}
+                    else if error.contains("Mismatched VAR actual type"){"var_actual_type_mismatch"}
                     else if error.contains("Unresolved VAR binding"){"var_type_unresolved_or_mismatch"}
                     else{"target_analysis_or_binding_error"};
                 if category=="target_procedure_missing"||category=="nav_builtin_runtime_method_unverified"{

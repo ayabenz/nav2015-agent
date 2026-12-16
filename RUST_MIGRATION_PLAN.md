@@ -84,3 +84,9 @@ Acceptance inventory (must audit transitive Python invocations from composite ac
 Migration gate for each phase: Rust CLI with typed internal data; focused tests using immutable real Datascrip input; strict semantic and artifact parity with Python; wall/CPU/RSS benchmark; provenance and failure-mode tests; integrate into testing workflow only after verification. No per-binding 122MB JSON adapter. Python fallback only while a phase is explicitly pending; no silent success or claim of all-Rust completion. Retain existing GitHub Actions/Node artifact transport where GitHub APIs require it. Avoid full rebuild until phase-level gates pass. Preserve all accepted candidate artifacts and keep automatic production rebuild disabled.
 
 **Current acceptance: NOT COMPLETE.** Rust source catalog, graph traversal and scanner primitives exist, but Python still implements most lifecycle and analysis phases. Next implementation: R-03 typed receiver and actual-argument resolution, followed by R-04 effects, R-05/R-06 conditions, R-07/R-08 candidate generation, then workflow orchestration/aggregate conversion and full 785-candidate E2E acceptance.
+
+## 2026-12-16 — R-03 first implementation checkpoint
+- Added `native/nav_intel_rs/src/bindings.rs`: native C/AL procedure formal signature extraction, grouped parameters, VAR markers, typed parameter names, malformed-input rejection and focused unit tests. Exposed from crate `lib.rs`.
+- Commits `40e5ea87b546925dca35654c4507c6ab9aeaf6f9`, `5fa9243fb68db445be323f13432f695fc1c57ddb`, `55abb4f1430cdea78905fc619606f9ba7bfed269` on testing branch.
+- **Unverified:** no CI run triggered for final commit; no cargo test evidence, actual-argument/receiver binding or E2E artifact parity. Do not treat R-03 as complete.
+- Next: run focused Rust cargo tests on a GitHub runner; fix failures; implement actual argument extraction and symbol table binding; compare real Codeunit 80 output against canonical Python; then proceed to R-04.

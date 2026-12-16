@@ -95,3 +95,5 @@ Validate shared candidate bootstrap runtime cache on standalone hardened testing
 Run hardened standalone candidate testing using fresh Global Analysis artifact from run 49756908433.
 
 Retry hardened after consistent testing provenance flag fix.
+
+Validate repaired testing index analyzer fingerprint and unified runtime.

@@ -9,7 +9,7 @@ import zipfile
 from pathlib import Path
 
 from nav_ai.analysis.parser import split_objects
-PROC = re.compile(r'(?mi)^\\s*(?:(LOCAL)\\s+)?PROCEDURE\\s+(\"(?:[^\"]|\"\")+\"|[A-Za-z_@][\\w.]*)\\s*(?:@\\d+)?\\s*\\(')
+PROC = re.compile(r'(?mi)^\s*(?:(LOCAL)\s+)?PROCEDURE\s+("(?:[^"]|"")+"|[A-Za-z_@][\w.]*)\s*(?:@\d+)?\s*\(')
 
 
 def reference(source: Path):

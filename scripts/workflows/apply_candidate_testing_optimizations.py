@@ -51,6 +51,18 @@ def discovery(text):
     # Condition results are complete at this point. Share the fresh result with
     # the checkpoint until serialization, but retain isolation from prior input.
     text = replace_once(text, 'condition_cache[node] = {"key": condition_key, "result": deepcopy(item["condition_analysis"])}', 'condition_cache[node] = {"key": condition_key, "result": item["condition_analysis"]}')
+    # Native C-level cloning for JSON-native VAR and filter summaries.
+    # These summaries consist exclusively of JSON scalar/list/dict evidence.
+    # Source parses and other cache values continue using deepcopy.
+    text = replace_once(text, 'import json\\n', 'import json\\nimport orjson\\n')
+    text = replace_once(text, '    def memoize_local(kind, inputs, compute):', '''    def clone_local_cache(kind, value):
+        if kind in ("var_local", "filter_local"):
+            return orjson.loads(orjson.dumps(value))
+        return deepcopy(value)
+    def memoize_local(kind, inputs, compute):''')
+    text = replace_once(text, "else deepcopy(local_cache[key])", "else clone_local_cache(kind, local_cache[key])")
+    text = replace_once(text, "else deepcopy(prior_local[key])", "else clone_local_cache(kind, prior_local[key])")
+    text = replace_once(text, "else deepcopy(result)", "else clone_local_cache(kind, result)")
     # Avoid hashing the same immutable source text/path repeatedly.
     text = replace_once(text, '    local_cache = {}\n', '    local_cache = {}\n    source_parse_keys = {}\n')
     old = '''        key = hashlib.sha256(json.dumps(

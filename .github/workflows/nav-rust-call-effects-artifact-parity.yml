@@ -101,6 +101,8 @@ jobs:
           result={'python_run':49785969471,'rust_run':49789048496,'file_count_python':len(a),'file_count_rust':len(b),'matched_content_files':len(same),'different_files':changed,'differences_by_file':detailed,'content_equivalent':not changed}
           Path('rust-call-effects-parity.json').write_text(json.dumps(result,indent=2)+'\n')
           print(json.dumps(result,indent=2)[:30000])
+          for filename, differences in detailed.items():
+              print('DIFF_SUMMARY', filename, 'first_paths=', [item['path'] for item in differences[:40]])
           if not a or not b:
               raise SystemExit('Artifacts contain no comparable files')
           if changed:

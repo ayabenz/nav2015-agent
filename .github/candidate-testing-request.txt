@@ -83,3 +83,5 @@ Retry scoped coverage contracts with Hardened fixture included
 Verify active ZIP SHA-bound dependency metadata and safe frontier completion
 
 Verify bounded frontier completion with unfinished and terminal roots
+
+Final isolated coverage contracts after candidate finalize isolation fix

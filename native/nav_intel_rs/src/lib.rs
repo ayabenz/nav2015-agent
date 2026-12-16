@@ -14,6 +14,7 @@ pub mod condition_ast;
 pub mod procedure_scopes;
 pub mod semantic_lineage;
 pub mod local_invocations;
+pub mod bare_calls;
 
 use regex::Regex;
 use serde::{Deserialize, Serialize};

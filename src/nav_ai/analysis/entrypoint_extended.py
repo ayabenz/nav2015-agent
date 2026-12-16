@@ -6,6 +6,7 @@ All results are static source/configuration evidence, never runtime invocation p
 from __future__ import annotations
 
 import re
+import os
 from bisect import bisect_left
 from typing import Any
 
@@ -25,10 +26,14 @@ _RECEIVER_CALL_RE = re.compile(r"\b([A-Za-z_][\w]*)\s*\.\s*([A-Za-z_][\w]*)\s*(?
 
 
 def _receiver_calls(source: str):
-    # Rust reports UTF-8 byte offsets; restrict the fast path to ASCII so
-    # offsets and Python character positions are identical. Preserve Python
-    # regex behavior for Unicode NAV exports.
-    if _native_receiver_calls is not None and source.isascii():
+    # Explicit backend selector for six-worker Global Analysis. Rust byte
+    # offsets match Python character offsets only for ASCII NAV source.
+    backend = os.environ.get("NAV_RECEIVER_CALL_SCANNER", "auto").lower()
+    if backend not in {"auto", "rust", "python"}:
+        raise ValueError(f"Invalid NAV_RECEIVER_CALL_SCANNER: {backend}")
+    if backend == "rust" and _native_receiver_calls is None:
+        raise RuntimeError("NAV_RECEIVER_CALL_SCANNER=rust requires installed Rust extension")
+    if backend != "python" and _native_receiver_calls is not None and source.isascii():
         return _native_receiver_calls(source)
     return [(m.group(1), m.group(2), m.start()) for m in _RECEIVER_CALL_RE.finditer(source)]
 

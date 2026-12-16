@@ -46,6 +46,8 @@ pub struct NativeCandidate {
     /// Typed NAV object receiver dispatch, not yet verified against target procedures.
     object_receiver_analysis: Option<crate::cross_object::ObjectReceiverEvidence>,
     object_receiver_analysis_unavailable: Option<String>,
+    /// Directly observed but not path-proven cross-object VAR side effects.
+    cross_object_effects: Option<crate::cross_object_effects::CrossObjectEffectsEvidence>,
     call_scan_errors: Vec<String>,
     /// NOT a canonical candidate artifact or proof of semantic completeness.
     canonical_equivalent: bool,
@@ -76,6 +78,9 @@ pub struct NativeManifest {
     pub unresolved_receiver_bindings: usize,
     pub typed_cross_object_calls:usize,
     pub cross_object_evidence_unavailable_candidates:usize,
+    pub cross_object_verified_var_bindings:usize,
+    pub cross_object_direct_may_var_effects:usize,
+    pub cross_object_unresolved_call_effects:usize,
     pub semantic_evidence_unavailable_candidates: usize,
     pub record_evidence_unavailable_candidates: usize,
     pub semantic_errors: BTreeMap<String,String>,
@@ -199,6 +204,8 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         let (mut calls,mut actual_calls,mut scanned,mut unknown,mut unresolved)=(0,0,0,0,0);
         let (mut semantic_unavailable,mut record_unavailable)=(0usize,0usize);
         let (mut typed_cross_object_calls,mut cross_object_unavailable)=(0usize,0usize);
+    let (mut cross_var_verified,mut cross_var_effects,mut cross_var_unresolved)=(0usize,0usize,0usize);
+        let (mut cross_var_verified,mut cross_var_effects,mut cross_var_unresolved)=(0usize,0usize,0usize);
         let (mut semantic_errors,mut record_errors)=(BTreeMap::new(),BTreeMap::new());
         let mut semantic_partial_errors=BTreeMap::new();
         let mut call_scan_errors=BTreeMap::new();
@@ -224,6 +231,13 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 typed_cross_object_calls+=evidence.typed_receiver_sites;
             }
             if object_receiver_analysis_unavailable.is_some(){cross_object_unavailable+=1;}
+            let cross_object_effects=object_receiver_analysis.as_ref().map(|typed|
+                crate::cross_object_effects::analyze(typed,&scoped_receiver_analysis,&blocks));
+            if let Some(effects)=&cross_object_effects{
+                cross_var_verified+=effects.verified_parameter_bindings;
+                cross_var_effects+=effects.directly_observed_var_effects;
+                cross_var_unresolved+=effects.unresolved_calls;
+            }
             let (semantic_lineage,semantic_lineage_unavailable)=match crate::semantic_lineage::analyze(block,&actuals,&scoped_receiver_analysis){
                 Ok(report)=>(Some(report),None),
                 Err(error)=>(None,Some(error)),
@@ -269,7 +283,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 conditions_scanned:cond_count,conditions_unknown:cond_unknown,condition_asts,
                 receiver_bindings_unresolved:scoped_unresolved,record_analysis,record_analysis_unavailable,
                 scoped_receiver_analysis,semantic_lineage,semantic_lineage_unavailable,
-                object_receiver_analysis,object_receiver_analysis_unavailable,
+                object_receiver_analysis,object_receiver_analysis_unavailable,cross_object_effects,
                 call_scan_errors:scoped_scan_errors,
                 canonical_equivalent:false,
             };
@@ -307,6 +321,9 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             unresolved_receiver_bindings:unresolved,
             typed_cross_object_calls,
             cross_object_evidence_unavailable_candidates:cross_object_unavailable,
+            cross_object_verified_var_bindings:cross_var_verified,
+            cross_object_direct_may_var_effects:cross_var_effects,
+            cross_object_unresolved_call_effects:cross_var_unresolved,
             semantic_evidence_unavailable_candidates:semantic_unavailable,
             record_evidence_unavailable_candidates:record_unavailable,
             semantic_errors,semantic_partial_errors,call_scan_errors,record_errors,
@@ -373,6 +390,14 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
             }
         }
         if record.object_receiver_analysis_unavailable.is_some(){cross_object_unavailable+=1;}
+        if let Some(effects)=&record.cross_object_effects{
+            cross_var_verified+=effects.verified_parameter_bindings;
+            cross_var_effects+=effects.directly_observed_var_effects;
+            cross_var_unresolved+=effects.unresolved_calls;
+            if effects.calls.len()!=effects.verified_parameter_bindings+effects.unresolved_calls{
+                return Err(format!("Cross-object effect coverage mismatch: {name}"));
+            }
+        }
         if let Some(error)=&record.semantic_lineage_unavailable{
             semantic_unavailable+=1;
             semantic_errors.insert(record.object.clone(),error.clone());
@@ -399,6 +424,9 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
        || unresolved!=manifest.unresolved_receiver_bindings
        || typed_cross_object_calls!=manifest.typed_cross_object_calls
        || cross_object_unavailable!=manifest.cross_object_evidence_unavailable_candidates
+       || cross_var_verified!=manifest.cross_object_verified_var_bindings
+       || cross_var_effects!=manifest.cross_object_direct_may_var_effects
+       || cross_var_unresolved!=manifest.cross_object_unresolved_call_effects
        || semantic_errors!=manifest.semantic_errors
        || semantic_partial_errors!=manifest.semantic_partial_errors
        || call_scan_errors!=manifest.call_scan_errors

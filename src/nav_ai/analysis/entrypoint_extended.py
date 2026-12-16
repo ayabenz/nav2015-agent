@@ -233,6 +233,7 @@ def discover_extended_entrypoints(
                 pending_publisher = None
                 pending_subscribers: list[dict[str, Any]] = []
                 proc_vars_by_scope: dict[str, dict[str, Any]] = {}
+                procedure_positions = []
                 for i, line in enumerate(lines):
                     sm = SECTION_RE.match(line)
                     if sm:
@@ -243,6 +244,7 @@ def discover_extended_entrypoints(
                     pm = PROC_RE.match(line)
                     if pm:
                         current_proc = pm.group(1).strip('"')
+                        procedure_positions.append((i, current_proc))
                         proc_vars_by_scope.setdefault(current_proc, {})
                         if pending_publisher:
                             publishers.append({
@@ -410,11 +412,6 @@ def discover_extended_entrypoints(
                                        "object_vars": vars_by_name})
                 # Resolve calls and RUN expressions in their actual declaration scope.
                 # Global object variables are inherited; procedure-local variables shadow them.
-                procedure_positions = []
-                for line_index, source_line in enumerate(lines):
-                    procedure_match = PROC_RE.match(source_line)
-                    if procedure_match:
-                        procedure_positions.append((line_index, procedure_match.group(1).strip('"')))
                 scope_specs = []
                 first_procedure_line = procedure_positions[0][0] if procedure_positions else len(lines)
                 scope_specs.append(("<object>", "\n".join(lines[:first_procedure_line]), vars_by_name, 0))
@@ -429,7 +426,7 @@ def discover_extended_entrypoints(
                     run_source = _mask_comments_preserve_strings(scope_source)
                     # Mask and scan assignments once per scope. Re-masking every
                     # prefix for every RUN call is quadratic in scope length.
-                    assignment_iter = iter(ASSIGN_VALUE_RE.finditer(_mask(run_source)))
+                    assignment_iter = iter(ASSIGN_VALUE_RE.finditer(clean))
                     next_assignment = next(assignment_iter, None)
                     assignment_values: dict[str, set[str]] = {}
                     for run_kind, run_arguments, run_start in _iter_run_calls(run_source):

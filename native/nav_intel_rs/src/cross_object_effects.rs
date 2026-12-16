@@ -41,6 +41,33 @@ struct TargetSummary{
 pub struct TargetEffectsCache{
     targets:BTreeMap<(String,u32),Result<TargetSummary,String>>,
 }
+/// Conservative typed symbols for a caller procedure: explicit NAV formals and
+/// local VAR declarations. A local declaration shadows a same-named formal.
+/// Unknown/unsupported declarations do not get an invented type.
+fn caller_types(source:&str,procedure:&str,scope:&crate::procedure_scopes::ProcedureSymbols)
+    ->Result<BTreeMap<String,String>,String>
+{
+    let mut types=scope.records.iter().map(|(k,v)|
+        (k.clone(),format!("Record {v}"))).collect::<BTreeMap<_,_>>();
+    let section=source.get(scope.start..scope.end).ok_or("Caller source scope invalid")?;
+    let signatures=procedure_signatures(section)?;
+    if let Some(sig)=signatures.iter().find(|s|s.name.eq_ignore_ascii_case(procedure)){
+        for formal in &sig.parameters{
+            types.insert(formal.name.to_ascii_lowercase(),formal.type_name.clone());
+        }
+    }
+    let begin=regex::Regex::new(r"(?i)\\bBEGIN\\b").map_err(|e|e.to_string())?;
+    let header=&section[..begin.find(section).map_or(section.len(),|m|m.start())];
+    let declarations=regex::Regex::new(
+        r#"(?mi)^[ \\t]*(?:"([^"]+)"|([A-Za-z_][A-Za-z_0-9]*))(?:@\\d+)?[ \\t]*:[ \\t]*(?:TEMPORARY[ \\t]+)?(Record[ \\t]+\\d+|Codeunit[ \\t]+\\d+|Page[ \\t]+\\d+|Report[ \\t]+\\d+|Integer|BigInteger|Decimal|Boolean|Date|Time|DateTime|Text\\[\\d+\\]|Code\\[\\d+\\])[ \\t]*;"#
+    ).map_err(|e|e.to_string())?;
+    for cap in declarations.captures_iter(header){
+        let name=cap.get(1).or_else(||cap.get(2)).ok_or("Missing typed declaration name")?.as_str();
+        let type_name=cap.get(3).ok_or("Missing typed declaration type")?.as_str();
+        types.insert(name.to_ascii_lowercase(),type_name.to_string());
+    }
+    Ok(types)
+}
 fn may_mutate(method:&str)->bool{
     matches!(method.to_ascii_uppercase().as_str(),
         "SETRANGE"|"SETFILTER"|"SETCURRENTKEY"|"SETVIEW"|"RESET"|"INIT"|
@@ -87,6 +114,7 @@ fn summarize_target(source:&str)->Result<TargetSummary,String>{
 pub fn analyze(
     typed:&ObjectReceiverEvidence,
     caller:&ScopedAnalysis,
+    caller_source:&str,
     sources:&BTreeMap<(String,u32),String>,
     cache:&mut TargetEffectsCache,
 )->CrossObjectEffectsEvidence{
@@ -114,8 +142,7 @@ pub fn analyze(
             let caller_proc=site.caller_procedure.as_ref().ok_or("Caller procedure not resolved")?;
             let caller_symbols=caller.procedures.iter().find(|p|p.procedure.eq_ignore_ascii_case(caller_proc))
                 .ok_or("Caller scope missing")?;
-            let types=caller_symbols.records.iter().map(|(k,v)|
-                (k.clone(),format!("Record {v}"))).collect::<BTreeMap<_,_>>();
+            let types=caller_types(caller_source,caller_proc,caller_symbols)?;
             let bound=bind_call(&matches[0].parameters,&site.arguments,&types)?;
             let edges=validated_var_edges(caller_proc,&site.method,&bound)?;
             event.bindings=edges.iter().map(|(_,formal,actual)|(formal.clone(),actual.clone())).collect();
@@ -185,7 +212,7 @@ mod tests{
         let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
         let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
         let sources=BTreeMap::from([(("codeunit".into(),80),callee.to_string())]);
-        let r=analyze(&typed,&scopes,&sources,&mut TargetEffectsCache::default());
+        let r=analyze(&typed,&scopes,caller,&sources,&mut TargetEffectsCache::default());
         assert_eq!(r.verified_parameter_bindings,1);
         assert_eq!(r.directly_observed_var_effects,1);
         assert_eq!(r.calls[0].possibly_mutated_actuals,vec!["Header"]);
@@ -200,8 +227,8 @@ mod tests{
         let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
         let sources=BTreeMap::from([(("codeunit".into(),80),callee.to_string())]);
         let mut cache=TargetEffectsCache::default();
-        let first=analyze(&typed,&scopes,&sources,&mut cache);
-        let second=analyze(&typed,&scopes,&sources,&mut cache);
+        let first=analyze(&typed,&scopes,caller,&sources,&mut cache);
+        let second=analyze(&typed,&scopes,caller,&sources,&mut cache);
         assert_eq!(cache.targets.len(),1);
         assert_eq!(first.directly_observed_var_effects,second.directly_observed_var_effects);
     }
@@ -213,7 +240,7 @@ mod tests{
         let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
         let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
         let sources=BTreeMap::from([(("codeunit".into(),80),callee.to_string())]);
-        let r=analyze(&typed,&scopes,&sources,&mut TargetEffectsCache::default());
+        let r=analyze(&typed,&scopes,caller,&sources,&mut TargetEffectsCache::default());
         assert_eq!(r.calls.len(),1);
         assert_eq!(r.calls[0].status,"intraobject_transitive_may_mutate_var");
         assert_eq!(r.calls[0].intraobject_propagated_actuals,vec!["Header"]);
@@ -224,7 +251,7 @@ mod tests{
         let sites=extract_call_sites(caller).unwrap();
         let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
         let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
-        let r=analyze(&typed,&scopes,&BTreeMap::new(),&mut TargetEffectsCache::default());
+        let r=analyze(&typed,&scopes,caller,&BTreeMap::new(),&mut TargetEffectsCache::default());
         assert_eq!(r.unresolved_calls,1);
         assert!(r.calls[0].reason.as_ref().unwrap().contains("absent"));
         assert_eq!(r.unresolved_by_category.get("target_missing"),Some(&1));

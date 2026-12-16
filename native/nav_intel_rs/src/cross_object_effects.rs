@@ -29,6 +29,7 @@ pub struct CrossObjectEffectsEvidence{
     pub intraobject_propagated_var_effects:usize,
     pub unresolved_calls:usize,
     pub unresolved_by_category:BTreeMap<String,usize>,
+    pub missing_procedure_by_target:BTreeMap<String,usize>,
     pub limitations:Vec<String>,
 }
 #[derive(Clone)]
@@ -121,6 +122,7 @@ pub fn analyze(
     let mut calls=Vec::new();
     let mut caller_type_cache=BTreeMap::<String,Result<BTreeMap<String,String>,String>>::new();
     let mut unresolved_by_category=BTreeMap::<String,usize>::new();
+    let mut missing_procedure_by_target=BTreeMap::<String,usize>::new();
     let (mut verified,mut direct_effects,mut intraobject_effects,mut unresolved)=(0usize,0usize,0usize,0usize);
     for site in &typed.calls{
         let key=(site.target.object_type.to_ascii_lowercase(),site.target.object_id);
@@ -183,6 +185,10 @@ pub fn analyze(
                     else if error.contains("Non-variable VAR actual"){"var_actual_expression"}
                     else if error.contains("Unresolved VAR binding"){"var_type_unresolved_or_mismatch"}
                     else{"target_analysis_or_binding_error"};
+                if category=="target_procedure_missing"{
+                    let name=format!("{} {}.{}",site.target.object_type,site.target.object_id,site.method);
+                    *missing_procedure_by_target.entry(name).or_default()+=1;
+                }
                 event.unresolved_category=Some(category.into());
                 *unresolved_by_category.entry(category.into()).or_default()+=1;
                 event.reason=Some(error);unresolved+=1;
@@ -194,7 +200,7 @@ pub fn analyze(
         calls,verified_parameter_bindings:verified,
         directly_observed_var_effects:direct_effects,
         intraobject_propagated_var_effects:intraobject_effects,
-        unresolved_calls:unresolved,unresolved_by_category,
+        unresolved_calls:unresolved,unresolved_by_category,missing_procedure_by_target,
         limitations:vec![
             "Target identities and parameter types are validated only for candidate objects present in the pinned source snapshot.".into(),
             "Direct and intraobject-transitive VAR mutation candidates are reported; transitive effects across multiple objects remain unresolved.".into(),

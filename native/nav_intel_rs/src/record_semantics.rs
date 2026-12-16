@@ -54,7 +54,7 @@ pub fn record_variables(source:&str)->Result<BTreeMap<String,u32>,String>{
 }
 fn normalized_field(argument:&str)->Option<String>{
     let field=argument.trim();
-    let field=field.split_once('.').map_or(field,|(_,last)|last.trim());
+    let field=if field.starts_with('"'){field} else {field.split_once('.').map_or(field,|(_,last)|last.trim())};
     let field=field.strip_prefix('"').and_then(|stripped|stripped.strip_suffix('"'))
         .map(|v|v.replace("\"\"","\"")).unwrap_or_else(||field.to_string());
     if field.is_empty() {None} else {Some(field)}
@@ -128,6 +128,10 @@ mod tests{
         assert!(r.lookups[0].branch_ambiguous);
         assert_eq!(r.filter_events.len(),4);
         assert!(r.filter_events.iter().any(|v|v.operation=="SETRANGE_CLEAR"));
+    }
+    #[test]
+    fn quoted_dotted_field_name_preserved(){
+        assert_eq!(normalized_field("\"Gen. Bus. Posting Group\""),Some("Gen. Bus. Posting Group".into()));
     }
     #[test]
     fn unknown_receivers_not_treated_as_resolved(){

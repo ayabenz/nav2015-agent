@@ -92,3 +92,5 @@ Run same-run ABBA A=baseline B=regex-masking optimization with semantic parity c
 Retry ABBA with required --timing resource usage log.
 
 Retry ABBA with canonical global-analysis output basename for provenance parity.
+
+ABBA canonical root output provenance fix, rerun.

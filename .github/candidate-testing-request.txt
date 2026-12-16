@@ -111,3 +111,5 @@ Benchmark Codeunit 80 single-threaded CALL/condition CPU stages versus two-threa
 Benchmark CPU tuning: bounded condition analysis 2 threads and CALL effects 1 thread.
 
 Profile CPU per function with yappi on Codeunit 80 tracing (all threads, testing only).
+
+Retry thread-aware CPU profile with profiler script included in worker sparse checkout and virtualenv interpreter.

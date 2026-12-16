@@ -425,7 +425,7 @@ def discover_extended_entrypoints(
                     scope_specs.append((scope_name, "\n".join(lines[start_line:end_line]), scoped_vars, start_line))
                 for scope_name, scope_source, scope_vars, scope_start_line in scope_specs:
                     clean = _mask(scope_source)
-                    newline_offsets = [index for index, char in enumerate(scope_source) if char == '\n']
+                    newline_offsets = [match.start() for match in re.finditer('\n', scope_source)]
                     run_source = _mask_comments_preserve_strings(scope_source)
                     # Mask and scan assignments once per scope. Re-masking every
                     # prefix for every RUN call is quadratic in scope length.

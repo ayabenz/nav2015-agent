@@ -255,7 +255,7 @@ def discovery(text):
 
     # Bounded threads share immutable source text but never the mutable analysis
     # tree. map() merges in the original BFS order for artifact determinism.
-    with ThreadPoolExecutor(max_workers=1) as workers:
+    with ThreadPoolExecutor(max_workers=2) as workers:
         for item, condition_key, cache_hit in workers.map(analyze_condition_task, condition_tasks):
             if cache_hit:
                 condition_cache_hits += 1

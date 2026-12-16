@@ -1,0 +1,15 @@
+[package]
+name = "nav_call_effects"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "_nav_call_effects"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.22", features = ["extension-module"] }
+serde_json = "1"
+
+[package.metadata.maturin]
+name = "nav_ai._nav_call_effects"

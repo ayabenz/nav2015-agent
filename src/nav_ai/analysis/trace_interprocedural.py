@@ -9,7 +9,8 @@ from copy import deepcopy
 import time
 from typing import Any
 
-from .interprocedural import analyze_direct_call_bindings, build_caller_var_effect_map, _object
+from .interprocedural import analyze_direct_call_bindings, _object
+from .rust_call_effects import build_caller_var_effect_map
 from .var_mutation import analyze_var_parameter_mutations
 
 

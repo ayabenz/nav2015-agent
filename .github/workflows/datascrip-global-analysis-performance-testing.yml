@@ -48,6 +48,7 @@ jobs:
             .github/actions
             scripts
             src
+            native
             tests
             data/input
             pyproject.toml
@@ -171,11 +172,23 @@ jobs:
       - name: Install NAV AI Global Analysis runtime
         run: python -m pip install -e .
 
+      - name: Install maturin using taiki-e
+        uses: taiki-e/install-action@v2
+        with:
+          tool: maturin
+
+      - name: Build and enable native Rust receiver scanner
+        run: |
+          maturin --version
+          python -m pip install ./native/nav_entrypoint_scan
+          python -c "import _nav_entrypoint_scan; print('Rust receiver scanner enabled')"
+
       - name: Focused Global Analysis behavior contracts
         run: |
           python -m pip install pytest
           python -m pytest -q \
             tests/test_entrypoint_extended.py \
+            tests/test_native_entrypoint_scan.py \
             tests/test_global_analysis_parallel.py
 
       - name: Restore or build verified per-object source snapshot
@@ -184,7 +197,7 @@ jobs:
         with:
           build-on-miss: 'true'
 
-      - name: Profile Python-only Global Analysis with six workers
+      - name: Profile Rust-assisted Global Analysis with six workers
         env:
           CANDIDATE_MAX_DEPTH: ${{ inputs.max_depth || 2 }}
           CANDIDATE_MAX_NODES: ${{ inputs.max_nodes || 500 }}
@@ -194,7 +207,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p global-analysis global-analysis-profiling
-          python -c "from nav_ai.analysis.entrypoint_extended import _native_receiver_calls; assert _native_receiver_calls is None, 'Native scanner must be disabled'"
+          python -c "from nav_ai.analysis.entrypoint_extended import _native_receiver_calls; assert _native_receiver_calls is not None, 'Rust scanner must be enabled'"
           /usr/bin/time -v -o global-analysis-profiling/resource-usage.log \
             nav-intel --company datascrip inventory \
             --source-root "$SOURCE_CACHE_DIR/objects" \

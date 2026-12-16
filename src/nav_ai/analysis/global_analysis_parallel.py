@@ -242,8 +242,12 @@ def build_parallel_entrypoint_evidence(
             _log("source_root_read_started", stage["name"], source_root=root)
             for item in _source_files(root):
                 archive_items.append(item)
-                _log("source_txt_member_read_completed", stage["name"],
-                     member=item[1], member_index=len(archive_items))
+                # The canonical per-object layout contains thousands of TXT
+                # files. Avoid a blocking stdout flush for every member;
+                # preserve periodic progress diagnostics without altering data.
+                if len(archive_items) % 250 == 0:
+                    _log("source_txt_read_progress", stage["name"],
+                         member=item[1], members_read=len(archive_items))
         if not archive_items:
             raise ValueError("No NAV TXT source files were found in the source roots")
 
@@ -266,8 +270,10 @@ def build_parallel_entrypoint_evidence(
                 if len(source_items) % 250 == 0:
                     _log("object_split_progress", stage["name"],
                          objects_split=len(source_items), current_member=source_label)
-            _log("source_txt_member_split_completed", stage["name"],
-                 member=source_label, objects=member_count, member_index=member_index)
+            if member_index % 250 == 0:
+                _log("source_txt_split_progress", stage["name"],
+                     last_member=source_label, members_split=member_index,
+                     objects_split=len(source_items))
         if not source_items:
             raise ValueError("No NAV OBJECT blocks were found in the TXT source roots")
         read_seconds = time.perf_counter() - read_started

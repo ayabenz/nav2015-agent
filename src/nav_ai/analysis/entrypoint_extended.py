@@ -515,7 +515,11 @@ def discover_extended_entrypoints(
                                       "runtime_configured": False})
     # Map calls independently inside each IF/ELSE and CASE arm of each field trigger.
     if graph is not None:
-        from .entrypoint_call_mapping import map_entrypoint_calls
+        from .entrypoint_call_mapping import (
+            build_entrypoint_call_index,
+            map_entrypoint_calls,
+        )
+        shared_branch_call_index = None
 
         def branch_source_fragments(node_item):
             fragments = []
@@ -595,7 +599,18 @@ def discover_extended_entrypoints(
                     else:
                         collect_branches(flow_node.get("children", []), parent_path)
             collect_branches(field_entry.get("control_flow", {}).get("nodes", []), [])
-            branch_mapping = map_entrypoint_calls(graph, {"entries": branch_entries}) if branch_entries else {"entries": []}
+            if branch_entries:
+                # Hundreds of table-field branches share the same immutable
+                # graph. Building one index per branch was the dominant
+                # worker bottleneck (509 separate full graph reads).
+                if shared_branch_call_index is None:
+                    shared_branch_call_index = build_entrypoint_call_index(graph)
+                branch_mapping = map_entrypoint_calls(
+                    graph, {"entries": branch_entries},
+                    precomputed_index=shared_branch_call_index,
+                )
+            else:
+                branch_mapping = {"entries": []}
             metadata_by_id = {item["entry_id"]: item for item in branch_metadata}
             for mapped_branch in branch_mapping["entries"]:
                 mapped_branch.update(metadata_by_id.get(mapped_branch.get("entry_id"), {}))

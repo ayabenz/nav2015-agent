@@ -1,3 +1,8 @@
+## 2026-12-17 — scalar VAR assignment regex regression diagnosed and corrected
+- [Native #49933395939](https://github.com/ayabenz/nav2015-agent/actions/runs/49933395939) FAILED: `cross_object_effects::tests::scalar_var_assignment_is_direct_mutation`, actual 0 vs expected 1, 59/60 tests passed. Root cause in `664692d`: Rust raw regex contained literal `\\b` and `\\s` instead of regex word boundary and whitespace escapes.
+- Corrected regex in commit `b4b5aaf`. [Standalone Rust #49933795785](https://github.com/ayabenz/nav2015-agent/actions/runs/49933795785) SUCCESS on corrected commit. Full 785 native workload still running at checkpoint; do not classify as green.
+- Further source-closure correction `84b8ff7` requires fresh native CI validation. Separate full canonical CFG/parity blockers remain.
+
 ## 2026-12-17 — verified exact VAR unresolved split, Full Rust CI green
 - [Full Rust #49932327615](https://github.com/ayabenz/nav2015-agent/actions/runs/49932327615) **SUCCESS**: 59 Rust unit tests, 785 native candidate outputs digest-matched, 8.56s native workload, 109,656 KB RSS, canonical_equivalent=false. 1,744 typed CALL sites: 1,248 bindings verified, 496 unresolved. Exact categories: **235 nav_builtin_runtime_method_unverified; 9 target_procedure_missing; 1 argument_count_mismatch; 18 var_actual_expression; 111 var_actual_type_mismatch; 122 var_actual_type_unknown**. The 251 previously undifferentiated VAR failures are now fully split (18+111+122). No false binding promotion; total 496 unchanged.
 - Implementation `3a9fffccf90e3e9d96ab49ecf63eaef51991a860` and tests `e652e48c7e8dc96ea39d306e6e02e3fbabb5f883`. Earlier focused Rust migration [#49931821399](https://github.com/ayabenz/nav2015-agent/actions/runs/49931821399) SUCCESS.

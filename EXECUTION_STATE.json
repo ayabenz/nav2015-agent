@@ -1820,5 +1820,18 @@
     "remaining_limitations": [
       "Does not prove automatic source dependency impact classification because source files were not changed."
     ]
+  },
+  "rust_call_effects_pilot": {
+    "status": "in_progress",
+    "branch": "optimize-candidate-pipeline",
+    "production_enabled": false,
+    "code_commit": "8cc040d4bb6088c6aa832c8ccd9d749e9bea170c",
+    "focused_run_id": 49788540304,
+    "focused_result": "success_9_passed",
+    "initial_candidate_run_id": 49788702340,
+    "initial_candidate_result": "blocked_missing_exact_global_analysis_fingerprint",
+    "fresh_global_analysis_run_id": 49788827249,
+    "fresh_global_analysis_result": "pending",
+    "next_action": "Verify fingerprint-bound fresh Global Analysis; rerun targeted Codeunit 80 Rust benchmark; compare artifact parity and phase timings with Python baseline 49785969471"
   }
 }

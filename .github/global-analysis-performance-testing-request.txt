@@ -112,3 +112,5 @@ Run fresh six-worker Global Analysis with fingerprint-bound hardened testing pro
 Validate fresh-output provenance with changed coverage retained as actual digest.
 
 Validate and populate unified NAV runtime cache v3.
+
+Rust CALL effects isolated testing provenance for changed analyzer fingerprint 2026-12-16

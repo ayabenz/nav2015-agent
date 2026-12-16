@@ -1,0 +1,79 @@
+name: NAV Dependency Coverage Recovery Artifact Verification
+
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths: [.github/dependency-coverage-verify-request.txt]
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Completed recovery run containing successful Select, Bootstrap, Workers and Aggregate"
+        required: true
+        type: string
+        default: "49697545958"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  verify-existing:
+    if: github.ref_name == 'optimize-candidate-pipeline'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts
+            src
+            pyproject.toml
+      - name: Require all source recovery jobs to have passed
+        uses: actions/github-script@v9
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id || '49697545958' }}
+        with:
+          script: |
+            const runId = Number(process.env.SOURCE_RUN_ID);
+            if (!Number.isSafeInteger(runId) || runId < 1) throw new Error('Invalid source run ID');
+            const {data: run} = await github.rest.actions.getWorkflowRun({
+              owner: context.repo.owner, repo: context.repo.repo, run_id: runId
+            });
+            if (run.status !== 'completed' || run.head_branch !== 'optimize-candidate-pipeline'
+                || run.path !== '.github/workflows/datascrip-dependency-coverage-recovery.yml') {
+              throw new Error('Source recovery run provenance is invalid');
+            }
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+              owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100
+            });
+            const required = ['select','recover / prepare', 'recover / bootstrap','recover / aggregate'];
+            if (required.some(name => !jobs.some(job => job.name === name && job.conclusion === 'success'))
+                || jobs.filter(job => job.name.startsWith('recover / worker(') && job.conclusion === 'success').length !== 3
+                || jobs.some(job => job.name.startsWith('recover / worker(') && job.conclusion !== 'success')) {
+              throw new Error('Source recovery jobs did not all pass');
+            }
+            core.notice('Verified successful source recovery execution before independently rechecking artifacts');
+      - name: Recover immutable candidate selection
+        uses: actions/download-artifact@v8
+        with:
+          name: dependency-coverage-selection
+          run-id: ${{ inputs.source_run_id || '49697545958' }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: coverage-selection
+          digest-mismatch: error
+      - name: Independently verify three source-bound candidate artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PYTHONPATH: scripts/workflows
+          SOURCE_RUN_ID: ${{ inputs.source_run_id || '49697545958' }}
+        run: |
+          python scripts/workflows/dependency_coverage_recovery.py verify --run-id "$SOURCE_RUN_ID"
+      - name: Publish verified recovery report
+        uses: actions/upload-artifact@v7
+        with:
+          name: dependency-coverage-recovery-report
+          path: coverage-recovery-report.json
+          if-no-files-found: error
+          retention-days: 30

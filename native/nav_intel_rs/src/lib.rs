@@ -3,6 +3,7 @@
 //! It is NOT a drop-in replacement for the existing nav-intel tracing engine.
 
 pub mod bindings;
+pub mod call_effects;
 pub mod graph;
 pub mod scanner;
 

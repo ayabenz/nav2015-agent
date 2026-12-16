@@ -74,14 +74,15 @@ def unpack(root_zip: bytes) -> dict[str, bytes]:
 def normalize(name: str, value: object) -> object:
     if not isinstance(value, dict):
         return value
-    if name.endswith("candidate_metadata.json"):
+    relative_name = name.rsplit("!", 1)[-1]
+    if relative_name.endswith("candidate_metadata.json"):
         for key in ("analysis_fingerprint", "global_analysis_fingerprint", "semantic_fingerprint"):
             value.pop(key, None)
-    elif name.endswith("candidate_progress.json"):
+    elif relative_name.endswith("candidate_progress.json"):
         value.pop("global_analysis_fingerprint", None)
         for entry in value.get("candidate_timings", {}).values():
             entry.pop("duration_seconds", None)
-    elif "/checkpoints/" in name or name.endswith("checkpoints/Codeunit_80.json"):
+    elif relative_name.startswith("checkpoints/"):
         value.pop("identity", None)
         for entry in value.get("condition_cache", {}).values():
             entry.pop("key", None)
@@ -90,7 +91,7 @@ def normalize(name: str, value: object) -> object:
                 value["local_analysis_cache"].values(),
                 key=lambda obj: json.dumps(obj, sort_keys=True),
             )
-    elif "/objects/" in name or name.endswith("objects/Codeunit_80.json"):
+    elif relative_name.startswith("objects/"):
         checkpoint = value.get("traversal_checkpoint", {})
         if isinstance(checkpoint, dict):
             checkpoint.pop("identity", None)
@@ -101,7 +102,7 @@ def normalize(name: str, value: object) -> object:
                     checkpoint["local_analysis_cache"].values(),
                     key=lambda obj: json.dumps(obj, sort_keys=True),
                 )
-    elif name.endswith("process_inventory.json"):
+    elif relative_name.endswith("process_inventory.json"):
         value.pop("global_analysis_fingerprint", None)
         value.get("limits", {}).pop("checkpoint_identity", None)
         value.get("debug_artifact", {}).pop("global_analysis_fingerprint", None)

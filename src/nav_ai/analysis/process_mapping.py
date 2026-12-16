@@ -16,12 +16,16 @@ def _reachable_call_nodes(
     *, adjacency: dict[str, list[str]] | None = None,
     known_procedures: set[str] | None = None,
     known_objects: set[str] | None = None,
+    procedures_by_object: dict[str, list[str]] | None = None,
 ) -> dict[str, Any]:
-    procedures = {
-        str(row[0]) for row in graph.execute(
-            "SELECT node FROM procedures WHERE object_node=?", (object_node,)
-        ).fetchall()
-    }
+    procedures = (
+        set(procedures_by_object.get(object_node, ()))
+        if procedures_by_object is not None else {
+            str(row[0]) for row in graph.execute(
+                "SELECT node FROM procedures WHERE object_node=?", (object_node,)
+            ).fetchall()
+        }
+    )
     starts = sorted(procedures | {object_node, f"{object_node} TRIGGERS"})
     if adjacency is None:
         adjacency = {}
@@ -127,13 +131,16 @@ def map_candidate_processes(
     known_objects = {
         str(row[0]) for row in graph.execute("SELECT node FROM objects").fetchall()
     }
+    procedures_by_object: dict[str, list[str]] = {}
+    for proc_node, owner in graph.execute("SELECT node, object_node FROM procedures"):
+        procedures_by_object.setdefault(str(owner), []).append(str(proc_node))
 
     mapped: list[dict[str, Any]] = []
     for candidate in discovery["candidates"]:
         traversal = _reachable_call_nodes(
             graph, candidate["object"], max_depth, max_nodes_per_candidate,
             adjacency=adjacency, known_procedures=known_procedures,
-            known_objects=known_objects,
+            known_objects=known_objects, procedures_by_object=procedures_by_object,
         )
         reachable = sorted(traversal["nodes"])
         placeholders = ",".join("?" for _ in reachable)

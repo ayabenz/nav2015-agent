@@ -53,3 +53,5 @@ Verify immutable consolidated generation from successful previous run, no manife
 2026-12-16: validate post selective rebuild generation publication; expected 785 reused, zero pending, zero manifest redownload
 
 2026-12-16: full native CALL effects and condition analysis verification; exact 8055423a fingerprint, 785 candidates; retain production disabled.
+
+2026-12-16: full 785 Python baseline rebuild for same-fingerprint per-candidate semantic parity against Rust run 49835554106. [full-rebuild]

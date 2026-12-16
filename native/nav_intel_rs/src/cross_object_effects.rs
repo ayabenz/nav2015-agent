@@ -19,6 +19,7 @@ pub struct CrossObjectVarEffect{
     pub intraobject_propagated_actuals:Vec<String>,
     pub status:String,
     pub reason:Option<String>,
+    pub unresolved_category:Option<String>,
 }
 #[derive(Clone,Debug,Serialize,Deserialize)]
 pub struct CrossObjectEffectsEvidence{
@@ -27,6 +28,7 @@ pub struct CrossObjectEffectsEvidence{
     pub directly_observed_var_effects:usize,
     pub intraobject_propagated_var_effects:usize,
     pub unresolved_calls:usize,
+    pub unresolved_by_category:BTreeMap<String,usize>,
     pub limitations:Vec<String>,
 }
 #[derive(Clone)]
@@ -89,6 +91,7 @@ pub fn analyze(
     cache:&mut TargetEffectsCache,
 )->CrossObjectEffectsEvidence{
     let mut calls=Vec::new();
+    let mut unresolved_by_category=BTreeMap::<String,usize>::new();
     let (mut verified,mut direct_effects,mut intraobject_effects,mut unresolved)=(0usize,0usize,0usize,0usize);
     for site in &typed.calls{
         let key=(site.target.object_type.to_ascii_lowercase(),site.target.object_id);
@@ -102,7 +105,7 @@ pub fn analyze(
             callee_procedure:site.method.clone(),byte_offset:site.byte_offset,
             bindings:Vec::new(),possibly_mutated_actuals:Vec::new(),
             intraobject_propagated_actuals:Vec::new(),
-            status:"unresolved".into(),reason:None,
+            status:"unresolved".into(),reason:None,unresolved_category:None,
         };
         let outcome=(||->Result<(),String>{
             let target=summary.as_ref().map_err(Clone::clone)?;
@@ -141,7 +144,18 @@ pub fn analyze(
                 if !event.possibly_mutated_actuals.is_empty(){direct_effects+=1;}
                 if !event.intraobject_propagated_actuals.is_empty(){intraobject_effects+=1;}
             }
-            Err(error)=>{event.reason=Some(error);unresolved+=1;}
+            Err(error)=>{
+                let category=if error.contains("target object absent"){"target_missing"}
+                    else if error.contains("Expected one target procedure"){"target_procedure_missing_or_ambiguous"}
+                    else if error.contains("Argument count mismatch"){"argument_count_mismatch"}
+                    else if error.contains("Caller procedure not resolved")||error.contains("Caller scope missing"){"caller_scope_missing"}
+                    else if error.contains("Non-variable VAR actual"){"var_actual_expression"}
+                    else if error.contains("Unresolved VAR binding"){"var_type_unresolved_or_mismatch"}
+                    else{"target_analysis_or_binding_error"};
+                event.unresolved_category=Some(category.into());
+                *unresolved_by_category.entry(category.into()).or_default()+=1;
+                event.reason=Some(error);unresolved+=1;
+            }
         }
         calls.push(event);
     }
@@ -149,7 +163,7 @@ pub fn analyze(
         calls,verified_parameter_bindings:verified,
         directly_observed_var_effects:direct_effects,
         intraobject_propagated_var_effects:intraobject_effects,
-        unresolved_calls:unresolved,
+        unresolved_calls:unresolved,unresolved_by_category,
         limitations:vec![
             "Target identities and parameter types are validated only for candidate objects present in the pinned source snapshot.".into(),
             "Direct and intraobject-transitive VAR mutation candidates are reported; transitive effects across multiple objects remain unresolved.".into(),
@@ -213,5 +227,7 @@ mod tests{
         let r=analyze(&typed,&scopes,&BTreeMap::new(),&mut TargetEffectsCache::default());
         assert_eq!(r.unresolved_calls,1);
         assert!(r.calls[0].reason.as_ref().unwrap().contains("absent"));
+        assert_eq!(r.unresolved_by_category.get("target_missing"),Some(&1));
+        assert_eq!(r.calls[0].unresolved_category.as_deref(),Some("target_missing"));
     }
 }

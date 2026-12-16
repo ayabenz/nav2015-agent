@@ -34,6 +34,9 @@ pub struct NativeCandidate {
     conditions_unknown: usize,
     /// Receiver without an independently verified symbol binding is NOT resolved.
     receiver_bindings_unresolved: usize,
+    /// Static receiver table resolution and filter effects; not branch/lineage complete.
+    record_analysis: Option<crate::record_semantics::NativeRecordAnalysis>,
+    record_analysis_unavailable: Option<String>,
     /// NOT a canonical candidate artifact or proof of semantic completeness.
     canonical_equivalent: bool,
 }
@@ -170,6 +173,11 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             let block=blocks.get(&key).ok_or("Missing source despite prevalidation")?;
             let receiver=scan_receiver_calls(block);
             let actuals=extract_call_sites(block)?;
+            let record_result=crate::record_semantics::analyze_record_calls(block,&actuals);
+            let (record_analysis,record_analysis_unavailable)=match record_result {
+                Ok(analysis)=>(Some(analysis),None),
+                Err(reason)=>(None,Some(reason)),
+            };
             // Deliberately conservative: no fabricated typed receiver resolution.
             // Full Hardened CALL effects/condition record lineage still require migration.
             let condition_re=Regex::new(r"(?i)\bIF\s+([^\r\n;]+?)\s+THEN\b").map_err(|e|e.to_string())?;
@@ -190,7 +198,8 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 receiver_calls:receiver.len(),calls_with_arguments:actuals.len(),
                 call_actual_argument_count:actuals.iter().map(|call|call.arguments.len()).sum(),
                 conditions_scanned:cond_count,conditions_unknown:cond_unknown,
-                receiver_bindings_unresolved:receiver.len(),canonical_equivalent:false,
+                receiver_bindings_unresolved:receiver.len(),record_analysis,record_analysis_unavailable,
+                canonical_equivalent:false,
             };
             let bytes=serde_json::to_vec(&item).map_err(|e|e.to_string())?;
             let target=temp.join(&filename);
@@ -255,6 +264,7 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
         if !name.ends_with(&format!("{identity}.json"))
            || record.engine!=manifest.engine
            || record.canonical_equivalent {
+            // Even resolved Record-variable syntax does not certify full lineage.
             return Err(format!("Candidate identity mismatch: {name}"));
         }
     }

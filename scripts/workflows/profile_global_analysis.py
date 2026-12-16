@@ -105,15 +105,23 @@ def analyze(log_path: Path, baseline_dir: Path, output_dir: Path, timing_path: P
         actual = sha256(file)
         matched = actual == digest
         semantic_matched = matched
-        if not matched and name == "global_analysis_summary.json":
-            semantic_matched = (
-                summary_without_timing((baseline_dir / name).read_bytes())
-                == summary_without_timing(file.read_bytes())
-            )
+        if not matched:
+            if name == "global_analysis_summary.json":
+                semantic_matched = (
+                    summary_without_timing((baseline_dir / name).read_bytes())
+                    == summary_without_timing(file.read_bytes())
+                )
+            else:
+                # Compact JSON changes byte hashes, never the evidence values.
+                semantic_matched = (
+                    json.loads((baseline_dir / name).read_bytes())
+                    == json.loads(file.read_bytes())
+                )
         comparisons[name] = {
             "matched": matched,
             "semantic_matched": semantic_matched,
-            "timing_only_difference": semantic_matched and not matched,
+            "timing_only_difference": semantic_matched and not matched and name == "global_analysis_summary.json",
+            "format_only_difference": semantic_matched and not matched and name != "global_analysis_summary.json",
             "baseline_sha256": digest,
             "actual_sha256": actual,
             "actual_bytes": file.stat().st_size,
@@ -162,7 +170,7 @@ def main() -> None:
     ranked = sorted(report["stage_intervals"], key=lambda r: r["seconds"], reverse=True)
     workers = sorted(report["worker_timings"], key=lambda r: r["seconds"], reverse=True)
     output_rows = [
-        f"| {name} | {'MATCH' if record['matched'] else ('TIMING ONLY' if record['timing_only_difference'] else 'DIFFER')} |"
+        f"| {name} | {'MATCH' if record['matched'] else ('TIMING ONLY' if record['timing_only_difference'] else ('FORMAT ONLY' if record['format_only_difference'] else 'DIFFER'))} |"
         for name, record in report["output_comparisons"].items()
     ]
     md = [
@@ -203,7 +211,7 @@ def main() -> None:
     if not report["outputs_semantically_equal_except_timing"]:
         raise SystemExit("Fresh Global Analysis has non-timing differences from canonical outputs; optimization rejected")
     if not report["outputs_equal"]:
-        print("Raw SHA256 differs only in measured Global Analysis runtime seconds; evidence output retained")
+        print("Raw SHA256 differences are restricted to JSON formatting and measured runtime seconds; semantic evidence verified")
 
 
 if __name__ == "__main__":

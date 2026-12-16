@@ -419,6 +419,8 @@ jobs:
                           continue
                       Path("consolidated-candidate-manifest.json").write_bytes(blob)
                       Path("consolidated-candidate-manifest.previous.json").write_bytes(blob)
+                      if name.endswith("-generation"):
+                          Path("consolidated-generation-found").write_text("true")
                       print("Restored", name, "artifact", artifact["id"], "cached entries", len(data["manifests"]))
                       break
                   if Path("consolidated-candidate-manifest.json").exists():
@@ -427,6 +429,11 @@ jobs:
                   print("Consolidated manifest unavailable:", name, type(exc).__name__)
           PY
           PUBLISH_LEGACY_FINGERPRINT_HASHES=true CONSOLIDATED_MANIFEST=true python scripts/workflows/validate_reusable_manifests.py
+          if [ -f consolidated-generation-found ]; then
+            echo "generation_found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "generation_found=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Check whether consolidated manifest changed
         id: consolidated-change
@@ -563,6 +570,18 @@ jobs:
               out.write(f"verified={str(verified).lower()}\n")
           print(f"Verified zero-work fast path: {verified}")
           PY
+
+      # Backfill a verified generation after the earlier full rebuild. This
+      # happens only after the snapshot, registry, and every candidate digest
+      # agree with independently validated current artifact IDs.
+      - name: Backfill verified consolidated generation on zero-work reuse
+        if: steps.zero_work.outputs.verified == 'true' && steps.reuse.outputs.generation_found != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: consolidated-candidate-manifest-generation
+          path: consolidated-candidate-manifest.json
+          if-no-files-found: error
+          retention-days: 30
 
       # Aggregate is skipped on verified zero-work runs; avoid uploading its
       # short-lived input artifact when no consumer will execute.

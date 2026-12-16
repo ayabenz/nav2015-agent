@@ -1,3 +1,7 @@
+## 2026-12-16 — Full-catalog reuse verification rerun
+- Previous forced full rebuilding workflow 49686568745 finished SUCCESS; new testing rerun with `[all-candidates]` and WITHOUT `[full-rebuild]` sets `SKIP_COMPLETED_CANDIDATE=true`. Trigger commit `6e40d9c35f64be96ea2e13698d1f1b59be70a5c1`, workflow 49688331898 (queued at checkpoint).
+- Acceptance: check Prepare log explicitly reports `SKIP_COMPLETED_CANDIDATE: true`, candidate catalog 785, pending/reuse reconciled, zero-work artifact receipt verification or required selective worker execution, Aggregate/Finalize and full GitHub conclusion. Do not claim 785/785 reuse unless verified. Production untouched.
+
 ## 2026-12-16 — Requested full standalone testing rebuild (forced, all catalog candidates)
 - User explicitly requested a full rebuild in TESTING, not a reusable zero-work run. Standalone testing workflow push trigger implemented support for `[full-rebuild]` with `SKIP_COMPLETED_CANDIDATE=false` in planner; `[all-candidates]` selects entire catalog, rather than default Codeunit 80. Workflow change commit `a582dcefcc1852f314c07788a6a40c020c6098a4`; trigger commit `26488264b4aec4ef88694b16e5c1a63cdb7acc18`.
 - Actual GitHub Actions run: 49686568745 (`optimize-candidate-pipeline`); status in progress at checkpoint. Acceptance requires Prepare matrix pending=785/reuse=0, all worker shard completion, verified aggregate, artifact fingerprints/provenance, regression diagnostics, final success. Do NOT mark completed on trigger or plan alone. Production workflow/deployment unchanged.

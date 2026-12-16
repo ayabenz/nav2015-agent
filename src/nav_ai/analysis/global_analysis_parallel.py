@@ -6,7 +6,7 @@ remain in business_inventory.py so the production artifact contract is unchanged
 """
 from __future__ import annotations
 
-import json
+import orjson
 import os
 import sqlite3
 import threading
@@ -31,7 +31,7 @@ def _log(event: str, stage: str, **details: Any) -> None:
         "pid": os.getpid(),
         **details,
     }
-    print("[global-analysis-parallel] " + json.dumps(record, ensure_ascii=False, sort_keys=True), flush=True)
+    print("[global-analysis-parallel] " + orjson.dumps(record, option=orjson.OPT_SORT_KEYS).decode('utf-8'), flush=True)
 
 
 def _open_graph(path: str) -> sqlite3.Connection:
@@ -214,7 +214,7 @@ def _merge(results: list[dict[str, Any]], graph_path: str) -> tuple[dict[str, An
         graph.close()
 
     for key in keys:
-        extended[key].sort(key=lambda item: json.dumps(item, ensure_ascii=False, sort_keys=True))
+        extended[key].sort(key=lambda item: orjson.dumps(item, option=orjson.OPT_SORT_KEYS).decode('utf-8'))
 
     source_result = {
         "entrypoint_count": len(source_entries),

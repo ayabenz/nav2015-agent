@@ -393,7 +393,11 @@ jobs:
               try:
                   with urllib.request.urlopen(request, timeout=30) as response:
                       artifacts = json.load(response)["artifacts"]
-                  candidates = [a for a in artifacts if not a.get("expired") and a.get("name") == name]
+                  candidates = sorted(
+                      (a for a in artifacts if not a.get("expired") and a.get("name") == name),
+                      key=lambda a: (a.get("created_at") or "", int(a["id"])),
+                      reverse=True,
+                  )
                   # A generation is accepted only from a completed successful
                   # run on this testing branch. Legacy cache is just an
                   # optimization; every entry is revalidated below.

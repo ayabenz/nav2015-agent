@@ -72,3 +72,5 @@ Validate taiki-e maturin and rust-cache workspace with no-build-isolation extens
 Retry native extension: direct maturin wheel build and cached cargo target, bypass PEP517 Python backend.
 
 Validate prebuilt Rust wheel cache; skip maturin build on compatible cache hit, six-worker Global Analysis.
+
+Retry after fixing summary company provenance for datascrip and global-analysis output labels.

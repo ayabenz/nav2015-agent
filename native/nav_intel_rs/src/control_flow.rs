@@ -250,12 +250,17 @@ pub fn analyze(source:&str,scoped:&ScopedAnalysis)->Result<Vec<ProcedureGraph>,S
     }
     Ok(output)
 }
-pub fn predicate_for_offset(graphs:&[ProcedureGraph],procedure:&str,offset:usize)->Option<String>{
+/// Some(empty) proves that the parsed operation has no mandatory guard.
+/// None means it could not be mapped to a modeled statement.
+pub fn guard_context(graphs:&[ProcedureGraph],procedure:&str,offset:usize)->Option<Vec<String>>{
     let graph=graphs.iter().find(|g|g.procedure.eq_ignore_ascii_case(procedure))?;
     let node=graph.nodes.iter().filter(|node|node.start<=offset&&offset<node.end)
         .min_by_key(|node|node.end.saturating_sub(node.start))?;
-    if node.required_path_predicates.is_empty(){None}
-    else{Some(node.required_path_predicates.join(" AND "))}
+    Some(node.required_path_predicates.clone())
+}
+pub fn predicate_for_offset(graphs:&[ProcedureGraph],procedure:&str,offset:usize)->Option<String>{
+    guard_context(graphs,procedure,offset)
+        .filter(|conditions|!conditions.is_empty()).map(|conditions|conditions.join(" AND "))
 }
 #[cfg(test)]
 mod tests {

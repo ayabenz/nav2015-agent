@@ -34,3 +34,5 @@ Extended entrypoint SQL lookup cache: focused contract and six-worker artifact s
 RUN assignment prefix scan optimization: verify six-worker performance and 11/11 semantic outputs.
 
 Revert RUN assignment optimization after 53.6s regression; retest cached SQLite baseline.
+
+Rust PyO3 native typed receiver scanner: focused parity and full canonical 11-artifact semantic comparison.

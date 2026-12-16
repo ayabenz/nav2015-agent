@@ -25,7 +25,7 @@ fn tokenize_cal_ascii(source: &str) -> PyResult<Vec<(String, String, String, usi
         r#"(?P<SQ>'(?:''|[^'])*')|(?P<DQ>"(?:""|[^"])*")|"#,
         r"(?P<OP><=|>=|<>|:=|::|\.\.|[=<>+\-*/])|",
         r"(?P<WORD>[A-Za-z_][A-Za-z0-9_@]*)|(?P<NUM>\d+(?:\.\d+)?)|",
-        r"(?P<PUNC>[()[\].,:;])|(?P<OTHER>.)"
+        r"(?P<PUNC>\(|\)|\[|\]|\.|,|:|;)|(?P<OTHER>.)"
     )).expect("valid NAV token pattern"));
     let mut output = Vec::new();
     let mut line = 1usize;

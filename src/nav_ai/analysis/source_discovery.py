@@ -476,7 +476,12 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         log_object_discovered(current_object, f"CALL depth {depth_by_node[node]}")
         depth = depth_by_node[node]
         if depth >= max_depth:
-            # Preserve this boundary as the next run's resumable frontier.
+            # A boundary procedure with no outgoing CALL edges is a terminal
+            # leaf, not unfinished traversal. Consume it without increasing
+            # the requested depth; keep real non-leaf boundaries resumable.
+            if not adjacency.get(node):
+                expanded_nodes.add(node)
+                continue
             queue.appendleft(node)
             break
         for target in adjacency.get(node, []):

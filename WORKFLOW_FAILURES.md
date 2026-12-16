@@ -1,3 +1,9 @@
+## 2026-12-16 — New Rust engine migration focused CI recovery
+- Run 49799937272 failed because first standalone Rust crate had no Cargo.lock while workflow used `--locked`. Initial build changed to permit lock generation (6ca96bf).
+- Run 49800043036 failed in the Python reference script importing `semantic_diff`, which required absent pandas; replaced with standalone canonical PROC regex (e11d036).
+- Run 49800180842 failed Python reference regex due overescaped `\\s` and `\\(`; corrected exact pattern (033d882).
+- Run 49800386594 SUCCESS, 4696/4696 real source objects/procedure content. R-02 run 49800768189 failed Rust E0753 crate-level docs moved below `pub mod graph`; corrected ordering in fc25044b. Latest R-02 regression is running; keep no production changes.
+
 ## 2026-12-16 — Same-runner Rust CALL-effects ABBA recovery
 - Run 49794821934 failed in profiler digest only: orjson rejects integer line-key dictionaries unless `OPT_NON_STR_KEYS` is set. Native mapping parity on 1,480 Codeunit 80 bindings had already PASS. Fix commit `63cfa11a0710ad18d1cd7c67065b685daeeda324`.
 - Rerun 49795001378 SUCCESS; 4/4 ABBA output digests match; verified Rust 5.9294x slower than Python for direct mapping batch. Not acceptable as speed optimization.

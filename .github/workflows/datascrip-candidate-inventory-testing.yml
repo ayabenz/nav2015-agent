@@ -1356,6 +1356,8 @@ jobs:
           NAV_CALL_EFFECTS_BACKEND: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[rust-call-effects]') && 'rust' || 'python' }}
           ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
+          # Validated on real Codeunit 80, with Unicode Python fallback.
+          NAV_CONTROL_FLOW_TOKENIZER: rust
         run: |
           set -euo pipefail
           python scripts/run_candidate_inventory_shard.py

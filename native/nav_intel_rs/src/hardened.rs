@@ -32,6 +32,8 @@ pub struct NativeCandidate {
     call_actual_argument_count: usize,
     conditions_scanned: usize,
     conditions_unknown: usize,
+    /// Conservatively parsed C/AL conditions; opaque nodes do not imply execution outcome.
+    condition_asts: Vec<crate::condition_ast::ConditionAst>,
     /// Receiver without an independently verified symbol binding is NOT resolved.
     receiver_bindings_unresolved: usize,
     /// Static receiver table resolution and filter effects; not branch/lineage complete.
@@ -183,9 +185,11 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             let condition_re=Regex::new(r"(?i)\bIF\s+([^\r\n;]+?)\s+THEN\b").map_err(|e|e.to_string())?;
             let mut cond_count=0;
             let mut cond_unknown=0;
+            let mut condition_asts=Vec::new();
             for found in condition_re.captures_iter(block) {
                 if let Some(expr)=found.get(1) {
                     cond_count+=1;
+                    condition_asts.push(crate::condition_ast::normalize_condition(expr.as_str()));
                     if evaluate_simple(expr.as_str(),&BTreeMap::new())==Truth::Unknown {
                         cond_unknown+=1;
                     }
@@ -197,7 +201,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 object:candidate.object.clone(), source_sha256:hash(block.as_bytes()),
                 receiver_calls:receiver.len(),calls_with_arguments:actuals.len(),
                 call_actual_argument_count:actuals.iter().map(|call|call.arguments.len()).sum(),
-                conditions_scanned:cond_count,conditions_unknown:cond_unknown,
+                conditions_scanned:cond_count,conditions_unknown:cond_unknown,condition_asts,
                 receiver_bindings_unresolved:receiver.len(),record_analysis,record_analysis_unavailable,
                 canonical_equivalent:false,
             };

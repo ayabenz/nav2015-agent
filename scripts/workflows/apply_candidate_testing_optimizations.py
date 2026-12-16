@@ -220,7 +220,7 @@ def record_filter_compaction(text):
     # effects replace entries rather than mutating existing detail dictionaries.
     # Forked path maps are already copied, so the same detail may be shared
     # across conservative branch compactions without changing JSON evidence.
-    return replace_once(text, 'field_key: deepcopy(detail)\\n', 'field_key: detail\\n')
+    return replace_once(text, 'field_key: deepcopy(detail)', 'field_key: detail')
 
 
 def filters(text):

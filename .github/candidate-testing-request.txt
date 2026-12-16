@@ -103,3 +103,5 @@ Verify obsolete JSON patch fix against current orjson inventory.
 Validate canonical orjson detection after instrumentation.
 
 Benchmark Codeunit 80 condition table metadata reuse and concise CALL tracing against successful run 49759632483.
+
+Benchmark shared global Record variable parse reuse for Codeunit 80 condition phase.

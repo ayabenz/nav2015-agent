@@ -7,6 +7,8 @@ on:
       - 'scripts/workflows/verify_rust_candidate_tokenizer.py'
       - 'native/nav_entrypoint_scan/src/**'
       - 'src/nav_ai/analysis/control_flow.py'
+      - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
+      - '.github/workflows/datascrip-candidate-inventory-testing.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +26,9 @@ jobs:
             src
             tests/test_control_flow.py
             tests/test_record_filters.py
+            tests/test_source_discovery.py
+            .github/workflows/datascrip-candidate-inventory-hardened.yml
+            .github/workflows/datascrip-candidate-inventory-testing.yml
             scripts/workflows/verify_rust_candidate_tokenizer.py
             data/input/datascrip/datascrip.zip
       - name: Restore unified cached native Python runtime
@@ -37,7 +42,19 @@ jobs:
           NAV_CONTROL_FLOW_TOKENIZER: rust
         run: |
           set -euo pipefail
-          .venv/bin/python -m pytest -q tests/test_control_flow.py tests/test_record_filters.py
+          .venv/bin/python -m pytest -q tests/test_control_flow.py tests/test_record_filters.py tests/test_source_discovery.py
+      - name: Verify Hardened and candidate testing worker use the Rust tokenizer
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          for name in ("datascrip-candidate-inventory-hardened.yml", "datascrip-candidate-inventory-testing.yml"):
+              text = Path(".github/workflows", name).read_text()
+              anchor = "NAV_CONTROL_FLOW_TOKENIZER: rust"
+              assert text.count(anchor) == 1, f"{name}: missing or duplicate native tokenizer"
+              assert "ACTIONS_RESULTS_URL:" in text and "python scripts/run_candidate_inventory_shard.py" in text
+              print(f"{name}: Rust tokenizer enabled for candidate worker tracing")
+          PY
       - name: Real Codeunit 80 strict tokenizer parity plus ABBA
         run: |
           set -euo pipefail

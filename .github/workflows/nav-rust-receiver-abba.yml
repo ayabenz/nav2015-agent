@@ -1,0 +1,46 @@
+name: NAV Rust Receiver CALL Scanner ABBA
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - '.github/workflows/nav-rust-receiver-abba.yml'
+      - 'scripts/workflows/profile_rust_receiver_abba.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  codeunit80-same-runner-abba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            native/nav_intel_rs
+            src
+            scripts/workflows/verify_rust_receiver_calls.py
+            scripts/workflows/profile_rust_receiver_abba.py
+            data/input/datascrip
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/nav_intel_rs
+          shared-key: nav-intel-rs-migration
+      - name: Build standalone Rust binary
+        run: cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Benchmark real Codeunit 80 Python Rust Rust Python x3
+        run: |
+          set -euo pipefail
+          test -s data/input/datascrip/datascrip.zip
+          PYTHONPATH=src python scripts/workflows/profile_rust_receiver_abba.py --source data/input/datascrip/datascrip.zip --rust-binary native/nav_intel_rs/target/release/nav-intel-rs --rounds 3 --output rust-receiver-abba.json
+      - name: Upload strict parity and benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-rust-receiver-abba-${{ github.run_id }}
+          path: rust-receiver-abba.json
+          if-no-files-found: warn
+          retention-days: 30

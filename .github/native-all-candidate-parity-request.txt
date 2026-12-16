@@ -1,0 +1,1 @@
+2026-12-16: compare Python candidate run 49839514020 with Rust 49835554106, 785 exact digest-attested candidates. No production changes.

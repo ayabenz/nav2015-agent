@@ -14,7 +14,7 @@ def _json_dumps(value, *, ensure_ascii=False, indent=None, sort_keys=False, defa
         raise ValueError("Only two-space JSON indentation is supported")
     if sort_keys:
         options |= orjson.OPT_SORT_KEYS
-    return or_json_dumps(value, option=options, default=default).decode("utf-8")
+    return orjson.dumps(value, option=options, default=default).decode("utf-8")
 
 import re
 import time

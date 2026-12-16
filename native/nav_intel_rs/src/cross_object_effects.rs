@@ -89,7 +89,7 @@ pub fn analyze(
     cache:&mut TargetEffectsCache,
 )->CrossObjectEffectsEvidence{
     let mut calls=Vec::new();
-    let (mut verified,mut direct_effects,mut intraobject_effects,mut unresolved)=(0usize,0usize,0usize);
+    let (mut verified,mut direct_effects,mut intraobject_effects,mut unresolved)=(0usize,0usize,0usize,0usize);
     for site in &typed.calls{
         let key=(site.target.object_type.to_ascii_lowercase(),site.target.object_id);
         let summary=cache.targets.entry(key.clone()).or_insert_with(||match sources.get(&key){

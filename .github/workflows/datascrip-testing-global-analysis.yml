@@ -1,4 +1,4 @@
-name: NAV Testing Global Analysis Compatibility
+name: NAV Global Analysis Equivalence Reuse - Recovery Only
 
 on:
   push:

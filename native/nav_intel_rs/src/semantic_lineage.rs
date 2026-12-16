@@ -211,6 +211,31 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
         }
         var_calls.push(evidence);
     }
+    // NAV permits Record.MODIFY; / DELETE; without parentheses. These must
+    // participate in VAR mutation evidence and retain source byte provenance.
+    for bare in crate::bare_calls::extract(source)? {
+        let Some(scope)=scoped.procedures.iter().find(|p|
+            bare.byte_offset>=p.start&&bare.byte_offset<p.end) else{continue;};
+        let Some(&table_id)=scope.records.get(&bare.receiver.to_ascii_lowercase()) else{continue;};
+        let prior=&source[scope.start..bare.byte_offset];
+        let conditional=branch_keyword.is_match(prior);
+        lineage.push(FieldLineage{
+            procedure:Some(scope.procedure.clone()),receiver:bare.receiver.clone(),
+            table_id:Some(table_id),operation:bare.method.clone(),field:None,
+            inputs:Vec::new(),byte_offset:bare.byte_offset,
+            condition:None,conditional,definitely_applied:!conditional,
+        });
+        if matches!(bare.method.as_str(),"MODIFY"|"INSERT"|"DELETE"|"MODIFYALL"|"DELETEALL"){
+            if let Some(signature)=signatures_by_name.get(&scope.procedure.to_ascii_lowercase()){
+                if signature.parameters.iter().any(|p|
+                    p.by_ref&&p.name.eq_ignore_ascii_case(&bare.receiver)){
+                    direct.entry(scope.procedure.to_ascii_lowercase()).or_default()
+                        .insert(bare.receiver.to_ascii_lowercase());
+                }
+            }
+        }
+    }
+    lineage.sort_by_key(|record|record.byte_offset);
     // An IF expression is evidence of a condition, not a proof of either branch.
     let re=regex::Regex::new(r"(?i)\bIF\s+([^\r\n;]+?)\s+THEN\b").map_err(|e|e.to_string())?;
     for found in re.captures_iter(source){
@@ -226,6 +251,7 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
         condition_lineage,limitations:vec![
             "CALL propagation requires verified same-object procedures, including standalone unqualified calls.".into(),
             "Expression-context calls, duplicate local names and cross-object receiver dispatch remain unresolved.".into(),
+            "Bare Record RESET/INIT effects are emitted as evidence; filter-state snapshots do not yet consume them.".into(),
             "Same-line IF evidence is conservative; nested IF/CASE/ELSE and multi-line CFG not modeled.".into(),
             "Filter events are evidence only; no canonical path-sensitive state or table-field validation.".into(),
             "VAR effects record static mutation candidates, not verified runtime mutations.".into(),
@@ -259,6 +285,15 @@ mod tests{
         let report=analyze(src,&calls,&scopes).unwrap();
         assert!(!report.field_lineage[0].definitely_applied);
         assert!(report.filter_snapshots[0].path_ambiguous);
+    }
+    #[test]
+    fn bare_modify_propagates_var_mutation(){
+        let src="PROCEDURE Caller@1();\nVAR\nHeader : Record 36;\nBEGIN\nChange(Header);\nEND;\nPROCEDURE Change@2(VAR H : Record 36);\nBEGIN\nH.MODIFY;\nEND;";
+        let calls=extract_call_sites(src).unwrap();
+        let scopes=procedure_scopes::analyze(src,&calls).unwrap();
+        let report=analyze(src,&calls,&scopes).unwrap();
+        assert!(report.propagated_var_mutations.get("caller").unwrap().contains("header"));
+        assert!(report.field_lineage.iter().any(|f|f.operation=="MODIFY"&&f.table_id==Some(36)));
     }
     #[test]
     fn unqualified_var_propagation(){

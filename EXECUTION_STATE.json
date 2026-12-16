@@ -1880,5 +1880,27 @@
     "production_enabled": false,
     "backend_default": "python",
     "next_action": "If further optimizing, batch compact typed fields across PyO3 instead of full serde_json binding; same-runner validation required before promotion"
+  },
+  "native_rust_engine_migration": {
+    "branch": "optimize-candidate-pipeline",
+    "plan": "RUST_MIGRATION_PLAN.md",
+    "status": "in_progress",
+    "r01": {
+      "status": "verified",
+      "workflow_run_id": 49800386594,
+      "artifact_id": 17000234426,
+      "object_count": 4696,
+      "source_parity": true
+    },
+    "r02": {
+      "status": "in_progress",
+      "first_failed_run_id": 49800768189,
+      "fix_commit": "fc25044be835141f3b4d1ca30d1dc9addcfa62a6",
+      "current_workflow_run_id": 49800903869
+    },
+    "r03_to_r11": "pending",
+    "production_enabled": false,
+    "python_default_preserved": true,
+    "next_action": "Verify R-02 real SQLite Codeunit 80 CALL traversal, fix failing CI, then implement R-03 source bindings."
   }
 }

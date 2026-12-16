@@ -12,7 +12,7 @@ fn main() -> ExitCode {
         let source=PathBuf::from(&args[2]);
         let catalog=PathBuf::from(&args[3]);
         let output=PathBuf::from(&args[7]);
-        match nav_intel_rs::hardened::run_native(&source,&catalog,&output,expected){
+        return match nav_intel_rs::hardened::run_native(&source,&catalog,&output,expected){
             Ok(report)=>{
                 eprintln!("Native Rust workload: {} candidates; {} receiver CALL sites; {} conditions; {} ms; canonical_equivalent={}",
                     report.candidate_count,report.receiver_calls,report.conditions_scanned,

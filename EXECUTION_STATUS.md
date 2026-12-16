@@ -1,3 +1,9 @@
+## 2026-12-16 — Same-runner ABBA Global Analysis worker benchmark: VERIFIED
+- GitHub Actions run [49719295174](https://github.com/ayabenz/nav2015-agent/actions/runs/49719295174): SUCCESS; four full fresh analyses on the same runner, sequence 6/8/8/6, all 11 canonical outputs semantically equivalent after separately verifying execution metadata and JSON formatting.
+- Worker stage seconds: 6 workers 17.1,16.8 (mean 16.95); 8 workers 16.8,17.0 (mean 16.90). Inventory seconds: 6 workers 25.0,24.7 (mean 24.85); 8 workers 24.7,25.0 (mean 24.85).
+- Decision: retain default six workers; eight-worker gain is negligible and no end-to-end gain observed. No production rebuild or deployment authorized. Focused testing workflow remains isolated.
+- Next: continue profiling entrypoint discovery and candidate catalog only if a new performance objective warrants it; do not infer 8-worker superiority from 0.05s difference.
+
 ## 2026-12-16 — P8 optimized entrypoint tracing, candidate catalog, six workers: VERIFIED
 - Real full-compute profiling run **49707547768 SUCCESS** at commit `194c8578c5a859aa921a8709795b1f2875df06e3`, focused contracts **41 passed**, full actual NAV Datascrip source (4,696 objects), six workers, all **785 candidates**.
 - Immutable profiling artifact **16958810692**, GitHub Actions artifact outer SHA256 `ac5af357c0bbe3ac3a706f60bab047302ad129b3e5237904be67e309a334c27d`. Locally inspected report in ZIP: `outputs_semantically_equal_except_timing=true`, ten Global Analysis JSON outputs byte-for-byte identical and only four runtime measurements differ in `global_analysis_summary.json`; raw 11/11 SHA identity deliberately NOT claimed. Peak RSS **1,205,564 kB**.

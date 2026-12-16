@@ -317,10 +317,11 @@ def build_parallel_entrypoint_evidence(
         stage["name"] = "partition_objects"
         shards: list[list[tuple[str, str, str]]] = [[] for _ in range(WORKER_COUNT)]
         shard_bytes = [0] * WORKER_COUNT
-        for item in sorted(source_items, key=lambda value: len(value[2].encode("utf-8")), reverse=True):
+        sized_items = [(len(item[2].encode("utf-8")), item) for item in source_items]
+        for size, item in sorted(sized_items, key=lambda value: value[0], reverse=True):
             target = min(range(WORKER_COUNT), key=lambda index: shard_bytes[index])
             shards[target].append(item)
-            shard_bytes[target] += len(item[2].encode("utf-8"))
+            shard_bytes[target] += size
         for shard in shards:
             shard.sort(key=lambda value: value[0].casefold())
         counts = [len(shard) for shard in shards]
@@ -359,7 +360,7 @@ def build_parallel_entrypoint_evidence(
             "worker_count": WORKER_COUNT,
             "source_txt_members_read": len(archive_items),
             "source_objects_split": len(source_items),
-            "source_text_bytes": sum(len(item[2].encode("utf-8")) for item in source_items),
+            "source_text_bytes": sum(size for size, _ in sized_items),
             "worker_shard_object_counts": counts,
             "worker_shard_bytes": shard_bytes,
             "archive_read_seconds": round(read_seconds, 3),

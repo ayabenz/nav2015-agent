@@ -1,3 +1,8 @@
+## 2026-12-16 — 785-per-candidate parity follow-up
+- Rust full 49835554106 SUCCESS; Python full 49839514020 SUCCESS. Both 785 candidate artifact sets, successful aggregation and digest-attested result publication.
+- Full parity 49842278910 failed artifact authentication (401 on GitHub signed redirect). Following run 49843141112 fetched files successfully and identified metadata difference `execution_fingerprint` with substantive files matching in inspected batch reports. Codeunit 103 artifacts: Rust 17018121301 and Python 17020036439, identical metadata after removing only backend execution identity; all semantic fingerprints and source policy retained.
+- Narrow validator change `d9254e620868a383d0ad65fcebea05027f1315bf`; full 32-batch parity re-run [49844533321](https://github.com/ayabenz/nav2015-agent/actions/runs/49844533321) triggered `510729c6`. Result pending; do not promote native Hardened to default until strict per-candidate parity and finalizer pass.
+
 ## 2026-12-16 — Native CALL effects + condition analysis full-scale testing acceptance checkpoint
 - Focused condition AST parity [49833579697](https://github.com/ayabenz/nav2015-agent/actions/runs/49833579697) **SUCCESS**: 204 Codeunit 80 expressions, zero Python/Rust AST differences, Rust unit tests 16/16 passed.
 - Fresh immutable Global Analysis [49834099954](https://github.com/ayabenz/nav2015-agent/actions/runs/49834099954) **SUCCESS**: 11/11 semantic outputs match expected baseline with documented runtime-field exclusions; fingerprint `8055423aee3ea48539c3ea2639f7d35a432bb9e3eb9ce3f08f8b5f32b9379e29`.

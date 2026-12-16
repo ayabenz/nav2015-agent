@@ -5,6 +5,7 @@
 pub mod bindings;
 pub mod call_effects;
 pub mod call_sites;
+pub mod call_recovery;
 pub mod conditions;
 pub mod graph;
 pub mod hardened;

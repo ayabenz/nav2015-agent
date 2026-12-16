@@ -84,6 +84,8 @@ fn structured_guard_regions(source:&str,scoped:&ScopedAnalysis)->Result<Vec<Guar
     let block=regex::Regex::new(r"(?i)\b(?:BEGIN|END)\b").map_err(|e|e.to_string())?;
     let else_begin=regex::Regex::new(r"(?i)^\s*ELSE\s+BEGIN\b").map_err(|e|e.to_string())?;
     let begin_keyword=regex::Regex::new(r"(?i)\bBEGIN\b").map_err(|e|e.to_string())?;
+    let control_keyword=regex::Regex::new(r"(?i)\b(?:THEN|BEGIN|END|IF)\b")
+        .map_err(|e|e.to_string())?;
     let mut regions=Vec::new();
     for scope in &scoped.procedures {
         let code=&masked[scope.start..scope.end];
@@ -91,8 +93,7 @@ fn structured_guard_regions(source:&str,scoped:&ScopedAnalysis)->Result<Vec<Guar
             let Some(condition)=cap.get(1) else {continue};
             // Reject accidental matches that swallowed another structured IF.
             let raw=condition.as_str();
-            if regex::Regex::new(r"(?i)\b(?:THEN|BEGIN|END|IF)\b")
-                .map_err(|e|e.to_string())?.is_match(raw){continue;}
+            if control_keyword.is_match(raw){continue;}
             let Some(open)=cap.get(2) else{continue};
             let matching_end=|from:usize|->Option<(usize,usize)>{
                 let mut depth=1usize;

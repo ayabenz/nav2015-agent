@@ -93,3 +93,5 @@ Validate Global Analysis recovery source archive identity gate
 Validate shared candidate bootstrap runtime cache on standalone hardened testing; target Codeunit 80.
 
 Run hardened standalone candidate testing using fresh Global Analysis artifact from run 49756908433.
+
+Retry hardened after consistent testing provenance flag fix.

@@ -3,6 +3,7 @@
 //! It is NOT a drop-in replacement for the existing nav-intel tracing engine.
 
 pub mod graph;
+pub mod scanner;
 
 use regex::Regex;
 use serde::{Deserialize, Serialize};

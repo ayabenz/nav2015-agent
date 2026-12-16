@@ -26,3 +26,5 @@ Regex escape correction included in focused acceptance run.
 orjson migration: validate focused contracts, exact canonical output hashes, and runtime profile.
 
 Compact orjson recovery: rerun six-worker full compute and semantic artifact equivalence verification.
+
+Extended entrypoint optimization: pre-split object fast path; profile worker stages and compare all semantic artifacts.

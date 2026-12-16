@@ -44,6 +44,7 @@ pub struct NativeCandidate {
     /// Static VAR/branch/field evidence; never a canonical completeness receipt.
     semantic_lineage: Option<crate::semantic_lineage::SemanticEvidence>,
     semantic_lineage_unavailable: Option<String>,
+    call_scan_errors: Vec<String>,
     /// NOT a canonical candidate artifact or proof of semantic completeness.
     canonical_equivalent: bool,
 }
@@ -75,6 +76,7 @@ pub struct NativeManifest {
     pub record_evidence_unavailable_candidates: usize,
     pub semantic_errors: BTreeMap<String,String>,
     pub semantic_partial_errors: BTreeMap<String,Vec<String>>,
+    pub call_scan_errors: BTreeMap<String,Vec<String>>,
     pub record_errors: BTreeMap<String,String>,
     pub canonical_equivalent: bool,
     pub complete_hardened_analysis: bool,
@@ -194,11 +196,18 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         let (mut semantic_unavailable,mut record_unavailable)=(0usize,0usize);
         let (mut semantic_errors,mut record_errors)=(BTreeMap::new(),BTreeMap::new());
         let mut semantic_partial_errors=BTreeMap::new();
+    let mut call_scan_errors=BTreeMap::new();
+        let mut call_scan_errors=BTreeMap::new();
         for candidate in &parsed.candidates {
             let key=(candidate.object_type.to_ascii_lowercase(),candidate.object_id);
             let block=blocks.get(&key).ok_or("Missing source despite prevalidation")?;
             let receiver=scan_receiver_calls(block);
-            let actuals=extract_call_sites(block)?;
+            let recovered=crate::call_recovery::extract(block)?;
+            let actuals=recovered.calls;
+            let scoped_scan_errors=recovered.incomplete_procedures;
+            if !scoped_scan_errors.is_empty(){
+                call_scan_errors.insert(candidate.object.clone(),scoped_scan_errors.clone());
+            }
             let scoped_receiver_analysis=crate::procedure_scopes::analyze(block,&actuals)?;
             let record_result=crate::scoped_record_analysis::analyze(block,&actuals,&scoped_receiver_analysis);
             let scoped_unresolved=scoped_receiver_analysis.unresolved;
@@ -247,6 +256,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 conditions_scanned:cond_count,conditions_unknown:cond_unknown,condition_asts,
                 receiver_bindings_unresolved:scoped_unresolved,record_analysis,record_analysis_unavailable,
                 scoped_receiver_analysis,semantic_lineage,semantic_lineage_unavailable,
+                call_scan_errors:scoped_scan_errors,
                 canonical_equivalent:false,
             };
             let bytes=serde_json::to_vec(&item).map_err(|e|e.to_string())?;
@@ -283,7 +293,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             unresolved_receiver_bindings:unresolved,
             semantic_evidence_unavailable_candidates:semantic_unavailable,
             record_evidence_unavailable_candidates:record_unavailable,
-            semantic_errors,semantic_partial_errors,record_errors,
+            semantic_errors,semantic_partial_errors,call_scan_errors,record_errors,
             canonical_equivalent:false,complete_hardened_analysis:false,
             rust_only_execution:true,elapsed_ms:begin.elapsed().as_millis(),
         };
@@ -330,6 +340,9 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
         }
         let record:NativeCandidate=serde_json::from_slice(&bytes)
             .map_err(|e|format!("Native candidate {name}: {e}"))?;
+        if !record.call_scan_errors.is_empty(){
+            call_scan_errors.insert(record.object.clone(),record.call_scan_errors.clone());
+        }
         if let Some(report)=&record.semantic_lineage {
             if !report.bare_scan_errors.is_empty(){
                 semantic_partial_errors.insert(record.object.clone(),report.bare_scan_errors.clone());
@@ -361,6 +374,7 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
        || unresolved!=manifest.unresolved_receiver_bindings
        || semantic_errors!=manifest.semantic_errors
        || semantic_partial_errors!=manifest.semantic_partial_errors
+       || call_scan_errors!=manifest.call_scan_errors
        || record_errors!=manifest.record_errors {
         return Err("Native semantic coverage manifest mismatch".into());
     }

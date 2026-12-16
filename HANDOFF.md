@@ -1,3 +1,10 @@
+
+## 2026-12-16 — Hardened Testing bootstrap instrumentation recovery
+- Failed candidate standalone run 49815815188: bootstrap `Apply tracing instrumentation once in bootstrap` failed because old 16-space BFS anchor was moved under Rust/Python backend switch to 12-space indentation. Failure also reproduced in 49817797338.
+- Fixed `scripts/apply_trace_instrumentation.py` anchor and generated code indentation: commits `124a7864`, `541d4f08`.
+- Targeted rerun triggered by `.github/candidate-testing-request.txt` commit `2fdd23ba`, [run 49819018439](https://github.com/ayabenz/nav2015-agent/actions/runs/49819018439). Status at checkpoint: prepare in progress, no acceptance yet. Must inspect bootstrap, worker, aggregate, artifact and parity before marking successful.
+- Production auto rebuild remains disabled. No claim of full Hardened acceptance.
+
 ## 2026-12-16 — Hardened Testing Codeunit 80 rerun after Rust traversal
 - Previous standalone hardened-testing run [49815815188](https://github.com/ayabenz/nav2015-agent/actions/runs/49815815188) FAILED in bootstrap instrumentation: `Instrumentation anchor mismatch (0)` after Python BFS was nested below Rust/Python backend switch.
 - Fixed instrumentation anchor and nested log line indentation in commits `3647adf6`, `28743e92`, no production changes.

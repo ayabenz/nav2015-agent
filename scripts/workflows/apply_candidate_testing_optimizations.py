@@ -190,7 +190,12 @@ def discovery(text):
 
 def record_filter_compaction(text):
     # Filter details are replaced rather than edited in place across branches.
-    return replace_once(text, 'field_key: deepcopy(detail)', 'field_key: detail')
+    text = replace_once(text, 'field_key: deepcopy(detail)', 'field_key: detail')
+    # Branch forks retain the same immutable detail references until replaced.
+    # Identity is sufficient when both branches hold the exact same object.
+    return replace_once(text,
+        'if all(state["filters"].get(record_key, {}).get(field_key) == detail',
+        'if all(((candidate := state["filters"].get(record_key, {}).get(field_key)) is detail or candidate == detail)')
 
 
 def filters(text):

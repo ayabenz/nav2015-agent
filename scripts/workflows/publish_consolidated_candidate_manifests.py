@@ -66,6 +66,58 @@ def previous_generation() -> dict:
     return {}
 
 
+def dependency_metadata(manifests: dict) -> dict:
+    """Summarize existing dependency snapshots without a separate persistent index.
+
+    Incomplete snapshots remain visible for diagnostics but must never authorize
+    selective source-change reuse.
+    """
+    metadata = {}
+    for manifest in manifests.values():
+        candidate_id = str(manifest.get("candidate_id") or "")
+        if not candidate_id or candidate_id in metadata:
+            raise ValueError("Missing or duplicate candidate in consolidated generation")
+        snapshot = manifest.get("dependency_snapshot")
+        if not isinstance(snapshot, dict) or snapshot.get("candidate_id") != candidate_id:
+            metadata[candidate_id] = {"coverage_complete": False, "reason": "missing_dependency_snapshot"}
+            continue
+        objects = snapshot.get("objects")
+        labels = snapshot.get("source_labels")
+        coverage = snapshot.get("coverage")
+        valid = (
+            snapshot.get("schema_version") == 2
+            and isinstance(objects, list) and bool(objects)
+            and all(isinstance(item, str) and item for item in objects)
+            and len(objects) == len(set(objects))
+            and isinstance(labels, dict)
+            and all(
+                isinstance(labels.get(item), list)
+                and bool(labels[item])
+                and all(isinstance(label, str) and label for label in labels[item])
+                for item in objects
+            )
+            and isinstance(coverage, dict)
+            and coverage.get("schema_version") == 3
+            and coverage.get("frontier_count") == 0
+            and coverage.get("source_resolution_complete") is True
+            and coverage.get("static_call_graph_complete") is True
+        )
+        snapshot_digest = hashlib.sha256(
+            json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        metadata[candidate_id] = {
+            "snapshot_sha256": snapshot_digest,
+            "coverage_complete": valid,
+            "objects": sorted(objects, key=str.casefold) if valid else [],
+            "source_labels": {
+                obj: sorted(set(labels[obj]), key=str.casefold)
+                for obj in sorted(objects, key=str.casefold)
+            } if valid else {},
+            "reason": "complete_static_graph" if valid else "incomplete_dependency_coverage",
+        }
+    return dict(sorted(metadata.items(), key=lambda item: item[0].casefold()))
+
+
 def main() -> None:
     run_id = os.environ["GITHUB_RUN_ID"]
     expected = int(os.environ["EXPECTED_PENDING_COUNT"])
@@ -116,8 +168,20 @@ def main() -> None:
     # Only cache entries from this run or the previous verified generation.
     # The Prepare consumer filters again by live non-expired artifact IDs.
     target = Path("consolidated-candidate-manifest.json")
-    target.write_text(json.dumps({"schema_version": 1, "manifests": consolidated},
-                                 ensure_ascii=False, separators=(",", ":")))
+    metadata = dependency_metadata(consolidated)
+    if set(metadata) != registry_ids:
+        raise SystemExit("Consolidated dependency metadata does not cover the candidate catalog")
+    target.write_text(json.dumps({
+        "schema_version": 1,
+        "manifests": consolidated,
+        "dependency_metadata": {
+            "schema_version": 1,
+            "source_sha": os.environ["SOURCE_SHA"],
+            "global_analysis_fingerprint": os.environ["EXPECTED_GLOBAL_FINGERPRINT"],
+            "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
+            "candidates": metadata,
+        },
+    }, ensure_ascii=False, separators=(",", ":")))
     print(f"[generation] Published {len(consolidated)} cached manifest records; "
           f"current-run={expected}; registry={len(registry_ids)}")
 

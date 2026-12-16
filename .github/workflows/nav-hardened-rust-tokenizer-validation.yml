@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/nav-hardened-rust-tokenizer-validation.yml'
       - 'scripts/workflows/verify_rust_candidate_tokenizer.py'
+      - 'native/nav_entrypoint_scan/src/**'
+      - 'src/nav_ai/analysis/control_flow.py'
   workflow_dispatch:
 permissions:
   contents: read

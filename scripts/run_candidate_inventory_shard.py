@@ -293,7 +293,7 @@ def trace_one(position: int, item: dict) -> dict:
         profile_dir = root / "_profiles"
         profile_dir.mkdir(exist_ok=True)
         command = [
-            str(Path(sys.executable).resolve()),
+            str(Path(os.environ["VIRTUAL_ENV"]) / "bin/python"),
             "scripts/workflows/profile_nav_intel.py",
             "--output", str(profile_dir / (slug + ".json")),
             "--", entrypoint, *command[1:],

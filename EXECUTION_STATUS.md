@@ -1,3 +1,9 @@
+## 2026-12-16 — Native 785 parity retry after backend execution-fingerprint distinction
+- Rust and Python full producers 49835554106 / 49839514020 SUCCESS, 785 candidate results and manifests each; full output equivalence still pending.
+- First full parity 49842278910 rejected HTTP 401 signed-artifact redirect. Second 49843141112 authenticated downloaded artifacts but found runtime `execution_fingerprint` differences in candidate metadata. Confirmed Codeunit 103 native and Python contents retain identical semantic/source/global analysis fingerprints and policy; other sampled content-bearing files equal.
+- Narrow parity normalization `d9254e62`: ignores backend execution_fingerprint only; does NOT suppress semantic fingerprint or substantive analysis evidence. Retrying 32 shards in run [49844533321](https://github.com/ayabenz/nav2015-agent/actions/runs/49844533321), commit `510729c6`.
+- Native Hardened opt-in stays OFF by default; production untouched. Next inspect full parity batch jobs/finalize, diagnose any remaining substantive differences, then checkpoint acceptance.
+
 ## 2026-12-16 — Native 785 integrity verified; strict Python parity running
 - Rust 785 run 49835554106 SUCCESS: all 32 worker shards, aggregate/finalizer successful; 785 result + 785 manifest distinct pairs; 1613 artifacts all valid SHA256 digest and unexpired; generation artifact 17018951331, digest sha256:ce747634243c77e3203cdfd088b4895027aac6432eed72b408610974a9ea183c.
 - Native backend env verified in worker log (`NAV_CALL_EFFECTS_BACKEND=rust`, `NAV_CONDITION_ANALYSIS_BACKEND=rust`). Direct Codeunit 80 semantic parity 49835250443 SUCCESS, but not yet all candidates.

@@ -39,6 +39,8 @@ pub struct NativeCandidate {
     /// Static receiver table resolution and filter effects; not branch/lineage complete.
     record_analysis: Option<crate::record_semantics::NativeRecordAnalysis>,
     record_analysis_unavailable: Option<String>,
+    /// Per-procedure typed receiver evidence; unresolved does not imply absent.
+    scoped_receiver_analysis: crate::procedure_scopes::ScopedAnalysis,
     /// NOT a canonical candidate artifact or proof of semantic completeness.
     canonical_equivalent: bool,
 }
@@ -176,6 +178,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             let receiver=scan_receiver_calls(block);
             let actuals=extract_call_sites(block)?;
             let record_result=crate::record_semantics::analyze_record_calls(block,&actuals);
+            let scoped_receiver_analysis=crate::procedure_scopes::analyze(block,&actuals)?;
             let (record_analysis,record_analysis_unavailable)=match record_result {
                 Ok(analysis)=>(Some(analysis),None),
                 Err(reason)=>(None,Some(reason)),
@@ -203,6 +206,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 call_actual_argument_count:actuals.iter().map(|call|call.arguments.len()).sum(),
                 conditions_scanned:cond_count,conditions_unknown:cond_unknown,condition_asts,
                 receiver_bindings_unresolved:receiver.len(),record_analysis,record_analysis_unavailable,
+                scoped_receiver_analysis,
                 canonical_equivalent:false,
             };
             let bytes=serde_json::to_vec(&item).map_err(|e|e.to_string())?;

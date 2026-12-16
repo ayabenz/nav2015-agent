@@ -1,0 +1,174 @@
+name: NAV Dependency Coverage Recovery - From Global Analysis
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_ids:
+        description: "Optional comma-separated incomplete NAV candidate IDs (empty selects next batch)"
+        required: false
+        type: string
+        default: ""
+      max_candidates:
+        description: "Maximum candidates in recovery batch (1-25)"
+        required: true
+        type: number
+        default: 3
+      max_depth:
+        description: "Tracing CALL depth for recovery batch"
+        required: true
+        type: number
+        default: 8
+      max_nodes:
+        description: "Maximum nodes per candidate"
+        required: true
+        type: number
+        default: 2000
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths: [.github/dependency-coverage-recovery-request.txt]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: dependency-coverage-recovery-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  select:
+    if: github.ref_name == 'optimize-candidate-pipeline'
+    runs-on: ubuntu-latest
+    outputs:
+      candidate_ids: ${{ steps.select.outputs.candidate_ids }}
+      count: ${{ steps.select.outputs.count }}
+      fingerprint: ${{ steps.select.outputs.fingerprint }}
+      source_sha: ${{ steps.select.outputs.source_sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts
+            src
+            pyproject.toml
+      - name: Verify current Global Analysis fingerprint
+        id: fingerprint
+        run: |
+          echo "value=$(python scripts/verify_inventory_fingerprint.py)" >> "$GITHUB_OUTPUT"
+      - name: Discover source-bound Global Analysis and consolidated generation
+        id: evidence
+        uses: actions/github-script@v9
+        env:
+          FINGERPRINT: ${{ steps.fingerprint.outputs.value }}
+        with:
+          script: |
+            const fingerprint = process.env.FINGERPRINT;
+            async function newest(name, requiredBranch, requiredPath) {
+              const items = await github.paginate(github.rest.actions.listArtifactsForRepo, {
+                owner: context.repo.owner, repo: context.repo.repo, name, per_page: 100
+              });
+              for (const artifact of items
+                  .filter(x => x.name === name && !x.expired && x.workflow_run?.id)
+                  .sort((a,b) => Date.parse(b.created_at) - Date.parse(a.created_at))) {
+                const {data: run} = await github.rest.actions.getWorkflowRun({
+                  owner: context.repo.owner, repo: context.repo.repo, run_id: artifact.workflow_run.id
+                });
+                if (run.status === 'completed' && run.conclusion === 'success'
+                    && run.head_branch === requiredBranch
+                    && (!requiredPath || run.path === requiredPath)) return {artifact, run};
+              }
+              throw new Error('Missing successful immutable ' + name + ' from ' + requiredBranch
+                + '. Run the authenticated upstream Global Analysis chain first; no stale fallback.');
+            }
+            const global = await newest(
+              'nav-datascrip-global-' + fingerprint, 'datascrip',
+              '.github/workflows/datascrip-global-analysis.yml');
+            const generation = await newest(
+              'consolidated-candidate-manifest-generation', 'optimize-candidate-pipeline',
+              '.github/workflows/datascrip-candidate-inventory-testing.yml');
+            core.setOutput('global_run', String(global.run.id));
+            core.setOutput('global_name', global.artifact.name);
+            core.setOutput('generation_run', String(generation.run.id));
+            core.notice('Validated Global Analysis run ' + global.run.id
+              + ' and prior consolidated generation run ' + generation.run.id);
+      - name: Download verified Global Analysis
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ steps.evidence.outputs.global_name }}
+          run-id: ${{ steps.evidence.outputs.global_run }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: global-analysis
+      - name: Download verified consolidated generation
+        uses: actions/download-artifact@v8
+        with:
+          name: consolidated-candidate-manifest-generation
+          run-id: ${{ steps.evidence.outputs.generation_run }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: previous-generation
+      - name: Select candidates with incomplete dependency coverage
+        id: select
+        env:
+          PYTHONPATH: scripts/workflows
+          CANDIDATE_IDS: ${{ inputs.candidate_ids || '' }}
+          MAX_CANDIDATES: ${{ inputs.max_candidates || 3 }}
+          EXPECTED_FINGERPRINT: ${{ steps.fingerprint.outputs.value }}
+        run: |
+          python scripts/workflows/dependency_coverage_recovery.py select \
+            --fingerprint "$EXPECTED_FINGERPRINT" \
+            --candidate-ids "$CANDIDATE_IDS" \
+            --max-candidates "$MAX_CANDIDATES"
+      - name: Upload immutable selection receipt
+        uses: actions/upload-artifact@v7
+        with:
+          name: dependency-coverage-selection
+          path: coverage-selection.json
+          retention-days: 30
+
+  recover:
+    needs: select
+    if: needs.select.outputs.count != '0'
+    uses: ./.github/workflows/datascrip-candidate-inventory-testing.yml
+    with:
+      expected_commit_sha: ${{ github.sha }}
+      candidate_ids: ${{ needs.select.outputs.candidate_ids }}
+      skip_completed_candidate: false
+      max_candidate_per_shard: 5
+      max_depth: ${{ inputs.max_depth || 8 }}
+      max_nodes: ${{ inputs.max_nodes || 2000 }}
+    permissions:
+      actions: read
+      contents: read
+
+  verify:
+    needs: [select, recover]
+    if: needs.select.result == 'success' && needs.recover.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts
+            src
+            pyproject.toml
+      - name: Restore exact selection
+        uses: actions/download-artifact@v8
+        with:
+          name: dependency-coverage-selection
+          path: coverage-selection
+      - name: Verify new candidate artifacts and coverage delta
+        env:
+          PYTHONPATH: scripts/workflows
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python scripts/workflows/dependency_coverage_recovery.py verify --run-id "${{ github.run_id }}"
+      - name: Publish recovery comparison receipt
+        uses: actions/upload-artifact@v7
+        with:
+          name: dependency-coverage-recovery-report
+          path: coverage-recovery-report.json
+          retention-days: 30

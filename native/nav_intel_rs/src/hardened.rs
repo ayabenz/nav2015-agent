@@ -41,6 +41,9 @@ pub struct NativeCandidate {
     record_analysis_unavailable: Option<String>,
     /// Per-procedure typed receiver evidence; unresolved does not imply absent.
     scoped_receiver_analysis: crate::procedure_scopes::ScopedAnalysis,
+    /// Static VAR/branch/field evidence; never a canonical completeness receipt.
+    semantic_lineage: Option<crate::semantic_lineage::SemanticEvidence>,
+    semantic_lineage_unavailable: Option<String>,
     /// NOT a canonical candidate artifact or proof of semantic completeness.
     canonical_equivalent: bool,
 }
@@ -179,6 +182,10 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             let actuals=extract_call_sites(block)?;
             let record_result=crate::record_semantics::analyze_record_calls(block,&actuals);
             let scoped_receiver_analysis=crate::procedure_scopes::analyze(block,&actuals)?;
+            let (semantic_lineage,semantic_lineage_unavailable)=match crate::semantic_lineage::analyze(block,&actuals,&scoped_receiver_analysis){
+                Ok(report)=>(Some(report),None),
+                Err(error)=>(None,Some(error)),
+            };
             let (record_analysis,record_analysis_unavailable)=match record_result {
                 Ok(analysis)=>(Some(analysis),None),
                 Err(reason)=>(None,Some(reason)),
@@ -206,7 +213,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 call_actual_argument_count:actuals.iter().map(|call|call.arguments.len()).sum(),
                 conditions_scanned:cond_count,conditions_unknown:cond_unknown,condition_asts,
                 receiver_bindings_unresolved:receiver.len(),record_analysis,record_analysis_unavailable,
-                scoped_receiver_analysis,
+                scoped_receiver_analysis,semantic_lineage,semantic_lineage_unavailable,
                 canonical_equivalent:false,
             };
             let bytes=serde_json::to_vec(&item).map_err(|e|e.to_string())?;

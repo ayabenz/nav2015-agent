@@ -239,6 +239,7 @@ jobs:
             else
               cp /tmp/entrypoint_extended-optimized.py src/nav_ai/analysis/entrypoint_extended.py
             fi
+            rm -rf global-analysis
             /usr/bin/time -v -o "$destination/resource-usage.log" \
               nav-intel --company datascrip inventory \
               --source-root "$SOURCE_CACHE_DIR/objects" \
@@ -247,13 +248,14 @@ jobs:
               --max-nodes "$CANDIDATE_MAX_NODES" \
               --max-interprocedural-depth "$MAX_INTERPROCEDURAL_DEPTH" \
               --global-analysis-only --parallel-global-analysis \
-              --output-dir "$destination/global-analysis" > "$destination/live.log" 2>&1
+              --output-dir global-analysis > "$destination/live.log" 2>&1
             python scripts/workflows/profile_global_analysis.py \
               --log "$destination/live.log" --baseline canonical-reference \
-              --output "$destination/global-analysis" \
+              --output global-analysis \
               --timing "$destination/resource-usage.log" \
               --report "$destination/profile.json" --summary "$destination/profile.md"
             grep -E 'Measured inventory duration|Semantic equivalence' "$destination/profile.md"
+            mv global-analysis "$destination/global-analysis"
           done
           cp /tmp/entrypoint_extended-optimized.py src/nav_ai/analysis/entrypoint_extended.py
           python - <<'PY'

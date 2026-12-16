@@ -58,10 +58,31 @@ jobs:
           changed=[]
           same=[]
           detailed={}
-          def diff(left, right, path='
+          def diff(left, right, key='root', limit=40):
+              differences=[]
+              def walk(a,b,path):
+                  if len(differences)>=limit: return
+                  if type(a) is not type(b):
+                      differences.append({'path':path,'kind':'type','python':type(a).__name__,'rust':type(b).__name__})
+                  elif isinstance(a,dict):
+                      for item in sorted(set(a)|set(b)):
+                          if len(differences)>=limit: break
+                          if item not in a or item not in b:
+                              differences.append({'path':path+'.'+str(item),'kind':'missing'})
+                          else: walk(a[item],b[item],path+'.'+str(item))
+                  elif isinstance(a,list):
+                      if len(a)!=len(b):
+                          differences.append({'path':path,'kind':'length','python':len(a),'rust':len(b)})
+                      for index,(x,y) in enumerate(zip(a,b)):
+                          if len(differences)>=limit: break
+                          walk(x,y,path+'['+str(index)+']')
+                  elif a!=b:
+                      differences.append({'path':path,'kind':'value','python':str(a)[:120],'rust':str(b)[:120]})
+              walk(left,right,key)
+              return differences
           for name in allnames:
               if name not in a or name not in b:
-                  changed.append({'path':name,'reason':'missing', 'python':name in a, 'rust':name in b})
+                  changed.append({'path':name,'reason':'missing'})
                   continue
               if a[name]==b[name]:
                   same.append(name)
@@ -79,62 +100,7 @@ jobs:
               changed.append({'path':name,'reason':reason,'python_sha256':hashlib.sha256(a[name]).hexdigest(),'rust_sha256':hashlib.sha256(b[name]).hexdigest()})
           result={'python_run':49785969471,'rust_run':49789048496,'file_count_python':len(a),'file_count_rust':len(b),'matched_content_files':len(same),'different_files':changed,'differences_by_file':detailed,'content_equivalent':not changed}
           Path('rust-call-effects-parity.json').write_text(json.dumps(result,indent=2)+'\n')
-          print(json.dumps(result,indent=2)[:20000])
-          if not a or not b:
-              raise SystemExit('Artifacts contain no comparable files')
-          if changed:
-              raise SystemExit(f'Artifact comparison found {len(changed)} content differences')
-          PY
-      - name: Upload comparison report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: rust-call-effects-parity-${{ github.run_id }}
-          path: rust-call-effects-parity.json
-          if-no-files-found: warn
-, limit=30):
-              differences=[]
-              def walk(a,b,key):
-                  if len(differences)>=limit: return
-                  if type(a) is not type(b):
-                      differences.append({'path':key,'kind':'type','python_type':type(a).__name__,'rust_type':type(b).__name__})
-                  elif isinstance(a,dict):
-                      for item in sorted(set(a)|set(b)):
-                          if len(differences)>=limit: break
-                          if item not in a or item not in b:
-                              differences.append({'path':key+'.'+str(item),'kind':'missing'})
-                          else: walk(a[item],b[item],key+'.'+str(item))
-                  elif isinstance(a,list):
-                      if len(a)!=len(b):
-                          differences.append({'path':key,'kind':'length','python':len(a),'rust':len(b)})
-                      for index,(x,y) in enumerate(zip(a,b)):
-                          if len(differences)>=limit: break
-                          walk(x,y,key+'['+str(index)+']')
-                  elif a!=b:
-                      av=str(a);bv=str(b)
-                      differences.append({'path':key,'kind':'value','python':av[:180],'rust':bv[:180]})
-              walk(left,right,path)
-              return differences
-          for name in allnames:
-              if name not in a or name not in b:
-                  changed.append({'path':name,'reason':'missing', 'python':name in a, 'rust':name in b})
-                  continue
-              if a[name]==b[name]:
-                  same.append(name)
-                  continue
-              reason='bytes'
-              if name.lower().endswith('.json'):
-                  try:
-                      left=json.loads(a[name]);right=json.loads(b[name])
-                      if left==right:
-                          same.append(name)
-                          continue
-                      reason='json-different'
-                  except (ValueError,UnicodeError): pass
-              changed.append({'path':name,'reason':reason,'python_sha256':hashlib.sha256(a[name]).hexdigest(),'rust_sha256':hashlib.sha256(b[name]).hexdigest()})
-          result={'python_run':49785969471,'rust_run':49789048496,'file_count_python':len(a),'file_count_rust':len(b),'matched_content_files':len(same),'different_files':changed,'content_equivalent':not changed}
-          Path('rust-call-effects-parity.json').write_text(json.dumps(result,indent=2)+'\n')
-          print(json.dumps(result,indent=2)[:20000])
+          print(json.dumps(result,indent=2)[:30000])
           if not a or not b:
               raise SystemExit('Artifacts contain no comparable files')
           if changed:

@@ -14,6 +14,7 @@ pub mod record_semantics;
 pub mod scoped_record_analysis;
 pub mod condition_ast;
 pub mod procedure_scopes;
+pub mod procedure_body;
 pub mod semantic_lineage;
 pub mod local_invocations;
 pub mod bare_calls;

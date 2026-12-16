@@ -104,3 +104,10 @@ Migration gate for each phase: Rust CLI with typed internal data; focused tests 
 - Added `validated_var_edges` fail-closed VAR propagation gate, commit `dc449b29144fa8d96463be57762d80520aa3c826`: requires known matching actual variable type; rejects unresolved or expression actuals; added focused tests. This commit's CI result not yet verified.
 - Still pending: native receiver symbol table resolution, actual argument extraction from real CALL sites, effects/condition equivalence, candidate pipeline integration, and 785-candidate acceptance. No production changes.
 - Next: inspect new CI run for `dc449b29`, implement real source binding integration, compare Codeunit 80 evidence, then wire into testing only after parity.
+
+## 2026-12-16 — R-03 real source CALL-site extraction checkpoint
+- Implemented `native/nav_intel_rs/src/call_sites.rs`: receiver/method/actual argument extraction with byte offsets, nested parentheses, escaped C/AL strings and comment skipping, fail-closed malformed argument handling; unit tests. Commits `ed157f4432b29f32f3e0caebc566fa67643e8f98`, `db014547349dff3679fa61752f2b5d240bc4b166`.
+- Added CLI `nav-intel-rs scan-call-arguments SOURCE Codeunit 80 --output OUT`, commit `44f355a1af1434f16f8a520dfb8c849c27143743`.
+- Extended `.github/workflows/nav-rust-engine-migration.yml` with real Datascrip Codeunit 80 argument-extraction smoke and JSON evidence, commit `313a55c1ba68e240e8555e80e2285923f178b3cb`.
+- Latest relevant GitHub run `49828995221` QUEUED when checked. **No new success or parity claim**. Prior run `49821950279` SUCCESS covers previous primitives only.
+- Next: inspect `49828995221` Cargo and Codeunit 80 extraction logs, fix failures, compare typed binding/effect/condition outputs to Python, then integrate only after parity. Candidate Hardened testing and production remain unchanged.

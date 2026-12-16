@@ -117,3 +117,5 @@ Retry thread-aware CPU profile with profiler script included in worker sparse ch
 Benchmark recursive shared checkpoint JSON-safe memoization on Codeunit 80 without profiler.
 
 Benchmark Codeunit 80 checkpoint cache memo and filter-detail sharing (no CPU profiler).
+
+Retry bounded Codeunit 80 CPU optimization after fixing record-filter patch anchor.

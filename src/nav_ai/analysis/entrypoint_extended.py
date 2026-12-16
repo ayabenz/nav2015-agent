@@ -408,19 +408,12 @@ def discover_extended_entrypoints(
                 for scope_name, scope_source, scope_vars, scope_start_line in scope_specs:
                     clean = _mask(scope_source)
                     run_source = _mask_comments_preserve_strings(scope_source)
-                    # Mask and scan assignments once per scope, then advance the
-                    # prefix incrementally for each RUN call in source order.
-                    masked_run_source = _mask(run_source)
-                    assignments = list(ASSIGN_VALUE_RE.finditer(masked_run_source))
-                    assignment_values: dict[str, set[str]] = {}
-                    assignment_index = 0
                     for run_kind, run_arguments, run_start in _iter_run_calls(run_source):
                         if not run_arguments:
                             continue
-                        while assignment_index < len(assignments) and assignments[assignment_index].end() <= run_start:
-                            assignment = assignments[assignment_index]
+                        assignment_values: dict[str, set[str]] = {}
+                        for assignment in ASSIGN_VALUE_RE.finditer(_mask(run_source[:run_start])):
                             assignment_values.setdefault(assignment.group(1).strip().casefold(), set()).add(assignment.group(2).strip())
-                            assignment_index += 1
                         def resolve_numeric_alias(value: str, seen: set[str] | None = None) -> int | None:
                             value = value.strip()
                             if value.isdigit():

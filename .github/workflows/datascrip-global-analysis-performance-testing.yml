@@ -172,6 +172,13 @@ jobs:
       - name: Install NAV AI Global Analysis runtime
         run: python -m pip install -e .
 
+      - name: Cache Rust build dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/nav_entrypoint_scan -> target
+          shared-key: nav-entrypoint-scan
+          cache-on-failure: true
+
       - name: Install maturin using taiki-e
         uses: taiki-e/install-action@v2
         with:

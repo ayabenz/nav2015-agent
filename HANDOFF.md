@@ -1,3 +1,9 @@
+## 2026-12-16 — Native CALL/condition Codeunit 80 parity complete, full 785 acceptance started
+- Branch optimize-candidate-pipeline; latest verification: 49833579697 (204 Rust/Python condition AST match), 49834099954 (fresh Global Analysis exact 8055423a fingerprint), 49834394793 (Codeunit 80 native candidate success), 49835250443 (Python vs Rust content equivalence success).
+- Result content 7 substantive files equal; one debug metadata excluded; report artifact 17017159195. Candidate runtime 55.80s native vs 65.29s Python baseline, phase call effects 14.5 vs 15.1s, condition 13.78 vs 15.97s (not isolated causality).
+- Full 785 native candidate workflow 49835554106 now running on optimize-candidate-pipeline, commit 74a47eb17030540581f7d93673c1e2f6acfa91bc; trigger [all-candidates] [rust-call-effects]. Follow prepare, bootstrap, worker shards and aggregation; verify 785 coverage, manifests and safety gates.
+- Hardened workflow native_analysis_backends remains opt-in/off by default until full acceptance. Production unchanged; no deployment authorization inferred.
+
 ## 2026-12-16 — Rust migration exact continuation checkpoint
 - Active branch: `optimize-candidate-pipeline`; Rust condition normalizer in `native/nav_entrypoint_scan/src/condition_normalizer.rs`, Python adapter `src/nav_ai/analysis/condition_expression.py`. CALL effects already use `native/nav_call_effects` via `src/nav_ai/analysis/rust_call_effects.py`.
 - Hardened opt-in flag `native_analysis_backends` wired to wheel bootstrap and worker variables; safe Python default until candidate parity is certified.

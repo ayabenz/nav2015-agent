@@ -1906,7 +1906,7 @@
     "r03_to_r11": "pending",
     "production_enabled": false,
     "python_default_preserved": true,
-    "next_action": "Implement formal/actual argument parser and typed CALL binding resolver within nav_intel_rs, test Codeunit 80 equivalence before proceeding R-04; production untouched.",
+    "next_action": "One-module CALL graph ABBA complete. Do not expand Rust migration without fresh user request; retain Python production.",
     "r03": {
       "status": "in_progress",
       "receiver_scanner": "verified",
@@ -1920,6 +1920,26 @@
         "ambiguity and unknown classification",
         "interprocedural integration and evidence equality"
       ]
+    },
+    "graph_abba": {
+      "status": "verified",
+      "run_id": 49802895453,
+      "artifact_id": 17001866824,
+      "output_digest": "31166cc15d12918d3adaead9534e67a085c93caa7b47390aecdf9d5a1d175764",
+      "nodes": 479,
+      "call_edges": 610,
+      "rounds": 3,
+      "runs_per_backend": 6,
+      "python_wall_ms": 68.1106,
+      "rust_wall_ms": 34.3188,
+      "python_cpu_ms": 56.6667,
+      "rust_cpu_ms": 25,
+      "rust_over_python_wall_ratio": 0.5039,
+      "python_median_rss_kb": 21348,
+      "rust_median_rss_kb": 12662,
+      "strict_parity": true,
+      "production_enabled": false,
+      "scope": "one module graph read+BFS+JSON"
     }
   }
 }

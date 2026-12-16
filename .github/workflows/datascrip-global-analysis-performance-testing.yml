@@ -1,0 +1,206 @@
+name: NAV Global Analysis - Standalone Performance Testing
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_depth:
+        description: "Global Analysis CALL graph traversal depth"
+        type: number
+        default: 2
+        required: true
+      max_nodes:
+        description: "Global Analysis node budget"
+        type: number
+        default: 500
+        required: true
+      max_interprocedural_depth:
+        description: "Global Analysis interprocedural depth"
+        type: number
+        default: 1
+        required: true
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - .github/global-analysis-performance-testing-request.txt
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: global-analysis-performance-testing-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  profile-real-global-analysis:
+    if: github.ref_name == 'optimize-candidate-pipeline'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Checkout testing source and actual Global Analysis code
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          fetch-tags: false
+          filter: blob:none
+          sparse-checkout: |
+            .github/actions
+            scripts
+            src
+            data/input
+            pyproject.toml
+
+      - name: Verify upstream immutable Global Analysis and Incremental indexes
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const proofs = [
+              { id: 49435213686, branch: 'datascrip',
+                path: '.github/workflows/datascrip-global-analysis.yml',
+                name: 'nav-datascrip-global-2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6' },
+              { id: 49434873295, branch: 'datascrip',
+                path: '.github/workflows/nav-incremental-analysis.yml',
+                name: 'nav-datascrip-analysis-indexes-92c48aa8dc07334f9b9a523bc0ac0681b04d246cccc1421c3f105f882011a754' }
+            ];
+            for (const proof of proofs) {
+              const {data: run} = await github.rest.actions.getWorkflowRun({
+                owner: context.repo.owner, repo: context.repo.repo, run_id: proof.id
+              });
+              if (run.conclusion !== 'success' || run.status !== 'completed'
+                  || run.head_branch !== proof.branch || run.path !== proof.path) {
+                throw new Error('Upstream computation producer invalid: ' + proof.id);
+              }
+              const items = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+                owner: context.repo.owner, repo: context.repo.repo,
+                run_id: proof.id, per_page: 100
+              });
+              const matched = items.find(a => a.name === proof.name && !a.expired
+                && /^sha256:[0-9a-f]{64}$/.test(a.digest || ''));
+              if (!matched) throw new Error('Missing digest-attested reference: ' + proof.name);
+              core.notice('Validated immutable input: ' + proof.name + ' artifact ' + matched.id);
+            }
+
+      - name: Restore canonical Global Analysis as read-only comparison baseline
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-datascrip-global-2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6
+          run-id: 49435213686
+          github-token: ${{ github.token }}
+          path: global-analysis
+          digest-mismatch: error
+
+      - name: Prove compatible source and global stage before benchmarking
+        env:
+          EXPECTED_GLOBAL_FINGERPRINT: 289695c7190170da657cf4fb168962f7364b5b1d8f8ce6bc8492995f0f9c8c45
+          OLD_GLOBAL_FINGERPRINT: 2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6
+          OLD_ANALYZER_FINGERPRINT: a1b07bff7d32335fe1a52577a8de5b69c90d87edef4e6df98cedd766dc1a5862
+          OLD_SOURCE_COMMIT: 1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd
+          UPSTREAM_GLOBAL_RUN_ID: 49435213686
+        run: |
+          python -m scripts.workflows.derive_testing_global_analysis
+          mv global-analysis canonical-reference
+          test ! -e global-analysis
+
+      - name: Restore immutable real Datascrip symbol index and dependency graph
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-datascrip-analysis-indexes-92c48aa8dc07334f9b9a523bc0ac0681b04d246cccc1421c3f105f882011a754
+          run-id: 49434873295
+          github-token: ${{ github.token }}
+          path: restored-indexes
+          digest-mismatch: error
+
+      - name: Normalize and verify graph and index input checksums
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, sqlite3, shutil
+          from pathlib import Path
+          base=Path('restored-indexes')
+          for rel in ('analysis-index-manifest.json','search/datascrip/search.db','depgraph/datascrip/depgraph.db'):
+              src=base/rel
+              if not src.is_file():
+                  src=base/'data'/rel
+              if not src.is_file(): raise SystemExit('Missing immutable index: '+rel)
+              target=Path('data')/rel
+              target.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(src,target)
+          manifest=json.loads(Path('data/analysis-index-manifest.json').read_text())
+          assert manifest['schema_version']==1 and manifest['company']=='datascrip'
+          assert manifest['source_fingerprint']=='92c48aa8dc07334f9b9a523bc0ac0681b04d246cccc1421c3f105f882011a754'
+          assert manifest['analyzer_fingerprint']=='a1b07bff7d32335fe1a52577a8de5b69c90d87edef4e6df98cedd766dc1a5862'
+          for name, rel, tables in (
+              ('symbol_index','search/datascrip/search.db',{'symbols'}),
+              ('dependency_graph','depgraph/datascrip/depgraph.db',{'objects','procedures','edges','table_usage','custom_to_standard'}),
+          ):
+              p=Path('data')/rel
+              digest=hashlib.sha256(p.read_bytes()).hexdigest()
+              assert manifest['artifacts'][name]['sha256']==digest
+              with sqlite3.connect(p) as conn:
+                  assert conn.execute('pragma integrity_check').fetchone()[0]=='ok'
+                  found={r[0] for r in conn.execute("select name from sqlite_master where type='table'")}
+                  assert tables<=found,(name,tables-found)
+              print('Verified immutable input',name,digest,'bytes',p.stat().st_size)
+          archive=Path('data/input/datascrip/datascrip.zip')
+          assert archive.is_file() and archive.stat().st_size>0
+          print('NAV source archive SHA256:',hashlib.sha256(archive.read_bytes()).hexdigest())
+          PY
+
+      - name: Set up Python environment
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+
+      - name: Install NAV AI Global Analysis runtime
+        run: python -m pip install -e .
+
+      - name: Restore or build verified per-object source snapshot
+        id: source-cache
+        uses: ./.github/actions/restore-nav-source-object-cache
+        with:
+          build-on-miss: 'true'
+
+      - name: Run ACTUAL full Global Analysis with six workers (no global-output cache)
+        env:
+          CANDIDATE_MAX_DEPTH: ${{ inputs.max_depth || 2 }}
+          CANDIDATE_MAX_NODES: ${{ inputs.max_nodes || 500 }}
+          MAX_INTERPROCEDURAL_DEPTH: ${{ inputs.max_interprocedural_depth || 1 }}
+          SOURCE_CACHE_DIR: ${{ steps.source-cache.outputs.cache-dir }}
+        run: |
+          set -euo pipefail
+          mkdir -p global-analysis global-analysis-profiling
+          /usr/bin/time -v -o global-analysis-profiling/resource-usage.log \
+            nav-intel --company datascrip inventory \
+            --source-root "$SOURCE_CACHE_DIR/objects" \
+            --limit 1 --offset 0 \
+            --max-depth "$CANDIDATE_MAX_DEPTH" \
+            --max-nodes "$CANDIDATE_MAX_NODES" \
+            --max-interprocedural-depth "$MAX_INTERPROCEDURAL_DEPTH" \
+            --global-analysis-only \
+            --parallel-global-analysis \
+            --output-dir global-analysis \
+            2>&1 | tee global-analysis-profiling/global-analysis-live.log
+
+      - name: Profile stage bottlenecks and compare every output SHA256
+        if: success()
+        run: |
+          python scripts/workflows/profile_global_analysis.py \
+            --log global-analysis-profiling/global-analysis-live.log \
+            --baseline canonical-reference \
+            --output global-analysis \
+            --timing global-analysis-profiling/resource-usage.log \
+            --report global-analysis-profiling/profile.json \
+            --summary global-analysis-profiling/profile.md
+          cat global-analysis-profiling/profile.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Archive actual Global Analysis profiler, fresh outputs and logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-global-analysis-full-profile-${{ github.run_id }}
+          path: |
+            global-analysis-profiling/
+            global-analysis/
+          if-no-files-found: warn
+          retention-days: 30

@@ -119,6 +119,7 @@ pub fn analyze(
     cache:&mut TargetEffectsCache,
 )->CrossObjectEffectsEvidence{
     let mut calls=Vec::new();
+    let mut caller_type_cache=BTreeMap::<String,Result<BTreeMap<String,String>,String>>::new();
     let mut unresolved_by_category=BTreeMap::<String,usize>::new();
     let (mut verified,mut direct_effects,mut intraobject_effects,mut unresolved)=(0usize,0usize,0usize,0usize);
     for site in &typed.calls{
@@ -142,7 +143,9 @@ pub fn analyze(
             let caller_proc=site.caller_procedure.as_ref().ok_or("Caller procedure not resolved")?;
             let caller_symbols=caller.procedures.iter().find(|p|p.procedure.eq_ignore_ascii_case(caller_proc))
                 .ok_or("Caller scope missing")?;
-            let types=caller_types(caller_source,caller_proc,caller_symbols)?;
+            let types=caller_type_cache.entry(caller_proc.to_ascii_lowercase())
+                .or_insert_with(||caller_types(caller_source,caller_proc,caller_symbols))
+                .as_ref().map_err(Clone::clone)?;
             let bound=bind_call(&matches[0].parameters,&site.arguments,&types)?;
             let edges=validated_var_edges(caller_proc,&site.method,&bound)?;
             event.bindings=edges.iter().map(|(_,formal,actual)|(formal.clone(),actual.clone())).collect();
@@ -173,7 +176,8 @@ pub fn analyze(
             }
             Err(error)=>{
                 let category=if error.contains("target object absent"){"target_missing"}
-                    else if error.contains("Expected one target procedure"){"target_procedure_missing_or_ambiguous"}
+                    else if error.contains("Expected one target procedure, found 0"){"target_procedure_missing"}
+                    else if error.contains("Expected one target procedure"){"target_procedure_ambiguous"}
                     else if error.contains("Argument count mismatch"){"argument_count_mismatch"}
                     else if error.contains("Caller procedure not resolved")||error.contains("Caller scope missing"){"caller_scope_missing"}
                     else if error.contains("Non-variable VAR actual"){"var_actual_expression"}

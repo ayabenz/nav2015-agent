@@ -83,6 +83,7 @@ pub struct NativeManifest {
     pub cross_object_intraobject_propagated_var_effects:usize,
     pub cross_object_unresolved_call_effects:usize,
     pub cross_object_unresolved_by_category:BTreeMap<String,usize>,
+    pub cross_object_missing_procedures:BTreeMap<String,usize>,
     pub semantic_evidence_unavailable_candidates: usize,
     pub record_evidence_unavailable_candidates: usize,
     pub semantic_errors: BTreeMap<String,String>,
@@ -265,6 +266,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         let (mut cross_var_verified,mut cross_var_effects,mut cross_var_unresolved)=(0usize,0usize,0usize);
         let mut cross_var_intraobject=0usize;
         let mut cross_var_categories=BTreeMap::<String,usize>::new();
+        let mut cross_var_missing_procedures=BTreeMap::<String,usize>::new();
         let (mut semantic_errors,mut record_errors)=(BTreeMap::new(),BTreeMap::new());
         let mut semantic_partial_errors=BTreeMap::new();
         let mut call_scan_errors=BTreeMap::new();
@@ -299,6 +301,9 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 cross_var_unresolved+=effects.unresolved_calls;
                 for (category,count) in &effects.unresolved_by_category{
                     *cross_var_categories.entry(category.clone()).or_default()+=count;
+                }
+                for (name,count) in &effects.missing_procedure_by_target{
+                    *cross_var_missing_procedures.entry(name.clone()).or_default()+=count;
                 }
             }
             let (semantic_lineage,semantic_lineage_unavailable)=match crate::semantic_lineage::analyze(block,&actuals,&scoped_receiver_analysis){
@@ -389,6 +394,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             cross_object_intraobject_propagated_var_effects:cross_var_intraobject,
             cross_object_unresolved_call_effects:cross_var_unresolved,
             cross_object_unresolved_by_category:cross_var_categories,
+            cross_object_missing_procedures:cross_var_missing_procedures,
             semantic_evidence_unavailable_candidates:semantic_unavailable,
             record_evidence_unavailable_candidates:record_unavailable,
             semantic_errors,semantic_partial_errors,call_scan_errors,record_errors,
@@ -433,6 +439,7 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
     let (mut cross_var_verified,mut cross_var_effects,mut cross_var_unresolved)=(0usize,0usize,0usize);
     let mut cross_var_intraobject=0usize;
     let mut cross_var_categories=BTreeMap::<String,usize>::new();
+    let mut cross_var_missing_procedures=BTreeMap::<String,usize>::new();
     let (mut semantic_errors,mut record_errors)=(BTreeMap::new(),BTreeMap::new());
     let mut semantic_partial_errors=BTreeMap::new();
     let mut call_scan_errors=BTreeMap::new();
@@ -465,6 +472,9 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
             cross_var_unresolved+=effects.unresolved_calls;
             for (category,count) in &effects.unresolved_by_category{
                 *cross_var_categories.entry(category.clone()).or_default()+=count;
+            }
+            for (name,count) in &effects.missing_procedure_by_target{
+                *cross_var_missing_procedures.entry(name.clone()).or_default()+=count;
             }
             if effects.calls.len()!=effects.verified_parameter_bindings+effects.unresolved_calls{
                 return Err(format!("Cross-object effect coverage mismatch: {name}"));
@@ -501,6 +511,7 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
        || cross_var_intraobject!=manifest.cross_object_intraobject_propagated_var_effects
        || cross_var_unresolved!=manifest.cross_object_unresolved_call_effects
        || cross_var_categories!=manifest.cross_object_unresolved_by_category
+       || cross_var_missing_procedures!=manifest.cross_object_missing_procedures
        || semantic_errors!=manifest.semantic_errors
        || semantic_partial_errors!=manifest.semantic_partial_errors
        || call_scan_errors!=manifest.call_scan_errors

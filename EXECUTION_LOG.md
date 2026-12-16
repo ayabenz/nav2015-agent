@@ -1,5 +1,11 @@
 # EXECUTION_LOG — Unified Knowledge Retrieval & Business Process Orchestration
 
+## 2026-12-16 — Bootstrap immutable analysis-index direct reuse (targeted test)
+- Profiled warm-cache run 49681291667: Bootstrap 51s; npm cache hit (reused @actions/artifact@6.3.1), Python/npm build 7s, but four-artifact upload 13s; analysis-index upload 12.793s for ~48 MB vs 1.544s cold run 49681078661. Both previously completed end-to-end SUCCESS with Codeunit 80.
+- Implemented direct Worker download of the same successful datascrip Incremental Analysis artifact (`nav-datascrip-analysis-indexes-<source fingerprint>`) verified by Bootstrap. Bootstrap skips redundant candidate-analysis-indexes upload if reference exists; Worker independently checks source/analyzer fingerprints, SHA256 of search/depgraph DBs, SQLite integrity and schema. If no immutable artifact and verified cache exists, fallback retains current-run artifact upload. Commits `9ea8de71c24ebcf27311c106ac84e9d0655571f5`, `ffa6fc40d3267c374bf8953ffdb762f5f6c0877b`.
+- Targeted Codeunit 80 validation commit `a8a5fe968d519271001415c7efc17e8032006ec8`, workflow 49682211143. Must inspect actual Bootstrap upload list, Worker direct download and validation, candidate outputs, Aggregate and final workflow before acceptance. No full Hardened rerun or production change.
+
+
 ## 2026-12-16 — Bootstrap npm cache corrected; cold run passed
 - Initial benchmark 49680805844 failed only in added Node validation (`ERR_PACKAGE_PATH_NOT_EXPORTED` from `require.resolve('@actions/artifact')`). Root-cause correction switched to supported ESM `DefaultArtifactClient` import; fix commit `e5556becdc305fa8319743fe5ae5acde82e9f4c7`.
 - Corrected cold-cache run 49681078661: Prepare 33s, Bootstrap SUCCESS 33s (baseline 46s), pinned npm dependency cache saved, four bootstrap artifact uploads successful; shared runtime build 12s, source-object cache 2s, artifact upload 2s. Performance comparison is observational, not yet proof of cache benefit. Worker E2E had not completed when inspected.

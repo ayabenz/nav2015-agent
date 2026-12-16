@@ -51,3 +51,5 @@ Verify immutable consolidated generation from successful previous run, no manife
 2026-12-16: simulate selective changed objects Page 46, Page 50, Page 41; rebuild only these 3 and reuse other 782 from latest verified generation
 
 2026-12-16: validate post selective rebuild generation publication; expected 785 reused, zero pending, zero manifest redownload
+
+2026-12-16: full native CALL effects and condition analysis verification; exact 8055423a fingerprint, 785 candidates; retain production disabled.

@@ -90,3 +90,5 @@ Benchmark deduplicated procedure regex and source masking; assert 11-artifact pa
 Run same-run ABBA A=baseline B=regex-masking optimization with semantic parity checks.
 
 Retry ABBA with required --timing resource usage log.
+
+Retry ABBA with canonical global-analysis output basename for provenance parity.

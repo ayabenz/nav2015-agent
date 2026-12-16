@@ -4,6 +4,27 @@ use std::{env, fs, path::PathBuf, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
+    if args.len()==7 && args[1]=="scan-call-arguments" && args[5]=="--output" {
+        let source=PathBuf::from(&args[2]);
+        let object_type=&args[3];
+        let object_id=match args[4].parse::<u32>() {Ok(v)=>v,Err(_)=>return ExitCode::from(2)};
+        let output=PathBuf::from(&args[6]);
+        let block=match object_block(&source,object_type,object_id){
+            Ok(v)=>v,Err(e)=>{eprintln!("NAV source read: {e}");return ExitCode::FAILURE;}
+        };
+        let sites=match nav_intel_rs::call_sites::extract_call_sites(&block){
+            Ok(v)=>v,Err(e)=>{eprintln!("CALL argument extraction: {e}");return ExitCode::FAILURE;}
+        };
+        if let Some(parent)=output.parent(){
+            if let Err(e)=fs::create_dir_all(parent){eprintln!("Create output: {e}");return ExitCode::FAILURE;}
+        }
+        let bytes=match serde_json::to_vec(&sites){
+            Ok(v)=>v,Err(e)=>{eprintln!("JSON encoding: {e}");return ExitCode::FAILURE;}
+        };
+        if let Err(e)=fs::write(&output,bytes){eprintln!("Write CALL report: {e}");return ExitCode::FAILURE;}
+        eprintln!("Rust receiver CALL argument sites: {}",sites.len());
+        return ExitCode::SUCCESS;
+    }
     if args.len() == 9 && args[1] == "graph-call-reachability" && args[4] == "--max-depth" && args[6] == "--max-nodes" {
         let graph_path = PathBuf::from(&args[2]);
         let start = args[3].as_str();

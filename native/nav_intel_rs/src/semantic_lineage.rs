@@ -92,10 +92,16 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
     let mut condition_lineage=Vec::new();
     let mut edges:BTreeMap<String,Vec<(String,String,String)>>=BTreeMap::new();
     let mut var_calls=Vec::new();
+    let branch_keyword=regex::Regex::new(r"(?i)\b(?:IF|CASE|ELSE|REPEAT|WHILE|FOR)\b").map_err(|e|e.to_string())?;
     for (site,receiver) in calls.iter().zip(&scoped.receivers) {
         if site.byte_offset!=receiver.byte_offset{return Err("CALL offset mismatch".into());}
         let op=site.method.to_ascii_uppercase();
         let conditional=branch_condition(source,site.byte_offset);
+        // After any potentially branching statement in the current procedure,
+        // linear order cannot establish must-execute effects without a CFG.
+        let procedure_start=scoped.procedures.iter().find(|p|site.byte_offset>=p.start&&site.byte_offset<p.end)
+            .map_or(0,|p|p.start);
+        let path_ambiguous=conditional.is_some()||branch_keyword.is_match(&source[procedure_start..site.byte_offset]);
         if is_record_method(&op) {
             let scope_key=(receiver.procedure.as_deref().unwrap_or("<object>").to_ascii_lowercase(),
                            site.receiver.to_ascii_lowercase());
@@ -103,13 +109,13 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
             let uncertain=uncertain_filters.entry(scope_key.clone()).or_default();
             match op.as_str() {
                 "RESET" => {
-                    if conditional.is_none() {definite.clear();uncertain.clear();}
+                    if !path_ambiguous {definite.clear();uncertain.clear();}
                     else {uncertain.extend(definite.keys().cloned());definite.clear();}
                 }
                 "SETRANGE"|"SETFILTER" if !site.arguments.is_empty() => {
                     if let Some(field)=field_arg(site.arguments.first()) {
                         let key=field.to_ascii_lowercase();
-                        if conditional.is_none() {
+                        if !path_ambiguous {
                             uncertain.remove(&key);
                             if op=="SETRANGE" && site.arguments.len()==1 {definite.remove(&key);}
                             else {definite.insert(key,site.arguments[1..].to_vec());}
@@ -124,19 +130,19 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
                         procedure:receiver.procedure.clone(),receiver:site.receiver.clone(),
                         table_id:receiver.table_id,byte_offset:site.byte_offset,
                         definite_filters:definite.clone(),possible_filters:uncertain.clone(),
-                        path_ambiguous:!uncertain.is_empty()||receiver.table_id.is_none()
+                        path_ambiguous:path_ambiguous||!uncertain.is_empty()||receiver.table_id.is_none()
                     });
                 }
                 _=>{}
             }
             let field=if matches!(op.as_str(),"SETRANGE"|"SETFILTER"|"VALIDATE"){field_arg(site.arguments.first())}else{None};
             // A source-order SETRANGE is NOT definite if this method may be conditional.
-            let definite=receiver.table_id.is_some()&&conditional.is_none();
+            let definite=receiver.table_id.is_some()&&!path_ambiguous;
             lineage.push(FieldLineage{
                 procedure:receiver.procedure.clone(),receiver:site.receiver.clone(),
                 table_id:receiver.table_id,operation:op.clone(),field,
                 inputs:site.arguments.clone(),byte_offset:site.byte_offset,
-                condition:conditional.clone(),conditional:conditional.is_some(),
+                condition:conditional.clone(),conditional:path_ambiguous,
                 definitely_applied:definite
             });
             if matches!(op.as_str(),"MODIFY"|"INSERT"|"DELETE"|"VALIDATE"|"RENAME") {
@@ -216,6 +222,15 @@ mod tests{
         assert_eq!(report.filter_snapshots.len(),1);
         assert!(report.filter_snapshots[0].path_ambiguous);
         assert!(report.filter_snapshots[0].possible_filters.contains("no."));
+    }
+    #[test]
+    fn multiline_branch_filter_is_not_definite(){
+        let src="PROCEDURE Run@1();\nVAR\nH : Record 36;\nBEGIN\nIF Flag THEN BEGIN\n  H.SETRANGE(\"No.\",X);\nEND;\nH.FINDSET();\nEND;";
+        let calls=extract_call_sites(src).unwrap();
+        let scopes=procedure_scopes::analyze(src,&calls).unwrap();
+        let report=analyze(src,&calls,&scopes).unwrap();
+        assert!(!report.field_lineage[0].definitely_applied);
+        assert!(report.filter_snapshots[0].path_ambiguous);
     }
     #[test]
     fn var_mutations_require_proven_binding(){

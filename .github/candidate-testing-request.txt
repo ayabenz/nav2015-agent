@@ -109,3 +109,5 @@ Benchmark shared global Record variable parse reuse for Codeunit 80 condition ph
 Benchmark Codeunit 80 single-threaded CALL/condition CPU stages versus two-thread baseline; maintain artifact semantics.
 
 Benchmark CPU tuning: bounded condition analysis 2 threads and CALL effects 1 thread.
+
+Profile CPU per function with yappi on Codeunit 80 tracing (all threads, testing only).

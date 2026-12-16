@@ -221,3 +221,50 @@ def test_trace_call_graph_separates_indexed_object_dispatch_from_unresolved_call
     assert result["unresolved_call_targets"] == []
     assert result["process_summary"]["object_dispatch_target_count"] == 1
     assert result["process_summary"]["unresolved_call_target_count"] == 0
+
+def test_depth_boundary_keeps_only_unfinished_roots(tmp_path):
+    source = """OBJECT Codeunit 60000 Caller
+{
+  CODE
+  {
+    PROCEDURE A()
+    BEGIN
+    END;
+    PROCEDURE B()
+    BEGIN
+    END;
+  }
+}
+"""
+    (tmp_path / "codeunit60000.txt").write_text(source, encoding="utf-8")
+    catalog = source_discovery.build_source_catalog(
+        [str(tmp_path)], {("Codeunit", 60000)}
+    )
+    graph = sqlite3.connect(":memory:")
+    graph.row_factory = sqlite3.Row
+    graph.executescript("""
+        CREATE TABLE objects(node TEXT, type TEXT, id INTEGER, name TEXT);
+        CREATE TABLE procedures(node TEXT, object_node TEXT, name TEXT,
+                                line INTEGER, is_local INTEGER, origin TEXT);
+        CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT);
+        CREATE TABLE table_usage(src TEXT, table_node TEXT, table_name TEXT,
+                                 usage TEXT, count INTEGER, new_vs_original INTEGER,
+                                 src_object TEXT);
+        INSERT INTO objects VALUES ('Codeunit 60000', 'Codeunit', 60000, 'Caller');
+        INSERT INTO procedures VALUES
+          ('Codeunit 60000.A', 'Codeunit 60000', 'A', 5, 0, 'CUSTOM'),
+          ('Codeunit 60000.B', 'Codeunit 60000', 'B', 8, 0, 'CUSTOM'),
+          ('Codeunit 60000.C', 'Codeunit 60000', 'C', 8, 0, 'CUSTOM');
+        INSERT INTO edges VALUES ('Codeunit 60000.A','Codeunit 60000.C','CALL');
+    """)
+    try:
+        trace = source_discovery.trace_call_graph(
+            graph, "Codeunit 60000", [str(tmp_path)],
+            max_depth=0, analyze_conditions=False, source_catalog=catalog,
+        )
+    finally:
+        graph.close()
+    assert trace["traversal_checkpoint"]["frontier"] == ["Codeunit 60000.A"]
+    assert trace["traversal_checkpoint"]["partial_reason"] == "depth_budget"
+
+

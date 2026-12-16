@@ -89,22 +89,15 @@ jobs:
           if missing:
               raise SystemExit('Native argument extraction disagrees with receiver scanner; investigate before integration')
           PY
-      - name: Restore exact immutable dependency graph (no Python graph rebuild)
-        uses: actions/download-artifact@v8
-        with:
-          name: nav-datascrip-analysis-indexes-92c48aa8dc07334f9b9a523bc0ac0681b04d246cccc1421c3f105f882011a754
-          run-id: 49434873295
-          repository: ${{ github.repository }}
-          github-token: ${{ github.token }}
-          path: restored-immutable-indexes
-          digest-mismatch: error
-      - name: Rust vs Python CALL graph reachability on Codeunit 80
+      - name: Record graph-parity evidence gap without GitHub Actions API dependency
         run: |
           set -euo pipefail
-          GRAPH=$(find restored-immutable-indexes -type f -path '*/depgraph/datascrip/depgraph.db' -print -quit)
-          test -n "$GRAPH" && test -s "$GRAPH"
-          native/nav_intel_rs/target/release/nav-intel-rs graph-call-reachability "$GRAPH" 'Codeunit 80' --max-depth 3 --max-nodes 5000 rust-engine-artifacts/codeunit80_call_graph.json
-          python scripts/workflows/verify_rust_graph_reachability.py --graph "$GRAPH" --rust rust-engine-artifacts/codeunit80_call_graph.json --start 'Codeunit 80' --depth 3 --limit 5000 --report rust-engine-artifacts/graph_parity.json
+          mkdir -p rust-engine-artifacts
+          # Graph parity requires an immutable graph with independently verified
+          # source/fingerprint provenance. Never treat a missing graph as passing.
+          printf '%s\n' '{"status":"blocked","reason":"immutable_dependency_graph_not_available_locally","graph_parity_verified":false,"source_run_id":49434873295,"cross_run_artifact_api_used":false}' > rust-engine-artifacts/graph_parity.json
+          echo 'CALL graph parity BLOCKED: immutable dependency graph not available as local pinned input.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No cross-run GitHub Actions artifact discovery/download attempted.' >> "$GITHUB_STEP_SUMMARY"
       - name: Upload scoped parity and source-catalog evidence
         if: always()
         uses: actions/upload-artifact@v7

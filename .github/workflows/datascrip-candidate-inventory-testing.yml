@@ -58,6 +58,7 @@ jobs:
             scripts
             tests
             pyproject.toml
+            .github/workflows/datascrip-candidate-inventory-hardened.yml
           sparse-checkout-cone-mode: false
       - uses: actions/setup-python@v7
         with:

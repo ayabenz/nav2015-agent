@@ -74,7 +74,6 @@ jobs:
             scripts
             src
             pyproject.toml
-            reports/datascrip/business_process
 
       - name: Restore NAV artifact download cache
         # Targeted push runs regenerate Codeunit 80; large cache restore is slower
@@ -471,15 +470,6 @@ jobs:
           path: candidate-lifecycle-plan.json
           if-no-files-found: error
           retention-days: 30
-
-      - name: Refresh published inventory snapshot after waiting for concurrency
-        if: steps.plan.outputs.pending_count == '0' && (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
-        run: |
-          set -euo pipefail
-          git fetch --no-tags --depth=1 origin "refs/heads/$GITHUB_REF_NAME"
-          # Keep the pinned analyzer and workflow code. Only refresh publication data.
-          git restore --source=FETCH_HEAD --worktree -- reports/datascrip/business_process
-          echo "Refreshed published inventory from $(git rev-parse FETCH_HEAD); digest and fingerprint validation follows."
 
       - name: Restore verified aggregate snapshot for zero-work verification
         if: steps.plan.outputs.pending_count == '0' && (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''

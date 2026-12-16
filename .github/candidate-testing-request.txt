@@ -113,3 +113,5 @@ Benchmark CPU tuning: bounded condition analysis 2 threads and CALL effects 1 th
 Profile CPU per function with yappi on Codeunit 80 tracing (all threads, testing only).
 
 Retry thread-aware CPU profile with profiler script included in worker sparse checkout and virtualenv interpreter.
+
+Benchmark recursive shared checkpoint JSON-safe memoization on Codeunit 80 without profiler.

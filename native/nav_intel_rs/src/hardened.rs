@@ -185,7 +185,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
     let result=(|| -> Result<NativeManifest,String> {
         let mut files=BTreeMap::new();
         let mut checkpoints=BTreeMap::new();
-        let (mut calls,mut actual_calls,mut scanned,mut unknown)=(0,0,0,0);
+        let (mut calls,mut actual_calls,mut scanned,mut unknown,mut unresolved)=(0,0,0,0,0);
         for candidate in &parsed.candidates {
             let key=(candidate.object_type.to_ascii_lowercase(),candidate.object_id);
             let block=blocks.get(&key).ok_or("Missing source despite prevalidation")?;
@@ -223,7 +223,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 receiver_calls:receiver.len(),calls_with_arguments:actuals.len(),
                 call_actual_argument_count:actuals.iter().map(|call|call.arguments.len()).sum(),
                 conditions_scanned:cond_count,conditions_unknown:cond_unknown,condition_asts,
-                receiver_bindings_unresolved:receiver.len(),record_analysis,record_analysis_unavailable,
+                receiver_bindings_unresolved:scoped_receiver_analysis.unresolved,record_analysis,record_analysis_unavailable,
                 scoped_receiver_analysis,semantic_lineage,semantic_lineage_unavailable,
                 canonical_equivalent:false,
             };
@@ -247,6 +247,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             checkpoints.insert(checkpoint_name,hash(&checkpoint_bytes));
             files.insert(filename,result_digest);
             calls+=receiver.len();
+            unresolved+=scoped_receiver_analysis.unresolved;
             actual_calls+=actuals.len();
             scanned+=cond_count;
             unknown+=cond_unknown;
@@ -257,7 +258,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             candidate_count:files.len(),candidate_files:files,checkpoint_files:checkpoints,
             receiver_calls:calls,calls_with_arguments:actual_calls,
             conditions_scanned:scanned,conditions_unknown:unknown,
-            unresolved_receiver_bindings:calls,
+            unresolved_receiver_bindings:unresolved,
             canonical_equivalent:false,complete_hardened_analysis:false,
             rust_only_execution:true,elapsed_ms:begin.elapsed().as_millis(),
         };

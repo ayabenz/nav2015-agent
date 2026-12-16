@@ -135,6 +135,16 @@ def map_candidate_processes(
     for proc_node, owner in graph.execute("SELECT node, object_node FROM procedures"):
         procedures_by_object.setdefault(str(owner), []).append(str(proc_node))
 
+    # Preserve SQLite's BINARY src/table/usage ordering once globally.
+    # A per-candidate IN (...) query otherwise scans the 54K-row table_usage
+    # table repeatedly because the immutable graph has no index on src.
+    usage_by_source: dict[str, list[Any]] = {}
+    for row in graph.execute(
+        "SELECT src,src_object,table_node,table_name,usage,count,new_vs_original "
+        "FROM table_usage ORDER BY src,table_node,usage"
+    ):
+        usage_by_source.setdefault(str(row["src"]), []).append(row)
+
     mapped: list[dict[str, Any]] = []
     for candidate in discovery["candidates"]:
         traversal = _reachable_call_nodes(
@@ -143,12 +153,11 @@ def map_candidate_processes(
             known_objects=known_objects, procedures_by_object=procedures_by_object,
         )
         reachable = sorted(traversal["nodes"])
-        placeholders = ",".join("?" for _ in reachable)
-        rows = graph.execute(
-            "SELECT src,src_object,table_node,table_name,usage,count,new_vs_original "
-            f"FROM table_usage WHERE src IN ({placeholders}) ORDER BY src,table_node,usage",
-            reachable,
-        ).fetchall() if reachable else []
+        rows = [
+            row
+            for src in reachable
+            for row in usage_by_source.get(src, ())
+        ]
         table_map: dict[str, dict[str, Any]] = {}
         for row in rows:
             key = str(row["table_node"])

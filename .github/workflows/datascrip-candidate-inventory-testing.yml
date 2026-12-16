@@ -748,7 +748,7 @@ jobs:
           SOURCE_CACHE_DIR="${{ steps.source_object_cache.outputs.cache-dir }}"
           test -s "$SOURCE_CACHE_DIR/manifest.json"
           test -d "$SOURCE_CACHE_DIR/objects"
-          tar -czf candidate-source-objects.tar.gz -C "$SOURCE_CACHE_DIR" manifest.json objects
+          tar -cf - -C "$SOURCE_CACHE_DIR" manifest.json objects | gzip -1 > candidate-source-objects.tar.gz
 
       - name: Apply tracing instrumentation once in bootstrap
         run: |
@@ -782,7 +782,7 @@ jobs:
             console.log("ARTIFACT_UPLOADED", JSON.stringify({name: artifactName,id: result.id ?? result.artifactId ?? null,size: result.size ?? null}));
           } catch (error) { console.error("ARTIFACT_UPLOAD_FAILED"); console.error(error?.stack || error); process.exitCode = 1; }
           JS
-          tar -czf candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime .
+          tar -cf - -C candidate-tracing-runtime . | gzip -1 > candidate-tracing-runtime.tar.gz
 
       - name: Export scoped bootstrap artifact runtime credentials
         id: bootstrap-artifact-runtime

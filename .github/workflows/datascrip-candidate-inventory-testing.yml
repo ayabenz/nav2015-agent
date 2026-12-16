@@ -988,7 +988,15 @@ jobs:
           import sys
           sys.path.insert(0, 'src')
           from nav_ai import _nav_call_effects
-          print('Verified Rust CALL effects:', _nav_call_effects.__file__)
+          from _nav_entrypoint_scan import normalize_condition_ascii
+          from nav_ai.analysis.condition_expression import normalize_condition_expression
+          import os
+          example = 'NOT (A = 1 OR B IN [1,2])'
+          os.environ['NAV_CONDITION_ANALYSIS_BACKEND'] = 'python'
+          python_ast = normalize_condition_expression(example)
+          os.environ['NAV_CONDITION_ANALYSIS_BACKEND'] = 'rust'
+          assert normalize_condition_expression(example) == python_ast
+          print('Verified Rust CALL effects and condition AST bootstrap parity')
           PY
 
       - name: Prepare shared artifact uploader runtime once
@@ -1354,6 +1362,7 @@ jobs:
         env:
           NAV_PROFILE_CODEUNIT80: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[cpu-profile]') && '1' || '0' }}
           NAV_CALL_EFFECTS_BACKEND: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[rust-call-effects]') && 'rust' || 'python' }}
+          NAV_CONDITION_ANALYSIS_BACKEND: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[rust-call-effects]') && 'rust' || 'python' }}
           ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
           # Validated on real Codeunit 80, with Unicode Python fallback.

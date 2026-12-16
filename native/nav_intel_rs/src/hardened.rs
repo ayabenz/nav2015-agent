@@ -193,7 +193,6 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         let (mut calls,mut actual_calls,mut scanned,mut unknown,mut unresolved)=(0,0,0,0,0);
         let (mut semantic_unavailable,mut record_unavailable)=(0usize,0usize);
         let (mut semantic_errors,mut record_errors)=(BTreeMap::new(),BTreeMap::new());
-    let mut semantic_partial_errors=BTreeMap::new();
         let mut semantic_partial_errors=BTreeMap::new();
         for candidate in &parsed.candidates {
             let key=(candidate.object_type.to_ascii_lowercase(),candidate.object_id);
@@ -323,6 +322,7 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
     }
     let (mut semantic_unavailable,mut record_unavailable,mut unresolved)=(0usize,0usize,0usize);
     let (mut semantic_errors,mut record_errors)=(BTreeMap::new(),BTreeMap::new());
+    let mut semantic_partial_errors=BTreeMap::new();
     for (name,expected_hash) in &manifest.candidate_files{
         let bytes=fs::read(output.join(name)).map_err(|e|format!("{name}: {e}"))?;
         if hash(&bytes)!=*expected_hash {

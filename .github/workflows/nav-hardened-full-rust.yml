@@ -66,6 +66,7 @@ jobs:
           jq -r '"- Candidates: \(.candidate_count)\n- Semantic evidence unavailable: \(.semantic_evidence_unavailable_candidates)\n- Record evidence unavailable: \(.record_evidence_unavailable_candidates)\n- Unresolved receivers: \(.unresolved_receiver_bindings)\n- Canonical parity verified: \(.canonical_equivalent)"' native-hardened-artifacts/manifest.json >> "$GITHUB_STEP_SUMMARY"
           jq -r '.semantic_errors | to_entries[] | "- Semantic missing \(.key): \(.value)"' native-hardened-artifacts/manifest.json >> "$GITHUB_STEP_SUMMARY"
           jq -r '.record_errors | to_entries[] | "- Record missing \(.key): \(.value)"' native-hardened-artifacts/manifest.json >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.semantic_errors | to_entries[] | "SEMANTIC_GAP candidate=\(.key) cause=\(.value)"' native-hardened-artifacts/manifest.json
           echo 'Native Rust execution complete. Canonical Hardened equivalence NOT YET IMPLEMENTED.'
           echo 'Native-only benchmark is not a drop-in replacement for Hardened candidate artifacts.'
       - name: Preserve digest-bound native results and timing evidence

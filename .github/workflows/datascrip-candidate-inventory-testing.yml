@@ -1358,6 +1358,7 @@ jobs:
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
           # Validated on real Codeunit 80, with Unicode Python fallback.
           NAV_CONTROL_FLOW_TOKENIZER: rust
+          NAV_CALL_GRAPH_BACKEND: rust
         run: |
           set -euo pipefail
           python scripts/run_candidate_inventory_shard.py

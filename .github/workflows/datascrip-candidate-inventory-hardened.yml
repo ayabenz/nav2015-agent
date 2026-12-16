@@ -620,15 +620,33 @@ jobs:
           print("Validated and staged fingerprint-matched symbol and dependency indexes.")
           PY
 
-      - name: Build shared Python environment once
+      # Hardened and standalone testing must use the same cached Python+Rust
+      # runtime. Build/restore the native wheel once in bootstrap, never in workers.
+      - name: Restore shared cached NAV AI runtime with Rust receiver scanner
+        id: candidate-runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
+        with:
+          python-version: '3.11'
+          install-pytest: 'true'
+          install-ruff: 'true'
+          native-extension: 'true'
+
+      - name: Validate and package candidate Python and Rust runtime once
         run: |
-          python -m venv --copies .venv
-          .venv/bin/python -m pip install --upgrade pip
-          .venv/bin/python -m pip install -e ".[dev]"
-          .venv/bin/python -m pip install "ruff>=0.11"
+          set -euo pipefail
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
-          tar -czf nav-candidate-python-env.tar.gz .venv
+          .venv/bin/python - <<'PY'
+          import _nav_entrypoint_scan
+          from nav_ai.analysis.entrypoint_extended import _receiver_calls, _native_receiver_calls
+          sample = "Rec.GET(1);\nSalesCU.RUN;"
+          expected = [("Rec", "GET", 0), ("SalesCU", "RUN", 12)]
+          assert _native_receiver_calls is not None, "Hardened Rust scanner unavailable"
+          assert _receiver_calls(sample) == expected, "Rust scanner output differs from Python contract"
+          print("Hardened shared cached Rust receiver scanner validated")
+          PY
+          echo "Candidate bootstrap runtime cache hit = ${{ steps.candidate-runtime.outputs.cache-hit }}"
+          tar -cf - .venv | gzip -1 > nav-candidate-python-env.tar.gz
 
       - name: Build or restore verified source-object cache once for all workers
         if: needs.prepare.outputs.pending_count != '0'
@@ -846,11 +864,13 @@ jobs:
           name: candidate-python-env-${{ github.run_id }}
           path: bootstrap-env
 
-      - name: Restore shared Python environment
+      - name: Restore shared Python environment and verify cached Rust extension
         run: |
+          set -euo pipefail
           tar -xzf bootstrap-env/nav-candidate-python-env.tar.gz
           test -x .venv/bin/python
           test -x .venv/bin/nav-intel
+          .venv/bin/python -c "import _nav_entrypoint_scan; from nav_ai.analysis.entrypoint_extended import _native_receiver_calls; assert _native_receiver_calls is not None, 'Rust scanner missing in Hardened worker'"
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
 

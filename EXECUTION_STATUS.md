@@ -1,3 +1,9 @@
+## 2026-12-16 — Native 785 integrity verified; strict Python parity running
+- Rust 785 run 49835554106 SUCCESS: all 32 worker shards, aggregate/finalizer successful; 785 result + 785 manifest distinct pairs; 1613 artifacts all valid SHA256 digest and unexpired; generation artifact 17018951331, digest sha256:ce747634243c77e3203cdfd088b4895027aac6432eed72b408610974a9ea183c.
+- Native backend env verified in worker log (`NAV_CALL_EFFECTS_BACKEND=rust`, `NAV_CONDITION_ANALYSIS_BACKEND=rust`). Direct Codeunit 80 semantic parity 49835250443 SUCCESS, but not yet all candidates.
+- Python full-rebuild reference 49839514020 in progress. Strict all-785 semantic parity workflow `.github/workflows/nav-rust-all-candidate-parity.yml` committed; first early run 49839769677 correctly refused unfinished Python producer; explicit-trigger restriction applied.
+- Gate: full per-candidate Python/native parity remains pending; Hardened native default OFF / opt-in; production rebuild disabled. Next: verify 49839514020 then trigger explicit full-parity check.
+
 ## 2026-12-16 — Native CALL effects + condition analysis full-scale testing acceptance checkpoint
 - Focused condition AST parity [49833579697](https://github.com/ayabenz/nav2015-agent/actions/runs/49833579697) **SUCCESS**: 204 Codeunit 80 expressions, zero Python/Rust AST differences, Rust unit tests 16/16 passed.
 - Fresh immutable Global Analysis [49834099954](https://github.com/ayabenz/nav2015-agent/actions/runs/49834099954) **SUCCESS**: 11/11 semantic outputs match expected baseline with documented runtime-field exclusions; fingerprint `8055423aee3ea48539c3ea2639f7d35a432bb9e3eb9ce3f08f8b5f32b9379e29`.

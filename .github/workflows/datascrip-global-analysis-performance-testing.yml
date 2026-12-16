@@ -192,42 +192,47 @@ jobs:
         with:
           build-on-miss: 'true'
 
-      - name: Run ACTUAL full Global Analysis with eight workers (no global-output cache)
+      - name: Paired six-versus-eight worker benchmark on identical runner
         env:
           CANDIDATE_MAX_DEPTH: ${{ inputs.max_depth || 2 }}
           CANDIDATE_MAX_NODES: ${{ inputs.max_nodes || 500 }}
           MAX_INTERPROCEDURAL_DEPTH: ${{ inputs.max_interprocedural_depth || 1 }}
           SOURCE_CACHE_DIR: ${{ steps.source-cache.outputs.cache-dir }}
-          NAV_GLOBAL_WORKER_COUNT: '8'
-          NAV_GLOBAL_CPROFILE: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[global-hotspot]') && '1' || '0' }}
         run: |
           set -euo pipefail
-          mkdir -p global-analysis global-analysis-profiling
-          /usr/bin/time -v -o global-analysis-profiling/resource-usage.log \
-            nav-intel --company datascrip inventory \
-            --source-root "$SOURCE_CACHE_DIR/objects" \
-            --limit 1 --offset 0 \
-            --max-depth "$CANDIDATE_MAX_DEPTH" \
-            --max-nodes "$CANDIDATE_MAX_NODES" \
-            --max-interprocedural-depth "$MAX_INTERPROCEDURAL_DEPTH" \
-            --global-analysis-only \
-            --parallel-global-analysis \
-            --output-dir global-analysis \
-            2>&1 | tee global-analysis-profiling/global-analysis-live.log
-
-      - name: Profile stage bottlenecks and compare every output SHA256
-        if: success()
-        env:
-          NAV_GLOBAL_WORKER_COUNT: '8'
-        run: |
-          python scripts/workflows/profile_global_analysis.py \
-            --log global-analysis-profiling/global-analysis-live.log \
-            --baseline canonical-reference \
-            --output global-analysis \
-            --timing global-analysis-profiling/resource-usage.log \
-            --report global-analysis-profiling/profile.json \
-            --summary global-analysis-profiling/profile.md
-          cat global-analysis-profiling/profile.md >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p global-analysis-profiling
+          printf 'sequence,workers,inventory_seconds,worker_seconds,semantic_equal\n' > global-analysis-profiling/paired.csv
+          for spec in 1:6 2:8 3:8 4:6; do
+            sequence="${spec%%:*}"
+            workers="${spec##*:}"
+            export NAV_GLOBAL_WORKER_COUNT="$workers"
+            output="global-analysis/run-${sequence}-w${workers}"
+            profile="global-analysis-profiling/run-${sequence}-w${workers}"
+            mkdir -p "$output" "$profile"
+            /usr/bin/time -v -o "$profile/resource-usage.log" \
+              nav-intel --company datascrip inventory \
+              --source-root "$SOURCE_CACHE_DIR/objects" \
+              --limit 1 --offset 0 \
+              --max-depth "$CANDIDATE_MAX_DEPTH" \
+              --max-nodes "$CANDIDATE_MAX_NODES" \
+              --max-interprocedural-depth "$MAX_INTERPROCEDURAL_DEPTH" \
+              --global-analysis-only --parallel-global-analysis \
+              --output-dir "$output" 2>&1 | tee "$profile/live.log"
+            python scripts/workflows/profile_global_analysis.py \
+              --log "$profile/live.log" --baseline canonical-reference \
+              --output "$output" --timing "$profile/resource-usage.log" \
+              --report "$profile/profile.json" --summary "$profile/profile.md"
+            python - "$sequence" "$workers" "$profile/profile.json" <<'PY'
+          import json,sys
+          seq,workers,path=sys.argv[1:]
+          report=json.load(open(path))
+          stages=report["stage_intervals"]
+          worker_seconds=sum(s["seconds"] for s in stages if "workers completed in" in s["to"])
+          with open("global-analysis-profiling/paired.csv","a") as f:
+              f.write(f'{seq},{workers},{report["total_logged_inventory_seconds"]},{worker_seconds},{report["outputs_semantically_equal_except_timing"]}\n')
+          PY
+          done
+          cat global-analysis-profiling/paired.csv >> "$GITHUB_STEP_SUMMARY"
 
       - name: Archive actual Global Analysis profiler, fresh outputs and logs
         if: always()

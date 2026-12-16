@@ -1113,6 +1113,7 @@ jobs:
             scripts/workflows/inventory_utils.py
             scripts/workflows/plan_candidate_matrix.py
             scripts/workflows/download_reusable_zips.py
+            scripts/workflows/profile_nav_intel.py
             scripts/apply_trace_instrumentation.py
             pyproject.toml
             src/nav_ai

@@ -149,3 +149,5 @@ Rust CALL effects Codeunit 80 rerun after verified fresh Global Analysis produce
 2026-12-16: rerun Hardened Testing Codeunit 80 after native CALL traversal integration and tracing instrumentation fix (checkpoint 28743e92).
 
 Retry Codeunit 80 Hardened Testing after Rust BFS instrumentation indentation repair (2026-12-16)
+
+2026-12-16: validate Rust CALL effects + condition AST in Codeunit 80 candidate runtime with full artifact parity.

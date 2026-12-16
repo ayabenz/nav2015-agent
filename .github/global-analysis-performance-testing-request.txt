@@ -60,3 +60,5 @@ ABBA benchmark retry after isolating canonical company label from semantic evide
 Retry ABBA benchmark: actual summary company mode is global-analysis, CLI company is datascrip.
 
 Profile optimized discover_extended_entrypoints: incremental assignment scan, focused tests and canonical artifact parity.
+
+Python-only six-worker extended entrypoint optimization validation; no Rust build, no ABBA benchmark.

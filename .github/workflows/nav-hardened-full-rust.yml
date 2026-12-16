@@ -52,8 +52,7 @@ jobs:
       - name: Verify SHA-256 of every native candidate artifact in Rust
         run: |
           set -euo pipefail
-          native/nav_intel_rs/target/release/nav-intel-rs verify-native \\
-            native-hardened-artifacts --expect-candidates 785
+          native/nav_intel_rs/target/release/nav-intel-rs verify-native native-hardened-artifacts --expect-candidates 785
       - name: Verify 785 native outputs and explicit noncanonical acceptance
         run: |
           set -euo pipefail

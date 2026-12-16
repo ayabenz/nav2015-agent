@@ -1,0 +1,236 @@
+//! Pure Rust candidate workload. No Python runtime, subprocess or PyO3 dependency.
+//! This is a native-only benchmark/prototype, not canonical Hardened acceptance.
+use crate::call_sites::extract_call_sites;
+use crate::conditions::{evaluate_simple, Truth};
+use crate::scanner::scan_receiver_calls;
+use crate::{hash, Inventory};
+use regex::Regex;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::io::Read;
+use std::path::Path;
+use std::time::Instant;
+
+#[derive(Debug, Deserialize)]
+struct CandidateCatalog { candidates: Vec<Candidate> }
+#[derive(Debug, Deserialize)]
+struct Candidate {
+    object: String,
+    #[serde(rename="type")] object_type: String,
+    object_id: u32,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct NativeCandidate {
+    schema_version: u32,
+    engine: String,
+    object: String,
+    source_sha256: String,
+    receiver_calls: usize,
+    calls_with_arguments: usize,
+    call_actual_argument_count: usize,
+    conditions_scanned: usize,
+    conditions_unknown: usize,
+    /// Receiver without an independently verified symbol binding is NOT resolved.
+    receiver_bindings_unresolved: usize,
+    /// NOT a canonical candidate artifact or proof of semantic completeness.
+    canonical_equivalent: bool,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct NativeManifest {
+    schema_version: u32,
+    engine: String,
+    source_sha256: String,
+    candidate_catalog_sha256: String,
+    candidate_count: usize,
+    candidate_files: BTreeMap<String,String>,
+    receiver_calls: usize,
+    calls_with_arguments: usize,
+    conditions_scanned: usize,
+    conditions_unknown: usize,
+    unresolved_receiver_bindings: usize,
+    canonical_equivalent: bool,
+    complete_hardened_analysis: bool,
+    rust_only_execution: bool,
+    elapsed_ms: u128,
+}
+
+fn source_blocks(path: &Path, wanted: &BTreeSet<(String,u32)>)
+    -> Result<BTreeMap<(String,u32),String>,String>
+{
+    let header=Regex::new(r"(?mi)^OBJECT\s+(Table|Page|Codeunit|Report|XMLport|MenuSuite|Form|Dataport|Query)\s+(\d+)\s+.+?$")
+        .map_err(|e|e.to_string())?;
+    let mut blocks=BTreeMap::new();
+    let mut append=|raw:&[u8]| -> Result<(),String> {
+        let text=String::from_utf8_lossy(raw.strip_prefix(&[0xef,0xbb,0xbf]).unwrap_or(raw));
+        let normalized=text.replace("\r\n","\n").replace('\r',"\n");
+        let heads=header.captures_iter(&normalized).filter_map(|m|{
+            Some((m.get(0)?.start(),m.get(1)?.as_str().to_ascii_lowercase(),
+                m.get(2)?.as_str().parse::<u32>().ok()?))
+        }).collect::<Vec<_>>();
+        for (i,(start,kind,id)) in heads.iter().enumerate(){
+            let key=(kind.clone(),*id);
+            if wanted.contains(&key) {
+                let end=heads.get(i+1).map_or(normalized.len(),|h|h.0);
+                let body=normalized[*start..end].to_string();
+                if blocks.insert(key.clone(),body).is_some() {
+                    return Err(format!("Duplicate source object {} {}",kind,id));
+                }
+            }
+        }
+        Ok(())
+    };
+    if path.extension().is_some_and(|ext|ext.eq_ignore_ascii_case("zip")){
+        let file=fs::File::open(path).map_err(|e|e.to_string())?;
+        let mut archive=zip::ZipArchive::new(file).map_err(|e|e.to_string())?;
+        let mut names=(0..archive.len()).filter_map(|idx|
+            archive.by_index(idx).ok().map(|file|file.name().to_string()))
+            .filter(|name|name.to_ascii_lowercase().ends_with(".txt"))
+            .collect::<Vec<_>>();
+        names.sort();
+        for name in names{
+            let mut content=Vec::new();
+            archive.by_name(&name).map_err(|e|e.to_string())?
+                .read_to_end(&mut content).map_err(|e|e.to_string())?;
+            append(&content)?;
+        }
+    }else if path.is_dir(){
+        return Err("Native Hardened source directory input not supported: use one immutable ZIP".into());
+    }else{
+        append(&fs::read(path).map_err(|e|e.to_string())?)?;
+    }
+    for (kind,id) in wanted {
+        if !blocks.contains_key(&(kind.clone(),*id)){
+            return Err(format!("Source missing candidate object {} {}",kind,id));
+        }
+    }
+    Ok(blocks)
+}
+
+/// Run an explicitly bounded candidate workload without any Python execution.
+/// Native-only outputs MUST NOT be promoted to canonical candidate artifacts.
+pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usize)
+    -> Result<NativeManifest,String>
+{
+    let begin=Instant::now();
+    if output.exists(){return Err(format!("Refusing overwrite of native output {}",output.display()));}
+    if expected_count==0{return Err("Expected candidate count must be positive".into());}
+    let catalog_bytes=fs::read(catalog).map_err(|e|e.to_string())?;
+    let parsed:CandidateCatalog=serde_json::from_slice(&catalog_bytes).map_err(|e|e.to_string())?;
+    if parsed.candidates.len()!=expected_count{
+        return Err(format!("Candidate count mismatch: expected {}, got {}",expected_count,parsed.candidates.len()));
+    }
+    let mut wanted=BTreeSet::new();
+    for candidate in &parsed.candidates {
+        let key=(candidate.object_type.to_ascii_lowercase(),candidate.object_id);
+        if candidate.object!=format!("{} {}",candidate.object_type,candidate.object_id){
+            return Err(format!("Candidate identity mismatch: {}",candidate.object));
+        }
+        if !wanted.insert(key){return Err(format!("Duplicate candidate {}",candidate.object));}
+    }
+    let blocks=source_blocks(source,&wanted)?;
+    let source_bytes=fs::read(source).map_err(|e|e.to_string())?;
+    let temp=output.with_extension(format!("native-staging-{}",std::process::id()));
+    if temp.exists(){return Err(format!("Staging path exists {}",temp.display()));}
+    fs::create_dir_all(&temp).map_err(|e|e.to_string())?;
+    let result=(|| -> Result<NativeManifest,String> {
+        let mut files=BTreeMap::new();
+        let (mut calls,mut actual_calls,mut scanned,mut unknown)=(0,0,0,0);
+        for candidate in &parsed.candidates {
+            let key=(candidate.object_type.to_ascii_lowercase(),candidate.object_id);
+            let block=blocks.get(&key).ok_or("Missing source despite prevalidation")?;
+            let receiver=scan_receiver_calls(block);
+            let actuals=extract_call_sites(block)?;
+            // Deliberately conservative: no fabricated typed receiver resolution.
+            // Full Hardened CALL effects/condition record lineage still require migration.
+            let condition_re=Regex::new(r"(?i)\bIF\s+([^\r\n;]+?)\s+THEN\b").map_err(|e|e.to_string())?;
+            let mut cond_count=0;
+            let mut cond_unknown=0;
+            for found in condition_re.captures_iter(block) {
+                if let Some(expr)=found.get(1) {
+                    cond_count+=1;
+                    if evaluate_simple(expr.as_str(),&BTreeMap::new())==Truth::Unknown {
+                        cond_unknown+=1;
+                    }
+                }
+            }
+            let filename=format!("candidates/{}_{}.json",candidate.object_type,candidate.object_id);
+            let item=NativeCandidate {
+                schema_version:1, engine:"nav-intel-rs/native-only-v1".into(),
+                object:candidate.object.clone(), source_sha256:hash(block.as_bytes()),
+                receiver_calls:receiver.len(),calls_with_arguments:actuals.len(),
+                call_actual_argument_count:actuals.iter().map(|call|call.arguments.len()).sum(),
+                conditions_scanned:cond_count,conditions_unknown:cond_unknown,
+                receiver_bindings_unresolved:receiver.len(),canonical_equivalent:false,
+            };
+            let bytes=serde_json::to_vec(&item).map_err(|e|e.to_string())?;
+            let target=temp.join(&filename);
+            if let Some(parent)=target.parent(){fs::create_dir_all(parent).map_err(|e|e.to_string())?;}
+            fs::write(target,&bytes).map_err(|e|e.to_string())?;
+            files.insert(filename,hash(&bytes));
+            calls+=receiver.len();
+            actual_calls+=actuals.len();
+            scanned+=cond_count;
+            unknown+=cond_unknown;
+        }
+        let manifest=NativeManifest{
+            schema_version:1,engine:"nav-intel-rs/native-only-v1".into(),
+            source_sha256:hash(&source_bytes),candidate_catalog_sha256:hash(&catalog_bytes),
+            candidate_count:files.len(),candidate_files:files,
+            receiver_calls:calls,calls_with_arguments:actual_calls,
+            conditions_scanned:scanned,conditions_unknown:unknown,
+            unresolved_receiver_bindings:calls,
+            canonical_equivalent:false,complete_hardened_analysis:false,
+            rust_only_execution:true,elapsed_ms:begin.elapsed().as_millis(),
+        };
+        fs::write(temp.join("manifest.json"),serde_json::to_vec_pretty(&manifest).map_err(|e|e.to_string())?)
+            .map_err(|e|e.to_string())?;
+        Ok(manifest)
+    })();
+    match result{
+        Ok(manifest)=>{
+            fs::rename(&temp,output).map_err(|e|e.to_string())?;
+            Ok(manifest)
+        }
+        Err(error)=>{let _=fs::remove_dir_all(&temp);Err(error)}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn native_pipeline_is_explicitly_noncanonical() {
+        let temp=std::env::temp_dir().join(format!("nav-full-native-test-{}",std::process::id()));
+        let _=fs::remove_dir_all(&temp);
+        fs::create_dir_all(&temp).unwrap();
+        let source=temp.join("test.txt");
+        fs::write(&source,"OBJECT Codeunit 80 Sales-Post\n CODE\n {\n PROCEDURE Post@1();\n BEGIN\n CU.Process(Header);\n IF Flag THEN\n   Rec.MODIFY;\n END;\n }\n").unwrap();
+        let catalog=temp.join("catalog.json");
+        fs::write(&catalog,r#"{"candidates":[{"object":"Codeunit 80","type":"Codeunit","object_id":80}]}"#).unwrap();
+        let output=temp.join("output");
+        let report=run_native(&source,&catalog,&output,1).unwrap();
+        assert_eq!(report.candidate_count,1);
+        assert!(report.receiver_calls>=1);
+        assert!(!report.canonical_equivalent);
+        assert!(!report.complete_hardened_analysis);
+        assert!(report.rust_only_execution);
+        assert!(run_native(&source,&catalog,&output,1).is_err());
+        let _=fs::remove_dir_all(&temp);
+    }
+    #[test]
+    fn rejects_unverified_candidate_identities(){
+        let temp=std::env::temp_dir().join(format!("nav-native-bad-{}",std::process::id()));
+        let _=fs::remove_dir_all(&temp);
+        fs::create_dir_all(&temp).unwrap();
+        let source=temp.join("source.txt");
+        fs::write(&source,"OBJECT Codeunit 80 Sales-Post\n").unwrap();
+        let catalog=temp.join("catalog.json");
+        fs::write(&catalog,r#"{"candidates":[{"object":"Codeunit 81","type":"Codeunit","object_id":80}]}"#).unwrap();
+        assert!(run_native(&source,&catalog,&temp.join("result"),1).is_err());
+        let _=fs::remove_dir_all(&temp);
+    }
+}

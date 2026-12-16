@@ -1,6 +1,26 @@
 name: NAV Datascrip Candidate Inventory - Standalone Testing
 
 on:
+  workflow_call:
+    inputs:
+      expected_commit_sha:
+        type: string
+        default: ""
+      candidate_ids:
+        type: string
+        default: ""
+      skip_completed_candidate:
+        type: boolean
+        default: true
+      max_candidate_per_shard:
+        type: number
+        default: 25
+      max_depth:
+        type: number
+        default: 5
+      max_nodes:
+        type: number
+        default: 1000
   push:
     branches: [optimize-candidate-pipeline]
     paths: ['.github/candidate-testing-request.txt', '.github/candidate-full-testing-request.txt']
@@ -399,7 +419,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
-          REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) }}
+          REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -501,8 +521,8 @@ jobs:
         id: plan
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
-          REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) }}
-          SKIP_COMPLETED_CANDIDATE: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[full-rebuild]') && 'false' || ((github.event_name == 'push' && contains(github.event.head_commit.message, '[all-candidates]')) || (github.event_name != 'push' && inputs.skip_completed_candidate != false)) }}
+          REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) }}
+          SKIP_COMPLETED_CANDIDATE: ${{ inputs.skip_completed_candidate != false && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[full-rebuild]')) && (github.event_name != 'push' || contains(github.event.head_commit.message, '[all-candidates]')) }}
           SIMULATED_CHANGED_CANDIDATE_IDS: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[simulate-changed]') && 'Page 46,Page 50,Page 41' || '' }}
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard || 25 }}
           CANDIDATE_MAX_DEPTH: ${{ inputs.max_depth || 5 }}
@@ -532,7 +552,7 @@ jobs:
           retention-days: 30
 
       - name: Restore verified aggregate snapshot for zero-work verification
-        if: steps.plan.outputs.pending_count == '0' && (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: steps.plan.outputs.pending_count == '0' && (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
@@ -541,7 +561,7 @@ jobs:
 
       - name: Verify published inventory for zero-work fast path
         id: zero_work
-        if: steps.plan.outputs.pending_count == '0' && (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: steps.plan.outputs.pending_count == '0' && (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ steps.plan.outputs.analysis_fingerprint }}
@@ -1244,7 +1264,7 @@ jobs:
             pyproject.toml
 
       - name: Restore previous verified aggregate snapshot
-        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
@@ -1284,7 +1304,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
           PENDING_CANDIDATE_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}
-          SUMMARY_CACHE_REUSE: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == '' && 'true' || 'false' }}
+          SUMMARY_CACHE_REUSE: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) == '' && 'true' || 'false' }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
@@ -1332,14 +1352,14 @@ jobs:
           PY
 
       - name: Validate targeted smoke results without publishing full inventory
-        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) != ''
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) != ''
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
           EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
           EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
-          SMOKE_CANDIDATE_IDS: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) }}
+          SMOKE_CANDIDATE_IDS: ${{ (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -1365,7 +1385,7 @@ jobs:
           PY
 
       - name: Upload targeted smoke evidence
-        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) != ''
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) != ''
         uses: actions/upload-artifact@v7
         with:
           name: targeted-smoke-evidence
@@ -1373,7 +1393,7 @@ jobs:
           if-no-files-found: error
 
       - name: Merge candidate results into durable registry
-        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
@@ -1385,17 +1405,17 @@ jobs:
           python scripts/workflows/merge_candidate_results.py
 
       - name: Prepare native JSON parser for summary aggregation
-        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         run: python -m pip install --disable-pip-version-check 'orjson>=3.10,<4'
 
       - name: Build consolidated candidate inventory summary (digest-bound cache)
-        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         run: |
           set -euo pipefail
           python scripts/workflows/build_candidate_inventory_summary.py
 
       - name: Record verified publication digests
-        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         run: |
           python - <<'PY'
           import hashlib, json
@@ -1407,7 +1427,7 @@ jobs:
           PY
 
       - name: Preserve verified aggregate for snapshot replanning
-        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         uses: actions/upload-artifact@v7
         with:
           name: candidate-aggregate-snapshot-${{ github.run_id }}-${{ github.run_attempt }}
@@ -1422,7 +1442,7 @@ jobs:
           retention-days: 14
 
       - name: Publish validated consolidated manifest generation after successful aggregation
-        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == '' && needs.prepare.outputs.pending_count != '0'
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) == '' && needs.prepare.outputs.pending_count != '0'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
@@ -1436,7 +1456,7 @@ jobs:
           python scripts/workflows/publish_consolidated_candidate_manifests.py
 
       - name: Upload immutable consolidated manifest generation
-        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == '' && needs.prepare.outputs.pending_count != '0'
+        if: (github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && !contains(github.event.head_commit.message, '[coverage-batch]') && 'Codeunit 80' || inputs.candidate_ids) == '' && needs.prepare.outputs.pending_count != '0'
         uses: actions/upload-artifact@v7
         with:
           name: consolidated-candidate-manifest-generation

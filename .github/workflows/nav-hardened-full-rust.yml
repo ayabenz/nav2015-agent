@@ -1,0 +1,82 @@
+name: NAV Hardened Full Rust - Native Only Testing
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - '.github/workflows/nav-hardened-full-rust.yml'
+      - '.github/full-rust-hardened-request.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-hardened-full-rust-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout immutable Rust sources and Datascrip ZIP
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          sparse-checkout: |
+            native/nav_intel_rs
+            data/input/datascrip/datascrip.zip
+          sparse-checkout-cone-mode: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/nav_intel_rs
+          shared-key: nav-hardened-full-rust
+      - name: Native Rust unit tests (without Python or PyO3)
+        run: cargo test --manifest-path native/nav_intel_rs/Cargo.toml --locked
+      - name: Build release native Rust engine
+        run: cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml --locked
+      - name: Restore exactly pinned 785-candidate input catalog
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-datascrip-global-testing-8055423aee3ea48539c3ea2639f7d35a432bb9e3eb9ce3f08f8b5f32b9379e29
+          run-id: 49834099954
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: native-rust-input
+          digest-mismatch: error
+      - name: Confirm immutable catalog and source identities
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test -s data/input/datascrip/datascrip.zip
+          test -s native-rust-input/candidate_catalog.json
+          jq -e '.candidate_count == 785 and (.candidates | length) == 785' native-rust-input/candidate_catalog.json
+          jq -e '.complete == true and .global_analysis_fingerprint == "8055423aee3ea48539c3ea2639f7d35a432bb9e3eb9ce3f08f8b5f32b9379e29"' native-rust-input/manifest.json
+          gh api repos/${{ github.repository }}/actions/runs/49834099954 --jq '.conclusion + " " + .head_branch' | grep -Fx 'success optimize-candidate-pipeline'
+          echo 'Source input and immutable candidate catalog verified; this step never executes Python.'
+      - name: Native-only candidate workload (full 785, zero Python processes)
+        run: |
+          set -euo pipefail
+          /usr/bin/time -f 'FULL_RUST_NATIVE_WALL_SECONDS=%e MAX_RSS_KB=%M' \
+            native/nav_intel_rs/target/release/nav-intel-rs hardened-native \
+            data/input/datascrip/datascrip.zip native-rust-input/candidate_catalog.json \
+            --expect-candidates 785 --output native-hardened-artifacts
+      - name: Verify 785 native outputs and explicit noncanonical acceptance
+        run: |
+          set -euo pipefail
+          jq -e '.rust_only_execution == true and .candidate_count == 785 and
+             (.candidate_files | length) == 785 and
+             .canonical_equivalent == false and
+             .complete_hardened_analysis == false' native-hardened-artifacts/manifest.json
+          test "$(find native-hardened-artifacts/candidates -type f -name '*.json' | wc -l)" -eq 785
+          echo 'Native Rust execution complete. Canonical Hardened equivalence NOT YET IMPLEMENTED.'
+          echo 'Native-only benchmark is not a drop-in replacement for Hardened candidate artifacts.'
+      - name: Preserve digest-bound native results and timing evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-full-rust-native-only-${{ github.run_id }}
+          path: native-hardened-artifacts/
+          if-no-files-found: warn
+          retention-days: 30

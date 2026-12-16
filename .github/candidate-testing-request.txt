@@ -135,3 +135,5 @@ Final isolate filter path statement parser cache on Codeunit 80 without native c
 Benchmark condition analysis global Record declaration parsing cache on Codeunit 80 with validated filter statement cache.
 
 Benchmark current orjson native cloning experiment against Codeunit 80 baseline; no cpu-profiler.
+
+Rust CALL effects Codeunit 80 baseline parity and performance on actual Datascrip source, 2026-12-16

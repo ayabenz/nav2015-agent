@@ -11,6 +11,7 @@ pub mod hardened;
 pub mod scanner;
 pub mod record_semantics;
 pub mod condition_ast;
+pub mod procedure_scopes;
 
 use regex::Regex;
 use serde::{Deserialize, Serialize};

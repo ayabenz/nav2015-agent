@@ -87,3 +87,5 @@ Verify bounded frontier completion with unfinished and terminal roots
 Final isolated coverage contracts after candidate finalize isolation fix
 
 Validate new Global Analysis recovery selection contract with bounded synthetic provenance
+
+Validate Global Analysis recovery source archive identity gate

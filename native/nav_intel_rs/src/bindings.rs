@@ -51,8 +51,14 @@ pub fn parse_formals(input: &str) -> Result<Vec<FormalParameter>, String> {
         for name in split_outside_quotes(names, ',') {
             let name = name.trim();
             if name.is_empty() { return Err(format!("Empty parameter name: {group}")); }
+            let normalized=name.trim_matches('"').replace("\"\"","\"");
+            // NAV text export annotates parameter symbols with @<numeric-ID>.
+            // The ID is not part of the C/AL variable name used by CALL sites.
+            let normalized=normalized.rsplit_once('@')
+                .filter(|(_,suffix)|!suffix.is_empty()&&suffix.bytes().all(|c|c.is_ascii_digit()))
+                .map_or(normalized.as_str(),|(head,_)|head).to_string();
             parameters.push(FormalParameter {
-                name: name.trim_matches('"').replace("\"\"", "\""),
+                name: normalized,
                 by_ref,
                 type_name: type_name.trim().to_string(),
             });
@@ -102,6 +108,13 @@ mod tests {
         assert_eq!(result.len(), 2);
         assert_eq!(result[0].parameters.len(), 2);
         assert_eq!(result[1].name, "My Method");
+    }
+    #[test]
+    fn nav_numeric_parameter_ids_are_not_part_of_binding_name() {
+        let values=parse_formals("VAR H@1000 : Record 36; P@2 : Boolean").unwrap();
+        assert_eq!(values[0].name,"H");
+        assert_eq!(values[1].name,"P");
+        assert!(values[0].by_ref);
     }
     #[test]
     fn rejects_malformed_parameters() {

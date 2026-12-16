@@ -7,3 +7,5 @@ P2 optimization: eliminate repeated full scans of table_usage (54,491 records; n
 P3: eliminate repeated typed-call regex scans per variable and repeated unindexed procedure SELECT in extended entrypoint analysis; verify tests and fresh 11 output equivalence.
 
 Rerun P3 after focused test checkout includes data/input/datascrip/datascrip.zip fixture; keep real global compute test-only.
+
+P4: avoid scanning method tokens in scopes with no typed object variables; prior P3 full run had extended-entrypoint performance regression despite output equivalence.

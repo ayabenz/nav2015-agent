@@ -37,6 +37,7 @@ pub struct SemanticEvidence {
     pub propagated_var_mutations:BTreeMap<String,BTreeSet<String>>,
     pub condition_lineage:Vec<ConditionEvidence>,
     pub control_flow:Vec<crate::control_flow::ProcedureGraph>,
+    pub path_filter_snapshots:Vec<crate::path_filters::PathFilterSnapshot>,
     pub bare_scan_errors:Vec<String>,
     pub limitations:Vec<String>,
 }
@@ -157,6 +158,7 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
     let mut var_calls=Vec::new();
     let guard_regions=structured_guard_regions(source,scoped)?;
     let control_flow=crate::control_flow::analyze(source,scoped)?;
+    let path_filter_snapshots=crate::path_filters::analyze(calls,scoped,&control_flow)?;
     let branch_keyword=regex::Regex::new(r"(?i)\b(?:IF|CASE|ELSE|REPEAT|WHILE|FOR)\b").map_err(|e|e.to_string())?;
     for (site,receiver) in calls.iter().zip(&scoped.receivers) {
         if site.byte_offset!=receiver.byte_offset{return Err("CALL offset mismatch".into());}
@@ -354,12 +356,12 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
     }
     let propagated_var_mutations=propagate_mutations(&direct,&edges);
     Ok(SemanticEvidence{field_lineage:lineage,filter_snapshots,var_calls,propagated_var_mutations,
-        condition_lineage,control_flow,bare_scan_errors,limitations:vec![
+        condition_lineage,control_flow,path_filter_snapshots,bare_scan_errors,limitations:vec![
             "CALL propagation requires verified same-object procedures, including standalone unqualified calls.".into(),
             "Expression-context calls, duplicate local names and cross-object receiver dispatch remain unresolved.".into(),
             "Bare Record RESET/INIT effects are emitted as evidence; filter-state snapshots do not yet consume them.".into(),
             "Conservative IF/ELSE, CASE, WHILE, FOR and REPEAT CFG nodes and path-predicate intersections are emitted; exceptional/dynamic constructs and canonical path-state joins remain unsupported.".into(),
-            "Filter events are evidence only; no canonical path-sensitive state or table-field validation.".into(),
+            "Branch-alternative filter states are exploratory static syntax with explicit incompleteness flags; no canonical path execution or table-field validation.".into(),
             "VAR effects record static mutation candidates, not verified runtime mutations.".into(),
             "Bare mutation scan is limited to explicit PROCEDURE scopes; triggers and other executable regions are not yet covered.".into(),
         ]})

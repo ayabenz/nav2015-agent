@@ -40,3 +40,5 @@ Rust PyO3 native typed receiver scanner: focused parity and full canonical 11-ar
 Focused contracts narrowed to native, extended, parallel; fix scanner regex collection error; rerun.
 
 Single-job Rust hybrid: eliminate duplicate checkout/setup/build, run focused contracts before 11-artifact profiling.
+
+Fix pytest shell continuation in consolidated Rust profiling job; verify focused contracts and 11 outputs.

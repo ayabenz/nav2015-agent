@@ -749,16 +749,17 @@ jobs:
           test -s "$source_path"
           test "$(git hash-object "$source_path")" = "$expected_blob"
 
-      - uses: actions/setup-python@v7
+      - name: Restore or install shared candidate bootstrap runtime
+        id: candidate-runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
         with:
-          python-version: "3.11"
+          python-version: '3.11'
+          install-pytest: 'false'
+          install-ruff: 'true'
+          native-extension: 'false'
 
-      # Pinned installer action and uv version; cache is disabled to avoid
-      # costly cache restores/saves on short targeted testing runs.
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.13.6"
-          enable-cache: false
+      - name: Report candidate runtime cache status
+        run: echo "Candidate bootstrap runtime cache hit = ${{ steps.candidate-runtime.outputs.cache-hit }}"
 
       - name: Compute source and analyzer fingerprints for shared analysis indexes
         id: index_fingerprint
@@ -885,23 +886,14 @@ jobs:
           path: node_modules
           key: ${{ runner.os }}-${{ runner.arch }}-candidate-bootstrap-artifact-npm-6.3.1-v1
 
-      - name: Build shared Python environment and uploader dependencies concurrently
+      - name: Prepare cached Python runtime and uploader dependencies
         run: |
           set -euo pipefail
-          # uv creates the same isolated Python 3.11 environment without running ensurepip.
-          # The worker restore remains guarded by its existing runtime sanity checks.
-          uv venv --python "$(command -v python)" .venv
-          # Independent npm and pip installs overlap network and filesystem latency.
           if node --input-type=module -e 'import {DefaultArtifactClient} from "@actions/artifact"; import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("node_modules/@actions/artifact/package.json","utf8")); if(p.version!=="6.3.1" || typeof DefaultArtifactClient!=="function") process.exit(1)' 2>/dev/null; then
             echo "[bootstrap] Reusing pinned @actions/artifact@6.3.1 dependencies"
           else
-            npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts --prefer-offline @actions/artifact@6.3.1 &
-            npm_pid=$!
+            npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts --prefer-offline @actions/artifact@6.3.1
           fi
-          # Workers only need runtime requirements; bootstrap lint needs Ruff.
-          # Pytest is not executed in this targeted workflow, so omit dev extras.
-          uv pip install --python .venv/bin/python -e . "ruff>=0.11" "orjson==3.11.5"
-          if [ -n "${npm_pid:-}" ]; then wait "$npm_pid"; fi
           node --input-type=module -e 'import {DefaultArtifactClient} from "@actions/artifact"; import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("node_modules/@actions/artifact/package.json","utf8")); if(p.version!=="6.3.1" || typeof DefaultArtifactClient!=="function") process.exit(1)'
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"

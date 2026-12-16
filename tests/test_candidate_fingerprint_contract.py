@@ -73,6 +73,66 @@ def test_consolidated_dependency_uses_active_registry_zip_not_artifact_id():
         dependency_metadata(manifests, {"Codeunit 12": {"zip_sha256": "c" * 64}})
 
 
+def test_coverage_recovery_selects_frontier_before_unknown_and_keeps_baseline_selection_only(tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+    from dependency_coverage_recovery import select
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "global-analysis").mkdir()
+    (tmp_path / "previous-generation").mkdir()
+    fp = "f" * 64
+    sha = "a" * 40
+    catalog = {"candidates": [{"object": "Codeunit 103"}, {"object": "Codeunit 12"}]}
+    catalog_bytes = json.dumps(catalog).encode()
+    (tmp_path / "global-analysis/candidate_catalog.json").write_bytes(catalog_bytes)
+    (tmp_path / "global-analysis/manifest.json").write_text(json.dumps({
+        "schema_version": 3, "complete": True, "global_analysis_fingerprint": fp,
+        "source_commit_sha": sha,
+        "files": {"candidate_catalog.json": __import__("hashlib").sha256(catalog_bytes).hexdigest()},
+    }))
+    old = "b" * 64
+    snapshots = {
+        "Codeunit 103": {
+            "candidate_id": "Codeunit 103", "coverage": {"frontier_count": None},
+        },
+        "Codeunit 12": {
+            "candidate_id": "Codeunit 12", "coverage": {
+                "frontier_count": 5, "object_dispatch_target_count": 0,
+            },
+        },
+    }
+    manifests = {}
+    metadata = {}
+    for index, (cid, snapshot) in enumerate(snapshots.items()):
+        manifest = {"candidate_id": cid, "dependency_snapshot": snapshot}
+        manifests[str(index + 1)] = manifest
+        payload = json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode()
+        metadata[cid] = {
+            "coverage_complete": False,
+            "snapshot_sha256": __import__("hashlib").sha256(payload).hexdigest(),
+        }
+    (tmp_path / "previous-generation/consolidated-candidate-manifest.json").write_text(
+        json.dumps({
+            "schema_version": 1,
+            "manifests": manifests,
+            "dependency_metadata": {
+                "schema_version": 1,
+                "source_sha": sha,
+                "global_analysis_fingerprint": old,
+                "candidates": metadata,
+            },
+        })
+    )
+    output = tmp_path / "output"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    select(SimpleNamespace(fingerprint=fp, candidate_ids="", max_candidates=1))
+    receipt = json.loads((tmp_path / "coverage-selection.json").read_text())
+    assert receipt["candidate_ids"] == ["Codeunit 12"]
+    assert receipt["baseline_global_analysis_fingerprint"] == old
+    assert receipt["baseline_role"] == "selection_only_never_cross_analyzer_reuse_proof"
+
+
 def test_semantic_fingerprint_is_independent_of_depth_and_node_policy():
     shallow_policy = candidate_run_policy(max_depth=2, max_nodes=500)
     deep_policy = candidate_run_policy(max_depth=5, max_nodes=5000)

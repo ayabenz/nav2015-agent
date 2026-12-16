@@ -1961,5 +1961,15 @@
       "scope": "single source TXT receiver scanner; no graph/tracing/full Hardened",
       "production_enabled": false
     }
+  },
+  "hardened_rust_runtime_smoke": {
+    "status": "verified",
+    "run_id": 49807089309,
+    "artifact_id": 17004274056,
+    "artifact_digest": "sha256:c5218669d135e4a90a6d067e4f28d313915ab5859df3697b6114975e9e6ec10c",
+    "bootstrap": "success",
+    "worker_restore": "success",
+    "full_hardened_tested": false,
+    "production_enabled": false
   }
 }

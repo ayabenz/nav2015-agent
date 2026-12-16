@@ -95,6 +95,10 @@ def test_table_metadata_is_loaded_outside_prebuilt_candidate_catalog(monkeypatch
     assert calls == [{("Table", 36)}]
     assert result["table_metadata_count"] == 1
     assert result["table_source_status"] == []
+    # No outgoing CALL edges: the root is a completed terminal leaf even
+    # when the requested traversal depth is zero.
+    assert result["traversal_checkpoint"]["frontier"] == []
+    assert result["traversal_checkpoint"]["partial_reason"] is None
     check = next(item for item in result["procedures"] if item["node"].endswith(".Check"))
 
     def find_if(nodes):

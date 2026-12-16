@@ -1,3 +1,10 @@
+## 2026-12-16 — Rust native CALL effects + condition analysis opt-in testing
+- Branch `optimize-candidate-pipeline`. Hardened workflow now has opt-in `native_analysis_backends` flag (defaults to Python), one-time wheel build in bootstrap, worker Rust environment selection. Testing workflow activates both native backends on `[rust-call-effects]` request.
+- PyO3 Rust condition AST implementation matches Python on **204 Codeunit 80 conditions** (0 differences), workflow 49833579697 **SUCCESS**, artifact 17016886592.
+- Fresh Global Analysis exact-fingerprint run 49834099954 **SUCCESS**, canonical semantic parity 11/11, artifact 17016469329. Candidate run 49833893128 blocked at fingerprint discovery; retry 49834394793 has passed prepare, bootstrap in progress.
+- Acceptance **IN PROGRESS**, not completed: await candidate trace and comparison vs Python artifact; retain production rebuild disabled. No production deployment.
+- Next: follow 49834394793 bootstrap/worker/aggregate; fix any failures and run strict Codeunit 80 artifact parity, then update acceptance status.
+
 
 ## 2026-12-16 — Hardened Testing bootstrap instrumentation recovery
 - Failed candidate standalone run 49815815188: bootstrap `Apply tracing instrumentation once in bootstrap` failed because old 16-space BFS anchor was moved under Rust/Python backend switch to 12-space indentation. Failure also reproduced in 49817797338.

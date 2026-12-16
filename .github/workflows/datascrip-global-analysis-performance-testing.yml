@@ -219,6 +219,73 @@ jobs:
             --summary global-analysis-profiling/profile.md
           cat global-analysis-profiling/profile.md >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Publish fresh testing-only Global Analysis with exact provenance
+        id: testing-provenance
+        env:
+          PROFILE_CONFIG_DEPTH: ${{ inputs.max_depth || 2 }}
+          PROFILE_CONFIG_NODES: ${{ inputs.max_nodes || 500 }}
+          PROFILE_CONFIG_INTERPROCEDURAL: ${{ inputs.max_interprocedural_depth || 1 }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          from scripts.verify_inventory_fingerprint import (calculate_fingerprint, calculate_analyzer_fingerprint,
+              calculate_source_fingerprint, calculate_source_object_fingerprint, calculate_validation_fingerprint)
+          if (os.environ['PROFILE_CONFIG_DEPTH'], os.environ['PROFILE_CONFIG_NODES'],
+                  os.environ['PROFILE_CONFIG_INTERPROCEDURAL']) != ('2','500','1'):
+              raise SystemExit('Noncanonical profiling parameters cannot produce reusable testing provenance')
+          root=Path('global-analysis')
+          baseline=json.loads(Path('canonical-reference/manifest.json').read_text())
+          fresh_files={p.name:hashlib.sha256(p.read_bytes()).hexdigest()
+              for p in root.iterdir() if p.is_file() and p.name!='manifest.json'}
+          expected=baseline['files']
+          if set(fresh_files)!=set(expected):
+              raise SystemExit(f'Fresh Global Analysis output set differs: {sorted(set(fresh_files)^set(expected))}')
+          for name,digest in fresh_files.items():
+              if digest!=expected[name]:
+                  raise SystemExit(f'Fresh Global Analysis output differs from canonical: {name}')
+          source_commit=baseline['source_commit_sha']
+          for rel in ('data/input/datascrip/datascrip.zip','data/input/original/original.zip'):
+              old=subprocess.check_output(['git','rev-parse',f'{source_commit}:{rel}'],text=True).strip()
+              current=subprocess.check_output(['git','rev-parse',f'HEAD:{rel}'],text=True).strip()
+              if old!=current: raise SystemExit('Source blob mismatch: '+rel)
+          if baseline['source_fingerprint']!=calculate_source_fingerprint():
+              raise SystemExit('Source fingerprint mismatch')
+          if baseline['source_object_builder_fingerprint']!=calculate_source_object_fingerprint():
+              raise SystemExit('Source object builder fingerprint mismatch')
+          if baseline['validation_fingerprint']!=calculate_validation_fingerprint():
+              raise SystemExit('Validation fingerprint mismatch')
+          manifest=dict(baseline)
+          manifest['files']=dict(sorted(fresh_files.items()))
+          manifest['analyzer_fingerprint']=calculate_analyzer_fingerprint()
+          manifest['global_analysis_fingerprint']=calculate_fingerprint()
+          manifest['testing_derivation']={
+              'schema_version':1, 'testing_only':True,
+              'mode':'fresh_standalone_global_analysis_verified',
+              'producer_workflow':'datascrip-global-analysis-performance-testing.yml',
+              'producer_run_id':int(os.environ['GITHUB_RUN_ID']),
+              'producer_commit_sha':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+              'immutable_source_commit_sha':source_commit,
+              'upstream_global_run_id':49435213686,
+              'upstream_global_fingerprint':baseline['global_analysis_fingerprint'],
+              'unchanged_global_analysis_outputs':dict(sorted(fresh_files.items())),
+              'prior_validation_attests_to_upstream_analyzer_only':True,
+          }
+          (root/'manifest.json').write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as output:
+              output.write('fingerprint='+manifest['global_analysis_fingerprint']+'\n')
+          print('Verified fresh 11-file testing-only Global Analysis provenance:',manifest['global_analysis_fingerprint'])
+          PY
+
+      - name: Upload fingerprint-bound fresh Global Analysis for candidate testing
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-datascrip-global-testing-${{ steps.testing-provenance.outputs.fingerprint }}
+          path: global-analysis/
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Archive actual Global Analysis profiler, fresh outputs and logs
         if: always()
         uses: actions/upload-artifact@v7

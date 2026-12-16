@@ -111,8 +111,9 @@ def normalize(name: str, value: object) -> object:
         return value
     relative_name = name.rsplit("!", 1)[-1]
     if relative_name.endswith("candidate_metadata.json"):
-        for key in ("analysis_fingerprint", "global_analysis_fingerprint", "semantic_fingerprint"):
-            value.pop(key, None)
+        # The native/Python runtime choice changes the execution identity only.
+        # Keep analysis/semantic/source fingerprints in the equality gate.
+        value.pop("execution_fingerprint", None)
     elif relative_name.endswith("candidate_progress.json"):
         value.pop("global_analysis_fingerprint", None)
         for entry in value.get("candidate_timings", {}).values():

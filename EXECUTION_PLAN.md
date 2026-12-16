@@ -1,4 +1,10 @@
 # EXECUTION_PLAN — Unified Knowledge Retrieval & Business Process Orchestration
+
+## 2026-12-16 — Candidate Bootstrap optimization: direct immutable indexes
+- Goal: eliminate redundant ~48 MB `candidate-analysis-indexes` upload on fingerprint-exact immutable artifact reuse, retain pinned npm cache, minimize Worker transfer overhead without relaxing provenance.
+- Implementation commits `9ea8de71c24ebcf27311c106ac84e9d0655571f5`, `ffa6fc40d3267c374bf8953ffdb762f5f6c0877b`. Existing upload remains fallback on missing immutable artifact with validated local index cache.
+- Acceptance queue: (1) Bootstrap discovers successful Datascrip incremental run and emits direct artifact reference; (2) skip index upload while other three artifacts succeed; (3) Worker downloads and normalizes immutable artifact; (4) verify source/analyzer fingerprints, SHA-256, SQLite and schema; (5) Codeunit 80 Worker + Aggregate + finalize pass; (6) compare against runs 49681078661/49681291667, checkpoint evidence. Testing run 49682211143, currently in progress. Do not rerun full Hardened.
+
 Date: 2026-12-10
 Repository: ayabenz/nav2015-agent
 Target branch: datascrip

@@ -128,3 +128,40 @@ mod tests {
         assert!(result["B"].contains("y"));
     }
 }
+
+/// A resolved CALL binding is eligible for VAR propagation only when the
+/// actual argument is a known variable of a matching type.
+pub fn validated_var_edges(
+    caller: &str,
+    callee: &str,
+    arguments: &[BoundArgument],
+) -> Result<Vec<(String,String,String)>,String> {
+    let mut result=Vec::new();
+    for arg in arguments {
+        if !arg.by_ref { continue; }
+        if arg.type_matches!=Some(true) {
+            return Err(format!("Unresolved VAR binding {} -> {}: {}",caller,callee,arg.formal));
+        }
+        if !arg.actual.chars().all(|c|c.is_ascii_alphanumeric()||c=='_')
+            || arg.actual.chars().next().is_some_and(|c|c.is_ascii_digit()) {
+            return Err(format!("Non-variable VAR actual: {}",arg.actual));
+        }
+        result.push((callee.to_string(),arg.formal.clone(),arg.actual.clone()));
+    }
+    Ok(result)
+}
+
+#[cfg(test)]
+mod binding_gate_tests {
+    use super::*;
+    #[test]
+    fn rejects_ambiguous_var_bindings() {
+        let unresolved=BoundArgument {formal:"H".into(),actual:"Header".into(),by_ref:true,resolved_type:None,type_matches:None};
+        assert!(validated_var_edges("A","B",&[unresolved]).is_err());
+    }
+    #[test]
+    fn accepts_known_var_bindings_only() {
+        let known=BoundArgument {formal:"H".into(),actual:"Header".into(),by_ref:true,resolved_type:Some("Record 36".into()),type_matches:Some(true)};
+        assert_eq!(validated_var_edges("A","B",&[known]).unwrap(),vec![("B".into(),"H".into(),"Header".into())]);
+    }
+}

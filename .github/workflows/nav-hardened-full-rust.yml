@@ -67,6 +67,8 @@ jobs:
           jq -r '.semantic_errors | to_entries[] | "- Semantic missing \(.key): \(.value)"' native-hardened-artifacts/manifest.json >> "$GITHUB_STEP_SUMMARY"
           jq -r '.record_errors | to_entries[] | "- Record missing \(.key): \(.value)"' native-hardened-artifacts/manifest.json >> "$GITHUB_STEP_SUMMARY"
           jq -r '.semantic_errors | to_entries[] | "SEMANTIC_GAP candidate=\(.key) cause=\(.value)"' native-hardened-artifacts/manifest.json
+          jq -r '.semantic_partial_errors | to_entries[] | "SEMANTIC_PARTIAL candidate=\(.key) causes=\(.value | join("; "))"' native-hardened-artifacts/manifest.json
+          jq -r '.semantic_partial_errors | to_entries[] | "- Partial semantic scan \(.key): \(.value | join("; "))"' native-hardened-artifacts/manifest.json >> "$GITHUB_STEP_SUMMARY"
           echo 'Native Rust execution complete. Canonical Hardened equivalence NOT YET IMPLEMENTED.'
           echo 'Native-only benchmark is not a drop-in replacement for Hardened candidate artifacts.'
       - name: Preserve digest-bound native results and timing evidence

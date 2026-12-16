@@ -45,7 +45,11 @@ def previous_generation() -> dict:
     repo = os.environ["GH_REPOSITORY"]
     branch = os.environ["GITHUB_REF_NAME"]
     url = f"https://api.github.com/repos/{repo}/actions/artifacts?name=consolidated-candidate-manifest-generation&per_page=100"
-    for artifact in api_json(url).get("artifacts", []):
+    for artifact in sorted(
+        api_json(url).get("artifacts", []),
+        key=lambda a: (a.get("created_at") or "", int(a["id"])),
+        reverse=True,
+    ):
         if artifact.get("expired") or artifact.get("name") != "consolidated-candidate-manifest-generation":
             continue
         producer = artifact.get("workflow_run") or {}

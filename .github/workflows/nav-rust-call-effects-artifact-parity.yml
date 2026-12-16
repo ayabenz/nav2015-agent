@@ -1,0 +1,91 @@
+name: NAV Rust CALL Effects Artifact Parity
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - '.github/workflows/nav-rust-call-effects-artifact-parity.yml'
+      - '.github/rust-call-effects-parity-request.txt'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  compare-artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_80
+          run-id: 49785969471
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: python-candidate
+          digest-mismatch: error
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_80
+          run-id: 49789048496
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: rust-candidate
+          digest-mismatch: error
+      - name: Compare exact extracted candidate files and JSON semantics
+        run: |
+          python - <<'PY'
+          import io, json, hashlib, zipfile
+          from pathlib import Path
+          def read(root):
+              collected = {}
+              def add(label, data, depth=0):
+                  if depth < 3 and zipfile.is_zipfile(io.BytesIO(data)):
+                      with zipfile.ZipFile(io.BytesIO(data)) as z:
+                          for name in z.namelist():
+                              if not name.endswith('/'):
+                                  add(label + '!' + name, z.read(name), depth+1)
+                  else:
+                      collected[label] = data
+              for file in sorted(Path(root).rglob('*')):
+                  if file.is_file():
+                      add(str(file.relative_to(root)), file.read_bytes())
+              return collected
+          a=read('python-candidate')
+          b=read('rust-candidate')
+          allnames=sorted(set(a)|set(b))
+          changed=[]
+          same=[]
+          for name in allnames:
+              if name not in a or name not in b:
+                  changed.append({'path':name,'reason':'missing', 'python':name in a, 'rust':name in b})
+                  continue
+              if a[name]==b[name]:
+                  same.append(name)
+                  continue
+              reason='bytes'
+              if name.lower().endswith('.json'):
+                  try:
+                      left=json.loads(a[name]);right=json.loads(b[name])
+                      if left==right:
+                          same.append(name)
+                          continue
+                      reason='json-different'
+                  except (ValueError,UnicodeError): pass
+              changed.append({'path':name,'reason':reason,'python_sha256':hashlib.sha256(a[name]).hexdigest(),'rust_sha256':hashlib.sha256(b[name]).hexdigest()})
+          result={'python_run':49785969471,'rust_run':49789048496,'file_count_python':len(a),'file_count_rust':len(b),'matched_content_files':len(same),'different_files':changed,'content_equivalent':not changed}
+          Path('rust-call-effects-parity.json').write_text(json.dumps(result,indent=2)+'\n')
+          print(json.dumps(result,indent=2)[:20000])
+          if not a or not b:
+              raise SystemExit('Artifacts contain no comparable files')
+          if changed:
+              raise SystemExit(f'Artifact comparison found {len(changed)} content differences')
+          PY
+      - name: Upload comparison report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-call-effects-parity-${{ github.run_id }}
+          path: rust-call-effects-parity.json
+          if-no-files-found: warn

@@ -48,3 +48,5 @@ Benchmark NAV_GLOBAL_WORKER_COUNT=10 versus verified six-worker run 49714779612;
 Rerun 10-worker Global Analysis after configurable profiler acceptance fix; compare 6-worker 13.9s baseline.
 
 Benchmark eight workers against six (13.9s) and ten (20.7s); require focused tests and 11/11 semantic equivalence.
+
+Retry eight workers: propagate worker count to profiler; verify partition totals and canonical semantic parity.

@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/nav-hardened-full-rust.yml'
       - '.github/full-rust-hardened-request.txt'
+      - 'native/nav_intel_rs/**'
   workflow_dispatch:
 permissions:
   contents: read

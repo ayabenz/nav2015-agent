@@ -46,6 +46,8 @@ struct TargetSummary{
 #[derive(Default)]
 pub struct TargetEffectsCache{
     targets:BTreeMap<(String,u32),Result<TargetSummary,String>>,
+    /// Cache only complete acyclic results: an active-stack shortcut is context-dependent.
+    acyclic_mutations:BTreeMap<(String,u32,String),BTreeSet<String>>,
 }
 /// Conservative typed symbols for a caller procedure: explicit NAV formals and
 /// local VAR declarations. A local declaration shadows a same-named formal.
@@ -142,9 +144,11 @@ fn trace_var_mutations(
     sources:&BTreeMap<(String,u32),String>,
     cache:&mut TargetEffectsCache,
     active:&mut BTreeSet<(String,u32,String)>,
-)->BTreeSet<String>{
+)->(BTreeSet<String>,bool){
     let node=(key.0.clone(),key.1,procedure.to_ascii_lowercase());
-    if !active.insert(node.clone()){return BTreeSet::new();}
+    if let Some(result)=cache.acyclic_mutations.get(&node){return (result.clone(),false);}
+    if !active.insert(node.clone()){return (BTreeSet::new(),true);}
+    let mut encountered_cycle=false;
     let result=(||{
         let summary=cache.targets.entry(key.clone()).or_insert_with(||match sources.get(key){
             Some(source)=>summarize_target(source),
@@ -163,7 +167,8 @@ fn trace_var_mutations(
         // Local calls are admitted only after the existing local binding validator.
         for call in summary.local_calls.iter().filter(|c|
             c.status=="resolved"&&c.caller.eq_ignore_ascii_case(procedure)){
-            let child=trace_var_mutations(key,&call.callee,sources,cache,active);
+            let (child,cycle)=trace_var_mutations(key,&call.callee,sources,cache,active);
+            encountered_cycle|=cycle;
             for (formal,actual) in &call.bindings{
                 if child.contains(&formal.to_ascii_lowercase())&&formals.contains(&actual.to_ascii_lowercase()){
                     mutations.insert(actual.to_ascii_lowercase());
@@ -188,7 +193,8 @@ fn trace_var_mutations(
             let Ok(args)=bind_call(&matching[0].parameters,&call.arguments,&types) else{continue};
             if args.iter().any(|a|a.by_ref&&a.type_matches!=Some(true)){continue;}
             let Ok(edges)=validated_var_edges(procedure,&call.method,&args) else{continue};
-            let child=trace_var_mutations(&target_key,&call.method,sources,cache,active);
+            let (child,cycle)=trace_var_mutations(&target_key,&call.method,sources,cache,active);
+            encountered_cycle|=cycle;
             for (_,formal,actual) in edges{
                 if child.contains(&formal.to_ascii_lowercase())&&formals.contains(&actual.to_ascii_lowercase()){
                     mutations.insert(actual.to_ascii_lowercase());
@@ -198,7 +204,8 @@ fn trace_var_mutations(
         mutations
     })();
     active.remove(&node);
-    result
+    if !encountered_cycle {cache.acyclic_mutations.insert(node,result.clone());}
+    (result,encountered_cycle)
 }
 pub fn analyze(
     typed:&ObjectReceiverEvidence,
@@ -267,7 +274,7 @@ pub fn analyze(
                 .filter(|(_,formal,_)|transitive.is_some_and(|names|
                     names.contains(&formal.to_ascii_lowercase())))
                 .map(|(_,_,actual)|actual.clone()).collect();
-            let reachable=trace_var_mutations(&key,&site.method,sources,cache,&mut BTreeSet::new());
+            let (reachable,_cycle)=trace_var_mutations(&key,&site.method,sources,cache,&mut BTreeSet::new());
             event.cross_object_propagated_actuals=edges.iter()
                 .filter(|(_,formal,actual)|reachable.contains(&formal.to_ascii_lowercase())
                     && !event.possibly_mutated_actuals.contains(actual)

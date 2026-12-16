@@ -205,9 +205,78 @@ def record_filter_compaction(text):
     text = replace_once(text, 'field_key: deepcopy(detail)', 'field_key: detail')
     # Branch forks retain the same immutable detail references until replaced.
     # Identity is sufficient when both branches hold the exact same object.
-    return replace_once(text,
+    text = replace_once(text,
         'if all(state["filters"].get(record_key, {}).get(field_key) == detail',
         'if all(((candidate := state["filters"].get(record_key, {}).get(field_key)) is detail or candidate == detail)')
+    # Tokenization, method detection and argument splitting are source-invariant.
+    # Compile those operations once per statement, not once per execution path.
+    before = '''    def scan_statement(source: str, line_start: int, state: dict[str, Any]) -> None:
+        if source not in token_cache:
+            token_cache[source] = tokenize(source)
+        tokens = token_cache[source]
+        i = 0
+        while i + 2 < len(tokens):
+            if tokens[i]["kind"] != "WORD" or tokens[i + 1]["value"] != "." or tokens[i + 2]["kind"] != "WORD":
+                i += 1
+                continue
+            receiver, method = tokens[i]["value"], tokens[i + 2]["upper"]
+            if i + 3 < len(tokens) and tokens[i + 3]["value"] == "(":
+                depth, close = 1, i + 4
+                while close < len(tokens) and depth:
+                    if tokens[close]["value"] == "(":
+                        depth += 1
+                    elif tokens[close]["value"] == ")":
+                        depth -= 1
+                    close += 1
+                if depth:
+                    i += 1
+                    continue
+                args = _split_args(source, tokens, i + 4, close - 1)
+            elif method in {"RESET", "FINDFIRST", "FINDLAST", "FINDSET"}:
+                args, close = [], i + 3
+            else:
+                i += 1
+                continue
+
+            key = receiver.casefold()'''
+    after = '''    def scan_statement(source: str, line_start: int, state: dict[str, Any]) -> None:
+        if source not in token_cache:
+            tokens = tokenize(source)
+            operations = []
+            i = 0
+            while i + 2 < len(tokens):
+                if tokens[i]["kind"] != "WORD" or tokens[i + 1]["value"] != "." or tokens[i + 2]["kind"] != "WORD":
+                    i += 1
+                    continue
+                receiver, method = tokens[i]["value"], tokens[i + 2]["upper"]
+                if i + 3 < len(tokens) and tokens[i + 3]["value"] == "(":
+                    depth, close = 1, i + 4
+                    while close < len(tokens) and depth:
+                        if tokens[close]["value"] == "(":
+                            depth += 1
+                        elif tokens[close]["value"] == ")":
+                            depth -= 1
+                        close += 1
+                    if depth:
+                        i += 1
+                        continue
+                    args = _split_args(source, tokens, i + 4, close - 1)
+                elif method in {"RESET", "FINDFIRST", "FINDLAST", "FINDSET"}:
+                    args, close = [], i + 3
+                else:
+                    i += 1
+                    continue
+                operations.append((receiver, method, args, tokens[i]["line"]))
+                i = close
+            token_cache[source] = operations
+        for receiver, method, args, relative_line in token_cache[source]:
+            key = receiver.casefold()'''
+    text = replace_once(text, before, after)
+    text = replace_once(text, 'line = line_start + tokens[i]["line"] - 1',
+                       'line = line_start + relative_line - 1')
+    text = replace_once(text, '            i = close\n\n    def process_condition_lookup(',
+                       '\n    def process_condition_lookup(')
+    return text
 
 
 def filters(text):

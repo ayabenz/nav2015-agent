@@ -68,3 +68,5 @@ Validate six-worker Rust scanner using taiki-e/install-action maturin installati
 Validate Swatinem/rust-cache@v2 for six-worker native scanner build.
 
 Validate taiki-e maturin and rust-cache workspace with no-build-isolation extension install.
+
+Retry native extension: direct maturin wheel build and cached cargo target, bypass PEP517 Python backend.

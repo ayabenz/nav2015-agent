@@ -20,7 +20,7 @@ try:
 except ImportError:
     _native_receiver_calls = None
 
-_RECEIVER_CALL_RE = re.compile(r"\\b([A-Za-z_][\\w]*)\\s*\\.\\s*([A-Za-z_][\\w]*)\\s*(?:\\(|;)", re.I)
+_RECEIVER_CALL_RE = re.compile(r"\b([A-Za-z_][\w]*)\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)", re.I)
 
 
 def _receiver_calls(source: str):

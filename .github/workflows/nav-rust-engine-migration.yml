@@ -58,6 +58,23 @@ jobs:
           native/nav_intel_rs/target/release/nav-intel-rs scan-call-arguments data/input/datascrip/datascrip.zip Codeunit 80 --output rust-engine-artifacts/codeunit80_call_arguments.json
           test -s rust-engine-artifacts/codeunit80_call_arguments.json
           python -c 'import json; p="rust-engine-artifacts/codeunit80_call_arguments.json"; data=json.load(open(p)); assert data and all("arguments" in item and "byte_offset" in item for item in data); print("Native CALL argument sites:",len(data))'
+      - name: Compare native argument sites against receiver scanner
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('rust-engine-artifacts')
+          sites = json.loads((root / 'codeunit80_call_arguments.json').read_text())
+          scanned = json.loads((root / 'codeunit80_receiver_calls.json').read_text())['calls']
+          expected = {(x['receiver'].casefold(), x['method'].casefold(), x['byte_offset']) for x in scanned}
+          actual = {(x['receiver'].casefold(), x['method'].casefold(), x['byte_offset']) for x in sites}
+          missing = sorted(actual - expected)
+          report = {'argument_sites': len(sites), 'scanner_sites': len(scanned), 'unmatched_argument_sites': len(missing), 'unmatched_examples': missing[:20]}
+          (root / 'call_argument_scanner_comparison.json').write_text(json.dumps(report, indent=2))
+          print(report)
+          if missing:
+              raise SystemExit('Native argument extraction disagrees with receiver scanner; investigate before integration')
+          PY
       - name: Restore exact immutable dependency graph (no Python graph rebuild)
         uses: actions/download-artifact@v8
         with:

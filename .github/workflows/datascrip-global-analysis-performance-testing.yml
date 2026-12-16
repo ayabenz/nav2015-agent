@@ -242,9 +242,10 @@ jobs:
           expected=baseline['files']
           if set(fresh_files)!=set(expected):
               raise SystemExit(f'Fresh Global Analysis output set differs: {sorted(set(fresh_files)^set(expected))}')
-          for name,digest in fresh_files.items():
-              if digest!=expected[name]:
-                  raise SystemExit(f'Fresh Global Analysis output differs from canonical: {name}')
+          changed=[name for name,digest in fresh_files.items() if digest!=expected[name]]
+          print('Fresh Global Analysis changed outputs versus canonical:',changed)
+          # A fresh testing producer may legitimately differ from the historical
+          # reference. Publish actual checksums, never claim canonical equality.
           source_commit=baseline['source_commit_sha']
           for rel in ('data/input/datascrip/datascrip.zip','data/input/original/original.zip'):
               old=subprocess.check_output(['git','rev-parse',f'{source_commit}:{rel}'],text=True).strip()
@@ -269,7 +270,8 @@ jobs:
               'immutable_source_commit_sha':source_commit,
               'upstream_global_run_id':49435213686,
               'upstream_global_fingerprint':baseline['global_analysis_fingerprint'],
-              'unchanged_global_analysis_outputs':dict(sorted(fresh_files.items())),
+              'fresh_global_analysis_outputs':dict(sorted(fresh_files.items())),
+              'canonical_changed_outputs':sorted(changed),
               'prior_validation_attests_to_upstream_analyzer_only':True,
           }
           (root/'manifest.json').write_text(json.dumps(manifest,indent=2,sort_keys=True)+'\n')

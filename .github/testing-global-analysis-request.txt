@@ -1,0 +1,2 @@
+2026-12-16: verify and publish testing-only Global Analysis compatible with bounded CALL tracer fix.
+Canonical source/analyzer provenance and immutable output equality required; no production dispatch.

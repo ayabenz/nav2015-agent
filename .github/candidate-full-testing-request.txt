@@ -47,3 +47,5 @@ Checkout sparse reports elimination benchmark
 Verify latest full rebuild aggregate and backfill consolidated generation with skip completed true
 
 Verify immutable consolidated generation from successful previous run, no manifest redownload
+
+2026-12-16: simulate selective changed objects Page 46, Page 50, Page 41; rebuild only these 3 and reuse other 782 from latest verified generation

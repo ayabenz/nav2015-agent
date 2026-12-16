@@ -227,11 +227,12 @@ impl Builder {
 }
 pub fn analyze(source:&str,scoped:&ScopedAnalysis)->Result<Vec<ProcedureGraph>,String>{
     let masked=crate::cross_object_effects::mask_non_code(source);
-    let lexer=Regex::new(r"(?i)[A-Za-z_][A-Za-z_0-9]*|[;:(),]").map_err(|e|e.to_string())?;
+    let lexer=Regex::new(r"(?i)[A-Za-z_][A-Za-z_0-9]*|[0-9]+|[;:(),]").map_err(|e|e.to_string())?;
+    let begin_keyword=Regex::new(r"(?i)\bBEGIN\b").map_err(|e|e.to_string())?;
     let mut output=Vec::new();
     for scope in &scoped.procedures{
         let section=&masked[scope.start..scope.end];
-        let Some(begin)=Regex::new(r"(?i)\bBEGIN\b").map_err(|e|e.to_string())?.find(section) else{continue};
+        let Some(begin)=begin_keyword.find(section) else{continue};
         let body=&section[begin.start()..];
         let tokens=lexer.find_iter(body).map(|m|Tok{
             word:m.as_str().to_string(),start:scope.start+begin.start()+m.start(),

@@ -260,7 +260,7 @@ jobs:
           EXPECTED_ANALYZER_FINGERPRINT: ${{ steps.expected.outputs.analyzer_fingerprint }}
           EXPECTED_SOURCE_OBJECT_FINGERPRINT: ${{ steps.expected.outputs.source_object_fingerprint }}
           EXPECTED_VALIDATION_FINGERPRINT: ${{ steps.expected.outputs.validation_fingerprint }}
-          TESTING_GLOBAL_EQUIVALENCE: ${{ inputs.testing_global_equivalence || false }}
+          TESTING_GLOBAL_EQUIVALENCE: ${{ github.event_name == 'push' || inputs.testing_global_equivalence || false }}
         run: |
           python - <<'PY'
           import hashlib, json, os, re

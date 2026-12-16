@@ -40,6 +40,7 @@ jobs:
         with:
           sparse-checkout: |
             src
+            native
             tests
             scripts
             data/input
@@ -49,7 +50,9 @@ jobs:
           python-version: '3.11'
       - name: Focused Global Analysis behavior contracts
         run: |
-          python -m pip install -e . pytest
+          python -m pip install -e . pytest maturin
+          python -m pip install ./native/nav_entrypoint_scan
+          python -c "import _nav_entrypoint_scan; print('Rust receiver scanner enabled')"
           python -m pytest -q \
             tests/test_entrypoint_extended.py \
             tests/test_entrypoint_call_mapping.py \
@@ -75,6 +78,7 @@ jobs:
             .github/actions
             scripts
             src
+            native
             data/input
             pyproject.toml
 
@@ -196,6 +200,12 @@ jobs:
 
       - name: Install NAV AI Global Analysis runtime
         run: python -m pip install -e .
+
+      - name: Build and enable native Rust receiver scanner
+        run: |
+          python -m pip install maturin
+          python -m pip install ./native/nav_entrypoint_scan
+          python -c "import _nav_entrypoint_scan; print('Rust receiver scanner enabled')"
 
       - name: Restore or build verified per-object source snapshot
         id: source-cache

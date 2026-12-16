@@ -204,8 +204,8 @@ def record_filter_compaction(text):
     # Filter details are replaced rather than edited in place across branches.
     # Native JSON cloning preserves independent lookups/effect snapshots while
     # avoiding millions of recursive Python deepcopy dispatches.
-    text = replace_once(text, '    from copy import deepcopy\\n',
-                             '    from copy import deepcopy\\n    import orjson\\n')
+    text = replace_once(text, '    from copy import deepcopy\n',
+                             '    from copy import deepcopy\n    import orjson\n')
     original = 'deepcopy(list(record_filters.values()))'
     if text.count(original) != 2:
         raise RuntimeError("Unexpected record filter snapshot count")
@@ -383,8 +383,8 @@ def call_bindings(text):
 def fast_call_copies(text):
     # CALL propagation snapshots are JSON-native symbolic data and must
     # remain independent of mutable callee summaries and cached bindings.
-    text = replace_once(text, 'from copy import deepcopy\\n',
-                             'from copy import deepcopy\\nimport orjson\\n')
+    text = replace_once(text, 'from copy import deepcopy\n',
+                             'from copy import deepcopy\nimport orjson\n')
     text = replace_once(text, 'deepcopy(effect["mutations"])',
                              'orjson.loads(orjson.dumps(effect["mutations"]))')
     text = replace_once(text, 'deepcopy(enriched)',

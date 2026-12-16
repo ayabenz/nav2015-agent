@@ -102,3 +102,5 @@ Warm-cache runtime restore timing benchmark.
 Run Global Analysis testing with shared cached NAV AI runtime (2026-12-16).
 
 Validate unified Python and Rust runtime cold cache.
+
+Run single-pass Global Analysis after removing ABBA; validate unified native runtime.

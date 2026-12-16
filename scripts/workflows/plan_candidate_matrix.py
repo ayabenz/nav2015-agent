@@ -244,7 +244,7 @@ def main() -> None:
     # independent artifact validation/reuse for every other candidate.
     simulated_changed_ids = {
         item.strip()
-        for item in re.split(r"[,;\\n]+", os.environ.get("SIMULATED_CHANGED_CANDIDATE_IDS", ""))
+        for item in re.split(r"[,;\n]+", os.environ.get("SIMULATED_CHANGED_CANDIDATE_IDS", ""))
         if item.strip()
     }
     selected_ids = {str(item["object"]) for _, item in selected}

@@ -120,6 +120,13 @@ def dependency_metadata(manifests: dict) -> dict:
                 for obj in sorted(objects, key=str.casefold)
             } if valid else {},
             "reason": "complete_static_graph" if valid else "incomplete_dependency_coverage",
+            "incomplete_reasons": (
+                [] if valid else (
+                    coverage.get("incomplete_reasons")
+                    if isinstance(coverage, dict) and isinstance(coverage.get("incomplete_reasons"), list)
+                    else ["legacy_snapshot_without_detailed_reasons"]
+                )
+            ),
         }
     return dict(sorted(metadata.items(), key=lambda item: item[0].casefold()))
 

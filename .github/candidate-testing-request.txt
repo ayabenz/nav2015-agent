@@ -121,3 +121,5 @@ Benchmark Codeunit 80 checkpoint cache memo and filter-detail sharing (no CPU pr
 Retry bounded Codeunit 80 CPU optimization after fixing record-filter patch anchor.
 
 Benchmark isolated immutable filter detail sharing and identity-aware branch compaction; baseline checkpoint implementation.
+
+Benchmark orjson cache cloning of JSON-native VAR and filter local summaries on Codeunit 80.

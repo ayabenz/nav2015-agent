@@ -167,6 +167,21 @@ def discover_extended_entrypoints(
 ) -> dict[str, Any]:
     typed_calls, dynamic_runs, subscribers, publishers, job_queue, field_triggers = [], [], [], [], [], []
     object_sources: list[dict[str, Any]] = []
+    # Cache repeated immutable graph lookups across scopes and NAV objects.
+    procedure_lookup_cache: dict[tuple[str, str], str | None] = {}
+    named_object_lookup_cache: dict[tuple[str, str], str | None] = {}
+    indexed_target_cache: dict[str, bool] = {}
+
+    def unique_procedure(object_node: str, method: str) -> str | None:
+        key = (object_node.casefold(), method.casefold())
+        if key not in procedure_lookup_cache:
+            rows = graph.execute(
+                "SELECT node FROM procedures WHERE object_node=? COLLATE NOCASE AND name=? COLLATE NOCASE",
+                (object_node, method),
+            ).fetchall()
+            procedure_lookup_cache[key] = str(rows[0][0]) if len(rows) == 1 else None
+        return procedure_lookup_cache[key]
+
     if source_items is None:
         source_items = [
             (display, label, source)
@@ -433,12 +448,15 @@ def discover_extended_entrypoints(
                             (normalized_expr.startswith('"') and normalized_expr.endswith('"'))
                             or (explicit_object_qualifier and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", normalized_expr))
                         ):
-                            object_rows = graph.execute(
-                                "SELECT node FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
-                                (kind, variable_name),
-                            ).fetchall()
-                            if len(object_rows) == 1:
-                                resolved = str(object_rows[0][0])
+                            lookup_key = (kind.casefold(), variable_name.casefold())
+                            if lookup_key not in named_object_lookup_cache:
+                                object_rows = graph.execute(
+                                    "SELECT node FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
+                                    (kind, variable_name),
+                                ).fetchall()
+                                named_object_lookup_cache[lookup_key] = str(object_rows[0][0]) if len(object_rows) == 1 else None
+                            if named_object_lookup_cache[lookup_key] is not None:
+                                resolved = named_object_lookup_cache[lookup_key]
                                 evidence = "explicit_named_object_reference"
                             else:
                                 reason = "Named RUN target is not unique in graph metadata"
@@ -466,14 +484,7 @@ def discover_extended_entrypoints(
                         for call in receiver_calls.get(receiver.casefold(), ()):
                             target = f"{var['type']} {var['object_id']}"
                             method = call.group(2)
-                            target_node = None
-                            if graph is not None:
-                                rows = graph.execute(
-                                    "SELECT node FROM procedures WHERE object_node=? COLLATE NOCASE AND name=? COLLATE NOCASE",
-                                    (target, method),
-                                ).fetchall()
-                                if len(rows) == 1:
-                                    target_node = str(rows[0][0])
+                            target_node = unique_procedure(target, method) if graph is not None else None
                             method_key = method.upper()
                             if target_node:
                                 resolution = "unique_typed_procedure"
@@ -630,12 +641,7 @@ def discover_extended_entrypoints(
     for publisher in publishers:
         publisher_node = None
         if graph is not None:
-            rows = graph.execute(
-                "SELECT node FROM procedures WHERE object_node=? COLLATE NOCASE AND name=? COLLATE NOCASE",
-                (publisher["publisher_object"], publisher["event_name"]),
-            ).fetchall()
-            if len(rows) == 1:
-                publisher_node = str(rows[0][0])
+            publisher_node = unique_procedure(publisher["publisher_object"], publisher["event_name"])
         callers = []
         if publisher_node:
             callers = [
@@ -672,8 +678,11 @@ def discover_extended_entrypoints(
     # Attach graph existence to statically resolved RUN object targets.
     for item in dynamic_runs:
         if item["resolved_target"] and graph is not None:
-            rows = graph.execute("SELECT node FROM objects WHERE node=? COLLATE NOCASE", (item["resolved_target"],)).fetchall()
-            item["target_indexed"] = len(rows) == 1
+            target_key = item["resolved_target"].casefold()
+            if target_key not in indexed_target_cache:
+                rows = graph.execute("SELECT node FROM objects WHERE node=? COLLATE NOCASE", (item["resolved_target"],)).fetchall()
+                indexed_target_cache[target_key] = len(rows) == 1
+            item["target_indexed"] = indexed_target_cache[target_key]
         else:
             item["target_indexed"] = None
     return {

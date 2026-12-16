@@ -1,1 +1,3 @@
 2026-12-16: compare Python candidate run 49839514020 with Rust 49835554106, 785 exact digest-attested candidates. No production changes.
+
+Retry after fixing artifact API 302 bearer redirect bug; original 49842278910 failed download 401.

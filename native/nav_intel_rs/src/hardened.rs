@@ -399,6 +399,7 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
         if let Some(effects)=&record.cross_object_effects{
             cross_var_verified+=effects.verified_parameter_bindings;
             cross_var_effects+=effects.directly_observed_var_effects;
+            cross_var_intraobject+=effects.intraobject_propagated_var_effects;
             cross_var_unresolved+=effects.unresolved_calls;
             if effects.calls.len()!=effects.verified_parameter_bindings+effects.unresolved_calls{
                 return Err(format!("Cross-object effect coverage mismatch: {name}"));

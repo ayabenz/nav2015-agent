@@ -127,3 +127,5 @@ Benchmark orjson cache cloning of JSON-native VAR and filter local summaries on 
 Benchmark source-invariant Record filter operation caching after orjson clone experiment.
 
 Repeat Codeunit 80 optimized filter parser benchmark, testing-only, same algorithm and source.
+
+Benchmark native JSON cloning for interprocedural CALL and record-filter lookup snapshots on Codeunit 80.

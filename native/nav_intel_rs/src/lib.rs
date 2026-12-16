@@ -2,6 +2,7 @@
 //! This crate deliberately implements only the first migration boundary.
 //! It is NOT a drop-in replacement for the existing nav-intel tracing engine.
 
+pub mod bindings;
 pub mod graph;
 pub mod scanner;
 

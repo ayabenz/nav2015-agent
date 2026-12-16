@@ -143,6 +143,7 @@ def discovery(text):
     text = replace_once(text, '    parsed_object_cache: dict[str, dict[str, Any]] = {}', '''    parsed_object_cache: dict[str, dict[str, Any]] = {}
     condition_procedure_indices = {}
     condition_global_variable_sources = {}
+    condition_global_variable_maps = {}
     condition_default_table_ids = {}''')
     text = replace_once(text, '''                proc_matches = [
                     proc for proc in parsed_object["procedures"]
@@ -156,12 +157,17 @@ def discovery(text):
                         condition_global_variable_sources[key] = "\\n".join(
                             variable["raw"] for variable in parsed_object["variables"]
                         )
+                        condition_global_variable_maps[key] = parse_record_variables(condition_global_variable_sources[key])
                         condition_default_table_ids[key] = parse_source_table_id(source["raw_block"])
                     proc_matches = condition_procedure_indices[key].get(row["name"].casefold(), [])''')
     text = replace_once(text, '''                variable_source = "\\n".join(
                     variable["raw"] for variable in parsed_object["variables"]
                 ) + "\\n" + selected_proc["raw"]''', '''                variable_source = condition_global_variable_sources[key] + "\\n" + selected_proc["raw"]''')
     text = replace_once(text, '                default_table_id = parse_source_table_id(source["raw_block"])', '                default_table_id = condition_default_table_ids[key]')
+    # Parse immutable object-global Record declarations once. Later procedure
+    # declarations still override globals, exactly as concatenated parsing did.
+    text = replace_once(text, '                variables = parse_record_variables(variable_source)', '''                variables = condition_global_variable_maps[key].copy()
+                variables.update(parse_record_variables(selected_proc["raw"]))''')
     # Batch procedure metadata lookup instead of one SQLite query per node.
     text = replace_once(text, '''    for node, depth in sorted(depth_by_node.items(), key=lambda item: (item[1], item[0].casefold())):
         row = graph.execute(

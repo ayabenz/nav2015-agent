@@ -42,7 +42,7 @@ def _candidate_json_bytes(value, *, default=None, newline=True):
 def inventory(text):
     # The canonical inventory now uses orjson directly. Avoid applying the
     # legacy testing-only JSON rewrite to an already optimized implementation.
-    if 'candidate_checkpoint = orjson.loads(checkpoint_path.read_bytes())' in text and 'def _json_dumps(' in text:
+    if 'import orjson' in text and 'def _json_dumps(' in text:
         return text
     text = json_writers(text)
     return replace_once(text, 'candidate_checkpoint = json.loads(\n                        checkpoint_path.read_text(encoding="utf-8")\n                    )', 'candidate_checkpoint = orjson.loads(checkpoint_path.read_bytes())')

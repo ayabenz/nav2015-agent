@@ -38,3 +38,5 @@ Revert RUN assignment optimization after 53.6s regression; retest cached SQLite 
 Rust PyO3 native typed receiver scanner: focused parity and full canonical 11-artifact semantic comparison.
 
 Focused contracts narrowed to native, extended, parallel; fix scanner regex collection error; rerun.
+
+Single-job Rust hybrid: eliminate duplicate checkout/setup/build, run focused contracts before 11-artifact profiling.

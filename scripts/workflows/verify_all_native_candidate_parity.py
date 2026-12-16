@@ -14,6 +14,7 @@ import os
 import sys
 import time
 import urllib.request
+import urllib.error
 import zipfile
 from pathlib import Path
 
@@ -39,7 +40,41 @@ def request(url: str) -> bytes:
 
 
 def retrieve(artifact: dict, repository: str) -> bytes:
-    payload = request(f"https://api.github.com/repos/{repository}/actions/artifacts/{artifact['id']}/zip")
+    # GitHub API 302 redirect points to a signed blob URL. Never forward the
+    # GitHub bearer token to artifact blob storage (it causes HTTP 401).
+    api_url = f"https://api.github.com/repos/{repository}/actions/artifacts/{artifact['id']}/zip"
+    headers = {
+        "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "nav2015-parity-validation",
+    }
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+
+    opener = urllib.request.build_opener(NoRedirect)
+    payload = None
+    for attempt in range(3):
+        try:
+            try:
+                with opener.open(urllib.request.Request(api_url, headers=headers), timeout=90) as response:
+                    payload = response.read()
+            except urllib.error.HTTPError as redirect:
+                if redirect.code not in (301, 302, 303, 307, 308):
+                    raise
+                url = redirect.headers.get("Location")
+                if not url:
+                    raise RuntimeError("Artifact API redirect missing Location")
+                with urllib.request.urlopen(url, timeout=180) as response:
+                    payload = response.read()
+            break
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
+    assert payload is not None
     digest = artifact.get("digest")
     if not isinstance(digest, str) or not digest.startswith("sha256:"):
         raise ValueError(f"Missing attested artifact digest: {artifact.get('name')}")

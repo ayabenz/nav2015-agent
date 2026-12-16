@@ -58,3 +58,5 @@ Diagnose paired benchmark canonical summary mismatch before accepting 6 versus 8
 ABBA benchmark retry after isolating canonical company label from semantic evidence, with strict fresh company datascrip check.
 
 Retry ABBA benchmark: actual summary company mode is global-analysis, CLI company is datascrip.
+
+Profile optimized discover_extended_entrypoints: incremental assignment scan, focused tests and canonical artifact parity.

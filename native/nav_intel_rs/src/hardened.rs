@@ -291,7 +291,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             }
             if object_receiver_analysis_unavailable.is_some(){cross_object_unavailable+=1;}
             let cross_object_effects=object_receiver_analysis.as_ref().map(|typed|
-                crate::cross_object_effects::analyze(typed,&scoped_receiver_analysis,&blocks,&mut target_effect_cache));
+                crate::cross_object_effects::analyze(typed,&scoped_receiver_analysis,block,&blocks,&mut target_effect_cache));
             if let Some(effects)=&cross_object_effects{
                 cross_var_verified+=effects.verified_parameter_bindings;
                 cross_var_effects+=effects.directly_observed_var_effects;

@@ -266,6 +266,23 @@ def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
         and isinstance(object_dispatch, list)
         and not object_dispatch
     )
+    # Keep distinct, evidence-backed failures visible. These are diagnostics,
+    # never exceptions to the fail-closed cross-revision reuse contract.
+    incomplete_reasons = []
+    if not isinstance(frontier, list):
+        incomplete_reasons.append("missing_traversal_checkpoint")
+    elif frontier:
+        incomplete_reasons.append("unfinished_call_frontier")
+    if trace.get("truncated") is not False:
+        incomplete_reasons.append("truncated_or_unknown_trace")
+    if trace.get("table_dependency_coverage_complete") is not True:
+        incomplete_reasons.append("table_dependency_coverage_unknown")
+    if not isinstance(unresolved, list) or unresolved:
+        incomplete_reasons.append("unresolved_call_targets")
+    if not isinstance(object_dispatch, list) or object_dispatch:
+        incomplete_reasons.append("unresolved_object_dispatch")
+    if not source_resolution_complete:
+        incomplete_reasons.append("unresolved_procedure_sources")
     return {
         "schema_version": 2,
         "candidate_id": str(candidate_id),
@@ -280,6 +297,8 @@ def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
             "frontier_count": len(frontier) if isinstance(frontier, list) else None,
             "source_resolution_complete": source_resolution_complete,
             "static_call_graph_complete": graph_complete,
+            "table_dependency_coverage_complete": trace.get("table_dependency_coverage_complete") is True,
+            "incomplete_reasons": incomplete_reasons,
             "unresolved_call_target_count": len(unresolved) if isinstance(unresolved, list) else None,
             "object_dispatch_target_count": len(object_dispatch) if isinstance(object_dispatch, list) else None,
             "scope": "resolved static CALL graph only; dynamic dispatch, triggers and implicit calls are not inferred",

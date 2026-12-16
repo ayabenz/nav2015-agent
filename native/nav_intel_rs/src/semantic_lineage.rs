@@ -1,0 +1,181 @@
+//! Conservative interprocedural VAR and branch-conditioned field lineage.
+//! Evidence is static and may be incomplete; no synthetic canonical acceptance.
+use crate::bindings::{procedure_signatures,ProcedureSignature};
+use crate::call_effects::{bind_call,validated_var_edges,propagate_mutations};
+use crate::call_sites::CallSite;
+use crate::procedure_scopes::ScopedAnalysis;
+use serde::{Serialize,Deserialize};
+use std::collections::{BTreeMap,BTreeSet};
+
+#[derive(Debug,Clone,Serialize,Deserialize)]
+pub struct FieldLineage {
+    pub procedure: Option<String>,
+    pub receiver:String,
+    pub table_id: Option<u32>,
+    pub operation:String,
+    pub field:Option<String>,
+    pub inputs:Vec<String>,
+    pub byte_offset:usize,
+    pub condition:Option<String>,
+    pub conditional:bool,
+    pub definitely_applied:bool,
+}
+#[derive(Debug,Clone,Serialize,Deserialize)]
+pub struct VarCallEvidence {
+    pub caller:String,
+    pub callee:String,
+    pub byte_offset:usize,
+    pub bindings:Vec<(String,String)>,
+    pub status:String,
+    pub reason:Option<String>,
+}
+#[derive(Debug,Clone,Serialize,Deserialize)]
+pub struct SemanticEvidence {
+    pub field_lineage:Vec<FieldLineage>,
+    pub var_calls:Vec<VarCallEvidence>,
+    pub propagated_var_mutations:BTreeMap<String,BTreeSet<String>>,
+    pub condition_lineage:Vec<ConditionEvidence>,
+    pub limitations:Vec<String>,
+}
+#[derive(Debug,Clone,Serialize,Deserialize)]
+pub struct ConditionEvidence {
+    pub procedure:Option<String>,
+    pub expression:String,
+    pub byte_offset:usize,
+    pub ast:crate::condition_ast::ConditionAst,
+    pub truth:String,
+}
+fn words_before(source:&str,offset:usize)->&str{
+    let start=source[..offset].rfind('\n').map_or(0,|p|p+1);
+    &source[start..offset]
+}
+fn branch_condition(source:&str,offset:usize)->Option<String>{
+    // Only a same-line IF/THEN is attributed. Complex nesting remains unknown.
+    let prefix=words_before(source,offset);
+    let upper=prefix.to_ascii_uppercase();
+    let start=upper.find("IF ")?;
+    let then=upper[start+3..].find(" THEN")?+start+3;
+    Some(prefix[start+3..then].trim().to_string())
+}
+fn field_arg(value:Option<&String>)->Option<String>{
+    value.map(|s|s.trim().trim_matches('"').replace("\"\"","\""))
+        .filter(|s|!s.is_empty())
+}
+fn is_record_method(op:&str)->bool{
+    matches!(op,"SETRANGE"|"SETFILTER"|"RESET"|"GET"|"FIND"|"FINDSET"|"FINDFIRST"|"FINDLAST"|"MODIFY"|"INSERT"|"DELETE"|"VALIDATE"|"RENAME"|"TRANSFERFIELDS")
+}
+pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<SemanticEvidence,String>{
+    if calls.len()!=scoped.receivers.len(){return Err("CALL evidence length mismatch".into());}
+    let signatures=procedure_signatures(source)?;
+    let mut signatures_by_name:BTreeMap<String,&ProcedureSignature>=BTreeMap::new();
+    let mut duplicates=BTreeSet::new();
+    for signature in &signatures {
+        let key=signature.name.to_ascii_lowercase();
+        if signatures_by_name.insert(key.clone(),signature).is_some(){duplicates.insert(key);}
+    }
+    let mut direct:BTreeMap<String,BTreeSet<String>>=BTreeMap::new();
+    let mut lineage=Vec::new();
+    let mut condition_lineage=Vec::new();
+    let mut edges:BTreeMap<String,Vec<(String,String,String)>>=BTreeMap::new();
+    let mut var_calls=Vec::new();
+    for (site,receiver) in calls.iter().zip(&scoped.receivers) {
+        if site.byte_offset!=receiver.byte_offset{return Err("CALL offset mismatch".into());}
+        let op=site.method.to_ascii_uppercase();
+        let conditional=branch_condition(source,site.byte_offset);
+        if is_record_method(&op) {
+            let field=if matches!(op.as_str(),"SETRANGE"|"SETFILTER"|"VALIDATE"){field_arg(site.arguments.first())}else{None};
+            // A source-order SETRANGE is NOT definite if this method may be conditional.
+            let definite=receiver.table_id.is_some()&&conditional.is_none();
+            lineage.push(FieldLineage{
+                procedure:receiver.procedure.clone(),receiver:site.receiver.clone(),
+                table_id:receiver.table_id,operation:op.clone(),field,
+                inputs:site.arguments.clone(),byte_offset:site.byte_offset,
+                condition:conditional.clone(),conditional:conditional.is_some(),
+                definitely_applied:definite
+            });
+            if matches!(op.as_str(),"MODIFY"|"INSERT"|"DELETE"|"VALIDATE"|"RENAME") {
+                if let Some(procedure)=&receiver.procedure {
+                    if let Some(signature)=signatures_by_name.get(&procedure.to_ascii_lowercase()){
+                        if signature.parameters.iter().any(|p|p.by_ref&&p.name.eq_ignore_ascii_case(&site.receiver)){
+                            direct.entry(procedure.to_ascii_lowercase()).or_default()
+                                .insert(site.receiver.to_ascii_lowercase());
+                        }
+                    }
+                }
+            }
+        }
+        // Receiver.method can designate a different object or a variable;
+        // only an explicit SELF/THIS receiver is treated as a same-object invocation.
+        if !site.receiver.eq_ignore_ascii_case("self")&&!site.receiver.eq_ignore_ascii_case("this"){continue;}
+        let Some(caller)=&receiver.procedure else{continue;};
+        let callee_key=site.method.to_ascii_lowercase();
+        let caller_key=caller.to_ascii_lowercase();
+        let mut record=VarCallEvidence{caller:caller.clone(),callee:site.method.clone(),
+            byte_offset:site.byte_offset,bindings:Vec::new(),status:"unresolved".into(),reason:None};
+        if duplicates.contains(&callee_key){
+            record.reason=Some("ambiguous same-object procedure name".into());
+        }else if let Some(target)=signatures_by_name.get(&callee_key) {
+            let symbols=scoped.procedures.iter().find(|p|p.procedure.eq_ignore_ascii_case(caller))
+                .map(|p|p.records.iter().map(|(k,v)|(k.clone(),format!("Record {v}"))).collect::<BTreeMap<_,_>>())
+                .unwrap_or_default();
+            match bind_call(&target.parameters,&site.arguments,&symbols)
+                .and_then(|args|validated_var_edges(&caller_key,&callee_key,&args)){
+                Ok(validated)=>{
+                    record.status="resolved".into();
+                    record.bindings=validated.iter().map(|(_,formal,actual)|(formal.clone(),actual.clone())).collect();
+                    edges.entry(caller_key).or_default().extend(validated.into_iter().map(|(c,f,a)|
+                        (c,f.to_ascii_lowercase(),a.to_ascii_lowercase())));
+                }
+                Err(error)=>record.reason=Some(error),
+            }
+        }else{record.reason=Some("callee not declared on current object".into());}
+        var_calls.push(record);
+    }
+    // An IF expression is evidence of a condition, not a proof of either branch.
+    let re=regex::Regex::new(r"(?i)\bIF\s+([^\r\n;]+?)\s+THEN\b").map_err(|e|e.to_string())?;
+    for found in re.captures_iter(source){
+        let Some(expression)=found.get(1) else{continue};
+        let procedure=scoped.procedures.iter().find(|p|expression.start()>=p.start&&expression.start()<p.end)
+            .map(|p|p.procedure.clone());
+        condition_lineage.push(ConditionEvidence{procedure,expression:expression.as_str().into(),
+            byte_offset:expression.start(),ast:crate::condition_ast::normalize_condition(expression.as_str()),
+            truth:"unknown".into()});
+    }
+    let propagated_var_mutations=propagate_mutations(&direct,&edges);
+    Ok(SemanticEvidence{field_lineage:lineage,var_calls,propagated_var_mutations,
+        condition_lineage,limitations:vec![
+            "CALL propagation is limited to explicitly qualified same-object SELF/THIS invocations.".into(),
+            "Unqualified calls and cross-object variable receiver dispatch remain unresolved.".into(),
+            "Same-line IF evidence is conservative; nested IF/CASE/ELSE and multi-line CFG not modeled.".into(),
+            "Filter events are evidence only; no canonical path-sensitive state or table-field validation.".into(),
+            "VAR effects record static mutation candidates, not verified runtime mutations.".into(),
+        ]})
+}
+#[cfg(test)]
+mod tests{
+    use super::*;
+    use crate::call_sites::extract_call_sites;
+    use crate::procedure_scopes;
+    #[test]
+    fn conditional_filters_do_not_claim_definite_effects(){
+        let src="PROCEDURE Run@1();\nVAR\nH : Record 36;\nBEGIN\nIF Flag THEN H.SETRANGE(\"No.\",Value);\nH.FINDSET();\nEND;";
+        let calls=extract_call_sites(src).unwrap();
+        let scopes=procedure_scopes::analyze(src,&calls).unwrap();
+        let report=analyze(src,&calls,&scopes).unwrap();
+        assert_eq!(report.field_lineage.len(),2);
+        assert!(report.field_lineage[0].conditional);
+        assert!(!report.field_lineage[0].definitely_applied);
+        assert!(report.field_lineage[1].definitely_applied);
+        assert_eq!(report.condition_lineage.len(),1);
+    }
+    #[test]
+    fn var_mutations_require_proven_binding(){
+        let src="PROCEDURE Caller@1();\nVAR\nH : Record 36;\nBEGIN\nSELF.Change(H);\nEND;\nPROCEDURE Change@2(VAR H : Record 36);\nBEGIN\nH.MODIFY();\nEND;";
+        let calls=extract_call_sites(src).unwrap();
+        let scopes=procedure_scopes::analyze(src,&calls).unwrap();
+        let report=analyze(src,&calls,&scopes).unwrap();
+        assert_eq!(report.var_calls.len(),1);
+        assert_eq!(report.var_calls[0].status,"resolved");
+        assert!(report.propagated_var_mutations.get("caller").unwrap().contains("h"));
+    }
+}

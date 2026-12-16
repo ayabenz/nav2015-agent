@@ -79,3 +79,5 @@ Verify newest consolidated dependency generation selection and 785-candidate zer
 Focused coverage leaf-depth and fail-closed diagnostics validation
 
 Retry scoped coverage contracts with Hardened fixture included
+
+Verify active ZIP SHA-bound dependency metadata and safe frontier completion

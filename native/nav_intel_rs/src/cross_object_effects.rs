@@ -246,6 +246,30 @@ mod tests{
         assert_eq!(r.calls[0].intraobject_propagated_actuals,vec!["Header"]);
     }
     #[test]
+    fn scalar_var_formal_binding_is_type_checked(){
+        let caller="PROCEDURE Call@1();\nVAR\nCount : Integer;\nPost : Codeunit 80;\nBEGIN\nPost.Process(Count);\nEND;";
+        let callee="OBJECT Codeunit 80 Test\nPROCEDURE Process@1(VAR N : Integer);\nBEGIN\nN := N + 1;\nEND;";
+        let sites=extract_call_sites(caller).unwrap();
+        let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
+        let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
+        let sources=BTreeMap::from([(("codeunit".into(),80),callee.to_string())]);
+        let report=analyze(&typed,&scopes,caller,&sources,&mut TargetEffectsCache::default());
+        assert_eq!(report.verified_parameter_bindings,1);
+        assert_eq!(report.unresolved_calls,0);
+        assert_eq!(report.calls[0].bindings,vec![("N".into(),"Count".into())]);
+    }
+    #[test]
+    fn scalar_var_mismatch_stays_unresolved(){
+        let caller="PROCEDURE Call@1();\nVAR\nCount : Boolean;\nPost : Codeunit 80;\nBEGIN\nPost.Process(Count);\nEND;";
+        let callee="OBJECT Codeunit 80 Test\nPROCEDURE Process@1(VAR N : Integer);\nBEGIN\nN := N + 1;\nEND;";
+        let sites=extract_call_sites(caller).unwrap();
+        let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
+        let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
+        let sources=BTreeMap::from([(("codeunit".into(),80),callee.to_string())]);
+        let report=analyze(&typed,&scopes,caller,&sources,&mut TargetEffectsCache::default());
+        assert_eq!(report.unresolved_by_category.get("var_type_unresolved_or_mismatch"),Some(&1));
+    }
+    #[test]
     fn missing_target_is_explicitly_unresolved(){
         let caller="PROCEDURE Call@1();\nVAR\nPost : Codeunit 80;\nBEGIN\nPost.Process(H);\nEND;";
         let sites=extract_call_sites(caller).unwrap();

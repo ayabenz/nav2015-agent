@@ -7,7 +7,7 @@ name = "nav2015-agent"
 version = "0.2.0"
 description = "NAV 2015 TXT source ingestion and symbol and dependency extraction for NAV 2015 TXT objects"
 requires-python = ">=3.11"
-dependencies = ["pandas>=2.0", "openpyxl>=3.1"]
+dependencies = ["pandas>=2.0", "openpyxl>=3.1", "orjson>=3.10"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.11"]

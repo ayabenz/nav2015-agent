@@ -1,0 +1,164 @@
+//! Typed cross-object CALL parameter binding and conservative direct VAR effects.
+//! Only direct syntax is evidence; missing effects do not mean the callee is pure.
+use crate::bindings::{procedure_signatures,ProcedureSignature};
+use crate::call_effects::{bind_call,validated_var_edges};
+use crate::call_recovery;
+use crate::cross_object::{ObjectReceiverEvidence,ObjectTarget};
+use crate::procedure_scopes::ScopedAnalysis;
+use serde::{Serialize,Deserialize};
+use std::collections::{BTreeMap,BTreeSet};
+#[derive(Clone,Debug,Serialize,Deserialize)]
+pub struct CrossObjectVarEffect{
+    pub caller_procedure:Option<String>,
+    pub receiver:String,
+    pub callee_object:ObjectTarget,
+    pub callee_procedure:String,
+    pub byte_offset:usize,
+    pub bindings:Vec<(String,String)>,
+    pub possibly_mutated_actuals:Vec<String>,
+    pub status:String,
+    pub reason:Option<String>,
+}
+#[derive(Clone,Debug,Serialize,Deserialize)]
+pub struct CrossObjectEffectsEvidence{
+    pub calls:Vec<CrossObjectVarEffect>,
+    pub verified_parameter_bindings:usize,
+    pub directly_observed_var_effects:usize,
+    pub unresolved_calls:usize,
+    pub limitations:Vec<String>,
+}
+#[derive(Clone)]
+struct TargetSummary{
+    signatures:Vec<ProcedureSignature>,
+    direct:BTreeMap<String,BTreeSet<String>>,
+}
+fn may_mutate(method:&str)->bool{
+    matches!(method.to_ascii_uppercase().as_str(),
+        "SETRANGE"|"SETFILTER"|"SETCURRENTKEY"|"SETVIEW"|"RESET"|"INIT"|
+        "MODIFY"|"MODIFYALL"|"INSERT"|"DELETE"|"DELETEALL"|"VALIDATE"|"RENAME"|"TRANSFERFIELDS")
+}
+fn summarize_target(source:&str)->Result<TargetSummary,String>{
+    let signatures=procedure_signatures(source)?;
+    let recovered=call_recovery::extract(source)?;
+    let scoped=crate::procedure_scopes::analyze(source,&recovered.calls)?;
+    let mut direct:BTreeMap<String,BTreeSet<String>>=BTreeMap::new();
+    for site in &recovered.calls{
+        if !may_mutate(&site.method){continue;}
+        let Some(proc)=scoped.procedures.iter()
+            .find(|p|site.byte_offset>=p.start&&site.byte_offset<p.end) else{continue;};
+        let key=proc.procedure.to_ascii_lowercase();
+        if let Some(sig)=signatures.iter().find(|sig|sig.name.eq_ignore_ascii_case(&proc.procedure)){
+            if sig.parameters.iter().any(|formal|
+                formal.by_ref&&formal.name.eq_ignore_ascii_case(&site.receiver)){
+                direct.entry(key).or_default().insert(site.receiver.to_ascii_lowercase());
+            }
+        }
+    }
+    for proc in &scoped.procedures{
+        let section=&source[proc.start..proc.end];
+        let Some(end)=crate::procedure_body::body_end(section) else{continue;};
+        let Ok(bare)=crate::bare_calls::extract(&section[..end]) else{continue;};
+        if let Some(sig)=signatures.iter().find(|sig|sig.name.eq_ignore_ascii_case(&proc.procedure)){
+            for call in bare{
+                if may_mutate(&call.method)&&sig.parameters.iter().any(|formal|
+                    formal.by_ref&&formal.name.eq_ignore_ascii_case(&call.receiver)){
+                    direct.entry(proc.procedure.to_ascii_lowercase()).or_default()
+                        .insert(call.receiver.to_ascii_lowercase());
+                }
+            }
+        }
+    }
+    Ok(TargetSummary{signatures,direct})
+}
+pub fn analyze(
+    typed:&ObjectReceiverEvidence,
+    caller:&ScopedAnalysis,
+    sources:&BTreeMap<(String,u32),String>,
+)->CrossObjectEffectsEvidence{
+    let mut cache:BTreeMap<(String,u32),Result<TargetSummary,String>>=BTreeMap::new();
+    let mut calls=Vec::new();
+    let (mut verified,mut direct_effects,mut unresolved)=(0usize,0usize,0usize);
+    for site in &typed.calls{
+        let key=(site.target.object_type.to_ascii_lowercase(),site.target.object_id);
+        let summary=cache.entry(key.clone()).or_insert_with(||match sources.get(&key){
+            Some(source)=>summarize_target(source),
+            None=>Err("target object absent from candidate source snapshot".into())
+        });
+        let mut event=CrossObjectVarEffect{
+            caller_procedure:site.caller_procedure.clone(),
+            receiver:site.receiver.clone(),callee_object:site.target.clone(),
+            callee_procedure:site.method.clone(),byte_offset:site.byte_offset,
+            bindings:Vec::new(),possibly_mutated_actuals:Vec::new(),
+            status:"unresolved".into(),reason:None,
+        };
+        let outcome=(||->Result<(),String>{
+            let target=summary.as_ref().map_err(Clone::clone)?;
+            let matches:Vec<_>=target.signatures.iter().filter(|p|p.name.eq_ignore_ascii_case(&site.method)).collect();
+            if matches.len()!=1{return Err(format!("Expected one target procedure, found {}",matches.len()));}
+            let caller_proc=site.caller_procedure.as_ref().ok_or("Caller procedure not resolved")?;
+            let caller_symbols=caller.procedures.iter().find(|p|p.procedure.eq_ignore_ascii_case(caller_proc))
+                .ok_or("Caller scope missing")?;
+            let types=caller_symbols.records.iter().map(|(k,v)|
+                (k.clone(),format!("Record {v}"))).collect::<BTreeMap<_,_>>();
+            let bound=bind_call(&matches[0].parameters,&site.arguments,&types)?;
+            let edges=validated_var_edges(caller_proc,&site.method,&bound)?;
+            event.bindings=edges.iter().map(|(_,formal,actual)|(formal.clone(),actual.clone())).collect();
+            let direct=target.direct.get(&site.method.to_ascii_lowercase());
+            event.possibly_mutated_actuals=edges.iter()
+                .filter(|(_,formal,_)|direct.is_some_and(|values|values.contains(&formal.to_ascii_lowercase())))
+                .map(|(_,_,actual)|actual.clone()).collect();
+            event.status=if event.possibly_mutated_actuals.is_empty(){
+                "binding_verified_effect_unproven".into()
+            }else{"direct_may_mutate_var".into()};
+            Ok(())
+        })();
+        match outcome{
+            Ok(())=>{
+                verified+=1;
+                if !event.possibly_mutated_actuals.is_empty(){direct_effects+=1;}
+            }
+            Err(error)=>{event.reason=Some(error);unresolved+=1;}
+        }
+        calls.push(event);
+    }
+    CrossObjectEffectsEvidence{
+        calls,verified_parameter_bindings:verified,
+        directly_observed_var_effects:direct_effects,unresolved_calls:unresolved,
+        limitations:vec![
+            "Target identities and parameter types are validated only for candidate objects present in the pinned source snapshot.".into(),
+            "Only direct mutating Record operations and verified VAR formal bindings are reported; transitive cross-object effects remain unresolved.".into(),
+            "No control-flow proof that any mutating operation executes.".into(),
+        ],
+    }
+}
+#[cfg(test)]
+mod tests{
+    use super::*;
+    use crate::call_sites::extract_call_sites;
+    use crate::procedure_scopes;
+    use crate::cross_object;
+    #[test]
+    fn known_cross_object_var_mutation_is_direct_may_only(){
+        let caller="PROCEDURE Call@1();\nVAR\nHeader : Record 36;\nPost : Codeunit 80;\nBEGIN\nPost.Process(Header);\nEND;";
+        let callee="OBJECT Codeunit 80 Test\nPROCEDURE Process@1(VAR H : Record 36);\nBEGIN\nH.MODIFY;\nEND;";
+        let sites=extract_call_sites(caller).unwrap();
+        let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
+        let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
+        let sources=BTreeMap::from([(("codeunit".into(),80),callee.to_string())]);
+        let r=analyze(&typed,&scopes,&sources);
+        assert_eq!(r.verified_parameter_bindings,1);
+        assert_eq!(r.directly_observed_var_effects,1);
+        assert_eq!(r.calls[0].possibly_mutated_actuals,vec!["Header"]);
+        assert_eq!(r.calls[0].status,"direct_may_mutate_var");
+    }
+    #[test]
+    fn missing_target_is_explicitly_unresolved(){
+        let caller="PROCEDURE Call@1();\nVAR\nPost : Codeunit 80;\nBEGIN\nPost.Process(H);\nEND;";
+        let sites=extract_call_sites(caller).unwrap();
+        let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
+        let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
+        let r=analyze(&typed,&scopes,&BTreeMap::new());
+        assert_eq!(r.unresolved_calls,1);
+        assert!(r.calls[0].reason.as_ref().unwrap().contains("absent"));
+    }
+}

@@ -109,6 +109,33 @@ fn source_blocks(path: &Path, wanted: &BTreeSet<(String,u32)>)
     Ok(blocks)
 }
 
+/// Parse JSON catalog or a pinned, reviewable type:comma-separated-ID input file.
+fn parse_catalog(bytes:&[u8])->Result<CandidateCatalog,String>{
+    if bytes.iter().copied().find(|byte|!byte.is_ascii_whitespace())==Some(b'{'){
+        return serde_json::from_slice(bytes).map_err(|e|e.to_string());
+    }
+    let text=std::str::from_utf8(bytes).map_err(|e|e.to_string())?;
+    let mut candidates=Vec::new();
+    for (idx,line) in text.lines().enumerate(){
+        let line=line.trim();
+        if line.is_empty()||line.starts_with('#'){continue;}
+        let (kind,ids)=line.split_once(':')
+            .ok_or_else(||format!("Invalid pinned catalog line {}",idx+1))?;
+        if !["Codeunit","Table","Page","Report","XMLport","Query","Menusuite"].contains(&kind) {
+            return Err(format!("Unsupported NAV type on pinned line {}: {}",idx+1,kind));
+        }
+        for id in ids.split(','){
+            let id=id.trim().parse::<u32>()
+                .map_err(|e|format!("Invalid object ID line {}: {}",idx+1,e))?;
+            candidates.push(Candidate{
+                object:format!("{} {}",kind,id), object_type:kind.to_string(),object_id:id,
+            });
+        }
+    }
+    if candidates.is_empty(){return Err("Pinned candidate catalog is empty".into());}
+    Ok(CandidateCatalog{candidates})
+}
+
 /// Run an explicitly bounded candidate workload without any Python execution.
 /// Native-only outputs MUST NOT be promoted to canonical candidate artifacts.
 pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usize)
@@ -118,7 +145,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
     if output.exists(){return Err(format!("Refusing overwrite of native output {}",output.display()));}
     if expected_count==0{return Err("Expected candidate count must be positive".into());}
     let catalog_bytes=fs::read(catalog).map_err(|e|e.to_string())?;
-    let parsed:CandidateCatalog=serde_json::from_slice(&catalog_bytes).map_err(|e|e.to_string())?;
+    let parsed=parse_catalog(&catalog_bytes)?;
     if parsed.candidates.len()!=expected_count{
         return Err(format!("Candidate count mismatch: expected {}, got {}",expected_count,parsed.candidates.len()));
     }
@@ -219,6 +246,13 @@ mod tests {
         assert!(report.rust_only_execution);
         assert!(run_native(&source,&catalog,&output,1).is_err());
         let _=fs::remove_dir_all(&temp);
+    }
+    #[test]
+    fn pinned_catalog_parses_without_json_or_python(){
+        let catalog=parse_catalog(b"# Provenance pinned\nCodeunit:80,90\nPage:46\n").unwrap();
+        assert_eq!(catalog.candidates.len(),3);
+        assert_eq!(catalog.candidates[0].object,"Codeunit 80");
+        assert!(parse_catalog(b"Page:46,xxx").is_err());
     }
     #[test]
     fn rejects_unverified_candidate_identities(){

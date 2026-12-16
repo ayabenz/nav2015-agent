@@ -15,12 +15,37 @@ def _mask_non_code(text: str) -> str:
     return re.sub(r"\{[^{}]*\}", " ", text)
 
 
+def build_entrypoint_call_index(graph: sqlite3.Connection) -> dict[str, Any]:
+    """Read immutable graph metadata once for many branch mapping requests.
+
+    Caller owns the graph connection and must only reuse this index while the
+    graph is unchanged. All row orders match the former uncached reads.
+    """
+    index = precomputed_index if precomputed_index is not None else build_entrypoint_call_index(graph)
+    objects = index["objects"]
+    procedures = index["procedures"]
+    by_object = index["by_object"]
+    adjacency = index["adjacency"]
+    table_usage_by_source = index["table_usage_by_source"]
+    labels = index["labels"]
+
+    return {
+        "objects": objects,
+        "procedures": procedures,
+        "by_object": by_object,
+        "adjacency": adjacency,
+        "table_usage_by_source": table_usage_by_source,
+        "labels": labels,
+    }
+
+
 def map_entrypoint_calls(
     graph: sqlite3.Connection,
     entry_bodies: dict[str, Any],
     *,
     max_depth: int = 5,
     max_nodes: int = 5000,
+    precomputed_index: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Map unique same-object procedure identifiers and explicit RUN targets."""
     if max_depth < 0 or max_nodes < 1:

@@ -224,7 +224,7 @@ jobs:
           MAX_INTERPROCEDURAL_DEPTH: ${{ inputs.max_interprocedural_depth || 1 }}
           SOURCE_CACHE_DIR: ${{ steps.source-cache.outputs.cache-dir }}
           NAV_GLOBAL_WORKER_COUNT: '6'
-          NAV_GLOBAL_CPROFILE: '1'
+          NAV_GLOBAL_CPROFILE: '0'
         run: |
           set -euo pipefail
           mkdir -p global-analysis global-analysis-profiling

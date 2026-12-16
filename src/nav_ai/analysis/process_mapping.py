@@ -204,11 +204,14 @@ def map_candidate_processes(
             parent[index] = find(parent[index])
         return parent[index]
 
+    # Candidate table sets are immutable after mapping; avoid rebuilding them
+    # for every O(n^2) similarity pair.
+    candidate_table_sets = [set(item["table_ids"]) for item in mapped]
     similarities: list[dict[str, Any]] = []
     for left in range(len(mapped)):
-        left_tables = set(mapped[left]["table_ids"])
+        left_tables = candidate_table_sets[left]
         for right in range(left + 1, len(mapped)):
-            right_tables = set(mapped[right]["table_ids"])
+            right_tables = candidate_table_sets[right]
             shared = sorted(left_tables & right_tables)
             if not shared:
                 continue

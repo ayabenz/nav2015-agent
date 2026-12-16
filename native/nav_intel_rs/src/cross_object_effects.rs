@@ -17,6 +17,7 @@ pub struct CrossObjectVarEffect{
     pub bindings:Vec<(String,String)>,
     pub possibly_mutated_actuals:Vec<String>,
     pub intraobject_propagated_actuals:Vec<String>,
+    pub cross_object_propagated_actuals:Vec<String>,
     pub status:String,
     pub reason:Option<String>,
     pub unresolved_category:Option<String>,
@@ -27,6 +28,7 @@ pub struct CrossObjectEffectsEvidence{
     pub verified_parameter_bindings:usize,
     pub directly_observed_var_effects:usize,
     pub intraobject_propagated_var_effects:usize,
+    pub cross_object_propagated_var_effects:usize,
     pub unresolved_calls:usize,
     pub unresolved_by_category:BTreeMap<String,usize>,
     pub missing_procedure_by_target:BTreeMap<String,usize>,
@@ -37,6 +39,9 @@ struct TargetSummary{
     signatures:Vec<ProcedureSignature>,
     direct:BTreeMap<String,BTreeSet<String>>,
     intraobject_transitive:Option<BTreeMap<String,BTreeSet<String>>>,
+    local_calls:Vec<crate::semantic_lineage::VarCallEvidence>,
+    external_calls:Vec<crate::cross_object::TypedObjectCall>,
+    scoped:ScopedAnalysis,
 }
 #[derive(Default)]
 pub struct TargetEffectsCache{
@@ -107,10 +112,10 @@ fn summarize_target(source:&str)->Result<TargetSummary,String>{
     }
     // Assignments to VAR scalar formals mutate the caller even without a
     // receiver method. Match only a complete assignment target, never equality.
-    let assignment=regex::Regex::new(r"(?i)\\b([A-Za-z_][A-Za-z_0-9]*)\\s*:=").map_err(|e|e.to_string())?;
+    let assignment=regex::Regex::new(r"(?i)\b([A-Za-z_][A-Za-z_0-9]*)\s*:=").map_err(|e|e.to_string())?;
     for proc in &scoped.procedures {
         let section=&source[proc.start..proc.end];
-        let Some(begin)=regex::Regex::new(r"(?i)\\bBEGIN\\b").map_err(|e|e.to_string())?.find(section) else {continue;};
+        let Some(begin)=regex::Regex::new(r"(?i)\bBEGIN\b").map_err(|e|e.to_string())?.find(section) else {continue;};
         let Some(sig)=signatures.iter().find(|sig|sig.name.eq_ignore_ascii_case(&proc.procedure)) else {continue;};
         for cap in assignment.captures_iter(&section[begin.end()..]) {
             let Some(name)=cap.get(1) else {continue;};
@@ -122,9 +127,78 @@ fn summarize_target(source:&str)->Result<TargetSummary,String>{
     // The existing intra-object Rust VAR fixed point can prove a possible
     // mutation via local calls, but NOT through a second external Codeunit.
     // Failure to analyze stays unavailable rather than implying purity.
-    let intraobject_transitive=crate::semantic_lineage::analyze(source,&recovered.calls,&scoped)
-        .ok().map(|analysis|analysis.propagated_var_mutations);
-    Ok(TargetSummary{signatures,direct,intraobject_transitive})
+    let semantic=crate::semantic_lineage::analyze(source,&recovered.calls,&scoped).ok();
+    let intraobject_transitive=semantic.as_ref().map(|analysis|analysis.propagated_var_mutations.clone());
+    let local_calls=semantic.map(|analysis|analysis.var_calls).unwrap_or_default();
+    let external_calls=crate::cross_object::analyze(source,&recovered.calls,&scoped)
+        .map(|analysis|analysis.calls).unwrap_or_default();
+    Ok(TargetSummary{signatures,direct,intraobject_transitive,local_calls,external_calls,scoped})
+}
+/// Compute potential VAR mutations reachable through verified local and typed
+/// cross-object calls. Active nodes prevent cycles; unknown bindings add no edges.
+/// This is may-effect evidence, not a runtime execution or CFG proof.
+fn trace_var_mutations(
+    key:&(String,u32), procedure:&str,
+    sources:&BTreeMap<(String,u32),String>,
+    cache:&mut TargetEffectsCache,
+    active:&mut BTreeSet<(String,u32,String)>,
+)->BTreeSet<String>{
+    let node=(key.0.clone(),key.1,procedure.to_ascii_lowercase());
+    if !active.insert(node.clone()){return BTreeSet::new();}
+    let result=(||{
+        let summary=cache.targets.entry(key.clone()).or_insert_with(||match sources.get(key){
+            Some(source)=>summarize_target(source),
+            None=>Err("target object absent from candidate source snapshot".into()),
+        }).clone();
+        let Ok(summary)=summary else{return BTreeSet::new()};
+        let mut mutations=summary.direct.get(&node.2).cloned().unwrap_or_default();
+        if let Some(intra)=summary.intraobject_transitive.as_ref().and_then(|m|m.get(&node.2)){
+            mutations.extend(intra.iter().cloned());
+        }
+        let Some(signature)=summary.signatures.iter().find(|p|p.name.eq_ignore_ascii_case(procedure)) else {
+            return mutations;
+        };
+        let formals=signature.parameters.iter().filter(|p|p.by_ref)
+            .map(|p|p.name.to_ascii_lowercase()).collect::<BTreeSet<_>>();
+        // Local calls are admitted only after the existing local binding validator.
+        for call in summary.local_calls.iter().filter(|c|
+            c.status=="resolved"&&c.caller.eq_ignore_ascii_case(procedure)){
+            let child=trace_var_mutations(key,&call.callee,sources,cache,active);
+            for (formal,actual) in &call.bindings{
+                if child.contains(&formal.to_ascii_lowercase())&&formals.contains(&actual.to_ascii_lowercase()){
+                    mutations.insert(actual.to_ascii_lowercase());
+                }
+            }
+        }
+        let Some(source)=sources.get(key) else{return mutations};
+        let Some(scope)=summary.scoped.procedures.iter().find(|p|p.procedure.eq_ignore_ascii_case(procedure)) else{
+            return mutations;
+        };
+        let Ok(types)=caller_types(source,procedure,scope) else{return mutations};
+        for call in summary.external_calls.iter().filter(|c|
+            c.caller_procedure.as_deref().is_some_and(|p|p.eq_ignore_ascii_case(procedure))){
+            let target_key=(call.target.object_type.to_ascii_lowercase(),call.target.object_id);
+            let target=cache.targets.entry(target_key.clone()).or_insert_with(||match sources.get(&target_key){
+                Some(source)=>summarize_target(source),
+                None=>Err("target object absent from candidate source snapshot".into()),
+            }).clone();
+            let Ok(target)=target else{continue};
+            let matching=target.signatures.iter().filter(|p|p.name.eq_ignore_ascii_case(&call.method)).collect::<Vec<_>>();
+            if matching.len()!=1{continue;}
+            let Ok(args)=bind_call(&matching[0].parameters,&call.arguments,&types) else{continue};
+            if args.iter().any(|a|a.by_ref&&a.type_matches!=Some(true)){continue;}
+            let Ok(edges)=validated_var_edges(procedure,&call.method,&args) else{continue};
+            let child=trace_var_mutations(&target_key,&call.method,sources,cache,active);
+            for (_,formal,actual) in edges{
+                if child.contains(&formal.to_ascii_lowercase())&&formals.contains(&actual.to_ascii_lowercase()){
+                    mutations.insert(actual.to_ascii_lowercase());
+                }
+            }
+        }
+        mutations
+    })();
+    active.remove(&node);
+    result
 }
 pub fn analyze(
     typed:&ObjectReceiverEvidence,
@@ -137,19 +211,19 @@ pub fn analyze(
     let mut caller_type_cache=BTreeMap::<String,Result<BTreeMap<String,String>,String>>::new();
     let mut unresolved_by_category=BTreeMap::<String,usize>::new();
     let mut missing_procedure_by_target=BTreeMap::<String,usize>::new();
-    let (mut verified,mut direct_effects,mut intraobject_effects,mut unresolved)=(0usize,0usize,0usize,0usize);
+    let (mut verified,mut direct_effects,mut intraobject_effects,mut cross_effects,mut unresolved)=(0usize,0usize,0usize,0usize,0usize);
     for site in &typed.calls{
         let key=(site.target.object_type.to_ascii_lowercase(),site.target.object_id);
         let summary=cache.targets.entry(key.clone()).or_insert_with(||match sources.get(&key){
             Some(source)=>summarize_target(source),
             None=>Err("target object absent from candidate source snapshot".into())
-        });
+        }).clone();
         let mut event=CrossObjectVarEffect{
             caller_procedure:site.caller_procedure.clone(),
             receiver:site.receiver.clone(),callee_object:site.target.clone(),
             callee_procedure:site.method.clone(),byte_offset:site.byte_offset,
             bindings:Vec::new(),possibly_mutated_actuals:Vec::new(),
-            intraobject_propagated_actuals:Vec::new(),
+            intraobject_propagated_actuals:Vec::new(),cross_object_propagated_actuals:Vec::new(),
             status:"unresolved".into(),reason:None,unresolved_category:None,
         };
         let outcome=(||->Result<(),String>{
@@ -193,10 +267,18 @@ pub fn analyze(
                 .filter(|(_,formal,_)|transitive.is_some_and(|names|
                     names.contains(&formal.to_ascii_lowercase())))
                 .map(|(_,_,actual)|actual.clone()).collect();
+            let reachable=trace_var_mutations(&key,&site.method,sources,cache,&mut BTreeSet::new());
+            event.cross_object_propagated_actuals=edges.iter()
+                .filter(|(_,formal,actual)|reachable.contains(&formal.to_ascii_lowercase())
+                    && !event.possibly_mutated_actuals.contains(actual)
+                    && !event.intraobject_propagated_actuals.contains(actual))
+                .map(|(_,_,actual)|actual.clone()).collect();
             event.status=if !event.possibly_mutated_actuals.is_empty(){
                 "direct_may_mutate_var".into()
             }else if !event.intraobject_propagated_actuals.is_empty(){
                 "intraobject_transitive_may_mutate_var".into()
+            }else if !event.cross_object_propagated_actuals.is_empty(){
+                "cross_object_transitive_may_mutate_var".into()
             }else{
                 "binding_verified_effect_unproven".into()
             };
@@ -207,6 +289,7 @@ pub fn analyze(
                 verified+=1;
                 if !event.possibly_mutated_actuals.is_empty(){direct_effects+=1;}
                 if !event.intraobject_propagated_actuals.is_empty(){intraobject_effects+=1;}
+                if !event.cross_object_propagated_actuals.is_empty(){cross_effects+=1;}
             }
             Err(error)=>{
                 // NAV object runtime methods are not declared PROCEDURE headers.
@@ -249,10 +332,11 @@ pub fn analyze(
         calls,verified_parameter_bindings:verified,
         directly_observed_var_effects:direct_effects,
         intraobject_propagated_var_effects:intraobject_effects,
+        cross_object_propagated_var_effects:cross_effects,
         unresolved_calls:unresolved,unresolved_by_category,missing_procedure_by_target,
         limitations:vec![
             "Target identities and parameter types are validated only for candidate objects present in the pinned source snapshot.".into(),
-            "Direct and intraobject-transitive VAR mutation candidates are reported; transitive effects across multiple objects remain unresolved.".into(),
+            "Cross-object transitive VAR may-effects use verified typed edges and cycle-safe traversal; unresolved signatures and bindings are not proof of purity.".into(),
             "No control-flow proof that any mutating operation executes.".into(),
         ],
     }
@@ -328,6 +412,23 @@ mod tests{
         let report=analyze(&typed,&scopes,caller,&sources,&mut TargetEffectsCache::default());
         assert_eq!(report.directly_observed_var_effects,1);
         assert_eq!(report.calls[0].possibly_mutated_actuals,vec!["Count"]);
+    }
+    #[test]
+    fn transitive_across_three_codeunits_and_cycle_is_detected(){
+        let caller="PROCEDURE Call@1();\nVAR\nHeader : Record 36;\nNext : Codeunit 80;\nBEGIN\nNext.Process(Header);\nEND;";
+        let mid="OBJECT Codeunit 80 Middle\nPROCEDURE Process@1(VAR H : Record 36);\nVAR\nNext : Codeunit 81;\nBEGIN\nNext.Change(H);\nEND;";
+        let leaf="OBJECT Codeunit 81 Leaf\nPROCEDURE Change@1(VAR H : Record 36);\nVAR\nBack : Codeunit 80;\nBEGIN\nBack.Process(H);\nH.MODIFY;\nEND;";
+        let sites=extract_call_sites(caller).unwrap();
+        let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
+        let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
+        let sources=BTreeMap::from([
+            (("codeunit".into(),80),mid.to_string()),
+            (("codeunit".into(),81),leaf.to_string()),
+        ]);
+        let report=analyze(&typed,&scopes,caller,&sources,&mut TargetEffectsCache::default());
+        assert_eq!(report.verified_parameter_bindings,1);
+        assert_eq!(report.cross_object_propagated_var_effects,1);
+        assert_eq!(report.calls[0].cross_object_propagated_actuals,vec!["Header"]);
     }
     #[test]
     fn scalar_var_mismatch_stays_unresolved(){

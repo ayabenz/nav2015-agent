@@ -151,3 +151,5 @@ Rust CALL effects Codeunit 80 rerun after verified fresh Global Analysis produce
 Retry Codeunit 80 Hardened Testing after Rust BFS instrumentation indentation repair (2026-12-16)
 
 2026-12-16: validate Rust CALL effects + condition AST in Codeunit 80 candidate runtime with full artifact parity.
+
+2026-12-16: retry exact-fingerprint fresh Global Analysis 49834099954 with both Rust backends, Codeunit 80 artifact parity.

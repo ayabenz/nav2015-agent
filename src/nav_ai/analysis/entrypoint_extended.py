@@ -6,6 +6,7 @@ All results are static source/configuration evidence, never runtime invocation p
 from __future__ import annotations
 
 import re
+from bisect import bisect_left
 from typing import Any
 
 from .entrypoint_intelligence import _source_files
@@ -424,6 +425,7 @@ def discover_extended_entrypoints(
                     scope_specs.append((scope_name, "\n".join(lines[start_line:end_line]), scoped_vars, start_line))
                 for scope_name, scope_source, scope_vars, scope_start_line in scope_specs:
                     clean = _mask(scope_source)
+                    newline_offsets = [index for index, char in enumerate(scope_source) if char == '\n']
                     run_source = _mask_comments_preserve_strings(scope_source)
                     # Mask and scan assignments once per scope. Re-masking every
                     # prefix for every RUN call is quadratic in scope length.
@@ -490,7 +492,7 @@ def discover_extended_entrypoints(
                             "caller_object": node, "caller_scope": scope_name, "run_kind": kind,
                             "expression": expr, "arguments": run_arguments,
                             "argument_count": len(run_arguments),
-                            "line": offset + scope_start_line + run_source.count("\n", 0, run_start) + 1,
+                            "line": offset + scope_start_line + bisect_left(newline_offsets, run_start) + 1,
                             "resolved_target": resolved,
                             "resolution_evidence": evidence, "unresolved_reason": reason,
                             "source": display, "runtime_executed": False,
@@ -535,7 +537,7 @@ def discover_extended_entrypoints(
                                 "target_procedure": target_node,
                                 "resolution": resolution, "method_semantics": method_semantics,
                                 "source": display,
-                                "line": offset + scope_start_line + clean.count("\n", 0, call_offset) + 1,
+                                "line": offset + scope_start_line + bisect_left(newline_offsets, call_offset) + 1,
                                 "runtime_executed": False,
                             })
                 # Job Queue contracts: identify standard Job Queue Entry consumers and

@@ -1,3 +1,8 @@
+## 2026-12-16 — Bootstrap npm cache corrected; cold run passed
+- Initial benchmark 49680805844 failed only in added Node validation (`ERR_PACKAGE_PATH_NOT_EXPORTED` from `require.resolve('@actions/artifact')`). Root-cause correction switched to supported ESM `DefaultArtifactClient` import; fix commit `e5556becdc305fa8319743fe5ae5acde82e9f4c7`.
+- Corrected cold-cache run 49681078661: Prepare 33s, Bootstrap SUCCESS 33s (baseline 46s), pinned npm dependency cache saved, four bootstrap artifact uploads successful; shared runtime build 12s, source-object cache 2s, artifact upload 2s. Performance comparison is observational, not yet proof of cache benefit. Worker E2E had not completed when inspected.
+- Warm-cache Codeunit 80 rerun triggered with commit `6a6c07caa74159a2c87bd5a2cf250dea5fbacd28`; concurrency cancel-in-progress=false. Acceptance requires cache-hit log, runtime validity, candidate worker and artifact provenance equivalence. Do not run Hardened full rebuild.
+
 ## 2026-12-16 — Bootstrap npm dependency cache optimization (testing)
 - Profile baseline: Codeunit 80 workflow 49680262156; Bootstrap 46s, shared Python/npm build 14s. uv dependencies installed in ~2.4s; npm installed 253 packages and dominated the step. Bootstrap succeeded; worker E2E still running when this change was initiated.
 - Implemented pinned `@actions/artifact@6.3.1` `node_modules` restore/save cache on Ubuntu runner with version validation and automatic npm install fallback. Existing four artifact names/uploads and Python environment packaging unchanged. Implementation commit `0eaef61ef57b9bc7da956f740dcad99dc07ea1a7`.

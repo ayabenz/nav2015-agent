@@ -177,7 +177,22 @@ pub fn analyze(
                 if !event.intraobject_propagated_actuals.is_empty(){intraobject_effects+=1;}
             }
             Err(error)=>{
-                let category=if error.contains("target object absent"){"target_missing"}
+                // NAV object runtime methods are not declared PROCEDURE headers.
+                // Classify their missing signatures separately, but do not mark
+                // binding or VAR effects verified without a runtime contract.
+                let builtin=matches!(site.target.object_type.as_str(),
+                    "codeunit"|"page"|"report"|"query"|"xmlport")
+                    && match site.target.object_type.as_str(){
+                        "codeunit"=>matches!(site.method.to_ascii_uppercase().as_str(),"RUN"|"RUNMODAL"),
+                        "page"|"report"|"xmlport"=>matches!(site.method.to_ascii_uppercase().as_str(),
+                            "RUN"|"RUNMODAL"|"SETTABLEVIEW"|"SETRECORD"|"GETRECORD"|"USEREQUESTPAGE"),
+                        "query"=>matches!(site.method.to_ascii_uppercase().as_str(),
+                            "OPEN"|"CLOSE"|"READ"|"SETFILTER"|"SETRANGE"|"SETCURRENTKEY"|"SAVEASCSV"|"SAVEASXML"),
+                        _=>false,
+                    };
+                let category=if error.contains("Expected one target procedure, found 0")&&builtin{
+                    "nav_builtin_runtime_method_unverified"
+                }else if error.contains("target object absent"){"target_missing"}
                     else if error.contains("Expected one target procedure, found 0"){"target_procedure_missing"}
                     else if error.contains("Expected one target procedure"){"target_procedure_ambiguous"}
                     else if error.contains("Argument count mismatch"){"argument_count_mismatch"}
@@ -185,7 +200,7 @@ pub fn analyze(
                     else if error.contains("Non-variable VAR actual"){"var_actual_expression"}
                     else if error.contains("Unresolved VAR binding"){"var_type_unresolved_or_mismatch"}
                     else{"target_analysis_or_binding_error"};
-                if category=="target_procedure_missing"{
+                if category=="target_procedure_missing"||category=="nav_builtin_runtime_method_unverified"{
                     let name=format!("{} {}.{}",site.target.object_type,site.target.object_id,site.method);
                     *missing_procedure_by_target.entry(name).or_default()+=1;
                 }

@@ -38,6 +38,41 @@ def test_dependency_snapshot_reports_real_incomplete_reasons_without_authorizing
     assert assess_candidate_source_impact(partial, {"Unrelated.txt"})["reusable"] is False
 
 
+def test_consolidated_dependency_uses_active_registry_zip_not_artifact_id():
+    from publish_consolidated_candidate_manifests import dependency_metadata
+
+    def snapshot(label):
+        return {
+            "schema_version": 2,
+            "candidate_id": "Codeunit 12",
+            "objects": ["Codeunit 12"],
+            "source_labels": {"Codeunit 12": [label]},
+            "call_edges": [],
+            "coverage": {
+                "schema_version": 3,
+                "frontier_count": 0,
+                "source_resolution_complete": True,
+                "static_call_graph_complete": True,
+            },
+        }
+
+    # Artifact ID ordering is not a trustworthy active-generation selector.
+    manifests = {
+        "999": {"candidate_id": "Codeunit 12", "zip_sha256": "a" * 64,
+                "dependency_snapshot": snapshot("stale.txt")},
+        "100": {"candidate_id": "Codeunit 12", "zip_sha256": "b" * 64,
+                "dependency_snapshot": snapshot("Codeunit12.txt")},
+    }
+    registry = {"Codeunit 12": {"zip_sha256": "b" * 64}}
+    result = dependency_metadata(manifests, registry)
+    assert result["Codeunit 12"]["source_labels"] == {"Codeunit 12": ["Codeunit12.txt"]}
+    assert result["Codeunit 12"]["coverage_complete"] is True
+
+    import pytest
+    with pytest.raises(ValueError, match="active ZIP digest"):
+        dependency_metadata(manifests, {"Codeunit 12": {"zip_sha256": "c" * 64}})
+
+
 def test_semantic_fingerprint_is_independent_of_depth_and_node_policy():
     shallow_policy = candidate_run_policy(max_depth=2, max_nodes=500)
     deep_policy = candidate_run_policy(max_depth=5, max_nodes=5000)

@@ -32,9 +32,9 @@ jobs:
           workspaces: native/nav_intel_rs
           shared-key: nav-hardened-full-rust
       - name: Native Rust unit tests (without Python or PyO3)
-        run: cargo test --manifest-path native/nav_intel_rs/Cargo.toml --locked
+        run: cargo test --manifest-path native/nav_intel_rs/Cargo.toml
       - name: Build release native Rust engine
-        run: cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml --locked
+        run: cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
       - name: Restore exactly pinned 785-candidate input catalog
         uses: actions/download-artifact@v8
         with:

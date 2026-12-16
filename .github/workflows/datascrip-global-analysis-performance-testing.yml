@@ -90,15 +90,30 @@ jobs:
           path: global-analysis
           digest-mismatch: error
 
-      - name: Prove compatible source and global stage before benchmarking
-        env:
-          EXPECTED_GLOBAL_FINGERPRINT: 289695c7190170da657cf4fb168962f7364b5b1d8f8ce6bc8492995f0f9c8c45
-          OLD_GLOBAL_FINGERPRINT: 2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6
-          OLD_ANALYZER_FINGERPRINT: a1b07bff7d32335fe1a52577a8de5b69c90d87edef4e6df98cedd766dc1a5862
-          OLD_SOURCE_COMMIT: 1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd
-          UPSTREAM_GLOBAL_RUN_ID: 49435213686
+      - name: Verify immutable baseline, source archive identity and 11 reference hashes
         run: |
-          python -m scripts.workflows.derive_testing_global_analysis
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, subprocess
+          from pathlib import Path
+          from scripts.verify_inventory_fingerprint import calculate_source_fingerprint
+          baseline = Path('global-analysis')
+          manifest = json.loads((baseline/'manifest.json').read_text())
+          assert manifest['schema_version'] == 3 and manifest['complete'] is True
+          assert manifest['source_commit_sha'] == '1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd'
+          assert manifest['global_analysis_fingerprint'] == '2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6'
+          assert manifest['source_fingerprint'] == calculate_source_fingerprint()
+          for zipname in ('data/input/datascrip/datascrip.zip', 'data/input/original/original.zip'):
+              before=subprocess.check_output(['git','rev-parse','1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd:'+zipname], text=True).strip()
+              now=subprocess.check_output(['git','rev-parse','HEAD:'+zipname], text=True).strip()
+              if before != now: raise SystemExit('Source archive changed: '+zipname)
+          if len(manifest['files']) != 11: raise SystemExit('Canonical baseline incomplete')
+          for name, digest in manifest['files'].items():
+              p=baseline/name
+              if p.name!=name or not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest()!=digest:
+                  raise SystemExit('Baseline checksum mismatch: '+name)
+          print('Verified canonical source and 11 baseline outputs; benchmark will recompute all global results')
+          PY
           mv global-analysis canonical-reference
           test ! -e global-analysis
 

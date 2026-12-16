@@ -108,3 +108,5 @@ Run single-pass Global Analysis after removing ABBA; validate unified native run
 Repeat single-pass Global Analysis to compare warm shared runtime against previous cold run.
 
 Run fresh six-worker Global Analysis with fingerprint-bound hardened testing provenance.
+
+Validate fresh-output provenance with changed coverage retained as actual digest.

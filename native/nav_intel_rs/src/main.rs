@@ -1,7 +1,30 @@
+use nav_intel_rs::graph::{load_call_adjacency, traverse};
 use std::{env, fs, path::PathBuf, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
+    if args.len() == 9 && args[1] == "graph-call-reachability" && args[4] == "--max-depth" && args[6] == "--max-nodes" {
+        let graph_path = PathBuf::from(&args[2]);
+        let start = args[3].as_str();
+        let depth = match args[5].parse::<usize>() { Ok(v)=>v, Err(_)=>return ExitCode::from(2) };
+        let nodes = match args[7].parse::<usize>() { Ok(v)=>v, Err(_)=>return ExitCode::from(2) };
+        let output = PathBuf::from(&args[8]);
+        let graph = match load_call_adjacency(&graph_path) {
+            Ok(v)=>v, Err(e)=>{eprintln!("Read-only graph error: {e}");return ExitCode::FAILURE;}
+        };
+        let result = match traverse(&graph, start, depth, nodes) {
+            Ok(v)=>v, Err(e)=>{eprintln!("Traversal error: {e}");return ExitCode::FAILURE;}
+        };
+        if let Some(parent)=output.parent() {
+            if let Err(e)=fs::create_dir_all(parent) {eprintln!("Create output: {e}");return ExitCode::FAILURE;}
+        }
+        let bytes=match serde_json::to_vec(&result) {
+            Ok(v)=>v, Err(e)=>{eprintln!("JSON encoding: {e}");return ExitCode::FAILURE;}
+        };
+        if let Err(e)=fs::write(&output,bytes) {eprintln!("Write graph report: {e}");return ExitCode::FAILURE;}
+        eprintln!("Rust CALL reachability: {} visited nodes",result.nodes.len());
+        return ExitCode::SUCCESS;
+    }
     if args.len() != 5 || args[1] != "catalog" || args[3] != "--output" {
         eprintln!("Usage: nav-intel-rs catalog SOURCE_TXT_DIR_OR_ZIP --output CATALOG_JSON");
         return ExitCode::from(2);

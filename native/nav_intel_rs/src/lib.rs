@@ -1,3 +1,4 @@
+pub mod graph;
 //! Standalone NAV object/procedure catalog, independent from Python/PyO3.
 //! This crate deliberately implements only the first migration boundary.
 //! It is NOT a drop-in replacement for the existing nav-intel tracing engine.

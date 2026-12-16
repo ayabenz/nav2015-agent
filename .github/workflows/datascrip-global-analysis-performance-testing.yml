@@ -164,42 +164,16 @@ jobs:
           print('NAV source archive SHA256:',hashlib.sha256(archive.read_bytes()).hexdigest())
           PY
 
-      - name: Restore or install shared NAV AI runtime
+      - name: Restore or install complete NAV AI and Rust runtime
+        id: nav-runtime
         uses: ./.github/actions/setup-nav-ai-runtime
         with:
           python-version: '3.11'
           install-pytest: 'true'
+          native-extension: 'true'
 
-      - name: Cache Rust build dependencies
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: native/nav_entrypoint_scan
-          shared-key: nav-entrypoint-scan
-          cache-on-failure: true
-
-      - name: Install maturin using taiki-e
-        uses: taiki-e/install-action@v2
-        with:
-          tool: maturin
-
-      - name: Restore cached native Rust extension wheel
-        id: rust-wheel-cache
-        uses: actions/cache@v4
-        with:
-          path: native-wheel-cache
-          key: nav-entrypoint-wheel-${{ runner.os }}-${{ runner.arch }}-python311-${{ hashFiles('native/nav_entrypoint_scan/Cargo.toml', 'native/nav_entrypoint_scan/Cargo.lock', 'native/nav_entrypoint_scan/pyproject.toml', 'native/nav_entrypoint_scan/src/**') }}
-
-      - name: Build native Rust extension wheel on cache miss
-        if: steps.rust-wheel-cache.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p native-wheel-cache
-          maturin --version
-          maturin build --release --manifest-path native/nav_entrypoint_scan/Cargo.toml --out native-wheel-cache
-
-      - name: Install cached or freshly built native Rust extension
-        run: |
-          python -m pip install native-wheel-cache/nav_entrypoint_scan-*.whl
-          python -c "import _nav_entrypoint_scan; print('Rust receiver scanner enabled')"
+      - name: Report complete runtime cache status
+        run: echo "NAV AI and native Rust runtime cache hit = ${{ steps.nav-runtime.outputs.cache-hit }}"
 
       - name: Focused Global Analysis behavior contracts
         run: |

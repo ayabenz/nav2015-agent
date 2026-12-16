@@ -79,6 +79,23 @@ def analyze(log_path: Path, baseline_dir: Path, output_dir: Path, timing_path: P
     if not expected or len(expected) != 11:
         raise ValueError("Reference Global Analysis must have all 11 canonical files")
     comparisons = {}
+    timing_only_fields = {
+        "archive_read_seconds",
+        "global_metadata_catalog_seconds",
+        "six_worker_processing_seconds",
+        "total_source_scan_seconds",
+    }
+    def summary_without_timing(raw: bytes) -> dict:
+        summary = json.loads(raw)
+        execution = summary.get("source_analysis_execution")
+        if not isinstance(execution, dict) or not timing_only_fields.issubset(execution):
+            raise ValueError("Cannot isolate timing-only fields in Global Analysis summary")
+        for field in timing_only_fields:
+            if not isinstance(execution[field], (int, float)):
+                raise ValueError("Unexpected timing metric: " + field)
+            del execution[field]
+        return summary
+
     for name, digest in expected.items():
         if Path(name).name != name:
             raise ValueError("Unsafe baseline Global Analysis file name")
@@ -86,8 +103,17 @@ def analyze(log_path: Path, baseline_dir: Path, output_dir: Path, timing_path: P
         if not file.is_file() or file.stat().st_size == 0:
             raise ValueError(f"Actual Global Analysis did not produce {name}")
         actual = sha256(file)
+        matched = actual == digest
+        semantic_matched = matched
+        if not matched and name == "global_analysis_summary.json":
+            semantic_matched = (
+                summary_without_timing((baseline_dir / name).read_bytes())
+                == summary_without_timing(file.read_bytes())
+            )
         comparisons[name] = {
-            "matched": actual == digest,
+            "matched": matched,
+            "semantic_matched": semantic_matched,
+            "timing_only_difference": semantic_matched and not matched,
             "baseline_sha256": digest,
             "actual_sha256": actual,
             "actual_bytes": file.stat().st_size,
@@ -116,6 +142,7 @@ def analyze(log_path: Path, baseline_dir: Path, output_dir: Path, timing_path: P
         "resource_usage": measurements,
         "output_comparisons": comparisons,
         "outputs_equal": all(record["matched"] for record in comparisons.values()),
+        "outputs_semantically_equal_except_timing": all(record["semantic_matched"] for record in comparisons.values()),
         "candidate_count": len(json.loads((output_dir / "candidate_catalog.json").read_text(encoding="utf-8"))["candidates"]),
     }
     return report
@@ -135,7 +162,7 @@ def main() -> None:
     ranked = sorted(report["stage_intervals"], key=lambda r: r["seconds"], reverse=True)
     workers = sorted(report["worker_timings"], key=lambda r: r["seconds"], reverse=True)
     output_rows = [
-        f"| {name} | {'MATCH' if record['matched'] else 'DIFFER'} |"
+        f"| {name} | {'MATCH' if record['matched'] else ('TIMING ONLY' if record['timing_only_difference'] else 'DIFFER')} |"
         for name, record in report["output_comparisons"].items()
     ]
     md = [
@@ -143,7 +170,8 @@ def main() -> None:
         "",
         f"- Measured inventory duration: **{report['total_logged_inventory_seconds']} s**",
         f"- Six-worker stages observed: **{report['worker_count_measured']} workers**",
-        f"- Canonical output SHA256 equivalence: **{sum(x['matched'] for x in report['output_comparisons'].values())}/11**",
+        f"- Byte-identical SHA256 outputs: **{sum(x['matched'] for x in report['output_comparisons'].values())}/11**",
+        f"- Semantic equivalence excluding FOUR measured runtime-duration fields: **{sum(x['semantic_matched'] for x in report['output_comparisons'].values())}/11**",
         f"- Candidates: **{report['candidate_count']}**",
         f"- Peak RSS (kB): **{report['resource_usage'].get('Maximum resident set size (kbytes)', 'unavailable')}**",
         "",
@@ -172,8 +200,10 @@ def main() -> None:
         raise SystemExit("Full Global Analysis candidate catalog mismatch; profiling run not accepted")
     if report["worker_count_measured"] != 6:
         raise SystemExit("Actual analysis did not run all six worker stages")
+    if not report["outputs_semantically_equal_except_timing"]:
+        raise SystemExit("Fresh Global Analysis has non-timing differences from canonical outputs; optimization rejected")
     if not report["outputs_equal"]:
-        raise SystemExit("Fresh Global Analysis differs from canonical SHA256; investigate before accepting optimization")
+        print("Raw SHA256 differs only in measured Global Analysis runtime seconds; evidence output retained")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,51 @@
+name: NAV Standalone Rust Engine Migration Validation
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - 'native/nav_intel_rs/**'
+      - 'scripts/workflows/verify_rust_source_catalog.py'
+      - '.github/workflows/nav-rust-engine-migration.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-catalog-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            native/nav_intel_rs
+            src
+            scripts/workflows/verify_rust_source_catalog.py
+            data/input/datascrip
+            pyproject.toml
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/nav_intel_rs
+          shared-key: nav-intel-rs-migration
+      - name: Rust focused unit tests
+        run: cargo test --manifest-path native/nav_intel_rs/Cargo.toml --locked
+      - name: Build standalone Rust CLI
+        run: cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml --locked
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Real Datascrip ZIP source object/procedure parity
+        run: |
+          set -euo pipefail
+          SOURCE=data/input/datascrip/datascrip.zip
+          test -s "$SOURCE"
+          /usr/bin/time -f 'Rust wall %e sec; RSS %M KB' native/nav_intel_rs/target/release/nav-intel-rs catalog "$SOURCE" --output rust-engine-artifacts/source_catalog.json
+          PYTHONPATH=src python scripts/workflows/verify_rust_source_catalog.py --source "$SOURCE" --rust-catalog rust-engine-artifacts/source_catalog.json --report rust-engine-artifacts/parity.json
+      - name: Upload scoped parity and source-catalog evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-rust-migration-source-catalog-${{ github.run_id }}
+          path: rust-engine-artifacts/
+          if-no-files-found: warn
+          retention-days: 30

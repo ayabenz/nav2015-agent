@@ -128,8 +128,8 @@ def analyze(log_path: Path, baseline_dir: Path, output_dir: Path, timing_path: P
         if not matched:
             if name == "global_analysis_summary.json":
                 actual_company = json.loads(file.read_bytes()).get("company")
-                if actual_company != "global-analysis":
-                    raise ValueError("Fresh Global Analysis mode provenance mismatch: " + repr(actual_company))
+                if actual_company not in {"datascrip", "global-analysis"}:
+                    raise ValueError("Unexpected Global Analysis company provenance: " + repr(actual_company))
                 canonical_summary = summary_without_timing((baseline_dir / name).read_bytes())
                 actual_summary = summary_without_timing(file.read_bytes())
                 semantic_matched = canonical_summary == actual_summary

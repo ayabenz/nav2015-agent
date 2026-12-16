@@ -84,3 +84,5 @@ Internal cProfile of extended entrypoints on worker 6, preserve 11-artifact equi
 Benchmark C-backed newline offset indexing without profiler overhead; validate semantic parity.
 
 Reprofile worker 6 cProfile after C-backed newline indexing optimization.
+
+Benchmark deduplicated procedure regex and source masking; assert 11-artifact parity.

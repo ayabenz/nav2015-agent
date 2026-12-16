@@ -61,3 +61,5 @@ Profile indexed condition and interprocedural VAR lookups Codeunit 80
 Benchmark cached direct CALL binding metadata and candidate lists Codeunit 80
 
 Benchmark gzip level 1 bootstrap packaging Codeunit 80
+
+Benchmark bootstrap pinned npm dependency cache (cold)

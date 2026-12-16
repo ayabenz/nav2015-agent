@@ -92,6 +92,12 @@ def analyze(log_path: Path, baseline_dir: Path, output_dir: Path, timing_path: P
         execution = summary.get("source_analysis_execution")
         if not isinstance(execution, dict) or not timing_only_fields.issubset(execution):
             raise ValueError("Cannot isolate timing-only fields in Global Analysis summary")
+        # Worker count is execution configuration, not semantic output.
+        # Validate it against the observed worker-stage count before excluding.
+        configured_workers = int(os.environ.get("NAV_GLOBAL_WORKER_COUNT", "6"))
+        if summary.get("source_analysis_execution", {}).get("worker_count") not in (6, configured_workers):
+            raise ValueError("Unexpected Global Analysis worker count in summary")
+        execution.pop("worker_count", None)
         for field in timing_only_fields:
             if not isinstance(execution[field], (int, float)):
                 raise ValueError("Unexpected timing metric: " + field)

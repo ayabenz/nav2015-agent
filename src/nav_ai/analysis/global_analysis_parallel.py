@@ -20,7 +20,9 @@ from .entrypoint_extended import build_entrypoint_source_catalog, discover_exten
 from .entrypoint_intelligence import _source_files, discover_source_entrypoints
 from .parser import OBJECT_RE, split_objects
 
-WORKER_COUNT = 6
+WORKER_COUNT = int(os.environ.get("NAV_GLOBAL_WORKER_COUNT", "6"))
+if not 1 <= WORKER_COUNT <= 32:
+    raise ValueError("NAV_GLOBAL_WORKER_COUNT must be between 1 and 32")
 
 
 def _log(event: str, stage: str, **details: Any) -> None:
@@ -239,7 +241,7 @@ def build_parallel_entrypoint_evidence(
     *,
     progress,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
-    """Read source roots once, split NAV objects, and analyze with exactly six workers."""
+    """Read source roots once, split NAV objects, and analyze with exactly {WORKER_COUNT} workers."""
     if not source_roots:
         raise ValueError("At least one source root is required")
     graph_path = str(graph.execute("PRAGMA database_list").fetchone()[2])
@@ -327,13 +329,13 @@ def build_parallel_entrypoint_evidence(
             shard.sort(key=lambda value: value[0].casefold())
         counts = [len(shard) for shard in shards]
         if len(source_items) < WORKER_COUNT or any(not shard for shard in shards):
-            raise ValueError(f"Object partition did not populate all six workers: {counts}")
+            raise ValueError(f"Object partition did not populate all configured workers: {counts}")
         if sum(counts) != len(source_items):
             raise ValueError(f"Object partition mismatch: assigned={sum(counts)}, source={len(source_items)}")
         _log("six_worker_dispatch_started", "parallel_source_processing",
              worker_count=WORKER_COUNT, objects=len(source_items),
              shard_object_counts=counts, shard_bytes=shard_bytes)
-        progress(f"dispatching six workers; object counts={counts}; shard bytes={shard_bytes}")
+        progress(f"dispatching {WORKER_COUNT} workers; object counts={counts}; shard bytes={shard_bytes}")
 
         stage["name"] = "six_worker_processing"
         parallel_started = time.perf_counter()
@@ -348,7 +350,7 @@ def build_parallel_entrypoint_evidence(
         parallel_seconds = time.perf_counter() - parallel_started
         _log("six_worker_processing_completed", stage["name"],
              elapsed_seconds=round(parallel_seconds, 3))
-        progress(f"six workers completed in {parallel_seconds:.1f}s")
+        progress(f"{WORKER_COUNT} workers completed in {parallel_seconds:.1f}s")
 
         stage["name"] = "merge_worker_results"
         _log("merge_started", stage["name"], worker_results=len(worker_results))

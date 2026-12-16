@@ -1,5 +1,11 @@
 # EXECUTION_LOG — Unified Knowledge Retrieval & Business Process Orchestration
 
+## 2026-12-16 — Bootstrap npm dependency cache optimization (testing)
+- Profile baseline: Codeunit 80 workflow 49680262156; Bootstrap 46s, shared Python/npm build 14s. uv dependencies installed in ~2.4s; npm installed 253 packages and dominated the step. Bootstrap succeeded; worker E2E still running when this change was initiated.
+- Implemented pinned `@actions/artifact@6.3.1` `node_modules` restore/save cache on Ubuntu runner with version validation and automatic npm install fallback. Existing four artifact names/uploads and Python environment packaging unchanged. Implementation commit `0eaef61ef57b9bc7da956f740dcad99dc07ea1a7`.
+- Targeted Codeunit 80 cold-cache benchmarking triggered via `5cd00c0529b615dfe8a0b2dd3dd009128dd65424`; verify subsequent warm-cache run before claiming performance benefit. Acceptance PENDING: inspect bootstrap npm restore/hit, four artifact uploads, worker completion, SHA/fingerprint provenance, artifact equivalence; no full Hardened rebuild.
+
+
 ## 2026-12-10 — Workstream initialization
 - User-reported symptom: Claude answered Datascrip sales-order posting without consulting sales_order_posting_reconstruction.md; trace_process timed out; only partial Codeunit 80 source was read.
 - Previous review established that recursive tracing, source resolver and candidate inventory are already tracked in the datascrip execution records; these are to be reused, not rebuilt.

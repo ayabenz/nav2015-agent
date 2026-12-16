@@ -1,0 +1,48 @@
+name: Setup cached NAV AI runtime
+description: Restore a Python virtualenv shared by compatible GitHub Actions workflows; rebuild on cache miss.
+inputs:
+  python-version:
+    description: Python version for runtime
+    default: '3.11'
+    required: false
+  install-pytest:
+    description: Include pytest in shared runtime
+    default: 'true'
+    required: false
+outputs:
+  cache-hit:
+    description: Whether the complete runtime was restored
+    value: ${{ steps.runtime-cache.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Restore shared installed Python runtime
+      id: runtime-cache
+      uses: actions/cache@v4
+      with:
+        path: .venv
+        key: nav-ai-runtime-v1-${{ runner.os }}-${{ runner.arch }}-py${{ inputs.python-version }}-pytest${{ inputs.install-pytest }}-${{ hashFiles('pyproject.toml') }}
+    - name: Create and install runtime on cache miss
+      if: steps.runtime-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        python -m venv .venv
+        .venv/bin/python -m pip install -e .
+        if [ "${{ inputs.install-pytest }}" = 'true' ]; then
+          .venv/bin/python -m pip install pytest
+        fi
+    - name: Activate and verify cached runtime
+      shell: bash
+      run: |
+        set -euo pipefail
+        echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+        .venv/bin/python -c "import nav_ai, pandas, openpyxl, orjson; print('NAV AI runtime verified')"
+        .venv/bin/python -m pip check
+        if [ "${{ inputs.install-pytest }}" = 'true' ]; then
+          .venv/bin/python -c "import pytest; print('pytest runtime verified')"
+        fi

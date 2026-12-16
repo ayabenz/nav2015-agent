@@ -141,3 +141,5 @@ Rust CALL effects Codeunit 80 baseline parity and performance on actual Datascri
 Rust CALL effects Codeunit 80 rerun after verified fresh Global Analysis producer 49788827249
 
 2026-12-16: Rust CALL graph traversal + Rust tokenizer native candidate Codeunit 80 integration; receiver scanner routed through six-worker global analysis testing; strict source provenance, no production rebuild.
+
+2026-12-16: retry targeted Codeunit 80 after fresh immutable testing Global Analysis producer run 49815306421 and exact fingerprint 86843864bda6fe2440a44bdf6b594fbee03603972a4f4f7c7da0b9a8aee54c6b. Rust graph + tokenizer in worker.

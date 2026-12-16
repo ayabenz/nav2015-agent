@@ -225,6 +225,42 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
     }
 }
 
+/// Verify all native result files and their manifest digests without Python.
+/// This does not imply canonical Hardened equivalence.
+pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,String>{
+    let manifest_path=output.join("manifest.json");
+    let raw=fs::read(&manifest_path).map_err(|e|e.to_string())?;
+    let manifest:NativeManifest=serde_json::from_slice(&raw).map_err(|e|e.to_string())?;
+    if manifest.engine!="nav-intel-rs/native-only-v1"
+       || manifest.candidate_count!=expected_count
+       || manifest.candidate_files.len()!=expected_count
+       || !manifest.rust_only_execution
+       || manifest.canonical_equivalent || manifest.complete_hardened_analysis {
+        return Err("Native manifest identity/coverage/acceptance flags invalid".into());
+    }
+    if manifest.candidate_files.keys().any(|name|
+        !name.starts_with("candidates/")
+        || !name.ends_with(".json")
+        || name.contains("..") || name.contains('\\')) {
+        return Err("Unsafe candidate result path".into());
+    }
+    for (name,expected_hash) in &manifest.candidate_files{
+        let bytes=fs::read(output.join(name)).map_err(|e|format!("{name}: {e}"))?;
+        if hash(&bytes)!=*expected_hash {
+            return Err(format!("Candidate SHA-256 mismatch: {name}"));
+        }
+        let record:NativeCandidate=serde_json::from_slice(&bytes)
+            .map_err(|e|format!("Native candidate {name}: {e}"))?;
+        let identity=record.object.replace(' ',"_");
+        if !name.ends_with(&format!("{identity}.json"))
+           || record.engine!=manifest.engine
+           || record.canonical_equivalent {
+            return Err(format!("Candidate identity mismatch: {name}"));
+        }
+    }
+    Ok(manifest)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -244,6 +280,9 @@ mod tests {
         assert!(!report.canonical_equivalent);
         assert!(!report.complete_hardened_analysis);
         assert!(report.rust_only_execution);
+        assert_eq!(verify_native(&output,1).unwrap().candidate_count,1);
+        fs::write(output.join("candidates/Codeunit_80.json"),b"tampered").unwrap();
+        assert!(verify_native(&output,1).is_err());
         assert!(run_native(&source,&catalog,&output,1).is_err());
         let _=fs::remove_dir_all(&temp);
     }

@@ -1,5 +1,10 @@
 # EXECUTION_PLAN — Unified Knowledge Retrieval & Business Process Orchestration
 
+## 2026-12-16 — Requested full standalone testing rebuild (forced, all catalog candidates)
+- User explicitly requested a full rebuild in TESTING, not a reusable zero-work run. Standalone testing workflow push trigger implemented support for `[full-rebuild]` with `SKIP_COMPLETED_CANDIDATE=false` in planner; `[all-candidates]` selects entire catalog, rather than default Codeunit 80. Workflow change commit `a582dcefcc1852f314c07788a6a40c020c6098a4`; trigger commit `26488264b4aec4ef88694b16e5c1a63cdb7acc18`.
+- Actual GitHub Actions run: 49686568745 (`optimize-candidate-pipeline`); status in progress at checkpoint. Acceptance requires Prepare matrix pending=785/reuse=0, all worker shard completion, verified aggregate, artifact fingerprints/provenance, regression diagnostics, final success. Do NOT mark completed on trigger or plan alone. Production workflow/deployment unchanged.
+
+
 ## 2026-12-16 — Candidate Bootstrap optimization: direct immutable indexes
 - Goal: eliminate redundant ~48 MB `candidate-analysis-indexes` upload on fingerprint-exact immutable artifact reuse, retain pinned npm cache, minimize Worker transfer overhead without relaxing provenance.
 - Implementation commits `9ea8de71c24ebcf27311c106ac84e9d0655571f5`, `ffa6fc40d3267c374bf8953ffdb762f5f6c0877b`. Existing upload remains fallback on missing immutable artifact with validated local index cache.

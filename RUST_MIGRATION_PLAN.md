@@ -98,3 +98,9 @@ Migration gate for each phase: Rust CLI with typed internal data; focused tests 
 - GitHub Actions native migration workflow latest run `49821438072` IN PROGRESS when checked; earlier runs `49820842032` and `49820809491` FAILED on pre-fix commits; `49820800997` SUCCESS before parser was exposed. No claim of passing latest Cargo tests or E2E parity.
 - **Not integrated** into candidate tracing: these are native primitives only, not complete receiver/symbol resolution, CALL effect parity or condition analysis. Do not switch default or mark stage complete.
 - Exact next action: inspect run `49821438072` job logs; fix compile/test errors; add real Codeunit 80 binding/effect/condition parity and Rust CLI integration; rerun focused CI; then update testing workflow only after parity.
+
+## 2026-12-16 — Verified focused native CI and R-04 safety gate
+- `NAV Standalone Rust Engine Migration Validation` run [49821438072](https://github.com/ayabenz/nav2015-agent/actions/runs/49821438072) **SUCCESS**, commit `d2e4729c7b0b20b3a3e34c6b2aea96fefad4a966`, job `source-catalog-parity` SUCCESS. Includes cargo tests/build and existing catalog, scanner, graph parity checks, **not** full native effects/condition parity.
+- Added `validated_var_edges` fail-closed VAR propagation gate, commit `dc449b29144fa8d96463be57762d80520aa3c826`: requires known matching actual variable type; rejects unresolved or expression actuals; added focused tests. This commit's CI result not yet verified.
+- Still pending: native receiver symbol table resolution, actual argument extraction from real CALL sites, effects/condition equivalence, candidate pipeline integration, and 785-candidate acceptance. No production changes.
+- Next: inspect new CI run for `dc449b29`, implement real source binding integration, compare Codeunit 80 evidence, then wire into testing only after parity.

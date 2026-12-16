@@ -9,6 +9,10 @@ inputs:
     description: Include pytest
     default: 'true'
     required: false
+  install-ruff:
+    description: Include Ruff and pinned orjson for candidate bootstrap
+    default: 'false'
+    required: false
   native-extension:
     description: Include compiled nav_entrypoint_scan in the cached runtime
     default: 'false'
@@ -29,7 +33,7 @@ runs:
       uses: actions/cache@v4
       with:
         path: .venv
-        key: nav-ai-runtime-v2-${{ runner.os }}-${{ runner.arch }}-py${{ inputs.python-version }}-pytest${{ inputs.install-pytest }}-native${{ inputs.native-extension }}-${{ hashFiles('pyproject.toml') }}-${{ hashFiles('native/nav_entrypoint_scan/Cargo.toml', 'native/nav_entrypoint_scan/Cargo.lock', 'native/nav_entrypoint_scan/pyproject.toml', 'native/nav_entrypoint_scan/src/**') }}
+        key: nav-ai-runtime-v2-${{ runner.os }}-${{ runner.arch }}-py${{ inputs.python-version }}-pytest${{ inputs.install-pytest }}-ruff${{ inputs.install-ruff }}-native${{ inputs.native-extension }}-${{ hashFiles('pyproject.toml') }}-${{ hashFiles('native/nav_entrypoint_scan/Cargo.toml', 'native/nav_entrypoint_scan/Cargo.lock', 'native/nav_entrypoint_scan/pyproject.toml', 'native/nav_entrypoint_scan/src/**') }}
     - name: Create Python virtualenv on cache miss
       if: steps.runtime-cache.outputs.cache-hit != 'true'
       shell: bash
@@ -40,6 +44,12 @@ runs:
         if [ "${{ inputs.install-pytest }}" = 'true' ]; then
           .venv/bin/python -m pip install pytest
         fi
+    - name: Install candidate bootstrap tools on cache miss
+      if: steps.runtime-cache.outputs.cache-hit != 'true' && inputs.install-ruff == 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        .venv/bin/python -m pip install 'ruff>=0.11' 'orjson==3.11.5'
     - name: Restore native wheel on runtime cache miss
       if: steps.runtime-cache.outputs.cache-hit != 'true' && inputs.native-extension == 'true'
       id: native-wheel-cache
@@ -77,6 +87,7 @@ runs:
       env:
         NAV_AI_NATIVE_EXTENSION: ${{ inputs.native-extension }}
         NAV_AI_INSTALL_PYTEST: ${{ inputs.install-pytest }}
+        NAV_AI_INSTALL_RUFF: ${{ inputs.install-ruff }}
       run: |
         set -euo pipefail
         echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
@@ -84,6 +95,9 @@ runs:
         .venv/bin/python -m pip check
         if [ "$NAV_AI_INSTALL_PYTEST" = 'true' ]; then
           .venv/bin/python -c "import pytest; print('pytest runtime verified')"
+        fi
+        if [ "$NAV_AI_INSTALL_RUFF" = 'true' ]; then
+          .venv/bin/python -c "import ruff, orjson; assert orjson.__version__ == '3.11.5'; print('Candidate bootstrap tools verified')"
         fi
         if [ "$NAV_AI_NATIVE_EXTENSION" = 'true' ]; then
           .venv/bin/python -c "import _nav_entrypoint_scan; from nav_ai.analysis.entrypoint_extended import _native_receiver_calls; assert _native_receiver_calls is not None; print('Native Rust extension verified')"

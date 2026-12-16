@@ -94,3 +94,5 @@ Retry ABBA with required --timing resource usage log.
 Retry ABBA with canonical global-analysis output basename for provenance parity.
 
 ABBA canonical root output provenance fix, rerun.
+
+Validate shared cached NAV AI runtime composite action and benchmark workflow.

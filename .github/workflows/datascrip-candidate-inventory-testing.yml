@@ -720,6 +720,15 @@ jobs:
           print("Validated and staged fingerprint-matched symbol and dependency indexes.")
           PY
 
+      # npm's 253-package install dominates the shared runtime build on warm runs.
+      # Restore exact pinned dependencies; a miss falls back to the original install.
+      - name: Restore pinned bootstrap artifact uploader dependencies
+        id: bootstrap_npm_cache
+        uses: actions/cache/restore@v6
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-${{ runner.arch }}-candidate-bootstrap-artifact-npm-6.3.1-v1
+
       - name: Build shared Python environment and uploader dependencies concurrently
         run: |
           set -euo pipefail
@@ -727,15 +736,27 @@ jobs:
           # The worker restore remains guarded by its existing runtime sanity checks.
           uv venv --python "$(command -v python)" .venv
           # Independent npm and pip installs overlap network and filesystem latency.
-          npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts --prefer-offline @actions/artifact@6.3.1 &
-          npm_pid=$!
+          if node -e 'const p=require("./node_modules/@actions/artifact/package.json"); if(p.version!=="6.3.1") process.exit(1); require.resolve("@actions/artifact")' 2>/dev/null; then
+            echo "[bootstrap] Reusing pinned @actions/artifact@6.3.1 dependencies"
+          else
+            npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts --prefer-offline @actions/artifact@6.3.1 &
+            npm_pid=$!
+          fi
           # Workers only need runtime requirements; bootstrap lint needs Ruff.
           # Pytest is not executed in this targeted workflow, so omit dev extras.
           uv pip install --python .venv/bin/python -e . "ruff>=0.11" "orjson==3.11.5"
-          wait "$npm_pid"
+          if [ -n "${npm_pid:-}" ]; then wait "$npm_pid"; fi
+          node -e 'const p=require("./node_modules/@actions/artifact/package.json"); if(p.version!=="6.3.1") process.exit(1); require.resolve("@actions/artifact")'
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
           tar -cf - .venv | gzip -1 > nav-candidate-python-env.tar.gz
+
+      - name: Save pinned bootstrap artifact uploader dependencies
+        if: steps.bootstrap_npm_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-${{ runner.arch }}-candidate-bootstrap-artifact-npm-6.3.1-v1
 
       - name: Build or restore verified source-object cache once for all workers
         if: needs.prepare.outputs.pending_count != '0'

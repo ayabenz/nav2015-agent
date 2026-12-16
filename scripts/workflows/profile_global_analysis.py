@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """Profile an actual Global Analysis computation and verify immutable outputs.
 
@@ -129,7 +130,7 @@ def analyze(log_path: Path, baseline_dir: Path, output_dir: Path, timing_path: P
     if not milestones:
         raise ValueError("Actual Global Analysis did not emit inventory stage timings")
     if not worker_timings:
-        raise ValueError("Actual six-worker Global Analysis stage instrumentation missing")
+        raise ValueError("Actual Global Analysis worker-stage instrumentation missing")
     measurements = {}
     if timing_path.exists():
         for line in timing_path.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -177,7 +178,7 @@ def main() -> None:
         "# Standalone Global Analysis — actual compute profile",
         "",
         f"- Measured inventory duration: **{report['total_logged_inventory_seconds']} s**",
-        f"- Six-worker stages observed: **{report['worker_count_measured']} workers**",
+        f"- Worker stages observed: **{report['worker_count_measured']} workers**",
         f"- Byte-identical SHA256 outputs: **{sum(x['matched'] for x in report['output_comparisons'].values())}/11**",
         f"- Semantic equivalence excluding FOUR measured runtime-duration fields: **{sum(x['semantic_matched'] for x in report['output_comparisons'].values())}/11**",
         f"- Candidates: **{report['candidate_count']}**",
@@ -206,8 +207,8 @@ def main() -> None:
     print(args.summary.read_text(encoding="utf-8"))
     if report["candidate_count"] != 785:
         raise SystemExit("Full Global Analysis candidate catalog mismatch; profiling run not accepted")
-    if report["worker_count_measured"] != 6:
-        raise SystemExit("Actual analysis did not run all six worker stages")
+    if report["worker_count_measured"] != int(os.environ.get("NAV_GLOBAL_WORKER_COUNT", "6")):
+        raise SystemExit("Actual analysis did not run the configured worker count")
     if not report["outputs_semantically_equal_except_timing"]:
         raise SystemExit("Fresh Global Analysis has non-timing differences from canonical outputs; optimization rejected")
     if not report["outputs_equal"]:

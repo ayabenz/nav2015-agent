@@ -1,7 +1,14 @@
 """Conservative normalization of C/AL boolean condition expressions."""
 from __future__ import annotations
 
+import json
+import os
 from typing import Any
+
+try:
+    from _nav_entrypoint_scan import normalize_condition_ascii as _native_normalize_condition
+except ImportError:
+    _native_normalize_condition = None
 
 from .control_flow import tokenize
 
@@ -105,6 +112,15 @@ def _parse_range(source: str, tokens: list[dict[str, Any]], start: int, end: int
 
 def normalize_condition_expression(expression: str) -> dict[str, Any]:
     """Return a loss-conscious expression tree; unsupported fragments remain operands."""
+    backend = os.environ.get("NAV_CONDITION_ANALYSIS_BACKEND", "python").lower()
+    if backend not in {"python", "rust"}:
+        raise ValueError(f"Invalid NAV_CONDITION_ANALYSIS_BACKEND: {backend}")
+    if backend == "rust":
+        if _native_normalize_condition is None:
+            raise RuntimeError("NAV_CONDITION_ANALYSIS_BACKEND=rust requires native condition normalizer")
+        if expression.isascii():
+            return json.loads(_native_normalize_condition(expression))
+        # Rust offsets operate on ASCII bytes; preserve Python Unicode semantics.
     tokens = tokenize(expression)
     if not tokens:
         return {"type": "operand", "value": ""}

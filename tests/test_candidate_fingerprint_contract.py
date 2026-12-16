@@ -73,6 +73,28 @@ def test_consolidated_dependency_uses_active_registry_zip_not_artifact_id():
         dependency_metadata(manifests, {"Codeunit 12": {"zip_sha256": "c" * 64}})
 
 
+def test_recovery_baseline_requires_same_source_archive_git_blob(monkeypatch):
+    import subprocess
+    from dependency_coverage_recovery import same_immutable_source_archive
+
+    old, new = "a" * 40, "b" * 40
+    monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: SimpleResult(0))
+    monkeypatch.setattr(subprocess, "check_output",
+                        lambda cmd, **kwargs: "same-blob-identity\n")
+    assert same_immutable_source_archive(old, new)
+
+    monkeypatch.setattr(
+        subprocess, "check_output",
+        lambda cmd, **kwargs: "old-blob\n" if cmd[2].startswith(old) else "new-blob\n"
+    )
+    assert not same_immutable_source_archive(old, new)
+
+
+class SimpleResult:
+    def __init__(self, returncode):
+        self.returncode = returncode
+
+
 def test_coverage_recovery_selects_frontier_before_unknown_and_keeps_baseline_selection_only(tmp_path, monkeypatch):
     import json
     from types import SimpleNamespace

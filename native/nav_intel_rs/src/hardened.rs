@@ -74,6 +74,7 @@ pub struct NativeManifest {
     pub semantic_evidence_unavailable_candidates: usize,
     pub record_evidence_unavailable_candidates: usize,
     pub semantic_errors: BTreeMap<String,String>,
+    pub semantic_partial_errors: BTreeMap<String,Vec<String>>,
     pub record_errors: BTreeMap<String,String>,
     pub canonical_equivalent: bool,
     pub complete_hardened_analysis: bool,
@@ -192,6 +193,8 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         let (mut calls,mut actual_calls,mut scanned,mut unknown,mut unresolved)=(0,0,0,0,0);
         let (mut semantic_unavailable,mut record_unavailable)=(0usize,0usize);
         let (mut semantic_errors,mut record_errors)=(BTreeMap::new(),BTreeMap::new());
+    let mut semantic_partial_errors=BTreeMap::new();
+        let mut semantic_partial_errors=BTreeMap::new();
         for candidate in &parsed.candidates {
             let key=(candidate.object_type.to_ascii_lowercase(),candidate.object_id);
             let block=blocks.get(&key).ok_or("Missing source despite prevalidation")?;
@@ -208,6 +211,11 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 Ok(analysis)=>(Some(analysis),None),
                 Err(reason)=>(None,Some(reason)),
             };
+            if let Some(report)=&semantic_lineage {
+                if !report.bare_scan_errors.is_empty() {
+                    semantic_partial_errors.insert(candidate.object.clone(),report.bare_scan_errors.clone());
+                }
+            }
             if let Some(error)=&semantic_lineage_unavailable{
                 semantic_unavailable+=1;
                 semantic_errors.insert(candidate.object.clone(),error.clone());
@@ -276,7 +284,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             unresolved_receiver_bindings:unresolved,
             semantic_evidence_unavailable_candidates:semantic_unavailable,
             record_evidence_unavailable_candidates:record_unavailable,
-            semantic_errors,record_errors,
+            semantic_errors,semantic_partial_errors,record_errors,
             canonical_equivalent:false,complete_hardened_analysis:false,
             rust_only_execution:true,elapsed_ms:begin.elapsed().as_millis(),
         };
@@ -322,6 +330,11 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
         }
         let record:NativeCandidate=serde_json::from_slice(&bytes)
             .map_err(|e|format!("Native candidate {name}: {e}"))?;
+        if let Some(report)=&record.semantic_lineage {
+            if !report.bare_scan_errors.is_empty(){
+                semantic_partial_errors.insert(record.object.clone(),report.bare_scan_errors.clone());
+            }
+        }
         if let Some(error)=&record.semantic_lineage_unavailable{
             semantic_unavailable+=1;
             semantic_errors.insert(record.object.clone(),error.clone());
@@ -347,6 +360,7 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
        || record_unavailable!=manifest.record_evidence_unavailable_candidates
        || unresolved!=manifest.unresolved_receiver_bindings
        || semantic_errors!=manifest.semantic_errors
+       || semantic_partial_errors!=manifest.semantic_partial_errors
        || record_errors!=manifest.record_errors {
         return Err("Native semantic coverage manifest mismatch".into());
     }

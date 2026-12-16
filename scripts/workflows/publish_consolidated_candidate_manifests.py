@@ -111,6 +111,26 @@ def dependency_metadata(manifests: dict) -> dict:
         snapshot_digest = hashlib.sha256(
             json.dumps(snapshot, sort_keys=True, separators=(",", ":")).encode("utf-8")
         ).hexdigest()
+        if valid:
+            incomplete_reasons = []
+        elif isinstance(coverage, dict) and isinstance(coverage.get("incomplete_reasons"), list):
+            incomplete_reasons = coverage["incomplete_reasons"]
+        else:
+            # Older immutable snapshots predate explicit coverage diagnostics.
+            # Reconstruct reasons from their existing evidence without tracing.
+            incomplete_reasons = []
+            if not isinstance(coverage, dict) or coverage.get("frontier_count") is None:
+                incomplete_reasons.append("missing_traversal_checkpoint")
+            elif coverage.get("frontier_count") != 0:
+                incomplete_reasons.append("unfinished_call_frontier")
+            if not isinstance(coverage, dict) or coverage.get("source_resolution_complete") is not True:
+                incomplete_reasons.append("unresolved_procedure_sources")
+            if not isinstance(coverage, dict) or coverage.get("static_call_graph_complete") is not True:
+                incomplete_reasons.append("incomplete_static_graph")
+            if isinstance(coverage, dict) and (coverage.get("object_dispatch_target_count") or 0) > 0:
+                incomplete_reasons.append("unresolved_object_dispatch")
+            if isinstance(coverage, dict) and (coverage.get("unresolved_call_target_count") or 0) > 0:
+                incomplete_reasons.append("unresolved_call_targets")
         metadata[candidate_id] = {
             "snapshot_sha256": snapshot_digest,
             "coverage_complete": valid,
@@ -120,13 +140,7 @@ def dependency_metadata(manifests: dict) -> dict:
                 for obj in sorted(objects, key=str.casefold)
             } if valid else {},
             "reason": "complete_static_graph" if valid else "incomplete_dependency_coverage",
-            "incomplete_reasons": (
-                [] if valid else (
-                    coverage.get("incomplete_reasons")
-                    if isinstance(coverage, dict) and isinstance(coverage.get("incomplete_reasons"), list)
-                    else ["legacy_snapshot_without_detailed_reasons"]
-                )
-            ),
+            "incomplete_reasons": incomplete_reasons,
         }
     return dict(sorted(metadata.items(), key=lambda item: item[0].casefold()))
 

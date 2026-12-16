@@ -1,3 +1,8 @@
+## 2026-12-16 — Full native/Python parity preflight correctly refused incomplete producer
+- Full 785 Rust run 49835554106 SUCCESS (32 workers, 785 result + 785 manifest, 1613 artifacts, all SHA256-attested).
+- Strict full parity workflow 49839769677 auto-triggered by initial workflow creation before Python baseline 49839514020 completed; failed in preflight `Unverified candidate workflow producer: 49839514020`. Correct fail-closed behavior, not artifact incompatibility.
+- Changed parity workflow to trigger only upon explicit `.github/native-all-candidate-parity-request.txt` or manual dispatch, commit `d50f89cf`. Baseline Python run 49839514020 running; trigger parity after its final success and verify 785 generated results.
+
 ## 2026-12-16 — Native CALL/condition migration CI recovery
 - Native condition PyO3 focused run 49833357974 failed at `cargo test` because extension-module test binaries cannot resolve Python symbols in the current runner; changed CI to `cargo check` plus built-wheel functional parity (93d56874). Replacement run 49833579697 **SUCCESS**: 204 Codeunit 80 condition ASTs matched Python, 0 mismatches.
 - Candidate focused run 49833893128 failed at exact-fingerprint Global Analysis artifact discovery (fingerprint 8055423aee3ea48539c3ea2639f7d35a432bb9e3eb9ce3f08f8b5f32b9379e29), before candidate tracing; no bypass.

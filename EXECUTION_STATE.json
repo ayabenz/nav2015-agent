@@ -1822,16 +1822,26 @@
     ]
   },
   "rust_call_effects_pilot": {
-    "status": "in_progress",
+    "status": "functional_and_semantic_validated_performance_unproven",
     "branch": "optimize-candidate-pipeline",
     "production_enabled": false,
-    "code_commit": "8cc040d4bb6088c6aa832c8ccd9d749e9bea170c",
+    "default_backend": "python",
+    "native_backend": "opt_in_testing_only",
     "focused_run_id": 49788540304,
     "focused_result": "success_9_passed",
-    "initial_candidate_run_id": 49788702340,
-    "initial_candidate_result": "blocked_missing_exact_global_analysis_fingerprint",
-    "fresh_global_analysis_run_id": 49788827249,
-    "fresh_global_analysis_result": "pending",
-    "next_action": "Verify fingerprint-bound fresh Global Analysis; rerun targeted Codeunit 80 Rust benchmark; compare artifact parity and phase timings with Python baseline 49785969471"
+    "global_analysis_run_id": 49788827249,
+    "global_analysis_result": "success_verified_provenance",
+    "global_analysis_artifact_id": 16995975788,
+    "rust_candidate_run_id": 49789048496,
+    "rust_candidate_result": "success_codeunit80",
+    "python_baseline_run_id": 49785969471,
+    "python_candidate_seconds": 54.82,
+    "rust_candidate_seconds": 66.29,
+    "python_call_effects_seconds": 13.2,
+    "rust_call_effects_seconds": 15.9,
+    "semantic_parity_run_id": 49790915364,
+    "semantic_parity_result": "success_7_semantic_files_equal_1_runtime_debug_file_excluded",
+    "output_restrictions": "Normalized exact generation fingerprints, timing, checkpoint identity and cache hash names; compared all retained evidence and fingerprint-neutral cache values",
+    "next_action": "Do not promote Rust for speed. Profile native map conversion/serialization and run same-runner A/B only if further optimization justified."
   }
 }

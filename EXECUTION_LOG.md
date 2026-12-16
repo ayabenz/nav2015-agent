@@ -1,3 +1,10 @@
+## 2026-12-16 — R-03 native receiver CALL syntax scanner VERIFIED (R-03 overall STILL IN PROGRESS)
+- `native/nav_intel_rs/src/scanner.rs`: no-PyO3 NAV object ZIP/TXT reader with fail-closed duplicate/missing object handling; `nav-intel-rs scan-object SOURCE Codeunit 80 --output JSON`; UTF-8 byte-offset receiver CALL scanner.
+- Real Datascrip focused CI [49801562411](https://github.com/ayabenz/nav2015-agent/actions/runs/49801562411) SUCCESS: **1,317 receiver CALL matches exactly equal** Python reference on Codeunit 80, exact order/receiver/method/offset; 4,696 source/procedure catalog parity PASS; native SQLite Codeunit 80 depth3 479 nodes/610 CALL edges parity PASS.
+- Artifact **17000422599**, outer SHA256 `3d7d2871f7ee68ed6a9cbc17435374dff3994399c806719c54e3b53bd1c47586`. Source catalog Rust 3.89s/RSS 16,968KB in this run; Python reference 3.287s (not controlled ABBA, cannot infer full-engine speedup).
+- **Do not claim R-03 fully done**: formal argument parsing, typed receiver binding, ambiguity, callee propagation still missing, then R-04 through R-10 remain. Exact next action described in `RUST_MIGRATION_PLAN.md`.
+- No changes to production Hardened, datascrip branch or automatic production rebuild.
+
 ## 2026-12-16 — R-02 native CALL graph traversal VERIFIED
 - CI [49800903869](https://github.com/ayabenz/nav2015-agent/actions/runs/49800903869) SUCCESS: Rust unit tests, release binary, real 4,696-object Datascrip catalog parity, and immutable SQLite CALL-graph traversal against Python reference for `Codeunit 80` at depth 3 / max nodes 5000.
 - Rust reached **479 graph nodes**, enumerated **610 CALL edges**, `truncated=false`; Python graph reference matched exactly. Graph loaded read-only from canonical authenticated artifact run 49434873295, with digest check; no regeneration of Global Analysis.

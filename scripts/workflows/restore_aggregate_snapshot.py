@@ -10,7 +10,6 @@ from inventory_utils import download_artifact
 
 def main():
     base = Path("reports/datascrip/business_process")
-    url = f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/artifacts?per_page=100"
     headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"}
     try:
         # Query successful runs of this exact workflow/branch, then their artifacts.
@@ -20,9 +19,21 @@ def main():
         with urllib.request.urlopen(urllib.request.Request(runs_url, headers=headers), timeout=30) as response:
             runs = json.load(response)["workflow_runs"]
         for run in runs:
-            with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/runs/{run['id']}/artifacts?per_page=100", headers=headers), timeout=30) as response:
-                artifacts = json.load(response)["artifacts"]
-            artifact = next((a for a in artifacts if not a["expired"] and a["name"].startswith("candidate-aggregate-snapshot-")), None)
+            # Full builds publish >1,500 candidate artifacts. Reading only the
+            # first page of 100 silently missed the latest aggregate snapshot.
+            artifact = None
+            for attempt in range(int(run.get("run_attempt") or 1), 0, -1):
+                name = f"candidate-aggregate-snapshot-{run['id']}-{attempt}"
+                from urllib.parse import urlencode
+                artifact_url = (f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/artifacts?"
+                                + urlencode({"name": name, "per_page": 10}))
+                with urllib.request.urlopen(urllib.request.Request(artifact_url, headers=headers), timeout=30) as response:
+                    matches = json.load(response)["artifacts"]
+                artifact = next((a for a in matches if a.get("name") == name
+                                 and not a.get("expired")
+                                 and (a.get("workflow_run") or {}).get("id") == run["id"]), None)
+                if artifact:
+                    break
             if not artifact:
                 continue
             with zipfile.ZipFile(io.BytesIO(download_artifact(artifact["id"]))) as archive:

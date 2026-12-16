@@ -5,10 +5,12 @@ on:
     paths:
       - 'native/nav_intel_rs/**'
       - 'scripts/workflows/verify_rust_source_catalog.py'
+      - 'scripts/workflows/verify_rust_graph_reachability.py'
       - '.github/workflows/nav-rust-engine-migration.yml'
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   source-catalog-parity:
     runs-on: ubuntu-24.04
@@ -20,6 +22,7 @@ jobs:
             native/nav_intel_rs
             src
             scripts/workflows/verify_rust_source_catalog.py
+            scripts/workflows/verify_rust_graph_reachability.py
             data/input/datascrip
             pyproject.toml
       - uses: dtolnay/rust-toolchain@stable
@@ -41,6 +44,22 @@ jobs:
           test -s "$SOURCE"
           /usr/bin/time -f 'Rust wall %e sec; RSS %M KB' native/nav_intel_rs/target/release/nav-intel-rs catalog "$SOURCE" --output rust-engine-artifacts/source_catalog.json
           PYTHONPATH=src python scripts/workflows/verify_rust_source_catalog.py --source "$SOURCE" --rust-catalog rust-engine-artifacts/source_catalog.json --report rust-engine-artifacts/parity.json
+      - name: Restore exact immutable dependency graph (no Python graph rebuild)
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-datascrip-analysis-indexes-92c48aa8dc07334f9b9a523bc0ac0681b04d246cccc1421c3f105f882011a754
+          run-id: 49434873295
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: restored-immutable-indexes
+          digest-mismatch: error
+      - name: Rust vs Python CALL graph reachability on Codeunit 80
+        run: |
+          set -euo pipefail
+          GRAPH=$(find restored-immutable-indexes -type f -path '*/depgraph/datascrip/depgraph.db' -print -quit)
+          test -n "$GRAPH" && test -s "$GRAPH"
+          native/nav_intel_rs/target/release/nav-intel-rs graph-call-reachability "$GRAPH" 'Codeunit 80' --max-depth 3 --max-nodes 5000 rust-engine-artifacts/codeunit80_call_graph.json
+          python scripts/workflows/verify_rust_graph_reachability.py --graph "$GRAPH" --rust rust-engine-artifacts/codeunit80_call_graph.json --start 'Codeunit 80' --depth 3 --limit 5000 --report rust-engine-artifacts/graph_parity.json
       - name: Upload scoped parity and source-catalog evidence
         if: always()
         uses: actions/upload-artifact@v7

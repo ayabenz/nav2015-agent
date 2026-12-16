@@ -110,3 +110,5 @@ Repeat single-pass Global Analysis to compare warm shared runtime against previo
 Run fresh six-worker Global Analysis with fingerprint-bound hardened testing provenance.
 
 Validate fresh-output provenance with changed coverage retained as actual digest.
+
+Validate and populate unified NAV runtime cache v3.

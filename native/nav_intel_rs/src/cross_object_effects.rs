@@ -76,6 +76,45 @@ fn caller_types(source:&str,procedure:&str,scope:&crate::procedure_scopes::Proce
     }
     Ok(types)
 }
+/// Mask C/AL literals and comments without shifting byte offsets. Assignment
+/// evidence must come from executable source, not captions or quoted strings.
+fn mask_non_code(source:&str)->String{
+    let input=source.as_bytes();
+    let mut output=input.to_vec();
+    let mut i=0usize;
+    let mut state=0u8; // 0=code, 1=string, 2=quoted identifier, 3=line, 4={ }, 5=(* *)
+    while i<input.len(){
+        let c=input[i];
+        let next=input.get(i+1).copied();
+        let mut width=1usize;
+        match state{
+            0=>{
+                if c==b'\'' {state=1;}
+                else if c==b'"' {state=2;}
+                else if c==b'/'&&next==Some(b'/'){state=3;width=2;}
+                else if c==b'{' {state=4;}
+                else if c==b'('&&next==Some(b'*'){state=5;width=2;}
+                else {i+=1;continue;}
+            }
+            1=>{if c==b'\'' {
+                if next==Some(b'\''){width=2;}else{state=0;}
+            }}
+            2=>{if c==b'"'{
+                if next==Some(b'"'){width=2;}else{state=0;}
+            }}
+            3=>{if c==b'\n'{state=0;}}
+            4=>{if c==b'}'{state=0;}}
+            5=>{if c==b'*'&&next==Some(b')'){width=2;state=0;}}
+            _=>{}
+        }
+        for byte in &mut output[i..(i+width).min(input.len())]{
+            if *byte!=b'\n'&&*byte!=b'\r'{*byte=b' ';}
+        }
+        i+=width;
+    }
+    String::from_utf8(output).unwrap_or_default()
+}
+
 fn may_mutate(method:&str)->bool{
     matches!(method.to_ascii_uppercase().as_str(),
         "SETRANGE"|"SETFILTER"|"SETCURRENTKEY"|"SETVIEW"|"RESET"|"INIT"|
@@ -119,7 +158,8 @@ fn summarize_target(source:&str)->Result<TargetSummary,String>{
         let section=&source[proc.start..proc.end];
         let Some(begin)=regex::Regex::new(r"(?i)\bBEGIN\b").map_err(|e|e.to_string())?.find(section) else {continue;};
         let Some(sig)=signatures.iter().find(|sig|sig.name.eq_ignore_ascii_case(&proc.procedure)) else {continue;};
-        for cap in assignment.captures_iter(&section[begin.end()..]) {
+        let executable=mask_non_code(&section[begin.end()..]);
+        for cap in assignment.captures_iter(&executable) {
             let Some(name)=cap.get(1) else {continue;};
             if sig.parameters.iter().any(|formal|formal.by_ref&&formal.name.eq_ignore_ascii_case(name.as_str())) {
                 direct.entry(proc.procedure.to_ascii_lowercase()).or_default().insert(name.as_str().to_ascii_lowercase());
@@ -436,6 +476,19 @@ mod tests{
         assert_eq!(report.verified_parameter_bindings,1);
         assert_eq!(report.cross_object_propagated_var_effects,1);
         assert_eq!(report.calls[0].cross_object_propagated_actuals,vec!["Header"]);
+    }
+    #[test]
+    fn scalar_assignment_in_literal_and_comments_is_not_effect(){
+        let caller="PROCEDURE Call@1();\nVAR\nCount : Integer;\nPost : Codeunit 80;\nBEGIN\nPost.Process(Count);\nEND;";
+        let callee="OBJECT Codeunit 80 Test\nPROCEDURE Process@1(VAR N : Integer);\nBEGIN\nMESSAGE('N := 3');\n// N := 4;\n{ N := 5; }\n(* N := 6; *)\nEND;";
+        let sites=extract_call_sites(caller).unwrap();
+        let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
+        let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
+        let sources=BTreeMap::from([(("codeunit".into(),80),callee.to_string())]);
+        let result=analyze(&typed,&scopes,caller,&sources,&mut TargetEffectsCache::default());
+        assert_eq!(result.verified_parameter_bindings,1);
+        assert_eq!(result.directly_observed_var_effects,0);
+        assert!(result.calls[0].possibly_mutated_actuals.is_empty());
     }
     #[test]
     fn scalar_var_mismatch_stays_unresolved(){

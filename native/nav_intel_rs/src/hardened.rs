@@ -200,6 +200,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
     fs::create_dir_all(&temp).map_err(|e|e.to_string())?;
     let result=(|| -> Result<NativeManifest,String> {
         let mut files=BTreeMap::new();
+        let mut target_effect_cache=crate::cross_object_effects::TargetEffectsCache::default();
         let mut checkpoints=BTreeMap::new();
         let (mut calls,mut actual_calls,mut scanned,mut unknown,mut unresolved)=(0,0,0,0,0);
         let (mut semantic_unavailable,mut record_unavailable)=(0usize,0usize);
@@ -231,7 +232,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             }
             if object_receiver_analysis_unavailable.is_some(){cross_object_unavailable+=1;}
             let cross_object_effects=object_receiver_analysis.as_ref().map(|typed|
-                crate::cross_object_effects::analyze(typed,&scoped_receiver_analysis,&blocks));
+                crate::cross_object_effects::analyze(typed,&scoped_receiver_analysis,&blocks,&mut target_effect_cache));
             if let Some(effects)=&cross_object_effects{
                 cross_var_verified+=effects.verified_parameter_bindings;
                 cross_var_effects+=effects.directly_observed_var_effects;

@@ -67,3 +67,5 @@ Benchmark bootstrap pinned npm dependency cache (cold)
 Verify corrected ESM bootstrap cache and artifact uploads
 
 Benchmark warm pinned npm cache Codeunit 80
+
+Verify direct immutable analysis index reuse and worker SHA Codeunit 80

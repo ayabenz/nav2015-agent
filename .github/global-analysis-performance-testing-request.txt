@@ -98,3 +98,5 @@ ABBA canonical root output provenance fix, rerun.
 Validate shared cached NAV AI runtime composite action and benchmark workflow.
 
 Warm-cache runtime restore timing benchmark.
+
+Run Global Analysis testing with shared cached NAV AI runtime (2026-12-16).

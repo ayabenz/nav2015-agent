@@ -125,3 +125,5 @@ Benchmark isolated immutable filter detail sharing and identity-aware branch com
 Benchmark orjson cache cloning of JSON-native VAR and filter local summaries on Codeunit 80.
 
 Benchmark source-invariant Record filter operation caching after orjson clone experiment.
+
+Repeat Codeunit 80 optimized filter parser benchmark, testing-only, same algorithm and source.

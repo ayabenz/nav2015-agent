@@ -16,6 +16,7 @@ pub struct CrossObjectVarEffect{
     pub byte_offset:usize,
     pub bindings:Vec<(String,String)>,
     pub possibly_mutated_actuals:Vec<String>,
+    pub intraobject_propagated_actuals:Vec<String>,
     pub status:String,
     pub reason:Option<String>,
 }
@@ -24,6 +25,7 @@ pub struct CrossObjectEffectsEvidence{
     pub calls:Vec<CrossObjectVarEffect>,
     pub verified_parameter_bindings:usize,
     pub directly_observed_var_effects:usize,
+    pub intraobject_propagated_var_effects:usize,
     pub unresolved_calls:usize,
     pub limitations:Vec<String>,
 }
@@ -31,6 +33,7 @@ pub struct CrossObjectEffectsEvidence{
 struct TargetSummary{
     signatures:Vec<ProcedureSignature>,
     direct:BTreeMap<String,BTreeSet<String>>,
+    intraobject_transitive:Option<BTreeMap<String,BTreeSet<String>>>,
 }
 #[derive(Default)]
 pub struct TargetEffectsCache{
@@ -72,7 +75,12 @@ fn summarize_target(source:&str)->Result<TargetSummary,String>{
             }
         }
     }
-    Ok(TargetSummary{signatures,direct})
+    // The existing intra-object Rust VAR fixed point can prove a possible
+    // mutation via local calls, but NOT through a second external Codeunit.
+    // Failure to analyze stays unavailable rather than implying purity.
+    let intraobject_transitive=crate::semantic_lineage::analyze(source,&recovered.calls,&scoped)
+        .ok().map(|analysis|analysis.propagated_var_mutations);
+    Ok(TargetSummary{signatures,direct,intraobject_transitive})
 }
 pub fn analyze(
     typed:&ObjectReceiverEvidence,
@@ -81,7 +89,7 @@ pub fn analyze(
     cache:&mut TargetEffectsCache,
 )->CrossObjectEffectsEvidence{
     let mut calls=Vec::new();
-    let (mut verified,mut direct_effects,mut unresolved)=(0usize,0usize,0usize);
+    let (mut verified,mut direct_effects,mut intraobject_effects,mut unresolved)=(0usize,0usize,0usize);
     for site in &typed.calls{
         let key=(site.target.object_type.to_ascii_lowercase(),site.target.object_id);
         let summary=cache.targets.entry(key.clone()).or_insert_with(||match sources.get(&key){
@@ -93,6 +101,7 @@ pub fn analyze(
             receiver:site.receiver.clone(),callee_object:site.target.clone(),
             callee_procedure:site.method.clone(),byte_offset:site.byte_offset,
             bindings:Vec::new(),possibly_mutated_actuals:Vec::new(),
+            intraobject_propagated_actuals:Vec::new(),
             status:"unresolved".into(),reason:None,
         };
         let outcome=(||->Result<(),String>{
@@ -111,15 +120,26 @@ pub fn analyze(
             event.possibly_mutated_actuals=edges.iter()
                 .filter(|(_,formal,_)|direct.is_some_and(|values|values.contains(&formal.to_ascii_lowercase())))
                 .map(|(_,_,actual)|actual.clone()).collect();
-            event.status=if event.possibly_mutated_actuals.is_empty(){
+            let transitive=target.intraobject_transitive.as_ref()
+                .and_then(|by_proc|by_proc.get(&site.method.to_ascii_lowercase()));
+            event.intraobject_propagated_actuals=edges.iter()
+                .filter(|(_,formal,_)|transitive.is_some_and(|names|
+                    names.contains(&formal.to_ascii_lowercase())))
+                .map(|(_,_,actual)|actual.clone()).collect();
+            event.status=if !event.possibly_mutated_actuals.is_empty(){
+                "direct_may_mutate_var".into()
+            }else if !event.intraobject_propagated_actuals.is_empty(){
+                "intraobject_transitive_may_mutate_var".into()
+            }else{
                 "binding_verified_effect_unproven".into()
-            }else{"direct_may_mutate_var".into()};
+            };
             Ok(())
         })();
         match outcome{
             Ok(())=>{
                 verified+=1;
                 if !event.possibly_mutated_actuals.is_empty(){direct_effects+=1;}
+                if !event.intraobject_propagated_actuals.is_empty(){intraobject_effects+=1;}
             }
             Err(error)=>{event.reason=Some(error);unresolved+=1;}
         }
@@ -127,10 +147,12 @@ pub fn analyze(
     }
     CrossObjectEffectsEvidence{
         calls,verified_parameter_bindings:verified,
-        directly_observed_var_effects:direct_effects,unresolved_calls:unresolved,
+        directly_observed_var_effects:direct_effects,
+        intraobject_propagated_var_effects:intraobject_effects,
+        unresolved_calls:unresolved,
         limitations:vec![
             "Target identities and parameter types are validated only for candidate objects present in the pinned source snapshot.".into(),
-            "Only direct mutating Record operations and verified VAR formal bindings are reported; transitive cross-object effects remain unresolved.".into(),
+            "Direct and intraobject-transitive VAR mutation candidates are reported; transitive effects across multiple objects remain unresolved.".into(),
             "No control-flow proof that any mutating operation executes.".into(),
         ],
     }
@@ -168,6 +190,19 @@ mod tests{
         let second=analyze(&typed,&scopes,&sources,&mut cache);
         assert_eq!(cache.targets.len(),1);
         assert_eq!(first.directly_observed_var_effects,second.directly_observed_var_effects);
+    }
+    #[test]
+    fn target_local_call_propagates_var_effect_to_external_caller(){
+        let caller="PROCEDURE Call@1();\nVAR\nHeader : Record 36;\nPost : Codeunit 80;\nBEGIN\nPost.Process(Header);\nEND;";
+        let callee="OBJECT Codeunit 80 Test\nPROCEDURE Process@1(VAR H : Record 36);\nBEGIN\nChange(H);\nEND;\nPROCEDURE Change@2(VAR H : Record 36);\nBEGIN\nH.MODIFY;\nEND;";
+        let sites=extract_call_sites(caller).unwrap();
+        let scopes=procedure_scopes::analyze(caller,&sites).unwrap();
+        let typed=cross_object::analyze(caller,&sites,&scopes).unwrap();
+        let sources=BTreeMap::from([(("codeunit".into(),80),callee.to_string())]);
+        let r=analyze(&typed,&scopes,&sources,&mut TargetEffectsCache::default());
+        assert_eq!(r.calls.len(),1);
+        assert_eq!(r.calls[0].status,"intraobject_transitive_may_mutate_var");
+        assert_eq!(r.calls[0].intraobject_propagated_actuals,vec!["Header"]);
     }
     #[test]
     fn missing_target_is_explicitly_unresolved(){

@@ -1,3 +1,12 @@
+## 2026-12-16 — Receiver CALL scanner Python vs standalone Rust ABBA verified (one additional module)
+- **GitHub Actions [49806161962](https://github.com/ayabenz/nav2015-agent/actions/runs/49806161962) SUCCESS** on commit `7fadce7f4279489c4e27dd70ffeea99b60eb299a`, focused workflow `NAV Rust Receiver CALL Scanner ABBA` (`.github/workflows/nav-rust-receiver-abba.yml`). Existing standalone Rust source scanner `native/nav_intel_rs/src/scanner.rs` was tested, not enabled in production.
+- Source: original Datascrip ZIP extracted only once before timed runs to one genuine Codeunit 80 TXT block of **390,766 bytes**. Detected **1,317 receiver CALL sites**. Strict output parity `true` for every 12 runs, output SHA-256 `d22b66e0a54eb7623e01a76dd6bba064f8f19cdd2f8c8b8d56c632d9a7621b20`.
+- Same Ubuntu GitHub runner, 3x Python–Rust–Rust–Python, 6 subprocess samples per backend. Python mean wall **78.6877ms**, Rust **5.7175ms**, **13.76x faster** (Rust/Python 0.0727). Python median RSS **12,370KB** vs Rust **5,496KB**, **55.6% less**. CPU time Rust recorded 0.0ms because /usr/bin/time CPU accounting uses centiseconds for very short invocations; **do not claim zero Rust CPU** or a meaningful CPU-speedup ratio.
+- Comparison includes subprocess startup, TXT read, regex CALL scanner, byte offset, and JSON write. Canonical Python reference calculates byte offsets with repeated `text[:m.start()].encode('utf-8')` (potential O(n²)); speedup not attributable solely to regex and not extrapolatable to full candidate analysis. It excludes ZIP extraction, graph, CALL effects and tracing.
+- Artifact `nav-rust-receiver-abba-49806161962`, ID **17001894369**, digest `sha256:9b43388eb1af75be5034c974ea6b9638b810af761607568840735bedcb0893d5`.
+- Next optional focused improvement: compare against linear-time Python byte offset mapping, separate pure scanning from process startup and I/O before deciding whether native scanner genuinely wins. No Hardened or full regression was triggered. Production remains Python.
+
+
 ## 2026-12-16 — Isolated Codeunit 80 Rust/Python CALL graph ABBA VERIFIED
 - Focused workflow [49802895453](https://github.com/ayabenz/nav2015-agent/actions/runs/49802895453) SUCCESS, same ubuntu-24.04 runner, immutable depgraph artifact from 49434873295; no Global Analysis or Hardened rebuild.
 - Strict semantic JSON parity for 479 nodes/610 CALL edges, depth 3, max 5000. All 12 Python/Rust runs identical SHA256 `31166cc15d12918d3adaead9534e67a085c93caa7b47390aecdf9d5a1d175764`.

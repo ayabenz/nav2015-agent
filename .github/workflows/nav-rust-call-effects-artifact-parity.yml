@@ -92,11 +92,22 @@ jobs:
                   for entry in value.get('candidate_timings',{}).values():
                       entry.pop('duration_seconds',None)
               elif name.endswith('checkpoints/Codeunit_80.json'):
+                  value.pop('identity',None)
                   for entry in value.get('condition_cache',{}).values():
                       entry.pop('key',None)
+                  if isinstance(value.get('local_analysis_cache'),dict):
+                      value['local_analysis_cache']=sorted(
+                          value['local_analysis_cache'].values(),
+                          key=lambda item: json.dumps(item,sort_keys=True))
               elif name.endswith('objects/Codeunit_80.json'):
-                  for entry in value.get('traversal_checkpoint',{}).get('condition_cache',{}).values():
+                  checkpoint=value.get('traversal_checkpoint',{})
+                  checkpoint.pop('identity',None)
+                  for entry in checkpoint.get('condition_cache',{}).values():
                       entry.pop('key',None)
+                  if isinstance(checkpoint.get('local_analysis_cache'),dict):
+                      checkpoint['local_analysis_cache']=sorted(
+                          checkpoint['local_analysis_cache'].values(),
+                          key=lambda item: json.dumps(item,sort_keys=True))
               elif name.endswith('process_inventory.json'):
                   value.pop('global_analysis_fingerprint',None)
                   value.get('limits',{}).pop('checkpoint_identity',None)

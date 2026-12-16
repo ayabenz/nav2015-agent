@@ -1,3 +1,8 @@
+## 2026-12-17 — new path-filter state CI pending; no confirmed failure
+- Full Rust #49935960627 SUCCESS with structured CFG and guard join, 68 Rust tests, 785 native output SHA256, 46.51s workload (compared prior #49935191374 33.48s without CFG).
+- New branch-alternative filter feature in `1fe8fdc`; #49936433138 native and #49936433140 focused were in progress at checkpoint. No success/failure claim until actual CI evidence; if performance grows beyond reasonable bounds diagnose per-node path-state explosion and cap behavior.
+- Current full Rust outputs remain intentionally noncanonical. SHA256 of generated native candidates cannot prove cross-language canonical semantics.
+
 ## 2026-12-17 — Rust VAR performance regression recovered; CFG integration validation pending
 - Full Rust #49934003862 (post recursive-source closure) SUCCESS but 192.78s workload vs previous native-only ~8.56s: repeated transitive DFS is performance regression. Memoized acyclic results `8727553` accepted by [#49935191374](https://github.com/ayabenz/nav2015-agent/actions/runs/49935191374) SUCCESS 33.48s (5.76x faster), 785 native digest-matched. No regression in unresolved histogram (496).
 - Scalar source-literal mutation false-positive risk fixed in `10321bb` and validated [#49935359286](https://github.com/ayabenz/nav2015-agent/actions/runs/49935359286) SUCCESS.

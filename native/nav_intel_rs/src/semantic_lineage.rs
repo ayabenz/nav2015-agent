@@ -36,6 +36,7 @@ pub struct SemanticEvidence {
     pub var_calls:Vec<VarCallEvidence>,
     pub propagated_var_mutations:BTreeMap<String,BTreeSet<String>>,
     pub condition_lineage:Vec<ConditionEvidence>,
+    pub control_flow:Vec<crate::control_flow::ProcedureGraph>,
     pub bare_scan_errors:Vec<String>,
     pub limitations:Vec<String>,
 }
@@ -155,11 +156,14 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
     let mut edges:BTreeMap<String,Vec<(String,String,String)>>=BTreeMap::new();
     let mut var_calls=Vec::new();
     let guard_regions=structured_guard_regions(source,scoped)?;
+    let control_flow=crate::control_flow::analyze(source,scoped)?;
     let branch_keyword=regex::Regex::new(r"(?i)\b(?:IF|CASE|ELSE|REPEAT|WHILE|FOR)\b").map_err(|e|e.to_string())?;
     for (site,receiver) in calls.iter().zip(&scoped.receivers) {
         if site.byte_offset!=receiver.byte_offset{return Err("CALL offset mismatch".into());}
         let op=site.method.to_ascii_uppercase();
-        let conditional=guarded_condition(&guard_regions,site.byte_offset)
+        let conditional=receiver.procedure.as_deref()
+            .and_then(|procedure|crate::control_flow::predicate_for_offset(&control_flow,procedure,site.byte_offset))
+            .or_else(||guarded_condition(&guard_regions,site.byte_offset))
             .or_else(||branch_condition(source,site.byte_offset));
         // After any potentially branching statement in the current procedure,
         // linear order cannot establish must-execute effects without a CFG.
@@ -311,7 +315,8 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
             let absolute_offset=scope.start+bare.byte_offset;
             let Some(&table_id)=scope.records.get(&bare.receiver.to_ascii_lowercase()) else{continue;};
             let prior=&source[scope.start..absolute_offset];
-            let guard=guarded_condition(&guard_regions,absolute_offset);
+            let guard=crate::control_flow::predicate_for_offset(&control_flow,&scope.procedure,absolute_offset)
+                .or_else(||guarded_condition(&guard_regions,absolute_offset));
             let conditional=guard.is_some()||branch_keyword.is_match(prior);
             lineage.push(FieldLineage{
                 procedure:Some(scope.procedure.clone()),receiver:bare.receiver.clone(),
@@ -343,11 +348,11 @@ pub fn analyze(source:&str,calls:&[CallSite],scoped:&ScopedAnalysis)->Result<Sem
     }
     let propagated_var_mutations=propagate_mutations(&direct,&edges);
     Ok(SemanticEvidence{field_lineage:lineage,filter_snapshots,var_calls,propagated_var_mutations,
-        condition_lineage,bare_scan_errors,limitations:vec![
+        condition_lineage,control_flow,bare_scan_errors,limitations:vec![
             "CALL propagation requires verified same-object procedures, including standalone unqualified calls.".into(),
             "Expression-context calls, duplicate local names and cross-object receiver dispatch remain unresolved.".into(),
             "Bare Record RESET/INIT effects are emitted as evidence; filter-state snapshots do not yet consume them.".into(),
-            "Structured IF/ELSE BEGIN nested predicates are recovered; CASE, loops, exceptional exits and complete CFG joins are not modeled.".into(),
+            "Conservative IF/ELSE, CASE, WHILE, FOR and REPEAT CFG nodes and path-predicate intersections are emitted; exceptional/dynamic constructs and canonical path-state joins remain unsupported.".into(),
             "Filter events are evidence only; no canonical path-sensitive state or table-field validation.".into(),
             "VAR effects record static mutation candidates, not verified runtime mutations.".into(),
             "Bare mutation scan is limited to explicit PROCEDURE scopes; triggers and other executable regions are not yet covered.".into(),

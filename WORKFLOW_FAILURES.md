@@ -1,3 +1,10 @@
+## 2026-12-16 — Native 785 parity: HTTP 401 recovered; backend execution identity identified
+- Full Rust candidate producer 49835554106 and Python producer 49839514020 both SUCCESS, 785 unique candidate ZIPs + 785 manifests each, with attested SHA-256 artifacts and successful aggregation.
+- Parity run 49842278910 failed 401 downloading signed artifact ZIPs because bearer token leaked into redirect request; corrected strict redirect handling in following commit `26961cb6` (retained SHA-256 checks). Run 49843141112 downloaded artifacts but reported differences in `candidate_metadata.json` for many candidates.
+- Inspected archived parity batch reports 17022130876 (batch 0), 17021990831 (batch 20) and 17020819907 (batch 9). All reported unequal candidates in sampled batches differed **only** in `candidate_metadata.json`, other content files matched. Inspected Codeunit 103 ZIP artifact IDs 17018121301 (Rust) and 17020036439 (Python): sole differing metadata field `execution_fingerprint` (backend-specific), while `analysis_fingerprint`, `semantic_fingerprint`, global fingerprint, source SHA and run policy matched exactly.
+- Commit `d9254e620868a383d0ad65fcebea05027f1315bf` excludes **only** `execution_fingerprint` from cross-backend semantic comparison; retains all semantic and provenance fields in equality check. Local pairwise sample Codeunit 103 metadata identical after this single exclusion.
+- Triggered full 32-batch parity retry 49844533321 at commit `510729c6edbb96e30daedcc0e2e7f061f4ed35ad`; outcome not yet verified at checkpoint. Do not claim full 785 parity until all batches/finalizer pass.
+
 ## 2026-12-16 — Full native/Python parity preflight correctly refused incomplete producer
 - Full 785 Rust run 49835554106 SUCCESS (32 workers, 785 result + 785 manifest, 1613 artifacts, all SHA256-attested).
 - Strict full parity workflow 49839769677 auto-triggered by initial workflow creation before Python baseline 49839514020 completed; failed in preflight `Unverified candidate workflow producer: 49839514020`. Correct fail-closed behavior, not artifact incompatibility.

@@ -1303,10 +1303,17 @@ jobs:
             core.setOutput("runtime_token", token);
             core.setOutput("results_url", resultsUrl);
 
+      - name: Install dedicated CPU profiler for Codeunit 80 benchmark
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[cpu-profile]')
+        run: |
+          set -euo pipefail
+          .venv/bin/python -m pip install 'yappi==1.7.3'
+          .venv/bin/python -c 'import yappi; print("Thread-aware profiler available")'
+
       - name: Trace candidates in parallel within this shard (max 6)
         id: trace
         env:
-          NAV_PROFILE_CODEUNIT80: '0'
+          NAV_PROFILE_CODEUNIT80: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[cpu-profile]') && '1' || '0' }}
           ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
         run: |
@@ -1321,6 +1328,7 @@ jobs:
           path: |
             candidate-output/_worker_summary.json
             candidate-output/_logs/
+            candidate-output/_profiles/
           if-no-files-found: warn
           retention-days: 14
 

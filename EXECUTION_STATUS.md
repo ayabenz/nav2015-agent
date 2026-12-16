@@ -1,3 +1,7 @@
+## 2026-12-16 — Dependency metadata scoped acceptance started
+- Testing-only request commit f5077d518f264c7817da130d4aa48592c5c265e6 triggered standalone workflow 49692425786 on optimize-candidate-pipeline, initially IN_PROGRESS. [all-candidates] [simulate-changed] invalidates Page 46, Page 50, Page 41; existing 782 candidates should reuse, 3 workers should run and post-Aggregate generation should include dependency_metadata for 785 IDs.
+- No acceptance until complete workflow, published generation artifact, and metadata coverage checked; no production changes.
+
 ## 2026-12-16 — Consolidated candidate dependency metadata implementation (validation pending)
 - Implementation commits 3c119282ee9ff58a23949fe10dd7c8b23e7a54f3, 161c4c2af08a83ca5c4d650bdf7db6a7b6bcf13d add `dependency_metadata` to the existing schema_version=1 consolidated generation (no second artifact/index). Extracts source-label-to-object mapping and coverage from each manifest's existing `dependency_snapshot`, with canonical snapshot SHA256, source/global/analysis identity, and explicit incomplete-coverage flag.
 - Historical entries remain retained under `manifests`; dependency metadata chooses newest manifest artifact per candidate. Coverage is diagnostic only; validator's existing fail-closed `assess_candidate_source_impact` remains authoritative. No automatic source-impact planner or production rebuild was enabled.

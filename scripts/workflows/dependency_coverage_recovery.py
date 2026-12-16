@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import urllib.request
 import zipfile
 
@@ -22,6 +23,37 @@ def read(path: str) -> dict:
 def active_dependency_metadata(consolidated: dict, candidate_id: str) -> dict:
     metadata = consolidated.get("dependency_metadata") or {}
     return (metadata.get("candidates") or {}).get(candidate_id, {})
+
+
+SOURCE_ARCHIVE_PATH = "data/input/datascrip/datascrip.zip"
+
+
+def same_immutable_source_archive(old_commit: str, new_commit: str) -> bool:
+    """Compare Git blob identities without downloading two large NAV archives.
+
+    This is only a selector baseline check. It never authorizes cross-analyzer
+    candidate reuse, which is evaluated independently by the worker planner.
+    """
+    if old_commit == new_commit:
+        return True
+    for commit in (old_commit, new_commit):
+        if not re.fullmatch(r"[0-9a-f]{40}", str(commit or "")):
+            return False
+        test = subprocess.run(
+            ["git", "cat-file", "-e", f"{commit}^{{commit}}"], capture_output=True
+        )
+        if test.returncode:
+            subprocess.run(
+                ["git", "fetch", "--no-tags", "--depth=1", "--filter=blob:none",
+                 "origin", commit], check=True, capture_output=True
+            )
+    blobs = [
+        subprocess.check_output(
+            ["git", "rev-parse", f"{commit}:{SOURCE_ARCHIVE_PATH}"], text=True
+        ).strip()
+        for commit in (old_commit, new_commit)
+    ]
+    return bool(blobs[0]) and blobs[0] == blobs[1]
 
 
 def validate_inputs(global_doc: dict, catalog: dict, generation: dict, expected_fingerprint: str) -> list[str]:
@@ -45,10 +77,17 @@ def validate_inputs(global_doc: dict, catalog: dict, generation: dict, expected_
     if (generation.get("schema_version") != 1
             or not isinstance(generation.get("manifests"), dict)
             or metadata.get("schema_version") != 1
-            or metadata.get("source_sha") != global_doc.get("source_commit_sha")
+            or not re.fullmatch(r"[0-9a-f]{40}", str(metadata.get("source_sha") or ""))
             or not re.fullmatch(r"[0-9a-f]{64}", str(metadata.get("global_analysis_fingerprint") or ""))
             or set((metadata.get("candidates") or {})) != set(ids)):
         raise ValueError("Consolidated generation does not match pinned Global Analysis catalog/source")
+    if not same_immutable_source_archive(
+        metadata["source_sha"], global_doc["source_commit_sha"]
+    ):
+        raise ValueError(
+            "Prior generation uses a different source ZIP blob; cannot use it "
+            "even as a coverage-selection baseline"
+        )
     return ids
 
 
@@ -104,6 +143,8 @@ def select(args) -> None:
         "global_analysis_fingerprint": args.fingerprint,
         "baseline_global_analysis_fingerprint": (generation["dependency_metadata"]["global_analysis_fingerprint"]),
         "baseline_role": "selection_only_never_cross_analyzer_reuse_proof",
+        "baseline_source_sha": generation["dependency_metadata"]["source_sha"],
+        "baseline_archive_equivalence": "exact_git_blob_identity_only",
         "source_sha": global_doc["source_commit_sha"],
         "candidate_ids": chosen,
         "old_coverage": {

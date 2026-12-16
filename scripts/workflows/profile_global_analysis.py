@@ -127,6 +127,9 @@ def analyze(log_path: Path, baseline_dir: Path, output_dir: Path, timing_path: P
         semantic_matched = matched
         if not matched:
             if name == "global_analysis_summary.json":
+                actual_company = json.loads(file.read_bytes()).get("company")
+                if actual_company != "datascrip":
+                    raise ValueError("Fresh Global Analysis company provenance mismatch: " + repr(actual_company))
                 canonical_summary = summary_without_timing((baseline_dir / name).read_bytes())
                 actual_summary = summary_without_timing(file.read_bytes())
                 semantic_matched = canonical_summary == actual_summary

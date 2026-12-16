@@ -1,0 +1,126 @@
+#!/usr/bin/env python3
+"""Publish a generation-consistent manifest cache only after Aggregate succeeds.
+
+The Prepare-time cache is necessarily stale after a rebuild.  This artifact is
+built from the current run's immutable manifest IDs and checked against the
+merged candidate registry; future Prepare runs still independently validate
+every reused artifact against current fingerprints and GitHub artifact metadata.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import os
+import urllib.request
+import zipfile
+from pathlib import Path
+
+from inventory_utils import download_artifact, download_artifacts_parallel, slug
+
+
+def api_json(url: str) -> dict:
+    req = urllib.request.Request(url, headers={
+        "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "nav2015-candidate-inventory",
+    })
+    with urllib.request.urlopen(req, timeout=60) as response:
+        return json.load(response)
+
+
+def run_artifacts(run_id: str) -> list[dict]:
+    base = f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/runs/{run_id}/artifacts"
+    artifacts = []
+    for page in range(1, 100):
+        batch = api_json(f"{base}?per_page=100&page={page}").get("artifacts", [])
+        artifacts.extend(item for item in batch if not item.get("expired"))
+        if len(batch) < 100:
+            return artifacts
+    raise RuntimeError("Artifact pagination exceeded safe limit")
+
+
+def previous_generation() -> dict:
+    repo = os.environ["GH_REPOSITORY"]
+    branch = os.environ["GITHUB_REF_NAME"]
+    url = f"https://api.github.com/repos/{repo}/actions/artifacts?name=consolidated-candidate-manifest-generation&per_page=100"
+    for artifact in api_json(url).get("artifacts", []):
+        if artifact.get("expired") or artifact.get("name") != "consolidated-candidate-manifest-generation":
+            continue
+        producer = artifact.get("workflow_run") or {}
+        if producer.get("id") == int(os.environ["GITHUB_RUN_ID"]):
+            continue
+        run = api_json(f"https://api.github.com/repos/{repo}/actions/runs/{producer['id']}")
+        if run.get("conclusion") != "success" or run.get("head_branch") != branch:
+            continue
+        payload = download_artifact(int(artifact["id"]))
+        if artifact.get("digest") and hashlib.sha256(payload).hexdigest() != artifact["digest"].removeprefix("sha256:"):
+            raise RuntimeError("Prior generation artifact SHA256 mismatch")
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            document = json.loads(archive.read("consolidated-candidate-manifest.json"))
+        if document.get("schema_version") != 1 or not isinstance(document.get("manifests"), dict):
+            raise RuntimeError("Prior consolidated manifest schema mismatch")
+        print(f"[generation] Reusing verified prior generation artifact {artifact['id']}")
+        return document["manifests"]
+    return {}
+
+
+def main() -> None:
+    run_id = os.environ["GITHUB_RUN_ID"]
+    expected = int(os.environ["EXPECTED_PENDING_COUNT"])
+    registry = json.loads(Path("reports/datascrip/business_process/candidate_manifest.json").read_text())
+    if len(registry.get("candidates", {})) != int(os.environ["EXPECTED_CANDIDATE_COUNT"]):
+        raise SystemExit("Aggregate registry does not contain the complete candidate catalog")
+    if (registry.get("global_analysis_fingerprint") != os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+            or registry.get("analysis_fingerprint") != os.environ["ANALYSIS_FINGERPRINT"]
+            or registry.get("source_sha") != os.environ["SOURCE_SHA"]):
+        raise SystemExit("Aggregate registry fingerprint/source mismatch")
+
+    artifacts = run_artifacts(run_id)
+    manifests = {a["name"].removeprefix("candidate-manifest-"): a for a in artifacts
+                 if a["name"].startswith("candidate-manifest-")}
+    results = {a["id"]: a for a in artifacts if a["name"].startswith("candidate-result-")}
+    if len(manifests) != expected or len(results) != expected:
+        raise SystemExit(f"Generation artifact counts mismatch: expected={expected} manifests={len(manifests)} results={len(results)}")
+    payloads = download_artifacts_parallel(
+        [int(a["id"]) for a in manifests.values()], max_workers=12,
+        artifact_sizes={int(a["id"]): int(a["size_in_bytes"]) for a in manifests.values()},
+    )
+    if len(payloads) != expected:
+        raise SystemExit(f"Only {len(payloads)} of {expected} candidate manifests downloaded")
+
+    consolidated = previous_generation() if expected < int(os.environ["EXPECTED_CANDIDATE_COUNT"]) else {}
+    registry_ids = set(registry["candidates"])
+    for candidate_slug, artifact in manifests.items():
+        outer = payloads[int(artifact["id"])]
+        digest = artifact.get("digest")
+        if digest and hashlib.sha256(outer).hexdigest() != digest.removeprefix("sha256:"):
+            raise SystemExit(f"GitHub manifest artifact digest mismatch: {candidate_slug}")
+        with zipfile.ZipFile(io.BytesIO(outer)) as archive:
+            members = [x for x in archive.namelist() if x.endswith("candidate-manifest.json")]
+            if len(members) != 1:
+                raise SystemExit(f"Missing or ambiguous candidate manifest: {candidate_slug}")
+            manifest = json.loads(archive.read(members[0]))
+        candidate_id = str(manifest.get("candidate_id"))
+        result = results.get(manifest.get("zip_artifact_id"))
+        if (candidate_id not in registry_ids or slug(candidate_id) != candidate_slug
+                or manifest.get("schema_version") != 1 or manifest.get("status") != "completed"
+                or manifest.get("global_analysis_fingerprint") != os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+                or manifest.get("analysis_fingerprint") != os.environ["ANALYSIS_FINGERPRINT"]
+                or manifest.get("source_commit_sha") != os.environ["SOURCE_SHA"]
+                or not result or result["name"] != manifest.get("zip_artifact_name")):
+            raise SystemExit(f"Candidate manifest/aggregate identity mismatch: {candidate_slug}")
+        consolidated[str(artifact["id"])] = manifest
+
+    # Only cache entries from this run or the previous verified generation.
+    # The Prepare consumer filters again by live non-expired artifact IDs.
+    target = Path("consolidated-candidate-manifest.json")
+    target.write_text(json.dumps({"schema_version": 1, "manifests": consolidated},
+                                 ensure_ascii=False, separators=(",", ":")))
+    print(f"[generation] Published {len(consolidated)} cached manifest records; "
+          f"current-run={expected}; registry={len(registry_ids)}")
+
+
+if __name__ == "__main__":
+    main()

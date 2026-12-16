@@ -81,6 +81,7 @@ pub struct NativeManifest {
     pub cross_object_verified_var_bindings:usize,
     pub cross_object_direct_may_var_effects:usize,
     pub cross_object_intraobject_propagated_var_effects:usize,
+    pub cross_object_transitive_propagated_var_effects:usize,
     pub cross_object_unresolved_call_effects:usize,
     pub cross_object_unresolved_by_category:BTreeMap<String,usize>,
     pub cross_object_missing_procedures:BTreeMap<String,usize>,
@@ -265,6 +266,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         let (mut typed_cross_object_calls,mut cross_object_unavailable)=(0usize,0usize);
         let (mut cross_var_verified,mut cross_var_effects,mut cross_var_unresolved)=(0usize,0usize,0usize);
         let mut cross_var_intraobject=0usize;
+        let mut cross_var_transitive=0usize;
         let mut cross_var_categories=BTreeMap::<String,usize>::new();
         let mut cross_var_missing_procedures=BTreeMap::<String,usize>::new();
         let (mut semantic_errors,mut record_errors)=(BTreeMap::new(),BTreeMap::new());
@@ -298,6 +300,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 cross_var_verified+=effects.verified_parameter_bindings;
                 cross_var_effects+=effects.directly_observed_var_effects;
                 cross_var_intraobject+=effects.intraobject_propagated_var_effects;
+                cross_var_transitive+=effects.cross_object_propagated_var_effects;
                 cross_var_unresolved+=effects.unresolved_calls;
                 for (category,count) in &effects.unresolved_by_category{
                     *cross_var_categories.entry(category.clone()).or_default()+=count;
@@ -392,6 +395,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             cross_object_verified_var_bindings:cross_var_verified,
             cross_object_direct_may_var_effects:cross_var_effects,
             cross_object_intraobject_propagated_var_effects:cross_var_intraobject,
+            cross_object_transitive_propagated_var_effects:cross_var_transitive,
             cross_object_unresolved_call_effects:cross_var_unresolved,
             cross_object_unresolved_by_category:cross_var_categories,
             cross_object_missing_procedures:cross_var_missing_procedures,

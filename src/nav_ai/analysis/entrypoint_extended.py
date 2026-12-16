@@ -462,15 +462,19 @@ def discover_extended_entrypoints(
                             "resolution_evidence": evidence, "unresolved_reason": reason,
                             "source": display, "runtime_executed": False,
                         })
-                    # Index call-shaped tokens ONCE per procedure scope, then
-                    # preserve the original receiver-first emission order.
-                    # Previously every typed variable rescanned the same source.
+                    # Most scopes have NO typed object variables: do not scan
+                    # their entire bodies looking for methods unnecessarily.
+                    # For eligible scopes, scan once, then preserve original
+                    # receiver-first output order.
+                    typed_scope_vars = {
+                        receiver: var for receiver, var in scope_vars.items()
+                        if var["type"] in {"Codeunit", "Page", "Report", "XMLport", "Query"}
+                    }
                     calls_by_receiver: dict[str, list] = {}
-                    for call in TYPED_METHOD_RE.finditer(clean):
-                        calls_by_receiver.setdefault(call.group(1).casefold(), []).append(call)
-                    for receiver, var in scope_vars.items():
-                        if var["type"] not in {"Codeunit", "Page", "Report", "XMLport", "Query"}:
-                            continue
+                    if typed_scope_vars:
+                        for call in TYPED_METHOD_RE.finditer(clean):
+                            calls_by_receiver.setdefault(call.group(1).casefold(), []).append(call)
+                    for receiver, var in typed_scope_vars.items():
                         for call in calls_by_receiver.get(receiver.casefold(), ()):
                             target = f"{var['type']} {var['object_id']}"
                             method = call.group(2)

@@ -250,12 +250,14 @@ def test_depth_boundary_keeps_only_unfinished_roots(tmp_path):
         CREATE TABLE table_usage(src TEXT, table_node TEXT, table_name TEXT,
                                  usage TEXT, count INTEGER, new_vs_original INTEGER,
                                  src_object TEXT);
-        INSERT INTO objects VALUES ('Codeunit 60000', 'Codeunit', 60000, 'Caller');
+        INSERT INTO objects VALUES
+          ('Codeunit 60000', 'Codeunit', 60000, 'Caller'),
+          ('Codeunit 60001', 'Codeunit', 60001, 'Callee');
         INSERT INTO procedures VALUES
           ('Codeunit 60000.A', 'Codeunit 60000', 'A', 5, 0, 'CUSTOM'),
           ('Codeunit 60000.B', 'Codeunit 60000', 'B', 8, 0, 'CUSTOM'),
-          ('Codeunit 60000.C', 'Codeunit 60000', 'C', 8, 0, 'CUSTOM');
-        INSERT INTO edges VALUES ('Codeunit 60000.A','Codeunit 60000.C','CALL');
+          ('Codeunit 60001.C', 'Codeunit 60001', 'C', 8, 0, 'CUSTOM');
+        INSERT INTO edges VALUES ('Codeunit 60000.A','Codeunit 60001.C','CALL');
     """)
     try:
         trace = source_discovery.trace_call_graph(

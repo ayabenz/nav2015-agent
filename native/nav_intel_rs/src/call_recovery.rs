@@ -16,7 +16,11 @@ pub fn extract(source:&str)->Result<RecoveredCalls,String>{
     for site in full{indexed.insert(site.byte_offset,site);}
     let mut incomplete=Vec::new();
     for proc in &scopes.procedures{
-        let slice=&source[proc.start..proc.end];
+        let entire_section=&source[proc.start..proc.end];
+        let slice=match crate::procedure_body::body_end(entire_section){
+            Some(end)=>&entire_section[..end],
+            None=>entire_section,
+        };
         let local=match extract_call_sites(slice){
             Ok(calls)=>calls,
             Err(error)=>{

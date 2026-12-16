@@ -239,20 +239,28 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
     let candidate_blocks=source_blocks(source,&wanted)?;
     let object_ref=Regex::new(r"(?i)\b(Codeunit|Page|Report|XMLport|Query)\s+(\d+)\b")
         .map_err(|e|e.to_string())?;
-    let mut referenced=BTreeSet::new();
-    for body in candidate_blocks.values(){
-        for caps in object_ref.captures_iter(body){
-            if let (Some(kind),Some(id))=(caps.get(1),caps.get(2)){
-                if let Ok(id)=id.as_str().parse::<u32>(){
-                    let key=(kind.as_str().to_ascii_lowercase(),id);
-                    if !wanted.contains(&key){referenced.insert(key);}
+    // Expand dependencies to a fixed point. A first-hop-only snapshot silently
+    // loses A -> B -> C effects when C is not itself a candidate.
+    let mut blocks=candidate_blocks;
+    let mut attempted=wanted.clone();
+    loop {
+        let mut references=BTreeSet::new();
+        for body in blocks.values(){
+            for caps in object_ref.captures_iter(body){
+                if let (Some(kind),Some(id))=(caps.get(1),caps.get(2)){
+                    if let Ok(id)=id.as_str().parse::<u32>(){
+                        let key=(kind.as_str().to_ascii_lowercase(),id);
+                        if !attempted.contains(&key){references.insert(key);}
+                    }
                 }
             }
         }
+        if references.is_empty(){break;}
+        attempted.extend(references.iter().cloned());
+        let discovered=source_blocks_optional(source,&references)?;
+        if discovered.is_empty(){continue;} // unresolved targets remain absent
+        blocks.extend(discovered);
     }
-    let target_blocks=source_blocks_optional(source,&referenced)?;
-    let mut blocks=candidate_blocks;
-    blocks.extend(target_blocks);
     let source_bytes=fs::read(source).map_err(|e|e.to_string())?;
     let temp=output.with_extension(format!("native-staging-{}",std::process::id()));
     if temp.exists(){return Err(format!("Staging path exists {}",temp.display()));}

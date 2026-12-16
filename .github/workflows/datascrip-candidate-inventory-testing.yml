@@ -564,6 +564,10 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       source_sha256: ${{ steps.source_object_cache.outputs.source-sha256 }}
+      immutable_index_run_id: ${{ steps.index_artifact.outputs.run_id }}
+      immutable_index_name: nav-datascrip-analysis-indexes-${{ steps.index_fingerprint.outputs.source }}
+      index_source_fingerprint: ${{ steps.index_fingerprint.outputs.source }}
+      index_analyzer_fingerprint: ${{ steps.index_fingerprint.outputs.analyzer }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -628,12 +632,12 @@ jobs:
           restore-keys: |
             nav-datascrip-analysis-indexes-${{ steps.index_fingerprint.outputs.source }}-${{ steps.index_fingerprint.outputs.analyzer }}-
 
-      - name: Discover immutable Incremental Analysis index artifact on cache miss
-        if: steps.analysis_indexes.outputs.cache-hit != 'true'
+      - name: Discover immutable Incremental Analysis index artifact for direct worker reuse
         id: index_artifact
         uses: actions/github-script@v9
         env:
           EXPECTED_SOURCE_FINGERPRINT: ${{ steps.index_fingerprint.outputs.source }}
+          INDEX_CACHE_HIT: ${{ steps.analysis_indexes.outputs.cache-hit }}
         with:
           script: |
             const name = 'nav-datascrip-analysis-indexes-' + process.env.EXPECTED_SOURCE_FINGERPRINT;
@@ -644,6 +648,10 @@ jobs:
               if (run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-incremental-analysis.yml') continue;
               core.setOutput('run_id', String(run.id));
               core.notice('Recovering immutable Incremental Analysis indexes from run ' + run.id);
+              return;
+            }
+            if (process.env.INDEX_CACHE_HIT === 'true') {
+              core.notice('No immutable index artifact available; retaining verified current-run bootstrap transfer.');
               return;
             }
             throw Error('No successful immutable Incremental Analysis index artifact found; refusing unverified reconstruction.');
@@ -820,12 +828,13 @@ jobs:
             core.setOutput("runtime_token", token);
             core.setOutput("results_url", resultsUrl);
 
-      - name: Upload four bootstrap artifacts concurrently
+      - name: Upload required bootstrap artifacts concurrently
         # The Node artifact client is already installed for worker uploads.
         # Keep the existing artifact names, directory layout, compression and TTL.
         # One runner and four independent uploads avoid extra job startup cost.
         env:
           BOOTSTRAP_RUN_ID: ${{ github.run_id }}
+          IMMUTABLE_INDEX_RUN_ID: ${{ steps.index_artifact.outputs.run_id }}
           ACTIONS_RUNTIME_TOKEN: ${{ steps.bootstrap-artifact-runtime.outputs.runtime_token }}
           ACTIONS_RESULTS_URL: ${{ steps.bootstrap-artifact-runtime.outputs.results_url }}
         run: |
@@ -856,9 +865,10 @@ jobs:
           const specs = [
             ["candidate-source-objects", "candidate-source-objects.tar.gz"],
             ["candidate-tracing-runtime", "candidate-tracing-runtime.tar.gz"],
-            ["candidate-analysis-indexes", "candidate-analysis-indexes"],
+            ...(!process.env.IMMUTABLE_INDEX_RUN_ID ? [["candidate-analysis-indexes", "candidate-analysis-indexes"]] : []),
             ["candidate-python-env", "nav-candidate-python-env.tar.gz"],
           ];
+          if (process.env.IMMUTABLE_INDEX_RUN_ID) console.log("BOOTSTRAP_INDEX_REFERENCE", process.env.IMMUTABLE_INDEX_RUN_ID);
           const uploads = specs.map(([prefix, input]) => {
             const absolute = path.resolve(root, input);
             if (!absolute.startsWith(root + path.sep)) throw new Error("Unexpected artifact path: " + input);
@@ -947,6 +957,15 @@ jobs:
           path: worker-artifacts
           merge-multiple: false
 
+      - name: Download immutable analysis indexes directly from verified Incremental Analysis run
+        if: needs.bootstrap.outputs.immutable_index_run_id != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.bootstrap.outputs.immutable_index_name }}
+          run-id: ${{ needs.bootstrap.outputs.immutable_index_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: candidate-analysis-indexes
+
       - name: Link downloaded artifacts into the unchanged worker layout
         env:
           EXPECT_REUSE_INDEX: ${{ needs.prepare.outputs.reuse_count }}
@@ -955,7 +974,7 @@ jobs:
           for spec in \
             "candidate-source-objects:worker-source-cache" \
             "candidate-global-analysis:global-analysis" \
-            "candidate-analysis-indexes:candidate-analysis-indexes" \
+            \
             "candidate-lifecycle-plan:candidate-lifecycle-plan" \
             "candidate-tracing-runtime:tracing-runtime" \
             "candidate-python-env:bootstrap-env"; do
@@ -971,6 +990,48 @@ jobs:
             ln -s "$source_dir" candidate-reuse-index
           fi
           echo "Verified required current-run artifact directories and linked existing worker paths."
+
+      - name: Normalize and verify immutable analysis indexes in worker
+        if: needs.bootstrap.outputs.immutable_index_run_id != ''
+        env:
+          EXPECTED_SOURCE_FINGERPRINT: ${{ needs.bootstrap.outputs.index_source_fingerprint }}
+          EXPECTED_ANALYZER_FINGERPRINT: ${{ needs.bootstrap.outputs.index_analyzer_fingerprint }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, sqlite3
+          from pathlib import Path
+          base = Path("candidate-analysis-indexes")
+          if not (base / "data/analysis-index-manifest.json").is_file():
+              for rel in ("analysis-index-manifest.json", "search/datascrip/search.db", "depgraph/datascrip/depgraph.db"):
+                  source = base / rel
+                  if not source.is_file():
+                      raise SystemExit(f"Missing immutable analysis index file: {rel}")
+                  destination = base / "data" / rel
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  source.replace(destination)
+          manifest = json.loads((base / "data/analysis-index-manifest.json").read_text())
+          if (manifest.get("schema_version") != 1 or manifest.get("company") != "datascrip"
+              or manifest.get("source_fingerprint") != os.environ["EXPECTED_SOURCE_FINGERPRINT"]
+              or manifest.get("analyzer_fingerprint") != os.environ["EXPECTED_ANALYZER_FINGERPRINT"]):
+              raise SystemExit("Immutable index fingerprint or manifest mismatch")
+          for name, rel, tables in (
+              ("symbol_index", "search/datascrip/search.db", {"symbols"}),
+              ("dependency_graph", "depgraph/datascrip/depgraph.db", {"objects", "procedures", "edges", "table_usage", "custom_to_standard"})):
+              file = base / "data" / rel
+              record = manifest.get("artifacts", {}).get(name, {})
+              if not file.is_file() or not file.stat().st_size or record.get("source_fingerprint") != os.environ["EXPECTED_SOURCE_FINGERPRINT"]:
+                  raise SystemExit(f"Missing or stale immutable index {name}")
+              if hashlib.file_digest(file.open("rb"), "sha256").hexdigest() != record.get("sha256"):
+                  raise SystemExit(f"Immutable index SHA256 mismatch {name}")
+              with sqlite3.connect(file) as db:
+                  if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                      raise SystemExit(f"Immutable index SQLite integrity failure {name}")
+                  actual = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                  if not tables <= actual:
+                      raise SystemExit(f"Immutable index schema mismatch {name}")
+          print("Verified immutable analysis indexes, source/analyzer fingerprints, SHA256 and SQLite integrity")
+          PY
 
       - name: Restore prior candidate checkpoints for depth extensions
         if: needs.prepare.outputs.reuse_count != '0'

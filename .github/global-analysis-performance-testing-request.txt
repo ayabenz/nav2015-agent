@@ -54,3 +54,5 @@ Retry eight workers: propagate worker count to profiler; verify partition totals
 Same-runner paired ABBA benchmark 6,8,8,6; verify canonical artifact semantics each run.
 
 Diagnose paired benchmark canonical summary mismatch before accepting 6 versus 8 comparison.
+
+ABBA benchmark retry after isolating canonical company label from semantic evidence, with strict fresh company datascrip check.

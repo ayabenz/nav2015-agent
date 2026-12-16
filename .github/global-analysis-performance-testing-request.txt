@@ -21,3 +21,4 @@ P7 focused retry: fix shared index builder misplacement after targeted CI NameEr
 P8: optimize entrypoint tracing procedure lookup, candidate procedure/table-usage indexes, and six-worker lexical masking. Validate all Global Analysis outputs against canonical.
 
 P1-P4 focused validation: receiver regex grouping, CALL pattern/lookup caching, candidate similarity set reuse, six-worker byte-size reuse. Require canonical SHA256 match and stage timing profile.
+Regex escape correction included in focused acceptance run.

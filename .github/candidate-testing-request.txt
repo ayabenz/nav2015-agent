@@ -85,3 +85,5 @@ Verify active ZIP SHA-bound dependency metadata and safe frontier completion
 Verify bounded frontier completion with unfinished and terminal roots
 
 Final isolated coverage contracts after candidate finalize isolation fix
+
+Validate new Global Analysis recovery selection contract with bounded synthetic provenance

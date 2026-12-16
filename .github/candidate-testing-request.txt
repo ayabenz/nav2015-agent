@@ -77,3 +77,5 @@ Validate 785-candidate zero-work reuse after embedded dependency metadata genera
 Verify newest consolidated dependency generation selection and 785-candidate zero-work reuse
 
 Focused coverage leaf-depth and fail-closed diagnostics validation
+
+Retry scoped coverage contracts with Hardened fixture included

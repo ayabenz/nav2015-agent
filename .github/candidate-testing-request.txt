@@ -139,3 +139,5 @@ Benchmark current orjson native cloning experiment against Codeunit 80 baseline;
 Rust CALL effects Codeunit 80 baseline parity and performance on actual Datascrip source, 2026-12-16
 
 Rust CALL effects Codeunit 80 rerun after verified fresh Global Analysis producer 49788827249
+
+2026-12-16: Rust CALL graph traversal + Rust tokenizer native candidate Codeunit 80 integration; receiver scanner routed through six-worker global analysis testing; strict source provenance, no production rebuild.

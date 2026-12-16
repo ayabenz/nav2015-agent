@@ -4,6 +4,24 @@ use std::{env, fs, path::PathBuf, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
+    if args.len()==8 && args[1]=="hardened-native" && args[4]=="--expect-candidates" && args[6]=="--output" {
+        let expected=match args[5].parse::<usize>(){
+            Ok(value) if value>0=>value,
+            _=>{eprintln!("Expected candidate count must be positive");return ExitCode::from(2);}
+        };
+        let source=PathBuf::from(&args[2]);
+        let catalog=PathBuf::from(&args[3]);
+        let output=PathBuf::from(&args[7]);
+        match nav_intel_rs::hardened::run_native(&source,&catalog,&output,expected){
+            Ok(report)=>{
+                eprintln!("Native Rust workload: {} candidates; {} receiver CALL sites; {} conditions; {} ms; canonical_equivalent={}",
+                    report.candidate_count,report.receiver_calls,report.conditions_scanned,
+                    report.elapsed_ms,report.canonical_equivalent);
+                ExitCode::SUCCESS
+            },
+            Err(error)=>{eprintln!("Native Hardened run failed closed: {error}");ExitCode::FAILURE}
+        }
+    } else
     if args.len()==7 && args[1]=="scan-call-arguments" && args[5]=="--output" {
         let source=PathBuf::from(&args[2]);
         let object_type=&args[3];

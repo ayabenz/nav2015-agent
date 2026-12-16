@@ -1,3 +1,10 @@
+## 2026-12-16 — Codeunit 80 native CALL+condition end-to-end parity accepted; full scale running
+- Fresh Global Analysis 49834099954 SUCCESS, full 11-file semantic comparison, fingerprint `8055423aee3ea48539c3ea2639f7d35a432bb9e3eb9ce3f08f8b5f32b9379e29`.
+- Codeunit 80 candidate run 49834394793 **SUCCESS** for prepare, bootstrap, worker, aggregate, finalizer, native CALL effects + Rust condition AST. Result artifact 17016912580, manifest artifact 17016704871.
+- Exact content comparison against Python baseline 49819018439 via workflow 49835250443 **SUCCESS**: 8 files on each side, 7 semantically identical, 1 debug runtime diagnostic excluded, **zero substantive differences**, `content_equivalent=true`, report artifact 17017159195.
+- Runtime from candidate worker logs: 65.29s Python baseline vs 55.80s Rust opted-in; CALL effects phase 15.1 vs 14.5s; condition analysis 15.97 vs 13.78s. Observational, not isolated Rust acceleration proof.
+- Triggered full 785-candidate native pipeline on testing branch, workflow 49835554106 (`[all-candidates] [rust-call-effects]`). Acceptance pending complete worker/aggregate/provenance validation. Hardened production default stays Python; native opt-in implemented.
+
 ## 2026-12-16 — Hardened Rust CALL effects / condition integration (acceptance pending)
 - New PyO3 native condition AST engine: `native/nav_entrypoint_scan/src/condition_normalizer.rs`, registered by `native/nav_entrypoint_scan/src/lib.rs`; `src/nav_ai/analysis/condition_expression.py` supports `NAV_CONDITION_ANALYSIS_BACKEND=rust` with Unicode fallback.
 - Strict source-based parity workflow `49833579697` **SUCCESS**, 204 Codeunit 80 conditions evaluated, **0 AST mismatches**; 16 standalone Rust unit tests passed; source catalog 4696, CALL scan 1317/882, graph 479. Artifact `nav-rust-migration-source-catalog-49833579697`, ID `17016886592`.

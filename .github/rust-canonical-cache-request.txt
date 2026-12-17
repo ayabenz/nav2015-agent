@@ -1,2 +1,3 @@
 2026-12-17 focused cache/filter Table context and native condition evidence unit checks; commits 1ecfa1d 6669de0 99200ba efaa584 b773af8 81380ca d333a4b c0e5751.
 2026-12-17 follow-up parsed procedure table ID resolution and scope regression; commits 156f12a 7741853. Focused cache unit tests only; not Hardened.
+2026-12-17 source dependency TableNo/RunObject scope, native FINDFIRST condition lookup parity, filter_local coverage comparator; focused cache unit validation only; commits a112b86 0a7b07c ed5fa36 c4bf191 97d3980 b600c25.

@@ -265,5 +265,13 @@ mod tests{
         assert_eq!(assignment["value_resolution"]["resolution"],"resolved");
         let unknown=resolve_assignment("Header.Status","Status::Archived",&vars,&tables).unwrap();
         assert_eq!(unknown["value_resolution"]["resolution"],"unverified");
+        let ast=serde_json::to_value(crate::condition_ast::normalize_condition(
+            "Header.Status::Released = TRUE AND NOT (2 > 1)")).unwrap();
+        let explanation=explain(&ast,&vars,&tables,None).unwrap();
+        assert_eq!(explanation["type"],"boolean");
+        assert_eq!(explanation["operands"][0]["left"]["kind"],"option_member");
+        assert_eq!(explanation["operands"][0]["left"]["resolution"],"resolved");
+        assert_eq!(explanation["operands"][1]["type"],"not");
+
     }
 }

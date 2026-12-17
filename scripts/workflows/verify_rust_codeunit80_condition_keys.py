@@ -64,6 +64,9 @@ def main():
     ap.add_argument("--company", type=Path, required=True)
     ap.add_argument("--baseline", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
+    ap.add_argument("--native-condition", type=Path)
+    ap.add_argument("--native-generation-manifest", type=Path)
+    ap.add_argument("--output-condition-cache", type=Path)
     args = ap.parse_args()
     if checksum(args.company) != COMPANY_SHA:
         raise SystemExit("Pinned company source changed; refuse key comparison")
@@ -146,6 +149,59 @@ def main():
         } for node in different[:15]],
         "all_keys_verified": len(exact) == 998 and not errors and not metadata_differences,
     }
+    # A source-backed bridge artifact may be created only when independently
+    # reconstructed keys and full Rust values each match the pinned reference.
+    # This is a domain-specific condition_cache sidecar, NOT a complete
+    # canonical candidate checkpoint or a Rust-native key emitter.
+    if args.output_condition_cache:
+        if not args.native_condition or not args.native_generation_manifest:
+            raise SystemExit("Source-bound native diagnostic and manifest required")
+        from nav_ai.analysis.source_discovery import _json_cache_safe
+        native_result = json.loads(args.native_condition.read_text())
+        gen_manifest = json.loads(args.native_generation_manifest.read_text())
+        if (not receipt["all_keys_verified"]
+                or native_result.get("candidate") != "Codeunit 80"
+                or native_result.get("semantic_fingerprint") != IDENTITY
+                or native_result.get("canonical_equivalent") is not False
+                or native_result.get("condition_analysis", {}).get("canonical_equivalent") is not False):
+            raise SystemExit("Refusing condition cache bridge without exact key provenance")
+        computed_values = native_result["condition_analysis"]["computed"]
+        if len(computed_values) != 998 or set(computed_values) != set(expected):
+            raise SystemExit("Native condition results incomplete")
+        mismatched_values = [node for node in computed_values
+                             if computed_values[node] != expected[node]["result"]]
+        if mismatched_values:
+            raise SystemExit("Refusing condition cache bridge: Rust result values differ")
+        if not all(_json_cache_safe(value) for value in computed_values.values()):
+            raise SystemExit("Condition result contains unsafe JSON cache value")
+        output_entries = {
+            node: {"key": computed[node], "result": computed_values[node]}
+            for node in sorted(computed)
+        }
+        if output_entries != expected:
+            raise SystemExit("Independently assembled condition cache is not identical")
+        manifest_path = args.native_generation_manifest
+        bridge = {
+            "schema_version": 1,
+            "candidate": "Codeunit 80",
+            "semantic_fingerprint": IDENTITY,
+            "canonical_equivalent": False,
+            "domain": "condition_cache",
+            "domain_exact_key_and_result": True,
+            "full_candidate_canonical_accepted": False,
+            "native_diagnostic_sha256": checksum(args.native_condition),
+            "native_generation_manifest_sha256": checksum(manifest_path),
+            "upstream_phase_sha256": checksum(args.phase),
+            "python_comparison_used_only_as_oracle": True,
+            "condition_cache": output_entries,
+        }
+        destination = args.output_condition_cache
+        if destination.exists():
+            raise SystemExit("Refusing immutable condition-cache sidecar overwrite")
+        destination.write_text(json.dumps(bridge, ensure_ascii=False, sort_keys=True,
+                                          separators=(",", ":")) + "\n")
+        receipt["rust_derived_condition_cache_sha256"] = checksum(destination)
+        receipt["rust_derived_condition_cache_entries"] = len(output_entries)
     args.output.write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
     print(json.dumps(receipt, indent=2))
     # Diagnostics do not fail on genuine key mismatches: save the evidence.

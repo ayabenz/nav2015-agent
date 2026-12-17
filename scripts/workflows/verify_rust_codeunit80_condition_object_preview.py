@@ -47,7 +47,7 @@ def run(args):
         raise ValueError("Missing accepted Rust cache identity")
     with (root/"objects/Codeunit_80.json").open("rb") as stream:
         native_rows={}
-        for row in ijson.items(stream,"procedures.item"):
+        for row in ijson.items(stream,"procedures.item",use_float=True):
             node=row.get("node")
             if not isinstance(node,str) or node in native_rows:raise ValueError("Duplicate Rust node")
             native_rows[node]=shape_fingerprint(row.get("condition_analysis"))
@@ -55,7 +55,7 @@ def run(args):
     count=0
     with zipfile.ZipFile(args.canonical) as archive:
         with archive.open("objects/Codeunit_80.json") as stream:
-            for row in ijson.items(stream,"procedures.item"):
+            for row in ijson.items(stream,"procedures.item",use_float=True):
                 count+=1
                 node=row.get("node")
                 if native_rows.get(node)!=shape_fingerprint(row.get("condition_analysis")):

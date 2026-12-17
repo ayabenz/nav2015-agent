@@ -1,1 +1,1 @@
-2026-12-17: optimized Codeunit80 condition-only: reuse pinned 953/953 filter cache from run 50016031262; skip identical VAR/filter recomputations; per-phase profiling; strict Python comparison, no Hardened.
+2026-12-17: one profiled pinned Codeunit80 condition run after shallow procedure and prepared CALL-binding optimization; source-bound binary cache HIT required, 953 filter reuse, no Hardened.

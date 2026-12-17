@@ -171,6 +171,14 @@ pub fn reached_source_table_context(
     origins:&crate::canonical_source::SourceIndex,
     reached_objects:&std::collections::BTreeSet<String>,
 )->Result<Value,String>{
+    reached_source_table_context_with_usage(blocks,origins,reached_objects,None)
+}
+pub fn reached_source_table_context_with_usage(
+    blocks:&std::collections::BTreeMap<(String,u32),String>,
+    origins:&crate::canonical_source::SourceIndex,
+    reached_objects:&std::collections::BTreeSet<String>,
+    usage:Option<&TableUsageIndex>,
+)->Result<Value,String>{
     let mut required=std::collections::BTreeSet::<u32>::new();
     let source_table=re(r"(?i)\bSourceTable\s*=\s*Table\s*(\d+)")?;
     for name in reached_objects{
@@ -218,6 +226,12 @@ pub fn reached_source_table_context(
             }
         }
     }
+    if let Some(usage)=usage{
+        if usage.reached_object_count!=reached_objects.len(){
+            return Err("Pinned depgraph Table usage reachability mismatch".into());
+        }
+        required.extend(usage.required_table_ids.iter().copied());
+    }
     // Do not recursively scan Table definitions for new dependencies. Python's
     // table IDs come from reached source declarations and persisted graph
     // table_usage, not every Table dependency's own Record declarations.
@@ -253,7 +267,16 @@ pub fn reached_source_table_context(
         "table_source_status":status,
         "table_dependency_coverage_complete":false,
         "reached_source_object_count":reached_objects.len(),
-        "reason":"reached_sources_verified; persisted_table_usage_graph_unavailable",
+        "graph_table_usage_loaded":usage.is_some(),
+        "graph_table_usage_sha256":usage.map(|g|g.graph_sha256.clone()),
+        "table_usage_summary":usage.map(|g|g.aggregate.clone()),
+        "table_usage_by_procedure":usage.map(|g|g.by_procedure.clone()),
+        "table_usage_unknown_nodes":usage.map(|g|g.unknown_table_nodes.clone()),
+        "reason":if usage.is_some(){
+            "persisted_graph_usage_loaded; exact_table_source_and_global_catalog_coverage_not_verified"
+        }else{
+            "reached_sources_verified; persisted_table_usage_graph_unavailable"
+        },
     }))
 }
 /// Source-backed partial Table context for reached Rust objects. This is

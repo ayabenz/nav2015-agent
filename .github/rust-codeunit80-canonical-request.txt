@@ -1,1 +1,2 @@
 2026-12-17 diagnose all 16 full-trace direct_binding cache mismatch nested differences Codeunit80, no full rebuild, preserve strict gate.
+2026-12-17 focused diagnostic: inspect Python-only direct-binding call sites for 16 full-cache mismatches; commits 7d4dd89,a6457b7. No full hardened.

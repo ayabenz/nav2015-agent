@@ -1,1 +1,1 @@
-2026-12-17 focused full trace filter_local/direct_binding cache evidence and Python filter path parity; keep canonical gate fail closed. Commit test marker 2026-12-17-09:24-JKT
+2026-12-17 focused diagnosis of UpdateSalesChargeAssgntLines filter event 6 field ordering (149/150 matched). Preserve strict Python gate; capture full event ordering and matching sets, run once.

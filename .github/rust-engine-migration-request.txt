@@ -1,2 +1,2 @@
-2026-12-17 native Python 0.3.1 parser exact value and json.dumps parity for Codeunit80, Table36, Table37; cache source_parse contract.
-implementation: 5a4da8d895fc3b2a77a701faa63671968f193449
+2026-12-17 verify native source procedures Python 0.3.1 exact line spans and signatures; Codeunit80 Table36 Table37 bytewise parser cache parity
+implementation: 16d88cb7e562315d5b81db1425b957ab0f902d41

@@ -89,9 +89,10 @@ pub fn project_saved_edges(object: &Value, phase: &Value) -> Result<Value, Strin
     let mut projected=Vec::with_capacity(edges.len());
     let mut bindings=0usize;
     let mut local_var_summaries=BTreeMap::new();
+    let cached_summaries=saved_var_summaries(var_cache)?;
     for (node,(source,proc_name)) in &descriptors {
         let _=(source,proc_name);
-        if let Some(value)=saved_var_summaries(var_cache)?.get(*node) {
+        if let Some(value)=cached_summaries.get(*node) {
             local_var_summaries.insert(*node,value.clone());
         }
     }

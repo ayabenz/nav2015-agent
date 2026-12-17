@@ -230,7 +230,12 @@ mod tests{
         assert_eq!(report.procedures.len(),2);
         assert_eq!(report.missing_source_count,1);
         assert!(report.procedures.iter().any(|r|r.node=="Codeunit 81.Other"&&r.source_status=="source_not_loaded"));
-        assert!(report.procedures.iter().any(|r|r.node=="Codeunit 80.Run"&&r.source_line_start.is_some()));
+        let run=report.procedures.iter().find(|r|r.node=="Codeunit 80.Run").unwrap();
+        assert_eq!(run.source_line_start,Some(4));
+        assert_eq!(run.source_line_end,Some(9));
+        assert_eq!(run.source_signature.as_deref(),Some("Run@1()"));
+        assert_eq!(run.source_local,Some(false));
+        assert_eq!(run.source_parameters.as_ref().and_then(|v|v.as_array()).map(Vec::len),Some(0));
         assert!(!report.canonical_equivalent);
     }
 }

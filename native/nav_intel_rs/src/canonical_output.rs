@@ -183,6 +183,32 @@ pub fn attach_source_procedure_preview(output:&Path,candidate:&str,
         .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
     Ok(())
 }
+/// Persist independently computed condition evidence without claiming the
+/// full Python condition_cache contract. Hashes and provenance remain tied to
+/// this preview; full parity remains a separate acceptance gate.
+pub fn attach_condition_evidence(output:&Path,candidate:&str,
+    analysis:&crate::canonical_condition::ConditionEvidenceReport)->Result<(),String>{
+    if analysis.candidate!=candidate||analysis.canonical_equivalent{
+        return Err("Condition diagnostic identity mismatch".into());
+    }
+    let root=output.join("canonical-preview");
+    let mut manifest:PreviewManifest=serde_json::from_slice(
+        &fs::read(root.join("preview-manifest.json")).map_err(|e|e.to_string())?)
+        .map_err(|e|e.to_string())?;
+    if manifest.candidate!=candidate||manifest.canonical_equivalent||
+        manifest.complete_hardened_analysis{
+        return Err("Cannot attach conditions to accepted or mismatched candidate".into());
+    }
+    let relative=format!("evidence/{}_conditions.json",candidate.replace(' ',"_"));
+    let body=serde_json::to_value(analysis).map_err(|e|e.to_string())?;
+    write_json(&root,&relative,&body,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(relative,
+        body.as_object().ok_or("Invalid condition evidence")?.keys().cloned().collect());
+    fs::write(root.join("preview-manifest.json"),
+        serde_json::to_vec_pretty(&manifest).map_err(|e|e.to_string())?)
+        .map_err(|e|e.to_string())?;
+    Ok(())
+}
 /// Persist the actual memoization computations as hashed diagnostic evidence.
 /// A partial merged cache must NEVER be inserted into the canonical checkpoint,
 /// because Python also requires filter_local and condition_cache coverage.

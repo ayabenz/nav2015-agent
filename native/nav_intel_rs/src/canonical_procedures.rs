@@ -19,6 +19,10 @@ pub struct ProcedureEvidence {
     pub source_signature:Option<String>,
     pub source_parameters:Option<serde_json::Value>,
     pub source_local:Option<bool>,
+    pub source_path:Option<String>,
+    pub source_label:Option<String>,
+    pub object_line_offset:Option<usize>,
+    pub source_parse_cache_key:Option<String>,
     pub cfg_nodes:Option<usize>,
     pub cfg:Option<crate::control_flow::ProcedureGraph>,
     pub field_lineage:Vec<crate::semantic_lineage::FieldLineage>,
@@ -41,6 +45,9 @@ pub struct ProcedureEvidenceReport {
     pub resolved_count:usize,
     pub missing_source_count:usize,
     pub analysis_error_count:usize,
+    pub provenance_resolved_count:usize,
+    pub provenance_unresolved_objects:Vec<String>,
+    pub source_parse_cache_evidence: BTreeMap<String,serde_json::Value>,
 }
 #[derive(Default)]
 struct SourceSummary {
@@ -176,6 +183,10 @@ pub fn analyze(candidate:&str,trace:&Traversal,
             source_signature:parsed.and_then(|v|v["signature"].as_str()).map(str::to_string),
             source_parameters:parsed.and_then(|v|v.get("parameters")).cloned(),
             source_local:parsed.and_then(|v|v["local"].as_bool()),
+            source_path:None,
+            source_label:None,
+            object_line_offset:None,
+            source_parse_cache_key:None,
             cfg_nodes:graph.map(|g|g.nodes.len()),
             cfg:graph.cloned(),
             field_lineage:summary.and_then(|s|s.lineage.get(&name).cloned()).unwrap_or_default(),
@@ -197,7 +208,55 @@ pub fn analyze(candidate:&str,trace:&Traversal,
     ProcedureEvidenceReport{
         schema_version:1,candidate:candidate.into(),canonical_equivalent:false,
         procedures:rows,resolved_count,missing_source_count,analysis_error_count,
+        provenance_resolved_count:0,provenance_unresolved_objects:Vec::new(),
+        source_parse_cache_evidence:BTreeMap::new(),
     }
+}
+/// Attach provenance for only byte-exact single-source object origins. The
+/// resulting source_parse cache entries are real Python 0.3.1 values, but this
+/// report does NOT assert they constitute the full Python local_analysis_cache:
+/// Python memoizes only during specific analysis paths and has additional kinds.
+pub fn attach_source_provenance(report:&mut ProcedureEvidenceReport,
+    blocks:&BTreeMap<(String,u32),String>,
+    sources:&crate::canonical_source::SourceIndex,
+    identity:Option<&str>)->Result<(),String>{
+    let mut cache=identity.map(crate::canonical_cache::VerifiedCaches::new).transpose()?;
+    let mut seen=std::collections::BTreeSet::new();
+    let mut unresolved=std::collections::BTreeSet::new();
+    for row in &mut report.procedures{
+        let Some((_,_,key))=node_parts(&row.node) else{continue};
+        let Some(origin)=sources.origins.get(&row.object_node) else{
+            unresolved.insert(row.object_node.clone());continue;
+        };
+        let Some(raw)=blocks.get(&key) else{
+            unresolved.insert(row.object_node.clone());continue;
+        };
+        if crate::hash(raw.as_bytes())!=origin.raw_block_sha256{
+            return Err(format!("Source origin digest mismatch: {}",row.object_node));
+        }
+        row.source_path=Some(origin.source_path.clone());
+        row.source_label=Some(origin.source_label.clone());
+        row.object_line_offset=Some(origin.object_line_offset);
+        if let Some(value)=identity{
+            row.source_parse_cache_key=Some(crate::canonical_cache::local_cache_key(
+                value,"source_parse",&serde_json::json!([raw,&origin.source_path]))?);
+        }
+        seen.insert(row.object_node.clone());
+    }
+    if let Some(cache)=&mut cache{
+        for object_node in &seen{
+            let Some((kind,id))=object_node.rsplit_once(' ') else{continue};
+            let id=id.parse::<u32>().map_err(|e|e.to_string())?;
+            let key=(kind.to_ascii_lowercase(),id);
+            let raw=blocks.get(&key).ok_or("Provenance object source missing")?;
+            let origin=sources.origins.get(object_node).ok_or("Origin index missing")?;
+            cache.insert_source_parse(raw,&origin.source_path)?;
+        }
+        report.source_parse_cache_evidence=cache.source_parse_evidence();
+    }
+    report.provenance_resolved_count=report.procedures.iter().filter(|p|p.source_path.is_some()).count();
+    report.provenance_unresolved_objects=unresolved.into_iter().collect();
+    Ok(())
 }
 /// Link verified typed CALL/VAR evidence only to its actual caller procedure.
 /// Calls with no unambiguous source procedure stay in the original effects

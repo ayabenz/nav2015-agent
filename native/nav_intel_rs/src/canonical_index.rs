@@ -303,9 +303,19 @@ mod tests{
         let folder=std::env::temp_dir().join(format!("rust-index-cal-comment-{}",std::process::id()));
         fs::create_dir_all(&folder).unwrap();
         let source=folder.join("cal.txt");
-        fs::write(&source,"OBJECT Codeunit 80 Target\\nPROCEDURE Helper@1();\\nBEGIN\\nEND;\\nOBJECT Codeunit 81 Caller\\nPROCEDURE Post@1();\\nVAR\\nCU@1 : Codeunit 80;\\nBEGIN\\nCU.RUN();\\n{ Helper(); }\\nEND;\\n").unwrap();
-        let src=fs::read_to_string(&source).unwrap().replace("\\\\n","\\n");
-        fs::write(&source,src).unwrap();
+        fs::write(&source,r#"OBJECT Codeunit 80 Target
+PROCEDURE Helper@1();
+BEGIN
+END;
+OBJECT Codeunit 81 Caller
+PROCEDURE Post@1();
+VAR
+CU@1 : Codeunit 80;
+BEGIN
+CU.RUN();
+{ Helper(); }
+END;
+"#).unwrap();
         let idx=build(&source).unwrap();
         assert!(idx.adjacency["Codeunit 81.Post"].contains(&"Codeunit 80".to_string()));
         assert!(!idx.adjacency["Codeunit 81.Post"].contains(&"Codeunit 80.Helper".to_string()));

@@ -3,6 +3,61 @@
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
+
+/// Canonical cached value identity is explicit: callee is the full NAV node
+/// and every nonempty call-site records the caller object. Cache hashes cannot
+/// be reconstructed without raw_block; never guess a hash from source_public.
+fn bound_from_saved(cache:&serde_json::Map<String,Value>,
+    src:&str,dst:&str)->Result<Option<Value>,String>{
+    let caller=src.split_once('.').map(|(obj,_)|obj).unwrap_or(src);
+    let mut exact=Vec::new();
+    let mut empty=Vec::new();
+    for value in cache.values(){
+        if value["callee"].as_str()!=Some(dst){continue;}
+        let Some(sites)=value["call_sites"].as_array() else{continue};
+        if sites.is_empty(){
+            empty.push(value);
+        }else if sites.iter().all(|site|site["caller_object"].as_str()==Some(caller)){
+            exact.push(value);
+        }
+    }
+    if !exact.is_empty(){
+        let first=exact[0];
+        if exact.iter().any(|value|*value!=first){
+            return Err(format!("Ambiguous cached caller binding: {src} -> {dst}"));
+        }
+        return Ok(Some(first.clone()));
+    }
+    // An empty CALL binding has no source caller identity, so it cannot be
+    // attributed to a specific edge safely. Leave that edge unresolved.
+    let _=empty;
+    Ok(None)
+}
+fn saved_var_summaries(cache:&serde_json::Map<String,Value>)
+    ->Result<BTreeMap<String,Value>,String>{
+    let mut out=BTreeMap::new();
+    for value in cache.values(){
+        let node=value["callee"].as_str().ok_or("Saved VAR seed callee missing")?;
+        if let Some(old)=out.insert(node.to_string(),value.clone()){
+            if old!=*value{return Err(format!("Ambiguous VAR seed {node}"));}
+        }
+    }
+    Ok(out)
+}
+fn saved_parsed_sources(cache:&serde_json::Map<String,Value>)
+    ->Result<BTreeMap<String,Value>,String>{
+    let mut out=BTreeMap::new();
+    for parsed in cache.values(){
+        let kind=parsed["object"]["type"].as_str().ok_or("Parsed object type missing")?;
+        let id=parsed["object"]["id"].as_u64().ok_or("Parsed object id missing")?;
+        let key=format!("{kind} {id}");
+        if let Some(old)=out.insert(key.clone(),parsed.clone()){
+            if old!=*parsed{return Err(format!("Conflicting parsed source {key}"));}
+        }
+    }
+    Ok(out)
+}
+
 pub fn project_saved_edges(object: &Value, phase: &Value) -> Result<Value, String> {
     if object["start"] != "Codeunit 80" || phase["candidate"] != "Codeunit 80"
         || phase["canonical_equivalent"] != false {
@@ -35,9 +90,8 @@ pub fn project_saved_edges(object: &Value, phase: &Value) -> Result<Value, Strin
     let mut bindings=0usize;
     let mut local_var_summaries=BTreeMap::new();
     for (node,(source,proc_name)) in &descriptors {
-        let key=crate::canonical_cache::local_cache_key(identity,"var_local",
-            &json!([source,proc_name]))?;
-        if let Some(value)=var_cache.get(&key) {
+        let _=(source,proc_name);
+        if let Some(value)=saved_var_summaries(var_cache)?.get(*node) {
             local_var_summaries.insert(*node,value.clone());
         }
     }
@@ -53,9 +107,8 @@ pub fn project_saved_edges(object: &Value, phase: &Value) -> Result<Value, Strin
             status="source_unavailable";
             if let (Some((caller,_)),Some((callee,proc_name)))=
                 (descriptors.get(src),descriptors.get(dst)) {
-                let key=crate::canonical_cache::local_cache_key(
-                    identity,"direct_binding",&json!([caller,callee,proc_name]))?;
-                if let Some(value)=cache.get(&key) {
+                let _=(caller,callee,proc_name,identity);
+                if let Some(value)=bound_from_saved(cache,src,dst)? {
                     status=if value["call_sites"].as_array().is_some_and(|s|!s.is_empty()){
                         "analyzed"
                     }else{"no_matching_direct_call"};
@@ -104,19 +157,14 @@ pub fn compose_cached_call_report(object:&Value,phase:&Value)->Result<Value,Stri
         .ok_or("Saved identity missing")?;
     let node_rows:BTreeMap<String,&Value>=rows.iter().filter_map(|r|
         Some((r["node"].as_str()?.to_string(),r))).collect();
-    let mut summaries=BTreeMap::<String,Value>::new();
+    let mut summaries=saved_var_summaries(var)?;
+    let by_object=saved_parsed_sources(source)?;
     let mut parsed=BTreeMap::<String,&Value>::new();
     for row in rows {
-        let (Some(node),Some(public),Some(procedure))=
-            (row["node"].as_str(),row.get("source_public"),row["procedure"].as_str())
+        let (Some(node),Some(obj))=(row["node"].as_str(),row["object_node"].as_str())
             else{continue};
-        if public["status"]!="resolved"{continue;}
-        let key=crate::canonical_cache::local_cache_key(identity,"var_local",
-            &json!([public,procedure]))?;
-        if let Some(seed)=var.get(&key){summaries.insert(node.into(),seed.clone());}
-        if let Some(key)=row["source_parse_cache_key"].as_str(){
-            if let Some(value)=source.get(key){parsed.insert(node.into(),value);}
-        }
+        if row["source_public"]["status"]!="resolved"{continue;}
+        if let Some(value)=by_object.get(obj){parsed.insert(node.into(),value);}
     }
     let input_edges=object["call_edges"].as_array().ok_or("Native graph missing")?;
     if input_edges.len()!=1628{return Err("Pinned CALL graph coverage changed".into());}
@@ -153,13 +201,16 @@ pub fn compose_cached_call_report(object:&Value,phase:&Value)->Result<Value,Stri
             initial.push((item,None));
             continue;
         }
-        let key=crate::canonical_cache::local_cache_key(identity,"direct_binding",
-            &json!([caller["source_public"],callee["source_public"],callee_proc]))?;
-        let binding=direct.get(&key).ok_or(
-            format!("Exact native direct_binding cache absent: {src} -> {dst}"))?.clone();
-        item["status"]=json!(if binding["call_sites"].as_array()
-            .is_some_and(|s|!s.is_empty()){"analyzed"}else{"no_matching_direct_call"});
-        initial.push((item,Some(binding)));
+        let _=(caller,callee,callee_proc,identity);
+        if let Some(binding)=bound_from_saved(direct,src,dst)?{
+            item["status"]=json!(if binding["call_sites"].as_array()
+                .is_some_and(|s|!s.is_empty()){"analyzed"}else{"no_matching_direct_call"});
+            initial.push((item,Some(binding)));
+        }else{
+            item["status"]=json!("analysis_unavailable");
+            item["reason"]=json!("saved_binding_cannot_be_attributed_without_raw_source");
+            initial.push((item,None));
+        }
     }
     let mut propagated_hops=0usize;
     for _ in 0..2 {

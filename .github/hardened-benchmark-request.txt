@@ -7,3 +7,4 @@ Retry scoped Codeunit 80 after repairing malformed workflow YAML; no other candi
 Final Codeunit 80 scoped Hardened attempt after YAML and pinned provenance Bash quote fixes; no production dispatch.
 2026-12-18 retry exact Codeunit 80 only after repairing duplicate YAML and provenance Bash quote; no full rebuild, no production deployment.
 2026-12-18 requested optimized focused Hardened single Codeunit 80 after Bash syntax focused CI #50130577748 success; rebuild only Codeunit 80, no production deploy.
+2026-12-18 Codeunit 80-only focused Hardened retry after installing pinned uv in bootstrap; single candidate, zero reuse; no production deployment.

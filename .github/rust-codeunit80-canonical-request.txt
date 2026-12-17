@@ -2,3 +2,4 @@
 2026-12-17 focused diagnostic: inspect Python-only direct-binding call sites for 16 full-cache mismatches; commits 7d4dd89,a6457b7. No full hardened.
 2026-12-17 verify Rust no-argument CALL scanner patch cfbc676/c0e8282 against complete 1070-cache Codeunit80 contract; one focused run, strict gate.
 2026-12-17 focused direct_binding no-argument overlapping matcher recovery; commits cfd1cdc,5af487f; verify 1070 full-cache parity with strict comparator, no full hardened.
+2026-12-17 validate Codeunit80 native graph projection: canonical-index depths/edges vs Python, preserve source-only trace and unknown offsets; commits 5aaf98a,bf1e4c6,339fc38.

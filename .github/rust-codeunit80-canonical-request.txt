@@ -1,2 +1,2 @@
-2026-12-17 Validate Python full CFG, direct CALL, assignment flow, Table metadata; var_local all VAR formals; compare pinned Codeunit80 strict. No 785 rebuild.
-implementation: 24d442d9f01ad8b22bf3b932ccd32533c6528d38
+2026-12-17 final focused Codeunit80 Rust CFG direct-binding assignment table metadata parity, var_local full mutations. Fixed realistic VAR fixture.
+implementation: 8989b8da691c828e7fa1c9fb463374c70ffe494a

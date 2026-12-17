@@ -305,7 +305,8 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         // Build global CALL indexing only for the focused Codeunit80 acceptance
         // workflow. The 785-candidate native benchmark remains unchanged.
         let indexed_graph=if expected_count==1 {
-            Some(crate::canonical_index::build(source)?)
+            let original=std::env::var_os("NAV_NATIVE_ORIGINAL_SOURCE").map(std::path::PathBuf::from);
+            Some(crate::canonical_index::build_with_baseline(source,original.as_deref())?)
         }else{None};
         for candidate in &parsed.candidates {
             let key=(candidate.object_type.to_ascii_lowercase(),candidate.object_id);

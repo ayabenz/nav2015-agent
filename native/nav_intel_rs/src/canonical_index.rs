@@ -86,30 +86,40 @@ fn executable(source:&str)->String{
     String::from_utf8(output).unwrap_or_default()
 }
 fn regex(pattern:&str)->Result<Regex,String>{Regex::new(pattern).map_err(|e|e.to_string())}
-pub fn build(path:&Path)->Result<Index,String>{
+pub fn build(path:&Path)->Result<Index,String>{build_with_baseline(path,None)}
+pub fn build_with_baseline(path:&Path,baseline:Option<&Path>)->Result<Index,String>{
     let mut procedures=BTreeMap::<Key,BTreeMap<String,String>>::new();
-    let mut object_nodes=BTreeSet::new();
-    let mut procedure_nodes=BTreeSet::new();
-    // Pass 1: indexed objects/procedure names must be known before resolving
-    // cross-object method references (canonical graph scan is two-pass).
-    visit_objects(path,|key,source|{
-        let object=label(&key);
-        object_nodes.insert(object.clone());
+    let mut company_keys=BTreeSet::<Key>::new();
+    // Match Python's Index({**original, **company}): the company export
+    // replaces an object atomically, not by merging stale procedure names.
+    let mut register=|key:Key,source:&str|->Result<(),String>{
         let mut methods=BTreeMap::new();
         for sig in procedure_signatures(source)?{
-            let node=format!("{object}.{}",sig.name);
-            procedure_nodes.insert(node);
             methods.insert(sig.name.to_ascii_lowercase(),sig.name);
         }
         procedures.insert(key,methods);
         Ok(())
+    };
+    if let Some(original)=baseline{visit_objects(original,&mut register)?;}
+    visit_objects(path,|key,source|{
+        company_keys.insert(key.clone());
+        register(key,source)
     })?;
+    let mut object_nodes=BTreeSet::new();
+    let mut procedure_nodes=BTreeSet::new();
+    for (key,methods) in &procedures{
+        let me=label(key);
+        object_nodes.insert(me.clone());
+        for name in methods.values(){
+            procedure_nodes.insert(format!("{me}.{name}"));
+        }
+    }
     let var_re=regex(r#"(?i)("[^"]+"|\w+)@\d+\s*:\s*(Record|Codeunit|Page|Report|XMLport|Query)\s+(\d+)"#)?;
     let call_re=regex(r#"(?i)("[^"]+"|[A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)"#)?;
     let proc_re=regex(r#"(?mi)^[ \t]*(?:LOCAL[ \t]+)?PROCEDURE[ \t]+(?:"[^"]+"|[A-Za-z_][A-Za-z0-9_]*)(?:@\d+)?[ \t]*\("#)?;
     let own_re=regex(r"(?i)\b(?:SourceTable\s*=\s*Table|TableNo\s*=\s*)(\d+)")?;
     let mut adjacency=BTreeMap::<String,BTreeSet<String>>::new();
-    visit_objects(path,|key,source|{
+    let mut scan=|key:Key,source:&str|->Result<(),String>{
         let me=label(&key);
         let methods=procedures.get(&key).ok_or("missing indexed object")?;
         let masked=executable(source);
@@ -179,7 +189,14 @@ pub fn build(path:&Path)->Result<Index,String>{
             }
         }
         Ok(())
-    })?;
+    };
+    if let Some(original)=baseline{
+        visit_objects(original,|key,source|{
+            if company_keys.contains(&key){return Ok(());}
+            scan(key,source)
+        })?;
+    }
+    visit_objects(path,&mut scan)?;
     Ok(Index{
         adjacency:adjacency.into_iter().map(|(k,v)|(k,v.into_iter().collect())).collect(),
         procedure_nodes,object_nodes,source_object_count:procedures.len(),
@@ -259,6 +276,21 @@ pub fn traverse(index:&Index,root:&str,max_depth:usize,max_nodes:usize)->Result<
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]
+    fn company_object_replaces_original_procedure_names(){
+        let folder=std::env::temp_dir().join(format!("rust-index-override-{}",std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        let old=folder.join("original.txt");
+        let new=folder.join("company.txt");
+        fs::write(&old,"OBJECT Codeunit 80 Original\nPROCEDURE Old@1();\nBEGIN\nEND;\nOBJECT Codeunit 81 Shared\nPROCEDURE Post@1();\nBEGIN\nEND;\n").unwrap();
+        fs::write(&new,"OBJECT Codeunit 80 Company\nPROCEDURE New@1();\nVAR\nB@1 : Codeunit 81;\nBEGIN\nB.Post();\nEND;\n").unwrap();
+        let idx=build_with_baseline(&new,Some(&old)).unwrap();
+        assert!(!idx.procedure_nodes.contains("Codeunit 80.Old"));
+        assert!(idx.procedure_nodes.contains("Codeunit 80.New"));
+        assert!(idx.procedure_nodes.contains("Codeunit 81.Post"));
+        assert!(idx.adjacency["Codeunit 80.New"].contains(&"Codeunit 81.Post".to_string()));
+        let _=fs::remove_file(old);let _=fs::remove_file(new);
+    }
     #[test]
     fn finds_cross_object_and_implicit_local_edges(){
         let folder=std::env::temp_dir().join(format!("rust-index-test-{}",std::process::id()));

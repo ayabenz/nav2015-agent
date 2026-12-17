@@ -25,6 +25,7 @@ jobs:
           sparse-checkout: |
             native/nav_intel_rs
             data/input/datascrip/datascrip.zip
+            data/input/original/original.zip
             scripts/workflows/verify_native_codeunit80_contract.py
           sparse-checkout-cone-mode: false
       - uses: dtolnay/rust-toolchain@stable
@@ -54,6 +55,7 @@ jobs:
         run: |
           set -euo pipefail
           echo 'Codeunit:80' > /tmp/codeunit80-catalog.txt
+          NAV_NATIVE_ORIGINAL_SOURCE=data/input/original/original.zip \
           NAV_NATIVE_TRACE_MAX_DEPTH="$(jq -r '.max_depth' codeunit80-policy.json)" \
           NAV_NATIVE_TRACE_MAX_NODES="$(jq -r '.max_nodes' codeunit80-policy.json)" \
           native/nav_intel_rs/target/release/nav-intel-rs hardened-native data/input/datascrip/datascrip.zip /tmp/codeunit80-catalog.txt --expect-candidates 1 --output native-codeunit80

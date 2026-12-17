@@ -24,11 +24,12 @@ jobs:
             data/input/datascrip/datascrip.zip
             data/input/original/original.zip
             scripts/workflows/verify_rust_codeunit80_condition_only.py
+            scripts/workflows/nav_rust_condition_checkpoint.py
           sparse-checkout-cone-mode: false
       - name: Reuse verified Rust release binary across workflow runs
         uses: ./.github/actions/nav-rust-release-cache
       - name: Check focused comparator syntax
-        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_condition_only.py
+        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_condition_only.py scripts/workflows/nav_rust_condition_checkpoint.py
       - name: Download immutable pinned dependency index
         uses: actions/download-artifact@v8
         with:
@@ -75,7 +76,24 @@ jobs:
           assert metadata["semantic_fingerprint"]=="e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321"
           print("Pinned immutable Codeunit80 source/depgraph/Python candidate verified")
           PY
+      - name: Restore source-bound native condition generation checkpoint
+        id: native-condition-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            codeunit80-condition-summary.json
+            Codeunit_80.condition-diagnostics.json
+            Codeunit_80.filter-local.partial-checkpoint.json
+            .cache/nav-condition-checkpoint/manifest.json
+          key: nav2015-condition-evidence-v1-d5-n1000-source92c48aa8-graph-ec213357-filter50016031262-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('native/nav_intel_rs/Cargo.toml', 'native/nav_intel_rs/src/**/*.rs', 'native/nav_intel_rs/data/**', 'native/nav_intel_rs/build.rs', 'scripts/workflows/nav_rust_condition_checkpoint.py') }}
+      - name: Verify restored native condition against pinned fingerprints and checksums
+        if: steps.native-condition-cache.outputs.cache-hit == 'true'
+        run: |
+          set -euo pipefail
+          python3 scripts/workflows/nav_rust_condition_checkpoint.py verify
+          echo 'Native condition generation SKIPPED: validated exact immutable checkpoint' >> "$GITHUB_STEP_SUMMARY"
       - name: Generate native condition using verified filter cache (not Hardened)
+        if: steps.native-condition-cache.outputs.cache-hit != 'true'
         env:
           NAV_NATIVE_DEPGRAPH_SHA256: ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6
           NAV_NATIVE_COMPANY_SOURCE_SHA256: d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86
@@ -88,6 +106,38 @@ jobs:
             e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321 \
             --max-depth 5 --max-nodes 1000 --output codeunit80-condition-summary.json \
             --reuse-filter-dir pinned-filter-cache
+      - name: Seal source-bound condition generation checkpoint before any comparison
+        if: steps.native-condition-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          python3 scripts/workflows/nav_rust_condition_checkpoint.py seal
+      - name: Save completed condition generation independently of comparison outcome
+        if: steps.native-condition-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            codeunit80-condition-summary.json
+            Codeunit_80.condition-diagnostics.json
+            Codeunit_80.filter-local.partial-checkpoint.json
+            .cache/nav-condition-checkpoint/manifest.json
+          key: ${{ steps.native-condition-cache.outputs.cache-primary-key }}
+      - name: Publish immutable completed generation for recovery beyond cache retention
+        if: steps.native-condition-cache.outputs.cache-hit != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-native-condition-generation-${{ github.run_id }}
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: error
+          path: |
+            codeunit80-condition-summary.json
+            Codeunit_80.condition-diagnostics.json
+            Codeunit_80.filter-local.partial-checkpoint.json
+            .cache/nav-condition-checkpoint/manifest.json
+      - name: Verify generation evidence before Python comparison
+        run: |
+          set -euo pipefail
+          python3 scripts/workflows/nav_rust_condition_checkpoint.py verify
       - name: Compare pinned 998 Python conditions and native values
         run: |
           set -euo pipefail

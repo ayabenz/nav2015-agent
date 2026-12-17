@@ -26,10 +26,17 @@ def trace_entrypoint_graph(
     ):
         adjacency.setdefault(str(src).casefold(), []).append((str(dst).casefold(), str(dst)))
 
-    procedures = {
-        str(row[0]).casefold(): str(row[0])
-        for row in graph.execute("SELECT node FROM procedures")
-    }
+    procedures: dict[str, str] = {}
+    procedures_by_object: dict[str, list[str]] = {}
+    # The immutable graph has no index on procedures.object_node.
+    # Build the exact ORDER BY node lookup once rather than issuing a full
+    # scan for each source-declared entrypoint object.
+    for procedure_node, owner in graph.execute(
+        "SELECT node, object_node FROM procedures ORDER BY node"
+    ):
+        label = str(procedure_node)
+        procedures[label.casefold()] = label
+        procedures_by_object.setdefault(str(owner), []).append(label)
     objects = {
         str(row[0]).casefold(): str(row[0])
         for row in graph.execute("SELECT node FROM objects")
@@ -53,12 +60,7 @@ def trace_entrypoint_graph(
             })
             continue
 
-        starts = [
-            str(row[0]) for row in graph.execute(
-                "SELECT node FROM procedures WHERE object_node=? ORDER BY node",
-                (object_node,),
-            )
-        ]
+        starts = list(procedures_by_object.get(object_node, ()))
         trigger_scope = f"{object_node} TRIGGERS"
         if trigger_scope.casefold() in adjacency:
             starts.append(trigger_scope)

@@ -3,7 +3,6 @@ import hashlib
 import json
 import os
 import re
-import subprocess
 from pathlib import Path
 
 from inventory_utils import (
@@ -203,7 +202,8 @@ def main() -> None:
     source_sha = manifest.get("source_commit_sha")
     if not source_sha:
         raise SystemExit("Global Analysis manifest has no source_commit_sha")
-    subprocess.run(["git", "cat-file", "-e", f"{source_sha}^{{commit}}"], check=True)
+    if not isinstance(source_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+        raise SystemExit("Global Analysis source commit SHA is invalid")
 
     analysis_fingerprint = compute_legacy_analysis_fingerprint(fingerprint)
     semantic_fingerprint = compute_candidate_semantic_fingerprint()
@@ -237,6 +237,26 @@ def main() -> None:
         ]
     else:
         selected = list(enumerate(candidates))
+
+    # Testing-only selective invalidation: model a few changed NAV objects
+    # without mutating source archives or invalidating the 785-candidate baseline.
+    # This forces fresh tracing of only the listed candidate IDs while preserving
+    # independent artifact validation/reuse for every other candidate.
+    simulated_changed_ids = {
+        item.strip()
+        for item in re.split(r"[,;\n]+", os.environ.get("SIMULATED_CHANGED_CANDIDATE_IDS", ""))
+        if item.strip()
+    }
+    selected_ids = {str(item["object"]) for _, item in selected}
+    if not simulated_changed_ids <= selected_ids:
+        raise SystemExit(
+            "Simulated changed candidate ID(s) missing from selection: "
+            + ", ".join(sorted(simulated_changed_ids - selected_ids))
+        )
+    if simulated_changed_ids and not skip_completed:
+        raise SystemExit("Simulated selective changes require SKIP_COMPLETED_CANDIDATE=true")
+    if simulated_changed_ids:
+        print("SIMULATED_CHANGED_CANDIDATES:", sorted(simulated_changed_ids), flush=True)
 
     validated_ids_path = Path("validated_candidate_artifact_ids.json")
     validated_artifact_ids = (
@@ -307,7 +327,8 @@ def main() -> None:
                 prior_truncated=validated.get("trace_truncated"),
             )
         )
-        if candidate_id in validated_artifact_ids and not retry and not needs_depth_extension:
+        if (candidate_id in validated_artifact_ids and not retry
+                and not needs_depth_extension and candidate_id not in simulated_changed_ids):
             lifecycle_decisions.append({
                 "candidate_id": candidate_id, "action": "reuse",
                 "reason": "verified_cross_revision_dependencies" if validated.get("source_compatibility_proof") else "validated_exact_identity_artifact",
@@ -321,7 +342,8 @@ def main() -> None:
             continue
         lifecycle_decisions.append({
             "candidate_id": candidate_id, "action": "rebuild",
-            "reason": "trace_budget_extension" if needs_depth_extension else
+            "reason": "simulated_changed_object" if candidate_id in simulated_changed_ids else
+                      "trace_budget_extension" if needs_depth_extension else
                       "explicit_retry" if retry else "missing_or_unproved_compatible_artifact",
         })
         if needs_depth_extension:

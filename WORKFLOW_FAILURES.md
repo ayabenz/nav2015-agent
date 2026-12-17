@@ -1,3 +1,8 @@
+## 2026-12-18 — Import 06e85a6 into datascrip (OAuth retained)
+- Source `06e85a675ee073ddc56f5b4dc666d964a1cef0b9`; target parent `dc2bdf8122958d848705d7c759b569cff157a5b8`. Import source-side code/workflows, including Rust experiments; source Hardened workflow and native lib.rs selected verbatim, source pyproject with datascrip PyJWT crypto dependency restored.
+- Retain datascrip OAuth middleware, OAuth smoke workflow, existing production reports, and target-only files. Source Hardened replaces target-specific bootstrap/orjson workflow changes in that file per operator instruction; prior benchmark equivalence not asserted. Automatic production rebuild remains disabled; no deployment or stage acceptance authorized.
+- Pending: verify merged ref and blob identities, validate YAML/Cargo/dependencies and focused OAuth/MCP and candidate tests; inspect CI before any full rebuild or promotion. Prior runs are historical evidence only.
+
 ## 2026-12-18 — focused Hardened Codeunit 80 run #50130895279, bootstrap failure
 - One workflow was triggered from commit `047bf156aa83cc8cfc6fefd0bfa6f0ede0f0af3f`, URL https://github.com/ayabenz/nav2015-agent/actions/runs/50130895279 .
 - `prepare` **SUCCESS**, job 154577606269; logs prove exact requested candidate `Codeunit 80`, `Pending candidates scheduled: 1`, `SKIP_COMPLETED_CANDIDATE: false`, `Skipped by validated reusable artifact: 0`, lifecycle plan `b43b8f6f02b75a896aa5695bc09356cf2be5d6a179abc0966341bb9467335325`. Source/Extended provenance and global analysis verified.

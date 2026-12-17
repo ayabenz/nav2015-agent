@@ -2,7 +2,14 @@
 from __future__ import annotations
 
 import hashlib
-import json
+import orjson
+
+
+def _json_dumps(value, *, ensure_ascii=False, indent=None, sort_keys=False, separators=None, default=None):
+    """Compact orjson serialization; legacy formatting kwargs are ignored."""
+    options = orjson.OPT_SORT_KEYS if sort_keys else 0
+    return orjson.dumps(value, option=options, default=default).decode("utf-8")
+
 import re
 import time
 from pathlib import Path
@@ -129,7 +136,7 @@ def _write_object_structure_report(
         if isinstance(values, dict):
             entries = [f"- {name}: {value}" for name, value in values.items()]
         else:
-            entries = [f"- {json.dumps(value, ensure_ascii=False, sort_keys=True)}" for value in values]
+            entries = [f"- {_json_dumps(value, ensure_ascii=False, sort_keys=True)}" for value in values]
         lines += ["", f"## {title}", ""]
         lines.extend(entries or ["- None extracted"])
     lines += [
@@ -141,7 +148,7 @@ def _write_object_structure_report(
     slug = _slug(node)
     (output_dir / f"{slug}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (output_dir / f"{slug}.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        _json_dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     return report
 
@@ -231,7 +238,7 @@ def _write_ui_navigation_report(candidate: dict[str, Any], entries: list[dict[st
     slug = _slug(node)
     (output_dir / f"{slug}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (output_dir / f"{slug}.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        _json_dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     return report
 
@@ -363,7 +370,7 @@ def _write_entrypoint_evidence_report(
     ]
     slug = _slug(node)
     (output_dir / f"{slug}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    (output_dir / f"{slug}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (output_dir / f"{slug}.json").write_text(_json_dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return report
 
 
@@ -417,7 +424,7 @@ def _write_unavailable_candidate_report(
     slug = _slug(node)
     (output_dir / f"{slug}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (output_dir / f"{slug}.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        _json_dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
 
 
@@ -552,7 +559,7 @@ def generate_business_process_inventory(
         mapping["candidates"] = classify_process_candidates(mapping["candidates"])
         if global_analysis_only:
             (output / "candidate_catalog.json").write_text(
-                json.dumps(mapping, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+                _json_dumps(mapping, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
             )
         progress(f"candidate mapping complete: {len(mapping['candidates'])} candidates")
     else:
@@ -562,7 +569,7 @@ def generate_business_process_inventory(
         manifest_path = artifact_dir / "manifest.json"
         if not manifest_path.is_file():
             raise ValueError("Global analysis artifact has no manifest.json")
-        early_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        early_manifest = orjson.loads(manifest_path.read_text(encoding="utf-8"))
         if early_manifest.get("complete") is not True:
             raise ValueError("Global analysis artifact is incomplete")
         if expected_global_fingerprint and not _matches_global_analysis_fingerprint(early_manifest, expected_global_fingerprint):
@@ -574,7 +581,7 @@ def generate_business_process_inventory(
         actual_catalog_sha = hashlib.sha256(catalog_path.read_bytes()).hexdigest()
         if actual_catalog_sha != expected_catalog_sha:
             raise ValueError("Global analysis candidate catalog checksum mismatch")
-        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+        catalog = orjson.loads(catalog_path.read_text(encoding="utf-8"))
         all_candidates = catalog.get("candidates", [])
         selected_candidates = all_candidates[offset:offset + limit]
         selected_nodes = {item["object"] for item in selected_candidates}
@@ -645,29 +652,29 @@ def generate_business_process_inventory(
             extended_entrypoints["job_queue_configuration_snapshot"] = map_job_queue_snapshot(job_queue_snapshot, graph)
         field_trigger_bodies = {"entries": extended_entrypoints["table_field_triggers"]}
         extended_entrypoints["table_field_trigger_call_mapping"] = map_entrypoint_calls(graph, field_trigger_bodies, max_depth=max_depth, max_nodes=max_nodes)
-        (output / "extended_entrypoints.json").write_text(json.dumps(extended_entrypoints, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (output / "entrypoint_call_mapping.json").write_text(json.dumps(entrypoint_call_mapping, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (output / "extended_entrypoints.json").write_text(_json_dumps(extended_entrypoints, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (output / "entrypoint_call_mapping.json").write_text(_json_dumps(entrypoint_call_mapping, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         progress("building unified static invocation graph")
         invocation_graph = build_invocation_graph(graph, source_entrypoints=entrypoints, extended_entrypoints=extended_entrypoints, entrypoint_call_mapping=entrypoint_call_mapping, max_depth=max_depth, max_nodes=max_nodes)
         invocation_coverage = summarize_invocation_coverage(invocation_graph)
-        (output / "invocation_graph.json").write_text(json.dumps(invocation_graph, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (output / "invocation_coverage.json").write_text(json.dumps(invocation_coverage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (output / "invocation_graph.json").write_text(_json_dumps(invocation_graph, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (output / "invocation_coverage.json").write_text(_json_dumps(invocation_coverage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         progress(f"invocation graph complete: {invocation_graph['edge_count']} edges, {invocation_graph['root_count']} possible roots, {invocation_graph['unresolved_count']} unresolved references")
         progress("building company-wide object entrypoint coverage")
         object_coverage = build_object_entrypoint_coverage(graph, source_entrypoints=entrypoints, extended_entrypoints=extended_entrypoints, entrypoint_call_mapping=entrypoint_call_mapping, invocation_graph=invocation_graph)
-        (output / "object_entrypoint_coverage.json").write_text(json.dumps(object_coverage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (output / "object_entrypoint_coverage.json").write_text(_json_dumps(object_coverage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         progress(f"object coverage complete: {object_coverage['objects_with_entrypoint_evidence']}/{object_coverage['object_count']} indexed objects have static entrypoint evidence")
-        (output / "entrypoint_bodies.json").write_text(json.dumps(entrypoint_bodies, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (output / "entrypoints.json").write_text(json.dumps(entrypoints, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (output / "entrypoint_bodies.json").write_text(_json_dumps(entrypoint_bodies, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (output / "entrypoints.json").write_text(_json_dumps(entrypoints, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         progress("tracing source-declared entrypoints")
         entrypoint_traces = trace_entrypoint_graph(graph, entrypoints["entries"], max_depth=max_depth, max_nodes=max_nodes)
-        (output / "entrypoint_traces.json").write_text(json.dumps(entrypoint_traces, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (output / "entrypoint_traces.json").write_text(_json_dumps(entrypoint_traces, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         progress("building reusable shared CALL index")
         call_adjacency: dict[str, list[str]] = {}
         for src_node, dst_node in graph.execute("SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"):
             call_adjacency.setdefault(str(src_node), []).append(str(dst_node))
         known_procedure_nodes = {str(row[0]) for row in graph.execute("SELECT node FROM procedures").fetchall()}
-        (output / "call_graph_index.json").write_text(json.dumps({
+        (output / "call_graph_index.json").write_text(_json_dumps({
             "call_adjacency": call_adjacency,
             "known_procedure_nodes": sorted(known_procedure_nodes),
         }, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
@@ -684,7 +691,7 @@ def generate_business_process_inventory(
         manifest_path = artifact_dir / "manifest.json"
         if not manifest_path.is_file():
             raise ValueError("Global analysis artifact has no manifest.json; refusing unverified input")
-        artifact_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        artifact_manifest = orjson.loads(manifest_path.read_text(encoding="utf-8"))
         if artifact_manifest.get("complete") is not True:
             raise ValueError("Global analysis artifact is not marked complete")
         if expected_global_fingerprint and not _matches_global_analysis_fingerprint(artifact_manifest, expected_global_fingerprint):
@@ -703,7 +710,7 @@ def generate_business_process_inventory(
             if actual_digest != expected_digest:
                 raise ValueError(f"Global analysis checksum mismatch: {name}")
         def load_global(name: str) -> dict[str, Any]:
-            value = json.loads((artifact_dir / name).read_text(encoding="utf-8"))
+            value = orjson.loads((artifact_dir / name).read_text(encoding="utf-8"))
             if not isinstance(value, dict):
                 raise ValueError(f"Invalid global analysis artifact: {name} must contain a JSON object")
             return value
@@ -738,7 +745,7 @@ def generate_business_process_inventory(
             "runtime_evaluated": False,
             "source_analysis_execution": source_analysis_execution,
         }
-        (output / "global_analysis_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        (output / "global_analysis_summary.json").write_text(_json_dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         progress("global analysis artifacts completed; candidate tracing intentionally not started")
         return summary
 
@@ -803,7 +810,7 @@ def generate_business_process_inventory(
             "runtime_evaluated": False,
         }
         progress_path.write_text(
-            json.dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
+            _json_dumps(checkpoint, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
 
@@ -839,7 +846,7 @@ def generate_business_process_inventory(
                 )
                 candidate_checkpoint = None
                 if checkpoint_path and checkpoint_path.is_file():
-                    candidate_checkpoint = json.loads(
+                    candidate_checkpoint = orjson.loads(
                         checkpoint_path.read_text(encoding="utf-8")
                     )
                 trace = trace_call_graph(
@@ -856,7 +863,7 @@ def generate_business_process_inventory(
                     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
                     temporary_checkpoint = checkpoint_path.with_suffix(".json.tmp")
                     temporary_checkpoint.write_text(
-                        json.dumps(trace["traversal_checkpoint"], ensure_ascii=False, indent=2) + "\n",
+                        _json_dumps(trace["traversal_checkpoint"], ensure_ascii=False, indent=2) + "\n",
                         encoding="utf-8",
                     )
                     temporary_checkpoint.replace(checkpoint_path)
@@ -1029,7 +1036,7 @@ def generate_business_process_inventory(
         render_inventory_markdown(inventory), encoding="utf-8"
     )
     (output / "process_inventory.json").write_text(
-        json.dumps(inventory, ensure_ascii=False, indent=2, default=str) + "\n",
+        _json_dumps(inventory, ensure_ascii=False, indent=2, default=str) + "\n",
         encoding="utf-8",
     )
     return inventory

@@ -1,3 +1,8 @@
+## 2026-12-18 — Import 06e85a6 into datascrip (OAuth retained)
+- Source `06e85a675ee073ddc56f5b4dc666d964a1cef0b9`; target parent `dc2bdf8122958d848705d7c759b569cff157a5b8`. Import source-side code/workflows, including Rust experiments; source Hardened workflow and native lib.rs selected verbatim, source pyproject with datascrip PyJWT crypto dependency restored.
+- Retain datascrip OAuth middleware, OAuth smoke workflow, existing production reports, and target-only files. Source Hardened replaces target-specific bootstrap/orjson workflow changes in that file per operator instruction; prior benchmark equivalence not asserted. Automatic production rebuild remains disabled; no deployment or stage acceptance authorized.
+- Pending: verify merged ref and blob identities, validate YAML/Cargo/dependencies and focused OAuth/MCP and candidate tests; inspect CI before any full rebuild or promotion. Prior runs are historical evidence only.
+
 # EXECUTION_LOG — Unified Knowledge Retrieval & Business Process Orchestration
 
 ## 2026-12-18 — datascrip Hardened optimization port from Standalone #49686568745

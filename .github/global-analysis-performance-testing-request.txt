@@ -1,0 +1,120 @@
+Run ACTUAL full Global Analysis six-worker computation and emit stage timing plus SHA256 comparison; no global output reuse or production dispatch.
+
+P1 optimization: sample per-TXT progress logs every 250 instead of thousands of flushes, preserving full actual compute and SHA256 equivalence.
+
+P2 optimization: eliminate repeated full scans of table_usage (54,491 records; no src index) by one rowid-ordered in-memory lookup for per-entrypoint CALL mapping, with narrow timing-only summary normalization.
+
+P3: eliminate repeated typed-call regex scans per variable and repeated unindexed procedure SELECT in extended entrypoint analysis; verify tests and fresh 11 output equivalence.
+
+Rerun P3 after focused test checkout includes data/input/datascrip/datascrip.zip fixture; keep real global compute test-only.
+
+P4: avoid scanning method tokens in scopes with no typed object variables; prior P3 full run had extended-entrypoint performance regression despite output equivalence.
+
+P5: rollback extended-entrypoint optimization based on slower measured 255s run; keep confirmed fast table_usage CALL mapping, benchmark full output equivalence.
+
+P6: record cProfile hottest functions inside critical six-worker extended-entrypoint worker for real-source optimization; source/analyzer outputs equivalence required.
+
+P7: share one immutable graph index across repeated table field branch CALL mappings, replace 509 re-reads per worker with single preload; require focused tests and full 11-output equality.
+
+P7 focused retry: fix shared index builder misplacement after targeted CI NameError; run full real source once tests pass.
+
+P8: optimize entrypoint tracing procedure lookup, candidate procedure/table-usage indexes, and six-worker lexical masking. Validate all Global Analysis outputs against canonical.
+
+P1-P4 focused validation: receiver regex grouping, CALL pattern/lookup caching, candidate similarity set reuse, six-worker byte-size reuse. Require canonical SHA256 match and stage timing profile.
+Regex escape correction included in focused acceptance run.
+
+orjson migration: validate focused contracts, exact canonical output hashes, and runtime profile.
+
+Compact orjson recovery: rerun six-worker full compute and semantic artifact equivalence verification.
+
+Extended entrypoint optimization: pre-split object fast path; profile worker stages and compare all semantic artifacts.
+
+Extended entrypoint SQL lookup cache: focused contract and six-worker artifact semantic equivalence.
+
+RUN assignment prefix scan optimization: verify six-worker performance and 11/11 semantic outputs.
+
+Revert RUN assignment optimization after 53.6s regression; retest cached SQLite baseline.
+
+Rust PyO3 native typed receiver scanner: focused parity and full canonical 11-artifact semantic comparison.
+
+Focused contracts narrowed to native, extended, parallel; fix scanner regex collection error; rerun.
+
+Single-job Rust hybrid: eliminate duplicate checkout/setup/build, run focused contracts before 11-artifact profiling.
+
+Fix pytest shell continuation in consolidated Rust profiling job; verify focused contracts and 11 outputs.
+
+Benchmark NAV_GLOBAL_WORKER_COUNT=10 versus verified six-worker run 49714779612; require 11/11 semantic parity.
+
+Rerun 10-worker Global Analysis after configurable profiler acceptance fix; compare 6-worker 13.9s baseline.
+
+Benchmark eight workers against six (13.9s) and ten (20.7s); require focused tests and 11/11 semantic equivalence.
+
+Retry eight workers: propagate worker count to profiler; verify partition totals and canonical semantic parity.
+
+Same-runner paired ABBA benchmark 6,8,8,6; verify canonical artifact semantics each run.
+
+Diagnose paired benchmark canonical summary mismatch before accepting 6 versus 8 comparison.
+
+ABBA benchmark retry after isolating canonical company label from semantic evidence, with strict fresh company datascrip check.
+
+Retry ABBA benchmark: actual summary company mode is global-analysis, CLI company is datascrip.
+
+Profile optimized discover_extended_entrypoints: incremental assignment scan, focused tests and canonical artifact parity.
+
+Python-only six-worker extended entrypoint optimization validation; no Rust build, no ABBA benchmark.
+
+Validate six-worker Rust scanner using taiki-e/install-action maturin installation.
+
+Validate Swatinem/rust-cache@v2 for six-worker native scanner build.
+
+Validate taiki-e maturin and rust-cache workspace with no-build-isolation extension install.
+
+Retry native extension: direct maturin wheel build and cached cargo target, bypass PEP517 Python backend.
+
+Validate prebuilt Rust wheel cache; skip maturin build on compatible cache hit, six-worker Global Analysis.
+
+Retry after fixing summary company provenance for datascrip and global-analysis output labels.
+
+Warm wheel cache validation rerun; unchanged Rust source and cache key.
+
+Profile optimized extended entrypoint newline offsets and verify 11 semantic artifacts.
+
+Internal cProfile of extended entrypoints on worker 6, preserve 11-artifact equivalence.
+
+Benchmark C-backed newline offset indexing without profiler overhead; validate semantic parity.
+
+Reprofile worker 6 cProfile after C-backed newline indexing optimization.
+
+Benchmark deduplicated procedure regex and source masking; assert 11-artifact parity.
+
+Run same-run ABBA A=baseline B=regex-masking optimization with semantic parity checks.
+
+Retry ABBA with required --timing resource usage log.
+
+Retry ABBA with canonical global-analysis output basename for provenance parity.
+
+ABBA canonical root output provenance fix, rerun.
+
+Validate shared cached NAV AI runtime composite action and benchmark workflow.
+
+Warm-cache runtime restore timing benchmark.
+
+Run Global Analysis testing with shared cached NAV AI runtime (2026-12-16).
+
+Validate unified Python and Rust runtime cold cache.
+
+Run single-pass Global Analysis after removing ABBA; validate unified native runtime.
+
+Repeat single-pass Global Analysis to compare warm shared runtime against previous cold run.
+
+Run fresh six-worker Global Analysis with fingerprint-bound hardened testing provenance.
+
+Validate fresh-output provenance with changed coverage retained as actual digest.
+
+Validate and populate unified NAV runtime cache v3.
+
+Rust CALL effects isolated testing provenance for changed analyzer fingerprint 2026-12-16
+
+2026-12-16 Rust receiver scanner explicitly used in six-worker Global Analysis; regenerate exact fingerprint-bound testing artifact for Rust CALL graph Codeunit 80 candidate acceptance.
+
+2026-12-16: fresh 11-file testing-only Global Analysis provenance for Rust CALL+condition candidate acceptance.

@@ -16,12 +16,16 @@ def _reachable_call_nodes(
     *, adjacency: dict[str, list[str]] | None = None,
     known_procedures: set[str] | None = None,
     known_objects: set[str] | None = None,
+    procedures_by_object: dict[str, list[str]] | None = None,
 ) -> dict[str, Any]:
-    procedures = {
-        str(row[0]) for row in graph.execute(
-            "SELECT node FROM procedures WHERE object_node=?", (object_node,)
-        ).fetchall()
-    }
+    procedures = (
+        set(procedures_by_object.get(object_node, ()))
+        if procedures_by_object is not None else {
+            str(row[0]) for row in graph.execute(
+                "SELECT node FROM procedures WHERE object_node=?", (object_node,)
+            ).fetchall()
+        }
+    )
     starts = sorted(procedures | {object_node, f"{object_node} TRIGGERS"})
     if adjacency is None:
         adjacency = {}
@@ -127,21 +131,33 @@ def map_candidate_processes(
     known_objects = {
         str(row[0]) for row in graph.execute("SELECT node FROM objects").fetchall()
     }
+    procedures_by_object: dict[str, list[str]] = {}
+    for proc_node, owner in graph.execute("SELECT node, object_node FROM procedures"):
+        procedures_by_object.setdefault(str(owner), []).append(str(proc_node))
+
+    # Preserve SQLite's BINARY src/table/usage ordering once globally.
+    # A per-candidate IN (...) query otherwise scans the 54K-row table_usage
+    # table repeatedly because the immutable graph has no index on src.
+    usage_by_source: dict[str, list[Any]] = {}
+    for row in graph.execute(
+        "SELECT src,src_object,table_node,table_name,usage,count,new_vs_original "
+        "FROM table_usage ORDER BY src,table_node,usage"
+    ):
+        usage_by_source.setdefault(str(row["src"]), []).append(row)
 
     mapped: list[dict[str, Any]] = []
     for candidate in discovery["candidates"]:
         traversal = _reachable_call_nodes(
             graph, candidate["object"], max_depth, max_nodes_per_candidate,
             adjacency=adjacency, known_procedures=known_procedures,
-            known_objects=known_objects,
+            known_objects=known_objects, procedures_by_object=procedures_by_object,
         )
         reachable = sorted(traversal["nodes"])
-        placeholders = ",".join("?" for _ in reachable)
-        rows = graph.execute(
-            "SELECT src,src_object,table_node,table_name,usage,count,new_vs_original "
-            f"FROM table_usage WHERE src IN ({placeholders}) ORDER BY src,table_node,usage",
-            reachable,
-        ).fetchall() if reachable else []
+        rows = [
+            row
+            for src in reachable
+            for row in usage_by_source.get(src, ())
+        ]
         table_map: dict[str, dict[str, Any]] = {}
         for row in rows:
             key = str(row["table_node"])
@@ -188,11 +204,14 @@ def map_candidate_processes(
             parent[index] = find(parent[index])
         return parent[index]
 
+    # Candidate table sets are immutable after mapping; avoid rebuilding them
+    # for every O(n^2) similarity pair.
+    candidate_table_sets = [set(item["table_ids"]) for item in mapped]
     similarities: list[dict[str, Any]] = []
     for left in range(len(mapped)):
-        left_tables = set(mapped[left]["table_ids"])
+        left_tables = candidate_table_sets[left]
         for right in range(left + 1, len(mapped)):
-            right_tables = set(mapped[right]["table_ids"])
+            right_tables = candidate_table_sets[right]
             shared = sorted(left_tables & right_tables)
             if not shared:
                 continue

@@ -286,6 +286,18 @@ def trace_one(position: int, item: dict) -> dict:
         "--checkpoint-identity",
         semantic_fingerprint,
     ]
+    if os.environ.get("NAV_PROFILE_CODEUNIT80") == "1" and candidate_id == "Codeunit 80":
+        entrypoint = shutil.which(command[0])
+        if not entrypoint:
+            raise RuntimeError("nav-intel entrypoint not found")
+        profile_dir = root / "_profiles"
+        profile_dir.mkdir(exist_ok=True)
+        command = [
+            str(Path(os.environ["VIRTUAL_ENV"]) / "bin/python"),
+            "scripts/workflows/profile_nav_intel.py",
+            "--output", str(profile_dir / (slug + ".json")),
+            "--", entrypoint, *command[1:],
+        ]
     heartbeat_stop = threading.Event()
     heartbeat_thread = None
     try:

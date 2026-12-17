@@ -1,8 +1,4 @@
 name: NAV Datascrip Candidate-Level Business Process Inventory - Hardened
-env:
-  NAV_PIPELINE_ORJSON: '1'
-  PYTHONPATH: ${{ github.workspace }}/scripts/ci_orjson:${{ github.workspace }}/src
-
 
 on:
   # Controlled benchmark trigger: only a dedicated request file on datascrip.
@@ -23,6 +19,11 @@ on:
         required: false
         type: boolean
         default: true
+      native_analysis_backends:
+        description: "Opt in to Rust CALL effects and condition normalization for focused parity validation; default remains Python"
+        required: false
+        type: boolean
+        default: false
       candidate_ids:
         description: "Optional exact candidate object IDs, comma/newline separated. Leave empty for automatic pending candidates."
         required: false
@@ -88,10 +89,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nav-artifacts-v1-
 
-      - name: Install and assert orjson for Hardened planning
-        run: |
-          python -m pip install --disable-pip-version-check 'orjson==3.13.0'
-          python scripts/ci_orjson/verify_backend.py
       - name: Compute expected Global Analysis and runtime fingerprints
         id: expected
         run: |
@@ -273,7 +270,7 @@ jobs:
             exit 1
           fi
           changed_files="$(git diff --name-only "$expected_sha...$current_sha")"
-          blocked_files="$(printf '%s\n' "$changed_files" | grep -E '^(src/|tests/|scripts/|\.github/actions/|\.github/workflows/|pyproject\.toml$|requirements\.txt$|requirements-mcp\.txt$)' | grep -Ev '^(scripts/run_candidate_inventory_shard\.py|scripts/apply_trace_instrumentation\.py|scripts/workflows/(inventory_utils|plan_candidate_matrix|validate_reusable_manifests|merge_candidate_results|build_candidate_inventory_summary|download_current_run_candidate_zips|download_reusable_zips)\.py|scripts/postprocessing/recursive_cycles\.py|tests/test_recursive_cycles_postprocessing\.py|\.github/workflows/recursive-cycle-postprocessing\.yml|tests/test_candidate_inventory_summary\.py|tests/test_candidate_watchdog\.py|tests/test_incremental_source_tracing\.py|tests/test_candidate_fingerprint_contract\.py|\.github/workflows/datascrip-candidate-inventory-hardened\.yml|\.github/workflows/nav-hardened-aggregate-recovery\.yml|\.github/workflows/incremental-tracing-checks\.yml|\.github/workflows/python-tests\.yml|\.github/workflows/nav-hardened-optimization-validation\.yml)$' || true)"
+          blocked_files="$(printf '%s\n' "$changed_files" | grep -E '^(src/|tests/|scripts/|\.github/actions/|\.github/workflows/|pyproject\.toml$|requirements\.txt$|requirements-mcp\.txt$)' | grep -Ev '^(scripts/run_candidate_inventory_shard\.py|scripts/apply_trace_instrumentation\.py|scripts/workflows/(inventory_utils|plan_candidate_matrix|validate_reusable_manifests|merge_candidate_results|build_candidate_inventory_summary|download_current_run_candidate_zips|download_reusable_zips)\.py|scripts/postprocessing/recursive_cycles\.py|tests/test_recursive_cycles_postprocessing\.py|\.github/workflows/recursive-cycle-postprocessing\.yml|tests/test_candidate_inventory_summary\.py|tests/test_candidate_watchdog\.py|tests/test_incremental_source_tracing\.py|tests/test_candidate_fingerprint_contract\.py|\.github/workflows/datascrip-candidate-inventory-hardened\.yml|\.github/workflows/nav-hardened-aggregate-recovery\.yml|\.github/workflows/incremental-tracing-checks\.yml|\.github/workflows/python-tests\.yml)$' || true)"
           if [ -n "$blocked_files" ]; then
             echo "::error::Non-candidate analysis inputs changed after Extended Validation:"
             printf '%s\n' "$blocked_files"
@@ -364,7 +361,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
-          REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) }}
+          REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
         run: |
           set -euo pipefail
           python scripts/workflows/validate_reusable_manifests.py
@@ -390,8 +387,8 @@ jobs:
         id: plan
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
-          REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) }}
-          SKIP_COMPLETED_CANDIDATE: ${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]')) && !(github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
+          REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
+          SKIP_COMPLETED_CANDIDATE: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard || 25 }}
           CANDIDATE_MAX_DEPTH: ${{ inputs.max_depth || 5 }}
           CANDIDATE_MAX_NODES: ${{ inputs.max_nodes || 1000 }}
@@ -415,7 +412,7 @@ jobs:
           retention-days: 30
 
       - name: Refresh published inventory snapshot after waiting for concurrency
-        if: steps.plan.outputs.pending_count == '0' && (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: steps.plan.outputs.pending_count == '0' && inputs.candidate_ids == ''
         run: |
           set -euo pipefail
           git fetch --no-tags --depth=1 origin "refs/heads/$GITHUB_REF_NAME"
@@ -425,7 +422,7 @@ jobs:
 
       - name: Verify published inventory for zero-work fast path
         id: zero_work
-        if: steps.plan.outputs.pending_count == '0' && (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: steps.plan.outputs.pending_count == '0' && inputs.candidate_ids == ''
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ steps.plan.outputs.analysis_fingerprint }}
@@ -516,10 +513,6 @@ jobs:
           python-version: "3.11"
           cache: pip
 
-      - name: Install and assert orjson for Hardened bootstrap
-        run: |
-          python -m pip install --disable-pip-version-check 'orjson==3.13.0'
-          python scripts/ci_orjson/verify_backend.py
       - name: Compute source and analyzer fingerprints for shared analysis indexes
         id: index_fingerprint
         run: |
@@ -632,43 +625,62 @@ jobs:
           print("Validated and staged fingerprint-matched symbol and dependency indexes.")
           PY
 
-      - name: Restore pinned bootstrap uploader dependencies
-        id: bootstrap_npm_cache
-        uses: actions/cache/restore@v6
+      # Hardened and standalone testing must use the same cached Python+Rust
+      # runtime. Build/restore the native wheel once in bootstrap, never in workers.
+      - name: Restore shared cached NAV AI runtime with Rust receiver scanner
+        id: candidate-runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
         with:
-          path: node_modules
-          key: ${{ runner.os }}-${{ runner.arch }}-candidate-bootstrap-artifact-npm-6.3.1-v1
+          python-version: '3.11'
+          install-pytest: 'true'
+          install-ruff: 'true'
+          native-extension: 'true'
 
-      - name: Build shared Python runtime and uploader dependencies concurrently
+      - name: Restore cached Rust CALL effects wheel for opted-in native analysis
+        if: inputs.native_analysis_backends == true
+        uses: actions/cache@v6
+        with:
+          path: .cache/nav-call-effects-wheel
+          key: ${{ runner.os }}-${{ runner.arch }}-nav-call-effects-wheel-v2-${{ hashFiles('native/nav_call_effects/Cargo.toml', 'native/nav_call_effects/src/lib.rs') }}
+
+      - name: Build native CALL effects only once in bootstrap
+        if: inputs.native_analysis_backends == true
         run: |
           set -euo pipefail
-          # GitHub-hosted runners do not guarantee uv is preinstalled.
-          # Pin and install uv in bootstrap before using it; workers reuse .venv.
-          if ! command -v uv >/dev/null 2>&1; then
-            python -m pip install --disable-pip-version-check "uv==0.9.21"
+          mkdir -p .cache/nav-call-effects-wheel
+          if ! compgen -G '.cache/nav-call-effects-wheel/*.whl' > /dev/null; then
+            .venv/bin/python -m pip install 'maturin>=1.7,<2'
+            .venv/bin/maturin build --release --manifest-path native/nav_call_effects/Cargo.toml --out .cache/nav-call-effects-wheel
           fi
-          uv --version
-          uv venv --python "$(command -v python)" .venv
-          if node --input-type=module -e 'import {DefaultArtifactClient} from "@actions/artifact"; import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("node_modules/@actions/artifact/package.json","utf8")); if(p.version!=="6.3.1" || typeof DefaultArtifactClient!=="function") process.exit(1)' 2>/dev/null; then
-            echo "[bootstrap] Reusing pinned @actions/artifact@6.3.1 dependencies"
-          else
-            npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts --prefer-offline @actions/artifact@6.3.1 &
-            npm_pid=$!
-          fi
-          uv pip install --python .venv/bin/python -e . "ruff>=0.11" "orjson==3.13.0"
-          if [ -n "${npm_pid:-}" ]; then wait "$npm_pid"; fi
-          node --input-type=module -e 'import {DefaultArtifactClient} from "@actions/artifact"; import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("node_modules/@actions/artifact/package.json","utf8")); if(p.version!=="6.3.1" || typeof DefaultArtifactClient!=="function") process.exit(1)'
-          .venv/bin/python scripts/ci_orjson/verify_backend.py
+          .venv/bin/python - <<'PY'
+          import glob, zipfile
+          wheels = glob.glob('.cache/nav-call-effects-wheel/*.whl')
+          assert len(wheels) == 1, wheels
+          with zipfile.ZipFile(wheels[0]) as wheel:
+              modules = [name for name in wheel.namelist() if name.startswith('nav_ai/') and name.endswith('.so')]
+              assert len(modules) == 1, modules
+              wheel.extract(modules[0], 'src')
+          from nav_ai import _nav_call_effects
+          from _nav_entrypoint_scan import normalize_condition_ascii
+          print('Hardened native CALL effects and condition backend verified')
+          PY
+
+      - name: Validate and package candidate Python and Rust runtime once
+        run: |
+          set -euo pipefail
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
+          .venv/bin/python - <<'PY'
+          import _nav_entrypoint_scan
+          from nav_ai.analysis.entrypoint_extended import _receiver_calls, _native_receiver_calls
+          sample = "Rec.GET(1);\nSalesCU.RUN;"
+          expected = [("Rec", "GET", 0), ("SalesCU", "RUN", 12)]
+          assert _native_receiver_calls is not None, "Hardened Rust scanner unavailable"
+          assert _receiver_calls(sample) == expected, "Rust scanner output differs from Python contract"
+          print("Hardened shared cached Rust receiver scanner validated")
+          PY
+          echo "Candidate bootstrap runtime cache hit = ${{ steps.candidate-runtime.outputs.cache-hit }}"
           tar -cf - .venv | gzip -1 > nav-candidate-python-env.tar.gz
-
-      - name: Save pinned bootstrap uploader dependencies
-        if: steps.bootstrap_npm_cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v6
-        with:
-          path: node_modules
-          key: ${{ runner.os }}-${{ runner.arch }}-candidate-bootstrap-artifact-npm-6.3.1-v1
 
       - name: Build or restore verified source-object cache once for all workers
         if: needs.prepare.outputs.pending_count != '0'
@@ -681,7 +693,7 @@ jobs:
           SOURCE_CACHE_DIR="${{ steps.source_object_cache.outputs.cache-dir }}"
           test -s "$SOURCE_CACHE_DIR/manifest.json"
           test -d "$SOURCE_CACHE_DIR/objects"
-          tar -cf - -C "$SOURCE_CACHE_DIR" manifest.json objects | gzip -1 > candidate-source-objects.tar.gz
+          tar -czf candidate-source-objects.tar.gz -C "$SOURCE_CACHE_DIR" manifest.json objects
 
       - name: Apply tracing instrumentation once in bootstrap
         run: |
@@ -694,10 +706,14 @@ jobs:
       - name: Prepare shared artifact uploader runtime once
         run: |
           set -euo pipefail
-          # The pinned @actions/artifact runtime was restored or installed during Python bootstrap.
-          test -d node_modules/@actions/artifact
+          npm install --no-save --no-package-lock @actions/artifact@6.3.1
           mkdir -p candidate-tracing-runtime/src/nav_ai/analysis candidate-tracing-runtime/node_modules
           cp src/nav_ai/analysis/source_discovery.py candidate-tracing-runtime/src/nav_ai/analysis/source_discovery.py
+          if [ "${{ inputs.native_analysis_backends }}" = "true" ]; then
+            test -f src/nav_ai/analysis/condition_expression.py
+            cp src/nav_ai/analysis/{condition_expression,rust_call_effects}.py candidate-tracing-runtime/src/nav_ai/analysis/
+            cp src/nav_ai/_nav_call_effects*.so candidate-tracing-runtime/src/nav_ai/
+          fi
           cp -a node_modules/. candidate-tracing-runtime/node_modules/
           cat > candidate-tracing-runtime/upload_candidate_artifact.mjs <<'JS'
           import path from "node:path";
@@ -713,100 +729,35 @@ jobs:
             console.log("ARTIFACT_UPLOADED", JSON.stringify({name: artifactName,id: result.id ?? result.artifactId ?? null,size: result.size ?? null}));
           } catch (error) { console.error("ARTIFACT_UPLOAD_FAILED"); console.error(error?.stack || error); process.exitCode = 1; }
           JS
-          tar -cf - -C candidate-tracing-runtime . | gzip -1 > candidate-tracing-runtime.tar.gz
+          tar -czf candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime .
 
-      - name: Export scoped bootstrap artifact runtime credentials
-        id: bootstrap-artifact-runtime
-        uses: actions/github-script@v9
+      - uses: actions/upload-artifact@v7
         with:
-          script: |
-            const token = process.env.ACTIONS_RUNTIME_TOKEN;
-            const resultsUrl = process.env.ACTIONS_RESULTS_URL;
-            if (!token || !resultsUrl) {
-              core.setFailed("GitHub Actions artifact runtime credentials are unavailable.");
-              return;
-            }
-            core.setSecret(token);
-            core.setOutput("runtime_token", token);
-            core.setOutput("results_url", resultsUrl);
+          name: candidate-source-objects-${{ github.run_id }}
+          path: candidate-source-objects.tar.gz
+          if-no-files-found: error
+          retention-days: 1
 
-      - name: Upload required bootstrap artifacts concurrently
-        # The Node artifact client is already installed for worker uploads.
-        # Keep the existing artifact names, directory layout, compression and TTL.
-        # One runner and four independent uploads avoid extra job startup cost.
-        env:
-          BOOTSTRAP_RUN_ID: ${{ github.run_id }}
-          ACTIONS_RUNTIME_TOKEN: ${{ steps.bootstrap-artifact-runtime.outputs.runtime_token }}
-          ACTIONS_RESULTS_URL: ${{ steps.bootstrap-artifact-runtime.outputs.results_url }}
-        run: |
-          set -euo pipefail
-          cat > .candidate-bootstrap-parallel-upload.mjs <<'JS'
-          import fs from "node:fs";
-          import path from "node:path";
-          import { DefaultArtifactClient } from "@actions/artifact";
+      - uses: actions/upload-artifact@v7
+        with:
+          name: candidate-tracing-runtime-${{ github.run_id }}
+          path: candidate-tracing-runtime.tar.gz
+          if-no-files-found: error
+          retention-days: 1
 
-          const root = process.cwd();
-          const runId = process.env.BOOTSTRAP_RUN_ID;
-          if (!/^\d+$/.test(runId || "")) throw new Error("Invalid GitHub run ID");
+      - uses: actions/upload-artifact@v7
+        with:
+          name: candidate-analysis-indexes-${{ github.run_id }}
+          path: candidate-analysis-indexes/
+          if-no-files-found: error
+          retention-days: 1
 
-          const requiredFiles = (directory) => {
-            const result = [];
-            const walk = (dir) => {
-              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-                const entryPath = path.join(dir, entry.name);
-                if (entry.isDirectory()) walk(entryPath);
-                else if (entry.isFile()) result.push(entryPath);
-                else throw new Error("Unsupported non-regular artifact input: " + entryPath);
-              }
-            };
-            walk(directory);
-            return result.sort();
-          };
-
-          const specs = [
-            ["candidate-source-objects", "candidate-source-objects.tar.gz"],
-            ["candidate-tracing-runtime", "candidate-tracing-runtime.tar.gz"],
-            ["candidate-analysis-indexes", "candidate-analysis-indexes"],
-            ["candidate-python-env", "nav-candidate-python-env.tar.gz"],
-          ];
-          const uploads = specs.map(([prefix, input]) => {
-            const absolute = path.resolve(root, input);
-            if (!absolute.startsWith(root + path.sep)) throw new Error("Unexpected artifact path: " + input);
-            const stat = fs.statSync(absolute);
-            const files = stat.isDirectory() ? requiredFiles(absolute) : [absolute];
-            if (!files.length || files.some(file => !fs.statSync(file).size)) {
-              throw new Error("Missing or empty artifact inputs: " + input);
-            }
-            // Match upload-artifact's single-file and directory layout exactly.
-            const rootDirectory = stat.isDirectory() ? absolute : path.dirname(absolute);
-            return { name: prefix + "-" + runId, files, rootDirectory };
-          });
-
-          const start = Date.now();
-          const results = await Promise.allSettled(uploads.map(async ({ name, files, rootDirectory }) => {
-            const client = new DefaultArtifactClient();
-            const result = await client.uploadArtifact(name, files, rootDirectory, {
-              retentionDays: 1,
-              compressionLevel: 0,
-            });
-            console.log("BOOTSTRAP_ARTIFACT_UPLOADED", JSON.stringify({
-              name,
-              id: result.id ?? result.artifactId ?? null,
-              size: result.size ?? null,
-              elapsed_ms: Date.now() - start,
-            }));
-            return name;
-          }));
-          const failures = results.flatMap((item, index) =>
-            item.status === "rejected" ? [uploads[index].name + ": " + (item.reason?.stack ?? item.reason)] : []);
-          console.log("BOOTSTRAP_UPLOAD_TOTAL_MS", Date.now() - start);
-          if (failures.length) {
-            for (const message of failures) console.error("BOOTSTRAP_ARTIFACT_UPLOAD_FAILED", message);
-            process.exitCode = 1;
-          }
-          JS
-          node .candidate-bootstrap-parallel-upload.mjs
-          rm .candidate-bootstrap-parallel-upload.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: candidate-python-env-${{ github.run_id }}
+          path: nav-candidate-python-env.tar.gz
+          if-no-files-found: error
+          retention-days: 1
 
   workers:
     if: needs.prepare.outputs.pending_count != '0'
@@ -839,55 +790,18 @@ jobs:
             scripts/nav_source_object_cache.py
             scripts/workflows/inventory_utils.py
             scripts/workflows/plan_candidate_matrix.py
-            scripts/ci_orjson/sitecustomize.py
-            scripts/ci_orjson/verify_backend.py
             scripts/workflows/download_reusable_zips.py
             scripts/apply_trace_instrumentation.py
             pyproject.toml
             src/nav_ai
           sparse-checkout-cone-mode: false
 
-      - name: Download all current-run bootstrap and planning artifacts concurrently
+      - name: Download validated reusable artifact index for this shard
+        if: needs.prepare.outputs.reuse_count != '0'
         uses: actions/download-artifact@v8
         with:
-          pattern: candidate-*-${{ github.run_id }}
-          path: worker-artifacts
-          merge-multiple: false
-
-      - name: Link verified current-run artifacts into existing worker layout
-        env:
-          EXPECT_REUSE_INDEX: ${{ needs.prepare.outputs.reuse_count }}
-        run: |
-          set -euo pipefail
-          for spec in \
-            "candidate-source-objects:worker-source-cache" \
-            "candidate-global-analysis:global-analysis" \
-            "candidate-analysis-indexes:candidate-analysis-indexes" \
-            "candidate-lifecycle-plan:candidate-lifecycle-plan" \
-            "candidate-tracing-runtime:tracing-runtime" \
-            "candidate-python-env:bootstrap-env"; do
-            prefix="${spec%%:*}"
-            destination="${spec#*:}"
-            source_dir="worker-artifacts/${prefix}-${GITHUB_RUN_ID}"
-            test -d "$source_dir" || { echo "::error::Missing required immutable artifact $prefix"; exit 1; }
-            ln -s "$source_dir" "$destination"
-          done
-          if [ "$EXPECT_REUSE_INDEX" != '0' ]; then
-            source_dir="worker-artifacts/candidate-reuse-index-${GITHUB_RUN_ID}"
-            test -d "$source_dir" || { echo "::error::Missing reusable index"; exit 1; }
-            ln -s "$source_dir" candidate-reuse-index
-          fi
-          echo "Linked exact current-run artifacts. Individual checksums and provenance are verified by subsequent worker gates."
-
-      - name: Restore pinned shared Python environment and assert orjson
-        run: |
-          set -euo pipefail
-          tar -xzf bootstrap-env/nav-candidate-python-env.tar.gz
-          test -x .venv/bin/python
-          test -x .venv/bin/nav-intel
-          .venv/bin/python scripts/ci_orjson/verify_backend.py
-          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
-          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
+          name: candidate-reuse-index-${{ github.run_id }}
+          path: candidate-reuse-index
 
       - name: Restore prior candidate checkpoints for depth extensions
         if: needs.prepare.outputs.reuse_count != '0'
@@ -897,6 +811,11 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/workflows/download_reusable_zips.py
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-source-objects-${{ github.run_id }}
+          path: worker-source-cache
 
       - name: Restore and verify shared source-object bundle
         env:
@@ -909,9 +828,25 @@ jobs:
           echo "NAV_SOURCE_ROOT=$GITHUB_WORKSPACE/.cache/nav-source-objects/objects" >> "$GITHUB_ENV"
           echo "Restored and verified the bootstrap source-object bundle."
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-global-analysis-${{ github.run_id }}
+          path: global-analysis
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-analysis-indexes-${{ github.run_id }}
+          path: candidate-analysis-indexes
+
+      - name: Download immutable candidate lifecycle plan for this worker
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-lifecycle-plan-${{ github.run_id }}
+          path: candidate-lifecycle-plan
+
       - name: Verify shard assignment against exact lifecycle input snapshot
         env:
-          PYTHONPATH: ${{ github.workspace }}/scripts/workflows:${{ github.workspace }}/scripts/ci_orjson:${{ github.workspace }}/src
+          PYTHONPATH: scripts/workflows
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -948,17 +883,39 @@ jobs:
           cp candidate-analysis-indexes/data/analysis-index-manifest.json data/analysis-index-manifest.json
           echo "Restored fingerprint-validated Incremental Analysis indexes for this worker."
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-tracing-runtime-${{ github.run_id }}
+          path: tracing-runtime
+
       - name: Restore shared tracing runtime and instrumented source
         run: |
           set -euo pipefail
           mkdir -p candidate-tracing-runtime
           tar -xzf tracing-runtime/candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime
           cp candidate-tracing-runtime/src/nav_ai/analysis/source_discovery.py src/nav_ai/analysis/source_discovery.py
+          if [ "${{ inputs.native_analysis_backends }}" = "true" ]; then
+            cp candidate-tracing-runtime/src/nav_ai/analysis/{condition_expression,rust_call_effects}.py src/nav_ai/analysis/
+            cp candidate-tracing-runtime/src/nav_ai/_nav_call_effects*.so src/nav_ai/
+          fi
           cp candidate-tracing-runtime/upload_candidate_artifact.mjs ./upload_candidate_artifact.mjs
           test -d candidate-tracing-runtime/node_modules/@actions/artifact
           cp -a candidate-tracing-runtime/node_modules/. ./node_modules/
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-python-env-${{ github.run_id }}
+          path: bootstrap-env
 
+      - name: Restore shared Python environment and verify cached Rust extension
+        run: |
+          set -euo pipefail
+          tar -xzf bootstrap-env/nav-candidate-python-env.tar.gz
+          test -x .venv/bin/python
+          test -x .venv/bin/nav-intel
+          .venv/bin/python -c "import _nav_entrypoint_scan; from nav_ai.analysis.entrypoint_extended import _native_receiver_calls; assert _native_receiver_calls is not None, 'Rust scanner missing in Hardened worker'"
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
 
       - name: Export scoped GitHub artifact runtime credentials
         id: artifact-runtime
@@ -980,6 +937,11 @@ jobs:
         env:
           ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
+          # Validated on real Codeunit 80, with Unicode Python fallback.
+          NAV_CONTROL_FLOW_TOKENIZER: rust
+          NAV_CALL_GRAPH_BACKEND: rust
+          NAV_CALL_EFFECTS_BACKEND: ${{ inputs.native_analysis_backends && 'rust' || 'python' }}
+          NAV_CONDITION_ANALYSIS_BACKEND: ${{ inputs.native_analysis_backends && 'rust' || 'python' }}
         run: |
           set -euo pipefail
           python scripts/run_candidate_inventory_shard.py
@@ -1007,11 +969,6 @@ jobs:
           ref: ${{ inputs.expected_commit_sha || github.sha }}
           fetch-depth: 1
           fetch-tags: false
-
-      - name: Install and assert orjson for Hardened aggregation
-        run: |
-          python -m pip install --disable-pip-version-check 'orjson==3.13.0'
-          python scripts/ci_orjson/verify_backend.py
 
       - name: Restore NAV artifact download cache
         uses: actions/cache@v6
@@ -1043,7 +1000,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
           PENDING_CANDIDATE_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}
-          SUMMARY_CACHE_REUSE: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == '' && 'true' || 'false' }}
+          SUMMARY_CACHE_REUSE: ${{ inputs.candidate_ids == '' && 'true' || 'false' }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
@@ -1091,14 +1048,14 @@ jobs:
           PY
 
       - name: Validate targeted smoke results without publishing full inventory
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) != ''
+        if: inputs.candidate_ids != ''
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
           EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
           EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
-          SMOKE_CANDIDATE_IDS: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) }}
+          SMOKE_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -1124,7 +1081,7 @@ jobs:
           PY
 
       - name: Upload targeted smoke evidence
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) != ''
+        if: inputs.candidate_ids != ''
         uses: actions/upload-artifact@v7
         with:
           name: targeted-smoke-evidence
@@ -1132,7 +1089,7 @@ jobs:
           if-no-files-found: error
 
       - name: Merge candidate results into durable registry
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: inputs.candidate_ids == ''
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
@@ -1144,13 +1101,13 @@ jobs:
           python scripts/workflows/merge_candidate_results.py
 
       - name: Build consolidated candidate inventory summary (digest-bound cache)
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: inputs.candidate_ids == ''
         run: |
           set -euo pipefail
           python scripts/workflows/build_candidate_inventory_summary.py
 
       - name: Record verified publication digests
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: inputs.candidate_ids == ''
         run: |
           python - <<'PY'
           import hashlib, json
@@ -1162,7 +1119,7 @@ jobs:
           PY
 
       - name: Preserve verified aggregate for snapshot replanning
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: inputs.candidate_ids == ''
         uses: actions/upload-artifact@v7
         with:
           name: candidate-aggregate-snapshot-${{ github.run_id }}-${{ github.run_attempt }}
@@ -1177,7 +1134,7 @@ jobs:
           retention-days: 14
 
       - name: Commit candidate registry and reports
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: inputs.candidate_ids == ''
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -1253,7 +1210,7 @@ jobs:
   stage-knowledge:
     needs: [prepare, aggregate]
     if: >-
-      always() && (inputs.stage_knowledge_generation || (github.event_name == 'push' && github.event.head_commit.message == 'ci: request Stage 15 native knowledge staging validation')) && (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == '' && needs.prepare.result == 'success' && (needs.aggregate.result == 'success' || (needs.aggregate.result == 'skipped' && needs.prepare.outputs.zero_work_verified == 'true'))
+      always() && (inputs.stage_knowledge_generation || (github.event_name == 'push' && github.event.head_commit.message == 'ci: request Stage 15 native knowledge staging validation')) && inputs.candidate_ids == '' && needs.prepare.result == 'success' && (needs.aggregate.result == 'success' || (needs.aggregate.result == 'skipped' && needs.prepare.outputs.zero_work_verified == 'true'))
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -1271,8 +1228,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - run: python -m pip install -e '.[dev,mcp]' PyYAML 'orjson==3.13.0'
-      - run: python scripts/ci_orjson/verify_backend.py
+      - run: python -m pip install -e '.[dev,mcp]' PyYAML
       - uses: actions/download-artifact@v8
         if: needs.prepare.outputs.zero_work_verified != 'true' && needs.prepare.outputs.pending_count != '0'
         with:

@@ -1,0 +1,78 @@
+name: NAV Rust CALL Effects Same-Runner ABBA
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - '.github/workflows/nav-rust-call-effects-abba.yml'
+      - 'scripts/workflows/profile_rust_call_effects_abba.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  codeunit80-same-runner-abba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github/actions
+            scripts
+            src
+            native
+            pyproject.toml
+      - name: Restore verified shared runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
+        with:
+          python-version: '3.11'
+          native-extension: 'true'
+      - name: Restore cached Rust CALL effects wheel
+        id: rust-wheel
+        uses: actions/cache@v4
+        with:
+          path: .cache/nav-call-effects-wheel
+          key: ${{ runner.os }}-${{ runner.arch }}-nav-call-effects-wheel-v1-${{ hashFiles('native/nav_call_effects/Cargo.toml', 'native/nav_call_effects/src/lib.rs') }}
+      - name: Build wheel once only on cache miss
+        if: steps.rust-wheel.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          .venv/bin/python -m pip install 'maturin>=1.7,<2'
+          mkdir -p .cache/nav-call-effects-wheel
+          .venv/bin/maturin build --release --manifest-path native/nav_call_effects/Cargo.toml --out .cache/nav-call-effects-wheel
+      - name: Load verified wheel into editable source package
+        run: |
+          set -euo pipefail
+          .venv/bin/python - <<'PY'
+          import glob,zipfile
+          paths=glob.glob('.cache/nav-call-effects-wheel/*.whl')
+          assert len(paths)==1,paths
+          with zipfile.ZipFile(paths[0]) as wheel:
+              libs=[p for p in wheel.namelist() if p.startswith('nav_ai/') and p.endswith('.so')]
+              assert len(libs)==1,libs
+              wheel.extract(libs[0],'src')
+          from nav_ai import _nav_call_effects
+          print('Native loaded:',_nav_call_effects.__file__)
+          PY
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_80
+          run-id: 49789048496
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: candidate-input
+          digest-mismatch: error
+      - name: Benchmark real CALL-effect mappings same runner Python Rust Rust Python
+        run: |
+          set -euo pipefail
+          .venv/bin/python scripts/workflows/profile_rust_call_effects_abba.py
+      - name: Save benchmark, parity and cProfile evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-call-effects-abba-${{ github.run_id }}
+          path: |
+            call-effects-abba.json
+            python-call-effects-cprofile.txt
+          if-no-files-found: warn
+          retention-days: 30

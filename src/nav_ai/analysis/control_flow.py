@@ -18,8 +18,14 @@ _TOKEN = re.compile(
 _KEYWORDS = {"IF", "THEN", "ELSE", "CASE", "OF", "BEGIN", "END"}
 
 
-def tokenize(source: str) -> list[dict[str, Any]]:
-    """Tokenize C/AL while ignoring comments and retaining absolute offsets."""
+try:
+    from _nav_entrypoint_scan import tokenize_cal_ascii as _native_tokenize_cal
+except ImportError:
+    _native_tokenize_cal = None
+
+
+def _tokenize_python(source: str) -> list[dict[str, Any]]:
+    """Canonical tokenizer, also the Unicode fallback for the native scanner."""
     out = []
     for m in _TOKEN.finditer(source):
         kind = m.lastgroup
@@ -35,6 +41,23 @@ def tokenize(source: str) -> list[dict[str, Any]]:
             "line": source.count("\n", 0, m.start()) + 1,
         })
     return out
+
+
+def tokenize(source: str) -> list[dict[str, Any]]:
+    """Tokenize C/AL; native opt-in retains byte/character equivalence for ASCII only."""
+    import os
+
+    backend = os.environ.get("NAV_CONTROL_FLOW_TOKENIZER", "python").lower()
+    if backend == "rust":
+        if _native_tokenize_cal is None:
+            raise RuntimeError("NAV_CONTROL_FLOW_TOKENIZER=rust requires the verified native extension")
+        if source.isascii():
+            return [
+                {"value": value, "upper": upper, "kind": kind,
+                 "start": start, "end": end, "line": line}
+                for value, upper, kind, start, end, line in _native_tokenize_cal(source)
+            ]
+    return _tokenize_python(source)
 
 
 class _Parser:

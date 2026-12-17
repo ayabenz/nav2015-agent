@@ -6,7 +6,7 @@ remain in business_inventory.py so the production artifact contract is unchanged
 """
 from __future__ import annotations
 
-import json
+import orjson
 import os
 import sqlite3
 import threading
@@ -20,7 +20,9 @@ from .entrypoint_extended import build_entrypoint_source_catalog, discover_exten
 from .entrypoint_intelligence import _source_files, discover_source_entrypoints
 from .parser import OBJECT_RE, split_objects
 
-WORKER_COUNT = 6
+WORKER_COUNT = int(os.environ.get("NAV_GLOBAL_WORKER_COUNT", "6"))
+if not 1 <= WORKER_COUNT <= 32:
+    raise ValueError("NAV_GLOBAL_WORKER_COUNT must be between 1 and 32")
 
 
 def _log(event: str, stage: str, **details: Any) -> None:
@@ -31,7 +33,7 @@ def _log(event: str, stage: str, **details: Any) -> None:
         "pid": os.getpid(),
         **details,
     }
-    print("[global-analysis-parallel] " + json.dumps(record, ensure_ascii=False, sort_keys=True), flush=True)
+    print("[global-analysis-parallel] " + orjson.dumps(record, option=orjson.OPT_SORT_KEYS).decode('utf-8'), flush=True)
 
 
 def _open_graph(path: str) -> sqlite3.Connection:
@@ -78,12 +80,34 @@ def _worker(
 
             current_stage["name"] = "discover_extended_entrypoints"
             _log("worker_stage_started", current_stage["name"], worker_id=worker_id)
-            extended = discover_extended_entrypoints(
-                graph=graph,
-                source_items=source_items,
-                shared_table_catalog=table_catalog,
-                shared_query_catalog=query_catalog,
-            )
+            if os.environ.get("NAV_GLOBAL_CPROFILE") == "1" and worker_id == WORKER_COUNT:
+                # Testing-only CPU sampling on the critical-path worker.
+                # No profile is enabled by default, and outputs are untouched.
+                import cProfile
+                import io
+                import pstats
+                profiler = cProfile.Profile()
+                extended = profiler.runcall(
+                    discover_extended_entrypoints,
+                    graph=graph,
+                    source_items=source_items,
+                    shared_table_catalog=table_catalog,
+                    shared_query_catalog=query_catalog,
+                )
+                stream = io.StringIO()
+                pstats.Stats(profiler, stream=stream).strip_dirs().sort_stats(
+                    "cumulative"
+                ).print_stats(55)
+                print("[global-analysis-cprofile] worker=" + str(worker_id)
+                      + " extended-entrypoints cumulative CPU hotspots\n"
+                      + stream.getvalue(), flush=True)
+            else:
+                extended = discover_extended_entrypoints(
+                    graph=graph,
+                    source_items=source_items,
+                    shared_table_catalog=table_catalog,
+                    shared_query_catalog=query_catalog,
+                )
             _log("worker_stage_completed", current_stage["name"], worker_id=worker_id,
                  counts={key: len(value) for key, value in extended.items() if isinstance(value, list)})
         finally:
@@ -192,7 +216,7 @@ def _merge(results: list[dict[str, Any]], graph_path: str) -> tuple[dict[str, An
         graph.close()
 
     for key in keys:
-        extended[key].sort(key=lambda item: json.dumps(item, ensure_ascii=False, sort_keys=True))
+        extended[key].sort(key=lambda item: orjson.dumps(item, option=orjson.OPT_SORT_KEYS).decode('utf-8'))
 
     source_result = {
         "entrypoint_count": len(source_entries),
@@ -216,7 +240,7 @@ def build_parallel_entrypoint_evidence(
     *,
     progress,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
-    """Read source roots once, split NAV objects, and analyze with exactly six workers."""
+    """Read source roots once, split NAV objects, and analyze with exactly {WORKER_COUNT} workers."""
     if not source_roots:
         raise ValueError("At least one source root is required")
     graph_path = str(graph.execute("PRAGMA database_list").fetchone()[2])
@@ -242,8 +266,12 @@ def build_parallel_entrypoint_evidence(
             _log("source_root_read_started", stage["name"], source_root=root)
             for item in _source_files(root):
                 archive_items.append(item)
-                _log("source_txt_member_read_completed", stage["name"],
-                     member=item[1], member_index=len(archive_items))
+                # The canonical per-object layout contains thousands of TXT
+                # files. Avoid a blocking stdout flush for every member;
+                # preserve periodic progress diagnostics without altering data.
+                if len(archive_items) % 250 == 0:
+                    _log("source_txt_read_progress", stage["name"],
+                         member=item[1], members_read=len(archive_items))
         if not archive_items:
             raise ValueError("No NAV TXT source files were found in the source roots")
 
@@ -266,8 +294,10 @@ def build_parallel_entrypoint_evidence(
                 if len(source_items) % 250 == 0:
                     _log("object_split_progress", stage["name"],
                          objects_split=len(source_items), current_member=source_label)
-            _log("source_txt_member_split_completed", stage["name"],
-                 member=source_label, objects=member_count, member_index=member_index)
+            if member_index % 250 == 0:
+                _log("source_txt_split_progress", stage["name"],
+                     last_member=source_label, members_split=member_index,
+                     objects_split=len(source_items))
         if not source_items:
             raise ValueError("No NAV OBJECT blocks were found in the TXT source roots")
         read_seconds = time.perf_counter() - read_started
@@ -289,21 +319,22 @@ def build_parallel_entrypoint_evidence(
         stage["name"] = "partition_objects"
         shards: list[list[tuple[str, str, str]]] = [[] for _ in range(WORKER_COUNT)]
         shard_bytes = [0] * WORKER_COUNT
-        for item in sorted(source_items, key=lambda value: len(value[2].encode("utf-8")), reverse=True):
+        sized_items = [(len(item[2].encode("utf-8")), item) for item in source_items]
+        for size, item in sorted(sized_items, key=lambda value: value[0], reverse=True):
             target = min(range(WORKER_COUNT), key=lambda index: shard_bytes[index])
             shards[target].append(item)
-            shard_bytes[target] += len(item[2].encode("utf-8"))
+            shard_bytes[target] += size
         for shard in shards:
             shard.sort(key=lambda value: value[0].casefold())
         counts = [len(shard) for shard in shards]
         if len(source_items) < WORKER_COUNT or any(not shard for shard in shards):
-            raise ValueError(f"Object partition did not populate all six workers: {counts}")
+            raise ValueError(f"Object partition did not populate all configured workers: {counts}")
         if sum(counts) != len(source_items):
             raise ValueError(f"Object partition mismatch: assigned={sum(counts)}, source={len(source_items)}")
         _log("six_worker_dispatch_started", "parallel_source_processing",
              worker_count=WORKER_COUNT, objects=len(source_items),
              shard_object_counts=counts, shard_bytes=shard_bytes)
-        progress(f"dispatching six workers; object counts={counts}; shard bytes={shard_bytes}")
+        progress(f"dispatching {WORKER_COUNT} workers; object counts={counts}; shard bytes={shard_bytes}")
 
         stage["name"] = "six_worker_processing"
         parallel_started = time.perf_counter()
@@ -318,7 +349,7 @@ def build_parallel_entrypoint_evidence(
         parallel_seconds = time.perf_counter() - parallel_started
         _log("six_worker_processing_completed", stage["name"],
              elapsed_seconds=round(parallel_seconds, 3))
-        progress(f"six workers completed in {parallel_seconds:.1f}s")
+        progress(f"{WORKER_COUNT} workers completed in {parallel_seconds:.1f}s")
 
         stage["name"] = "merge_worker_results"
         _log("merge_started", stage["name"], worker_results=len(worker_results))
@@ -331,7 +362,7 @@ def build_parallel_entrypoint_evidence(
             "worker_count": WORKER_COUNT,
             "source_txt_members_read": len(archive_items),
             "source_objects_split": len(source_items),
-            "source_text_bytes": sum(len(item[2].encode("utf-8")) for item in source_items),
+            "source_text_bytes": sum(size for size, _ in sized_items),
             "worker_shard_object_counts": counts,
             "worker_shard_bytes": shard_bytes,
             "archive_read_seconds": round(read_seconds, 3),

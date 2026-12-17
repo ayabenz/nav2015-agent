@@ -92,7 +92,8 @@ def test_call_graph_checkpoint_resumes_from_depth_boundary(tmp_path):
     )
 
     assert resumed["resumed_from_depth"] == 0
-    assert resumed["completed_depth"] == 1
+    # A terminal leaf at depth 2 is fully expanded; do not mark it pending.
+    assert resumed["completed_depth"] == 2
     assert "Codeunit 3.Execute" in resumed["traversal_checkpoint"]["depth_by_node"]
 
 

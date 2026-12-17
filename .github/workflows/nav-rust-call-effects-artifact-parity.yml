@@ -1,0 +1,156 @@
+name: NAV Rust CALL Effects and Condition Artifact Parity
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - '.github/workflows/nav-rust-call-effects-artifact-parity.yml'
+      - '.github/rust-call-effects-parity-request.txt'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  compare-artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_80
+          run-id: 49819018439
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: python-candidate
+          digest-mismatch: error
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_80
+          run-id: 49834394793
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: rust-candidate
+          digest-mismatch: error
+      - name: Compare exact extracted candidate files and JSON semantics
+        run: |
+          python - <<'PY'
+          import io, json, hashlib, zipfile
+          from pathlib import Path
+          def read(root):
+              collected = {}
+              def add(label, data, depth=0):
+                  if depth < 3 and zipfile.is_zipfile(io.BytesIO(data)):
+                      with zipfile.ZipFile(io.BytesIO(data)) as z:
+                          for name in z.namelist():
+                              if not name.endswith('/'):
+                                  add(label + '!' + name, z.read(name), depth+1)
+                  else:
+                      collected[label] = data
+              for file in sorted(Path(root).rglob('*')):
+                  if file.is_file():
+                      add(str(file.relative_to(root)), file.read_bytes())
+              return collected
+          a=read('python-candidate')
+          b=read('rust-candidate')
+          allnames=sorted(set(a)|set(b))
+          changed=[]
+          same=[]
+          detailed={}
+          def diff(left, right, key='root', limit=40):
+              differences=[]
+              def walk(a,b,path):
+                  if len(differences)>=limit: return
+                  if type(a) is not type(b):
+                      differences.append({'path':path,'kind':'type','python':type(a).__name__,'rust':type(b).__name__})
+                  elif isinstance(a,dict):
+                      for item in sorted(set(a)|set(b)):
+                          if len(differences)>=limit: break
+                          if item not in a or item not in b:
+                              differences.append({'path':path+'.'+str(item),'kind':'missing'})
+                          else: walk(a[item],b[item],path+'.'+str(item))
+                  elif isinstance(a,list):
+                      if len(a)!=len(b):
+                          differences.append({'path':path,'kind':'length','python':len(a),'rust':len(b)})
+                      for index,(x,y) in enumerate(zip(a,b)):
+                          if len(differences)>=limit: break
+                          walk(x,y,path+'['+str(index)+']')
+                  elif a!=b:
+                      differences.append({'path':path,'kind':'value','python':str(a)[:120],'rust':str(b)[:120]})
+              walk(left,right,key)
+              return differences
+          diagnostics=[]
+          def normalize(name, value):
+              # Exclude only explicitly identified generation/runtime-bound keys;
+              # retain the substantive analysis trees unchanged.
+              if name.endswith('candidate_metadata.json'):
+                  for key in ('analysis_fingerprint','global_analysis_fingerprint','semantic_fingerprint'):
+                      value.pop(key,None)
+              elif name.endswith('candidate_progress.json'):
+                  value.pop('global_analysis_fingerprint',None)
+                  for entry in value.get('candidate_timings',{}).values():
+                      entry.pop('duration_seconds',None)
+              elif name.endswith('checkpoints/Codeunit_80.json'):
+                  value.pop('identity',None)
+                  for entry in value.get('condition_cache',{}).values():
+                      entry.pop('key',None)
+                  if isinstance(value.get('local_analysis_cache'),dict):
+                      value['local_analysis_cache']=sorted(
+                          value['local_analysis_cache'].values(),
+                          key=lambda item: json.dumps(item,sort_keys=True))
+              elif name.endswith('objects/Codeunit_80.json'):
+                  checkpoint=value.get('traversal_checkpoint',{})
+                  checkpoint.pop('identity',None)
+                  for entry in checkpoint.get('condition_cache',{}).values():
+                      entry.pop('key',None)
+                  if isinstance(checkpoint.get('local_analysis_cache'),dict):
+                      checkpoint['local_analysis_cache']=sorted(
+                          checkpoint['local_analysis_cache'].values(),
+                          key=lambda item: json.dumps(item,sort_keys=True))
+              elif name.endswith('process_inventory.json'):
+                  value.pop('global_analysis_fingerprint',None)
+                  value.get('limits',{}).pop('checkpoint_identity',None)
+                  value.get('debug_artifact',{}).pop('global_analysis_fingerprint',None)
+                  for entry in value.get('candidate_timings',{}).values():
+                      entry.pop('duration_seconds',None)
+              return value
+          for name in allnames:
+              if name not in a or name not in b:
+                  changed.append({'path':name,'reason':'missing'})
+                  continue
+              if a[name]==b[name]:
+                  same.append(name)
+                  continue
+              reason='bytes'
+              if name.endswith('debug_metadata.json'):
+                  diagnostics.append(name)
+                  continue
+              if name.lower().endswith('.json'):
+                  try:
+                      left=json.loads(a[name]);right=json.loads(b[name])
+                      left=normalize(name,left); right=normalize(name,right)
+                      if left==right:
+                          same.append(name)
+                          continue
+                      reason='json-different'
+                      detailed[name]=diff(left,right)
+                  except (ValueError,UnicodeError): pass
+              changed.append({'path':name,'reason':reason,'python_sha256':hashlib.sha256(a[name]).hexdigest(),'rust_sha256':hashlib.sha256(b[name]).hexdigest()})
+          result={'python_run':49819018439,'rust_run':49834394793,'file_count_python':len(a),'file_count_rust':len(b),'matched_semantic_files':len(same),'excluded_runtime_diagnostic_files':diagnostics,'different_files':changed,'differences_by_file':detailed,'content_equivalent':not changed}
+          Path('rust-call-effects-parity.json').write_text(json.dumps(result,indent=2)+'\n')
+          print(json.dumps(result,indent=2)[:30000])
+          for filename, differences in detailed.items():
+              print('DIFF_SUMMARY', filename, 'first_paths=', [item['path'] for item in differences[:40]])
+          if not a or not b:
+              raise SystemExit('Artifacts contain no comparable files')
+          if changed:
+              raise SystemExit(f'Artifact comparison found {len(changed)} content differences')
+          PY
+      - name: Upload comparison report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-call-effects-parity-${{ github.run_id }}
+          path: rust-call-effects-parity.json
+          if-no-files-found: warn

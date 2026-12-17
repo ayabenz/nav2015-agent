@@ -1,0 +1,48 @@
+name: NAV Rust Receiver CALL Scanner ABBA
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - '.github/workflows/nav-rust-receiver-abba.yml'
+      - 'scripts/workflows/profile_rust_receiver_abba.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  receiver-scanner-abba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            native/nav_intel_rs
+            src/nav_ai/analysis/parser.py
+            src/nav_ai/analysis/__init__.py
+            src/nav_ai/__init__.py
+            scripts/workflows/profile_rust_receiver_abba.py
+            scripts/workflows/verify_rust_receiver_calls.py
+            data/input/datascrip/datascrip.zip
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/nav_intel_rs
+          shared-key: nav-intel-rs-migration
+      - name: Build standalone Rust scanner
+        run: cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Codeunit 80 real source same-runner ABBA (strict parity)
+        run: |
+          set -euo pipefail
+          test -s data/input/datascrip/datascrip.zip
+          PYTHONPATH=src python scripts/workflows/profile_rust_receiver_abba.py --source data/input/datascrip/datascrip.zip --rust native/nav_intel_rs/target/release/nav-intel-rs --rounds 3 --output receiver-abba-report.json
+      - name: Upload ABBA metrics and strict-parity receipt
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-rust-receiver-abba-${{ github.run_id }}
+          path: receiver-abba-report.json
+          if-no-files-found: warn
+          retention-days: 30

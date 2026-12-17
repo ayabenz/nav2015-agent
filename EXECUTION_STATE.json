@@ -2057,7 +2057,7 @@
   },
   "rust_condition_optimization_20261217": {
     "branch": "optimize-candidate-pipeline",
-    "status": "measured_bottleneck_fixed_pending_focused_ci",
+    "status": "focused_compile_and_unit_verified_performance_pending",
     "optimized_run_id": 50024988095,
     "optimized_run_sha": "5b1db1c931cf52813d7f902b59b88dde7345839f",
     "previous_run_id": 50022358764,
@@ -2073,7 +2073,7 @@
     "condition_cache_exact_verified": false,
     "local_cache_exact_verified": false,
     "production_automatic_rebuild_enabled": false,
-    "next_action": "Inspect focused Rust CI #50029819063; if successful, perform one bounded Codeunit80 real-workload performance validation and compare 998 condition cache values; do not launch full Hardened.",
+    "next_action": "Run a single bounded real Codeunit80 condition diagnostic to measure shallow_procedure, provenance, var_seed, direct_bindings, compose_filter and condition_analyze phases; do not promote or rebuild full Hardened before 998/998 exact.",
     "last_timed_run_id": 50024988095,
     "last_timed_run_conclusion": "cancelled",
     "measured_phase_ms": {
@@ -2092,6 +2092,8 @@
     ],
     "focused_ci_run_id": 50029819063,
     "focused_ci_head_sha": "9535aa1fde90b7b02a1005c9999bc0e0c7e71208",
-    "focused_ci_status_at_checkpoint": "in_progress"
+    "focused_ci_status_at_checkpoint": "in_progress",
+    "focused_ci_conclusion": "success",
+    "performance_improvement_measured": false
   }
 }

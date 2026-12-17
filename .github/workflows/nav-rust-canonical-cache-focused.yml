@@ -21,11 +21,18 @@ jobs:
             native/nav_intel_rs
             .github/actions/nav-rust-release-cache
             scripts/workflows/verify_native_codeunit80_contract.py
+            scripts/workflows/nav_rust_condition_checkpoint.py
+            scripts/workflows/test_nav_rust_condition_checkpoint.py
           sparse-checkout-cone-mode: false
       - name: Reuse exact verified Rust release binary and focused test receipts
         uses: ./.github/actions/nav-rust-release-cache
       - name: Check Python canonical contract comparator syntax
         run: python3 -m py_compile scripts/workflows/verify_native_codeunit80_contract.py
+      - name: Validate independent condition checkpoint recovery and fail-closed provenance
+        run: |
+          set -euo pipefail
+          python3 -m py_compile scripts/workflows/nav_rust_condition_checkpoint.py scripts/workflows/test_nav_rust_condition_checkpoint.py
+          python3 scripts/workflows/test_nav_rust_condition_checkpoint.py
       - name: Explain acceptance scope
         if: success()
         run: |

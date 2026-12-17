@@ -46,6 +46,13 @@ fn lexer(source:&str)->Result<Vec<Token>,String>{
     }
     Ok(out)
 }
+/// Exact public token projection used by Python record-filter parser.
+pub fn tokenize(source:&str)->Result<Vec<Value>,String>{
+    Ok(lexer(source)?.into_iter().map(|token|json!({
+        "value":token.value,"upper":token.upper,"kind":token.kind,
+        "start":token.start,"end":token.end,"line":token.line
+    })).collect())
+}
 struct Parser<'a>{
     source:&'a str,
     tokens:Vec<Token>,

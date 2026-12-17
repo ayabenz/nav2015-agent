@@ -7,6 +7,12 @@ Scope: MCP Datascrip; artifact-first, source-verified, trace-on-demand.
 Primary regression query: "jelaskan alur posting order di datascrip".
 Historical initiating symptom: Claude did not consult the reconstruction and trace_process timed out. Stage 1 recorded provenance/diagnostics; current canonical retrieval and tracing acceptance are documented below.
 
+## 2026-12-18 — datascrip Hardened optimization port from Standalone #49686568745
+- Scope completed (operational workflow level): uv Python runtime bootstrap, concurrent npm installs, pinned uploader cache, gzip-1 shared archives, four concurrent artifact uploads, one-pattern current-run artifact download, verified path links, reused shared orjson Python venv in all worker shards. Canonical analyzers, fingerprint and candidate source unchanged.
+- Focused workflow #50128289679 SUCCESS: YAML/immutable artifact contract checks passed; candidate fingerprint and inventory summary regression 28 passed (0.43s). Exact reference commit 826d61875e4e1d460b5f0d3c6f364e0a89e9c5b9; docs checkpoint commits later.
+- Acceptance remaining: run new Hardened baseline only when appropriate, 785/785 checksum/provenance and exact canonical artifact comparison; measure bootstrap and worker speed before asserting performance improvement. Experimental standalone condition/VAR/filter threading and compact JSON-byte mutations intentionally deferred for semantic equivalence proof.
+- No full build or production deployment triggered. No Rust migration resumed; production rebuild policy unchanged.
+
 ## Operational pipeline — orjson full rebuild, 17 December 2026 (independent of UKR stage acceptance)
 - PAUSED: Rust migration. No Rust branch integration while this work is active.
 - COMMITTED: opt-in orjson backend for NAV Agent Tests, Source Object Cache, full Source Analysis, Extended Validation, Global Analysis and Hardened; pinned version 3.13.0. Canonical sorted/compact fingerprint serialization retains byte-equivalent stdlib behavior. No runtime production source changes.

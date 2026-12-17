@@ -183,6 +183,58 @@ pub fn attach_source_procedure_preview(output:&Path,candidate:&str,
         .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
     Ok(())
 }
+/// Project actual dependency-graph Table usage into the NONCANONICAL object
+/// preview, only when a read-only pinned SQLite index supplied its rows.
+/// The database digest is recorded; empty or inferred usage is never promoted.
+pub fn attach_table_usage_preview(output:&Path,candidate:&str,
+    context:&Value)->Result<(),String>{
+    if context["graph_table_usage_loaded"]!=true{return Ok(())}
+    let hash=context["graph_table_usage_sha256"].as_str()
+        .ok_or("Table usage source SHA256 missing")?;
+    if hash.len()!=64||!hash.bytes().all(|b|b.is_ascii_hexdigit()){
+        return Err("Table usage graph SHA256 invalid".into());
+    }
+    let aggregate=context["table_usage_summary"].as_array()
+        .ok_or("Persisted Table usage aggregate missing")?;
+    let by_node=context["table_usage_by_procedure"].as_object()
+        .ok_or("Persisted Table usage by procedure missing")?;
+    let root=output.join("canonical-preview");
+    let path=root.join(format!("objects/{}.json",candidate.replace(' ',"_")));
+    let mut obj:Value=serde_json::from_slice(&fs::read(&path)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    if obj["start"]!=candidate||obj.get("table_usage_summary").is_some(){
+        return Err("Table preview already projected or candidate mismatch".into());
+    }
+    let rows=obj.get_mut("procedures").and_then(Value::as_array_mut)
+        .ok_or("Source procedures must be attached before Table usage")?;
+    for row in rows {
+        let node=row["node"].as_str().ok_or("Procedure node absent")?.to_string();
+        let values=by_node.get(&node).and_then(Value::as_array)
+            .ok_or_else(||format!("Persisted Table usage entry missing: {node}"))?;
+        if row.get("table_usage").is_some(){
+            return Err(format!("Table usage already set for {node}"));
+        }
+        row["table_usage"]=json!(values);
+    }
+    obj["table_usage_summary"]=json!(aggregate);
+    let manifest_path=root.join("preview-manifest.json");
+    let mut manifest:PreviewManifest=serde_json::from_slice(&fs::read(&manifest_path)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    if manifest.candidate!=candidate||manifest.canonical_equivalent||
+        manifest.complete_hardened_analysis{
+        return Err("Cannot attach Table usage to accepted/mismatched candidate".into());
+    }
+    let name=format!("objects/{}.json",candidate.replace(' ',"_"));
+    write_json(&root,&name,&obj,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(name,
+        obj.as_object().ok_or("Invalid object")?.keys().cloned().collect());
+    manifest.missing_analysis_domains.push(format!(
+        "Table graph usage from SQLite SHA256 {hash} independently parity-unverified; full source semantics remain open"
+    ));
+    fs::write(manifest_path,serde_json::to_vec_pretty(&manifest)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    Ok(())
+}
 /// Persist independently computed condition evidence without claiming the
 /// full Python condition_cache contract. Hashes and provenance remain tied to
 /// this preview; full parity remains a separate acceptance gate.

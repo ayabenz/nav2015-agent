@@ -93,8 +93,26 @@ def main():
                             str(text), label, "--output", str(output)], check=True)
             rust = json.loads(output.read_text(encoding="utf-8"))
             difference = first_difference(canonical, rust)
+            # Python cache fingerprints use insertion-preserving json.dumps,
+            # not normalized JSON-value equality or sorted map fingerprints.
+            serialized = root / f"{key[0]}-{key[1]}.python-dumps"
+            subprocess.run([str(args.rust_bin.resolve()), "python-json-value",
+                            str(output), "--output", str(serialized)], check=True)
+            python_dump = json.dumps(canonical, ensure_ascii=False, default=str)
+            rust_dump = serialized.read_text(encoding="utf-8")
+            serialization_exact = python_dump == rust_dump
+            if difference is None and not serialization_exact:
+                mismatch_offset = next((i for i, (lhs, rhs) in enumerate(
+                    zip(python_dump, rust_dump)) if lhs != rhs),
+                    min(len(python_dump),len(rust_dump)))
+                difference = {"path": "$", "reason": "python_json_insertion_order",
+                              "character_offset": mismatch_offset,
+                              "python_excerpt": python_dump[max(0,mismatch_offset-50):mismatch_offset+100],
+                              "rust_excerpt": rust_dump[max(0,mismatch_offset-50):mismatch_offset+100]}
             rows.append({"object": f"{key[0]} {key[1]}",
                          "status": "exact" if difference is None else "mismatch",
+                         "value_exact": first_difference(canonical,rust) is None,
+                         "python_json_byte_exact": serialization_exact,
                          "first_difference": difference,
                          "canonical_procedure_count": len(canonical["procedures"]),
                          "rust_procedure_count": len(rust.get("procedures", []))})

@@ -24,6 +24,19 @@ jobs:
         run: python3 -m py_compile scripts/workflows/audit_rust_codeunit80_object_contract.py
       - name: Install streaming JSON parser for bounded memory
         run: python3 -m pip install --disable-pip-version-check 'ijson==3.4.0'
+      - name: Test streamed JSON root and nested procedure inventory
+        run: |
+          python3 - <<'PY'
+          import importlib.util,io,json
+          path='scripts/workflows/audit_rust_codeunit80_object_contract.py'
+          spec=importlib.util.spec_from_file_location('audit_contract',path)
+          mod=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(mod)
+          source=b'{"start":"Codeunit 80","procedures":[{"node":"Codeunit 80.Run","depth":0}],"edge_count":1}'
+          fields,rows,count=mod.inventory(io.BytesIO(source))
+          assert fields=={'start':'string','procedures':'array','edge_count':'number'}
+          assert rows==['depth','node'] and count==1
+          PY
       - name: Restore SHA-verified Rust dual-cache preview only
         uses: actions/download-artifact@v8
         with:

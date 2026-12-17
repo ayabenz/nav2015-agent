@@ -1,2 +1,2 @@
-2026-12-17 verify complete source descriptor and 998 reached Python-shaped procedures projection, snapshot basename/offset fix; maintain hard 8-file gate.
-implementation: a681e52a2960a0af05ae2f1e3889ffe9dfb1e888
+2026-12-17 test exact Python var_local cache key/value for no-VAR call-edge source; retain unimplemented CFG mutation and strict fail closed.
+implementation: d5df2fda7d719c65952f4eb290a6bd2f313117d1

@@ -382,9 +382,10 @@ pub fn attach_direct_bindings(report:&mut ProcedureEvidenceReport,
 /// coverage prevents any canonical cache promotion.
 pub fn attach_filter_local_cache(report:&mut ProcedureEvidenceReport,
     trace:&Traversal,blocks:&BTreeMap<(String,u32),String>,
+    origins:&crate::canonical_source::SourceIndex,
     identity:Option<&str>)->Result<(),String>{
     let Some(identity)=identity else{return Ok(())};
-    let values=crate::canonical_filter_local::analyze(report,trace,blocks,identity)?;
+    let values=crate::canonical_filter_local::analyze(report,trace,blocks,origins,identity)?;
     report.filter_local_cache_evidence=values.values;
     report.filter_local_incomplete_table_context=values.incomplete_table_context;
     report.filter_local_missing_sources=values.missing_sources;

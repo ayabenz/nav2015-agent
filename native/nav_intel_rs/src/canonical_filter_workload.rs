@@ -1,0 +1,197 @@
+//! Isolated Codeunit 80 filter-local comparison workload.
+//!
+//! Uses pinned Rust source index and read-only Python depgraph Table usage.
+//! Does not run hardened-native, CALL effects, full CFG condition analysis,
+//! lineage, inventory, or immutable candidate publication.
+use regex::Regex;
+use serde_json::{json,Value};
+use std::collections::{BTreeMap,BTreeSet};
+use std::fs;
+use std::path::Path;
+
+type Key=(String,u32);
+
+fn node_key(label:&str)->Result<Key,String>{
+    let (kind,id)=label.rsplit_once(' ').ok_or("Invalid graph object node")?;
+    let id=id.parse::<u32>().map_err(|e|e.to_string())?;
+    Ok((kind.to_ascii_lowercase(),id))
+}
+fn roots_from_trace(trace:&crate::canonical_index::Traversal)->Result<BTreeSet<Key>,String>{
+    trace.depths.keys().filter_map(|n|n.split_once('.').map(|(obj,_)|obj))
+        .map(node_key).collect()
+}
+fn block_table_ids(
+    blocks:&BTreeMap<Key,String>,
+    from_graph:&BTreeSet<u32>,
+)->Result<BTreeSet<u32>,String>{
+    let mut required=from_graph.clone();
+    // This initial scan is deliberately a conservative *superset*. Final
+    // table metadata is selected by parser-backed reached object declarations
+    // and pinned depgraph table_usage, not by regex matching executable text.
+    let reference=Regex::new(
+        r"(?i)\b(?:TEMPORARY\s+)?Record\s+(\d+)\b|\b(?:SourceTable\s*=\s*Table|TableNo\s*=|RunObject\s*=\s*Table)\s*(\d+)"
+    ).map_err(|e|e.to_string())?;
+    for raw in blocks.values(){
+        for captures in reference.captures_iter(raw){
+            let id=captures.get(1).or_else(||captures.get(2))
+                .ok_or("Incomplete Record/Table declaration")?
+                .as_str().parse::<u32>().map_err(|e|e.to_string())?;
+            required.insert(id);
+        }
+        let parsed=crate::canonical_parser::parse_nav_text(raw,"<source-discovery>")?;
+        for dependency in parsed["dependencies"].as_array().into_iter().flatten(){
+            if dependency["object_type"].as_str().is_some_and(
+                |kind|kind.eq_ignore_ascii_case("Table")){
+                let id=dependency["object_id"].as_u64()
+                    .and_then(|value|u32::try_from(value).ok())
+                    .ok_or("Unrepresentable Table dependency ID")?;
+                required.insert(id);
+            }
+        }
+    }
+    Ok(required)
+}
+fn fetch_from_roots(
+    company:&Path,
+    baseline:&Path,
+    wanted:&BTreeSet<Key>,
+)->Result<(BTreeMap<Key,String>,BTreeMap<Key,String>),String>{
+    let company_blocks=crate::hardened::source_blocks_optional(company,wanted)?;
+    let unavailable=wanted.iter().filter(|key|!company_blocks.contains_key(*key))
+        .cloned().collect::<BTreeSet<_>>();
+    let original_blocks=crate::hardened::source_blocks_optional(baseline,&unavailable)?;
+    Ok((company_blocks,original_blocks))
+}
+fn sha_ok(actual:&str,expected:&str)->bool{
+    expected.len()==64&&expected.bytes().all(|b|b.is_ascii_hexdigit())&&
+        actual.eq_ignore_ascii_case(expected)
+}
+pub fn run(
+    company:&Path,
+    baseline:&Path,
+    graph:&Path,
+    graph_sha:&str,
+    identity:&str,
+    max_depth:usize,
+    max_nodes:usize,
+    output:&Path,
+)->Result<Value,String>{
+    if !sha_ok(&crate::hash(&fs::read(graph).map_err(|e|e.to_string())?),graph_sha){
+        return Err("Pinned SQLite table_usage fingerprint mismatch".into());
+    }
+    if identity.len()!=64||!identity.bytes().all(|b|b.is_ascii_hexdigit()){
+        return Err("Missing pinned canonical semantic fingerprint".into());
+    }
+    if max_depth>32||max_nodes==0||max_nodes>10000{
+        return Err("Unsafe pinned Codeunit80 traversal policy".into());
+    }
+    // Reuse exactly the tested Codeunit 80 indexed traversal contract.
+    let index=crate::canonical_index::build_with_baseline(company,Some(baseline))?;
+    let trace=crate::canonical_index::traverse(&index,"Codeunit 80",max_depth,max_nodes)?;
+    let reached=roots_from_trace(&trace)?;
+    let (mut company_blocks,mut original_blocks)=fetch_from_roots(
+        company,baseline,&reached)?;
+    let reached_blocks=company_blocks.iter().chain(original_blocks.iter())
+        .map(|(k,v)|(k.clone(),v.clone())).collect::<BTreeMap<_,_>>();
+    for key in &reached{
+        if !reached_blocks.contains_key(key){
+            return Err(format!("Reachable procedure object source unavailable: {key:?}"));
+        }
+    }
+    let reached_names=reached.iter().map(|(kind,id)|{
+        let name=match kind.as_str(){
+            "codeunit"=>"Codeunit","page"=>"Page","table"=>"Table",
+            "report"=>"Report","xmlport"=>"XMLport","query"=>"Query",
+            "menusuite"=>"MenuSuite","form"=>"Form","dataport"=>"Dataport",
+            _=>"Unknown",
+        };
+        format!("{name} {id}")
+    }).collect::<BTreeSet<_>>();
+    let procedure_nodes=trace.depths.keys().filter(|n|n.contains('.'))
+        .cloned().collect::<BTreeSet<_>>();
+    let usage=crate::canonical_table::read_persisted_table_usage(
+        graph,&reached_names,&procedure_nodes)?;
+    if usage.unknown_table_nodes.len()>0{
+        return Err(format!("Unindexed Table graph identifiers: {:?}",usage.unknown_table_nodes));
+    }
+    let table_ids=block_table_ids(&reached_blocks,&usage.required_table_ids)?;
+    let table_keys=table_ids.iter().map(|id|("table".to_string(),*id))
+        .collect::<BTreeSet<_>>();
+    let (more_company,more_original)=fetch_from_roots(
+        company,baseline,&table_keys)?;
+    company_blocks.extend(more_company);
+    original_blocks.extend(more_original);
+    // The source locator only accepts blocks whose content exactly matches
+    // an immutable TXT member, refusing duplicates or ambiguous provenance.
+    let mut company_origins=crate::canonical_source::resolve(company,&company_blocks)?;
+    let mut baseline_origins=crate::canonical_source::resolve(baseline,&original_blocks)?;
+    if !company_origins.missing.is_empty()||!company_origins.ambiguous.is_empty()||
+        !baseline_origins.missing.is_empty()||!baseline_origins.ambiguous.is_empty(){
+        return Err(format!("Filter source ambiguity company=({:?},{:?}) baseline=({:?},{:?})",
+            company_origins.missing,company_origins.ambiguous,
+            baseline_origins.missing,baseline_origins.ambiguous));
+    }
+    let snapshot=Path::new(".cache/nav-source-objects");
+    crate::canonical_source::materialize_snapshot(
+        &mut company_origins,snapshot,&company_blocks)?;
+    crate::canonical_source::materialize_snapshot(
+        &mut baseline_origins,snapshot,&original_blocks)?;
+    let mut origins=company_origins;
+    for (key,value) in baseline_origins.origins{
+        if origins.origins.insert(key.clone(),value).is_some(){
+            return Err(format!("Conflicting source origins: {key}"));
+        }
+    }
+    let mut blocks=original_blocks;
+    blocks.extend(company_blocks);
+    // The standalone filter-local contract is intentionally source-only and
+    // cannot claim candidate, condition, or full cache equivalence.
+    std::env::set_var("NAV_NATIVE_DEPGRAPH_SQLITE",graph);
+    std::env::set_var("NAV_NATIVE_DEPGRAPH_SHA256",graph_sha);
+    let evidence=crate::canonical_filter_local::analyze_from_snapshot(
+        &trace,&blocks,&origins,identity)?;
+    let table_count=evidence.table_context["tables"].as_object()
+        .ok_or("Table context unavailable")?.len();
+    let values=json!({
+        "candidate":"Codeunit 80",
+        "mode":"filter-local-only",
+        "canonical_equivalent":false,
+        "complete_hardened_analysis":false,
+        "source_sha256":crate::hash(&fs::read(company).map_err(|e|e.to_string())?),
+        "depgraph_sha256":usage.graph_sha256,
+        "semantic_fingerprint":identity,
+        "visited_nodes":trace.depths.len(),
+        "call_edges":trace.call_edges.len(),
+        "analyzed_procedures":evidence.analyzed_procedures,
+        "missing_source_procedures":evidence.missing_sources,
+        "table_metadata_count":table_count,
+        "table_usage_rows":usage.aggregate.len(),
+        "table_missing_source_ids":evidence.table_context["missing_source_declaration_ids"],
+        "table_context_complete":!evidence.incomplete_table_context,
+        "filter_cache":evidence.values,
+    });
+    if let Some(parent)=output.parent(){
+        fs::create_dir_all(parent).map_err(|e|e.to_string())?;
+    }
+    fs::write(output,serde_json::to_vec(&values).map_err(|e|e.to_string())?)
+        .map_err(|e|e.to_string())?;
+    Ok(values)
+}
+#[cfg(test)]
+mod tests{
+    use super::*;
+    #[test]
+    fn graph_node_ids_keep_exact_codeunit_and_page_types(){
+        assert_eq!(node_key("Codeunit 80").unwrap(),("codeunit".into(),80));
+        assert_eq!(node_key("Page 42").unwrap(),("page".into(),42));
+        assert!(node_key("Codeunit Eighty").is_err());
+    }
+    #[test]
+    fn table_id_preloader_includes_record_declaration_and_graph_references(){
+        let blocks=BTreeMap::from([(("codeunit".into(),80),
+            "OBJECT Codeunit 80 A\n  CODE\n  {\n    PROCEDURE Post@1(VAR Header@2 : Record 36);\n    BEGIN\n    END;\n  }".to_string())]);
+        let ids=block_table_ids(&blocks,&BTreeSet::from([18])).unwrap();
+        assert!(ids.contains(&36));
+        assert!(ids.contains(&18));
+    }
+}

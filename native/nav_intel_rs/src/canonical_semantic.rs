@@ -37,21 +37,24 @@ pub fn resolve(expression:&str,vars:&Value,tables:&Value,default_table:Option<u3
     // Match Python _UNQUALIFIED_FIELD_RE.sub(" ", expression), including
     // the unusual case where the *closing* quote of a qualified field
     // starts an otherwise unqualified match spanning the next quote.
-    // The regex crate lacks lookbehind, so advance one byte after an
-    // ineligible opening quote rather than consuming its entire match.
-    let mut qualified_expression=expression.as_bytes().to_vec();
+    // The regex crate lacks lookbehind; advance one byte after an
+    // ineligible quote and replace each eligible span by one space.
+    let mut masked=String::with_capacity(expression.len());
     let mut cursor=0usize;
+    let mut copied=0usize;
     while let Some(m)=quoted.find_at(expression,cursor){
         let preceding=expression[..m.start()].chars().next_back();
         if preceding.is_some_and(|c|c.is_alphanumeric()||c=='_'||c=='.'){
             cursor=m.start()+1;
             continue;
         }
-        for byte in &mut qualified_expression[m.start()..m.end()]{*byte=b' ';}
+        masked.push_str(&expression[copied..m.start()]);
+        masked.push(' ');
+        copied=m.end();
         cursor=m.end();
     }
-    let qualified_expression=String::from_utf8(qualified_expression)
-        .map_err(|e|e.to_string())?;
+    masked.push_str(&expression[copied..]);
+    let qualified_expression=masked;
     let mut refs=Vec::new();
     let mut seen=BTreeSet::new();
     let method_names=["GET","ISEMPTY","COUNT","FIND","FINDFIRST","FINDLAST","FINDSET",

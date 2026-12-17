@@ -141,6 +141,18 @@ jobs:
             .cache/nav-condition-phases/phase.json
             .cache/nav-condition-phases/manifest.json
           key: ${{ steps.upstream-key.outputs.key }}
+      - name: Publish immutable upstream phase for recovery beyond Actions cache retention
+        if: ${{ !cancelled() && steps.phase-seal.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-condition-upstream-phase-${{ github.run_id }}
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: error
+          include-hidden-files: true
+          path: |
+            .cache/nav-condition-phases/phase.json
+            .cache/nav-condition-phases/manifest.json
       - name: Seal source-bound condition generation checkpoint before any comparison
         if: steps.native-condition-cache.outputs.cache-hit != 'true'
         run: |

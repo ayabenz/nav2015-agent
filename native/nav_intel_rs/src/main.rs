@@ -4,6 +4,47 @@ use std::{env, fs, path::PathBuf, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
+    // Graph-only Codeunit 80 acceptance path. This deliberately bypasses
+    // hardened-native dependency expansion, CFG/lineage, provenance and caches.
+    if args.len()==11 && args[1]=="canonical-graph-only" &&
+        args[5]=="--max-depth" && args[7]=="--max-nodes" && args[9]=="--output" {
+        let result=(||->Result<(usize,usize,usize),String>{
+            let root=&args[4];
+            let max_depth=args[6].parse::<usize>().map_err(|e|format!("Invalid depth: {e}"))?;
+            let max_nodes=args[8].parse::<usize>().map_err(|e|format!("Invalid node budget: {e}"))?;
+            if max_depth>32||max_nodes==0||max_nodes>10_000 {
+                return Err("Graph-only traversal policy exceeds safe limits".into());
+            }
+            let source=PathBuf::from(&args[2]);
+            let baseline=PathBuf::from(&args[3]);
+            let index=nav_intel_rs::canonical_index::build_with_baseline(&source,Some(&baseline))?;
+            let trace=nav_intel_rs::canonical_index::traverse(&index,root,max_depth,max_nodes)?;
+            let output=PathBuf::from(&args[10]);
+            if let Some(parent)=output.parent(){
+                fs::create_dir_all(parent).map_err(|e|e.to_string())?;
+            }
+            let result=serde_json::json!({
+                "schema_version":1,
+                "mode":"graph-only",
+                "canonical_equivalent":false,
+                "start":root,
+                "requested_max_depth":max_depth,
+                "node_budget":max_nodes,
+                "source_object_count":index.source_object_count,
+                "trace":trace,
+            });
+            let encoded=serde_json::to_vec(&result).map_err(|e|e.to_string())?;
+            fs::write(&output,encoded).map_err(|e|e.to_string())?;
+            Ok((index.source_object_count,trace.depths.len(),trace.call_edges.len()))
+        })();
+        return match result {
+            Ok((objects,nodes,edges))=>{
+                eprintln!("Graph-only: {objects} indexed objects, {nodes} visited nodes, {edges} edges; NOT complete canonical acceptance");
+                ExitCode::SUCCESS
+            },
+            Err(e)=>{eprintln!("Graph-only verification input failed: {e}");ExitCode::FAILURE},
+        };
+    }
     if args.len()==5 && args[1]=="analyze-record-filter" && args[3]=="--output" {
         let output=(||->Result<Vec<u8>,String>{
             let raw=fs::read(&args[2]).map_err(|e|e.to_string())?;

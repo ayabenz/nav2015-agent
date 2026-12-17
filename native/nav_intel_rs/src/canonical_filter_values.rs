@@ -36,13 +36,13 @@ fn resolve(expr:&str,events:&[Value],line:i64,path:&Value,seen:&BTreeSet<String>
     if seen.contains(&key){return json!({"status":"cycle","variable":raw,"evaluated":false});}
     let mut selected:Option<&Value>=None;
     let mut best_line=i64::MIN;
+    let empty_path=json!([]);
     for event in events {
         let event_line=event["line"].as_i64().unwrap_or(0);
         let kind=event["kind"].as_str().unwrap_or("");
-        if event["target_key"].as_str()!=Some(&key)||event_line>line||
+        if event["target_key"].as_str()!=Some(key.as_str())||event_line>line||
             !["explicit_assignment","interprocedural_var_mutation"].contains(&kind)||
-            !path_compatible(event.get("path").unwrap_or(&Value::Null),path) &&
-            !(event.get("path").is_none()&&path_compatible(&json!([]),path)){
+            !path_compatible(event.get("path").unwrap_or(&empty_path),path){
             continue;
         }
         if event_line>best_line{best_line=event_line;selected=Some(event);}
@@ -54,7 +54,7 @@ fn resolve(expr:&str,events:&[Value],line:i64,path:&Value,seen:&BTreeSet<String>
     let expression=selected.get("expression").map(string).unwrap_or_default();
     let upstream=resolve(&expression,events,
         selected["line"].as_i64().unwrap_or(line),
-        selected.get("path").unwrap_or(&json!([])),&next);
+        selected.get("path").unwrap_or(&empty_path),&next);
     let status=match upstream["status"].as_str().unwrap_or(""){
         "literal"|"resolved_symbolically"=>"resolved_symbolically",
         _=>"partially_resolved",

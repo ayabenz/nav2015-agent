@@ -95,6 +95,34 @@ fn main() -> ExitCode {
             Err(e)=>{eprintln!("Rust source procedure preview refused: {e}");ExitCode::FAILURE}
         };
     }
+    // Attach actual source-resolved Table context and pinned SQLite usage from
+    // sealed Rust upstream phase; never rerun analysis or copy Python values.
+    if args.len()==6 && args[1]=="attach-saved-table-context" && args[4]=="--output" {
+        let result=(||->Result<(),String>{
+            let bytes=fs::read(&args[2]).map_err(|e|e.to_string())?;
+            let phase:serde_json::Value=serde_json::from_slice(&bytes)
+                .map_err(|e|e.to_string())?;
+            let receipt:serde_json::Value=serde_json::from_slice(
+                &fs::read(&args[3]).map_err(|e|e.to_string())?)
+                .map_err(|e|e.to_string())?;
+            if phase["schema_version"]!=1 || phase["candidate"]!="Codeunit 80" ||
+                phase["semantic_fingerprint"]!="e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321" ||
+                phase["canonical_equivalent"]!=false ||
+                receipt["schema_version"]!=1 || receipt["phase_key"]!=phase["phase_key"] ||
+                receipt["data_sha256"]!=nav_intel_rs::hash(&bytes) ||
+                receipt["canonical_equivalent"]!=false {
+                return Err("Saved Table phase checksum/identity mismatch".into());
+            }
+            let context=&phase["procedures"]["table_context_evidence"];
+            if !context.is_object(){return Err("Source Table evidence absent in upstream phase".into());}
+            nav_intel_rs::canonical_output::attach_table_usage_preview(
+                std::path::Path::new(&args[5]),"Codeunit 80",context)
+        })();
+        return match result{
+            Ok(())=>{eprintln!("RUST_TABLE_CONTEXT_PREVIEW source_derived=true canonical=false");ExitCode::SUCCESS},
+            Err(e)=>{eprintln!("Rust Table context attachment refused: {e}");ExitCode::FAILURE}
+        };
+    }
     // Graph-only Codeunit 80 acceptance path. This deliberately bypasses
     // hardened-native dependency expansion, CFG/lineage, provenance and caches.
     // Standalone filter-local memoization: no hardened-native candidate run.

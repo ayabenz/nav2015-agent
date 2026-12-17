@@ -183,6 +183,48 @@ pub fn attach_source_procedure_preview(output:&Path,candidate:&str,
         .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
     Ok(())
 }
+/// Persist the actual memoization computations as hashed diagnostic evidence.
+/// A partial merged cache must NEVER be inserted into the canonical checkpoint,
+/// because Python also requires filter_local and condition_cache coverage.
+pub fn attach_local_cache_evidence(output:&Path,candidate:&str,
+    evidence:&crate::canonical_procedures::ProcedureEvidenceReport)->Result<(),String>{
+    if evidence.candidate!=candidate||evidence.canonical_equivalent{
+        return Err("Local cache evidence identity/acceptance mismatch".into());
+    }
+    let root=output.join("canonical-preview");
+    let manifest_path=root.join("preview-manifest.json");
+    let mut manifest:PreviewManifest=serde_json::from_slice(
+        &fs::read(&manifest_path).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    if manifest.candidate!=candidate||manifest.canonical_equivalent||
+        manifest.complete_hardened_analysis {
+        return Err("Cannot modify accepted or mismatched preview".into());
+    }
+    let merged=crate::canonical_cache::merge_local_evidence(
+        &evidence.source_parse_cache_evidence,
+        &evidence.var_local_cache_evidence,
+        &evidence.direct_binding_cache_evidence,
+        Some(&evidence.filter_local_cache_evidence),
+    )?;
+    let relative=format!("evidence/{}_local_cache.json",candidate.replace(' ',"_"));
+    let payload=json!({
+        "candidate":candidate,
+        "canonical_equivalent":false,
+        "complete_local_analysis_cache":false,
+        "table_context_complete":!evidence.filter_local_incomplete_table_context,
+        "source_parse_entries":evidence.source_parse_cache_evidence.len(),
+        "var_local_entries":evidence.var_local_cache_evidence.len(),
+        "direct_binding_entries":evidence.direct_binding_cache_evidence.len(),
+        "filter_local_entries":evidence.filter_local_cache_evidence.len(),
+        "merged_entries":merged.len(),
+        "values":merged,
+    });
+    write_json(&root,&relative,&payload,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(relative,
+        payload.as_object().ok_or("Invalid local evidence")?.keys().cloned().collect());
+    fs::write(manifest_path,serde_json::to_vec_pretty(&manifest)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    Ok(())
+}
 #[cfg(test)]
 mod tests{
     use super::*;

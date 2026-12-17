@@ -35,6 +35,7 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_filter_workload::tests
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml partial_filter_checkpoint_preserves_all_keys_and_rejects_incomplete_cache
           cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
       - uses: actions/setup-python@v7
         with:
@@ -93,6 +94,7 @@ jobs:
       - name: Compare all 953 filter_local cache keys and values (fail closed)
         run: |
           set -euo pipefail
+          python -m py_compile scripts/workflows/verify_rust_codeunit80_filter_local.py
           python scripts/workflows/verify_rust_codeunit80_filter_local.py \
             --canonical python-codeunit80 \
             --native codeunit80-filter-local-native.json \
@@ -108,3 +110,4 @@ jobs:
           if-no-files-found: warn
           path: |
             codeunit80-filter-local-parity.json
+            Codeunit_80.filter-local.partial-checkpoint.json

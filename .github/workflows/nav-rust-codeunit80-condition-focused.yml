@@ -85,7 +85,7 @@ jobs:
             Codeunit_80.condition-diagnostics.json
             Codeunit_80.filter-local.partial-checkpoint.json
             .cache/nav-condition-checkpoint/manifest.json
-          key: nav2015-condition-evidence-v1-d5-n1000-source92c48aa8-graph-ec213357-filter50016031262-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('native/nav_intel_rs/Cargo.toml', 'native/nav_intel_rs/src/**/*.rs', 'native/nav_intel_rs/data/**', 'native/nav_intel_rs/build.rs', 'scripts/workflows/nav_rust_condition_checkpoint.py') }}
+          key: nav2015-condition-evidence-v1-d5-n1000-source92c48aa8-graph-ec213357-filter50016031262-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('native/nav_intel_rs/Cargo.toml', 'native/nav_intel_rs/src/**/*.rs', 'native/nav_intel_rs/data/**', 'native/nav_intel_rs/build.rs', 'data/input/datascrip/datascrip.zip', 'data/input/original/original.zip', 'scripts/workflows/nav_rust_condition_checkpoint.py') }}
       - name: Verify restored native condition against pinned fingerprints and checksums
         if: steps.native-condition-cache.outputs.cache-hit == 'true'
         run: |

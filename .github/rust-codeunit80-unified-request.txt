@@ -1,0 +1,1 @@
+Run one unified Codeunit80 canonical validation against SHA-pinned source caches and Python candidate. Do not rerun existing condition/local analysis or Hardened.

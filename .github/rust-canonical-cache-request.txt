@@ -1,1 +1,1 @@
-2026-12-17: focused regression rerun of Python-compatible quoted field masking; investigate canonical_semantic source-backed scenario from failing #50046025395 with test-only mask diagnostics. No condition generation, full Hardened, or production.
+2026-12-17: focused Rust unit verification of deterministic quote-boundary scanner fix f6fed01 for pinned Python condition_result mismatches; test Cross-Record, BinContent quoted dotted, multiline ItemJnlLine2; no Codeunit80 generation, Hardened or production.

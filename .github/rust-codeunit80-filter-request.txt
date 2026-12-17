@@ -1,1 +1,2 @@
 2026-12-17 standalone pinned depgraph ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6; compare exact 953 filter_local key/value only, without hardened-native, commit c64d18c.
+2026-12-17 narrow Table metadata differential run: independent Python parser compares 475 native Table descriptors; strict 953/953 cache gate unchanged.

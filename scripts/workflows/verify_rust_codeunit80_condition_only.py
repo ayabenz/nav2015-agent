@@ -63,6 +63,10 @@ def main():
         raise SystemExit("Invalid condition cache or diagnostic result")
     both = sorted(set(reference) & set(computed))
     exact = []
+    core_exact = []
+    # Diagnostic-only metadata is intentionally not part of the Python cache
+    # contract. Keep full JSON mismatch separate from the actual value domains.
+    core_fields = ("nodes", "assignment_flow_analysis", "record_filter_analysis")
     component_match = {k: 0 for k in CONDITION_FIELDS}
     component_differences = {k: [] for k in CONDITION_FIELDS}
     first_differences = []
@@ -71,6 +75,8 @@ def main():
         observed = computed[node]
         if expected == observed:
             exact.append(node)
+        if all(expected.get(field) == observed.get(field) for field in core_fields):
+            core_exact.append(node)
         for field in CONDITION_FIELDS:
             if expected.get(field) == observed.get(field):
                 component_match[field] += 1
@@ -88,11 +94,15 @@ def main():
         "rust_condition_diagnostic_entries": len(computed),
         "common_nodes": len(both),
         "exact_full_value_nodes": len(exact),
+        "exact_core_analysis_nodes": len(core_exact),
+        "core_analysis_fields": core_fields,
         "missing_python_nodes": len(set(reference) - set(computed)),
         "unexpected_rust_nodes": len(set(computed) - set(reference)),
         "components_exact": component_match,
         "component_differences": component_differences,
         "first_differences": first_differences,
+        "diagnostic_vs_canonical_fields_differ": bool(first_differences),
+        "note": "Core analysis parity is diagnostic only, not Python condition_cache key/value acceptance.",
         "rust_unavailable_count": len(report.get("unavailable", {})),
         "rust_unsupported_domains": report.get("unsupported_domains", []),
         "canonical_equivalent": False,

@@ -25,6 +25,7 @@ jobs:
             scripts/workflows/verify_rust_condition_parity.py
             scripts/workflows/verify_rust_parser_parity.py
             scripts/workflows/verify_rust_cfg_parity.py
+            scripts/workflows/verify_rust_direct_binding_parity.py
             data/input/datascrip
             pyproject.toml
       - uses: dtolnay/rust-toolchain@stable
@@ -53,9 +54,28 @@ jobs:
           set -euo pipefail
           PYTHONPATH=src python scripts/workflows/verify_rust_parser_parity.py --source data/input/datascrip/datascrip.zip --rust-bin native/nav_intel_rs/target/release/nav-intel-rs --report rust-engine-artifacts/parser_value_parity.json
       - name: Exact Python Rust Codeunit80 full procedure CFG AST comparison
+        continue-on-error: true
         run: |
           set -euo pipefail
           PYTHONPATH=src python scripts/workflows/verify_rust_cfg_parity.py --source data/input/datascrip/datascrip.zip --rust-bin native/nav_intel_rs/target/release/nav-intel-rs --report rust-engine-artifacts/codeunit80_cfg_ast_parity.json
+      - name: Exact Python Rust direct CALL binding value comparison
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python scripts/workflows/verify_rust_direct_binding_parity.py --source data/input/datascrip/datascrip.zip --rust-bin native/nav_intel_rs/target/release/nav-intel-rs --report rust-engine-artifacts/codeunit80_direct_binding_parity.json
+      - name: Enforce CFG and direct binding parity for Rust migration
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('rust-engine-artifacts')
+          for name in ('codeunit80_cfg_ast_parity.json','codeunit80_direct_binding_parity.json'):
+              path=root/name
+              if not path.is_file(): raise SystemExit(f'No comparison result: {name}')
+              result=json.loads(path.read_text())
+              if result.get('mismatch_count') != 0: raise SystemExit(f'Native Python parity mismatch: {name}')
+          PY
       - name: Real Datascrip ZIP source object/procedure parity
         run: |
           set -euo pipefail

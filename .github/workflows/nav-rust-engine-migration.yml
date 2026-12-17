@@ -3,14 +3,7 @@ on:
   push:
     branches: [optimize-candidate-pipeline]
     paths:
-      - 'native/nav_intel_rs/**'
-      - 'native/nav_entrypoint_scan/**'
-      - 'src/nav_ai/analysis/condition_expression.py'
-      - 'scripts/workflows/verify_rust_condition_parity.py'
-      - 'scripts/workflows/verify_rust_source_catalog.py'
-      - 'scripts/workflows/verify_rust_graph_reachability.py'
-      - 'scripts/workflows/verify_rust_receiver_calls.py'
-      - '.github/workflows/nav-rust-engine-migration.yml'
+      - '.github/rust-engine-migration-request.txt'
   workflow_dispatch:
 permissions:
   contents: read

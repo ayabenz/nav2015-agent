@@ -3,11 +3,7 @@ on:
   push:
     branches: [optimize-candidate-pipeline]
     paths:
-      - '.github/workflows/nav-rust-codeunit80-canonical-contract.yml'
-      - 'scripts/workflows/verify_native_codeunit80_contract.py'
-      - 'native/nav_intel_rs/src/canonical_index.rs'
-      - 'native/nav_intel_rs/src/canonical_trace.rs'
-      - 'native/nav_intel_rs/src/hardened.rs'
+      - '.github/rust-codeunit80-canonical-request.txt'
   workflow_dispatch:
 permissions:
   contents: read

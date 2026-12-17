@@ -149,6 +149,9 @@ pub fn materialize_snapshot(index:&mut SourceIndex,root:&Path,
         }
         origin.source_path=target.canonicalize().map_err(|e|e.to_string())?
             .to_string_lossy().to_string();
+        // Source catalog labels on a materialized file are the basename,
+        // whereas ZIP mode labels the original member path.
+        origin.source_label=basename.to_string();
         // Python snapshot stores each object as its own standalone TXT file.
         // Source coordinates therefore start at the object header (line 1),
         // even when the original ZIP member contained several objects.

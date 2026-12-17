@@ -114,6 +114,34 @@ mod tests{
         assert_eq!(cp["local_analysis_cache"],json!({}));
     }
     #[test]
+    fn python_source_parse_cache_key_matches_cpython_reference(){
+        // Python 3.11 json.dumps(..., ensure_ascii=False, default=str).
+        let identity="a".repeat(64);
+        let inputs=json!(["OBJECT Codeunit 80 A","x.txt"]);
+        assert_eq!(local_cache_key(&identity,"source_parse",&inputs).unwrap(),
+            "ad049bf9797fb2ff196bb3045ec53158ef2bd4b35d236509d3819b584caa71eb");
+    }
+    #[test]
+    fn python_condition_cache_key_matches_cpython_reference(){
+        let identity="a".repeat(64);
+        let mut source=serde_json::Map::new();
+        source.insert("source_path".into(),json!("A"));
+        source.insert("status".into(),json!("resolved"));
+        let mut tables=serde_json::Map::new();
+        tables.insert("18".into(),json!({"name":"C"}));
+        assert_eq!(condition_cache_key(&identity,"Codeunit 80.Run",
+            &Value::Object(source),&Value::Object(tables),&json!([]),&json!({}),&json!({})).unwrap(),
+            "2e6cdb2396be093253f50d30a31c4af567b43f5dd18ecbaf298771c78cff17de");
+    }
+    #[test]
+    fn python_json_preserves_descriptor_insertion_order(){
+        let mut value=serde_json::Map::new();
+        value.insert("source_path".into(),json!("A"));
+        value.insert("status".into(),json!("resolved"));
+        assert_eq!(python_json(&Value::Object(value)).unwrap(),
+            "{\"source_path\": \"A\", \"status\": \"resolved\"}");
+    }
+    #[test]
     fn local_cache_is_content_addressed(){
         let id="c".repeat(64);
         let a=local_cache_key(&id,"source_parse",&json!({"node":"Codeunit 80"})).unwrap();

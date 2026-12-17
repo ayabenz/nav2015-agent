@@ -20,7 +20,10 @@ pub fn analyze(report:&crate::canonical_procedures::ProcedureEvidenceReport,
             affected.insert(edge.src.clone());affected.insert(edge.dst.clone());
         }
     }
-    let table_context=crate::canonical_table::source_table_context(blocks,origins)?;
+    let reached=report.procedures.iter()
+        .map(|row|row.object_node.clone()).collect::<BTreeSet<_>>();
+    let table_context=crate::canonical_table::reached_source_table_context(
+        blocks,origins,&reached)?;
     let table_json=table_context["tables"].clone();
     let mut values=BTreeMap::new();
     let mut source_cache=BTreeMap::<(String,u32),Value>::new();

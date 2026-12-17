@@ -3,6 +3,7 @@
 use regex::Regex;
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
+use std::sync::OnceLock;
 
 fn string(value:&Value)->String {
     value.as_str().map(str::to_string).unwrap_or_else(||value.to_string())
@@ -15,11 +16,15 @@ fn literal(expr:&str)->bool{
     let quoted=expr.starts_with('\'')&&expr.ends_with('\'')&&
         expr.len()>=2&&!expr.as_bytes()[expr.len()-2].eq(&b'\'');
     let builtin=["TRUE","FALSE","NULL"].iter().any(|v|expr.eq_ignore_ascii_case(v));
-    let number=Regex::new(r"^-?\d+(?:\.\d+)?$").unwrap().is_match(expr);
+    static NUMBER_RE:OnceLock<Regex>=OnceLock::new();
+    let number=NUMBER_RE.get_or_init(||Regex::new(r"^-?\d+(?:\.\d+)?$").unwrap())
+        .is_match(expr);
     quoted||builtin||number
 }
 fn identifier(expr:&str)->bool{
-    Regex::new(r"^[A-Za-z_][A-Za-z0-9_@]*$").unwrap().is_match(expr)
+    static IDENTIFIER_RE:OnceLock<Regex>=OnceLock::new();
+    IDENTIFIER_RE.get_or_init(||Regex::new(r"^[A-Za-z_][A-Za-z0-9_@]*$").unwrap())
+        .is_match(expr)
 }
 fn resolve(expr:&str,events:&[Value],line:i64,path:&Value,seen:&BTreeSet<String>)->Value{
     let raw=expr.trim();

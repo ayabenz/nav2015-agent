@@ -7,6 +7,13 @@ Scope: MCP Datascrip; artifact-first, source-verified, trace-on-demand.
 Primary regression query: "jelaskan alur posting order di datascrip".
 Historical initiating symptom: Claude did not consult the reconstruction and trace_process timed out. Stage 1 recorded provenance/diagnostics; current canonical retrieval and tracing acceptance are documented below.
 
+## Operational pipeline — orjson full rebuild, 17 December 2026 (independent of UKR stage acceptance)
+- PAUSED: Rust migration. No Rust branch integration while this work is active.
+- COMMITTED: opt-in orjson backend for NAV Agent Tests, Source Object Cache, full Source Analysis, Extended Validation, Global Analysis and Hardened; pinned version 3.13.0. Canonical sorted/compact fingerprint serialization retains byte-equivalent stdlib behavior. No runtime production source changes.
+- EXECUTION ORDER: NAV Agent Tests 50106872412 SUCCESS (125 passed) → Source Cache 50106987202 SUCCESS → Source Analysis 50107110141 FULL in progress → Extended Validation pending → Global pending → Hardened all-candidate rebuild pending (skip_completed_candidate=false).
+- ACCEPTANCE: verify exact source SHA d0e421f163d4684e6f2f7d44ef0ed0deb0a3d5ef, backend attestation, signed/hashed artifact provenance, full candidate lifecycle plan 785 rebuild/0 reuse, complete manifests, checksum integrity, regression/security gates. Do not promote production.
+- NEXT: inspect Source Analysis #50107110141 after completion; follow gated automatic downstream. Avoid duplicate workflow launches and waits >3 minutes within a session.
+
 ## Current audited decision — 2026-12-12
 
 Authoritative current audit: [RBP end-to-end audit](reports/datascrip/business_process/RBP_END_TO_END_AUDIT_20261212.md). Stages 1–9 are accepted within their documented static/CI scope; Stage 10 is accepted under the recorded client-level scope decision; 10.12 passed; Stage 11 static work is 7/7 and Stage 12 is 8/8. Stage 11.8 is deferred, not passed. Original broad production gates below are historical requirements with narrower accepted decisions explicitly recorded later.

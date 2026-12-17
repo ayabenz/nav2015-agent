@@ -1,3 +1,10 @@
+## 2026-12-18 — Codeunit 80 Hardened run #50131630352 status
+- Triggered exactly one scoped Hardened run `#50131630352` on datascrip from commit `0aa880849e045feabb3b50298089a9dc080b2818`; https://github.com/ayabenz/nav2015-agent/actions/runs/50131630352 .
+- **prepare SUCCESS** job 154580218821, logs show `REQUESTED_CANDIDATE_IDS: Codeunit 80`, `SKIP_COMPLETED_CANDIDATE: false`, `Targeted selection: ['Codeunit 80']`, `Pending candidates scheduled: 1`, `Skipped by validated reusable artifact: 0`; lifecycle plan digest `b43b8f6f02b75a896aa5695bc09356cf2be5d6a179abc0966341bb9467335325`.
+- **bootstrap SUCCESS** job 154581115005, the previously failed `Build shared Python runtime and uploader dependencies concurrently` step passed after pin-installing uv==0.9.21. Shared source and runtime bootstrapped.
+- **worker(shard 0, 1 candidates)** IN_PROGRESS job 154581752439 at latest inspection; no worker result verified yet. No other candidate shards scheduled; artifact generation, SHA-256, targeted smoke, aggregate, finalizer still PENDING. No full rebuild or production deploy.
+- Next exact action: inspect worker job 154581752439 and its logs, confirm exact Codeunit 80 result and manifest artifact, SHA256/provenance, then focused aggregate/smoke final conclusion. In accordance with 3-min wait cap, do not start a second workflow during the current session.
+
 ## 2026-12-18 — focused Hardened Codeunit 80 run #50130895279, bootstrap failure
 - One workflow was triggered from commit `047bf156aa83cc8cfc6fefd0bfa6f0ede0f0af3f`, URL https://github.com/ayabenz/nav2015-agent/actions/runs/50130895279 .
 - `prepare` **SUCCESS**, job 154577606269; logs prove exact requested candidate `Codeunit 80`, `Pending candidates scheduled: 1`, `SKIP_COMPLETED_CANDIDATE: false`, `Skipped by validated reusable artifact: 0`, lifecycle plan `b43b8f6f02b75a896aa5695bc09356cf2be5d6a179abc0966341bb9467335325`. Source/Extended provenance and global analysis verified.

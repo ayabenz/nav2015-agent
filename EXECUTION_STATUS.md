@@ -1,3 +1,9 @@
+## 2026-12-17 — procedure effects attribution and native evidence integrity
+- Verified focused workflow #49950857543 SUCCESS: Rust unit tests and standalone source/condition parity for commit 9aa28379. No 785-candidate rebuild.
+- Subsequent implementation commits b58a6378 (verify_native validates source-diagnostic sidecar SHA256, candidate identity, receipt cardinality and false canonical flags), fa83257d (source reached procedure report holds exact typed cross-object CALL/VAR evidence per caller), d6513e57 (engine attaches effects to report). Trigger b59482bd for follow-up focused CI, inspect its actual result before claiming green.
+- Critical distinction: source procedure CFG/field/condition lineage, typed transitive VAR evidence and SHA256 receipts are all native diagnostic artifacts, not Python canonical. Checkpoint condition_cache/local_analysis_cache and all remaining canonical object/progress/inventory/metadata fields are NOT fully implemented and no 8-file equivalence asserted. Production rebuild remains OFF and canonical_equivalent=false.
+- Required next: verify follow-up focused run; run actual single Codeunit 80 native candidate workflow and inspect sidecar SHA256/provenance; implement Python schema-equivalent condition/local analyses, missing candidate artifacts, full 8-file strict comparison, then 785/global acceptance.
+
 ## 2026-12-17 — detailed Rust native procedure evidence batch
 - Prior focused workflow #49950346028 SUCCESS. Current focused validation #49950857543 pending; trigger 9aa28379. No blanket Hardened candidate rebuild.
 - Commits 32eddf2b (preserve full CFG, IF/CASE/loop source graph, condition predicates, field lineage and filter snapshots per reached procedure) and bf2b44c6 (native Codeunit80 effects sidecar, SHA256 evidence manifest). Source analysis remains conservative and noncanonical; no fabricated empty condition_cache/local_analysis_cache.

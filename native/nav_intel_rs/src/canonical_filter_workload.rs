@@ -152,6 +152,22 @@ pub fn run(
         &trace,&blocks,&origins,identity)?;
     let table_count=evidence.table_context["tables"].as_object()
         .ok_or("Table context unavailable")?.len();
+    // Keep the local cache data in ONE digest-addressed partial checkpoint,
+    // not duplicated in the diagnostic summary. The independent Python
+    // comparator will verify full SHA256 and 953 key/value parity.
+    let partial=crate::canonical_cache::partial_filter_local_checkpoint(
+        identity,"Codeunit 80",&evidence.values,&usage.graph_sha256)?;
+    let partial_name="Codeunit_80.filter-local.partial-checkpoint.json";
+    let partial_path=output.with_file_name(partial_name);
+    if partial_path.exists()||output.exists(){
+        return Err("Refusing to overwrite filter-only evidence".into());
+    }
+    if let Some(parent)=output.parent(){
+        fs::create_dir_all(parent).map_err(|e|e.to_string())?;
+    }
+    let partial_bytes=serde_json::to_vec(&partial).map_err(|e|e.to_string())?;
+    let partial_digest=crate::hash(&partial_bytes);
+    fs::write(&partial_path,&partial_bytes).map_err(|e|e.to_string())?;
     let values=json!({
         "candidate":"Codeunit 80",
         "mode":"filter-local-only",
@@ -169,11 +185,11 @@ pub fn run(
         "table_missing_source_ids":evidence.table_context["missing_source_declaration_ids"],
         "table_context_complete":!evidence.incomplete_table_context,
         "table_context_evidence":evidence.table_context,
-        "filter_cache":evidence.values,
+        "filter_cache_entry_count":evidence.values.len(),
+        "partial_checkpoint_file":partial_name,
+        "partial_checkpoint_sha256":partial_digest,
+        "partial_checkpoint_canonical_equivalent":false,
     });
-    if let Some(parent)=output.parent(){
-        fs::create_dir_all(parent).map_err(|e|e.to_string())?;
-    }
     fs::write(output,serde_json::to_vec(&values).map_err(|e|e.to_string())?)
         .map_err(|e|e.to_string())?;
     Ok(values)

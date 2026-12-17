@@ -238,7 +238,13 @@ pub fn reached_source_table_context_with_usage(
     let mut loaded=Map::new();
     let mut missing=Vec::new();
     let mut status=Vec::new();
-    for id in &required{
+    // Python build_source_catalog uses source labels in lexical order:
+    // Table10.txt, Table1001.txt, Table18.txt, not ascending numeric IDs.
+    // local_analysis_cache keys hash json.dumps(..., sort_keys=False), so the
+    // insertion order of 'tables' MUST exactly follow catalog source order.
+    let mut ordered=required.iter().collect::<Vec<_>>();
+    ordered.sort_by_key(|id|format!("Table {id}"));
+    for id in ordered{
         let label=format!("Table {id}");
         match (blocks.get(&("table".into(),*id)),origins.origins.get(&label)){
             (Some(raw),Some(origin))=>{

@@ -473,6 +473,8 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                     &mut procedures,trace,&blocks,identity.as_deref())?;
                 crate::canonical_procedures::attach_direct_bindings(
                     &mut procedures,trace,&blocks,identity.as_deref())?;
+                crate::canonical_procedures::attach_filter_local_cache(
+                    &mut procedures,trace,&blocks,identity.as_deref())?;
                 if let Some(effects)=&item.cross_object_effects {
                     crate::canonical_procedures::attach_call_effects(
                         &mut procedures,&candidate.object,effects);

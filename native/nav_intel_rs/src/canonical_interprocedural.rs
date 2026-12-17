@@ -132,11 +132,10 @@ pub fn compose_cached_call_report(object:&Value,phase:&Value)->Result<Value,Stri
             initial.push((item,None::<Value>));
             continue;
         }
-        let split=|node:&str|->Result<(&str,&str),String>{
-            node.split_once('.').ok_or(format!("Invalid procedure node {node}"))
-        };
-        let (caller_object,caller_proc)=split(src)?;
-        let (callee_object,callee_proc)=split(dst)?;
+        let (caller_object,caller_proc)=src.split_once('.')
+            .ok_or(format!("Invalid procedure node {src}"))?;
+        let (callee_object,callee_proc)=dst.split_once('.')
+            .ok_or(format!("Invalid procedure node {dst}"))?;
         item["caller_object"]=json!(caller_object);
         item["caller_procedure"]=json!(caller_proc);
         item["callee_object"]=json!(callee_object);

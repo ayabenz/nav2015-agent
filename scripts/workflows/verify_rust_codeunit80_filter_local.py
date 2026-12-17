@@ -29,6 +29,64 @@ def read_python_candidate(folder: Path) -> tuple[dict, dict]:
     return metadata, checkpoint
 
 
+def first_difference(expected, actual, path="$"):
+    if type(expected) is not type(actual):
+        return {"path": path, "reason": "type",
+                "python": type(expected).__name__, "rust": type(actual).__name__}
+    if isinstance(expected, dict):
+        for key in list(expected) + [key for key in actual if key not in expected]:
+            if key not in expected or key not in actual:
+                return {"path": f"{path}.{key}", "reason": "missing_key",
+                        "python_present": key in expected, "rust_present": key in actual}
+            diff = first_difference(expected[key], actual[key], f"{path}.{key}")
+            if diff:
+                return diff
+    elif isinstance(expected, list):
+        if len(expected) != len(actual):
+            return {"path": path, "reason": "length",
+                    "python": len(expected), "rust": len(actual)}
+        for index, (left, right) in enumerate(zip(expected, actual)):
+            diff = first_difference(left, right, f"{path}[{index}]")
+            if diff:
+                return diff
+    elif expected != actual:
+        return {"path": path, "reason": "value",
+                "python": str(expected)[:160], "rust": str(actual)[:160]}
+    return None
+
+
+def compare_table_metadata_from_independent_python_parser(native: dict) -> dict:
+    context = native.get("table_context_evidence")
+    if not isinstance(context, dict) or not isinstance(context.get("tables"), dict):
+        return {"present": False, "reason": "native_table_context_unavailable"}
+    import sys
+    sys.path.insert(0, str(Path("src").resolve()))
+    from nav_ai.analysis.semantic_conditions import parse_table_metadata
+
+    snapshot = Path(".cache/nav-source-objects").resolve()
+    mismatches = []
+    unsafe = []
+    for table_id, actual in sorted(context["tables"].items(), key=lambda x: int(x[0])):
+        path = Path(actual.get("source_file", "")).resolve()
+        if not path.is_relative_to(snapshot) or not path.is_file():
+            unsafe.append({"table_id": table_id, "source": str(path)[:180]})
+            continue
+        expected = parse_table_metadata(path.read_text(encoding="utf-8"), str(path))
+        difference = first_difference(expected, actual)
+        if difference:
+            mismatches.append({"table_id": table_id, "first_difference": difference})
+    return {
+        "present": True,
+        "metadata_count": len(context["tables"]),
+        "compared_count": len(context["tables"]) - len(unsafe),
+        "metadata_value_mismatch_count": len(mismatches),
+        "unsafe_or_missing_sources": unsafe[:15],
+        "difference_examples": mismatches[:15],
+        "all_table_metadata_values_exact": not mismatches and not unsafe,
+        "canonical_equivalent": False,
+    }
+
+
 def compare(metadata: dict, checkpoint: dict, native: dict, depgraph_sha: str) -> dict:
     expected_id = metadata.get("semantic_fingerprint")
     if (
@@ -99,6 +157,9 @@ def main() -> None:
     metadata, checkpoint = read_python_candidate(args.canonical)
     native = json.loads(args.native.read_bytes())
     result = compare(metadata, checkpoint, native, args.depgraph_sha256)
+    result["table_metadata_python_parser_diagnostics"] = (
+        compare_table_metadata_from_independent_python_parser(native)
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     print(

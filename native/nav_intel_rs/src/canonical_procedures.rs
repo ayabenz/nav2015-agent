@@ -49,6 +49,8 @@ pub struct ProcedureEvidenceReport {
     pub provenance_resolved_count:usize,
     pub provenance_unresolved_objects:Vec<String>,
     pub source_parse_cache_evidence: BTreeMap<String,serde_json::Value>,
+    pub var_local_cache_evidence:BTreeMap<String,serde_json::Value>,
+    pub var_local_unsupported_var_formals:usize,
 }
 #[derive(Default)]
 struct SourceSummary {
@@ -212,6 +214,7 @@ pub fn analyze(candidate:&str,trace:&Traversal,
         procedures:rows,resolved_count,missing_source_count,analysis_error_count,
         provenance_resolved_count:0,provenance_unresolved_objects:Vec::new(),
         source_parse_cache_evidence:BTreeMap::new(),
+        var_local_cache_evidence:BTreeMap::new(),var_local_unsupported_var_formals:0,
     }
 }
 /// Attach provenance for only byte-exact single-source object origins. The
@@ -283,6 +286,47 @@ pub fn attach_source_provenance(report:&mut ProcedureEvidenceReport,
     }
     report.provenance_resolved_count=report.procedures.iter().filter(|p|p.source_path.is_some()).count();
     report.provenance_unresolved_objects=unresolved.into_iter().collect();
+    Ok(())
+}
+/// Materialize only the var_local edge summary that can be proven EXACT
+/// without Python's assignment-flow engine: the no-VAR formal case.
+/// Required Python cache keys use the full source dictionary (including
+/// raw_block) and the destination/source node's exact procedure casing.
+pub fn attach_no_var_local_cache(report:&mut ProcedureEvidenceReport,
+    trace:&Traversal,blocks:&BTreeMap<(String,u32),String>,
+    identity:Option<&str>)->Result<(),String>{
+    let Some(identity)=identity else{return Ok(())};
+    let mut affected=std::collections::BTreeSet::new();
+    for edge in &trace.call_edges{
+        if node_parts(&edge.src).is_some()&&node_parts(&edge.dst).is_some(){
+            affected.insert(edge.src.clone());
+            affected.insert(edge.dst.clone());
+        }
+    }
+    let mut parsed_cache=BTreeMap::new();
+    let mut count_unimplemented=0usize;
+    for row in &report.procedures{
+        if !affected.contains(&row.node)||row.source_status!="resolved"{continue;}
+        let Some(source_public)=&row.source_public else{continue};
+        let Some((_,_,key))=node_parts(&row.node) else{continue};
+        let Some(raw)=blocks.get(&key) else{continue};
+        let parsed=if let Some(value)=parsed_cache.get(&key){value}else{
+            parsed_cache.insert(key.clone(),
+                crate::canonical_parser::parse_nav_text(raw,row.source_path.as_deref()
+                    .ok_or("Missing canonical source path")?)?);
+            parsed_cache.get(&key).ok_or("Parsed source lost")?
+        };
+        let source=crate::canonical_var_local::resolved_source_descriptor(source_public,raw)?;
+        match crate::canonical_var_local::cache_entry(identity,&source,parsed,&row.procedure)?{
+            Some((cache_key,value))=>{
+                if let Some(old)=report.var_local_cache_evidence.insert(cache_key,value.clone()){
+                    if old!=value{return Err("Conflicting var_local cache results".into());}
+                }
+            },
+            None=>count_unimplemented+=1,
+        }
+    }
+    report.var_local_unsupported_var_formals=count_unimplemented;
     Ok(())
 }
 /// Link verified typed CALL/VAR evidence only to its actual caller procedure.

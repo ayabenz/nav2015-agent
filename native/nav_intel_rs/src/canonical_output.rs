@@ -178,6 +178,16 @@ pub fn attach_source_procedure_preview(output:&Path,candidate:&str,
             "source_line_start":start,"source_line_end":end
         }));
     }
+    // Python canonical traversal orders procedure rows by (depth, casefolded
+    // node), not the dictionary/order returned by the Rust evidence producer.
+    procedures.sort_by(|a,b|{
+        let da=a["depth"].as_u64().unwrap_or(u64::MAX);
+        let db=b["depth"].as_u64().unwrap_or(u64::MAX);
+        da.cmp(&db).then_with(||{
+            a["node"].as_str().unwrap_or("").to_lowercase().cmp(
+                &b["node"].as_str().unwrap_or("").to_lowercase())
+        })
+    });
     // Partial data is explicitly allowed ONLY inside the noncanonical preview,
     // never as a valid Hardened candidate/registry publication.
     object["procedures"]=json!(procedures);

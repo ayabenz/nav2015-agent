@@ -27,10 +27,22 @@ pub fn analyze(report:&crate::canonical_procedures::ProcedureEvidenceReport,
     // When a pinned global-analysis SQLite index is available, use its exact
     // table_usage edges rather than guessing them from source declarations.
     // The file is opened read-only and hashed; missing metadata stays missing.
-    let graph_usage=std::env::var_os("NAV_NATIVE_DEPGRAPH_SQLITE")
-        .map(|source|crate::canonical_table::read_persisted_table_usage(
-            &std::path::PathBuf::from(source),&reached,&reached_procedures))
-        .transpose()?;
+    let graph_usage=match std::env::var_os("NAV_NATIVE_DEPGRAPH_SQLITE"){
+        Some(path)=>{
+            let pinned=std::env::var("NAV_NATIVE_DEPGRAPH_SHA256")
+                .map_err(|_|"Pinned dependency graph SHA256 required for SQLite reuse")?;
+            if pinned.len()!=64||!pinned.bytes().all(|b|b.is_ascii_hexdigit()){
+                return Err("Invalid pinned dependency graph SHA256".into());
+            }
+            let indexed=crate::canonical_table::read_persisted_table_usage(
+                &std::path::PathBuf::from(path),&reached,&reached_procedures)?;
+            if !indexed.graph_sha256.eq_ignore_ascii_case(&pinned){
+                return Err("Persisted table_usage graph SHA256 differs from pinned provenance".into());
+            }
+            Some(indexed)
+        },
+        None=>None,
+    };
     let table_context=crate::canonical_table::reached_source_table_context_with_usage(
         blocks,origins,&reached,graph_usage.as_ref())?;
     let table_json=table_context["tables"].clone();

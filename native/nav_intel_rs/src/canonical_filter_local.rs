@@ -11,6 +11,7 @@ pub struct FilterCacheEvidence{
 pub fn analyze(report:&crate::canonical_procedures::ProcedureEvidenceReport,
     trace:&crate::canonical_index::Traversal,
     blocks:&BTreeMap<(String,u32),String>,
+    origins:&crate::canonical_source::SourceIndex,
     identity:&str)->Result<FilterCacheEvidence,String>{
     let mut affected=BTreeSet::new();
     for edge in &trace.call_edges{
@@ -22,9 +23,18 @@ pub fn analyze(report:&crate::canonical_procedures::ProcedureEvidenceReport,
     for ((kind,id),source) in blocks{
         if kind!="table"{continue;}
         let key=format!("Table {id}");
-        let Some(origin)=report.procedures.iter()
-            .find(|p|p.object_node==key).and_then(|p|p.source_path.as_deref()) else{continue};
-        tables.insert(id.to_string(),crate::canonical_table::parse_table_metadata(source,origin)?);
+        let Some(origin)=origins.origins.get(&key) else{continue};
+        if crate::hash(source.as_bytes())!=origin.raw_block_sha256{
+            return Err(format!("Table source digest mismatch: {key}"));
+        }
+        let mut table=crate::canonical_table::parse_table_metadata(source,&origin.source_path)?;
+        if let Some(fields)=table["fields"].as_object_mut(){
+            for field in fields.values_mut(){
+                let line=field["line"].as_u64().ok_or("Missing Table field line")?;
+                field["line"]=json!(line+origin.object_line_offset as u64);
+            }
+        }
+        tables.insert(id.to_string(),table);
     }
     let table_json=Value::Object(tables);
     let mut values=BTreeMap::new();

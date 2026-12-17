@@ -1,1 +1,1 @@
-2026-12-17 validate latest Rust semantic assignment and interprocedural effects from checkpoint d4a5f0d; focused compile and tests only.
+2026-12-17: validate canonical semantic condition explanations and post-checkpoint commit a3ed262; focused Rust compile and unit tests only.

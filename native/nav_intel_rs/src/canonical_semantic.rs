@@ -34,16 +34,32 @@ pub fn resolve(expression:&str,vars:&Value,tables:&Value,default_table:Option<u3
     let option=pattern(r#"(?i)(?P<var>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*(?:"(?P<qualified>[^"]+)"\s*::\s*)?(?P<option>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)"#)?;
     let unqualified_option=pattern(r#"(?i)(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*(?P<option>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)"#)?;
     let quoted=pattern(r#""(?P<field>(?:[^"]|"")+)"#)?;
+    // Python masks unqualified quoted Table field names before scanning
+    // Record.Field. Otherwise a dotted field like "Gen. Bus. Posting Group"
+    // becomes a spurious Record reference inside its quoted identifier.
+    // Preserve ASCII byte offsets by masking with spaces.
+    let mut qualified_expression=expression.as_bytes().to_vec();
+    for cap in quoted.captures_iter(expression){
+        let Some(m)=cap.get(0) else{continue};
+        let prefix=&expression[..m.start()];
+        let preceding=prefix.chars().next_back();
+        if preceding.is_some_and(|c|c.is_alphanumeric()||c=='_'||c=='.'){
+            continue;
+        }
+        for byte in &mut qualified_expression[m.start()..m.end()]{*byte=b' ';}
+    }
+    let qualified_expression=String::from_utf8(qualified_expression)
+        .map_err(|e|e.to_string())?;
     let mut refs=Vec::new();
     let mut seen=BTreeSet::new();
     let method_names=["GET","ISEMPTY","COUNT","FIND","FINDFIRST","FINDLAST","FINDSET",
         "CALCFIELDS","CALCSUMS","TESTFIELD","FIELDERROR","SETRANGE","SETFILTER",
         "RESET","SETCURRENTKEY"];
-    for c in access.captures_iter(expression){
+    for c in access.captures_iter(&qualified_expression){
         let m=c.get(0).ok_or("Missing Record access")?;
         let var=c.name("var").ok_or("Missing variable")?.as_str();
         let field=unquote(c.name("field").ok_or("Missing field")?.as_str()).trim().to_string();
-        if expression[m.end()..].trim_start().starts_with('(')||
+        if qualified_expression[m.end()..].trim_start().starts_with('(')||
             method_names.contains(&field.to_ascii_uppercase().as_str()){continue;}
         if seen.insert((var.to_lowercase(),field.to_lowercase())){
             refs.push(reference(var,&field,vars,tables));
@@ -55,7 +71,9 @@ pub fn resolve(expression:&str,vars:&Value,tables:&Value,default_table:Option<u3
             for cap in quoted.captures_iter(expression){
                 let m=cap.get(0).ok_or("Missing quoted field")?;
                 if expression[..m.start()].trim_end().ends_with("::") ||
-                   expression[..m.start()].trim_end().ends_with('.') {continue;}
+                   expression[..m.start()].trim_end().ends_with('.') ||
+                   expression[..m.start()].chars().next_back().is_some_and(
+                       |c|c.is_alphanumeric()||c=='_'||c=='.') {continue;}
                 let field=unquote(m.as_str());
                 if !seen.insert(("rec".into(),field.to_lowercase())){continue;}
                 if !table["fields"].get(field.to_lowercase()).is_some(){continue;}
@@ -301,6 +319,15 @@ mod tests{
         assert_eq!(assignment_blank["value_resolution"]["option"],"");
         let implicit_blank=resolve("Status::\" \"",&vars,&tables,Some(36)).unwrap();
         assert_eq!(implicit_blank["option_members"][0]["option"],"");
+        // Python hides unqualified quoted fields before Record.Field scanning.
+        let quoted_dotted=resolve("\"Gen. Bus. Posting Group\" = Header.Status",
+            &vars,&tables,None).unwrap();
+        assert_eq!(quoted_dotted["field_references"].as_array().unwrap().len(),1);
+        assert_eq!(quoted_dotted["field_references"][0]["variable"],"Header");
+        let quoted_source=resolve("\"Gen. Bus. Posting Group\" = Header.Status",
+            &vars,&tables,Some(36)).unwrap();
+        assert_eq!(quoted_source["field_references"].as_array().unwrap().len(),1);
+
 
 
 

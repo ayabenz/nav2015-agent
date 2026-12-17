@@ -1,6 +1,6 @@
 import sqlite3
 
-from nav_ai.analysis.entrypoint_call_mapping import build_entrypoint_call_index, map_entrypoint_calls
+from nav_ai.analysis.entrypoint_call_mapping import map_entrypoint_calls
 
 
 def _graph():
@@ -109,26 +109,3 @@ def test_ignores_procedure_names_inside_comments_and_string_literals():
     )
     assert result["entries"][0]["direct_targets"] == []
 
-
-
-def test_shared_branch_call_index_is_identical_to_uncached_mapping():
-    graph = _graph()
-    entries = {"entries": [
-        {"entry_id": "Page 50000.Field[1].IF.THEN", "object": "Page 50000",
-         "entry_kind": "table_field_trigger_branch", "body": "DoPost;",
-         "line_start": 1, "line_end": 1},
-        {"entry_id": "Page 50000.Field[1].IF.ELSE", "object": "Page 50000",
-         "entry_kind": "table_field_trigger_branch", "body": "DoPreview;",
-         "line_start": 2, "line_end": 2},
-    ]}
-    baseline = map_entrypoint_calls(graph, entries)
-    shared = build_entrypoint_call_index(graph)
-    result = map_entrypoint_calls(graph, entries, precomputed_index=shared)
-    assert result == baseline
-    assert result["entries"][0]["downstream_table_usage"] == baseline["entries"][0]["downstream_table_usage"]
-    # The same graph index can be reused by independent branch-specific maps.
-    separately = [
-        map_entrypoint_calls(graph, {"entries": [entry]}, precomputed_index=shared)["entries"][0]
-        for entry in entries["entries"]
-    ]
-    assert separately == baseline["entries"]

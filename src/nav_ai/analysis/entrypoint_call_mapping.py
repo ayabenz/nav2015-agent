@@ -15,12 +15,17 @@ def _mask_non_code(text: str) -> str:
     return re.sub(r"\{[^{}]*\}", " ", text)
 
 
-def build_entrypoint_call_index(graph: sqlite3.Connection) -> dict[str, Any]:
-    """Read immutable graph metadata once for many branch mapping requests.
+def map_entrypoint_calls(
+    graph: sqlite3.Connection,
+    entry_bodies: dict[str, Any],
+    *,
+    max_depth: int = 5,
+    max_nodes: int = 5000,
+) -> dict[str, Any]:
+    """Map unique same-object procedure identifiers and explicit RUN targets."""
+    if max_depth < 0 or max_nodes < 1:
+        raise ValueError("max_depth must be non-negative and max_nodes positive")
 
-    Caller owns the graph connection and must only reuse this index while the
-    graph is unchanged. All row orders match the former uncached reads.
-    """
     objects = {
         str(node).casefold(): str(node)
         for (node,) in graph.execute("SELECT node FROM objects")
@@ -36,56 +41,6 @@ def build_entrypoint_call_index(graph: sqlite3.Connection) -> dict[str, Any]:
     for src, dst in graph.execute("SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"):
         adjacency.setdefault(str(src).casefold(), []).append(str(dst))
 
-    # Existing immutable NAV depgraph has no table_usage(src) index.
-    # Running SELECT ... WHERE src=? for every reached procedure causes
-    # repeated full scans of ~54K rows. One rowid-ordered read preserves
-    # exactly the former per-procedure result order and indexed evidence.
-    table_usage_by_source: dict[str, list[tuple]] = {}
-    try:
-        for src, table_node, table_name, usage, count in graph.execute(
-            "SELECT src,table_node,table_name,usage,count FROM table_usage ORDER BY rowid"
-        ):
-            table_usage_by_source.setdefault(str(src), []).append(
-                (table_node, table_name, usage, count)
-            )
-    except sqlite3.OperationalError:
-        # Older graphs may have no table_usage table.
-        table_usage_by_source = {}
-    labels = {str(row[0]).casefold(): str(row[0]) for row in procedures}
-
-    return {
-        "objects": objects,
-        "procedures": procedures,
-        "by_object": by_object,
-        "adjacency": adjacency,
-        "table_usage_by_source": table_usage_by_source,
-        "labels": labels,
-    }
-
-
-def map_entrypoint_calls(
-    graph: sqlite3.Connection,
-    entry_bodies: dict[str, Any],
-    *,
-    max_depth: int = 5,
-    max_nodes: int = 5000,
-    precomputed_index: dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    """Map unique same-object procedure identifiers and explicit RUN targets."""
-    if max_depth < 0 or max_nodes < 1:
-        raise ValueError("max_depth must be non-negative and max_nodes positive")
-
-    index = precomputed_index if precomputed_index is not None else build_entrypoint_call_index(graph)
-    objects = index["objects"]
-    procedures = index["procedures"]
-    by_object = index["by_object"]
-    adjacency = index["adjacency"]
-    table_usage_by_source = index["table_usage_by_source"]
-    labels = index["labels"]
-
-    # Reuse compiled patterns across entrypoints of the same NAV object.
-    pattern_cache: dict[str, list[tuple[re.Pattern[str], str]]] = {}
-    named_run_cache: dict[tuple[str, str], list[str]] = {}
     mapped: list[dict[str, Any]] = []
     for entry in entry_bodies.get("entries", []):
         owner = str(entry.get("object", ""))
@@ -94,13 +49,13 @@ def map_entrypoint_calls(
         unresolved: list[dict[str, Any]] = []
         seen: set[str] = set()
 
-        owner_key = owner.casefold()
-        if owner_key not in pattern_cache:
-            pattern_cache[owner_key] = [
-                (re.compile(r'(?<![\w."])' + re.escape(name.strip('"')) + r"\s*(?:\(|;)", re.I), node)
-                for name, node in by_object.get(owner_key, [])
-            ]
-        for pattern, proc_node in pattern_cache[owner_key]:
+        for proc_name, proc_node in by_object.get(owner.casefold(), []):
+            pattern = re.compile(
+                r'(?<![\w."])'
+                + re.escape(proc_name.strip('"'))
+                + r"\s*(?:\(|;)",
+                re.I,
+            )
             if pattern.search(body) and proc_node.casefold() not in seen:
                 seen.add(proc_node.casefold())
                 direct.append({
@@ -120,15 +75,12 @@ def map_entrypoint_calls(
             if match.group(2):
                 object_node = f"{kind} {int(match.group(2))}"
             elif match.group(3):
-                lookup_key = (kind.casefold(), match.group(3).casefold())
-                if lookup_key not in named_run_cache:
-                    named_run_cache[lookup_key] = [str(row[0]) for row in graph.execute(
-                        "SELECT node FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
-                        (kind, match.group(3)),
-                    ).fetchall()]
-                rows = named_run_cache[lookup_key]
+                rows = graph.execute(
+                    "SELECT node FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
+                    (kind, match.group(3)),
+                ).fetchall()
                 if len(rows) == 1:
-                    object_node = rows[0]
+                    object_node = str(rows[0][0])
             if object_node and object_node.casefold() in objects:
                 target = objects[object_node.casefold()]
                 if target.casefold() not in seen:
@@ -165,6 +117,7 @@ def map_entrypoint_calls(
                     parents[target.casefold()] = key
                     queue.append((target, depth + 1))
 
+        labels = {str(row[0]).casefold(): str(row[0]) for row in procedures}
         procedures_out = []
         for key, depth in sorted(reached.items(), key=lambda item: (item[1], item[0])):
             path = [labels.get(key, key)]
@@ -184,7 +137,13 @@ def map_entrypoint_calls(
         # or that a particular IF/ELSE branch invoked the procedure.
         usage_by_table: dict[str, dict[str, Any]] = {}
         for procedure_item in procedures_out:
-            usage_rows = table_usage_by_source.get(procedure_item["node"], ())
+            try:
+                usage_rows = graph.execute(
+                    "SELECT table_node, table_name, usage, count FROM table_usage WHERE src=?",
+                    (procedure_item["node"],),
+                ).fetchall()
+            except sqlite3.OperationalError:
+                usage_rows = []
             for table_node, table_name, usage, count in usage_rows:
                 key = str(table_node)
                 table_item = usage_by_table.setdefault(key, {

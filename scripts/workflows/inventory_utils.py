@@ -61,32 +61,6 @@ def compute_analysis_fingerprint(global_fingerprint: str) -> str:
 LEGACY_FINGERPRINT_BASE_COMMIT = "b6801976db50092b5548ca308b5fa12d99509928"
 
 
-def _committed_file_hashes(root: Path, revision: str, paths, *, allow_missing=False):
-    """Hash exact committed bytes using a single Git batch process."""
-    relative_paths = [str(path.relative_to(root)) for path in paths]
-    queries = "".join(f"{revision}:{name.replace(chr(92), '/') }\n" for name in relative_paths)
-    result = subprocess.run(["git", "cat-file", "--batch"], cwd=root,
-                            input=queries.encode(), capture_output=True, check=True)
-    import io
-    stream = io.BytesIO(result.stdout)
-    hashes = {}
-    for name in relative_paths:
-        header = stream.readline().rstrip(b"\n")
-        if header.endswith(b" missing") and allow_missing:
-            continue
-        fields = header.split()
-        if len(fields) != 3 or fields[1] != b"blob":
-            raise RuntimeError(f"Git batch could not read {revision}:{name}: {header!r}")
-        size = int(fields[2])
-        data = stream.read(size)
-        if len(data) != size or stream.read(1) != b"\n":
-            raise RuntimeError(f"Invalid Git batch response for {name}")
-        hashes[name] = hashlib.sha256(data).hexdigest()
-    if stream.read(1):
-        raise RuntimeError("Unexpected trailing Git batch response")
-    return hashes
-
-
 def compute_legacy_analysis_fingerprint(global_fingerprint: str) -> str:
     """Reproduce the exact pre-split fingerprint from the branch base revision.
 
@@ -111,24 +85,20 @@ def compute_legacy_analysis_fingerprint(global_fingerprint: str) -> str:
         root / ".github/workflows/datascrip-candidate-inventory-hardened.yml",
         *sorted((root / "src/nav_ai/analysis").glob("*.py")),
     ]
-    # The historical baseline is immutable. Persist its exact file digests,
-    # bound to the baseline revision and the current path inventory.
-    cache_path = root / "legacy-fingerprint-code-hashes.json"
-    relative_paths = [str(path.relative_to(root)) for path in code_paths]
-    code_hashes = None
-    if cache_path.is_file():
+    code_hashes = {}
+    for path in code_paths:
+        relative = str(path.relative_to(root))
         try:
-            cached = json.loads(cache_path.read_text(encoding="utf-8"))
-            if cached.get("revision") == LEGACY_FINGERPRINT_BASE_COMMIT and cached.get("paths") == relative_paths:
-                hashes = cached["hashes"]
-                if isinstance(hashes, dict) and all(k in relative_paths and re.fullmatch(r"[0-9a-f]{64}", v) for k, v in hashes.items()):
-                    code_hashes = hashes
-        except (OSError, ValueError, KeyError, TypeError):
-            pass
-    if code_hashes is None:
-        code_hashes = _committed_file_hashes(root, LEGACY_FINGERPRINT_BASE_COMMIT, code_paths, allow_missing=True)
-        if os.environ.get("PUBLISH_LEGACY_FINGERPRINT_HASHES") == "true":
-            cache_path.write_text(json.dumps({"revision": LEGACY_FINGERPRINT_BASE_COMMIT, "paths": relative_paths, "hashes": code_hashes}, sort_keys=True), encoding="utf-8")
+            historical = subprocess.run(
+                ["git", "show", f"{LEGACY_FINGERPRINT_BASE_COMMIT}:{relative}"],
+                cwd=root, check=True, capture_output=True,
+            ).stdout
+        except subprocess.CalledProcessError:
+            # Files introduced after the legacy baseline were not part of its hash.
+            continue
+        except OSError as exc:
+            raise RuntimeError("Git is required to reproduce the legacy candidate fingerprint") from exc
+        code_hashes[relative] = hashlib.sha256(historical).hexdigest()
     config = {
         "global_analysis_fingerprint": global_fingerprint,
         "candidate_analyzer_code": code_hashes,
@@ -153,7 +123,15 @@ def compute_candidate_semantic_fingerprint() -> str:
     ]
     # Workers apply deterministic diagnostic instrumentation after checkout.
     # Hash committed analyzer bytes, not the instrumented working tree.
-    code_hashes = _committed_file_hashes(root, "HEAD", semantic_paths)
+    code_hashes = {
+        str(path.relative_to(root)): hashlib.sha256(
+            subprocess.check_output(
+                ["git", "show", f"HEAD:{path.relative_to(root).as_posix()}"],
+                cwd=root,
+            )
+        ).hexdigest()
+        for path in semantic_paths
+    }
     config = {
         "candidate_semantic_code": code_hashes,
         "max_interprocedural_depth": 2,
@@ -266,23 +244,6 @@ def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
         and isinstance(object_dispatch, list)
         and not object_dispatch
     )
-    # Keep distinct, evidence-backed failures visible. These are diagnostics,
-    # never exceptions to the fail-closed cross-revision reuse contract.
-    incomplete_reasons = []
-    if not isinstance(frontier, list):
-        incomplete_reasons.append("missing_traversal_checkpoint")
-    elif frontier:
-        incomplete_reasons.append("unfinished_call_frontier")
-    if trace.get("truncated") is not False:
-        incomplete_reasons.append("truncated_or_unknown_trace")
-    if trace.get("table_dependency_coverage_complete") is not True:
-        incomplete_reasons.append("table_dependency_coverage_unknown")
-    if not isinstance(unresolved, list) or unresolved:
-        incomplete_reasons.append("unresolved_call_targets")
-    if not isinstance(object_dispatch, list) or object_dispatch:
-        incomplete_reasons.append("unresolved_object_dispatch")
-    if not source_resolution_complete:
-        incomplete_reasons.append("unresolved_procedure_sources")
     return {
         "schema_version": 2,
         "candidate_id": str(candidate_id),
@@ -297,8 +258,6 @@ def build_candidate_dependency_snapshot(trace: dict, candidate_id: str) -> dict:
             "frontier_count": len(frontier) if isinstance(frontier, list) else None,
             "source_resolution_complete": source_resolution_complete,
             "static_call_graph_complete": graph_complete,
-            "table_dependency_coverage_complete": trace.get("table_dependency_coverage_complete") is True,
-            "incomplete_reasons": incomplete_reasons,
             "unresolved_call_target_count": len(unresolved) if isinstance(unresolved, list) else None,
             "object_dispatch_target_count": len(object_dispatch) if isinstance(object_dispatch, list) else None,
             "scope": "resolved static CALL graph only; dynamic dispatch, triggers and implicit calls are not inferred",

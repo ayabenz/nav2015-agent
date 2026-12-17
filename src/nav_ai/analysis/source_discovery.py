@@ -29,12 +29,6 @@ from .trace_interprocedural import analyze_trace_call_edges
 from .trace_filters import analyze_trace_filter_edges
 from .branch_effects import summarize_all_branch_effects
 
-try:
-    from _nav_entrypoint_scan import traverse_candidate_call_graph as _rust_candidate_traversal
-except ImportError:
-    _rust_candidate_traversal = None
-
-
 
 def _json_cache_safe(value: Any) -> bool:
     """Persist only values whose JSON roundtrip preserves Python semantics."""
@@ -476,76 +470,37 @@ def trace_call_graph(graph: sqlite3.Connection, start: str,
         f"CALL GRAPH START: {start_label}; roots={len(starts)}; "
         f"max_depth={max_depth}; max_nodes={max_nodes}"
     )
-    import os
-    tracing_backend = os.environ.get("NAV_CALL_GRAPH_BACKEND", "python").lower()
-    if tracing_backend == "rust":
-        if _rust_candidate_traversal is None:
-            raise RuntimeError("NAV_CALL_GRAPH_BACKEND=rust requires native traversal extension")
-        (
-            depth_by_node, parent_by_node, rust_expanded, rust_frontier, truncated,
-            rust_unresolved, rust_dispatch, rust_events,
-        ) = _rust_candidate_traversal(
-            adjacency, procedure_nodes, known_object_nodes,
-            list(queue), depth_by_node, parent_by_node, expanded_nodes,
-            truncated, max_depth, max_nodes,
-        )
-        expanded_nodes = set(rust_expanded)
-        queue = deque(rust_frontier)
-        unresolved_call_targets.update(map(tuple, rust_unresolved))
-        object_dispatch_targets.update(map(tuple, rust_dispatch))
-        for event, label, reason in rust_events:
-            if event == "object":
-                log_object_discovered(label, reason)
-            else:
-                trace_log(reason)
-    else:
-        deferred_frontier = deque()
-        while queue and not truncated:
-            node = queue.popleft()
-            current_object = node.rsplit(".", 1)[0] if "." in node else node
-            log_object_discovered(current_object, f"CALL depth {depth_by_node[node]}")
-            depth = depth_by_node[node]
-            if depth >= max_depth:
-                # A depth-boundary procedure is complete if every outgoing CALL
-                # already resolves to a procedure visited by this traversal.
-                # This covers terminal leaves and closed cycles without exploring
-                # beyond the requested depth. Unknown dispatch remains blocked.
-                if all(
-                    target in procedure_nodes and target in depth_by_node
-                    for target in adjacency.get(node, [])
-                ):
-                    expanded_nodes.add(node)
-                    continue
-                deferred_frontier.append(node)
+    while queue and not truncated:
+        node = queue.popleft()
+        current_object = node.rsplit(".", 1)[0] if "." in node else node
+        log_object_discovered(current_object, f"CALL depth {depth_by_node[node]}")
+        depth = depth_by_node[node]
+        if depth >= max_depth:
+            # Preserve this boundary as the next run's resumable frontier.
+            queue.appendleft(node)
+            break
+        for target in adjacency.get(node, []):
+            if target not in procedure_nodes:
+                if target in known_object_nodes:
+                    object_dispatch_targets.add((node, target))
+                else:
+                    unresolved_call_targets.add((node, target))
                 continue
-            for target in adjacency.get(node, []):
-                if target not in procedure_nodes:
-                    if target in known_object_nodes:
-                        object_dispatch_targets.add((node, target))
-                    else:
-                        unresolved_call_targets.add((node, target))
-                    continue
-                if target in depth_by_node:
-                    continue
-                if len(depth_by_node) >= max_nodes:
-                    truncated = True
-                    queue.appendleft(node)
-                    break
-                depth_by_node[target] = depth + 1
-                parent_by_node[target] = node
-                target_object = target.rsplit(".", 1)[0] if "." in target else target
-                log_object_discovered(target_object, f"CALL from {node}")
-                trace_log(f"PROCEDURE REACHED: {target} (depth={depth + 1}; caller={node})")
-                queue.append(target)
-            if truncated:
+            if target in depth_by_node:
+                continue
+            if len(depth_by_node) >= max_nodes:
+                truncated = True
+                queue.appendleft(node)
                 break
-            expanded_nodes.add(node)
-
-        # Keep unexpanded boundary nodes in their original traversal order.
-        # All terminal/closed-cycle nodes at this depth have been consumed;
-        # node-budget truncation still preserves every remaining frontier item.
-        if deferred_frontier:
-            queue.extendleft(reversed(deferred_frontier))
+            depth_by_node[target] = depth + 1
+            parent_by_node[target] = node
+            target_object = target.rsplit(".", 1)[0] if "." in target else target
+            log_object_discovered(target_object, f"CALL from {node}")
+            trace_log(f"PROCEDURE REACHED: {target} (depth={depth + 1}; caller={node})")
+            queue.append(target)
+        if truncated:
+            break
+        expanded_nodes.add(node)
 
     # -1 means even the root layer is not fully expanded (e.g. max_depth=0
     # or a node budget exhausted before the first root completed).

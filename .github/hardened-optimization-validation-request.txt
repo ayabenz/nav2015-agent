@@ -1,2 +1,0 @@
-2026-12-18 focused CI verification of ported Standalone #49686568745 runtime bootstrap and worker artifact optimizations to Hardened datascrip; no full rebuild or production deployment.
-2026-12-18 Hardened Codeunit 80 source provenance Bash syntax verification after #50129961434 failure; focused check only, no full rebuild.

@@ -1,39 +1,4 @@
-## 2026-12-18 — Incremental regression fixture repair
-- NAV Test #50135739101 and Source Cache #50135938183 succeeded. Incremental #50136025209 failed (120 passed, one failed), lifecycle #50135739064 failed (335 passed, one failed, one deselected), both at test_planner_targeted_id_and_registry_only_depth_extension: removed planner.subprocess API still mocked. Fixture also used invalid source SHA, now consistent 40-hex fixture in manifest and reuse record. Production validation and assertions unchanged.
-- Retry via existing explicit pipeline request because new snapshot needs exact NAV Test attestation; upstream source cache may be rebuilt by current dispatch policy. No full candidate rebuild, Codeunit 80 only, no production promotion. Results pending.
-
-## 2026-12-18 — NAV Test retry for new fingerprint
-- Run #50135435455 failed: 123 passed, 2 failed; job 154593578498, existing lifecycle and trigger assertions expected unconditional candidate_ids empty and old staging predicate. Updated both existing assertions to check normal and Codeunit 80 scoped dispatch, zero reuse and no staging. No gate skipped.
-- Request restart from NAV Test using current snapshot, downstream incremental analysis and Global Analysis, followed by Codeunit 80 only. Automatic production rebuild remains disabled. CI results and new fingerprint artifact pending.
-
-## 2026-12-18 — Global Analysis recovery for post-merge Codeunit 80
-- Operator requested Global Analysis; existing Hardened #50134751319 failed on missing exact Global Analysis artifact, retry #50134986125 failed; Knowledge Lifecycle #50134986188 also failed (root cause not yet inspected).
-- Global Analysis requires snapshot-bound Extended Validation and verified upstream chain. Request existing NAV pipeline in incremental mode (not full candidate rebuild); retain strict attestations. Global Analysis dispatch recognizes [codeunit-80-only] on pinned commit, limits Hardened to Codeunit 80 with zero reuse and no staging. No production promotion.
-- Pending: observe NAV Test and downstream run IDs, validate exact fingerprint and artifact; do not mark stage accepted.
-
-## 2026-12-18 — Post-merge scoped Hardened Codeunit 80
-- Previous post-merge Hardened #50134751319 FAILED in prepare job 154591186032: no successful Global Analysis artifact for exact fingerprint 6a9a8afd496ac7d4fe0dbfc552fee63acd809ee8946f047c76e2a1210e24eac7. No worker executed.
-- Restore dedicated [codeunit-80-only] push selector removed by source YAML merge; force one candidate, disable completed candidate reuse and canonical aggregate/staging for scoped run. Preserve strict fingerprint gates. No full rebuild or promotion authorized by this request.
-- Request one focused Hardened run. Next: inspect prepare; if exact Global Analysis prerequisite still absent, stop and record blocker, do not bypass provenance.
-
-## 2026-12-18 — Import 06e85a6 into datascrip (OAuth retained)
-- Source `06e85a675ee073ddc56f5b4dc666d964a1cef0b9`; target parent `dc2bdf8122958d848705d7c759b569cff157a5b8`. Import source-side code/workflows, including Rust experiments; source Hardened workflow and native lib.rs selected verbatim, source pyproject with datascrip PyJWT crypto dependency restored.
-- Retain datascrip OAuth middleware, OAuth smoke workflow, existing production reports, and target-only files. Source Hardened replaces target-specific bootstrap/orjson workflow changes in that file per operator instruction; prior benchmark equivalence not asserted. Automatic production rebuild remains disabled; no deployment or stage acceptance authorized.
-- Pending: verify merged ref and blob identities, validate YAML/Cargo/dependencies and focused OAuth/MCP and candidate tests; inspect CI before any full rebuild or promotion. Prior runs are historical evidence only.
-
 # EXECUTION_LOG — Unified Knowledge Retrieval & Business Process Orchestration
-
-## 2026-12-18 — datascrip Hardened optimization port from Standalone #49686568745
-- Scope completed (operational workflow level): uv Python runtime bootstrap, concurrent npm installs, pinned uploader cache, gzip-1 shared archives, four concurrent artifact uploads, one-pattern current-run artifact download, verified path links, reused shared orjson Python venv in all worker shards. Canonical analyzers, fingerprint and candidate source unchanged.
-- Focused workflow #50128289679 SUCCESS: YAML/immutable artifact contract checks passed; candidate fingerprint and inventory summary regression 28 passed (0.43s). Exact reference commit 826d61875e4e1d460b5f0d3c6f364e0a89e9c5b9; docs checkpoint commits later.
-- Acceptance remaining: run new Hardened baseline only when appropriate, 785/785 checksum/provenance and exact canonical artifact comparison; measure bootstrap and worker speed before asserting performance improvement. Experimental standalone condition/VAR/filter threading and compact JSON-byte mutations intentionally deferred for semantic equivalence proof.
-- No full build or production deployment triggered. No Rust migration resumed; production rebuild policy unchanged.
-
-## 2026-12-17 — Full rebuild from NAV Test, orjson backend (operational checkpoint)
-- Branch datascrip; requested SHA d0e421f163d4684e6f2f7d44ef0ed0deb0a3d5ef. Six workflow configurations updated; scoped `scripts/ci_orjson/sitecustomize.py` and `verify_backend.py` added. No production deployment or `src/**` code change.
-- Local compatibility smoke: UTF-8, indent 2, canonical sorted compact, large integers, NaN, stream dump/load and JSONDecodeError preserved. CI verification: NAV Agent Tests 50106872412 SUCCESS, 125 passed / 10.06s; orjson 3.13.0 Python 3.11 verified. Source Cache 50106987202 SUCCESS; log explicitly dispatched mode=full.
-- In-progress: Source Analysis 50107110141 at source-index rebuild; Extended/Global/Hardened not yet accepted. Request marker `[hardened-full-rebuild]` forces Hardened skip_completed_candidate=false. Fingerprint and manifests must be independently checked; no evidence of 785/785 full rebuild yet.
-- Exact next action: inspect #50107110141 result/artifacts, then downstream runs and Hardened zero-reuse lifecycle counts. No additional workflows launched; automatic_production_rebuild=false.
 
 ## 2026-12-10 — Workstream initialization
 - User-reported symptom: Claude answered Datascrip sales-order posting without consulting sales_order_posting_reconstruction.md; trace_process timed out; only partial Codeunit 80 source was read.

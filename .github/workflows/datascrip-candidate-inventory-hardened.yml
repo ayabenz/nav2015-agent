@@ -19,11 +19,6 @@ on:
         required: false
         type: boolean
         default: true
-      native_analysis_backends:
-        description: "Opt in to Rust CALL effects and condition normalization for focused parity validation; default remains Python"
-        required: false
-        type: boolean
-        default: false
       candidate_ids:
         description: "Optional exact candidate object IDs, comma/newline separated. Leave empty for automatic pending candidates."
         required: false
@@ -361,7 +356,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
-          REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) }}
+          REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
         run: |
           set -euo pipefail
           python scripts/workflows/validate_reusable_manifests.py
@@ -387,8 +382,8 @@ jobs:
         id: plan
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
-          REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) }}
-          SKIP_COMPLETED_CANDIDATE: ${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]')) && !(github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
+          REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
+          SKIP_COMPLETED_CANDIDATE: ${{ !(github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard || 25 }}
           CANDIDATE_MAX_DEPTH: ${{ inputs.max_depth || 5 }}
           CANDIDATE_MAX_NODES: ${{ inputs.max_nodes || 1000 }}
@@ -412,7 +407,7 @@ jobs:
           retention-days: 30
 
       - name: Refresh published inventory snapshot after waiting for concurrency
-        if: steps.plan.outputs.pending_count == '0' && (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: steps.plan.outputs.pending_count == '0' && inputs.candidate_ids == ''
         run: |
           set -euo pipefail
           git fetch --no-tags --depth=1 origin "refs/heads/$GITHUB_REF_NAME"
@@ -422,7 +417,7 @@ jobs:
 
       - name: Verify published inventory for zero-work fast path
         id: zero_work
-        if: steps.plan.outputs.pending_count == '0' && (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: steps.plan.outputs.pending_count == '0' && inputs.candidate_ids == ''
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ steps.plan.outputs.analysis_fingerprint }}
@@ -625,62 +620,15 @@ jobs:
           print("Validated and staged fingerprint-matched symbol and dependency indexes.")
           PY
 
-      # Hardened and standalone testing must use the same cached Python+Rust
-      # runtime. Build/restore the native wheel once in bootstrap, never in workers.
-      - name: Restore shared cached NAV AI runtime with Rust receiver scanner
-        id: candidate-runtime
-        uses: ./.github/actions/setup-nav-ai-runtime
-        with:
-          python-version: '3.11'
-          install-pytest: 'true'
-          install-ruff: 'true'
-          native-extension: 'true'
-
-      - name: Restore cached Rust CALL effects wheel for opted-in native analysis
-        if: inputs.native_analysis_backends == true
-        uses: actions/cache@v6
-        with:
-          path: .cache/nav-call-effects-wheel
-          key: ${{ runner.os }}-${{ runner.arch }}-nav-call-effects-wheel-v2-${{ hashFiles('native/nav_call_effects/Cargo.toml', 'native/nav_call_effects/src/lib.rs') }}
-
-      - name: Build native CALL effects only once in bootstrap
-        if: inputs.native_analysis_backends == true
+      - name: Build shared Python environment once
         run: |
-          set -euo pipefail
-          mkdir -p .cache/nav-call-effects-wheel
-          if ! compgen -G '.cache/nav-call-effects-wheel/*.whl' > /dev/null; then
-            .venv/bin/python -m pip install 'maturin>=1.7,<2'
-            .venv/bin/maturin build --release --manifest-path native/nav_call_effects/Cargo.toml --out .cache/nav-call-effects-wheel
-          fi
-          .venv/bin/python - <<'PY'
-          import glob, zipfile
-          wheels = glob.glob('.cache/nav-call-effects-wheel/*.whl')
-          assert len(wheels) == 1, wheels
-          with zipfile.ZipFile(wheels[0]) as wheel:
-              modules = [name for name in wheel.namelist() if name.startswith('nav_ai/') and name.endswith('.so')]
-              assert len(modules) == 1, modules
-              wheel.extract(modules[0], 'src')
-          from nav_ai import _nav_call_effects
-          from _nav_entrypoint_scan import normalize_condition_ascii
-          print('Hardened native CALL effects and condition backend verified')
-          PY
-
-      - name: Validate and package candidate Python and Rust runtime once
-        run: |
-          set -euo pipefail
+          python -m venv --copies .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -e ".[dev]"
+          .venv/bin/python -m pip install "ruff>=0.11"
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
-          .venv/bin/python - <<'PY'
-          import _nav_entrypoint_scan
-          from nav_ai.analysis.entrypoint_extended import _receiver_calls, _native_receiver_calls
-          sample = "Rec.GET(1);\nSalesCU.RUN;"
-          expected = [("Rec", "GET", 0), ("SalesCU", "RUN", 12)]
-          assert _native_receiver_calls is not None, "Hardened Rust scanner unavailable"
-          assert _receiver_calls(sample) == expected, "Rust scanner output differs from Python contract"
-          print("Hardened shared cached Rust receiver scanner validated")
-          PY
-          echo "Candidate bootstrap runtime cache hit = ${{ steps.candidate-runtime.outputs.cache-hit }}"
-          tar -cf - .venv | gzip -1 > nav-candidate-python-env.tar.gz
+          tar -czf nav-candidate-python-env.tar.gz .venv
 
       - name: Build or restore verified source-object cache once for all workers
         if: needs.prepare.outputs.pending_count != '0'
@@ -709,11 +657,6 @@ jobs:
           npm install --no-save --no-package-lock @actions/artifact@6.3.1
           mkdir -p candidate-tracing-runtime/src/nav_ai/analysis candidate-tracing-runtime/node_modules
           cp src/nav_ai/analysis/source_discovery.py candidate-tracing-runtime/src/nav_ai/analysis/source_discovery.py
-          if [ "${{ inputs.native_analysis_backends }}" = "true" ]; then
-            test -f src/nav_ai/analysis/condition_expression.py
-            cp src/nav_ai/analysis/{condition_expression,rust_call_effects}.py candidate-tracing-runtime/src/nav_ai/analysis/
-            cp src/nav_ai/_nav_call_effects*.so candidate-tracing-runtime/src/nav_ai/
-          fi
           cp -a node_modules/. candidate-tracing-runtime/node_modules/
           cat > candidate-tracing-runtime/upload_candidate_artifact.mjs <<'JS'
           import path from "node:path";
@@ -894,10 +837,6 @@ jobs:
           mkdir -p candidate-tracing-runtime
           tar -xzf tracing-runtime/candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime
           cp candidate-tracing-runtime/src/nav_ai/analysis/source_discovery.py src/nav_ai/analysis/source_discovery.py
-          if [ "${{ inputs.native_analysis_backends }}" = "true" ]; then
-            cp candidate-tracing-runtime/src/nav_ai/analysis/{condition_expression,rust_call_effects}.py src/nav_ai/analysis/
-            cp candidate-tracing-runtime/src/nav_ai/_nav_call_effects*.so src/nav_ai/
-          fi
           cp candidate-tracing-runtime/upload_candidate_artifact.mjs ./upload_candidate_artifact.mjs
           test -d candidate-tracing-runtime/node_modules/@actions/artifact
           cp -a candidate-tracing-runtime/node_modules/. ./node_modules/
@@ -907,13 +846,11 @@ jobs:
           name: candidate-python-env-${{ github.run_id }}
           path: bootstrap-env
 
-      - name: Restore shared Python environment and verify cached Rust extension
+      - name: Restore shared Python environment
         run: |
-          set -euo pipefail
           tar -xzf bootstrap-env/nav-candidate-python-env.tar.gz
           test -x .venv/bin/python
           test -x .venv/bin/nav-intel
-          .venv/bin/python -c "import _nav_entrypoint_scan; from nav_ai.analysis.entrypoint_extended import _native_receiver_calls; assert _native_receiver_calls is not None, 'Rust scanner missing in Hardened worker'"
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
 
@@ -937,11 +874,6 @@ jobs:
         env:
           ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
-          # Validated on real Codeunit 80, with Unicode Python fallback.
-          NAV_CONTROL_FLOW_TOKENIZER: rust
-          NAV_CALL_GRAPH_BACKEND: rust
-          NAV_CALL_EFFECTS_BACKEND: ${{ inputs.native_analysis_backends && 'rust' || 'python' }}
-          NAV_CONDITION_ANALYSIS_BACKEND: ${{ inputs.native_analysis_backends && 'rust' || 'python' }}
         run: |
           set -euo pipefail
           python scripts/run_candidate_inventory_shard.py
@@ -1000,7 +932,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
           PENDING_CANDIDATE_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}
-          SUMMARY_CACHE_REUSE: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == '' && 'true' || 'false' }}
+          SUMMARY_CACHE_REUSE: ${{ inputs.candidate_ids == '' && 'true' || 'false' }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
@@ -1048,14 +980,14 @@ jobs:
           PY
 
       - name: Validate targeted smoke results without publishing full inventory
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) != ''
+        if: inputs.candidate_ids != ''
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
           EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
           EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
-          SMOKE_CANDIDATE_IDS: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) }}
+          SMOKE_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -1081,7 +1013,7 @@ jobs:
           PY
 
       - name: Upload targeted smoke evidence
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) != ''
+        if: inputs.candidate_ids != ''
         uses: actions/upload-artifact@v7
         with:
           name: targeted-smoke-evidence
@@ -1089,7 +1021,7 @@ jobs:
           if-no-files-found: error
 
       - name: Merge candidate results into durable registry
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: inputs.candidate_ids == ''
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
@@ -1101,13 +1033,13 @@ jobs:
           python scripts/workflows/merge_candidate_results.py
 
       - name: Build consolidated candidate inventory summary (digest-bound cache)
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: inputs.candidate_ids == ''
         run: |
           set -euo pipefail
           python scripts/workflows/build_candidate_inventory_summary.py
 
       - name: Record verified publication digests
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: inputs.candidate_ids == ''
         run: |
           python - <<'PY'
           import hashlib, json
@@ -1119,7 +1051,7 @@ jobs:
           PY
 
       - name: Preserve verified aggregate for snapshot replanning
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: inputs.candidate_ids == ''
         uses: actions/upload-artifact@v7
         with:
           name: candidate-aggregate-snapshot-${{ github.run_id }}-${{ github.run_attempt }}
@@ -1134,7 +1066,7 @@ jobs:
           retention-days: 14
 
       - name: Commit candidate registry and reports
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        if: inputs.candidate_ids == ''
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -1210,7 +1142,7 @@ jobs:
   stage-knowledge:
     needs: [prepare, aggregate]
     if: >-
-      always() && (inputs.stage_knowledge_generation || (github.event_name == 'push' && github.event.head_commit.message == 'ci: request Stage 15 native knowledge staging validation')) && (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == '' && needs.prepare.result == 'success' && (needs.aggregate.result == 'success' || (needs.aggregate.result == 'skipped' && needs.prepare.outputs.zero_work_verified == 'true'))
+      always() && (inputs.stage_knowledge_generation || (github.event_name == 'push' && github.event.head_commit.message == 'ci: request Stage 15 native knowledge staging validation')) && inputs.candidate_ids == '' && needs.prepare.result == 'success' && (needs.aggregate.result == 'success' || (needs.aggregate.result == 'skipped' && needs.prepare.outputs.zero_work_verified == 'true'))
     runs-on: ubuntu-latest
     permissions:
       contents: read

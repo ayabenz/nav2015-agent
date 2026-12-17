@@ -4,40 +4,7 @@
   "branch": "datascrip",
   "status": "static_scope_complete_runtime_deferred",
   "created_at": "2026-12-10",
-  "updated_at": "2026-12-18",
-  "operational_pipeline": {
-    "branch": "datascrip",
-    "mode": "operator_requested_full_rebuild",
-    "rust_migration": "paused",
-    "json_backend": "orjson==3.13.0 via workflow-scoped compatibility adapter",
-    "source_commit_sha": "d0e421f163d4684e6f2f7d44ef0ed0deb0a3d5ef",
-    "nav_test": {
-      "run_id": 50106872412,
-      "status": "success",
-      "tests_passed": 125
-    },
-    "source_cache": {
-      "run_id": 50106987202,
-      "status": "success"
-    },
-    "source_analysis": {
-      "run_id": 50107110141,
-      "mode": "full",
-      "status": "in_progress"
-    },
-    "extended_validation": {
-      "status": "pending"
-    },
-    "global_analysis": {
-      "status": "pending"
-    },
-    "hardened": {
-      "status": "pending",
-      "skip_completed_candidate": false
-    },
-    "production_rebuild_enabled": false,
-    "next_action": "Inspect #50107110141, then SHA-bound downstream Extended/Global/Hardened acceptance and 785/785 rebuild evidence"
-  },
+  "updated_at": "2026-12-15",
   "baseline": {
     "source": "Live candidate manifest and reconstruction state agree; 785 candidates; RBP CI 48606100047 verified source archive. No UKR code-change fingerprint regression yet.",
     "candidate_count_expected": 785,
@@ -1678,61 +1645,5 @@
     "next_action": "Verify 74defd4 focused CI and explicit impact graph correlation/response consistency; complete staging integration and scored baseline.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false
-  },
-  "merge_06e85a6": {
-    "source_sha": "06e85a675ee073ddc56f5b4dc666d964a1cef0b9",
-    "target_parent_sha": "dc2bdf8122958d848705d7c759b569cff157a5b8",
-    "status": "integration_pending_validation",
-    "production_rebuild_enabled": false,
-    "oauth_preserved": true,
-    "prior_workflow_evidence": "historical_only",
-    "next_action": "Verify merged ref and focused OAuth/MCP and candidate CI; no production promotion"
-  },
-  "focused_hardened": {
-    "candidate_ids": [
-      "Codeunit 80"
-    ],
-    "skip_completed_candidate": false,
-    "status": "requested",
-    "previous_failed_run": 50134751319,
-    "required_global_fingerprint": "6a9a8afd496ac7d4fe0dbfc552fee63acd809ee8946f047c76e2a1210e24eac7",
-    "production_rebuild_enabled": false
-  },
-  "global_analysis_recovery": {
-    "status": "retry_requested",
-    "mode": "incremental_verified_prerequisites",
-    "downstream_candidate_ids": [
-      "Codeunit 80"
-    ],
-    "skip_completed_candidate": false,
-    "prior_hardened_failure": 50134986125,
-    "production_rebuild_enabled": false,
-    "next_action": "Validate corrected fixture on new snapshot; exact SHA-bound upstream chain then Global Analysis and scoped Codeunit 80",
-    "nav_test_previous": {
-      "run_id": 50135435455,
-      "status": "failure",
-      "passed": 123,
-      "failed": 2
-    },
-    "nav_test": {
-      "run_id": 50135739101,
-      "status": "success"
-    },
-    "source_cache": {
-      "run_id": 50135938183,
-      "status": "success"
-    },
-    "incremental": {
-      "run_id": 50136025209,
-      "status": "failure",
-      "passed": 120,
-      "failed": 1
-    },
-    "lifecycle": {
-      "run_id": 50135739064,
-      "status": "failure",
-      "passed": 335,
-      "failed": 1
-    }
   }
 }

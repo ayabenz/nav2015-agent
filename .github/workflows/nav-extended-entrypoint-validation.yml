@@ -1,8 +1,4 @@
 name: NAV Extended Entry-point Runtime Validation
-env:
-  NAV_PIPELINE_ORJSON: '1'
-  PYTHONPATH: ${{ github.workspace }}/scripts/ci_orjson:${{ github.workspace }}/src
-
 
 on:
   workflow_dispatch:
@@ -102,10 +98,8 @@ jobs:
           cache: pip
 
       - name: Install project and validation dependencies
-        run: python -m pip install -e ".[dev]" "orjson==3.13.0"
+        run: python -m pip install -e ".[dev]"
 
-      - name: Assert orjson backend after project dependencies
-        run: python scripts/ci_orjson/verify_backend.py
       - name: Compute canonical analysis source and analyzer fingerprints
         id: source-fingerprint
         run: |

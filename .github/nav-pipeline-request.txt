@@ -10,12 +10,3 @@ Retry consolidated Stage 15 lifecycle chain after correcting two existing finger
 
 2026-12-17 operator-requested full rebuild from NAV Agent Tests through Hardened on datascrip.
 Mode: source-analysis full; Hardened all candidates, skip_completed_candidate=false; do not promote or deploy to production.
-
-2026-12-17 ORJSON-enabled operator full NAV Test -> Source Cache -> Source Analysis FULL -> Extended -> Global -> Hardened all-candidate rebuild.
-Policy: no candidate reuse (skip_completed_candidate=false); production rebuild/deploy disabled; Rust migration paused.
-
-2026-12-18 Global Analysis recovery via verified incremental prerequisites, downstream Codeunit 80 only, no production promotion.
-
-2026-12-18 retry NAV Test from start after scoped dispatch contract assertions corrected; generate current fingerprint; Codeunit 80 only downstream.
-
-2026-12-18 retry after incremental planner fixture repair, current SHA attestation, Codeunit 80 only.

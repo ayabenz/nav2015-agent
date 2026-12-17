@@ -6,8 +6,6 @@ All results are static source/configuration evidence, never runtime invocation p
 from __future__ import annotations
 
 import re
-import os
-from bisect import bisect_left
 from typing import Any
 
 from .entrypoint_intelligence import _source_files
@@ -15,27 +13,6 @@ from .control_flow import analyze_control_flow
 from .branch_effects import summarize_all_branch_effects
 from .semantic_conditions import parse_table_metadata, parse_record_variables, resolve_condition
 from .parser import OBJECT_RE, split_objects
-
-# Optional native scanner; Python remains the canonical fallback.
-try:
-    from _nav_entrypoint_scan import receiver_calls as _native_receiver_calls
-except ImportError:
-    _native_receiver_calls = None
-
-_RECEIVER_CALL_RE = re.compile(r"\b([A-Za-z_][\w]*)\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)", re.I)
-
-
-def _receiver_calls(source: str):
-    # Explicit backend selector for six-worker Global Analysis. Rust byte
-    # offsets match Python character offsets only for ASCII NAV source.
-    backend = os.environ.get("NAV_RECEIVER_CALL_SCANNER", "auto").lower()
-    if backend not in {"auto", "rust", "python"}:
-        raise ValueError(f"Invalid NAV_RECEIVER_CALL_SCANNER: {backend}")
-    if backend == "rust" and _native_receiver_calls is None:
-        raise RuntimeError("NAV_RECEIVER_CALL_SCANNER=rust requires installed Rust extension")
-    if backend != "python" and _native_receiver_calls is not None and source.isascii():
-        return _native_receiver_calls(source)
-    return [(m.group(1), m.group(2), m.start()) for m in _RECEIVER_CALL_RE.finditer(source)]
 
 SECTION_RE = re.compile(r"^ {2}([A-Z][A-Z0-9 -]*)\s*$")
 VAR_RE = re.compile(r'^\s*(?:"([^"]+)"|([A-Za-z_][\w ]*?))(?:@\d+)?\s*:\s*(Codeunit|Page|Report|XMLport|Query|Record)\s+(\d+)\s*;', re.I)
@@ -65,13 +42,8 @@ OBJECT_DISPATCH_METHODS = {
 }
 
 
-_NON_NEWLINE_RE = re.compile(r"[^\n]+")
-
-
 def _blank_preserving_lines(match: re.Match[str]) -> str:
-    # C-level regex substitution avoids Python iteration over every character
-    # of every comment/string while preserving identical line offsets.
-    return _NON_NEWLINE_RE.sub(lambda token: " " * len(token.group(0)), match.group(0))
+    return "".join("\n" if char == "\n" else " " for char in match.group(0))
 
 
 # Consume whole lexical tokens so an apostrophe inside a // comment cannot
@@ -190,21 +162,6 @@ def discover_extended_entrypoints(
 ) -> dict[str, Any]:
     typed_calls, dynamic_runs, subscribers, publishers, job_queue, field_triggers = [], [], [], [], [], []
     object_sources: list[dict[str, Any]] = []
-    # Cache repeated immutable graph lookups across scopes and NAV objects.
-    procedure_lookup_cache: dict[tuple[str, str], str | None] = {}
-    named_object_lookup_cache: dict[tuple[str, str], str | None] = {}
-    indexed_target_cache: dict[str, bool] = {}
-
-    def unique_procedure(object_node: str, method: str) -> str | None:
-        key = (object_node.casefold(), method.casefold())
-        if key not in procedure_lookup_cache:
-            rows = graph.execute(
-                "SELECT node FROM procedures WHERE object_node=? COLLATE NOCASE AND name=? COLLATE NOCASE",
-                (object_node, method),
-            ).fetchall()
-            procedure_lookup_cache[key] = str(rows[0][0]) if len(rows) == 1 else None
-        return procedure_lookup_cache[key]
-
     if source_items is None:
         source_items = [
             (display, label, source)
@@ -238,7 +195,6 @@ def discover_extended_entrypoints(
                 pending_publisher = None
                 pending_subscribers: list[dict[str, Any]] = []
                 proc_vars_by_scope: dict[str, dict[str, Any]] = {}
-                procedure_positions = []
                 for i, line in enumerate(lines):
                     sm = SECTION_RE.match(line)
                     if sm:
@@ -249,7 +205,6 @@ def discover_extended_entrypoints(
                     pm = PROC_RE.match(line)
                     if pm:
                         current_proc = pm.group(1).strip('"')
-                        procedure_positions.append((i, current_proc))
                         proc_vars_by_scope.setdefault(current_proc, {})
                         if pending_publisher:
                             publishers.append({
@@ -417,6 +372,11 @@ def discover_extended_entrypoints(
                                        "object_vars": vars_by_name})
                 # Resolve calls and RUN expressions in their actual declaration scope.
                 # Global object variables are inherited; procedure-local variables shadow them.
+                procedure_positions = []
+                for line_index, source_line in enumerate(lines):
+                    procedure_match = PROC_RE.match(source_line)
+                    if procedure_match:
+                        procedure_positions.append((line_index, procedure_match.group(1).strip('"')))
                 scope_specs = []
                 first_procedure_line = procedure_positions[0][0] if procedure_positions else len(lines)
                 scope_specs.append(("<object>", "\n".join(lines[:first_procedure_line]), vars_by_name, 0))
@@ -427,19 +387,13 @@ def discover_extended_entrypoints(
                     scope_specs.append((scope_name, "\n".join(lines[start_line:end_line]), scoped_vars, start_line))
                 for scope_name, scope_source, scope_vars, scope_start_line in scope_specs:
                     clean = _mask(scope_source)
-                    newline_offsets = [match.start() for match in re.finditer('\n', scope_source)]
                     run_source = _mask_comments_preserve_strings(scope_source)
-                    # Mask and scan assignments once per scope. Re-masking every
-                    # prefix for every RUN call is quadratic in scope length.
-                    assignment_iter = iter(ASSIGN_VALUE_RE.finditer(clean))
-                    next_assignment = next(assignment_iter, None)
-                    assignment_values: dict[str, set[str]] = {}
                     for run_kind, run_arguments, run_start in _iter_run_calls(run_source):
                         if not run_arguments:
                             continue
-                        while next_assignment is not None and next_assignment.end() <= run_start:
-                            assignment_values.setdefault(next_assignment.group(1).strip().casefold(), set()).add(next_assignment.group(2).strip())
-                            next_assignment = next(assignment_iter, None)
+                        assignment_values: dict[str, set[str]] = {}
+                        for assignment in ASSIGN_VALUE_RE.finditer(_mask(run_source[:run_start])):
+                            assignment_values.setdefault(assignment.group(1).strip().casefold(), set()).add(assignment.group(2).strip())
                         def resolve_numeric_alias(value: str, seen: set[str] | None = None) -> int | None:
                             value = value.strip()
                             if value.isdigit():
@@ -474,15 +428,12 @@ def discover_extended_entrypoints(
                             (normalized_expr.startswith('"') and normalized_expr.endswith('"'))
                             or (explicit_object_qualifier and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", normalized_expr))
                         ):
-                            lookup_key = (kind.casefold(), variable_name.casefold())
-                            if lookup_key not in named_object_lookup_cache:
-                                object_rows = graph.execute(
-                                    "SELECT node FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
-                                    (kind, variable_name),
-                                ).fetchall()
-                                named_object_lookup_cache[lookup_key] = str(object_rows[0][0]) if len(object_rows) == 1 else None
-                            if named_object_lookup_cache[lookup_key] is not None:
-                                resolved = named_object_lookup_cache[lookup_key]
+                            object_rows = graph.execute(
+                                "SELECT node FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
+                                (kind, variable_name),
+                            ).fetchall()
+                            if len(object_rows) == 1:
+                                resolved = str(object_rows[0][0])
                                 evidence = "explicit_named_object_reference"
                             else:
                                 reason = "Named RUN target is not unique in graph metadata"
@@ -494,20 +445,30 @@ def discover_extended_entrypoints(
                             "caller_object": node, "caller_scope": scope_name, "run_kind": kind,
                             "expression": expr, "arguments": run_arguments,
                             "argument_count": len(run_arguments),
-                            "line": offset + scope_start_line + bisect_left(newline_offsets, run_start) + 1,
+                            "line": offset + scope_start_line + run_source.count("\n", 0, run_start) + 1,
                             "resolved_target": resolved,
                             "resolution_evidence": evidence, "unresolved_reason": reason,
                             "source": display, "runtime_executed": False,
                         })
-                    receiver_calls = {}
-                    for receiver_name, method_name, call_offset in _receiver_calls(clean):
-                        receiver_calls.setdefault(receiver_name.casefold(), []).append((method_name, call_offset))
                     for receiver, var in scope_vars.items():
                         if var["type"] not in {"Codeunit", "Page", "Report", "XMLport", "Query"}:
                             continue
-                        for method, call_offset in receiver_calls.get(receiver.casefold(), ()):
+                        for call in re.finditer(
+                            r"\b([A-Za-z_][\w]*)\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)",
+                            clean, re.I,
+                        ):
+                            if call.group(1).casefold() != receiver.casefold():
+                                continue
                             target = f"{var['type']} {var['object_id']}"
-                            target_node = unique_procedure(target, method) if graph is not None else None
+                            method = call.group(2)
+                            target_node = None
+                            if graph is not None:
+                                rows = graph.execute(
+                                    "SELECT node FROM procedures WHERE object_node=? COLLATE NOCASE AND name=? COLLATE NOCASE",
+                                    (target, method),
+                                ).fetchall()
+                                if len(rows) == 1:
+                                    target_node = str(rows[0][0])
                             method_key = method.upper()
                             if target_node:
                                 resolution = "unique_typed_procedure"
@@ -539,7 +500,7 @@ def discover_extended_entrypoints(
                                 "target_procedure": target_node,
                                 "resolution": resolution, "method_semantics": method_semantics,
                                 "source": display,
-                                "line": offset + scope_start_line + bisect_left(newline_offsets, call_offset) + 1,
+                                "line": offset + scope_start_line + clean.count("\n", 0, call.start()) + 1,
                                 "runtime_executed": False,
                             })
                 # Job Queue contracts: identify standard Job Queue Entry consumers and
@@ -554,11 +515,7 @@ def discover_extended_entrypoints(
                                       "runtime_configured": False})
     # Map calls independently inside each IF/ELSE and CASE arm of each field trigger.
     if graph is not None:
-        from .entrypoint_call_mapping import (
-            build_entrypoint_call_index,
-            map_entrypoint_calls,
-        )
-        shared_branch_call_index = None
+        from .entrypoint_call_mapping import map_entrypoint_calls
 
         def branch_source_fragments(node_item):
             fragments = []
@@ -638,18 +595,7 @@ def discover_extended_entrypoints(
                     else:
                         collect_branches(flow_node.get("children", []), parent_path)
             collect_branches(field_entry.get("control_flow", {}).get("nodes", []), [])
-            if branch_entries:
-                # Hundreds of table-field branches share the same immutable
-                # graph. Building one index per branch was the dominant
-                # worker bottleneck (509 separate full graph reads).
-                if shared_branch_call_index is None:
-                    shared_branch_call_index = build_entrypoint_call_index(graph)
-                branch_mapping = map_entrypoint_calls(
-                    graph, {"entries": branch_entries},
-                    precomputed_index=shared_branch_call_index,
-                )
-            else:
-                branch_mapping = {"entries": []}
+            branch_mapping = map_entrypoint_calls(graph, {"entries": branch_entries}) if branch_entries else {"entries": []}
             metadata_by_id = {item["entry_id"]: item for item in branch_metadata}
             for mapped_branch in branch_mapping["entries"]:
                 mapped_branch.update(metadata_by_id.get(mapped_branch.get("entry_id"), {}))
@@ -664,7 +610,12 @@ def discover_extended_entrypoints(
     for publisher in publishers:
         publisher_node = None
         if graph is not None:
-            publisher_node = unique_procedure(publisher["publisher_object"], publisher["event_name"])
+            rows = graph.execute(
+                "SELECT node FROM procedures WHERE object_node=? COLLATE NOCASE AND name=? COLLATE NOCASE",
+                (publisher["publisher_object"], publisher["event_name"]),
+            ).fetchall()
+            if len(rows) == 1:
+                publisher_node = str(rows[0][0])
         callers = []
         if publisher_node:
             callers = [
@@ -701,11 +652,8 @@ def discover_extended_entrypoints(
     # Attach graph existence to statically resolved RUN object targets.
     for item in dynamic_runs:
         if item["resolved_target"] and graph is not None:
-            target_key = item["resolved_target"].casefold()
-            if target_key not in indexed_target_cache:
-                rows = graph.execute("SELECT node FROM objects WHERE node=? COLLATE NOCASE", (item["resolved_target"],)).fetchall()
-                indexed_target_cache[target_key] = len(rows) == 1
-            item["target_indexed"] = indexed_target_cache[target_key]
+            rows = graph.execute("SELECT node FROM objects WHERE node=? COLLATE NOCASE", (item["resolved_target"],)).fetchall()
+            item["target_indexed"] = len(rows) == 1
         else:
             item["target_indexed"] = None
     return {

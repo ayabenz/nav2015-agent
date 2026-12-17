@@ -1,1 +1,0 @@
-Verify immutable successful candidate result manifests from recovery run 49697545958; do not retrace or rebuild.

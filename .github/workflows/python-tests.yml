@@ -1,8 +1,4 @@
 name: NAV Agent Tests
-env:
-  NAV_PIPELINE_ORJSON: '1'
-  PYTHONPATH: ${{ github.workspace }}/scripts/ci_orjson:${{ github.workspace }}/src
-
 # Focused NAV validation gates explicit pipeline requests and pull requests.
 # Full regression has its own scheduled/manual workflow; optional manual full_suite is retained for compatibility.
 
@@ -175,11 +171,6 @@ jobs:
           python -m venv .venv
           .venv/bin/python -m pip install -e ".[dev]"
           .venv/bin/python -m pip install -r requirements-mcp.txt pyyaml
-      - name: Install and assert orjson backend for cached or fresh test environment
-        if: steps.scope.outputs.mode != 'skip' && steps.scope.outputs.mode != 'ci'
-        run: |
-          .venv/bin/python -m pip install --disable-pip-version-check 'orjson==3.13.0'
-          .venv/bin/python scripts/ci_orjson/verify_backend.py
       - name: Run selected test batch
         if: steps.scope.outputs.mode == 'selected'
         env:

@@ -1,13 +1,3 @@
-## 2026-12-18 — Global Analysis recovery for post-merge Codeunit 80
-- Operator requested Global Analysis; existing Hardened #50134751319 failed on missing exact Global Analysis artifact, retry #50134986125 failed; Knowledge Lifecycle #50134986188 also failed (root cause not yet inspected).
-- Global Analysis requires snapshot-bound Extended Validation and verified upstream chain. Request existing NAV pipeline in incremental mode (not full candidate rebuild); retain strict attestations. Global Analysis dispatch recognizes [codeunit-80-only] on pinned commit, limits Hardened to Codeunit 80 with zero reuse and no staging. No production promotion.
-- Pending: observe NAV Test and downstream run IDs, validate exact fingerprint and artifact; do not mark stage accepted.
-
-## 2026-12-18 — Import 06e85a6 into datascrip (OAuth retained)
-- Source `06e85a675ee073ddc56f5b4dc666d964a1cef0b9`; target parent `dc2bdf8122958d848705d7c759b569cff157a5b8`. Import source-side code/workflows, including Rust experiments; source Hardened workflow and native lib.rs selected verbatim, source pyproject with datascrip PyJWT crypto dependency restored.
-- Retain datascrip OAuth middleware, OAuth smoke workflow, existing production reports, and target-only files. Source Hardened replaces target-specific bootstrap/orjson workflow changes in that file per operator instruction; prior benchmark equivalence not asserted. Automatic production rebuild remains disabled; no deployment or stage acceptance authorized.
-- Pending: verify merged ref and blob identities, validate YAML/Cargo/dependencies and focused OAuth/MCP and candidate tests; inspect CI before any full rebuild or promotion. Prior runs are historical evidence only.
-
 # EXECUTION_PLAN — Unified Knowledge Retrieval & Business Process Orchestration
 Date: 2026-12-10
 Repository: ayabenz/nav2015-agent
@@ -16,19 +6,6 @@ Status: bounded RBP/MCP acceptance complete; broader Nav2015 project and coverag
 Scope: MCP Datascrip; artifact-first, source-verified, trace-on-demand.
 Primary regression query: "jelaskan alur posting order di datascrip".
 Historical initiating symptom: Claude did not consult the reconstruction and trace_process timed out. Stage 1 recorded provenance/diagnostics; current canonical retrieval and tracing acceptance are documented below.
-
-## 2026-12-18 — datascrip Hardened optimization port from Standalone #49686568745
-- Scope completed (operational workflow level): uv Python runtime bootstrap, concurrent npm installs, pinned uploader cache, gzip-1 shared archives, four concurrent artifact uploads, one-pattern current-run artifact download, verified path links, reused shared orjson Python venv in all worker shards. Canonical analyzers, fingerprint and candidate source unchanged.
-- Focused workflow #50128289679 SUCCESS: YAML/immutable artifact contract checks passed; candidate fingerprint and inventory summary regression 28 passed (0.43s). Exact reference commit 826d61875e4e1d460b5f0d3c6f364e0a89e9c5b9; docs checkpoint commits later.
-- Acceptance remaining: run new Hardened baseline only when appropriate, 785/785 checksum/provenance and exact canonical artifact comparison; measure bootstrap and worker speed before asserting performance improvement. Experimental standalone condition/VAR/filter threading and compact JSON-byte mutations intentionally deferred for semantic equivalence proof.
-- No full build or production deployment triggered. No Rust migration resumed; production rebuild policy unchanged.
-
-## Operational pipeline — orjson full rebuild, 17 December 2026 (independent of UKR stage acceptance)
-- PAUSED: Rust migration. No Rust branch integration while this work is active.
-- COMMITTED: opt-in orjson backend for NAV Agent Tests, Source Object Cache, full Source Analysis, Extended Validation, Global Analysis and Hardened; pinned version 3.13.0. Canonical sorted/compact fingerprint serialization retains byte-equivalent stdlib behavior. No runtime production source changes.
-- EXECUTION ORDER: NAV Agent Tests 50106872412 SUCCESS (125 passed) → Source Cache 50106987202 SUCCESS → Source Analysis 50107110141 FULL in progress → Extended Validation pending → Global pending → Hardened all-candidate rebuild pending (skip_completed_candidate=false).
-- ACCEPTANCE: verify exact source SHA d0e421f163d4684e6f2f7d44ef0ed0deb0a3d5ef, backend attestation, signed/hashed artifact provenance, full candidate lifecycle plan 785 rebuild/0 reuse, complete manifests, checksum integrity, regression/security gates. Do not promote production.
-- NEXT: inspect Source Analysis #50107110141 after completion; follow gated automatic downstream. Avoid duplicate workflow launches and waits >3 minutes within a session.
 
 ## Current audited decision — 2026-12-12
 

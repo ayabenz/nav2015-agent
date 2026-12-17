@@ -54,7 +54,7 @@ def verify():
     if (
         record.get("schema_version") != SCHEMA
         or record.get("profile") != "release"
-        or record.get("tests") != "cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml"
+        or record.get("tests") != "nav-rust-focused-contracts-v1"
         or record.get("test_status") != "passed"
         or record.get("platform") != architecture()
         or record.get("source_sha256") != expected
@@ -94,7 +94,7 @@ def seal():
         "binary_sha256": digest(CACHE_BINARY.read_bytes()),
         "cargo_lock_sha256": digest(lock.read_bytes()) if lock.is_file() else None,
         "rustc_version": rustc,
-        "tests": "cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml",
+        "tests": "nav-rust-focused-contracts-v1",
         "test_status": "passed",
     }
     MANIFEST.write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")

@@ -1,1 +1,1 @@
-2026-12-17: one pinned Codeunit80 condition generation to seed immutable raw diagnostic checkpoint and independent comparator, preserving exact 953 filter cache; noncanonical; no Hardened rebuild.
+2026-12-17: focused pinned Codeunit80 condition-only parity after Option whitespace normalization and Python canonical result-shape alignment. Reuse verified filter_local 953/953, immutable source/depgraph and exact binary caches; seal independent native checkpoint before comparison. No full Hardened, no production promotion.

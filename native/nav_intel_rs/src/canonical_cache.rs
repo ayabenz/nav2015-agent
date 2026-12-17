@@ -191,7 +191,8 @@ mod tests{
             &identity,"Codeunit 80",&values,&graph).unwrap();
         assert_eq!(checkpoint["local_analysis_cache"].as_object().unwrap().len(),953);
         assert_eq!(checkpoint["local_analysis_cache"]["0"],Value::Null);
-        assert_eq!(checkpoint["local_analysis_cache"][format!("{:064x}",100)]["events"][0],100);
+        let cache=checkpoint["local_analysis_cache"].as_object().unwrap();
+        assert_eq!(cache.get(&format!("{:064x}",100)).unwrap()["events"][0],100);
         assert_eq!(checkpoint["complete_local_analysis_cache"],false);
         assert_eq!(checkpoint["canonical_equivalent"],false);
         assert!(checkpoint.get("condition_cache").is_none());

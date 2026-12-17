@@ -1,1 +1,1 @@
-2026-12-17: focused Rust canonical AST unit regression for pinned Codeunit 22.ReApply line-comment-before-OR condition; verify normalize_condition nested OR, exact scoped Rust tests and SHA-bound node/phase receipts. No Codeunit80 native regeneration, no Hardened, no production.
+2026-12-17: ONE focused Rust release compile/unit test for verified 998-entry condition_cache attachment into NONCANONICAL Codeunit 80 preview checkpoint, receipt SHA guard, duplicate prevention and full-candidate acceptance false. Do not run candidate tracing/full Hardened or production.

@@ -2028,6 +2028,14 @@
     "canonical_object_fields_verified": false,
     "canonical_artifacts_verified": false,
     "production_automatic_rebuild_enabled": false,
-    "next_action": "Compile and unit-test latest semantic assignment integration; run strict pinned Codeunit80 998 condition and 3104 local cache key/value comparator before any full canonical promotion."
+    "next_action": "Run one focused compile and unit validation at current head for semantic explanation; compare full 998 Codeunit 80 condition_cache against pinned Python; diagnose mismatched paths before expanding artifacts.",
+    "focused_ci_run_id": 50020912666,
+    "focused_ci_head_sha": "4e6696e395214e36982e7a3fcecfa4a9091a706c",
+    "focused_ci_unit_steps": "success",
+    "post_run_unverified_commits": [
+      "877d862cc00ca6960ba69d9b02b7c84eebf232fb",
+      "a3ed2621b5be96f89394fe895fbc841ae4188b06"
+    ],
+    "condition_explanations": "implemented_pending_compile_and_python_parity"
   }
 }

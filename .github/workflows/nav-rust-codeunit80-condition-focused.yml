@@ -122,11 +122,19 @@ jobs:
             e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321 \
             --max-depth 5 --max-nodes 1000 --output codeunit80-condition-summary.json \
             --reuse-filter-dir pinned-filter-cache
-      - name: Seal newly prepared upstream phase independently
-        if: steps.native-condition-cache.outputs.cache-hit != 'true' && steps.upstream-phase.outputs.cache-hit != 'true'
-        run: python3 scripts/workflows/nav_rust_condition_phase_cache.py seal
+      - name: Seal newly prepared upstream phase even after downstream analysis failure
+        id: phase-seal
+        if: ${{ !cancelled() && steps.upstream-key.outputs.digest != '' && steps.native-condition-cache.outputs.cache-hit != 'true' && steps.upstream-phase.outputs.cache-hit != 'true' }}
+        run: |
+          set -euo pipefail
+          if test -s .cache/nav-condition-phases/phase.json; then
+            python3 scripts/workflows/nav_rust_condition_phase_cache.py seal
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'No complete upstream phase to seal' >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Save reusable upstream procedure and effect phase
-        if: steps.native-condition-cache.outputs.cache-hit != 'true' && steps.upstream-phase.outputs.cache-hit != 'true'
+        if: ${{ !cancelled() && steps.phase-seal.outputs.ready == 'true' }}
         uses: actions/cache/save@v4
         with:
           path: |

@@ -1,0 +1,1 @@
+2026-12-17: ONE diagnostic-only 998/998 SHA256 condition_cache key verification using pinned Python checkpoint and Rust upstream phase from #50049903982. Reconstruct descriptor from actual NAV ZIP raw blocks, Table metadata, and Rust CALL/filter maps; never copy canonical keys as computed values. No native condition regenerate / full Hardened / production.

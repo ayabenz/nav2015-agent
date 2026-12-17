@@ -185,7 +185,10 @@ pub fn analyze(root:&ObjectKey,sources:&BTreeMap<ObjectKey,String>,
                 category:"receiver_target_unverified".into()});
         }
     }
-    edges.sort_by(|a,b|(&a.src,a.byte_offset,&a.dst).cmp(&(&b.src,b.byte_offset,&b.dst)));
+    // The canonical Global Analysis CALL index stores one src/dst relation
+    // per pair, not one edge for each syntactic occurrence of the call.
+    edges.sort_by(|a,b|(&a.src,&a.dst,a.byte_offset).cmp(&(&b.src,&b.dst,b.byte_offset)));
+    edges.dedup_by(|a,b|a.src==b.src&&a.dst==b.dst);
     Ok(TraceReport{
         root:format!("{} {}",root.0.to_ascii_titlecase(),root.1),
         max_depth,max_nodes,nodes:visited,edges,unresolved,
@@ -213,6 +216,13 @@ mod tests{
         assert!(result.edges.iter().any(|e|e.dst=="Codeunit 80.Local"));
         assert_eq!(result.nodes["Codeunit 81.Change"],1);
         assert!(!result.canonical_equivalent);
+    }
+    #[test]
+    fn repeated_calls_do_not_duplicate_canonical_pair_edges(){
+        let src="OBJECT Codeunit 80 A\nPROCEDURE Run@1();\nBEGIN\nHelper();\nHelper();\nEND;\nPROCEDURE Helper@2();\nBEGIN\nEND;";
+        let sources=BTreeMap::from([(("codeunit".into(),80),src.into())]);
+        let result=analyze(&("codeunit".into(),80),&sources,2,50).unwrap();
+        assert_eq!(result.edges.iter().filter(|e|e.src=="Codeunit 80.Run"&&e.dst=="Codeunit 80.Helper").count(),1);
     }
     #[test]
     fn record_custom_table_method_is_a_typed_procedure_edge(){

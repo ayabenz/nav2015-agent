@@ -140,6 +140,7 @@ fn run_impl(
     analyze_conditions:bool,
     reuse_filter_dir:Option<&Path>,
 )->Result<Value,String>{
+    let total_start=std::time::Instant::now();
     if !sha_ok(&crate::hash(&fs::read(graph).map_err(|e|e.to_string())?),graph_sha){
         return Err("Pinned SQLite table_usage fingerprint mismatch".into());
     }
@@ -212,6 +213,7 @@ fn run_impl(
     // cannot claim candidate, condition, or full cache equivalence.
     std::env::set_var("NAV_NATIVE_DEPGRAPH_SQLITE",graph);
     std::env::set_var("NAV_NATIVE_DEPGRAPH_SHA256",graph_sha);
+    eprintln!("NAV_CONDITION_PHASE source_prepare_ms={}",total_start.elapsed().as_millis());
     let filter_start=std::time::Instant::now();
     let evidence=if let Some(folder)=reuse_filter_dir{
         if !analyze_conditions{
@@ -325,6 +327,7 @@ fn run_impl(
     });
     fs::write(output,serde_json::to_vec(&values).map_err(|e|e.to_string())?)
         .map_err(|e|e.to_string())?;
+    eprintln!("NAV_CONDITION_PHASE total_ms={}",total_start.elapsed().as_millis());
     Ok(values)
 }
 #[cfg(test)]

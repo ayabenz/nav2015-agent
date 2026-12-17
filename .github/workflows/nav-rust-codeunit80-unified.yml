@@ -62,16 +62,16 @@ jobs:
       - name: Audit actual 27-field object and 8-file canonical contract
         run: |
           set -euo pipefail
-          python3 scripts/workflows/audit_rust_codeunit80_object_contract.py \\
-            --canonical-zip python-reference/Codeunit_80.zip \\
-            --preview accepted \\
+          python3 scripts/workflows/audit_rust_codeunit80_object_contract.py \
+            --canonical-zip python-reference/Codeunit_80.zip \
+            --preview accepted \
             --output codeunit80-object-contract-audit.json
       - name: Reverify previously accepted 998 Rust source procedure rows
         run: |
           set -euo pipefail
-          python3 scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py \\
-            --preview source-procedures/assembled \\
-            --canonical python-reference/Codeunit_80.zip \\
+          python3 scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py \
+            --preview source-procedures/assembled \
+            --canonical python-reference/Codeunit_80.zip \
             --output codeunit80-source-procedure-parity.json
       - name: Assemble exact saved cache checkpoint and verified source projection
         run: |

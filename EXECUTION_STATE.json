@@ -2008,5 +2008,26 @@
     ],
     "production": false,
     "acceptance": "not_verified"
+  },
+  "rust_condition_semantic_20261217": {
+    "status": "partial_ci_verified_not_canonical",
+    "branch": "optimize-candidate-pipeline",
+    "verified_workflow_run_id": 50020369827,
+    "verified_workflow_head": "e12926647d8a5d7a41f3d16ef36395ce87fbc8cd",
+    "verified_workflow_conclusion": "success",
+    "post_ci_commits_unverified": [
+      "a727f6e65d7f8bfb91e20a25983f081b0b68fc54",
+      "34dc422f6df54e2f3636989dec4d349693123b39",
+      "f3cd827664c2008b3d01056742a8b0a823f8d6bd"
+    ],
+    "filter_local_python_exact_entries": 953,
+    "condition_cache_exact_verified": false,
+    "condition_cache_target": 998,
+    "local_cache_exact_verified": false,
+    "local_cache_target": 3104,
+    "canonical_object_fields_verified": false,
+    "canonical_artifacts_verified": false,
+    "production_automatic_rebuild_enabled": false,
+    "next_action": "Compile and unit-test latest semantic assignment integration; run strict pinned Codeunit80 998 condition and 3104 local cache key/value comparator before any full canonical promotion."
   }
 }

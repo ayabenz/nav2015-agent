@@ -1,3 +1,7 @@
+## 2026-12-18 — Integrate Incremental optimization into datascrip
+- Operator explicitly requested integration now. Fast-forward-compatible optimization snapshot 643daae based on dcba5f1; preserve Global optimization and OAuth. Extended #50187016469 succeeded, Global #50187274696 was running on prior pinned commit at inspection. New analyzer identity can invalidate old downstream dispatch/publication; no bypass or cancellation requested.
+- No additional workflow request in this commit. Pending focused regression and exact graph/report equivalence on new snapshot; inspect active chain before restarting. Production hold unchanged.
+
 ## 2026-12-18 — Incremental Analysis optimization checkpoint
 - Successful full baseline #50107110141: ~297s, depgraph 111.3s, audit 52.3s, semantic diff 42.6s. Latest incremental #50186516373 succeeded, ~190s, 4696 files reused, downstream index miss; depgraph 75.2s, audit 34.2s, diff 27.6s, 121 tests passed. Extended Validation #50187016469 in progress on datascrip pinned dcba5f1.
 - Optimize exact identical baseline object scan reuse under same merged graph index, linear placeholder restoration with legacy fallback, identical raw object audit skip and semantic diff token reuse, partial checkout and uv dependencies. Add depgraph subphase timing. Preserve all provenance checks, full mode, canonical outputs, OAuth and production hold. No Rust.

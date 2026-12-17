@@ -1687,12 +1687,13 @@
     "next_action": "Verify focused NAV Test and exact upstream artifacts; compare Global payload and phase timing; Codeunit 80 only downstream"
   },
   "incremental_optimization": {
-    "status": "implemented_pending_validation",
-    "branch": "optimize-incremental-analysis-20261218",
+    "status": "integrated_pending_validation",
+    "branch": "datascrip",
     "baseline_full_run": 50107110141,
     "baseline_incremental_run": 50186516373,
     "active_extended_run": 50187016469,
     "production_rebuild_enabled": false,
-    "next_action": "Validate exact graph rows and workbook cell values on same source; reconcile with datascrip after pinned chain completes"
+    "next_action": "Inspect prior pinned Global run; validate current snapshot and exact graph/report equivalence before promotion",
+    "active_global_run": 50187274696
   }
 }

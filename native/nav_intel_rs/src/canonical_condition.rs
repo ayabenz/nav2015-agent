@@ -35,7 +35,7 @@ pub fn analyze(
     let mut parsed=BTreeMap::<(String,u32),Value>::new();
     let mut computed=BTreeMap::new();
     let mut unavailable=BTreeMap::new();
-    let source_table=regex::Regex::new(r"(?i)\b(?:SourceTable\s*=\s*Table|TableNo\s*=\s*)(\d+)")
+    let source_table=regex::Regex::new(r"(?i)\bSourceTable\s*=\s*Table\s*(\d+)")
         .map_err(|e|e.to_string())?;
     for row in &report.procedures{
         let Some((object,procedure))=row.node.split_once('.') else{continue};
@@ -112,8 +112,8 @@ pub fn analyze(
             "nodes":tree["nodes"],
             "assignment_flow_analysis":assignments,
             "record_filter_analysis":filters,
-            "interprocedural_call_effect_count":0,
-            "interprocedural_filter_effect_count":0,
+            "interprocedural_call_effect_count":null,
+            "interprocedural_filter_effect_count":null,
             "semantic_resolution":{
                 "enabled":!table_ids.is_empty(),
                 "record_variables":variables,

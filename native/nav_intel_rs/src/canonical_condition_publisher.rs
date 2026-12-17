@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::{fs, path::Path};
 
 const IDENTITY: &str = "e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321";
+const COMPANY: &str = "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86";
 
 fn required<'a>(value:&'a Value, name:&str)->Result<&'a Value,String>{
     value.get(name).ok_or_else(||format!("Missing condition publisher field {name}"))
@@ -21,6 +22,9 @@ fn source_identity(input:&Value)->Result<(),String>{
         string(input,"candidate")?!="Codeunit 80" ||
         input["canonical_equivalent"]!=false {
         return Err("Incompatible condition publisher identity or candidate".into());
+    }
+    if string(input,"company_source_sha256")?!=COMPANY{
+        return Err("Pinned NAV company source SHA256 changed".into());
     }
     for name in ["company_source_sha256","upstream_phase_sha256","native_diagnostic_sha256"] {
         let value=string(input,name)?;

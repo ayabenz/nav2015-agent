@@ -651,6 +651,13 @@ pub fn attach_saved_interprocedural_maps(output:&Path,candidate:&str,phase:&Valu
     // independent full 1628-edge/953-summary Python contract passes.
     let edge_evidence=crate::canonical_interprocedural::project_saved_edges(&object,phase)?;
     let call_report=crate::canonical_interprocedural::compose_cached_call_report(&object,phase)?;
+    let filter_report=crate::canonical_interprocedural_filter::compose_saved_filter_report(
+        &object,phase,&edge_evidence)?;
+    let filter_rel="evidence/Codeunit_80_native_interprocedural_filter_candidate.json";
+    if root.join(filter_rel).exists(){return Err("Native filter report already published".into());}
+    write_json(&root,filter_rel,&filter_report,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(filter_rel.into(),
+        filter_report.as_object().ok_or("Invalid native filter report")?.keys().cloned().collect());
     let call_rel="evidence/Codeunit_80_native_interprocedural_call_candidate.json";
     if root.join(call_rel).exists(){return Err("Native CALL report already published".into());}
     write_json(&root,call_rel,&call_report,&mut manifest.file_sha256)?;

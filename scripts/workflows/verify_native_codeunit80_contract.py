@@ -258,6 +258,34 @@ def main() -> None:
                         if verified_direct_cache[key] == python_local_cache[key]}
         direct_extra = sorted(set(verified_direct_cache) - set(python_local_cache))
         direct_mismatch = sorted(direct_shared - direct_equal)
+        def first_direct_difference(expected, observed, path="$"):
+            if type(expected) is not type(observed):
+                return {"path":path,"reason":"type","python":repr(expected)[:180],"rust":repr(observed)[:180]}
+            if isinstance(expected,dict):
+                for key in list(expected)+[key for key in observed if key not in expected]:
+                    if key not in expected or key not in observed:
+                        return {"path":f"{path}.{key}","reason":"missing_key",
+                                "python_present":key in expected,"rust_present":key in observed}
+                    diff=first_direct_difference(expected[key],observed[key],f"{path}.{key}")
+                    if diff:return diff
+            elif isinstance(expected,list):
+                if len(expected)!=len(observed):
+                    return {"path":path,"reason":"length","python":len(expected),"rust":len(observed)}
+                for i,(a,b) in enumerate(zip(expected,observed)):
+                    diff=first_direct_difference(a,b,f"{path}[{i}]")
+                    if diff:return diff
+            elif expected!=observed:
+                return {"path":path,"reason":"value",
+                        "python":str(expected)[:180],"rust":str(observed)[:180]}
+            return None
+        direct_mismatch_details=[
+            {"cache_key":key,
+             "callee":python_local_cache[key].get("callee"),
+             "first_difference":first_direct_difference(python_local_cache[key],verified_direct_cache[key]),
+             "python_calls":len(python_local_cache[key].get("call_sites",[])),
+             "rust_calls":len(verified_direct_cache[key].get("call_sites",[]))}
+            for key in direct_mismatch
+        ]
         var_shared = set(verified_var_local_cache) & set(python_local_cache)
         var_equal = {key for key in var_shared
                      if verified_var_local_cache[key] == python_local_cache[key]}
@@ -305,6 +333,7 @@ def main() -> None:
             "direct_binding_exact_values":len(direct_equal),
             "direct_binding_mismatched_values":len(direct_mismatch),
             "direct_binding_mismatch_examples":direct_mismatch[:25],
+            "direct_binding_detailed_differences":direct_mismatch_details[:25],
             "direct_binding_unexpected_keys":len(direct_extra),
             "direct_binding_unexpected_examples":direct_extra[:25],
             "direct_binding_unresolved_count":details.get("direct_binding_unresolved_count"),

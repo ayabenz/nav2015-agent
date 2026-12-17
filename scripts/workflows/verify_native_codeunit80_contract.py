@@ -67,6 +67,30 @@ def main() -> None:
     native_files = sorted(p.relative_to(args.native).as_posix() for p in args.native.rglob("*") if p.is_file())
     native_candidate_keys = sorted(native.keys())
     canonical_object = json.loads(canonical["objects/Codeunit_80.json"])
+    native_trace = native.get("procedure_trace")
+    if not isinstance(native_trace, dict):
+        raise SystemExit("Native Codeunit 80 procedure trace missing: graph parity not measurable")
+    canonical_edges = canonical_object.get("call_edges", [])
+    native_edges = native_trace.get("edges", [])
+    if not isinstance(canonical_edges, list) or not isinstance(native_edges, list):
+        raise SystemExit("Invalid call graph array contract")
+    from collections import Counter
+    def edge_counts(values):
+        return Counter(
+            (entry.get("src"), entry.get("dst"))
+            for entry in values
+            if isinstance(entry, dict)
+            and isinstance(entry.get("src"), str)
+            and isinstance(entry.get("dst"), str)
+        )
+    expected_edges = edge_counts(canonical_edges)
+    observed_edges = edge_counts(native_edges)
+    matched_edges = expected_edges & observed_edges
+    matched_edge_count = sum(matched_edges.values())
+    missing_edges = list((expected_edges - observed_edges).elements())
+    additional_edges = list((observed_edges - expected_edges).elements())
+    graph_edge_equal = not missing_edges and not additional_edges
+
     canonical_checkpoint = json.loads(canonical["checkpoints/Codeunit_80.json"])
     native_checkpoint = json.loads((args.native / "checkpoints" / "Codeunit_80.json").read_text())
     def shape(value, depth=0):
@@ -143,6 +167,20 @@ def main() -> None:
         "canonical_trace_top_level_keys": canonical_trace_keys,
         "native_candidate_top_level_keys": native_candidate_keys,
         "canonical_object_top_level_keys": canonical_object_keys,
+        "call_graph_parity": {
+            "canonical_edge_count": len(canonical_edges),
+            "native_edge_count": len(native_edges),
+            "canonical_node_count": canonical_object.get("visited_node_count"),
+            "native_node_count": len(native_trace.get("nodes", {})),
+            "matched_edges": matched_edge_count,
+            "missing_edges": len(missing_edges),
+            "additional_edges": len(additional_edges),
+            "missing_edge_examples": missing_edges[:20],
+            "additional_edge_examples": additional_edges[:20],
+            "edge_identity_exact": graph_edge_equal,
+            "native_truncated": native_trace.get("truncated"),
+            "native_unresolved_calls": len(native_trace.get("unresolved", [])),
+        },
         "canonical_semantic_shapes": canonical_semantic_shapes,
         "canonical_checkpoint_shapes": canonical_checkpoint_shapes,
         "canonical_checkpoint_top_level_keys": canonical_checkpoint_keys,

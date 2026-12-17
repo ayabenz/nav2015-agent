@@ -248,6 +248,43 @@ def main() -> None:
         verified_filter_cache = details.get("filter_local_cache_evidence", {})
         if not isinstance(verified_filter_cache, dict):
             raise SystemExit("Invalid native filter_local evidence")
+        # Diagnose whether the Rust filter_local key differences arise from
+        # missing Table metadata scope rather than source/CFG/variable parsing.
+        # Python's resolved table dependencies are the acceptance baseline;
+        # Rust's reached Table context is independent, never copied from it.
+        table_context = details.get("table_context_evidence")
+        if table_context is not None and not isinstance(table_context, dict):
+            raise SystemExit("Invalid native Table context diagnostic")
+        table_context = table_context or {}
+        python_dependencies = canonical_object.get("table_dependencies", [])
+        expected_table_nodes = {
+            row["object_node"] for row in python_dependencies
+            if isinstance(row, dict) and isinstance(row.get("object_node"), str)
+        }
+        rust_loaded_tables = {
+            f"Table {identifier}" for identifier in table_context.get("tables", {})
+        }
+        rust_required_tables = {
+            f"Table {identifier}" for identifier in
+            table_context.get("required_source_declaration_ids", [])
+        }
+        native_diagnostic_report["table_context_parity"] = {
+            "expected_table_dependencies": len(expected_table_nodes),
+            "rust_loaded_tables": len(rust_loaded_tables),
+            "rust_required_table_declarations": len(rust_required_tables),
+            "missing_dependency_examples": sorted(
+                expected_table_nodes - rust_required_tables)[:30],
+            "unexpected_declaration_examples": sorted(
+                rust_required_tables - expected_table_nodes)[:30],
+            "missing_table_metadata_examples": sorted(
+                expected_table_nodes - rust_loaded_tables)[:30],
+            "loaded_metadata_names_exact": rust_loaded_tables == expected_table_nodes,
+            "required_declarations_cover_dependencies":
+                expected_table_nodes <= rust_required_tables,
+            "coverage_complete": table_context.get(
+                "table_dependency_coverage_complete") is True,
+            "canonical_equivalent": False,
+        }
         filter_shared = set(verified_filter_cache) & set(python_local_cache)
         filter_equal = {key for key in filter_shared
                         if verified_filter_cache[key] == python_local_cache[key]}

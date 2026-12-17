@@ -1,0 +1,1 @@
+2026-12-17: validate standalone pinned Rust Codeunit80 condition diagnostics against immutable Python canonical; no Hardened rebuild.

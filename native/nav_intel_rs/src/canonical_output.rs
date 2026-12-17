@@ -380,6 +380,83 @@ pub fn attach_verified_condition_cache(output:&Path,candidate:&str,
         .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
     Ok(())
 }
+/// Attach only a source-derived and independently verified 3104-entry local
+/// cache to a NONCANONICAL Codeunit 80 preview. Rust evidence is never
+/// replaced with the Python oracle; any key, digest or identity mismatch
+/// prevents checkpoint mutation.
+pub fn attach_verified_local_cache(output:&Path,candidate:&str,
+    sidecar:&Path,parity_path:&Path)->Result<(),String>{
+    if candidate!="Codeunit 80"{return Err("Pinned Codeunit80 only".into());}
+    let raw=fs::read(sidecar).map_err(|e|e.to_string())?;
+    let data:Value=serde_json::from_slice(&raw).map_err(|e|e.to_string())?;
+    let parity:Value=serde_json::from_slice(&fs::read(parity_path)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    let fingerprint="e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321";
+    if data["candidate"]!=candidate || data["identity"]!=fingerprint ||
+        data["domain"]!="local_analysis_cache" ||
+        data["canonical_equivalent"]!=false ||
+        parity["candidate"]!=candidate || parity["domain"]!="local_analysis_cache" ||
+        parity["domain_exact"]!=true || parity["expected_count"]!=3104 ||
+        parity["actual_count"]!=3104 || parity["exact_keys"]!=3104 ||
+        parity["exact_values"]!=3104 ||
+        parity["sidecar_sha256"]!=crate::hash(&raw) {
+        return Err("Rust local_analysis_cache has no independent 3104/3104 exact receipt".into());
+    }
+    let local=data["local_analysis_cache"].as_object()
+        .ok_or("Missing native local cache")?;
+    if local.len()!=3104 || local.iter().any(|(key,value)|
+        key.len()!=64 || !key.bytes().all(|b|b.is_ascii_hexdigit()) ||
+        !(value.is_object()||value.is_array())) {
+        return Err("Local cache keys or values invalid".into());
+    }
+    let counts=&data["domain_counts"];
+    if counts["source_parse"]!=128 || counts["var_local"]!=953 ||
+        counts["direct_binding"]!=1070 || counts["filter_local"]!=953{
+        return Err("Source-derived local cache domain counts differ".into());
+    }
+    let root=output.join("canonical-preview");
+    let manifest_path=root.join("preview-manifest.json");
+    let mut manifest:PreviewManifest=serde_json::from_slice(&fs::read(&manifest_path)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    if manifest.candidate!=candidate || manifest.canonical_equivalent ||
+        manifest.complete_hardened_analysis {
+        return Err("Cannot modify accepted or mismatched preview".into());
+    }
+    let relative="checkpoints/Codeunit_80.json";
+    let checkpoint_path=root.join(relative);
+    let old=fs::read(&checkpoint_path).map_err(|e|e.to_string())?;
+    if manifest.file_sha256.get(relative).map(String::as_str)
+        !=Some(crate::hash(&old).as_str()){
+        return Err("Existing checkpoint manifest SHA256 differs".into());
+    }
+    let mut checkpoint:Value=serde_json::from_slice(&old)
+        .map_err(|e|e.to_string())?;
+    if checkpoint["identity"]!=fingerprint || checkpoint["start"]!=candidate ||
+        checkpoint["analysis_cache_version"]!=2 ||
+        checkpoint.get("local_analysis_cache").is_some() ||
+        !checkpoint["condition_cache"].as_object().is_some_and(|c|c.len()==998) ||
+        checkpoint["condition_cache_domain_verified"]!=true {
+        return Err("Checkpoint must already contain verified 998 conditions".into());
+    }
+    let receipt_relative="evidence/Codeunit_80_local_cache_parity.json";
+    if root.join(receipt_relative).exists(){
+        return Err("Local cache receipt already attached".into());
+    }
+    checkpoint["local_analysis_cache"]=json!(local);
+    checkpoint["local_analysis_cache_domain_verified"]=json!(true);
+    checkpoint["complete_hardened_analysis"]=json!(false);
+    write_json(&root,relative,&checkpoint,&mut manifest.file_sha256)?;
+    write_json(&root,receipt_relative,&parity,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(relative.into(),
+        checkpoint.as_object().ok_or("Checkpoint not object")?.keys().cloned().collect());
+    manifest.supported_fields.insert(receipt_relative.into(),
+        parity.as_object().ok_or("Parity not object")?.keys().cloned().collect());
+    manifest.missing_analysis_domains.push(
+        "local_analysis_cache and condition_cache domain exact, other candidate canonical outputs remain unverified".into());
+    fs::write(&manifest_path,serde_json::to_vec_pretty(&manifest)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    Ok(())
+}
 #[cfg(test)]
 mod tests{
     use super::*;

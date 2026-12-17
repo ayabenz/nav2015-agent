@@ -503,6 +503,8 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 }
                 crate::canonical_output::attach_source_procedure_preview(
                     &temp,&candidate.object,&procedures)?;
+                crate::canonical_output::attach_local_cache_evidence(
+                    &temp,&candidate.object,&procedures)?;
                 let evidence_dir=temp.join("native-evidence");
                 fs::create_dir_all(&evidence_dir).map_err(|e|e.to_string())?;
                 let evidence_path=evidence_dir.join(format!("{}_procedures.json",

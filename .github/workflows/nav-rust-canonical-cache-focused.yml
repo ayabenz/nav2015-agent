@@ -39,6 +39,10 @@ jobs:
         run: |
           python3 -m py_compile scripts/workflows/nav_rust_condition_phase_cache.py scripts/workflows/test_nav_rust_condition_phase_cache.py
           PYTHONPATH=scripts/workflows python3 scripts/workflows/test_nav_rust_condition_phase_cache.py
+      - name: Validate independently sealed per-node condition cache
+        run: |
+          python3 -m py_compile scripts/workflows/nav_rust_condition_node_cache.py scripts/workflows/test_nav_rust_condition_node_cache.py
+          PYTHONPATH=scripts/workflows python3 scripts/workflows/test_nav_rust_condition_node_cache.py
       - name: Explain acceptance scope
         if: success()
         run: |

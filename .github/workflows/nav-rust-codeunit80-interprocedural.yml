@@ -81,6 +81,7 @@ jobs:
           compression-level: 1
           path: |
             interprocedural-parity.json
+            assembled/canonical-preview/evidence/Codeunit_80_native_interprocedural_call_candidate.json
             assembled/canonical-preview/evidence/Codeunit_80_saved_interprocedural_maps.json
             assembled/canonical-preview/evidence/Codeunit_80_native_interprocedural_edges.json
             assembled/canonical-preview/preview-manifest.json

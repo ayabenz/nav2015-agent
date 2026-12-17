@@ -1,0 +1,1 @@
+2026-12-17 focused cache/filter Table context and native condition evidence unit checks; commits 1ecfa1d 6669de0 99200ba efaa584 b773af8 81380ca d333a4b c0e5751.

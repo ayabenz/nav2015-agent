@@ -1,2 +1,2 @@
-2026-12-17 independent full Python Codeunit80 CFG AST 150 procedures and direct binding 55 real pairs; verified source_parse 128, var_local noVAR 594, fail closed.
-implementation: b5a9b2b534e30533a6df7f02ecebca135fcbde4d
+2026-12-17 fixed missing canonical_direct_binding crate export; run exact Codeunit80 CFG AST and direct CALL binding parity.
+implementation: 317cacd942029b6a72c8c0fc690a3e080c4765ed

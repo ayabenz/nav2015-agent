@@ -1,1 +1,3 @@
 Baseline artifact #17131372269; run #50085054880; only inspect interprocedural_analysis and interprocedural_filter_analysis. No source, condition, origin, Table, or business_flow recomputation.
+
+2026-12-17 one focused Rust native two-hop CALL/VAR and filter aggregate reuse parity CI; retain #17131372269 and exact prior domains.

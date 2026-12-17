@@ -1,1 +1,1 @@
-2026-12-17: ONE focused Rust compile/unit and Python node-cache receipt test for exact per-node condition fingerprints, tamper rejection, stale input rejection, and refreshed lookup argument provenance. No condition-only generation or full Hardened.
+2026-12-17: focused Rust canonical_semantic scanner regression for pinned run 50044477289 (49 residual condition-result mismatches). Test quoted dotted, cross-record quoted spans and multiline fields; run existing focused Rust unit suite only. Do not regenerate Codeunit80, Hardened, or production.

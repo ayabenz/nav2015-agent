@@ -161,6 +161,23 @@ def main() -> None:
                       if isinstance(row, dict) and isinstance(row.get("node"), str)}
         if len(rust_nodes) != len(native_procedures):
             raise SystemExit("Duplicate/invalid native procedure node identity")
+        py_by_node = {row["node"]: row for row in canonical_procedures
+                      if isinstance(row, dict) and isinstance(row.get("node"), str)}
+        rust_by_node = {row["node"]: row for row in native_procedures
+                        if isinstance(row, dict) and isinstance(row.get("node"), str)}
+        source_line_disagreements = [
+            {"node": node, "field": field, "canonical": py_by_node[node].get(field),
+             "rust": rust_by_node[node].get(field)}
+            for node in sorted(python_nodes & rust_nodes)
+            for field in ("source_line_start", "source_line_end")
+            if py_by_node[node].get(field) != rust_by_node[node].get(field)
+        ]
+        source_local_disagreements = [
+            {"node": node, "canonical": py_by_node[node].get("is_local"),
+             "rust": rust_by_node[node].get("source_local")}
+            for node in sorted(python_nodes & rust_nodes)
+            if py_by_node[node].get("is_local") != rust_by_node[node].get("source_local")
+        ]
         if details.get("resolved_count") != sum(
             row.get("source_status") == "resolved" for row in native_procedures):
             raise SystemExit("Native resolved procedure count inconsistent")
@@ -173,6 +190,11 @@ def main() -> None:
             "resolved_source_count": details["resolved_count"],
             "missing_source_count": details["missing_source_count"],
             "analysis_error_count": details["analysis_error_count"],
+            "procedure_source_line_exact": not source_line_disagreements,
+            "source_line_disagreement_count": len(source_line_disagreements),
+            "source_line_disagreement_examples": source_line_disagreements[:25],
+            "source_local_disagreement_count": len(source_local_disagreements),
+            "source_local_disagreement_examples": source_local_disagreements[:25],
             "native_procedures_with_cfg": sum(isinstance(row.get("cfg"), dict)
                                                for row in native_procedures),
             "native_procedures_with_lineage": sum(bool(row.get("field_lineage"))

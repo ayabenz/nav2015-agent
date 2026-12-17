@@ -4,6 +4,31 @@ use std::{env, fs, path::PathBuf, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
+    if args.len()==5 && args[1]=="analyze-assignment-flow" && args[3]=="--output" {
+        let result=(||->Result<serde_json::Value,String>{
+            let bytes=fs::read(&args[2]).map_err(|e|e.to_string())?;
+            let input:serde_json::Value=serde_json::from_slice(&bytes).map_err(|e|e.to_string())?;
+            let source=input["source"].as_str().ok_or("Missing source")?;
+            let path=input["source_file"].as_str().unwrap_or("<memory>");
+            let offset=input["line_offset"].as_u64().unwrap_or(0) as usize;
+            let mut tree=nav_intel_rs::canonical_cfg::analyze(source,
+                input["object_type"].as_str(),
+                input["object_id"].as_u64().and_then(|v|u32::try_from(v).ok()),
+                input["object_name"].as_str(),input["procedure"].as_str(),path,offset)?;
+            let effects=input.get("call_effects").cloned()
+                .unwrap_or_else(||serde_json::json!({}));
+            let flow=nav_intel_rs::canonical_assignment::analyze(
+                &mut tree["nodes"],path,&effects,
+                input["max_path_states"].as_u64().unwrap_or(128) as usize)?;
+            Ok(serde_json::json!({"tree":tree,"flow":flow}))
+        })();
+        return match result.and_then(|value|serde_json::to_vec(&value)
+            .map_err(|e|e.to_string()))
+            .and_then(|bytes|fs::write(&args[4],bytes).map_err(|e|e.to_string())){
+            Ok(())=>ExitCode::SUCCESS,
+            Err(error)=>{eprintln!("Native assignment flow: {error}");ExitCode::FAILURE}
+        };
+    }
     if args.len()==5 && args[1]=="analyze-direct-binding" && args[3]=="--output" {
         let input=match fs::read(&args[2]).map_err(|e|e.to_string())
             .and_then(|raw|serde_json::from_slice::<serde_json::Value>(&raw)

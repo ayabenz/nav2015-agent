@@ -1,3 +1,5 @@
 Run one unified Codeunit80 canonical validation against SHA-pinned source caches and Python candidate. Do not rerun existing condition/local analysis or Hardened.
 
 Retry unified validator after restoring complete evidence before rechecking 998 procedures (b2b4e44).
+
+Run unified Rust canonical source-backed 998 condition object and semantics parity; reuse pinned cache. 2026-12-17.

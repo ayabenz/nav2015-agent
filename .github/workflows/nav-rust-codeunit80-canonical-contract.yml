@@ -12,9 +12,9 @@ concurrency:
   group: nav-rust-codeunit80-canonical-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  compare:
+  graph-only:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v7
         with:
@@ -22,14 +22,14 @@ jobs:
             native/nav_intel_rs
             data/input/datascrip/datascrip.zip
             data/input/original/original.zip
-            scripts/workflows/verify_native_codeunit80_contract.py
+            scripts/workflows/verify_rust_codeunit80_graph_only.py
           sparse-checkout-cone-mode: false
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: native/nav_intel_rs
           shared-key: nav-hardened-full-rust
-      - name: Build Rust and test only indexed graph projection
+      - name: Build native graph CLI and test indexed traversal
         run: |
           set -euo pipefail
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml indexed_projection_tests
@@ -45,82 +45,36 @@ jobs:
           run-id: 49839514020
           github-token: ${{ github.token }}
           path: python-codeunit80
-      - name: Read exact pinned Python tracing policy before running Rust
+      - name: Verify pinned graph policy
         run: |
           set -euo pipefail
-          python scripts/workflows/verify_native_codeunit80_contract.py --canonical python-codeunit80 --emit-policy > codeunit80-policy.json
+          python scripts/workflows/verify_rust_codeunit80_graph_only.py --canonical python-codeunit80 --emit-policy > codeunit80-policy.json
           cat codeunit80-policy.json
-          python - <<'PY' > codeunit80-semantic-fingerprint.txt
-          import json,io,zipfile
-          from pathlib import Path
-          for entry in sorted(Path("python-codeunit80").rglob("*")):
-              if not entry.is_file(): continue
-              if entry.suffix.lower()==".zip":
-                  with zipfile.ZipFile(entry) as archive:
-                      names=[n for n in archive.namelist() if n.endswith("candidate_metadata.json")]
-                      if not names: continue
-                      meta=json.loads(archive.read(names[0]))
-              elif entry.name=="candidate_metadata.json":
-                  meta=json.loads(entry.read_text())
-              else: continue
-              value=meta.get("semantic_fingerprint")
-              if not isinstance(value,str) or len(value)!=64 or any(c not in "0123456789abcdefABCDEF" for c in value):
-                  raise SystemExit("Pinned canonical semantic fingerprint missing or invalid")
-              print(value)
-              break
-          else:
-              raise SystemExit("Pinned canonical metadata not found")
-          PY
-      - name: Generate Codeunit 80 native evidence with matched policy
+      - name: Generate graph-only native evidence (no Hardened analysis)
         run: |
           set -euo pipefail
-          echo 'Codeunit:80' > /tmp/codeunit80-catalog.txt
-          NAV_NATIVE_SEMANTIC_FINGERPRINT="$(cat codeunit80-semantic-fingerprint.txt)" \
-          NAV_NATIVE_ORIGINAL_SOURCE=data/input/original/original.zip \
-          NAV_NATIVE_EXPERIMENTAL_FILTER_LOCAL=1 \
-          NAV_NATIVE_TRACE_MAX_DEPTH="$(jq -r '.max_depth' codeunit80-policy.json)" \
-          NAV_NATIVE_TRACE_MAX_NODES="$(jq -r '.max_nodes' codeunit80-policy.json)" \
-          native/nav_intel_rs/target/release/nav-intel-rs hardened-native data/input/datascrip/datascrip.zip /tmp/codeunit80-catalog.txt --expect-candidates 1 --output native-codeunit80
-          native/nav_intel_rs/target/release/nav-intel-rs verify-native native-codeunit80 --expect-candidates 1
-      - name: Inspect complete candidate artifact contract (diagnostic; not acceptance)
+          native/nav_intel_rs/target/release/nav-intel-rs canonical-graph-only \
+            data/input/datascrip/datascrip.zip data/input/original/original.zip "Codeunit 80" \
+            --max-depth "$(jq -r '.max_depth' codeunit80-policy.json)" \
+            --max-nodes "$(jq -r '.max_nodes' codeunit80-policy.json)" \
+            --output codeunit80-rust-graph.json
+      - name: Compare exact Codeunit 80 graph against pinned Python (fail closed)
         run: |
           set -euo pipefail
-          python scripts/workflows/verify_native_codeunit80_contract.py --canonical python-codeunit80 --native native-codeunit80 --output codeunit80-contract-report.json
-          cat codeunit80-contract-report.json
-          python -c 'import json; p=json.load(open("codeunit80-contract-report.json")); assert p["comparison_performed"]; assert p["canonical_source_files"] and p["native_source_files"]; print("Canonical equivalent:", p["canonical_equivalent"])'
-      - name: Report exact Codeunit 80 graph parity
-        run: |
-          set -euo pipefail
-          jq -r '"Canonical graph nodes: \(.call_graph_parity.canonical_node_count); Rust nodes: \(.call_graph_parity.native_node_count); Canonical edges: \(.call_graph_parity.canonical_edge_count); Rust edges: \(.call_graph_parity.native_edge_count); Matched: \(.call_graph_parity.matched_edges); Missing: \(.call_graph_parity.missing_edges); Additional: \(.call_graph_parity.additional_edges); Matched tracing policy: \(.call_graph_parity.policy_equal); Canonical acceptance: \(.canonical_equivalent)"' codeunit80-contract-report.json
-          jq -r '"Global Rust index: objects=\(.indexed_graph_parity.source_object_count), nodes=\(.indexed_graph_parity.node_count), edges=\(.indexed_graph_parity.edge_count), matched=\(.indexed_graph_parity.matched_edges), missing=\(.indexed_graph_parity.missing_edges), extra=\(.indexed_graph_parity.extra_edges), exact=\(.indexed_graph_parity.exact)"' codeunit80-contract-report.json
-          jq -r '"Rust canonical preview: available=\(.native_canonical_preview.present), checkpoint matching=\(.native_canonical_preview.checkpoint.matching_field_count)/\(.native_canonical_preview.checkpoint.canonical_field_count), object matching=\(.native_canonical_preview.object.matching_field_count)/\(.native_canonical_preview.object.canonical_field_count)"' codeunit80-contract-report.json
-          echo '### Codeunit 80 Rust–Python canonical parity' >> "$GITHUB_STEP_SUMMARY"
-          jq -r '"- Graph edges matched: \(.call_graph_parity.matched_edges) / \(.call_graph_parity.canonical_edge_count)\n- Graph nodes: Rust \(.call_graph_parity.native_node_count) / canonical \(.call_graph_parity.canonical_node_count)\n- Missing: \(.call_graph_parity.missing_edges); additional: \(.call_graph_parity.additional_edges)\n- Matched policy: \(.call_graph_parity.policy_equal)\n- Canonical equivalent: \(.canonical_equivalent)"' codeunit80-contract-report.json >> "$GITHUB_STEP_SUMMARY"
-          jq -r '"- Global-index Rust edges matched: \(.indexed_graph_parity.matched_edges) / \(.call_graph_parity.canonical_edge_count)\n- Global-index nodes: \(.indexed_graph_parity.node_count), missing edges: \(.indexed_graph_parity.missing_edges), extra edges: \(.indexed_graph_parity.extra_edges)\n- Global-index exact: \(.indexed_graph_parity.exact)"' codeunit80-contract-report.json >> "$GITHUB_STEP_SUMMARY"
-      # A focused graph acceptance test must not masquerade as complete Hardened
-      # canonical acceptance: non-graph domains remain explicitly unverified.
-      - name: Enforce only indexed graph projection parity (fail closed)
-        run: |
-          set -euo pipefail
-          jq -e '.comparison_performed == true and
-            .call_graph_parity.native_node_count == .call_graph_parity.canonical_node_count and
-            .call_graph_parity.native_edge_count == .call_graph_parity.canonical_edge_count and
-            .call_graph_parity.missing_edges == 0 and
-            .call_graph_parity.additional_edges == 0 and
-            .call_graph_parity.edge_identity_exact == true and
-            .call_graph_parity.policy_equal == true and
-            .indexed_graph_parity.exact == true and
-            .indexed_graph_parity.full_call_edge_semantics_equal == true' codeunit80-contract-report.json
-          echo "Graph-focused validation passed. Full canonical acceptance is NOT established." >> "$GITHUB_STEP_SUMMARY"
-      - name: Publish concrete contract differences
+          python scripts/workflows/verify_rust_codeunit80_graph_only.py \
+            --canonical python-codeunit80 \
+            --native codeunit80-rust-graph.json \
+            --output codeunit80-graph-parity.json
+          jq -e '.graph_equivalent == true and .canonical_equivalent == false and .full_artifact_contract_evaluated == false' codeunit80-graph-parity.json >/dev/null
+          echo '### Rust Codeunit 80 focused graph parity' >> "$GITHUB_STEP_SUMMARY"
+          jq -r '"- Nodes: \(.native_nodes)/\(.canonical_nodes)\n- Edges: \(.edge_parity.matched_edges)/\(.edge_parity.expected_edges)\n- Missing: \(.edge_parity.missing_edges); extra: \(.edge_parity.additional_edges)\n- Graph equivalent: \(.graph_equivalent)\n- Full canonical acceptance: NOT EVALUATED"' codeunit80-graph-parity.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish focused graph evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: codeunit80-rust-python-contract-${{ github.run_id }}
+          name: codeunit80-rust-graph-${{ github.run_id }}
           path: |
-            codeunit80-contract-report.json
-            native-codeunit80/manifest.json
-            native-codeunit80/canonical-preview/preview-manifest.json
-            native-codeunit80/canonical-preview/checkpoints/Codeunit_80.json
-            native-codeunit80/canonical-preview/objects/Codeunit_80.json
+            codeunit80-policy.json
+            codeunit80-rust-graph.json
+            codeunit80-graph-parity.json
           if-no-files-found: warn

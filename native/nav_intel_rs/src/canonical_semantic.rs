@@ -34,19 +34,21 @@ pub fn resolve(expression:&str,vars:&Value,tables:&Value,default_table:Option<u3
     let option=pattern(r#"(?i)(?P<var>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*(?:"(?P<qualified>[^"]+)"\s*::\s*)?(?P<option>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)"#)?;
     let unqualified_option=pattern(r#"(?i)(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*(?P<option>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)"#)?;
     let quoted=pattern(r#""(?P<field>(?:[^"]|"")+)"#)?;
-    // Python masks unqualified quoted Table field names before scanning
-    // Record.Field. Otherwise a dotted field like "Gen. Bus. Posting Group"
-    // becomes a spurious Record reference inside its quoted identifier.
-    // Preserve ASCII byte offsets by masking with spaces.
+    // Match Python _UNQUALIFIED_FIELD_RE.sub(" ", expression), including
+    // the unusual case where the *closing* quote of a qualified field
+    // starts an otherwise unqualified match spanning the next quote.
+    // The regex crate lacks lookbehind, so advance one byte after an
+    // ineligible opening quote rather than consuming its entire match.
     let mut qualified_expression=expression.as_bytes().to_vec();
-    for cap in quoted.captures_iter(expression){
-        let Some(m)=cap.get(0) else{continue};
-        let prefix=&expression[..m.start()];
-        let preceding=prefix.chars().next_back();
+    let mut cursor=0usize;
+    while let Some(m)=quoted.find_at(expression,cursor){
+        let preceding=expression[..m.start()].chars().next_back();
         if preceding.is_some_and(|c|c.is_alphanumeric()||c=='_'||c=='.'){
+            cursor=m.start()+1;
             continue;
         }
         for byte in &mut qualified_expression[m.start()..m.end()]{*byte=b' ';}
+        cursor=m.end();
     }
     let qualified_expression=String::from_utf8(qualified_expression)
         .map_err(|e|e.to_string())?;
@@ -57,6 +59,12 @@ pub fn resolve(expression:&str,vars:&Value,tables:&Value,default_table:Option<u3
         "RESET","SETCURRENTKEY"];
     for c in access.captures_iter(&qualified_expression){
         let m=c.get(0).ok_or("Missing Record access")?;
+        // Python _ACCESS_RE has (?<!["A-Za-z0-9_@.]) at match start.
+        // Reject Record-like fragments inside quoted field names.
+        if qualified_expression[..m.start()].chars().next_back().is_some_and(
+            |c|c=='"'||c.is_ascii_alphanumeric()||c=='_'||c=='@'||c=='.'){
+            continue;
+        }
         let var=c.name("var").ok_or("Missing variable")?.as_str();
         let field=unquote(c.name("field").ok_or("Missing field")?.as_str()).trim().to_string();
         if qualified_expression[m.end()..].trim_start().starts_with('(')||
@@ -327,6 +335,18 @@ mod tests{
         let quoted_source=resolve("\"Gen. Bus. Posting Group\" = Header.Status",
             &vars,&tables,Some(36)).unwrap();
         assert_eq!(quoted_source["field_references"].as_array().unwrap().len(),1);
+        // Python masks a quoted cross-expression span starting at the
+        // closing quote of the first qualified field.
+        let overlapping=resolve("Header.\"Status\" <> Header.\"Status\"",
+            &vars,&tables,None).unwrap();
+        assert_eq!(overlapping["field_references"].as_array().unwrap().len(),1);
+        assert_eq!(overlapping["field_references"][0]["field"],"Status Status");
+        assert_eq!(overlapping["field_references"][0]["resolution"],"unresolved");
+        let dotted=resolve("Header.\"Qty. to Asm. to Order (Base)\" = 0",
+            &vars,&tables,None).unwrap();
+        assert_eq!(dotted["field_references"].as_array().unwrap().len(),1);
+        assert_eq!(dotted["field_references"][0]["variable"],"Header");
+        assert_eq!(dotted["field_references"][0]["field"],"Qty. to Asm. to Order (Base)");
 
 
 

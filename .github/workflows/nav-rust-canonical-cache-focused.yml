@@ -19,30 +19,13 @@ jobs:
         with:
           sparse-checkout: |
             native/nav_intel_rs
+            .github/actions/nav-rust-release-cache
             scripts/workflows/verify_native_codeunit80_contract.py
           sparse-checkout-cone-mode: false
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: native/nav_intel_rs
-          shared-key: nav-hardened-full-rust
-      - name: Validate canonical condition evidence and memoization
-        run: |
-          set -euo pipefail
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_direct_binding::tests
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_condition::tests
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_semantic::tests
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml mapped_effect_tests
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml composition_tests
-          cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml local_cache_merger_preserves_full_values
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml reached_table_context_does_not_scan_unreached_table_references
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml reached_context_tracks_table_object_property_without_fake_coverage
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_record_lookup::tests
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_filter_values::tests
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml persisted_sqlite_table_usage_matches_python_grouping_and_procedure_rows
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_branch_effects::tests
-          python3 -m py_compile scripts/workflows/verify_native_codeunit80_contract.py
+      - name: Reuse exact verified Rust release binary and focused test receipts
+        uses: ./.github/actions/nav-rust-release-cache
+      - name: Check Python canonical contract comparator syntax
+        run: python3 -m py_compile scripts/workflows/verify_native_codeunit80_contract.py
       - name: Explain acceptance scope
         if: success()
         run: |

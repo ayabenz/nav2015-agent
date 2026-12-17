@@ -360,6 +360,8 @@ pub fn attach_verified_condition_cache(output:&Path,candidate:&str,
         !=Some(crate::hash(&old_bytes).as_str()){
         return Err("Checkpoint preview SHA256 receipt mismatch".into());
     }
+    let receipt="evidence/Codeunit_80_condition_cache_parity.json";
+    if root.join(receipt).exists(){return Err("Parity receipt already attached".into());}
     checkpoint["condition_cache"]=json!(entries);
     checkpoint["condition_cache_domain_verified"]=json!(true);
     checkpoint["complete_hardened_analysis"]=json!(false);
@@ -369,8 +371,6 @@ pub fn attach_verified_condition_cache(output:&Path,candidate:&str,
     manifest.supported_fields.insert(relative.into(),
         checkpoint.as_object().ok_or("Checkpoint shape invalid")?
             .keys().cloned().collect());
-    let receipt="evidence/Codeunit_80_condition_cache_parity.json";
-    if root.join(receipt).exists(){return Err("Parity receipt already attached".into());}
     write_json(&root,receipt,&parity,&mut manifest.file_sha256)?;
     manifest.supported_fields.insert(receipt.into(),
         parity.as_object().ok_or("Invalid parity receipt")?.keys().cloned().collect());
@@ -416,6 +416,61 @@ mod tests{
         assert!(cp.get("condition_cache").is_none());
         assert!(write_preview(&path,"Codeunit 80",&traversal,5,1000,None).is_err());
         fs::remove_dir_all(path).unwrap();
+    }
+    #[test]
+    fn verified_condition_cache_attachment_preserves_noncanonical_gate(){
+        let root=std::env::temp_dir().join(format!("nav-condition-attach-{}",std::process::id()));
+        let _=fs::remove_dir_all(&root);
+        fs::create_dir_all(&root).unwrap();
+        let trace=Traversal{depths:BTreeMap::new(),parents:BTreeMap::new(),
+            edges:vec![],call_edges:vec![],frontier:vec![],expanded:vec![],
+            truncated:false,completed_depth:-1,unresolved:vec![],
+            object_dispatch:vec![],omitted_root_count:0};
+        let fingerprint="e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321";
+        write_preview(&root,"Codeunit 80",&trace,5,1000,Some(fingerprint)).unwrap();
+        let entries=(0..998).map(|n|(
+            format!("Codeunit 80.Node{n}"),
+            json!({"key":format!("{n:064x}"),"result":{"status":"analyzed","nodes":[]}})))
+            .collect::<BTreeMap<_,_>>();
+        let sidecar=root.join("sidecar.json");
+        fs::write(&sidecar,serde_json::to_vec(&json!({
+            "candidate":"Codeunit 80","domain":"condition_cache",
+            "native_key_generation":true,"canonical_equivalent":false,
+            "full_candidate_canonical_accepted":false,
+            "semantic_fingerprint":fingerprint,
+            "condition_cache":entries
+        })).unwrap()).unwrap();
+        let bytes=fs::read(&sidecar).unwrap();
+        let receipt=root.join("parity.json");
+        fs::write(&receipt,serde_json::to_vec(&json!({
+            "candidate":"Codeunit 80","domain_exact":true,
+            "canonical_count":998,"native_count":998,
+            "exact_key_count":998,"exact_value_count":998,
+            "full_candidate_canonical_accepted":false,
+            "native_condition_cache_sha256":crate::hash(&bytes)
+        })).unwrap()).unwrap();
+        let checkpoint=root.join("canonical-preview/checkpoints/Codeunit_80.json");
+        let before=fs::read(&checkpoint).unwrap();
+        let mut bad:Value=serde_json::from_slice(&fs::read(&receipt).unwrap()).unwrap();
+        bad["exact_key_count"]=json!(997);
+        fs::write(&receipt,serde_json::to_vec(&bad).unwrap()).unwrap();
+        assert!(attach_verified_condition_cache(&root,"Codeunit 80",&sidecar,&receipt).is_err());
+        assert_eq!(fs::read(&checkpoint).unwrap(),before);
+        bad["exact_key_count"]=json!(998);
+        fs::write(&receipt,serde_json::to_vec(&bad).unwrap()).unwrap();
+        attach_verified_condition_cache(&root,"Codeunit 80",&sidecar,&receipt).unwrap();
+        let cp:Value=serde_json::from_slice(&fs::read(&checkpoint).unwrap()).unwrap();
+        assert_eq!(cp["condition_cache"].as_object().unwrap().len(),998);
+        assert_eq!(cp["condition_cache_domain_verified"],true);
+        assert_eq!(cp["complete_hardened_analysis"],false);
+        assert!(attach_verified_condition_cache(&root,"Codeunit 80",&sidecar,&receipt).is_err());
+        let manifest:PreviewManifest=serde_json::from_slice(
+            &fs::read(root.join("canonical-preview/preview-manifest.json")).unwrap()).unwrap();
+        assert!(!manifest.canonical_equivalent);
+        assert!(!manifest.complete_hardened_analysis);
+        assert_eq!(manifest.file_sha256["checkpoints/Codeunit_80.json"],
+            crate::hash(&fs::read(checkpoint).unwrap()));
+        fs::remove_dir_all(root).unwrap();
     }
     #[test]
     fn cannot_forge_fingerprint(){

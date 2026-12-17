@@ -584,6 +584,90 @@ pub fn reorder_reused_business_flow(output:&Path,candidate:&str)->Result<usize,S
         .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
     Ok(998)
 }
+/// Preserve previously computed Rust interprocedural CALL and filter maps
+/// from a SHA-sealed upstream phase. The per-edge canonical contract is still
+/// separate: caller aggregates cannot substitute for real edge attribution.
+pub fn attach_saved_interprocedural_maps(output:&Path,candidate:&str,phase:&Value)
+    ->Result<(usize,usize),String>{
+    if candidate!="Codeunit 80" || phase["candidate"]!=candidate ||
+       phase["canonical_equivalent"]!=false{
+        return Err("Wrong saved Rust interprocedural phase".into());
+    }
+    let call_maps=phase["call_maps"].as_object()
+        .ok_or("Saved native CALL effect maps absent")?;
+    let filter_maps=phase["filter_maps"].as_object()
+        .ok_or("Saved native filter effect maps absent")?;
+    let root=output.join("canonical-preview");
+    let manifest_path=root.join("preview-manifest.json");
+    let mut manifest:PreviewManifest=serde_json::from_slice(
+        &fs::read(&manifest_path).map_err(|e|e.to_string())?)
+        .map_err(|e|e.to_string())?;
+    let object_rel="objects/Codeunit_80.json";
+    let bytes=fs::read(root.join(object_rel)).map_err(|e|e.to_string())?;
+    if manifest.candidate!=candidate || manifest.canonical_equivalent ||
+       manifest.complete_hardened_analysis ||
+       manifest.file_sha256.get(object_rel).map(String::as_str)
+           !=Some(crate::hash(&bytes).as_str()){
+        return Err("Source Rust object not immutable/verified".into());
+    }
+    let object:Value=serde_json::from_slice(&bytes).map_err(|e|e.to_string())?;
+    if object.get("interprocedural_analysis").is_some() ||
+       object.get("interprocedural_filter_analysis").is_some(){
+        return Err("Full interprocedural outputs already attached".into());
+    }
+    let rows=object["procedures"].as_array().ok_or("Verified procedure inventory missing")?;
+    if rows.len()!=998{return Err("Procedure coverage differs".into());}
+    let known=rows.iter().map(|row|row["node"].as_str()
+        .map(str::to_string).ok_or("Procedure node missing"))
+        .collect::<Result<std::collections::BTreeSet<_>,_>>()?;
+    let count=|value:&Value|->Result<u64,String>{
+        let map=value.as_object().ok_or("Interprocedural map must be object")?;
+        let mut sum=0u64;
+        for (line,effects) in map{
+            if line.parse::<u64>().is_err(){return Err(format!("Invalid call line: {line}"));}
+            sum+=effects.as_array().ok_or("CALL/filter effects must be arrays")?.len() as u64;
+        }
+        Ok(sum)
+    };
+    for node in call_maps.keys().chain(filter_maps.keys()){
+        if !known.contains(node){
+            return Err(format!("Saved native interprocedural node not in graph: {node}"));
+        }
+    }
+    for row in rows{
+        let node=row["node"].as_str().ok_or("Missing procedure node")?;
+        let analysis=&row["condition_analysis"];
+        if analysis["status"]!="analyzed"{
+            return Err(format!("Cannot validate condition map of unanalysed node {node}"));
+        }
+        let n=match call_maps.get(node){Some(m)=>count(m)?,None=>0};
+        let f=match filter_maps.get(node){Some(m)=>count(m)?,None=>0};
+        if analysis["interprocedural_call_effect_count"]!=n ||
+           analysis["interprocedural_filter_effect_count"]!=f {
+            return Err(format!("Saved Rust interprocedural effect counts differ: {node}"));
+        }
+    }
+    let rel="evidence/Codeunit_80_saved_interprocedural_maps.json";
+    if root.join(rel).exists(){return Err("Source interprocedural maps already published".into());}
+    let evidence=json!({
+        "schema_version":1,"candidate":candidate,
+        "canonical_equivalent":false,"complete_hardened_analysis":false,
+        "source":"saved_rust_upstream_phase",
+        "scope":"per_caller_aggregate_not_canonical_per_edge_report",
+        "call_effect_procedures":call_maps.len(),
+        "filter_effect_procedures":filter_maps.len(),
+        "condition_effect_counts_verified":998,
+        "call_maps":call_maps,"filter_maps":filter_maps
+    });
+    write_json(&root,rel,&evidence,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(rel.into(),
+        evidence.as_object().ok_or("Invalid interprocedural evidence")?.keys().cloned().collect());
+    manifest.missing_analysis_domains.push(
+        "Saved Rust CALL/filter aggregates parity checked with all 998 conditions; complete edge-level canonical CALL/filter reports still pending".into());
+    fs::write(manifest_path,serde_json::to_vec_pretty(&manifest)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    Ok((call_maps.len(),filter_maps.len()))
+}
 /// Persist independently computed condition evidence without claiming the
 /// full Python condition_cache contract. Hashes and provenance remain tied to
 /// this preview; full parity remains a separate acceptance gate.

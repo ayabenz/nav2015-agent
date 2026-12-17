@@ -203,5 +203,10 @@ mod tests{
         assert_eq!(result["option_members"][1]["resolution"],"unverified");
         let unresolved=resolve("Unknown.Status = 1",&vars,&tables,None).unwrap();
         assert_eq!(unresolved["field_references"][0]["reason"],"record_variable_not_found");
+        let assignment=resolve_assignment("Header.Status","Status::Released",&vars,&tables).unwrap();
+        assert_eq!(assignment["target_resolution"]["field_id"],120);
+        assert_eq!(assignment["value_resolution"]["resolution"],"resolved");
+        let unknown=resolve_assignment("Header.Status","Status::Archived",&vars,&tables).unwrap();
+        assert_eq!(unknown["value_resolution"]["resolution"],"unverified");
     }
 }

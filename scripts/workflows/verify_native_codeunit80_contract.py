@@ -97,6 +97,35 @@ def main() -> None:
         preview_report["unsupported"]=native_preview_manifest["missing_analysis_domains"]
         preview_checkpoint=json.loads((preview_root / "checkpoints/Codeunit_80.json").read_text())
         preview_object=json.loads((preview_root / "objects/Codeunit_80.json").read_text())
+        # Branch effects are calculated from native IF/CASE source ASTs,
+        # independently of the Python business-flow aggregate. Their counts
+        # are diagnostic until the full condition cache and procedures match.
+        condition_evidence_path=preview_root / "evidence/Codeunit_80_conditions.json"
+        if condition_evidence_path.is_file():
+            condition_evidence=json.loads(condition_evidence_path.read_text())
+            if condition_evidence.get("candidate")!="Codeunit 80" or (
+                    condition_evidence.get("canonical_equivalent") is not False):
+                raise SystemExit("Native branch-effect evidence identity mismatch")
+            expected_effects=canonical_object.get("process_summary", {}).get(
+                "branch_effect_counts", {})
+            actual_effects=condition_evidence.get("branch_effect_counts", {})
+            if not isinstance(actual_effects,dict):
+                raise SystemExit("Native branch effect counts invalid")
+            preview_report["branch_effect_evidence"]={
+                "native_computed_procedures":condition_evidence.get("computed_procedures"),
+                "canonical_analyzed_procedures":canonical_object.get("condition_analysis_count"),
+                "native_counts":actual_effects,
+                "python_counts":expected_effects,
+                "differing_actions":[
+                    {"action":action,"python":expected_effects.get(action,0),
+                     "rust":actual_effects.get(action,0)}
+                    for action in sorted(set(actual_effects)|set(expected_effects))
+                    if actual_effects.get(action,0)!=expected_effects.get(action,0)
+                ],
+                "counts_exact":actual_effects==expected_effects,
+                "canonical_equivalent":False,
+            }
+
         source_checkpoint=json.loads(canonical["checkpoints/Codeunit_80.json"])
         expected_procedures = canonical_object.get("procedures", [])
         observed_procedures = preview_object.get("procedures", [])

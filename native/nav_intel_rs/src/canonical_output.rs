@@ -254,6 +254,79 @@ pub fn attach_table_usage_preview(output:&Path,candidate:&str,
         .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
     Ok(())
 }
+/// Reuse the independently accepted native condition_cache to populate
+/// per-procedure condition_analysis. This does not calculate conditions again.
+/// The preview remains noncanonical until every other output passes parity.
+pub fn attach_verified_condition_results(output:&Path,candidate:&str)->Result<usize,String>{
+    if candidate!="Codeunit 80"{return Err("Only pinned Codeunit 80 supported".into());}
+    let root=output.join("canonical-preview");
+    let manifest_path=root.join("preview-manifest.json");
+    let mut manifest:PreviewManifest=serde_json::from_slice(
+        &fs::read(&manifest_path).map_err(|e|e.to_string())?)
+        .map_err(|e|e.to_string())?;
+    if manifest.candidate!=candidate || manifest.canonical_equivalent ||
+       manifest.complete_hardened_analysis {
+        return Err("Cannot promote accepted or unrelated preview".into());
+    }
+    let object_name="objects/Codeunit_80.json";
+    let checkpoint_name="checkpoints/Codeunit_80.json";
+    for name in [object_name,checkpoint_name]{
+        let bytes=fs::read(root.join(name)).map_err(|e|e.to_string())?;
+        if manifest.file_sha256.get(name).map(String::as_str)
+           !=Some(crate::hash(&bytes).as_str()){
+            return Err(format!("Previous verified preview digest differs: {name}"));
+        }
+    }
+    let checkpoint:Value=serde_json::from_slice(
+        &fs::read(root.join(checkpoint_name)).map_err(|e|e.to_string())?)
+        .map_err(|e|e.to_string())?;
+    if checkpoint["start"]!=candidate ||
+       checkpoint["identity"]!="e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321" ||
+       checkpoint["condition_cache_domain_verified"]!=true ||
+       checkpoint["local_analysis_cache_domain_verified"]!=true ||
+       !checkpoint["local_analysis_cache"].as_object().is_some_and(|m|m.len()==3104){
+        return Err("Both exact cache domains and source identity are required".into());
+    }
+    let cache=checkpoint["condition_cache"].as_object()
+        .ok_or("Verified condition cache missing")?;
+    if cache.len()!=998 || cache.values().any(|r|r["result"]["status"]!="analyzed"){
+        return Err("Condition cache must contain 998 analyzed Rust results".into());
+    }
+    let path=root.join(object_name);
+    let mut object:Value=serde_json::from_slice(&fs::read(&path)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    if object["start"]!=candidate || object.get("conditions_analyzed").is_some() ||
+       object.get("condition_analysis_count").is_some(){
+        return Err("Condition preview already projected or wrong candidate".into());
+    }
+    let rows=object.get_mut("procedures").and_then(Value::as_array_mut)
+        .ok_or("Verified source procedures must precede condition projection")?;
+    if rows.len()!=998 {return Err("Source procedure count differs".into());}
+    let mut seen=std::collections::BTreeSet::new();
+    for row in rows.iter_mut(){
+        let node=row["node"].as_str().ok_or("Procedure node missing")?.to_owned();
+        if !seen.insert(node.clone()) || row.get("condition_analysis").is_some(){
+            return Err(format!("Duplicated or previously attached condition: {node}"));
+        }
+        let result=cache.get(&node).ok_or_else(||format!("Condition missing: {node}"))?
+            .get("result").ok_or("Condition result payload missing")?;
+        row["condition_analysis"]=result.clone();
+    }
+    if seen.len()!=cache.len(){return Err("Condition set differs from procedure set".into());}
+    object["condition_analysis_count"]=json!(998);
+    object["conditions_analyzed"]=json!(true);
+    // Keep traversal_checkpoint synchronized with the accepted Rust checkpoint:
+    // Python embeds precisely the same state inside the canonical object.
+    object["traversal_checkpoint"]=checkpoint;
+    write_json(&root,object_name,&object,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(object_name.into(),
+        object.as_object().ok_or("Invalid object")?.keys().cloned().collect());
+    manifest.missing_analysis_domains.push(
+        "998 source-backed per-procedure conditions projected from exact native cache; other output parity pending".into());
+    fs::write(manifest_path,serde_json::to_vec_pretty(&manifest)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    Ok(rows.len())
+}
 /// Persist independently computed condition evidence without claiming the
 /// full Python condition_cache contract. Hashes and provenance remain tied to
 /// this preview; full parity remains a separate acceptance gate.

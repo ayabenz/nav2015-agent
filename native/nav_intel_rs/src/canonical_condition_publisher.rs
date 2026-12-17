@@ -40,26 +40,44 @@ pub fn publish(descriptor:&Value, diagnostic:&Value)->Result<Value,String>{
     }
     let entries=required(&diagnostic["condition_analysis"],"computed")?
         .as_object().ok_or("Native computed results must be object")?;
-    let descriptors=required(descriptor,"descriptors")?
-        .as_object().ok_or("Source-backed descriptors must be object")?;
-    if entries.len()!=998 || descriptors.len()!=998 ||
-        entries.keys().collect::<BTreeSet<_>>()!=descriptors.keys().collect::<BTreeSet<_>>() {
+    let sources=required(descriptor,"sources")?.as_object()
+        .ok_or("Raw source descriptors must be object")?;
+    let tables=required(descriptor,"tables")?;
+    let statuses=required(descriptor,"table_source_status")?;
+    let calls=required(descriptor,"call_maps")?;
+    let filters=required(descriptor,"filter_maps")?;
+    let node_objects=required(descriptor,"node_objects")?.as_object()
+        .ok_or("Exact node to source-object mapping missing")?;
+    if entries.len()!=998 || node_objects.len()!=998 ||
+        entries.keys().collect::<BTreeSet<_>>()!=node_objects.keys().collect::<BTreeSet<_>>() {
         return Err("Source-backed 998-node condition key coverage incomplete".into());
     }
+    let contract=json!([sources,tables,statuses,calls,filters,node_objects]);
+    let digest=crate::hash(crate::canonical_cache::python_json(&contract)?.as_bytes());
+    if digest!=string(descriptor,"source_descriptor_sha256")?{
+        return Err("Source descriptor contract SHA256 mismatch".into());
+    }
+    if !tables.is_object() || !statuses.is_array() || !calls.is_object() || !filters.is_object(){
+        return Err("Invalid source-dependent Table or CALL/filter effect descriptors".into());
+    }
+    let empty=json!({});
     let mut published=BTreeMap::<String,Value>::new();
     for (node,result) in entries {
         if result["status"]!="analyzed" {return Err(format!("Unanalyzed condition node {node}"));}
-        let input=&descriptors[node];
-        let parts=input.as_array().ok_or_else(||format!("Invalid ordered descriptor for {node}"))?;
-        if parts.len()!=7 || parts[0]!=IDENTITY || parts[1]!=node.as_str() {
-            return Err(format!("Condition key descriptor identity mismatch for {node}"));
+        let object=node_objects[node].as_str()
+            .ok_or_else(||format!("Missing source object reference: {node}"))?;
+        let source=sources.get(object)
+            .ok_or_else(||format!("Source descriptor missing for object: {object}"))?;
+        if source["status"]!="resolved" ||
+            !source["raw_block"].as_str().is_some_and(|raw|!raw.is_empty()){
+            return Err(format!("Missing full raw NAV source provenance: {object}"));
         }
-        if !parts[2].is_object() || !parts[3].is_object() || !parts[4].is_array() ||
-            !parts[5].is_object() || !parts[6].is_object(){
-            return Err(format!("Incomplete source/metadata/CALL/filter descriptor for {node}"));
-        }
-        let bytes=crate::canonical_cache::python_json(input)?;
-        let key=crate::hash(bytes.as_bytes());
+        let input=json!([
+            IDENTITY,node,source,tables,statuses,
+            calls.get(node).unwrap_or(&empty),
+            filters.get(node).unwrap_or(&empty)
+        ]);
+        let key=crate::hash(crate::canonical_cache::python_json(&input)?.as_bytes());
         published.insert(node.to_string(),json!({"key":key,"result":result}));
     }
     Ok(json!({
@@ -112,7 +130,8 @@ mod tests{
             "canonical_equivalent":false,"company_source_sha256":"a".repeat(64),
             "upstream_phase_sha256":"b".repeat(64),
             "native_diagnostic_sha256":"c".repeat(64),
-            "source_descriptor_sha256":"d".repeat(64),"descriptors":{}});
+            "source_descriptor_sha256":"d".repeat(64),"sources":{}, "tables":{},
+            "table_source_status":[],"call_maps":{},"filter_maps":{},"node_objects":{}});
         let diagnostic=json!({"candidate":"Codeunit 80","semantic_fingerprint":IDENTITY,
             "canonical_equivalent":false,"condition_analysis":{"canonical_equivalent":false,
                 "computed":{}}});

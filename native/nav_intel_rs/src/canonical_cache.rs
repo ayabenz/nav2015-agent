@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 /// Match Python json.dumps(..., ensure_ascii=False, default=str) for the
 /// supported JSON-compatible inputs. Python's default separators include spaces
 /// after commas and colons; serde_json::to_string does not.
-fn python_json(value: &Value) -> Result<String, String> {
+pub fn python_json(value: &Value) -> Result<String, String> {
     match value {
         Value::Null => Ok("null".into()),
         Value::Bool(b) => Ok(if *b {"true"} else {"false"}.into()),

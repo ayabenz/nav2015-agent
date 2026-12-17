@@ -134,6 +134,55 @@ pub fn write_preview_with_caches(output:&Path,candidate:&str,trace:&Traversal,
     fs::write(root.join("preview-manifest.json"),bytes).map_err(|e|e.to_string())?;
     Ok(manifest)
 }
+/// Add only source-backed canonical procedure fields to a noncanonical
+/// preview. Missing origin, graph_line, table_usage and full condition_analysis
+/// stay absent; none may be replaced by synthetic defaults.
+pub fn attach_source_procedure_preview(output:&Path,candidate:&str,
+    evidence:&crate::canonical_procedures::ProcedureEvidenceReport)->Result<(),String>{
+    if evidence.candidate!=candidate||evidence.canonical_equivalent{
+        return Err("Source procedure candidate identity or acceptance invalid".into());
+    }
+    let root=output.join("canonical-preview");
+    let slug=candidate.replace(' ',"_");
+    let report_name=format!("objects/{slug}.json");
+    let path=root.join(&report_name);
+    let mut object:Value=serde_json::from_slice(&fs::read(&path)
+        .map_err(|e|format!("Missing preview object: {e}"))?).map_err(|e|e.to_string())?;
+    if object["start"]!=candidate || object.get("procedures").is_some(){
+        return Err("Preview procedure source already written or identity mismatch".into());
+    }
+    let mut procedures=Vec::new();
+    for row in &evidence.procedures{
+        let Some(source)=&row.source_public else{continue};
+        let (Some(start),Some(end),Some(local))=
+            (row.source_line_start,row.source_line_end,row.source_local) else{continue};
+        procedures.push(json!({
+            "node":row.node,"object_node":row.object_node,
+            "procedure":row.procedure,"depth":row.depth,
+            "call_path":row.call_path,
+            "source":source,"is_local":local,
+            "source_line_start":start,"source_line_end":end
+        }));
+    }
+    // Partial data is explicitly allowed ONLY inside the noncanonical preview,
+    // never as a valid Hardened candidate/registry publication.
+    object["procedures"]=json!(procedures);
+    let manifest_path=root.join("preview-manifest.json");
+    let mut manifest:PreviewManifest=serde_json::from_slice(
+        &fs::read(&manifest_path).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    if manifest.canonical_equivalent||manifest.complete_hardened_analysis||
+        manifest.candidate!=candidate{
+        return Err("Cannot modify accepted or mismatched preview".into());
+    }
+    write_json(&root,&report_name,&object,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(report_name,
+        object.as_object().ok_or("Not an object")?.keys().cloned().collect());
+    manifest.missing_analysis_domains.push(
+        "procedure row origin/graph_line/table_usage/condition_analysis and canonical order".into());
+    fs::write(manifest_path,serde_json::to_vec_pretty(&manifest)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    Ok(())
+}
 #[cfg(test)]
 mod tests{
     use super::*;

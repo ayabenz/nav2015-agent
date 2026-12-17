@@ -7,3 +7,6 @@ Explicit request after commit-message-independent trigger correction; Stage15 ac
 Focused Stage15 validation after separating independent weekly full regression; production promotion disabled.
 Stage 15 consolidated acceptance execution 2026-12-15: focused NAV -> source cache -> incremental -> extended -> global -> hardened; production promotion disabled.
 Retry consolidated Stage 15 lifecycle chain after correcting two existing fingerprint contract assertions; 2026-12-15. No production promotion.
+
+2026-12-17 operator-requested full rebuild from NAV Agent Tests through Hardened on datascrip.
+Mode: source-analysis full; Hardened all candidates, skip_completed_candidate=false; do not promote or deploy to production.

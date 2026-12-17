@@ -1687,5 +1687,15 @@
     "oauth_preserved": true,
     "prior_workflow_evidence": "historical_only",
     "next_action": "Verify merged ref and focused OAuth/MCP and candidate CI; no production promotion"
+  },
+  "focused_hardened": {
+    "candidate_ids": [
+      "Codeunit 80"
+    ],
+    "skip_completed_candidate": false,
+    "status": "requested",
+    "previous_failed_run": 50134751319,
+    "required_global_fingerprint": "6a9a8afd496ac7d4fe0dbfc552fee63acd809ee8946f047c76e2a1210e24eac7",
+    "production_rebuild_enabled": false
   }
 }

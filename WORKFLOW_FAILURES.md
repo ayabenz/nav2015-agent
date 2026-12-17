@@ -1,3 +1,8 @@
+## 2026-12-18 — Post-merge scoped Hardened Codeunit 80
+- Previous post-merge Hardened #50134751319 FAILED in prepare job 154591186032: no successful Global Analysis artifact for exact fingerprint 6a9a8afd496ac7d4fe0dbfc552fee63acd809ee8946f047c76e2a1210e24eac7. No worker executed.
+- Restore dedicated [codeunit-80-only] push selector removed by source YAML merge; force one candidate, disable completed candidate reuse and canonical aggregate/staging for scoped run. Preserve strict fingerprint gates. No full rebuild or promotion authorized by this request.
+- Request one focused Hardened run. Next: inspect prepare; if exact Global Analysis prerequisite still absent, stop and record blocker, do not bypass provenance.
+
 ## 2026-12-18 — Import 06e85a6 into datascrip (OAuth retained)
 - Source `06e85a675ee073ddc56f5b4dc666d964a1cef0b9`; target parent `dc2bdf8122958d848705d7c759b569cff157a5b8`. Import source-side code/workflows, including Rust experiments; source Hardened workflow and native lib.rs selected verbatim, source pyproject with datascrip PyJWT crypto dependency restored.
 - Retain datascrip OAuth middleware, OAuth smoke workflow, existing production reports, and target-only files. Source Hardened replaces target-specific bootstrap/orjson workflow changes in that file per operator instruction; prior benchmark equivalence not asserted. Automatic production rebuild remains disabled; no deployment or stage acceptance authorized.

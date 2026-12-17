@@ -116,6 +116,73 @@ def main() -> None:
                 "exact":not differing and not missing and not unexpected,
             }
     
+    # Independently verify source-derived Rust procedure and interprocedural
+    # diagnostic receipts, rather than treating raw sidecars as parity proof.
+    native_diagnostic_report = {
+        "present": False,
+        "source_procedure_count": 0,
+        "canonical_procedure_count": len(canonical_object.get("procedures", [])),
+        "matched_procedure_nodes": 0,
+        "missing_procedure_nodes": [],
+        "extra_procedure_nodes": [],
+        "resolved_source_count": 0,
+        "missing_source_count": 0,
+        "analysis_error_count": 0,
+        "canonical_equivalent": False,
+    }
+    evidence_root = args.native / "native-evidence"
+    evidence_manifest = evidence_root / "manifest.json"
+    if evidence_manifest.is_file():
+        evidence_receipt = json.loads(evidence_manifest.read_text())
+        if evidence_receipt.get("candidate") != "Codeunit 80":
+            raise SystemExit("Native diagnostic candidate identity mismatch")
+        if (evidence_receipt.get("canonical_equivalent") is not False or
+                evidence_receipt.get("complete_hardened_analysis") is not False):
+            raise SystemExit("Native diagnostic improperly claims canonical acceptance")
+        hashes = evidence_receipt.get("file_sha256")
+        if not isinstance(hashes, dict) or set(hashes) != {
+            "Codeunit_80_procedures.json", "Codeunit_80_effects.json"
+        }:
+            raise SystemExit("Native diagnostic receipt must enumerate both sidecars")
+        for filename, expected_hash in hashes.items():
+            if hashlib.sha256((evidence_root / filename).read_bytes()).hexdigest() != expected_hash:
+                raise SystemExit(f"Native diagnostic SHA256 mismatch: {filename}")
+        details = json.loads((evidence_root / "Codeunit_80_procedures.json").read_text())
+        effects = json.loads((evidence_root / "Codeunit_80_effects.json").read_text())
+        if details.get("candidate") != "Codeunit 80" or effects.get("candidate") != "Codeunit 80":
+            raise SystemExit("Native procedure/effects diagnostic identity mismatch")
+        canonical_procedures = canonical_object.get("procedures", [])
+        native_procedures = details.get("procedures", [])
+        if not isinstance(native_procedures, list) or not isinstance(canonical_procedures, list):
+            raise SystemExit("Invalid procedure evidence arrays")
+        python_nodes = {row["node"] for row in canonical_procedures
+                        if isinstance(row, dict) and isinstance(row.get("node"), str)}
+        rust_nodes = {row["node"] for row in native_procedures
+                      if isinstance(row, dict) and isinstance(row.get("node"), str)}
+        if len(rust_nodes) != len(native_procedures):
+            raise SystemExit("Duplicate/invalid native procedure node identity")
+        if details.get("resolved_count") != sum(
+            row.get("source_status") == "resolved" for row in native_procedures):
+            raise SystemExit("Native resolved procedure count inconsistent")
+        native_diagnostic_report.update({
+            "present": True,
+            "source_procedure_count": len(native_procedures),
+            "matched_procedure_nodes": len(python_nodes & rust_nodes),
+            "missing_procedure_nodes": sorted(python_nodes - rust_nodes)[:40],
+            "extra_procedure_nodes": sorted(rust_nodes - python_nodes)[:40],
+            "resolved_source_count": details["resolved_count"],
+            "missing_source_count": details["missing_source_count"],
+            "analysis_error_count": details["analysis_error_count"],
+            "native_procedures_with_cfg": sum(isinstance(row.get("cfg"), dict)
+                                               for row in native_procedures),
+            "native_procedures_with_lineage": sum(bool(row.get("field_lineage"))
+                                                 for row in native_procedures),
+            "native_procedures_with_call_effects": sum(bool(row.get("cross_object_call_effects"))
+                                                      for row in native_procedures),
+            "effect_sidecar_has_cross_object_data": isinstance(
+                effects.get("cross_object_effects"), dict),
+            "canonical_equivalent": False,
+        })
     native_trace = native.get("procedure_trace")
     if not isinstance(native_trace, dict):
         raise SystemExit("Native Codeunit 80 procedure trace missing: graph parity not measurable")
@@ -210,6 +277,7 @@ def main() -> None:
         "candidate": "Codeunit 80",
         "canonical_equivalent": native_matches_canonical_paths and manifest["canonical_equivalent"] is True,
         "native_canonical_preview":preview_report,
+        "native_procedure_diagnostics":native_diagnostic_report,
         "contract_equivalent": native_matches_canonical_paths,
         "shared_file_digests": shared_file_digests,
         "canonical_complete_checkpoint_contracts": checkpoints_with_complete_contract,

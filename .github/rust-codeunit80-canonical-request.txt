@@ -1,2 +1,1 @@
-2026-12-17 final focused Codeunit80 Rust CFG direct-binding assignment table metadata parity, var_local full mutations. Fixed realistic VAR fixture.
-implementation: 8989b8da691c828e7fa1c9fb463374c70ffe494a
+2026-12-17 focused full trace filter_local/direct_binding cache evidence and Python filter path parity; keep canonical gate fail closed. Commit test marker 2026-12-17-09:24-JKT

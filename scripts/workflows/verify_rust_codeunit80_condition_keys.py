@@ -165,6 +165,14 @@ def main():
                 or native_result.get("canonical_equivalent") is not False
                 or native_result.get("condition_analysis", {}).get("canonical_equivalent") is not False):
             raise SystemExit("Refusing condition cache bridge without exact key provenance")
+        if (gen_manifest.get("schema_version") != 1
+                or gen_manifest.get("candidate") != "Codeunit 80"
+                or gen_manifest.get("semantic_fingerprint") != IDENTITY
+                or gen_manifest.get("canonical_equivalent") is not False
+                or gen_manifest.get("diagnostic_nodes") != 998
+                or gen_manifest.get("inputs_sha256", {}).get("company") != COMPANY_SHA
+                or gen_manifest.get("output_sha256", {}).get("condition") != checksum(args.native_condition)):
+            raise SystemExit("Native generation manifest checksum or provenance mismatch")
         computed_values = native_result["condition_analysis"]["computed"]
         if len(computed_values) != 998 or set(computed_values) != set(expected):
             raise SystemExit("Native condition results incomplete")

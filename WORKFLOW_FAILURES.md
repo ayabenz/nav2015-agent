@@ -1,3 +1,6 @@
+## 2026-12-17 — Unified workflow FileNotFoundError RESOLVED
+- #50077651916 source preview missing evidence/Codeunit_80_condition_cache_parity.json; fixed assembly order b2b4e44. Retry #50078351526 SUCCESS including Table parity 998/998, unified artifact 17125939724. No outstanding fault in this class.
+
 ## 2026-12-17 — Unified Codeunit80 validation failure root-caused, one retry running
 - Run #50077651916 job 154389515675 completed FAILURE at rechecking previously accepted Rust source rows, not a source/key mismatch: the lightweight source-procedures artifact #17125364290 intentionally contains object/checkpoint/manifest only, but the source verifier expects condition/local parity evidence files listed in the manifest. Error FileNotFoundError source-procedures/assembled/canonical-preview/evidence/Codeunit_80_condition_cache_parity.json. Earlier 27-field audit PASS; 998 procedure and Table skipped in this run. Diagnostic artifact #17128061822.
 - Root cause fixed in unified workflow b2b4e44acc5222cbaca894460a267dea3e3d99f2: first restore SHA-verified full cache checkpoint from #50068596389, overlay source-procedure object and its manifest from #50073813473, validate every referenced manifest digest, THEN reverify 998 procedure rows against Python. Does not recompute Rust caches or call graph, no bypass of SHA or acceptance gates.

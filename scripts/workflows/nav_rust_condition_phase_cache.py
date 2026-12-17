@@ -41,7 +41,7 @@ def sha(path):
     return digest.hexdigest()
 
 def signature():
-    sources = sorted(ROOT.rglob("*.rs")) + sorted(ROOT.rglob("*.toml"))
+    sources = sorted((ROOT / "src").rglob("*.rs")) + sorted(ROOT.glob("*.toml"))
     sources += [p for name in ("build.rs", "Cargo.lock") if (p := ROOT / name).exists()]
     sources += sorted(p for p in (ROOT / "data").rglob("*") if p.is_file())
     file_hashes = {
@@ -49,7 +49,7 @@ def signature():
         for p in sources if p.is_file() and p.relative_to(ROOT).as_posix() not in DOWNSTREAM_ONLY
     }
     if not file_hashes or not DOWNSTREAM_ONLY.issubset(
-            {p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*.rs")}):
+            {p.relative_to(ROOT).as_posix() for p in (ROOT / "src").rglob("*.rs")}):
         raise ValueError("Incomplete Rust source inventory; refusing phase reuse")
     file_hashes["workflow/nav_rust_condition_phase_cache.py"] = sha(Path(__file__))
     inputs = {str(p): sha(p) for p in INPUTS}

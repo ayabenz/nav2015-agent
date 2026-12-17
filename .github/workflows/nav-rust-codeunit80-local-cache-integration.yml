@@ -81,6 +81,34 @@ jobs:
             rust-codeunit80-local-3104.json \
             rust-codeunit80-local-3104-parity.json \
             --output assembled
+      - name: Download immutable graph traversal to restore omitted object artifact
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50063033344
+          name: rust-codeunit80-reuse-integration-50063033344
+          github-token: ${{ github.token }}
+          path: prior-traversal
+      - name: Restore omitted Rust preview object and verify original SHA256
+        run: |
+          set -euo pipefail
+          native/nav_intel_rs/target/release/nav-intel-rs materialize-graph-preview \
+            prior-traversal/codeunit80-rust-traversal.json \
+            e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321 \
+            --output recovered-object
+          python3 - <<'PY'
+          import hashlib,json,pathlib,shutil
+          prev=pathlib.Path('assembled/canonical-preview')
+          original=json.loads((prev/'preview-manifest.json').read_text())
+          rel='objects/Codeunit_80.json'
+          source=pathlib.Path('recovered-object/canonical-preview')/rel
+          digest=hashlib.sha256(source.read_bytes()).hexdigest()
+          assert digest==original['file_sha256'][rel], 'Recovered Rust object differs from immutable original manifest'
+          assert not (prev/rel).exists(), 'Refuse overwriting existing Rust preview object'
+          (prev/rel).parent.mkdir(parents=True,exist_ok=True)
+          shutil.copyfile(source,prev/rel)
+          print('RESTORED_EXACT_PREVIEW_OBJECT sha256='+digest)
+          PY
       - name: Verify immutable combined checkpoint and SHA256 provenance
         run: |
           set -euo pipefail
@@ -136,6 +164,7 @@ jobs:
           compression-level: 1
           path: |
             assembled/canonical-preview/checkpoints/Codeunit_80.json
+            assembled/canonical-preview/objects/Codeunit_80.json
             assembled/canonical-preview/preview-manifest.json
             assembled/canonical-preview/evidence/Codeunit_80_local_cache_parity.json
             assembled/canonical-preview/evidence/Codeunit_80_condition_cache_parity.json

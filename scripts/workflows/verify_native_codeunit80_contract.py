@@ -245,6 +245,14 @@ def main() -> None:
         verified_direct_cache = details.get("direct_binding_cache_evidence", {})
         if not isinstance(verified_direct_cache, dict):
             raise SystemExit("Invalid native direct_binding evidence")
+        verified_filter_cache = details.get("filter_local_cache_evidence", {})
+        if not isinstance(verified_filter_cache, dict):
+            raise SystemExit("Invalid native filter_local evidence")
+        filter_shared = set(verified_filter_cache) & set(python_local_cache)
+        filter_equal = {key for key in filter_shared
+                        if verified_filter_cache[key] == python_local_cache[key]}
+        filter_extra = sorted(set(verified_filter_cache) - set(python_local_cache))
+        filter_mismatch = sorted(filter_shared - filter_equal)
         direct_shared = set(verified_direct_cache) & set(python_local_cache)
         direct_equal = {key for key in direct_shared
                         if verified_direct_cache[key] == python_local_cache[key]}
@@ -283,6 +291,15 @@ def main() -> None:
             "source_descriptor_disagreement_examples": source_descriptor_disagreements[:25],
             "source_provenance_resolved_count": details.get("provenance_resolved_count"),
             "source_provenance_unresolved_objects": details.get("provenance_unresolved_objects"),
+            "filter_local_entries":len(verified_filter_cache),
+            "filter_local_shared_keys":len(filter_shared),
+            "filter_local_exact_values":len(filter_equal),
+            "filter_local_mismatched_values":len(filter_mismatch),
+            "filter_local_mismatch_examples":filter_mismatch[:25],
+            "filter_local_unexpected_keys":len(filter_extra),
+            "filter_local_unexpected_examples":filter_extra[:25],
+            "filter_local_incomplete_table_context":details.get("filter_local_incomplete_table_context"),
+            "filter_local_missing_sources":details.get("filter_local_missing_sources"),
             "direct_binding_entries":len(verified_direct_cache),
             "direct_binding_shared_keys":len(direct_shared),
             "direct_binding_exact_values":len(direct_equal),

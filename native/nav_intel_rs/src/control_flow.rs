@@ -260,6 +260,12 @@ pub fn analyze(source:&str,scoped:&ScopedAnalysis)->Result<Vec<ProcedureGraph>,S
         }).collect::<Vec<_>>();
         let mut parser=Parser{source,tokens,cursor:0,unmodeled:Vec::new()};
         let stmt=parser.statement();
+        // A lexical parse that stops early must never be reported as complete
+        // CFG evidence. Keep the prefix graph but record the unparsed suffix.
+        while parser.eat(";"){}
+        if parser.cursor<parser.tokens.len(){
+            parser.unmodeled.push(format!("Unparsed procedure suffix at {}",parser.position()));
+        }
         let mut builder=Builder::new(scope.end);
         let entry=builder.emit(&stmt,builder.exit);
         builder.required_paths(entry);
@@ -311,6 +317,12 @@ mod tests {
         assert_eq!(dispatch.edges.len(),2);
         assert!(dispatch.edges.iter().any(|e|e.predicate.as_deref()==Some("CASE ELSE (X)")));
         assert!(g.unmodeled.is_empty(),"{:?}",g.unmodeled);
+    }
+    #[test]
+    fn trailing_unparsed_tokens_are_reported_fail_closed(){
+        let g=graph("PROCEDURE Run@1();\nBEGIN\nH.MODIFY();\nEND;\nEND;");
+        assert!(g.unmodeled.iter().any(|reason|reason.starts_with("Unparsed procedure suffix")));
+        assert!(!g.canonical_complete);
     }
     #[test]
     fn for_loop_uses_symbolic_iteration_and_not_boolean_negation(){

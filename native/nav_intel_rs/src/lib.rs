@@ -30,6 +30,7 @@ pub mod canonical_cfg;
 pub mod canonical_direct_binding;
 pub mod canonical_assignment;
 pub mod canonical_table;
+pub mod canonical_filter;
 pub mod canonical_procedures;
 pub mod path_filters;
 pub mod local_invocations;

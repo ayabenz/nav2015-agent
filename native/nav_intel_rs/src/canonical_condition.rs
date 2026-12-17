@@ -22,12 +22,27 @@ pub struct ConditionEvidenceReport {
     pub unsupported_domains:Vec<String>,
 }
 
+fn effect_count(effects:&Value)->usize{
+    effects.as_object().into_iter().flat_map(|m|m.values())
+        .filter_map(Value::as_array).map(Vec::len).sum()
+}
 /// Analyze every resolved reached procedure; cache parsed NAV objects per
 /// object identity to avoid O(procedures * source size) reparsing.
 pub fn analyze(
     report:&crate::canonical_procedures::ProcedureEvidenceReport,
     blocks:&BTreeMap<(String,u32),String>,
     context:&Value,
+)->Result<ConditionEvidenceReport,String>{
+    analyze_with_effects(report,blocks,context,&BTreeMap::new(),&BTreeMap::new())
+}
+/// Effects are keyed by procedure and absolute export line, as in Python.
+/// The result remains diagnostic until all semantic domains pass parity.
+pub fn analyze_with_effects(
+    report:&crate::canonical_procedures::ProcedureEvidenceReport,
+    blocks:&BTreeMap<(String,u32),String>,
+    context:&Value,
+    call_maps:&BTreeMap<String,Value>,
+    filter_maps:&BTreeMap<String,Value>,
 )->Result<ConditionEvidenceReport,String>{
     let tables=context.get("tables").ok_or("Table context lacks tables")?;
     let table_source_status=context.get("table_source_status")
@@ -94,9 +109,11 @@ pub fn analyze(
                 object.entry("rec".to_string()).or_insert(json!(table_id));
             }
         }
-        let effects=json!({});
+        let empty=json!({});
+        let call_effects=call_maps.get(&row.node).unwrap_or(&empty);
+        let filter_effects=filter_maps.get(&row.node).unwrap_or(&empty);
         let mut filters=match crate::canonical_filter::analyze(
-            &tree["nodes"],&variables,tables,path,&effects,128
+            &tree["nodes"],&variables,tables,path,filter_effects,128
         ){
             Ok(value)=>value,
             Err(error)=>{unavailable.insert(row.node.clone(),error);continue;},
@@ -109,7 +126,7 @@ pub fn analyze(
             continue;
         }
         let assignments=match crate::canonical_assignment::analyze(
-            &mut tree["nodes"],path,&effects,128
+            &mut tree["nodes"],path,call_effects,128
         ){
             Ok(value)=>value,
             Err(error)=>{unavailable.insert(row.node.clone(),error);continue;},
@@ -134,8 +151,8 @@ pub fn analyze(
             "nodes":tree["nodes"],
             "assignment_flow_analysis":assignments,
             "record_filter_analysis":filters,
-            "interprocedural_call_effect_count":null,
-            "interprocedural_filter_effect_count":null,
+            "interprocedural_call_effect_count":effect_count(call_effects),
+            "interprocedural_filter_effect_count":effect_count(filter_effects),
             "semantic_resolution":{
                 "enabled":!table_ids.is_empty(),
                 "record_variables":variables,

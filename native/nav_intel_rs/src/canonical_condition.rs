@@ -91,7 +91,7 @@ pub fn analyze(
             }
         }
         let effects=json!({});
-        let filters=match crate::canonical_filter::analyze(
+        let mut filters=match crate::canonical_filter::analyze(
             &tree["nodes"],&variables,tables,path,&effects,128
         ){
             Ok(value)=>value,
@@ -110,6 +110,12 @@ pub fn analyze(
             Ok(value)=>value,
             Err(error)=>{unavailable.insert(row.node.clone(),error);continue;},
         };
+        // Python executes value enrichment after assignment-flow analysis.
+        // This is source-only symbolic provenance, not a runtime Record read.
+        if let Err(error)=crate::canonical_filter_values::enrich(&mut filters,&assignments){
+            unavailable.insert(row.node.clone(),error);
+            continue;
+        }
         let needed=variables.as_object().into_iter().flat_map(|m|m.values())
             .filter_map(Value::as_u64).filter_map(|id|u32::try_from(id).ok())
             .chain(default_id).collect::<BTreeSet<_>>();
@@ -145,7 +151,7 @@ pub fn analyze(
         computed,unavailable,
         unsupported_domains:vec![
             "interprocedural CALL/filter effect maps".into(),
-            "Record lookup lineage and filter value provenance".into(),
+            "Record lookup lineage and semantic Record value enrichment".into(),
             "CFG/assignment semantic Table enrichment".into(),
             "Record filter value resolution".into(),
         ],

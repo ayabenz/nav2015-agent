@@ -505,6 +505,26 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                     &temp,&candidate.object,&procedures)?;
                 crate::canonical_output::attach_local_cache_evidence(
                     &temp,&candidate.object,&procedures)?;
+                // Condition results are source-backed but not yet the Python
+                // interprocedural/semantic-enriched cache. Keep this optional
+                // and out of the canonical checkpoint until full value parity.
+                if std::env::var("NAV_NATIVE_EXPERIMENTAL_CONDITION_CACHE")
+                    .ok().as_deref()==Some("1"){
+                    let table_context=match &procedures.table_context_evidence{
+                        Some(value)=>value.clone(),
+                        None=>{
+                            let reached=procedures.procedures.iter()
+                                .map(|row|row.object_node.clone())
+                                .collect::<std::collections::BTreeSet<_>>();
+                            crate::canonical_table::reached_source_table_context(
+                                &blocks,&source_origins,&reached)?
+                        },
+                    };
+                    let conditions=crate::canonical_condition::analyze(
+                        &procedures,&blocks,&table_context)?;
+                    crate::canonical_output::attach_condition_evidence(
+                        &temp,&candidate.object,&conditions)?;
+                }
                 let evidence_dir=temp.join("native-evidence");
                 fs::create_dir_all(&evidence_dir).map_err(|e|e.to_string())?;
                 let evidence_path=evidence_dir.join(format!("{}_procedures.json",

@@ -1,1 +1,1 @@
-2026-12-17: validate standalone pinned Rust Codeunit80 condition diagnostics against immutable Python canonical; no Hardened rebuild.
+2026-12-17: optimized Codeunit80 condition-only: reuse pinned 953/953 filter cache from run 50016031262; skip identical VAR/filter recomputations; per-phase profiling; strict Python comparison, no Hardened.

@@ -102,12 +102,16 @@ impl<'a> Parser<'a> {
             let no=if self.eat("ELSE"){Some(Box::new(self.statement()))}else{None};
             return Statement::Decision(start,cond,yes,no);
         }
+        let for_loop=self.at("FOR");
         if self.eat("WHILE")||self.eat("FOR"){
             let Some(cond)=self.expression_until("DO") else {
                 self.unmodeled.push(format!("Loop without DO at {start}"));
                 return Statement::Atomic(start,self.position(),"unknown".into());
             };
-            return Statement::Loop(start,cond,Box::new(self.statement()));
+            // FOR i := from TO/DOWNTO to is not a Boolean predicate.
+            // Preserve iteration/termination as symbolic control-flow edges.
+            let condition=if for_loop{format!("FOR {cond}")}else{cond};
+            return Statement::Loop(start,condition,Box::new(self.statement()));
         }
         if self.eat("WITH"){
             let Some(_)=self.expression_until("DO") else {
@@ -188,8 +192,13 @@ impl Builder {
             Statement::Loop(at,expr,body)=>{
                 let guard=self.node("loop",*at,*at,Some(expr.clone()),Vec::new());
                 let child=self.emit(body,guard);
-                self.nodes[guard].edges=vec![Self::edge(child,Some(expr.clone())),
-                    Self::edge(next,Some(format!("NOT ({expr})")))];
+                self.nodes[guard].edges=if expr.starts_with("FOR "){
+                    vec![Self::edge(child,Some(format!("ITERATION ({expr})"))),
+                        Self::edge(next,Some(format!("FINISHED ({expr})")))]
+                }else{
+                    vec![Self::edge(child,Some(expr.clone())),
+                        Self::edge(next,Some(format!("NOT ({expr})")))]
+                };
                 guard
             }
             Statement::Repeat(at,expr,body)=>{
@@ -302,6 +311,14 @@ mod tests {
         assert_eq!(dispatch.edges.len(),2);
         assert!(dispatch.edges.iter().any(|e|e.predicate.as_deref()==Some("CASE ELSE (X)")));
         assert!(g.unmodeled.is_empty(),"{:?}",g.unmodeled);
+    }
+    #[test]
+    fn for_loop_uses_symbolic_iteration_and_not_boolean_negation(){
+        let g=graph("PROCEDURE Run@1();\nBEGIN\nFOR I := 1 TO 3 DO BEGIN\nH.MODIFY();\nEND;\nH.FINDSET();\nEND;");
+        let loop_node=g.nodes.iter().find(|n|n.kind=="loop").unwrap();
+        assert!(loop_node.edges.iter().any(|e|e.predicate.as_deref().is_some_and(|p|p.starts_with("ITERATION (FOR "))));
+        assert!(loop_node.edges.iter().any(|e|e.predicate.as_deref().is_some_and(|p|p.starts_with("FINISHED (FOR "))));
+        assert!(loop_node.edges.iter().all(|e|!e.predicate.as_deref().unwrap_or("").starts_with("NOT (FOR ")));
     }
     #[test]
     fn repeat_and_case_create_branch_nodes(){

@@ -111,6 +111,13 @@ pub fn compose_saved_filter_report(object:&Value,phase:&Value,
     for row in rows{
         let node=row["node"].as_str().ok_or("Missing native procedure node")?;
         if row["source_public"]["status"]!="resolved"{continue;}
+        let Some((object_node,procedure_name))=node.split_once('.') else{continue};
+        let Some(parsed_obj)=parsed.get(object_node) else{continue};
+        let Some(proc)=context(parsed_obj,procedure_name) else{continue};
+        if !proc["raw"].as_str().is_some_and(|raw|
+            raw.lines().any(|line|line.trim().eq_ignore_ascii_case("BEGIN"))){
+            continue;
+        }
         source_paths.insert(node.to_string(),
             row["source_path"].as_str().ok_or("Procedure source file missing")?);
         summaries.insert(node.to_string(),filter_summary(row)?);

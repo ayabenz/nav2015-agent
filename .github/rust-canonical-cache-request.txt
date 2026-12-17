@@ -1,1 +1,1 @@
-2026-12-17 focused regression: shallow procedure for condition-only, prepared direct binding exact parity, full Rust compile; do not run Codeunit80 tracing.
+2026-12-17: one focused validation of shared immutable Rust release binary cache cold path, full source digest and verified test receipt; reusable across condition/filter/graph/canonical focused workflows.

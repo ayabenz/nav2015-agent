@@ -17,6 +17,6 @@ buffer = io.StringIO()
 assert json.dump(payload, buffer, ensure_ascii=False, indent=2) is None
 buffer.seek(0)
 assert json.load(buffer) == payload
-assert json.loads("NaN") != json.loads("null") if False else True
+assert str(json.loads("NaN")) == "nan"
 print(f"NAV_JSON_BACKEND=orjson-compatible orjson={orjson.__version__} "
       f"python={sys.version_info.major}.{sys.version_info.minor}")

@@ -35,6 +35,8 @@ jobs:
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml reached_context_tracks_table_object_property_without_fake_coverage
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_record_lookup::tests
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_filter_values::tests
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml persisted_sqlite_table_usage_matches_python_grouping_and_procedure_rows
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_branch_effects::tests
           python3 -m py_compile scripts/workflows/verify_native_codeunit80_contract.py
       - name: Explain acceptance scope
         if: success()

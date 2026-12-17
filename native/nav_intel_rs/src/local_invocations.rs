@@ -125,6 +125,45 @@ pub fn extract_for_graph(source:&str,scopes:&ScopedAnalysis,signatures:&[Procedu
         });
         seen.insert(name.start());
     }
+    // NAV C/AL accepts zero-argument local calls without parentheses. The
+    // canonical dependency index also recognizes these source-level symbols.
+    let zero_arg=by_name.iter().filter(|(name,sig)|
+        sig.parameters.is_empty()&&!duplicates.contains(*name))
+        .map(|(name,_)|regex::escape(name)).collect::<Vec<_>>();
+    if !zero_arg.is_empty(){
+        let bare=Regex::new(&format!(r"(?i)\b({})\b",zero_arg.join("|")))
+            .map_err(|e|e.to_string())?;
+        for scope in &scopes.procedures{
+            let section=&source[scope.start..scope.end];
+            let Some(begin_at)=begin.find(section) else{continue};
+            let body_start=scope.start+begin_at.end();
+            let body_end=crate::procedure_body::body_end(section)
+                .map(|end|scope.start+end).unwrap_or(scope.end);
+            for cap in bare.captures_iter(&masked[body_start..body_end]){
+                let Some(matched)=cap.get(1) else{continue};
+                let offset=body_start+matched.start();
+                if seen.contains(&offset){continue;}
+                let preceding=masked[..offset].trim_end();
+                if preceding.ends_with('.')||preceding.ends_with('@'){continue;}
+                let following=masked[offset+matched.len()..].trim_start();
+                if following.starts_with('('){continue;}
+                let key=matched.as_str().to_ascii_lowercase();
+                let Some(target)=by_name.get(&key) else{continue};
+                // Reject collisions with a variable declared on the same scope.
+                let header=&section[..begin_at.start()];
+                let escaped=regex::escape(matched.as_str());
+                let declaration=Regex::new(&format!(
+                    r"(?im)^[ \t]*{escaped}(?:@\d+)?[ \t]*:"))
+                    .map_err(|e|e.to_string())?;
+                if declaration.is_match(header){continue;}
+                result.push(LocalInvocation{
+                    caller:scope.procedure.clone(),callee:target.name.clone(),
+                    byte_offset:offset,arguments:Vec::new(),
+                });
+                seen.insert(offset);
+            }
+        }
+    }
     result.sort_by_key(|call|call.byte_offset);
     Ok(result)
 }
@@ -143,6 +182,15 @@ mod tests{
         assert_eq!(calls.len(),1);
         assert_eq!(calls[0].caller,"Caller");
         assert_eq!(calls[0].arguments,vec!["Header"]);
+    }
+    #[test]
+    fn recovers_zero_argument_cal_calls_without_parentheses(){
+        let source="PROCEDURE Go@1();\nBEGIN\nHelper;\nMESSAGE('Helper');\nEND;\nPROCEDURE Helper@2();\nBEGIN\nEND;";
+        let scoped=analyze(source,&extract_call_sites(source).unwrap()).unwrap();
+        let signatures=procedure_signatures(source).unwrap();
+        let calls=extract_for_graph(source,&scoped,&signatures).unwrap();
+        assert_eq!(calls.len(),1);
+        assert_eq!(calls[0].callee,"Helper");
     }
     #[test]
     fn recognizes_expression_context_unique_local_procedure_only(){

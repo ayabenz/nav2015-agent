@@ -1,1 +1,1 @@
-2026-12-17: focused Rust unit verification of deterministic quote-boundary scanner fix f6fed01 for pinned Python condition_result mismatches; test Cross-Record, BinContent quoted dotted, multiline ItemJnlLine2; no Codeunit80 generation, Hardened or production.
+2026-12-17: focused Rust canonical AST unit regression for pinned Codeunit 22.ReApply line-comment-before-OR condition; verify normalize_condition nested OR, exact scoped Rust tests and SHA-bound node/phase receipts. No Codeunit80 native regeneration, no Hardened, no production.

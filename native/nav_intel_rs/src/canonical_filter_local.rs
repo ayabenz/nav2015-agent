@@ -22,8 +22,17 @@ pub fn analyze(report:&crate::canonical_procedures::ProcedureEvidenceReport,
     }
     let reached=report.procedures.iter()
         .map(|row|row.object_node.clone()).collect::<BTreeSet<_>>();
-    let table_context=crate::canonical_table::reached_source_table_context(
-        blocks,origins,&reached)?;
+    let reached_procedures=report.procedures.iter()
+        .map(|row|row.node.clone()).collect::<BTreeSet<_>>();
+    // When a pinned global-analysis SQLite index is available, use its exact
+    // table_usage edges rather than guessing them from source declarations.
+    // The file is opened read-only and hashed; missing metadata stays missing.
+    let graph_usage=std::env::var_os("NAV_NATIVE_DEPGRAPH_SQLITE")
+        .map(|source|crate::canonical_table::read_persisted_table_usage(
+            &std::path::PathBuf::from(source),&reached,&reached_procedures))
+        .transpose()?;
+    let table_context=crate::canonical_table::reached_source_table_context_with_usage(
+        blocks,origins,&reached,graph_usage.as_ref())?;
     let table_json=table_context["tables"].clone();
     let mut values=BTreeMap::new();
     let mut source_cache=BTreeMap::<(String,u32),Value>::new();
@@ -77,6 +86,7 @@ pub fn analyze(report:&crate::canonical_procedures::ProcedureEvidenceReport,
     }
     Ok(FilterCacheEvidence{
         values,analyzed_procedures:analyzed,missing_sources:missing,
-        incomplete_table_context:true,table_context,
+        incomplete_table_context:table_context["table_dependency_coverage_complete"]!=true,
+        table_context,
     })
 }

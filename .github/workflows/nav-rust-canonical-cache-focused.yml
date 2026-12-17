@@ -1,0 +1,37 @@
+name: NAV Rust Canonical Cache Focused Unit Validation
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - '.github/rust-canonical-cache-request.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nav-rust-canonical-cache-focused-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            native/nav_intel_rs
+          sparse-checkout-cone-mode: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/nav_intel_rs
+          shared-key: nav-hardened-full-rust
+      - name: Validate canonical condition evidence and memoization
+        run: |
+          set -euo pipefail
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_condition::tests
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml local_cache_merger_preserves_full_values
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml reached_table_context_does_not_scan_unreached_table_references
+      - name: Explain acceptance scope
+        if: success()
+        run: |
+          echo 'Focused Rust unit tests passed. Python full canonical parity is NOT established.' >> "$GITHUB_STEP_SUMMARY"

@@ -6,6 +6,42 @@ fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
     // Graph-only Codeunit 80 acceptance path. This deliberately bypasses
     // hardened-native dependency expansion, CFG/lineage, provenance and caches.
+    // Standalone filter-local memoization: no hardened-native candidate run.
+    if args.len()==12 && args[1]=="canonical-filter-local-only" &&
+        args[6]=="--max-depth" && args[8]=="--max-nodes" &&
+        args[10]=="--output" {
+        let result=(||->Result<(usize,usize),String>{
+            let max_depth=args[7].parse::<usize>().map_err(|e|e.to_string())?;
+            let max_nodes=args[9].parse::<usize>().map_err(|e|e.to_string())?;
+            let graph_sha=std::env::var("NAV_NATIVE_DEPGRAPH_SHA256")
+                .map_err(|_|"Pinned dependency graph SHA256 required")?;
+            let expected_source=std::env::var("NAV_NATIVE_COMPANY_SOURCE_SHA256")
+                .map_err(|_|"Pinned company source ZIP SHA256 required")?;
+            let company=PathBuf::from(&args[2]);
+            let original=PathBuf::from(&args[3]);
+            let actual_source=nav_intel_rs::hash(&fs::read(&company)
+                .map_err(|e|e.to_string())?);
+            if !actual_source.eq_ignore_ascii_case(&expected_source){
+                return Err("Company source ZIP SHA256 differs from pinned manifest".into());
+            }
+            let result=nav_intel_rs::canonical_filter_workload::run(
+                &company,&original,&PathBuf::from(&args[4]),&graph_sha,
+                &args[5],max_depth,max_nodes,&PathBuf::from(&args[11]))?;
+            let procedures=result["analyzed_procedures"].as_u64().unwrap_or(0) as usize;
+            let tables=result["table_metadata_count"].as_u64().unwrap_or(0) as usize;
+            Ok((procedures,tables))
+        })();
+        return match result{
+            Ok((procedures,tables))=>{
+                eprintln!("Rust standalone filter_local: {procedures} analyzed procedures, {tables} tables; complete canonical parity NOT established");
+                ExitCode::SUCCESS
+            },
+            Err(error)=>{
+                eprintln!("Rust standalone filter_local failed closed: {error}");
+                ExitCode::FAILURE
+            },
+        };
+    }
     if args.len()==11 && args[1]=="canonical-graph-only" &&
         args[5]=="--max-depth" && args[7]=="--max-nodes" && args[9]=="--output" {
         let result=(||->Result<(usize,usize,usize),String>{

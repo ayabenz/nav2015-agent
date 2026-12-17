@@ -2028,7 +2028,7 @@
     "canonical_object_fields_verified": false,
     "canonical_artifacts_verified": false,
     "production_automatic_rebuild_enabled": false,
-    "next_action": "Run one focused compile and unit validation at current head for semantic explanation; compare full 998 Codeunit 80 condition_cache against pinned Python; diagnose mismatched paths before expanding artifacts.",
+    "next_action": "Run one bounded real Codeunit80 pinned native condition evidence comparator, inspect 998 per-node first differences; implement exact normalization, condition_cache key/results, and 3104 local cache parity before canonical promotion.",
     "focused_ci_run_id": 50020912666,
     "focused_ci_head_sha": "4e6696e395214e36982e7a3fcecfa4a9091a706c",
     "focused_ci_unit_steps": "success",
@@ -2036,6 +2036,16 @@
       "877d862cc00ca6960ba69d9b02b7c84eebf232fb",
       "a3ed2621b5be96f89394fe895fbc841ae4188b06"
     ],
-    "condition_explanations": "implemented_pending_compile_and_python_parity"
+    "condition_explanations": "implemented_pending_compile_and_python_parity",
+    "last_verified_focused_ci_run_id": 50021435846,
+    "last_verified_focused_ci_head_sha": "d8f0ead42924ede8a3074649ff36fef14af458ae",
+    "last_verified_focused_ci_conclusion": "success",
+    "post_ci_unverified_commits": [
+      "e632103f6387fea72dab96e9fc78e6c8d3255c07",
+      "1925ce8e0e38c3689cd03ccf9575eb23e7c56cee",
+      "3b8bbe9f14a5f3cdb6b42b6803424a66428efbcb"
+    ],
+    "condition_comparator_diagnostics_added": true,
+    "condition_comparator_executed_on_pinned_candidate": false
   }
 }

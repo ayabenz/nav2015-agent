@@ -99,6 +99,56 @@ pub fn resolve(source_zip:&Path,blocks:&BTreeMap<ObjectKey,String>)->Result<Sour
         origins,missing,ambiguous,canonical_equivalent:false,
     })
 }
+/// Reconstruct only the reached source-object files under the exact Python
+/// source snapshot layout. Every path is based on a previously byte-verified
+/// immutable ZIP member and is checked after writing; existing cache entries
+/// with a different digest fail closed. This does not claim a complete cache
+/// manifest or whole-candidate canonical equivalence.
+pub fn materialize_snapshot(index:&mut SourceIndex,root:&Path,
+    blocks:&BTreeMap<ObjectKey,String>)->Result<(),String>{
+    for (object_node,origin) in &mut index.origins{
+        let (kind,id)=object_node.rsplit_once(' ')
+            .ok_or("Invalid source object identity")?;
+        let id=id.parse::<u32>().map_err(|e|e.to_string())?;
+        let key=(kind.to_ascii_lowercase(),id);
+        let raw=blocks.get(&key).ok_or("Source block absent from pinned ZIP")?;
+        if crate::hash(raw.as_bytes())!=origin.raw_block_sha256{
+            return Err(format!("Source digest differs for {object_node}"));
+        }
+        let safe_type=match kind{
+            "Codeunit"|"Table"|"Page"|"Report"|"XMLport"|"Query"|
+            "MenuSuite"|"Form"|"Dataport"=>kind,
+            _=>return Err(format!("Unsafe snapshot object kind: {kind}")),
+        };
+        let basename=Path::new(&origin.source_label).file_name()
+            .and_then(|s|s.to_str()).ok_or("Invalid source member filename")?;
+        if basename=="."||basename==".."||!basename.to_ascii_lowercase().ends_with(".txt"){
+            return Err("Unsafe source member basename".into());
+        }
+        let target=root.join("objects").join(safe_type).join(id.to_string()).join(basename);
+        if let Some(parent)=target.parent(){
+            fs::create_dir_all(parent).map_err(|e|e.to_string())?;
+        }
+        if target.exists(){
+            let current=fs::read(&target).map_err(|e|e.to_string())?;
+            if crate::hash(&current)!=origin.raw_block_sha256{
+                return Err(format!("Existing source snapshot digest mismatch: {}",target.display()));
+            }
+        }else{
+            use std::io::Write;
+            let mut file=fs::OpenOptions::new().write(true).create_new(true)
+                .open(&target).map_err(|e|e.to_string())?;
+            file.write_all(raw.as_bytes()).map_err(|e|e.to_string())?;
+        }
+        let persisted=fs::read(&target).map_err(|e|e.to_string())?;
+        if crate::hash(&persisted)!=origin.raw_block_sha256{
+            return Err("Persisted snapshot source digest mismatch".into());
+        }
+        origin.source_path=target.canonicalize().map_err(|e|e.to_string())?
+            .to_string_lossy().to_string();
+    }
+    Ok(())
+}
 #[cfg(test)]
 mod tests{
     use super::*;
@@ -117,6 +167,23 @@ mod tests{
         assert_eq!(index.origins["Codeunit 81"].object_line_offset,4);
         assert!(index.origins["Codeunit 80"].source_path.ends_with(".txt"));
         let _=fs::remove_file(path);
+    }
+    #[test]
+    fn snapshot_path_follows_python_object_layout_and_preserves_digest(){
+        let root=std::env::temp_dir().join(format!("nav-source-snapshot-{}",std::process::id()));
+        let _=fs::remove_dir_all(&root);
+        let zip_text=root.join("input.txt");
+        fs::create_dir_all(&root).unwrap();
+        let original="OBJECT Codeunit 80 Test\n  CODE\n  {\n  }";
+        fs::write(&zip_text,original).unwrap();
+        let blocks=BTreeMap::from([(("codeunit".into(),80),original.into())]);
+        let mut index=resolve(&zip_text,&blocks).unwrap();
+        materialize_snapshot(&mut index,&root.join("cache"),&blocks).unwrap();
+        let origin=&index.origins["Codeunit 80"];
+        assert!(origin.source_path.ends_with("objects/Codeunit/80/input.txt"));
+        assert_eq!(fs::read(&origin.source_path).unwrap(),original.as_bytes());
+        materialize_snapshot(&mut index,&root.join("cache"),&blocks).unwrap();
+        fs::remove_dir_all(root).unwrap();
     }
     #[test]
     fn source_hash_mismatch_is_not_provenance(){

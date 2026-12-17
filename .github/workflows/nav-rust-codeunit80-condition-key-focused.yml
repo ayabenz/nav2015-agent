@@ -1,0 +1,72 @@
+name: NAV Rust Codeunit80 Condition Canonical Key Diagnostics
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - '.github/rust-codeunit80-condition-key-request.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-rust-codeunit80-condition-key-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pinned-keys:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            src/nav_ai
+            data/input/datascrip/datascrip.zip
+            data/input/original/original.zip
+            scripts/workflows/verify_rust_codeunit80_condition_keys.py
+          sparse-checkout-cone-mode: false
+      - name: Verify independent comparator syntax
+        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_condition_keys.py
+      - name: Fetch pinned immutable Python canonical candidate
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 49839514020
+          name: candidate-result-Codeunit_80
+          github-token: ${{ github.token }}
+          path: python-codeunit80
+      - name: Fetch SHA-bound upstream Rust phase for 998 procedures
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50049903982
+          name: rust-codeunit80-condition-upstream-phase-50049903982
+          github-token: ${{ github.token }}
+          path: upstream
+      - name: Independently reconstruct Python canonical condition cache keys
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python3 scripts/workflows/verify_rust_codeunit80_condition_keys.py \
+            --canonical python-codeunit80/Codeunit_80.zip \
+            --phase upstream/phase.json \
+            --company data/input/datascrip/datascrip.zip \
+            --baseline data/input/original/original.zip \
+            --output codeunit80-condition-key-parity.json
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          r=json.load(open("codeunit80-condition-key-parity.json"))
+          print("### Codeunit80 condition key diagnosis — independent of native generation")
+          print(f"- Python checkpoint keys: {r['canonical_key_count']}")
+          print(f"- Reconstructed keys: {r['computed_key_count']}")
+          print(f"- Exact keys: {r['exact_key_count']}/998")
+          print(f"- Metadata differences: {r['metadata_difference_count']}")
+          print(f"- Canonical key acceptance: {r['all_keys_verified']}")
+          print("- Full Hardened and native condition analysis were NOT rerun.")
+          PY
+      - name: Publish immutable bounded key diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-condition-key-diagnostics-${{ github.run_id }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: codeunit80-condition-key-parity.json

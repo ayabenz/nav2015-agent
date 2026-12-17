@@ -1,1 +1,1 @@
-2026-12-17: focused test only source-bound condition checkpoint seal/reuse across failed comparisons, SHA tamper rejection and shared Rust binary cache. No Codeunit80 condition regeneration.
+2026-12-17: focused Rust canonical-cache unit validation for Option-member trim parity (explicit, implicit SourceTable, assignment), checkpoint seal/reuse and SHA tamper refusal. Do not regenerate Codeunit80 condition evidence or run Hardened.

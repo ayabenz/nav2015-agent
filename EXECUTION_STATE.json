@@ -2139,5 +2139,34 @@
     "shared_cache_key": "nav2015-rust-release-Linux-X64-stable-v2-4df8a80d718616e8edbc26f8a265e800fea9cd4b51a2495f228f1243b9d3c378",
     "binary_sha256": "b289642b054043c2ab44f5adc24811009ae560c2c2bec0be639d73a0df6e64da",
     "source_sha256": "57a4da073eb20b8bda1259d26b7721d6c32bd8545ea02960da776e308cbf22dd"
+  },
+  "rust_condition_generation_checkpoint_20261217": {
+    "status": "implemented_focused_test_verified_real_generation_reuse_pending",
+    "previous_real_condition_run_id": 50032235162,
+    "previous_real_run_conclusion": "success",
+    "previous_real_diagnostic_nodes_common": 998,
+    "previous_real_condition_exact_full_values": 0,
+    "previous_real_condition_total_ms": 356333,
+    "previous_real_run_artifact_id": 17103714666,
+    "previous_artifact_contains_full_raw_condition": false,
+    "verification_run_id": 50033811841,
+    "verification_run_head": "4cc2cbdaff2d1a45d900f5d1faef1968d62e405d",
+    "verification_conclusion": "success",
+    "checkpoint_script": "scripts/workflows/nav_rust_condition_checkpoint.py",
+    "reusable_cache_paths": [
+      "codeunit80-condition-summary.json",
+      "Codeunit_80.condition-diagnostics.json",
+      "Codeunit_80.filter-local.partial-checkpoint.json",
+      ".cache/nav-condition-checkpoint/manifest.json"
+    ],
+    "save_before_python_comparison": true,
+    "source_binary_filter_input_sha_bound": true,
+    "synthetic_recovery_and_tamper_tests_passed": true,
+    "real_generation_cache_saved": false,
+    "real_generation_cache_hit_verified": false,
+    "condition_cache_exact_verified": false,
+    "local_cache_exact_verified": false,
+    "production_automatic_rebuild_enabled": false,
+    "next_action": "Run a single real pinned Codeunit80 condition-only job with checkpoint cache MISS to save full generation immediately, then rerun same unchanged source to verify cache HIT and comparison-only execution; no canonical promotion until 998 exact."
   }
 }

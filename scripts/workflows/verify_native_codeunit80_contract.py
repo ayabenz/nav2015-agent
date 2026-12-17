@@ -105,6 +105,7 @@ def main() -> None:
     native_files = sorted(p.relative_to(args.native).as_posix() for p in args.native.rglob("*") if p.is_file())
     native_candidate_keys = sorted(native.keys())
     canonical_object = json.loads(canonical["objects/Codeunit_80.json"])
+    source_checkpoint = json.loads(canonical["checkpoints/Codeunit_80.json"])
     preview_root=args.native / "canonical-preview"
     preview_manifest_path=preview_root / "preview-manifest.json"
     preview_report={"present":False,"checkpoint":{},"object":{},"unsupported":[]}
@@ -142,8 +143,7 @@ def main() -> None:
             # Compare source-backed native condition diagnostics directly with
             # every pinned canonical analyzed condition result. The native
             # preview remains noncanonical; never promote a partial match.
-            pinned_conditions = json.loads(canonical["checkpoints/Codeunit_80.json"])[
-                "condition_cache"]
+            pinned_conditions = source_checkpoint["condition_cache"]
             native_conditions = condition_evidence.get("computed", {})
             if not isinstance(native_conditions, dict):
                 raise SystemExit("Rust diagnostic condition map invalid")
@@ -182,7 +182,6 @@ def main() -> None:
                 "canonical_equivalent":False,
             }
 
-        source_checkpoint=json.loads(canonical["checkpoints/Codeunit_80.json"])
         expected_procedures = canonical_object.get("procedures", [])
         observed_procedures = preview_object.get("procedures", [])
         source_fields = ("node","object_node","procedure","depth","call_path",
@@ -531,7 +530,7 @@ def main() -> None:
     additional_edges = list((observed_edges - expected_edges).elements())
     graph_edge_equal = not missing_edges and not additional_edges
 
-    canonical_checkpoint = json.loads(canonical["checkpoints/Codeunit_80.json"])
+    canonical_checkpoint = source_checkpoint
     native_checkpoint = json.loads((args.native / "checkpoints" / "Codeunit_80.json").read_text())
     # Strict, full-value comparison of Python condition_cache keyed per node.
     # A missing Rust analyzed result is missing coverage, never a cache hit.

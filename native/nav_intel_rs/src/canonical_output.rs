@@ -250,6 +250,46 @@ pub fn attach_table_usage_preview(output:&Path,candidate:&str,
         }
         row["table_usage"]=json!(values);
     }
+    // Python emits table_dependencies in source catalog order, with each
+    // resolution status and exact source label. Use only the pinned Rust
+    // source-backed Table metadata; never copy from the Python candidate.
+    let mut dependencies=Vec::<(String,Value)>::new();
+    for (key,metadata) in tables{
+        let id=key.parse::<u32>().map_err(|e|format!("Table ID {key}: {e}"))?;
+        let path=metadata["source_file"].as_str()
+            .ok_or_else(||format!("Table {id} source path missing"))?;
+        let label=path.rsplit('!').next_back().unwrap_or(path)
+            .replace('\\',"/");
+        let label=label.rsplit('/').next().unwrap_or("");
+        if label.is_empty(){return Err(format!("Table {id} source label empty"));}
+        dependencies.push((label.to_lowercase(),json!({
+            "object_node":format!("Table {id}"),
+            "source":{"status":"resolved","source_label":label}
+        })));
+    }
+    // Persisted Table status entries are separate from loaded metadata.
+    for row in statuses{
+        let id=row["table_id"].as_u64().ok_or("Table status lacks numeric ID")?;
+        let status=row["status"].as_str().ok_or("Table resolution status missing")?;
+        if status=="parse_error"{
+            // The Python table_catalog still contains this Table, but the
+            // parsed metadata failed. Its source label cannot safely be
+            // reconstructed from a failed source parse.
+            return Err(format!("Table {id} parse_error source label requires original catalog"));
+        }
+        if status!="missing" && status!="ambiguous"{
+            return Err(format!("Unknown Table resolution status: {status}"));
+        }
+        // Missing catalogue entries produce table_source_status but NOT
+        // table_dependencies. Ambiguous entries need actual source catalog
+        // labels and must not be silently invented.
+        if status=="ambiguous"{
+            return Err(format!("Table {id} ambiguous source needs direct source index"));
+        }
+    }
+    dependencies.sort_by(|a,b|a.0.cmp(&b.0));
+    let values=dependencies.into_iter().map(|(_,value)|value).collect::<Vec<_>>();
+    obj["table_dependencies"]=json!(values);
     obj["table_usage_summary"]=json!(aggregate);
     obj["table_metadata_count"]=json!(tables.len());
     obj["table_source_status"]=json!(statuses);

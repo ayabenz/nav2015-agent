@@ -23,9 +23,14 @@ jobs:
             data/input/datascrip/datascrip.zip
             data/input/original/original.zip
             scripts/workflows/verify_rust_codeunit80_condition_keys.py
+            scripts/workflows/verify_rust_codeunit80_native_published_cache.py
+            native/nav_intel_rs
+            .github/actions/nav-rust-release-cache
           sparse-checkout-cone-mode: false
       - name: Verify independent comparator syntax
-        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_condition_keys.py
+        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_condition_keys.py scripts/workflows/verify_rust_codeunit80_native_published_cache.py
+      - name: Build verified native Rust publisher without rerunning condition tracing
+        uses: ./.github/actions/nav-rust-release-cache
       - name: Fetch pinned immutable Python canonical candidate
         uses: actions/download-artifact@v8
         with:
@@ -61,7 +66,24 @@ jobs:
             --output codeunit80-condition-key-parity.json \
             --native-condition native-generation/Codeunit_80.condition-diagnostics.json \
             --native-generation-manifest native-generation/.cache/nav-condition-checkpoint/manifest.json \
-            --output-condition-cache codeunit80-rust-derived-condition-cache.json
+            --output-condition-cache codeunit80-rust-derived-condition-cache.json \
+            --output-rust-input codeunit80-source-bound-rust-descriptors.json
+      - name: Rust-native publish 998 source-backed condition cache keys and Rust results
+        run: |
+          set -euo pipefail
+          native/nav_intel_rs/target/release/nav-intel-rs publish-condition-cache \
+            codeunit80-source-bound-rust-descriptors.json \
+            native-generation/Codeunit_80.condition-diagnostics.json \
+            --output codeunit80-native-rust-condition-cache.json
+      - name: Independently prove Rust-native emitted 998 keys and values exact
+        run: |
+          set -euo pipefail
+          python3 scripts/workflows/verify_rust_codeunit80_native_published_cache.py \
+            --canonical python-codeunit80/Codeunit_80.zip \
+            --native codeunit80-native-rust-condition-cache.json \
+            --descriptors codeunit80-source-bound-rust-descriptors.json \
+            --diagnostic native-generation/Codeunit_80.condition-diagnostics.json \
+            --output codeunit80-native-rust-condition-cache-parity.json
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           r=json.load(open("codeunit80-condition-key-parity.json"))
@@ -85,3 +107,5 @@ jobs:
           path: |
             codeunit80-condition-key-parity.json
             codeunit80-rust-derived-condition-cache.json
+            codeunit80-native-rust-condition-cache.json
+            codeunit80-native-rust-condition-cache-parity.json

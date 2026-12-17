@@ -1,1 +1,3 @@
 2026-12-17: ONE focused Rust-native SHA256 condition_cache publisher comparison: rebuild only native release with publisher module, load sealed Codeunit80 phase/native condition #50049903982 and immutable pinned Python reference; compute 998 keys entirely in Rust from independently prepared ordered raw-source/Table/CALL/filter descriptor bundle, compare 998 key/value pairs. No retracing, no Hardened, no production.
+
+2026-12-17: verify Rust-published 998 key/value parity and attach to immutable Codeunit80 graph preview (0a62cdd), no analysis rerun.

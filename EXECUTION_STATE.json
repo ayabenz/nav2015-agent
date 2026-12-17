@@ -2095,5 +2095,25 @@
     "focused_ci_status_at_checkpoint": "in_progress",
     "focused_ci_conclusion": "success",
     "performance_improvement_measured": false
+  },
+  "rust_release_cache_20261217": {
+    "status": "implementation_committed_ci_pending",
+    "scope": [
+      "nav-rust-codeunit80-condition-focused.yml",
+      "nav-rust-codeunit80-filter-local-focused.yml",
+      "nav-rust-codeunit80-canonical-contract.yml",
+      "nav-rust-canonical-cache-focused.yml"
+    ],
+    "shared_action": ".github/actions/nav-rust-release-cache/action.yml",
+    "cache_key": "nav2015-rust-release-${runner.os}-${runner.arch}-stable-v2-${source-hash}",
+    "cache_hit": "verify SHA-256, source-file fingerprints, platform, test receipt; copy binary; skip Rust setup and Cargo",
+    "cache_miss": "set up Rust, focused Rust tests, release build, seal manifest, save binary",
+    "first_ci_run_id": 50031249350,
+    "first_ci_sha": "863e4fe7a6770e13cb9f58b7d4617363a57e0c5c",
+    "first_ci_status": "in_progress",
+    "warm_cache_verified": false,
+    "build_once_per_exact_source_implemented": true,
+    "production_automatic_rebuild_enabled": false,
+    "next_action": "Inspect workflow 50031249350 for cache miss cold test+build and save; then on an unchanged-source later workflow verify true cache hit and skipped Rust toolchain/Cargo; retain full Hardened suite unchanged."
   }
 }

@@ -15,8 +15,8 @@ import os
 from pathlib import Path
 
 ROOT = Path("native/nav_intel_rs")
-PREVIOUS = Path(".cache/nav-condition-node-previous")
-CURRENT = Path(".cache/nav-condition-node")
+PREVIOUS = Path(".cache/nav-condition-node")
+CURRENT = Path(".cache/nav-condition-node-new")
 RESULTS = "node-results.json"
 RECEIPT = "manifest.json"
 CANDIDATE = "Codeunit 80"

@@ -27,9 +27,12 @@ def inventory(stream):
     procedure_fields = set()
     procedure_count = 0
     stack = []
+    first = True
     for prefix, event, value in ijson.parse(stream):
-        if prefix == "" and event != "start_map":
-            raise ValueError("Canonical object must be JSON map")
+        if first:
+            if prefix != "" or event != "start_map":
+                raise ValueError("Canonical object must be JSON map")
+            first = False
         if event == "map_key" and prefix == "":
             if value in fields:
                 raise ValueError("Duplicate canonical top-level field: " + value)

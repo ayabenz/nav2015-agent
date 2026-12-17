@@ -199,7 +199,7 @@ mod tests {
         assert_eq!(operands.len(),4);
         assert!(matches!(&operands[0],ConditionAst::Comparison{operator,..} if operator=="="));
         assert!(matches!(&operands[3],ConditionAst::Comparison{operator,..} if operator=="="));
-        assert_eq!(normalize_condition("// note\\nRec.GET(1)"),
+        assert_eq!(normalize_condition("// note\nRec.GET(1)"),
                    ConditionAst::Operand{value:"Rec.GET(1)".into()});
     }
     #[test]

@@ -28,9 +28,15 @@ fn bound_from_saved(cache:&serde_json::Map<String,Value>,
         }
         return Ok(Some(first.clone()));
     }
-    // An empty CALL binding has no source caller identity, so it cannot be
-    // attributed to a specific edge safely. Leave that edge unresolved.
-    let _=empty;
+    // Empty call_sites carry no caller-specific result. They are reusable
+    // ONLY if every saved value for this exact callee is identical; there is
+    // then no data-dependent caller attribution to guess.
+    if let Some(first)=empty.first() {
+        if empty.iter().any(|value|*value!=*first) {
+            return Err(format!("Ambiguous empty cached binding: {src} -> {dst}"));
+        }
+        return Ok(Some((*first).clone()));
+    }
     Ok(None)
 }
 fn saved_var_summaries(cache:&serde_json::Map<String,Value>)

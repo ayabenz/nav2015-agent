@@ -66,15 +66,72 @@ fn sha_ok(actual:&str,expected:&str)->bool{
     expected.len()==64&&expected.bytes().all(|b|b.is_ascii_hexdigit())&&
         actual.eq_ignore_ascii_case(expected)
 }
+/// Load the exact pinned 953-entry Rust filter cache only from the
+/// immutable parity-passing GitHub artifact. All hashes/identities are checked;
+/// incomplete or mismatched receipts fail closed instead of recomputing silently.
+fn load_verified_filter(
+    folder:&Path,source_sha:&str,graph_sha:&str,identity:&str,
+    visited_nodes:usize,call_edges:usize,
+)->Result<crate::canonical_filter_local::FilterCacheEvidence,String>{
+    let summary_bytes=fs::read(folder.join("codeunit80-filter-local-native.json"))
+        .map_err(|e|format!("Pinned filter summary missing: {e}"))?;
+    let summary:Value=serde_json::from_slice(&summary_bytes)
+        .map_err(|e|format!("Invalid pinned filter summary: {e}"))?;
+    let receipt:Value=serde_json::from_slice(&fs::read(
+        folder.join("codeunit80-filter-local-parity.json")).map_err(|e|e.to_string())?)
+        .map_err(|e|format!("Invalid pinned filter parity receipt: {e}"))?;
+    let partial_bytes=fs::read(folder.join("Codeunit_80.filter-local.partial-checkpoint.json"))
+        .map_err(|e|format!("Pinned filter checkpoint missing: {e}"))?;
+    let partial:Value=serde_json::from_slice(&partial_bytes)
+        .map_err(|e|format!("Invalid pinned filter checkpoint: {e}"))?;
+    let digest=crate::hash(&partial_bytes);
+    if summary["candidate"]!="Codeunit 80"||summary["mode"]!="filter-local-only"||
+        summary["canonical_equivalent"]!=false||summary["complete_hardened_analysis"]!=false||
+        summary["source_sha256"]!=source_sha||summary["depgraph_sha256"]!=graph_sha||
+        summary["semantic_fingerprint"]!=identity||summary["partial_checkpoint_sha256"]!=digest||
+        summary["partial_checkpoint_file"]!="Codeunit_80.filter-local.partial-checkpoint.json"||
+        summary["filter_cache_entry_count"]!=953||summary["analyzed_procedures"]!=953||
+        summary["missing_source_procedures"]!=json!([])||
+        summary["visited_nodes"]!=visited_nodes||summary["call_edges"]!=call_edges||
+        receipt["filter_local_exact"]!=true||receipt["partial_local_analysis_cache_verified"]!=true||
+        receipt["exact_values"]!=953||receipt["value_mismatch_count"]!=0||
+        receipt["unexpected_keys"]!=0||receipt["partial_checkpoint_sha256"]!=digest||
+        receipt["graph_source_sha256"]!=graph_sha||
+        receipt["canonical_equivalent"]!=false||
+        partial["identity"]!=identity||partial["depgraph_sha256"]!=graph_sha||
+        partial["start"]!="Codeunit 80"||
+        partial["canonical_equivalent"]!=false||
+        partial["complete_local_analysis_cache"]!=false||
+        partial["condition_cache_complete"]!=false||
+        partial["cache_domains"]["filter_local"]["entry_count"]!=953{
+        return Err("Pinned filter cache identity, digest or exact parity receipt mismatch".into());
+    }
+    let local=partial["local_analysis_cache"].as_object()
+        .ok_or("Pinned local cache absent")?;
+    if local.len()!=953{return Err("Pinned filter cache must have exactly 953 entries".into());}
+    let context=summary.get("table_context_evidence")
+        .ok_or("Pinned filter Table context absent")?.clone();
+    if !context["tables"].is_object(){
+        return Err("Pinned filter Table context invalid".into());
+    }
+    Ok(crate::canonical_filter_local::FilterCacheEvidence{
+        values:local.iter().map(|(k,v)|(k.clone(),v.clone())).collect(),
+        analyzed_procedures:953,
+        missing_sources:Vec::new(),
+        incomplete_table_context:summary["table_context_complete"]!=true,
+        table_context:context,
+    })
+}
 pub fn run(company:&Path,baseline:&Path,graph:&Path,graph_sha:&str,
     identity:&str,max_depth:usize,max_nodes:usize,output:&Path)->Result<Value,String>{
-    run_impl(company,baseline,graph,graph_sha,identity,max_depth,max_nodes,output,false)
+    run_impl(company,baseline,graph,graph_sha,identity,max_depth,max_nodes,output,false,None)
 }
 /// Pinned condition diagnostics only. This reuses a single immutable source
 /// snapshot and graph traversal without invoking the full Hardened lifecycle.
 pub fn run_conditions(company:&Path,baseline:&Path,graph:&Path,graph_sha:&str,
-    identity:&str,max_depth:usize,max_nodes:usize,output:&Path)->Result<Value,String>{
-    run_impl(company,baseline,graph,graph_sha,identity,max_depth,max_nodes,output,true)
+    identity:&str,max_depth:usize,max_nodes:usize,output:&Path,
+    reuse_filter_dir:Option<&Path>)->Result<Value,String>{
+    run_impl(company,baseline,graph,graph_sha,identity,max_depth,max_nodes,output,true,reuse_filter_dir)
 }
 fn run_impl(
     company:&Path,
@@ -86,6 +143,7 @@ fn run_impl(
     max_nodes:usize,
     output:&Path,
     analyze_conditions:bool,
+    reuse_filter_dir:Option<&Path>,
 )->Result<Value,String>{
     if !sha_ok(&crate::hash(&fs::read(graph).map_err(|e|e.to_string())?),graph_sha){
         return Err("Pinned SQLite table_usage fingerprint mismatch".into());
@@ -159,9 +217,22 @@ fn run_impl(
     // cannot claim candidate, condition, or full cache equivalence.
     std::env::set_var("NAV_NATIVE_DEPGRAPH_SQLITE",graph);
     std::env::set_var("NAV_NATIVE_DEPGRAPH_SHA256",graph_sha);
-    let evidence=crate::canonical_filter_local::analyze_from_snapshot(
-        &trace,&blocks,&origins,identity)?;
+    let filter_start=std::time::Instant::now();
+    let evidence=if let Some(folder)=reuse_filter_dir{
+        if !analyze_conditions{
+            return Err("Verified filter reuse is only allowed in condition diagnostics".into());
+        }
+        let source_digest=crate::hash(&fs::read(company).map_err(|e|e.to_string())?);
+        load_verified_filter(folder,&source_digest,graph_sha,identity,
+            trace.depths.len(),trace.call_edges.len())?
+    }else{
+        crate::canonical_filter_local::analyze_from_snapshot(
+            &trace,&blocks,&origins,identity)?
+    };
+    let filter_ms=filter_start.elapsed().as_millis();
+    eprintln!("NAV_CONDITION_PHASE filter_local_ms={filter_ms} cache_reused={}",reuse_filter_dir.is_some());
     let condition_summary=if analyze_conditions{
+        let condition_start=std::time::Instant::now();
         let mut procedures=crate::canonical_procedures::analyze("Codeunit 80",&trace,&blocks);
         crate::canonical_procedures::attach_source_provenance(
             &mut procedures,&blocks,&origins,Some(identity))?;
@@ -172,12 +243,20 @@ fn run_impl(
         procedures.filter_local_cache_evidence=evidence.values.clone();
         procedures.table_context_evidence=Some(evidence.table_context.clone());
         procedures.filter_local_incomplete_table_context=evidence.incomplete_table_context;
+        let prep_ms=condition_start.elapsed().as_millis();
+        eprintln!("NAV_CONDITION_PHASE procedure_prepare_ms={prep_ms}");
+        let var_start=std::time::Instant::now();
         let call_maps=crate::canonical_procedures::compose_var_effects(
             &procedures,&trace,&blocks,identity,2)?;
+        eprintln!("NAV_CONDITION_PHASE compose_var_ms={}",var_start.elapsed().as_millis());
+        let filter_effect_start=std::time::Instant::now();
         let filter_maps=crate::canonical_procedures::compose_filter_effects(
             &procedures,&trace,&blocks,identity,&evidence.table_context["tables"],2)?;
+        eprintln!("NAV_CONDITION_PHASE compose_filter_ms={}",filter_effect_start.elapsed().as_millis());
+        let analyze_start=std::time::Instant::now();
         let conditions=crate::canonical_condition::analyze_with_effects(
             &procedures,&blocks,&evidence.table_context,&call_maps,&filter_maps)?;
+        eprintln!("NAV_CONDITION_PHASE condition_analyze_ms={}",analyze_start.elapsed().as_millis());
         let diagnostic=output.with_file_name("Codeunit_80.condition-diagnostics.json");
         if diagnostic.exists(){return Err("Refusing to overwrite condition diagnostics".into());}
         let payload=serde_json::json!({
@@ -197,6 +276,7 @@ fn run_impl(
         });
         fs::write(&diagnostic,serde_json::to_vec(&payload).map_err(|e|e.to_string())?)
             .map_err(|e|e.to_string())?;
+        eprintln!("NAV_CONDITION_PHASE condition_total_ms={}",condition_start.elapsed().as_millis());
         Some(json!({"diagnostic_file":"Codeunit_80.condition-diagnostics.json",
             "computed":conditions.computed_procedures,
             "unavailable":conditions.incomplete_procedures,
@@ -240,6 +320,8 @@ fn run_impl(
         "table_context_evidence":evidence.table_context,
         "filter_cache_entry_count":evidence.values.len(),
         "condition_diagnostics":condition_summary,
+        "reused_verified_filter":reuse_filter_dir.is_some(),
+        "filter_phase_ms":filter_ms,
         "partial_checkpoint_file":partial_name,
         "partial_checkpoint_sha256":partial_digest,
         "partial_checkpoint_canonical_equivalent":false,

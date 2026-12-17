@@ -70,13 +70,41 @@ def main() -> None:
     # Canonical progress, inventory and checkpoints have no corresponding
     # native files. Structure is not equivalent merely because digests agree.
     missing_native = [name for name in REQUIRED_CANONICAL if name not in native_files]
+    shared_files = sorted(set(canonical_files).intersection(native_files))
+    shared_file_digests = {
+        name: {
+            "canonical_sha256": hashlib.sha256(canonical[name]).hexdigest(),
+            "native_sha256": hashlib.sha256((args.native / name).read_bytes()).hexdigest(),
+        }
+        for name in shared_files
+    }
+    required_checkpoint_fields = ("identity", "start", "requested_max_depth", "node_budget")
+    checkpoints_with_complete_contract = sum(
+        all(field in json.loads(canonical[name]) for field in required_checkpoint_fields)
+        for name in canonical_files
+        if name.startswith("checkpoints/") and name.endswith(".json")
+    )
+    native_matches_canonical_paths = (
+        not missing_native
+        and set(canonical_files) == set(native_files)
+        and all(d["canonical_sha256"] == d["native_sha256"] for d in shared_file_digests.values())
+    )
     checkpoint_files = [name for name in canonical_files if name.startswith("checkpoints/")]
     missing_native_checkpoint_contract = any("identity" not in json.loads(canonical[name]) for name in checkpoint_files if name.endswith(".json"))
     report = {
         "comparison_performed": True,
         "python_canonical_run": 49839514020,
         "candidate": "Codeunit 80",
-        "canonical_equivalent": False,
+        "canonical_equivalent": native_matches_canonical_paths and manifest["canonical_equivalent"] is True,
+        "contract_equivalent": native_matches_canonical_paths,
+        "shared_file_digests": shared_file_digests,
+        "canonical_complete_checkpoint_contracts": checkpoints_with_complete_contract,
+        "canonical_fingerprints": {
+            "global_analysis_fingerprint": meta.get("global_analysis_fingerprint"),
+            "analysis_fingerprint": meta.get("analysis_fingerprint"),
+            "semantic_fingerprint": meta.get("semantic_fingerprint"),
+        },
+        "native_source_sha256": manifest.get("source_sha256"),
         "canonical_source_files": canonical_files,
         "native_source_files": native_files,
         "missing_native_contract_files": missing_native,
@@ -97,7 +125,7 @@ def main() -> None:
     # This gate is intentionally never promoted while canonical output
     # contract is absent. The result is a concrete incompatibility receipt.
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
-    print("Compared Python candidate artifact and native Rust candidate; canonical-equivalent=False")
+    print("Compared Python candidate artifact and native Rust candidate; canonical-equivalent:", report["canonical_equivalent"])
     print("Missing native canonical files:", missing_native)
 
 

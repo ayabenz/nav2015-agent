@@ -69,6 +69,30 @@ def main() -> None:
     canonical_object = json.loads(canonical["objects/Codeunit_80.json"])
     canonical_checkpoint = json.loads(canonical["checkpoints/Codeunit_80.json"])
     native_checkpoint = json.loads((args.native / "checkpoints" / "Codeunit_80.json").read_text())
+    def shape(value, depth=0):
+        """Bounded structural schema, never serialize full canonical trace payload."""
+        if depth >= 3:
+            return type(value).__name__
+        if isinstance(value, dict):
+            return {key: shape(item, depth + 1) for key, item in list(sorted(value.items()))[:20]}
+        if isinstance(value, list):
+            return {"type": "list", "length": len(value), "element": shape(value[0], depth + 1) if value else None}
+        return type(value).__name__
+
+    canonical_semantic_shapes = {
+        name: shape(canonical_object.get(name))
+        for name in (
+            "call_edges", "procedures", "business_flow",
+            "interprocedural_analysis", "interprocedural_filter_analysis",
+            "traversal_checkpoint", "semantics", "origin_transitions",
+        )
+        if name in canonical_object
+    }
+    canonical_checkpoint_shapes = {
+        name: shape(canonical_checkpoint.get(name))
+        for name in ("frontier", "parent_by_node", "depth_by_node", "condition_cache", "local_analysis_cache")
+        if name in canonical_checkpoint
+    }
     canonical_object_keys = sorted(canonical_object) if isinstance(canonical_object, dict) else []
     canonical_checkpoint_keys = sorted(canonical_checkpoint) if isinstance(canonical_checkpoint, dict) else []
     native_checkpoint_keys = sorted(native_checkpoint) if isinstance(native_checkpoint, dict) else []
@@ -119,6 +143,8 @@ def main() -> None:
         "canonical_trace_top_level_keys": canonical_trace_keys,
         "native_candidate_top_level_keys": native_candidate_keys,
         "canonical_object_top_level_keys": canonical_object_keys,
+        "canonical_semantic_shapes": canonical_semantic_shapes,
+        "canonical_checkpoint_shapes": canonical_checkpoint_shapes,
         "canonical_checkpoint_top_level_keys": canonical_checkpoint_keys,
         "native_checkpoint_top_level_keys": native_checkpoint_keys,
         "missing_canonical_object_keys_in_native_candidate": sorted(set(canonical_object_keys) - set(native_candidate_keys)),

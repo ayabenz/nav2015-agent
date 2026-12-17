@@ -88,6 +88,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-nav-artifacts-v1-
 
+      - name: Install and assert orjson for Hardened planning
+        run: |
+          python -m pip install --disable-pip-version-check 'orjson==3.13.0'
+          python scripts/ci_orjson/verify_backend.py
       - name: Compute expected Global Analysis and runtime fingerprints
         id: expected
         run: |
@@ -512,6 +516,10 @@ jobs:
           python-version: "3.11"
           cache: pip
 
+      - name: Install and assert orjson for Hardened bootstrap
+        run: |
+          python -m pip install --disable-pip-version-check 'orjson==3.13.0'
+          python scripts/ci_orjson/verify_backend.py
       - name: Compute source and analyzer fingerprints for shared analysis indexes
         id: index_fingerprint
         run: |
@@ -628,7 +636,7 @@ jobs:
         run: |
           python -m venv --copies .venv
           .venv/bin/python -m pip install --upgrade pip
-          .venv/bin/python -m pip install -e ".[dev]"
+          .venv/bin/python -m pip install -e ".[dev]" "orjson==3.13.0"
           .venv/bin/python -m pip install "ruff>=0.11"
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
@@ -737,12 +745,17 @@ jobs:
             scripts/nav_source_object_cache.py
             scripts/workflows/inventory_utils.py
             scripts/workflows/plan_candidate_matrix.py
+            scripts/ci_orjson
             scripts/workflows/download_reusable_zips.py
             scripts/apply_trace_instrumentation.py
             pyproject.toml
             src/nav_ai
           sparse-checkout-cone-mode: false
 
+      - name: Install and assert orjson for Hardened worker
+        run: |
+          python -m pip install --disable-pip-version-check 'orjson==3.13.0'
+          python scripts/ci_orjson/verify_backend.py
       - name: Download validated reusable artifact index for this shard
         if: needs.prepare.outputs.reuse_count != '0'
         uses: actions/download-artifact@v8
@@ -793,7 +806,7 @@ jobs:
 
       - name: Verify shard assignment against exact lifecycle input snapshot
         env:
-          PYTHONPATH: scripts/workflows
+          PYTHONPATH: ${{ github.workspace }}/scripts/workflows:${{ github.workspace }}/scripts/ci_orjson:${{ github.workspace }}/src
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -905,6 +918,11 @@ jobs:
           ref: ${{ inputs.expected_commit_sha || github.sha }}
           fetch-depth: 1
           fetch-tags: false
+
+      - name: Install and assert orjson for Hardened aggregation
+        run: |
+          python -m pip install --disable-pip-version-check 'orjson==3.13.0'
+          python scripts/ci_orjson/verify_backend.py
 
       - name: Restore NAV artifact download cache
         uses: actions/cache@v6
@@ -1164,7 +1182,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - run: python -m pip install -e '.[dev,mcp]' PyYAML
+      - run: python -m pip install -e '.[dev,mcp]' PyYAML 'orjson==3.13.0'
+      - run: python scripts/ci_orjson/verify_backend.py
       - uses: actions/download-artifact@v8
         if: needs.prepare.outputs.zero_work_verified != 'true' && needs.prepare.outputs.pending_count != '0'
         with:

@@ -231,6 +231,30 @@ pub fn source_table_context(
 mod tests{
     use super::*;
     #[test]
+    fn reached_context_tracks_table_object_property_without_fake_coverage(){
+        let raw="OBJECT Codeunit 80 Test\n  PROPERTIES\n  {\n    TableNo=42;\n  }\n  CODE\n  {\n    PROCEDURE Go@1();\n    BEGIN\n    END;\n  }";
+        let blocks=std::collections::BTreeMap::from([
+            (("codeunit".into(),80),raw.into()),
+        ]);
+        let origins=crate::canonical_source::SourceIndex{
+            schema_version:1,source_zip:"test.zip".into(),
+            origins:std::collections::BTreeMap::from([(
+                "Codeunit 80".into(),crate::canonical_source::SourceOrigin{
+                    source_path:"/source/Codeunit80.txt".into(),
+                    source_label:"Codeunit80.txt".into(),object_line_offset:0,
+                    raw_block_sha256:crate::hash(raw.as_bytes()),
+                    member_sha256:crate::hash(raw.as_bytes()),
+                }
+            )]),
+            missing:vec![],ambiguous:vec![],canonical_equivalent:false,
+        };
+        let reached=std::collections::BTreeSet::from(["Codeunit 80".into()]);
+        let context=reached_source_table_context(&blocks,&origins,&reached).unwrap();
+        assert_eq!(context["required_source_declaration_ids"],json!([42]));
+        assert_eq!(context["missing_source_declaration_ids"],json!([42]));
+        assert_eq!(context["table_dependency_coverage_complete"],false);
+    }
+    #[test]
     fn reached_table_context_does_not_scan_unreached_table_references(){
         let cu80="OBJECT Codeunit 80 A\n  CODE\n  {\n    PROCEDURE Main@1(VAR Customer@1 : Record 18);\n    BEGIN\n    END;\n  }";
         let cu81="OBJECT Codeunit 81 B\n  CODE\n  {\n    PROCEDURE Other@1(VAR Sales@1 : Record 37);\n    BEGIN\n    END;\n  }";

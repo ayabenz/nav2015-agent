@@ -1,2 +1,2 @@
-2026-12-17 test exact Python var_local cache key/value for no-VAR call-edge source; retain unimplemented CFG mutation and strict fail closed.
-implementation: d5df2fda7d719c65952f4eb290a6bd2f313117d1
+2026-12-17 Validate Python full CFG, direct CALL, assignment flow, Table metadata; var_local all VAR formals; compare pinned Codeunit80 strict. No 785 rebuild.
+implementation: 24d442d9f01ad8b22bf3b932ccd32533c6528d38

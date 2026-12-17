@@ -30,6 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_condition::tests
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_semantic::tests
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml mapped_effect_tests
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml composition_tests
           cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml

@@ -137,9 +137,73 @@ pub fn merge_local_evidence(
     }
     Ok(result)
 }
+/// A verified-by-construction Rust memoization receipt for one cache domain.
+/// It is deliberately NOT the full canonical traversal checkpoint: other
+/// local cache domains and all condition_cache entries remain unavailable.
+pub fn partial_filter_local_checkpoint(
+    identity:&str,
+    candidate:&str,
+    filter_local:&BTreeMap<String,Value>,
+    depgraph_sha256:&str,
+)->Result<Value,String>{
+    if !identity_ok(identity)||!identity_ok(depgraph_sha256){
+        return Err("Partial cache requires pinned 64-hex semantic and graph hashes".into());
+    }
+    if candidate!="Codeunit 80"{
+        return Err("Partial filter cache currently accepts only pinned Codeunit 80".into());
+    }
+    if filter_local.len()!=953{
+        return Err(format!("Expected 953 independently computed filter_local entries, got {}",filter_local.len()));
+    }
+    let merged=merge_local_evidence(
+        &BTreeMap::new(),&BTreeMap::new(),&BTreeMap::new(),Some(filter_local))?;
+    if merged.len()!=953{
+        return Err("filter_local merge lost cache entries".into());
+    }
+    Ok(json!({
+        "schema_version":1,
+        "analysis_cache_version":2,
+        "start":candidate,
+        "identity":identity,
+        "depgraph_sha256":depgraph_sha256,
+        "canonical_equivalent":false,
+        "complete_local_analysis_cache":false,
+        "condition_cache_complete":false,
+        "cache_domains":{
+            "source_parse":{"status":"not_materialized","entry_count":0},
+            "var_local":{"status":"not_materialized","entry_count":0},
+            "direct_binding":{"status":"not_materialized","entry_count":0},
+            "filter_local":{"status":"computed_pending_independent_python_parity","entry_count":953}
+        },
+        "local_analysis_cache":merged
+    }))
+}
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]
+    fn partial_filter_checkpoint_preserves_all_keys_and_rejects_incomplete_cache(){
+        let identity="a".repeat(64);
+        let graph="b".repeat(64);
+        let values=(0..953).map(|i|(format!("{i:064x}"),json!({"events":[i]})))
+            .collect::<BTreeMap<_,_>>();
+        let checkpoint=partial_filter_local_checkpoint(
+            &identity,"Codeunit 80",&values,&graph).unwrap();
+        assert_eq!(checkpoint["local_analysis_cache"].as_object().unwrap().len(),953);
+        assert_eq!(checkpoint["local_analysis_cache"]["0"],Value::Null);
+        assert_eq!(checkpoint["local_analysis_cache"][format!("{:064x}",100)]["events"][0],100);
+        assert_eq!(checkpoint["complete_local_analysis_cache"],false);
+        assert_eq!(checkpoint["canonical_equivalent"],false);
+        assert!(checkpoint.get("condition_cache").is_none());
+        let incomplete=values.iter().take(952).map(|(k,v)|(k.clone(),v.clone()))
+            .collect::<BTreeMap<_,_>>();
+        assert!(partial_filter_local_checkpoint(
+            &identity,"Codeunit 80",&incomplete,&graph).is_err());
+        assert!(partial_filter_local_checkpoint(
+            &identity,"Codeunit 81",&values,&graph).is_err());
+        assert!(partial_filter_local_checkpoint(
+            &identity,"Codeunit 80",&values,"not-a-hash").is_err());
+    }
     #[test]
     fn local_cache_merger_preserves_full_values_and_rejects_collisions(){
         let key="a".repeat(64);

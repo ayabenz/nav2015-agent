@@ -1,78 +1,9 @@
 //! Exact source-level branch effect classification and process inventory
 //! projection from verified native condition_analysis. No Python candidate
 //! values enter this stage; unknown source metadata fails closed.
-use regex::Regex;
 use serde_json::{json,Value,Map};
 use std::collections::{BTreeMap,BTreeSet};
-use std::sync::OnceLock;
 
-fn classifiers()->&'static Vec<(&'static str,Regex)>{
-    static PATTERNS:OnceLock<Vec<(&'static str,Regex)>>=OnceLock::new();
-    PATTERNS.get_or_init(||[
-        ("error",r"(?i)\bERROR\s*\("),
-        ("message",r"(?i)\bMESSAGE\s*\("),
-        ("confirmation",r"(?i)\bCONFIRM\s*\("),
-        ("exit",r"(?i)\bEXIT\s*(?:\([^;]*\))?\s*;?"),
-        ("commit",r"(?i)\bCOMMIT\s*;"),
-        ("record_write",r"(?i)\b[A-Za-z_][A-Za-z0-9_@]*\s*\.\s*(?:INSERT|MODIFY|DELETE|RENAME|DELETEALL|MODIFYALL)\s*(?:\(|;|$)"),
-        ("record_validation",r"(?i)\b[A-Za-z_][A-Za-z0-9_@]*\s*\.\s*(?:VALIDATE|TESTFIELD|FIELDERROR)\s*\("),
-        ("record_filter",r"(?i)\b[A-Za-z_][A-Za-z0-9_@]*\s*\.\s*(?:SETRANGE|SETFILTER|RESET|SETCURRENTKEY)\s*(?:\(|;|$)"),
-        ("record_lookup",r"(?i)\b[A-Za-z_][A-Za-z0-9_@]*\s*\.\s*(?:GET|FIND|FINDFIRST|FINDLAST|FINDSET|ISEMPTY|COUNT)\s*(?:\(|;|$)"),
-        ("record_calculation",r"(?i)\b[A-Za-z_][A-Za-z0-9_@]*\s*\.\s*(?:CALCFIELDS|CALCSUMS)\s*\("),
-        ("object_run",r"(?i)\b(?:CODEUNIT|REPORT|PAGE)\s*\.\s*RUN\w*\s*\("),
-    ].iter().map(|(name,pattern)|(*name,Regex::new(pattern).expect("static regex"))).collect())
-}
-fn walk(node:&Value,path:&[String],certainty:&str,out:&mut Vec<Value>){
-    if let Some(children)=node.as_array(){
-        for child in children{walk(child,path,certainty,out);}
-        return;
-    }
-    let Some(obj)=node.as_object() else{return};
-    match obj.get("type").and_then(Value::as_str).unwrap_or(""){
-        "statement"=>{
-            let source=obj.get("source").and_then(Value::as_str).unwrap_or("");
-            for (action,regex) in classifiers(){
-                if regex.is_match(source){
-                    out.push(json!({
-                        "action":action,"source":source,
-                        "line_start":obj.get("line_start").cloned().unwrap_or(Value::Null),
-                        "line_end":obj.get("line_end").cloned().unwrap_or(Value::Null),
-                        "branch_path":path,"certainty":certainty,"runtime_executed":false
-                    }));
-                }
-            }
-        },
-        "block"=>walk(&node["children"],path,certainty,out),
-        "if"=>{
-            let condition=node["condition"].as_str().unwrap_or("").trim();
-            let mut true_path=path.to_vec();
-            true_path.push(format!("IF ({condition}) THEN"));
-            walk(&node["true_branch"],&true_path,"condition_not_evaluated",out);
-            if !node["false_branch"].is_null(){
-                let mut false_path=path.to_vec();
-                false_path.push(format!("IF ({condition}) ELSE"));
-                walk(&node["false_branch"],&false_path,"condition_not_evaluated",out);
-            }
-        },
-        "case"=>{
-            let expression=node["expression"].as_str().unwrap_or("").trim();
-            if let Some(arms)=node["arms"].as_array(){
-                for arm in arms{
-                    let labels=arm["labels"].as_str().unwrap_or("").trim();
-                    let mut next=path.to_vec();
-                    next.push(format!("CASE ({expression}) = {labels}"));
-                    walk(&arm["body"],&next,"case_not_evaluated",out);
-                }
-            }
-            if !node["default"].is_null(){
-                let mut next=path.to_vec();
-                next.push(format!("CASE ({expression}) ELSE"));
-                walk(&node["default"],&next,"case_not_evaluated",out);
-            }
-        },
-        _=>{},
-    }
-}
 fn count_conditions(v:&Value,counts:&mut BTreeMap<String,u64>){
     if let Some(obj)=v.as_object(){
         if let Some(kind)=obj.get("type").and_then(Value::as_str){
@@ -118,7 +49,7 @@ pub fn populate(object:&mut Value)->Result<usize,String>{
         inc(&mut status_counts,status);
         count_conditions(&analysis["nodes"],&mut condition_counts);
         let mut effects=Vec::new();
-        walk(&analysis["nodes"],&[],"procedure_reachable_not_runtime_proven",&mut effects);
+        effects=crate::canonical_branch_effects::summarize_all(&analysis["nodes"]);
         for effect in &effects{
             let action=effect["action"].as_str().ok_or("Effect action missing")?;
             inc(&mut effect_counts,action);
@@ -168,23 +99,4 @@ pub fn populate(object:&mut Value)->Result<usize,String>{
     object["business_flow"]=json!(flow);
     object["process_summary"]=process;
     Ok(rows.len())
-}
-#[cfg(test)]
-mod tests{
-    use super::*;
-    #[test]
-    fn preserves_python_branch_order_and_nested_certainty(){
-        let mut output=Vec::new();
-        let tree=json!([{"type":"if","condition":"Flag","true_branch":{
-            "type":"statement","source":"MESSAGE('ok');","line_start":4,"line_end":4
-        },"false_branch":{"type":"block","children":[
-            {"type":"statement","source":"Customer.MODIFY;","line_start":6,"line_end":6}
-        ]}}]);
-        walk(&tree,&[],"procedure_reachable_not_runtime_proven",&mut output);
-        assert_eq!(output.len(),2);
-        assert_eq!(output[0]["action"],"message");
-        assert_eq!(output[0]["branch_path"],json!(["IF (Flag) THEN"]));
-        assert_eq!(output[1]["action"],"record_write");
-        assert_eq!(output[1]["certainty"],"condition_not_evaluated");
-    }
 }

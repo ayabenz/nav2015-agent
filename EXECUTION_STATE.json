@@ -1665,5 +1665,16 @@
     "next_action": "Verify focused CI, cold/warm cache hits, exact artifact and canonical publication equivalence",
     "consolidated_manifest_cache": true,
     "aggregate_snapshot_reuse": true
+  },
+  "focused_hardened": {
+    "status": "requested",
+    "candidate_ids": [
+      "Codeunit 80"
+    ],
+    "skip_completed_candidate": false,
+    "canonical_publication": false,
+    "production_rebuild_enabled": false,
+    "previous_lifecycle_run": 50184164527,
+    "next_action": "Verify exact Global Analysis provenance, prepare pending count one, bootstrap/worker and targeted artifact evidence"
   }
 }

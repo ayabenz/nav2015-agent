@@ -921,7 +921,6 @@ def test_planner_targeted_id_and_registry_only_depth_extension(tmp_path, monkeyp
     import json
     import plan_candidate_matrix as planner
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(planner.subprocess, "run", lambda *a, **kw: None)
     monkeypatch.setattr(planner, "compute_legacy_analysis_fingerprint", lambda _: "analysis")
     monkeypatch.setattr(planner, "compute_candidate_semantic_fingerprint", lambda: "semantic")
     root = tmp_path / "global-analysis"
@@ -936,7 +935,7 @@ def test_planner_targeted_id_and_registry_only_depth_extension(tmp_path, monkeyp
         path.write_text(json.dumps(payload))
         files[name] = hashlib.sha256(path.read_bytes()).hexdigest()
     (root / "manifest.json").write_text(json.dumps({"schema_version": 3, "complete": True,
-        "global_analysis_fingerprint": "global", "source_commit_sha": "source", "files": files}))
+        "global_analysis_fingerprint": "global", "source_commit_sha": "a" * 40, "files": files}))
     base = tmp_path / "reports/datascrip/business_process"
     (base / "candidates").mkdir(parents=True)
     (base / "candidates" / (planner.slug("Codeunit 90") + ".md")).write_text("old report")
@@ -958,7 +957,7 @@ def test_planner_targeted_id_and_registry_only_depth_extension(tmp_path, monkeyp
     (tmp_path / "validated_candidate_artifacts.json").write_text(json.dumps({"Codeunit 90": {
         "candidate_id": "Codeunit 90", "manifest_artifact_id": 101,
         "result_artifact_id": 102, "zip_sha256": "a" * 64,
-        "source_commit_sha": "source",
+        "source_commit_sha": "a" * 40,
         "run_policy": {"requested_max_depth": 2, "max_nodes": 500},
         "checkpoint_schema_version": 1, "checkpoint_file": "checkpoints/" + planner.slug("Codeunit 90") + ".json",
         "semantic_fingerprint": "semantic", "completed_depth": 1, "visited_node_count": 10}}))

@@ -1,3 +1,7 @@
+## 2026-12-18 — Focused Hardened Codeunit 80 request
+- Knowledge Lifecycle #50184164527 failed: 331 passed, 1 failed, 1 deselected; obsolete planner.subprocess mock restored by rollback. Remove obsolete mock and use valid consistent 40-hex fixture, retain assertions.
+- Dedicated benchmark push marker [codeunit-80-only] selects exactly Codeunit 80, disables completed-candidate skip, canonical publication and staging. No full rebuild or production promotion. Strict fingerprint and Extended Validation gates retained; run may block on stale prerequisite. Next inspect actual prepare/worker and artifact results.
+
 ## 2026-12-18 — Reapply 2648826 optimization snapshot to datascrip
 - Source `26488264b4aec4ef88694b16e5c1a63cdb7acc18`; target parent `6fed86e9aad79393fc4f8305cf0df2522d297c93` restored to 926af24. Source-side code, tests and standalone workflows reapplied against common ancestor 395b597; source commit is already in Git ancestry, so a normal merge would be a no-op. Preserve datascrip OAuth middleware, smoke workflow, PyJWT dependency, canonical reports, and production workflow configuration. No Rust migration from later source commits imported.
 - Preserve historical datascrip execution documents; imported source documents remain available at source SHA. Standalone testing branch restriction unchanged. Automatic production rebuild must remain disabled; no deployment or stage acceptance authorized. No explicit workflow dispatch. Next: verify imported blobs, OAuth identity, CI and fingerprint compatibility before using new artifacts.

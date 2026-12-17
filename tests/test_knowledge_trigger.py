@@ -77,7 +77,7 @@ def test_hardened_downstream_staging_defaults_on_and_never_promotes():
     assert 'default: true' in config
     stage = workflow.split('  stage-knowledge:', 1)[1].split('  finalize:', 1)[0]
     assert 'inputs.stage_knowledge_generation' in stage
-    assert "inputs.candidate_ids == ''" in stage
+    assert "(github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''" in stage
     assert "needs.aggregate.result == 'success'" in stage
     assert "needs.prepare.outputs.zero_work_verified == 'true'" in stage
     assert 'candidate-aggregate-snapshot-' in stage

@@ -381,6 +381,7 @@ pub fn attach_direct_bindings(report:&mut ProcedureEvidenceReport,
     let by_node=report.procedures.iter()
         .map(|row|(row.node.clone(),row)).collect::<BTreeMap<_,_>>();
     let mut unresolved=0usize;
+    let mut prepared=BTreeMap::new();
     for edge in &trace.call_edges{
         let (Some(src),Some(dst))=(by_node.get(&edge.src),by_node.get(&edge.dst)) else{continue};
         let (Some(src_info),Some(dst_info))=
@@ -401,8 +402,24 @@ pub fn attach_direct_bindings(report:&mut ProcedureEvidenceReport,
             (src.source_path.as_deref(),dst.source_path.as_deref()) else{
             unresolved+=1;continue;
         };
-        let result=match crate::canonical_direct_binding::analyze(
-            caller,callee,&dst.procedure,caller_file,callee_file){
+        // Parsing source blocks, extracting receiver types and scanning all
+        // qualified CALLs once per object prevents O(edges * object size) work.
+        if !prepared.contains_key(&src_key){
+            match crate::canonical_direct_binding::prepare_binding_source(caller,caller_file){
+                Ok(value)=>{prepared.insert(src_key.clone(),value);},
+                Err(_)=>{unresolved+=1;continue;}
+            }
+        }
+        if !prepared.contains_key(&dst_key){
+            match crate::canonical_direct_binding::prepare_binding_source(callee,callee_file){
+                Ok(value)=>{prepared.insert(dst_key.clone(),value);},
+                Err(_)=>{unresolved+=1;continue;}
+            }
+        }
+        let result=match crate::canonical_direct_binding::analyze_prepared(
+            prepared.get(&src_key).ok_or("Caller preparation missing")?,
+            prepared.get(&dst_key).ok_or("Callee preparation missing")?,
+            &dst.procedure,caller_file){
             Ok(result)=>result,
             Err(_)=>{unresolved+=1;continue;}
         };

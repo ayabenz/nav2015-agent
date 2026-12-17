@@ -1,4 +1,8 @@
 name: NAV Extended Entry-point Runtime Validation
+env:
+  NAV_PIPELINE_ORJSON: '1'
+  PYTHONPATH: ${{ github.workspace }}/scripts/ci_orjson:${{ github.workspace }}/src
+
 
 on:
   workflow_dispatch:

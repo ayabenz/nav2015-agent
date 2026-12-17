@@ -1,3 +1,9 @@
+## 2026-12-17 — Rust Codeunit80 source-procedure projection focused CI triggered; acceptance PENDING
+- Dedicated single focused workflow #50073813473, job 154376033502, triggered by commit 709c07224f60c4b2f9e231569e44b6df087005fe. Latest observed in_progress at Restore tested Rust binary; checkout and Python comparator syntax PASS. No Hardened/condition reanalysis or automatic production rebuild.
+- Scope: reuse accepted combined 3104 local + 998 condition checkpoint #50068596389, verified upstream Rust procedure phase #50049903982, independent Python oracle #49839514020; Rust attach-source-procedures + streamed 998 procedure reference parity, manifest SHA.
+- Previous authoritative audit #50071155143 SUCCESS: 27 canonical object fields, 13 present names, 14 missing, 8 canonical artifact paths. Rust procedure projection code committed but 998-row exactness NOT verified; do not mark any new object field accepted until strict parity PASS.
+- NEXT: monitor only #50073813473 <=3 min; inspect error logs/result and output artifact. If failure, repair root cause and record mismatch counts; do not launch multiple workflows in one session. Full candidate stage OPEN.
+
 ## 2026-12-17 — Source-backed Rust procedure preview staged; dedicated focused CI NOT RUN
 - Object audit #50071155143 SUCCESS: 27 Python canonical object fields, 13 native field names and 14 missing; exact eight canonical artifacts; audit artifact 17124667847 SHA256 0cf06294c2f086a291b62f050894cab1cb9076f3dbab8660a09802d9b4be4a00.
 - Native object preview SHA guard before procedure attachment committed as 3ec4b6b623af8a2960dce2b81b6359cd67d97f30. Native CLI attach-source-procedures committed as 839e7de02875799f15d32cbfdb74c4f05a0159ce; reads sealed upstream Rust phase #50049903982 with exact SHA receipt, identity and 998 evidence rows; no condition analysis rerun.

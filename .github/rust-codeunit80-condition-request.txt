@@ -1,1 +1,1 @@
-2026-12-17: one profiled pinned Codeunit80 condition run after shallow procedure and prepared CALL-binding optimization; source-bound binary cache HIT required, 953 filter reuse, no Hardened.
+2026-12-17: one pinned Codeunit80 condition generation to seed immutable raw diagnostic checkpoint and independent comparator, preserving exact 953 filter cache; noncanonical; no Hardened rebuild.

@@ -288,7 +288,7 @@ mod tests{
         let folder=std::env::temp_dir().join(format!("rust-index-symid-{}",std::process::id()));
         fs::create_dir_all(&folder).unwrap();
         let source=folder.join("symid.txt");
-        fs::write(&source,"OBJECT Codeunit 80 Test\nPROCEDURE Main@1();\nVAR\nHelper@42 : Integer;\nBEGIN\nHelper := 1;\nEND;\nPROCEDURE Helper@2();\nBEGIN\nEND;\n").unwrap();
+        fs::write(&source,"OBJECT Codeunit 80 Test\nPROCEDURE Main@1();\nVAR\nHelper@42 : Integer;\nBEGIN\nMESSAGE('done');\nEND;\nPROCEDURE Helper@2();\nBEGIN\nEND;\n").unwrap();
         let index=build(&source).unwrap();
         assert!(!index.adjacency.get("Codeunit 80.Main").is_some_and(|v|v.contains(&"Codeunit 80.Helper".to_string())));
         let _=fs::remove_file(&source);

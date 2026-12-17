@@ -23,6 +23,7 @@ pub mod canonical_trace;
 pub mod canonical_index;
 pub mod canonical_output;
 pub mod canonical_cache;
+pub mod canonical_procedures;
 pub mod path_filters;
 pub mod local_invocations;
 pub mod bare_calls;

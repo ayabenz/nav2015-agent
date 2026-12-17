@@ -41,15 +41,20 @@ fn resolve(expr:&str,events:&[Value],line:i64,path:&Value,seen:&BTreeSet<String>
         let kind=event["kind"].as_str().unwrap_or("");
         if event["target_key"].as_str()!=Some(&key)||event_line>line||
             !["explicit_assignment","interprocedural_var_mutation"].contains(&kind)||
-            !path_compatible(&event["path"],path){continue;}
+            !path_compatible(event.get("path").unwrap_or(&Value::Null),path) &&
+            !(event.get("path").is_none()&&path_compatible(&json!([]),path)){
+            continue;
+        }
         if event_line>best_line{best_line=event_line;selected=Some(event);}
     }
     let Some(selected)=selected else{
         return json!({"status":"unresolved_variable","variable":raw,"evaluated":false});
     };
     let mut next=seen.clone();next.insert(key);
-    let upstream=resolve(selected["expression"].as_str().unwrap_or(""),events,
-        selected["line"].as_i64().unwrap_or(line),&selected["path"],&next);
+    let expression=selected.get("expression").map(string).unwrap_or_default();
+    let upstream=resolve(&expression,events,
+        selected["line"].as_i64().unwrap_or(line),
+        selected.get("path").unwrap_or(&json!([])),&next);
     let status=match upstream["status"].as_str().unwrap_or(""){
         "literal"|"resolved_symbolically"=>"resolved_symbolically",
         _=>"partially_resolved",

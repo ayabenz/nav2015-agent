@@ -25,9 +25,10 @@ jobs:
             scripts/workflows/audit_rust_codeunit80_object_contract.py
             scripts/workflows/verify_rust_codeunit80_condition_object_preview.py
             scripts/workflows/verify_rust_codeunit80_graph_origin_preview.py
+            scripts/workflows/verify_rust_codeunit80_business_flow_preview.py
           sparse-checkout-cone-mode: false
       - name: Verify unified canonical comparators syntax
-        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_table_context_preview.py scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py scripts/workflows/audit_rust_codeunit80_object_contract.py scripts/workflows/verify_rust_codeunit80_condition_object_preview.py scripts/workflows/verify_rust_codeunit80_graph_origin_preview.py
+        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_table_context_preview.py scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py scripts/workflows/audit_rust_codeunit80_object_contract.py scripts/workflows/verify_rust_codeunit80_condition_object_preview.py scripts/workflows/verify_rust_codeunit80_graph_origin_preview.py scripts/workflows/verify_rust_codeunit80_business_flow_preview.py
       - name: Restore verified Rust executable only
         uses: ./.github/actions/nav-rust-release-cache
       - name: Download accepted condition and local cache checkpoint
@@ -145,6 +146,17 @@ jobs:
             --preview assembled \
             --canonical python-reference/Codeunit_80.zip \
             --output codeunit80-graph-origin-parity.json
+      - name: Native Rust generate source-backed 998 business-flow procedure effects and summary
+        run: |
+          set -euo pipefail
+          native/nav_intel_rs/target/release/nav-intel-rs attach-native-business-flow --output assembled
+      - name: Compare native business flow and process summary to pinned Python
+        run: |
+          set -euo pipefail
+          python3 scripts/workflows/verify_rust_codeunit80_business_flow_preview.py \
+            --preview assembled \
+            --canonical python-reference/Codeunit_80.zip \
+            --output codeunit80-business-flow-parity.json
       - name: Publish ONE combined validation artifact with SHA-verified Rust preview
         if: always()
         uses: actions/upload-artifact@v7
@@ -159,6 +171,7 @@ jobs:
             codeunit80-table-context-parity.json
             codeunit80-condition-object-parity.json
             codeunit80-graph-origin-parity.json
+            codeunit80-business-flow-parity.json
             assembled/canonical-preview/objects/Codeunit_80.json
             assembled/canonical-preview/checkpoints/Codeunit_80.json
             assembled/canonical-preview/preview-manifest.json

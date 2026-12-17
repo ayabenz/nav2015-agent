@@ -1,4 +1,8 @@
 name: NAV Agent Tests
+env:
+  NAV_PIPELINE_ORJSON: '1'
+  PYTHONPATH: ${{ github.workspace }}/scripts/ci_orjson:${{ github.workspace }}/src
+
 # Focused NAV validation gates explicit pipeline requests and pull requests.
 # Full regression has its own scheduled/manual workflow; optional manual full_suite is retained for compatibility.
 

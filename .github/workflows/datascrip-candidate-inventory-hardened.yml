@@ -1,4 +1,8 @@
 name: NAV Datascrip Candidate-Level Business Process Inventory - Hardened
+env:
+  NAV_PIPELINE_ORJSON: '1'
+  PYTHONPATH: ${{ github.workspace }}/scripts/ci_orjson:${{ github.workspace }}/src
+
 
 on:
   # Controlled benchmark trigger: only a dedicated request file on datascrip.

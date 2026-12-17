@@ -26,11 +26,12 @@ jobs:
             scripts/workflows/verify_rust_codeunit80_condition_only.py
             scripts/workflows/nav_rust_condition_checkpoint.py
             scripts/workflows/nav_rust_condition_phase_cache.py
+            scripts/workflows/nav_rust_condition_node_cache.py
           sparse-checkout-cone-mode: false
       - name: Reuse verified Rust release binary across workflow runs
         uses: ./.github/actions/nav-rust-release-cache
       - name: Check focused comparator syntax
-        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_condition_only.py scripts/workflows/nav_rust_condition_checkpoint.py scripts/workflows/nav_rust_condition_phase_cache.py
+        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_condition_only.py scripts/workflows/nav_rust_condition_checkpoint.py scripts/workflows/nav_rust_condition_phase_cache.py scripts/workflows/nav_rust_condition_node_cache.py
       - name: Download immutable pinned dependency index
         uses: actions/download-artifact@v8
         with:
@@ -91,6 +92,22 @@ jobs:
       - name: Verify restored upstream phase inputs, digest and identity
         if: steps.upstream-phase.outputs.cache-hit == 'true'
         run: python3 scripts/workflows/nav_rust_condition_phase_cache.py verify
+      - name: Calculate native per-node analyzer fingerprint
+        id: node-engine
+        run: python3 scripts/workflows/nav_rust_condition_node_cache.py prepare
+      - name: Restore verified per-node condition snapshots
+        id: node-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .cache/nav-condition-node-previous/node-results.json
+            .cache/nav-condition-node-previous/manifest.json
+          key: nav2015-condition-node-v1-${{ steps.node-engine.outputs.engine }}-source92c48aa8-graph-ec213357
+          restore-keys: |
+            nav2015-condition-node-v1-${{ steps.node-engine.outputs.engine }}-
+      - name: Verify restored per-node condition cache SHA-256 before native execution
+        if: ${{ hashFiles('.cache/nav-condition-node-previous/node-results.json') != '' }}
+        run: python3 scripts/workflows/nav_rust_condition_node_cache.py verify-previous
       - name: Restore source-bound native condition generation checkpoint
         id: native-condition-cache
         uses: actions/cache/restore@v4
@@ -111,10 +128,15 @@ jobs:
         if: steps.native-condition-cache.outputs.cache-hit != 'true'
         env:
           NAV_CONDITION_UPSTREAM_PHASE_KEY: ${{ steps.upstream-key.outputs.digest }}
+          NAV_CONDITION_NODE_ENGINE_FINGERPRINT: ${{ steps.node-engine.outputs.engine }}
+          NAV_CONDITION_NODE_OUTPUT: .cache/nav-condition-node/node-results.json
           NAV_NATIVE_DEPGRAPH_SHA256: ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6
           NAV_NATIVE_COMPANY_SOURCE_SHA256: d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86
         run: |
           set -euo pipefail
+          if test -s .cache/nav-condition-node-previous/node-results.json; then
+            export NAV_CONDITION_NODE_PREVIOUS=.cache/nav-condition-node-previous/node-results.json
+          fi
           native/nav_intel_rs/target/release/nav-intel-rs canonical-condition-only \
             data/input/datascrip/datascrip.zip \
             data/input/original/original.zip \
@@ -122,6 +144,23 @@ jobs:
             e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321 \
             --max-depth 5 --max-nodes 1000 --output codeunit80-condition-summary.json \
             --reuse-filter-dir pinned-filter-cache
+      - name: Seal complete per-node condition checkpoint
+        id: node-seal
+        if: ${{ !cancelled() && steps.node-engine.outputs.engine != '' && steps.native-condition-cache.outputs.cache-hit != 'true' }}
+        run: |
+          set -euo pipefail
+          if test -s .cache/nav-condition-node/node-results.json; then
+            python3 scripts/workflows/nav_rust_condition_node_cache.py seal
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Save independently verified per-node condition cache
+        if: ${{ !cancelled() && steps.node-seal.outputs.ready == 'true' && steps.node-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .cache/nav-condition-node/node-results.json
+            .cache/nav-condition-node/manifest.json
+          key: nav2015-condition-node-v1-${{ steps.node-engine.outputs.engine }}-source92c48aa8-graph-ec213357
       - name: Seal newly prepared upstream phase even after downstream analysis failure
         id: phase-seal
         if: ${{ !cancelled() && steps.upstream-key.outputs.digest != '' && steps.native-condition-cache.outputs.cache-hit != 'true' && steps.upstream-phase.outputs.cache-hit != 'true' }}

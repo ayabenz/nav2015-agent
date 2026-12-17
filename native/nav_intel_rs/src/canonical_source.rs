@@ -26,8 +26,11 @@ pub struct SourceIndex {
     pub canonical_equivalent:bool,
 }
 fn name(key:&ObjectKey)->String{
-    let mut kind=key.0.clone();
-    if let Some(first)=kind.get_mut(0..1){first.make_ascii_uppercase();}
+    let kind=match key.0.as_str(){
+        "codeunit"=>"Codeunit","table"=>"Table","page"=>"Page","report"=>"Report",
+        "xmlport"=>"XMLport","menusuite"=>"MenuSuite","query"=>"Query",
+        "form"=>"Form","dataport"=>"Dataport",_=>"Unknown",
+    };
     format!("{} {}",kind,key.1)
 }
 /// Resolve source provenance for concrete blocks already loaded by the

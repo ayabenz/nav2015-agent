@@ -123,6 +123,15 @@ fn main() -> ExitCode {
             Err(e)=>{eprintln!("Rust Table context attachment refused: {e}");ExitCode::FAILURE}
         };
     }
+    // Project already verified native 998 condition results into each source
+    // procedure, preserving the accepted 3104-entry local cache unchanged.
+    if args.len()==4 && args[1]=="attach-verified-condition-results" && args[2]=="--output" {
+        return match nav_intel_rs::canonical_output::attach_verified_condition_results(
+            std::path::Path::new(&args[3]),"Codeunit 80"){
+            Ok(count)=>{eprintln!("RUST_VERIFIED_CONDITION_RESULTS projected={count}/998 canonical=false");ExitCode::SUCCESS},
+            Err(e)=>{eprintln!("Rust object condition projection refused: {e}");ExitCode::FAILURE}
+        };
+    }
     // Graph-only Codeunit 80 acceptance path. This deliberately bypasses
     // hardened-native dependency expansion, CFG/lineage, provenance and caches.
     // Standalone filter-local memoization: no hardened-native candidate run.

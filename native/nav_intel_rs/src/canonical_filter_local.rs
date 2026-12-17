@@ -14,16 +14,45 @@ pub fn analyze(report:&crate::canonical_procedures::ProcedureEvidenceReport,
     blocks:&BTreeMap<(String,u32),String>,
     origins:&crate::canonical_source::SourceIndex,
     identity:&str)->Result<FilterCacheEvidence,String>{
+    let rows=report.procedures.iter().filter_map(|r|
+        r.source_path.as_ref().map(|path|(r.node.clone(),path.clone())))
+        .collect::<Vec<_>>();
+    analyze_rows(&rows,trace,blocks,origins,identity)
+}
+/// Analyze a pinned graph traversal without running the expensive
+/// hardened::run_native procedure semantic/lineage pipeline.
+pub fn analyze_from_snapshot(
+    trace:&crate::canonical_index::Traversal,
+    blocks:&BTreeMap<(String,u32),String>,
+    origins:&crate::canonical_source::SourceIndex,
+    identity:&str,
+)->Result<FilterCacheEvidence,String>{
+    let mut rows=Vec::new();
+    for node in trace.depths.keys(){
+        let Some((object,_))=node.split_once('.') else{continue};
+        let origin=origins.origins.get(object)
+            .ok_or_else(||format!("Filter-local missing source provenance {object}"))?;
+        rows.push((node.clone(),origin.source_path.clone()));
+    }
+    analyze_rows(&rows,trace,blocks,origins,identity)
+}
+fn analyze_rows(
+    rows:&[(String,String)],
+    trace:&crate::canonical_index::Traversal,
+    blocks:&BTreeMap<(String,u32),String>,
+    origins:&crate::canonical_source::SourceIndex,
+    identity:&str,
+)->Result<FilterCacheEvidence,String>{
     let mut affected=BTreeSet::new();
     for edge in &trace.call_edges{
         if edge.src.contains('.')&&edge.dst.contains('.'){
             affected.insert(edge.src.clone());affected.insert(edge.dst.clone());
         }
     }
-    let reached=report.procedures.iter()
-        .map(|row|row.object_node.clone()).collect::<BTreeSet<_>>();
-    let reached_procedures=report.procedures.iter()
-        .map(|row|row.node.clone()).collect::<BTreeSet<_>>();
+    let reached=rows.iter().filter_map(|(node,_)|node.split_once('.')
+        .map(|(object,_)|object.to_string())).collect::<BTreeSet<_>>();
+    let reached_procedures=rows.iter()
+        .map(|(node,_)|node.clone()).collect::<BTreeSet<_>>();
     // When a pinned global-analysis SQLite index is available, use its exact
     // table_usage edges rather than guessing them from source declarations.
     // The file is opened read-only and hashed; missing metadata stays missing.
@@ -50,14 +79,14 @@ pub fn analyze(report:&crate::canonical_procedures::ProcedureEvidenceReport,
     let mut source_cache=BTreeMap::<(String,u32),Value>::new();
     let mut missing=Vec::new();
     let mut analyzed=0usize;
-    for row in &report.procedures{
-        if !affected.contains(&row.node){continue;}
-        let Some((object,procedure))=row.node.split_once('.') else{continue};
+    for (node,path) in rows{
+        if !affected.contains(node){continue;}
+        let Some((object,procedure))=node.split_once('.') else{continue};
         let Some((kind,id))=object.rsplit_once(' ') else{continue};
         let id=id.parse::<u32>().map_err(|e|e.to_string())?;
         let key=(kind.to_lowercase(),id);
-        let (Some(raw),Some(path))=(blocks.get(&key),row.source_path.as_deref()) else{
-            missing.push(row.node.clone());continue;
+        let Some(raw)=blocks.get(&key) else{
+            missing.push(node.clone());continue;
         };
         if !source_cache.contains_key(&key){
             source_cache.insert(key.clone(),crate::canonical_parser::parse_nav_text(raw,path)?);
@@ -66,7 +95,7 @@ pub fn analyze(report:&crate::canonical_procedures::ProcedureEvidenceReport,
         let Some(procedure_data)=parsed["procedures"].as_array()
             .into_iter().flatten()
             .find(|p|p["name"].as_str().is_some_and(|s|s.eq_ignore_ascii_case(procedure))) else{
-            missing.push(row.node.clone());continue;
+            missing.push(node.clone());continue;
         };
         let lines=procedure_data["raw"].as_str().ok_or("Procedure source absent")?
             .lines().collect::<Vec<_>>();

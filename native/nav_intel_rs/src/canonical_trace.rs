@@ -271,8 +271,10 @@ mod tests{
             (("codeunit".into(),80),a.into()),(("codeunit".into(),81),b.into())
         ]);
         let report=analyze(&("codeunit".into(),80),&sources,1,50).unwrap();
-        assert_eq!(report.nodes.len(),2);
-        assert!(report.truncated);
-        assert_eq!(report.frontier,vec!["Codeunit 80.Go"]);
+        assert_eq!(report.nodes.len(),4);
+        // Canonical depth-boundary closed cycles are complete, not truncated.
+        assert!(!report.truncated);
+        assert!(report.frontier.is_empty());
+        assert!(report.edges.iter().any(|e|e.src=="Codeunit 81.Change"&&e.dst=="Codeunit 80.Go"));
     }
 }

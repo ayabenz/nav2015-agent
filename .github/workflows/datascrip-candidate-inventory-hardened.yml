@@ -55,7 +55,7 @@ concurrency:
 
 jobs:
   prepare:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       source_sha: ${{ steps.plan.outputs.source_sha }}
@@ -84,6 +84,9 @@ jobs:
           key: ${{ runner.os }}-nav-artifacts-v1-${{ github.run_id }}-${{ github.run_attempt }}-prepare
           restore-keys: |
             ${{ runner.os }}-nav-artifacts-v1-
+
+      - name: Setup shared NAV AI runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
 
       - name: Compute expected Global Analysis and runtime fingerprints
         id: expected
@@ -559,10 +562,8 @@ jobs:
           git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
           test -s data/input/datascrip/datascrip.zip
 
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.11"
-          cache: pip
+      - name: Setup shared NAV AI runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
 
       - name: Compute source and analyzer fingerprints for shared analysis indexes
         id: index_fingerprint
@@ -683,13 +684,11 @@ jobs:
           path: node_modules
           key: ${{ runner.os }}-${{ runner.arch }}-candidate-bootstrap-artifact-npm-6.3.1-v1
 
-      - name: Build shared Python environment and uploader dependencies concurrently
+      - name: Package shared Python environment and prepare uploader dependencies
         run: |
           set -euo pipefail
           # uv creates the same isolated Python 3.11 environment without running ensurepip.
           # The worker restore remains guarded by its existing runtime sanity checks.
-          python -m pip install --disable-pip-version-check uv==0.9.21
-          uv venv --python "$(command -v python)" --copies .venv
           # Independent npm and pip installs overlap network and filesystem latency.
           if node --input-type=module -e 'import {DefaultArtifactClient} from "@actions/artifact"; import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("node_modules/@actions/artifact/package.json","utf8")); if(p.version!=="6.3.1" || typeof DefaultArtifactClient!=="function") process.exit(1)' 2>/dev/null; then
             echo "[bootstrap] Reusing pinned @actions/artifact@6.3.1 dependencies"
@@ -699,7 +698,6 @@ jobs:
           fi
           # Workers only need runtime requirements; bootstrap lint needs Ruff.
           # Pytest is not executed in this targeted workflow, so omit dev extras.
-          uv pip install --python .venv/bin/python -e ".[dev]" "ruff>=0.11" "orjson==3.11.5"
           if [ -n "${npm_pid:-}" ]; then wait "$npm_pid"; fi
           node --input-type=module -e 'import {DefaultArtifactClient} from "@actions/artifact"; import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("node_modules/@actions/artifact/package.json","utf8")); if(p.version!=="6.3.1" || typeof DefaultArtifactClient!=="function") process.exit(1)'
           .venv/bin/python -m compileall -q src/nav_ai
@@ -884,6 +882,8 @@ jobs:
             scripts/workflows/download_reusable_zips.py
             scripts/apply_trace_instrumentation.py
             pyproject.toml
+            requirements-mcp.txt
+            .github/actions/setup-nav-ai-runtime
             src/nav_ai
           sparse-checkout-cone-mode: false
 
@@ -998,8 +998,10 @@ jobs:
           tar -xzf bootstrap-env/nav-candidate-python-env.tar.gz
           test -x .venv/bin/python
           test -x .venv/bin/nav-intel
-          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
-          echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
+      - name: Verify shared worker Python runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
+        with:
+          artifact-runtime: 'true'
 
       - name: Export scoped GitHub artifact runtime credentials
         id: artifact-runtime
@@ -1039,7 +1041,7 @@ jobs:
   aggregate:
     needs: [prepare, workers]
     if: always() && needs.prepare.result == 'success' && needs.prepare.outputs.zero_work_verified != 'true' && (needs.prepare.outputs.pending_count == '0' || needs.workers.result == 'success')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1048,6 +1050,9 @@ jobs:
           ref: ${{ inputs.expected_commit_sha || github.sha }}
           fetch-depth: 1
           fetch-tags: false
+
+      - name: Setup shared NAV AI runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
 
       - name: Restore NAV artifact download cache
         if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
@@ -1192,10 +1197,6 @@ jobs:
           set -euo pipefail
           python scripts/workflows/merge_candidate_results.py
 
-      - name: Prepare native JSON parser for summary aggregation
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
-        run: python -m pip install --disable-pip-version-check 'orjson>=3.10,<4'
-
       - name: Build consolidated candidate inventory summary (digest-bound cache)
         if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         run: |
@@ -1307,7 +1308,7 @@ jobs:
     needs: [prepare, aggregate]
     if: >-
       always() && (inputs.stage_knowledge_generation || (github.event_name == 'push' && github.event.head_commit.message == 'ci: request Stage 15 native knowledge staging validation')) && (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == '' && needs.prepare.result == 'success' && (needs.aggregate.result == 'success' || (needs.aggregate.result == 'skipped' && needs.prepare.outputs.zero_work_verified == 'true'))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
       actions: read
@@ -1321,10 +1322,8 @@ jobs:
         with:
           name: candidate-aggregate-snapshot-${{ github.run_id }}-${{ github.run_attempt }}
           path: reports/datascrip/business_process
-      - uses: actions/setup-python@v7
-        with:
-          python-version: '3.11'
-      - run: python -m pip install -e '.[dev,mcp]' PyYAML
+      - name: Setup shared NAV AI runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
       - uses: actions/download-artifact@v8
         if: needs.prepare.outputs.zero_work_verified != 'true' && needs.prepare.outputs.pending_count != '0'
         with:
@@ -1573,6 +1572,6 @@ jobs:
         needs.aggregate.result == 'failure' ||
         (needs.prepare.outputs.pending_count != '0' && needs.workers.result != 'success' && needs.workers.result != 'skipped')
       )
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - run: echo "::warning::Candidate-level inventory did not complete. Only successfully aggregated candidate results are marked complete; unaggregated candidates remain eligible for retry."

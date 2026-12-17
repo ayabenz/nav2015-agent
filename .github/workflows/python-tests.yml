@@ -63,7 +63,7 @@ concurrency:
 
 jobs:
   pytest:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -91,10 +91,8 @@ jobs:
             echo 'Dispatch snapshot changed; refusing stale execution' >&2
             exit 1
           fi
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.11"
+      - name: Setup shared NAV AI runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
       - name: Select test scope
         id: scope
         env:
@@ -139,7 +137,6 @@ jobs:
         if: steps.scope.outputs.mode == 'ci'
         shell: bash
         run: |
-          python -m pip install --quiet pyyaml
           python - <<'PY'
           import pathlib, yaml
           workflow = pathlib.Path(".github/workflows/python-tests.yml").read_text()
@@ -157,20 +154,6 @@ jobs:
               assert paths.index("!.github/workflows/ukr-stage1-audit.yml") > paths.index(".github/workflows/**")
           print("CI workflow YAML and required test gates: PASS")
           PY
-      - name: Restore reusable test environment
-        if: steps.scope.outputs.mode != 'skip' && steps.scope.outputs.mode != 'ci'
-        id: test-env
-        uses: actions/cache@v4
-        with:
-          path: .venv
-          key: nav-py311-venv-v1-${{ runner.os }}-${{ hashFiles('pyproject.toml', 'requirements.txt', 'requirements-mcp.txt') }}
-      - name: Install dependencies on cache miss
-        if: steps.scope.outputs.mode != 'skip' && steps.scope.outputs.mode != 'ci' && steps.test-env.outputs.cache-hit != 'true'
-        shell: bash
-        run: |
-          python -m venv .venv
-          .venv/bin/python -m pip install -e ".[dev]"
-          .venv/bin/python -m pip install -r requirements-mcp.txt pyyaml
       - name: Run selected test batch
         if: steps.scope.outputs.mode == 'selected'
         env:

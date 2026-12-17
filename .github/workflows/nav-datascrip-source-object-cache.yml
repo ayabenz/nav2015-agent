@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   build-source-object-cache:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - name: Checkout exact source revision
@@ -37,11 +37,8 @@ jobs:
           ref: ${{ inputs.expected_commit_sha || github.sha }}
           fetch-depth: 1
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.11"
-          cache: pip
+      - name: Setup shared NAV AI runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
 
       - name: Test NAV source bundle packaging
         run: python -m unittest tests.test_package_nav_source_bundle -v

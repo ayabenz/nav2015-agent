@@ -1,0 +1,86 @@
+name: Setup shared NAV AI runtime
+description: Restore a verified dependency environment and bind NAV AI to the current checkout
+inputs:
+  artifact-runtime:
+    description: Validate an already extracted same-run bootstrap runtime before cache fallback
+    default: 'false'
+outputs:
+  cache-hit:
+    description: Verified reuse of installed runtime
+    value: ${{ steps.activate.outputs.reused }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.11'
+    - name: Identify compatible Python runtime
+      id: identity
+      shell: bash
+      run: |
+        set -euo pipefail
+        python - <<'PY'
+        import hashlib, json, os, platform, sys, sysconfig
+        from pathlib import Path
+        root = Path.cwd()
+        paths = ["pyproject.toml", "requirements-mcp.txt", ".github/actions/setup-nav-ai-runtime/action.yml", ".github/actions/setup-nav-ai-runtime/runtime.py"]
+        inputs = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in paths}
+        identity = {"python": sys.version, "interpreter": sys.executable, "abi": sysconfig.get_config_var("SOABI"), "platform": [platform.system(), platform.machine(), platform.freedesktop_os_release().get("VERSION_ID")], "libc": platform.libc_ver(), "workspace": str(root), "inputs": inputs}
+        key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
+        with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+            out.write(f"key={key}\n")
+        PY
+    - name: Restore installed dependency environment
+      id: runtime_cache
+      if: inputs.artifact-runtime != 'true'
+      uses: actions/cache/restore@v6
+      with:
+        path: .venv
+        key: nav-shared-python-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}
+    - name: Validate bootstrap environment
+      id: artifact_check
+      if: inputs.artifact-runtime == 'true'
+      shell: bash
+      env:
+        RUNTIME_KEY: ${{ steps.identity.outputs.key }}
+      run: |
+        if python .github/actions/setup-nav-ai-runtime/runtime.py verify; then
+          echo 'valid=true' >> "$GITHUB_OUTPUT"
+        else
+          rm -rf .venv
+          echo 'valid=false' >> "$GITHUB_OUTPUT"
+        fi
+    - name: Restore fallback runtime
+      id: fallback_cache
+      if: inputs.artifact-runtime == 'true' && steps.artifact_check.outputs.valid != 'true'
+      uses: actions/cache/restore@v6
+      with:
+        path: .venv
+        key: nav-shared-python-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}
+    - name: Activate or build verified runtime
+      id: activate
+      shell: bash
+      env:
+        RUNTIME_KEY: ${{ steps.identity.outputs.key }}
+      run: |
+        set -euo pipefail
+        reused=true
+        if ! python .github/actions/setup-nav-ai-runtime/runtime.py verify; then
+          reused=false
+          rm -rf .venv
+          python -m pip install --disable-pip-version-check uv==0.9.21
+          uv venv --python "$(command -v python)" --copies .venv
+          uv pip install --python .venv/bin/python -e '.[dev,mcp]' -r requirements-mcp.txt 'PyYAML>=6,<7' 'orjson==3.11.5'
+          python .github/actions/setup-nav-ai-runtime/runtime.py record
+          python .github/actions/setup-nav-ai-runtime/runtime.py verify
+        fi
+        echo "reused=$reused" >> "$GITHUB_OUTPUT"
+        echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+        echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
+        echo "[shared-python-runtime] verified reuse=$reused"
+    - name: Save verified installed runtime
+      if: steps.activate.outputs.reused != 'true' && steps.runtime_cache.outputs.cache-hit != 'true' && steps.fallback_cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: .venv
+        key: nav-shared-python-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}

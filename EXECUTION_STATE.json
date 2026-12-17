@@ -1695,5 +1695,15 @@
     "production_rebuild_enabled": false,
     "next_action": "Inspect prior pinned Global run; validate current snapshot and exact graph/report equivalence before promotion",
     "active_global_run": 50187274696
+  },
+  "shared_python_runtime": {
+    "status": "integrated_pending_ci",
+    "cache_version": 1,
+    "runner": "ubuntu-24.04",
+    "python": "3.11",
+    "uv": "0.9.21",
+    "orjson": "3.11.5",
+    "production_rebuild_enabled": false,
+    "next_action": "Validate cold build and warm reuse on same exact dependency/runtime key; inspect pipeline provenance and artifacts"
   }
 }

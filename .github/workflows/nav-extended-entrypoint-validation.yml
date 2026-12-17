@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - name: Checkout Datascrip branch
@@ -91,14 +91,8 @@ jobs:
               if (unsafeFiles.length) throw new Error(label + ' contains source, tests, workflow, or action changes relative to the pinned source commit: ' + unsafeFiles.map(f => f.filename).join(', '));
             }
             core.notice('NAV Agent Tests evidence covers pinned source commit ' + expectedSha + '; later branch changes are report-only.');
-      - name: Set up Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.11"
-          cache: pip
-
-      - name: Install project and validation dependencies
-        run: python -m pip install -e ".[dev]"
+      - name: Setup shared NAV AI runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
 
       - name: Compute canonical analysis source and analyzer fingerprints
         id: source-fingerprint

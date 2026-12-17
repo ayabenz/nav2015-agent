@@ -102,9 +102,57 @@ impl VerifiedCaches {
     pub fn local_count(&self)->usize{self.local.len()}
     pub fn condition_count(&self)->usize{self.conditions.len()}
 }
+/// Materialize actual memoized local analysis values from independently
+/// calculated Rust evidence, preserving all content-addressed keys. This
+/// proves structural consistency only; full Python key/value coverage still
+/// requires independent artifact comparison before checkpoint publication.
+pub fn merge_local_evidence(
+    source_parse:&BTreeMap<String,Value>,
+    var_local:&BTreeMap<String,Value>,
+    direct_binding:&BTreeMap<String,Value>,
+    filter_local:Option<&BTreeMap<String,Value>>,
+)->Result<BTreeMap<String,Value>,String>{
+    let mut result=BTreeMap::new();
+    for (kind,values) in [
+        ("source_parse",Some(source_parse)),
+        ("var_local",Some(var_local)),
+        ("direct_binding",Some(direct_binding)),
+        ("filter_local",filter_local),
+    ]{
+        if let Some(values)=values {
+            for (key,value) in values {
+                if key.len()!=64||!key.bytes().all(|b|b.is_ascii_hexdigit()){
+                    return Err(format!("Invalid {kind} cache SHA256 key {key}"));
+                }
+                if !value.is_object()&&!value.is_array(){
+                    return Err(format!("{kind} cache value must be structured"));
+                }
+                match result.insert(key.clone(),value.clone()){
+                    Some(old) if old!=*value=>
+                        return Err(format!("Conflicting computed cache value for {key}")),
+                    _=>{},
+                }
+            }
+        }
+    }
+    Ok(result)
+}
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]
+    fn local_cache_merger_preserves_full_values_and_rejects_collisions(){
+        let key="a".repeat(64);
+        let second="b".repeat(64);
+        let source=BTreeMap::from([(key.clone(),json!({"object":{"id":80}}))]);
+        let direct=BTreeMap::from([(second.clone(),json!({"call_sites":[]}))]);
+        let merged=merge_local_evidence(&source,&BTreeMap::new(),&direct,None).unwrap();
+        assert_eq!(merged.len(),2);
+        assert_eq!(merged[&key],source[&key]);
+        assert!(merge_local_evidence(&source,&BTreeMap::new(),
+            &BTreeMap::from([(key,json!({"call_sites":[1]}))]),None).is_err());
+    }
+
     #[test]
     fn python_compatible_json_separators(){
         assert_eq!(python_json(&json!(["x",{"a":1,"b":[true,null]}])).unwrap(),

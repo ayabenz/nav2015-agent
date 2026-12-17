@@ -197,3 +197,5 @@ mod tests {
 pub mod canonical_business_flow;
 
 pub mod canonical_interprocedural;
+
+pub mod canonical_interprocedural_filter;

@@ -268,12 +268,33 @@ fn normalized_source(source:&str)->Result<String,String>{
     let section=re(r"(?m)^[ \t]+(OBJECT-PROPERTIES|PROPERTIES|FIELDS|KEYS|FIELDGROUPS|CONTROLS|ACTIONS|CODE|REQUESTPAGE|DATAITEMS|ELEMENTS)\s*$")?;
     Ok(section.replace_all(source,"  $1").into_owned())
 }
+/// Immutable object analysis reused across direct CALL edges in the focused
+/// condition path. The standard analyze() API stays backward compatible.
+pub struct PreparedBindingSource{
+    block:String,
+    parsed:Value,
+    receiver_types:BTreeMap<String,String>,
+    qualified:Vec<Candidate>,
+}
+pub fn prepare_binding_source(source:&str,file:&str)->Result<PreparedBindingSource,String>{
+    let block=normalized_source(source)?;
+    let parsed=crate::canonical_parser::parse_nav_text(&block,file)?;
+    let receiver_types=record_types(&parsed,&block)?;
+    let qualified=qualified_calls(&block)?;
+    Ok(PreparedBindingSource{block,parsed,receiver_types,qualified})
+}
 pub fn analyze(caller_source:&str,callee_source:&str,callee_procedure:&str,
     caller_file:&str,callee_file:&str)->Result<Value,String>{
-    let caller_block=normalized_source(caller_source)?;
-    let callee_block=normalized_source(callee_source)?;
-    let caller=crate::canonical_parser::parse_nav_text(&caller_block,caller_file)?;
-    let callee=crate::canonical_parser::parse_nav_text(&callee_block,callee_file)?;
+    let caller=prepare_binding_source(caller_source,caller_file)?;
+    let callee=prepare_binding_source(callee_source,callee_file)?;
+    analyze_prepared(&caller,&callee,callee_procedure,caller_file)
+}
+pub fn analyze_prepared(
+    caller_source:&PreparedBindingSource,callee_source:&PreparedBindingSource,
+    callee_procedure:&str,caller_file:&str)->Result<Value,String>{
+    let caller_block=&caller_source.block;
+    let caller=&caller_source.parsed;
+    let callee=&callee_source.parsed;
     let targets=callee["procedures"].as_array().ok_or("Missing callee procedures")?
         .iter().filter(|p|p["name"].as_str()
             .is_some_and(|n|n.eq_ignore_ascii_case(callee_procedure)))
@@ -281,11 +302,11 @@ pub fn analyze(caller_source:&str,callee_source:&str,callee_procedure:&str,
     if targets.len()!=1{return Err(format!(
         "Expected one callee procedure {callee_procedure:?}; found {}",targets.len()));}
     let target=targets[0];
-    let receiver_types=record_types(&caller,&caller_block)?;
-    let target_label=target_object(&callee)?;
-    let caller_label=target_object(&caller)?;
+    let receiver_types=&caller_source.receiver_types;
+    let target_label=target_object(callee)?;
+    let caller_label=target_object(caller)?;
     let same_object=target_label.eq_ignore_ascii_case(&caller_label);
-    let mut candidates=qualified_calls(&caller_block)?;
+    let mut candidates=caller_source.qualified.clone();
     recover_target_no_arg_calls(&caller_block,callee_procedure,&mut candidates)?;
     if same_object{candidates.extend(unqualified_calls(&caller_block,callee_procedure)?);}
     let reference=re(r"(?i)\bRecord\s+(\d+)")?;

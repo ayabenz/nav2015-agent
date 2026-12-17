@@ -20,6 +20,32 @@ fn main() -> ExitCode {
             Err(e)=>{eprintln!("Rust preview attachment refused: {e}");ExitCode::FAILURE}
         };
     }
+    // Materialize a NONCANONICAL preview from an independently verified Rust
+    // traversal artifact. Never recompute condition analysis here.
+    if args.len()==6 && args[1]=="materialize-graph-preview" && args[4]=="--output" {
+        let result=(||->Result<(),String>{
+            let raw=fs::read(&args[2]).map_err(|e|e.to_string())?;
+            let graph:serde_json::Value=serde_json::from_slice(&raw).map_err(|e|e.to_string())?;
+            if graph["schema_version"]!=1 || graph["mode"]!="graph-only" ||
+                graph["start"]!="Codeunit 80" || graph["canonical_equivalent"]!=false ||
+                graph["requested_max_depth"]!=5 || graph["node_budget"]!=1000 {
+                return Err("Pinned Rust traversal identity or policy differs".into());
+            }
+            let trace:nav_intel_rs::canonical_index::Traversal=
+                serde_json::from_value(graph["trace"].clone()).map_err(|e|e.to_string())?;
+            if trace.depths.len()!=1000 || trace.call_edges.len()!=1628 {
+                return Err("Rust traversal coverage differs from pinned Codeunit80".into());
+            }
+            nav_intel_rs::canonical_output::write_preview(
+                std::path::Path::new(&args[5]),"Codeunit 80",&trace,5,1000,
+                Some(&args[3]))?;
+            Ok(())
+        })();
+        return match result {
+            Ok(())=>{eprintln!("Materialized pinned graph-only Rust preview; canonical=false");ExitCode::SUCCESS},
+            Err(e)=>{eprintln!("Graph preview refused: {e}");ExitCode::FAILURE}
+        };
+    }
     // Graph-only Codeunit 80 acceptance path. This deliberately bypasses
     // hardened-native dependency expansion, CFG/lineage, provenance and caches.
     // Standalone filter-local memoization: no hardened-native candidate run.

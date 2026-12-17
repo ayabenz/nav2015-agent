@@ -25,6 +25,8 @@ jobs:
             scripts/workflows/test_nav_rust_condition_checkpoint.py
             scripts/workflows/nav_rust_condition_phase_cache.py
             scripts/workflows/test_nav_rust_condition_phase_cache.py
+            scripts/workflows/nav_rust_condition_node_cache.py
+            scripts/workflows/test_nav_rust_condition_node_cache.py
           sparse-checkout-cone-mode: false
       - name: Reuse exact verified Rust release binary and focused test receipts
         uses: ./.github/actions/nav-rust-release-cache

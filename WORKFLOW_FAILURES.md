@@ -1,3 +1,6 @@
+## 2026-12-17 — Resolved local 3104 manifest failure
+- Run #50067556788 failed only because objects/Codeunit_80.json missing from downloaded condition preview artifact; all 3104 keys/values and Rust attachment already succeeded. Exact-hash Rust object restoration c137ed6 fixed root cause; rerun #50068596389 SUCCESS and uploaded artifact 17124331887. Full canonical still OPEN.
+
 ## 2026-12-17 — prior Rust condition integration blockers RESOLVED
 - Binary provenance mismatch from #50062341279 resolved by exact producer binary restore in #50063033344; full domain acceptance verified #50065084816 (998/998 exact key+value), no unresolved condition_cache mismatch. Full candidate remains OPEN.
 

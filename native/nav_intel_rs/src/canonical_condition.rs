@@ -124,7 +124,7 @@ pub fn analyze_with_effects(
                 1,signature,row,raw,path,offset,context,call_effects,filter_effects,128
             ]))?)
         }else{None};
-        if let (Some(ref input),Some(ref signature))=(node_input.as_ref(),engine.as_ref()){
+        if let (Some(input),Some(_signature))=(node_input.as_ref(),engine.as_ref()){
             if let Some(cached)=previous.get(&row.node).filter(|item|&item.input_sha256==input){
                 let result=cached.result.clone();
                 let effects=crate::canonical_branch_effects::summarize_all(&result["nodes"]);
@@ -137,8 +137,7 @@ pub fn analyze_with_effects(
                 node_hits+=1;
                 continue;
             }
-            let _=signature;
-        }
+         }
         if !parsed.contains_key(&key){
             parsed.insert(key.clone(),crate::canonical_parser::parse_nav_text(raw,path)?);
         }

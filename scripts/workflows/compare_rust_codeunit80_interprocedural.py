@@ -88,9 +88,20 @@ def main():
                        for node, summary in native_var.items())
     calls = inspect_edges(call["edges"])
     filter_edges = inspect_edges(filters["edges"])
-    # Full per-edge filter and propagated summary projections are not present.
-    exact_call = False
+    # Compare the complete Rust-authored CALL/VAR candidate, never an oracle
+    # projection or a caller aggregate. Filter candidate remains unavailable.
+    call_path = root / "evidence/Codeunit_80_native_interprocedural_call_candidate.json"
+    native_call = json.loads(call_path.read_text())
+    exact_call = native_call == call
     exact_filters = False
+    call_field_mismatches = [k for k in set(native_call) | set(call)
+                             if native_call.get(k) != call.get(k)]
+    call_edge_mismatch_indices = [i for i, (a, b) in
+                                  enumerate(zip(native_call.get("edges", []), call["edges"]))
+                                  if a != b]
+    call_summary_mismatch_indices = [i for i, (a, b) in
+                                     enumerate(zip(native_call.get("procedure_summaries", []),
+                                                   call["procedure_summaries"])) if a != b]
     result = {
         "candidate": "Codeunit 80",
         "schema_version": 1,
@@ -101,6 +112,12 @@ def main():
         "rust_local_var_summaries": len(native_var),
         "rust_local_var_exact_against_final_count": matching_var,
         "call_edges": calls,
+        "call_candidate_top_level_mismatch_fields": sorted(call_field_mismatches),
+        "call_candidate_edge_mismatch_count": len(call_edge_mismatch_indices),
+        "call_candidate_edge_mismatch_samples": call_edge_mismatch_indices[:12],
+        "call_candidate_summary_mismatch_count": len(call_summary_mismatch_indices),
+        "call_candidate_summary_mismatch_samples": call_summary_mismatch_indices[:12],
+        "native_call_candidate_sha256": digest(call_path),
         "filter_edges": filter_edges,
         "rust_native_call_effect_procedures": native["native_call_effect_procedures"],
         "rust_native_filter_effect_procedures": native["native_filter_effect_procedures"],

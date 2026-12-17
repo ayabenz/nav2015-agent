@@ -24,10 +24,11 @@ def main():
     table,table_file=found[("table",36)][0]
     parsed_codeunit=parse_nav_text(caller,caller_file)
     parsed_table=parse_nav_text(table,table_file)
+    # Check every actual callee signature, not only a prefix that can hide mismatches.
     scenarios=[(caller,caller_file,caller,caller_file,row["name"])
-        for row in parsed_codeunit["procedures"][:35]]
+        for row in parsed_codeunit["procedures"]]
     scenarios.extend((caller,caller_file,table,table_file,row["name"])
-        for row in parsed_table["procedures"][:20])
+        for row in parsed_table["procedures"])
     rows=[]
     with tempfile.TemporaryDirectory(prefix="nav-call-bindings-parity-") as directory:
         inp=Path(directory)/"input.json"

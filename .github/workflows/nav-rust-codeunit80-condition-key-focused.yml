@@ -42,6 +42,14 @@ jobs:
           name: rust-codeunit80-condition-upstream-phase-50049903982
           github-token: ${{ github.token }}
           path: upstream
+      - name: Fetch immutable native-computed 998 condition results and sealed generation receipt
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50049903982
+          name: rust-codeunit80-native-condition-generation-50049903982
+          github-token: ${{ github.token }}
+          path: native-generation
       - name: Independently reconstruct Python canonical condition cache keys
         run: |
           set -euo pipefail
@@ -50,7 +58,10 @@ jobs:
             --phase upstream/phase.json \
             --company data/input/datascrip/datascrip.zip \
             --baseline data/input/original/original.zip \
-            --output codeunit80-condition-key-parity.json
+            --output codeunit80-condition-key-parity.json \
+            --native-condition native-generation/Codeunit_80.condition-diagnostics.json \
+            --native-generation-manifest native-generation/.cache/nav-condition-checkpoint/manifest.json \
+            --output-condition-cache codeunit80-rust-derived-condition-cache.json
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           r=json.load(open("codeunit80-condition-key-parity.json"))
@@ -60,6 +71,8 @@ jobs:
           print(f"- Exact keys: {r['exact_key_count']}/998")
           print(f"- Metadata differences: {r['metadata_difference_count']}")
           print(f"- Canonical key acceptance: {r['all_keys_verified']}")
+          print(f"- Rust-derived condition_cache entries: {r.get('rust_derived_condition_cache_entries', 0)}")
+          print(f"- Rust-derived condition_cache SHA256: {r.get('rust_derived_condition_cache_sha256', 'unavailable')}")
           print("- Full Hardened and native condition analysis were NOT rerun.")
           PY
       - name: Publish immutable bounded key diagnostics
@@ -69,4 +82,6 @@ jobs:
           name: rust-codeunit80-condition-key-diagnostics-${{ github.run_id }}
           retention-days: 30
           if-no-files-found: warn
-          path: codeunit80-condition-key-parity.json
+          path: |
+            codeunit80-condition-key-parity.json
+            codeunit80-rust-derived-condition-cache.json

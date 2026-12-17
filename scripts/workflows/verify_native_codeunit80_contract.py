@@ -40,6 +40,34 @@ def read_canonical(folder: Path) -> dict[str, bytes]:
     return found
 
 
+def first_difference(expected, actual, path="$"):
+    """First strict Python/Rust JSON difference, bounded to a single path."""
+    if type(expected) is not type(actual):
+        return {"path": path, "reason": "type", "python_type": type(expected).__name__,
+                "rust_type": type(actual).__name__}
+    if isinstance(expected, dict):
+        for key in sorted(set(expected) | set(actual)):
+            if key not in expected:
+                return {"path": f"{path}.{key}", "reason": "unexpected_rust_field"}
+            if key not in actual:
+                return {"path": f"{path}.{key}", "reason": "missing_rust_field"}
+            found = first_difference(expected[key], actual[key], f"{path}.{key}")
+            if found:
+                return found
+    elif isinstance(expected, list):
+        if len(expected) != len(actual):
+            return {"path": path, "reason": "list_length",
+                    "python_length": len(expected), "rust_length": len(actual)}
+        for index, (a, b) in enumerate(zip(expected, actual)):
+            found = first_difference(a, b, f"{path}[{index}]")
+            if found:
+                return found
+    elif expected != actual:
+        return {"path": path, "reason": "value",
+                "python_sample": str(expected)[:120], "rust_sample": str(actual)[:120]}
+    return None
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--canonical", type=Path, required=True)
@@ -111,6 +139,34 @@ def main() -> None:
             actual_effects=condition_evidence.get("branch_effect_counts", {})
             if not isinstance(actual_effects,dict):
                 raise SystemExit("Native branch effect counts invalid")
+            # Compare source-backed native condition diagnostics directly with
+            # every pinned canonical analyzed condition result. The native
+            # preview remains noncanonical; never promote a partial match.
+            pinned_conditions = json.loads(canonical["checkpoints/Codeunit_80.json"])[
+                "condition_cache"]
+            native_conditions = condition_evidence.get("computed", {})
+            if not isinstance(native_conditions, dict):
+                raise SystemExit("Rust diagnostic condition map invalid")
+            shared_conditions = sorted(set(pinned_conditions) & set(native_conditions))
+            exact_conditions = sum(
+                native_conditions[node] == pinned_conditions[node].get("result")
+                for node in shared_conditions)
+            mismatches = [
+                {"node": node, "first_difference": first_difference(
+                    pinned_conditions[node].get("result"), native_conditions[node])}
+                for node in shared_conditions[:30]
+                if native_conditions[node] != pinned_conditions[node].get("result")
+            ]
+            preview_report["condition_result_diagnostics"] = {
+                "python_cache_entries": len(pinned_conditions),
+                "rust_diagnostic_entries": len(native_conditions),
+                "common_nodes": len(shared_conditions),
+                "exact_full_values": exact_conditions,
+                "missing_python_nodes": len(set(pinned_conditions)-set(native_conditions)),
+                "unexpected_rust_nodes": len(set(native_conditions)-set(pinned_conditions)),
+                "first_differences": mismatches[:12],
+                "canonical_equivalent": False,
+            }
             preview_report["branch_effect_evidence"]={
                 "native_computed_procedures":condition_evidence.get("computed_procedures"),
                 "canonical_analyzed_procedures":canonical_object.get("condition_analysis_count"),

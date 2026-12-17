@@ -67,6 +67,7 @@ def main():
     ap.add_argument("--native-condition", type=Path)
     ap.add_argument("--native-generation-manifest", type=Path)
     ap.add_argument("--output-condition-cache", type=Path)
+    ap.add_argument("--output-rust-input", type=Path)
     args = ap.parse_args()
     if checksum(args.company) != COMPANY_SHA:
         raise SystemExit("Pinned company source changed; refuse key comparison")
@@ -117,6 +118,8 @@ def main():
     # cache key is used as an input to SHA-256.
     statuses = context["table_source_status"]
     computed = {}
+    sources = {}
+    node_objects = {}
     errors = []
     for row in rows:
         node = row["node"]
@@ -125,6 +128,11 @@ def main():
             continue
         try:
             source = source_for(row, catalog)
+            object_name = row["object_node"]
+            if object_name in sources and sources[object_name] != source:
+                raise ValueError(f"Conflicting source provenance for {object_name}")
+            sources[object_name] = source
+            node_objects[node] = object_name
             descriptor = [
                 IDENTITY, node, source, selected, statuses,
                 native["call_maps"].get(node, {}), native["filter_maps"].get(node, {}),
@@ -134,6 +142,29 @@ def main():
             computed[node] = key
         except (KeyError, ValueError) as exc:
             errors.append(f"{node}: {exc}")
+    if args.output_rust_input:
+        if errors or len(sources) < 1 or len(node_objects) != 998:
+            raise SystemExit("Refusing Rust publisher descriptor with unresolved source evidence")
+        if not args.native_condition or not args.native_generation_manifest:
+            raise SystemExit("Native evidence paths required to seed Rust descriptor")
+        contract=[sources,selected,statuses,native["call_maps"],native["filter_maps"],node_objects]
+        contract_sha=hashlib.sha256(json.dumps(
+            contract,ensure_ascii=False,default=str).encode("utf-8")).hexdigest()
+        rust_input={
+            "schema_version":1,"candidate":"Codeunit 80",
+            "semantic_fingerprint":IDENTITY,"canonical_equivalent":False,
+            "company_source_sha256":checksum(args.company),
+            "upstream_phase_sha256":checksum(args.phase),
+            "native_diagnostic_sha256":checksum(args.native_condition),
+            "source_descriptor_sha256":contract_sha,
+            "sources":sources,"tables":selected,"table_source_status":statuses,
+            "call_maps":native["call_maps"],"filter_maps":native["filter_maps"],
+            "node_objects":node_objects,
+        }
+        if args.output_rust_input.exists():
+            raise SystemExit("Refusing overwrite of immutable Rust publisher input")
+        args.output_rust_input.write_text(json.dumps(
+            rust_input,ensure_ascii=False,default=str,separators=(",",":"))+"\n")
     exact = [node for node, key in computed.items() if key == expected[node]["key"]]
     different = [node for node in computed if node not in exact]
     receipt = {

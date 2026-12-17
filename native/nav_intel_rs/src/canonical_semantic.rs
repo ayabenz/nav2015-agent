@@ -34,31 +34,46 @@ pub fn resolve(expression:&str,vars:&Value,tables:&Value,default_table:Option<u3
     let option=pattern(r#"(?i)(?P<var>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*(?:"(?P<qualified>[^"]+)"\s*::\s*)?(?P<option>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)"#)?;
     let unqualified_option=pattern(r#"(?i)(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*(?P<option>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)"#)?;
     let quoted=pattern(r#""(?P<field>(?:[^"]|"")+)"#)?;
-    // Match Python _UNQUALIFIED_FIELD_RE.sub(" ", expression), including
-    // the unusual case where the *closing* quote of a qualified field
-    // starts an otherwise unqualified match spanning the next quote.
-    // The regex crate lacks lookbehind; advance one byte after an
-    // ineligible quote and replace each eligible span by one space.
+    // Mirror Python _UNQUALIFIED_FIELD_RE.sub(" ", expression) without
+    // unsupported lookbehind. Examine every quote position, rather than
+    // asking regex.find_at to search ahead after a rejected qualified quote:
+    // find_at can skip a closing quote and partially consume a later field.
+    let bytes=expression.as_bytes();
     let mut masked=String::with_capacity(expression.len());
-    let mut cursor=0usize;
+    let mut position=0usize;
     let mut copied=0usize;
-    while let Some(m)=quoted.find_at(expression,cursor){
-        let preceding=expression[..m.start()].chars().next_back();
+    while position<bytes.len(){
+        if bytes[position]!=b'"' {position+=1;continue;}
+        let preceding=expression[..position].chars().next_back();
         if preceding.is_some_and(|c|c.is_alphanumeric()||c=='_'||c=='.'){
-            cursor=m.start()+1;
+            position+=1;
             continue;
         }
-        masked.push_str(&expression[copied..m.start()]);
-        masked.push(' ');
-        copied=m.end();
-        cursor=m.end();
+        let mut closing=position+1;
+        let mut matched=None;
+        while closing<bytes.len(){
+            if bytes[closing]!=b'"'{closing+=1;continue;}
+            if closing==position+1 {closing+=1;continue;}
+            // Python's quoted-field regex treats doubled quotes as a
+            // single escaped quote inside the captured identifier.
+            if closing+1<bytes.len() && bytes[closing+1]==b'"' {
+                closing+=2;
+                continue;
+            }
+            matched=Some(closing);
+            break;
+        }
+        if let Some(end)=matched{
+            masked.push_str(&expression[copied..position]);
+            masked.push(' ');
+            copied=end+1;
+            position=copied;
+        }else{
+            position+=1;
+        }
     }
     masked.push_str(&expression[copied..]);
     let qualified_expression=masked;
-    #[cfg(test)]
-    if expression.contains("Line Discount %") {
-        eprintln!("RUST_QUALIFIED_MASK={:?}", qualified_expression);
-    }
     let mut refs=Vec::new();
     let mut seen=BTreeSet::new();
     let method_names=["GET","ISEMPTY","COUNT","FIND","FINDFIRST","FINDLAST","FINDSET",

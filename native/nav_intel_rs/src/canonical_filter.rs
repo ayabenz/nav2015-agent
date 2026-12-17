@@ -161,7 +161,7 @@ impl<'a> Analyzer<'a>{
                     let field_key=name.to_lowercase();
                     let mut resolution=Value::Null;
                     let operation=if method=="SETRANGE"&&args.len()==1{
-                        existing.remove(&field_key);
+                        existing.shift_remove(&field_key);
                         "SETRANGE_CLEAR"
                     }else{
                         resolution=field_resolution(&receiver,&name,self.variables,self.tables);
@@ -215,7 +215,7 @@ impl<'a> Analyzer<'a>{
                         let field_name=effect["field"].as_str().unwrap_or("").trim();
                         if operation=="RESET"{filters.clear();}
                         else if operation=="SETRANGE_CLEAR"&&!field_name.is_empty(){
-                            filters.remove(&field_name.to_lowercase());
+                            filters.shift_remove(&field_name.to_lowercase());
                         }else if ["SETRANGE","SETFILTER"].contains(&operation)&&!field_name.is_empty(){
                             let resolved=field_resolution(receiver,field_name,self.variables,self.tables);
                             let detail=json!({
@@ -327,6 +327,30 @@ pub fn analyze(nodes:&Value,variables:&Value,tables:&Value,file:&str,
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]
+    fn clear_middle_filter_preserves_python_dict_insertion_order(){
+        // Python dict.pop("Applies-to Doc. Type") must never move the
+        // last inserted filter into the removed field's slot.
+        let source=concat!(
+            "BEGIN\n",
+            " ItemChargeAssgntSales.SETRANGE(\"Document Type\",A);\n",
+            " ItemChargeAssgntSales.SETRANGE(\"Document No.\",B);\n",
+            " ItemChargeAssgntSales.SETRANGE(\"Document Line No.\",C);\n",
+            " ItemChargeAssgntSales.SETRANGE(\"Applies-to Doc. Type\",D);\n",
+            " ItemChargeAssgntSales.SETRANGE(\"Applies-to Doc. No.\",E);\n",
+            " ItemChargeAssgntSales.SETRANGE(\"Applies-to Doc. Line No.\",F);\n",
+            " ItemChargeAssgntSales.SETRANGE(\"Applies-to Doc. Type\");\n",
+            "END;"
+        );
+        let tree=crate::canonical_cfg::analyze(source,None,None,None,None,"source.txt",0).unwrap();
+        let result=analyze(&tree["nodes"],&json!({}),&json!({}),"source.txt",&json!({}),128).unwrap();
+        let after=result["events"][6]["filters_after"].as_array().unwrap();
+        let fields=after.iter().map(|e|e["field"].as_str().unwrap()).collect::<Vec<_>>();
+        assert_eq!(fields,vec![
+            "Document Type","Document No.","Document Line No.",
+            "Applies-to Doc. No.","Applies-to Doc. Line No."
+        ]);
+    }
     #[test]
     fn filter_reset_and_lookup_are_path_specific(){
         let tree=crate::canonical_cfg::analyze(

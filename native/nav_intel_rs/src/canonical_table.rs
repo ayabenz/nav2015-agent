@@ -114,6 +114,18 @@ pub fn reached_source_table_context(
         // collect Record table IDs. Regex-scanning entire executable source
         // incorrectly counts quoted values and non-declaration references.
         let parsed=crate::canonical_parser::parse_nav_text(raw,&origin.source_path)?;
+        // Python's persisted dependency graph can reference a Table through
+        // object properties as well as Record variable declarations. Preserve
+        // these independently parsed static edges, without claiming that
+        // dependency-index coverage is complete.
+        for dependency in parsed["dependencies"].as_array().into_iter().flatten(){
+            if dependency["object_type"].as_str().is_some_and(|kind|kind.eq_ignore_ascii_case("Table")){
+                if let Some(id)=dependency["object_id"].as_u64()
+                    .and_then(|value|u32::try_from(value).ok()){
+                    required.insert(id);
+                }
+            }
+        }
         let declarations=parsed["variables"].as_array().into_iter().flatten()
             .filter_map(|value|value["raw"].as_str()).collect::<Vec<_>>().join("\n");
         for procedure in parsed["procedures"].as_array().into_iter().flatten(){

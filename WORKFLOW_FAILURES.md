@@ -1,3 +1,8 @@
+## 2026-12-17 — strict comparison fails on missing real analysis fields, NOT graph mismatch
+- [Codeunit80 #49947406422](https://github.com/ayabenz/nav2015-agent/actions/runs/49947406422) FAILED strict canonical gate; preview writer successfully generated and hashed artifacts, 13/17 checkpoint fields and 8/27 object report fields matched Python exactly with zero checkpoint mismatch. Remaining fields are unimplemented genuine cache/procedure/lineage/metadata domains.
+- [Codeunit80 #49948030256](https://github.com/ayabenz/nav2015-agent/actions/runs/49948030256) FAILED strict canonical gate intentionally; 14/17 checkpoint fields exactly match, zero differing; 12/27 object fields match, only `traversal_checkpoint` differs from missing three cache fields. Rust preview explicitly noncanonical, not a completed Python artifact.
+- [Full Rust #49948030204](https://github.com/ayabenz/nav2015-agent/actions/runs/49948030204) SUCCESS 88 unit tests and 785 native digest checks (37.16s, RSS228560KB). No unresolved Rust compilation/unit test failure. Remaining blockers must be solved semantically; no bypassing strict gate, no fake empty cache, no production rebuild.
+
 ## 2026-12-17 — index CALL graph gap recovered; canonical gate still expected FAIL
 - #49945862863 diagnostic **indexed_graph_parity exact=true** with 1628 matched/1628, 1000 matched node IDs, zero missing/extra. Workflow conclusion failure at strict canonical equivalence gate is EXPECTED because canonical output schema and semantic checkpoint/provenance are not yet implemented. Do not misclassify as indexing bug or promote.
 - #49945862894 focused and #49945862931 full native SUCCESS (85 Rust tests, 785 native digest, 46.87s, RSS 227644KB). Old test fixture bug fixed before these runs.

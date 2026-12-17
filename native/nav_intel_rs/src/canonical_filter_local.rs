@@ -1,12 +1,13 @@
 //! Compute Python filter_local cache descriptors from real source objects.
 //! Table coverage remains explicitly incomplete until full graph dependencies.
-use serde_json::{json,Map,Value};
+use serde_json::{json,Value};
 use std::collections::{BTreeMap,BTreeSet};
 pub struct FilterCacheEvidence{
     pub values:BTreeMap<String,Value>,
     pub analyzed_procedures:usize,
     pub missing_sources:Vec<String>,
     pub incomplete_table_context:bool,
+    pub table_context:Value,
 }
 pub fn analyze(report:&crate::canonical_procedures::ProcedureEvidenceReport,
     trace:&crate::canonical_index::Traversal,
@@ -19,24 +20,8 @@ pub fn analyze(report:&crate::canonical_procedures::ProcedureEvidenceReport,
             affected.insert(edge.src.clone());affected.insert(edge.dst.clone());
         }
     }
-    let mut tables=Map::new();
-    for ((kind,id),source) in blocks{
-        if kind!="table"{continue;}
-        let key=format!("Table {id}");
-        let Some(origin)=origins.origins.get(&key) else{continue};
-        if crate::hash(source.as_bytes())!=origin.raw_block_sha256{
-            return Err(format!("Table source digest mismatch: {key}"));
-        }
-        let mut table=crate::canonical_table::parse_table_metadata(source,&origin.source_path)?;
-        if let Some(fields)=table["fields"].as_object_mut(){
-            for field in fields.values_mut(){
-                let line=field["line"].as_u64().ok_or("Missing Table field line")?;
-                field["line"]=json!(line+origin.object_line_offset as u64);
-            }
-        }
-        tables.insert(id.to_string(),table);
-    }
-    let table_json=Value::Object(tables);
+    let table_context=crate::canonical_table::source_table_context(blocks,origins)?;
+    let table_json=table_context["tables"].clone();
     let mut values=BTreeMap::new();
     let mut source_cache=BTreeMap::<(String,u32),Value>::new();
     let mut missing=Vec::new();
@@ -89,6 +74,6 @@ pub fn analyze(report:&crate::canonical_procedures::ProcedureEvidenceReport,
     }
     Ok(FilterCacheEvidence{
         values,analyzed_procedures:analyzed,missing_sources:missing,
-        incomplete_table_context:true,
+        incomplete_table_context:true,table_context,
     })
 }

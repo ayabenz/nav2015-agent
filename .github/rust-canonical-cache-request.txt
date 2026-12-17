@@ -1,1 +1,1 @@
-2026-12-17: focused Rust canonical_semantic scanner regression for pinned run 50044477289 (49 residual condition-result mismatches). Test quoted dotted, cross-record quoted spans and multiline fields; run existing focused Rust unit suite only. Do not regenerate Codeunit80, Hardened, or production.
+2026-12-17: focused regression rerun of Python-compatible quoted field masking; investigate canonical_semantic source-backed scenario from failing #50046025395 with test-only mask diagnostics. No condition generation, full Hardened, or production.

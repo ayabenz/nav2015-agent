@@ -133,6 +133,48 @@ fn qualified_calls(source:&str)->Result<Vec<Candidate>,String>{
     }
     Ok(out)
 }
+// A broad no-arg regex consumes a receiver.method prefix even when its tail
+// is not a legal CALL terminator. Unlike Python's lookahead, post-filtering
+// cannot rewind Regex::captures_iter and recover an overlapping suffix CALL.
+// Recover only the requested callee (without assuming a dynamic receiver).
+fn recover_target_no_arg_calls(source:&str,target:&str,calls:&mut Vec<Candidate>)
+    ->Result<(),String>{
+    let masked=mask_non_code(source)?;
+    let name=regex::escape(target.trim_matches('"'));
+    let pattern=re(&format!(
+        r#"(?i)(?P<receiver>"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*(?P<procedure>"?{}"?)"#,
+        name
+    ))?;
+    let paren=re(r"^\s*\(")?;
+    let terminator=re(r"(?i)^\s*(?:[;,\)\]\r\n]|$|THEN\b|ELSE\b|DO\b)")?;
+    let mut recovered=Vec::new();
+    for caps in pattern.captures_iter(&masked){
+        let Some(found)=caps.get(0) else{continue};
+        let tail=&masked[found.end()..];
+        if paren.is_match(tail)||!terminator.is_match(tail){continue;}
+        let receiver=caps["receiver"].trim_matches('"');
+        let procedure=caps["procedure"].trim_matches('"');
+        let start=char_index(&masked,found.start());
+        if calls.iter().any(|site|site.start==start&&
+            site.receiver.as_deref().is_some_and(|v|v.eq_ignore_ascii_case(receiver))&&
+            site.procedure.eq_ignore_ascii_case(procedure)){continue;}
+        recovered.push(Candidate{
+            receiver:Some(receiver.into()),procedure:procedure.into(),
+            actuals:vec![],start,evidence:"direct_static_call_syntax",
+        });
+    }
+    if recovered.is_empty(){return Ok(());}
+    // Python emits all parenthesized qualified calls first, followed by
+    // unparenthesized qualified calls in lexical order.
+    let first_no_arg=calls.iter().position(|site|site.actuals.is_empty()&&
+        site.evidence=="direct_static_call_syntax");
+    let insert_at=first_no_arg.unwrap_or(calls.len());
+    let mut no_args=calls.split_off(insert_at);
+    no_args.extend(recovered);
+    no_args.sort_by_key(|site|site.start);
+    calls.extend(no_args);
+    Ok(())
+}
 fn unqualified_calls(source:&str,name:&str)->Result<Vec<Candidate>,String>{
     let masked=mask_non_code(source)?;
     let token=name.trim_matches('"');
@@ -241,6 +283,7 @@ pub fn analyze(caller_source:&str,callee_source:&str,callee_procedure:&str,
     let caller_label=target_object(&caller)?;
     let same_object=target_label.eq_ignore_ascii_case(&caller_label);
     let mut candidates=qualified_calls(&caller_block)?;
+    recover_target_no_arg_calls(&caller_block,callee_procedure,&mut candidates)?;
     if same_object{candidates.extend(unqualified_calls(&caller_block,callee_procedure)?);}
     let reference=re(r"(?i)\bRecord\s+(\d+)")?;
     let mut bindings=Vec::new();
@@ -314,6 +357,19 @@ pub fn analyze(caller_source:&str,callee_source:&str,callee_procedure:&str,
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]
+    fn overlapping_broad_call_does_not_hide_target_suffix(){
+        // A broad scanner sees Foo.Bar first, but Python's lookahead
+        // rejects that prefix and recognizes Bar.Lock.
+        let source="IF NOT Foo.Bar.Lock THEN\n  ERROR(DimMgt.GetDimCombErr);";
+        let mut candidates=qualified_calls(source).unwrap();
+        recover_target_no_arg_calls(source,"Lock",&mut candidates).unwrap();
+        assert!(candidates.iter().any(|s|s.receiver.as_deref()==Some("Bar")
+            &&s.procedure=="Lock"&&s.actuals.is_empty()));
+        recover_target_no_arg_calls(source,"GetDimCombErr",&mut candidates).unwrap();
+        assert!(candidates.iter().any(|s|s.receiver.as_deref()==Some("DimMgt")
+            &&s.procedure=="GetDimCombErr"&&s.actuals.is_empty()));
+    }
     #[test]
     fn nav_parameterless_calls_in_conditions_and_expressions(){
         let source="IF GLSetup.OptimGLEntLockForMultiuserEnv THEN\n  ReservEntry2.Lock;\nERROR(DimMgt.GetDimCombErr);\n  ReservEntry.UpdateItemTracking;";

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import re
 import zipfile
 from pathlib import Path
 
@@ -70,6 +71,7 @@ def main():
     component_match = {k: 0 for k in CONDITION_FIELDS}
     component_differences = {k: [] for k in CONDITION_FIELDS}
     first_differences = []
+    mismatch_clusters = {}
     for node in both:
         expected = reference[node]["result"]
         observed = computed[node]
@@ -85,8 +87,18 @@ def main():
                     "node": node,
                     "difference": first_diff(expected.get(field), observed.get(field), "$." + field),
                 })
-        if expected != observed and len(first_differences) < 15:
-            first_differences.append({"node": node, "difference": first_diff(expected, observed)})
+        if expected != observed:
+            difference = first_diff(expected, observed)
+            # Cluster by structural feature, not by procedure/list index.
+            cluster_path = re.sub(r"\\[\\d+\\]", "[]", difference["path"])
+            cluster = mismatch_clusters.setdefault(
+                (cluster_path, difference["reason"]),
+                {"path": cluster_path, "reason": difference["reason"], "count": 0, "samples": []})
+            cluster["count"] += 1
+            if len(cluster["samples"]) < 5:
+                cluster["samples"].append({"node": node, "difference": difference})
+            if len(first_differences) < 15:
+                first_differences.append({"node": node, "difference": difference})
     output = {
         "candidate": "Codeunit 80",
         "semantic_fingerprint": PINNED_FINGERPRINT,
@@ -101,6 +113,9 @@ def main():
         "components_exact": component_match,
         "component_differences": component_differences,
         "first_differences": first_differences,
+        "mismatch_clusters": sorted(
+            mismatch_clusters.values(), key=lambda cluster: (-cluster["count"], cluster["path"])
+        ),
         "diagnostic_vs_canonical_fields_differ": bool(first_differences),
         "note": "Core analysis parity is diagnostic only, not Python condition_cache key/value acceptance.",
         "rust_unavailable_count": len(report.get("unavailable", {})),
@@ -116,6 +131,7 @@ def main():
     print(json.dumps({k: v for k, v in output.items()
                       if k not in ("component_differences", "first_differences")}, indent=2))
     print(json.dumps({"first_differences": first_differences[:3],
+                      "largest_mismatch_clusters": output["mismatch_clusters"][:12],
                       "core_first_differences": {
                           key: component_differences[key][:2]
                           for key in core_fields if component_differences[key]

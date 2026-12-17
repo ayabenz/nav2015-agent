@@ -2028,7 +2028,7 @@
     "canonical_object_fields_verified": false,
     "canonical_artifacts_verified": false,
     "production_automatic_rebuild_enabled": false,
-    "next_action": "Run one bounded real Codeunit80 pinned native condition evidence comparator, inspect 998 per-node first differences; implement exact normalization, condition_cache key/results, and 3104 local cache parity before canonical promotion.",
+    "next_action": "Inspect #50022358764 native Rust compile / pinned condition diagnostic and exact per-field differences; fix diagnosed implementation defect without starting full Hardened.",
     "focused_ci_run_id": 50020912666,
     "focused_ci_head_sha": "4e6696e395214e36982e7a3fcecfa4a9091a706c",
     "focused_ci_unit_steps": "success",
@@ -2046,6 +2046,13 @@
       "3b8bbe9f14a5f3cdb6b42b6803424a66428efbcb"
     ],
     "condition_comparator_diagnostics_added": true,
-    "condition_comparator_executed_on_pinned_candidate": false
+    "condition_comparator_executed_on_pinned_candidate": false,
+    "isolated_condition_diagnostic_run_id": 50022358764,
+    "isolated_condition_run_head": "024b475cb40c1ca6323a2c8cab9f1063aa931319",
+    "isolated_condition_run_status_at_checkpoint": "in_progress",
+    "isolated_condition_command": "canonical-condition-only",
+    "python_pinned_run_id": 49839514020,
+    "global_index_pinned_run_id": 49434873295,
+    "standalone_condition_comparison": "pending_CI_results"
   }
 }

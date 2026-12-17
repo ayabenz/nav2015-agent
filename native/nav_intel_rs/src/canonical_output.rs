@@ -1,0 +1,160 @@
+//! Native Rust canonical-contract projection.
+//!
+//! This writer deliberately emits only fields backed by Rust analysis. It
+//! NEVER fabricates condition/local caches or claims full canonical parity.
+//! Outputs are kept under canonical-preview/ until the complete contract is
+//! independently proved against the pinned Python canonical receipt.
+use crate::canonical_index::Traversal;
+use serde::{Deserialize,Serialize};
+use serde_json::{json,Value};
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::Path;
+
+#[derive(Debug,Clone,Serialize,Deserialize)]
+pub struct PreviewManifest {
+    pub schema_version:u32,
+    pub candidate:String,
+    pub canonical_equivalent:bool,
+    pub complete_hardened_analysis:bool,
+    pub source_evidence:String,
+    pub supported_fields:BTreeMap<String,Vec<String>>,
+    pub missing_analysis_domains:Vec<String>,
+    pub file_sha256:BTreeMap<String,String>,
+}
+fn write_json(root:&Path,relative:&str,value:&Value,
+    receipts:&mut BTreeMap<String,String>)->Result<(),String>{
+    let target=root.join(relative);
+    if let Some(parent)=target.parent(){fs::create_dir_all(parent).map_err(|e|e.to_string())?;}
+    let mut bytes=serde_json::to_vec_pretty(value).map_err(|e|e.to_string())?;
+    bytes.push(b'\n');
+    receipts.insert(relative.into(),crate::hash(&bytes));
+    fs::write(&target,bytes).map_err(|e|format!("{}: {e}",target.display()))
+}
+/// Snapshot the real BFS checkpoint state. Identity is required and must be
+/// provided by independently pinned upstream provenance (never synthesized).
+/// The native-only trust flag stays false until all analysis domains are
+/// implemented and verified.
+pub fn write_preview(output:&Path,candidate:&str,trace:&Traversal,
+    max_depth:usize,max_nodes:usize,identity:Option<&str>)
+    ->Result<PreviewManifest,String>{
+    if !candidate.starts_with("Codeunit ")||candidate.split_whitespace().count()!=2{
+        return Err("Canonical preview currently supports verified Codeunit candidate only".into());
+    }
+    let root=output.join("canonical-preview");
+    if root.exists(){return Err(format!("Refusing overwrite of preview {}",root.display()));}
+    let slug=candidate.replace(' ',"_");
+    let total_roots=trace.depths.iter().filter(|(_,depth)|**depth==0).count();
+    let checkpoint=json!({
+        "schema_version":1,
+        "start":candidate,
+        "completed_depth":trace.completed_depth,
+        "depth_by_node":trace.depths,
+        "parent_by_node":trace.parents,
+        "expanded_nodes":trace.expanded,
+        "frontier":trace.frontier,
+        "visited_count":trace.depths.len(),
+        "truncated":trace.truncated,
+        "requested_max_depth":max_depth,
+        "node_budget":max_nodes,
+        // The complete root count requires the global index, so this is
+        // intentionally not emitted as a claim of canonical equality.
+        "partial_reason":if trace.truncated{Some("node_budget")}else if !trace.frontier.is_empty(){Some("depth_budget")}else{None},
+    });
+    let mut checkpoint=checkpoint;
+    if let Some(id)=identity {
+        if id.len()!=64||!id.bytes().all(|b|b.is_ascii_hexdigit()){
+            return Err("Pinned semantic fingerprint must be 64 hexadecimal characters".into());
+        }
+        checkpoint["identity"]=json!(id);
+    }
+    let object=json!({
+        "start":candidate,
+        "max_depth":max_depth,
+        "max_nodes":max_nodes,
+        "edge_count":trace.call_edges.len(),
+        "visited_node_count":trace.depths.len(),
+        "truncated":trace.truncated,
+        "completed_depth":trace.completed_depth,
+        "call_edges":trace.call_edges,
+        "traversal_checkpoint":checkpoint,
+    });
+    let mut receipts=BTreeMap::new();
+    let cp_name=format!("checkpoints/{slug}.json");
+    let obj_name=format!("objects/{slug}.json");
+    write_json(&root,&cp_name,&checkpoint,&mut receipts)?;
+    write_json(&root,&obj_name,&object,&mut receipts)?;
+    let field_list=|value:&Value|->Vec<String>{
+        value.as_object().map(|o|o.keys().cloned().collect()).unwrap_or_default()
+    };
+    let mut supported=BTreeMap::new();
+    supported.insert(cp_name.clone(),field_list(&checkpoint));
+    supported.insert(obj_name.clone(),field_list(&object));
+    let manifest=PreviewManifest{
+        schema_version:1,candidate:candidate.into(),
+        canonical_equivalent:false,complete_hardened_analysis:false,
+        source_evidence:"native-rust-full-source-call-index-bfs".into(),
+        supported_fields:supported,
+        missing_analysis_domains:vec![
+            "procedure source resolution/metadata".into(),
+            "CFG condition_cache and local_analysis_cache".into(),
+            "table source metadata and table usages".into(),
+            "interprocedural CALL and filter effects".into(),
+            "branch lineage and business-flow report".into(),
+            "global/source/execution fingerprint and candidate metadata".into(),
+            "candidate_progress, process_inventory JSON/Markdown, debug metadata".into(),
+        ],
+        file_sha256:receipts,
+    };
+    let bytes=serde_json::to_vec_pretty(&manifest).map_err(|e|e.to_string())?;
+    fs::write(root.join("preview-manifest.json"),bytes).map_err(|e|e.to_string())?;
+    let _=total_roots; // Avoid inventing Python's omitted_root_count.
+    Ok(manifest)
+}
+#[cfg(test)]
+mod tests{
+    use super::*;
+    use crate::canonical_index::CanonicalCallEdge;
+    #[test]
+    fn preview_writes_real_graph_checkpoint_and_stays_noncanonical(){
+        let path=std::env::temp_dir().join(format!("nav-canonical-preview-{}",std::process::id()));
+        let _=fs::remove_dir_all(&path);
+        fs::create_dir_all(&path).unwrap();
+        let traversal=Traversal{
+            depths:BTreeMap::from([("Codeunit 80.Go".into(),0),("Codeunit 81.Post".into(),1)]),
+            parents:BTreeMap::from([("Codeunit 81.Post".into(),"Codeunit 80.Go".into())]),
+            edges:vec![("Codeunit 80.Go".into(),"Codeunit 81.Post".into())],
+            call_edges:vec![CanonicalCallEdge{
+                src:"Codeunit 80.Go".into(),dst:"Codeunit 81.Post".into(),
+                src_depth:0,dst_depth:1,tree_edge:true,
+            }],
+            frontier:vec![],expanded:vec!["Codeunit 80.Go".into(),"Codeunit 81.Post".into()],
+            truncated:false,completed_depth:1,unresolved:vec![],
+        };
+        let fingerprint="a".repeat(64);
+        let manifest=write_preview(&path,"Codeunit 80",&traversal,5,1000,Some(&fingerprint)).unwrap();
+        let cp:Value=serde_json::from_slice(&fs::read(path.join("canonical-preview/checkpoints/Codeunit_80.json")).unwrap()).unwrap();
+        let object:Value=serde_json::from_slice(&fs::read(path.join("canonical-preview/objects/Codeunit_80.json")).unwrap()).unwrap();
+        assert_eq!(cp["identity"],fingerprint);
+        assert_eq!(cp["depth_by_node"]["Codeunit 81.Post"],1);
+        assert_eq!(object["call_edges"][0]["tree_edge"],true);
+        assert_eq!(manifest.file_sha256.len(),2);
+        assert!(!manifest.canonical_equivalent);
+        assert!(cp.get("condition_cache").is_none());
+        assert!(write_preview(&path,"Codeunit 80",&traversal,5,1000,None).is_err());
+        fs::remove_dir_all(path).unwrap();
+    }
+    #[test]
+    fn cannot_forge_fingerprint(){
+        let path=std::env::temp_dir().join(format!("nav-invalid-preview-{}",std::process::id()));
+        let _=fs::remove_dir_all(&path);
+        fs::create_dir_all(&path).unwrap();
+        let traversal=Traversal{
+            depths:BTreeMap::new(),parents:BTreeMap::new(),edges:vec![],
+            call_edges:vec![],frontier:vec![],expanded:vec![],
+            truncated:false,completed_depth:-1,unresolved:vec![],
+        };
+        assert!(write_preview(&path,"Codeunit 80",&traversal,5,1000,Some("bad-id")).is_err());
+        let _=fs::remove_dir_all(path);
+    }
+}

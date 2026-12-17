@@ -457,7 +457,11 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 )?;
                 // Independent native source evidence is diagnostic only.
                 // It is NOT one of the eight canonical Hardened outputs.
-                let procedures=crate::canonical_procedures::analyze(&candidate.object,trace,&blocks);
+                let mut procedures=crate::canonical_procedures::analyze(&candidate.object,trace,&blocks);
+                if let Some(effects)=&item.cross_object_effects {
+                    crate::canonical_procedures::attach_call_effects(
+                        &mut procedures,&candidate.object,effects);
+                }
                 let evidence_dir=temp.join("native-evidence");
                 fs::create_dir_all(&evidence_dir).map_err(|e|e.to_string())?;
                 let evidence_path=evidence_dir.join(format!("{}_procedures.json",

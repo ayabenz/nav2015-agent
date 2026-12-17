@@ -1,2 +1,2 @@
-2026-12-17 source-resolved per-procedure VAR effects and native evidence SHA256 verification
-implementation: d6513e57b22b915c465fbaef0de815c36e4377c4
+2026-12-17 native Python 0.3.1 parser exact value and json.dumps parity for Codeunit80, Table36, Table37; cache source_parse contract.
+implementation: 5a4da8d895fc3b2a77a701faa63671968f193449

@@ -43,8 +43,9 @@ def read_canonical(folder: Path) -> dict[str, bytes]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--canonical", type=Path, required=True)
-    parser.add_argument("--native", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--native", type=Path)
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--emit-policy", action="store_true")
     args = parser.parse_args()
     canonical = read_canonical(args.canonical)
     if not canonical:
@@ -56,6 +57,15 @@ def main() -> None:
     process = json.loads(canonical["process_inventory.json"])
     if meta.get("candidate_id") != "Codeunit 80":
         raise SystemExit(f"Wrong reference identity: {meta.get('candidate_id')!r}")
+    canonical_policy = json.loads(canonical["objects/Codeunit_80.json"])
+    if args.emit_policy:
+        depth, nodes = canonical_policy.get("max_depth"), canonical_policy.get("max_nodes")
+        if type(depth) is not int or type(nodes) is not int or depth < 0 or depth > 32 or nodes < 1 or nodes > 10_000:
+            raise SystemExit("Canonical tracing policy missing or exceeds safe limits")
+        print(json.dumps({"max_depth": depth, "max_nodes": nodes}, sort_keys=True))
+        return
+    if args.native is None or args.output is None:
+        parser.error("--native and --output are required for a full comparison")
     native_path = args.native / "candidates" / "Codeunit_80.json"
     manifest = json.loads((args.native / "manifest.json").read_text())
     native = json.loads(native_path.read_text())
@@ -167,11 +177,22 @@ def main() -> None:
         "canonical_trace_top_level_keys": canonical_trace_keys,
         "native_candidate_top_level_keys": native_candidate_keys,
         "canonical_object_top_level_keys": canonical_object_keys,
+        "canonical_trace_policy": {
+            "max_depth": canonical_object.get("max_depth"),
+            "max_nodes": canonical_object.get("max_nodes"),
+            "completed_depth": canonical_object.get("completed_depth"),
+            "visited_node_count": canonical_object.get("visited_node_count"),
+            "edge_count": canonical_object.get("edge_count"),
+        },
         "call_graph_parity": {
             "canonical_edge_count": len(canonical_edges),
             "native_edge_count": len(native_edges),
             "canonical_node_count": canonical_object.get("visited_node_count"),
             "native_node_count": len(native_trace.get("nodes", {})),
+            "native_max_depth": native_trace.get("max_depth"),
+            "native_max_nodes": native_trace.get("max_nodes"),
+            "policy_equal": (native_trace.get("max_depth") == canonical_object.get("max_depth")
+                             and native_trace.get("max_nodes") == canonical_object.get("max_nodes")),
             "matched_edges": matched_edge_count,
             "missing_edges": len(missing_edges),
             "additional_edges": len(additional_edges),

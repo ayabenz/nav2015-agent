@@ -376,7 +376,16 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 }
             }
             let procedure_trace=if expected_count==1 {
-                Some(crate::canonical_trace::analyze(&key,&blocks,2,500)?)
+                let max_depth=std::env::var("NAV_NATIVE_TRACE_MAX_DEPTH")
+                    .unwrap_or_else(|_|"2".into()).parse::<usize>()
+                    .map_err(|e|format!("Invalid native trace max-depth: {e}"))?;
+                let max_nodes=std::env::var("NAV_NATIVE_TRACE_MAX_NODES")
+                    .unwrap_or_else(|_|"500".into()).parse::<usize>()
+                    .map_err(|e|format!("Invalid native trace max-nodes: {e}"))?;
+                if max_depth>32||max_nodes==0||max_nodes>10_000 {
+                    return Err("Native trace policy outside safe bounds".into());
+                }
+                Some(crate::canonical_trace::analyze(&key,&blocks,max_depth,max_nodes)?)
             }else{None};
             let filename=format!("candidates/{}_{}.json",candidate.object_type,candidate.object_id);
             let item=NativeCandidate {

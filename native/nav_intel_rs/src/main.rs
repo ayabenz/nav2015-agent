@@ -4,6 +4,29 @@ use std::{env, fs, path::PathBuf, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
+    if args.len()==5 && args[1]=="analyze-nav-cfg" && args[3]=="--output" {
+        let input=match fs::read(&args[2]).map_err(|e|e.to_string())
+            .and_then(|raw|serde_json::from_slice::<serde_json::Value>(&raw)
+                .map_err(|e|e.to_string())){
+            Ok(data)=>data,
+            Err(error)=>{eprintln!("Native CFG input: {error}");return ExitCode::FAILURE;}
+        };
+        let source=match input["source"].as_str(){
+            Some(src)=>src,None=>{eprintln!("Missing C/AL source");return ExitCode::FAILURE;}
+        };
+        let result=nav_intel_rs::canonical_cfg::analyze(source,
+            input["object_type"].as_str(),
+            input["object_id"].as_u64().and_then(|id|u32::try_from(id).ok()),
+            input["object_name"].as_str(),input["procedure"].as_str(),
+            input["source_file"].as_str().unwrap_or("<memory>"),
+            input["line_offset"].as_u64().unwrap_or(0) as usize);
+        return match result.and_then(|value|serde_json::to_vec(&value)
+            .map_err(|e|e.to_string()))
+            .and_then(|bytes|fs::write(&args[4],bytes).map_err(|e|e.to_string())){
+            Ok(())=>ExitCode::SUCCESS,
+            Err(error)=>{eprintln!("Native CFG: {error}");ExitCode::FAILURE}
+        };
+    }
     if args.len()==5 && args[1]=="python-json-value" && args[3]=="--output" {
         let input=PathBuf::from(&args[2]);
         let output=PathBuf::from(&args[4]);

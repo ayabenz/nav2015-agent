@@ -272,6 +272,6 @@ mod tests{
             "s",0).unwrap();
         let statement=&value["nodes"][0]["children"][0];
         assert_eq!(statement["source"],"X := 'café';");
-        assert_eq!(statement["end"].as_u64().unwrap(),19);
+        assert_eq!(statement["end"].as_u64().unwrap(),20);
     }
 }

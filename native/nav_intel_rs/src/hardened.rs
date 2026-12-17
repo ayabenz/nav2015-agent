@@ -675,6 +675,47 @@ pub fn verify_native(output:&Path,expected_count:usize)->Result<NativeManifest,S
             return Err(format!("Invalid checkpoint provenance: {name}"));
         }
     }
+    // The optional one-candidate canonical-preview is accompanied by native
+    // diagnostics. Validate its SHA256 receipts whenever it is present.
+    // Never accept a preview as canonical merely because hashes match.
+    if output.join("canonical-preview").is_dir() {
+        if expected_count!=1 {
+            return Err("Canonical preview unexpectedly present for batch run".into());
+        }
+        let evidence_dir=output.join("native-evidence");
+        let bytes=fs::read(evidence_dir.join("manifest.json"))
+            .map_err(|e|format!("Missing native evidence receipt: {e}"))?;
+        let evidence:serde_json::Value=serde_json::from_slice(&bytes)
+            .map_err(|e|format!("Invalid native evidence receipt: {e}"))?;
+        if evidence.get("schema_version").and_then(|v|v.as_u64())!=Some(1)
+            || evidence.get("canonical_equivalent").and_then(|v|v.as_bool())!=Some(false)
+            || evidence.get("complete_hardened_analysis").and_then(|v|v.as_bool())!=Some(false) {
+            return Err("Native evidence cannot claim canonical acceptance".into());
+        }
+        let identity=manifest.candidate_files.keys().next()
+            .ok_or("Missing candidate key")?
+            .trim_start_matches("candidates/")
+            .trim_end_matches(".json");
+        if evidence.get("candidate").and_then(|v|v.as_str())
+            .map(|s|s.replace(' ',"_"))!=Some(identity.to_string()) {
+            return Err("Native evidence candidate identity mismatch".into());
+        }
+        let files=evidence.get("file_sha256").and_then(|v|v.as_object())
+            .ok_or("Missing native evidence SHA256 map")?;
+        if files.len()!=2 {
+            return Err("Native evidence must contain both procedure and effect receipts".into());
+        }
+        for suffix in ["procedures.json","effects.json"] {
+            let name=format!("{identity}_{suffix}");
+            let digest=files.get(&name).and_then(|v|v.as_str())
+                .ok_or_else(||format!("Missing native evidence digest: {name}"))?;
+            let bytes=fs::read(evidence_dir.join(&name))
+                .map_err(|e|format!("Missing native evidence {name}: {e}"))?;
+            if hash(&bytes)!=digest {
+                return Err(format!("Native evidence SHA256 mismatch: {name}"));
+            }
+        }
+    }
     Ok(manifest)
 }
 

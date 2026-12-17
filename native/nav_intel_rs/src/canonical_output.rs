@@ -198,19 +198,36 @@ pub fn attach_table_usage_preview(output:&Path,candidate:&str,
     if context["graph_table_usage_loaded"]!=true{return Ok(())}
     let hash=context["graph_table_usage_sha256"].as_str()
         .ok_or("Table usage source SHA256 missing")?;
-    if hash.len()!=64||!hash.bytes().all(|b|b.is_ascii_hexdigit()){
-        return Err("Table usage graph SHA256 invalid".into());
+    if hash!="ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6"{
+        return Err("Table usage graph SHA256 differs from pinned depgraph".into());
+    }
+    let tables=context["tables"].as_object().ok_or("Source-backed Tables missing")?;
+    if tables.len()!=475 || context["table_dependency_coverage_complete"]!=true{
+        return Err("Source-backed Table context incomplete or count mismatch".into());
     }
     let aggregate=context["table_usage_summary"].as_array()
         .ok_or("Persisted Table usage aggregate missing")?;
+    if aggregate.len()!=1805{return Err("Pinned Table usage 1805-row coverage differs".into());}
     let by_node=context["table_usage_by_procedure"].as_object()
         .ok_or("Persisted Table usage by procedure missing")?;
+    let statuses=context["table_source_status"].as_array()
+        .ok_or("Source-backed Table status array missing")?;
     let root=output.join("canonical-preview");
     let path=root.join(format!("objects/{}.json",candidate.replace(' ',"_")));
     let mut obj:Value=serde_json::from_slice(&fs::read(&path)
         .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
     if obj["start"]!=candidate||obj.get("table_usage_summary").is_some(){
         return Err("Table preview already projected or candidate mismatch".into());
+    }
+    let manifest_path=root.join("preview-manifest.json");
+    let mut manifest:PreviewManifest=serde_json::from_slice(&fs::read(&manifest_path)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    let name=format!("objects/{}.json",candidate.replace(' ',"_"));
+    let input_hash=crate::hash(&fs::read(&path).map_err(|e|e.to_string())?);
+    if manifest.candidate!=candidate||manifest.canonical_equivalent||
+       manifest.complete_hardened_analysis||
+       manifest.file_sha256.get(&name).map(String::as_str)!=Some(input_hash.as_str()){
+       return Err("Source Table preview manifest identity or original object SHA256 mismatch".into());
     }
     let rows=obj.get_mut("procedures").and_then(Value::as_array_mut)
         .ok_or("Source procedures must be attached before Table usage")?;
@@ -224,14 +241,9 @@ pub fn attach_table_usage_preview(output:&Path,candidate:&str,
         row["table_usage"]=json!(values);
     }
     obj["table_usage_summary"]=json!(aggregate);
-    let manifest_path=root.join("preview-manifest.json");
-    let mut manifest:PreviewManifest=serde_json::from_slice(&fs::read(&manifest_path)
-        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
-    if manifest.candidate!=candidate||manifest.canonical_equivalent||
-        manifest.complete_hardened_analysis{
-        return Err("Cannot attach Table usage to accepted/mismatched candidate".into());
-    }
-    let name=format!("objects/{}.json",candidate.replace(' ',"_"));
+    obj["table_metadata_count"]=json!(tables.len());
+    obj["table_source_status"]=json!(statuses);
+    obj["table_dependency_coverage_complete"]=json!(true);
     write_json(&root,&name,&obj,&mut manifest.file_sha256)?;
     manifest.supported_fields.insert(name,
         obj.as_object().ok_or("Invalid object")?.keys().cloned().collect());

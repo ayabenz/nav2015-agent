@@ -144,6 +144,15 @@ pub fn analyze_with_effects(
             unavailable.insert(row.node.clone(),error);
             continue;
         }
+        // Python retains references from the lookup annotation into the
+        // filter results. Rust serde_json values are cloned, so enrich()
+        // updates filters.lookups but leaves lookup_paths within CFG nodes
+        // stale unless the annotation is refreshed after enrichment.
+        if let Err(error)=crate::canonical_record_lookup::annotate(
+            &mut tree["nodes"],&filters["lookups"]){
+            unavailable.insert(row.node.clone(),error);
+            continue;
+        }
         if !table_ids.is_empty(){
             if let Err(error)=crate::canonical_semantic::enrich_assignments(
                 &mut assignments,&mut tree["nodes"],&variables,tables){

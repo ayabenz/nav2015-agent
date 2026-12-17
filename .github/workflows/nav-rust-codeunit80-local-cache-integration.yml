@@ -1,10 +1,8 @@
 name: NAV Rust Codeunit80 Local Cache 3104 Integration
+# Legacy stage workflow: callable for historical diagnosis only.
+# Unified manual entrypoint: nav-rust-codeunit80-unified.yml
 on:
-  push:
-    branches: [optimize-candidate-pipeline]
-    paths:
-      - '.github/rust-codeunit80-local-cache-request.txt'
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
   actions: read

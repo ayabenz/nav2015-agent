@@ -42,7 +42,7 @@ def sha(path):
 
 def signature():
     sources = sorted(ROOT.rglob("*.rs")) + sorted(ROOT.rglob("*.toml"))
-    sources += [p for name in ("build.rs",) if (p := ROOT / name).exists()]
+    sources += [p for name in ("build.rs", "Cargo.lock") if (p := ROOT / name).exists()]
     sources += sorted(p for p in (ROOT / "data").rglob("*") if p.is_file())
     file_hashes = {
         p.relative_to(ROOT).as_posix(): sha(p)
@@ -51,6 +51,7 @@ def signature():
     if not file_hashes or not DOWNSTREAM_ONLY.issubset(
             {p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*.rs")}):
         raise ValueError("Incomplete Rust source inventory; refusing phase reuse")
+    file_hashes["workflow/nav_rust_condition_phase_cache.py"] = sha(Path(__file__))
     inputs = {str(p): sha(p) for p in INPUTS}
     if inputs[str(INPUTS[0])] != "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86":
         raise ValueError("Pinned company source changed")

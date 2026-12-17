@@ -113,12 +113,19 @@ jobs:
               }
               core.notice('Verified NAV Agent Tests run ' + run.id + ' for ' + expectedSha + '.');
             }
+            // Exact tested commit carries this one-time explicit full rebuild intent.
+            // No global toggle is changed and later requests keep incremental mode.
+            const testedCommit = await github.rest.repos.getCommit({
+              owner: context.repo.owner, repo: context.repo.repo, ref: expectedSha
+            });
+            const fullRebuild = testedCommit.data.commit.message.includes('[hardened-full-rebuild]');
+            const analysisMode = fullRebuild ? 'full' : 'incremental';
             await github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner, repo: context.repo.repo,
               workflow_id: 'nav-incremental-analysis.yml', ref: context.ref.replace(/^refs\/heads\//, ''),
-              inputs: { mode: 'incremental', source_cache_run_id: String(context.runId), expected_commit_sha: expectedSha, nav_test_run_id: testRunId || '' }
+              inputs: { mode: analysisMode, source_cache_run_id: String(context.runId), expected_commit_sha: expectedSha, nav_test_run_id: testRunId || '' }
             });
-            core.notice('Dispatched Incremental Analysis with exact Source Cache run ' + context.runId + '.');
+            core.notice('Dispatched ' + analysisMode + ' Source Analysis with exact Source Cache run ' + context.runId + ' for ' + expectedSha);
 
       - name: Publish cache summary
         if: always()

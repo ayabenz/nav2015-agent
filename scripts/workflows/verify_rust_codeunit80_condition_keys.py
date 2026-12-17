@@ -28,7 +28,7 @@ def source_for(row, catalog):
     candidates = catalog.get((object_kind.casefold(), int(object_id)), [])
     public = row["source_public"]
     matched = [item for item in candidates
-               if item["source_label"] == public["source_label"]
+               if Path(item["source_label"]).name.casefold() == Path(public["source_label"]).name.casefold()
                and item["object_name"] == public["object_name"]
                and item["object_line_offset"] == public["object_line_offset"]
                and hashlib.sha256(item["raw_block"].encode("utf-8")).hexdigest() == row["source_sha256"]]

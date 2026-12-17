@@ -224,10 +224,16 @@ pub fn build_with_baseline(path:&Path,baseline:Option<&Path>)->Result<Index,Stri
         procedure_nodes,object_nodes,source_object_count:procedures.len(),
     })
 }
+#[derive(Debug,Clone,Serialize,Deserialize,PartialEq,Eq)]
+pub struct CanonicalCallEdge {
+    pub src:String,pub dst:String,
+    pub src_depth:usize,pub dst_depth:usize,pub tree_edge:bool,
+}
 #[derive(Debug,Clone,Serialize,Deserialize)]
 pub struct Traversal{
     pub depths:BTreeMap<String,usize>,pub parents:BTreeMap<String,String>,
-    pub edges:Vec<(String,String)>,pub frontier:Vec<String>,pub expanded:Vec<String>,
+    pub edges:Vec<(String,String)>,pub call_edges:Vec<CanonicalCallEdge>,
+    pub frontier:Vec<String>,pub expanded:Vec<String>,
     pub truncated:bool,pub completed_depth:i32,pub unresolved:Vec<(String,String)>,
 }
 pub fn traverse(index:&Index,root:&str,max_depth:usize,max_nodes:usize)->Result<Traversal,String>{
@@ -286,11 +292,16 @@ pub fn traverse(index:&Index,root:&str,max_depth:usize,max_nodes:usize)->Result<
             completed_depth=layer as i32;
         }else{break;}
     }
-    let edges=index.adjacency.iter().filter(|(src,_)|depths.contains_key(*src))
+    let edges:Vec<(String,String)>=index.adjacency.iter().filter(|(src,_)|depths.contains_key(*src))
         .flat_map(|(src,dests)|dests.iter().filter(|dst|depths.contains_key(*dst))
             .map(move |dst|(src.clone(),dst.clone()))).collect();
+    let call_edges=edges.iter().map(|(src,dst)|CanonicalCallEdge {
+        src:src.clone(),dst:dst.clone(),
+        src_depth:depths[src],dst_depth:depths[dst],
+        tree_edge:parents.get(dst)==Some(src),
+    }).collect();
     Ok(Traversal{
-        depths,parents,edges,frontier:queue.into_iter().collect(),
+        depths,parents,edges,call_edges,frontier:queue.into_iter().collect(),
         expanded:expanded.into_iter().collect(),truncated,completed_depth,
         unresolved:unresolved.into_iter().collect(),
     })
@@ -359,6 +370,9 @@ END;
         assert!(index.adjacency["Codeunit 80.Go"].contains(&"Codeunit 80.Local".to_string()));
         let trace=traverse(&index,"Codeunit 80",3,100).unwrap();
         assert!(trace.edges.contains(&("Codeunit 80.Go".into(),"Codeunit 81.Post".into())));
+        assert!(trace.call_edges.iter().any(|e|
+            e.src=="Codeunit 80.Go"&&e.dst=="Codeunit 81.Post"&&
+            e.src_depth==0&&e.dst_depth==1&&e.tree_edge));
         let _=fs::remove_file(&source);
     }
 }

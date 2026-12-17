@@ -81,6 +81,12 @@ def main() -> None:
     if not isinstance(native_trace, dict):
         raise SystemExit("Native Codeunit 80 procedure trace missing: graph parity not measurable")
     canonical_edges = canonical_object.get("call_edges", [])
+    def canonical_edge_semantics(edges):
+        from collections import Counter
+        keys=("src","dst","src_depth","dst_depth","tree_edge")
+        return Counter(tuple(edge.get(key) for key in keys)
+                       for edge in edges if isinstance(edge,dict))
+
     native_edges = native_trace.get("edges", [])
     indexed_trace=native.get("indexed_trace")
     indexed_edges=[]
@@ -189,6 +195,29 @@ def main() -> None:
             "edge_count": canonical_object.get("edge_count"),
         },
         "indexed_graph_parity": {
+            "node_depth_equal": isinstance(indexed_trace,dict) and
+                indexed_trace.get("depths",{})==canonical_checkpoint.get("depth_by_node",{}),
+            "parent_by_node_equal": isinstance(indexed_trace,dict) and
+                indexed_trace.get("parents",{})==canonical_checkpoint.get("parent_by_node",{}),
+            "expanded_nodes_equal": isinstance(indexed_trace,dict) and
+                indexed_trace.get("expanded",[])==canonical_checkpoint.get("expanded_nodes",[]),
+            "frontier_equal": isinstance(indexed_trace,dict) and
+                indexed_trace.get("frontier",[])==canonical_checkpoint.get("frontier",[]),
+            "completed_depth_equal": isinstance(indexed_trace,dict) and
+                indexed_trace.get("completed_depth")==canonical_checkpoint.get("completed_depth"),
+            "truncated_equal": isinstance(indexed_trace,dict) and
+                indexed_trace.get("truncated")==canonical_checkpoint.get("truncated"),
+            "full_call_edge_semantics_equal": isinstance(indexed_trace,dict) and
+                canonical_edge_semantics(indexed_trace.get("call_edges",[]))==
+                canonical_edge_semantics(canonical_edges),
+            "full_call_edge_semantics_missing": sum((
+                canonical_edge_semantics(canonical_edges)-
+                canonical_edge_semantics(indexed_trace.get("call_edges",[]) if isinstance(indexed_trace,dict) else [])
+            ).values()),
+            "full_call_edge_semantics_extra": sum((
+                canonical_edge_semantics(indexed_trace.get("call_edges",[]) if isinstance(indexed_trace,dict) else [])-
+                canonical_edge_semantics(canonical_edges)
+            ).values()),
             "missing_edge_examples": list((edge_counts(canonical_edges) - edge_counts(indexed_edges)).elements())[:30],
             "extra_edge_examples": list((edge_counts(indexed_edges) - edge_counts(canonical_edges)).elements())[:100],
             "missing_node_examples": sorted(

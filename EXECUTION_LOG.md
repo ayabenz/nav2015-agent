@@ -1,5 +1,11 @@
 # EXECUTION_LOG — Unified Knowledge Retrieval & Business Process Orchestration
 
+## 2026-12-17 — Full rebuild from NAV Test, orjson backend (operational checkpoint)
+- Branch datascrip; requested SHA d0e421f163d4684e6f2f7d44ef0ed0deb0a3d5ef. Six workflow configurations updated; scoped `scripts/ci_orjson/sitecustomize.py` and `verify_backend.py` added. No production deployment or `src/**` code change.
+- Local compatibility smoke: UTF-8, indent 2, canonical sorted compact, large integers, NaN, stream dump/load and JSONDecodeError preserved. CI verification: NAV Agent Tests 50106872412 SUCCESS, 125 passed / 10.06s; orjson 3.13.0 Python 3.11 verified. Source Cache 50106987202 SUCCESS; log explicitly dispatched mode=full.
+- In-progress: Source Analysis 50107110141 at source-index rebuild; Extended/Global/Hardened not yet accepted. Request marker `[hardened-full-rebuild]` forces Hardened skip_completed_candidate=false. Fingerprint and manifests must be independently checked; no evidence of 785/785 full rebuild yet.
+- Exact next action: inspect #50107110141 result/artifacts, then downstream runs and Hardened zero-reuse lifecycle counts. No additional workflows launched; automatic_production_rebuild=false.
+
 ## 2026-12-10 — Workstream initialization
 - User-reported symptom: Claude answered Datascrip sales-order posting without consulting sales_order_posting_reconstruction.md; trace_process timed out; only partial Codeunit 80 source was read.
 - Previous review established that recursive tracing, source resolver and candidate inventory are already tracked in the datascrip execution records; these are to be reused, not rebuilt.

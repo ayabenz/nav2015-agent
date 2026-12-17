@@ -56,6 +56,7 @@ pub struct ProcedureEvidenceReport {
     pub filter_local_cache_evidence:BTreeMap<String,serde_json::Value>,
     pub filter_local_incomplete_table_context:bool,
     pub filter_local_missing_sources:Vec<String>,
+    pub table_context_evidence:Option<serde_json::Value>,
 }
 #[derive(Default)]
 struct SourceSummary {
@@ -223,6 +224,7 @@ pub fn analyze(candidate:&str,trace:&Traversal,
         direct_binding_cache_evidence:BTreeMap::new(),direct_binding_unresolved_count:0,
         filter_local_cache_evidence:BTreeMap::new(),filter_local_incomplete_table_context:true,
         filter_local_missing_sources:Vec::new(),
+        table_context_evidence:None,
     }
 }
 /// Attach provenance for only byte-exact single-source object origins. The
@@ -389,6 +391,7 @@ pub fn attach_filter_local_cache(report:&mut ProcedureEvidenceReport,
     report.filter_local_cache_evidence=values.values;
     report.filter_local_incomplete_table_context=values.incomplete_table_context;
     report.filter_local_missing_sources=values.missing_sources;
+    report.table_context_evidence=Some(values.table_context);
     Ok(())
 }
 /// Link verified typed CALL/VAR evidence only to its actual caller procedure.

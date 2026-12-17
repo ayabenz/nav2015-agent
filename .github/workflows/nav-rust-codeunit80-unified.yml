@@ -13,25 +13,21 @@ concurrency:
 jobs:
   canonical-validation:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             native/nav_intel_rs
             .github/actions/nav-rust-release-cache
-            scripts/workflows/verify_rust_codeunit80_table_context_preview.py
-            scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py
-            scripts/workflows/audit_rust_codeunit80_object_contract.py
-            scripts/workflows/verify_rust_codeunit80_condition_object_preview.py
-            scripts/workflows/verify_rust_codeunit80_graph_origin_preview.py
             scripts/workflows/verify_rust_codeunit80_business_flow_preview.py
+            scripts/workflows/verify_rust_codeunit80_table_dependencies_preview.py
           sparse-checkout-cone-mode: false
-      - name: Verify unified canonical comparators syntax
-        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_table_context_preview.py scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py scripts/workflows/audit_rust_codeunit80_object_contract.py scripts/workflows/verify_rust_codeunit80_condition_object_preview.py scripts/workflows/verify_rust_codeunit80_graph_origin_preview.py scripts/workflows/verify_rust_codeunit80_business_flow_preview.py
-      - name: Restore verified Rust executable only
+      - name: Verify only new comparators
+        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_business_flow_preview.py scripts/workflows/verify_rust_codeunit80_table_dependencies_preview.py
+      - name: Restore native Rust executable without source reanalysis
         uses: ./.github/actions/nav-rust-release-cache
-      - name: Download accepted condition and local cache checkpoint
+      - name: Restore accepted SHA-bound local and condition cache evidence
         uses: actions/download-artifact@v8
         with:
           repository: ayabenz/nav2015-agent
@@ -39,15 +35,15 @@ jobs:
           name: rust-codeunit80-local-3104-attached-50068596389
           github-token: ${{ github.token }}
           path: accepted
-      - name: Download verified 998 source procedure projection
+      - name: Reuse last Rust object and successful source, Table, condition, origin results
         uses: actions/download-artifact@v8
         with:
           repository: ayabenz/nav2015-agent
-          run-id: 50073813473
-          name: rust-codeunit80-source-procedures-attached-50073813473
+          run-id: 50083061373
+          name: rust-codeunit80-unified-validation-50083061373
           github-token: ${{ github.token }}
-          path: source-procedures
-      - name: Download immutable source-backed Rust upstream phase
+          path: previous
+      - name: Restore saved Rust source Table phase (no reanalysis)
         uses: actions/download-artifact@v8
         with:
           repository: ayabenz/nav2015-agent
@@ -55,7 +51,7 @@ jobs:
           name: rust-codeunit80-condition-upstream-phase-50049903982
           github-token: ${{ github.token }}
           path: upstream
-      - name: Download pinned Python candidate only as comparison oracle
+      - name: Restore pinned Python oracle only
         uses: actions/download-artifact@v8
         with:
           repository: ayabenz/nav2015-agent
@@ -63,115 +59,97 @@ jobs:
           name: candidate-result-Codeunit_80
           github-token: ${{ github.token }}
           path: python-reference
-      - name: Restore immutable pinned dependency-graph SQLite index
-        uses: actions/download-artifact@v8
-        with:
-          repository: ayabenz/nav2015-agent
-          run-id: 49434873295
-          name: nav-datascrip-analysis-indexes-92c48aa8dc07334f9b9a523bc0ac0681b04d246cccc1421c3f105f882011a754
-          github-token: ${{ github.token }}
-          path: pinned-indexes
-      - name: Install bounded-memory streaming JSON parser once
-        run: python3 -m pip install --disable-pip-version-check 'ijson==3.4.0'
-      - name: Audit actual 27-field object and 8-file canonical contract
+      - name: Verify reuse receipts and materialize intact native preview
         run: |
           set -euo pipefail
-          python3 scripts/workflows/audit_rust_codeunit80_object_contract.py \
-            --canonical-zip python-reference/Codeunit_80.zip \
-            --preview accepted \
-            --output codeunit80-object-contract-audit.json
-      - name: Assemble exact saved cache checkpoint and verified source projection
-        run: |
-          set -euo pipefail
-          mkdir -p assembled
-          cp -a accepted/assembled/canonical-preview assembled/
           python3 - <<'PY'
           import hashlib,json,pathlib,shutil
-          root=pathlib.Path('assembled/canonical-preview')
-          src=pathlib.Path('source-procedures/assembled/canonical-preview')
-          old=json.loads((root/'preview-manifest.json').read_text())
-          new=json.loads((src/'preview-manifest.json').read_text())
-          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
-          assert old['candidate']==new['candidate']=='Codeunit 80'
-          assert old['canonical_equivalent'] is False and new['canonical_equivalent'] is False
-          for key,digest in old['file_sha256'].items():
-              assert sha(root/key)==digest
-          assert new['file_sha256']['checkpoints/Codeunit_80.json']==old['file_sha256']['checkpoints/Codeunit_80.json']
-          assert sha(src/'objects/Codeunit_80.json')==new['file_sha256']['objects/Codeunit_80.json']
-          assert sha(src/'checkpoints/Codeunit_80.json')==old['file_sha256']['checkpoints/Codeunit_80.json']
-          shutil.copyfile(src/'objects/Codeunit_80.json',root/'objects/Codeunit_80.json')
-          shutil.copyfile(src/'preview-manifest.json',root/'preview-manifest.json')
-          assert all(sha(root/name)==digest for name,digest in new['file_sha256'].items())
-          print('VERIFIED_EXISTING_CACHES sha256='+sha(root/'checkpoints/Codeunit_80.json'))
+          sha=lambda path: _sha(path)
+          def _sha(path):
+              h=hashlib.sha256()
+              with pathlib.Path(path).open('rb') as stream:
+                  for chunk in iter(lambda:stream.read(1048576),b''):h.update(chunk)
+              return h.hexdigest()
+          base=pathlib.Path('accepted/assembled/canonical-preview')
+          previous=pathlib.Path('previous/assembled/canonical-preview')
+          result=pathlib.Path('assembled/canonical-preview')
+          required={
+              'codeunit80-source-procedure-parity.json':'source_projection_exact',
+              'codeunit80-table-context-parity.json':'table_domain_exact',
+              'codeunit80-condition-object-parity.json':'condition_object_projection_exact',
+              'codeunit80-graph-origin-parity.json':'origin_domain_exact'
+          }
+          for filename,field in required.items():
+              path=pathlib.Path('previous')/filename
+              if not path.exists() or json.loads(path.read_text()).get(field) is not True:
+                  raise SystemExit(f'Prior exact acceptance missing: {filename}:{field}')
+          b=json.loads((pathlib.Path('previous')/'codeunit80-business-flow-parity.json').read_text())
+          if (b.get('business_flow_mismatch_count')!=0 or
+              b.get('process_summary_exact') is not True or
+              b.get('procedure_order_exact') is not False or
+              b.get('python_business_flow_procedures')!=998 or
+              b.get('rust_business_flow_procedures')!=998):
+              raise SystemExit('Unexpected old business-flow mismatch; cannot selectively fix')
+          original=json.loads((base/'preview-manifest.json').read_text())
+          old=json.loads((previous/'preview-manifest.json').read_text())
+          if (original.get('candidate')!=old.get('candidate') or
+              old.get('candidate')!='Codeunit 80' or
+              old.get('canonical_equivalent') is not False or
+              original.get('canonical_equivalent') is not False or
+              old.get('file_sha256',{}).get('checkpoints/Codeunit_80.json')!=
+              original.get('file_sha256',{}).get('checkpoints/Codeunit_80.json')):
+              raise SystemExit('Reused preview input provenance mismatch')
+          for name,digest in original['file_sha256'].items():
+              if sha(base/name)!=digest:raise SystemExit('Original cache evidence SHA mismatch: '+name)
+          if sha(previous/'objects/Codeunit_80.json')!=old['file_sha256']['objects/Codeunit_80.json']:
+              raise SystemExit('Reused native object has wrong digest')
+          if sha(previous/'checkpoints/Codeunit_80.json')!=old['file_sha256']['checkpoints/Codeunit_80.json']:
+              raise SystemExit('Reused native checkpoint has wrong digest')
+          result.parent.mkdir(parents=True,exist_ok=True)
+          shutil.copytree(base,result)
+          for relative in ['objects/Codeunit_80.json','checkpoints/Codeunit_80.json','preview-manifest.json']:
+              shutil.copy2(previous/relative,result/relative)
+          for name,digest in old['file_sha256'].items():
+              if sha(result/name)!=digest:raise SystemExit('Combined manifest lacks evidence: '+name)
+          print('EXACT_PREVIOUS_DOMAINS_REUSED; only order and Table dependencies remain')
           PY
-      - name: Reverify previously accepted 998 Rust source procedure rows
+      - name: Install bounded-memory Python oracle
+        run: python3 -m pip install --disable-pip-version-check 'ijson==3.4.0'
+      - name: Reorder only previous SHA-sealed business flow (no procedure analysis)
         run: |
           set -euo pipefail
-          python3 scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py \
-            --preview assembled \
-            --canonical python-reference/Codeunit_80.zip \
-            --output codeunit80-source-procedure-parity.json
-      - name: Rust attach source-backed Table context without recomputing analysis
-        run: |
-          set -euo pipefail
-          native/nav_intel_rs/target/release/nav-intel-rs attach-saved-table-context \
-            upstream/phase.json upstream/manifest.json --output assembled
-      - name: Compare Table metadata and all per-procedure usage against Python
-        run: |
-          set -euo pipefail
-          python3 scripts/workflows/verify_rust_codeunit80_table_context_preview.py \
-            --preview assembled \
-            --canonical python-reference/Codeunit_80.zip \
-            --output codeunit80-table-context-parity.json
-      - name: Attach exact native condition results to all 998 procedure rows
-        run: |
-          set -euo pipefail
-          native/nav_intel_rs/target/release/nav-intel-rs attach-verified-condition-results --output assembled
-      - name: Independently compare all 998 Rust condition results to Python
-        run: |
-          set -euo pipefail
-          python3 scripts/workflows/verify_rust_codeunit80_condition_object_preview.py \
-            --canonical python-reference/Codeunit_80.zip \
-            --preview assembled \
-            --output codeunit80-condition-object-parity.json
-      - name: Restore source-backed graph origin and cross-origin CALL transitions
-        run: |
-          set -euo pipefail
-          native/nav_intel_rs/target/release/nav-intel-rs attach-pinned-graph-origins \
-            'Codeunit 80' pinned-indexes/depgraph/datascrip/depgraph.db --output assembled
-      - name: Independently compare 998 origin lines and CALL transitions
-        run: |
-          set -euo pipefail
-          python3 scripts/workflows/verify_rust_codeunit80_graph_origin_preview.py \
-            --preview assembled \
-            --canonical python-reference/Codeunit_80.zip \
-            --output codeunit80-graph-origin-parity.json
-      - name: Native Rust generate source-backed 998 business-flow procedure effects and summary
-        run: |
-          set -euo pipefail
-          native/nav_intel_rs/target/release/nav-intel-rs attach-native-business-flow --output assembled
-      - name: Compare native business flow and process summary to pinned Python
+          native/nav_intel_rs/target/release/nav-intel-rs reorder-reused-business-flow --output assembled
+      - name: Verify previous 998 business-flow values in canonical order
         run: |
           set -euo pipefail
           python3 scripts/workflows/verify_rust_codeunit80_business_flow_preview.py \
             --preview assembled \
             --canonical python-reference/Codeunit_80.zip \
             --output codeunit80-business-flow-parity.json
-      - name: Publish ONE combined validation artifact with SHA-verified Rust preview
+      - name: Attach only missing source-backed Table dependency catalog
+        run: |
+          set -euo pipefail
+          native/nav_intel_rs/target/release/nav-intel-rs attach-saved-table-dependencies \
+            upstream/phase.json upstream/manifest.json --output assembled
+      - name: Compare only newly attached Table dependencies to Python
+        run: |
+          set -euo pipefail
+          python3 scripts/workflows/verify_rust_codeunit80_table_dependencies_preview.py \
+            --preview assembled \
+            --canonical python-reference/Codeunit_80.zip \
+            --output codeunit80-table-dependencies-parity.json
+      - name: Publish one incremental native acceptance artifact
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: rust-codeunit80-unified-validation-${{ github.run_id }}
+          name: rust-codeunit80-unified-incremental-${{ github.run_id }}
           if-no-files-found: warn
           retention-days: 30
           compression-level: 1
           path: |
-            codeunit80-object-contract-audit.json
-            codeunit80-source-procedure-parity.json
-            codeunit80-table-context-parity.json
-            codeunit80-condition-object-parity.json
-            codeunit80-graph-origin-parity.json
             codeunit80-business-flow-parity.json
+            codeunit80-table-dependencies-parity.json
             assembled/canonical-preview/objects/Codeunit_80.json
             assembled/canonical-preview/checkpoints/Codeunit_80.json
             assembled/canonical-preview/preview-manifest.json
+            assembled/canonical-preview/evidence

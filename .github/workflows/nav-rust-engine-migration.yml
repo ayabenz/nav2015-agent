@@ -23,6 +23,7 @@ jobs:
             scripts/workflows/verify_rust_graph_reachability.py
             scripts/workflows/verify_rust_receiver_calls.py
             scripts/workflows/verify_rust_condition_parity.py
+            scripts/workflows/verify_rust_parser_parity.py
             data/input/datascrip
             pyproject.toml
       - uses: dtolnay/rust-toolchain@stable
@@ -46,6 +47,10 @@ jobs:
           maturin build --release --manifest-path native/nav_entrypoint_scan/Cargo.toml --out rust-engine-artifacts/wheels
           python -m pip install rust-engine-artifacts/wheels/nav_entrypoint_scan-*.whl
           PYTHONPATH=src:scripts/workflows NAV_CONTROL_FLOW_TOKENIZER=rust python scripts/workflows/verify_rust_condition_parity.py --source data/input/datascrip/datascrip.zip --report rust-engine-artifacts/codeunit80_condition_parity.json
+      - name: Rust native source parser matches Python 0.3.1 exactly
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python scripts/workflows/verify_rust_parser_parity.py --source data/input/datascrip/datascrip.zip --rust-bin native/nav_intel_rs/target/release/nav-intel-rs --report rust-engine-artifacts/parser_value_parity.json
       - name: Real Datascrip ZIP source object/procedure parity
         run: |
           set -euo pipefail

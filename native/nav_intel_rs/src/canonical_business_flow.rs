@@ -35,7 +35,8 @@ pub fn populate(object:&mut Value)->Result<usize,String>{
     let mut status_counts=BTreeMap::new();
     let mut condition_counts=BTreeMap::from([("if".into(),0),("case".into(),0)]);
     let mut effect_counts=BTreeMap::new();
-    let mut flow=Vec::with_capacity(rows.len());
+    let count=rows.len();
+    let mut flow=Vec::with_capacity(count);
     for row in rows{
         let origin=row["origin"].as_str().ok_or("Missing real procedure graph origin")?;
         let source=row["source"].as_object().ok_or("Missing real procedure source")?;
@@ -98,5 +99,5 @@ pub fn populate(object:&mut Value)->Result<usize,String>{
     });
     object["business_flow"]=json!(flow);
     object["process_summary"]=process;
-    Ok(rows.len())
+    Ok(count)
 }

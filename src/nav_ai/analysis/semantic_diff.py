@@ -213,13 +213,15 @@ def analyze(original, company):
     object_rows, procedure_rows, section_rows = [], [], []
     for key in sorted(set(original) & set(company)):
         ob, cb = original[key], company[key]
-        op, cp = procedures(ob), procedures(cb)
+        op = procedures(ob)
+        identical = ob == cb
+        cp = op if identical else procedures(cb)
         added, removed = sorted(set(cp)-set(op)), sorted(set(op)-set(cp))
         changed = sorted(n for n in set(op)&set(cp) if op[n]["tokens"] != cp[n]["tokens"])
         unchanged = len(set(op)&set(cp)) - len(changed)
-        trigger_changed = trigger_tokens(ob) != trigger_tokens(cb)
+        trigger_changed = not identical and trigger_tokens(ob) != trigger_tokens(cb)
         changed_sections = []
-        for sec in SECTIONS:
+        for sec in (() if identical else SECTIONS):
             before, after = section_tokens(ob, sec), section_tokens(cb, sec)
             if before != after:
                 changed_sections.append(sec)

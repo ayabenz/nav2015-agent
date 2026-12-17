@@ -16,7 +16,7 @@ Classification criteria (no dependency on Modified=Yes or object ID):
 - Procedure changed on standard object    -> CHANGED
 """
 from __future__ import annotations
-import argparse, hashlib, json, re, sqlite3, zipfile
+import argparse, hashlib, json, re, sqlite3, zipfile, time
 from collections import Counter, defaultdict, deque
 from pathlib import Path
 import pandas as pd
@@ -48,6 +48,7 @@ def obj_of(node):
 def uncomment(s, braces=False):
     # Mask single-quoted C/AL string literals so that // and {} inside them are not
     # mistakenly treated as comments / brace blocks.
+    original = s
     _strings: list[str] = []
 
     def _mask(m: re.Match[str]) -> str:
@@ -58,8 +59,13 @@ def uncomment(s, braces=False):
     s = re.sub(r'//[^\n]*', ' ', s)
     if braces:
         s = re.sub(r'\{[^{}]*\}', ' ', s)
-    for i, st in enumerate(_strings):
-        s = s.replace(f"\x00STR{i}\x00", st)
+    # Restore placeholders in a single pass in the normal case. Preserve the
+    # original sequential replacement for unusual literals containing markers.
+    if any("\x00STR" in st for st in _strings) or "\x00STR" in original:
+        for i, st in enumerate(_strings):
+            s = s.replace(f"\x00STR{i}\x00", st)
+    else:
+        s = re.sub(r"\x00STR(\d+)\x00", lambda m: _strings[int(m.group(1))], s)
     return s
 
 def split_procs(block):
@@ -189,11 +195,19 @@ def analyze(orig, comp, changed_objs, added, changed):
     """changed_objs: {(type,id)}; added/changed: {(type,id,proc)} from the Semantic Diff report."""
     idx = Index({**orig, **comp})
     edges, tops = Counter(), Counter()
+    oedges, otops = set(), set()
+    identical = set()
     for key, block in comp.items():
         e, t = scan(key, block, idx); edges.update(e); tops.update(t)
-    oedges, otops = set(), set()
+        # Both passes use the same merged Index. Identical raw objects have
+        # exactly the same scan output, so reuse baseline edge/usage membership.
+        if key in orig and orig[key] == block:
+            identical.add(key)
+            oedges.update(e); otops.update(t)
     for key, block in orig.items():
-        e, t = scan(key, block, idx); oedges.update(e); otops.update(t)
+        if key not in identical:
+            e, t = scan(key, block, idx); oedges.update(e); otops.update(t)
+    print(f"[depgraph] Identical baseline scans reused: {len(identical)}", flush=True)
     orig_procs = {k: {p.lower() for p in split_procs(b)} for k, b in orig.items()}
 
     def obj_origin(key):
@@ -456,9 +470,19 @@ def main():
                 or len(list(company.rglob("*.zip"))) != 1
                 or any(company.rglob("*.txt"))):
             ap.error("--source-zip requires the sole company ZIP input with no additional TXT sources")
-    res = analyze(n.load_original(original_dir), n.load_company(company_dir), changed_objs, added, changed)
+    started = time.perf_counter()
+    original, company = n.load_original(original_dir), n.load_company(company_dir)
+    print(f"[depgraph] load sources: {time.perf_counter()-started:.3f}s", flush=True)
+    started = time.perf_counter()
+    res = analyze(original, company, changed_objs, added, changed)
+    print(f"[depgraph] analyze: {time.perf_counter()-started:.3f}s", flush=True)
     Path(excel_path).parent.mkdir(parents=True, exist_ok=True)
-    write_db(db_path, res); write_excel(excel_path, res)
+    started = time.perf_counter()
+    write_db(db_path, res)
+    print(f"[depgraph] SQLite: {time.perf_counter()-started:.3f}s", flush=True)
+    started = time.perf_counter()
+    write_excel(excel_path, res)
+    print(f"[depgraph] Excel: {time.perf_counter()-started:.3f}s", flush=True)
     if args.source_zip:
         write_graph_manifest(db_path, args.source_zip)
     print(f"objects {len(res['objects'])}  procedures {len(res['procs'])}  edges {len(res['edges'])}  "

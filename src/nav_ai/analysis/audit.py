@@ -39,6 +39,8 @@ def main():
                      "Tokens Deleted": dele, "Tokens Inserted": ins, "Diff Summary": text})
     for key in sorted(set(orig) & set(comp)):
         ob, cb = orig[key], comp[key]
+        if ob == cb:
+            continue
         head = n.HEADER.search(cb); name = head.group(3).strip() if head else ""
         op, cp = n.procedures(ob), n.procedures(cb)
         for p in sorted(set(cp) - set(op)): add(key, name, "PROC ADDED", p, "", cp[p]["tokens"])

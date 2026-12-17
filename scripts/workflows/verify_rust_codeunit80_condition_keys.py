@@ -33,7 +33,17 @@ def source_for(row, catalog):
                and item["object_line_offset"] == public["object_line_offset"]
                and hashlib.sha256(item["raw_block"].encode("utf-8")).hexdigest() == row["source_sha256"]]
     if len(matched) != 1:
-        raise ValueError(f"Cannot independently identify exact source for {row['node']}: {len(matched)} matches")
+        details = [{
+            "label": item["source_label"], "name": item["object_name"],
+            "offset": item["object_line_offset"],
+            "raw_sha": hashlib.sha256(item["raw_block"].encode("utf-8")).hexdigest()
+        } for item in candidates[:3]]
+        raise ValueError(
+            f"Cannot independently identify exact source for {row['node']}: "
+            f"{len(matched)} matches; expected={{'label':{public['source_label']!r}, "
+            f"'name':{public['object_name']!r}, 'offset':{public['object_line_offset']}, "
+            f"'sha':{row['source_sha256']!r}}}; candidates={details}"
+        )
     raw = matched[0]["raw_block"]
     procedures = {name: {
         "name": value["name"], "line_start": value["line_start"],

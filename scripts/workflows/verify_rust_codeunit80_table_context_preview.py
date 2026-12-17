@@ -30,13 +30,13 @@ def run(args):
     expected={}
     reference_rows={}
     with zipfile.ZipFile(args.canonical) as archive:
+        for key in FIELDS:
+            with archive.open("objects/Codeunit_80.json") as stream:
+                iterator=ijson.items(stream,key)
+                expected[key]=next(iterator,None)
         with archive.open("objects/Codeunit_80.json") as stream:
-            for key,value in ijson.kvitems(stream,""):
-                if key in FIELDS:
-                    expected[key]=value
-                elif key=="procedures":
-                    for row in value:
-                        reference_rows[row["node"]]=row.get("table_usage")
+            for row in ijson.items(stream,"procedures.item"):
+                reference_rows[row["node"]]=row.get("table_usage")
     # Audit remaining table fields and every reached procedure's graph Table usage.
     native_rows={x["node"]:x.get("table_usage") for x in obj["procedures"]}
     mismatched=[name for name in FIELDS if name not in expected or

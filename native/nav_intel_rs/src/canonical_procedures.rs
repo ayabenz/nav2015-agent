@@ -26,6 +26,7 @@ pub struct ProcedureEvidence {
     pub condition_guards:Vec<String>,
     pub field_lineage_count:Option<usize>,
     pub filter_snapshot_count:Option<usize>,
+    pub cross_object_call_effects:Vec<crate::cross_object_effects::CrossObjectVarEffect>,
     pub analysis_error:Option<String>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -157,6 +158,7 @@ pub fn analyze(candidate:&str,trace:&Traversal,
                 .flat_map(|n|n.required_path_predicates.clone()).collect()).unwrap_or_default(),
             field_lineage_count:summary.and_then(|s|s.lineage.get(&name).map(Vec::len)),
             filter_snapshot_count:summary.and_then(|s|s.filters.get(&name).map(Vec::len)),
+            cross_object_call_effects:Vec::new(),
             analysis_error:errors,
         });
     }
@@ -166,6 +168,19 @@ pub fn analyze(candidate:&str,trace:&Traversal,
     ProcedureEvidenceReport{
         schema_version:1,candidate:candidate.into(),canonical_equivalent:false,
         procedures:rows,resolved_count,missing_source_count,analysis_error_count,
+    }
+}
+/// Link verified typed CALL/VAR evidence only to its actual caller procedure.
+/// Calls with no unambiguous source procedure stay in the original effects
+/// sidecar and must not be assigned to an invented caller.
+pub fn attach_call_effects(report:&mut ProcedureEvidenceReport,root:&str,
+    effects:&crate::cross_object_effects::CrossObjectEffectsEvidence){
+    for call in &effects.calls{
+        let Some(procedure)=call.caller_procedure.as_ref() else{continue};
+        let caller=format!("{root}.{procedure}");
+        if let Some(row)=report.procedures.iter_mut().find(|r|r.node.eq_ignore_ascii_case(&caller)){
+            row.cross_object_call_effects.push(call.clone());
+        }
     }
 }
 #[cfg(test)]

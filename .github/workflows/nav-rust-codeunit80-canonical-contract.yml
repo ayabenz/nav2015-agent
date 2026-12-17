@@ -58,6 +58,14 @@ jobs:
           python scripts/workflows/verify_native_codeunit80_contract.py --canonical python-codeunit80 --native native-codeunit80 --output codeunit80-contract-report.json
           cat codeunit80-contract-report.json
           python -c 'import json; p=json.load(open("codeunit80-contract-report.json")); assert p["comparison_performed"]; assert p["canonical_source_files"] and p["native_source_files"]; print("Canonical equivalent:", p["canonical_equivalent"])'
+      - name: Enforce canonical parity acceptance (fail closed)
+        run: |
+          set -euo pipefail
+          jq -e '.comparison_performed == true and
+            .contract_equivalent == true and
+            .canonical_equivalent == true and
+            .call_graph_parity.edge_identity_exact == true and
+            .call_graph_parity.policy_equal == true' codeunit80-contract-report.json
       - name: Publish concrete contract differences
         if: always()
         uses: actions/upload-artifact@v7

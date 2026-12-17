@@ -21,6 +21,7 @@ pub mod semantic_lineage;
 pub mod control_flow;
 pub mod canonical_trace;
 pub mod canonical_index;
+pub mod canonical_output;
 pub mod path_filters;
 pub mod local_invocations;
 pub mod bare_calls;

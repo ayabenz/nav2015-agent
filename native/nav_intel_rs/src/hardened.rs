@@ -446,6 +446,16 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             if let Some(parent)=checkpoint_target.parent(){fs::create_dir_all(parent).map_err(|e|e.to_string())?;}
             fs::write(checkpoint_target,&checkpoint_bytes).map_err(|e|e.to_string())?;
             checkpoints.insert(checkpoint_name,hash(&checkpoint_bytes));
+            if let Some(trace)=&item.indexed_trace {
+                let depth=std::env::var("NAV_NATIVE_TRACE_MAX_DEPTH").unwrap_or_else(|_|"2".into())
+                    .parse::<usize>().map_err(|e|format!("Invalid preview depth: {e}"))?;
+                let nodes=std::env::var("NAV_NATIVE_TRACE_MAX_NODES").unwrap_or_else(|_|"500".into())
+                    .parse::<usize>().map_err(|e|format!("Invalid preview budget: {e}"))?;
+                let identity=std::env::var("NAV_NATIVE_SEMANTIC_FINGERPRINT").ok();
+                crate::canonical_output::write_preview(
+                    &temp,&candidate.object,trace,depth,nodes,identity.as_deref()
+                )?;
+            }
             files.insert(filename,result_digest);
             calls+=receiver.len();
             unresolved+=scoped_unresolved;

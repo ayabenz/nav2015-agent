@@ -77,6 +77,45 @@ def main() -> None:
     native_files = sorted(p.relative_to(args.native).as_posix() for p in args.native.rglob("*") if p.is_file())
     native_candidate_keys = sorted(native.keys())
     canonical_object = json.loads(canonical["objects/Codeunit_80.json"])
+    preview_root=args.native / "canonical-preview"
+    preview_manifest_path=preview_root / "preview-manifest.json"
+    preview_report={"present":False,"checkpoint":{},"object":{},"unsupported":[]}
+    if preview_manifest_path.is_file():
+        native_preview_manifest=json.loads(preview_manifest_path.read_text())
+        if (native_preview_manifest.get("canonical_equivalent") is not False
+            or native_preview_manifest.get("complete_hardened_analysis") is not False):
+            raise SystemExit("Native preview illegally claims canonical acceptance")
+        if native_preview_manifest.get("candidate")!="Codeunit 80":
+            raise SystemExit("Preview candidate identity mismatch")
+        for path,expected in native_preview_manifest["file_sha256"].items():
+            target=(preview_root / path).resolve()
+            if not target.is_relative_to(preview_root.resolve()):
+                raise SystemExit("Unsafe preview file path")
+            if hashlib.sha256(target.read_bytes()).hexdigest()!=expected:
+                raise SystemExit("Native preview artifact checksum mismatch")
+        preview_report["present"]=True
+        preview_report["unsupported"]=native_preview_manifest["missing_analysis_domains"]
+        preview_checkpoint=json.loads((preview_root / "checkpoints/Codeunit_80.json").read_text())
+        preview_object=json.loads((preview_root / "objects/Codeunit_80.json").read_text())
+        source_checkpoint=json.loads(canonical["checkpoints/Codeunit_80.json"])
+        for kind,expected,actual in (
+            ("checkpoint",source_checkpoint,preview_checkpoint),
+            ("object",canonical_object,preview_object),
+        ):
+            matching=sorted(key for key in actual if key in expected and actual[key]==expected[key])
+            differing=sorted(key for key in actual if key in expected and actual[key]!=expected[key])
+            missing=sorted(set(expected)-set(actual))
+            unexpected=sorted(set(actual)-set(expected))
+            preview_report[kind]={
+                "matching_fields":matching,
+                "differing_fields":differing,
+                "missing_fields":missing,
+                "unexpected_fields":unexpected,
+                "matching_field_count":len(matching),
+                "canonical_field_count":len(expected),
+                "exact":not differing and not missing and not unexpected,
+            }
+    
     native_trace = native.get("procedure_trace")
     if not isinstance(native_trace, dict):
         raise SystemExit("Native Codeunit 80 procedure trace missing: graph parity not measurable")
@@ -170,6 +209,7 @@ def main() -> None:
         "python_canonical_run": 49839514020,
         "candidate": "Codeunit 80",
         "canonical_equivalent": native_matches_canonical_paths and manifest["canonical_equivalent"] is True,
+        "native_canonical_preview":preview_report,
         "contract_equivalent": native_matches_canonical_paths,
         "shared_file_digests": shared_file_digests,
         "canonical_complete_checkpoint_contracts": checkpoints_with_complete_contract,

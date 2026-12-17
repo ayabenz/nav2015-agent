@@ -44,7 +44,6 @@ pub fn write_preview(output:&Path,candidate:&str,trace:&Traversal,
     let root=output.join("canonical-preview");
     if root.exists(){return Err(format!("Refusing overwrite of preview {}",root.display()));}
     let slug=candidate.replace(' ',"_");
-    let total_roots=trace.depths.iter().filter(|(_,depth)|**depth==0).count();
     let checkpoint=json!({
         "schema_version":1,
         "start":candidate,
@@ -108,7 +107,6 @@ pub fn write_preview(output:&Path,candidate:&str,trace:&Traversal,
     };
     let bytes=serde_json::to_vec_pretty(&manifest).map_err(|e|e.to_string())?;
     fs::write(root.join("preview-manifest.json"),bytes).map_err(|e|e.to_string())?;
-    let _=total_roots; // Avoid inventing Python's omitted_root_count.
     Ok(manifest)
 }
 #[cfg(test)]

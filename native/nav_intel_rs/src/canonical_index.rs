@@ -68,13 +68,13 @@ fn executable(source:&str)->String{
             0=>{
                 if c==b'\'' {state=1;}
                 else if c==b'/'&&n==Some(b'/'){state=2;width=2;}
-                else if c==b'{' {state=3;}
+                // NAV OBJECT/CODE sections use structural braces; masking
+                // them as C/AL comments would erase every procedure.
                 else if c==b'('&&n==Some(b'*'){state=4;width=2;}
                 else{i+=1;continue;}
             }
             1=>{if c==b'\''{if n==Some(b'\''){width=2;}else{state=0;}}}
             2=>{if c==b'\n'{state=0;}}
-            3=>{if c==b'}'{state=0;}}
             4=>{if c==b'*'&&n==Some(b')'){width=2;state=0;}}
             _=>{}
         }

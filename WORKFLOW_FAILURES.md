@@ -1,3 +1,8 @@
+## 2026-12-17 — index CALL graph gap recovered; canonical gate still expected FAIL
+- #49945862863 diagnostic **indexed_graph_parity exact=true** with 1628 matched/1628, 1000 matched node IDs, zero missing/extra. Workflow conclusion failure at strict canonical equivalence gate is EXPECTED because canonical output schema and semantic checkpoint/provenance are not yet implemented. Do not misclassify as indexing bug or promote.
+- #49945862894 focused and #49945862931 full native SUCCESS (85 Rust tests, 785 native digest, 46.87s, RSS 227644KB). Old test fixture bug fixed before these runs.
+- `5ee28364` full edge semantic and BFS checkpoint comparison pending CI #49946417720 / #49946417695 / #49946417671. No claimed results yet. Keep acceptance OPEN and production rebuild disabled.
+
 ## 2026-12-17 — indexed graph precise discrepancy and fixture failure
 - [Codeunit80 #49945315145](https://github.com/ayabenz/nav2015-agent/actions/runs/49945315145) **FAILED strict gate as expected**. Indexed graph matched 1626/1628 canonical edges, missing 2 typed RUN object edges (CU5760, CU5763 -> CU80); 18 extras (including comments in CU80.SetInvBayangan). This is a genuine incomplete/mismatched source index, not a CI infrastructure failure.
 - `ce9d2f8` attempted target fix: typed RUN and per-scope brace-comment mask. New focused test initially failed on invalid NAV export fixture containing escaped literal backslash n characters rather than line separators: [#49945823492](https://github.com/ayabenz/nav2015-agent/actions/runs/49945823492) FAILED 84/85 tests, `no entry found for key`; fixture corrected to raw multiline source in `79af89d8`. Latest #49945862894/#49945862931/#49945862863 pending. Do not record success for this class without their logs.

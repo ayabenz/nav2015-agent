@@ -1,3 +1,6 @@
+## 2026-12-17 — #50083061373 selective order-only failure
+- All 998 business_flow value hashes exact and process_summary exact; only row order differs. Accepted upstream artifact old source ordering. Fix e9d519e, reuse original source-authored object, SHA-bound order projection 64c2aa9. Focused unified retry #50085054880, no cache/condition/Table/source recomputation; status pending.
+
 ## 2026-12-17 — Unified workflow FileNotFoundError RESOLVED
 - #50077651916 source preview missing evidence/Codeunit_80_condition_cache_parity.json; fixed assembly order b2b4e44. Retry #50078351526 SUCCESS including Table parity 998/998, unified artifact 17125939724. No outstanding fault in this class.
 

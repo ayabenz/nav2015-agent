@@ -4,6 +4,19 @@ use std::{env, fs, path::PathBuf, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
+    if args.len()==5 && args[1]=="python-json-value" && args[3]=="--output" {
+        let input=PathBuf::from(&args[2]);
+        let output=PathBuf::from(&args[4]);
+        let serialized=fs::read(&input).map_err(|e|e.to_string())
+            .and_then(|bytes|serde_json::from_slice::<serde_json::Value>(&bytes)
+                .map_err(|e|e.to_string()))
+            .and_then(|value|nav_intel_rs::canonical_cache::python_json(&value));
+        return match serialized.and_then(|text|
+            fs::write(&output,text.as_bytes()).map_err(|e|e.to_string())){
+            Ok(())=>ExitCode::SUCCESS,
+            Err(error)=>{eprintln!("Python-equivalent JSON serialization failed: {error}");ExitCode::FAILURE}
+        };
+    }
     if args.len()==6 && args[1]=="parse-nav-source" && args[4]=="--output" {
         let source=PathBuf::from(&args[2]);
         let label=&args[3];

@@ -189,6 +189,16 @@ def main() -> None:
             "edge_count": canonical_object.get("edge_count"),
         },
         "indexed_graph_parity": {
+            "missing_edge_examples": list((edge_counts(canonical_edges) - edge_counts(indexed_edges)).elements())[:30],
+            "extra_edge_examples": list((edge_counts(indexed_edges) - edge_counts(canonical_edges)).elements())[:100],
+            "missing_node_examples": sorted(
+                set(canonical_checkpoint.get("depth_by_node",{})) -
+                set(indexed_trace.get("depths",{}))
+            )[:40] if isinstance(indexed_trace,dict) else [],
+            "extra_node_examples": sorted(
+                set(indexed_trace.get("depths",{})) -
+                set(canonical_checkpoint.get("depth_by_node",{}))
+            )[:40] if isinstance(indexed_trace,dict) else [],
             "source_object_count":native.get("indexed_source_object_count"),
             "node_count":len(indexed_trace.get("depths",{})) if isinstance(indexed_trace,dict) else 0,
             "edge_count":len(indexed_edges),

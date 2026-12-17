@@ -1699,7 +1699,7 @@
     "production_rebuild_enabled": false
   },
   "global_analysis_recovery": {
-    "status": "requested",
+    "status": "retry_requested",
     "mode": "incremental_verified_prerequisites",
     "downstream_candidate_ids": [
       "Codeunit 80"
@@ -1707,6 +1707,12 @@
     "skip_completed_candidate": false,
     "prior_hardened_failure": 50134986125,
     "production_rebuild_enabled": false,
-    "next_action": "Inspect NAV Test then automatically dispatched source cache, incremental, Extended Validation and Global Analysis; verify exact fingerprint artifact before scoped Hardened"
+    "next_action": "Verify retry NAV Test, then source cache, incremental, Extended, Global artifact and scoped Hardened",
+    "nav_test_previous": {
+      "run_id": 50135435455,
+      "status": "failure",
+      "passed": 123,
+      "failed": 2
+    }
   }
 }

@@ -1,3 +1,7 @@
+## 2026-12-18 — NAV Test retry for new fingerprint
+- Run #50135435455 failed: 123 passed, 2 failed; job 154593578498, existing lifecycle and trigger assertions expected unconditional candidate_ids empty and old staging predicate. Updated both existing assertions to check normal and Codeunit 80 scoped dispatch, zero reuse and no staging. No gate skipped.
+- Request restart from NAV Test using current snapshot, downstream incremental analysis and Global Analysis, followed by Codeunit 80 only. Automatic production rebuild remains disabled. CI results and new fingerprint artifact pending.
+
 ## 2026-12-18 — Global Analysis recovery for post-merge Codeunit 80
 - Operator requested Global Analysis; existing Hardened #50134751319 failed on missing exact Global Analysis artifact, retry #50134986125 failed; Knowledge Lifecycle #50134986188 also failed (root cause not yet inspected).
 - Global Analysis requires snapshot-bound Extended Validation and verified upstream chain. Request existing NAV pipeline in incremental mode (not full candidate rebuild); retain strict attestations. Global Analysis dispatch recognizes [codeunit-80-only] on pinned commit, limits Hardened to Codeunit 80 with zero reuse and no staging. No production promotion.

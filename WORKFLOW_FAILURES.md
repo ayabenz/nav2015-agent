@@ -1,3 +1,7 @@
+## 2026-12-18 — NAV Test retry for new fingerprint
+- Run #50135435455 failed: 123 passed, 2 failed; job 154593578498, existing lifecycle and trigger assertions expected unconditional candidate_ids empty and old staging predicate. Updated both existing assertions to check normal and Codeunit 80 scoped dispatch, zero reuse and no staging. No gate skipped.
+- Request restart from NAV Test using current snapshot, downstream incremental analysis and Global Analysis, followed by Codeunit 80 only. Automatic production rebuild remains disabled. CI results and new fingerprint artifact pending.
+
 ## 2026-12-18 — Post-merge scoped Hardened Codeunit 80
 - Previous post-merge Hardened #50134751319 FAILED in prepare job 154591186032: no successful Global Analysis artifact for exact fingerprint 6a9a8afd496ac7d4fe0dbfc552fee63acd809ee8946f047c76e2a1210e24eac7. No worker executed.
 - Restore dedicated [codeunit-80-only] push selector removed by source YAML merge; force one candidate, disable completed candidate reuse and canonical aggregate/staging for scoped run. Preserve strict fingerprint gates. No full rebuild or promotion authorized by this request.

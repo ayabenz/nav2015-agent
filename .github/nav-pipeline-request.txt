@@ -15,3 +15,5 @@ Mode: source-analysis full; Hardened all candidates, skip_completed_candidate=fa
 Policy: no candidate reuse (skip_completed_candidate=false); production rebuild/deploy disabled; Rust migration paused.
 
 2026-12-18 Global Analysis recovery via verified incremental prerequisites, downstream Codeunit 80 only, no production promotion.
+
+2026-12-18 retry NAV Test from start after scoped dispatch contract assertions corrected; generate current fingerprint; Codeunit 80 only downstream.

@@ -173,7 +173,10 @@ def test_global_dispatch_reconciles_complete_catalog_and_pins_hardened():
     root=Path(__file__).resolve().parents[1]
     global_workflow=(root/'.github/workflows/datascrip-global-analysis.yml').read_text()
     dispatch=global_workflow.split('name: Dispatch Candidate Inventory after Global Analysis',1)[1]
-    assert "candidate_ids: ''" in dispatch
+    assert "const codeunit80Only = commit.data.commit.message.includes('[codeunit-80-only]')" in dispatch
+    assert "candidate_ids: codeunit80Only ? 'Codeunit 80' : ''" in dispatch
+    assert "skip_completed_candidate: (fullRebuild || codeunit80Only) ? 'false' : 'true'" in dispatch
+    assert "stage_knowledge_generation: codeunit80Only ? 'false' : 'true'" in dispatch
     assert "expected_commit_sha:" in dispatch
     hardened=(root/'.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text()
     doc=yaml.load(hardened,Loader=yaml.BaseLoader)

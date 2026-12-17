@@ -23,6 +23,7 @@ pub struct ProcedureEvidence {
     pub source_label:Option<String>,
     pub object_line_offset:Option<usize>,
     pub source_parse_cache_key:Option<String>,
+    pub source_public:Option<serde_json::Value>,
     pub cfg_nodes:Option<usize>,
     pub cfg:Option<crate::control_flow::ProcedureGraph>,
     pub field_lineage:Vec<crate::semantic_lineage::FieldLineage>,
@@ -187,6 +188,7 @@ pub fn analyze(candidate:&str,trace:&Traversal,
             source_label:None,
             object_line_offset:None,
             source_parse_cache_key:None,
+            source_public:None,
             cfg_nodes:graph.map(|g|g.nodes.len()),
             cfg:graph.cloned(),
             field_lineage:summary.and_then(|s|s.lineage.get(&name).cloned()).unwrap_or_default(),
@@ -223,6 +225,7 @@ pub fn attach_source_provenance(report:&mut ProcedureEvidenceReport,
     let mut cache=identity.map(crate::canonical_cache::VerifiedCaches::new).transpose()?;
     let mut seen=std::collections::BTreeSet::new();
     let mut unresolved=std::collections::BTreeSet::new();
+    let mut source_public_cache:BTreeMap<String,serde_json::Value>=BTreeMap::new();
     for row in &mut report.procedures{
         let Some((_,_,key))=node_parts(&row.node) else{continue};
         let Some(origin)=sources.origins.get(&row.object_node) else{
@@ -234,6 +237,30 @@ pub fn attach_source_provenance(report:&mut ProcedureEvidenceReport,
         if crate::hash(raw.as_bytes())!=origin.raw_block_sha256{
             return Err(format!("Source origin digest mismatch: {}",row.object_node));
         }
+        if !source_public_cache.contains_key(&row.object_node){
+            let parsed=crate::canonical_parser::parse_nav_text(raw,&origin.source_path)?;
+            let mut procedure_map=serde_json::Map::new();
+            for entry in parsed["procedures"].as_array().ok_or("Parsed NAV procedures unavailable")?{
+                let name=entry["name"].as_str().ok_or("NAV procedure name missing")?;
+                let start=entry["line_start"].as_u64().ok_or("NAV procedure start missing")?;
+                let end=entry["line_end"].as_u64().ok_or("NAV procedure end missing")?;
+                procedure_map.insert(name.to_ascii_lowercase(),serde_json::json!({
+                    "name":name,"line_start":start+origin.object_line_offset as u64,
+                    "line_end":end+origin.object_line_offset as u64
+                }));
+            }
+            source_public_cache.insert(row.object_node.clone(),serde_json::json!({
+                "status":"resolved",
+                "source_path":&origin.source_path,
+                "source_label":&origin.source_label,
+                "object_name":parsed["object"]["name"],
+                "object_line_offset":origin.object_line_offset,
+                "procedures":serde_json::Value::Object(procedure_map),
+            }));
+        }
+        row.source_line_start=row.source_line_start.map(|line|line+origin.object_line_offset);
+        row.source_line_end=row.source_line_end.map(|line|line+origin.object_line_offset);
+        row.source_public=source_public_cache.get(&row.object_node).cloned();
         row.source_path=Some(origin.source_path.clone());
         row.source_label=Some(origin.source_label.clone());
         row.object_line_offset=Some(origin.object_line_offset);

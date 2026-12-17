@@ -38,6 +38,14 @@ fn write_json(root:&Path,relative:&str,value:&Value,
 pub fn write_preview(output:&Path,candidate:&str,trace:&Traversal,
     max_depth:usize,max_nodes:usize,identity:Option<&str>)
     ->Result<PreviewManifest,String>{
+    write_preview_with_caches(output,candidate,trace,max_depth,max_nodes,identity,None)
+}
+/// A verified-cache attachment is optional while Rust CFG parity is pending.
+/// A cache is never materialized merely to satisfy the canonical schema.
+pub fn write_preview_with_caches(output:&Path,candidate:&str,trace:&Traversal,
+    max_depth:usize,max_nodes:usize,identity:Option<&str>,
+    caches:Option<&crate::canonical_cache::VerifiedCaches>)
+    ->Result<PreviewManifest,String>{
     if !candidate.starts_with("Codeunit ")||candidate.split_whitespace().count()!=2{
         return Err("Canonical preview currently supports verified Codeunit candidate only".into());
     }
@@ -66,6 +74,9 @@ pub fn write_preview(output:&Path,candidate:&str,trace:&Traversal,
             return Err("Pinned semantic fingerprint must be 64 hexadecimal characters".into());
         }
         checkpoint["identity"]=json!(id);
+    }
+    if let Some(verified)=caches {
+        verified.write_to_checkpoint(&mut checkpoint)?;
     }
     let object_dispatch=trace.object_dispatch.iter().map(|(src,dst)|json!({
         "src":src,"dst":dst,
@@ -110,7 +121,7 @@ pub fn write_preview(output:&Path,candidate:&str,trace:&Traversal,
         supported_fields:supported,
         missing_analysis_domains:vec![
             "procedure source resolution/metadata".into(),
-            "CFG condition_cache and local_analysis_cache".into(),
+            "CFG condition_cache and local_analysis_cache (unless verified native evidence attached)".into(),
             "table source metadata and table usages".into(),
             "interprocedural CALL and filter effects".into(),
             "branch lineage and business-flow report".into(),

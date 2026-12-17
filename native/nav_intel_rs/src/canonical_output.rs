@@ -209,7 +209,7 @@ fn table_dependencies_from_context(context:&Value)->Result<Vec<Value>,String>{
         let id=key.parse::<u32>().map_err(|e|format!("Table ID {key}: {e}"))?;
         let path=metadata["source_file"].as_str()
             .ok_or_else(||format!("Table {id} source path missing"))?;
-        let label=path.rsplit('!').next_back().unwrap_or(path)
+        let label=path.rsplit('!').next().unwrap_or(path)
             .replace('\\',"/");
         let label=label.rsplit('/').next().unwrap_or("");
         if label.is_empty(){return Err(format!("Table {id} source label empty"));}

@@ -98,6 +98,30 @@ def main() -> None:
         preview_checkpoint=json.loads((preview_root / "checkpoints/Codeunit_80.json").read_text())
         preview_object=json.loads((preview_root / "objects/Codeunit_80.json").read_text())
         source_checkpoint=json.loads(canonical["checkpoints/Codeunit_80.json"])
+        expected_procedures = canonical_object.get("procedures", [])
+        observed_procedures = preview_object.get("procedures", [])
+        source_fields = ("node","object_node","procedure","depth","call_path",
+                         "source","is_local","source_line_start","source_line_end")
+        per_field = {}
+        if isinstance(observed_procedures,list) and isinstance(expected_procedures,list):
+            by_node = {row["node"]:row for row in observed_procedures
+                       if isinstance(row,dict) and isinstance(row.get("node"),str)}
+            expected_by_node = {row["node"]:row for row in expected_procedures
+                                if isinstance(row,dict) and isinstance(row.get("node"),str)}
+            for field in source_fields:
+                same = [node for node in by_node.keys() & expected_by_node.keys()
+                        if field in by_node[node] and by_node[node][field] == expected_by_node[node].get(field)]
+                differing = [node for node in by_node.keys() & expected_by_node.keys()
+                             if field in by_node[node] and by_node[node][field] != expected_by_node[node].get(field)]
+                per_field[field] = {"matching_procedures":len(same),
+                                    "differing_procedures":len(differing),
+                                    "difference_examples":sorted(differing)[:15]}
+            preview_report["source_procedure_projection"] = {
+                "present":True, "native_procedure_count":len(observed_procedures),
+                "canonical_procedure_count":len(expected_procedures),
+                "missing_procedure_nodes":sorted(set(expected_by_node)-set(by_node))[:25],
+                "fields":per_field, "canonical_equivalent":False,
+            }
         for kind,expected,actual in (
             ("checkpoint",source_checkpoint,preview_checkpoint),
             ("object",canonical_object,preview_object),

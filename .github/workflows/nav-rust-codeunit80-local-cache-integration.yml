@@ -1,0 +1,142 @@
+name: NAV Rust Codeunit80 Local Cache 3104 Integration
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - '.github/rust-codeunit80-local-cache-request.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-rust-codeunit80-local-3104-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  integrate-local-cache:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            native/nav_intel_rs
+            .github/actions/nav-rust-release-cache
+            scripts/workflows/verify_rust_codeunit80_local_cache_merge.py
+          sparse-checkout-cone-mode: false
+      - name: Verify focused local cache comparator syntax
+        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_local_cache_merge.py
+      - name: Restore tested Rust binary for attachment only
+        uses: ./.github/actions/nav-rust-release-cache
+      - name: Download immutable upstream Rust phase (no analysis)
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50049903982
+          name: rust-codeunit80-condition-upstream-phase-50049903982
+          github-token: ${{ github.token }}
+          path: upstream
+      - name: Download verified 953 Rust filter_local entries
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50016031262
+          name: rust-codeunit80-filter-local-50016031262
+          github-token: ${{ github.token }}
+          path: pinned-filter
+      - name: Download Rust preview containing verified 998 condition entries
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50065084816
+          name: rust-codeunit80-condition-attached-50065084816
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Download immutable Python Codeunit80 comparison oracle
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 49839514020
+          name: candidate-result-Codeunit_80
+          github-token: ${{ github.token }}
+          path: python-reference
+      - name: Independently compare Rust 3104 local cache keys and values
+        run: |
+          set -euo pipefail
+          python3 scripts/workflows/verify_rust_codeunit80_local_cache_merge.py \
+            --phase upstream/phase.json \
+            --upstream-receipt upstream/manifest.json \
+            --filter-checkpoint pinned-filter/Codeunit_80.filter-local.partial-checkpoint.json \
+            --filter-receipt pinned-filter/codeunit80-filter-local-parity.json \
+            --native-checkpoint previous/codeunit80-assembled/canonical-preview/checkpoints/Codeunit_80.json \
+            --native-manifest previous/codeunit80-assembled/canonical-preview/preview-manifest.json \
+            --canonical python-reference/Codeunit_80.zip \
+            --output-sidecar rust-codeunit80-local-3104.json \
+            --output-report rust-codeunit80-local-3104-parity.json
+      - name: Rust attach exactly verified 3104 local cache to prior 998 condition checkpoint
+        run: |
+          set -euo pipefail
+          mkdir -p assembled
+          cp -a previous/codeunit80-assembled/canonical-preview assembled/
+          native/nav_intel_rs/target/release/nav-intel-rs attach-verified-local-cache \
+            rust-codeunit80-local-3104.json \
+            rust-codeunit80-local-3104-parity.json \
+            --output assembled
+      - name: Verify immutable combined checkpoint and SHA256 provenance
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,pathlib,zipfile
+          root=pathlib.Path('assembled/canonical-preview')
+          path=root/'checkpoints/Codeunit_80.json'
+          checkpoint=json.loads(path.read_text())
+          manifest=json.loads((root/'preview-manifest.json').read_text())
+          parity=json.loads(pathlib.Path('rust-codeunit80-local-3104-parity.json').read_text())
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          with zipfile.ZipFile('python-reference/Codeunit_80.zip') as archive:
+              python=json.loads(archive.read('checkpoints/Codeunit_80.json'))
+          assert checkpoint['condition_cache']==python['condition_cache']
+          assert checkpoint['local_analysis_cache']==python['local_analysis_cache']
+          assert checkpoint['condition_cache_domain_verified'] is True
+          assert checkpoint['local_analysis_cache_domain_verified'] is True
+          assert len(checkpoint['condition_cache'])==998
+          assert len(checkpoint['local_analysis_cache'])==3104
+          assert parity['domain_exact'] is True
+          assert checkpoint['identity']==python['identity']
+          assert checkpoint['analysis_cache_version']==python['analysis_cache_version']==2
+          assert checkpoint['complete_hardened_analysis'] is False
+          assert manifest['canonical_equivalent'] is False
+          assert manifest['complete_hardened_analysis'] is False
+          assert all(sha(root/name)==digest for name,digest in manifest['file_sha256'].items())
+          result={'schema_version':1,'candidate':'Codeunit 80','condition_cache_exact':998,
+                  'local_cache_exact':3104,'source_phase_run':50049903982,
+                  'filter_cache_run':50016031262,'condition_checkpoint_run':50065084816,
+                  'condition_analysis_rerun':False,'candidate_canonical_accepted':False,
+                  'checkpoint_sha256':sha(path),'preview_manifest_sha256':sha(root/'preview-manifest.json'),
+                  'local_parity_sha256':sha(pathlib.Path('rust-codeunit80-local-3104-parity.json'))}
+          pathlib.Path('rust-codeunit80-combined-cache-manifest.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
+          print(json.dumps(result,indent=2))
+          PY
+      - name: Upload failure diagnostics and focused parity report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-local-3104-diagnostics-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            rust-codeunit80-local-3104-parity.json
+            rust-codeunit80-combined-cache-manifest.json
+      - name: Upload verified noncanonical Rust checkpoint
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-local-3104-attached-${{ github.run_id }}
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 1
+          path: |
+            assembled/canonical-preview/checkpoints/Codeunit_80.json
+            assembled/canonical-preview/preview-manifest.json
+            assembled/canonical-preview/evidence/Codeunit_80_local_cache_parity.json
+            assembled/canonical-preview/evidence/Codeunit_80_condition_cache_parity.json
+            rust-codeunit80-combined-cache-manifest.json

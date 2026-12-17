@@ -29,6 +29,7 @@ jobs:
       - name: Validate canonical condition evidence and memoization
         run: |
           set -euo pipefail
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_direct_binding::tests
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_condition::tests
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_semantic::tests
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml mapped_effect_tests

@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Inspect pinned Codeunit 80 Python candidate ZIP against native Rust schema.
+
+The comparison is deliberately fail-closed: missing Python reports, progress,
+fingerprint and checkpoint fields are not silently normalized away.
+"""
+import argparse
+import hashlib
+import json
+import zipfile
+from pathlib import Path
+
+REQUIRED_CANONICAL = (
+    "candidate_metadata.json",
+    "candidate_progress.json",
+    "process_inventory.json",
+    "process_inventory.md",
+)
+
+
+def read_canonical(folder: Path) -> dict[str, bytes]:
+    found: dict[str, bytes] = {}
+
+    def expand(payload: bytes, name: str, depth: int) -> None:
+        if depth < 3 and zipfile.is_zipfile(__import__("io").BytesIO(payload)):
+            with zipfile.ZipFile(__import__("io").BytesIO(payload)) as archive:
+                for item in archive.infolist():
+                    if not item.is_dir():
+                        expand(archive.read(item), item.filename, depth + 1)
+            return
+        found[name] = payload
+
+    for file in sorted(folder.rglob("*")):
+        if not file.is_file():
+            continue
+        if file.suffix.lower() == ".zip":
+            expand(file.read_bytes(), file.name, 0)
+        else:
+            found[file.relative_to(folder).as_posix()] = file.read_bytes()
+    return found
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--canonical", type=Path, required=True)
+    parser.add_argument("--native", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    canonical = read_canonical(args.canonical)
+    if not canonical:
+        raise SystemExit("Canonical artifact absent or empty: cannot compare")
+    missing = [name for name in REQUIRED_CANONICAL if name not in canonical]
+    if missing:
+        raise SystemExit(f"Pinned canonical candidate missing required files: {missing}")
+    meta = json.loads(canonical["candidate_metadata.json"])
+    process = json.loads(canonical["process_inventory.json"])
+    if meta.get("candidate_id") != "Codeunit 80":
+        raise SystemExit(f"Wrong reference identity: {meta.get('candidate_id')!r}")
+    native_path = args.native / "candidates" / "Codeunit_80.json"
+    manifest = json.loads((args.native / "manifest.json").read_text())
+    native = json.loads(native_path.read_text())
+    if native.get("object") != "Codeunit 80" or manifest.get("candidate_count") != 1:
+        raise SystemExit("Wrong native candidate identity")
+    if hashlib.sha256(native_path.read_bytes()).hexdigest() != manifest["candidate_files"]["candidates/Codeunit_80.json"]:
+        raise SystemExit("Native candidate digest mismatch")
+    canonical_files = sorted(canonical)
+    native_files = sorted(p.relative_to(args.native).as_posix() for p in args.native.rglob("*") if p.is_file())
+    native_candidate_keys = sorted(native.keys())
+    canonical_trace_keys = sorted(process.keys())
+    # Canonical progress, inventory and checkpoints have no corresponding
+    # native files. Structure is not equivalent merely because digests agree.
+    missing_native = [name for name in REQUIRED_CANONICAL if name not in native_files]
+    checkpoint_files = [name for name in canonical_files if name.startswith("checkpoints/")]
+    missing_native_checkpoint_contract = any("identity" not in json.loads(canonical[name]) for name in checkpoint_files if name.endswith(".json"))
+    report = {
+        "comparison_performed": True,
+        "python_canonical_run": 49839514020,
+        "candidate": "Codeunit 80",
+        "canonical_equivalent": False,
+        "canonical_source_files": canonical_files,
+        "native_source_files": native_files,
+        "missing_native_contract_files": missing_native,
+        "canonical_checkpoint_count": len(checkpoint_files),
+        "native_checkpoint_count": len([name for name in native_files if name.startswith("checkpoints/")]),
+        "canonical_trace_top_level_keys": canonical_trace_keys,
+        "native_candidate_top_level_keys": native_candidate_keys,
+        "canonical_has_global_fingerprint": isinstance(meta.get("global_analysis_fingerprint"), str),
+        "canonical_checkpoint_identity_unavailable": missing_native_checkpoint_contract,
+        "native_explicit_noncanonical": manifest["canonical_equivalent"] is False and native["canonical_equivalent"] is False,
+        "source_identity_equal": None,
+        "not_compared": [
+            "Full Python call-graph nodes/edges versus Rust native receiver evidence",
+            "Canonical checkpoint/provenance and Rust native checkpoint field-by-field",
+            "Global analysis and remaining 784 candidate outputs",
+        ],
+    }
+    # This gate is intentionally never promoted while canonical output
+    # contract is absent. The result is a concrete incompatibility receipt.
+    args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    print("Compared Python candidate artifact and native Rust candidate; canonical-equivalent=False")
+    print("Missing native canonical files:", missing_native)
+
+
+if __name__ == "__main__":
+    main()

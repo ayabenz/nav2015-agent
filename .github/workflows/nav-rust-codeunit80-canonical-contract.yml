@@ -1,0 +1,62 @@
+name: NAV Rust Codeunit 80 Canonical Contract Comparison
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - '.github/workflows/nav-rust-codeunit80-canonical-contract.yml'
+      - 'scripts/workflows/verify_native_codeunit80_contract.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            native/nav_intel_rs
+            data/input/datascrip/datascrip.zip
+            scripts/workflows/verify_native_codeunit80_contract.py
+          sparse-checkout-cone-mode: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/nav_intel_rs
+          shared-key: nav-hardened-full-rust
+      - name: Build and test native Rust focused engine
+        run: |
+          set -euo pipefail
+          cargo test --manifest-path native/nav_intel_rs/Cargo.toml
+          cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
+      - name: Generate Codeunit 80 native evidence
+        run: |
+          set -euo pipefail
+          echo 'Codeunit:80' > /tmp/codeunit80-catalog.txt
+          native/nav_intel_rs/target/release/nav-intel-rs hardened-native data/input/datascrip/datascrip.zip /tmp/codeunit80-catalog.txt --expect-candidates 1 --output native-codeunit80
+          native/nav_intel_rs/target/release/nav-intel-rs verify-native native-codeunit80 --expect-candidates 1
+      - name: Download pinned Python canonical Codeunit 80 candidate artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_80
+          repository: ayabenz/nav2015-agent
+          run-id: 49839514020
+          github-token: ${{ github.token }}
+          path: python-codeunit80
+      - name: Compare complete candidate artifact contracts, fail closed on incompatibility
+        run: |
+          set -euo pipefail
+          python scripts/workflows/verify_native_codeunit80_contract.py --canonical python-codeunit80 --native native-codeunit80 --output codeunit80-contract-report.json
+          cat codeunit80-contract-report.json
+          python -c 'import json; p=json.load(open("codeunit80-contract-report.json")); assert p["comparison_performed"]; assert p["canonical_source_files"] and p["native_source_files"]; print("Canonical equivalent:", p["canonical_equivalent"])'
+      - name: Publish concrete contract differences
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: codeunit80-rust-python-contract-${{ github.run_id }}
+          path: |
+            codeunit80-contract-report.json
+            native-codeunit80/manifest.json
+          if-no-files-found: warn

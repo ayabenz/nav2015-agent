@@ -1,1 +1,1 @@
-2026-12-17: validate Rust upstream condition phase separation and digest-bound restoration. Focused release build/semantic tests plus Python seal/verify/tamper/invalidation. No condition generation, Hardened, production rebuild. Phase cache may be reused ONLY after exact upstream signature and SHA-256 manifest verification.
+2026-12-17: ONE focused Rust compile/unit and Python node-cache receipt test for exact per-node condition fingerprints, tamper rejection, stale input rejection, and refreshed lookup argument provenance. No condition-only generation or full Hardened.

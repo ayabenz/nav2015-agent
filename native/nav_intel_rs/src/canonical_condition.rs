@@ -84,7 +84,7 @@ pub fn analyze(
         variable_source.push_str(raw_procedure);
         let mut variables=crate::canonical_table::parse_record_variables(&variable_source)?;
         let default_id=source_table.captures(raw).and_then(|cap|
-            cap.get(1)).and_then(|value|value.as_str().parse::<u32>().ok());
+            cap.get(1).and_then(|value|value.as_str().parse::<u32>().ok()));
         if let Some(table_id)=default_id{
             if let Some(object)=variables.as_object_mut(){
                 object.entry("rec".to_string()).or_insert(json!(table_id));
@@ -118,7 +118,7 @@ pub fn analyze(
                 "enabled":!table_ids.is_empty(),
                 "record_variables":variables,
                 "default_source_table_id":default_id,
-                "table_ids_loaded":table_ids,
+                "table_ids_loaded":table_ids.iter().copied().collect::<Vec<_>>(),
                 "missing_table_ids_for_procedure":missing,
                 "table_source_status":table_source_status,
                 "runtime_evaluated":false,

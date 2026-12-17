@@ -5,3 +5,4 @@ Retry verified warm-cache Hardened after recovery-workflow provenance allowlist 
 
 Retry scoped Codeunit 80 after repairing malformed workflow YAML; no other candidate or production dispatch.
 Final Codeunit 80 scoped Hardened attempt after YAML and pinned provenance Bash quote fixes; no production dispatch.
+2026-12-18 retry exact Codeunit 80 only after repairing duplicate YAML and provenance Bash quote; no full rebuild, no production deployment.

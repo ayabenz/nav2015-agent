@@ -93,8 +93,7 @@ pub fn reached_source_table_context(
     reached_objects:&std::collections::BTreeSet<String>,
 )->Result<Value,String>{
     let mut required=std::collections::BTreeSet::<u32>::new();
-    let record=re(r"(?i)\b(?:TEMPORARY\s+)?Record\s+(\d+)\b")?;
-    let source_table=re(r"(?i)\bSourceTable\s*=\s*Table\s*(\d+)\b")?;
+    let source_table=re(r"(?i)\bSourceTable\s*=\s*Table\s*(\d+)")?;
     for name in reached_objects{
         let (kind,id)=name.rsplit_once(' ')
             .ok_or_else(||format!("Invalid reached object {name}"))?;
@@ -107,8 +106,25 @@ pub fn reached_source_table_context(
         if crate::hash(raw.as_bytes())!=origin.raw_block_sha256{
             return Err(format!("Reached source hash differs: {name}"));
         }
-        for cap in record.captures_iter(raw).chain(source_table.captures_iter(raw)){
+        if let Some(cap)=source_table.captures(raw){
             required.insert(cap[1].parse::<u32>().map_err(|e|e.to_string())?);
+        }
+        // Match Python source_discovery: parse each reached object, combine
+        // object-level variables with the exact procedure declaration, then
+        // collect Record table IDs. Regex-scanning entire executable source
+        // incorrectly counts quoted values and non-declaration references.
+        let parsed=crate::canonical_parser::parse_nav_text(raw,&origin.source_path)?;
+        let declarations=parsed["variables"].as_array().into_iter().flatten()
+            .filter_map(|value|value["raw"].as_str()).collect::<Vec<_>>().join("\n");
+        for procedure in parsed["procedures"].as_array().into_iter().flatten(){
+            let Some(body)=procedure["raw"].as_str() else{continue};
+            let variables=format!("{declarations}\n{body}");
+            let records=parse_record_variables(&variables)?;
+            for table in records.as_object().into_iter().flat_map(|map|map.values()){
+                if let Some(id)=table.as_u64().and_then(|id|u32::try_from(id).ok()){
+                    required.insert(id);
+                }
+            }
         }
     }
     // Do not recursively scan Table definitions for new dependencies. Python's

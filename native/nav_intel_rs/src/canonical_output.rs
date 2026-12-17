@@ -56,8 +56,7 @@ pub fn write_preview(output:&Path,candidate:&str,trace:&Traversal,
         "truncated":trace.truncated,
         "requested_max_depth":max_depth,
         "node_budget":max_nodes,
-        // The complete root count requires the global index, so this is
-        // intentionally not emitted as a claim of canonical equality.
+        "omitted_root_count":trace.omitted_root_count,
         "partial_reason":if trace.truncated{Some("node_budget")}else if !trace.frontier.is_empty(){Some("depth_budget")}else{None},
     });
     let mut checkpoint=checkpoint;
@@ -67,12 +66,26 @@ pub fn write_preview(output:&Path,candidate:&str,trace:&Traversal,
         }
         checkpoint["identity"]=json!(id);
     }
+    let object_dispatch=trace.object_dispatch.iter().map(|(src,dst)|json!({
+        "src":src,"dst":dst,
+        "reason":"CALL target is an indexed NAV object, not a procedure",
+        "expanded":false
+    })).collect::<Vec<_>>();
+    let unresolved_calls=trace.unresolved.iter().map(|(src,dst)|json!({
+        "src":src,"dst":dst,
+        "reason":"CALL target is neither an indexed procedure nor an indexed object"
+    })).collect::<Vec<_>>();
+    let procedure_count=trace.depths.keys().filter(|node|node.contains('.')).count();
     let object=json!({
         "start":candidate,
         "max_depth":max_depth,
         "max_nodes":max_nodes,
         "edge_count":trace.call_edges.len(),
         "visited_node_count":trace.depths.len(),
+        "procedure_count":procedure_count,
+        "resumed_from_depth":0,
+        "object_dispatch_targets":object_dispatch,
+        "unresolved_call_targets":unresolved_calls,
         "truncated":trace.truncated,
         "completed_depth":trace.completed_depth,
         "call_edges":trace.call_edges,
@@ -128,6 +141,7 @@ mod tests{
             }],
             frontier:vec![],expanded:vec!["Codeunit 80.Go".into(),"Codeunit 81.Post".into()],
             truncated:false,completed_depth:1,unresolved:vec![],
+            object_dispatch:vec![],omitted_root_count:0,
         };
         let fingerprint="a".repeat(64);
         let manifest=write_preview(&path,"Codeunit 80",&traversal,5,1000,Some(&fingerprint)).unwrap();
@@ -135,6 +149,8 @@ mod tests{
         let object:Value=serde_json::from_slice(&fs::read(path.join("canonical-preview/objects/Codeunit_80.json")).unwrap()).unwrap();
         assert_eq!(cp["identity"],fingerprint);
         assert_eq!(cp["depth_by_node"]["Codeunit 81.Post"],1);
+        assert_eq!(cp["omitted_root_count"],0);
+        assert_eq!(object["procedure_count"],2);
         assert_eq!(object["call_edges"][0]["tree_edge"],true);
         assert_eq!(manifest.file_sha256.len(),2);
         assert!(!manifest.canonical_equivalent);
@@ -151,6 +167,7 @@ mod tests{
             depths:BTreeMap::new(),parents:BTreeMap::new(),edges:vec![],
             call_edges:vec![],frontier:vec![],expanded:vec![],
             truncated:false,completed_depth:-1,unresolved:vec![],
+            object_dispatch:vec![],omitted_root_count:0,
         };
         assert!(write_preview(&path,"Codeunit 80",&traversal,5,1000,Some("bad-id")).is_err());
         let _=fs::remove_dir_all(path);

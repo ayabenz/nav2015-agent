@@ -235,6 +235,8 @@ pub struct Traversal{
     pub edges:Vec<(String,String)>,pub call_edges:Vec<CanonicalCallEdge>,
     pub frontier:Vec<String>,pub expanded:Vec<String>,
     pub truncated:bool,pub completed_depth:i32,pub unresolved:Vec<(String,String)>,
+    pub object_dispatch:Vec<(String,String)>,
+    pub omitted_root_count:usize,
 }
 pub fn traverse(index:&Index,root:&str,max_depth:usize,max_nodes:usize)->Result<Traversal,String>{
     if max_nodes==0{return Err("Zero node budget".into());}
@@ -252,6 +254,7 @@ pub fn traverse(index:&Index,root:&str,max_depth:usize,max_nodes:usize)->Result<
     let mut truncated=starts.iter().any(|x|!depths.contains_key(x));
     let mut deferred=VecDeque::new();
     let mut unresolved=BTreeSet::new();
+    let mut object_dispatch=BTreeSet::new();
     while !queue.is_empty()&&!truncated{
         let src=queue.pop_front().unwrap();
         let depth=depths[&src];
@@ -265,7 +268,11 @@ pub fn traverse(index:&Index,root:&str,max_depth:usize,max_nodes:usize)->Result<
         let mut exhausted=false;
         for dst in next{
             if !index.procedure_nodes.contains(dst){
-                if !index.object_nodes.contains(dst){unresolved.insert((src.clone(),dst.clone()));}
+                if index.object_nodes.contains(dst){
+                    object_dispatch.insert((src.clone(),dst.clone()));
+                }else{
+                    unresolved.insert((src.clone(),dst.clone()));
+                }
                 continue;
             }
             if depths.contains_key(dst){continue;}
@@ -300,15 +307,30 @@ pub fn traverse(index:&Index,root:&str,max_depth:usize,max_nodes:usize)->Result<
         src_depth:depths[src],dst_depth:depths[dst],
         tree_edge:parents.get(dst)==Some(src),
     }).collect();
+    let omitted_root_count=starts.iter().filter(|node|!depths.contains_key(*node)).count();
     Ok(Traversal{
         depths,parents,edges,call_edges,frontier:queue.into_iter().collect(),
         expanded:expanded.into_iter().collect(),truncated,completed_depth,
         unresolved:unresolved.into_iter().collect(),
+        object_dispatch:object_dispatch.into_iter().collect(),omitted_root_count,
     })
 }
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]
+    fn reports_indexed_object_run_dispatch_without_expanding_it(){
+        let index=Index{
+            adjacency:BTreeMap::from([("Codeunit 81.Post".into(),vec!["Codeunit 80".into()])]),
+            procedure_nodes:BTreeSet::from(["Codeunit 81.Post".into()]),
+            object_nodes:BTreeSet::from(["Codeunit 80".into(),"Codeunit 81".into()]),
+            source_object_count:2,
+        };
+        let state=traverse(&index,"Codeunit 81",2,100).unwrap();
+        assert_eq!(state.object_dispatch,vec![("Codeunit 81.Post".into(),"Codeunit 80".into())]);
+        assert!(state.unresolved.is_empty());
+        assert_eq!(state.omitted_root_count,0);
+    }
     #[test]
     fn indexes_typed_run_object_and_ignores_braced_comment_calls(){
         let folder=std::env::temp_dir().join(format!("rust-index-cal-comment-{}",std::process::id()));

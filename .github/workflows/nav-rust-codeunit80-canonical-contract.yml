@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
   actions: read
+concurrency:
+  group: nav-rust-codeunit80-canonical-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   compare:
     runs-on: ubuntu-24.04
@@ -58,6 +61,12 @@ jobs:
           python scripts/workflows/verify_native_codeunit80_contract.py --canonical python-codeunit80 --native native-codeunit80 --output codeunit80-contract-report.json
           cat codeunit80-contract-report.json
           python -c 'import json; p=json.load(open("codeunit80-contract-report.json")); assert p["comparison_performed"]; assert p["canonical_source_files"] and p["native_source_files"]; print("Canonical equivalent:", p["canonical_equivalent"])'
+      - name: Report exact Codeunit 80 graph parity
+        run: |
+          set -euo pipefail
+          jq -r '"Canonical graph nodes: \(.call_graph_parity.canonical_node_count); Rust nodes: \(.call_graph_parity.native_node_count); Canonical edges: \(.call_graph_parity.canonical_edge_count); Rust edges: \(.call_graph_parity.native_edge_count); Matched: \(.call_graph_parity.matched_edges); Missing: \(.call_graph_parity.missing_edges); Additional: \(.call_graph_parity.additional_edges); Matched tracing policy: \(.call_graph_parity.policy_equal); Canonical acceptance: \(.canonical_equivalent)"' codeunit80-contract-report.json
+          echo '### Codeunit 80 Rust–Python canonical parity' >> "$GITHUB_STEP_SUMMARY"
+          jq -r '"- Graph edges matched: \(.call_graph_parity.matched_edges) / \(.call_graph_parity.canonical_edge_count)\n- Graph nodes: Rust \(.call_graph_parity.native_node_count) / canonical \(.call_graph_parity.canonical_node_count)\n- Missing: \(.call_graph_parity.missing_edges); additional: \(.call_graph_parity.additional_edges)\n- Matched policy: \(.call_graph_parity.policy_equal)\n- Canonical equivalent: \(.canonical_equivalent)"' codeunit80-contract-report.json >> "$GITHUB_STEP_SUMMARY"
       - name: Enforce canonical parity acceptance (fail closed)
         run: |
           set -euo pipefail

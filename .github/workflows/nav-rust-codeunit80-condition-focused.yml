@@ -1,0 +1,115 @@
+name: NAV Rust Codeunit80 Condition Pinned Diagnostics
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - '.github/rust-codeunit80-condition-request.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-rust-codeunit80-condition-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pinned-conditions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            native/nav_intel_rs
+            data/input/datascrip/datascrip.zip
+            data/input/original/original.zip
+            scripts/workflows/verify_rust_codeunit80_condition_only.py
+          sparse-checkout-cone-mode: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/nav_intel_rs
+          shared-key: nav-hardened-full-rust
+      - name: Validate native condition analyzer and compile standalone engine
+        run: |
+          set -euo pipefail
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_semantic::tests
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml mapped_effect_tests
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml composition_tests
+          cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
+          python3 -m py_compile scripts/workflows/verify_rust_codeunit80_condition_only.py
+      - name: Download immutable pinned dependency index
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-datascrip-analysis-indexes-92c48aa8dc07334f9b9a523bc0ac0681b04d246cccc1421c3f105f882011a754
+          repository: ayabenz/nav2015-agent
+          run-id: 49434873295
+          github-token: ${{ github.token }}
+          path: pinned-indexes
+      - name: Download immutable Python canonical Codeunit 80
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_80
+          repository: ayabenz/nav2015-agent
+          run-id: 49839514020
+          github-token: ${{ github.token }}
+          path: python-codeunit80
+      - name: Verify pinned input digests before native work
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,zipfile
+          from pathlib import Path
+          source=Path("data/input/datascrip/datascrip.zip")
+          dep=Path("pinned-indexes/depgraph/datascrip/depgraph.db")
+          index=json.loads(Path("pinned-indexes/analysis-index-manifest.json").read_text())
+          graph=json.loads(Path("pinned-indexes/depgraph/datascrip/depgraph_manifest.json").read_text())
+          sha=lambda path:hashlib.sha256(path.read_bytes()).hexdigest()
+          assert sha(source)=="d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86"
+          assert sha(dep)=="ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6"
+          assert graph["source_zip_sha256"]==sha(source)
+          assert graph["graph_sha256"]==sha(dep)
+          assert index["source_fingerprint"]=="92c48aa8dc07334f9b9a523bc0ac0681b04d246cccc1421c3f105f882011a754"
+          with zipfile.ZipFile("python-codeunit80/Codeunit_80.zip") as artifact:
+              metadata=json.loads(artifact.read("candidate_metadata.json"))
+          assert metadata["source_commit_sha"]=="1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd"
+          assert metadata["semantic_fingerprint"]=="e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321"
+          print("Pinned immutable Codeunit80 source/depgraph/Python candidate verified")
+          PY
+      - name: Generate native standalone condition diagnostics (not Hardened)
+        env:
+          NAV_NATIVE_DEPGRAPH_SHA256: ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6
+          NAV_NATIVE_COMPANY_SOURCE_SHA256: d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86
+        run: |
+          set -euo pipefail
+          native/nav_intel_rs/target/release/nav-intel-rs canonical-condition-only \
+            data/input/datascrip/datascrip.zip \
+            data/input/original/original.zip \
+            pinned-indexes/depgraph/datascrip/depgraph.db \
+            e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321 \
+            --max-depth 5 --max-nodes 1000 --output codeunit80-condition-summary.json
+      - name: Compare pinned 998 Python conditions and native values
+        run: |
+          set -euo pipefail
+          python3 scripts/workflows/verify_rust_codeunit80_condition_only.py \
+            --canonical python-codeunit80 \
+            --native Codeunit_80.condition-diagnostics.json \
+            --output codeunit80-condition-parity.json
+          echo '### Native Codeunit80 condition diagnosis (not canonical acceptance)' >> "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          p=json.load(open("codeunit80-condition-parity.json"))
+          print(f"- Python cache entries: {p['python_condition_cache_entries']}")
+          print(f"- Native analyzed conditions: {p['rust_condition_diagnostic_entries']}")
+          print(f"- Common nodes: {p['common_nodes']}; exact full values: {p['exact_full_value_nodes']}")
+          print(f"- Canonical accepted: {p['full_condition_cache_verified']}")
+          print("- This diagnostic never promotes native results.")
+          PY
+      - name: Publish bounded condition diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-condition-diagnostics-${{ github.run_id }}
+          if-no-files-found: warn
+          path: |
+            codeunit80-condition-summary.json
+            codeunit80-condition-parity.json

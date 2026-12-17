@@ -1,0 +1,2 @@
+2026-12-17 strict Rust/Python Codeunit 80 canonical parity, cache SHA256 serialization and native procedure/VAR evidence.
+commit: a08fff054c22da4fade7e65a3b217bf1bbf8507e

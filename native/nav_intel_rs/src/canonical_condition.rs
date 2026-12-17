@@ -103,6 +103,8 @@ pub fn analyze_with_effects(
     }else{BTreeMap::new()};
     let mut node_cache=BTreeMap::<String,CachedNode>::new();
     let mut node_hits=0usize;
+    let context_digest=value_sha(context)?;
+    let mut raw_object_digests=BTreeMap::<(String,u32),String>::new();
     for row in &report.procedures{
         let Some((object,procedure))=row.node.split_once('.') else{continue};
         let Some((kind,id))=object.rsplit_once(' ') else{continue};
@@ -120,8 +122,16 @@ pub fn analyze_with_effects(
         // procedure identity, global Table metadata, and transitive effects.
         // Any changed input is recomputed independently of other nodes.
         let node_input=if let Some(ref signature)=engine{
+            let object_digest=if let Some(existing)=raw_object_digests.get(&key){
+                existing.clone()
+            }else{
+                let result=crate::hash(raw.as_bytes());
+                raw_object_digests.insert(key.clone(),result.clone());
+                result
+            };
             Some(value_sha(&json!([
-                1,signature,row,raw,path,offset,context,call_effects,filter_effects,128
+                1,signature,row,object_digest,path,offset,context_digest,
+                call_effects,filter_effects,128
             ]))?)
         }else{None};
         if let (Some(input),Some(_signature))=(node_input.as_ref(),engine.as_ref()){
@@ -305,6 +315,33 @@ pub fn analyze_with_effects(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn lookup_snapshot_is_refreshed_after_argument_value_enrichment(){
+        let mut nodes=json!([{"type":"if","condition":"Sales.FINDFIRST",
+            "condition_span":{"line_start":20}}]);
+        let mut filters=json!({"events":[],"lookups":[{
+            "record_variable":"Sales","line":20,"path_conditions":[],
+            "active_filters":[{"operation":"SETRANGE","arguments":["CustomerNo"],
+                "line":12,"field_resolution":{"resolution":"unresolved"}}]
+        }]});
+        crate::canonical_record_lookup::annotate(&mut nodes,&filters["lookups"]).unwrap();
+        assert!(nodes[0]["record_lookup"]["lookup_paths"][0]["active_filters"][0]
+            .get("argument_value_resolution").is_none());
+        let assignments=json!({"events":[]});
+        crate::canonical_filter_values::enrich(&mut filters,&assignments).unwrap();
+        crate::canonical_record_lookup::annotate(&mut nodes,&filters["lookups"]).unwrap();
+        assert_eq!(nodes[0]["record_lookup"]["lookup_paths"][0]["active_filters"][0]
+            ["argument_value_resolution"][0]["status"],"unresolved_variable");
+    }
+    #[test]
+    fn node_cache_digest_rejects_stale_value(){
+        let value=json!({"status":"analyzed","nodes":[]});
+        let stored=value_sha(&value).unwrap();
+        assert_eq!(stored,value_sha(&value).unwrap());
+        let mut modified=value.clone();
+        modified["nodes"]=json!([{"type":"if"}]);
+        assert_ne!(stored,value_sha(&modified).unwrap());
+    }
     #[test]
     fn no_procedures_never_generates_fake_condition_cache(){
         let report=crate::canonical_procedures::ProcedureEvidenceReport{

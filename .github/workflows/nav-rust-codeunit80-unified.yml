@@ -23,9 +23,10 @@ jobs:
             scripts/workflows/verify_rust_codeunit80_table_context_preview.py
             scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py
             scripts/workflows/audit_rust_codeunit80_object_contract.py
+            scripts/workflows/verify_rust_codeunit80_condition_object_preview.py
           sparse-checkout-cone-mode: false
       - name: Verify unified canonical comparators syntax
-        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_table_context_preview.py scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py scripts/workflows/audit_rust_codeunit80_object_contract.py
+        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_table_context_preview.py scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py scripts/workflows/audit_rust_codeunit80_object_contract.py scripts/workflows/verify_rust_codeunit80_condition_object_preview.py
       - name: Restore verified Rust executable only
         uses: ./.github/actions/nav-rust-release-cache
       - name: Download accepted condition and local cache checkpoint
@@ -112,6 +113,17 @@ jobs:
             --preview assembled \
             --canonical python-reference/Codeunit_80.zip \
             --output codeunit80-table-context-parity.json
+      - name: Attach exact native condition results to all 998 procedure rows
+        run: |
+          set -euo pipefail
+          native/nav_intel_rs/target/release/nav-intel-rs attach-verified-condition-results --output assembled
+      - name: Independently compare all 998 Rust condition results to Python
+        run: |
+          set -euo pipefail
+          python3 scripts/workflows/verify_rust_codeunit80_condition_object_preview.py \
+            --canonical python-reference/Codeunit_80.zip \
+            --preview assembled \
+            --output codeunit80-condition-object-parity.json
       - name: Publish ONE combined validation artifact with SHA-verified Rust preview
         if: always()
         uses: actions/upload-artifact@v7
@@ -124,6 +136,7 @@ jobs:
             codeunit80-object-contract-audit.json
             codeunit80-source-procedure-parity.json
             codeunit80-table-context-parity.json
+            codeunit80-condition-object-parity.json
             assembled/canonical-preview/objects/Codeunit_80.json
             assembled/canonical-preview/checkpoints/Codeunit_80.json
             assembled/canonical-preview/preview-manifest.json

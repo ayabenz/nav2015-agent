@@ -61,6 +61,11 @@ pub fn analyze_no_var_procedure(parsed:&Value,procedure_name:&str)->Result<Optio
 /// analyze_trace_call_edges passes call_effects=None.
 pub fn analyze_full_procedure(parsed:&Value,procedure_name:&str,
     source_file:&str)->Result<Option<Value>,String>{
+    analyze_procedure_with_effects(parsed,procedure_name,source_file,&json!({}))
+}
+/// Recompute a VAR summary with caller-relative mapped effects, as in each Python composition round.
+pub fn analyze_procedure_with_effects(parsed:&Value,procedure_name:&str,
+    source_file:&str,call_effects:&Value)->Result<Option<Value>,String>{
     let procedures=parsed["procedures"].as_array().ok_or("Missing procedures")?;
     let matches=procedures.iter().filter(|p|p["name"].as_str()
         .is_some_and(|n|n.eq_ignore_ascii_case(procedure_name)))
@@ -80,7 +85,7 @@ pub fn analyze_full_procedure(parsed:&Value,procedure_name:&str,
     let mut tree=crate::canonical_cfg::analyze(
         &body,None,None,None,None,source_file,offset)?;
     let flow=crate::canonical_assignment::analyze(
-        &mut tree["nodes"],source_file,&json!({}),128)?;
+        &mut tree["nodes"],source_file,call_effects,128)?;
     let events=flow["events"].as_array().ok_or("Assignment events missing")?;
     let mut summaries=Vec::new();
     for formal in formals{

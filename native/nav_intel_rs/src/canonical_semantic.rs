@@ -161,6 +161,59 @@ pub fn enrich_assignments(flow:&mut Value,nodes:&mut Value,vars:&Value,tables:&V
     walk(nodes,vars,tables)
 }
 
+
+fn describe_operand(expression:&str,vars:&Value,tables:&Value,default_table:Option<u32>)
+    ->Result<Value,String>{
+    let resolved=resolve(expression,vars,tables,default_table)?;
+    if let Some(option)=resolved["option_members"].as_array().and_then(|v|v.first()){
+        return Ok(json!({"kind":"option_member","source":expression,
+            "field":option["field"],"option":option["option"],
+            "resolution":option["resolution"],
+            "allowed_values":option.get("allowed_values").cloned().unwrap_or(json!([]))}));
+    }
+    if let Some(field)=resolved["field_references"].as_array().and_then(|v|v.first()){
+        return Ok(json!({"kind":"field_reference","source":expression,
+            "variable":field["variable"],"table_id":field.get("table_id"),
+            "table_name":field.get("table_name"),"field_id":field.get("field_id"),
+            "field":field["field"],"data_type":field.get("field_type"),
+            "resolution":field["resolution"],"reason":field.get("reason")}));
+    }
+    let trimmed=expression.trim();
+    let is_number=pattern(r"^-?\d+(?:\.\d+)?$")?.is_match(trimmed);
+    let kind=if trimmed.len()>=2&&trimmed.starts_with('\'')&&trimmed.ends_with('\''){
+        "string_literal"
+    }else if is_number{"numeric_literal"}
+    else if trimmed.eq_ignore_ascii_case("true")||trimmed.eq_ignore_ascii_case("false"){
+        "boolean_literal"
+    }else{"raw_expression"};
+    Ok(json!({"kind":kind,"source":expression}))
+}
+/// Describe a normalized C/AL predicate without running or evaluating it.
+pub fn explain(ast:&Value,vars:&Value,tables:&Value,default_table:Option<u32>)
+    ->Result<Value,String>{
+    match ast["type"].as_str().unwrap_or(""){
+        "operand"=>describe_operand(ast["value"].as_str().unwrap_or(""),vars,tables,default_table),
+        "comparison"=>{
+            let lhs=describe_operand(ast["left"].as_str().unwrap_or(""),vars,tables,default_table)?;
+            let rhs=if let Some(values)=ast.get("values").and_then(Value::as_array){
+                Value::Array(values.iter().map(|v|
+                    describe_operand(v.as_str().unwrap_or(""),vars,tables,default_table))
+                    .collect::<Result<Vec<_>,_>>()?)
+            }else{
+                describe_operand(ast["right"].as_str().unwrap_or(""),vars,tables,default_table)?
+            };
+            Ok(json!({"type":"comparison","operator":ast["operator"],
+                "left":lhs,"right":rhs,"evaluated":false}))
+        },
+        "boolean"=>Ok(json!({"type":"boolean","operator":ast["operator"],
+            "operands":ast["operands"].as_array().into_iter().flatten()
+                .map(|part|explain(part,vars,tables,default_table))
+                .collect::<Result<Vec<_>,_>>()?,"evaluated":false})),
+        "not"=>Ok(json!({"type":"not","operand":explain(&ast["operand"],vars,tables,default_table)?,
+            "evaluated":false})),
+        _=>Ok(json!({"type":"unresolved","source":ast,"evaluated":false}))
+    }
+}
 pub fn enrich_control_flow(nodes:&mut Value,vars:&Value,tables:&Value,default_table:Option<u32>)->Result<(),String>{
     match nodes{
         Value::Array(items)=>for node in items{enrich_control_flow(node,vars,tables,default_table)?;},
@@ -173,8 +226,12 @@ pub fn enrich_control_flow(nodes:&mut Value,vars:&Value,tables:&Value,default_ta
             if let Some((field,normalized,resolved))=predicate{
                 if let Some(expr)=map.get(field).and_then(Value::as_str).map(str::to_string){
                     let ast=crate::condition_ast::normalize_condition(&expr);
-                    map.insert(normalized.into(),serde_json::to_value(ast).map_err(|e|e.to_string())?);
+                    let normalized_value=serde_json::to_value(ast).map_err(|e|e.to_string())?;
+                    let explanation=explain(&normalized_value,vars,tables,default_table)?;
+                    map.insert(normalized.into(),normalized_value);
                     map.insert(resolved.into(),resolve(&expr,vars,tables,default_table)?);
+                    map.insert(if field=="condition"{"condition_explanation".into()}
+                        else{"expression_explanation".into()},explanation);
                 }
             }
             for child in map.values_mut(){

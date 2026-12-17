@@ -503,6 +503,10 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 }
                 crate::canonical_output::attach_source_procedure_preview(
                     &temp,&candidate.object,&procedures)?;
+                if let Some(context)=procedures.table_context_evidence.as_ref(){
+                    crate::canonical_output::attach_table_usage_preview(
+                        &temp,&candidate.object,context)?;
+                }
                 crate::canonical_output::attach_local_cache_evidence(
                     &temp,&candidate.object,&procedures)?;
                 // Condition results are source-backed but not yet the Python

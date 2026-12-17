@@ -1662,6 +1662,8 @@
     "canonical_publication": true,
     "optimized_transport": true,
     "runtime_overlay_enabled": false,
-    "next_action": "Verify focused CI and Codeunit 80 benchmark; prove optimized runtime parity before enabling semantic overlay"
+    "next_action": "Verify focused CI, cold/warm cache hits, exact artifact and canonical publication equivalence",
+    "consolidated_manifest_cache": true,
+    "aggregate_snapshot_reuse": true
   }
 }

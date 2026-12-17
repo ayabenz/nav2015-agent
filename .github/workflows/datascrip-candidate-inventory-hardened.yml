@@ -360,7 +360,62 @@ jobs:
           REQUESTED_CANDIDATE_IDS: ${{ inputs.candidate_ids }}
         run: |
           set -euo pipefail
-          python scripts/workflows/validate_reusable_manifests.py
+          python - <<'PY'
+          import hashlib, io, json, os, urllib.request, zipfile
+          from pathlib import Path
+          from scripts.workflows.inventory_utils import download_artifact
+          api = f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/"
+          headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"}
+          def get(path):
+              with urllib.request.urlopen(urllib.request.Request(api + path, headers=headers), timeout=30) as response:
+                  return json.load(response)
+          try:
+              runs = get("workflows/datascrip-candidate-inventory-hardened.yml/runs?branch=datascrip&status=success&per_page=10")["workflow_runs"]
+              for run in runs:
+                  if run.get("head_branch") != "datascrip" or run.get("conclusion") != "success" or run.get("path") != ".github/workflows/datascrip-candidate-inventory-hardened.yml":
+                      continue
+                  artifacts = get(f"runs/{run['id']}/artifacts?per_page=100")["artifacts"]
+                  artifact = next((a for a in artifacts if not a["expired"] and a["name"] == "hardened-consolidated-candidate-manifest"), None)
+                  if not artifact:
+                      continue
+                  payload = download_artifact(artifact["id"])
+                  if artifact.get("digest") != "sha256:" + hashlib.sha256(payload).hexdigest():
+                      continue
+                  with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+                      data = archive.read("consolidated-candidate-manifest.json")
+                  doc = json.loads(data)
+                  if doc.get("schema_version") != 1 or not isinstance(doc.get("manifests"), dict):
+                      continue
+                  Path("consolidated-candidate-manifest.json").write_bytes(data)
+                  Path("consolidated-candidate-manifest.previous.json").write_bytes(data)
+                  print("Restored Hardened consolidated manifest", artifact["id"])
+                  break
+          except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile) as exc:
+              print("Consolidated manifest unavailable:", type(exc).__name__)
+          PY
+          CONSOLIDATED_MANIFEST=true python scripts/workflows/validate_reusable_manifests.py
+
+      - name: Check whether consolidated manifest changed
+        id: consolidated-change
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          current = Path("consolidated-candidate-manifest.json")
+          previous = Path("consolidated-candidate-manifest.previous.json")
+          changed = not previous.is_file() or current.read_bytes() != previous.read_bytes()
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"changed={str(changed).lower()}\n")
+          PY
+
+      - name: Publish Hardened consolidated manifest cache
+        if: steps.consolidated-change.outputs.changed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: hardened-consolidated-candidate-manifest
+          path: consolidated-candidate-manifest.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Archive candidate discovery reconciliation receipt
         uses: actions/upload-artifact@v7
@@ -1019,6 +1074,18 @@ jobs:
           name: candidate-reuse-index-${{ github.run_id }}
           path: candidate-reuse-index
           merge-multiple: true
+
+      - name: Restore previous verified Hardened aggregate snapshot
+        if: inputs.candidate_ids == '' && needs.prepare.outputs.reuse_count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          HARDENED_SNAPSHOT_REUSE: 'true'
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
+          SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          PENDING_CANDIDATE_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}
+        run: python scripts/workflows/restore_aggregate_snapshot.py
 
       - name: Download reusable ZIPs not covered by verified registry and report digests
         env:

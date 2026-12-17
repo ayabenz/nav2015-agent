@@ -131,3 +131,79 @@ fn analyze_rows(
         table_context,
     })
 }
+
+/// Map only compatible explicit VAR Record filter operations, as Python
+/// trace_filters.map_summary does; lookups are a separate evidence domain.
+pub fn map_filter_summary(binding:&Value,procedure:&Value,summary:&Value,path:&str)
+    ->Result<Value,String>{
+    let record=regex::Regex::new(r"(?i)Record\s+(\d+)").map_err(|e|e.to_string())?;
+    let mut formals=BTreeMap::new();
+    for p in procedure["parameters"].as_array().into_iter().flatten(){
+        if p["by_reference"]!=true{continue;}
+        if let Some(c)=record.captures(p["data_type"].as_str().unwrap_or("")){
+            formals.insert(p["name"].as_str().unwrap_or("").to_lowercase(),
+                format!("Table {}",&c[1]));
+        }
+    }
+    let mut mapped=serde_json::Map::new();
+    for site in binding["call_sites"].as_array().into_iter().flatten(){
+        let mut booleans=Vec::new();
+        for a in site["arguments"].as_array().into_iter().flatten(){
+            let value=a["argument"].as_str().unwrap_or("");
+            if a["type_match"]=="compatible_literal"&&
+                a["formal_type"].as_str().is_some_and(|s|s.eq_ignore_ascii_case("boolean"))&&
+                (value.eq_ignore_ascii_case("true")||value.eq_ignore_ascii_case("false")){
+                booleans.push((a["parameter"].as_str().unwrap_or("").to_string(),
+                    value.eq_ignore_ascii_case("true")));
+            }
+        }
+        for arg in site["arguments"].as_array().into_iter().flatten(){
+            let formal=arg["parameter"].as_str().unwrap_or("");
+            let key=formal.to_lowercase();
+            let Some(table)=formals.get(&key) else{continue};
+            let actual=arg["argument"].as_str().unwrap_or("").trim();
+            if arg["by_reference"]!=true||arg["argument_record_type"].as_str()!=Some(table.as_str())||
+                !crate::canonical_var_local::simple_name(actual){continue;}
+            for event in summary["events"].as_array().into_iter().flatten(){
+                if !event["record_variable"].as_str().is_some_and(|x|x.eq_ignore_ascii_case(formal)){continue;}
+                let empty=Vec::new();
+                let event_path=event["path"].as_array().unwrap_or(&empty);
+                if !crate::canonical_var_local::compatible(event_path,&booleans){continue;}
+                let operation=event["operation"].as_str().unwrap_or("");
+                if !matches!(operation,"RESET"|"SETRANGE"|"SETFILTER"|"SETRANGE_CLEAR"){continue;}
+                let line=site["line"].as_u64().ok_or("Invalid filter call site line")?.to_string();
+                mapped.entry(line).or_insert_with(||json!([])).as_array_mut()
+                    .ok_or("Invalid mapped filter list")?.push(json!({
+                        "operation":operation,"record_variable":actual,"field":event["field"],
+                        "arguments":event.get("arguments").cloned().unwrap_or(json!([])),
+                        "callee_line":event["line"],"callee_source_file":path,
+                        "callee_parameter":formal,"path":event_path,
+                        "path_specialization":if event_path.is_empty(){"unconditional"}else{"call_site_boolean_arguments"},
+                        "propagation":"bounded_interprocedural","runtime_evaluated":false
+                    }));
+            }
+        }
+    }
+    Ok(Value::Object(mapped))
+}
+#[cfg(test)]
+mod composition_tests{
+    use super::*;
+    #[test]
+    fn record_filter_mapping_requires_matching_record_and_compatible_path(){
+        let binding=json!({"call_sites":[{"line":20,"arguments":[
+            {"parameter":"R","argument":"Header","by_reference":true,"argument_record_type":"Table 36"},
+            {"parameter":"B","argument":"TRUE","formal_type":"Boolean","type_match":"compatible_literal"}
+        ]}]});
+        let procedure=json!({"parameters":[{"name":"R","data_type":"Record 36","by_reference":true}]});
+        let summary=json!({"events":[
+            {"record_variable":"R","operation":"SETRANGE","field":"No.","arguments":["X"],"line":8,
+             "path":[{"if":"B","outcome":true}]},
+            {"record_variable":"R","operation":"RESET","line":9,"path":[{"if":"B","outcome":false}]}
+        ]});
+        let result=map_filter_summary(&binding,&procedure,&summary,"source.txt").unwrap();
+        assert_eq!(result["20"].as_array().unwrap().len(),1);
+        assert_eq!(result["20"][0]["record_variable"],"Header");
+        assert_eq!(result["20"][0]["operation"],"SETRANGE");
+    }
+}

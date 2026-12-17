@@ -632,15 +632,37 @@ jobs:
           print("Validated and staged fingerprint-matched symbol and dependency indexes.")
           PY
 
-      - name: Build shared Python environment once
+      - name: Restore pinned bootstrap uploader dependencies
+        id: bootstrap_npm_cache
+        uses: actions/cache/restore@v6
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-${{ runner.arch }}-candidate-bootstrap-artifact-npm-6.3.1-v1
+
+      - name: Build shared Python runtime and uploader dependencies concurrently
         run: |
-          python -m venv --copies .venv
-          .venv/bin/python -m pip install --upgrade pip
-          .venv/bin/python -m pip install -e ".[dev]" "orjson==3.13.0"
-          .venv/bin/python -m pip install "ruff>=0.11"
+          set -euo pipefail
+          uv venv --python "$(command -v python)" .venv
+          if node --input-type=module -e 'import {DefaultArtifactClient} from "@actions/artifact"; import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("node_modules/@actions/artifact/package.json","utf8")); if(p.version!=="6.3.1" || typeof DefaultArtifactClient!=="function") process.exit(1)' 2>/dev/null; then
+            echo "[bootstrap] Reusing pinned @actions/artifact@6.3.1 dependencies"
+          else
+            npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts --prefer-offline @actions/artifact@6.3.1 &
+            npm_pid=$!
+          fi
+          uv pip install --python .venv/bin/python -e . "ruff>=0.11" "orjson==3.13.0"
+          if [ -n "${npm_pid:-}" ]; then wait "$npm_pid"; fi
+          node --input-type=module -e 'import {DefaultArtifactClient} from "@actions/artifact"; import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("node_modules/@actions/artifact/package.json","utf8")); if(p.version!=="6.3.1" || typeof DefaultArtifactClient!=="function") process.exit(1)'
+          .venv/bin/python scripts/ci_orjson/verify_backend.py
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
-          tar -czf nav-candidate-python-env.tar.gz .venv
+          tar -cf - .venv | gzip -1 > nav-candidate-python-env.tar.gz
+
+      - name: Save pinned bootstrap uploader dependencies
+        if: steps.bootstrap_npm_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-${{ runner.arch }}-candidate-bootstrap-artifact-npm-6.3.1-v1
 
       - name: Build or restore verified source-object cache once for all workers
         if: needs.prepare.outputs.pending_count != '0'
@@ -653,7 +675,7 @@ jobs:
           SOURCE_CACHE_DIR="${{ steps.source_object_cache.outputs.cache-dir }}"
           test -s "$SOURCE_CACHE_DIR/manifest.json"
           test -d "$SOURCE_CACHE_DIR/objects"
-          tar -czf candidate-source-objects.tar.gz -C "$SOURCE_CACHE_DIR" manifest.json objects
+          tar -cf - -C "$SOURCE_CACHE_DIR" manifest.json objects | gzip -1 > candidate-source-objects.tar.gz
 
       - name: Apply tracing instrumentation once in bootstrap
         run: |
@@ -666,7 +688,8 @@ jobs:
       - name: Prepare shared artifact uploader runtime once
         run: |
           set -euo pipefail
-          npm install --no-save --no-package-lock @actions/artifact@6.3.1
+          # The pinned @actions/artifact runtime was restored or installed during Python bootstrap.
+          test -d node_modules/@actions/artifact
           mkdir -p candidate-tracing-runtime/src/nav_ai/analysis candidate-tracing-runtime/node_modules
           cp src/nav_ai/analysis/source_discovery.py candidate-tracing-runtime/src/nav_ai/analysis/source_discovery.py
           cp -a node_modules/. candidate-tracing-runtime/node_modules/
@@ -684,7 +707,7 @@ jobs:
             console.log("ARTIFACT_UPLOADED", JSON.stringify({name: artifactName,id: result.id ?? result.artifactId ?? null,size: result.size ?? null}));
           } catch (error) { console.error("ARTIFACT_UPLOAD_FAILED"); console.error(error?.stack || error); process.exitCode = 1; }
           JS
-          tar -czf candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime .
+          tar -cf - -C candidate-tracing-runtime . | gzip -1 > candidate-tracing-runtime.tar.gz
 
       - uses: actions/upload-artifact@v7
         with:

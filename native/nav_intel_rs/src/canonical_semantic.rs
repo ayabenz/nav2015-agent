@@ -89,6 +89,78 @@ pub fn resolve(expression:&str,vars:&Value,tables:&Value,default_table:Option<u3
     }
     Ok(json!({"expression":expression,"field_references":refs,"option_members":options}))
 }
+/// Preserve assignment target and value evidence without evaluating NAV expressions.
+pub fn resolve_assignment(target:&str,expression:&str,vars:&Value,tables:&Value)->Result<Value,String>{
+    let resolved=resolve(target,vars,tables,None)?;
+    let field=resolved["field_references"].as_array().and_then(|xs|xs.first());
+    let target_resolution=field.cloned().unwrap_or_else(||json!({
+        "resolution":"unresolved",
+        "reason":"assignment_target_not_a_resolved_record_field"
+    }));
+    let option_re=pattern(r#"(?i)(?:(?:[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*)?(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*(?:(?P<qualifier>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*)?(?P<option>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)"#)?;
+    let value=if let Some(m)=option_re.captures(expression){
+        let name=unquote(m.name("field").ok_or("Missing option field")?.as_str());
+        let qualifier=m.name("qualifier").map(|m|unquote(m.as_str())).unwrap_or_default();
+        let member=unquote(m.name("option").ok_or("Missing option value")?.as_str());
+        let matching=field.is_some_and(|f|f["field"].as_str().is_some_and(|x|
+            x.eq_ignore_ascii_case(&name)||x.eq_ignore_ascii_case(&qualifier)));
+        if matching && target_resolution["resolution"]=="resolved"{
+            let allowed=target_resolution["option_values"].as_array().cloned().unwrap_or_default();
+            let known=allowed.iter().any(|x|x.as_str().is_some_and(|v|v.eq_ignore_ascii_case(&member)));
+            json!({"kind":"option_member","field":target_resolution["field"],
+                "option":member,"resolution":if known{"resolved"}else{"unverified"},
+                "allowed_values":allowed,"source":expression,"evaluated":false})
+        }else{
+            json!({"kind":"option_member","field":name,"option":member,"resolution":"unresolved",
+                "reason":"option_member_does_not_match_resolved_assignment_target",
+                "source":expression,"evaluated":false})
+        }
+    }else if target_resolution["resolution"]=="resolved"{
+        json!({"kind":"expression","source":expression,
+            "resolution":"not_option_or_unresolved_expression",
+            "field_type":target_resolution["field_type"],"evaluated":false})
+    }else{
+        json!({"kind":"symbolic_expression","source":expression,"resolution":"unresolved",
+            "reason":"assignment_value_not_a_resolved_option_member"})
+    };
+    Ok(json!({"target":target,"expression":expression,
+        "target_resolution":target_resolution,"value_resolution":value,"evaluated":false}))
+}
+pub fn enrich_assignments(flow:&mut Value,nodes:&mut Value,vars:&Value,tables:&Value)->Result<(),String>{
+    if let Some(events)=flow.get_mut("events").and_then(Value::as_array_mut){
+        for event in events{
+            if matches!(event["kind"].as_str(),Some("explicit_assignment"|"interprocedural_var_mutation")){
+                let target=event["target"].as_str().unwrap_or("").to_owned();
+                let expr=event["expression"].as_str().unwrap_or("").to_owned();
+                event["semantic_assignment"]=resolve_assignment(&target,&expr,vars,tables)?;
+            }
+        }
+    }
+    fn walk(value:&mut Value,vars:&Value,tables:&Value)->Result<(),String>{
+        match value{
+            Value::Array(xs)=>for x in xs{walk(x,vars,tables)?;},
+            Value::Object(map)=>{
+                if let Some(alternatives)=map.get_mut("assignment_context")
+                    .and_then(|c|c.get_mut("alternatives")).and_then(Value::as_array_mut){
+                    for alt in alternatives{
+                        for assignment in alt["known_assignments"].as_array_mut().into_iter().flatten(){
+                            let target=assignment["target"].as_str().unwrap_or("").to_owned();
+                            let expr=assignment["expression"].as_str().unwrap_or("").to_owned();
+                            assignment["semantic_assignment"]=resolve_assignment(&target,&expr,vars,tables)?;
+                        }
+                    }
+                }
+                for child in map.values_mut(){
+                    if child.is_object()||child.is_array(){walk(child,vars,tables)?;}
+                }
+            },
+            _=>{},
+        }
+        Ok(())
+    }
+    walk(nodes,vars,tables)
+}
+
 pub fn enrich_control_flow(nodes:&mut Value,vars:&Value,tables:&Value,default_table:Option<u32>)->Result<(),String>{
     match nodes{
         Value::Array(items)=>for node in items{enrich_control_flow(node,vars,tables,default_table)?;},

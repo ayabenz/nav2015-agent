@@ -83,6 +83,44 @@ pub fn parse_record_variables(source:&str)->Result<Value,String>{
     }
     Ok(Value::Object(result))
 }
+/// Build the declared Table metadata context from actually reached CALL graph
+/// objects. The Python contract uses reached-source declarations and separate
+/// persisted table_usage evidence, not every recursively referenced object.
+/// This evidence stays incomplete until table_usage is independently indexed.
+pub fn reached_source_table_context(
+    blocks:&std::collections::BTreeMap<(String,u32),String>,
+    origins:&crate::canonical_source::SourceIndex,
+    reached_objects:&std::collections::BTreeSet<String>,
+)->Result<Value,String>{
+    let mut subset=std::collections::BTreeMap::new();
+    let mut required=std::collections::BTreeSet::<u32>::new();
+    let record=re(r"(?i)\\b(?:TEMPORARY\\s+)?Record\\s+(\\d+)\\b")?;
+    let source_table=re(r"(?i)\\bSourceTable\\s*=\\s*Table\\s*(\\d+)\\b")?;
+    for name in reached_objects{
+        let (kind,id)=name.rsplit_once(' ')
+            .ok_or_else(||format!("Invalid reached object {name}"))?;
+        let id=id.parse::<u32>().map_err(|e|e.to_string())?;
+        let key=(kind.to_ascii_lowercase(),id);
+        let raw=blocks.get(&key)
+            .ok_or_else(||format!("Reached object source unavailable {name}"))?;
+        if !origins.origins.contains_key(name){
+            return Err(format!("Reached source origin unverified: {name}"));
+        }
+        for cap in record.captures_iter(raw).chain(source_table.captures_iter(raw)){
+            required.insert(cap[1].parse::<u32>().map_err(|e|e.to_string())?);
+        }
+        subset.insert(key,raw.clone());
+    }
+    for id in &required{
+        if let Some(raw)=blocks.get(&("table".into(),*id)){
+            subset.insert(("table".into(),*id),raw.clone());
+        }
+    }
+    let mut result=source_table_context(&subset,origins)?;
+    result["reached_source_object_count"]=json!(reached_objects.len());
+    result["reason"]=json!("reached_sources_verified; table_usage_graph_unavailable");
+    Ok(result)
+}
 /// Source-backed partial Table context for reached Rust objects. This is
 /// intentionally NOT the Python global dependency-graph coverage declaration:
 /// Python additionally consumes the persisted table_usage index and symbol

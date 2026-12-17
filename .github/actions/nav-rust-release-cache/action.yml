@@ -8,7 +8,7 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: .cache/nav-rust-release
-        key: nav2015-rust-release-${{ runner.os }}-${{ runner.arch }}-stable-v1-${{ hashFiles('native/nav_intel_rs/Cargo.toml', 'native/nav_intel_rs/src/**/*.rs', 'native/nav_intel_rs/build.rs') }}
+        key: nav2015-rust-release-${{ runner.os }}-${{ runner.arch }}-stable-v2-${{ hashFiles('native/nav_intel_rs/Cargo.toml', 'native/nav_intel_rs/src/**/*.rs', 'native/nav_intel_rs/data/**', 'native/nav_intel_rs/build.rs') }}
     - name: Verify and install cached Rust binary (no toolchain needed)
       if: steps.native-bin.outputs.cache-hit == 'true'
       shell: bash

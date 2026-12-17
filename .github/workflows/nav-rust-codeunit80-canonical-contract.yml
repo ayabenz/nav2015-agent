@@ -28,6 +28,7 @@ jobs:
             scripts/workflows/verify_rust_direct_binding_parity.py
             scripts/workflows/verify_rust_assignment_parity.py
             scripts/workflows/verify_rust_table_metadata_parity.py
+            scripts/workflows/verify_rust_filter_parity.py
             src
           sparse-checkout-cone-mode: false
       - uses: dtolnay/rust-toolchain@stable
@@ -48,7 +49,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p rust-value-parity
-          for module in cfg direct_binding assignment table_metadata; do
+          for module in cfg direct_binding assignment table_metadata filter; do
             echo "Python Rust exact value parity: $module"
             PYTHONPATH=src python "scripts/workflows/verify_rust_${module}_parity.py" --source data/input/datascrip/datascrip.zip --rust-bin native/nav_intel_rs/target/release/nav-intel-rs --report "rust-value-parity/${module}.json" || echo "PARITY_MISMATCH: $module" >> rust-value-parity/failures.txt
           done
@@ -118,7 +119,7 @@ jobs:
           import json
           from pathlib import Path
           root=Path('rust-value-parity')
-          for name in ('cfg','direct_binding','assignment','table_metadata'):
+          for name in ('cfg','direct_binding','assignment','table_metadata','filter'):
               path=root/f'{name}.json'
               if not path.is_file():
                   print(f'{name}: not completed')
@@ -132,7 +133,7 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          for name in ('cfg','direct_binding','assignment','table_metadata'):
+          for name in ('cfg','direct_binding','assignment','table_metadata','filter'):
               path=Path('rust-value-parity')/f'{name}.json'
               if not path.is_file():
                   raise SystemExit(f'Parity result missing: {name}')

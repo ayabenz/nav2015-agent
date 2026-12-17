@@ -455,6 +455,16 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 crate::canonical_output::write_preview(
                     &temp,&candidate.object,trace,depth,nodes,identity.as_deref()
                 )?;
+                // Independent native source evidence is diagnostic only.
+                // It is NOT one of the eight canonical Hardened outputs.
+                let procedures=crate::canonical_procedures::analyze(&candidate.object,trace,&blocks);
+                let evidence_dir=temp.join("native-evidence");
+                fs::create_dir_all(&evidence_dir).map_err(|e|e.to_string())?;
+                let evidence_path=evidence_dir.join(format!("{}_procedures.json",
+                    candidate.object.replace(' ',"_")));
+                fs::write(&evidence_path,
+                    serde_json::to_vec_pretty(&procedures).map_err(|e|e.to_string())?)
+                    .map_err(|e|format!("{}: {e}",evidence_path.display()))?;
             }
             files.insert(filename,result_digest);
             calls+=receiver.len();

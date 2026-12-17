@@ -132,7 +132,7 @@ pub fn analyze_with_effects(
             unavailable.insert(row.node.clone(),error);
             continue;
         }
-        let assignments=match crate::canonical_assignment::analyze(
+        let mut assignments=match crate::canonical_assignment::analyze(
             &mut tree["nodes"],path,call_effects,128
         ){
             Ok(value)=>value,
@@ -143,6 +143,13 @@ pub fn analyze_with_effects(
         if let Err(error)=crate::canonical_filter_values::enrich(&mut filters,&assignments){
             unavailable.insert(row.node.clone(),error);
             continue;
+        }
+        if !table_ids.is_empty(){
+            if let Err(error)=crate::canonical_semantic::enrich_assignments(
+                &mut assignments,&mut tree["nodes"],&variables,tables){
+                unavailable.insert(row.node.clone(),error);
+                continue;
+            }
         }
         let needed=variables.as_object().into_iter().flat_map(|m|m.values())
             .filter_map(Value::as_u64).filter_map(|id|u32::try_from(id).ok())
@@ -172,7 +179,7 @@ pub fn analyze_with_effects(
             "runtime_evaluated":false,
             "canonical_equivalent":false,
             "unverified":["full interprocedural effect parity","Record lookup lineage",
-                "semantic condition explanation and assignment enrichment"],
+                "semantic condition explanation and assignment enrichment parity"],
         }));
     }
     Ok(ConditionEvidenceReport {
@@ -185,7 +192,7 @@ pub fn analyze_with_effects(
         unsupported_domains:vec![
             "independent full interprocedural CALL/filter effect parity".into(),
             "Record lookup lineage and semantic Record value enrichment".into(),
-            "semantic condition explanation and assignment Table enrichment".into(),
+            "semantic condition explanation and assignment Table parity".into(),
             "Python global dependency graph Table metadata coverage".into(),
         ],
     })

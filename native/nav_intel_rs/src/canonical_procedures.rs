@@ -154,15 +154,46 @@ fn summarize(source:&str)->SourceSummary{
     }
     result
 }
+/// Condition-only projection avoids expensive legacy CFG and lineage analysis.
+fn summarize_for_conditions(source:&str)->SourceSummary{
+    let mut result=SourceSummary{hash:crate::hash(source.as_bytes()),..SourceSummary::default()};
+    match crate::canonical_parser::parse_nav_text(source,"<native-source-path-unverified>"){
+        Ok(parsed)=>{
+            if let Some(procedures)=parsed["procedures"].as_array(){
+                for row in procedures{
+                    let (Some(name),Some(start),Some(end))=(
+                        row["name"].as_str(),row["line_start"].as_u64(),row["line_end"].as_u64()
+                    ) else{continue};
+                    let key=name.to_ascii_lowercase();
+                    if result.ranges.insert(key.clone(),(start as usize,end as usize)).is_some(){
+                        result.errors.push(format!("Duplicate parsed procedure {name}"));
+                    }
+                    result.parsed_procedures.insert(key,row.clone());
+                }
+            }
+        },
+        Err(error)=>result.errors.push(format!("Source parser: {error}")),
+    }
+    result
+}
+/// Projection used only by pinned diagnostics; never changes Hardened analysis.
+pub fn analyze_for_conditions(candidate:&str,trace:&Traversal,
+    sources:&BTreeMap<(String,u32),String>)->ProcedureEvidenceReport{
+    analyze_with_summary(candidate,trace,sources,summarize_for_conditions)
+}
 pub fn analyze(candidate:&str,trace:&Traversal,
     sources:&BTreeMap<(String,u32),String>)->ProcedureEvidenceReport{
+    analyze_with_summary(candidate,trace,sources,summarize)
+}
+fn analyze_with_summary(candidate:&str,trace:&Traversal,
+    sources:&BTreeMap<(String,u32),String>,summarizer:fn(&str)->SourceSummary)->ProcedureEvidenceReport{
     let mut summaries:BTreeMap<(String,u32),SourceSummary>=BTreeMap::new();
     let mut rows=Vec::new();
     for (node,depth) in &trace.depths{
         let Some((object,procedure,key))=node_parts(node) else{continue};
         if !summaries.contains_key(&key){
             if let Some(source)=sources.get(&key){
-                summaries.insert(key.clone(),summarize(source));
+                summaries.insert(key.clone(),summarizer(source));
             }
         }
         let mut path=vec![node.clone()];

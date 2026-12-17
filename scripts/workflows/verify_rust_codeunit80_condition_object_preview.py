@@ -64,17 +64,22 @@ def run(args):
             ref_count=next(ijson.items(stream,"condition_analysis_count"))
         with archive.open("objects/Codeunit_80.json") as stream:
             ref_enabled=next(ijson.items(stream,"conditions_analyzed"))
+        with archive.open("objects/Codeunit_80.json") as stream:
+            ref_semantics=next(ijson.items(stream,"semantics"))
+    with (root/"objects/Codeunit_80.json").open("rb") as stream:
+        rust_semantics=next(ijson.items(stream,"semantics"))
     with (root/"objects/Codeunit_80.json").open("rb") as stream:
         rust_count=next(ijson.items(stream,"condition_analysis_count"))
     with (root/"objects/Codeunit_80.json").open("rb") as stream:
         rust_enabled=next(ijson.items(stream,"conditions_analyzed"))
     exact=(count==998 and len(native_rows)==998 and ref_count==rust_count==998 and
-           ref_enabled is rust_enabled is True and not mismatches)
+           ref_enabled is rust_enabled is True and ref_semantics==rust_semantics and not mismatches)
     result={"schema_version":1,"candidate":"Codeunit 80",
         "reference_procedure_count":count,"native_procedure_count":len(native_rows),
         "condition_analysis_count_python":ref_count,
         "condition_analysis_count_rust":rust_count,
         "conditions_analyzed_exact":ref_enabled is rust_enabled is True,
+        "canonical_semantics_exact":ref_semantics==rust_semantics,
         "condition_value_mismatch_samples":mismatches,
         "condition_object_projection_exact":exact,
         "rust_object_sha256":digest(root/"objects/Codeunit_80.json"),

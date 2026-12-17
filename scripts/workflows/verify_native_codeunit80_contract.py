@@ -242,6 +242,14 @@ def main() -> None:
         verified_var_local_cache = details.get("var_local_cache_evidence", {})
         if not isinstance(verified_var_local_cache, dict):
             raise SystemExit("Invalid Rust var_local evidence")
+        verified_direct_cache = details.get("direct_binding_cache_evidence", {})
+        if not isinstance(verified_direct_cache, dict):
+            raise SystemExit("Invalid native direct_binding evidence")
+        direct_shared = set(verified_direct_cache) & set(python_local_cache)
+        direct_equal = {key for key in direct_shared
+                        if verified_direct_cache[key] == python_local_cache[key]}
+        direct_extra = sorted(set(verified_direct_cache) - set(python_local_cache))
+        direct_mismatch = sorted(direct_shared - direct_equal)
         var_shared = set(verified_var_local_cache) & set(python_local_cache)
         var_equal = {key for key in var_shared
                      if verified_var_local_cache[key] == python_local_cache[key]}
@@ -275,6 +283,14 @@ def main() -> None:
             "source_descriptor_disagreement_examples": source_descriptor_disagreements[:25],
             "source_provenance_resolved_count": details.get("provenance_resolved_count"),
             "source_provenance_unresolved_objects": details.get("provenance_unresolved_objects"),
+            "direct_binding_entries":len(verified_direct_cache),
+            "direct_binding_shared_keys":len(direct_shared),
+            "direct_binding_exact_values":len(direct_equal),
+            "direct_binding_mismatched_values":len(direct_mismatch),
+            "direct_binding_mismatch_examples":direct_mismatch[:25],
+            "direct_binding_unexpected_keys":len(direct_extra),
+            "direct_binding_unexpected_examples":direct_extra[:25],
+            "direct_binding_unresolved_count":details.get("direct_binding_unresolved_count"),
             "var_local_no_var_entries":len(verified_var_local_cache),
             "var_local_shared_keys":len(var_shared),
             "var_local_exact_values":len(var_equal),

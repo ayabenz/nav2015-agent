@@ -17,6 +17,10 @@ pub struct ProcedureEvidence {
     pub source_line_start:Option<usize>,
     pub source_line_end:Option<usize>,
     pub cfg_nodes:Option<usize>,
+    pub cfg:Option<crate::control_flow::ProcedureGraph>,
+    pub field_lineage:Vec<crate::semantic_lineage::FieldLineage>,
+    pub filter_snapshots:Vec<crate::semantic_lineage::FilterSnapshot>,
+    pub condition_lineage:Vec<crate::semantic_lineage::ConditionEvidence>,
     pub cfg_canonical_complete:Option<bool>,
     pub cfg_unmodeled:Vec<String>,
     pub condition_guards:Vec<String>,
@@ -39,8 +43,9 @@ struct SourceSummary {
     hash:String,
     ranges:BTreeMap<String,(usize,usize)>,
     graphs:BTreeMap<String,crate::control_flow::ProcedureGraph>,
-    lineage:BTreeMap<String,usize>,
-    filters:BTreeMap<String,usize>,
+    lineage:BTreeMap<String,Vec<crate::semantic_lineage::FieldLineage>>,
+    filters:BTreeMap<String,Vec<crate::semantic_lineage::FilterSnapshot>>,
+    conditions:BTreeMap<String,Vec<crate::semantic_lineage::ConditionEvidence>>,
     errors:Vec<String>,
 }
 fn node_parts(node:&str)->Option<(String,String,(String,u32))>{
@@ -77,13 +82,18 @@ fn summarize(source:&str)->SourceSummary{
                     match crate::semantic_lineage::analyze(source,&calls.calls,&scopes){
                         Ok(evidence)=>{
                             for field in evidence.field_lineage{
-                                if let Some(name)=field.procedure{
-                                    *result.lineage.entry(name.to_ascii_lowercase()).or_insert(0)+=1;
+                                if let Some(name)=&field.procedure{
+                                    result.lineage.entry(name.to_ascii_lowercase()).or_default().push(field);
                                 }
                             }
                             for filter in evidence.filter_snapshots{
-                                if let Some(name)=filter.procedure{
-                                    *result.filters.entry(name.to_ascii_lowercase()).or_insert(0)+=1;
+                                if let Some(name)=&filter.procedure{
+                                    result.filters.entry(name.to_ascii_lowercase()).or_default().push(filter);
+                                }
+                            }
+                            for condition in evidence.condition_lineage{
+                                if let Some(name)=&condition.procedure{
+                                    result.conditions.entry(name.to_ascii_lowercase()).or_default().push(condition);
                                 }
                             }
                         },
@@ -137,12 +147,16 @@ pub fn analyze(candidate:&str,trace:&Traversal,
             source_line_start:range.map(|r|r.0),
             source_line_end:range.map(|r|r.1),
             cfg_nodes:graph.map(|g|g.nodes.len()),
+            cfg:graph.cloned(),
+            field_lineage:summary.and_then(|s|s.lineage.get(&name).cloned()).unwrap_or_default(),
+            filter_snapshots:summary.and_then(|s|s.filters.get(&name).cloned()).unwrap_or_default(),
+            condition_lineage:summary.and_then(|s|s.conditions.get(&name).cloned()).unwrap_or_default(),
             cfg_canonical_complete:graph.map(|g|g.canonical_complete),
             cfg_unmodeled:graph.map(|g|g.unmodeled.clone()).unwrap_or_default(),
             condition_guards:graph.map(|g|g.nodes.iter()
                 .flat_map(|n|n.required_path_predicates.clone()).collect()).unwrap_or_default(),
-            field_lineage_count:summary.and_then(|s|s.lineage.get(&name).copied()),
-            filter_snapshot_count:summary.and_then(|s|s.filters.get(&name).copied()),
+            field_lineage_count:summary.and_then(|s|s.lineage.get(&name).map(Vec::len)),
+            filter_snapshot_count:summary.and_then(|s|s.filters.get(&name).map(Vec::len)),
             analysis_error:errors,
         });
     }

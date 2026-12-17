@@ -1,1 +1,2 @@
-2026-12-17 focused diagnosis of UpdateSalesChargeAssgntLines filter event 6 field ordering (149/150 matched). Preserve strict Python gate; capture full event ordering and matching sets, run once.
+2026-12-17 regression validation for Codeunit80 UpdateSalesChargeAssgntLines: Python dict.pop preserves order, Rust serde_json Map must use shift_remove. Exact filter 150/150 required; strict full canonical gate remains enforced.
+fix: d1f4af668e7b07a0dea7171906ab32b1b26e9d17

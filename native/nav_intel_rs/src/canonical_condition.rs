@@ -160,8 +160,11 @@ pub fn analyze_with_effects(
             *branch_effect_counts.entry(action).or_insert(0)+=count;
         }
         business_flow_effects.insert(row.node.clone(),branch_effects);
+        // Match Python condition_cache.result shape exactly. Keep incomplete
+        // parity exclusively in the outer evidence report; never inject
+        // diagnostic-only fields into a candidate canonical value.
         computed.insert(row.node.clone(),json!({
-            "status":"native_partial",
+            "status":"analyzed",
             "nodes":tree["nodes"],
             "assignment_flow_analysis":assignments,
             "record_filter_analysis":filters,
@@ -177,9 +180,6 @@ pub fn analyze_with_effects(
                 "runtime_evaluated":false,
             },
             "runtime_evaluated":false,
-            "canonical_equivalent":false,
-            "unverified":["full interprocedural effect parity","Record lookup lineage",
-                "semantic condition explanation and assignment enrichment parity"],
         }));
     }
     Ok(ConditionEvidenceReport {

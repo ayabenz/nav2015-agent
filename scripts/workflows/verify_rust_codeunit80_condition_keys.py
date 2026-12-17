@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Independent pinned Python-vs-native condition_cache KEY diagnostics.
+
+Never copies canonical keys into native output. Rebuilds key inputs from
+immutable NAV source bytes, source-bound Rust phase evidence, and Python's
+published source/metadata parsing rules. Mismatches remain diagnostic and
+do not authorize publishing a canonical candidate checkpoint.
+"""
+import argparse
+import hashlib
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+IDENTITY = "e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321"
+COMPANY_SHA = "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86"
+
+def checksum(file):
+    h = hashlib.sha256()
+    with open(file, "rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def source_for(row, catalog):
+    object_kind, object_id = row["object_node"].rsplit(" ", 1)
+    candidates = catalog.get((object_kind.casefold(), int(object_id)), [])
+    public = row["source_public"]
+    matched = [item for item in candidates
+               if item["source_label"] == public["source_label"]
+               and item["object_name"] == public["object_name"]
+               and item["object_line_offset"] == public["object_line_offset"]
+               and hashlib.sha256(item["raw_block"].encode("utf-8")).hexdigest() == row["source_sha256"]]
+    if len(matched) != 1:
+        raise ValueError(f"Cannot independently identify exact source for {row['node']}: {len(matched)} matches")
+    raw = matched[0]["raw_block"]
+    procedures = {name: {
+        "name": value["name"], "line_start": value["line_start"],
+        "line_end": value["line_end"]
+    } for name, value in sorted(public["procedures"].items(),
+                                key=lambda item: item[1]["line_start"])}
+    return {
+        "status": public["status"], "source_path": public["source_path"],
+        "source_label": public["source_label"], "object_name": public["object_name"],
+        "object_line_offset": public["object_line_offset"],
+        "raw_block": raw, "procedures": procedures,
+    }
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--canonical", type=Path, required=True)
+    ap.add_argument("--phase", type=Path, required=True)
+    ap.add_argument("--company", type=Path, required=True)
+    ap.add_argument("--baseline", type=Path, required=True)
+    ap.add_argument("--output", type=Path, required=True)
+    args = ap.parse_args()
+    if checksum(args.company) != COMPANY_SHA:
+        raise SystemExit("Pinned company source changed; refuse key comparison")
+    with zipfile.ZipFile(args.canonical) as source_zip:
+        meta = json.loads(source_zip.read("candidate_metadata.json"))
+        canonical = json.loads(source_zip.read("checkpoints/Codeunit_80.json"))
+    native = json.loads(args.phase.read_text())
+    if (meta.get("semantic_fingerprint") != IDENTITY or
+            canonical.get("identity") != IDENTITY or
+            native.get("semantic_fingerprint") != IDENTITY or
+            native.get("canonical_equivalent") is not False):
+        raise SystemExit("Native/Python provenance or identity mismatch")
+    from nav_ai.analysis.source_discovery import build_source_catalog
+    from nav_ai.analysis.semantic_conditions import parse_table_metadata
+    rows = native["procedures"]["procedures"]
+    expected = canonical["condition_cache"]
+    context = native["procedures"]["table_context_evidence"]
+    if len(rows) != 998 or len(expected) != 998 or len(context["tables"]) != 475:
+        raise SystemExit("Pinned 998-procedure / 475-Table contract mismatch")
+    wanted = set()
+    for row in rows:
+        kind, number = row["object_node"].rsplit(" ", 1)
+        wanted.add((kind, int(number)))
+    wanted.update(("Table", int(key)) for key in context["tables"])
+    catalog = build_source_catalog([str(args.company), str(args.baseline)], wanted, None)
+    selected = {}
+    metadata_differences = []
+    for (kind, number), candidates in catalog.items():
+        if kind != "table" or str(number) not in context["tables"]:
+            continue
+        saved = context["tables"][str(number)]
+        matched = [item for item in candidates if
+                   Path(item["source_label"]).name == Path(saved["source_file"]).name]
+        if len(matched) != 1:
+            metadata_differences.append(f"Table {number}: source candidates={len(matched)}")
+            continue
+        item = matched[0]
+        meta_value = parse_table_metadata(item["raw_block"], saved["source_file"])
+        for field in meta_value["fields"].values():
+            field["line"] += item["object_line_offset"]
+        selected[number] = meta_value
+        if meta_value != saved:
+            metadata_differences.append(f"Table {number}: Python/native metadata differs")
+    if len(selected) != 475:
+        metadata_differences.append(f"Only {len(selected)}/475 native Tables reproduced")
+    # Dictionary insertion order follows Python's source-catalog traversal.
+    # Native tables are independently checked above; no Python checkpoint
+    # cache key is used as an input to SHA-256.
+    statuses = context["table_source_status"]
+    computed = {}
+    errors = []
+    for row in rows:
+        node = row["node"]
+        if node not in expected:
+            errors.append(f"Unexpected node: {node}")
+            continue
+        try:
+            source = source_for(row, catalog)
+            descriptor = [
+                IDENTITY, node, source, selected, statuses,
+                native["call_maps"].get(node, {}), native["filter_maps"].get(node, {}),
+            ]
+            key = hashlib.sha256(json.dumps(descriptor, ensure_ascii=False,
+                                            default=str).encode("utf-8")).hexdigest()
+            computed[node] = key
+        except (KeyError, ValueError) as exc:
+            errors.append(f"{node}: {exc}")
+    exact = [node for node, key in computed.items() if key == expected[node]["key"]]
+    different = [node for node in computed if node not in exact]
+    receipt = {
+        "candidate": "Codeunit 80", "semantic_fingerprint": IDENTITY,
+        "canonical_equivalent": False,
+        "canonical_key_count": len(expected), "computed_key_count": len(computed),
+        "exact_key_count": len(exact), "mismatch_count": len(different),
+        "metadata_differences": metadata_differences[:30],
+        "metadata_difference_count": len(metadata_differences),
+        "source_resolution_errors": errors[:30], "source_resolution_error_count": len(errors),
+        "first_mismatches": [{
+            "node": node, "python": expected[node]["key"], "independently_computed": computed[node]
+        } for node in different[:15]],
+        "all_keys_verified": len(exact) == 998 and not errors and not metadata_differences,
+    }
+    args.output.write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
+    print(json.dumps(receipt, indent=2))
+    # Diagnostics do not fail on genuine key mismatches: save the evidence.
+    # Unsafe inputs, missing source, and incompatible provenance always fail.
+    if errors:
+        raise SystemExit("Source-backed key reconstruction incomplete")
+    if metadata_differences:
+        print("WARN: Python-vs-native Table metadata differences block canonical acceptance")
+    print("Condition CACHE KEY PARITY ACCEPTED" if receipt["all_keys_verified"]
+          else "Condition cache key parity remains unverified; no canonical promotion")
+
+if __name__ == "__main__":
+    main()

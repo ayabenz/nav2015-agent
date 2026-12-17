@@ -92,10 +92,9 @@ pub fn reached_source_table_context(
     origins:&crate::canonical_source::SourceIndex,
     reached_objects:&std::collections::BTreeSet<String>,
 )->Result<Value,String>{
-    let mut subset=std::collections::BTreeMap::new();
     let mut required=std::collections::BTreeSet::<u32>::new();
-    let record=re(r"(?i)\\b(?:TEMPORARY\\s+)?Record\\s+(\\d+)\\b")?;
-    let source_table=re(r"(?i)\\bSourceTable\\s*=\\s*Table\\s*(\\d+)\\b")?;
+    let record=re(r"(?i)\b(?:TEMPORARY\s+)?Record\s+(\d+)\b")?;
+    let source_table=re(r"(?i)\bSourceTable\s*=\s*Table\s*(\d+)\b")?;
     for name in reached_objects{
         let (kind,id)=name.rsplit_once(' ')
             .ok_or_else(||format!("Invalid reached object {name}"))?;
@@ -103,23 +102,52 @@ pub fn reached_source_table_context(
         let key=(kind.to_ascii_lowercase(),id);
         let raw=blocks.get(&key)
             .ok_or_else(||format!("Reached object source unavailable {name}"))?;
-        if !origins.origins.contains_key(name){
-            return Err(format!("Reached source origin unverified: {name}"));
+        let origin=origins.origins.get(name)
+            .ok_or_else(||format!("Reached source origin unverified: {name}"))?;
+        if crate::hash(raw.as_bytes())!=origin.raw_block_sha256{
+            return Err(format!("Reached source hash differs: {name}"));
         }
         for cap in record.captures_iter(raw).chain(source_table.captures_iter(raw)){
             required.insert(cap[1].parse::<u32>().map_err(|e|e.to_string())?);
         }
-        subset.insert(key,raw.clone());
     }
+    // Do not recursively scan Table definitions for new dependencies. Python's
+    // table IDs come from reached source declarations and persisted graph
+    // table_usage, not every Table dependency's own Record declarations.
+    let mut loaded=Map::new();
+    let mut missing=Vec::new();
+    let mut status=Vec::new();
     for id in &required{
-        if let Some(raw)=blocks.get(&("table".into(),*id)){
-            subset.insert(("table".into(),*id),raw.clone());
+        let label=format!("Table {id}");
+        match (blocks.get(&("table".into(),*id)),origins.origins.get(&label)){
+            (Some(raw),Some(origin))=>{
+                if crate::hash(raw.as_bytes())!=origin.raw_block_sha256{
+                    return Err(format!("Table source hash differs: {label}"));
+                }
+                let mut metadata=parse_table_metadata(raw,&origin.source_path)?;
+                if let Some(fields)=metadata["fields"].as_object_mut(){
+                    for field in fields.values_mut(){
+                        let line=field["line"].as_u64().ok_or("Table field line missing")?;
+                        field["line"]=json!(line+origin.object_line_offset as u64);
+                    }
+                }
+                loaded.insert(id.to_string(),metadata);
+            },
+            _=>{
+                missing.push(*id);
+                status.push(json!({"table_id":id,"status":"missing","candidates":[]}));
+            },
         }
     }
-    let mut result=source_table_context(&subset,origins)?;
-    result["reached_source_object_count"]=json!(reached_objects.len());
-    result["reason"]=json!("reached_sources_verified; table_usage_graph_unavailable");
-    Ok(result)
+    Ok(json!({
+        "tables":loaded,
+        "required_source_declaration_ids":required,
+        "missing_source_declaration_ids":missing,
+        "table_source_status":status,
+        "table_dependency_coverage_complete":false,
+        "reached_source_object_count":reached_objects.len(),
+        "reason":"reached_sources_verified; persisted_table_usage_graph_unavailable",
+    }))
 }
 /// Source-backed partial Table context for reached Rust objects. This is
 /// intentionally NOT the Python global dependency-graph coverage declaration:

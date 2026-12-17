@@ -1,3 +1,6 @@
+## 2026-12-17 — Object contract audit root parser defect
+- First run #50070976239 failed at ijson audit parser: checked all root events for start_map instead of only first. Corrected cd3a925, added focused synthetic regression d09ab4f; one retry #50071155143 underway. No Rust candidate or cache mismatch evidenced.
+
 ## 2026-12-17 — Resolved local 3104 manifest failure
 - Run #50067556788 failed only because objects/Codeunit_80.json missing from downloaded condition preview artifact; all 3104 keys/values and Rust attachment already succeeded. Exact-hash Rust object restoration c137ed6 fixed root cause; rerun #50068596389 SUCCESS and uploaded artifact 17124331887. Full canonical still OPEN.
 

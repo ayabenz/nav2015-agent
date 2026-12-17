@@ -53,6 +53,9 @@ pub struct ProcedureEvidenceReport {
     pub var_local_unsupported_var_formals:usize,
     pub direct_binding_cache_evidence:BTreeMap<String,serde_json::Value>,
     pub direct_binding_unresolved_count:usize,
+    pub filter_local_cache_evidence:BTreeMap<String,serde_json::Value>,
+    pub filter_local_incomplete_table_context:bool,
+    pub filter_local_missing_sources:Vec<String>,
 }
 #[derive(Default)]
 struct SourceSummary {
@@ -218,6 +221,8 @@ pub fn analyze(candidate:&str,trace:&Traversal,
         source_parse_cache_evidence:BTreeMap::new(),
         var_local_cache_evidence:BTreeMap::new(),var_local_unsupported_var_formals:0,
         direct_binding_cache_evidence:BTreeMap::new(),direct_binding_unresolved_count:0,
+        filter_local_cache_evidence:BTreeMap::new(),filter_local_incomplete_table_context:true,
+        filter_local_missing_sources:Vec::new(),
     }
 }
 /// Attach provenance for only byte-exact single-source object origins. The
@@ -371,6 +376,18 @@ pub fn attach_direct_bindings(report:&mut ProcedureEvidenceReport,
         report.direct_binding_cache_evidence.insert(cache_key,result);
     }
     report.direct_binding_unresolved_count=unresolved;
+    Ok(())
+}
+/// Populate diagnostic-only filter_local computations. Partial table graph
+/// coverage prevents any canonical cache promotion.
+pub fn attach_filter_local_cache(report:&mut ProcedureEvidenceReport,
+    trace:&Traversal,blocks:&BTreeMap<(String,u32),String>,
+    identity:Option<&str>)->Result<(),String>{
+    let Some(identity)=identity else{return Ok(())};
+    let values=crate::canonical_filter_local::analyze(report,trace,blocks,identity)?;
+    report.filter_local_cache_evidence=values.values;
+    report.filter_local_incomplete_table_context=values.incomplete_table_context;
+    report.filter_local_missing_sources=values.missing_sources;
     Ok(())
 }
 /// Link verified typed CALL/VAR evidence only to its actual caller procedure.

@@ -102,7 +102,7 @@ jobs:
           cache: pip
 
       - name: Install project and validation dependencies
-        run: python -m pip install -e ".[dev]"
+        run: python -m pip install -e ".[dev]" "orjson==3.13.0"
 
       - name: Assert orjson backend after project dependencies
         run: python scripts/ci_orjson/verify_backend.py

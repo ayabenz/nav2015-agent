@@ -34,6 +34,7 @@ jobs:
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml reached_table_context_does_not_scan_unreached_table_references
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml reached_context_tracks_table_object_property_without_fake_coverage
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_record_lookup::tests
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_filter_values::tests
           python3 -m py_compile scripts/workflows/verify_native_codeunit80_contract.py
       - name: Explain acceptance scope
         if: success()

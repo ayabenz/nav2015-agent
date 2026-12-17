@@ -3,3 +3,5 @@ Run one unified Codeunit80 canonical validation against SHA-pinned source caches
 Retry unified validator after restoring complete evidence before rechecking 998 procedures (b2b4e44).
 
 Run unified Rust canonical source-backed 998 condition object and semantics parity; reuse pinned cache. 2026-12-17.
+
+2026-12-17 verify Rust pinned SQLite procedure origin, graph line, origin transitions and native branch business_flow/process_summary in one unified CI.

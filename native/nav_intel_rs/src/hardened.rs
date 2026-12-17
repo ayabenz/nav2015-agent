@@ -167,7 +167,7 @@ fn source_blocks(path: &Path, wanted: &BTreeSet<(String,u32)>)
 
 /// Read only available dependency objects from the same immutable ZIP.
 /// Unlike candidate objects, external target references may be absent.
-fn source_blocks_optional(path:&Path,targets:&BTreeSet<(String,u32)>)
+pub(crate) fn source_blocks_optional(path:&Path,targets:&BTreeSet<(String,u32)>)
     ->Result<BTreeMap<(String,u32),String>,String>
 {
     if targets.is_empty(){return Ok(BTreeMap::new());}

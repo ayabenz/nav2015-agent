@@ -25,11 +25,12 @@ jobs:
             data/input/original/original.zip
             scripts/workflows/verify_rust_codeunit80_condition_only.py
             scripts/workflows/nav_rust_condition_checkpoint.py
+            scripts/workflows/nav_rust_condition_phase_cache.py
           sparse-checkout-cone-mode: false
       - name: Reuse verified Rust release binary across workflow runs
         uses: ./.github/actions/nav-rust-release-cache
       - name: Check focused comparator syntax
-        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_condition_only.py scripts/workflows/nav_rust_condition_checkpoint.py
+        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_condition_only.py scripts/workflows/nav_rust_condition_checkpoint.py scripts/workflows/nav_rust_condition_phase_cache.py
       - name: Download immutable pinned dependency index
         uses: actions/download-artifact@v8
         with:
@@ -76,6 +77,20 @@ jobs:
           assert metadata["semantic_fingerprint"]=="e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321"
           print("Pinned immutable Codeunit80 source/depgraph/Python candidate verified")
           PY
+      - name: Compute conservative upstream-phase dependency fingerprint
+        id: upstream-key
+        run: python3 scripts/workflows/nav_rust_condition_phase_cache.py prepare
+      - name: Restore prepared procedures and CALL/filter effect checkpoint
+        id: upstream-phase
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            .cache/nav-condition-phases/phase.json
+            .cache/nav-condition-phases/manifest.json
+          key: ${{ steps.upstream-key.outputs.key }}
+      - name: Verify restored upstream phase inputs, digest and identity
+        if: steps.upstream-phase.outputs.cache-hit == 'true'
+        run: python3 scripts/workflows/nav_rust_condition_phase_cache.py verify
       - name: Restore source-bound native condition generation checkpoint
         id: native-condition-cache
         uses: actions/cache/restore@v4
@@ -95,6 +110,7 @@ jobs:
       - name: Generate native condition using verified filter cache (not Hardened)
         if: steps.native-condition-cache.outputs.cache-hit != 'true'
         env:
+          NAV_CONDITION_UPSTREAM_PHASE_KEY: ${{ steps.upstream-key.outputs.digest }}
           NAV_NATIVE_DEPGRAPH_SHA256: ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6
           NAV_NATIVE_COMPANY_SOURCE_SHA256: d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86
         run: |
@@ -106,6 +122,17 @@ jobs:
             e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321 \
             --max-depth 5 --max-nodes 1000 --output codeunit80-condition-summary.json \
             --reuse-filter-dir pinned-filter-cache
+      - name: Seal newly prepared upstream phase independently
+        if: steps.native-condition-cache.outputs.cache-hit != 'true' && steps.upstream-phase.outputs.cache-hit != 'true'
+        run: python3 scripts/workflows/nav_rust_condition_phase_cache.py seal
+      - name: Save reusable upstream procedure and effect phase
+        if: steps.native-condition-cache.outputs.cache-hit != 'true' && steps.upstream-phase.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .cache/nav-condition-phases/phase.json
+            .cache/nav-condition-phases/manifest.json
+          key: ${{ steps.upstream-key.outputs.key }}
       - name: Seal source-bound condition generation checkpoint before any comparison
         if: steps.native-condition-cache.outputs.cache-hit != 'true'
         run: |

@@ -31,7 +31,8 @@ fn reference(variable:&str,field:&str,vars:&Value,tables:&Value)->Value{
 /// Resolve field references without guessing unknown Record variables or runtime values.
 pub fn resolve(expression:&str,vars:&Value,tables:&Value,default_table:Option<u32>)->Result<Value,String>{
     let access=pattern(r#"(?i)(?P<var>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)"#)?;
-    let option=pattern(r#"(?i)(?P<var>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*(?P<option>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)"#)?;
+    let option=pattern(r#"(?i)(?P<var>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*(?:"(?P<qualified>[^"]+)"\s*::\s*)?(?P<option>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)"#)?;
+    let unqualified_option=pattern(r#"(?i)(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*(?P<option>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)"#)?;
     let quoted=pattern(r#""(?P<field>(?:[^"]|"")+)"#)?;
     let mut refs=Vec::new();
     let mut seen=BTreeSet::new();
@@ -85,6 +86,22 @@ pub fn resolve(expression:&str,vars:&Value,tables:&Value,default_table:Option<u3
         }else{
             options.push(json!({"variable":var,"field":field,"option":member,
                 "resolution":"unresolved","reason":"field_reference_unresolved"}));
+        }
+    }
+    if let Some(id)=default_table{
+        if let Some(table)=tables.get(id.to_string()){
+            for cap in unqualified_option.captures_iter(expression){
+                let m=cap.get(0).ok_or("Missing Option match")?;
+                if expression[..m.start()].trim_end().ends_with('.'){continue;}
+                let field=unquote(cap.name("field").ok_or("Missing implicit Option field")?.as_str());
+                let member=unquote(cap.name("option").ok_or("Missing implicit Option member")?.as_str());
+                let Some(meta)=table["fields"].get(field.to_lowercase()) else{continue};
+                let allowed=meta["option_values"].as_array().cloned().unwrap_or_default();
+                let valid=allowed.iter().any(|v|v.as_str().is_some_and(|s|s.eq_ignore_ascii_case(&member)));
+                options.push(json!({"variable":"Rec","field":field,"option":member,
+                    "resolution":if valid{"resolved"}else{"unverified"},
+                    "allowed_values":allowed,"implicit_source_table":true}));
+            }
         }
     }
     Ok(json!({"expression":expression,"field_references":refs,"option_members":options}))
@@ -272,6 +289,13 @@ mod tests{
         assert_eq!(explanation["operands"][0]["left"]["kind"],"option_member");
         assert_eq!(explanation["operands"][0]["left"]["resolution"],"resolved");
         assert_eq!(explanation["operands"][1]["type"],"not");
+        let qualified=resolve("Header.Status::\"Posting\"::Released",
+            &vars,&tables,None).unwrap();
+        assert_eq!(qualified["option_members"][0]["option"],"Released");
+        let implicit=resolve("Status::Released",&vars,&tables,Some(36)).unwrap();
+        assert_eq!(implicit["option_members"][0]["resolution"],"resolved");
+        assert_eq!(implicit["option_members"][0]["implicit_source_table"],true);
+
 
     }
 }

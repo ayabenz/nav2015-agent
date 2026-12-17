@@ -59,13 +59,14 @@ pub fn populate(object:&mut Value)->Result<usize,String>{
         for key in ["source_path","source_label","object_name"]{
             source_info.insert(key.into(),source.get(key).cloned().unwrap_or(Value::Null));
         }
+        let effect_count=effects.len();
         flow.push(json!({
             "procedure":row["node"],"object_node":row["object_node"],
             "origin":row["origin"],"depth":row["depth"],
             "call_path":row["call_path"],
             "source_status":status,"source":source_info,
             "table_usage":row["table_usage"],"effects":effects,
-            "effect_count":effects.len(),"condition_analysis_status":"analyzed",
+            "effect_count":effect_count,"condition_analysis_status":"analyzed",
             "runtime_executed":false
         }));
     }

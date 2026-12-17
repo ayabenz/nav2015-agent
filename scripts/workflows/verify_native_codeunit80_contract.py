@@ -66,6 +66,12 @@ def main() -> None:
     canonical_files = sorted(canonical)
     native_files = sorted(p.relative_to(args.native).as_posix() for p in args.native.rglob("*") if p.is_file())
     native_candidate_keys = sorted(native.keys())
+    canonical_object = json.loads(canonical["objects/Codeunit_80.json"])
+    canonical_checkpoint = json.loads(canonical["checkpoints/Codeunit_80.json"])
+    native_checkpoint = json.loads((args.native / "checkpoints" / "Codeunit_80.json").read_text())
+    canonical_object_keys = sorted(canonical_object) if isinstance(canonical_object, dict) else []
+    canonical_checkpoint_keys = sorted(canonical_checkpoint) if isinstance(canonical_checkpoint, dict) else []
+    native_checkpoint_keys = sorted(native_checkpoint) if isinstance(native_checkpoint, dict) else []
     canonical_trace_keys = sorted(process.keys())
     # Canonical progress, inventory and checkpoints have no corresponding
     # native files. Structure is not equivalent merely because digests agree.
@@ -112,6 +118,11 @@ def main() -> None:
         "native_checkpoint_count": len([name for name in native_files if name.startswith("checkpoints/")]),
         "canonical_trace_top_level_keys": canonical_trace_keys,
         "native_candidate_top_level_keys": native_candidate_keys,
+        "canonical_object_top_level_keys": canonical_object_keys,
+        "canonical_checkpoint_top_level_keys": canonical_checkpoint_keys,
+        "native_checkpoint_top_level_keys": native_checkpoint_keys,
+        "missing_canonical_object_keys_in_native_candidate": sorted(set(canonical_object_keys) - set(native_candidate_keys)),
+        "missing_canonical_checkpoint_keys_in_native": sorted(set(canonical_checkpoint_keys) - set(native_checkpoint_keys)),
         "canonical_has_global_fingerprint": isinstance(meta.get("global_analysis_fingerprint"), str),
         "canonical_checkpoint_identity_unavailable": missing_native_checkpoint_contract,
         "native_explicit_noncanonical": manifest["canonical_equivalent"] is False and native["canonical_equivalent"] is False,

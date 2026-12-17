@@ -51,7 +51,18 @@ fn summary(key:&ObjectKey,sources:&BTreeMap<ObjectKey,String>)
     let recovered=call_recovery::extract(source)?;
     let scoped=procedure_scopes::analyze(source,&recovered.calls)?;
     let typed=cross_object::analyze(source,&recovered.calls,&scoped)?;
-    let local=local_invocations::extract_for_graph(source,&scoped,&signatures)?;
+    let mut local=local_invocations::extract_for_graph(source,&scoped,&signatures)?;
+    for call in &recovered.calls {
+        if !(call.receiver.eq_ignore_ascii_case("SELF")||call.receiver.eq_ignore_ascii_case("THIS")){continue;}
+        let matches=signatures.iter().filter(|sig|sig.name.eq_ignore_ascii_case(&call.method)).collect::<Vec<_>>();
+        if matches.len()!=1||matches[0].parameters.len()!=call.arguments.len(){continue;}
+        let Some(scope)=scoped.procedures.iter().find(|p|call.byte_offset>=p.start&&call.byte_offset<p.end) else{continue};
+        local.push(local_invocations::LocalInvocation{
+            caller:scope.procedure.clone(),callee:matches[0].name.clone(),
+            byte_offset:call.byte_offset,arguments:call.arguments.clone(),
+        });
+    }
+    local.sort_by_key(|c|c.byte_offset);
     let typed_offsets=typed.calls.iter().map(|c|c.byte_offset).collect::<BTreeSet<_>>();
     let unknown=recovered.calls.iter().filter(|site|!typed_offsets.contains(&site.byte_offset))
         .filter_map(|site|{
@@ -182,6 +193,13 @@ mod tests{
         assert!(result.edges.iter().any(|e|e.dst=="Codeunit 80.Local"));
         assert_eq!(result.nodes["Codeunit 81.Change"],1);
         assert!(!result.canonical_equivalent);
+    }
+    #[test]
+    fn explicit_self_receiver_has_local_procedure_edge(){
+        let src="OBJECT Codeunit 80 Test\nPROCEDURE Go@1();\nBEGIN\nSELF.Helper();\nEND;\nPROCEDURE Helper@2();\nBEGIN\nEND;";
+        let sources=BTreeMap::from([(("codeunit".into(),80),src.into())]);
+        let result=analyze(&("codeunit".into(),80),&sources,2,50).unwrap();
+        assert!(result.edges.iter().any(|e|e.src=="Codeunit 80.Go"&&e.dst=="Codeunit 80.Helper"));
     }
     #[test]
     fn caps_cross_object_cycles_and_retains_frontier(){

@@ -1,2 +1,2 @@
-2026-12-17 focused source-backed procedure, CFG, lineage and cache validation
-implementation: dee2ea90dbc0238d57cc9cdd3012485e671b8c85
+2026-12-17 focused full CFG/lineage/effects diagnostic, evidence SHA256 manifest validation
+implementation: bf2b44c6a6073e49cd0530313087cc9ef2d0a4f0

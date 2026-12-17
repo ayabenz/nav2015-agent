@@ -3,3 +3,5 @@ condition artifact run: 50049903982
 no condition analysis rerun
 
 Retry with precise SHA-256 mismatch diagnostics (0bfb9f2).
+
+Run with exact historical producer binary and independent consumer provenance (7c9ea3a).

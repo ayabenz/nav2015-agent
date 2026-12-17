@@ -113,8 +113,7 @@ fn load_verified_filter(
         values:local.iter().map(|(k,v)|(k.clone(),v.clone())).collect(),
         analyzed_procedures:953,
         missing_sources:Vec::new(),
-        incomplete_table_context:context["missing_source_declaration_ids"]
-            .as_array().is_some_and(|x|!x.is_empty()),
+        incomplete_table_context:context["table_dependency_coverage_complete"]!=true,
         table_context:context,
     })
 }

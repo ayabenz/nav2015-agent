@@ -134,6 +134,14 @@ impl<'a> Parser<'a> {
             let mut branches=Vec::new();
             while self.cursor<self.tokens.len()&&!self.at("END"){
                 if self.eat(";"){continue;}
+                // C/AL CASE ELSE has no colon. Preserve the default branch
+                // rather than searching across END for a non-existent ':'.
+                if self.eat("ELSE"){
+                    let branch=self.statement();
+                    branches.push(("ELSE".into(),branch));
+                    self.eat(";");
+                    break;
+                }
                 let Some(label)=self.expression_until(":") else {
                     self.unmodeled.push(format!("Unparsed CASE arm at {}",self.position()));
                     break;
@@ -192,11 +200,14 @@ impl Builder {
                 child
             }
             Statement::Dispatch(at,expr,branches)=>{
+                let has_else=branches.iter().any(|(label,_)|label=="ELSE");
                 let mut edges=branches.iter().map(|(label,arm)|
-                    Self::edge(self.emit(arm,next),Some(format!("({expr}) IN ({label})"))))
+                    Self::edge(self.emit(arm,next),
+                        Some(if label=="ELSE" {format!("CASE ELSE ({expr})")}
+                            else {format!("({expr}) IN ({label})")})))
                     .collect::<Vec<_>>();
-                // CASE without an exhaustive ELSE always has a possible fall-through.
-                edges.push(Self::edge(next,None));
+                // Only CASE without ELSE has an implicit fall-through.
+                if !has_else{edges.push(Self::edge(next,None));}
                 self.node("case",*at,*at,Some(expr.clone()),edges)
             }
         }
@@ -283,6 +294,14 @@ mod tests {
         let g=graph("PROCEDURE Run@1();\nBEGIN\nWHILE Flag DO BEGIN\nH.MODIFY();\nEND;\nH.FINDSET();\nEND;");
         assert!(g.nodes.iter().any(|n|n.kind=="loop"));
         assert!(g.nodes.iter().any(|n|n.kind=="H"&&n.required_path_predicates.contains(&"Flag".into())));
+    }
+    #[test]
+    fn case_else_without_colon_creates_explicit_default_edge(){
+        let g=graph("PROCEDURE Run@1();\nBEGIN\nCASE X OF\n  1: H.MODIFY();\n  ELSE H.INSERT();\nEND;\nH.FINDSET();\nEND;");
+        let dispatch=g.nodes.iter().find(|n|n.kind=="case").unwrap();
+        assert_eq!(dispatch.edges.len(),2);
+        assert!(dispatch.edges.iter().any(|e|e.predicate.as_deref()==Some("CASE ELSE (X)")));
+        assert!(g.unmodeled.is_empty(),"{:?}",g.unmodeled);
     }
     #[test]
     fn repeat_and_case_create_branch_nodes(){

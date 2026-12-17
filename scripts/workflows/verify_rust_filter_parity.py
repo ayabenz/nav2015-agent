@@ -61,6 +61,19 @@ def main():
                             str(inp),"--output",str(out)],check=True)
             observed=json.loads(out.read_text())
             difference=first_difference({"tree":expected_tree,"filters":expected_filters},observed)
+            if difference and difference.get("path", "").startswith("$.filters.events["):
+                index=int(difference["path"].split("events[",1)[1].split("]",1)[0])
+                expected_event=expected_filters["events"][index]
+                observed_event=observed.get("filters",{}).get("events",[])[index]
+                difference["event_context"]={
+                    "python_event":expected_event,
+                    "rust_event":observed_event,
+                    "python_filter_order":[x.get("field") for x in expected_event.get("filters_after",[])],
+                    "rust_filter_order":[x.get("field") for x in observed_event.get("filters_after",[])],
+                    "same_filter_set":sorted(x.get("field") for x in expected_event.get("filters_after",[])) == sorted(x.get("field") for x in observed_event.get("filters_after",[])),
+                    "preceding_python_events":[{"line":e.get("line"),"field":e.get("field"),"operation":e.get("operation")} for e in expected_filters["events"][max(0,index-8):index+1]],
+                    "preceding_rust_events":[{"line":e.get("line"),"field":e.get("field"),"operation":e.get("operation")} for e in observed.get("filters",{}).get("events",[])[max(0,index-8):index+1]],
+                }
             outcomes.append({
                 "procedure":proc["name"],"status":"exact" if difference is None else "mismatch",
                 "first_difference":difference,

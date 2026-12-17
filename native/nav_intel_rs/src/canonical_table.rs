@@ -220,8 +220,8 @@ mod tests{
     use super::*;
     #[test]
     fn reached_table_context_does_not_scan_unreached_table_references(){
-        let cu80="OBJECT Codeunit 80 A\n  VAR\n  Customer@1 : Record 18;\n";
-        let cu81="OBJECT Codeunit 81 B\n  VAR\n  Sales@1 : Record 37;\n";
+        let cu80="OBJECT Codeunit 80 A\n  CODE\n  {\n    PROCEDURE Main@1(VAR Customer@1 : Record 18);\n    BEGIN\n    END;\n  }";
+        let cu81="OBJECT Codeunit 81 B\n  CODE\n  {\n    PROCEDURE Other@1(VAR Sales@1 : Record 37);\n    BEGIN\n    END;\n  }";
         let tab18="OBJECT Table 18 Customer\n  FIELDS\n  {\n    { 1 ; ;No. ;Code20 }\n  }";
         let tab37="OBJECT Table 37 Sales\n  FIELDS\n  {\n    { 1 ; ;No. ;Code20 }\n  }";
         let blocks=std::collections::BTreeMap::from([

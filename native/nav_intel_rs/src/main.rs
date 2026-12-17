@@ -54,6 +54,47 @@ fn main() -> ExitCode {
             Err(e)=>{eprintln!("Rust local cache attachment refused: {e}");ExitCode::FAILURE}
         };
     }
+    // Reuse SHA-sealed Rust upstream phase to project *source-backed*
+    // procedure evidence. No condition/CALL/filter analysis is executed.
+    if args.len()==6 && args[1]=="attach-source-procedures" && args[4]=="--output" {
+        let result=(||->Result<usize,String>{
+            let bytes=fs::read(&args[2]).map_err(|e|e.to_string())?;
+            let phase:serde_json::Value=serde_json::from_slice(&bytes)
+                .map_err(|e|e.to_string())?;
+            let receipt:serde_json::Value=serde_json::from_slice(
+                &fs::read(&args[3]).map_err(|e|e.to_string())?)
+                .map_err(|e|e.to_string())?;
+            let identity="e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321";
+            if phase["schema_version"]!=1 || phase["candidate"]!="Codeunit 80" ||
+                phase["semantic_fingerprint"]!=identity ||
+                phase["canonical_equivalent"]!=false ||
+                receipt["schema_version"]!=1 ||
+                receipt["canonical_equivalent"]!=false ||
+                receipt["phase_key"]!=phase["phase_key"] ||
+                receipt["data_sha256"]!=nav_intel_rs::hash(&bytes) {
+                return Err("Rust source phase identity/receipt SHA256 mismatch".into());
+            }
+            let evidence:nav_intel_rs::canonical_procedures::ProcedureEvidenceReport=
+                serde_json::from_value(phase["procedures"].clone())
+                .map_err(|e|e.to_string())?;
+            if evidence.candidate!="Codeunit 80" || evidence.canonical_equivalent ||
+                evidence.procedures.len()!=998 {
+                return Err("Pinned 998 Rust procedure evidence entries unavailable".into());
+            }
+            let count=evidence.procedures.iter().filter(|row|
+                row.source_public.is_some() &&
+                row.source_line_start.is_some() &&
+                row.source_line_end.is_some() &&
+                row.source_local.is_some()).count();
+            nav_intel_rs::canonical_output::attach_source_procedure_preview(
+                std::path::Path::new(&args[5]),"Codeunit 80",&evidence)?;
+            Ok(count)
+        })();
+        return match result{
+            Ok(count)=>{eprintln!("RUST_SOURCE_PROCEDURES_PREVIEW backed_rows={count}/998 canonical=false");ExitCode::SUCCESS},
+            Err(e)=>{eprintln!("Rust source procedure preview refused: {e}");ExitCode::FAILURE}
+        };
+    }
     // Graph-only Codeunit 80 acceptance path. This deliberately bypasses
     // hardened-native dependency expansion, CFG/lineage, provenance and caches.
     // Standalone filter-local memoization: no hardened-native candidate run.

@@ -132,6 +132,15 @@ fn main() -> ExitCode {
             Err(e)=>{eprintln!("Rust object condition projection refused: {e}");ExitCode::FAILURE}
         };
     }
+    // Attach source-backed graph origin and graph_line (no graph traversal).
+    if args.len()==6 && args[1]=="attach-pinned-graph-origins" &&
+        args[4]=="--output" && args[2]=="Codeunit 80" {
+        return match nav_intel_rs::canonical_output::attach_pinned_graph_origins(
+            std::path::Path::new(&args[5]),"Codeunit 80",std::path::Path::new(&args[3])){
+            Ok(n)=>{eprintln!("RUST_GRAPH_ORIGINS source=sqlite transitions={n} canonical=false");ExitCode::SUCCESS},
+            Err(e)=>{eprintln!("Rust graph origin attachment refused: {e}");ExitCode::FAILURE}
+        };
+    }
     // Graph-only Codeunit 80 acceptance path. This deliberately bypasses
     // hardened-native dependency expansion, CFG/lineage, provenance and caches.
     // Standalone filter-local memoization: no hardened-native candidate run.

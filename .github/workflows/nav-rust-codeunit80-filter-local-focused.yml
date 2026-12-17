@@ -1,0 +1,108 @@
+name: NAV Rust Codeunit80 Filter Local Pinned Parity
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths:
+      - '.github/rust-codeunit80-filter-request.txt'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-rust-codeunit80-filter-local-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pinned-filter-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            native/nav_intel_rs
+            data/input/datascrip/datascrip.zip
+            data/input/original/original.zip
+            scripts/workflows/verify_rust_codeunit80_filter_local.py
+          sparse-checkout-cone-mode: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native/nav_intel_rs
+          shared-key: nav-hardened-full-rust
+      - name: Compile Rust standalone filter-only engine
+        run: |
+          set -euo pipefail
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_filter_workload::tests
+          cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Download pinned global-analysis dependency SQLite
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-datascrip-analysis-indexes-92c48aa8dc07334f9b9a523bc0ac0681b04d246cccc1421c3f105f882011a754
+          repository: ayabenz/nav2015-agent
+          run-id: 49434873295
+          github-token: ${{ github.token }}
+          path: pinned-indexes
+      - name: Download pinned Python Codeunit80 candidate
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_80
+          repository: ayabenz/nav2015-agent
+          run-id: 49839514020
+          github-token: ${{ github.token }}
+          path: python-codeunit80
+      - name: Fail closed on pinned input provenance
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,hashlib,zipfile
+          from pathlib import Path
+          source=Path("data/input/datascrip/datascrip.zip")
+          graph=Path("pinned-indexes/depgraph/datascrip/depgraph.db")
+          index=json.loads(Path("pinned-indexes/analysis-index-manifest.json").read_text())
+          graph_manifest=json.loads(Path("pinned-indexes/depgraph/datascrip/depgraph_manifest.json").read_text())
+          with zipfile.ZipFile("python-codeunit80/Codeunit_80.zip") as archive:
+              metadata=json.loads(archive.read("candidate_metadata.json"))
+          def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+          expected_source="92c48aa8dc07334f9b9a523bc0ac0681b04d246cccc1421c3f105f882011a754"
+          expected_graph="ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6"
+          assert index["source_fingerprint"]==expected_source
+          assert metadata["source_commit_sha"]=="1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd"
+          assert index["artifacts"]["dependency_graph"]["source_fingerprint"]==expected_source
+          assert index["artifacts"]["dependency_graph"]["sha256"]==expected_graph==sha(graph)==graph_manifest["graph_sha256"]
+          assert graph_manifest["source_zip_sha256"]==sha(source)
+          assert metadata["semantic_fingerprint"]=="e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321"
+          print("Pinned source ZIP, table_usage SQLite, and candidate semantic fingerprint verified")
+          PY
+      - name: Generate only Rust filter_local cache without Hardened
+        env:
+          NAV_NATIVE_DEPGRAPH_SHA256: ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6
+          NAV_NATIVE_COMPANY_SOURCE_SHA256: d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86
+        run: |
+          set -euo pipefail
+          native/nav_intel_rs/target/release/nav-intel-rs canonical-filter-local-only \
+            data/input/datascrip/datascrip.zip \
+            data/input/original/original.zip \
+            pinned-indexes/depgraph/datascrip/depgraph.db \
+            e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321 \
+            --max-depth 5 --max-nodes 1000 --output codeunit80-filter-local-native.json
+      - name: Compare all 953 filter_local cache keys and values (fail closed)
+        run: |
+          set -euo pipefail
+          python scripts/workflows/verify_rust_codeunit80_filter_local.py \
+            --canonical python-codeunit80 \
+            --native codeunit80-filter-local-native.json \
+            --depgraph-sha256 ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6 \
+            --output codeunit80-filter-local-parity.json
+          echo '### Codeunit 80 Rust filter_local pinned parity' >> "$GITHUB_STEP_SUMMARY"
+          cat codeunit80-filter-local-parity.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload focused parity results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-filter-local-${{ github.run_id }}
+          if-no-files-found: warn
+          path: |
+            codeunit80-filter-local-parity.json

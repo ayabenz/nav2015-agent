@@ -16,6 +16,8 @@ pub struct ConditionEvidenceReport {
     pub incomplete_procedures:usize,
     pub table_context_complete:bool,
     pub computed:BTreeMap<String,Value>,
+    pub business_flow_effects:BTreeMap<String,Vec<Value>>,
+    pub branch_effect_counts:BTreeMap<String,usize>,
     pub unavailable:BTreeMap<String,String>,
     pub unsupported_domains:Vec<String>,
 }
@@ -34,6 +36,8 @@ pub fn analyze(
         .keys().filter_map(|id|id.parse::<u32>().ok()).collect::<BTreeSet<_>>();
     let mut parsed=BTreeMap::<(String,u32),Value>::new();
     let mut computed=BTreeMap::new();
+    let mut business_flow_effects=BTreeMap::new();
+    let mut branch_effect_counts=BTreeMap::<String,usize>::new();
     let mut unavailable=BTreeMap::new();
     let source_table=regex::Regex::new(r"(?i)\bSourceTable\s*=\s*Table\s*(\d+)")
         .map_err(|e|e.to_string())?;
@@ -120,6 +124,11 @@ pub fn analyze(
             .filter_map(Value::as_u64).filter_map(|id|u32::try_from(id).ok())
             .chain(default_id).collect::<BTreeSet<_>>();
         let missing=needed.difference(&table_ids).copied().collect::<Vec<_>>();
+        let branch_effects=crate::canonical_branch_effects::summarize_all(&tree["nodes"]);
+        for (action,count) in crate::canonical_branch_effects::action_counts(&branch_effects){
+            *branch_effect_counts.entry(action).or_insert(0)+=count;
+        }
+        business_flow_effects.insert(row.node.clone(),branch_effects);
         computed.insert(row.node.clone(),json!({
             "status":"native_partial",
             "nodes":tree["nodes"],
@@ -138,8 +147,8 @@ pub fn analyze(
             },
             "runtime_evaluated":false,
             "canonical_equivalent":false,
-            "unverified":["interprocedural effects","lookup lineage",
-                "semantic CFG/assignment enrichment","filter assignment value resolution"],
+            "unverified":["interprocedural effects","Record lookup lineage",
+                "semantic CFG/assignment Table enrichment"],
         }));
     }
     Ok(ConditionEvidenceReport {
@@ -148,12 +157,12 @@ pub fn analyze(
         computed_procedures:computed.len(),
         incomplete_procedures:unavailable.len(),
         table_context_complete:!report.filter_local_incomplete_table_context,
-        computed,unavailable,
+        computed,business_flow_effects,branch_effect_counts,unavailable,
         unsupported_domains:vec![
             "interprocedural CALL/filter effect maps".into(),
             "Record lookup lineage and semantic Record value enrichment".into(),
             "CFG/assignment semantic Table enrichment".into(),
-            "Record filter value resolution".into(),
+            "Python global dependency graph Table metadata coverage".into(),
         ],
     })
 }

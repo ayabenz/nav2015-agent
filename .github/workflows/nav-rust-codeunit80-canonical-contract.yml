@@ -32,7 +32,7 @@ jobs:
       - name: Build Rust and test only indexed graph projection
         run: |
           set -euo pipefail
-          cargo test --manifest-path native/nav_intel_rs/Cargo.toml indexed_projection_tests
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml indexed_projection_tests
           cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
       - uses: actions/setup-python@v7
         with:

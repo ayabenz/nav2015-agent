@@ -96,6 +96,9 @@ impl VerifiedCaches {
         checkpoint["condition_cache"]=json!(self.conditions);
         Ok(())
     }
+    /// Export genuine computation receipts to the diagnostic sidecar only.
+    /// A partial collection must not be inserted into the canonical checkpoint.
+    pub fn source_parse_evidence(&self)->BTreeMap<String,Value>{self.local.clone()}
     pub fn local_count(&self)->usize{self.local.len()}
     pub fn condition_count(&self)->usize{self.conditions.len()}
 }

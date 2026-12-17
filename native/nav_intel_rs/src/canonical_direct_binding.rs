@@ -67,6 +67,7 @@ struct Candidate{
     actuals:Vec<String>,
     start:usize,
     evidence:&'static str,
+    parenthesized:bool,
 }
 fn qualified_calls(source:&str)->Result<Vec<Candidate>,String>{
     let masked=mask_non_code(source)?;
@@ -112,6 +113,7 @@ fn qualified_calls(source:&str)->Result<Vec<Candidate>,String>{
             actuals:split_args(slice_chars(source,begin,end)),
             start:char_index(&masked,found.start()),
             evidence:"direct_static_call_syntax",
+            parenthesized:true,
         });
     }
     spans.sort_unstable();
@@ -128,7 +130,8 @@ fn qualified_calls(source:&str)->Result<Vec<Candidate>,String>{
             procedure:caps["procedure"].trim_matches('"').into(),
             actuals:vec![],
             start:char_index(&masked,found.start()),
-            evidence:"direct_static_call_syntax"
+            evidence:"direct_static_call_syntax",
+            parenthesized:false,
         });
     }
     Ok(out)
@@ -160,13 +163,13 @@ fn recover_target_no_arg_calls(source:&str,target:&str,calls:&mut Vec<Candidate>
             site.procedure.eq_ignore_ascii_case(procedure)){continue;}
         recovered.push(Candidate{
             receiver:Some(receiver.into()),procedure:procedure.into(),
-            actuals:vec![],start,evidence:"direct_static_call_syntax",
+            actuals:vec![],start,evidence:"direct_static_call_syntax",parenthesized:false,
         });
     }
     if recovered.is_empty(){return Ok(());}
     // Python emits all parenthesized qualified calls first, followed by
     // unparenthesized qualified calls in lexical order.
-    let first_no_arg=calls.iter().position(|site|site.actuals.is_empty()&&
+    let first_no_arg=calls.iter().position(|site|!site.parenthesized&&
         site.evidence=="direct_static_call_syntax");
     let insert_at=first_no_arg.unwrap_or(calls.len());
     let mut no_args=calls.split_off(insert_at);
@@ -213,7 +216,7 @@ fn unqualified_calls(source:&str,name:&str)->Result<Vec<Candidate>,String>{
         };
         found.push(Candidate{
             procedure:token.into(),receiver:None,actuals,start,
-            evidence:"same_object_unqualified_call_syntax",
+            evidence:"same_object_unqualified_call_syntax",parenthesized:false,
         });
     }
     Ok(found)

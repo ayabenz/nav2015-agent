@@ -178,6 +178,23 @@ def main() -> None:
             for node in sorted(python_nodes & rust_nodes)
             if py_by_node[node].get("is_local") != rust_by_node[node].get("source_local")
         ]
+        source_path_disagreements = [
+            {"node": node, "canonical": py_by_node[node].get("source", {}).get("source_path"),
+             "rust": rust_by_node[node].get("source_path")}
+            for node in sorted(python_nodes & rust_nodes)
+            if py_by_node[node].get("source", {}).get("source_path") !=
+               rust_by_node[node].get("source_path")
+        ]
+        verified_source_cache = details.get("source_parse_cache_evidence", {})
+        python_local_cache = json.loads(canonical["checkpoints/Codeunit_80.json"]).get(
+            "local_analysis_cache", {})
+        if not isinstance(verified_source_cache, dict) or not isinstance(python_local_cache, dict):
+            raise SystemExit("Invalid Python or Rust source_parse cache object")
+        cache_shared = set(verified_source_cache) & set(python_local_cache)
+        cache_equal = {key for key in cache_shared
+                       if verified_source_cache[key] == python_local_cache[key]}
+        cache_differing = sorted(cache_shared - cache_equal)
+        cache_extra = sorted(set(verified_source_cache) - set(python_local_cache))
         if details.get("resolved_count") != sum(
             row.get("source_status") == "resolved" for row in native_procedures):
             raise SystemExit("Native resolved procedure count inconsistent")
@@ -195,6 +212,17 @@ def main() -> None:
             "source_line_disagreement_examples": source_line_disagreements[:25],
             "source_local_disagreement_count": len(source_local_disagreements),
             "source_local_disagreement_examples": source_local_disagreements[:25],
+            "source_path_disagreement_count": len(source_path_disagreements),
+            "source_path_disagreement_examples": source_path_disagreements[:25],
+            "source_provenance_resolved_count": details.get("provenance_resolved_count"),
+            "source_provenance_unresolved_objects": details.get("provenance_unresolved_objects"),
+            "source_parse_cache_entries": len(verified_source_cache),
+            "source_parse_cache_shared_keys": len(cache_shared),
+            "source_parse_cache_exact_values": len(cache_equal),
+            "source_parse_cache_mismatched_values": len(cache_differing),
+            "source_parse_cache_mismatch_examples": cache_differing[:25],
+            "source_parse_cache_unexpected_key_count": len(cache_extra),
+            "source_parse_cache_unexpected_key_examples": cache_extra[:25],
             "native_procedures_with_cfg": sum(isinstance(row.get("cfg"), dict)
                                                for row in native_procedures),
             "native_procedures_with_lineage": sum(bool(row.get("field_lineage"))

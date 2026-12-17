@@ -77,6 +77,7 @@ jobs:
           fetch-tags: false
 
       - name: Restore NAV artifact download cache
+        if: inputs.candidate_ids == ''
         uses: actions/cache@v6
         with:
           path: .cache/nav-artifacts
@@ -620,15 +621,42 @@ jobs:
           print("Validated and staged fingerprint-matched symbol and dependency indexes.")
           PY
 
-      - name: Build shared Python environment once
+      - name: Restore pinned bootstrap artifact uploader dependencies
+        id: bootstrap_npm_cache
+        uses: actions/cache/restore@v6
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-${{ runner.arch }}-candidate-bootstrap-artifact-npm-6.3.1-v1
+
+      - name: Build shared Python environment and uploader dependencies concurrently
         run: |
-          python -m venv --copies .venv
-          .venv/bin/python -m pip install --upgrade pip
-          .venv/bin/python -m pip install -e ".[dev]"
-          .venv/bin/python -m pip install "ruff>=0.11"
+          set -euo pipefail
+          # uv creates the same isolated Python 3.11 environment without running ensurepip.
+          # The worker restore remains guarded by its existing runtime sanity checks.
+          python -m pip install --disable-pip-version-check uv==0.9.21
+          uv venv --python "$(command -v python)" --copies .venv
+          # Independent npm and pip installs overlap network and filesystem latency.
+          if node --input-type=module -e 'import {DefaultArtifactClient} from "@actions/artifact"; import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("node_modules/@actions/artifact/package.json","utf8")); if(p.version!=="6.3.1" || typeof DefaultArtifactClient!=="function") process.exit(1)' 2>/dev/null; then
+            echo "[bootstrap] Reusing pinned @actions/artifact@6.3.1 dependencies"
+          else
+            npm install --no-save --no-package-lock --no-audit --no-fund --ignore-scripts --prefer-offline @actions/artifact@6.3.1 &
+            npm_pid=$!
+          fi
+          # Workers only need runtime requirements; bootstrap lint needs Ruff.
+          # Pytest is not executed in this targeted workflow, so omit dev extras.
+          uv pip install --python .venv/bin/python -e ".[dev]" "ruff>=0.11" "orjson==3.11.5"
+          if [ -n "${npm_pid:-}" ]; then wait "$npm_pid"; fi
+          node --input-type=module -e 'import {DefaultArtifactClient} from "@actions/artifact"; import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("node_modules/@actions/artifact/package.json","utf8")); if(p.version!=="6.3.1" || typeof DefaultArtifactClient!=="function") process.exit(1)'
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
-          tar -czf nav-candidate-python-env.tar.gz .venv
+          tar -cf - .venv | gzip -1 > nav-candidate-python-env.tar.gz
+
+      - name: Save pinned bootstrap artifact uploader dependencies
+        if: steps.bootstrap_npm_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-${{ runner.arch }}-candidate-bootstrap-artifact-npm-6.3.1-v1
 
       - name: Build or restore verified source-object cache once for all workers
         if: needs.prepare.outputs.pending_count != '0'
@@ -641,7 +669,7 @@ jobs:
           SOURCE_CACHE_DIR="${{ steps.source_object_cache.outputs.cache-dir }}"
           test -s "$SOURCE_CACHE_DIR/manifest.json"
           test -d "$SOURCE_CACHE_DIR/objects"
-          tar -czf candidate-source-objects.tar.gz -C "$SOURCE_CACHE_DIR" manifest.json objects
+          tar -cf - -C "$SOURCE_CACHE_DIR" manifest.json objects | gzip -1 > candidate-source-objects.tar.gz
 
       - name: Apply tracing instrumentation once in bootstrap
         run: |
@@ -654,7 +682,7 @@ jobs:
       - name: Prepare shared artifact uploader runtime once
         run: |
           set -euo pipefail
-          npm install --no-save --no-package-lock @actions/artifact@6.3.1
+          test -d node_modules/@actions/artifact
           mkdir -p candidate-tracing-runtime/src/nav_ai/analysis candidate-tracing-runtime/node_modules
           cp src/nav_ai/analysis/source_discovery.py candidate-tracing-runtime/src/nav_ai/analysis/source_discovery.py
           cp -a node_modules/. candidate-tracing-runtime/node_modules/
@@ -672,35 +700,100 @@ jobs:
             console.log("ARTIFACT_UPLOADED", JSON.stringify({name: artifactName,id: result.id ?? result.artifactId ?? null,size: result.size ?? null}));
           } catch (error) { console.error("ARTIFACT_UPLOAD_FAILED"); console.error(error?.stack || error); process.exitCode = 1; }
           JS
-          tar -czf candidate-tracing-runtime.tar.gz -C candidate-tracing-runtime .
+          tar -cf - -C candidate-tracing-runtime . | gzip -1 > candidate-tracing-runtime.tar.gz
 
-      - uses: actions/upload-artifact@v7
+      - name: Export scoped bootstrap artifact runtime credentials
+        id: bootstrap-artifact-runtime
+        uses: actions/github-script@v9
         with:
-          name: candidate-source-objects-${{ github.run_id }}
-          path: candidate-source-objects.tar.gz
-          if-no-files-found: error
-          retention-days: 1
+          script: |
+            const token = process.env.ACTIONS_RUNTIME_TOKEN;
+            const resultsUrl = process.env.ACTIONS_RESULTS_URL;
+            if (!token || !resultsUrl) {
+              core.setFailed("GitHub Actions artifact runtime credentials are unavailable.");
+              return;
+            }
+            core.setSecret(token);
+            core.setOutput("runtime_token", token);
+            core.setOutput("results_url", resultsUrl);
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: candidate-tracing-runtime-${{ github.run_id }}
-          path: candidate-tracing-runtime.tar.gz
-          if-no-files-found: error
-          retention-days: 1
+      - name: Upload required bootstrap artifacts concurrently
+        # The Node artifact client is already installed for worker uploads.
+        # Keep the existing artifact names, directory layout, compression and TTL.
+        # One runner and four independent uploads avoid extra job startup cost.
+        env:
+          BOOTSTRAP_RUN_ID: ${{ github.run_id }}
+          ACTIONS_RUNTIME_TOKEN: ${{ steps.bootstrap-artifact-runtime.outputs.runtime_token }}
+          ACTIONS_RESULTS_URL: ${{ steps.bootstrap-artifact-runtime.outputs.results_url }}
+        run: |
+          set -euo pipefail
+          cat > .candidate-bootstrap-parallel-upload.mjs <<'JS'
+          import fs from "node:fs";
+          import path from "node:path";
+          import { DefaultArtifactClient } from "@actions/artifact";
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: candidate-analysis-indexes-${{ github.run_id }}
-          path: candidate-analysis-indexes/
-          if-no-files-found: error
-          retention-days: 1
+          const root = process.cwd();
+          const runId = process.env.BOOTSTRAP_RUN_ID;
+          if (!/^\d+$/.test(runId || "")) throw new Error("Invalid GitHub run ID");
 
-      - uses: actions/upload-artifact@v7
-        with:
-          name: candidate-python-env-${{ github.run_id }}
-          path: nav-candidate-python-env.tar.gz
-          if-no-files-found: error
-          retention-days: 1
+          const requiredFiles = (directory) => {
+            const result = [];
+            const walk = (dir) => {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const entryPath = path.join(dir, entry.name);
+                if (entry.isDirectory()) walk(entryPath);
+                else if (entry.isFile()) result.push(entryPath);
+                else throw new Error("Unsupported non-regular artifact input: " + entryPath);
+              }
+            };
+            walk(directory);
+            return result.sort();
+          };
+
+          const specs = [
+            ["candidate-source-objects", "candidate-source-objects.tar.gz"],
+            ["candidate-tracing-runtime", "candidate-tracing-runtime.tar.gz"],
+            ["candidate-analysis-indexes", "candidate-analysis-indexes"],
+            ["candidate-python-env", "nav-candidate-python-env.tar.gz"],
+          ];
+          const uploads = specs.map(([prefix, input]) => {
+            const absolute = path.resolve(root, input);
+            if (!absolute.startsWith(root + path.sep)) throw new Error("Unexpected artifact path: " + input);
+            const stat = fs.statSync(absolute);
+            const files = stat.isDirectory() ? requiredFiles(absolute) : [absolute];
+            if (!files.length || files.some(file => !fs.statSync(file).size)) {
+              throw new Error("Missing or empty artifact inputs: " + input);
+            }
+            // Match upload-artifact's single-file and directory layout exactly.
+            const rootDirectory = stat.isDirectory() ? absolute : path.dirname(absolute);
+            return { name: prefix + "-" + runId, files, rootDirectory };
+          });
+
+          const start = Date.now();
+          const results = await Promise.allSettled(uploads.map(async ({ name, files, rootDirectory }) => {
+            const client = new DefaultArtifactClient();
+            const result = await client.uploadArtifact(name, files, rootDirectory, {
+              retentionDays: 1,
+              compressionLevel: 0,
+            });
+            console.log("BOOTSTRAP_ARTIFACT_UPLOADED", JSON.stringify({
+              name,
+              id: result.id ?? result.artifactId ?? null,
+              size: result.size ?? null,
+              elapsed_ms: Date.now() - start,
+            }));
+            return name;
+          }));
+          const failures = results.flatMap((item, index) =>
+            item.status === "rejected" ? [uploads[index].name + ": " + (item.reason?.stack ?? item.reason)] : []);
+          console.log("BOOTSTRAP_UPLOAD_TOTAL_MS", Date.now() - start);
+          if (failures.length) {
+            for (const message of failures) console.error("BOOTSTRAP_ARTIFACT_UPLOAD_FAILED", message);
+            process.exitCode = 1;
+          }
+          JS
+          node .candidate-bootstrap-parallel-upload.mjs
+          rm .candidate-bootstrap-parallel-upload.mjs
 
   workers:
     if: needs.prepare.outputs.pending_count != '0'
@@ -739,12 +832,42 @@ jobs:
             src/nav_ai
           sparse-checkout-cone-mode: false
 
-      - name: Download validated reusable artifact index for this shard
-        if: needs.prepare.outputs.reuse_count != '0'
+      - name: Download current-run bootstrap and planning artifacts concurrently
+        # Each artifact retains its own directory; action v8 verifies its digest.
+        # Matches only immutable artifacts suffixed with this run ID (not candidate
+        # result ZIPs, which are named by candidate and uploaded by workers).
         uses: actions/download-artifact@v8
         with:
-          name: candidate-reuse-index-${{ github.run_id }}
-          path: candidate-reuse-index
+          pattern: candidate-*-${{ github.run_id }}
+          path: worker-artifacts
+          merge-multiple: false
+
+      - name: Link downloaded artifacts into the unchanged worker layout
+        env:
+          EXPECT_REUSE_INDEX: ${{ needs.prepare.outputs.reuse_count }}
+        run: |
+          set -euo pipefail
+          for spec in \
+            "candidate-source-objects:worker-source-cache" \
+            "candidate-global-analysis:global-analysis" \
+            "candidate-lifecycle-plan:candidate-lifecycle-plan" \
+            "candidate-tracing-runtime:tracing-runtime" \
+            "candidate-python-env:bootstrap-env"; do
+            prefix="${spec%%:*}"
+            destination="${spec#*:}"
+            source_dir="worker-artifacts/${prefix}-${GITHUB_RUN_ID}"
+            test -d "$source_dir" || { echo "::error::Missing current-run artifact $prefix"; exit 1; }
+            ln -s "$source_dir" "$destination"
+          done
+          if [ "$EXPECT_REUSE_INDEX" != '0' ]; then
+            source_dir="worker-artifacts/candidate-reuse-index-${GITHUB_RUN_ID}"
+            test -d "$source_dir" || { echo "::error::Missing reusable candidate index"; exit 1; }
+            ln -s "$source_dir" candidate-reuse-index
+          fi
+          source_dir="worker-artifacts/candidate-analysis-indexes-${GITHUB_RUN_ID}"
+          test -d "$source_dir" || { echo "::error::Missing current-run analysis indexes"; exit 1; }
+          ln -s "$source_dir" candidate-analysis-indexes
+          echo "Verified required current-run artifact directories and linked existing worker paths."
 
       - name: Restore prior candidate checkpoints for depth extensions
         if: needs.prepare.outputs.reuse_count != '0'
@@ -754,11 +877,6 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/workflows/download_reusable_zips.py
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: candidate-source-objects-${{ github.run_id }}
-          path: worker-source-cache
 
       - name: Restore and verify shared source-object bundle
         env:
@@ -770,22 +888,6 @@ jobs:
           python scripts/nav_source_object_cache.py verify --cache-dir .cache/nav-source-objects --expected-source-sha256 "$EXPECTED_SOURCE_SHA256"
           echo "NAV_SOURCE_ROOT=$GITHUB_WORKSPACE/.cache/nav-source-objects/objects" >> "$GITHUB_ENV"
           echo "Restored and verified the bootstrap source-object bundle."
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: candidate-global-analysis-${{ github.run_id }}
-          path: global-analysis
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: candidate-analysis-indexes-${{ github.run_id }}
-          path: candidate-analysis-indexes
-
-      - name: Download immutable candidate lifecycle plan for this worker
-        uses: actions/download-artifact@v8
-        with:
-          name: candidate-lifecycle-plan-${{ github.run_id }}
-          path: candidate-lifecycle-plan
 
       - name: Verify shard assignment against exact lifecycle input snapshot
         env:
@@ -826,11 +928,6 @@ jobs:
           cp candidate-analysis-indexes/data/analysis-index-manifest.json data/analysis-index-manifest.json
           echo "Restored fingerprint-validated Incremental Analysis indexes for this worker."
 
-      - uses: actions/download-artifact@v8
-        with:
-          name: candidate-tracing-runtime-${{ github.run_id }}
-          path: tracing-runtime
-
       - name: Restore shared tracing runtime and instrumented source
         run: |
           set -euo pipefail
@@ -840,11 +937,6 @@ jobs:
           cp candidate-tracing-runtime/upload_candidate_artifact.mjs ./upload_candidate_artifact.mjs
           test -d candidate-tracing-runtime/node_modules/@actions/artifact
           cp -a candidate-tracing-runtime/node_modules/. ./node_modules/
-
-      - uses: actions/download-artifact@v8
-        with:
-          name: candidate-python-env-${{ github.run_id }}
-          path: bootstrap-env
 
       - name: Restore shared Python environment
         run: |
@@ -903,6 +995,7 @@ jobs:
           fetch-tags: false
 
       - name: Restore NAV artifact download cache
+        if: inputs.candidate_ids == ''
         uses: actions/cache@v6
         with:
           path: .cache/nav-artifacts
@@ -1031,6 +1124,10 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/workflows/merge_candidate_results.py
+
+      - name: Prepare native JSON parser for summary aggregation
+        if: inputs.candidate_ids == ''
+        run: python -m pip install --disable-pip-version-check 'orjson>=3.10,<4'
 
       - name: Build consolidated candidate inventory summary (digest-bound cache)
         if: inputs.candidate_ids == ''

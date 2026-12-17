@@ -1655,11 +1655,13 @@
     "next_action": "Verify source blobs, OAuth, focused CI and fingerprint compatibility; no production promotion"
   },
   "candidate_pipeline_route": {
-    "target": "datascrip-candidate-inventory-testing.yml",
+    "target": "datascrip-candidate-inventory-hardened.yml",
     "branch": "datascrip",
     "status": "pending_ci",
     "production_rebuild_enabled": false,
-    "canonical_publication": false,
-    "next_action": "Verify routing contract and pinned standalone run with exact Global Analysis evidence"
+    "canonical_publication": true,
+    "optimized_transport": true,
+    "runtime_overlay_enabled": false,
+    "next_action": "Verify focused CI and Codeunit 80 benchmark; prove optimized runtime parity before enabling semantic overlay"
   }
 }

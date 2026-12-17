@@ -468,7 +468,7 @@ jobs:
             const focused = commit.data.commit.message.includes('[codeunit-80-only]');
             await github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner, repo: context.repo.repo,
-              workflow_id: 'datascrip-candidate-inventory-testing.yml', ref: context.ref.replace(/^refs\/heads\//, ''),
-              inputs: { candidate_ids: focused ? 'Codeunit 80' : '', expected_commit_sha: pinnedSha, max_depth: '5', max_nodes: '1000', skip_completed_candidate: (fullRebuild || focused) ? 'false' : 'true' }
+              workflow_id: 'datascrip-candidate-inventory-hardened.yml', ref: context.ref.replace(/^refs\/heads\//, ''),
+              inputs: { candidate_ids: focused ? 'Codeunit 80' : '', expected_commit_sha: pinnedSha, max_depth: '5', max_nodes: '1000', skip_completed_candidate: (fullRebuild || focused) ? 'false' : 'true', stage_knowledge_generation: focused ? 'false' : 'true' }
             });
             core.notice('Global Analysis completed; dispatched Candidate Inventory with full rebuild=' + fullRebuild + '. Fingerprint and SHA256 provenance are verified independently.');

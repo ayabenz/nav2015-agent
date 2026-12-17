@@ -349,7 +349,7 @@ jobs:
               if (compatibleGlobalRun) {
                 await github.rest.actions.createWorkflowDispatch({
                   owner: context.repo.owner, repo: context.repo.repo,
-                  workflow_id: 'datascrip-candidate-inventory-testing.yml',
+                  workflow_id: 'datascrip-candidate-inventory-hardened.yml',
                   ref: dispatchRef,
                   inputs: { skip_completed_candidate: 'true', candidate_ids: '', expected_commit_sha: testedSha, max_depth: '5', max_nodes: '1000' }
                 });

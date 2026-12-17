@@ -173,7 +173,7 @@ def test_global_dispatch_reconciles_complete_catalog_and_pins_hardened():
     root=Path(__file__).resolve().parents[1]
     global_workflow=(root/'.github/workflows/datascrip-global-analysis.yml').read_text()
     dispatch=global_workflow.split('name: Dispatch Candidate Inventory after Global Analysis',1)[1]
-    assert "workflow_id: 'datascrip-candidate-inventory-testing.yml'" in dispatch
+    assert "workflow_id: 'datascrip-candidate-inventory-hardened.yml'" in dispatch
     assert "candidate_ids: focused ? 'Codeunit 80' : ''" in dispatch
     assert "skip_completed_candidate: (fullRebuild || focused) ? 'false' : 'true'" in dispatch
     standalone=yaml.load((root/'.github/workflows/datascrip-candidate-inventory-testing.yml').read_text(),Loader=yaml.BaseLoader)

@@ -465,6 +465,50 @@ pub fn attach_business_flow_summary(output:&Path,candidate:&str)->Result<usize,S
         .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
     Ok(n)
 }
+/// Reorder an already SHA-bound native business_flow to canonical Python
+/// (depth, casefold node) without rerunning CFG/condition/Table/source analysis.
+pub fn reorder_reused_business_flow(output:&Path,candidate:&str)->Result<usize,String>{
+    if candidate!="Codeunit 80"{return Err("Pinned Codeunit80 only".into());}
+    let root=output.join("canonical-preview");
+    let name="objects/Codeunit_80.json";
+    let manifest_path=root.join("preview-manifest.json");
+    let mut manifest:PreviewManifest=serde_json::from_slice(
+        &fs::read(&manifest_path).map_err(|e|e.to_string())?)
+        .map_err(|e|e.to_string())?;
+    let bytes=fs::read(root.join(name)).map_err(|e|e.to_string())?;
+    if manifest.candidate!=candidate || manifest.canonical_equivalent ||
+       manifest.complete_hardened_analysis ||
+       manifest.file_sha256.get(name).map(String::as_str)!=Some(crate::hash(&bytes).as_str()){
+        return Err("Unverified source business_flow input".into());
+    }
+    // Only the independently exact full-value result may be reused;
+    // the previous comparator failed solely on ordering.
+    let mut obj:Value=serde_json::from_slice(&bytes).map_err(|e|e.to_string())?;
+    if obj["start"]!=candidate || obj["process_summary"].is_null() {
+        return Err("Missing source-authored business flow summary".into());
+    }
+    let flow=obj.get_mut("business_flow").and_then(Value::as_array_mut)
+        .ok_or("Real native business_flow absent")?;
+    if flow.len()!=998{return Err("Not all 998 business_flow procedures present".into());}
+    let mut seen=std::collections::BTreeSet::new();
+    for row in flow.iter(){
+        let node=row["procedure"].as_str().ok_or("Business flow node missing")?;
+        if !seen.insert(node){return Err(format!("Duplicate business flow node: {node}"));}
+        if row["depth"].as_u64().is_none(){return Err("Missing procedure depth".into());}
+    }
+    flow.sort_by(|a,b|{
+        a["depth"].as_u64().unwrap_or(u64::MAX)
+            .cmp(&b["depth"].as_u64().unwrap_or(u64::MAX))
+            .then_with(||a["procedure"].as_str().unwrap_or("").to_lowercase()
+                .cmp(&b["procedure"].as_str().unwrap_or("").to_lowercase()))
+    });
+    write_json(&root,name,&obj,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(name.into(),
+        obj.as_object().ok_or("Invalid object")?.keys().cloned().collect());
+    fs::write(&manifest_path,serde_json::to_vec_pretty(&manifest)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    Ok(998)
+}
 /// Persist independently computed condition evidence without claiming the
 /// full Python condition_cache contract. Hashes and provenance remain tied to
 /// this preview; full parity remains a separate acceptance gate.

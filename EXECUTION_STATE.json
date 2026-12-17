@@ -2054,5 +2054,25 @@
     "python_pinned_run_id": 49839514020,
     "global_index_pinned_run_id": 49434873295,
     "standalone_condition_comparison": "pending_CI_results"
+  },
+  "rust_condition_optimization_20261217": {
+    "branch": "optimize-candidate-pipeline",
+    "status": "focused_ci_in_progress",
+    "optimized_run_id": 50024988095,
+    "optimized_run_sha": "5b1db1c931cf52813d7f902b59b88dde7345839f",
+    "previous_run_id": 50022358764,
+    "previous_run_conclusion": "cancelled",
+    "verified_filter_local_run_id": 50016031262,
+    "verified_filter_local_artifact_id": 17097704340,
+    "verified_filter_local_exact": "953/953",
+    "changes": [
+      "verified pinned Rust filter_local cache reuse (read 2 uploaded files with digest, exact parity and source/graph/semantic checks)",
+      "skip unchanged interprocedural VAR/filter input maps",
+      "phase wall clock timings for source preparation, cache loading, effect propagation, condition analysis"
+    ],
+    "condition_cache_exact_verified": false,
+    "local_cache_exact_verified": false,
+    "production_automatic_rebuild_enabled": false,
+    "next_action": "Inspect workflow 50024988095 focused build, cached-filter reuse, phase timings and pinned condition comparison. Fix evidence-based failures without full Hardened."
   }
 }

@@ -17,8 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          sparse-checkout: scripts/workflows/inspect_rust_codeunit80_interprocedural.py
+          sparse-checkout: |
+            native/nav_intel_rs
+            .github/actions/nav-rust-release-cache
+            scripts/workflows/compare_rust_codeunit80_interprocedural.py
           sparse-checkout-cone-mode: false
+      - name: Restore SHA-pinned Rust binary (no analysis rerun)
+        uses: ./.github/actions/nav-rust-release-cache
       - name: Restore accepted immutable Rust baseline
         uses: actions/download-artifact@v8
         with:
@@ -27,6 +32,14 @@ jobs:
           name: rust-codeunit80-unified-incremental-50085054880
           github-token: ${{ github.token }}
           path: baseline
+      - name: Restore native upstream source and memoization receipts (read only)
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50049903982
+          name: rust-codeunit80-condition-upstream-phase-50049903982
+          github-token: ${{ github.token }}
+          path: upstream
       - name: Restore immutable Python comparison oracle
         uses: actions/download-artifact@v8
         with:
@@ -35,15 +48,39 @@ jobs:
           name: candidate-result-Codeunit_80
           github-token: ${{ github.token }}
           path: oracle
-      - name: Inspect only two interprocedural field contracts
+      - name: Verify complete previous native object and manifest SHA before reuse
         run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,pathlib,shutil
+          root=pathlib.Path("baseline/assembled/canonical-preview")
+          manifest=json.loads((root/"preview-manifest.json").read_text())
+          assert manifest["candidate"]=="Codeunit 80" and manifest["canonical_equivalent"] is False
+          for name,digest in manifest["file_sha256"].items():
+              p=root/name
+              assert p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest()==digest,name
+          shutil.copytree("baseline/assembled","assembled")
+          print("RUST_ACCEPTED_BASELINE_REUSED 50085054880")
+          PY
+      - name: Attach existing Rust-only CALL/filter effects and source-backed CALL edge bindings
+        run: |
+          set -euo pipefail
+          native/nav_intel_rs/target/release/nav-intel-rs attach-saved-interprocedural-maps upstream/phase.json upstream/manifest.json --output assembled
+      - name: Independently compare 1628 graph edges, CALL bindings and 953 summary contracts
+        run: |
+          set -euo pipefail
           python3 -m pip install --disable-pip-version-check 'ijson==3.4.0'
-          python3 scripts/workflows/inspect_rust_codeunit80_interprocedural.py --baseline baseline --oracle oracle/Codeunit_80.zip --output interprocedural-contract.json
-      - name: Publish source-independent contract evidence
+          python3 scripts/workflows/compare_rust_codeunit80_interprocedural.py --preview assembled --oracle oracle/Codeunit_80.zip --output interprocedural-parity.json
+      - name: Publish ONE intermediate Rust cache-backed parity artifact
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: rust-codeunit80-interprocedural-contract-${{ github.run_id }}
+          name: rust-codeunit80-interprocedural-incremental-${{ github.run_id }}
           if-no-files-found: warn
           retention-days: 30
-          path: interprocedural-contract.json
+          compression-level: 1
+          path: |
+            interprocedural-parity.json
+            assembled/canonical-preview/evidence/Codeunit_80_saved_interprocedural_maps.json
+            assembled/canonical-preview/evidence/Codeunit_80_native_interprocedural_edges.json
+            assembled/canonical-preview/preview-manifest.json

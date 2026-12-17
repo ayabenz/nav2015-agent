@@ -203,6 +203,42 @@ pub fn source_table_context(
 mod tests{
     use super::*;
     #[test]
+    fn reached_table_context_does_not_scan_unreached_table_references(){
+        let cu80="OBJECT Codeunit 80 A\n  VAR\n  Customer@1 : Record 18;\n";
+        let cu81="OBJECT Codeunit 81 B\n  VAR\n  Sales@1 : Record 37;\n";
+        let tab18="OBJECT Table 18 Customer\n  FIELDS\n  {\n    { 1 ; ;No. ;Code20 }\n  }";
+        let tab37="OBJECT Table 37 Sales\n  FIELDS\n  {\n    { 1 ; ;No. ;Code20 }\n  }";
+        let blocks=std::collections::BTreeMap::from([
+            (("codeunit".into(),80),cu80.into()),
+            (("codeunit".into(),81),cu81.into()),
+            (("table".into(),18),tab18.into()),
+            (("table".into(),37),tab37.into()),
+        ]);
+        let origin=|name:&str,raw:&str|{
+            crate::canonical_source::SourceOrigin{
+                source_path:format!("/snap/{name}.txt"),source_label:format!("{name}.txt"),
+                object_line_offset:0,raw_block_sha256:crate::hash(raw.as_bytes()),
+                member_sha256:crate::hash(raw.as_bytes()),
+            }
+        };
+        let origins=crate::canonical_source::SourceIndex{
+            schema_version:1,source_zip:"test.zip".into(),
+            origins:std::collections::BTreeMap::from([
+                ("Codeunit 80".into(),origin("cu80",cu80)),
+                ("Codeunit 81".into(),origin("cu81",cu81)),
+                ("Table 18".into(),origin("table18",tab18)),
+                ("Table 37".into(),origin("table37",tab37)),
+            ]),
+            missing:vec![],ambiguous:vec![],canonical_equivalent:false,
+        };
+        let reached=std::collections::BTreeSet::from(["Codeunit 80".into()]);
+        let context=reached_source_table_context(&blocks,&origins,&reached).unwrap();
+        assert_eq!(context["required_source_declaration_ids"],json!([18]));
+        assert!(context["tables"].get("18").is_some());
+        assert!(context["tables"].get("37").is_none());
+        assert_eq!(context["table_dependency_coverage_complete"],false);
+    }
+    #[test]
     fn parse_option_fields_and_source_lines(){
         let raw="OBJECT Table 36 Header\n  FIELDS\n  {\n    { 1 ; ;No. ;Code20 }\n    { 2 ; ;Status ;Option\n    {\n       OptionString=Open,Released;\n    }\n    }\n  }";
         let value=parse_table_metadata(raw,"table36.txt").unwrap();

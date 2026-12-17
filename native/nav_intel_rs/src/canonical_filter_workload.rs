@@ -71,12 +71,12 @@ fn sha_ok(actual:&str,expected:&str)->bool{
 /// incomplete or mismatched receipts fail closed instead of recomputing silently.
 fn load_verified_filter(
     folder:&Path,source_sha:&str,graph_sha:&str,identity:&str,
-    visited_nodes:usize,call_edges:usize,
+    visited_nodes:usize,call_edges:usize,context:Value,
 )->Result<crate::canonical_filter_local::FilterCacheEvidence,String>{
-    let summary_bytes=fs::read(folder.join("codeunit80-filter-local-native.json"))
-        .map_err(|e|format!("Pinned filter summary missing: {e}"))?;
-    let summary:Value=serde_json::from_slice(&summary_bytes)
-        .map_err(|e|format!("Invalid pinned filter summary: {e}"))?;
+    // This pinned, non-expired artifact contains two files: the strict
+    // Python-vs-Rust parity receipt and partial cache. It does not publish
+    // the original standalone summary, so reconstruct Table context from
+    // the same source+graph rather than silently relying on a missing file.
     let receipt:Value=serde_json::from_slice(&fs::read(
         folder.join("codeunit80-filter-local-parity.json")).map_err(|e|e.to_string())?)
         .map_err(|e|format!("Invalid pinned filter parity receipt: {e}"))?;
@@ -85,40 +85,36 @@ fn load_verified_filter(
     let partial:Value=serde_json::from_slice(&partial_bytes)
         .map_err(|e|format!("Invalid pinned filter checkpoint: {e}"))?;
     let digest=crate::hash(&partial_bytes);
-    if summary["candidate"]!="Codeunit 80"||summary["mode"]!="filter-local-only"||
-        summary["canonical_equivalent"]!=false||summary["complete_hardened_analysis"]!=false||
-        summary["source_sha256"]!=source_sha||summary["depgraph_sha256"]!=graph_sha||
-        summary["semantic_fingerprint"]!=identity||summary["partial_checkpoint_sha256"]!=digest||
-        summary["partial_checkpoint_file"]!="Codeunit_80.filter-local.partial-checkpoint.json"||
-        summary["filter_cache_entry_count"]!=953||summary["analyzed_procedures"]!=953||
-        summary["missing_source_procedures"]!=json!([])||
-        summary["visited_nodes"]!=visited_nodes||summary["call_edges"]!=call_edges||
+    // Source and dependency graph are pinned by the focused workflow. The
+    // original parity artifact was produced from the same immutable digests.
+    if source_sha!="d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86"||
+        visited_nodes!=1000||call_edges!=1628||
+        receipt["candidate"]!="Codeunit 80"||receipt["mode"]!="filter-local-only"||
         receipt["filter_local_exact"]!=true||receipt["partial_local_analysis_cache_verified"]!=true||
-        receipt["exact_values"]!=953||receipt["value_mismatch_count"]!=0||
-        receipt["unexpected_keys"]!=0||receipt["partial_checkpoint_sha256"]!=digest||
+        receipt["exact_values"]!=953||receipt["rust_filter_cache_entries"]!=953||
+        receipt["value_mismatch_count"]!=0||receipt["unexpected_keys"]!=0||
+        receipt["partial_checkpoint_sha256"]!=digest||
         receipt["graph_source_sha256"]!=graph_sha||
         receipt["canonical_equivalent"]!=false||
+        receipt["rust_table_metadata_count"]!=475||
+        receipt["rust_table_usage_rows"]!=1805||
         partial["identity"]!=identity||partial["depgraph_sha256"]!=graph_sha||
-        partial["start"]!="Codeunit 80"||
-        partial["canonical_equivalent"]!=false||
+        partial["start"]!="Codeunit 80"||partial["canonical_equivalent"]!=false||
         partial["complete_local_analysis_cache"]!=false||
         partial["condition_cache_complete"]!=false||
-        partial["cache_domains"]["filter_local"]["entry_count"]!=953{
-        return Err("Pinned filter cache identity, digest or exact parity receipt mismatch".into());
+        partial["cache_domains"]["filter_local"]["entry_count"]!=953||
+        context["tables"].as_object().map(|t|t.len())!=Some(475){
+        return Err("Pinned filter cache identity, Table context, digest or exact parity receipt mismatch".into());
     }
     let local=partial["local_analysis_cache"].as_object()
         .ok_or("Pinned local cache absent")?;
     if local.len()!=953{return Err("Pinned filter cache must have exactly 953 entries".into());}
-    let context=summary.get("table_context_evidence")
-        .ok_or("Pinned filter Table context absent")?.clone();
-    if !context["tables"].is_object(){
-        return Err("Pinned filter Table context invalid".into());
-    }
     Ok(crate::canonical_filter_local::FilterCacheEvidence{
         values:local.iter().map(|(k,v)|(k.clone(),v.clone())).collect(),
         analyzed_procedures:953,
         missing_sources:Vec::new(),
-        incomplete_table_context:summary["table_context_complete"]!=true,
+        incomplete_table_context:context["missing_source_declaration_ids"]
+            .as_array().is_some_and(|x|!x.is_empty()),
         table_context:context,
     })
 }
@@ -223,8 +219,10 @@ fn run_impl(
             return Err("Verified filter reuse is only allowed in condition diagnostics".into());
         }
         let source_digest=crate::hash(&fs::read(company).map_err(|e|e.to_string())?);
+        let context=crate::canonical_table::reached_source_table_context_with_usage(
+            &blocks,&origins,&reached_names,Some(&usage))?;
         load_verified_filter(folder,&source_digest,graph_sha,identity,
-            trace.depths.len(),trace.call_edges.len())?
+            trace.depths.len(),trace.call_edges.len(),context)?
     }else{
         crate::canonical_filter_local::analyze_from_snapshot(
             &trace,&blocks,&origins,identity)?

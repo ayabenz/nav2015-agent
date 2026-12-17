@@ -234,7 +234,7 @@ fn predicate(condition: &str, formal: &str) -> Option<bool> {
         format!("false={f}"), format!("true<>{f}")].contains(&c) { return Some(false); }
     None
 }
-fn simple_name(name: &str) -> bool {
+pub(crate) fn simple_name(name: &str) -> bool {
     if name.starts_with('"') && name.ends_with('"') && name.len() > 2 {
         return !name[1..name.len()-1].contains('"');
     }
@@ -243,7 +243,7 @@ fn simple_name(name: &str) -> bool {
     if !(first.is_ascii_alphabetic() || first == '_') { return false; }
     chars.all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '@')
 }
-fn compatible(path: &[Value], bool_args: &[(String, bool)]) -> bool {
+pub(crate) fn compatible(path: &[Value], bool_args: &[(String, bool)]) -> bool {
     let mut unresolved = false;
     for step in path {
         let Some(condition) = step.get("if").and_then(Value::as_str) else {

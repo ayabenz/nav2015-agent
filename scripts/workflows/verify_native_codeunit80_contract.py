@@ -101,7 +101,8 @@ def main() -> None:
         expected_procedures = canonical_object.get("procedures", [])
         observed_procedures = preview_object.get("procedures", [])
         source_fields = ("node","object_node","procedure","depth","call_path",
-                         "source","is_local","source_line_start","source_line_end")
+                         "source","is_local","source_line_start","source_line_end",
+                         "table_usage")
         per_field = {}
         if isinstance(observed_procedures,list) and isinstance(expected_procedures,list):
             by_node = {row["node"]:row for row in observed_procedures
@@ -113,8 +114,13 @@ def main() -> None:
                         if field in by_node[node] and by_node[node][field] == expected_by_node[node].get(field)]
                 differing = [node for node in by_node.keys() & expected_by_node.keys()
                              if field in by_node[node] and by_node[node][field] != expected_by_node[node].get(field)]
+                missing_field = sorted(
+                    node for node in by_node.keys() & expected_by_node.keys()
+                    if field not in by_node[node])
                 per_field[field] = {"matching_procedures":len(same),
                                     "differing_procedures":len(differing),
+                                    "missing_field_procedures":len(missing_field),
+                                    "missing_examples":missing_field[:15],
                                     "difference_examples":sorted(differing)[:15]}
             preview_report["source_procedure_projection"] = {
                 "present":True, "native_procedure_count":len(observed_procedures),

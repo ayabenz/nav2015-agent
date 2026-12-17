@@ -157,6 +157,8 @@ jobs:
       - name: Install NAV AI and workflow-test dependencies
         run: python -m pip install -e ".[dev,mcp]" pyyaml
 
+      - name: Assert orjson backend after project dependencies
+        run: python scripts/ci_orjson/verify_backend.py
       - name: Run focused incremental analysis regression tests
         run: |
           python -m pytest -q \

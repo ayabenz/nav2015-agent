@@ -13,3 +13,5 @@ Mode: source-analysis full; Hardened all candidates, skip_completed_candidate=fa
 
 2026-12-17 ORJSON-enabled operator full NAV Test -> Source Cache -> Source Analysis FULL -> Extended -> Global -> Hardened all-candidate rebuild.
 Policy: no candidate reuse (skip_completed_candidate=false); production rebuild/deploy disabled; Rust migration paused.
+
+2026-12-18 Global Analysis recovery via verified incremental prerequisites, downstream Codeunit 80 only, no production promotion.

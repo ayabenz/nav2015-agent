@@ -1697,5 +1697,16 @@
     "previous_failed_run": 50134751319,
     "required_global_fingerprint": "6a9a8afd496ac7d4fe0dbfc552fee63acd809ee8946f047c76e2a1210e24eac7",
     "production_rebuild_enabled": false
+  },
+  "global_analysis_recovery": {
+    "status": "requested",
+    "mode": "incremental_verified_prerequisites",
+    "downstream_candidate_ids": [
+      "Codeunit 80"
+    ],
+    "skip_completed_candidate": false,
+    "prior_hardened_failure": 50134986125,
+    "production_rebuild_enabled": false,
+    "next_action": "Inspect NAV Test then automatically dispatched source cache, incremental, Extended Validation and Global Analysis; verify exact fingerprint artifact before scoped Hardened"
   }
 }

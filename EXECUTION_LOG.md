@@ -1,3 +1,8 @@
+## 2026-12-18 — Global Analysis recovery for post-merge Codeunit 80
+- Operator requested Global Analysis; existing Hardened #50134751319 failed on missing exact Global Analysis artifact, retry #50134986125 failed; Knowledge Lifecycle #50134986188 also failed (root cause not yet inspected).
+- Global Analysis requires snapshot-bound Extended Validation and verified upstream chain. Request existing NAV pipeline in incremental mode (not full candidate rebuild); retain strict attestations. Global Analysis dispatch recognizes [codeunit-80-only] on pinned commit, limits Hardened to Codeunit 80 with zero reuse and no staging. No production promotion.
+- Pending: observe NAV Test and downstream run IDs, validate exact fingerprint and artifact; do not mark stage accepted.
+
 ## 2026-12-18 — Post-merge scoped Hardened Codeunit 80
 - Previous post-merge Hardened #50134751319 FAILED in prepare job 154591186032: no successful Global Analysis artifact for exact fingerprint 6a9a8afd496ac7d4fe0dbfc552fee63acd809ee8946f047c76e2a1210e24eac7. No worker executed.
 - Restore dedicated [codeunit-80-only] push selector removed by source YAML merge; force one candidate, disable completed candidate reuse and canonical aggregate/staging for scoped run. Preserve strict fingerprint gates. No full rebuild or promotion authorized by this request.

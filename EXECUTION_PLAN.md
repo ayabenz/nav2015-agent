@@ -1,3 +1,8 @@
+## 2026-12-18 — Global Analysis recovery for post-merge Codeunit 80
+- Operator requested Global Analysis; existing Hardened #50134751319 failed on missing exact Global Analysis artifact, retry #50134986125 failed; Knowledge Lifecycle #50134986188 also failed (root cause not yet inspected).
+- Global Analysis requires snapshot-bound Extended Validation and verified upstream chain. Request existing NAV pipeline in incremental mode (not full candidate rebuild); retain strict attestations. Global Analysis dispatch recognizes [codeunit-80-only] on pinned commit, limits Hardened to Codeunit 80 with zero reuse and no staging. No production promotion.
+- Pending: observe NAV Test and downstream run IDs, validate exact fingerprint and artifact; do not mark stage accepted.
+
 ## 2026-12-18 — Import 06e85a6 into datascrip (OAuth retained)
 - Source `06e85a675ee073ddc56f5b4dc666d964a1cef0b9`; target parent `dc2bdf8122958d848705d7c759b569cff157a5b8`. Import source-side code/workflows, including Rust experiments; source Hardened workflow and native lib.rs selected verbatim, source pyproject with datascrip PyJWT crypto dependency restored.
 - Retain datascrip OAuth middleware, OAuth smoke workflow, existing production reports, and target-only files. Source Hardened replaces target-specific bootstrap/orjson workflow changes in that file per operator instruction; prior benchmark equivalence not asserted. Automatic production rebuild remains disabled; no deployment or stage acceptance authorized.

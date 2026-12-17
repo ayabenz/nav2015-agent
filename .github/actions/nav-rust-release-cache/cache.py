@@ -27,6 +27,10 @@ def digest(data: bytes) -> str:
 def inputs():
     paths = [SOURCE / "Cargo.toml"]
     paths.extend(sorted((SOURCE / "src").rglob("*.rs")))
+    # Native engine embeds its pinned candidate catalog, so it participates
+    # in the exact binary fingerprint even when only condition CLI is used.
+    if (SOURCE / "data").is_dir():
+        paths.extend(sorted(p for p in (SOURCE / "data").rglob("*") if p.is_file()))
     if (SOURCE / "build.rs").is_file():
         paths.append(SOURCE / "build.rs")
     if not all(p.is_file() for p in paths):

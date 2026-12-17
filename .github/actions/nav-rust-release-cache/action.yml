@@ -32,6 +32,7 @@ runs:
         cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_direct_binding::tests
         cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_condition::tests
         cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_condition_publisher::tests
+        cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml verified_condition_cache_attachment_preserves_noncanonical_gate
         cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_semantic::tests
         cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_filter_workload::tests
         cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml indexed_projection_tests

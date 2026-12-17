@@ -70,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 -m pip install --disable-pip-version-check 'ijson==3.4.0'
-          python3 scripts/workflows/compare_rust_codeunit80_interprocedural.py --preview assembled --oracle oracle/Codeunit_80.zip --output interprocedural-parity.json
+          python3 scripts/workflows/compare_rust_codeunit80_interprocedural.py --preview assembled --oracle oracle/Codeunit_80.zip --output interprocedural-parity.json --require-exact
       - name: Publish ONE intermediate Rust cache-backed parity artifact
         if: always()
         uses: actions/upload-artifact@v7
@@ -81,6 +81,7 @@ jobs:
           compression-level: 1
           path: |
             interprocedural-parity.json
+            assembled/canonical-preview/evidence/Codeunit_80_native_interprocedural_filter_candidate.json
             assembled/canonical-preview/evidence/Codeunit_80_native_interprocedural_call_candidate.json
             assembled/canonical-preview/evidence/Codeunit_80_saved_interprocedural_maps.json
             assembled/canonical-preview/evidence/Codeunit_80_native_interprocedural_edges.json

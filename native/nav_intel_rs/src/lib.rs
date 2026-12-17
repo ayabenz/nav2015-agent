@@ -193,3 +193,5 @@ mod tests {
         assert!(split_source("garbage\nother lines", "unknown").unwrap().is_empty());
     }
 }
+
+pub mod canonical_business_flow;

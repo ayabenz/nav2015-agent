@@ -118,6 +118,8 @@ pub fn build_with_baseline(path:&Path,baseline:Option<&Path>)->Result<Index,Stri
     let call_re=regex(r#"(?i)("[^"]+"|[A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)"#)?;
     let proc_re=regex(r#"(?mi)^[ \t]*(?:LOCAL[ \t]+)?PROCEDURE[ \t]+(?:"[^"]+"|[A-Za-z_][A-Za-z0-9_]*)(?:@\d+)?[ \t]*\("#)?;
     let own_re=regex(r"(?i)\b(?:SourceTable\s*=\s*Table|TableNo\s*=\s*)(\d+)")?;
+    // Python depgraph masks balanced one-level C/AL brace comments in executable scopes.
+    let brace_comment=regex(r"(?s)\{[^{}]*\}")?;
     let mut adjacency=BTreeMap::<String,BTreeSet<String>>::new();
     let mut scan=|key:Key,source:&str|->Result<(),String>{
         let me=label(&key);
@@ -162,16 +164,29 @@ pub fn build_with_baseline(path:&Path,baseline:Option<&Path>)->Result<Index,Stri
         };
         for (src,start,end) in scopes{
             if start>end||end>source.len(){continue;}
-            let segment=&masked[start..end];
-            for call in call_re.captures_iter(segment){
+            let segment=if src==me{
+                std::borrow::Cow::Borrowed(&masked[start..end])
+            }else{
+                brace_comment.replace_all(&masked[start..end]," ")
+            };
+            for call in call_re.captures_iter(segment.as_ref()){
                 let receiver=call.get(1).unwrap().as_str().trim_matches('"').to_ascii_lowercase();
                 let method=call.get(2).unwrap().as_str().to_ascii_lowercase();
                 let Some(keys)=types.get(&receiver) else{continue};
                 for target in keys{
-                    let Some(name)=procedures.get(target).and_then(|methods|methods.get(&method)) else{continue};
-                    let dst=format!("{}.{}",label(target),name);
-                    if src!=dst&&procedure_nodes.contains(&dst){
-                        adjacency.entry(src.clone()).or_default().insert(dst);
+                    if let Some(name)=procedures.get(target).and_then(|methods|methods.get(&method)){
+                        let dst=format!("{}.{}",label(target),name);
+                        if src!=dst&&procedure_nodes.contains(&dst){
+                            adjacency.entry(src.clone()).or_default().insert(dst);
+                        }
+                    }else if method=="run"&&target.0!="table"{
+                        // Canonical depgraph indexes typed CU.RUN as an object CALL
+                        // when there is no procedure named RUN. Traversal records
+                        // this as an object dispatch, not a discovered procedure.
+                        let dst=label(target);
+                        if src!=dst&&object_nodes.contains(&dst){
+                            adjacency.entry(src.clone()).or_default().insert(dst);
+                        }
                     }
                 }
             }
@@ -179,7 +194,7 @@ pub fn build_with_baseline(path:&Path,baseline:Option<&Path>)->Result<Index,Stri
             // and unparenthesized local symbols; leave source lexer blind
             // spots explicitly subject to parity gate.
             if let Some(pattern)=&self_re{
-                for cap in pattern.captures_iter(segment){
+                for cap in pattern.captures_iter(segment.as_ref()){
                     let Some(symbol)=cap.get(1) else{continue};
                     // Python depgraph excludes identifiers immediately followed
                     // by a word character, a quote, or NAV's @<symbol-ID>.
@@ -283,6 +298,21 @@ pub fn traverse(index:&Index,root:&str,max_depth:usize,max_nodes:usize)->Result<
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]
+    fn indexes_typed_run_object_and_ignores_braced_comment_calls(){
+        let folder=std::env::temp_dir().join(format!("rust-index-cal-comment-{}",std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        let source=folder.join("cal.txt");
+        fs::write(&source,"OBJECT Codeunit 80 Target\\nPROCEDURE Helper@1();\\nBEGIN\\nEND;\\nOBJECT Codeunit 81 Caller\\nPROCEDURE Post@1();\\nVAR\\nCU@1 : Codeunit 80;\\nBEGIN\\nCU.RUN();\\n{ Helper(); }\\nEND;\\n").unwrap();
+        let src=fs::read_to_string(&source).unwrap().replace("\\\\n","\\n");
+        fs::write(&source,src).unwrap();
+        let idx=build(&source).unwrap();
+        assert!(idx.adjacency["Codeunit 81.Post"].contains(&"Codeunit 80".to_string()));
+        assert!(!idx.adjacency["Codeunit 81.Post"].contains(&"Codeunit 80.Helper".to_string()));
+        let trace=traverse(&idx,"Codeunit 80",2,30).unwrap();
+        assert!(trace.depths.contains_key("Codeunit 80"));
+        let _=fs::remove_file(source);
+    }
     #[test]
     fn symbol_id_declarations_do_not_create_false_self_calls(){
         let folder=std::env::temp_dir().join(format!("rust-index-symid-{}",std::process::id()));

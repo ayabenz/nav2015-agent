@@ -4,6 +4,14 @@ use std::{env, fs, path::PathBuf, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
+    if args.len()==6 && args[1]=="publish-condition-cache" && args[4]=="--output" {
+        return match nav_intel_rs::canonical_condition_publisher::run(
+            std::path::Path::new(&args[2]),std::path::Path::new(&args[3]),
+            std::path::Path::new(&args[5])){
+            Ok(count)=>{eprintln!("RUST_NATIVE_CONDITION_CACHE entries={count} canonical_candidate=false");ExitCode::SUCCESS},
+            Err(e)=>{eprintln!("Rust condition_cache publication refused: {e}");ExitCode::FAILURE}
+        };
+    }
     // Graph-only Codeunit 80 acceptance path. This deliberately bypasses
     // hardened-native dependency expansion, CFG/lineage, provenance and caches.
     // Standalone filter-local memoization: no hardened-native candidate run.

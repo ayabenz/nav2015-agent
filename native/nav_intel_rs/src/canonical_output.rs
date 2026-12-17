@@ -647,6 +647,14 @@ pub fn attach_saved_interprocedural_maps(output:&Path,candidate:&str,phase:&Valu
             return Err(format!("Saved Rust interprocedural effect counts differ: {node}"));
         }
     }
+    // Source-backed edge/binding projection stays diagnostic-only until the
+    // independent full 1628-edge/953-summary Python contract passes.
+    let edge_evidence=crate::canonical_interprocedural::project_saved_edges(&object,phase)?;
+    let edge_rel="evidence/Codeunit_80_native_interprocedural_edges.json";
+    if root.join(edge_rel).exists(){return Err("Native edge evidence already published".into());}
+    write_json(&root,edge_rel,&edge_evidence,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(edge_rel.into(),
+        edge_evidence.as_object().ok_or("Invalid native edge evidence")?.keys().cloned().collect());
     let rel="evidence/Codeunit_80_saved_interprocedural_maps.json";
     if root.join(rel).exists(){return Err("Source interprocedural maps already published".into());}
     let evidence=json!({

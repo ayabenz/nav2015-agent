@@ -418,3 +418,11 @@ Migration gate for each phase: Rust CLI with typed internal data; focused tests 
 - Added focused CI consistency check comparing `(receiver, method, byte_offset)` for each native argument site against native receiver scanner, writing `call_argument_scanner_comparison.json` and failing on discrepancies. Commit `10f996b6ea2bd6bc72e4c540a954bba825307f2e`. New run not yet observed.
 - Inspected actual Python backends: `src/nav_ai/analysis/rust_call_effects.py` uses `_nav_call_effects.map_call_effects` via JSON; `condition_expression.py` constructs boolean expression trees; `branch_effects.py` classifies branch effects. Standalone Rust primitives do **not** yet replace these. Retain Python backend until strict output parity.
 - Next: inspect consistency CI result; resolve any scanner mismatch, implement native condition tree and effect schema equivalence, then focused Codeunit 80 candidate tracing parity. Production unchanged.
+
+
+## 2026-12-17 — Rust condition semantic enrichment (focused, acceptance OPEN)
+- Verified focused CI #50019729403 SUCCESS at commit aee8465: integrated VAR and Record filter effect mapping compiles and passes focused unit tests; this does NOT prove canonical 998 condition results.
+- Rust opt-in runtime composers wired by afee98e; source-backed Field/Option condition resolution added by 2748f6a, registered a865915, integrated into CFG enrichment 7fa4bee; focused workflow tests added d9e768d and requested by e129266.
+- Current focused CI #50020369827 triggered for compilation, condition, native mapping and semantic Field/Option unit tests; result must be inspected before treating new code as verified.
+- Work remains: full Python-exact Field/Option parsing and semantic condition explanation, assignment enrichment, lookup lineage, bounded CALL/filter effect equivalence, condition_cache 998/998 exact, merged local_analysis_cache 3104/3104 exact, all 27 object fields and eight canonical artifacts. Do not promote preview, do not start 785 candidate rebuild; automatic production rebuild OFF.
+- Next: inspect #50020369827 jobs/logs; fix any compile/test failure, then implement source-backed semantic explanation/assignment enrichment and run pinned Codeunit80 strict checkpoint comparison.

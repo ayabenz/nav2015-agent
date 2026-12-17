@@ -2,3 +2,4 @@
 2026-12-17 follow-up parsed procedure table ID resolution and scope regression; commits 156f12a 7741853. Focused cache unit tests only; not Hardened.
 2026-12-17 source dependency TableNo/RunObject scope, native FINDFIRST condition lookup parity, filter_local coverage comparator; focused cache unit validation only; commits a112b86 0a7b07c ed5fa36 c4bf191 97d3980 b600c25.
 2026-12-17 source-backed SETRANGE/SETFILTER symbolic value provenance and Python-equivalent assignment paths; focused unit test canonical_filter_values::tests. commits 7d17fc7 6fc0ccc 218fbe0.
+2026-12-17 step1 focused tests: persisted SQLite table_usage aggregation and IF/CASE branch effects; no hardened run. workflow 049598ef.

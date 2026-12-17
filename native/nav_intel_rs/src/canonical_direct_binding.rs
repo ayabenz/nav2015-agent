@@ -316,7 +316,7 @@ mod tests{
     use super::*;
     #[test]
     fn nav_parameterless_calls_in_conditions_and_expressions(){
-        let source="IF GLSetup.OptimGLEntLockForMultiuserEnv THEN\\n  ReservEntry2.Lock;\\nERROR(DimMgt.GetDimCombErr);\\n  ReservEntry.UpdateItemTracking;";
+        let source="IF GLSetup.OptimGLEntLockForMultiuserEnv THEN\n  ReservEntry2.Lock;\nERROR(DimMgt.GetDimCombErr);\n  ReservEntry.UpdateItemTracking;";
         let sites=qualified_calls(source).unwrap();
         let observed=sites.iter().filter(|c|c.actuals.is_empty())
             .map(|c|format!("{}.{}",c.receiver.as_deref().unwrap_or(""),c.procedure))

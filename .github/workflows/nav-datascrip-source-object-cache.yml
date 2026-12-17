@@ -1,4 +1,8 @@
 name: NAV Datascrip Source Object Cache
+env:
+  NAV_PIPELINE_ORJSON: '1'
+  PYTHONPATH: ${{ github.workspace }}/scripts/ci_orjson:${{ github.workspace }}/src
+
 
 on:
   push:

@@ -425,7 +425,7 @@ pub fn compose_var_effects(report:&ProcedureEvidenceReport,trace:&Traversal,
             let effects=crate::canonical_var_local::map_call_effects(&enriched);
             let lines=effects.as_object().ok_or("Invalid mapped effects")?;
             if lines.is_empty(){continue;}
-            let map=maps.entry(src.clone()).or_insert_with(||Value::Object(Map::new()));
+            let map=maps.entry(src.to_string()).or_insert_with(||Value::Object(Map::new()));
             for (line,items) in lines{
                 let target=map.as_object_mut().ok_or("Invalid caller map")?
                     .entry(line.clone()).or_insert_with(||json!([]));
@@ -458,6 +458,92 @@ pub fn compose_var_effects(report:&ProcedureEvidenceReport,trace:&Traversal,
             .ok_or("Missing caller object offset")?;
         let mut lines=Map::new();
         for (line,items) in effects.as_object().ok_or("Invalid caller effects")?{
+            let line=line.parse::<usize>().map_err(|e|e.to_string())?;
+            lines.insert(line.checked_add(offset).ok_or("Line overflow")?.to_string(),items.clone());
+        }
+        absolute.insert(node,Value::Object(lines));
+    }
+    Ok(absolute)
+}
+/// Bounded synchronous Record-filter composition, seeded by exact local cache.
+pub fn compose_filter_effects(report:&ProcedureEvidenceReport,trace:&Traversal,
+    blocks:&BTreeMap<(String,u32),String>,identity:&str,tables:&serde_json::Value,max_depth:usize)
+    ->Result<BTreeMap<String,serde_json::Value>,String>{
+    use serde_json::{json,Value,Map};
+    let mut contexts=BTreeMap::new();
+    let mut parsed=BTreeMap::new();
+    let mut descriptors=BTreeMap::new();
+    let mut summaries=BTreeMap::new();
+    for row in &report.procedures{
+        let (Some(public),Some(path),Some((_,_,key)))=
+            (row.source_public.as_ref(),row.source_path.as_deref(),node_parts(&row.node)) else{continue};
+        let Some(raw)=blocks.get(&key) else{continue};
+        if !parsed.contains_key(&key){
+            parsed.insert(key.clone(),crate::canonical_parser::parse_nav_text(raw,path)?);
+        }
+        let object=parsed.get(&key).ok_or("Missing parsed object")?;
+        let Some(proc)=object["procedures"].as_array().into_iter().flatten()
+            .find(|p|p["name"].as_str().is_some_and(|n|n.eq_ignore_ascii_case(&row.procedure))) else{continue};
+        let raw_proc=proc["raw"].as_str().ok_or("Missing procedure source")?;
+        let lines=raw_proc.lines().collect::<Vec<_>>();
+        let Some(begin)=lines.iter().position(|s|s.trim().eq_ignore_ascii_case("BEGIN")) else{continue};
+        let offset=proc["line_start"].as_u64().ok_or("Missing procedure line")? as usize+begin-1;
+        let tree=crate::canonical_cfg::analyze(&lines[begin..].join("\n"),
+            object["object"]["type"].as_str(),object["object"]["id"].as_u64().and_then(|v|u32::try_from(v).ok()),
+            object["object"]["name"].as_str(),proc["name"].as_str(),path,offset)?;
+        let declaration=object["variables"].as_array().into_iter().flatten()
+            .filter_map(|v|v["raw"].as_str()).collect::<Vec<_>>().join("\n")+"\n"+raw_proc;
+        let vars=crate::canonical_table::parse_record_variables(&declaration)?;
+        let cache_key=crate::canonical_cache::local_cache_key(identity,"filter_local",&json!([&tree,&vars,tables,path]))?;
+        if let Some(seed)=report.filter_local_cache_evidence.get(&cache_key){
+            summaries.insert(row.node.clone(),seed.clone());
+        }
+        descriptors.insert(row.node.clone(),crate::canonical_var_local::resolved_source_descriptor(public,raw)?);
+        contexts.insert(row.node.clone(),(row,proc.clone(),tree,vars));
+    }
+    let mut edges=Vec::new();
+    for edge in &trace.call_edges{
+        let (Some(src),Some(dst),Some((row,_,_,_)))=
+            (descriptors.get(&edge.src),descriptors.get(&edge.dst),contexts.get(&edge.dst)) else{continue};
+        let key=crate::canonical_cache::local_cache_key(identity,"direct_binding",&json!([src,dst,&row.procedure]))?;
+        if let Some(binding)=report.direct_binding_cache_evidence.get(&key){
+            edges.push((&edge.src,&edge.dst,binding));
+        }
+    }
+    let collect=|summaries:&BTreeMap<String,Value>|->Result<BTreeMap<String,Value>,String>{
+        let mut maps=BTreeMap::<String,Value>::new();
+        for &(src,dst,binding) in &edges{
+            let (Some(summary),Some((row,proc,_,_)))=(summaries.get(dst),contexts.get(dst)) else{continue};
+            let effects=crate::canonical_filter_local::map_filter_summary(binding,proc,summary,
+                row.source_path.as_deref().ok_or("Missing callee path")?)?;
+            let lines=effects.as_object().ok_or("Invalid mapped filters")?;
+            if lines.is_empty(){continue;}
+            let map=maps.entry(src.to_string()).or_insert_with(||Value::Object(Map::new()));
+            for (line,items) in lines{
+                map.as_object_mut().ok_or("Invalid caller filter map")?.entry(line.clone())
+                    .or_insert_with(||json!([])).as_array_mut().ok_or("Invalid filter list")?
+                    .extend(items.as_array().ok_or("Invalid mapped filter list")?.iter().cloned());
+            }
+        }
+        Ok(maps)
+    };
+    for _ in 0..max_depth{
+        let mut updated=BTreeMap::new();
+        for (node,effects) in collect(&summaries)?{
+            let Some((row,_,tree,vars))=contexts.get(&node) else{continue};
+            let result=crate::canonical_filter::analyze(&tree["nodes"],vars,tables,
+                row.source_path.as_deref().ok_or("Missing caller path")?,&effects,128)?;
+            updated.insert(node,result);
+        }
+        if updated.is_empty(){break;}
+        summaries.extend(updated);
+    }
+    let mut absolute=BTreeMap::new();
+    for (node,effects) in collect(&summaries)?{
+        let offset=contexts.get(&node).and_then(|(r,_,_,_)|r.object_line_offset)
+            .ok_or("Missing caller object offset")?;
+        let mut lines=Map::new();
+        for (line,items) in effects.as_object().ok_or("Invalid mapped filters")?{
             let line=line.parse::<usize>().map_err(|e|e.to_string())?;
             lines.insert(line.checked_add(offset).ok_or("Line overflow")?.to_string(),items.clone());
         }

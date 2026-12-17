@@ -77,9 +77,9 @@ fn qualified_calls(source:&str)->Result<Vec<Candidate>,String>{
     // of matching it with a second regex whose match is not bound to the CALL.
     fn no_arg_end(tail:&str)->bool {
         let mut chars=tail.chars().peekable();
-        while matches!(chars.peek(),Some(' '|'\\t')) { chars.next(); }
+        while matches!(chars.peek().copied(),Some(' '|'\t')) { chars.next(); }
         match chars.peek().copied(){
-            None|Some(';'|','|')'|']'|'\\r'|'\\n')=>true,
+            None|Some(';'|','|')'|']'|'\r'|'\n')=>true,
             Some(_) => {
                 let rest=chars.collect::<String>();
                 ["THEN","ELSE","DO"].iter().any(|keyword|{

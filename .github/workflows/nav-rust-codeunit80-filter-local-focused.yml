@@ -20,23 +20,17 @@ jobs:
         with:
           sparse-checkout: |
             native/nav_intel_rs
+            .github/actions/nav-rust-release-cache
             data/input/datascrip/datascrip.zip
             data/input/original/original.zip
             scripts/workflows/verify_rust_codeunit80_filter_local.py
             src/nav_ai/analysis
             src/nav_ai/__init__.py
           sparse-checkout-cone-mode: false
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: native/nav_intel_rs
-          shared-key: nav-hardened-full-rust
-      - name: Compile Rust standalone filter-only engine
-        run: |
-          set -euo pipefail
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_filter_workload::tests
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml partial_filter_checkpoint_preserves_all_keys_and_rejects_incomplete_cache
-          cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
+      - name: Reuse verified Rust release binary across workflow runs
+        uses: ./.github/actions/nav-rust-release-cache
+      - name: Check focused comparator syntax
+        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_filter_local.py
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'

@@ -2057,7 +2057,7 @@
   },
   "rust_condition_optimization_20261217": {
     "branch": "optimize-candidate-pipeline",
-    "status": "focused_compile_and_unit_verified_performance_pending",
+    "status": "optimized_pinned_condition_run_in_progress",
     "optimized_run_id": 50024988095,
     "optimized_run_sha": "5b1db1c931cf52813d7f902b59b88dde7345839f",
     "previous_run_id": 50022358764,
@@ -2073,7 +2073,7 @@
     "condition_cache_exact_verified": false,
     "local_cache_exact_verified": false,
     "production_automatic_rebuild_enabled": false,
-    "next_action": "Run a single bounded real Codeunit80 condition diagnostic to measure shallow_procedure, provenance, var_seed, direct_bindings, compose_filter and condition_analyze phases; do not promote or rebuild full Hardened before 998/998 exact.",
+    "next_action": "Inspect #50032235162; fetch job logs to quantify shallow_procedure_ms, provenance_ms, var_seed_ms, direct_bindings_ms, compose_var_ms, compose_filter_ms, condition_analyze_ms and comparator JSON artifact. On failure fix only measured domain before re-running.",
     "last_timed_run_id": 50024988095,
     "last_timed_run_conclusion": "cancelled",
     "measured_phase_ms": {
@@ -2094,7 +2094,18 @@
     "focused_ci_head_sha": "9535aa1fde90b7b02a1005c9999bc0e0c7e71208",
     "focused_ci_status_at_checkpoint": "in_progress",
     "focused_ci_conclusion": "success",
-    "performance_improvement_measured": false
+    "performance_improvement_measured": false,
+    "active_workflow_run_id": 50032235162,
+    "active_workflow_sha": "84fad45395c6b9ae677942fb71208e1875f4a4c9",
+    "active_workflow_mode": "single pinned Codeunit80 condition-only test",
+    "all_prior_steps": [
+      "shared binary cache",
+      "filtered local exact artifact reuse",
+      "immutable Python candidate download",
+      "input provenance checks"
+    ],
+    "current_step": "Generate native condition using verified filter cache (not Hardened)",
+    "last_known_result": "in_progress"
   },
   "rust_release_cache_20261217": {
     "status": "verified_cold_build_and_warm_reuse",

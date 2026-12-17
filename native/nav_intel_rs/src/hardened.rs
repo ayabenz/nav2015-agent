@@ -524,8 +524,21 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                                 &blocks,&source_origins,&reached)?
                         },
                     };
-                    let conditions=crate::canonical_condition::analyze(
-                        &procedures,&blocks,&table_context)?;
+                    let fingerprint=identity.as_deref().ok_or(
+                        "Condition effect composition requires pinned semantic fingerprint")?;
+                    if procedures.filter_local_cache_evidence.is_empty(){
+                        return Err("Condition effect composition requires native filter_local evidence; enable NAV_NATIVE_EXPERIMENTAL_FILTER_LOCAL".into());
+                    }
+                    let interprocedural_depth=std::env::var("NAV_NATIVE_INTERPROCEDURAL_DEPTH")
+                        .unwrap_or_else(|_|"2".into()).parse::<usize>()
+                        .map_err(|e|format!("Invalid interprocedural depth: {e}"))?;
+                    if interprocedural_depth>32{return Err("Interprocedural depth exceeds diagnostic safety limit".into());}
+                    let call_maps=crate::canonical_procedures::compose_var_effects(
+                        &procedures,trace,&blocks,fingerprint,interprocedural_depth)?;
+                    let filter_maps=crate::canonical_procedures::compose_filter_effects(
+                        &procedures,trace,&blocks,fingerprint,&table_context["tables"],interprocedural_depth)?;
+                    let conditions=crate::canonical_condition::analyze_with_effects(
+                        &procedures,&blocks,&table_context,&call_maps,&filter_maps)?;
                     crate::canonical_output::attach_condition_evidence(
                         &temp,&candidate.object,&conditions)?;
                 }

@@ -1,3 +1,7 @@
+## 2026-12-17 — Canonical contract mismatch established, not a CI infrastructure failure
+- Pinned Python Codeunit 80 run #49839514020 was downloadable and inspected by focused [#49937371851](https://github.com/ayabenz/nav2015-agent/actions/runs/49937371851). Comparison job SUCCESS but canonical parity FALSE because Rust native evidence files do not conform to Python candidate_metadata.json, candidate_progress.json, process_inventory.json/.md and objects/checkpoint schemas. This is an implementation blocker, not a GitHub API failure.
+- #49936731369 reduced memory to 227,200 KB but increased runtime to 47.55s vs #49936433138 41.01s. Last verified CASE ELSE run #49937286351 passed 71 Rust tests; FOR loop and detailed comparator runs still pending at checkpoint. Preserve accurate statuses and no canonical equivalence flag override.
+
 ## 2026-12-17 — path-filter memory increase measured; optimization validation pending
 - New path alternative static filter analysis `1fe8fdc` passed [full #49936433138](https://github.com/ayabenz/nav2015-agent/actions/runs/49936433138): 70 tests, 785 native self-digests, 41.01s; peak RSS 310,084 KB vs earlier CFG-only ~144,020 KB. Memory increase is a performance concern, not a failed test.
 - `58d058f` changes path-state queue to retain a single per-node visited set instead of duplicate incoming/processed sets. Full #49936731369 and focused #49936731032 in progress at checkpoint; do not assert improved memory until measured.

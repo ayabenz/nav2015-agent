@@ -435,19 +435,22 @@ pub fn compose_var_effects(report:&ProcedureEvidenceReport,trace:&Traversal,
         }
         Ok(maps)
     };
+    let mut previous_effect_maps=BTreeMap::new();
     for _ in 0..max_depth{
         let maps=collect(&summaries)?;
         let mut updated=BTreeMap::new();
-        for (node,effects) in maps{
+        for (node,effects) in &maps{
+            if previous_effect_maps.get(node)==Some(effects){continue;}
             let Some(row)=by_node.get(node.as_str()) else{continue};
             let Some((_,_,key))=node_parts(&node) else{continue};
             let Some(source)=parsed.get(&key) else{continue};
             if let Some(summary)=crate::canonical_var_local::analyze_procedure_with_effects(
                 source,&row.procedure,row.source_path.as_deref().ok_or("Missing source path")?,&effects)?{
-                updated.insert(node,summary);
+                updated.insert(node.clone(),summary);
             }
         }
         if updated.is_empty(){break;}
+        previous_effect_maps=maps;
         summaries.extend(updated);
     }
     // Python condition analysis consumes absolute export lines, whereas
@@ -527,15 +530,19 @@ pub fn compose_filter_effects(report:&ProcedureEvidenceReport,trace:&Traversal,
         }
         Ok(maps)
     };
+    let mut previous_filter_maps=BTreeMap::new();
     for _ in 0..max_depth{
+        let maps=collect(&summaries)?;
         let mut updated=BTreeMap::new();
-        for (node,effects) in collect(&summaries)?{
-            let Some((row,_,tree,vars))=contexts.get(&node) else{continue};
+        for (node,effects) in &maps{
+            if previous_filter_maps.get(node)==Some(effects){continue;}
+            let Some((row,_,tree,vars))=contexts.get(node) else{continue};
             let result=crate::canonical_filter::analyze(&tree["nodes"],vars,tables,
                 row.source_path.as_deref().ok_or("Missing caller path")?,&effects,128)?;
-            updated.insert(node,result);
+            updated.insert(node.clone(),result);
         }
         if updated.is_empty(){break;}
+        previous_filter_maps=maps;
         summaries.extend(updated);
     }
     let mut absolute=BTreeMap::new();

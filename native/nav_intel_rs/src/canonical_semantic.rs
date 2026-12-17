@@ -55,6 +55,10 @@ pub fn resolve(expression:&str,vars:&Value,tables:&Value,default_table:Option<u3
     }
     masked.push_str(&expression[copied..]);
     let qualified_expression=masked;
+    #[cfg(test)]
+    if expression.contains("Line Discount %") {
+        eprintln!("RUST_QUALIFIED_MASK={:?}", qualified_expression);
+    }
     let mut refs=Vec::new();
     let mut seen=BTreeSet::new();
     let method_names=["GET","ISEMPTY","COUNT","FIND","FINDFIRST","FINDLAST","FINDSET",

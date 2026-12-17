@@ -108,15 +108,19 @@ fn push_edge(src:&str,depth:usize,dst_key:&ObjectKey,callee:&str,
 {
     let dst=node_name(dst_key,callee);
     let child_depth=depth+1;
-    if child_depth>max_depth || (!visited.contains_key(&dst)&&visited.len()>=max_nodes) {
-        frontier.insert(dst);*truncated=true;return;
+    let known_depth=visited.get(&dst).copied();
+    if known_depth.is_none() {
+        if child_depth>max_depth {frontier.insert(src.to_string());return;}
+        if visited.len()>=max_nodes {
+            frontier.insert(src.to_string());*truncated=true;return;
+        }
+        visited.insert(dst.clone(),child_depth);
+        todo.push_back((dst_key.clone(),callee.to_string(),child_depth));
     }
-    let unseen=!visited.contains_key(&dst);
-    if unseen {visited.insert(dst.clone(),child_depth);
-        todo.push_back((dst_key.clone(),callee.to_string(),child_depth));}
     edges.push(TraceEdge{
         src:src.to_string(),dst,byte_offset:site,src_depth:depth,
-        dst_depth:child_depth,tree_edge:unseen,kind:kind.to_string()
+        dst_depth:known_depth.unwrap_or(child_depth),
+        tree_edge:known_depth.is_none(),kind:kind.to_string()
     });
 }
 /// Expand a bounded, explicitly typed procedure graph. Absent targets,
@@ -131,13 +135,22 @@ pub fn analyze(root:&ObjectKey,sources:&BTreeMap<ObjectKey,String>,
     let mut todo=VecDeque::new();
     let mut frontier=BTreeSet::new();
     let mut truncated=false;
-    // Each declared entrypoint is a root within the same source object.
-    for sig in &seed.signatures {
-        let id=node_name(root,&sig.name);
+    // The Python canonical traversal seeds procedures in lexical node order,
+    // then object-code and trigger scopes. Preserve the same root budget order.
+    let mut roots=seed.signatures.iter().map(|sig|sig.name.clone()).collect::<Vec<_>>();
+    roots.sort_by_key(|name|node_name(root,name));
+    roots.dedup_by(|a,b|a.eq_ignore_ascii_case(b));
+    for proc in roots {
+        let id=node_name(root,&proc);
         if visited.contains_key(&id){continue;}
         if visited.len()>=max_nodes {frontier.insert(id);truncated=true;continue;}
         visited.insert(id.clone(),0);
-        todo.push_back((root.clone(),sig.name.clone(),0));
+        todo.push_back((root.clone(),proc,0));
+    }
+    for scope in [format!("{} {}",root.0.to_ascii_titlecase(),root.1),
+                  format!("{} {} TRIGGERS",root.0.to_ascii_titlecase(),root.1)]{
+        if visited.len()>=max_nodes {frontier.insert(scope);truncated=true;continue;}
+        visited.insert(scope,0);
     }
     cache.insert(root.clone(),Ok(seed));
     let (mut edges,mut unresolved)=(Vec::new(),Vec::new());
@@ -239,6 +252,16 @@ mod tests{
         let sources=BTreeMap::from([(("codeunit".into(),80),src.into())]);
         let result=analyze(&("codeunit".into(),80),&sources,2,50).unwrap();
         assert!(result.edges.iter().any(|e|e.src=="Codeunit 80.Go"&&e.dst=="Codeunit 80.Helper"));
+    }
+    #[test]
+    fn canonical_root_scopes_and_shortest_existing_node_depth_are_kept(){
+        let a="OBJECT Codeunit 80 A\nPROCEDURE Go@1();\nVAR\nB : Codeunit 81;\nBEGIN\nB.Back();\nEND;";
+        let b="OBJECT Codeunit 81 B\nPROCEDURE Back@1();\nVAR\nA : Codeunit 80;\nBEGIN\nA.Go();\nEND;";
+        let sources=BTreeMap::from([(("codeunit".into(),80),a.into()),(("codeunit".into(),81),b.into())]);
+        let report=analyze(&("codeunit".into(),80),&sources,2,50).unwrap();
+        assert_eq!(report.nodes["Codeunit 80"],0);
+        assert_eq!(report.nodes["Codeunit 80 TRIGGERS"],0);
+        assert!(report.edges.iter().any(|e|e.src=="Codeunit 81.Back"&&e.dst=="Codeunit 80.Go"&&e.dst_depth==0&&!e.tree_edge));
     }
     #[test]
     fn caps_cross_object_cycles_and_retains_frontier(){

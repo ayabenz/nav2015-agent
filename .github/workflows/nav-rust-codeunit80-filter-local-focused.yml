@@ -23,6 +23,8 @@ jobs:
             data/input/datascrip/datascrip.zip
             data/input/original/original.zip
             scripts/workflows/verify_rust_codeunit80_filter_local.py
+            src/nav_ai/analysis
+            src/nav_ai/__init__.py
           sparse-checkout-cone-mode: false
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2

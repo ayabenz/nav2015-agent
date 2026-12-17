@@ -1653,5 +1653,13 @@
     "production_rebuild_enabled": false,
     "oauth_preserved": true,
     "next_action": "Verify source blobs, OAuth, focused CI and fingerprint compatibility; no production promotion"
+  },
+  "candidate_pipeline_route": {
+    "target": "datascrip-candidate-inventory-testing.yml",
+    "branch": "datascrip",
+    "status": "pending_ci",
+    "production_rebuild_enabled": false,
+    "canonical_publication": false,
+    "next_action": "Verify routing contract and pinned standalone run with exact Global Analysis evidence"
   }
 }

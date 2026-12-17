@@ -47,7 +47,7 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.ref_name == 'optimize-candidate-pipeline'
+    if: github.ref_name == 'optimize-candidate-pipeline' || (github.ref_name == 'datascrip' && github.event_name == 'workflow_dispatch' && inputs.expected_commit_sha != '')
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}

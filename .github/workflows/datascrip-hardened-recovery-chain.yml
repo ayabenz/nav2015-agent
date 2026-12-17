@@ -44,7 +44,7 @@ jobs:
               'NAV Datascrip Source Object Cache': ['nav-incremental-analysis.yml','source_cache_run_id'],
               'NAV Incremental Source Analysis': ['nav-extended-entrypoint-validation.yml','incremental_run_id'],
               'NAV Extended Entry-point Runtime Validation': ['datascrip-global-analysis.yml','validation_run_id'],
-              'NAV Datascrip Global Business Process Analysis': ['datascrip-candidate-inventory-hardened.yml',null]
+              'NAV Datascrip Global Business Process Analysis': ['datascrip-candidate-inventory-testing.yml',null]
             };
             const next=stages[run.name];
             if(!next) throw Error('Unrecognized upstream workflow');
@@ -66,7 +66,9 @@ jobs:
               inputs.max_candidate_per_shard='25';
               inputs.max_depth='5';
               inputs.max_nodes='1000';
-              inputs.stage_knowledge_generation='true';
+              const focused = pinned.data.commit.message.includes('[codeunit-80-only]');
+              inputs.candidate_ids=focused?'Codeunit 80':'';
+              if(focused) inputs.skip_completed_candidate='false';
             }
             await github.rest.actions.createWorkflowDispatch({owner,repo,workflow_id:next[0],ref:'datascrip',inputs});
             core.notice('Dispatched '+next[0]+' from verified upstream run '+run.id);

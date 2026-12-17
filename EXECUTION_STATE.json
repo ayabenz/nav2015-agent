@@ -2167,6 +2167,24 @@
     "condition_cache_exact_verified": false,
     "local_cache_exact_verified": false,
     "production_automatic_rebuild_enabled": false,
-    "next_action": "Run a single real pinned Codeunit80 condition-only job with checkpoint cache MISS to save full generation immediately, then rerun same unchanged source to verify cache HIT and comparison-only execution; no canonical promotion until 998 exact."
+    "next_action": "Inspect run 50034280765 for cache manifest seal/save, complete raw diagnostics artifact and exact_core_analysis_nodes. Because Rust Option whitespace was fixed after checkout, validate that new binary on next focused CI and regenerate only if source fingerprint changed; reuse preserved raw snapshot only for exact original source.",
+    "real_seed_run_id": 50034280765,
+    "real_seed_run_checkout_sha": "ff160490d66b34c68ce08819adc595a4c8190cbe",
+    "real_seed_run_status_at_checkpoint": "in_progress",
+    "real_seed_run_current_phase": "Generate native condition using verified filter cache (not Hardened)",
+    "existing_component_evidence": {
+      "condition_nodes_common": 998,
+      "record_filter_analysis_exact": 998,
+      "assignment_flow_analysis_exact": 990,
+      "condition_nodes_tree_exact": 866,
+      "full_preview_json_exact": 0
+    },
+    "core_comparator_commit": "9d96977c3fcad0a3093b64e0bfaaecc19f78a078",
+    "post_workflow_checkout_changes_unverified": [
+      "f304c18d633b43b9e9976bd0a174a84c48e6e97d",
+      "63a007871d59fb8df6d2f386fbe10ada81a93ac2"
+    ],
+    "option_member_whitespace_python_parity_fix_committed": true,
+    "option_whitespace_fix_ci_verified": false
   }
 }

@@ -83,6 +83,56 @@ pub fn parse_record_variables(source:&str)->Result<Value,String>{
     }
     Ok(Value::Object(result))
 }
+/// Source-backed partial Table context for reached Rust objects. This is
+/// intentionally NOT the Python global dependency-graph coverage declaration:
+/// Python additionally consumes the persisted table_usage index and symbol
+/// catalog. Until that evidence is included, complete=false by design.
+pub fn source_table_context(
+    blocks:&std::collections::BTreeMap<(String,u32),String>,
+    origins:&crate::canonical_source::SourceIndex,
+)->Result<Value,String>{
+    let record=re(r"(?i)\b(?:TEMPORARY\s+)?Record\s+(\d+)\b")?;
+    let source_table=re(r"(?i)\bSourceTable\s*=\s*Table\s*(\d+)\b")?;
+    let mut required=std::collections::BTreeSet::new();
+    let mut loaded=Map::new();
+    let mut source_status=Vec::new();
+    for ((_kind,_id),raw) in blocks{
+        for captures in record.captures_iter(raw).chain(source_table.captures_iter(raw)){
+            required.insert(captures[1].parse::<u32>().map_err(|e|e.to_string())?);
+        }
+    }
+    for ((kind,id),raw) in blocks{
+        if kind!="table"{continue;}
+        let label=format!("Table {id}");
+        let Some(origin)=origins.origins.get(&label) else{continue};
+        if crate::hash(raw.as_bytes())!=origin.raw_block_sha256{
+            return Err(format!("Table origin hash differs: {label}"));
+        }
+        let mut metadata=parse_table_metadata(raw,&origin.source_path)?;
+        if let Some(fields)=metadata["fields"].as_object_mut(){
+            for field in fields.values_mut(){
+                let line=field["line"].as_u64().ok_or("Table field line missing")?;
+                field["line"]=json!(line+origin.object_line_offset as u64);
+            }
+        }
+        loaded.insert(id.to_string(),metadata);
+    }
+    let mut missing=Vec::new();
+    for id in &required{
+        if !loaded.contains_key(id.to_string().as_str()){
+            missing.push(*id);
+            source_status.push(json!({"table_id":id,"status":"missing","candidates":[]}));
+        }
+    }
+    Ok(json!({
+        "tables":loaded,
+        "required_source_declaration_ids":required,
+        "missing_source_declaration_ids":missing,
+        "table_source_status":source_status,
+        "table_dependency_coverage_complete":false,
+        "reason":"persisted_python_table_usage_graph_and_symbol_catalog_unverified"
+    }))
+}
 #[cfg(test)]
 mod tests{
     use super::*;

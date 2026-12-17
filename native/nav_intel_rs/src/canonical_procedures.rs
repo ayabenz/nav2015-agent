@@ -51,6 +51,8 @@ pub struct ProcedureEvidenceReport {
     pub source_parse_cache_evidence: BTreeMap<String,serde_json::Value>,
     pub var_local_cache_evidence:BTreeMap<String,serde_json::Value>,
     pub var_local_unsupported_var_formals:usize,
+    pub direct_binding_cache_evidence:BTreeMap<String,serde_json::Value>,
+    pub direct_binding_unresolved_count:usize,
 }
 #[derive(Default)]
 struct SourceSummary {
@@ -215,6 +217,7 @@ pub fn analyze(candidate:&str,trace:&Traversal,
         provenance_resolved_count:0,provenance_unresolved_objects:Vec::new(),
         source_parse_cache_evidence:BTreeMap::new(),
         var_local_cache_evidence:BTreeMap::new(),var_local_unsupported_var_formals:0,
+        direct_binding_cache_evidence:BTreeMap::new(),direct_binding_unresolved_count:0,
     }
 }
 /// Attach provenance for only byte-exact single-source object origins. The
@@ -327,6 +330,47 @@ pub fn attach_no_var_local_cache(report:&mut ProcedureEvidenceReport,
         }
     }
     report.var_local_unsupported_var_formals=count_unimplemented;
+    Ok(())
+}
+/// Compute direct_binding memoization from real source, caller/callee
+/// descriptors and the Python positional cache key. Do not replace Python
+/// computed values with the typed Rust CALL effects sidecar: those analyses
+/// have different schemas. An unresolved edge remains explicitly unverified.
+pub fn attach_direct_bindings(report:&mut ProcedureEvidenceReport,
+    trace:&Traversal,blocks:&BTreeMap<(String,u32),String>,
+    identity:Option<&str>)->Result<(),String>{
+    let Some(identity)=identity else{return Ok(())};
+    let by_node=report.procedures.iter()
+        .map(|row|(row.node.clone(),row)).collect::<BTreeMap<_,_>>();
+    let mut unresolved=0usize;
+    for edge in &trace.call_edges{
+        let (Some(src),Some(dst))=(by_node.get(&edge.src),by_node.get(&edge.dst)) else{continue};
+        let (Some(src_info),Some(dst_info))=
+            (src.source_public.as_ref(),dst.source_public.as_ref()) else{
+            unresolved+=1;continue;
+        };
+        let (Some((_,_,src_key)),Some((_,_,dst_key)))=
+            (node_parts(&src.node),node_parts(&dst.node)) else{continue};
+        let (Some(caller),Some(callee))=(blocks.get(&src_key),blocks.get(&dst_key)) else{
+            unresolved+=1;continue;
+        };
+        let src_descriptor=crate::canonical_var_local::resolved_source_descriptor(src_info,caller)?;
+        let dst_descriptor=crate::canonical_var_local::resolved_source_descriptor(dst_info,callee)?;
+        let inputs=serde_json::json!([src_descriptor,dst_descriptor,&dst.procedure]);
+        let cache_key=crate::canonical_cache::local_cache_key(identity,"direct_binding",&inputs)?;
+        if report.direct_binding_cache_evidence.contains_key(&cache_key){continue;}
+        let (Some(caller_file),Some(callee_file))=
+            (src.source_path.as_deref(),dst.source_path.as_deref()) else{
+            unresolved+=1;continue;
+        };
+        let result=match crate::canonical_direct_binding::analyze(
+            caller,callee,&dst.procedure,caller_file,callee_file){
+            Ok(result)=>result,
+            Err(_)=>{unresolved+=1;continue;}
+        };
+        report.direct_binding_cache_evidence.insert(cache_key,result);
+    }
+    report.direct_binding_unresolved_count=unresolved;
     Ok(())
 }
 /// Link verified typed CALL/VAR evidence only to its actual caller procedure.

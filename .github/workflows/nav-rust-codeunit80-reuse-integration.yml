@@ -57,7 +57,23 @@ jobs:
           github-token: ${{ github.token }}
           path: python-codeunit80
       - name: Verify immutable generation checkpoint and input SHA-256
-        run: python3 scripts/workflows/nav_rust_condition_checkpoint.py verify
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          from scripts.workflows import nav_rust_condition_checkpoint as cp
+          receipt=json.loads(cp.RECEIPT.read_text())
+          current_inputs=cp.inputs()
+          current_outputs,node_count=cp.output_receipt()
+          for group,actual in [('inputs_sha256',current_inputs),('output_sha256',current_outputs)]:
+              expected=receipt.get(group,{})
+              for field in sorted(set(expected)|set(actual)):
+                  if expected.get(field)!=actual.get(field):
+                      print(f'CHECKPOINT_MISMATCH {group}.{field}: recorded={expected.get(field)} current={actual.get(field)}',flush=True)
+          if receipt.get('diagnostic_nodes')!=node_count:
+              print(f'CHECKPOINT_MISMATCH diagnostic_nodes recorded={receipt.get("diagnostic_nodes")} current={node_count}',flush=True)
+          cp.verify()
+          PY
       - name: Execute real Rust graph traversal only (no condition analysis)
         run: |
           set -euo pipefail

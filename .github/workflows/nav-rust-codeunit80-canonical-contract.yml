@@ -20,20 +20,15 @@ jobs:
         with:
           sparse-checkout: |
             native/nav_intel_rs
+            .github/actions/nav-rust-release-cache
             data/input/datascrip/datascrip.zip
             data/input/original/original.zip
             scripts/workflows/verify_rust_codeunit80_graph_only.py
           sparse-checkout-cone-mode: false
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: native/nav_intel_rs
-          shared-key: nav-hardened-full-rust
-      - name: Build native graph CLI and test indexed traversal
-        run: |
-          set -euo pipefail
-          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml indexed_projection_tests
-          cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
+      - name: Reuse verified Rust release binary across workflow runs
+        uses: ./.github/actions/nav-rust-release-cache
+      - name: Check focused comparator syntax
+        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_graph_only.py
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'

@@ -46,6 +46,7 @@ pub fn write_preview(output:&Path,candidate:&str,trace:&Traversal,
     let slug=candidate.replace(' ',"_");
     let checkpoint=json!({
         "schema_version":1,
+        "analysis_cache_version":2,
         "start":candidate,
         "completed_depth":trace.completed_depth,
         "depth_by_node":trace.depths,
@@ -148,6 +149,7 @@ mod tests{
         let cp:Value=serde_json::from_slice(&fs::read(path.join("canonical-preview/checkpoints/Codeunit_80.json")).unwrap()).unwrap();
         let object:Value=serde_json::from_slice(&fs::read(path.join("canonical-preview/objects/Codeunit_80.json")).unwrap()).unwrap();
         assert_eq!(cp["identity"],fingerprint);
+        assert_eq!(cp["analysis_cache_version"],2);
         assert_eq!(cp["depth_by_node"]["Codeunit 81.Post"],1);
         assert_eq!(cp["omitted_root_count"],0);
         assert_eq!(object["procedure_count"],2);

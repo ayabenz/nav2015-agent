@@ -283,7 +283,14 @@ def main() -> None:
              "callee":python_local_cache[key].get("callee"),
              "first_difference":first_direct_difference(python_local_cache[key],verified_direct_cache[key]),
              "python_calls":len(python_local_cache[key].get("call_sites",[])),
-             "rust_calls":len(verified_direct_cache[key].get("call_sites",[]))}
+             "rust_calls":len(verified_direct_cache[key].get("call_sites",[])),
+             # Surface the actual missing receiver/line/argument signatures.
+             # A count-only difference cannot distinguish a missed C/AL call
+             # from a receiver type lookup or an incorrectly masked call.
+             "python_only_sites":[site for site in python_local_cache[key].get("call_sites",[])
+                                  if site not in verified_direct_cache[key].get("call_sites",[])][:12],
+             "rust_only_sites":[site for site in verified_direct_cache[key].get("call_sites",[])
+                                if site not in python_local_cache[key].get("call_sites",[])][:12]}
             for key in direct_mismatch
         ]
         var_shared = set(verified_var_local_cache) & set(python_local_cache)

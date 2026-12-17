@@ -1,0 +1,129 @@
+//! Fail-closed cache contract for Python Hardened candidate checkpoints.
+//! Values are admitted only when their provenance, keys, and analyzed status
+//! are demonstrated by an upstream analysis. Empty placeholders are forbidden.
+use serde_json::{json, Value};
+use std::collections::BTreeMap;
+
+/// Match Python json.dumps(..., ensure_ascii=False, default=str) for the
+/// supported JSON-compatible inputs. Python's default separators include spaces
+/// after commas and colons; serde_json::to_string does not.
+fn python_json(value: &Value) -> Result<String, String> {
+    match value {
+        Value::Null => Ok("null".into()),
+        Value::Bool(b) => Ok(if *b {"true"} else {"false"}.into()),
+        Value::Number(n) => Ok(n.to_string()),
+        Value::String(s) => serde_json::to_string(s).map_err(|e|e.to_string()),
+        Value::Array(items) => Ok(format!("[{}]",items.iter().map(python_json)
+            .collect::<Result<Vec<_>,_>>()?.join(", "))),
+        Value::Object(items) => Ok(format!("{{{}}}",items.iter()
+            .map(|(k,v)|Ok(format!("{}: {}",python_json(&Value::String(k.clone()))?,python_json(v)?)))
+            .collect::<Result<Vec<_>,String>>()?.join(", "))),
+    }
+}
+fn identity_ok(identity:&str)->bool{
+    identity.len()==64&&identity.bytes().all(|x|x.is_ascii_hexdigit())
+}
+/// Python source_discovery.memoize_local uses SHA256(json.dumps(
+/// [checkpoint_identity, kind, inputs], ensure_ascii=False, default=str)).
+pub fn local_cache_key(identity:&str,kind:&str,inputs:&Value)->Result<String,String>{
+    if !identity_ok(identity){return Err("Unpinned cache identity".into());}
+    if kind.is_empty(){return Err("Empty cache kind".into());}
+    Ok(crate::hash(python_json(&json!([identity,kind,inputs]))?.as_bytes()))
+}
+/// Checkpoint source_discovery.py requires only genuinely analyzed condition
+/// results. The source and interprocedural effects belong in descriptor, not
+/// independently fabricated by the cache writer.
+pub fn condition_cache_key(identity:&str,node:&str,source:&Value,
+    tables:&Value,table_source_status:&Value,call_effects:&Value,
+    filter_effects:&Value)->Result<String,String>{
+    if !identity_ok(identity)||node.is_empty(){return Err("Missing pinned condition identity/node".into());}
+    let descriptor=json!([identity,node,source,tables,table_source_status,call_effects,filter_effects]);
+    Ok(crate::hash(python_json(&descriptor)?.as_bytes()))
+}
+#[derive(Debug,Default)]
+pub struct VerifiedCaches {
+    identity:String,
+    local:BTreeMap<String,Value>,
+    conditions:BTreeMap<String,Value>,
+}
+impl VerifiedCaches {
+    pub fn new(identity:&str)->Result<Self,String>{
+        if !identity_ok(identity){return Err("Unpinned cache identity".into());}
+        Ok(Self{identity:identity.into(),..Self::default()})
+    }
+    pub fn insert_local(&mut self,kind:&str,inputs:&Value,computed:&Value)->Result<(),String>{
+        let key=local_cache_key(&self.identity,kind,inputs)?;
+        if !computed.is_object()&&!computed.is_array(){
+            return Err("Local analysis cache requires structured computation result".into());
+        }
+        if self.local.insert(key,computed.clone()).is_some(){
+            return Err("Duplicate local cache computation".into());
+        }
+        Ok(())
+    }
+    pub fn insert_analyzed_condition(&mut self,node:&str,source:&Value,
+        tables:&Value,table_source_status:&Value,call_effects:&Value,
+        filter_effects:&Value,result:&Value)->Result<(),String>{
+        if result.get("status").and_then(Value::as_str)!=Some("analyzed"){
+            return Err("Condition result must be analyzed, not unknown or placeholder".into());
+        }
+        let key=condition_cache_key(&self.identity,node,source,tables,table_source_status,
+            call_effects,filter_effects)?;
+        if self.conditions.insert(node.into(),json!({"key":key,"result":result})).is_some(){
+            return Err("Duplicate condition procedure".into());
+        }
+        Ok(())
+    }
+    pub fn write_to_checkpoint(&self,checkpoint:&mut Value)->Result<(),String>{
+        if checkpoint.get("identity").and_then(Value::as_str)!=Some(self.identity.as_str()){
+            return Err("Checkpoint identity differs from cache identity".into());
+        }
+        if checkpoint.get("analysis_cache_version").and_then(Value::as_u64)!=Some(2){
+            return Err("Unsupported checkpoint analysis cache version".into());
+        }
+        checkpoint["local_analysis_cache"]=json!(self.local);
+        checkpoint["condition_cache"]=json!(self.conditions);
+        Ok(())
+    }
+    pub fn local_count(&self)->usize{self.local.len()}
+    pub fn condition_count(&self)->usize{self.conditions.len()}
+}
+#[cfg(test)]
+mod tests{
+    use super::*;
+    #[test]
+    fn python_compatible_json_separators(){
+        assert_eq!(python_json(&json!(["x",{"a":1,"b":[true,null]}])).unwrap(),
+            "[\"x\", {\"a\": 1, \"b\": [true, null]}]");
+    }
+    #[test]
+    fn refuses_unproven_cache_and_mismatched_identity(){
+        let id="a".repeat(64);
+        let mut cache=VerifiedCaches::new(&id).unwrap();
+        assert!(cache.insert_analyzed_condition("Codeunit 80.Run",&json!({}),&json!({}),
+            &json!([]),&json!({}),&json!({}),&json!({"status":"unknown"})).is_err());
+        cache.insert_analyzed_condition("Codeunit 80.Run",&json!({"source":"sha"}),
+            &json!({}),&json!([]),&json!({}),&json!({}),
+            &json!({"status":"analyzed","nodes":[]})).unwrap();
+        assert_eq!(cache.condition_count(),1);
+        let mut cp=json!({"identity":"b".repeat(64),"analysis_cache_version":2});
+        assert!(cache.write_to_checkpoint(&mut cp).is_err());
+        cp["identity"]=json!(id);
+        cache.write_to_checkpoint(&mut cp).unwrap();
+        assert_eq!(cp["condition_cache"]["Codeunit 80.Run"]["result"]["status"],"analyzed");
+        assert_eq!(cp["local_analysis_cache"],json!({}));
+    }
+    #[test]
+    fn local_cache_is_content_addressed(){
+        let id="c".repeat(64);
+        let a=local_cache_key(&id,"source_parse",&json!({"node":"Codeunit 80"})).unwrap();
+        let b=local_cache_key(&id,"source_parse",&json!({"node":"Codeunit 81"})).unwrap();
+        assert_ne!(a,b);
+        let mut cache=VerifiedCaches::new(&id).unwrap();
+        cache.insert_local("source_parse",&json!({"node":"Codeunit 80"}),
+            &json!({"status":"resolved"})).unwrap();
+        assert_eq!(cache.local_count(),1);
+        assert!(cache.insert_local("source_parse",&json!({"node":"Codeunit 80"}),
+            &json!({"status":"resolved"})).is_err());
+    }
+}

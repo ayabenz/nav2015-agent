@@ -412,10 +412,16 @@ mod tests{
     fn qualified_literal_and_local_noarg_binding(){
         let caller="OBJECT Codeunit 80 A\n  CODE\n  {\n    VAR\n      RecordVar@1 : Record 36;\n    PROCEDURE Caller@2();\n    BEGIN\n      RecordVar.SetStuff(TRUE);\n      LocalCall;\n    END;\n    PROCEDURE LocalCall@3();\n    BEGIN\n    END;\n  }";
         let callee="OBJECT Table 36 Sales Header\n  CODE\n  {\n    PROCEDURE SetStuff@1(Val@2 : Boolean);\n    BEGIN\n    END;\n  }";
+        let prepared_caller=prepare_binding_source(caller,"caller.txt").unwrap();
+        let prepared_callee=prepare_binding_source(callee,"callee.txt").unwrap();
+        let cached=analyze_prepared(&prepared_caller,&prepared_callee,"SetStuff","caller.txt").unwrap();
         let value=analyze(caller,callee,"SetStuff","caller.txt","callee.txt").unwrap();
+        assert_eq!(value,cached);
         assert_eq!(value["callee"],"Table 36.SetStuff");
         assert_eq!(value["call_sites"][0]["arguments"][0]["type_match"],"compatible_literal");
         let same=analyze(caller,caller,"LocalCall","caller.txt","caller.txt").unwrap();
         assert!(same["call_sites"].as_array().unwrap().len()>=1);
+        let cached_local=analyze_prepared(&prepared_caller,&prepared_caller,"LocalCall","caller.txt").unwrap();
+        assert_eq!(same,cached_local);
     }
 }

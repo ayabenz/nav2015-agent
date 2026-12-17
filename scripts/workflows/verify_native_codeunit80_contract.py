@@ -185,6 +185,12 @@ def main() -> None:
             if py_by_node[node].get("source", {}).get("source_path") !=
                rust_by_node[node].get("source_path")
         ]
+        source_descriptor_disagreements = [
+            {"node": node, "canonical_keys": sorted(py_by_node[node].get("source", {})),
+             "rust_keys": sorted(rust_by_node[node].get("source_public") or {})}
+            for node in sorted(python_nodes & rust_nodes)
+            if py_by_node[node].get("source") != rust_by_node[node].get("source_public")
+        ]
         verified_source_cache = details.get("source_parse_cache_evidence", {})
         python_local_cache = json.loads(canonical["checkpoints/Codeunit_80.json"]).get(
             "local_analysis_cache", {})
@@ -214,6 +220,8 @@ def main() -> None:
             "source_local_disagreement_examples": source_local_disagreements[:25],
             "source_path_disagreement_count": len(source_path_disagreements),
             "source_path_disagreement_examples": source_path_disagreements[:25],
+            "source_descriptor_disagreement_count": len(source_descriptor_disagreements),
+            "source_descriptor_disagreement_examples": source_descriptor_disagreements[:25],
             "source_provenance_resolved_count": details.get("provenance_resolved_count"),
             "source_provenance_unresolved_objects": details.get("provenance_unresolved_objects"),
             "source_parse_cache_entries": len(verified_source_cache),

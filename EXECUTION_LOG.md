@@ -1,5 +1,11 @@
 # EXECUTION_LOG — Unified Knowledge Retrieval & Business Process Orchestration
 
+## 2026-12-18 — datascrip Hardened optimization port from Standalone #49686568745
+- Scope completed (operational workflow level): uv Python runtime bootstrap, concurrent npm installs, pinned uploader cache, gzip-1 shared archives, four concurrent artifact uploads, one-pattern current-run artifact download, verified path links, reused shared orjson Python venv in all worker shards. Canonical analyzers, fingerprint and candidate source unchanged.
+- Focused workflow #50128289679 SUCCESS: YAML/immutable artifact contract checks passed; candidate fingerprint and inventory summary regression 28 passed (0.43s). Exact reference commit 826d61875e4e1d460b5f0d3c6f364e0a89e9c5b9; docs checkpoint commits later.
+- Acceptance remaining: run new Hardened baseline only when appropriate, 785/785 checksum/provenance and exact canonical artifact comparison; measure bootstrap and worker speed before asserting performance improvement. Experimental standalone condition/VAR/filter threading and compact JSON-byte mutations intentionally deferred for semantic equivalence proof.
+- No full build or production deployment triggered. No Rust migration resumed; production rebuild policy unchanged.
+
 ## 2026-12-17 — Full rebuild from NAV Test, orjson backend (operational checkpoint)
 - Branch datascrip; requested SHA d0e421f163d4684e6f2f7d44ef0ed0deb0a3d5ef. Six workflow configurations updated; scoped `scripts/ci_orjson/sitecustomize.py` and `verify_backend.py` added. No production deployment or `src/**` code change.
 - Local compatibility smoke: UTF-8, indent 2, canonical sorted compact, large integers, NaN, stream dump/load and JSONDecodeError preserved. CI verification: NAV Agent Tests 50106872412 SUCCESS, 125 passed / 10.06s; orjson 3.13.0 Python 3.11 verified. Source Cache 50106987202 SUCCESS; log explicitly dispatched mode=full.

@@ -69,13 +69,6 @@ jobs:
             --canonical-zip python-reference/Codeunit_80.zip \
             --preview accepted \
             --output codeunit80-object-contract-audit.json
-      - name: Reverify previously accepted 998 Rust source procedure rows
-        run: |
-          set -euo pipefail
-          python3 scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py \
-            --preview source-procedures/assembled \
-            --canonical python-reference/Codeunit_80.zip \
-            --output codeunit80-source-procedure-parity.json
       - name: Assemble exact saved cache checkpoint and verified source projection
         run: |
           set -euo pipefail
@@ -100,6 +93,13 @@ jobs:
           assert all(sha(root/name)==digest for name,digest in new['file_sha256'].items())
           print('VERIFIED_EXISTING_CACHES sha256='+sha(root/'checkpoints/Codeunit_80.json'))
           PY
+      - name: Reverify previously accepted 998 Rust source procedure rows
+        run: |
+          set -euo pipefail
+          python3 scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py \
+            --preview assembled \
+            --canonical python-reference/Codeunit_80.zip \
+            --output codeunit80-source-procedure-parity.json
       - name: Rust attach source-backed Table context without recomputing analysis
         run: |
           set -euo pipefail

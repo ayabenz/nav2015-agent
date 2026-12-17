@@ -59,7 +59,10 @@ def run(args):
             fields, procedure_fields, procedure_count = inventory(reader)
         with archive.open("checkpoints/Codeunit_80.json") as reader:
             checkpoint_fields = sorted(v for prefix, event, v in ijson.parse(reader) if prefix == "" and event == "map_key")
-    preview_root = args.preview / "canonical-preview"
+    candidates = list(args.preview.rglob("preview-manifest.json"))
+    if len(candidates) != 1 or candidates[0].parent.name != "canonical-preview":
+        raise ValueError(f"Exactly one Rust preview manifest required; found {len(candidates)}")
+    preview_root = candidates[0].parent
     manifest_path = preview_root / "preview-manifest.json"
     preview_path = preview_root / "objects/Codeunit_80.json"
     manifest = json.loads(manifest_path.read_text())

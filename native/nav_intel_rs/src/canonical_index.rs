@@ -158,7 +158,7 @@ pub fn build_with_baseline(path:&Path,baseline:Option<&Path>)->Result<Index,Stri
         let self_re=if self_names.is_empty(){None}else{
             let mut names=self_names;
             names.sort_by_key(|s|std::cmp::Reverse(s.len()));
-            Some(regex(&format!(r#"(?i)(?:^|[^\w."])(?:{})\b"#,names.join("|")))?)
+            Some(regex(&format!(r#"(?i)(?:^|[^\w."])({})"#,names.join("|")))?)
         };
         for (src,start,end) in scopes{
             if start>end||end>source.len(){continue;}
@@ -179,8 +179,15 @@ pub fn build_with_baseline(path:&Path,baseline:Option<&Path>)->Result<Index,Stri
             // and unparenthesized local symbols; leave source lexer blind
             // spots explicitly subject to parity gate.
             if let Some(pattern)=&self_re{
-                for m in pattern.find_iter(segment){
-                    let matched=m.as_str().trim_start_matches(|c:char|!c.is_alphanumeric()&&c!='_');
+                for cap in pattern.captures_iter(segment){
+                    let Some(symbol)=cap.get(1) else{continue};
+                    // Python depgraph excludes identifiers immediately followed
+                    // by a word character, a quote, or NAV's @<symbol-ID>.
+                    // A simple \\b incorrectly counts declarations Foo@123
+                    // as executable Foo calls.
+                    if segment[symbol.end()..].chars().next().is_some_and(|c|
+                        c.is_alphanumeric()||c=='_'||c=='"'||c=='@'){continue;}
+                    let matched=symbol.as_str();
                     if let Some(name)=methods.get(&matched.to_ascii_lowercase()){
                         let dst=format!("{me}.{name}");
                         if dst!=src{adjacency.entry(src.clone()).or_default().insert(dst);}
@@ -276,6 +283,16 @@ pub fn traverse(index:&Index,root:&str,max_depth:usize,max_nodes:usize)->Result<
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]
+    fn symbol_id_declarations_do_not_create_false_self_calls(){
+        let folder=std::env::temp_dir().join(format!("rust-index-symid-{}",std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        let source=folder.join("symid.txt");
+        fs::write(&source,"OBJECT Codeunit 80 Test\nPROCEDURE Main@1();\nVAR\nHelper@42 : Integer;\nBEGIN\nHelper := 1;\nEND;\nPROCEDURE Helper@2();\nBEGIN\nEND;\n").unwrap();
+        let index=build(&source).unwrap();
+        assert!(!index.adjacency.get("Codeunit 80.Main").is_some_and(|v|v.contains(&"Codeunit 80.Helper".to_string())));
+        let _=fs::remove_file(&source);
+    }
     #[test]
     fn company_object_replaces_original_procedure_names(){
         let folder=std::env::temp_dir().join(format!("rust-index-override-{}",std::process::id()));

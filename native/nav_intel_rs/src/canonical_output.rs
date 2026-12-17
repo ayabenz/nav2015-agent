@@ -151,6 +151,20 @@ pub fn attach_source_procedure_preview(output:&Path,candidate:&str,
     if object["start"]!=candidate || object.get("procedures").is_some(){
         return Err("Preview procedure source already written or identity mismatch".into());
     }
+    // Check recorded SHA before mutating any reused, already verified preview.
+    let manifest_path=root.join("preview-manifest.json");
+    let mut manifest:PreviewManifest=serde_json::from_slice(
+        &fs::read(&manifest_path).map_err(|e|e.to_string())?)
+        .map_err(|e|e.to_string())?;
+    if manifest.canonical_equivalent||manifest.complete_hardened_analysis||
+        manifest.candidate!=candidate {
+        return Err("Cannot modify accepted or mismatched preview".into());
+    }
+    let original=fs::read(&path).map_err(|e|e.to_string())?;
+    if manifest.file_sha256.get(&report_name).map(String::as_str)
+        !=Some(crate::hash(&original).as_str()){
+        return Err("Source procedure preview input object SHA256 mismatch".into());
+    }
     let mut procedures=Vec::new();
     for row in &evidence.procedures{
         let Some(source)=&row.source_public else{continue};
@@ -167,13 +181,6 @@ pub fn attach_source_procedure_preview(output:&Path,candidate:&str,
     // Partial data is explicitly allowed ONLY inside the noncanonical preview,
     // never as a valid Hardened candidate/registry publication.
     object["procedures"]=json!(procedures);
-    let manifest_path=root.join("preview-manifest.json");
-    let mut manifest:PreviewManifest=serde_json::from_slice(
-        &fs::read(&manifest_path).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
-    if manifest.canonical_equivalent||manifest.complete_hardened_analysis||
-        manifest.candidate!=candidate{
-        return Err("Cannot modify accepted or mismatched preview".into());
-    }
     write_json(&root,&report_name,&object,&mut manifest.file_sha256)?;
     manifest.supported_fields.insert(report_name,
         object.as_object().ok_or("Not an object")?.keys().cloned().collect());

@@ -350,6 +350,24 @@ mod tests{
         assert_eq!(dotted["field_references"].as_array().unwrap().len(),1);
         assert_eq!(dotted["field_references"][0]["variable"],"Header");
         assert_eq!(dotted["field_references"][0]["field"],"Qty. to Asm. to Order (Base)");
+        // Actual pinned Codeunit80 residuals from run 50044477289.
+        let one_quoted=resolve("BinContent.\\"Quantity (Base)\\" < ABS(QuantityBase)",
+            &vars,&tables,None).unwrap();
+        assert_eq!(one_quoted["field_references"].as_array().unwrap().len(),1);
+        assert_eq!(one_quoted["field_references"][0]["variable"],"BinContent");
+        assert_eq!(one_quoted["field_references"][0]["field"],"Quantity (Base)");
+        let cross_record=resolve(
+            "SalesLine.\\"Line Discount %\\" <> JobPlanningLine.\\"Line Discount %\\"",
+            &vars,&tables,None).unwrap();
+        assert_eq!(cross_record["field_references"].as_array().unwrap().len(),1);
+        assert_eq!(cross_record["field_references"][0]["field"],
+            "Line Discount % Line Discount %");
+        let multiline=resolve(
+            "(ItemJnlLine2.\\"Quantity (Base)\\" <> 0) AND\\n         ((ItemJnlLine2.\\"Serial No.\\" <> '') OR (ItemJnlLine2.\\"Lot No.\\" <> ''))",
+            &vars,&tables,None).unwrap();
+        assert_eq!(multiline["field_references"].as_array().unwrap().len(),2);
+        assert_eq!(multiline["field_references"][0]["field"],"Quantity (Base) Serial No.");
+        assert_eq!(multiline["field_references"][1]["field"],"Lot No.");
 
 
 

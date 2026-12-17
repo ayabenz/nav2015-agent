@@ -83,6 +83,85 @@ pub fn parse_record_variables(source:&str)->Result<Value,String>{
     }
     Ok(Value::Object(result))
 }
+/// Persisted Python global-analysis Table graph evidence, loaded without
+/// rebuilding the graph and without running any Python process.
+pub struct TableUsageIndex{
+    pub graph_sha256:String,
+    pub reached_object_count:usize,
+    pub required_table_ids:std::collections::BTreeSet<u32>,
+    pub unknown_table_nodes:Vec<String>,
+    pub aggregate:Vec<Value>,
+    pub by_procedure:std::collections::BTreeMap<String,Vec<Value>>,
+}
+pub fn read_persisted_table_usage(
+    path:&std::path::Path,
+    reached_objects:&std::collections::BTreeSet<String>,
+    reached_procedures:&std::collections::BTreeSet<String>,
+)->Result<TableUsageIndex,String>{
+    use rusqlite::{Connection,OpenFlags,params_from_iter};
+    let raw=std::fs::read(path).map_err(|e|format!("Read pinned depgraph: {e}"))?;
+    if raw.len()<16||&raw[..16]!=b"SQLite format 3\0"{
+        return Err(format!("Not a SQLite dependency graph: {}",path.display()));
+    }
+    let db=Connection::open_with_flags(path,OpenFlags::SQLITE_OPEN_READ_ONLY|
+        OpenFlags::SQLITE_OPEN_NO_MUTEX).map_err(|e|e.to_string())?;
+    let has_table:bool=db.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='table_usage')",
+        [],|row|row.get::<_,i64>(0)).map_err(|e|e.to_string())?!=0;
+    if !has_table{return Err("Pinned depgraph has no table_usage index".into());}
+    let mut required=std::collections::BTreeSet::new();
+    let mut unknown=std::collections::BTreeSet::new();
+    let mut aggregate=Vec::new();
+    if !reached_objects.is_empty(){
+        let placeholders=std::iter::repeat("?").take(reached_objects.len())
+            .collect::<Vec<_>>().join(",");
+        // Exact Python source_discovery.py grouping and ORDER BY contract.
+        let sql=format!("SELECT table_node,table_name,usage,SUM(count) AS count,MAX(new_vs_original) AS new_vs_original FROM table_usage WHERE src_object IN ({placeholders}) GROUP BY table_node,table_name,usage ORDER BY usage,table_node");
+        let mut stmt=db.prepare(&sql).map_err(|e|e.to_string())?;
+        let mut rows=stmt.query(params_from_iter(reached_objects.iter()))
+            .map_err(|e|e.to_string())?;
+        while let Some(row)=rows.next().map_err(|e|e.to_string())?{
+            let node:String=row.get(0).map_err(|e|e.to_string())?;
+            let name:Option<String>=row.get(1).map_err(|e|e.to_string())?;
+            let usage:Option<String>=row.get(2).map_err(|e|e.to_string())?;
+            let count:Option<i64>=row.get(3).map_err(|e|e.to_string())?;
+            let change:Option<i64>=row.get(4).map_err(|e|e.to_string())?;
+            if let Some(id)=node.strip_prefix("Table ").and_then(|s|s.parse::<u32>().ok()){
+                required.insert(id);
+            }else{unknown.insert(node.clone());}
+            aggregate.push(json!({
+                "table_node":node,"table_name":name,"usage":usage,
+                "count":count,"new_vs_original":change,
+            }));
+        }
+    }
+    let mut by_procedure=std::collections::BTreeMap::new();
+    if !reached_procedures.is_empty(){
+        let mut stmt=db.prepare("SELECT table_node,table_name,usage,count,new_vs_original FROM table_usage WHERE src=? ORDER BY usage,table_node")
+            .map_err(|e|e.to_string())?;
+        for procedure in reached_procedures{
+            let rows=stmt.query_map([procedure],|row|{
+                Ok(json!({
+                    "table_node":row.get::<_,String>(0)?,
+                    "table_name":row.get::<_,Option<String>>(1)?,
+                    "usage":row.get::<_,Option<String>>(2)?,
+                    "count":row.get::<_,Option<i64>>(3)?,
+                    "new_vs_original":row.get::<_,Option<i64>>(4)?,
+                }))
+            }).map_err(|e|e.to_string())?;
+            let mut usages=Vec::new();
+            for row in rows{usages.push(row.map_err(|e|e.to_string())?);}
+            by_procedure.insert(procedure.clone(),usages);
+        }
+    }
+    Ok(TableUsageIndex{
+        graph_sha256:crate::hash(&raw),
+        reached_object_count:reached_objects.len(),
+        required_table_ids:required,
+        unknown_table_nodes:unknown.into_iter().collect(),
+        aggregate,by_procedure,
+    })
+}
 /// Build the declared Table metadata context from actually reached CALL graph
 /// objects. The Python contract uses reached-source declarations and separate
 /// persisted table_usage evidence, not every recursively referenced object.

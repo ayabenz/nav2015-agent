@@ -3,7 +3,6 @@ import hashlib
 import json
 import os
 import re
-import subprocess
 from pathlib import Path
 
 from inventory_utils import (
@@ -203,7 +202,8 @@ def main() -> None:
     source_sha = manifest.get("source_commit_sha")
     if not source_sha:
         raise SystemExit("Global Analysis manifest has no source_commit_sha")
-    subprocess.run(["git", "cat-file", "-e", f"{source_sha}^{{commit}}"], check=True)
+    if not isinstance(source_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+        raise SystemExit("Global Analysis source commit SHA is invalid")
 
     analysis_fingerprint = compute_legacy_analysis_fingerprint(fingerprint)
     semantic_fingerprint = compute_candidate_semantic_fingerprint()

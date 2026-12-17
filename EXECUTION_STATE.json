@@ -4,7 +4,7 @@
   "branch": "datascrip",
   "status": "static_scope_complete_runtime_deferred",
   "created_at": "2026-12-10",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-18",
   "baseline": {
     "source": "Live candidate manifest and reconstruction state agree; 785 candidates; RBP CI 48606100047 verified source archive. No UKR code-change fingerprint regression yet.",
     "candidate_count_expected": 785,
@@ -1645,5 +1645,13 @@
     "next_action": "Verify 74defd4 focused CI and explicit impact graph correlation/response consistency; complete staging integration and scored baseline.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false
+  },
+  "merge_2648826": {
+    "source_sha": "26488264b4aec4ef88694b16e5c1a63cdb7acc18",
+    "target_parent_sha": "6fed86e9aad79393fc4f8305cf0df2522d297c93",
+    "status": "integration_pending_validation",
+    "production_rebuild_enabled": false,
+    "oauth_preserved": true,
+    "next_action": "Verify source blobs, OAuth, focused CI and fingerprint compatibility; no production promotion"
   }
 }

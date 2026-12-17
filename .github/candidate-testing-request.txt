@@ -1,0 +1,71 @@
+baseline benchmark: standalone candidate pipeline
+
+retry baseline after pinned source fetch fix
+
+Codeunit 80 fresh cumulative profiling benchmark
+
+Retry Codeunit 80 profiling after F823 fix
+
+Codeunit 80 compact JSON unprofiled benchmark
+
+Retry compact JSON with separate lifecycle counts
+
+Fresh Codeunit 80 orjson compact integration benchmark
+
+P1-P4 combined candidate runtime optimization, Codeunit 80 only
+
+Optimize repeated condition context hashing and measure phase timings
+
+Optimize interprocedural memoization and record filter timing
+
+Batch source parsing, filter mapping, metadata lookup and checkpoint validation
+
+Final bounded-parallel five-area integration validation: condition / CALL / record filters / source / checkpoint
+
+Review fix: preserve valid condition reducer syntax in bounded-parallel bootstrap
+
+Retry after bootstrap SyntaxError; include generated-source diagnostic context
+
+Fix generated except indentation and remove duplicate procedure append
+
+Benchmark prepare/bootstrap: skip oversized artifact cache for targeted push, concurrent pip/npm, one Python resolver pass
+
+Benchmark pinned uv bootstrap vs pip version, preserve full Codeunit 80 tracing and targeted smoke
+
+Benchmark uv venv startup for Codeunit 80, preserve candidate artifact equality
+
+Validate prepare no-refetch SHA provenance and uv venv startup with Codeunit 80
+
+Benchmark exact Git blob reuse and fast transport compression for Codeunit 80
+
+Benchmark sparse partial checkout bootstrap Codeunit 80
+
+Benchmark Codeunit 80 aggregate cache skip and sparse checkout
+
+Benchmark prepare sparse checkout and minimal Python bootstrap Codeunit 80
+
+Validate parallel runtime-prepare and prepare Codeunit 80
+
+Profile sequential prepare/bootstrap after rollback on Codeunit 80 (2026-12-16)
+
+Benchmark four concurrent bootstrap artifact uploads for Codeunit 80
+
+Retry parallel four bootstrap uploads with scoped artifact runtime credentials Codeunit 80
+
+Benchmark filtered sparse worker checkout Codeunit 80
+
+Benchmark batch parallel worker artifact downloads Codeunit 80
+
+Profile indexed condition and interprocedural VAR lookups Codeunit 80
+
+Benchmark cached direct CALL binding metadata and candidate lists Codeunit 80
+
+Benchmark gzip level 1 bootstrap packaging Codeunit 80
+
+Benchmark bootstrap pinned npm dependency cache (cold)
+
+Verify corrected ESM bootstrap cache and artifact uploads
+
+Benchmark warm pinned npm cache Codeunit 80
+
+Verify direct immutable analysis index reuse and worker SHA Codeunit 80

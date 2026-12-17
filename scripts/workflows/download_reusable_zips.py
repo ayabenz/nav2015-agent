@@ -5,6 +5,7 @@ import io
 import json
 import os
 import time
+import threading
 import urllib.error
 import zipfile
 from pathlib import Path
@@ -16,6 +17,9 @@ try:
 except ImportError:  # direct script execution from the workflow runner
     from inventory_utils import artifact_cache_path, download_artifact, read_cached_artifact, slug, write_cached_artifact
 
+
+_rate_lock = threading.Lock()
+_rate_until = 0.0
 
 RETRYABLE_HTTP_CODES = {403, 408, 425, 429, 500, 502, 503, 504}
 
@@ -60,8 +64,13 @@ def download_artifact_with_retry(
         downloader = lambda value: download_artifact(
             value, api_timeout=120, redirect_timeout=180
         )
+    global _rate_until
     last_error: Exception | None = None
     for attempt in range(1, max_attempts + 1):
+        with _rate_lock:
+            wait = max(0.0, _rate_until - time.time())
+        if wait:
+            sleep(wait)
         try:
             return downloader(artifact_id)
         except urllib.error.HTTPError as exc:
@@ -74,6 +83,17 @@ def download_artifact_with_retry(
             except (TypeError, ValueError):
                 delay = min(30.0, 2.0 ** attempt)
             host = urlsplit(exc.url).hostname or "unknown"
+            if host == "api.github.com" and exc.code in (403, 429):
+                headers = exc.headers or {}
+                if headers.get("X-RateLimit-Remaining") == "0":
+                    try:
+                        delay = max(delay, float(headers["X-RateLimit-Reset"]) - time.time() + 5)
+                    except (KeyError, ValueError, TypeError):
+                        delay = max(delay, 60)
+                elif not retry_after:
+                    delay = max(delay, 60)
+                with _rate_lock:
+                    _rate_until = max(_rate_until, time.time() + delay)
             print(
                 f"[reusable ZIP] RETRY artifact={artifact_id} "
                 f"attempt={attempt}/{max_attempts} HTTP={exc.code} "
@@ -216,8 +236,8 @@ def main() -> None:
         try:
             registry = json.loads((base / "candidate_manifest.json").read_text())
             cache = json.loads((base / "candidate_summary_cache.json").read_text())
-            identity = hashlib.sha256(Path(__file__).with_name("build_candidate_inventory_summary.py").read_bytes()).hexdigest()
-            if (cache.get("identity") == identity
+            from build_candidate_inventory_summary import accepted_cache_identity
+            if (accepted_cache_identity(cache.get("identity"))
                     and registry.get("global_analysis_fingerprint") == os.environ.get("EXPECTED_GLOBAL_FINGERPRINT")
                     and registry.get("analysis_fingerprint") == os.environ.get("ANALYSIS_FINGERPRINT")
                     and registry.get("source_sha") == os.environ.get("SOURCE_SHA")):

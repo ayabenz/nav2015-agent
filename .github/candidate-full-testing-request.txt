@@ -1,0 +1,41 @@
+Execute full Datascrip candidate inventory in standalone testing branch.
+Candidate IDs: ALL (automatic discovery).
+Reuse: enabled; exact fingerprint and artifact checksums required.
+Policy: max depth 5, max nodes 1000, max 25 candidates per shard.
+Do not dispatch Hardened or production promotion.
+
+[all-candidates] Benchmark bounded parallel summary aggregation; require identical candidate evidence and verified checksums (2026-12-16).
+
+[all-candidates] Benchmark 4-thread summary aggregation plus orjson decode; compare 785-candidate canonical summary byte-for-byte (2026-12-16).
+
+Bundle seed benchmark 2026-12-16
+
+Retry bundle seed with partial recovery
+
+Rate limit coordinated retry
+
+Verify existing 785 candidate transport bundle
+
+Seed prepare manifest bundle and verify aggregate reuse
+
+2026-12-16 consolidated manifest seed
+
+2026-12-16 persistent summary cache profile P1-P6
+
+Prepare incremental discovery seed benchmark
+
+Batch fingerprint benchmark
+
+Legacy baseline digest cache benchmark
+
+Warm legacy cache benchmark
+
+Zero-work snapshot and discovery benchmark
+
+Retry corrected consolidated manifest restore
+
+Profile conditional reuse-index upload optimization
+
+Checkout sparse reports elimination benchmark
+
+2026-12-16: force full testing rebuild of all catalog candidates, no reuse

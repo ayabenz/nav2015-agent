@@ -1,3 +1,7 @@
+## 2026-12-18 — Reapply 2648826 optimization snapshot to datascrip
+- Source `26488264b4aec4ef88694b16e5c1a63cdb7acc18`; target parent `6fed86e9aad79393fc4f8305cf0df2522d297c93` restored to 926af24. Source-side code, tests and standalone workflows reapplied against common ancestor 395b597; source commit is already in Git ancestry, so a normal merge would be a no-op. Preserve datascrip OAuth middleware, smoke workflow, PyJWT dependency, canonical reports, and production workflow configuration. No Rust migration from later source commits imported.
+- Preserve historical datascrip execution documents; imported source documents remain available at source SHA. Standalone testing branch restriction unchanged. Automatic production rebuild must remain disabled; no deployment or stage acceptance authorized. No explicit workflow dispatch. Next: verify imported blobs, OAuth identity, CI and fingerprint compatibility before using new artifacts.
+
 ## 2026-12-15 — Strict-mode fixture recovery VERIFIED
 - Commit fc46dc18d8ec2180b9d447621c2eb230f3cd8b5b repaired three pre-existing positive fixtures by explicitly setting acceptance_mode=strict. No production gate weakening.
 - Stage 15 Trigger Contract 49441812693 SUCCESS, 13 passed. Knowledge Lifecycle Validation 49441812761 SUCCESS, 329 passed, 1 deselected; separate isolated differential 1 passed. Artifact 16833014239 digest sha256:a8feda3bdeb5419c5191a3a53fb96572f9935013b7aa4631a66e6a83fe515321, unexpired at inspection.

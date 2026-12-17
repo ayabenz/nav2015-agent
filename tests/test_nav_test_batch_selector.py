@@ -48,3 +48,11 @@ def test_changed_source_includes_dependents():
     assert "tests/test_source_audit.py" in files
     assert "tests/test_recursive_dispatch.py" in files
     assert "tests/test_mcp_recursive.py" in files
+
+
+def test_stage17_orchestrator_changes_select_focused_tests():
+    from scripts.select_nav_test_batch import select_changed
+    mode, files = select_changed(["src/nav_ai/business_process_orchestrator.py", "HANDOFF.md"])
+    assert mode == "selected"
+    assert "tests/test_business_process_orchestrator.py" in files
+    assert "tests/test_business_process_analysis.py" in files

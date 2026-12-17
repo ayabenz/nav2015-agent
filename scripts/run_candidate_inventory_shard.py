@@ -286,6 +286,11 @@ def trace_one(position: int, item: dict) -> dict:
         "--checkpoint-identity",
         semantic_fingerprint,
     ]
+    if os.environ.get('NAV_PROFILE_CODEUNIT80') == '1':
+        entrypoint = shutil.which(command[0])
+        if not entrypoint:
+            raise RuntimeError('nav-intel entrypoint not found')
+        command = [sys.executable, '-m', 'cProfile', '-s', 'cumulative', entrypoint, *command[1:]]
     heartbeat_stop = threading.Event()
     heartbeat_thread = None
     try:

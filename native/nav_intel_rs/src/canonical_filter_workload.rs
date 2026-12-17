@@ -232,13 +232,20 @@ fn run_impl(
     eprintln!("NAV_CONDITION_PHASE filter_local_ms={filter_ms} cache_reused={}",reuse_filter_dir.is_some());
     let condition_summary=if analyze_conditions{
         let condition_start=std::time::Instant::now();
-        let mut procedures=crate::canonical_procedures::analyze("Codeunit 80",&trace,&blocks);
+        let mut procedures=crate::canonical_procedures::analyze_for_conditions("Codeunit 80",&trace,&blocks);
+        eprintln!("NAV_CONDITION_PHASE shallow_procedure_ms={}",condition_start.elapsed().as_millis());
+        let provenance_start=std::time::Instant::now();
         crate::canonical_procedures::attach_source_provenance(
             &mut procedures,&blocks,&origins,Some(identity))?;
+        eprintln!("NAV_CONDITION_PHASE provenance_ms={}",provenance_start.elapsed().as_millis());
+        let var_seed_start=std::time::Instant::now();
         crate::canonical_procedures::attach_no_var_local_cache(
             &mut procedures,&trace,&blocks,Some(identity))?;
+        eprintln!("NAV_CONDITION_PHASE var_seed_ms={}",var_seed_start.elapsed().as_millis());
+        let binding_start=std::time::Instant::now();
         crate::canonical_procedures::attach_direct_bindings(
             &mut procedures,&trace,&blocks,Some(identity))?;
+        eprintln!("NAV_CONDITION_PHASE direct_bindings_ms={}",binding_start.elapsed().as_millis());
         procedures.filter_local_cache_evidence=evidence.values.clone();
         procedures.table_context_evidence=Some(evidence.table_context.clone());
         procedures.filter_local_incomplete_table_context=evidence.incomplete_table_context;

@@ -48,6 +48,8 @@ pub struct NativeCandidate {
     object_receiver_analysis_unavailable: Option<String>,
     /// Directly observed but not path-proven cross-object VAR side effects.
     cross_object_effects: Option<crate::cross_object_effects::CrossObjectEffectsEvidence>,
+    /// Single-candidate source-verified graph for canonical parity investigation.
+    procedure_trace:Option<crate::canonical_trace::TraceReport>,
     call_scan_errors: Vec<String>,
     /// NOT a canonical candidate artifact or proof of semantic completeness.
     canonical_equivalent: bool,
@@ -373,6 +375,9 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                     }
                 }
             }
+            let procedure_trace=if expected_count==1 {
+                Some(crate::canonical_trace::analyze(&key,&blocks,2,500)?)
+            }else{None};
             let filename=format!("candidates/{}_{}.json",candidate.object_type,candidate.object_id);
             let item=NativeCandidate {
                 schema_version:1, engine:"nav-intel-rs/native-only-v1".into(),
@@ -383,6 +388,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 receiver_bindings_unresolved:scoped_unresolved,record_analysis,record_analysis_unavailable,
                 scoped_receiver_analysis,semantic_lineage,semantic_lineage_unavailable,
                 object_receiver_analysis,object_receiver_analysis_unavailable,cross_object_effects,
+                procedure_trace,
                 call_scan_errors:scoped_scan_errors,
                 canonical_equivalent:false,
             };

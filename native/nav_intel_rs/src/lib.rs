@@ -26,6 +26,7 @@ pub mod canonical_cache;
 pub mod canonical_parser;
 pub mod canonical_source;
 pub mod canonical_var_local;
+pub mod canonical_cfg;
 pub mod canonical_procedures;
 pub mod path_filters;
 pub mod local_invocations;

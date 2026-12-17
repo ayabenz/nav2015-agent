@@ -232,8 +232,32 @@ fn run_impl(
     eprintln!("NAV_CONDITION_PHASE filter_local_ms={filter_ms} cache_reused={}",reuse_filter_dir.is_some());
     let condition_summary=if analyze_conditions{
         let condition_start=std::time::Instant::now();
-        let mut procedures=crate::canonical_procedures::analyze_for_conditions("Codeunit 80",&trace,&blocks);
-        eprintln!("NAV_CONDITION_PHASE shallow_procedure_ms={}",condition_start.elapsed().as_millis());
+        // Downstream condition/semantic edits can reuse an independently
+        // checksum-verified prepared procedure and CALL/filter effect snapshot.
+        // The workflow fingerprints every upstream Rust module and immutable
+        // source/filter/graph input; only these two downstream modules are excluded.
+        let phase_key=std::env::var("NAV_CONDITION_UPSTREAM_PHASE_KEY").ok();
+        let phase_dir=Path::new(".cache/nav-condition-phases");
+        let phase_file=phase_dir.join("phase.json");
+        let existing_phase=if let (Some(digest),true)=(phase_key.as_deref(),phase_file.exists()){
+            let value:Value=serde_json::from_slice(&fs::read(&phase_file)
+                .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+            if value["phase_key"]!=digest || value["schema_version"]!=1 ||
+                value["semantic_fingerprint"]!=identity ||
+                value["canonical_equivalent"]!=false ||
+                value["candidate"]!="Codeunit 80" {
+                return Err("Incompatible upstream phase cache identity".into());
+            }
+            Some(value)
+        }else{None};
+        let mut procedures=if let Some(ref phase)=existing_phase{
+            serde_json::from_value::<crate::canonical_procedures::ProcedureEvidenceReport>(
+                phase["procedures"].clone()).map_err(|e|e.to_string())?
+        }else{
+            crate::canonical_procedures::analyze_for_conditions("Codeunit 80",&trace,&blocks)
+        };
+        eprintln!("NAV_CONDITION_PHASE shallow_procedure_ms={} phase_reused={}",condition_start.elapsed().as_millis(),existing_phase.is_some());
+        if existing_phase.is_none(){
         let provenance_start=std::time::Instant::now();
         crate::canonical_procedures::attach_source_provenance(
             &mut procedures,&blocks,&origins,Some(identity))?;
@@ -249,16 +273,41 @@ fn run_impl(
         procedures.filter_local_cache_evidence=evidence.values.clone();
         procedures.table_context_evidence=Some(evidence.table_context.clone());
         procedures.filter_local_incomplete_table_context=evidence.incomplete_table_context;
+        }
         let prep_ms=condition_start.elapsed().as_millis();
-        eprintln!("NAV_CONDITION_PHASE procedure_prepare_ms={prep_ms}");
+        eprintln!("NAV_CONDITION_PHASE procedure_prepare_ms={prep_ms} phase_reused={}",existing_phase.is_some());
         let var_start=std::time::Instant::now();
-        let call_maps=crate::canonical_procedures::compose_var_effects(
-            &procedures,&trace,&blocks,identity,2)?;
-        eprintln!("NAV_CONDITION_PHASE compose_var_ms={}",var_start.elapsed().as_millis());
+        let call_maps=if let Some(ref phase)=existing_phase{
+            serde_json::from_value(phase["call_maps"].clone()).map_err(|e|e.to_string())?
+        }else{
+            crate::canonical_procedures::compose_var_effects(
+                &procedures,&trace,&blocks,identity,2)?
+        };
+        eprintln!("NAV_CONDITION_PHASE compose_var_ms={} phase_reused={}",var_start.elapsed().as_millis(),existing_phase.is_some());
         let filter_effect_start=std::time::Instant::now();
-        let filter_maps=crate::canonical_procedures::compose_filter_effects(
-            &procedures,&trace,&blocks,identity,&evidence.table_context["tables"],2)?;
-        eprintln!("NAV_CONDITION_PHASE compose_filter_ms={}",filter_effect_start.elapsed().as_millis());
+        let filter_maps=if let Some(ref phase)=existing_phase{
+            serde_json::from_value(phase["filter_maps"].clone()).map_err(|e|e.to_string())?
+        }else{
+            crate::canonical_procedures::compose_filter_effects(
+                &procedures,&trace,&blocks,identity,&evidence.table_context["tables"],2)?
+        };
+        eprintln!("NAV_CONDITION_PHASE compose_filter_ms={} phase_reused={}",filter_effect_start.elapsed().as_millis(),existing_phase.is_some());
+        if existing_phase.is_none(){
+            if let Some(ref digest)=phase_key{
+                if phase_file.exists(){return Err("Refusing to overwrite upstream phase checkpoint".into());}
+                fs::create_dir_all(phase_dir).map_err(|e|e.to_string())?;
+                let value=json!({
+                    "schema_version":1,"candidate":"Codeunit 80",
+                    "semantic_fingerprint":identity,"phase_key":digest,
+                    "canonical_equivalent":false,
+                    "procedures":&procedures,"call_maps":&call_maps,
+                    "filter_maps":&filter_maps,
+                });
+                fs::write(&phase_file,serde_json::to_vec(&value).map_err(|e|e.to_string())?)
+                    .map_err(|e|e.to_string())?;
+                eprintln!("NAV_CONDITION_PHASE upstream_checkpoint_written=true");
+            }
+        }
         let analyze_start=std::time::Instant::now();
         let conditions=crate::canonical_condition::analyze_with_effects(
             &procedures,&blocks,&evidence.table_context,&call_maps,&filter_maps)?;

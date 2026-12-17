@@ -83,6 +83,13 @@ pub fn parse_record_variables(source:&str)->Result<Value,String>{
     }
     Ok(Value::Object(result))
 }
+/// Python source-catalog Table exports are iterated by their textual member
+/// names, not numeric object IDs. This order affects json.dumps memo hashes.
+fn python_catalog_table_order(ids:&std::collections::BTreeSet<u32>)->Vec<u32>{
+    let mut result=ids.iter().copied().collect::<Vec<_>>();
+    result.sort_by_key(|id|format!("Table {id}"));
+    result
+}
 /// Persisted Python global-analysis Table graph evidence, loaded without
 /// rebuilding the graph and without running any Python process.
 pub struct TableUsageIndex{
@@ -242,9 +249,8 @@ pub fn reached_source_table_context_with_usage(
     // Table10.txt, Table1001.txt, Table18.txt, not ascending numeric IDs.
     // local_analysis_cache keys hash json.dumps(..., sort_keys=False), so the
     // insertion order of 'tables' MUST exactly follow catalog source order.
-    let mut ordered=required.iter().collect::<Vec<_>>();
-    ordered.sort_by_key(|id|format!("Table {id}"));
-    for id in ordered{
+    let ordered=python_catalog_table_order(&required);
+    for id in &ordered{
         let label=format!("Table {id}");
         match (blocks.get(&("table".into(),*id)),origins.origins.get(&label)){
             (Some(raw),Some(origin))=>{
@@ -338,6 +344,11 @@ pub fn source_table_context(
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]
+    fn source_catalog_table_order_is_lexical_not_numeric(){
+        let ids=std::collections::BTreeSet::from([2,10,18,1001,1002]);
+        assert_eq!(python_catalog_table_order(&ids),vec![10,1001,1002,18,2]);
+    }
     #[test]
     fn persisted_sqlite_table_usage_matches_python_grouping_and_procedure_rows(){
         let path=std::env::temp_dir().join(format!(

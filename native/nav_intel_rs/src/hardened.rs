@@ -54,6 +54,7 @@ pub struct NativeCandidate {
     procedure_trace:Option<serde_json::Value>,
     /// Independent scanner evidence, including unresolved typed CALLs and
     /// genuine source byte offsets. Must remain available for diagnosing gaps.
+    #[serde(skip_serializing_if="Option::is_none")]
     source_scan_trace:Option<crate::canonical_trace::TraceReport>,
     /// Independent full-source CALL index; comparator must keep its own parity gate.
     indexed_trace:Option<crate::canonical_index::Traversal>,

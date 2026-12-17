@@ -437,6 +437,34 @@ pub fn attach_pinned_graph_origins(output:&Path,candidate:&str,graph:&Path)->Res
         .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
     Ok(count)
 }
+/// Build business_flow and process_summary from accepted native 998
+/// per-procedure condition trees and independently source-backed SQLite origin.
+pub fn attach_business_flow_summary(output:&Path,candidate:&str)->Result<usize,String>{
+    if candidate!="Codeunit 80"{return Err("Only pinned Codeunit 80 supported".into());}
+    let root=output.join("canonical-preview");
+    let name="objects/Codeunit_80.json";
+    let manifest_path=root.join("preview-manifest.json");
+    let mut manifest:PreviewManifest=serde_json::from_slice(
+        &fs::read(&manifest_path).map_err(|e|e.to_string())?)
+        .map_err(|e|e.to_string())?;
+    let bytes=fs::read(root.join(name)).map_err(|e|e.to_string())?;
+    if manifest.candidate!=candidate || manifest.canonical_equivalent ||
+       manifest.complete_hardened_analysis ||
+       manifest.file_sha256.get(name).map(String::as_str)!=Some(crate::hash(&bytes).as_str()){
+        return Err("Business flow source object SHA256/acceptance gate mismatch".into());
+    }
+    let mut object:Value=serde_json::from_slice(&bytes).map_err(|e|e.to_string())?;
+    if object["start"]!=candidate{return Err("Business flow candidate mismatch".into());}
+    let n=crate::canonical_business_flow::populate(&mut object)?;
+    write_json(&root,name,&object,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(name.into(),
+        object.as_object().ok_or("Invalid canonical preview object")?.keys().cloned().collect());
+    manifest.missing_analysis_domains.push(
+        "Native branch effects and process summary source-backed; full candidate parity pending".into());
+    fs::write(manifest_path,serde_json::to_vec_pretty(&manifest)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    Ok(n)
+}
 /// Persist independently computed condition evidence without claiming the
 /// full Python condition_cache contract. Hashes and provenance remain tied to
 /// this preview; full parity remains a separate acceptance gate.

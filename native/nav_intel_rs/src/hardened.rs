@@ -462,9 +462,49 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 fs::create_dir_all(&evidence_dir).map_err(|e|e.to_string())?;
                 let evidence_path=evidence_dir.join(format!("{}_procedures.json",
                     candidate.object.replace(' ',"_")));
-                fs::write(&evidence_path,
-                    serde_json::to_vec_pretty(&procedures).map_err(|e|e.to_string())?)
+                let procedure_bytes=serde_json::to_vec_pretty(&procedures)
+                    .map_err(|e|e.to_string())?;
+                fs::write(&evidence_path,&procedure_bytes)
                     .map_err(|e|format!("{}: {e}",evidence_path.display()))?;
+                // Cross-object effects are static typed source evidence. Preserve
+                // precise unresolved categories; never treat absence as purity.
+                let effects=serde_json::json!({
+                    "schema_version":1,
+                    "candidate":candidate.object,
+                    "canonical_equivalent":false,
+                    "cross_object_effects":item.cross_object_effects,
+                    "semantic_lineage":item.semantic_lineage,
+                    "record_analysis":item.record_analysis,
+                    "limitations":[
+                        "Static native evidence only; does not prove executed runtime paths",
+                        "Not equal to Python interprocedural CALL/filter or CFG analysis"
+                    ],
+                });
+                let effects_path=evidence_dir.join(format!("{}_effects.json",
+                    candidate.object.replace(' ',"_")));
+                let effects_bytes=serde_json::to_vec_pretty(&effects)
+                    .map_err(|e|e.to_string())?;
+                fs::write(&effects_path,&effects_bytes)
+                    .map_err(|e|format!("{}: {e}",effects_path.display()))?;
+                let mut evidence_hashes=BTreeMap::new();
+                evidence_hashes.insert(evidence_path.file_name()
+                    .ok_or("Evidence filename missing")?.to_string_lossy().to_string(),
+                    hash(&procedure_bytes));
+                evidence_hashes.insert(effects_path.file_name()
+                    .ok_or("Effects filename missing")?.to_string_lossy().to_string(),
+                    hash(&effects_bytes));
+                let evidence_manifest=serde_json::json!({
+                    "schema_version":1,"candidate":candidate.object,
+                    "source_sha256":hash(block.as_bytes()),
+                    "canonical_equivalent":false,"complete_hardened_analysis":false,
+                    "source_procedure_resolved_count":procedures.resolved_count,
+                    "source_procedure_missing_count":procedures.missing_source_count,
+                    "source_analysis_error_count":procedures.analysis_error_count,
+                    "file_sha256":evidence_hashes
+                });
+                fs::write(evidence_dir.join("manifest.json"),
+                    serde_json::to_vec_pretty(&evidence_manifest).map_err(|e|e.to_string())?)
+                    .map_err(|e|format!("Evidence manifest: {e}"))?;
             }
             files.insert(filename,result_digest);
             calls+=receiver.len();

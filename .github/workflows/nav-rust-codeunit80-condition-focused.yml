@@ -27,11 +27,15 @@ jobs:
             scripts/workflows/nav_rust_condition_checkpoint.py
             scripts/workflows/nav_rust_condition_phase_cache.py
             scripts/workflows/nav_rust_condition_node_cache.py
+            scripts/workflows/test_nav_rust_condition_node_cache.py
           sparse-checkout-cone-mode: false
       - name: Reuse verified Rust release binary across workflow runs
         uses: ./.github/actions/nav-rust-release-cache
       - name: Check focused comparator syntax
         run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_condition_only.py scripts/workflows/nav_rust_condition_checkpoint.py scripts/workflows/nav_rust_condition_phase_cache.py scripts/workflows/nav_rust_condition_node_cache.py
+      - name: Test node cache seal, tamper and engine invalidation
+        run: |
+          PYTHONPATH=scripts/workflows python3 scripts/workflows/test_nav_rust_condition_node_cache.py
       - name: Download immutable pinned dependency index
         uses: actions/download-artifact@v8
         with:
@@ -169,6 +173,18 @@ jobs:
             .cache/nav-condition-node/node-results.json
             .cache/nav-condition-node/manifest.json
           key: nav2015-condition-node-v1-${{ steps.node-engine.outputs.engine }}-source92c48aa8-graph-ec213357
+      - name: Publish immutable per-node cache for recovery
+        if: ${{ !cancelled() && steps.node-seal.outputs.ready == 'true' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-condition-node-cache-${{ github.run_id }}
+          retention-days: 30
+          compression-level: 1
+          if-no-files-found: error
+          include-hidden-files: true
+          path: |
+            .cache/nav-condition-node-new/node-results.json
+            .cache/nav-condition-node-new/manifest.json
       - name: Seal newly prepared upstream phase even after downstream analysis failure
         id: phase-seal
         if: ${{ !cancelled() && steps.upstream-key.outputs.digest != '' && steps.native-condition-cache.outputs.cache-hit != 'true' && steps.upstream-phase.outputs.cache-hit != 'true' }}

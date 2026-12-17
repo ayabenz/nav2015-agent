@@ -479,7 +479,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 if std::env::var("NAV_NATIVE_EXPERIMENTAL_FILTER_LOCAL")
                     .ok().as_deref()==Some("1"){
                     crate::canonical_procedures::attach_filter_local_cache(
-                        &mut procedures,trace,&blocks,identity.as_deref())?;
+                        &mut procedures,trace,&blocks,&source_origins,identity.as_deref())?;
                 }
                 if let Some(effects)=&item.cross_object_effects {
                     crate::canonical_procedures::attach_call_effects(

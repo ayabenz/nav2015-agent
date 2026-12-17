@@ -51,6 +51,26 @@ fn summary(key:&ObjectKey,sources:&BTreeMap<ObjectKey,String>)
     let recovered=call_recovery::extract(source)?;
     let scoped=procedure_scopes::analyze(source,&recovered.calls)?;
     let typed=cross_object::analyze(source,&recovered.calls,&scoped)?;
+    let mut typed_calls=typed.calls;
+    // NAV Record variables may call custom Table procedures. Those are real
+    // procedure edges, distinct from built-in Record methods such as MODIFY.
+    let typed_offsets=typed_calls.iter().map(|c|c.byte_offset).collect::<BTreeSet<_>>();
+    for (call,receiver) in recovered.calls.iter().zip(&scoped.receivers){
+        let Some(table_id)=receiver.table_id else{continue;};
+        if typed_offsets.contains(&call.byte_offset){continue;}
+        if ["SETRANGE","SETFILTER","SETCURRENTKEY","SETVIEW","GET","FIND","FINDFIRST",
+            "FINDLAST","FINDSET","NEXT","COUNT","ISEMPTY","MODIFY","MODIFYALL","INSERT",
+            "DELETE","DELETEALL","RESET","INIT","VALIDATE","RENAME","CALCFIELDS",
+            "CALCSUMS","TRANSFERFIELDS","LOCKTABLE","SETRECFILTER","COPYFILTER",
+            "COPYFILTERS","MARK","MARKEDONLY","SETLOADFIELDS","LOADFIELDS","CHANGECOMPANY"]
+            .contains(&call.method.to_ascii_uppercase().as_str()){continue;}
+        typed_calls.push(cross_object::TypedObjectCall{
+            caller_procedure:receiver.procedure.clone(),
+            receiver:call.receiver.clone(),method:call.method.clone(),
+            target:cross_object::ObjectTarget{object_type:"table".into(),object_id:table_id},
+            arguments:call.arguments.clone(),byte_offset:call.byte_offset,
+        });
+    }
     let mut local=local_invocations::extract_for_graph(source,&scoped,&signatures)?;
     for call in &recovered.calls {
         if !(call.receiver.eq_ignore_ascii_case("SELF")||call.receiver.eq_ignore_ascii_case("THIS")){continue;}
@@ -63,7 +83,7 @@ fn summary(key:&ObjectKey,sources:&BTreeMap<ObjectKey,String>)
         });
     }
     local.sort_by_key(|c|c.byte_offset);
-    let typed_offsets=typed.calls.iter().map(|c|c.byte_offset).collect::<BTreeSet<_>>();
+    let typed_offsets=typed_calls.iter().map(|c|c.byte_offset).collect::<BTreeSet<_>>();
     let unknown=recovered.calls.iter().filter(|site|!typed_offsets.contains(&site.byte_offset))
         .filter_map(|site|{
             let scope=scoped.procedures.iter().find(|p|
@@ -73,7 +93,7 @@ fn summary(key:&ObjectKey,sources:&BTreeMap<ObjectKey,String>)
             }
             Some((scope.procedure.clone(),site.receiver.clone(),site.method.clone(),site.byte_offset))
         }).collect();
-    Ok(Summarized{signatures,typed:typed.calls,local,unknown})
+    Ok(Summarized{signatures,typed:typed_calls,local,unknown})
 }
 fn canonical_procedure<'a>(summ:&'a Summarized,name:&str)->Option<&'a str>{
     let mut matches=summ.signatures.iter().filter(|p|p.name.eq_ignore_ascii_case(name));
@@ -193,6 +213,15 @@ mod tests{
         assert!(result.edges.iter().any(|e|e.dst=="Codeunit 80.Local"));
         assert_eq!(result.nodes["Codeunit 81.Change"],1);
         assert!(!result.canonical_equivalent);
+    }
+    #[test]
+    fn record_custom_table_method_is_a_typed_procedure_edge(){
+        let a="OBJECT Codeunit 80 A\nPROCEDURE Post@1();\nVAR\nLine : Record 1003;\nBEGIN\nLine.UpdateQtyToInvoice();\nLine.MODIFY();\nEND;";
+        let b="OBJECT Table 1003 B\nPROCEDURE UpdateQtyToInvoice@1();\nBEGIN\nEND;";
+        let sources=BTreeMap::from([(("codeunit".into(),80),a.into()),(("table".into(),1003),b.into())]);
+        let report=analyze(&("codeunit".into(),80),&sources,2,50).unwrap();
+        assert!(report.edges.iter().any(|e|e.dst=="Table 1003.UpdateQtyToInvoice"));
+        assert!(!report.edges.iter().any(|e|e.dst.ends_with(".MODIFY")));
     }
     #[test]
     fn explicit_self_receiver_has_local_procedure_edge(){

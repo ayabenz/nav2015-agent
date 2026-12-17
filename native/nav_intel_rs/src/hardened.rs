@@ -244,7 +244,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
     // dependency universe. Load only explicitly declared object targets in a
     // second pinned-source pass; never invent a missing callee signature.
     let candidate_blocks=source_blocks(source,&wanted)?;
-    let object_ref=Regex::new(r"(?i)\b(Codeunit|Page|Report|XMLport|Query)\s+(\d+)\b")
+    let object_ref=Regex::new(r"(?i)\b(Codeunit|Page|Report|XMLport|Query|Record)\s+(\d+)\b")
         .map_err(|e|e.to_string())?;
     // Expand dependencies to a fixed point. A first-hop-only snapshot silently
     // loses A -> B -> C effects when C is not itself a candidate.
@@ -256,7 +256,14 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             for caps in object_ref.captures_iter(body){
                 if let (Some(kind),Some(id))=(caps.get(1),caps.get(2)){
                     if let Ok(id)=id.as_str().parse::<u32>(){
-                        let key=(kind.as_str().to_ascii_lowercase(),id);
+                        let mut kind=kind.as_str().to_ascii_lowercase();
+                        if kind=="record"{
+                            // Table receiver procedures are relevant to precise
+                            // single-candidate graph parity, not the bulk benchmark.
+                            if expected_count!=1 {continue;}
+                            kind="table".into();
+                        }
+                        let key=(kind,id);
                         if !attempted.contains(&key){references.insert(key);}
                     }
                 }

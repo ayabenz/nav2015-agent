@@ -7,7 +7,9 @@ fn main() -> ExitCode {
     // Graph-only Codeunit 80 acceptance path. This deliberately bypasses
     // hardened-native dependency expansion, CFG/lineage, provenance and caches.
     // Standalone filter-local memoization: no hardened-native candidate run.
-    if args.len()==12 && (args[1]=="canonical-filter-local-only" ||
+    if (args.len()==12 || (args.len()==14 && args[1]=="canonical-condition-only"
+            && args[12]=="--reuse-filter-dir")) &&
+        (args[1]=="canonical-filter-local-only" ||
         args[1]=="canonical-condition-only") &&
         args[6]=="--max-depth" && args[8]=="--max-nodes" &&
         args[10]=="--output" {
@@ -28,7 +30,8 @@ fn main() -> ExitCode {
             let result=if args[1]=="canonical-condition-only"{
                 nav_intel_rs::canonical_filter_workload::run_conditions(
                     &company,&original,&PathBuf::from(&args[4]),&graph_sha,
-                    &args[5],max_depth,max_nodes,&PathBuf::from(&args[11]))?
+                    &args[5],max_depth,max_nodes,&PathBuf::from(&args[11]),
+                    if args.len()==14{Some(std::path::Path::new(&args[13]))}else{None})?
             }else{
                 nav_intel_rs::canonical_filter_workload::run(
                     &company,&original,&PathBuf::from(&args[4]),&graph_sha,

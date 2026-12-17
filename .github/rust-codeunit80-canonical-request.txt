@@ -1,2 +1,2 @@
-2026-12-17 strict Rust/Python Codeunit 80 canonical parity, cache SHA256 serialization and native procedure/VAR evidence.
-commit: a08fff054c22da4fade7e65a3b217bf1bbf8507e
+2026-12-17 exact source ZIP provenance, SHA256 source block, source_parse cache key/value parity; fail closed on whole canonical.
+implementation: 1854abfa56176e79b76b58662e4fac9c0aeaa7d3

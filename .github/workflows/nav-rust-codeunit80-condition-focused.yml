@@ -45,6 +45,14 @@ jobs:
           run-id: 49434873295
           github-token: ${{ github.token }}
           path: pinned-indexes
+      - name: Download previously verified exact Rust filter_local cache
+        uses: actions/download-artifact@v8
+        with:
+          name: rust-codeunit80-filter-local-50016031262
+          repository: ayabenz/nav2015-agent
+          run-id: 50016031262
+          github-token: ${{ github.token }}
+          path: pinned-filter-cache
       - name: Download immutable Python canonical Codeunit 80
         uses: actions/download-artifact@v8
         with:
@@ -75,7 +83,7 @@ jobs:
           assert metadata["semantic_fingerprint"]=="e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321"
           print("Pinned immutable Codeunit80 source/depgraph/Python candidate verified")
           PY
-      - name: Generate native standalone condition diagnostics (not Hardened)
+      - name: Generate native condition using verified filter cache (not Hardened)
         env:
           NAV_NATIVE_DEPGRAPH_SHA256: ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6
           NAV_NATIVE_COMPANY_SOURCE_SHA256: d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86
@@ -86,7 +94,8 @@ jobs:
             data/input/original/original.zip \
             pinned-indexes/depgraph/datascrip/depgraph.db \
             e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321 \
-            --max-depth 5 --max-nodes 1000 --output codeunit80-condition-summary.json
+            --max-depth 5 --max-nodes 1000 --output codeunit80-condition-summary.json \
+            --reuse-filter-dir pinned-filter-cache
       - name: Compare pinned 998 Python conditions and native values
         run: |
           set -euo pipefail

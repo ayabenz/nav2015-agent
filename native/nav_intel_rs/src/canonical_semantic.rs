@@ -340,10 +340,10 @@ mod tests{
         assert_eq!(quoted_source["field_references"].as_array().unwrap().len(),1);
         // Python masks a quoted cross-expression span starting at the
         // closing quote of the first qualified field.
-        let overlapping=resolve("Header.\"Status\" <> Header.\"Status\"",
+        let overlapping=resolve("Header.\"Line Discount %\" <> Header.\"Line Discount %\"",
             &vars,&tables,None).unwrap();
         assert_eq!(overlapping["field_references"].as_array().unwrap().len(),1);
-        assert_eq!(overlapping["field_references"][0]["field"],"Status Status");
+        assert_eq!(overlapping["field_references"][0]["field"],"Line Discount % Line Discount %");
         assert_eq!(overlapping["field_references"][0]["resolution"],"unresolved");
         let dotted=resolve("Header.\"Qty. to Asm. to Order (Base)\" = 0",
             &vars,&tables,None).unwrap();

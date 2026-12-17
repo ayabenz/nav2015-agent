@@ -460,7 +460,13 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 let mut procedures=crate::canonical_procedures::analyze(&candidate.object,trace,&blocks);
                 // Resolve every provenance path from immutable ZIP members;
                 // block SHA equality is mandatory before memoization.
-                let source_origins=crate::canonical_source::resolve(source,&blocks)?;
+                let mut source_origins=crate::canonical_source::resolve(source,&blocks)?;
+                // Python Canonical sources are files in the versioned
+                // nav-source-objects snapshot, not ZIP member aliases.
+                // Materialize byte-exact reached objects under that layout.
+                // Only the independent pinned source may populate these paths.
+                crate::canonical_source::materialize_snapshot(
+                    &mut source_origins,&std::path::PathBuf::from(".cache/nav-source-objects"),&blocks)?;
                 crate::canonical_procedures::attach_source_provenance(
                     &mut procedures,&blocks,&source_origins,identity.as_deref())?;
                 if let Some(effects)=&item.cross_object_effects {

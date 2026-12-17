@@ -23,6 +23,7 @@ pub mod canonical_trace;
 pub mod canonical_index;
 pub mod canonical_output;
 pub mod canonical_cache;
+pub mod canonical_condition_publisher;
 pub mod canonical_parser;
 pub mod canonical_source;
 pub mod canonical_var_local;

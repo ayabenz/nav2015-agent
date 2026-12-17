@@ -30,6 +30,9 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml canonical_condition::tests
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml mapped_effect_tests
+          cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml composition_tests
+          cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml local_cache_merger_preserves_full_values
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml reached_table_context_does_not_scan_unreached_table_references
           cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml reached_context_tracks_table_object_property_without_fake_coverage

@@ -1,9 +1,3 @@
-fn max_depth_for_trace()->usize{
-    std::env::var("NAV_NATIVE_TRACE_MAX_DEPTH").ok().and_then(|s|s.parse().ok()).unwrap_or(2)
-}
-fn max_nodes_for_trace()->usize{
-    std::env::var("NAV_NATIVE_TRACE_MAX_NODES").ok().and_then(|s|s.parse().ok()).unwrap_or(500)
-}
 //! Pure Rust candidate workload. No Python runtime, subprocess or PyO3 dependency.
 //! This is a native-only benchmark/prototype, not canonical Hardened acceptance.
 use crate::conditions::{evaluate_simple, Truth};
@@ -837,4 +831,11 @@ mod tests {
         assert!(run_native(&source,&catalog,&temp.join("result"),1).is_err());
         let _=fs::remove_dir_all(&temp);
     }
+}
+
+fn max_depth_for_trace()->usize{
+    std::env::var("NAV_NATIVE_TRACE_MAX_DEPTH").ok().and_then(|s|s.parse().ok()).unwrap_or(2)
+}
+fn max_nodes_for_trace()->usize{
+    std::env::var("NAV_NATIVE_TRACE_MAX_NODES").ok().and_then(|s|s.parse().ok()).unwrap_or(500)
 }

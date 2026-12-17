@@ -1,0 +1,169 @@
+//! Source-backed condition analysis for Rust canonical migration.
+//!
+//! The native CFG, Record filters and assignment flow run on the exact resolved
+//! source procedure. Interprocedural effects, lookup annotation, and semantic
+//! enrichment are not yet Python-equivalent, so this is diagnostic evidence,
+//! NEVER a checkpoint condition_cache or an acceptance claim.
+use serde::{Deserialize,Serialize};
+use serde_json::{json,Value};
+use std::collections::{BTreeMap,BTreeSet};
+
+#[derive(Debug,Serialize,Deserialize)]
+pub struct ConditionEvidenceReport {
+    pub candidate:String,
+    pub canonical_equivalent:bool,
+    pub computed_procedures:usize,
+    pub incomplete_procedures:usize,
+    pub table_context_complete:bool,
+    pub computed:BTreeMap<String,Value>,
+    pub unavailable:BTreeMap<String,String>,
+    pub unsupported_domains:Vec<String>,
+}
+
+/// Analyze every resolved reached procedure; cache parsed NAV objects per
+/// object identity to avoid O(procedures * source size) reparsing.
+pub fn analyze(
+    report:&crate::canonical_procedures::ProcedureEvidenceReport,
+    blocks:&BTreeMap<(String,u32),String>,
+    context:&Value,
+)->Result<ConditionEvidenceReport,String>{
+    let tables=context.get("tables").ok_or("Table context lacks tables")?;
+    let table_source_status=context.get("table_source_status")
+        .ok_or("Table context lacks source status")?;
+    let table_ids=tables.as_object().ok_or("Invalid table context")?
+        .keys().filter_map(|id|id.parse::<u32>().ok()).collect::<BTreeSet<_>>();
+    let mut parsed=BTreeMap::<(String,u32),Value>::new();
+    let mut computed=BTreeMap::new();
+    let mut unavailable=BTreeMap::new();
+    let source_table=regex::Regex::new(r"(?i)\b(?:SourceTable\s*=\s*Table|TableNo\s*=\s*)(\d+)")
+        .map_err(|e|e.to_string())?;
+    for row in &report.procedures{
+        let Some((object,procedure))=row.node.split_once('.') else{continue};
+        let Some((kind,id))=object.rsplit_once(' ') else{continue};
+        let id=id.parse::<u32>().map_err(|e|e.to_string())?;
+        let key=(kind.to_ascii_lowercase(),id);
+        let (Some(raw),Some(path),Some(offset))=(blocks.get(&key),
+            row.source_path.as_deref(),row.object_line_offset) else {
+            unavailable.insert(row.node.clone(),"source_provenance_unresolved".into());
+            continue;
+        };
+        if !parsed.contains_key(&key){
+            parsed.insert(key.clone(),crate::canonical_parser::parse_nav_text(raw,path)?);
+        }
+        let source=parsed.get(&key).ok_or("Parsed NAV source missing")?;
+        let found=source["procedures"].as_array().into_iter().flatten()
+            .filter(|p|p["name"].as_str().is_some_and(|n|n.eq_ignore_ascii_case(procedure)))
+            .collect::<Vec<_>>();
+        if found.len()!=1 {
+            unavailable.insert(row.node.clone(),"procedure_not_uniquely_resolved".into());
+            continue;
+        }
+        let procedure_data=found[0];
+        let raw_procedure=procedure_data["raw"].as_str()
+            .ok_or("Resolved procedure missing source")?;
+        let lines=raw_procedure.lines().collect::<Vec<_>>();
+        let Some(begin)=lines.iter().position(|l|l.trim().eq_ignore_ascii_case("BEGIN")) else{
+            unavailable.insert(row.node.clone(),"procedure_without_begin".into());
+            continue;
+        };
+        let code=lines[begin..].join("\n");
+        let start=procedure_data["line_start"].as_u64()
+            .ok_or("Procedure source line unavailable")? as usize;
+        let mut tree=match crate::canonical_cfg::analyze(
+            &code,source["object"]["type"].as_str(),
+            source["object"]["id"].as_u64().and_then(|v|u32::try_from(v).ok()),
+            source["object"]["name"].as_str(),procedure_data["name"].as_str(),
+            path,offset+start+begin-1,
+        ){
+            Ok(tree)=>tree,
+            Err(error)=>{unavailable.insert(row.node.clone(),error);continue;},
+        };
+        let mut variable_source=source["variables"].as_array().into_iter().flatten()
+            .filter_map(|v|v["raw"].as_str()).collect::<Vec<_>>().join("\n");
+        variable_source.push('\n');
+        variable_source.push_str(raw_procedure);
+        let mut variables=crate::canonical_table::parse_record_variables(&variable_source)?;
+        let default_id=source_table.captures(raw).and_then(|cap|
+            cap.get(1)).and_then(|value|value.as_str().parse::<u32>().ok());
+        if let Some(table_id)=default_id{
+            if let Some(object)=variables.as_object_mut(){
+                object.entry("rec".to_string()).or_insert(json!(table_id));
+            }
+        }
+        let effects=json!({});
+        let filters=match crate::canonical_filter::analyze(
+            &tree["nodes"],&variables,tables,path,&effects,128
+        ){
+            Ok(value)=>value,
+            Err(error)=>{unavailable.insert(row.node.clone(),error);continue;},
+        };
+        let assignments=match crate::canonical_assignment::analyze(
+            &mut tree["nodes"],path,&effects,128
+        ){
+            Ok(value)=>value,
+            Err(error)=>{unavailable.insert(row.node.clone(),error);continue;},
+        };
+        let needed=variables.as_object().into_iter().flat_map(|m|m.values())
+            .filter_map(Value::as_u64).filter_map(|id|u32::try_from(id).ok())
+            .chain(default_id).collect::<BTreeSet<_>>();
+        let missing=needed.difference(&table_ids).copied().collect::<Vec<_>>();
+        computed.insert(row.node.clone(),json!({
+            "status":"native_partial",
+            "nodes":tree["nodes"],
+            "assignment_flow_analysis":assignments,
+            "record_filter_analysis":filters,
+            "interprocedural_call_effect_count":0,
+            "interprocedural_filter_effect_count":0,
+            "semantic_resolution":{
+                "enabled":!table_ids.is_empty(),
+                "record_variables":variables,
+                "default_source_table_id":default_id,
+                "table_ids_loaded":table_ids,
+                "missing_table_ids_for_procedure":missing,
+                "table_source_status":table_source_status,
+                "runtime_evaluated":false,
+            },
+            "runtime_evaluated":false,
+            "canonical_equivalent":false,
+            "unverified":["interprocedural effects","lookup annotation",
+                "semantic CFG/assignment enrichment","filter assignment value resolution"],
+        }));
+    }
+    Ok(ConditionEvidenceReport {
+        candidate:report.candidate.clone(),
+        canonical_equivalent:false,
+        computed_procedures:computed.len(),
+        incomplete_procedures:unavailable.len(),
+        table_context_complete:!report.filter_local_incomplete_table_context,
+        computed,unavailable,
+        unsupported_domains:vec![
+            "interprocedural CALL/filter effect maps".into(),
+            "Record lookup condition annotations".into(),
+            "CFG/assignment semantic Table enrichment".into(),
+            "Record filter value resolution".into(),
+        ],
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn no_procedures_never_generates_fake_condition_cache(){
+        let report=crate::canonical_procedures::ProcedureEvidenceReport{
+            schema_version:1,candidate:"Codeunit 80".into(),canonical_equivalent:false,
+            procedures:vec![],resolved_count:0,missing_source_count:0,analysis_error_count:0,
+            provenance_resolved_count:0,provenance_unresolved_objects:vec![],
+            source_parse_cache_evidence:BTreeMap::new(),
+            var_local_cache_evidence:BTreeMap::new(),var_local_unsupported_var_formals:0,
+            direct_binding_cache_evidence:BTreeMap::new(),direct_binding_unresolved_count:0,
+            filter_local_cache_evidence:BTreeMap::new(),filter_local_incomplete_table_context:true,
+            filter_local_missing_sources:vec![],table_context_evidence:None,
+        };
+        let result=analyze(&report,&BTreeMap::new(),
+            &json!({"tables":{},"table_source_status":[]})).unwrap();
+        assert!(result.computed.is_empty());
+        assert!(!result.canonical_equivalent);
+        assert!(!result.table_context_complete);
+    }
+}

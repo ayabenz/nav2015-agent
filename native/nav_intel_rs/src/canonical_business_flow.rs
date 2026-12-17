@@ -70,6 +70,18 @@ pub fn populate(object:&mut Value)->Result<usize,String>{
             "runtime_executed":false
         }));
     }
+    // The accepted source-procedure artifact predates the Python canonical
+    // order fix. Keep that immutable input intact; order the derived
+    // business-flow rows using the exact canonical (depth, casefold(node)) key.
+    // Do not recompute or rewrite accepted source/cache evidence.
+    flow.sort_by(|a,b|{
+        let da=a["depth"].as_u64().unwrap_or(u64::MAX);
+        let db=b["depth"].as_u64().unwrap_or(u64::MAX);
+        da.cmp(&db).then_with(||{
+            a["procedure"].as_str().unwrap_or("").to_lowercase().cmp(
+                &b["procedure"].as_str().unwrap_or("").to_lowercase())
+        })
+    });
     let mut table_nodes=BTreeSet::new();
     let mut table_usage_counts=BTreeMap::<String,i64>::new();
     let usage=object["table_usage_summary"].as_array()

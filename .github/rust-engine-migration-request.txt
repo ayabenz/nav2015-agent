@@ -1,2 +1,2 @@
-2026-12-17 Rust canonical verified-cache contract focused validation
-implementation: 02d4889f908026f8b5a6c72dc20d0701f0dace8d
+2026-12-17 focused source-backed procedure, CFG, lineage and cache validation
+implementation: dee2ea90dbc0238d57cc9cdd3012485e671b8c85

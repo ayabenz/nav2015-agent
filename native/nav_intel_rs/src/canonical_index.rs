@@ -105,8 +105,6 @@ pub fn build(path:&Path)->Result<Index,String>{
         Ok(())
     })?;
     let var_re=regex(r#"(?i)("[^"]+"|\w+)@\d+\s*:\s*(Record|Codeunit|Page|Report|XMLport|Query)\s+(\d+)"#)?;
-    let call_re=regex(r#"(?i)(?<!PLACEHOLDER)"#).err(); // intentionally unused placeholder; regex below has no lookbehind
-    let _=call_re;
     let call_re=regex(r#"(?i)("[^"]+"|[A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)"#)?;
     let proc_re=regex(r#"(?mi)^[ \t]*(?:LOCAL[ \t]+)?PROCEDURE[ \t]+(?:"[^"]+"|[A-Za-z_][A-Za-z0-9_]*)(?:@\d+)?[ \t]*\("#)?;
     let own_re=regex(r"(?i)\b(?:SourceTable\s*=\s*Table|TableNo\s*=\s*)(\d+)")?;
@@ -239,7 +237,7 @@ pub fn traverse(index:&Index,root:&str,max_depth:usize,max_nodes:usize)->Result<
         if !exhausted{expanded.insert(src);}
     }
     if !deferred.is_empty(){
-        queue.extendleft(deferred.into_iter().rev());
+        for item in deferred.into_iter().rev(){queue.push_front(item);}
     }
     let mut completed_depth=-1;
     for layer in 0..=max_depth{

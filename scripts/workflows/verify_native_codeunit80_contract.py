@@ -82,6 +82,10 @@ def main() -> None:
         raise SystemExit("Native Codeunit 80 procedure trace missing: graph parity not measurable")
     canonical_edges = canonical_object.get("call_edges", [])
     native_edges = native_trace.get("edges", [])
+    indexed_trace=native.get("indexed_trace")
+    indexed_edges=[]
+    if isinstance(indexed_trace,dict):
+        indexed_edges=[{"src":src,"dst":dst} for src,dst in indexed_trace.get("edges",[]) if isinstance(src,str) and isinstance(dst,str)]
     if not isinstance(canonical_edges, list) or not isinstance(native_edges, list):
         raise SystemExit("Invalid call graph array contract")
     from collections import Counter
@@ -183,6 +187,17 @@ def main() -> None:
             "completed_depth": canonical_object.get("completed_depth"),
             "visited_node_count": canonical_object.get("visited_node_count"),
             "edge_count": canonical_object.get("edge_count"),
+        },
+        "indexed_graph_parity": {
+            "source_object_count":native.get("indexed_source_object_count"),
+            "node_count":len(indexed_trace.get("depths",{})) if isinstance(indexed_trace,dict) else 0,
+            "edge_count":len(indexed_edges),
+            "matched_edges":sum((edge_counts(canonical_edges) & edge_counts(indexed_edges)).values()),
+            "missing_edges":sum((edge_counts(canonical_edges) - edge_counts(indexed_edges)).values()),
+            "extra_edges":sum((edge_counts(indexed_edges) - edge_counts(canonical_edges)).values()),
+            "exact":edge_counts(canonical_edges)==edge_counts(indexed_edges),
+            "completed_depth":indexed_trace.get("completed_depth") if isinstance(indexed_trace,dict) else None,
+            "truncated":indexed_trace.get("truncated") if isinstance(indexed_trace,dict) else None,
         },
         "call_graph_parity": {
             "canonical_edge_count": len(canonical_edges),

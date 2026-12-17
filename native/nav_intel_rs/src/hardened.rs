@@ -50,6 +50,9 @@ pub struct NativeCandidate {
     cross_object_effects: Option<crate::cross_object_effects::CrossObjectEffectsEvidence>,
     /// Single-candidate source-verified graph for canonical parity investigation.
     procedure_trace:Option<crate::canonical_trace::TraceReport>,
+    /// Independent full-source CALL index; comparator must keep its own parity gate.
+    indexed_trace:Option<crate::canonical_index::Traversal>,
+    indexed_source_object_count:Option<usize>,
     call_scan_errors: Vec<String>,
     /// NOT a canonical candidate artifact or proof of semantic completeness.
     canonical_equivalent: bool,
@@ -299,6 +302,11 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         let (mut semantic_errors,mut record_errors)=(BTreeMap::new(),BTreeMap::new());
         let mut semantic_partial_errors=BTreeMap::new();
         let mut call_scan_errors=BTreeMap::new();
+        // Build global CALL indexing only for the focused Codeunit80 acceptance
+        // workflow. The 785-candidate native benchmark remains unchanged.
+        let indexed_graph=if expected_count==1 {
+            Some(crate::canonical_index::build(source)?)
+        }else{None};
         for candidate in &parsed.candidates {
             let key=(candidate.object_type.to_ascii_lowercase(),candidate.object_id);
             let block=blocks.get(&key).ok_or("Missing source despite prevalidation")?;
@@ -397,6 +405,13 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 }
                 Some(crate::canonical_trace::analyze(&key,&blocks,max_depth,max_nodes)?)
             }else{None};
+            let indexed_trace=if let Some(index)=&indexed_graph {
+                let depth=std::env::var("NAV_NATIVE_TRACE_MAX_DEPTH").unwrap_or_else(|_|"2".into())
+                    .parse::<usize>().map_err(|e|format!("Invalid index depth: {e}"))?;
+                let nodes=std::env::var("NAV_NATIVE_TRACE_MAX_NODES").unwrap_or_else(|_|"500".into())
+                    .parse::<usize>().map_err(|e|format!("Invalid index node cap: {e}"))?;
+                Some(crate::canonical_index::traverse(index,&candidate.object,depth,nodes)?)
+            }else{None};
             let filename=format!("candidates/{}_{}.json",candidate.object_type,candidate.object_id);
             let item=NativeCandidate {
                 schema_version:1, engine:"nav-intel-rs/native-only-v1".into(),
@@ -407,7 +422,8 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 receiver_bindings_unresolved:scoped_unresolved,record_analysis,record_analysis_unavailable,
                 scoped_receiver_analysis,semantic_lineage,semantic_lineage_unavailable,
                 object_receiver_analysis,object_receiver_analysis_unavailable,cross_object_effects,
-                procedure_trace,
+                procedure_trace,indexed_trace,
+                indexed_source_object_count:indexed_graph.as_ref().map(|index|index.source_object_count),
                 call_scan_errors:scoped_scan_errors,
                 canonical_equivalent:false,
             };

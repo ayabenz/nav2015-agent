@@ -168,6 +168,7 @@ pub fn run(
         "table_usage_rows":usage.aggregate.len(),
         "table_missing_source_ids":evidence.table_context["missing_source_declaration_ids"],
         "table_context_complete":!evidence.incomplete_table_context,
+        "table_context_evidence":evidence.table_context,
         "filter_cache":evidence.values,
     });
     if let Some(parent)=output.parent(){

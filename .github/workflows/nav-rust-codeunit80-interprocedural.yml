@@ -1,0 +1,49 @@
+name: NAV Rust Codeunit80 Interprocedural Reuse Contract
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths: ['.github/rust-codeunit80-interproc-request.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-rust-codeunit80-interproc-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  inspect-interprocedural:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/workflows/inspect_rust_codeunit80_interprocedural.py
+          sparse-checkout-cone-mode: false
+      - name: Restore accepted immutable Rust baseline
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50085054880
+          name: rust-codeunit80-unified-incremental-50085054880
+          github-token: ${{ github.token }}
+          path: baseline
+      - name: Restore immutable Python comparison oracle
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 49839514020
+          name: candidate-result-Codeunit_80
+          github-token: ${{ github.token }}
+          path: oracle
+      - name: Inspect only two interprocedural field contracts
+        run: |
+          python3 -m pip install --disable-pip-version-check 'ijson==3.4.0'
+          python3 scripts/workflows/inspect_rust_codeunit80_interprocedural.py --baseline baseline --oracle oracle/Codeunit_80.zip --output interprocedural-contract.json
+      - name: Publish source-independent contract evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-interprocedural-contract-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: interprocedural-contract.json

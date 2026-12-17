@@ -93,7 +93,17 @@ def main():
     call_path = root / "evidence/Codeunit_80_native_interprocedural_call_candidate.json"
     native_call = json.loads(call_path.read_text())
     exact_call = native_call == call
-    exact_filters = False
+    filter_path = root / "evidence/Codeunit_80_native_interprocedural_filter_candidate.json"
+    native_filter = json.loads(filter_path.read_text())
+    exact_filters = native_filter == filters
+    filter_field_mismatches = [k for k in set(native_filter) | set(filters)
+                               if native_filter.get(k) != filters.get(k)]
+    filter_edge_mismatch_indices = [i for i, (a, b) in
+                                    enumerate(zip(native_filter.get("edges", []), filters["edges"]))
+                                    if a != b]
+    filter_summary_mismatch_indices = [i for i, (a, b) in
+                                       enumerate(zip(native_filter.get("procedure_summaries", []),
+                                                     filters["procedure_summaries"])) if a != b]
     call_field_mismatches = [k for k in set(native_call) | set(call)
                              if native_call.get(k) != call.get(k)]
     call_edge_mismatch_indices = [i for i, (a, b) in
@@ -119,6 +129,12 @@ def main():
         "call_candidate_summary_mismatch_samples": call_summary_mismatch_indices[:12],
         "native_call_candidate_sha256": digest(call_path),
         "filter_edges": filter_edges,
+        "filter_candidate_top_level_mismatch_fields": sorted(filter_field_mismatches),
+        "filter_candidate_edge_mismatch_count": len(filter_edge_mismatch_indices),
+        "filter_candidate_edge_mismatch_samples": filter_edge_mismatch_indices[:12],
+        "filter_candidate_summary_mismatch_count": len(filter_summary_mismatch_indices),
+        "filter_candidate_summary_mismatch_samples": filter_summary_mismatch_indices[:12],
+        "native_filter_candidate_sha256": digest(filter_path),
         "rust_native_call_effect_procedures": native["native_call_effect_procedures"],
         "rust_native_filter_effect_procedures": native["native_filter_effect_procedures"],
         "interprocedural_analysis_exact": exact_call,

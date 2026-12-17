@@ -129,6 +129,17 @@ jobs:
       - name: Enforce canonical parity acceptance (fail closed)
         run: |
           set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for name in ('cfg','direct_binding','assignment','table_metadata'):
+              path=Path('rust-value-parity')/f'{name}.json'
+              if not path.is_file():
+                  raise SystemExit(f'Parity result missing: {name}')
+              result=json.loads(path.read_text())
+              if result.get('mismatch_count')!=0:
+                  raise SystemExit(f'Python value mismatch: {name}')
+          PY
           jq -e '.comparison_performed == true and
             .contract_equivalent == true and
             .canonical_equivalent == true and

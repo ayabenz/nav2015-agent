@@ -249,10 +249,13 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
     // Expand dependencies to a fixed point. A first-hop-only snapshot silently
     // loses A -> B -> C effects when C is not itself a candidate.
     let mut blocks=candidate_blocks;
+    let mut frontier_blocks=blocks.clone();
     let mut attempted=wanted.clone();
     loop {
         let mut references=BTreeSet::new();
-        for body in blocks.values(){
+        // Process only newly discovered source blocks. Rewalking all prior
+        // dependency objects at each BFS depth creates quadratic rescans.
+        for body in frontier_blocks.values(){
             for caps in object_ref.captures_iter(body){
                 if let (Some(kind),Some(id))=(caps.get(1),caps.get(2)){
                     if let Ok(id)=id.as_str().parse::<u32>(){
@@ -272,7 +275,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         if references.is_empty(){break;}
         attempted.extend(references.iter().cloned());
         let discovered=source_blocks_optional(source,&references)?;
-        if discovered.is_empty(){continue;} // unresolved targets remain absent
+        frontier_blocks=discovered.clone();
         blocks.extend(discovered);
     }
     let source_bytes=fs::read(source).map_err(|e|e.to_string())?;

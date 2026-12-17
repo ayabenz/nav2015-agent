@@ -12,6 +12,14 @@ fn main() -> ExitCode {
             Err(e)=>{eprintln!("Rust condition_cache publication refused: {e}");ExitCode::FAILURE}
         };
     }
+    if args.len()==6 && args[1]=="attach-verified-condition-cache" && args[4]=="--output" {
+        return match nav_intel_rs::canonical_output::attach_verified_condition_cache(
+            std::path::Path::new(&args[5]),"Codeunit 80",
+            std::path::Path::new(&args[2]),std::path::Path::new(&args[3])){
+            Ok(())=>{eprintln!("RUST_NATIVE_CONDITION_CACHE_PREVIEW domain=verified_998 checkpoint_canonical=false");ExitCode::SUCCESS},
+            Err(e)=>{eprintln!("Rust preview attachment refused: {e}");ExitCode::FAILURE}
+        };
+    }
     // Graph-only Codeunit 80 acceptance path. This deliberately bypasses
     // hardened-native dependency expansion, CFG/lineage, provenance and caches.
     // Standalone filter-local memoization: no hardened-native candidate run.

@@ -4,6 +4,29 @@ use std::{env, fs, path::PathBuf, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
+    if args.len()==5 && args[1]=="analyze-record-filter" && args[3]=="--output" {
+        let output=(||->Result<Vec<u8>,String>{
+            let raw=fs::read(&args[2]).map_err(|e|e.to_string())?;
+            let input:serde_json::Value=serde_json::from_slice(&raw).map_err(|e|e.to_string())?;
+            let file=input["source_file"].as_str().ok_or("Missing filter source path")?;
+            let tree=nav_intel_rs::canonical_cfg::analyze(
+                input["source"].as_str().ok_or("Missing C/AL source")?,
+                input["object_type"].as_str(),
+                input["object_id"].as_u64().and_then(|v|u32::try_from(v).ok()),
+                input["object_name"].as_str(),input["procedure"].as_str(),
+                file,input["line_offset"].as_u64().unwrap_or(0) as usize)?;
+            let filters=nav_intel_rs::canonical_filter::analyze(
+                &tree["nodes"],&input["variables"],&input["tables"],file,
+                input.get("filter_effects").unwrap_or(&serde_json::Value::Null),
+                input["max_path_states"].as_u64().unwrap_or(128) as usize)?;
+            serde_json::to_vec(&serde_json::json!({"tree":tree,"filters":filters}))
+                .map_err(|e|e.to_string())
+        })();
+        return match output.and_then(|bytes|fs::write(&args[4],bytes).map_err(|e|e.to_string())){
+            Ok(())=>ExitCode::SUCCESS,
+            Err(error)=>{eprintln!("Native Record filter: {error}");ExitCode::FAILURE}
+        };
+    }
     if args.len()==5 && args[1]=="parse-table-metadata" && args[3]=="--output" {
         let output=(||->Result<Vec<u8>,String>{
             let data=fs::read(&args[2]).map_err(|e|e.to_string())?;

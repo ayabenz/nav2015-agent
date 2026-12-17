@@ -66,7 +66,17 @@ fn sha_ok(actual:&str,expected:&str)->bool{
     expected.len()==64&&expected.bytes().all(|b|b.is_ascii_hexdigit())&&
         actual.eq_ignore_ascii_case(expected)
 }
-pub fn run(
+pub fn run(company:&Path,baseline:&Path,graph:&Path,graph_sha:&str,
+    identity:&str,max_depth:usize,max_nodes:usize,output:&Path)->Result<Value,String>{
+    run_impl(company,baseline,graph,graph_sha,identity,max_depth,max_nodes,output,false)
+}
+/// Pinned condition diagnostics only. This reuses a single immutable source
+/// snapshot and graph traversal without invoking the full Hardened lifecycle.
+pub fn run_conditions(company:&Path,baseline:&Path,graph:&Path,graph_sha:&str,
+    identity:&str,max_depth:usize,max_nodes:usize,output:&Path)->Result<Value,String>{
+    run_impl(company,baseline,graph,graph_sha,identity,max_depth,max_nodes,output,true)
+}
+fn run_impl(
     company:&Path,
     baseline:&Path,
     graph:&Path,
@@ -75,6 +85,7 @@ pub fn run(
     max_depth:usize,
     max_nodes:usize,
     output:&Path,
+    analyze_conditions:bool,
 )->Result<Value,String>{
     if !sha_ok(&crate::hash(&fs::read(graph).map_err(|e|e.to_string())?),graph_sha){
         return Err("Pinned SQLite table_usage fingerprint mismatch".into());
@@ -150,6 +161,48 @@ pub fn run(
     std::env::set_var("NAV_NATIVE_DEPGRAPH_SHA256",graph_sha);
     let evidence=crate::canonical_filter_local::analyze_from_snapshot(
         &trace,&blocks,&origins,identity)?;
+    let condition_summary=if analyze_conditions{
+        let mut procedures=crate::canonical_procedures::analyze("Codeunit 80",&trace,&blocks);
+        crate::canonical_procedures::attach_source_provenance(
+            &mut procedures,&blocks,&origins,Some(identity))?;
+        crate::canonical_procedures::attach_no_var_local_cache(
+            &mut procedures,&trace,&blocks,Some(identity))?;
+        crate::canonical_procedures::attach_direct_bindings(
+            &mut procedures,&trace,&blocks,Some(identity))?;
+        procedures.filter_local_cache_evidence=evidence.values.clone();
+        procedures.table_context_evidence=Some(evidence.table_context.clone());
+        procedures.filter_local_incomplete_table_context=evidence.incomplete_table_context;
+        let call_maps=crate::canonical_procedures::compose_var_effects(
+            &procedures,&trace,&blocks,identity,2)?;
+        let filter_maps=crate::canonical_procedures::compose_filter_effects(
+            &procedures,&trace,&blocks,identity,&evidence.table_context["tables"],2)?;
+        let conditions=crate::canonical_condition::analyze_with_effects(
+            &procedures,&blocks,&evidence.table_context,&call_maps,&filter_maps)?;
+        let diagnostic=output.with_file_name("Codeunit_80.condition-diagnostics.json");
+        if diagnostic.exists(){return Err("Refusing to overwrite condition diagnostics".into());}
+        let payload=serde_json::json!({
+            "candidate":"Codeunit 80",
+            "semantic_fingerprint":identity,
+            "canonical_equivalent":false,
+            "source":"rust-native-condition-diagnostic",
+            "condition_analysis":conditions,
+            "call_effect_procedures":call_maps.len(),
+            "filter_effect_procedures":filter_maps.len(),
+            "local_cache_counts":{
+                "source_parse":procedures.source_parse_cache_evidence.len(),
+                "var_local":procedures.var_local_cache_evidence.len(),
+                "direct_binding":procedures.direct_binding_cache_evidence.len(),
+                "filter_local":procedures.filter_local_cache_evidence.len()
+            }
+        });
+        fs::write(&diagnostic,serde_json::to_vec(&payload).map_err(|e|e.to_string())?)
+            .map_err(|e|e.to_string())?;
+        Some(json!({"diagnostic_file":"Codeunit_80.condition-diagnostics.json",
+            "computed":conditions.computed_procedures,
+            "unavailable":conditions.incomplete_procedures,
+            "call_effect_procedures":call_maps.len(),
+            "filter_effect_procedures":filter_maps.len()}))
+    }else{None};
     let table_count=evidence.table_context["tables"].as_object()
         .ok_or("Table context unavailable")?.len();
     // Keep the local cache data in ONE digest-addressed partial checkpoint,
@@ -186,6 +239,7 @@ pub fn run(
         "table_context_complete":!evidence.incomplete_table_context,
         "table_context_evidence":evidence.table_context,
         "filter_cache_entry_count":evidence.values.len(),
+        "condition_diagnostics":condition_summary,
         "partial_checkpoint_file":partial_name,
         "partial_checkpoint_sha256":partial_digest,
         "partial_checkpoint_canonical_equivalent":false,

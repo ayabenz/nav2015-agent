@@ -43,7 +43,7 @@ pub fn parse_table_metadata(source:&str,source_file:&str)->Result<Value,String>{
         let body=body.join("\n");
         let option_values=options_re.captures(&body)
             .map(|c|c[1].trim_end_matches(|ch:char|
-                ch==' '||ch=='}'||ch=='\t'||ch=='\\'||ch=='t')
+                ch==' '||ch=='}'||ch=='\\'||ch=='t')
                 .split(',').map(|x|x.trim().to_string()).collect::<Vec<_>>())
             .unwrap_or_default();
         let name=c["name"].trim();

@@ -72,7 +72,24 @@ fn qualified_calls(source:&str)->Result<Vec<Candidate>,String>{
     let masked=mask_non_code(source)?;
     let regex=re(r#"(?i)(?P<receiver>"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*(?P<procedure>"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)\s*\("#)?;
     let no_arg=re(r#"(?i)(?P<receiver>"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*(?P<procedure>"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)"#)?;
-    let after_allowed=re(r"(?i)^\s*(?:[;,\)\]\r\n]|$|THEN\b|ELSE\b|DO\b)")?;
+    // NAV permits parameterless calls in statements, IF predicates, and
+    // nested expressions. Inspect the syntactic terminator explicitly instead
+    // of matching it with a second regex whose match is not bound to the CALL.
+    fn no_arg_end(tail:&str)->bool {
+        let mut chars=tail.chars().peekable();
+        while matches!(chars.peek(),Some(' '|'\\t')) { chars.next(); }
+        match chars.peek().copied(){
+            None|Some(';'|','|')'|']'|'\\r'|'\\n')=>true,
+            Some(_) => {
+                let rest=chars.collect::<String>();
+                ["THEN","ELSE","DO"].iter().any(|keyword|{
+                    rest.get(..keyword.len()).is_some_and(|word|word.eq_ignore_ascii_case(keyword))
+                    && rest[keyword.len()..].chars().next()
+                        .is_none_or(|c|!c.is_alphanumeric()&&c!='_')
+                })
+            }
+        }
+    }
     let bytes=masked.as_bytes();
     let mut spans=Vec::new();
     let mut out=Vec::new();
@@ -101,7 +118,7 @@ fn qualified_calls(source:&str)->Result<Vec<Candidate>,String>{
     let(mut idx,mut span_end)=(0usize,0usize);
     for caps in no_arg.captures_iter(&masked){
         let found=caps.get(0).ok_or("Matched no-arg CALL no span")?;
-        if !after_allowed.is_match(&masked[found.end()..]){continue;}
+        if !no_arg_end(&masked[found.end()..]){continue;}
         while idx<spans.len()&&spans[idx].0<=found.start(){
             span_end=span_end.max(spans[idx].1);idx+=1;
         }
@@ -297,6 +314,20 @@ pub fn analyze(caller_source:&str,callee_source:&str,callee_procedure:&str,
 #[cfg(test)]
 mod tests{
     use super::*;
+    #[test]
+    fn nav_parameterless_calls_in_conditions_and_expressions(){
+        let source="IF GLSetup.OptimGLEntLockForMultiuserEnv THEN\\n  ReservEntry2.Lock;\\nERROR(DimMgt.GetDimCombErr);\\n  ReservEntry.UpdateItemTracking;";
+        let sites=qualified_calls(source).unwrap();
+        let observed=sites.iter().filter(|c|c.actuals.is_empty())
+            .map(|c|format!("{}.{}",c.receiver.as_deref().unwrap_or(""),c.procedure))
+            .collect::<Vec<_>>();
+        assert_eq!(observed,vec![
+            "GLSetup.OptimGLEntLockForMultiuserEnv",
+            "ReservEntry2.Lock",
+            "DimMgt.GetDimCombErr",
+            "ReservEntry.UpdateItemTracking",
+        ]);
+    }
     #[test]
     fn qualified_literal_and_local_noarg_binding(){
         let caller="OBJECT Codeunit 80 A\n  CODE\n  {\n    VAR\n      RecordVar@1 : Record 36;\n    PROCEDURE Caller@2();\n    BEGIN\n      RecordVar.SetStuff(TRUE);\n      LocalCall;\n    END;\n    PROCEDURE LocalCall@3();\n    BEGIN\n    END;\n  }";

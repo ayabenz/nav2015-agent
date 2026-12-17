@@ -69,6 +69,66 @@ pub fn extract(source:&str,scopes:&ScopedAnalysis,signatures:&[ProcedureSignatur
     }
     Ok(result)
 }
+/// Include expression-context local invocations when the target is a unique
+/// declared procedure and the call is in an executable procedure body.
+/// The strict standalone extractor remains unchanged for VAR propagation.
+pub fn extract_for_graph(source:&str,scopes:&ScopedAnalysis,signatures:&[ProcedureSignature])
+    ->Result<Vec<LocalInvocation>,String>
+{
+    let mut result=extract(source,scopes,signatures)?;
+    let mut seen=result.iter().map(|c|c.byte_offset).collect::<BTreeSet<_>>();
+    let masked=crate::cross_object_effects::mask_non_code(source);
+    let re=Regex::new(r"(?i)\b([A-Za-z_][A-Za-z0-9_]*)[ \t]*\(")
+        .map_err(|e|e.to_string())?;
+    let mut by_name=BTreeMap::new();
+    let mut duplicates=BTreeSet::new();
+    for signature in signatures{
+        let name=signature.name.to_ascii_lowercase();
+        if by_name.insert(name.clone(),signature).is_some(){duplicates.insert(name);}
+    }
+    let begin=Regex::new(r"(?i)\bBEGIN\b").map_err(|e|e.to_string())?;
+    for cap in re.captures_iter(&masked){
+        let Some(name)=cap.get(1) else{continue};
+        let Some(whole)=cap.get(0) else{continue};
+        let key=name.as_str().to_ascii_lowercase();
+        let Some(signature)=by_name.get(&key) else{continue};
+        if duplicates.contains(&key)||seen.contains(&name.start()){continue;}
+        let preceding=masked[..name.start()].trim_end();
+        if preceding.ends_with('.')||preceding.ends_with('@') {continue;}
+        let Some(caller)=scopes.procedures.iter().find(|scope|
+            scope.start<=name.start()&&name.start()<scope.end) else{continue};
+        let section=&source[caller.start..caller.end];
+        let Some(begin_at)=begin.find(section) else{continue};
+        let body_start=caller.start+begin_at.end();
+        let body_end=crate::procedure_body::body_end(section)
+            .map(|end|caller.start+end).unwrap_or(caller.end);
+        if name.start()<body_start||name.start()>=body_end{continue;}
+        // Reject local symbol shadowing of the procedure identifier.
+        let header=&section[..begin_at.start()];
+        let escaped=regex::escape(name.as_str());
+        let declaration=Regex::new(&format!(
+            r"(?im)^[ \t]*{escaped}(?:@\d+)?[ \t]*:"))
+            .map_err(|e|e.to_string())?;
+        if declaration.is_match(header){continue;}
+        let open=whole.end()-1;
+        let close=match closing_paren(source,open){Ok(end)=>end,Err(_)=>continue};
+        if close>=body_end{continue;}
+        let args=split_actual_arguments(&source[open+1..close])?;
+        // A syntactic signature is not argument type verification; arity
+        // still filters unrelated methods and malformed calls.
+        if args.len()!=signature.parameters.len(){continue;}
+        result.push(LocalInvocation{
+            caller:caller.procedure.clone(),
+            callee:signature.name.clone(),
+            byte_offset:name.start(),
+            arguments:args,
+        });
+        seen.insert(name.start());
+    }
+    result.sort_by_key(|call|call.byte_offset);
+    Ok(result)
+}
+
 #[cfg(test)]
 mod tests{
     use super::*;
@@ -83,6 +143,15 @@ mod tests{
         assert_eq!(calls.len(),1);
         assert_eq!(calls[0].caller,"Caller");
         assert_eq!(calls[0].arguments,vec!["Header"]);
+    }
+    #[test]
+    fn recognizes_expression_context_unique_local_procedure_only(){
+        let source="PROCEDURE Go@1();\nVAR\nH : Integer;\nBEGIN\nH := Compute(H) + 1;\nMESSAGE('Compute(H)');\nOther.Compute(H);\nEND;\nPROCEDURE Compute@2(Value : Integer);\nBEGIN\nEXIT(Value);\nEND;";
+        let scopes=analyze(source,&extract_call_sites(source).unwrap()).unwrap();
+        let signatures=procedure_signatures(source).unwrap();
+        let calls=extract_for_graph(source,&scopes,&signatures).unwrap();
+        assert_eq!(calls.len(),1);
+        assert_eq!(calls[0].callee,"Compute");
     }
     #[test]
     fn ignores_unknown_and_qualified_invocations(){

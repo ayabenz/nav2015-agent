@@ -21,7 +21,7 @@ fn lexer(source:&str)->Result<Vec<Token>,String>{
         r#"(?P<DQ>"(?:""|[^"])*")|"#,
         r"(?P<OP><=|>=|<>|:=|::|\.\.|[=<>+\-*/])|",
         r"(?P<WORD>[A-Za-z_][A-Za-z0-9_@]*)|",
-        r"(?P<NUM>\d+(?:\.\d+)?)|(?P<PUNC>[()[\].,:;])|(?P<OTHER>.)"
+        r"(?P<NUM>\d+(?:\.\d+)?)|(?P<PUNC>[\[\]().,:;])|(?P<OTHER>.)"
     );
     let regex=Regex::new(pattern).map_err(|e|e.to_string())?;
     let mut out=Vec::new();

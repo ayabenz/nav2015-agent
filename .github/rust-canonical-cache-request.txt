@@ -1,1 +1,1 @@
-2026-12-17: focused native mapped VAR and Record filter effect composition; compile integrated condition runtime; no full canonical claim.
+2026-12-17: CI semantic Field/Option enrichment in Rust condition tree, mapped CALL/filter composition, fail closed on canonical equivalence.

@@ -1,9 +1,8 @@
 name: NAV Rust Codeunit80 Table Context Preview Parity
+# Legacy stage workflow: callable for historical diagnosis only.
+# Unified manual entrypoint: nav-rust-codeunit80-unified.yml
 on:
-  push:
-    branches: [optimize-candidate-pipeline]
-    paths: ['.github/rust-codeunit80-table-context-request.txt']
-  workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
   actions: read

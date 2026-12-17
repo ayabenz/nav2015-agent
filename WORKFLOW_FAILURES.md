@@ -1,3 +1,6 @@
+## 2026-12-17 — prior Rust condition integration blockers RESOLVED
+- Binary provenance mismatch from #50062341279 resolved by exact producer binary restore in #50063033344; full domain acceptance verified #50065084816 (998/998 exact key+value), no unresolved condition_cache mismatch. Full candidate remains OPEN.
+
 ## 2026-12-17 — Codeunit80 Rust condition cache attachment focused CI (NO FAILURE YET; PENDING)
 - Verified earlier integration #50063033344 SUCCESS: SHA-pinned historical producer binary, current consumer graph-only Rust traversal 1000 nodes / 1628 edges, 998/998 full condition diagnostic values, source/graph/checkpoint SHA-256 manifest; condition analysis NOT rerun; candidate remains noncanonical.
 - Implemented Rust CLI materialize-graph-preview (commit 90cf1691b2e40b05d12a1a0c8879a1c471f419bb) from actual persisted traversal JSON, verifies source identity and traversal budget/coverage, uses canonical_output::write_preview without recomputing any condition analysis.

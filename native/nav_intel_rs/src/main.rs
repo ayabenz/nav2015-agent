@@ -4,6 +4,20 @@ use std::{env, fs, path::PathBuf, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
+    if args.len()==5 && args[1]=="parse-table-metadata" && args[3]=="--output" {
+        let output=(||->Result<Vec<u8>,String>{
+            let data=fs::read(&args[2]).map_err(|e|e.to_string())?;
+            let value:serde_json::Value=serde_json::from_slice(&data).map_err(|e|e.to_string())?;
+            let source=value["source"].as_str().ok_or("Missing Table source")?;
+            let path=value["source_file"].as_str().ok_or("Missing Table provenance")?;
+            let result=nav_intel_rs::canonical_table::parse_table_metadata(source,path)?;
+            serde_json::to_vec(&result).map_err(|e|e.to_string())
+        })();
+        return match output.and_then(|bytes|fs::write(&args[4],bytes).map_err(|e|e.to_string())){
+            Ok(())=>ExitCode::SUCCESS,
+            Err(error)=>{eprintln!("Native Table metadata: {error}");ExitCode::FAILURE}
+        };
+    }
     if args.len()==5 && args[1]=="analyze-assignment-flow" && args[3]=="--output" {
         let result=(||->Result<serde_json::Value,String>{
             let bytes=fs::read(&args[2]).map_err(|e|e.to_string())?;

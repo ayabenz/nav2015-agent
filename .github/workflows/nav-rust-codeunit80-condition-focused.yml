@@ -100,13 +100,13 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: |
-            .cache/nav-condition-node-previous/node-results.json
-            .cache/nav-condition-node-previous/manifest.json
+            .cache/nav-condition-node/node-results.json
+            .cache/nav-condition-node/manifest.json
           key: nav2015-condition-node-v1-${{ steps.node-engine.outputs.engine }}-source92c48aa8-graph-ec213357
           restore-keys: |
             nav2015-condition-node-v1-${{ steps.node-engine.outputs.engine }}-
       - name: Verify restored per-node condition cache SHA-256 before native execution
-        if: ${{ hashFiles('.cache/nav-condition-node-previous/node-results.json') != '' }}
+        if: ${{ hashFiles('.cache/nav-condition-node/node-results.json') != '' }}
         run: python3 scripts/workflows/nav_rust_condition_node_cache.py verify-previous
       - name: Restore source-bound native condition generation checkpoint
         id: native-condition-cache
@@ -129,13 +129,13 @@ jobs:
         env:
           NAV_CONDITION_UPSTREAM_PHASE_KEY: ${{ steps.upstream-key.outputs.digest }}
           NAV_CONDITION_NODE_ENGINE_FINGERPRINT: ${{ steps.node-engine.outputs.engine }}
-          NAV_CONDITION_NODE_OUTPUT: .cache/nav-condition-node/node-results.json
+          NAV_CONDITION_NODE_OUTPUT: .cache/nav-condition-node-new/node-results.json
           NAV_NATIVE_DEPGRAPH_SHA256: ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6
           NAV_NATIVE_COMPANY_SOURCE_SHA256: d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86
         run: |
           set -euo pipefail
-          if test -s .cache/nav-condition-node-previous/node-results.json; then
-            export NAV_CONDITION_NODE_PREVIOUS=.cache/nav-condition-node-previous/node-results.json
+          if test -s .cache/nav-condition-node/node-results.json; then
+            export NAV_CONDITION_NODE_PREVIOUS=.cache/nav-condition-node/node-results.json
           fi
           native/nav_intel_rs/target/release/nav-intel-rs canonical-condition-only \
             data/input/datascrip/datascrip.zip \
@@ -149,10 +149,18 @@ jobs:
         if: ${{ !cancelled() && steps.node-engine.outputs.engine != '' && steps.native-condition-cache.outputs.cache-hit != 'true' }}
         run: |
           set -euo pipefail
-          if test -s .cache/nav-condition-node/node-results.json; then
+          if test -s .cache/nav-condition-node-new/node-results.json; then
             python3 scripts/workflows/nav_rust_condition_node_cache.py seal
             echo 'ready=true' >> "$GITHUB_OUTPUT"
           fi
+      - name: Prepare exact source-bound per-node Actions cache archive
+        if: ${{ !cancelled() && steps.node-seal.outputs.ready == 'true' && steps.node-cache.outputs.cache-hit != 'true' }}
+        run: |
+          set -euo pipefail
+          mkdir -p .cache/nav-condition-node
+          cp .cache/nav-condition-node-new/node-results.json .cache/nav-condition-node/node-results.json
+          cp .cache/nav-condition-node-new/manifest.json .cache/nav-condition-node/manifest.json
+          python3 scripts/workflows/nav_rust_condition_node_cache.py verify-previous
       - name: Save independently verified per-node condition cache
         if: ${{ !cancelled() && steps.node-seal.outputs.ready == 'true' && steps.node-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4

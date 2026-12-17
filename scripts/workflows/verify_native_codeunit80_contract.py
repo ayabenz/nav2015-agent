@@ -369,6 +369,32 @@ def main() -> None:
 
     canonical_checkpoint = json.loads(canonical["checkpoints/Codeunit_80.json"])
     native_checkpoint = json.loads((args.native / "checkpoints" / "Codeunit_80.json").read_text())
+    # Strict, full-value comparison of Python condition_cache keyed per node.
+    # A missing Rust analyzed result is missing coverage, never a cache hit.
+    reference_condition = canonical_checkpoint.get("condition_cache", {})
+    native_condition = native_checkpoint.get("condition_cache", {})
+    if not isinstance(reference_condition, dict) or not isinstance(native_condition, dict):
+        raise SystemExit("Invalid condition_cache checkpoint schema")
+    condition_nodes = set(reference_condition) | set(native_condition)
+    matched_condition_nodes = {node for node in condition_nodes
+                               if node in reference_condition and node in native_condition
+                               and native_condition[node] == reference_condition[node]}
+    differing_condition_nodes = sorted(
+        node for node in condition_nodes
+        if node in reference_condition and node in native_condition
+        and native_condition[node] != reference_condition[node])
+    condition_cache_comparison = {
+        "canonical_entries":len(reference_condition),
+        "rust_entries":len(native_condition),
+        "exact_full_values":len(matched_condition_nodes),
+        "missing_nodes":sorted(set(reference_condition)-set(native_condition))[:30],
+        "missing_count":len(set(reference_condition)-set(native_condition)),
+        "unexpected_nodes":sorted(set(native_condition)-set(reference_condition))[:30],
+        "unexpected_count":len(set(native_condition)-set(reference_condition)),
+        "differing_nodes":differing_condition_nodes[:30],
+        "differing_count":len(differing_condition_nodes),
+        "exact":len(reference_condition)==len(native_condition)==len(matched_condition_nodes),
+    }
     def shape(value, depth=0):
         """Bounded structural schema, never serialize full canonical trace payload."""
         if depth >= 3:
@@ -427,6 +453,7 @@ def main() -> None:
         "candidate": "Codeunit 80",
         "canonical_equivalent": native_matches_canonical_paths and manifest["canonical_equivalent"] is True,
         "native_canonical_preview":preview_report,
+        "condition_cache_full_value_parity":condition_cache_comparison,
         "native_procedure_diagnostics":native_diagnostic_report,
         "contract_equivalent": native_matches_canonical_paths,
         "shared_file_digests": shared_file_digests,

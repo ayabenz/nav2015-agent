@@ -93,6 +93,7 @@ jobs:
           echo 'Codeunit:80' > /tmp/codeunit80-catalog.txt
           NAV_NATIVE_SEMANTIC_FINGERPRINT="$(cat codeunit80-semantic-fingerprint.txt)" \
           NAV_NATIVE_ORIGINAL_SOURCE=data/input/original/original.zip \
+          NAV_NATIVE_EXPERIMENTAL_FILTER_LOCAL=1 \
           NAV_NATIVE_TRACE_MAX_DEPTH="$(jq -r '.max_depth' codeunit80-policy.json)" \
           NAV_NATIVE_TRACE_MAX_NODES="$(jq -r '.max_nodes' codeunit80-policy.json)" \
           native/nav_intel_rs/target/release/nav-intel-rs hardened-native data/input/datascrip/datascrip.zip /tmp/codeunit80-catalog.txt --expect-candidates 1 --output native-codeunit80

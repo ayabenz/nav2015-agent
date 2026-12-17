@@ -94,11 +94,26 @@ fn split_boolean(source:&str,word:&str)->Option<Vec<String>>{
     if result.iter().any(String::is_empty){return None;}
     Some(result)
 }
+// The Python condition tokenizer discards C/AL line comments before
+// normalization. A comment placed between AND and an inner parenthesized
+// boolean group is not an operand: parse the first non-comment token instead.
+// Restrict this to *leading* comments to preserve raw text of ordinary
+// unsupported expressions and avoid changing unrelated canonical evidence.
+fn skip_leading_line_comments(mut expression:&str)->&str{
+    loop{
+        expression=expression.trim_start();
+        if !expression.starts_with("//"){return expression;}
+        let Some(end)=expression.find('\n') else{return "";};
+        expression=&expression[end+1..];
+    }
+}
 /// AST preserves unknown operands, top-level OR/AND precedence, parentheses and comparisons.
 /// Full symbol/field resolution and NAV option semantics are separate acceptance gates.
 pub fn normalize_condition(expression:&str)->ConditionAst{
-    let mut expr=expression.trim();
-    while fully_wrapped(expr){expr=expr[1..expr.len()-1].trim();}
+    let mut expr=skip_leading_line_comments(expression.trim());
+    while fully_wrapped(expr){
+        expr=skip_leading_line_comments(expr[1..expr.len()-1].trim());
+    }
     for op in ["OR","AND"] {
         if let Some(parts)=split_boolean(expr,op){
             return ConditionAst::Boolean{operator:op.into(),operands:parts.iter().map(|x|normalize_condition(x)).collect()};
@@ -157,6 +172,35 @@ mod tests {
     fn quoted_operator_is_not_a_comparison(){
         let ast=normalize_condition("Text = 'A AND B = C'");
         assert_eq!(ast,ConditionAst::Comparison{operator:"=".into(),left:"Text".into(),right:"'A AND B = C'".into(),values:None});
+    }
+    #[test]
+    fn comment_before_parenthesized_boolean_group_is_not_an_operand(){
+        // Codeunit 22.ReApply: Python skips the comment token immediately
+        // before the parenthesized OR group. Keeping it as an operand
+        // previously caused one differing condition explanation out of 998.
+        let source=r#"NOT ((ItemLedgEntry.Quantity > 0) AND // not(Costprovider(ItemLedgEntry))
+                ((ItemLedgEntry."Entry Type" = ItemLedgEntry2."Entry Type"::Purchase) OR
+                 (ItemLedgEntry."Entry Type" = ItemLedgEntry2."Entry Type"::"Positive Adjmt.") OR
+                 (ItemLedgEntry."Entry Type" = ItemLedgEntry2."Entry Type"::Output) OR
+                 (ItemLedgEntry."Entry Type" = ItemLedgEntry2."Entry Type"::"Assembly Output"))
+                )"#;
+        let ConditionAst::Not{operand}=normalize_condition(source) else{
+            panic!("expected outer NOT");
+        };
+        let ConditionAst::Boolean{operator,operands}=operand.as_ref() else{
+            panic!("expected top-level AND");
+        };
+        assert_eq!(operator,"AND");
+        assert_eq!(operands.len(),2);
+        let ConditionAst::Boolean{operator,operands}= &operands[1] else{
+            panic!("C/AL comment must not hide the nested OR group");
+        };
+        assert_eq!(operator,"OR");
+        assert_eq!(operands.len(),4);
+        assert!(matches!(&operands[0],ConditionAst::Comparison{operator,..} if operator=="="));
+        assert!(matches!(&operands[3],ConditionAst::Comparison{operator,..} if operator=="="));
+        assert_eq!(normalize_condition("// note\\nRec.GET(1)"),
+                   ConditionAst::Operand{value:"Rec.GET(1)".into()});
     }
     #[test]
     fn opaque_function_call_is_not_guessed(){

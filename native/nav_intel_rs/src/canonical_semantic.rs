@@ -1,0 +1,135 @@
+//! Source-backed NAV Field/Option metadata enrichment.
+//! This is diagnostic until strict Python canonical parity is demonstrated.
+use regex::Regex;
+use serde_json::{json,Value};
+use std::collections::BTreeSet;
+fn pattern(text:&str)->Result<Regex,String>{Regex::new(text).map_err(|e|e.to_string())}
+fn unquote(s:&str)->String{let s=s.trim();if s.starts_with('"')&&s.ends_with('"')&&s.len()>1{
+    s[1..s.len()-1].replace("\"\"","\"")
+}else{s.to_string()}}
+fn reference(variable:&str,field:&str,vars:&Value,tables:&Value)->Value{
+    let mut result=json!({"variable":variable,"field":field,"resolution":"unresolved","reason":null});
+    let Some(id)=vars.get(variable.to_lowercase()).and_then(Value::as_u64) else{
+        result["reason"]=json!("record_variable_not_found");return result;
+    };
+    result["table_id"]=json!(id);
+    let Some(table)=tables.get(id.to_string()) else{
+        result["reason"]=json!("table_metadata_not_found");return result;
+    };
+    result["table_name"]=table["table_name"].clone();
+    result["table_source"]=table["source_file"].clone();
+    if let Some(meta)=table["fields"].get(field.to_lowercase()){
+        result["resolution"]=json!("resolved");
+        result["field_id"]=meta["id"].clone();
+        result["field_type"]=meta["data_type"].clone();
+        result["field_source"]=meta["source_file"].clone();
+        result["field_line"]=meta["line"].clone();
+        result["option_values"]=meta["option_values"].clone();
+    }else{result["reason"]=json!("field_not_found");}
+    result
+}
+/// Resolve field references without guessing unknown Record variables or runtime values.
+pub fn resolve(expression:&str,vars:&Value,tables:&Value,default_table:Option<u32>)->Result<Value,String>{
+    let access=pattern(r#"(?i)(?P<var>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)"#)?;
+    let option=pattern(r#"(?i)(?P<var>[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*(?P<field>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)\s*::\s*(?P<option>"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*)"#)?;
+    let quoted=pattern(r#""(?P<field>(?:[^"]|"")+)"#)?;
+    let mut refs=Vec::new();
+    let mut seen=BTreeSet::new();
+    let method_names=["GET","ISEMPTY","COUNT","FIND","FINDFIRST","FINDLAST","FINDSET",
+        "CALCFIELDS","CALCSUMS","TESTFIELD","FIELDERROR","SETRANGE","SETFILTER",
+        "RESET","SETCURRENTKEY"];
+    for c in access.captures_iter(expression){
+        let m=c.get(0).ok_or("Missing Record access")?;
+        let var=c.name("var").ok_or("Missing variable")?.as_str();
+        let field=unquote(c.name("field").ok_or("Missing field")?.as_str()).trim().to_string();
+        if expression[m.end()..].trim_start().starts_with('(')||
+            method_names.contains(&field.to_ascii_uppercase().as_str()){continue;}
+        if seen.insert((var.to_lowercase(),field.to_lowercase())){
+            refs.push(reference(var,&field,vars,tables));
+        }
+    }
+    // Resolve explicit quoted current-record fields only for a known SourceTable.
+    if let Some(id)=default_table{
+        if let Some(table)=tables.get(id.to_string()){
+            for cap in quoted.captures_iter(expression){
+                let m=cap.get(0).ok_or("Missing quoted field")?;
+                if expression[..m.start()].trim_end().ends_with("::") ||
+                   expression[..m.start()].trim_end().ends_with('.') {continue;}
+                let field=unquote(m.as_str());
+                if !seen.insert(("rec".into(),field.to_lowercase())){continue;}
+                if !table["fields"].get(field.to_lowercase()).is_some(){continue;}
+                let mut rec=reference("Rec",&field,vars,tables);
+                // Rec can be implicit when SourceTable is defined.
+                if rec["resolution"]!="resolved"{
+                    let mut synthetic=vars.clone();
+                    if let Some(m)=synthetic.as_object_mut(){m.insert("rec".into(),json!(id));}
+                    rec=reference("Rec",&field,&synthetic,tables);
+                }
+                rec["implicit_source_table"]=json!(true);
+                refs.push(rec);
+            }
+        }
+    }
+    let mut options=Vec::new();
+    for c in option.captures_iter(expression){
+        let var=c.name("var").ok_or("Missing option variable")?.as_str();
+        let field=unquote(c.name("field").ok_or("Missing option field")?.as_str());
+        let member=unquote(c.name("option").ok_or("Missing option member")?.as_str());
+        let found=refs.iter().find(|r|r["variable"].as_str().is_some_and(|s|s.eq_ignore_ascii_case(var))&&
+            r["field"].as_str().is_some_and(|s|s.eq_ignore_ascii_case(&field)));
+        if let Some(f)=found.filter(|f|f["resolution"]=="resolved"){
+            let allowed=f["option_values"].as_array().cloned().unwrap_or_default();
+            let valid=allowed.iter().any(|v|v.as_str().is_some_and(|s|s.eq_ignore_ascii_case(&member)));
+            options.push(json!({"variable":var,"field":field,"option":member,
+                "resolution":if valid{"resolved"}else{"unverified"},"allowed_values":allowed}));
+        }else{
+            options.push(json!({"variable":var,"field":field,"option":member,
+                "resolution":"unresolved","reason":"field_reference_unresolved"}));
+        }
+    }
+    Ok(json!({"expression":expression,"field_references":refs,"option_members":options}))
+}
+pub fn enrich_control_flow(nodes:&mut Value,vars:&Value,tables:&Value,default_table:Option<u32>)->Result<(),String>{
+    match nodes{
+        Value::Array(items)=>for node in items{enrich_control_flow(node,vars,tables,default_table)?;},
+        Value::Object(map)=>{
+            let predicate=if map.get("type").and_then(Value::as_str)==Some("if"){
+                Some(("condition","normalized_condition","condition_resolution"))
+            }else if map.get("type").and_then(Value::as_str)==Some("case"){
+                Some(("expression","normalized_expression","expression_resolution"))
+            }else{None};
+            if let Some((field,normalized,resolved))=predicate{
+                if let Some(expr)=map.get(field).and_then(Value::as_str).map(str::to_string){
+                    let ast=crate::condition_ast::normalize_condition(&expr);
+                    map.insert(normalized.into(),serde_json::to_value(ast).map_err(|e|e.to_string())?);
+                    map.insert(resolved.into(),resolve(&expr,vars,tables,default_table)?);
+                }
+            }
+            for child in map.values_mut(){
+                if child.is_array()||child.is_object(){
+                    enrich_control_flow(child,vars,tables,default_table)?;
+                }
+            }
+        },
+        _=>{},
+    }
+    Ok(())
+}
+#[cfg(test)]
+mod tests{
+    use super::*;
+    #[test]
+    fn source_backed_field_and_option_resolution(){
+        let vars=json!({"header":36});
+        let tables=json!({"36":{"table_name":"Sales Header","source_file":"Table36.txt",
+            "fields":{"status":{"id":120,"data_type":"Option","source_file":"Table36.txt",
+                "line":9,"option_values":["Open","Released"]}}}});
+        let result=resolve("Header.Status::Released = Header.Status::Missing",&vars,&tables,None).unwrap();
+        assert_eq!(result["field_references"].as_array().unwrap().len(),1);
+        assert_eq!(result["field_references"][0]["field_id"],120);
+        assert_eq!(result["option_members"][0]["resolution"],"resolved");
+        assert_eq!(result["option_members"][1]["resolution"],"unverified");
+        let unresolved=resolve("Unknown.Status = 1",&vars,&tables,None).unwrap();
+        assert_eq!(unresolved["field_references"][0]["reason"],"record_variable_not_found");
+    }
+}

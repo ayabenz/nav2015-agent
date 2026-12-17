@@ -1,3 +1,9 @@
+fn max_depth_for_trace()->usize{
+    std::env::var("NAV_NATIVE_TRACE_MAX_DEPTH").ok().and_then(|s|s.parse().ok()).unwrap_or(2)
+}
+fn max_nodes_for_trace()->usize{
+    std::env::var("NAV_NATIVE_TRACE_MAX_NODES").ok().and_then(|s|s.parse().ok()).unwrap_or(500)
+}
 //! Pure Rust candidate workload. No Python runtime, subprocess or PyO3 dependency.
 //! This is a native-only benchmark/prototype, not canonical Hardened acceptance.
 use crate::conditions::{evaluate_simple, Truth};
@@ -49,7 +55,12 @@ pub struct NativeCandidate {
     /// Directly observed but not path-proven cross-object VAR side effects.
     cross_object_effects: Option<crate::cross_object_effects::CrossObjectEffectsEvidence>,
     /// Single-candidate source-verified graph for canonical parity investigation.
-    procedure_trace:Option<crate::canonical_trace::TraceReport>,
+    /// Canonical CALL-index topology when available; native scanner otherwise.
+    /// Index-only CALLs carry null source offsets, never guessed positions.
+    procedure_trace:Option<serde_json::Value>,
+    /// Independent scanner evidence, including unresolved typed CALLs and
+    /// genuine source byte offsets. Must remain available for diagnosing gaps.
+    source_scan_trace:Option<crate::canonical_trace::TraceReport>,
     /// Independent full-source CALL index; comparator must keep its own parity gate.
     indexed_trace:Option<crate::canonical_index::Traversal>,
     indexed_source_object_count:Option<usize>,
@@ -413,6 +424,16 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                     .parse::<usize>().map_err(|e|format!("Invalid index node cap: {e}"))?;
                 Some(crate::canonical_index::traverse(index,&candidate.object,depth,nodes)?)
             }else{None};
+            let source_scan_trace=procedure_trace.clone();
+            let procedure_trace=match (&indexed_trace,&source_scan_trace){
+                (Some(index),Some(scan))=>Some(
+                    crate::canonical_trace::project_indexed_candidate_graph(
+                        &candidate.object,index,scan,max_depth_for_trace(),max_nodes_for_trace()
+                    )
+                ),
+                (_,Some(scan))=>Some(serde_json::to_value(scan).map_err(|e|e.to_string())?),
+                _=>None,
+            };
             let filename=format!("candidates/{}_{}.json",candidate.object_type,candidate.object_id);
             let item=NativeCandidate {
                 schema_version:1, engine:"nav-intel-rs/native-only-v1".into(),
@@ -423,7 +444,7 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 receiver_bindings_unresolved:scoped_unresolved,record_analysis,record_analysis_unavailable,
                 scoped_receiver_analysis,semantic_lineage,semantic_lineage_unavailable,
                 object_receiver_analysis,object_receiver_analysis_unavailable,cross_object_effects,
-                procedure_trace,indexed_trace,
+                procedure_trace,source_scan_trace,indexed_trace,
                 indexed_source_object_count:indexed_graph.as_ref().map(|index|index.source_object_count),
                 call_scan_errors:scoped_scan_errors,
                 canonical_equivalent:false,

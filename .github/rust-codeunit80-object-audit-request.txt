@@ -1,0 +1,1 @@
+Run a single read-only pinned Codeunit80 canonical object 27-field and eight artifact inventory audit. Reuse accepted #50068596389, do not trace or recompute caches.

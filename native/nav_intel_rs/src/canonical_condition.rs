@@ -97,6 +97,13 @@ pub fn analyze(
             Ok(value)=>value,
             Err(error)=>{unavailable.insert(row.node.clone(),error);continue;},
         };
+        // Match Python source_discovery: record lookup enrichment occurs
+        // after path-sensitive filter tracing and before assignment analysis.
+        if let Err(error)=crate::canonical_record_lookup::annotate(
+            &mut tree["nodes"],&filters["lookups"]){
+            unavailable.insert(row.node.clone(),error);
+            continue;
+        }
         let assignments=match crate::canonical_assignment::analyze(
             &mut tree["nodes"],path,&effects,128
         ){
@@ -125,7 +132,7 @@ pub fn analyze(
             },
             "runtime_evaluated":false,
             "canonical_equivalent":false,
-            "unverified":["interprocedural effects","lookup annotation",
+            "unverified":["interprocedural effects","lookup lineage",
                 "semantic CFG/assignment enrichment","filter assignment value resolution"],
         }));
     }
@@ -138,7 +145,7 @@ pub fn analyze(
         computed,unavailable,
         unsupported_domains:vec![
             "interprocedural CALL/filter effect maps".into(),
-            "Record lookup condition annotations".into(),
+            "Record lookup lineage and filter value provenance".into(),
             "CFG/assignment semantic Table enrichment".into(),
             "Record filter value resolution".into(),
         ],

@@ -33,6 +33,7 @@ pub mod canonical_table;
 pub mod canonical_filter;
 pub mod canonical_filter_local;
 pub mod canonical_condition;
+pub mod canonical_record_lookup;
 pub mod canonical_procedures;
 pub mod path_filters;
 pub mod local_invocations;

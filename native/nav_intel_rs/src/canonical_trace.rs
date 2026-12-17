@@ -36,6 +36,76 @@ pub struct TraceReport {
     pub truncated:bool,pub canonical_equivalent:bool,
     pub limitations:Vec<String>,
 }
+/// Topology-backed projection for the canonical candidate contract.
+/// The full source CALL index can establish src/dst, depth, and BFS order,
+/// but it cannot establish the lexical byte offset for every CALL site.
+/// Preserve those offsets as null and retain the independent scanner report.
+pub fn project_indexed_candidate_graph(root:&str,
+    index:&crate::canonical_index::Traversal,scan:&TraceReport,
+    max_depth:usize,max_nodes:usize)->serde_json::Value {
+    let edges=index.call_edges.iter().map(|edge|serde_json::json!({
+        "src":edge.src,"dst":edge.dst,
+        "src_depth":edge.src_depth,"dst_depth":edge.dst_depth,
+        "tree_edge":edge.tree_edge,
+        "byte_offset":null,"kind":"indexed_dependency_graph",
+    })).collect::<Vec<_>>();
+    serde_json::json!({
+        "root":root,
+        "max_depth":max_depth,
+        "max_nodes":max_nodes,
+        "nodes":index.depths,
+        "edges":edges,
+        "unresolved":scan.unresolved,
+        "frontier":index.frontier,
+        "truncated":index.truncated,
+        "canonical_equivalent":false,
+        "source_scan_node_count":scan.nodes.len(),
+        "source_scan_edge_count":scan.edges.len(),
+        "limitations":[
+            "Graph topology is proven by full-source index, not individual source CALL offsets.",
+            "Index-only CALL byte offsets are unavailable (null); source-scanner evidence is separate.",
+            "Graph parity does not establish CFG, condition, filter, lineage, or canonical artifact parity.",
+        ],
+    })
+}
+
+#[cfg(test)]
+mod indexed_projection_tests {
+    use super::*;
+    #[test]
+    fn index_projection_retains_all_proven_edges_without_inventing_offsets(){
+        let index=crate::canonical_index::Traversal{
+            depths:BTreeMap::from([
+                ("Codeunit 80.A".into(),0),
+                ("Codeunit 80.B".into(),0),
+                ("Table 98.C".into(),1),
+            ]),
+            parents:BTreeMap::from([("Table 98.C".into(),"Codeunit 80.A".into())]),
+            edges:vec![("Codeunit 80.A".into(),"Table 98.C".into())],
+            call_edges:vec![crate::canonical_index::CanonicalCallEdge{
+                src:"Codeunit 80.A".into(),dst:"Table 98.C".into(),
+                src_depth:0,dst_depth:1,tree_edge:true,
+            }],
+            frontier:vec![],expanded:vec!["Codeunit 80.A".into()],
+            truncated:false,completed_depth:1,unresolved:vec![],
+            object_dispatch:vec![],omitted_root_count:0,
+        };
+        let scan=TraceReport{
+            root:"Codeunit 80".into(),max_depth:2,max_nodes:1000,
+            nodes:BTreeMap::from([("Codeunit 80.A".into(),0)]),
+            edges:vec![],unresolved:vec![],frontier:vec![],
+            truncated:false,canonical_equivalent:false,limitations:vec![],
+        };
+        let out=project_indexed_candidate_graph("Codeunit 80",&index,&scan,2,1000);
+        assert_eq!(out["nodes"].as_object().unwrap().len(),3);
+        assert_eq!(out["edges"].as_array().unwrap().len(),1);
+        assert_eq!(out["edges"][0]["src"],"Codeunit 80.A");
+        assert_eq!(out["edges"][0]["byte_offset"],serde_json::Value::Null);
+        assert_eq!(out["source_scan_edge_count"],0);
+        assert_eq!(out["canonical_equivalent"],false);
+    }
+}
+
 #[derive(Clone)]
 struct Summarized {
     signatures:Vec<ProcedureSignature>,

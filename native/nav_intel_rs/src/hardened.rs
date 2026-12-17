@@ -473,8 +473,14 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                     &mut procedures,trace,&blocks,identity.as_deref())?;
                 crate::canonical_procedures::attach_direct_bindings(
                     &mut procedures,trace,&blocks,identity.as_deref())?;
-                crate::canonical_procedures::attach_filter_local_cache(
-                    &mut procedures,trace,&blocks,identity.as_deref())?;
+                // Filter-local analyzer is under independent full Python
+                // parity validation. Keep diagnostics opt-in until its
+                // table/context and field-lineage equality is established.
+                if std::env::var("NAV_NATIVE_EXPERIMENTAL_FILTER_LOCAL")
+                    .ok().as_deref()==Some("1"){
+                    crate::canonical_procedures::attach_filter_local_cache(
+                        &mut procedures,trace,&blocks,identity.as_deref())?;
+                }
                 if let Some(effects)=&item.cross_object_effects {
                     crate::canonical_procedures::attach_call_effects(
                         &mut procedures,&candidate.object,effects);

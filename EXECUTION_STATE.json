@@ -1707,12 +1707,32 @@
     "skip_completed_candidate": false,
     "prior_hardened_failure": 50134986125,
     "production_rebuild_enabled": false,
-    "next_action": "Verify retry NAV Test, then source cache, incremental, Extended, Global artifact and scoped Hardened",
+    "next_action": "Validate corrected fixture on new snapshot; exact SHA-bound upstream chain then Global Analysis and scoped Codeunit 80",
     "nav_test_previous": {
       "run_id": 50135435455,
       "status": "failure",
       "passed": 123,
       "failed": 2
+    },
+    "nav_test": {
+      "run_id": 50135739101,
+      "status": "success"
+    },
+    "source_cache": {
+      "run_id": 50135938183,
+      "status": "success"
+    },
+    "incremental": {
+      "run_id": 50136025209,
+      "status": "failure",
+      "passed": 120,
+      "failed": 1
+    },
+    "lifecycle": {
+      "run_id": 50135739064,
+      "status": "failure",
+      "passed": 335,
+      "failed": 1
     }
   }
 }

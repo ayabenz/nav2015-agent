@@ -1,3 +1,7 @@
+## 2026-12-18 — Incremental regression fixture repair
+- NAV Test #50135739101 and Source Cache #50135938183 succeeded. Incremental #50136025209 failed (120 passed, one failed), lifecycle #50135739064 failed (335 passed, one failed, one deselected), both at test_planner_targeted_id_and_registry_only_depth_extension: removed planner.subprocess API still mocked. Fixture also used invalid source SHA, now consistent 40-hex fixture in manifest and reuse record. Production validation and assertions unchanged.
+- Retry via existing explicit pipeline request because new snapshot needs exact NAV Test attestation; upstream source cache may be rebuilt by current dispatch policy. No full candidate rebuild, Codeunit 80 only, no production promotion. Results pending.
+
 ## 2026-12-18 — NAV Test retry for new fingerprint
 - Run #50135435455 failed: 123 passed, 2 failed; job 154593578498, existing lifecycle and trigger assertions expected unconditional candidate_ids empty and old staging predicate. Updated both existing assertions to check normal and Codeunit 80 scoped dispatch, zero reuse and no staging. No gate skipped.
 - Request restart from NAV Test using current snapshot, downstream incremental analysis and Global Analysis, followed by Codeunit 80 only. Automatic production rebuild remains disabled. CI results and new fingerprint artifact pending.

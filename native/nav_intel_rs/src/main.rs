@@ -150,6 +150,43 @@ fn main() -> ExitCode {
             Err(e)=>{eprintln!("Rust business flow projection refused: {e}");ExitCode::FAILURE}
         };
     }
+    // Reuse the exact source-backed prior output and fix ONLY business flow
+    // ordering. All input SHA256 checks happen in the native preview writer.
+    if args.len()==4 && args[1]=="reorder-reused-business-flow" &&
+        args[2]=="--output" {
+        return match nav_intel_rs::canonical_output::reorder_reused_business_flow(
+            std::path::Path::new(&args[3]),"Codeunit 80"){
+            Ok(n)=>{eprintln!("RUST_REUSED_FLOW_ORDER count={n} canonical=false");ExitCode::SUCCESS},
+            Err(e)=>{eprintln!("Rust reused-flow reorder refused: {e}");ExitCode::FAILURE}
+        };
+    }
+    // Restore ONLY the missing Table dependency list from sealed Rust source
+    // metadata, without redoing any previously accepted Table analysis.
+    if args.len()==6 && args[1]=="attach-saved-table-dependencies" && args[4]=="--output" {
+        let result=(||->Result<usize,String>{
+            let bytes=fs::read(&args[2]).map_err(|e|e.to_string())?;
+            let phase:serde_json::Value=serde_json::from_slice(&bytes)
+                .map_err(|e|e.to_string())?;
+            let receipt:serde_json::Value=serde_json::from_slice(
+                &fs::read(&args[3]).map_err(|e|e.to_string())?)
+                .map_err(|e|e.to_string())?;
+            if phase["schema_version"]!=1 || phase["candidate"]!="Codeunit 80" ||
+               phase["semantic_fingerprint"]!="e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321" ||
+               phase["canonical_equivalent"]!=false || receipt["schema_version"]!=1 ||
+               receipt["phase_key"]!=phase["phase_key"] ||
+               receipt["data_sha256"]!=nav_intel_rs::hash(&bytes) ||
+               receipt["canonical_equivalent"]!=false {
+                return Err("Unverified upstream source Table phase".into());
+            }
+            nav_intel_rs::canonical_output::attach_saved_table_dependencies(
+                std::path::Path::new(&args[5]),"Codeunit 80",
+                &phase["procedures"]["table_context_evidence"])
+        })();
+        return match result{
+            Ok(n)=>{eprintln!("RUST_REUSED_TABLE_DEPENDENCIES count={n} canonical=false");ExitCode::SUCCESS},
+            Err(e)=>{eprintln!("Rust Table dependency attachment refused: {e}");ExitCode::FAILURE}
+        };
+    }
     // Graph-only Codeunit 80 acceptance path. This deliberately bypasses
     // hardened-native dependency expansion, CFG/lineage, provenance and caches.
     // Standalone filter-local memoization: no hardened-native candidate run.

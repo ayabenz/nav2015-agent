@@ -7,7 +7,8 @@ fn main() -> ExitCode {
     // Graph-only Codeunit 80 acceptance path. This deliberately bypasses
     // hardened-native dependency expansion, CFG/lineage, provenance and caches.
     // Standalone filter-local memoization: no hardened-native candidate run.
-    if args.len()==12 && args[1]=="canonical-filter-local-only" &&
+    if args.len()==12 && (args[1]=="canonical-filter-local-only" ||
+        args[1]=="canonical-condition-only") &&
         args[6]=="--max-depth" && args[8]=="--max-nodes" &&
         args[10]=="--output" {
         let result=(||->Result<(usize,usize),String>{
@@ -24,9 +25,15 @@ fn main() -> ExitCode {
             if !actual_source.eq_ignore_ascii_case(&expected_source){
                 return Err("Company source ZIP SHA256 differs from pinned manifest".into());
             }
-            let result=nav_intel_rs::canonical_filter_workload::run(
-                &company,&original,&PathBuf::from(&args[4]),&graph_sha,
-                &args[5],max_depth,max_nodes,&PathBuf::from(&args[11]))?;
+            let result=if args[1]=="canonical-condition-only"{
+                nav_intel_rs::canonical_filter_workload::run_conditions(
+                    &company,&original,&PathBuf::from(&args[4]),&graph_sha,
+                    &args[5],max_depth,max_nodes,&PathBuf::from(&args[11]))?
+            }else{
+                nav_intel_rs::canonical_filter_workload::run(
+                    &company,&original,&PathBuf::from(&args[4]),&graph_sha,
+                    &args[5],max_depth,max_nodes,&PathBuf::from(&args[11]))?
+            };
             let procedures=result["analyzed_procedures"].as_u64().unwrap_or(0) as usize;
             let tables=result["table_metadata_count"].as_u64().unwrap_or(0) as usize;
             Ok((procedures,tables))

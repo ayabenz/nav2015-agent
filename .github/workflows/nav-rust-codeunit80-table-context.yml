@@ -1,0 +1,118 @@
+name: NAV Rust Codeunit80 Table Context Preview Parity
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths: ['.github/rust-codeunit80-table-context-request.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-rust-codeunit80-table-context-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  table-context:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            native/nav_intel_rs
+            .github/actions/nav-rust-release-cache
+            scripts/workflows/verify_rust_codeunit80_table_context_preview.py
+          sparse-checkout-cone-mode: false
+      - name: Verify focused Table comparator syntax
+        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_table_context_preview.py
+      - name: Restore verified Rust executable only
+        uses: ./.github/actions/nav-rust-release-cache
+      - name: Download accepted condition and local cache checkpoint
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50068596389
+          name: rust-codeunit80-local-3104-attached-50068596389
+          github-token: ${{ github.token }}
+          path: accepted
+      - name: Download verified 998 source procedure projection
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50073813473
+          name: rust-codeunit80-source-procedures-attached-50073813473
+          github-token: ${{ github.token }}
+          path: source-procedures
+      - name: Download immutable source-backed Rust upstream phase
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50049903982
+          name: rust-codeunit80-condition-upstream-phase-50049903982
+          github-token: ${{ github.token }}
+          path: upstream
+      - name: Download pinned Python candidate only as comparison oracle
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 49839514020
+          name: candidate-result-Codeunit_80
+          github-token: ${{ github.token }}
+          path: python-reference
+      - name: Assemble exact saved cache checkpoint and verified source projection
+        run: |
+          set -euo pipefail
+          mkdir -p assembled
+          cp -a accepted/assembled/canonical-preview assembled/
+          python3 - <<'PY'
+          import hashlib,json,pathlib,shutil
+          root=pathlib.Path('assembled/canonical-preview')
+          src=pathlib.Path('source-procedures/assembled/canonical-preview')
+          old=json.loads((root/'preview-manifest.json').read_text())
+          new=json.loads((src/'preview-manifest.json').read_text())
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          assert old['candidate']==new['candidate']=='Codeunit 80'
+          assert old['canonical_equivalent'] is False and new['canonical_equivalent'] is False
+          for key,digest in old['file_sha256'].items():
+              assert sha(root/key)==digest
+          assert new['file_sha256']['checkpoints/Codeunit_80.json']==old['file_sha256']['checkpoints/Codeunit_80.json']
+          assert sha(src/'objects/Codeunit_80.json')==new['file_sha256']['objects/Codeunit_80.json']
+          assert sha(src/'checkpoints/Codeunit_80.json')==old['file_sha256']['checkpoints/Codeunit_80.json']
+          shutil.copyfile(src/'objects/Codeunit_80.json',root/'objects/Codeunit_80.json')
+          shutil.copyfile(src/'preview-manifest.json',root/'preview-manifest.json')
+          assert all(sha(root/name)==digest for name,digest in new['file_sha256'].items())
+          print('VERIFIED_EXISTING_CACHES sha256='+sha(root/'checkpoints/Codeunit_80.json'))
+          PY
+      - name: Rust attach source-backed Table context without recomputing analysis
+        run: |
+          set -euo pipefail
+          native/nav_intel_rs/target/release/nav-intel-rs attach-saved-table-context \
+            upstream/phase.json upstream/manifest.json --output assembled
+      - name: Compare Table metadata and all per-procedure usage against Python
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check 'ijson==3.4.0'
+          python3 scripts/workflows/verify_rust_codeunit80_table_context_preview.py \
+            --preview assembled \
+            --canonical python-reference/Codeunit_80.zip \
+            --output codeunit80-table-context-parity.json
+      - name: Upload bounded Table parity diagnostic
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-table-context-diagnostic-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: codeunit80-table-context-parity.json
+      - name: Publish SHA-bound noncanonical Table source preview
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-table-context-attached-${{ github.run_id }}
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 1
+          path: |
+            assembled/canonical-preview/objects/Codeunit_80.json
+            assembled/canonical-preview/checkpoints/Codeunit_80.json
+            assembled/canonical-preview/preview-manifest.json
+            codeunit80-table-context-parity.json

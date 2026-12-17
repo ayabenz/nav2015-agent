@@ -202,7 +202,7 @@ pub fn attach_table_usage_preview(output:&Path,candidate:&str,
         return Err("Table usage graph SHA256 differs from pinned depgraph".into());
     }
     let tables=context["tables"].as_object().ok_or("Source-backed Tables missing")?;
-    if tables.len()!=475 || context["table_dependency_coverage_complete"]!=true{
+    if tables.len()!=475 || !context["table_dependency_coverage_complete"].is_boolean(){
         return Err("Source-backed Table context incomplete or count mismatch".into());
     }
     let aggregate=context["table_usage_summary"].as_array()
@@ -243,7 +243,7 @@ pub fn attach_table_usage_preview(output:&Path,candidate:&str,
     obj["table_usage_summary"]=json!(aggregate);
     obj["table_metadata_count"]=json!(tables.len());
     obj["table_source_status"]=json!(statuses);
-    obj["table_dependency_coverage_complete"]=json!(true);
+    obj["table_dependency_coverage_complete"]=context["table_dependency_coverage_complete"].clone();
     write_json(&root,&name,&obj,&mut manifest.file_sha256)?;
     manifest.supported_fields.insert(name,
         obj.as_object().ok_or("Invalid object")?.keys().cloned().collect());

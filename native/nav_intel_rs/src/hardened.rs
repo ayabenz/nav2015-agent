@@ -85,6 +85,11 @@ pub struct NativeManifest {
     pub cross_object_unresolved_call_effects:usize,
     pub cross_object_unresolved_by_category:BTreeMap<String,usize>,
     pub cross_object_missing_procedures:BTreeMap<String,usize>,
+    pub cfg_procedures: usize,
+    pub cfg_nodes: usize,
+    pub cfg_unmodeled_procedures: usize,
+    pub cfg_unmodeled_by_reason:BTreeMap<String,usize>,
+    pub cfg_canonical_complete_procedures:usize,
     pub semantic_evidence_unavailable_candidates: usize,
     pub record_evidence_unavailable_candidates: usize,
     pub semantic_errors: BTreeMap<String,String>,
@@ -271,6 +276,8 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
         let mut checkpoints=BTreeMap::new();
         let (mut calls,mut actual_calls,mut scanned,mut unknown,mut unresolved)=(0,0,0,0,0);
         let (mut semantic_unavailable,mut record_unavailable)=(0usize,0usize);
+        let (mut cfg_procedures,mut cfg_nodes,mut cfg_unmodeled,mut cfg_canonical_complete)=(0usize,0usize,0usize,0usize);
+        let mut cfg_unmodeled_by_reason=BTreeMap::<String,usize>::new();
         let (mut typed_cross_object_calls,mut cross_object_unavailable)=(0usize,0usize);
         let (mut cross_var_verified,mut cross_var_effects,mut cross_var_unresolved)=(0usize,0usize,0usize);
         let mut cross_var_intraobject=0usize;
@@ -326,6 +333,19 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 Err(reason)=>(None,Some(reason)),
             };
             if let Some(report)=&semantic_lineage {
+                cfg_procedures+=report.control_flow.len();
+                for graph in &report.control_flow {
+                    cfg_nodes+=graph.nodes.len();
+                    if graph.canonical_complete{cfg_canonical_complete+=1;}
+                    if !graph.unmodeled.is_empty() {
+                        cfg_unmodeled+=1;
+                        for reason in &graph.unmodeled {
+                            // Normalize dynamic offsets to stable categories for profiling.
+                            let category=reason.split(" at ").next().unwrap_or(reason).to_owned();
+                            *cfg_unmodeled_by_reason.entry(category).or_default()+=1;
+                        }
+                    }
+                }
                 if !report.bare_scan_errors.is_empty() {
                     semantic_partial_errors.insert(candidate.object.clone(),report.bare_scan_errors.clone());
                 }
@@ -407,6 +427,8 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
             cross_object_unresolved_call_effects:cross_var_unresolved,
             cross_object_unresolved_by_category:cross_var_categories,
             cross_object_missing_procedures:cross_var_missing_procedures,
+            cfg_procedures,cfg_nodes,cfg_unmodeled_procedures:cfg_unmodeled,
+            cfg_unmodeled_by_reason,cfg_canonical_complete_procedures:cfg_canonical_complete,
             semantic_evidence_unavailable_candidates:semantic_unavailable,
             record_evidence_unavailable_candidates:record_unavailable,
             semantic_errors,semantic_partial_errors,call_scan_errors,record_errors,

@@ -313,8 +313,25 @@ pub fn attach_verified_condition_results(output:&Path,candidate:&str)->Result<us
         row["condition_analysis"]=result.clone();
     }
     if seen.len()!=cache.len(){return Err("Condition set differs from procedure set".into());}
-    object["condition_analysis_count"]=json!(998);
+    let accepted_count=rows.len();
+    object["condition_analysis_count"]=json!(accepted_count);
     object["conditions_analyzed"]=json!(true);
+    object["semantics"]=json!({
+        "graph_source":"existing dependency graph CALL edges",
+        "source_resolution":"exact object type/id; symbol source_file labels used to disambiguate",
+        "condition_analysis":"static IF/ELSE/CASE, assignment, filter and branch-effect analysis for resolved procedures",
+        "interprocedural_analysis":"direct call-site bindings and explicit callee VAR mutations for discovered CALL edges",
+        "runtime_evaluated":false,
+        "limitations":[
+            "Only CALL edges already present in the dependency graph are traversed.",
+            "CALL edges targeting indexed object nodes (for example Var.RUN) are reported as object_dispatch_targets and are not expanded into guessed procedures.",
+            "Only CALL targets absent from both the procedure and object indexes are classified as unresolved.",
+            "Calls absent from the graph, dynamic dispatch, triggers and implicit side effects are not discovered.",
+            "Missing or ambiguous source exports are reported rather than inferred.",
+            "Depth is measured in procedure-call edges; starting all procedures of an object begins at depth zero.",
+            "Each procedure has one shortest first-discovered call_path; alternate paths are retained in call_edges, not collapsed into a single asserted execution path."
+        ]
+    });
     // Keep traversal_checkpoint synchronized with the accepted Rust checkpoint:
     // Python embeds precisely the same state inside the canonical object.
     object["traversal_checkpoint"]=checkpoint;
@@ -325,7 +342,7 @@ pub fn attach_verified_condition_results(output:&Path,candidate:&str)->Result<us
         "998 source-backed per-procedure conditions projected from exact native cache; other output parity pending".into());
     fs::write(manifest_path,serde_json::to_vec_pretty(&manifest)
         .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
-    Ok(rows.len())
+    Ok(accepted_count)
 }
 /// Persist independently computed condition evidence without claiming the
 /// full Python condition_cache contract. Hashes and provenance remain tied to

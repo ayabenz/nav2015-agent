@@ -264,7 +264,11 @@ pub fn parse_nav_text(text:&str,source_file:&str)->Result<Value,String>{
     }
     let procs=if let Some((s,e))=get_range("CODE"){procedures(&lines,s,e)?}else{json!([])};
     let vars=if let Some((s,e))=get_range("CODE"){variables(&lines,s,e)?}else{json!([])};
-    let section_json=ranges.iter().map(|(name,(start,end))|
+    // Python dict keeps section declaration order; BTreeMap is only the
+    // lookup index. Sort by the original source position for cache hashing.
+    let mut section_rows=ranges.iter().collect::<Vec<_>>();
+    section_rows.sort_by_key(|(_, (start,_))|*start);
+    let section_json=section_rows.into_iter().map(|(name,(start,end))|
         (name.clone(),json!({"line_start":start+1,"line_end":end+1})))
         .collect::<Map<_,_>>();
     let object=json!({

@@ -1,0 +1,88 @@
+name: NAV Rust Codeunit80 Source Procedure Preview Parity
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths: ['.github/rust-codeunit80-source-procedure-request.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-rust-codeunit80-procedure-preview-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  source-procedures:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            native/nav_intel_rs
+            .github/actions/nav-rust-release-cache
+            scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py
+          sparse-checkout-cone-mode: false
+      - name: Verify focused verifier syntax
+        run: python3 -m py_compile scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py
+      - name: Restore tested Rust binary
+        uses: ./.github/actions/nav-rust-release-cache
+      - name: Restore accepted 3104 + 998 cached Rust checkpoint
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50068596389
+          name: rust-codeunit80-local-3104-attached-50068596389
+          github-token: ${{ github.token }}
+          path: accepted
+      - name: Restore SHA-sealed Rust upstream procedure phase (no analysis)
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50049903982
+          name: rust-codeunit80-condition-upstream-phase-50049903982
+          github-token: ${{ github.token }}
+          path: upstream
+      - name: Restore read-only pinned Python Codeunit80 reference
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 49839514020
+          name: candidate-result-Codeunit_80
+          github-token: ${{ github.token }}
+          path: python-reference
+      - name: Project saved Rust source procedure evidence into noncanonical object
+        run: |
+          set -euo pipefail
+          mkdir -p assembled
+          cp -a accepted/assembled/canonical-preview assembled/
+          native/nav_intel_rs/target/release/nav-intel-rs attach-source-procedures \
+            upstream/phase.json upstream/manifest.json --output assembled
+      - name: Compare source procedure rows to pinned canonical Python
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check 'ijson==3.4.0'
+          python3 scripts/workflows/verify_rust_codeunit80_source_procedure_preview.py \
+            --preview assembled \
+            --canonical python-reference/Codeunit_80.zip \
+            --output codeunit80-source-procedure-parity.json
+      - name: Upload bounded diagnostic and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-source-procedures-diagnostic-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: codeunit80-source-procedure-parity.json
+      - name: Publish SHA-verified noncanonical Rust source procedure preview
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-source-procedures-attached-${{ github.run_id }}
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 1
+          path: |
+            assembled/canonical-preview/objects/Codeunit_80.json
+            assembled/canonical-preview/checkpoints/Codeunit_80.json
+            assembled/canonical-preview/preview-manifest.json
+            codeunit80-source-procedure-parity.json

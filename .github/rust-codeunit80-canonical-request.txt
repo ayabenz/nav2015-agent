@@ -1,2 +1,2 @@
-2026-12-17 exact source ZIP provenance, SHA256 source block, source_parse cache key/value parity; fail closed on whole canonical.
-implementation: 1854abfa56176e79b76b58662e4fac9c0aeaa7d3
+2026-12-17 reconstruct exact Python nav-source-objects snapshot from pinned ZIP, compare all 998 source descriptors and 128 real source parse cache keys; strict canonical fail-closed.
+implementation: da787daf52456898c5df20841b1ec7069bd6e6e3

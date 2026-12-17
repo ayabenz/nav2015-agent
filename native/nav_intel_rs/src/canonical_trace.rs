@@ -51,7 +51,7 @@ fn summary(key:&ObjectKey,sources:&BTreeMap<ObjectKey,String>)
     let recovered=call_recovery::extract(source)?;
     let scoped=procedure_scopes::analyze(source,&recovered.calls)?;
     let typed=cross_object::analyze(source,&recovered.calls,&scoped)?;
-    let local=local_invocations::extract(source,&scoped,&signatures)?;
+    let local=local_invocations::extract_for_graph(source,&scoped,&signatures)?;
     let typed_offsets=typed.calls.iter().map(|c|c.byte_offset).collect::<BTreeSet<_>>();
     let unknown=recovered.calls.iter().filter(|site|!typed_offsets.contains(&site.byte_offset))
         .filter_map(|site|{

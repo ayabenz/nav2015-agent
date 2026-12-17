@@ -1,3 +1,7 @@
+## 2026-12-17 — #50083061373 business_flow order mismatch RESOLVED
+- Failure class: source procedure artifact was accepted before a canonical ordering fix; resulting business_flow list contained 998/998 exact row values and exact process_summary, but its list ordering was noncanonical. Root-cause fixed with SHA-sealed in-place order-only projection; no recomputation of accepted source/condition/Table/origin data.
+- Single incremental run #50085054880 SUCCESS; business_flow_domain_exact=true, procedure_order_exact=true, process_summary_exact=true; new table_dependencies 475/475 exact. Artifact #17131372269 sha256:004cb45e8a5d66f149deafe5053aa21e4af65726a5a22c07439bc5fae6474635. Remaining unfinished work is interprocedural outputs and eight canonical artifact structures; this failure class CLOSED.
+
 ## 2026-12-17 — #50083061373 selective order-only failure
 - All 998 business_flow value hashes exact and process_summary exact; only row order differs. Accepted upstream artifact old source ordering. Fix e9d519e, reuse original source-authored object, SHA-bound order projection 64c2aa9. Focused unified retry #50085054880, no cache/condition/Table/source recomputation; status pending.
 

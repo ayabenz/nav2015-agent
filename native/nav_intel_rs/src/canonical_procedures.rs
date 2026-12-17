@@ -16,6 +16,9 @@ pub struct ProcedureEvidence {
     pub source_sha256:Option<String>,
     pub source_line_start:Option<usize>,
     pub source_line_end:Option<usize>,
+    pub source_signature:Option<String>,
+    pub source_parameters:Option<serde_json::Value>,
+    pub source_local:Option<bool>,
     pub cfg_nodes:Option<usize>,
     pub cfg:Option<crate::control_flow::ProcedureGraph>,
     pub field_lineage:Vec<crate::semantic_lineage::FieldLineage>,
@@ -43,6 +46,7 @@ pub struct ProcedureEvidenceReport {
 struct SourceSummary {
     hash:String,
     ranges:BTreeMap<String,(usize,usize)>,
+    parsed_procedures:BTreeMap<String,serde_json::Value>,
     graphs:BTreeMap<String,crate::control_flow::ProcedureGraph>,
     lineage:BTreeMap<String,Vec<crate::semantic_lineage::FieldLineage>>,
     filters:BTreeMap<String,Vec<crate::semantic_lineage::FilterSnapshot>>,
@@ -58,6 +62,27 @@ fn node_parts(node:&str)->Option<(String,String,(String,u32))>{
 }
 fn summarize(source:&str)->SourceSummary{
     let mut result=SourceSummary{hash:crate::hash(source.as_bytes()),..SourceSummary::default()};
+    // Reuse the Python 0.3.1-compatible source parser, validated separately
+    // against real Codeunit 80/Table 36/Table 37 content and JSON byte order.
+    // The source label is deliberately unverified here and is never promoted
+    // into checkpoint provenance without a real ZIP member/source index.
+    match crate::canonical_parser::parse_nav_text(source,"<native-source-path-unverified>"){
+        Ok(parsed)=>{
+            if let Some(rows)=parsed["procedures"].as_array(){
+                for row in rows{
+                    let Some(name)=row["name"].as_str() else{continue};
+                    let Some(start)=row["line_start"].as_u64() else{continue};
+                    let Some(end)=row["line_end"].as_u64() else{continue};
+                    let key=name.to_ascii_lowercase();
+                    if result.ranges.insert(key.clone(),(start as usize,end as usize)).is_some(){
+                        result.errors.push(format!("Duplicate parsed procedure {name}"));
+                    }
+                    result.parsed_procedures.insert(key,row.clone());
+                }
+            }
+        },
+        Err(error)=>result.errors.push(format!("Source parser: {error}")),
+    }
     match crate::bindings::procedure_signatures(source){
         Ok(signatures)=>{
             // Procedure boundaries come from the source parser, not a guessed
@@ -70,9 +95,9 @@ fn summarize(source:&str)->SourceSummary{
                         let name=scope.procedure.to_ascii_lowercase();
                         let start=source[..scope.start].bytes().filter(|&b|b==b'\n').count()+1;
                         let end=source[..scope.end.min(source.len())].bytes().filter(|&b|b==b'\n').count()+1;
-                        if result.ranges.insert(name.clone(),(start,end)).is_some(){
-                            result.errors.push(format!("Ambiguous duplicate procedure {name}"));
-                        }
+                        // If parser 0.3.1 failed, retain scope-derived evidence
+                        // but never claim its line bounds are canonical.
+                        result.ranges.entry(name).or_insert((start,end));
                     }
                     match crate::control_flow::analyze(source,&scopes){
                         Ok(graphs)=>for graph in graphs{
@@ -136,6 +161,7 @@ pub fn analyze(candidate:&str,trace:&Traversal,
         let summary=summaries.get(&key);
         let name=procedure.to_ascii_lowercase();
         let range=summary.and_then(|s|s.ranges.get(&name).copied());
+        let parsed=summary.and_then(|s|s.parsed_procedures.get(&name));
         let graph=summary.and_then(|s|s.graphs.get(&name));
         let status=if summary.is_none(){"source_not_loaded"}
             else if range.is_none(){"procedure_not_found"}
@@ -147,6 +173,9 @@ pub fn analyze(candidate:&str,trace:&Traversal,
             source_sha256:summary.map(|s|s.hash.clone()),
             source_line_start:range.map(|r|r.0),
             source_line_end:range.map(|r|r.1),
+            source_signature:parsed.and_then(|v|v["signature"].as_str()).map(str::to_string),
+            source_parameters:parsed.and_then(|v|v.get("parameters")).cloned(),
+            source_local:parsed.and_then(|v|v["local"].as_bool()),
             cfg_nodes:graph.map(|g|g.nodes.len()),
             cfg:graph.cloned(),
             field_lineage:summary.and_then(|s|s.lineage.get(&name).cloned()).unwrap_or_default(),

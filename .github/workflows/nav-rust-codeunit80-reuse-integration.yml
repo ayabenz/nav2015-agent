@@ -22,6 +22,27 @@ jobs:
             scripts/workflows/nav_rust_condition_checkpoint.py
             scripts/workflows/verify_rust_codeunit80_condition_only.py
           sparse-checkout-cone-mode: false
+      - name: Restore exact historical producer binary (no compilation)
+        id: producer
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/nav-rust-release
+          key: nav2015-rust-release-Linux-X64-stable-v2-5ebd36430e5fad6bef3227c6de92c9f936f71294380bd571a0b52f6d23432144
+      - name: Preserve and verify producer binary against immutable run receipt
+        env:
+          PRODUCER_HIT: ${{ steps.producer.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          test "$PRODUCER_HIT" = true
+          echo '959c998612acf6db70824f07fd2b533564a4b25436af8937f0664d39d822002b  .cache/nav-rust-release/nav-intel-rs' | sha256sum -c -
+          mv .cache/nav-rust-release .cache/nav-rust-producer
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          m=json.loads(Path('.cache/nav-rust-producer/manifest.json').read_text())
+          assert m['binary_sha256']=='959c998612acf6db70824f07fd2b533564a4b25436af8937f0664d39d822002b'
+          assert m['test_status']=='passed'
+          PY
       - name: Reuse compiled Rust executable
         uses: ./.github/actions/nav-rust-release-cache
       - name: Download pinned dependency index
@@ -62,6 +83,8 @@ jobs:
           python3 - <<'PY'
           import json
           from scripts.workflows import nav_rust_condition_checkpoint as cp
+          from pathlib import Path
+          cp.BINARY=Path('.cache/nav-rust-producer/nav-intel-rs')
           receipt=json.loads(cp.RECEIPT.read_text())
           current_inputs=cp.inputs()
           current_outputs,node_count=cp.output_receipt()
@@ -84,8 +107,12 @@ jobs:
           python3 scripts/workflows/verify_rust_codeunit80_condition_only.py --canonical python-codeunit80 --native Codeunit_80.condition-diagnostics.json --output codeunit80-condition-parity.json
           python3 - <<'PY'
           import hashlib,json,pathlib
-          from scripts.workflows.nav_rust_condition_checkpoint import verify,FILES,RECEIPT,SEMANTIC,GRAPH_SHA,COMPANY_SHA
-          verify()
+          from scripts.workflows import nav_rust_condition_checkpoint as cp
+          from scripts.workflows.nav_rust_condition_checkpoint import FILES,RECEIPT,SEMANTIC,GRAPH_SHA,COMPANY_SHA
+          cp.BINARY=pathlib.Path('.cache/nav-rust-producer/nav-intel-rs')
+          cp.verify()
+          producer_sha=cp.checksum(cp.BINARY)
+          consumer_sha=cp.checksum(pathlib.Path('native/nav_intel_rs/target/release/nav-intel-rs'))
           graph=pathlib.Path('codeunit80-rust-traversal.json')
           traversal=json.loads(graph.read_text())
           if traversal.get('mode')!='graph-only' or traversal.get('start')!='Codeunit 80' or traversal.get('canonical_equivalent') is not False:
@@ -100,7 +127,7 @@ jobs:
               raise SystemExit('Incompatible condition canonical claims')
           paths={'graph':graph,'condition_summary':FILES['summary'],'condition_diagnostics':FILES['condition'],'filter_partial':FILES['partial'],'generation_receipt':RECEIPT,'parity':pathlib.Path('codeunit80-condition-parity.json')}
           digests={k:hashlib.sha256(p.read_bytes()).hexdigest() for k,p in paths.items()}
-          receipt={'schema_version':1,'candidate':'Codeunit 80','semantic_fingerprint':SEMANTIC,'source_zip_sha256':COMPANY_SHA,'dependency_graph_sha256':GRAPH_SHA,'condition_generation_artifact_run':50049903982,'condition_analysis_rerun':False,'rust_traversal_executed':True,'traversal_nodes':len(trace['depths']),'traversal_edges':len(trace['call_edges']),'python_conditions':998,'native_conditions':998,'exact_full_value_nodes':parity['exact_full_value_nodes'],'canonical_equivalent':False,'file_sha256':digests}
+          receipt={'schema_version':1,'candidate':'Codeunit 80','semantic_fingerprint':SEMANTIC,'source_zip_sha256':COMPANY_SHA,'dependency_graph_sha256':GRAPH_SHA,'condition_generation_artifact_run':50049903982,'condition_analysis_rerun':False,'producer_binary_sha256':producer_sha,'consumer_binary_sha256':consumer_sha,'rust_traversal_executed':True,'traversal_nodes':len(trace['depths']),'traversal_edges':len(trace['call_edges']),'python_conditions':998,'native_conditions':998,'exact_full_value_nodes':parity['exact_full_value_nodes'],'canonical_equivalent':False,'file_sha256':digests}
           pathlib.Path('codeunit80-reuse-integration-manifest.json').write_text(json.dumps(receipt,indent=2,sort_keys=True)+'\n')
           print(json.dumps(receipt,indent=2))
           PY

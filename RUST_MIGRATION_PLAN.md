@@ -426,3 +426,10 @@ Migration gate for each phase: Rust CLI with typed internal data; focused tests 
 - Current focused CI #50020369827 triggered for compilation, condition, native mapping and semantic Field/Option unit tests; result must be inspected before treating new code as verified.
 - Work remains: full Python-exact Field/Option parsing and semantic condition explanation, assignment enrichment, lookup lineage, bounded CALL/filter effect equivalence, condition_cache 998/998 exact, merged local_analysis_cache 3104/3104 exact, all 27 object fields and eight canonical artifacts. Do not promote preview, do not start 785 candidate rebuild; automatic production rebuild OFF.
 - Next: inspect #50020369827 jobs/logs; fix any compile/test failure, then implement source-backed semantic explanation/assignment enrichment and run pinned Codeunit80 strict checkpoint comparison.
+
+
+## 2026-12-17 — Semantic condition integration checkpoint
+- Verified workflow #50020369827 SUCCESS (head e12926647d8a5d7a41f3d16ef36395ce87fbc8cd): focused Rust condition/Record-filter/CALL mapper unit suite and full Rust build passed; no pinned Python 998/998 condition parity was tested.
+- Subsequent source-backed assignment semantics added at a727f6e65d7f8bfb91e20a25983f081b0b68fc54, wired into condition flow 34dc422f6df54e2f3636989dec4d349693123b39, assignment Option focused assertions f3cd827664c2008b3d01056742a8b0a823f8d6bd. These POST-RUN commits have NOT been CI-verified; do not conflate with #50020369827.
+- Conditionally enriched CFG now resolves Field/Option data from source-backed Table metadata; assignment events and branch context annotate target/Option semantically. Condition explanation, lookup lineage, strict Python parity and eight canonical artifact equivalence remain OPEN.
+- Next exact action: focused Rust compile/unit validation of latest head including assignment semantics, then independently compare Codeunit80 checkpoint all 998 condition_cache keys/results and 3104 local_analysis_cache values. Preserve fail-closed canonical preview, do not run 785 candidate/full rebuild or enable automatic production rebuild.

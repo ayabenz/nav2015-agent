@@ -1,0 +1,101 @@
+name: NAV Rust Codeunit80 Reused Condition Integration
+on:
+  push:
+    branches: [optimize-candidate-pipeline]
+    paths: ['.github/rust-codeunit80-reuse-integration-request.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reused-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            native/nav_intel_rs
+            .github/actions/nav-rust-release-cache
+            data/input/datascrip/datascrip.zip
+            data/input/original/original.zip
+            scripts/workflows/nav_rust_condition_checkpoint.py
+            scripts/workflows/verify_rust_codeunit80_condition_only.py
+          sparse-checkout-cone-mode: false
+      - name: Reuse compiled Rust executable
+        uses: ./.github/actions/nav-rust-release-cache
+      - name: Download pinned dependency index
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 49434873295
+          name: nav-datascrip-analysis-indexes-92c48aa8dc07334f9b9a523bc0ac0681b04d246cccc1421c3f105f882011a754
+          github-token: ${{ github.token }}
+          path: pinned-indexes
+      - name: Download proven filter checkpoint
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50016031262
+          name: rust-codeunit80-filter-local-50016031262
+          github-token: ${{ github.token }}
+          path: pinned-filter-cache
+      - name: Restore immutable condition checkpoint without analysis
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50049903982
+          name: rust-codeunit80-native-condition-generation-50049903982
+          github-token: ${{ github.token }}
+          path: .
+      - name: Download pinned Python canonical checkpoint
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 49839514020
+          name: candidate-result-Codeunit_80
+          github-token: ${{ github.token }}
+          path: python-codeunit80
+      - name: Verify immutable generation checkpoint and input SHA-256
+        run: python3 scripts/workflows/nav_rust_condition_checkpoint.py verify
+      - name: Execute real Rust graph traversal only (no condition analysis)
+        run: |
+          set -euo pipefail
+          native/nav_intel_rs/target/release/nav-intel-rs canonical-graph-only data/input/datascrip/datascrip.zip data/input/original/original.zip 'Codeunit 80' --max-depth 5 --max-nodes 1000 --output codeunit80-rust-traversal.json
+      - name: Compare pinned condition checkpoint and create SHA-256 integration manifest
+        run: |
+          set -euo pipefail
+          python3 scripts/workflows/verify_rust_codeunit80_condition_only.py --canonical python-codeunit80 --native Codeunit_80.condition-diagnostics.json --output codeunit80-condition-parity.json
+          python3 - <<'PY'
+          import hashlib,json,pathlib
+          from scripts.workflows.nav_rust_condition_checkpoint import verify,FILES,RECEIPT,SEMANTIC,GRAPH_SHA,COMPANY_SHA
+          verify()
+          graph=pathlib.Path('codeunit80-rust-traversal.json')
+          traversal=json.loads(graph.read_text())
+          if traversal.get('mode')!='graph-only' or traversal.get('start')!='Codeunit 80' or traversal.get('canonical_equivalent') is not False:
+              raise SystemExit('Wrong Rust graph identity or unsafe parity claim')
+          trace=traversal['trace']
+          if len(trace['depths'])!=1000 or len(trace['call_edges'])!=1628:
+              raise SystemExit('Rust graph coverage differs from accepted 1000 nodes / 1628 edges')
+          parity=json.loads(pathlib.Path('codeunit80-condition-parity.json').read_text())
+          if parity['python_condition_cache_entries']!=998 or parity['rust_condition_diagnostic_entries']!=998 or parity['common_nodes']!=998:
+              raise SystemExit('Condition checkpoint lacks 998 aligned nodes')
+          if parity['full_condition_cache_verified'] or parity['canonical_equivalent'] is not False:
+              raise SystemExit('Incompatible condition canonical claims')
+          paths={'graph':graph,'condition_summary':FILES['summary'],'condition_diagnostics':FILES['condition'],'filter_partial':FILES['partial'],'generation_receipt':RECEIPT,'parity':pathlib.Path('codeunit80-condition-parity.json')}
+          digests={k:hashlib.sha256(p.read_bytes()).hexdigest() for k,p in paths.items()}
+          receipt={'schema_version':1,'candidate':'Codeunit 80','semantic_fingerprint':SEMANTIC,'source_zip_sha256':COMPANY_SHA,'dependency_graph_sha256':GRAPH_SHA,'condition_generation_artifact_run':50049903982,'condition_analysis_rerun':False,'rust_traversal_executed':True,'traversal_nodes':len(trace['depths']),'traversal_edges':len(trace['call_edges']),'python_conditions':998,'native_conditions':998,'exact_full_value_nodes':parity['exact_full_value_nodes'],'canonical_equivalent':False,'file_sha256':digests}
+          pathlib.Path('codeunit80-reuse-integration-manifest.json').write_text(json.dumps(receipt,indent=2,sort_keys=True)+'\n')
+          print(json.dumps(receipt,indent=2))
+          PY
+      - name: Upload integration evidence (even on mismatch)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-reuse-integration-${{ github.run_id }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            codeunit80-rust-traversal.json
+            codeunit80-reuse-integration-manifest.json
+            codeunit80-condition-parity.json

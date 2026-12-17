@@ -333,6 +333,39 @@ pub fn source_table_context(
 mod tests{
     use super::*;
     #[test]
+    fn persisted_sqlite_table_usage_matches_python_grouping_and_procedure_rows(){
+        let path=std::env::temp_dir().join(format!(
+            "nav-table-usage-contract-{}.sqlite",std::process::id()));
+        let _=std::fs::remove_file(&path);
+        {
+            let db=rusqlite::Connection::open(&path).unwrap();
+            db.execute_batch(
+                "CREATE TABLE table_usage (src TEXT,src_object TEXT,table_node TEXT,
+                    table_name TEXT,usage TEXT,count INTEGER,new_vs_original INTEGER);
+                 INSERT INTO table_usage VALUES
+                    ('Codeunit 80.Go','Codeunit 80','Table 18','Customer','READ',2,0),
+                    ('Codeunit 80.Post','Codeunit 80','Table 18','Customer','READ',3,1),
+                    ('Codeunit 80.Go','Codeunit 80','Table 42','Caption','WRITE',1,0),
+                    ('Codeunit 81.Go','Codeunit 81','Table 90','Other','READ',50,1);"
+            ).unwrap();
+        }
+        let reached=std::collections::BTreeSet::from(["Codeunit 80".into()]);
+        let procedures=std::collections::BTreeSet::from([
+            "Codeunit 80.Go".into(),"Codeunit 80.Post".into()]);
+        let result=read_persisted_table_usage(&path,&reached,&procedures).unwrap();
+        assert_eq!(result.required_table_ids,
+            std::collections::BTreeSet::from([18,42]));
+        assert!(result.unknown_table_nodes.is_empty());
+        assert_eq!(result.aggregate.len(),2);
+        assert_eq!(result.aggregate[0]["table_node"],"Table 18");
+        assert_eq!(result.aggregate[0]["count"],5);
+        assert_eq!(result.aggregate[0]["new_vs_original"],1);
+        assert_eq!(result.by_procedure["Codeunit 80.Go"].len(),2);
+        assert_eq!(result.by_procedure["Codeunit 80.Post"][0]["count"],3);
+        assert_eq!(result.graph_sha256.len(),64);
+        let _=std::fs::remove_file(path);
+    }
+    #[test]
     fn reached_context_tracks_table_object_property_without_fake_coverage(){
         let raw="OBJECT Codeunit 80 Test\n  PROPERTIES\n  {\n    TableNo=42;\n  }\n  CODE\n  {\n    PROCEDURE Go@1();\n    BEGIN\n    END;\n  }";
         let blocks=std::collections::BTreeMap::from([

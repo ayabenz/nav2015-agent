@@ -344,6 +344,89 @@ pub fn attach_verified_condition_results(output:&Path,candidate:&str)->Result<us
         .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
     Ok(accepted_count)
 }
+/// Restore the real persisted SQLite dependency-graph origin and source line
+/// for each verified procedure; derive cross-origin transitions from the
+/// native CALL edges. Never use the Python candidate as source input.
+pub fn attach_pinned_graph_origins(output:&Path,candidate:&str,graph:&Path)->Result<usize,String>{
+    if candidate!="Codeunit 80"{return Err("Only pinned Codeunit 80 supported".into());}
+    let bytes=fs::read(graph).map_err(|e|e.to_string())?;
+    let digest=crate::hash(&bytes);
+    if digest!="ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6"{
+        return Err("Pinned dependency graph SHA256 mismatch".into());
+    }
+    drop(bytes);
+    let db=rusqlite::Connection::open_with_flags(graph,rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+        .map_err(|e|e.to_string())?;
+    let root=output.join("canonical-preview");
+    let name="objects/Codeunit_80.json";
+    let manifest_path=root.join("preview-manifest.json");
+    let mut manifest:PreviewManifest=serde_json::from_slice(
+        &fs::read(&manifest_path).map_err(|e|e.to_string())?)
+        .map_err(|e|e.to_string())?;
+    let old=fs::read(root.join(name)).map_err(|e|e.to_string())?;
+    if manifest.candidate!=candidate || manifest.canonical_equivalent ||
+       manifest.complete_hardened_analysis ||
+       manifest.file_sha256.get(name).map(String::as_str)!=Some(crate::hash(&old).as_str()){
+        return Err("Cannot mutate mismatched or accepted Rust object preview".into());
+    }
+    let mut object:Value=serde_json::from_slice(&old).map_err(|e|e.to_string())?;
+    if object.get("origin_transitions").is_some(){
+        return Err("Graph origin projection already present".into());
+    }
+    let procedures=object.get_mut("procedures").and_then(Value::as_array_mut)
+        .ok_or("Exact source procedures missing")?;
+    if procedures.len()!=998{return Err("Pinned procedure count mismatch".into());}
+    let mut statement=db.prepare("SELECT origin,line FROM procedures WHERE node=?1")
+        .map_err(|e|e.to_string())?;
+    let mut origins=std::collections::BTreeMap::<String,String>::new();
+    for proc in procedures.iter_mut(){
+        let node=proc["node"].as_str().ok_or("Procedure node missing")?.to_string();
+        if proc.get("origin").is_some()||proc.get("graph_line").is_some(){
+            return Err(format!("Graph metadata already set for {node}"));
+        }
+        let mut found=statement.query([node.as_str()]).map_err(|e|e.to_string())?;
+        let row=found.next().map_err(|e|e.to_string())?
+            .ok_or_else(||format!("Graph node unavailable: {node}"))?;
+        let origin:String=row.get(0).map_err(|e|e.to_string())?;
+        let line:Option<i64>=row.get(1).map_err(|e|e.to_string())?;
+        if found.next().map_err(|e|e.to_string())?.is_some(){
+            return Err(format!("Nonunique graph procedure node: {node}"));
+        }
+        proc["origin"]=json!(origin);
+        proc["graph_line"]=json!(line);
+        if origins.insert(node.clone(),origin).is_some(){
+            return Err(format!("Duplicate Rust procedure: {node}"));
+        }
+    }
+    if origins.len()!=998{return Err("Graph procedure coverage incomplete".into());}
+    let edges=object["call_edges"].as_array().ok_or("Native graph edges missing")?;
+    let mut transitions=Vec::new();
+    for edge in edges{
+        let (Some(src),Some(dst))=(edge["src"].as_str(),edge["dst"].as_str()) else{
+            return Err("Native CALL edge fields invalid".into());
+        };
+        if let (Some(a),Some(b))=(origins.get(src),origins.get(dst)){
+            if a!=b{
+                transitions.push(json!({
+                    "src":src,"src_origin":a,"dst":dst,"dst_origin":b,
+                    "tree_edge":edge["tree_edge"],
+                    "evidence":"dependency_graph_CALL_edge","runtime_executed":false
+                }));
+            }
+        }
+    }
+    let count=transitions.len();
+    object["origin_transitions"]=json!(transitions);
+    write_json(&root,name,&object,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(name.into(),
+        object.as_object().ok_or("Invalid object")?.keys().cloned().collect());
+    manifest.missing_analysis_domains.push(format!(
+        "Native graph origin/line and cross-origin transitions SHA256 {digest}; independent Python parity pending"
+    ));
+    fs::write(manifest_path,serde_json::to_vec_pretty(&manifest)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    Ok(count)
+}
 /// Persist independently computed condition evidence without claiming the
 /// full Python condition_cache contract. Hashes and provenance remain tied to
 /// this preview; full parity remains a separate acceptance gate.

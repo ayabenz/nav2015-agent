@@ -1,1 +1,1 @@
-2026-12-17: validate canonical semantic condition explanations and post-checkpoint commit a3ed262; focused Rust compile and unit tests only.
+2026-12-17 focused regression: shallow procedure for condition-only, prepared direct binding exact parity, full Rust compile; do not run Codeunit80 tracing.

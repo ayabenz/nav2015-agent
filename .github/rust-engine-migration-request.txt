@@ -1,0 +1,2 @@
+2026-12-17 Rust canonical verified-cache contract focused validation
+implementation: 02d4889f908026f8b5a6c72dc20d0701f0dace8d

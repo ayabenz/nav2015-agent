@@ -209,12 +209,31 @@ def main() -> None:
             if py_by_node[node].get("source", {}).get("source_path") !=
                rust_by_node[node].get("source_path")
         ]
-        source_descriptor_disagreements = [
-            {"node": node, "canonical_keys": sorted(py_by_node[node].get("source", {})),
-             "rust_keys": sorted(rust_by_node[node].get("source_public") or {})}
-            for node in sorted(python_nodes & rust_nodes)
-            if py_by_node[node].get("source") != rust_by_node[node].get("source_public")
-        ]
+        source_descriptor_disagreements = []
+        for node in sorted(python_nodes & rust_nodes):
+            expected_source = py_by_node[node].get("source", {})
+            actual_source = rust_by_node[node].get("source_public") or {}
+            if expected_source == actual_source:
+                continue
+            mismatched_keys = sorted(
+                key for key in set(expected_source) | set(actual_source)
+                if expected_source.get(key) != actual_source.get(key))
+            difference = {"node":node, "different_fields":mismatched_keys}
+            for key in ("source_label","object_line_offset","object_name","status"):
+                if key in mismatched_keys:
+                    difference[key] = {
+                        "canonical":str(expected_source.get(key))[:120],
+                        "rust":str(actual_source.get(key))[:120]}
+            if "procedures" in mismatched_keys:
+                expected_entries = expected_source.get("procedures", {})
+                actual_entries = actual_source.get("procedures", {})
+                if isinstance(expected_entries,dict) and isinstance(actual_entries,dict):
+                    difference["procedure_count"] = {
+                        "canonical":len(expected_entries),"rust":len(actual_entries)}
+                    difference["procedure_difference_examples"] = sorted(
+                        key for key in set(expected_entries) | set(actual_entries)
+                        if expected_entries.get(key) != actual_entries.get(key))[:5]
+            source_descriptor_disagreements.append(difference)
         verified_source_cache = details.get("source_parse_cache_evidence", {})
         python_local_cache = json.loads(canonical["checkpoints/Codeunit_80.json"]).get(
             "local_analysis_cache", {})

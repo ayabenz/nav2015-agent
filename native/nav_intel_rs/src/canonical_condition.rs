@@ -109,6 +109,13 @@ pub fn analyze_with_effects(
                 object.entry("rec".to_string()).or_insert(json!(table_id));
             }
         }
+        if !table_ids.is_empty(){
+            if let Err(error)=crate::canonical_semantic::enrich_control_flow(
+                &mut tree["nodes"],&variables,tables,default_id){
+                unavailable.insert(row.node.clone(),error);
+                continue;
+            }
+        }
         let empty=json!({});
         let call_effects=call_maps.get(&row.node).unwrap_or(&empty);
         let filter_effects=filter_maps.get(&row.node).unwrap_or(&empty);
@@ -164,8 +171,8 @@ pub fn analyze_with_effects(
             },
             "runtime_evaluated":false,
             "canonical_equivalent":false,
-            "unverified":["interprocedural effects","Record lookup lineage",
-                "semantic CFG/assignment Table enrichment"],
+            "unverified":["full interprocedural effect parity","Record lookup lineage",
+                "semantic condition explanation and assignment enrichment"],
         }));
     }
     Ok(ConditionEvidenceReport {
@@ -176,9 +183,9 @@ pub fn analyze_with_effects(
         table_context_complete:!report.filter_local_incomplete_table_context,
         computed,business_flow_effects,branch_effect_counts,unavailable,
         unsupported_domains:vec![
-            "interprocedural CALL/filter effect maps".into(),
+            "independent full interprocedural CALL/filter effect parity".into(),
             "Record lookup lineage and semantic Record value enrichment".into(),
-            "CFG/assignment semantic Table enrichment".into(),
+            "semantic condition explanation and assignment Table enrichment".into(),
             "Python global dependency graph Table metadata coverage".into(),
         ],
     })

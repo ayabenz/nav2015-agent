@@ -51,6 +51,17 @@ impl VerifiedCaches {
         if !identity_ok(identity){return Err("Unpinned cache identity".into());}
         Ok(Self{identity:identity.into(),..Self::default()})
     }
+    /// Cache an actual 0.3.1 parsed source object using Python's exact
+    /// memoization descriptor: [checkpoint_identity, "source_parse",
+    /// [raw_block, source_path]]. The caller MUST supply the real source
+    /// catalog path; guessed ZIP member labels are not acceptable.
+    pub fn insert_source_parse(&mut self,raw_block:&str,source_path:&str)->Result<(),String>{
+        if source_path.is_empty() || source_path=="<unverified>" {
+            return Err("Source path provenance required for canonical parse cache".into());
+        }
+        let result=crate::canonical_parser::parse_nav_text(raw_block,source_path)?;
+        self.insert_local("source_parse",&json!([raw_block,source_path]),&result)
+    }
     pub fn insert_local(&mut self,kind:&str,inputs:&Value,computed:&Value)->Result<(),String>{
         let key=local_cache_key(&self.identity,kind,inputs)?;
         if !computed.is_object()&&!computed.is_array(){
@@ -112,6 +123,19 @@ mod tests{
         cache.write_to_checkpoint(&mut cp).unwrap();
         assert_eq!(cp["condition_cache"]["Codeunit 80.Run"]["result"]["status"],"analyzed");
         assert_eq!(cp["local_analysis_cache"],json!({}));
+    }
+    #[test]
+    fn parsed_local_cache_uses_source_backed_parser_not_placeholder(){
+        let mut cache=VerifiedCaches::new(&"a".repeat(64)).unwrap();
+        let source="OBJECT Codeunit 80 A\n  CODE\n  {\n    PROCEDURE Run@1();\n    BEGIN\n    END;\n  }";
+        assert!(cache.insert_source_parse(source,"<unverified>").is_err());
+        cache.insert_source_parse(source,"datascrip.zip!Codeunit80.txt").unwrap();
+        assert_eq!(cache.local_count(),1);
+        let key=local_cache_key(&"a".repeat(64),"source_parse",
+            &json!([source,"datascrip.zip!Codeunit80.txt"])).unwrap();
+        let mut checkpoint=json!({"identity":"a".repeat(64),"analysis_cache_version":2});
+        cache.write_to_checkpoint(&mut checkpoint).unwrap();
+        assert_eq!(checkpoint["local_analysis_cache"][key]["object"]["id"],80);
     }
     #[test]
     fn python_source_parse_cache_key_matches_cpython_reference(){

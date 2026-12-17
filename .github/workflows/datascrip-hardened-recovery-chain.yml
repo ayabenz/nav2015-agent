@@ -29,6 +29,17 @@ jobs:
               return;
             }
             const {owner,repo}=context.repo;
+            // The regular NAV Test -> Source -> Incremental -> Extended ->
+            // Global -> Hardened chain already advances itself. Suppress the
+            // recovery-chain's duplicate dispatch for this exact full rebuild
+            // request; normal recovery behavior is unchanged.
+            const pinned = await github.rest.repos.getCommit({
+              owner, repo, ref: run.head_sha
+            });
+            if (pinned.data.commit.message.includes('[hardened-full-rebuild]')) {
+              core.notice('Explicit full rebuild uses pinned built-in advancement; preventing duplicate incremental/reuse dispatch.');
+              return;
+            }
             const stages={
               'NAV Datascrip Source Object Cache': ['nav-incremental-analysis.yml','source_cache_run_id'],
               'NAV Incremental Source Analysis': ['nav-extended-entrypoint-validation.yml','incremental_run_id'],

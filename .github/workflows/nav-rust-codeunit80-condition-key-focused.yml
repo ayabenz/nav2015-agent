@@ -97,6 +97,80 @@ jobs:
           print(f"- Rust-derived condition_cache SHA256: {r.get('rust_derived_condition_cache_sha256', 'unavailable')}")
           print("- Full Hardened and native condition analysis were NOT rerun.")
           PY
+      - name: Restore previously verified Rust traversal without re-tracing
+        uses: actions/download-artifact@v8
+        with:
+          repository: ayabenz/nav2015-agent
+          run-id: 50063033344
+          name: rust-codeunit80-reuse-integration-50063033344
+          github-token: ${{ github.token }}
+          path: verified-traversal
+      - name: Create native Codeunit80 graph preview from saved Rust traversal
+        run: |
+          set -euo pipefail
+          native/nav_intel_rs/target/release/nav-intel-rs materialize-graph-preview \
+            verified-traversal/codeunit80-rust-traversal.json \
+            e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321 \
+            --output codeunit80-assembled
+      - name: Attach Rust-produced condition_cache only after exact 998-key/value parity
+        run: |
+          set -euo pipefail
+          native/nav_intel_rs/target/release/nav-intel-rs attach-verified-condition-cache \
+            codeunit80-native-rust-condition-cache.json \
+            codeunit80-native-rust-condition-cache-parity.json \
+            --output codeunit80-assembled
+      - name: Verify assembled checkpoint, immutable source provenance and SHA256 manifest
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib,json,pathlib,zipfile
+          root=pathlib.Path('codeunit80-assembled/canonical-preview')
+          manifest=json.loads((root/'preview-manifest.json').read_text())
+          checkpoint=root/'checkpoints/Codeunit_80.json'
+          candidate=json.loads(checkpoint.read_text())
+          parity=json.loads(pathlib.Path('codeunit80-native-rust-condition-cache-parity.json').read_text())
+          integration=json.loads(pathlib.Path('verified-traversal/codeunit80-reuse-integration-manifest.json').read_text())
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          with zipfile.ZipFile('python-codeunit80/Codeunit_80.zip') as z:
+              python=json.loads(z.read('checkpoints/Codeunit_80.json'))
+          assert integration['condition_analysis_rerun'] is False
+          assert integration['traversal_nodes']==1000 and integration['traversal_edges']==1628
+          assert sha(pathlib.Path('verified-traversal/codeunit80-rust-traversal.json'))==integration['file_sha256']['graph']
+          assert integration['condition_generation_artifact_run']==50049903982
+          assert parity['domain_exact'] is True and parity['exact_key_count']==998 and parity['exact_value_count']==998
+          assert candidate['condition_cache']==python['condition_cache']
+          assert candidate['identity']==python['identity'] and candidate['start']==python['start']
+          assert candidate['analysis_cache_version']==2
+          assert candidate['condition_cache_domain_verified'] is True
+          assert candidate['complete_hardened_analysis'] is False
+          assert manifest['canonical_equivalent'] is False and manifest['complete_hardened_analysis'] is False
+          assert all(sha(root/name)==digest for name,digest in manifest['file_sha256'].items())
+          assert manifest['file_sha256']['checkpoints/Codeunit_80.json']==sha(checkpoint)
+          record={'schema_version':1,'candidate':'Codeunit 80','condition_cache_domain_exact':True,
+                  'condition_key_exact':998,'condition_value_exact':998,
+                  'traversal_nodes':1000,'traversal_edges':1628,
+                  'condition_analysis_rerun':False,'source_condition_run':50049903982,
+                  'source_traversal_run':50063033344,
+                  'producer_binary_sha256':integration['producer_binary_sha256'],
+                  'consumer_binary_sha256':integration['consumer_binary_sha256'],
+                  'rust_publisher_binary_sha256':sha(pathlib.Path('native/nav_intel_rs/target/release/nav-intel-rs')),
+                  'native_condition_cache_sha256':parity['native_condition_cache_sha256'],
+                  'checkpoint_sha256':sha(checkpoint),'preview_manifest_sha256':sha(root/'preview-manifest.json'),
+                  'canonical_equivalent':False,'full_candidate_accepted':False}
+          pathlib.Path('codeunit80-condition-attachment-manifest.json').write_text(json.dumps(record,sort_keys=True,indent=2)+'\n')
+          print(json.dumps(record,indent=2))
+          PY
+      - name: Publish SHA-bound assembled noncanonical Codeunit80 checkpoint
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-codeunit80-condition-attached-${{ github.run_id }}
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            codeunit80-assembled/canonical-preview/checkpoints/Codeunit_80.json
+            codeunit80-assembled/canonical-preview/preview-manifest.json
+            codeunit80-assembled/canonical-preview/evidence/Codeunit_80_condition_cache_parity.json
+            codeunit80-condition-attachment-manifest.json
       - name: Publish immutable bounded key diagnostics
         if: always()
         uses: actions/upload-artifact@v7

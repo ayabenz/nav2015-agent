@@ -303,6 +303,83 @@ pub fn attach_local_cache_evidence(output:&Path,candidate:&str,
         .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
     Ok(())
 }
+/// Attach a fully verified Rust-authored condition_cache to a NONCANONICAL
+/// traversal preview. Acceptance of this domain is not acceptance of every
+/// other Python candidate artifact. The independent parity receipt is required
+/// to prevent an unproven Rust cache from entering the checkpoint.
+pub fn attach_verified_condition_cache(output:&Path,candidate:&str,
+    native_sidecar:&Path,parity_receipt:&Path)->Result<(),String>{
+    if candidate!="Codeunit 80"{return Err("Pinned Codeunit80 only".into());}
+    let native_bytes=fs::read(native_sidecar).map_err(|e|e.to_string())?;
+    let native:Value=serde_json::from_slice(&native_bytes).map_err(|e|e.to_string())?;
+    let parity:Value=serde_json::from_slice(&fs::read(parity_receipt)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    if native["candidate"]!=candidate || native["domain"]!="condition_cache" ||
+        native["native_key_generation"]!=true ||
+        native["canonical_equivalent"]!=false ||
+        native["full_candidate_canonical_accepted"]!=false ||
+        parity["candidate"]!=candidate ||
+        parity["domain_exact"]!=true ||
+        parity["canonical_count"]!=998 || parity["native_count"]!=998 ||
+        parity["exact_key_count"]!=998 || parity["exact_value_count"]!=998 ||
+        parity["full_candidate_canonical_accepted"]!=false ||
+        parity["native_condition_cache_sha256"]!=crate::hash(&native_bytes) {
+        return Err("Native condition_cache is not independently verified 998/998".into());
+    }
+    let entries=native["condition_cache"].as_object()
+        .ok_or("Condition cache must be object")?;
+    if entries.len()!=998 ||
+        entries.values().any(|item|
+            item["result"]["status"]!="analyzed" ||
+            !item["key"].as_str().is_some_and(|s|s.len()==64 &&
+                s.bytes().all(|b|b.is_ascii_hexdigit()))) {
+        return Err("Incomplete or malformed computed condition_cache".into());
+    }
+    let root=output.join("canonical-preview");
+    let manifest_path=root.join("preview-manifest.json");
+    let mut manifest:PreviewManifest=serde_json::from_slice(
+        &fs::read(&manifest_path).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    if manifest.candidate!=candidate || manifest.canonical_equivalent ||
+        manifest.complete_hardened_analysis{
+        return Err("Refusing modification of accepted or unrelated candidate".into());
+    }
+    let relative="checkpoints/Codeunit_80.json";
+    let checkpoint_path=root.join(relative);
+    let mut checkpoint:Value=serde_json::from_slice(
+        &fs::read(&checkpoint_path).map_err(|e|e.to_string())?)
+        .map_err(|e|e.to_string())?;
+    if checkpoint["identity"]!=native["semantic_fingerprint"] ||
+        checkpoint["analysis_cache_version"]!=2 ||
+        checkpoint["start"]!=candidate || checkpoint.get("condition_cache").is_some() {
+        return Err("Checkpoint identity, schema or existing cache incompatible".into());
+    }
+    // Prohibit silent modification of any of the existing evidence fields:
+    // the preview's recorded SHA must match bytes before editing.
+    let old_bytes=fs::read(&checkpoint_path).map_err(|e|e.to_string())?;
+    if manifest.file_sha256.get(relative).map(String::as_str)
+        !=Some(crate::hash(&old_bytes).as_str()){
+        return Err("Checkpoint preview SHA256 receipt mismatch".into());
+    }
+    checkpoint["condition_cache"]=json!(entries);
+    checkpoint["condition_cache_domain_verified"]=json!(true);
+    checkpoint["complete_hardened_analysis"]=json!(false);
+    // The new checkpoint is still NONCANONICAL until every candidate field,
+    // generation provenance and immutable report has passed acceptance.
+    write_json(&root,relative,&checkpoint,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(relative.into(),
+        checkpoint.as_object().ok_or("Checkpoint shape invalid")?
+            .keys().cloned().collect());
+    let receipt="evidence/Codeunit_80_condition_cache_parity.json";
+    if root.join(receipt).exists(){return Err("Parity receipt already attached".into());}
+    write_json(&root,receipt,&parity,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(receipt.into(),
+        parity.as_object().ok_or("Invalid parity receipt")?.keys().cloned().collect());
+    manifest.missing_analysis_domains.push(
+        "condition_cache domain independently exact 998/998, but full candidate canonical contract and other domains remain unverified".into());
+    fs::write(manifest_path,serde_json::to_vec_pretty(&manifest)
+        .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    Ok(())
+}
 #[cfg(test)]
 mod tests{
     use super::*;

@@ -1,0 +1,47 @@
+name: Reuse verified NAV Rust release binary
+description: Reuse source-bound tested Rust binary across focused and Hardened workflows; build/test only on exact cache miss.
+runs:
+  using: composite
+  steps:
+    - name: Restore exact source-bound Rust release executable
+      id: native-bin
+      uses: actions/cache/restore@v4
+      with:
+        path: .cache/nav-rust-release
+        key: nav2015-rust-release-${{ runner.os }}-${{ runner.arch }}-stable-v1-${{ hashFiles('native/nav_intel_rs/Cargo.toml', 'native/nav_intel_rs/src/**/*.rs', 'native/nav_intel_rs/build.rs') }}
+    - name: Verify and install cached Rust binary (no toolchain needed)
+      if: steps.native-bin.outputs.cache-hit == 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        python3 "${{ github.action_path }}/cache.py" install
+    - name: Install Rust toolchain only when source cache is absent
+      if: steps.native-bin.outputs.cache-hit != 'true'
+      uses: dtolnay/rust-toolchain@stable
+    - name: Restore incremental dependency cache only for cold builds
+      if: steps.native-bin.outputs.cache-hit != 'true'
+      uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: native/nav_intel_rs
+        shared-key: nav-hardened-full-rust
+    - name: Test complete native Rust library and build release binary once per source
+      if: steps.native-bin.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        cargo test --release --manifest-path native/nav_intel_rs/Cargo.toml
+        cargo build --release --manifest-path native/nav_intel_rs/Cargo.toml
+        python3 "${{ github.action_path }}/cache.py" seal
+    - name: Persist immutable, tested binary to shared Actions cache
+      if: steps.native-bin.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: .cache/nav-rust-release
+        key: ${{ steps.native-bin.outputs.cache-primary-key }}
+    - name: Verify exact Rust executable ready
+      shell: bash
+      run: |
+        set -euo pipefail
+        test -x native/nav_intel_rs/target/release/nav-intel-rs
+        python3 "${{ github.action_path }}/cache.py" verify
+        echo 'NAV Rust release binary verified (source, test receipt, SHA-256); cache hit=${{ steps.native-bin.outputs.cache-hit }}' >> "$GITHUB_STEP_SUMMARY"

@@ -1,1 +1,1 @@
-2026-12-17: focused key-only source provenance diagnostic rerun after #50054741571 missing raw-source candidate matches; print exact label/name/offset/source SHA witnesses only. Do not rerun native condition or Hardened.
+2026-12-17: one key-only exact source provenance rerun after basename matching fix 057889d; compare independent actual-raw SHA256 source, 475 Python Table metadata and 998 native CALL/filter maps against canonical checkpoint keys. No native condition/full Hardened.

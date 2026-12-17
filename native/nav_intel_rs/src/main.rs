@@ -4,6 +4,27 @@ use std::{env, fs, path::PathBuf, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
+    if args.len()==5 && args[1]=="analyze-direct-binding" && args[3]=="--output" {
+        let input=match fs::read(&args[2]).map_err(|e|e.to_string())
+            .and_then(|raw|serde_json::from_slice::<serde_json::Value>(&raw)
+                .map_err(|e|e.to_string())){
+            Ok(data)=>data,
+            Err(error)=>{eprintln!("Binding input: {error}");return ExitCode::FAILURE;}
+        };
+        let required=|name:&str|input.get(name).and_then(|v|v.as_str())
+            .ok_or_else(||format!("Missing CALL binding {name}"));
+        let output=(||->Result<Vec<u8>,String>{
+            let result=nav_intel_rs::canonical_direct_binding::analyze(
+                required("caller_source")?,required("callee_source")?,
+                required("callee_procedure")?,required("caller_file")?,
+                required("callee_file")?)?;
+            serde_json::to_vec(&result).map_err(|e|e.to_string())
+        })();
+        return match output.and_then(|bytes|fs::write(&args[4],bytes).map_err(|e|e.to_string())){
+            Ok(())=>ExitCode::SUCCESS,
+            Err(error)=>{eprintln!("Direct CALL binding: {error}");ExitCode::FAILURE}
+        };
+    }
     if args.len()==5 && args[1]=="analyze-nav-cfg" && args[3]=="--output" {
         let input=match fs::read(&args[2]).map_err(|e|e.to_string())
             .and_then(|raw|serde_json::from_slice::<serde_json::Value>(&raw)

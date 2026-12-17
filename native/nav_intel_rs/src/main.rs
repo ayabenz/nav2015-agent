@@ -4,6 +4,29 @@ use std::{env, fs, path::PathBuf, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().collect();
+    if args.len()==6 && args[1]=="parse-nav-source" && args[4]=="--output" {
+        let source=PathBuf::from(&args[2]);
+        let label=&args[3];
+        let output=PathBuf::from(&args[5]);
+        let value=match fs::read_to_string(&source).map_err(|e|e.to_string())
+            .and_then(|text|nav_intel_rs::canonical_parser::parse_nav_text(&text,label)){
+            Ok(parsed)=>parsed,
+            Err(error)=>{eprintln!("Rust NAV parser: {error}");return ExitCode::FAILURE;}
+        };
+        if let Some(parent)=output.parent(){
+            if let Err(e)=fs::create_dir_all(parent){
+                eprintln!("Create parser output: {e}");return ExitCode::FAILURE;
+            }
+        }
+        let data=match serde_json::to_vec(&value){
+            Ok(data)=>data,
+            Err(e)=>{eprintln!("Serialize parser output: {e}");return ExitCode::FAILURE;}
+        };
+        if let Err(e)=fs::write(output,data){
+            eprintln!("Write parser output: {e}");return ExitCode::FAILURE;
+        }
+        return ExitCode::SUCCESS;
+    }
     if args.len()==5 && args[1]=="verify-native" && args[3]=="--expect-candidates" {
         let expected=match args[4].parse::<usize>(){
             Ok(value) if value>0=>value,

@@ -1,2 +1,2 @@
-2026-12-17 verify native source procedures Python 0.3.1 exact line spans and signatures; Codeunit80 Table36 Table37 bytewise parser cache parity
-implementation: 16d88cb7e562315d5b81db1425b957ab0f902d41
+2026-12-17 independent full Python Codeunit80 CFG AST 150 procedures and direct binding 55 real pairs; verified source_parse 128, var_local noVAR 594, fail closed.
+implementation: b5a9b2b534e30533a6df7f02ecebca135fcbde4d

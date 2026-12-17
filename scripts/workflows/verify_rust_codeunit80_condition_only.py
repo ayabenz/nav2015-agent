@@ -115,7 +115,11 @@ def main():
     args.output.write_text(json.dumps(output, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps({k: v for k, v in output.items()
                       if k not in ("component_differences", "first_differences")}, indent=2))
-    print(json.dumps({"first_differences": first_differences[:3]}, indent=2))
+    print(json.dumps({"first_differences": first_differences[:3],
+                      "core_first_differences": {
+                          key: component_differences[key][:2]
+                          for key in core_fields if component_differences[key]
+                      }}, indent=2))
     if len(reference) != 998:
         raise SystemExit(f"Unexpected pinned Python condition cache count: {len(reference)}")
     if not computed:

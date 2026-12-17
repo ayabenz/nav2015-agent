@@ -187,6 +187,42 @@ fn main() -> ExitCode {
             Err(e)=>{eprintln!("Rust Table dependency attachment refused: {e}");ExitCode::FAILURE}
         };
     }
+    // Reuse only native CALL/filter effect aggregates sealed in the Rust upstream
+    // phase. Confirm source fingerprint, phase receipt and all 998 condition
+    // effect counts; never substitute an aggregate for a per-edge analysis.
+    if args.len()==6 && args[1]=="attach-saved-interprocedural-maps" &&
+       args[4]=="--output" {
+        let result=(||->Result<(usize,usize),String>{
+            let bytes=fs::read(&args[2]).map_err(|e|e.to_string())?;
+            let phase:serde_json::Value=serde_json::from_slice(&bytes)
+                .map_err(|e|e.to_string())?;
+            let receipt:serde_json::Value=serde_json::from_slice(
+                &fs::read(&args[3]).map_err(|e|e.to_string())?)
+                .map_err(|e|e.to_string())?;
+            if phase["schema_version"]!=1 ||
+               phase["candidate"]!="Codeunit 80" ||
+               phase["semantic_fingerprint"]!="e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321" ||
+               phase["canonical_equivalent"]!=false ||
+               receipt["schema_version"]!=1 ||
+               receipt["canonical_equivalent"]!=false ||
+               receipt["phase_key"]!=phase["phase_key"] ||
+               receipt["data_sha256"]!=nav_intel_rs::hash(&bytes) {
+                return Err("Native interprocedural upstream SHA/fingerprint mismatch".into());
+            }
+            nav_intel_rs::canonical_output::attach_saved_interprocedural_maps(
+                std::path::Path::new(&args[5]),"Codeunit 80",&phase)
+        })();
+        return match result {
+            Ok((calls,filters))=>{
+                eprintln!("RUST_SAVED_INTERPROCEDURAL_EFFECTS calls={calls} filters={filters} edge_exact=false");
+                ExitCode::SUCCESS
+            },
+            Err(e)=>{
+                eprintln!("Native saved interprocedural effects refused: {e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     // Graph-only Codeunit 80 acceptance path. This deliberately bypasses
     // hardened-native dependency expansion, CFG/lineage, provenance and caches.
     // Standalone filter-local memoization: no hardened-native candidate run.

@@ -1,2 +1,2 @@
-2026-12-17 focused full CFG/lineage/effects diagnostic, evidence SHA256 manifest validation
-implementation: bf2b44c6a6073e49cd0530313087cc9ef2d0a4f0
+2026-12-17 source-resolved per-procedure VAR effects and native evidence SHA256 verification
+implementation: d6513e57b22b915c465fbaef0de815c36e4377c4

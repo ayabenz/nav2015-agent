@@ -47,7 +47,7 @@ def main():
     parser.add_argument("--oracle", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    root = args.baseline / "canonical-preview"
+    root = args.baseline / "assembled" / "canonical-preview"
     manifest_path = root / "preview-manifest.json"
     manifest = json.loads(manifest_path.read_text())
     if manifest["candidate"] != "Codeunit 80" or manifest["canonical_equivalent"] is not False:

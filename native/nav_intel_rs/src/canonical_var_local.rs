@@ -54,10 +54,99 @@ pub fn analyze_no_var_procedure(parsed:&Value,procedure_name:&str)->Result<Optio
         ]
     })))
 }
+/// When VAR formals are present, reproduce Python var_mutation.py:
+/// parse only the procedure BEGIN body, run path-sensitive assignment_flow,
+/// and retain explicit assignments to each formal or its Record fields.
+/// Nested mapped CALL effects are absent here, exactly as the Python seed
+/// analyze_trace_call_edges passes call_effects=None.
+pub fn analyze_full_procedure(parsed:&Value,procedure_name:&str,
+    source_file:&str)->Result<Option<Value>,String>{
+    let procedures=parsed["procedures"].as_array().ok_or("Missing procedures")?;
+    let matches=procedures.iter().filter(|p|p["name"].as_str()
+        .is_some_and(|n|n.eq_ignore_ascii_case(procedure_name)))
+        .collect::<Vec<_>>();
+    if matches.len()!=1{return Err("Missing/ambiguous VAR mutation procedure".into());}
+    let procedure=matches[0];
+    let parameters=procedure["parameters"].as_array().ok_or("Missing procedure parameters")?;
+    let formals=parameters.iter().filter(|p|p["by_reference"]==true).collect::<Vec<_>>();
+    if formals.is_empty(){return analyze_no_var_procedure(parsed,procedure_name);}
+    let raw=procedure["raw"].as_str().ok_or("Procedure has no raw source")?;
+    let lines=raw.lines().collect::<Vec<_>>();
+    let Some(begin)=lines.iter().position(|line|line.trim().eq_ignore_ascii_case("BEGIN"))
+        else{return Ok(None)};
+    let body=lines[begin..].join("\n");
+    let offset=procedure["line_start"].as_u64()
+        .ok_or("Missing procedure line start")? as usize +begin-1;
+    let mut tree=crate::canonical_cfg::analyze(
+        &body,None,None,None,None,source_file,offset)?;
+    let flow=crate::canonical_assignment::analyze(
+        &mut tree["nodes"],source_file,&json!({}),128)?;
+    let events=flow["events"].as_array().ok_or("Assignment events missing")?;
+    let mut summaries=Vec::new();
+    for formal in formals{
+        let name=formal["name"].as_str().ok_or("Formal parameter name missing")?;
+        let normalized=name.chars().filter(|c|!c.is_whitespace())
+            .collect::<String>().to_lowercase();
+        let mut effects=Vec::new();
+        for event in events{
+            let kind=event["kind"].as_str().unwrap_or("");
+            if kind!="explicit_assignment"&&kind!="interprocedural_var_mutation"{continue;}
+            let target_key=event["target_key"].as_str().unwrap_or("");
+            let field=target_key.starts_with(&format!("{normalized}."));
+            if target_key!=normalized&&!field{continue;}
+            let interprocedural=event["interprocedural"].as_bool().unwrap_or(false);
+            let effect_kind=if interprocedural&&target_key==normalized{
+                "interprocedural_var_parameter_mutation"
+            }else if interprocedural{
+                "interprocedural_record_field_mutation"
+            }else if target_key==normalized{
+                "explicit_var_parameter_assignment"
+            }else{
+                "explicit_record_field_mutation"
+            };
+            effects.push(json!({
+                "target":event["target"],
+                "expression":event["expression"],
+                "line":event["line"],
+                "path":event.get("path").cloned().unwrap_or(json!([])),
+                "source_file":event.get("source_file").cloned(),
+                "evaluated":false,
+                "effect_kind":effect_kind,
+                "interprocedural":interprocedural,
+                "callee_line":event.get("callee_line").cloned(),
+                "callee_parameter":event.get("callee_parameter").cloned(),
+                "mapping":event.get("mapping").cloned()
+            }));
+        }
+        let state=if effects.is_empty(){
+            "no_explicit_mutation_found"
+        }else{"explicit_mutations_found"};
+        summaries.push(json!({
+            "parameter":name,"formal_type":formal["data_type"],
+            "mutations":effects,"mutation_state":state
+        }));
+    }
+    Ok(Some(json!({
+        "analysis":"static_var_parameter_mutation_summary",
+        "callee":format!("{} {}.{}",parsed["object"]["type"].as_str()
+            .ok_or("Missing NAV object type")?,
+            parsed["object"]["id"].as_u64().ok_or("Missing NAV ID")?,
+            procedure["name"].as_str().ok_or("Missing procedure name")?),
+        "var_parameters":summaries,
+        "runtime_evaluated":false,
+        "limitations":[
+            "Explicit := assignments and caller-supplied mapped call effects to a VAR parameter or its qualified fields are summarized.",
+            "Nested procedure calls are included only when the caller supplies a validated call_effects map; triggers, database writes and implicit side effects are not propagated.",
+            "No expression is evaluated; assigned values remain symbolic.",
+            "No mutation found means no supported explicit assignment was detected, not proof of immutability."
+        ]
+    })))
+}
 /// Output key is exactly Python memoize("var_local", [source, procedure], compute).
 pub fn cache_entry(identity:&str,source:&Value,parsed:&Value,procedure_name:&str)
     ->Result<Option<(String,Value)>,String>{
-    let Some(value)=analyze_no_var_procedure(parsed,procedure_name)? else{return Ok(None)};
+    let Some(value)=analyze_full_procedure(parsed,procedure_name,
+        source["source_path"].as_str().ok_or("Missing source_file")?)? else{return Ok(None)};
     let inputs=json!([source,procedure_name]);
     let key=crate::canonical_cache::local_cache_key(identity,"var_local",&inputs)?;
     Ok(Some((key,value)))
@@ -82,6 +171,11 @@ mod tests{
             "procedures":[{"name":"Run","parameters":[{"name":"X","by_reference":true}],
                 "raw":"PROCEDURE Run(VAR X : Integer);\nBEGIN\n X:=10;\nEND;"}]});
         assert!(analyze_no_var_procedure(&parsed,"Run").unwrap().is_none());
+        let summary=analyze_full_procedure(&parsed,"Run","codeunit80.txt")
+            .unwrap().unwrap();
+        assert_eq!(summary["var_parameters"][0]["mutation_state"],
+            "explicit_mutations_found");
+        assert_eq!(summary["var_parameters"][0]["mutations"][0]["expression"],"10");
     }
     #[test]
     fn source_descriptor_has_python_field_order(){

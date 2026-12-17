@@ -141,6 +141,15 @@ fn main() -> ExitCode {
             Err(e)=>{eprintln!("Rust graph origin attachment refused: {e}");ExitCode::FAILURE}
         };
     }
+    // Project business flow and process summary entirely from verified native
+    // per-procedure condition analysis + pinned SQLite graph origins.
+    if args.len()==4 && args[1]=="attach-native-business-flow" && args[2]=="--output" {
+        return match nav_intel_rs::canonical_output::attach_business_flow_summary(
+            std::path::Path::new(&args[3]),"Codeunit 80"){
+            Ok(n)=>{eprintln!("RUST_BUSINESS_FLOW projected={n}/998 canonical=false");ExitCode::SUCCESS},
+            Err(e)=>{eprintln!("Rust business flow projection refused: {e}");ExitCode::FAILURE}
+        };
+    }
     // Graph-only Codeunit 80 acceptance path. This deliberately bypasses
     // hardened-native dependency expansion, CFG/lineage, provenance and caches.
     // Standalone filter-local memoization: no hardened-native candidate run.

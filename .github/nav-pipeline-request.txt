@@ -10,3 +10,5 @@ Retry consolidated Stage 15 lifecycle chain after correcting two existing finger
 
 2026-12-17 operator-requested full rebuild from NAV Agent Tests through Hardened on datascrip.
 Mode: source-analysis full; Hardened all candidates, skip_completed_candidate=false; do not promote or deploy to production.
+
+2026-12-18 validate optimized Global Analysis on current fingerprint, downstream Codeunit 80 only.

@@ -11,6 +11,7 @@ def trace_entrypoint_graph(
     *,
     max_depth: int = 5,
     max_nodes: int = 5000,
+    graph_index=None,
 ) -> dict[str, Any]:
     """Trace CALL-reachable procedures per declaring object and explicit RunObject targets.
 
@@ -20,20 +21,11 @@ def trace_entrypoint_graph(
     if max_depth < 0 or max_nodes < 1:
         raise ValueError("max_depth must be non-negative and max_nodes positive")
 
-    adjacency: dict[str, list[str]] = {}
-    for src, dst in graph.execute(
-        "SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"
-    ):
-        adjacency.setdefault(str(src).casefold(), []).append((str(dst).casefold(), str(dst)))
-
-    procedures = {
-        str(row[0]).casefold(): str(row[0])
-        for row in graph.execute("SELECT node FROM procedures")
-    }
-    objects = {
-        str(row[0]).casefold(): str(row[0])
-        for row in graph.execute("SELECT node FROM objects")
-    }
+    from .entrypoint_call_mapping import EntryPointGraphIndex
+    index = graph_index if graph_index is not None else EntryPointGraphIndex(graph)
+    adjacency = {key: [(target.casefold(), target) for target in targets] for key, targets in index.adjacency.items()}
+    procedures = {str(row[0]).casefold(): str(row[0]) for row in graph.execute("SELECT node FROM procedures")}
+    objects = index.objects
 
     grouped: dict[str, list[dict[str, Any]]] = {}
     for entry in entries:
@@ -53,12 +45,7 @@ def trace_entrypoint_graph(
             })
             continue
 
-        starts = [
-            str(row[0]) for row in graph.execute(
-                "SELECT node FROM procedures WHERE object_node=? ORDER BY node",
-                (object_node,),
-            )
-        ]
+        starts = [str(row[0]) for row in index.rows("SELECT node FROM procedures WHERE object_node=? ORDER BY node", (object_node,))]
         trigger_scope = f"{object_node} TRIGGERS"
         if trigger_scope.casefold() in adjacency:
             starts.append(trigger_scope)

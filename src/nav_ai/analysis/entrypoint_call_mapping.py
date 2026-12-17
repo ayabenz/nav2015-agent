@@ -15,31 +15,55 @@ def _mask_non_code(text: str) -> str:
     return re.sub(r"\{[^{}]*\}", " ", text)
 
 
+class EntryPointGraphIndex:
+    """Read-only, invocation-scoped cache; preserve SQLite lookup semantics and order."""
+    def __init__(self, graph):
+        self.graph = graph
+        self.objects = {str(node).casefold(): str(node) for (node,) in graph.execute("SELECT node FROM objects")}
+        self.procedures = graph.execute("SELECT node, object_node, name FROM procedures ORDER BY node").fetchall()
+        self.labels = {str(row[0]).casefold(): str(row[0]) for row in self.procedures}
+        self.by_object = {}
+        self.exact_object = {}
+        for node, owner, name in self.procedures:
+            self.by_object.setdefault(str(owner).casefold(), []).append((str(name), str(node)))
+            self.exact_object.setdefault(owner, []).append(str(node))
+        self.call_rows = [(str(src), str(dst)) for src, dst in graph.execute("SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst")]
+        self.adjacency = {}
+        for src, dst in self.call_rows:
+            self.adjacency.setdefault(src.casefold(), []).append(dst)
+        self.query_cache = {}
+        self.patterns = {}
+        self.usage_cache = {}
+
+    def rows(self, sql, params):
+        key = (sql, tuple(params))
+        if key not in self.query_cache:
+            self.query_cache[key] = self.graph.execute(sql, params).fetchall()
+        return self.query_cache[key]
+
+    def usage(self, node):
+        if node not in self.usage_cache:
+            try:
+                self.usage_cache[node] = self.rows("SELECT table_node, table_name, usage, count FROM table_usage WHERE src=?", (node,))
+            except sqlite3.OperationalError:
+                self.usage_cache[node] = []
+        return self.usage_cache[node]
+
+
 def map_entrypoint_calls(
     graph: sqlite3.Connection,
     entry_bodies: dict[str, Any],
     *,
     max_depth: int = 5,
     max_nodes: int = 5000,
+    graph_index: EntryPointGraphIndex | None = None,
 ) -> dict[str, Any]:
     """Map unique same-object procedure identifiers and explicit RUN targets."""
     if max_depth < 0 or max_nodes < 1:
         raise ValueError("max_depth must be non-negative and max_nodes positive")
 
-    objects = {
-        str(node).casefold(): str(node)
-        for (node,) in graph.execute("SELECT node FROM objects")
-    }
-    procedures = graph.execute(
-        "SELECT node, object_node, name FROM procedures ORDER BY node"
-    ).fetchall()
-    by_object: dict[str, list[tuple[str, str]]] = {}
-    for node, object_node, name in procedures:
-        by_object.setdefault(str(object_node).casefold(), []).append((str(name), str(node)))
-
-    adjacency: dict[str, list[str]] = {}
-    for src, dst in graph.execute("SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"):
-        adjacency.setdefault(str(src).casefold(), []).append(str(dst))
+    index = graph_index if graph_index is not None else EntryPointGraphIndex(graph)
+    objects, by_object, adjacency, labels = index.objects, index.by_object, index.adjacency, index.labels
 
     mapped: list[dict[str, Any]] = []
     for entry in entry_bodies.get("entries", []):
@@ -50,12 +74,12 @@ def map_entrypoint_calls(
         seen: set[str] = set()
 
         for proc_name, proc_node in by_object.get(owner.casefold(), []):
-            pattern = re.compile(
-                r'(?<![\w."])'
-                + re.escape(proc_name.strip('"'))
-                + r"\s*(?:\(|;)",
-                re.I,
-            )
+            pattern = index.patterns.get(proc_name)
+            if pattern is None:
+                pattern = re.compile(
+                    r'(?<![\w."])' + re.escape(proc_name.strip('"')) + r"\s*(?:\(|;)", re.I,
+                )
+                index.patterns[proc_name] = pattern
             if pattern.search(body) and proc_node.casefold() not in seen:
                 seen.add(proc_node.casefold())
                 direct.append({
@@ -75,10 +99,10 @@ def map_entrypoint_calls(
             if match.group(2):
                 object_node = f"{kind} {int(match.group(2))}"
             elif match.group(3):
-                rows = graph.execute(
+                rows = index.rows(
                     "SELECT node FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
                     (kind, match.group(3)),
-                ).fetchall()
+                )
                 if len(rows) == 1:
                     object_node = str(rows[0][0])
             if object_node and object_node.casefold() in objects:
@@ -117,7 +141,6 @@ def map_entrypoint_calls(
                     parents[target.casefold()] = key
                     queue.append((target, depth + 1))
 
-        labels = {str(row[0]).casefold(): str(row[0]) for row in procedures}
         procedures_out = []
         for key, depth in sorted(reached.items(), key=lambda item: (item[1], item[0])):
             path = [labels.get(key, key)]
@@ -137,13 +160,7 @@ def map_entrypoint_calls(
         # or that a particular IF/ELSE branch invoked the procedure.
         usage_by_table: dict[str, dict[str, Any]] = {}
         for procedure_item in procedures_out:
-            try:
-                usage_rows = graph.execute(
-                    "SELECT table_node, table_name, usage, count FROM table_usage WHERE src=?",
-                    (procedure_item["node"],),
-                ).fetchall()
-            except sqlite3.OperationalError:
-                usage_rows = []
+            usage_rows = index.usage(procedure_item["node"])
             for table_node, table_name, usage, count in usage_rows:
                 key = str(table_node)
                 table_item = usage_by_table.setdefault(key, {

@@ -31,7 +31,14 @@ def _log(event: str, stage: str, **details: Any) -> None:
         "pid": os.getpid(),
         **details,
     }
-    print("[global-analysis-parallel] " + json.dumps(record, ensure_ascii=False, sort_keys=True), flush=True)
+    # Diagnostics only; canonical JSON and fingerprint writers remain unchanged.
+    try:
+        import orjson
+    except ImportError:
+        payload = json.dumps(record, ensure_ascii=False, sort_keys=True)
+    else:
+        payload = orjson.dumps(record, option=orjson.OPT_SORT_KEYS).decode("utf-8")
+    print("[global-analysis-parallel] " + payload, flush=True)
 
 
 def _open_graph(path: str) -> sqlite3.Connection:
@@ -289,10 +296,19 @@ def build_parallel_entrypoint_evidence(
         stage["name"] = "partition_objects"
         shards: list[list[tuple[str, str, str]]] = [[] for _ in range(WORKER_COUNT)]
         shard_bytes = [0] * WORKER_COUNT
-        for item in sorted(source_items, key=lambda value: len(value[2].encode("utf-8")), reverse=True):
-            target = min(range(WORKER_COUNT), key=lambda index: shard_bytes[index])
+        # Estimate work using both source size and field-trigger/call density.
+        # Preserve deterministic assignment and final canonical sort.
+        weighted = []
+        for item in source_items:
+            size = len(item[2].encode("utf-8"))
+            cost = size + 4096 * item[2].count("OnValidate=") + 1024 * item[2].count("OnLookup=")
+            weighted.append((cost, size, item))
+        shard_costs = [0] * WORKER_COUNT
+        for cost, size, item in sorted(weighted, key=lambda value: value[0], reverse=True):
+            target = min(range(WORKER_COUNT), key=lambda index: shard_costs[index])
             shards[target].append(item)
-            shard_bytes[target] += len(item[2].encode("utf-8"))
+            shard_bytes[target] += size
+            shard_costs[target] += cost
         for shard in shards:
             shard.sort(key=lambda value: value[0].casefold())
         counts = [len(shard) for shard in shards]

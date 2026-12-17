@@ -30,6 +30,8 @@ jobs:
         with:
           ref: ${{ inputs.expected_commit_sha }}
           fetch-depth: 0
+          fetch-tags: false
+          filter: blob:none
       - name: Require successful Extended Validation for this exact commit
         uses: actions/github-script@v9
         env:
@@ -163,7 +165,9 @@ jobs:
           python-version: "3.11"
           cache: pip
       - name: Install NAV AI project
-        run: python -m pip install -e ".[dev]"
+        run: |
+          python -m pip install --disable-pip-version-check uv==0.9.21
+          uv pip install --system -e ".[dev]" "orjson==3.11.5"
 
       - name: Restore symbol index and dependency graph from Incremental Analysis
         id: index_cache

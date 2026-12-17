@@ -1,3 +1,7 @@
+## 2026-12-18 — Global Analysis Python optimization P1–P10
+- Baseline successful Global #50108470291: job ~260s, six-worker scan 120.521s, mapping 51.9s, tracing 11.8s. Port invocation-local exact SQL memoization, shared read-only graph index, cached procedure regex and table usage, single receiver scan per scope, weighted six-worker partition, shared CALL rows, partial checkout and uv install, optional orjson diagnostics only (canonical bytes unchanged). Preserve source and validation provenance, OAuth and production hold.
+- Request verified NAV chain for changed analyzer fingerprint, downstream Codeunit 80 only. Previous Hardened #50184954140 rejected old Global #50108470291 on source-object builder fingerprint mismatch; lifecycle and trigger checks passed. No full candidate rebuild or publication. Pending focused tests, real Global payload equivalence and timing against prior baseline. No speedup or acceptance claimed.
+
 ## 2026-12-18 — Focused Hardened Codeunit 80 request
 - Knowledge Lifecycle #50184164527 failed: 331 passed, 1 failed, 1 deselected; obsolete planner.subprocess mock restored by rollback. Remove obsolete mock and use valid consistent 40-hex fixture, retain assertions.
 - Dedicated benchmark push marker [codeunit-80-only] selects exactly Codeunit 80, disables completed-candidate skip, canonical publication and staging. No full rebuild or production promotion. Strict fingerprint and Extended Validation gates retained; run may block on stale prerequisite. Next inspect actual prepare/worker and artifact results.

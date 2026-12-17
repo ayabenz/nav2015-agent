@@ -162,6 +162,8 @@ def discover_extended_entrypoints(
 ) -> dict[str, Any]:
     typed_calls, dynamic_runs, subscribers, publishers, job_queue, field_triggers = [], [], [], [], [], []
     object_sources: list[dict[str, Any]] = []
+    from .entrypoint_call_mapping import EntryPointGraphIndex
+    graph_index = EntryPointGraphIndex(graph) if graph is not None else None
     if source_items is None:
         source_items = [
             (display, label, source)
@@ -428,10 +430,10 @@ def discover_extended_entrypoints(
                             (normalized_expr.startswith('"') and normalized_expr.endswith('"'))
                             or (explicit_object_qualifier and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", normalized_expr))
                         ):
-                            object_rows = graph.execute(
+                            object_rows = graph_index.rows(
                                 "SELECT node FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
                                 (kind, variable_name),
-                            ).fetchall()
+                            )
                             if len(object_rows) == 1:
                                 resolved = str(object_rows[0][0])
                                 evidence = "explicit_named_object_reference"
@@ -450,23 +452,23 @@ def discover_extended_entrypoints(
                             "resolution_evidence": evidence, "unresolved_reason": reason,
                             "source": display, "runtime_executed": False,
                         })
+                    calls_by_receiver = {}
+                    for call in re.finditer(
+                        r"\b([A-Za-z_][\w]*)\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)", clean, re.I,
+                    ):
+                        calls_by_receiver.setdefault(call.group(1).casefold(), []).append(call)
                     for receiver, var in scope_vars.items():
                         if var["type"] not in {"Codeunit", "Page", "Report", "XMLport", "Query"}:
                             continue
-                        for call in re.finditer(
-                            r"\b([A-Za-z_][\w]*)\s*\.\s*([A-Za-z_][\w]*)\s*(?:\(|;)",
-                            clean, re.I,
-                        ):
-                            if call.group(1).casefold() != receiver.casefold():
-                                continue
+                        for call in calls_by_receiver.get(receiver.casefold(), []):
                             target = f"{var['type']} {var['object_id']}"
                             method = call.group(2)
                             target_node = None
                             if graph is not None:
-                                rows = graph.execute(
+                                rows = graph_index.rows(
                                     "SELECT node FROM procedures WHERE object_node=? COLLATE NOCASE AND name=? COLLATE NOCASE",
                                     (target, method),
-                                ).fetchall()
+                                )
                                 if len(rows) == 1:
                                     target_node = str(rows[0][0])
                             method_key = method.upper()
@@ -595,7 +597,7 @@ def discover_extended_entrypoints(
                     else:
                         collect_branches(flow_node.get("children", []), parent_path)
             collect_branches(field_entry.get("control_flow", {}).get("nodes", []), [])
-            branch_mapping = map_entrypoint_calls(graph, {"entries": branch_entries}) if branch_entries else {"entries": []}
+            branch_mapping = map_entrypoint_calls(graph, {"entries": branch_entries}, graph_index=graph_index) if branch_entries else {"entries": []}
             metadata_by_id = {item["entry_id"]: item for item in branch_metadata}
             for mapped_branch in branch_mapping["entries"]:
                 mapped_branch.update(metadata_by_id.get(mapped_branch.get("entry_id"), {}))
@@ -610,19 +612,19 @@ def discover_extended_entrypoints(
     for publisher in publishers:
         publisher_node = None
         if graph is not None:
-            rows = graph.execute(
+            rows = graph_index.rows(
                 "SELECT node FROM procedures WHERE object_node=? COLLATE NOCASE AND name=? COLLATE NOCASE",
                 (publisher["publisher_object"], publisher["event_name"]),
-            ).fetchall()
+            )
             if len(rows) == 1:
                 publisher_node = str(rows[0][0])
         callers = []
         if publisher_node:
             callers = [
-                str(row[0]) for row in graph.execute(
+                str(row[0]) for row in graph_index.rows(
                     "SELECT src FROM edges WHERE dst=? COLLATE NOCASE AND kind='CALL' ORDER BY src",
                     (publisher_node,),
-                ).fetchall()
+                )
             ]
         publisher["procedure_node"] = publisher_node
         publisher["static_callers"] = callers
@@ -634,10 +636,10 @@ def discover_extended_entrypoints(
         target_name = subscriber.get("event_object_name")
         target_type = subscriber.get("event_object_type")
         if target_id is None and target_name and graph is not None:
-            rows = graph.execute(
+            rows = graph_index.rows(
                 "SELECT id FROM objects WHERE type=? COLLATE NOCASE AND name=? COLLATE NOCASE",
                 (target_type, target_name),
-            ).fetchall()
+            )
             if len(rows) == 1:
                 target_id = int(rows[0][0])
         matches = [
@@ -652,7 +654,7 @@ def discover_extended_entrypoints(
     # Attach graph existence to statically resolved RUN object targets.
     for item in dynamic_runs:
         if item["resolved_target"] and graph is not None:
-            rows = graph.execute("SELECT node FROM objects WHERE node=? COLLATE NOCASE", (item["resolved_target"],)).fetchall()
+            rows = graph_index.rows("SELECT node FROM objects WHERE node=? COLLATE NOCASE", (item["resolved_target"],))
             item["target_indexed"] = len(rows) == 1
         else:
             item["target_indexed"] = None

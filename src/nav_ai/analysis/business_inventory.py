@@ -639,12 +639,14 @@ def generate_business_process_inventory(
             progress("scanning extended entrypoints, typed RUN, subscribers, queues and field triggers")
             extended_entrypoints = discover_extended_entrypoints(source_roots, graph)
             progress(f"extended entrypoint scan complete: {len(extended_entrypoints.get('table_field_triggers', []))} field triggers")
+        from .entrypoint_call_mapping import EntryPointGraphIndex
+        graph_index = EntryPointGraphIndex(graph)
         progress("mapping entrypoint CALL graphs")
-        entrypoint_call_mapping = map_entrypoint_calls(graph, entrypoint_bodies, max_depth=max_depth, max_nodes=max_nodes)
+        entrypoint_call_mapping = map_entrypoint_calls(graph, entrypoint_bodies, max_depth=max_depth, max_nodes=max_nodes, graph_index=graph_index)
         if job_queue_snapshot is not None:
             extended_entrypoints["job_queue_configuration_snapshot"] = map_job_queue_snapshot(job_queue_snapshot, graph)
         field_trigger_bodies = {"entries": extended_entrypoints["table_field_triggers"]}
-        extended_entrypoints["table_field_trigger_call_mapping"] = map_entrypoint_calls(graph, field_trigger_bodies, max_depth=max_depth, max_nodes=max_nodes)
+        extended_entrypoints["table_field_trigger_call_mapping"] = map_entrypoint_calls(graph, field_trigger_bodies, max_depth=max_depth, max_nodes=max_nodes, graph_index=graph_index)
         (output / "extended_entrypoints.json").write_text(json.dumps(extended_entrypoints, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         (output / "entrypoint_call_mapping.json").write_text(json.dumps(entrypoint_call_mapping, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         progress("building unified static invocation graph")
@@ -660,13 +662,13 @@ def generate_business_process_inventory(
         (output / "entrypoint_bodies.json").write_text(json.dumps(entrypoint_bodies, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         (output / "entrypoints.json").write_text(json.dumps(entrypoints, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         progress("tracing source-declared entrypoints")
-        entrypoint_traces = trace_entrypoint_graph(graph, entrypoints["entries"], max_depth=max_depth, max_nodes=max_nodes)
+        entrypoint_traces = trace_entrypoint_graph(graph, entrypoints["entries"], max_depth=max_depth, max_nodes=max_nodes, graph_index=graph_index)
         (output / "entrypoint_traces.json").write_text(json.dumps(entrypoint_traces, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         progress("building reusable shared CALL index")
         call_adjacency: dict[str, list[str]] = {}
-        for src_node, dst_node in graph.execute("SELECT src,dst FROM edges WHERE kind='CALL' ORDER BY src,dst"):
+        for src_node, dst_node in graph_index.call_rows:
             call_adjacency.setdefault(str(src_node), []).append(str(dst_node))
-        known_procedure_nodes = {str(row[0]) for row in graph.execute("SELECT node FROM procedures").fetchall()}
+        known_procedure_nodes = {str(row[0]) for row in graph_index.procedures}
         (output / "call_graph_index.json").write_text(json.dumps({
             "call_adjacency": call_adjacency,
             "known_procedure_nodes": sorted(known_procedure_nodes),

@@ -1676,5 +1676,14 @@
     "production_rebuild_enabled": false,
     "previous_lifecycle_run": 50184164527,
     "next_action": "Verify exact Global Analysis provenance, prepare pending count one, bootstrap/worker and targeted artifact evidence"
+  },
+  "global_analysis_optimization": {
+    "status": "implementation_pending_validation",
+    "baseline_run": 50108470291,
+    "baseline_seconds": 260,
+    "baseline_worker_seconds": 120.521,
+    "baseline_mapping_seconds": 51.9,
+    "production_rebuild_enabled": false,
+    "next_action": "Verify focused NAV Test and exact upstream artifacts; compare Global payload and phase timing; Codeunit 80 only downstream"
   }
 }

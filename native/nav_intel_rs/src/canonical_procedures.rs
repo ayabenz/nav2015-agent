@@ -380,6 +380,91 @@ pub fn attach_direct_bindings(report:&mut ProcedureEvidenceReport,
     report.direct_binding_unresolved_count=unresolved;
     Ok(())
 }
+/// Compose the same bounded, synchronous VAR summary rounds as Python.
+/// All seeds and direct bindings are derived from the independently computed
+/// local memoization domains. Preserve edge order and per-line effect order.
+pub fn compose_var_effects(report:&ProcedureEvidenceReport,trace:&Traversal,
+    blocks:&BTreeMap<(String,u32),String>,identity:&str,max_depth:usize)
+    ->Result<BTreeMap<String,serde_json::Value>,String>{
+    use serde_json::{json,Value,Map};
+    let by_node=report.procedures.iter().map(|r|(r.node.as_str(),r))
+        .collect::<BTreeMap<_,_>>();
+    let mut descriptors=BTreeMap::new();
+    let mut parsed=BTreeMap::new();
+    let mut summaries=BTreeMap::<String,Value>::new();
+    for row in &report.procedures{
+        let (Some(public),Some((_,_,key)))=(row.source_public.as_ref(),node_parts(&row.node)) else{continue};
+        let Some(raw)=blocks.get(&key) else{continue};
+        let source=crate::canonical_var_local::resolved_source_descriptor(public,raw)?;
+        let cache_key=crate::canonical_cache::local_cache_key(identity,"var_local",
+            &json!([&source,&row.procedure]))?;
+        if let Some(seed)=report.var_local_cache_evidence.get(&cache_key){
+            summaries.insert(row.node.clone(),seed.clone());
+        }
+        if !parsed.contains_key(&key){
+            parsed.insert(key.clone(),crate::canonical_parser::parse_nav_text(raw,
+                row.source_path.as_deref().ok_or("Missing source path")?)?);
+        }
+        descriptors.insert(row.node.clone(),source);
+    }
+    let mut edges=Vec::new();
+    for edge in &trace.call_edges{
+        let (Some(src),Some(dst),Some(row))=(descriptors.get(&edge.src),
+            descriptors.get(&edge.dst),by_node.get(edge.dst.as_str())) else{continue};
+        let key=crate::canonical_cache::local_cache_key(identity,"direct_binding",
+            &json!([src,dst,&row.procedure]))?;
+        if let Some(binding)=report.direct_binding_cache_evidence.get(&key){
+            edges.push((&edge.src,&edge.dst,binding));
+        }
+    }
+    let collect=|summaries:&BTreeMap<String,Value>|->Result<BTreeMap<String,Value>,String>{
+        let mut maps=BTreeMap::<String,Value>::new();
+        for &(src,dst,binding) in &edges{
+            let Some(summary)=summaries.get(dst) else{continue};
+            let enriched=crate::canonical_var_local::binding_with_summary(binding,summary)?;
+            let effects=crate::canonical_var_local::map_call_effects(&enriched);
+            let lines=effects.as_object().ok_or("Invalid mapped effects")?;
+            if lines.is_empty(){continue;}
+            let map=maps.entry(src.clone()).or_insert_with(||Value::Object(Map::new()));
+            for (line,items) in lines{
+                let target=map.as_object_mut().ok_or("Invalid caller map")?
+                    .entry(line.clone()).or_insert_with(||json!([]));
+                target.as_array_mut().ok_or("Invalid effect list")?
+                    .extend(items.as_array().ok_or("Invalid mapped effect list")?.iter().cloned());
+            }
+        }
+        Ok(maps)
+    };
+    for _ in 0..max_depth{
+        let maps=collect(&summaries)?;
+        let mut updated=BTreeMap::new();
+        for (node,effects) in maps{
+            let Some(row)=by_node.get(node.as_str()) else{continue};
+            let Some((_,_,key))=node_parts(&node) else{continue};
+            let Some(source)=parsed.get(&key) else{continue};
+            if let Some(summary)=crate::canonical_var_local::analyze_procedure_with_effects(
+                source,&row.procedure,row.source_path.as_deref().ok_or("Missing source path")?,&effects)?{
+                updated.insert(node,summary);
+            }
+        }
+        if updated.is_empty(){break;}
+        summaries.extend(updated);
+    }
+    // Python condition analysis consumes absolute export lines, whereas
+    // mutation summaries consume object-relative lines.
+    let mut absolute=BTreeMap::new();
+    for (node,effects) in collect(&summaries)?{
+        let offset=by_node.get(node.as_str()).and_then(|r|r.object_line_offset)
+            .ok_or("Missing caller object offset")?;
+        let mut lines=Map::new();
+        for (line,items) in effects.as_object().ok_or("Invalid caller effects")?{
+            let line=line.parse::<usize>().map_err(|e|e.to_string())?;
+            lines.insert(line.checked_add(offset).ok_or("Line overflow")?.to_string(),items.clone());
+        }
+        absolute.insert(node,Value::Object(lines));
+    }
+    Ok(absolute)
+}
 /// Populate diagnostic-only filter_local computations. Partial table graph
 /// coverage prevents any canonical cache promotion.
 pub fn attach_filter_local_cache(report:&mut ProcedureEvidenceReport,

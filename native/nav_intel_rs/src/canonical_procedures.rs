@@ -1,0 +1,178 @@
+//! Source-backed native procedure evidence for the canonical migration.
+//! This diagnostic output is intentionally separate from the canonical object
+//! until all source, CFG, filter, and lineage structures match Python exactly.
+use crate::canonical_index::Traversal;
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProcedureEvidence {
+    pub node:String,
+    pub object_node:String,
+    pub procedure:String,
+    pub depth:usize,
+    pub call_path:Vec<String>,
+    pub source_status:String,
+    pub source_sha256:Option<String>,
+    pub source_line_start:Option<usize>,
+    pub source_line_end:Option<usize>,
+    pub cfg_nodes:Option<usize>,
+    pub cfg_canonical_complete:Option<bool>,
+    pub cfg_unmodeled:Vec<String>,
+    pub condition_guards:Vec<String>,
+    pub field_lineage_count:Option<usize>,
+    pub filter_snapshot_count:Option<usize>,
+    pub analysis_error:Option<String>,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProcedureEvidenceReport {
+    pub schema_version:u32,
+    pub candidate:String,
+    pub canonical_equivalent:bool,
+    pub procedures:Vec<ProcedureEvidence>,
+    pub resolved_count:usize,
+    pub missing_source_count:usize,
+    pub analysis_error_count:usize,
+}
+#[derive(Default)]
+struct SourceSummary {
+    hash:String,
+    ranges:BTreeMap<String,(usize,usize)>,
+    graphs:BTreeMap<String,crate::control_flow::ProcedureGraph>,
+    lineage:BTreeMap<String,usize>,
+    filters:BTreeMap<String,usize>,
+    errors:Vec<String>,
+}
+fn node_parts(node:&str)->Option<(String,String,(String,u32))>{
+    let (object,procedure)=node.split_once('.')?;
+    let (kind,id)=object.rsplit_once(' ')?;
+    let id=id.parse::<u32>().ok()?;
+    if procedure.is_empty(){return None;}
+    Some((object.into(),procedure.into(),(kind.to_ascii_lowercase(),id)))
+}
+fn summarize(source:&str)->SourceSummary{
+    let mut result=SourceSummary{hash:crate::hash(source.as_bytes()),..SourceSummary::default()};
+    match crate::bindings::procedure_signatures(source){
+        Ok(signatures)=>{
+            // Procedure boundaries come from the source parser, not a guessed
+            // graph depth. An ambiguous source name is never silently promoted.
+            let all=crate::call_recovery::extract(source);
+            match all.and_then(|calls|crate::procedure_scopes::analyze(source,&calls.calls)
+                .map(|scopes|(calls,scopes))){
+                Ok((calls,scopes))=>{
+                    for scope in &scopes.procedures {
+                        let name=scope.procedure.to_ascii_lowercase();
+                        let start=source[..scope.start].bytes().filter(|&b|b==b'\n').count()+1;
+                        let end=source[..scope.end.min(source.len())].bytes().filter(|&b|b==b'\n').count()+1;
+                        if result.ranges.insert(name.clone(),(start,end)).is_some(){
+                            result.errors.push(format!("Ambiguous duplicate procedure {name}"));
+                        }
+                    }
+                    match crate::control_flow::analyze(source,&scopes){
+                        Ok(graphs)=>for graph in graphs{
+                            result.graphs.insert(graph.procedure.to_ascii_lowercase(),graph);
+                        },
+                        Err(error)=>result.errors.push(format!("CFG: {error}")),
+                    }
+                    match crate::semantic_lineage::analyze(source,&calls.calls,&scopes){
+                        Ok(evidence)=>{
+                            for field in evidence.field_lineage{
+                                if let Some(name)=field.procedure{
+                                    *result.lineage.entry(name.to_ascii_lowercase()).or_insert(0)+=1;
+                                }
+                            }
+                            for filter in evidence.filter_snapshots{
+                                if let Some(name)=filter.procedure{
+                                    *result.filters.entry(name.to_ascii_lowercase()).or_insert(0)+=1;
+                                }
+                            }
+                        },
+                        Err(error)=>result.errors.push(format!("Lineage: {error}")),
+                    }
+                },
+                Err(error)=>result.errors.push(format!("Scope: {error}")),
+            }
+            for signature in signatures{
+                if !result.ranges.contains_key(&signature.name.to_ascii_lowercase()){
+                    result.errors.push(format!("Missing source scope: {}",signature.name));
+                }
+            }
+        },
+        Err(error)=>result.errors.push(format!("Signatures: {error}")),
+    }
+    result
+}
+pub fn analyze(candidate:&str,trace:&Traversal,
+    sources:&BTreeMap<(String,u32),String>)->ProcedureEvidenceReport{
+    let mut summaries:BTreeMap<(String,u32),SourceSummary>=BTreeMap::new();
+    let mut rows=Vec::new();
+    for (node,depth) in &trace.depths{
+        let Some((object,procedure,key))=node_parts(node) else{continue};
+        if !summaries.contains_key(&key){
+            if let Some(source)=sources.get(&key){
+                summaries.insert(key.clone(),summarize(source));
+            }
+        }
+        let mut path=vec![node.clone()];
+        let mut parent=trace.parents.get(node);
+        let mut seen=std::collections::BTreeSet::new();
+        while let Some(next)=parent{
+            if !seen.insert(next.clone()){break;}
+            path.push(next.clone());
+            parent=trace.parents.get(next);
+        }
+        path.reverse();
+        let summary=summaries.get(&key);
+        let name=procedure.to_ascii_lowercase();
+        let range=summary.and_then(|s|s.ranges.get(&name).copied());
+        let graph=summary.and_then(|s|s.graphs.get(&name));
+        let status=if summary.is_none(){"source_not_loaded"}
+            else if range.is_none(){"procedure_not_found"}
+            else{"resolved"};
+        let errors=summary.map(|s|s.errors.join("; ")).filter(|s|!s.is_empty());
+        rows.push(ProcedureEvidence{
+            node:node.clone(),object_node:object,procedure,depth:*depth,
+            call_path:path,source_status:status.into(),
+            source_sha256:summary.map(|s|s.hash.clone()),
+            source_line_start:range.map(|r|r.0),
+            source_line_end:range.map(|r|r.1),
+            cfg_nodes:graph.map(|g|g.nodes.len()),
+            cfg_canonical_complete:graph.map(|g|g.canonical_complete),
+            cfg_unmodeled:graph.map(|g|g.unmodeled.clone()).unwrap_or_default(),
+            condition_guards:graph.map(|g|g.nodes.iter()
+                .flat_map(|n|n.required_path_predicates.clone()).collect()).unwrap_or_default(),
+            field_lineage_count:summary.and_then(|s|s.lineage.get(&name).copied()),
+            filter_snapshot_count:summary.and_then(|s|s.filters.get(&name).copied()),
+            analysis_error:errors,
+        });
+    }
+    let resolved_count=rows.iter().filter(|r|r.source_status=="resolved").count();
+    let missing_source_count=rows.iter().filter(|r|r.source_status!="resolved").count();
+    let analysis_error_count=rows.iter().filter(|r|r.analysis_error.is_some()).count();
+    ProcedureEvidenceReport{
+        schema_version:1,candidate:candidate.into(),canonical_equivalent:false,
+        procedures:rows,resolved_count,missing_source_count,analysis_error_count,
+    }
+}
+#[cfg(test)]
+mod tests{
+    use super::*;
+    #[test]
+    fn emits_resolved_procedure_and_missing_dependency_without_inventing_source(){
+        let source="OBJECT Codeunit 80 Test\n  CODE\n  {\n    PROCEDURE Run@1();\n    BEGIN\n      IF TRUE THEN BEGIN\n        Work();\n      END;\n    END;\n  }";
+        let trace=Traversal{
+            depths:BTreeMap::from([("Codeunit 80.Run".into(),0),("Codeunit 81.Other".into(),1)]),
+            parents:BTreeMap::from([("Codeunit 81.Other".into(),"Codeunit 80.Run".into())]),
+            edges:vec![],call_edges:vec![],frontier:vec![],expanded:vec![],
+            truncated:false,completed_depth:1,unresolved:vec![],object_dispatch:vec![],
+            omitted_root_count:0,
+        };
+        let sources=BTreeMap::from([(("codeunit".into(),80),source.into())]);
+        let report=analyze("Codeunit 80",&trace,&sources);
+        assert_eq!(report.procedures.len(),2);
+        assert_eq!(report.missing_source_count,1);
+        assert!(report.procedures.iter().any(|r|r.node=="Codeunit 81.Other"&&r.source_status=="source_not_loaded"));
+        assert!(report.procedures.iter().any(|r|r.node=="Codeunit 80.Run"&&r.source_line_start.is_some()));
+        assert!(!report.canonical_equivalent);
+    }
+}

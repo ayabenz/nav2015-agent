@@ -22,6 +22,47 @@ pub struct ConditionEvidenceReport {
     pub unsupported_domains:Vec<String>,
 }
 
+#[derive(Debug,Serialize,Deserialize,Clone)]
+struct CachedNode {
+    input_sha256:String,
+    result_sha256:String,
+    result:Value,
+}
+#[derive(Debug,Serialize,Deserialize)]
+struct NodeCache {
+    schema_version:u32,
+    candidate:String,
+    semantic_fingerprint:String,
+    engine_fingerprint:String,
+    canonical_equivalent:bool,
+    entries:BTreeMap<String,CachedNode>,
+}
+const NODE_SEMANTIC:&str="e173e585fa60975a291ade70471ef998f1285b013040352ae9537ac15ed9c321";
+
+fn value_sha(value:&Value)->Result<String,String>{
+    Ok(crate::hash(&serde_json::to_vec(value).map_err(|e|e.to_string())?))
+}
+fn prior_node_cache(engine:&str)->Result<BTreeMap<String,CachedNode>,String>{
+    let Some(path)=std::env::var_os("NAV_CONDITION_NODE_PREVIOUS") else{
+        return Ok(BTreeMap::new());
+    };
+    let bytes=std::fs::read(&path).map_err(|e|e.to_string())?;
+    let cache:NodeCache=serde_json::from_slice(&bytes).map_err(|e|e.to_string())?;
+    if cache.schema_version!=1 || cache.candidate!="Codeunit 80" ||
+        cache.semantic_fingerprint!=NODE_SEMANTIC ||
+        cache.engine_fingerprint!=engine || cache.canonical_equivalent {
+        return Err("Incompatible node cache engine, candidate or semantic identity".into());
+    }
+    for (node,item) in &cache.entries{
+        if item.result.get("status").and_then(Value::as_str)!=Some("analyzed") ||
+            value_sha(&item.result)?!=item.result_sha256 ||
+            item.input_sha256.len()!=64 || !item.input_sha256.bytes().all(|c|c.is_ascii_hexdigit()){
+            return Err(format!("Corrupt or incomplete cached condition node: {node}"));
+        }
+    }
+    Ok(cache.entries)
+}
+
 fn effect_count(effects:&Value)->usize{
     effects.as_object().into_iter().flat_map(|m|m.values())
         .filter_map(Value::as_array).map(Vec::len).sum()
@@ -56,6 +97,12 @@ pub fn analyze_with_effects(
     let mut unavailable=BTreeMap::new();
     let source_table=regex::Regex::new(r"(?i)\bSourceTable\s*=\s*Table\s*(\d+)")
         .map_err(|e|e.to_string())?;
+    let engine=std::env::var("NAV_CONDITION_NODE_ENGINE_FINGERPRINT").ok();
+    let previous=if let Some(ref signature)=engine{
+        prior_node_cache(signature)?
+    }else{BTreeMap::new()};
+    let mut node_cache=BTreeMap::<String,CachedNode>::new();
+    let mut node_hits=0usize;
     for row in &report.procedures{
         let Some((object,procedure))=row.node.split_once('.') else{continue};
         let Some((kind,id))=object.rsplit_once(' ') else{continue};
@@ -66,6 +113,32 @@ pub fn analyze_with_effects(
             unavailable.insert(row.node.clone(),"source_provenance_unresolved".into());
             continue;
         };
+        let empty=json!({});
+        let call_effects=call_maps.get(&row.node).unwrap_or(&empty);
+        let filter_effects=filter_maps.get(&row.node).unwrap_or(&empty);
+        // The input key covers the full containing object, exact resolved
+        // procedure identity, global Table metadata, and transitive effects.
+        // Any changed input is recomputed independently of other nodes.
+        let node_input=if let Some(ref signature)=engine{
+            Some(value_sha(&json!([
+                1,signature,row,raw,path,offset,context,call_effects,filter_effects,128
+            ]))?)
+        }else{None};
+        if let (Some(ref input),Some(ref signature))=(node_input.as_ref(),engine.as_ref()){
+            if let Some(cached)=previous.get(&row.node).filter(|item|&item.input_sha256==input){
+                let result=cached.result.clone();
+                let effects=crate::canonical_branch_effects::summarize_all(&result["nodes"]);
+                for (action,count) in crate::canonical_branch_effects::action_counts(&effects){
+                    *branch_effect_counts.entry(action).or_insert(0)+=count;
+                }
+                business_flow_effects.insert(row.node.clone(),effects);
+                computed.insert(row.node.clone(),result);
+                node_cache.insert(row.node.clone(),cached.clone());
+                node_hits+=1;
+                continue;
+            }
+            let _=signature;
+        }
         if !parsed.contains_key(&key){
             parsed.insert(key.clone(),crate::canonical_parser::parse_nav_text(raw,path)?);
         }
@@ -116,9 +189,6 @@ pub fn analyze_with_effects(
                 continue;
             }
         }
-        let empty=json!({});
-        let call_effects=call_maps.get(&row.node).unwrap_or(&empty);
-        let filter_effects=filter_maps.get(&row.node).unwrap_or(&empty);
         let mut filters=match crate::canonical_filter::analyze(
             &tree["nodes"],&variables,tables,path,filter_effects,128
         ){
@@ -172,7 +242,7 @@ pub fn analyze_with_effects(
         // Match Python condition_cache.result shape exactly. Keep incomplete
         // parity exclusively in the outer evidence report; never inject
         // diagnostic-only fields into a candidate canonical value.
-        computed.insert(row.node.clone(),json!({
+        let result=json!({
             "status":"analyzed",
             "nodes":tree["nodes"],
             "assignment_flow_analysis":assignments,
@@ -189,7 +259,33 @@ pub fn analyze_with_effects(
                 "runtime_evaluated":false,
             },
             "runtime_evaluated":false,
-        }));
+        });
+        if let (Some(input),Some(_))=(node_input,engine.as_ref()){
+            node_cache.insert(row.node.clone(),CachedNode{
+                input_sha256:input,
+                result_sha256:value_sha(&result)?,
+                result:result.clone(),
+            });
+        }
+        computed.insert(row.node.clone(),result);
+    }
+    eprintln!("NAV_CONDITION_NODE_CACHE hits={} recomputed={} total={}",
+        node_hits,computed.len().saturating_sub(node_hits),computed.len());
+    if let (Some(signature),Some(path))=(engine,
+        std::env::var_os("NAV_CONDITION_NODE_OUTPUT")){
+        let out=std::path::PathBuf::from(path);
+        if out.exists(){return Err("Refusing to overwrite node cache".into());}
+        if node_cache.len()!=computed.len(){return Err("Incomplete node cache output".into());}
+        if let Some(parent)=out.parent(){
+            std::fs::create_dir_all(parent).map_err(|e|e.to_string())?;
+        }
+        let payload=NodeCache{
+            schema_version:1,candidate:"Codeunit 80".into(),
+            semantic_fingerprint:NODE_SEMANTIC.into(),engine_fingerprint:signature,
+            canonical_equivalent:false,entries:node_cache,
+        };
+        std::fs::write(out,serde_json::to_vec(&payload).map_err(|e|e.to_string())?)
+            .map_err(|e|e.to_string())?;
     }
     Ok(ConditionEvidenceReport {
         candidate:report.candidate.clone(),

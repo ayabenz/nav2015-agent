@@ -4,3 +4,4 @@ Retry verified warm-cache Hardened after recovery-workflow provenance allowlist 
 2026-12-18 explicitly requested standalone Hardened Codeunit 80 only, mandatory rebuild no candidate reuse, no production deployment. Other candidates and aggregate publication out of scope.
 
 Retry scoped Codeunit 80 after repairing malformed workflow YAML; no other candidate or production dispatch.
+Final Codeunit 80 scoped Hardened attempt after YAML and pinned provenance Bash quote fixes; no production dispatch.

@@ -200,6 +200,48 @@ pub fn attach_source_procedure_preview(output:&Path,candidate:&str,
         .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
     Ok(())
 }
+fn table_dependencies_from_context(context:&Value)->Result<Vec<Value>,String>{
+    let tables=context["tables"].as_object().ok_or("Source Tables missing")?;
+    let statuses=context["table_source_status"].as_array()
+        .ok_or("Source Table statuses missing")?;
+    let mut dependencies=Vec::<(String,Value)>::new();
+    for (key,metadata) in tables{
+        let id=key.parse::<u32>().map_err(|e|format!("Table ID {key}: {e}"))?;
+        let path=metadata["source_file"].as_str()
+            .ok_or_else(||format!("Table {id} source path missing"))?;
+        let label=path.rsplit('!').next_back().unwrap_or(path)
+            .replace('\\',"/");
+        let label=label.rsplit('/').next().unwrap_or("");
+        if label.is_empty(){return Err(format!("Table {id} source label empty"));}
+        dependencies.push((label.to_lowercase(),json!({
+            "object_node":format!("Table {id}"),
+            "source":{"status":"resolved","source_label":label}
+        })));
+    }
+    // Persisted Table status entries are separate from loaded metadata.
+    for row in statuses{
+        let id=row["table_id"].as_u64().ok_or("Table status lacks numeric ID")?;
+        let status=row["status"].as_str().ok_or("Table resolution status missing")?;
+        if status=="parse_error"{
+            // The Python table_catalog still contains this Table, but the
+            // parsed metadata failed. Its source label cannot safely be
+            // reconstructed from a failed source parse.
+            return Err(format!("Table {id} parse_error source label requires original catalog"));
+        }
+        if status!="missing" && status!="ambiguous"{
+            return Err(format!("Unknown Table resolution status: {status}"));
+        }
+        // Missing catalogue entries produce table_source_status but NOT
+        // table_dependencies. Ambiguous entries need actual source catalog
+        // labels and must not be silently invented.
+        if status=="ambiguous"{
+            return Err(format!("Table {id} ambiguous source needs direct source index"));
+        }
+    }
+    dependencies.sort_by(|a,b|a.0.cmp(&b.0));
+    let values=dependencies.into_iter().map(|(_,value)|value).collect::<Vec<_>>();
+    Ok(values)
+}
 /// Project actual dependency-graph Table usage into the NONCANONICAL object
 /// preview, only when a read-only pinned SQLite index supplied its rows.
 /// The database digest is recorded; empty or inferred usage is never promoted.
@@ -250,46 +292,7 @@ pub fn attach_table_usage_preview(output:&Path,candidate:&str,
         }
         row["table_usage"]=json!(values);
     }
-    // Python emits table_dependencies in source catalog order, with each
-    // resolution status and exact source label. Use only the pinned Rust
-    // source-backed Table metadata; never copy from the Python candidate.
-    let mut dependencies=Vec::<(String,Value)>::new();
-    for (key,metadata) in tables{
-        let id=key.parse::<u32>().map_err(|e|format!("Table ID {key}: {e}"))?;
-        let path=metadata["source_file"].as_str()
-            .ok_or_else(||format!("Table {id} source path missing"))?;
-        let label=path.rsplit('!').next_back().unwrap_or(path)
-            .replace('\\',"/");
-        let label=label.rsplit('/').next().unwrap_or("");
-        if label.is_empty(){return Err(format!("Table {id} source label empty"));}
-        dependencies.push((label.to_lowercase(),json!({
-            "object_node":format!("Table {id}"),
-            "source":{"status":"resolved","source_label":label}
-        })));
-    }
-    // Persisted Table status entries are separate from loaded metadata.
-    for row in statuses{
-        let id=row["table_id"].as_u64().ok_or("Table status lacks numeric ID")?;
-        let status=row["status"].as_str().ok_or("Table resolution status missing")?;
-        if status=="parse_error"{
-            // The Python table_catalog still contains this Table, but the
-            // parsed metadata failed. Its source label cannot safely be
-            // reconstructed from a failed source parse.
-            return Err(format!("Table {id} parse_error source label requires original catalog"));
-        }
-        if status!="missing" && status!="ambiguous"{
-            return Err(format!("Unknown Table resolution status: {status}"));
-        }
-        // Missing catalogue entries produce table_source_status but NOT
-        // table_dependencies. Ambiguous entries need actual source catalog
-        // labels and must not be silently invented.
-        if status=="ambiguous"{
-            return Err(format!("Table {id} ambiguous source needs direct source index"));
-        }
-    }
-    dependencies.sort_by(|a,b|a.0.cmp(&b.0));
-    let values=dependencies.into_iter().map(|(_,value)|value).collect::<Vec<_>>();
-    obj["table_dependencies"]=json!(values);
+    obj["table_dependencies"]=json!(table_dependencies_from_context(context)?);
     obj["table_usage_summary"]=json!(aggregate);
     obj["table_metadata_count"]=json!(tables.len());
     obj["table_source_status"]=json!(statuses);
@@ -503,6 +506,38 @@ pub fn attach_business_flow_summary(output:&Path,candidate:&str)->Result<usize,S
         "Native branch effects and process summary source-backed; full candidate parity pending".into());
     fs::write(manifest_path,serde_json::to_vec_pretty(&manifest)
         .map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    Ok(n)
+}
+/// Attach ONLY Table dependencies to a previous fully verified Rust
+/// output. It does not regenerate already accepted Table usage or conditions.
+pub fn attach_saved_table_dependencies(output:&Path,candidate:&str,context:&Value)
+    ->Result<usize,String>{
+    if candidate!="Codeunit 80"{return Err("Pinned Codeunit80 only".into());}
+    let root=output.join("canonical-preview");
+    let name="objects/Codeunit_80.json";
+    let mp=root.join("preview-manifest.json");
+    let mut manifest:PreviewManifest=serde_json::from_slice(
+        &fs::read(&mp).map_err(|e|e.to_string())?).map_err(|e|e.to_string())?;
+    let bytes=fs::read(root.join(name)).map_err(|e|e.to_string())?;
+    if manifest.candidate!=candidate || manifest.canonical_equivalent ||
+       manifest.complete_hardened_analysis ||
+       manifest.file_sha256.get(name).map(String::as_str)!=Some(crate::hash(&bytes).as_str()){
+        return Err("Table dependency preview SHA256/identity mismatch".into());
+    }
+    let mut obj:Value=serde_json::from_slice(&bytes).map_err(|e|e.to_string())?;
+    if obj["start"]!=candidate || obj.get("table_dependencies").is_some() ||
+       obj["table_metadata_count"]!=475 ||
+       obj["table_usage_summary"].as_array().map(Vec::len)!=Some(1805){
+        return Err("Verified Table context prerequisite missing".into());
+    }
+    let values=table_dependencies_from_context(context)?;
+    let n=values.len();
+    obj["table_dependencies"]=json!(values);
+    write_json(&root,name,&obj,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(name.into(),
+        obj.as_object().ok_or("Invalid object")?.keys().cloned().collect());
+    fs::write(mp,serde_json::to_vec_pretty(&manifest).map_err(|e|e.to_string())?)
+        .map_err(|e|e.to_string())?;
     Ok(n)
 }
 /// Reorder an already SHA-bound native business_flow to canonical Python

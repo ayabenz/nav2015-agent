@@ -75,7 +75,7 @@ pub fn resolve(expression:&str,vars:&Value,tables:&Value,default_table:Option<u3
     for c in option.captures_iter(expression){
         let var=c.name("var").ok_or("Missing option variable")?.as_str();
         let field=unquote(c.name("field").ok_or("Missing option field")?.as_str());
-        let member=unquote(c.name("option").ok_or("Missing option member")?.as_str());
+        let member=unquote(c.name("option").ok_or("Missing option member")?.as_str()).trim().to_string();
         let found=refs.iter().find(|r|r["variable"].as_str().is_some_and(|s|s.eq_ignore_ascii_case(var))&&
             r["field"].as_str().is_some_and(|s|s.eq_ignore_ascii_case(&field)));
         if let Some(f)=found.filter(|f|f["resolution"]=="resolved"){
@@ -94,7 +94,7 @@ pub fn resolve(expression:&str,vars:&Value,tables:&Value,default_table:Option<u3
                 let m=cap.get(0).ok_or("Missing Option match")?;
                 if expression[..m.start()].trim_end().ends_with('.'){continue;}
                 let field=unquote(cap.name("field").ok_or("Missing implicit Option field")?.as_str());
-                let member=unquote(cap.name("option").ok_or("Missing implicit Option member")?.as_str());
+                let member=unquote(cap.name("option").ok_or("Missing implicit Option member")?.as_str()).trim().to_string();
                 let Some(meta)=table["fields"].get(field.to_lowercase()) else{continue};
                 let allowed=meta["option_values"].as_array().cloned().unwrap_or_default();
                 let valid=allowed.iter().any(|v|v.as_str().is_some_and(|s|s.eq_ignore_ascii_case(&member)));
@@ -118,7 +118,7 @@ pub fn resolve_assignment(target:&str,expression:&str,vars:&Value,tables:&Value)
     let value=if let Some(m)=option_re.captures(expression){
         let name=unquote(m.name("field").ok_or("Missing option field")?.as_str());
         let qualifier=m.name("qualifier").map(|m|unquote(m.as_str())).unwrap_or_default();
-        let member=unquote(m.name("option").ok_or("Missing option value")?.as_str());
+        let member=unquote(m.name("option").ok_or("Missing option value")?.as_str()).trim().to_string();
         let matching=field.is_some_and(|f|f["field"].as_str().is_some_and(|x|
             x.eq_ignore_ascii_case(&name)||x.eq_ignore_ascii_case(&qualifier)));
         if matching && target_resolution["resolution"]=="resolved"{
@@ -295,6 +295,13 @@ mod tests{
         let implicit=resolve("Status::Released",&vars,&tables,Some(36)).unwrap();
         assert_eq!(implicit["option_members"][0]["resolution"],"resolved");
         assert_eq!(implicit["option_members"][0]["implicit_source_table"],true);
+        let blank=resolve("Header.Status::\" \"",&vars,&tables,None).unwrap();
+        assert_eq!(blank["option_members"][0]["option"],"");
+        let assignment_blank=resolve_assignment("Header.Status","Status::\" \"",&vars,&tables).unwrap();
+        assert_eq!(assignment_blank["value_resolution"]["option"],"");
+        let implicit_blank=resolve("Status::\" \"",&vars,&tables,Some(36)).unwrap();
+        assert_eq!(implicit_blank["option_members"][0]["option"],"");
+
 
 
     }

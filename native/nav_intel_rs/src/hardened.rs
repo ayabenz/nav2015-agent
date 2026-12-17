@@ -458,6 +458,11 @@ pub fn run_native(source:&Path, catalog:&Path, output:&Path, expected_count:usiz
                 // Independent native source evidence is diagnostic only.
                 // It is NOT one of the eight canonical Hardened outputs.
                 let mut procedures=crate::canonical_procedures::analyze(&candidate.object,trace,&blocks);
+                // Resolve every provenance path from immutable ZIP members;
+                // block SHA equality is mandatory before memoization.
+                let source_origins=crate::canonical_source::resolve(source,&blocks)?;
+                crate::canonical_procedures::attach_source_provenance(
+                    &mut procedures,&blocks,&source_origins,identity.as_deref())?;
                 if let Some(effects)=&item.cross_object_effects {
                     crate::canonical_procedures::attach_call_effects(
                         &mut procedures,&candidate.object,effects);

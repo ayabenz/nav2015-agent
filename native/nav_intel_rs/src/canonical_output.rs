@@ -650,6 +650,12 @@ pub fn attach_saved_interprocedural_maps(output:&Path,candidate:&str,phase:&Valu
     // Source-backed edge/binding projection stays diagnostic-only until the
     // independent full 1628-edge/953-summary Python contract passes.
     let edge_evidence=crate::canonical_interprocedural::project_saved_edges(&object,phase)?;
+    let call_report=crate::canonical_interprocedural::compose_cached_call_report(&object,phase)?;
+    let call_rel="evidence/Codeunit_80_native_interprocedural_call_candidate.json";
+    if root.join(call_rel).exists(){return Err("Native CALL report already published".into());}
+    write_json(&root,call_rel,&call_report,&mut manifest.file_sha256)?;
+    manifest.supported_fields.insert(call_rel.into(),
+        call_report.as_object().ok_or("Invalid native CALL report")?.keys().cloned().collect());
     let edge_rel="evidence/Codeunit_80_native_interprocedural_edges.json";
     if root.join(edge_rel).exists(){return Err("Native edge evidence already published".into());}
     write_json(&root,edge_rel,&edge_evidence,&mut manifest.file_sha256)?;

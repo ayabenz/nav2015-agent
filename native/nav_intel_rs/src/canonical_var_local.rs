@@ -168,7 +168,7 @@ mod tests{
     #[test]
     fn cannot_claim_var_effect_without_assignment_flow(){
         let parsed=json!({"object":{"type":"Codeunit","id":80},
-            "procedures":[{"name":"Run","parameters":[{"name":"X","by_reference":true}],
+            "procedures":[{"name":"Run","line_start":1,"parameters":[{"name":"X","by_reference":true}],
                 "raw":"PROCEDURE Run(VAR X : Integer);\nBEGIN\n X:=10;\nEND;"}]});
         assert!(analyze_no_var_procedure(&parsed,"Run").unwrap().is_none());
         let summary=analyze_full_procedure(&parsed,"Run","codeunit80.txt")

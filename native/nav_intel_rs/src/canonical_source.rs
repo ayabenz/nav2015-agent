@@ -149,6 +149,10 @@ pub fn materialize_snapshot(index:&mut SourceIndex,root:&Path,
         }
         origin.source_path=target.canonicalize().map_err(|e|e.to_string())?
             .to_string_lossy().to_string();
+        // Python snapshot stores each object as its own standalone TXT file.
+        // Source coordinates therefore start at the object header (line 1),
+        // even when the original ZIP member contained several objects.
+        origin.object_line_offset=0;
     }
     Ok(())
 }

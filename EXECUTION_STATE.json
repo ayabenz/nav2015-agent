@@ -2097,7 +2097,7 @@
     "performance_improvement_measured": false
   },
   "rust_release_cache_20261217": {
-    "status": "implementation_committed_ci_pending",
+    "status": "verified_cold_build_and_warm_reuse",
     "scope": [
       "nav-rust-codeunit80-condition-focused.yml",
       "nav-rust-codeunit80-filter-local-focused.yml",
@@ -2111,9 +2111,22 @@
     "first_ci_run_id": 50031249350,
     "first_ci_sha": "863e4fe7a6770e13cb9f58b7d4617363a57e0c5c",
     "first_ci_status": "in_progress",
-    "warm_cache_verified": false,
+    "warm_cache_verified": true,
     "build_once_per_exact_source_implemented": true,
     "production_automatic_rebuild_enabled": false,
-    "next_action": "Inspect workflow 50031249350 for cache miss cold test+build and save; then on an unchanged-source later workflow verify true cache hit and skipped Rust toolchain/Cargo; retain full Hardened suite unchanged."
+    "next_action": "Continue native Codeunit80 condition-specific performance and 998-key/value parity using shared binary cache; no full Hardened until canonical acceptance.",
+    "cold_attempt": 1,
+    "cold_job_id": 154229275307,
+    "cold_conclusion": "success",
+    "cold_job_seconds": 108,
+    "warm_attempt": 2,
+    "warm_job_id": 154230761096,
+    "warm_conclusion": "success",
+    "warm_job_seconds": 9,
+    "measured_speedup_factor": 12,
+    "compiler_and_cargo_skipped_on_hit": true,
+    "shared_cache_key": "nav2015-rust-release-Linux-X64-stable-v2-4df8a80d718616e8edbc26f8a265e800fea9cd4b51a2495f228f1243b9d3c378",
+    "binary_sha256": "b289642b054043c2ab44f5adc24811009ae560c2c2bec0be639d73a0df6e64da",
+    "source_sha256": "57a4da073eb20b8bda1259d26b7721d6c32bd8545ea02960da776e308cbf22dd"
   }
 }

@@ -745,7 +745,8 @@ jobs:
             scripts/nav_source_object_cache.py
             scripts/workflows/inventory_utils.py
             scripts/workflows/plan_candidate_matrix.py
-            scripts/ci_orjson
+            scripts/ci_orjson/sitecustomize.py
+            scripts/ci_orjson/verify_backend.py
             scripts/workflows/download_reusable_zips.py
             scripts/apply_trace_instrumentation.py
             pyproject.toml

@@ -1,1 +1,1 @@
-2026-12-17: one focused validation of shared immutable Rust release binary cache cold path, full source digest and verified test receipt; reusable across condition/filter/graph/canonical focused workflows.
+2026-12-17: focused test only source-bound condition checkpoint seal/reuse across failed comparisons, SHA tamper rejection and shared Rust binary cache. No Codeunit80 condition regeneration.

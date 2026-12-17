@@ -239,6 +239,14 @@ def main() -> None:
             "local_analysis_cache", {})
         if not isinstance(verified_source_cache, dict) or not isinstance(python_local_cache, dict):
             raise SystemExit("Invalid Python or Rust source_parse cache object")
+        verified_var_local_cache = details.get("var_local_cache_evidence", {})
+        if not isinstance(verified_var_local_cache, dict):
+            raise SystemExit("Invalid Rust var_local evidence")
+        var_shared = set(verified_var_local_cache) & set(python_local_cache)
+        var_equal = {key for key in var_shared
+                     if verified_var_local_cache[key] == python_local_cache[key]}
+        var_differing = sorted(var_shared - var_equal)
+        var_extra = sorted(set(verified_var_local_cache) - set(python_local_cache))
         cache_shared = set(verified_source_cache) & set(python_local_cache)
         cache_equal = {key for key in cache_shared
                        if verified_source_cache[key] == python_local_cache[key]}
@@ -267,6 +275,14 @@ def main() -> None:
             "source_descriptor_disagreement_examples": source_descriptor_disagreements[:25],
             "source_provenance_resolved_count": details.get("provenance_resolved_count"),
             "source_provenance_unresolved_objects": details.get("provenance_unresolved_objects"),
+            "var_local_no_var_entries":len(verified_var_local_cache),
+            "var_local_shared_keys":len(var_shared),
+            "var_local_exact_values":len(var_equal),
+            "var_local_differing_values":len(var_differing),
+            "var_local_difference_examples":var_differing[:25],
+            "var_local_unexpected_keys":len(var_extra),
+            "var_local_unexpected_examples":var_extra[:25],
+            "var_local_unsupported_var_formals":details.get("var_local_unsupported_var_formals"),
             "source_parse_cache_entries": len(verified_source_cache),
             "source_parse_cache_shared_keys": len(cache_shared),
             "source_parse_cache_exact_values": len(cache_equal),

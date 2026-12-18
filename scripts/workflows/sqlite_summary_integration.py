@@ -85,3 +85,46 @@ def metrics_from_verified_sqlite(candidate_id, candidate_sha256, sqlite_dir, sum
     finally:
         con.close()
     return metrics
+
+def metrics_from_fresh_sqlite(candidate_id, candidate_sha256, candidate_zip, summary_module, *,
+                              global_fingerprint, analysis_fingerprint, original_candidate_run_id):
+    """Convert one immutable ZIP to canonical SQLite, verify roundtrip, consume metrics, then delete DB.
+
+    The per-candidate temporary directory bounds Aggregate disk and memory use.
+    No unchecked SQLite cache, silent fallback, or unverified input is accepted.
+    """
+    import subprocess
+    import sys
+    import tempfile
+    if not isinstance(original_candidate_run_id, int) or original_candidate_run_id <= 0:
+        raise ValueError(f"{candidate_id}: original immutable worker run ID missing")
+    if not _HEX64.fullmatch(str(candidate_sha256)) or sha256_file(candidate_zip) != candidate_sha256:
+        raise ValueError(f"{candidate_id}: original candidate ZIP digest mismatch")
+    slug = candidate_id.replace(" ", "_")
+    script = Path(__file__).with_name("sqlite_canonical_bounded.py")
+    with tempfile.TemporaryDirectory(prefix="nav-hardened-sqlite-") as temporary:
+        root = Path(temporary)
+        output = root / slug
+        subprocess.run([
+            sys.executable, str(script), "--candidate-zip", str(Path(candidate_zip).resolve()),
+            "--candidate-id", slug, "--expected-zip-sha256", candidate_sha256,
+            "--output-dir", str(output),
+        ], check=True)
+        report = json.loads((output/"complete-canonical-report.json").read_text())
+        db_path = output / (slug.lower()+"-complete.sqlite")
+        receipt = {
+            "schema": "nav-sqlite-canonical-reuse-v1",
+            "candidate_id": slug,
+            "candidate_zip_sha256": candidate_sha256,
+            "global_analysis_fingerprint": global_fingerprint,
+            "analysis_fingerprint": analysis_fingerprint,
+            "canonical_detail_sha256": report["source_sha256"],
+            "canonical_detail_bytes": report["source_bytes"],
+            "sqlite_sha256": sha256_file(db_path),
+            "sqlite_bytes": db_path.stat().st_size,
+            "original_candidate_run_id": original_candidate_run_id,
+        }
+        (output/"sqlite-reuse-receipt.json").write_text(json.dumps(receipt,sort_keys=True,indent=2))
+        return metrics_from_verified_sqlite(
+            candidate_id, candidate_sha256, root, summary_module,
+            global_fingerprint=global_fingerprint, analysis_fingerprint=analysis_fingerprint)

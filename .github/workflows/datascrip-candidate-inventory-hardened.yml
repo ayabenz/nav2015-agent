@@ -1093,7 +1093,9 @@ jobs:
           python scripts/workflows/download_current_run_candidate_zips.py
 
       - name: Download reusable candidate artifact index
-        if: needs.prepare.outputs.reuse_count != '0'
+        # Required even on full rebuild when reuse is available but not selected:
+        # the immutable lifecycle snapshot hashes the available index.
+        if: needs.prepare.outputs.reuse_available_count != '0'
         uses: actions/download-artifact@v8
         with:
           name: candidate-reuse-index-${{ github.run_id }}
@@ -1217,11 +1219,14 @@ jobs:
           set -euo pipefail
           python scripts/workflows/merge_candidate_results.py
 
-      - name: Build consolidated candidate inventory summary (digest-bound cache)
+      - name: Build consolidated candidate inventory summary (SQLite default, digest-bound cache)
         if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        env:
+          # Default Aggregate metric extraction is verified bounded per-candidate SQLite.
+          # Any integrity/fingerprint failure aborts; no silent ijson fallback.
+          NAV_SUMMARY_DIRECT_SQLITE: 'true'
         run: |
           set -euo pipefail
-          # The verified shared NAV AI runtime already pins and checks ijson.
           .venv/bin/python scripts/workflows/build_candidate_inventory_summary.py
 
       - name: Record verified publication digests

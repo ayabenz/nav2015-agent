@@ -565,6 +565,15 @@ def build_inventory_summary(
                                 global_fingerprint=fingerprint,
                                 analysis_fingerprint=str(manifest.get("analysis_fingerprint") or ""))
                             print(f"[summary sqlite] verified candidate={candidate_id}", flush=True)
+                        elif os.environ.get("NAV_SUMMARY_DIRECT_SQLITE", "false").lower() == "true":
+                            from sqlite_summary_integration import metrics_from_fresh_sqlite
+                            local_metrics = metrics_from_fresh_sqlite(
+                                candidate_id, key, zip_matches[0], sys.modules[__name__],
+                                global_fingerprint=fingerprint,
+                                analysis_fingerprint=str(manifest.get("analysis_fingerprint") or ""),
+                                original_candidate_run_id=int(record.get("completed_run_id") or 0),
+                            )
+                            print(f"[summary sqlite direct] verified candidate={candidate_id}", flush=True)
                         else:
                             _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
                     timings["detail_stream_and_metrics"] = time.monotonic() - phase

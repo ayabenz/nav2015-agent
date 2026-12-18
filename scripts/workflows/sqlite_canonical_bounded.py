@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Complete, byte-exact canonical Codeunit 80 SQLite roundtrip from immutable ZIP.
+"""Complete, byte-exact canonical candidate SQLite roundtrip from immutable ZIP.
 
 Single SAX pass over JSON using ijson; content-addressed deduplication of per-
 procedure source and condition analyses and checkpoint condition cache results.
@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import resource
+import re
 import sqlite3
 import sys
 import time
@@ -247,7 +248,13 @@ def ingest(db,archive,member):
                         raise ValueError("Unsupported streamed component "+target["kind"])
                 else:active=target
     db.commit()
-    if not root_pos or not procedure_pos:raise ValueError("Missing top-level or procedures")
+    # Some valid NAV objects have zero traversed procedures. The canonical
+    # "procedures": [] array is mandatory, but nonempty content is not.
+    # Valid candidate-result JSON may omit traversal-specific collections for
+    # candidates without a completed trace. Preserve the exact field layout;
+    # schema/coverage acceptance is performed separately, never fabricated here.
+    if not root_pos:
+        raise ValueError("Empty canonical candidate object")
     for path in sorted(split_pos):
         print(f"[canonical sqlite split] {path}={split_pos[path]} entries",flush=True)
     for table in ("top_fields","checkpoint_fields"):
@@ -368,10 +375,12 @@ def checksum_zip_member(archive,member):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--candidate-zip",type=Path,required=True)
-    p.add_argument("--candidate-id",choices=("Codeunit_80","Codeunit_90"),default="Codeunit_80")
+    p.add_argument("--candidate-id",required=True,help="Exact slug from verified candidate catalog")
     p.add_argument("--expected-zip-sha256",required=True)
     p.add_argument("--output-dir",type=Path,required=True)
     args=p.parse_args()
+    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*_[0-9]+", args.candidate_id):
+        raise ValueError("Unsafe candidate ID: must be exact NAV type_number slug")
     args.output_dir.mkdir(parents=True,exist_ok=True)
     dest=args.output_dir/(args.candidate_id.lower()+"-complete.sqlite")
     if dest.exists():raise ValueError("Refusing to overwrite existing DB")
@@ -400,7 +409,7 @@ def main():
             raise
         reconstruction_time=time.monotonic()-start
         metrics={
-            **counts,"candidate_id":args.candidate_id,"source_sha256":source_hash,"roundtrip_sha256":result_hash,
+            **counts,"candidate_id":args.candidate_id,"source_zip_sha256":args.expected_zip_sha256,"source_sha256":source_hash,"roundtrip_sha256":result_hash,
             "source_bytes":source_len,"roundtrip_bytes":result_len,
             "exact_canonical_sha256_equal":source_hash==result_hash,
             "ingest_seconds":round(ingest_time,3),

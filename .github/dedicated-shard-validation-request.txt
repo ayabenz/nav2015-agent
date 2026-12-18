@@ -1,0 +1,1 @@
+2026-12-18: validate standalone baseline Codeunit 80 / 90 dedicated first phase, 25 follow-up candidates per worker, 785/785 unique coverage, 25 max ordinary shards. No production deployment.

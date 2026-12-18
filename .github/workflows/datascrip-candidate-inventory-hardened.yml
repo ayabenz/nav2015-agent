@@ -899,6 +899,8 @@ jobs:
             scripts/workflows/inventory_utils.py
             scripts/workflows/plan_candidate_matrix.py
             scripts/workflows/download_reusable_zips.py
+            scripts/workflows/sqlite_canonical_bounded.py
+            scripts/workflows/sqlite_summary_integration.py
             scripts/apply_trace_instrumentation.py
             pyproject.toml
             requirements-mcp.txt

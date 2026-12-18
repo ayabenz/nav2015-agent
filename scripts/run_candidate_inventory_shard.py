@@ -675,6 +675,77 @@ def trace_one(position: int, item: dict) -> dict:
         if debug_metadata_path.is_file():
             required_files.append("debug_metadata.json")
 
+        # Durable, independently reusable canonical SQLite is produced by the Worker.
+        # Keep the original ZIP as immutable compatibility/recovery evidence.
+        sqlite_artifact_name = f"candidate-sqlite-{slug}"
+        sqlite_directory = candidate_dir / "sqlite" / slug
+        stage(f"SQLITE GENERATION START: {sqlite_artifact_name}")
+        subprocess.run(
+            [
+                sys.executable,
+                str(Path("scripts/workflows/sqlite_canonical_bounded.py").resolve()),
+                "--candidate-zip", str(zip_path.resolve()),
+                "--candidate-id", slug,
+                "--expected-zip-sha256", zip_sha256,
+                "--output-dir", str(sqlite_directory.resolve()),
+            ],
+            check=True,
+            timeout=1800,
+        )
+        from sqlite_summary_integration import sha256_file
+        sqlite_path = sqlite_directory / f"{slug.lower()}-complete.sqlite"
+        sqlite_report = json.loads(
+            (sqlite_directory / "complete-canonical-report.json").read_text(encoding="utf-8")
+        )
+        sqlite_sha256 = sha256_file(sqlite_path)
+        sqlite_receipt = {
+            "schema": "nav-sqlite-canonical-reuse-v1",
+            "candidate_id": slug,
+            "candidate_zip_sha256": zip_sha256,
+            "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+            "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
+            "source_commit_sha": os.environ["SOURCE_COMMIT_SHA"],
+            "canonical_detail_sha256": sqlite_report["source_sha256"],
+            "canonical_detail_bytes": sqlite_report["source_bytes"],
+            "sqlite_sha256": sqlite_sha256,
+            "sqlite_bytes": sqlite_path.stat().st_size,
+            "original_candidate_run_id": int(os.environ["GITHUB_RUN_ID"]),
+        }
+        (sqlite_directory / "sqlite-reuse-receipt.json").write_text(
+            json.dumps(sqlite_receipt, sort_keys=True, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        sqlite_bundle = candidate_dir / f"{slug}-sqlite.zip"
+        with zipfile.ZipFile(sqlite_bundle, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as archive:
+            for name in (
+                sqlite_path.name,
+                "complete-canonical-report.json",
+                "sqlite-reuse-receipt.json",
+            ):
+                archive.write(sqlite_directory / name, f"{slug}/{name}")
+        sqlite_bundle_sha256 = sha256_file(sqlite_bundle)
+        stage(f"SQLITE GENERATION COMPLETE: bytes={sqlite_path.stat().st_size}; sha256={sqlite_sha256}")
+        sqlite_upload = subprocess.run(
+            ["node", "upload_candidate_artifact.mjs",
+             sqlite_artifact_name, str(sqlite_bundle.resolve())],
+            check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+            env=os.environ.copy(), timeout=600,
+        )
+        for upload_line in sqlite_upload.stdout.splitlines():
+            log(f"[{position}/{total} {candidate_id}] {upload_line}")
+        if sqlite_upload.returncode != 0:
+            raise RuntimeError(f"SQLite artifact upload failed: {sqlite_upload.returncode}")
+        sqlite_uploaded = next(
+            (json.loads(line.split("ARTIFACT_UPLOADED", 1)[1].strip())
+             for line in sqlite_upload.stdout.splitlines() if "ARTIFACT_UPLOADED" in line),
+            None,
+        )
+        if not sqlite_uploaded or not sqlite_uploaded.get("id"):
+            raise RuntimeError("SQLite upload did not return authenticated artifact ID")
+        stage(f"SQLITE UPLOAD COMPLETE: {sqlite_artifact_name} artifact_id={sqlite_uploaded['id']}")
+        shutil.rmtree(sqlite_directory.parent)
+        sqlite_bundle.unlink()
+
         stage(f"UPLOAD START: {artifact_name}")
         zip_upload = subprocess.run(
             [
@@ -749,6 +820,12 @@ def trace_one(position: int, item: dict) -> dict:
             "zip_file_name": zip_path.name,
             "zip_size_bytes": uploaded_size,
             "zip_sha256": zip_sha256,
+            "sqlite_artifact_name": sqlite_artifact_name,
+            "sqlite_artifact_id": int(sqlite_uploaded["id"]),
+            "sqlite_sha256": sqlite_sha256,
+            "sqlite_bundle_sha256": sqlite_bundle_sha256,
+            "sqlite_size_bytes": sqlite_receipt["sqlite_bytes"],
+            "sqlite_receipt_schema": sqlite_receipt["schema"],
             "required_files": required_files,
             "object_reports": sorted(
                 path.relative_to(output_dir).as_posix() for path in object_reports

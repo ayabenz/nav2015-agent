@@ -129,6 +129,47 @@ def test_worker_generated_sqlite_roundtrips_into_aggregate_without_retracing(tmp
     with zipfile.ZipFile(source_zip) as archive:
         _accumulate_condition_metrics_stream(archive,candidate_id,original_metrics)
     assert normalized(worker_metrics)==normalized(original_metrics)
+    # New production path: same SQLite fold is published in an authenticated
+    # Worker manifest. Aggregate consumes this tiny receipt, not the database.
+    from scripts.workflows.download_current_run_candidate_zips import download_worker_manifest_metrics
+    serialized_metrics = {
+        name: list(value.items()) if hasattr(value, "items") else value
+        for name, value in worker_metrics.items()
+    }
+    aggregate_receipt = {
+        "schema": "nav-worker-aggregate-metrics-v1",
+        "candidate_id": candidate_id,
+        "candidate_zip_sha256": source_sha,
+        "sqlite_sha256": receipt["sqlite_sha256"],
+        "global_analysis_fingerprint": "global-a",
+        "analysis_fingerprint": "analysis-a",
+        "metrics": serialized_metrics,
+    }
+    metric_manifest = {
+        "candidate_id": candidate_id,
+        "status": "completed",
+        "zip_sha256": source_sha,
+        "sqlite_sha256": receipt["sqlite_sha256"],
+        "global_analysis_fingerprint": "global-a",
+        "analysis_fingerprint": "analysis-a",
+        "aggregate_metrics": aggregate_receipt,
+    }
+    metric_outer = zipped("candidate-manifest.json",json.dumps(metric_manifest).encode())
+    metric_artifact = {
+        "id": 56,
+        "name": "candidate-manifest-" + slug,
+        "size_in_bytes": len(metric_outer),
+        "digest": "sha256:" + hashlib.sha256(metric_outer).hexdigest(),
+    }
+    metric_dir = tmp_path / "aggregate-metrics"
+    download_worker_manifest_metrics(
+        [metric_artifact], [{"name": "candidate-result-" + slug}],
+        metric_dir, downloader=lambda _: metric_outer,
+    )
+    assert summary._load_worker_aggregate_metrics(
+        metric_dir / (slug + ".json"), candidate_id, source_sha,
+        "global-a", "analysis-a", blank(),
+    ) == serialized_metrics
 
 def test_worker_manifest_metrics_reuse_without_sqlite_download(tmp_path: Path):
     """GitHub-authenticated Worker manifest carries exact summary counters."""

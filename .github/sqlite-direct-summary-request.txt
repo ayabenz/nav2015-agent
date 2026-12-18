@@ -1,0 +1,1 @@
+2026-12-18 verify integrated SQLite direct default Hardened; focused original ZIP only, no tracing.

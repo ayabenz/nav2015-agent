@@ -97,6 +97,8 @@ def add(db,cid,section,ordinal,item,procedure=None,object_node=None,search=False
     if search:
         # Only index bounded retrieval text, not complete nested analysis/cache blobs.
         words=[procedure or "",object_node or ""]
+        if section=="structural_report" and isinstance(item,str):
+            words.append(item[:16000])
         if isinstance(item,dict):
             for key in ("expression","condition","action","table_node","table_name","usage","source_label","caller","callee","type"):
                 val=item.get(key)
@@ -250,7 +252,7 @@ def import_candidate(db,cid,record,row):
                 elif detail_count:
                     counts=import_detail(db,cid,archive,member)
                 else:
-                    add(db,cid,"structural_report",0,archive.read(report).decode("utf-8"),search=True)
+                    add(db,cid,"structural_report",0,archive.read(report).decode("utf-8"),procedure=cid,search=True)
                     counts={"structural_report":1}
                     print(f"[knowledge] structural-only candidate {cid}; kind={trace.get('analysis_kind')}",flush=True)
     return counts

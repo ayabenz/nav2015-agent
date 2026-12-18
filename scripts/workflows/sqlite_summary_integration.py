@@ -12,7 +12,14 @@ from pathlib import Path
 import sqlite3
 import re
 
-_HEX64=re.compile(r'^[0-9a-f]{64}
+_HEX64=re.compile(r"^[0-9a-f]{64}$")
+
+def sha256_file(path):
+    digest=hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda:stream.read(2*1024*1024),b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 def metrics_from_verified_sqlite(candidate_id, candidate_sha256, sqlite_dir, summary_module, *, global_fingerprint, analysis_fingerprint):
     from sqlite_candidate_aggregate_parity import from_sqlite

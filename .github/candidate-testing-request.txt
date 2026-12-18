@@ -83,3 +83,5 @@ Native SQLite direct report benchmark Codeunit 80; preserve JSON checkpoint and 
 Retry native SQLite after worker module import correction.
 
 Native SQLite checkpoint targeted integration.
+
+Retry native checkpoint after F823 import scope fix.

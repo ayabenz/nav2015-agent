@@ -1737,7 +1737,7 @@
     "next_action": "Inspect new Extended Validation step timing and exact attestation/ZIP checks; downstream Codeunit 80 only"
   },
   "nav_test_startup_optimization": {
-    "status": "scope_selected_tests_pending_ci",
+    "status": "focused_stage15_accepted",
     "date": "2026-12-18",
     "baseline_cold_run_id": 50197032584,
     "baseline_warm_run_id": 50197470653,
@@ -1759,12 +1759,19 @@
     "last_fix_commit": "9042a6f0eb4f9c2bd3ab14c8bc107d46376dfd53",
     "verified": {
       "runtime_cache_reuse": true,
-      "run_id": 50198522182,
-      "tests_passed": 124,
-      "tests_failed": 1
+      "run_id": 50198964170,
+      "tests_passed": 125,
+      "tests_failed": 0,
+      "checkout_initial_files": 1084,
+      "tests_materialized": 5,
+      "approx_log_seconds": 26,
+      "pytest_seconds": 11.1
     },
-    "next_action": "NAV only focused trigger [nav-test-only]; require 125 passing and compare timings",
+    "next_action": "No new workflow needed for scoped Stage15. If optimizing further, profile checkout fixture bytes and test duration without weakening baseline.",
     "tests_checkout_strategy": "skip tests in initial sparse checkout; validate test blobs in HEAD; restore selected tests; full mode restores all tests",
-    "baseline_run_id": 50197470653
+    "baseline_run_id": 50197470653,
+    "accepted_run_id": 50198964170,
+    "accepted_commit_sha": "22de8b79031ab6c6a03b7f38022f55dcc947bb6d",
+    "performance_note": "No demonstrated total speedup over warm baseline ~26 seconds. Full suite and other scope materialization not independently CI-tested"
   }
 }

@@ -65,53 +65,60 @@ def main():
     print(f"SQLite shard {shard}/{MAX_SHARDS}: {len(selected)} of 785 authenticated candidate ZIPs", flush=True)
     ROOT.mkdir(exist_ok=True)
     report_rows = []
+    failures = []
     for n, (cid, artifact) in enumerate(zip(selected, to_download), 1):
-        slug = cid.replace(" ", "_")
-        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*_[0-9]+", slug):
-            raise ValueError("Unsafe NAV candidate slug")
-        download_candidate_artifacts([artifact], SOURCE_ROOT, expected_count=1, max_workers=1)
-        zip_path = SOURCE_ROOT / slug / (slug + ".zip")
-        zip_hash = sha256_file(zip_path)
-        output = ROOT / slug
-        output.mkdir(exist_ok=False)
-        started = time.monotonic()
-        subprocess.run([sys.executable, "scripts/workflows/sqlite_canonical_bounded.py",
-                        "--candidate-zip", str(zip_path), "--candidate-id", slug,
-                        "--expected-zip-sha256", zip_hash, "--output-dir", str(output)], check=True)
-        db = output / (slug.lower() + "-complete.sqlite")
-        subprocess.run([sys.executable, "scripts/workflows/sqlite_candidate_aggregate_parity.py",
-                        "--candidate-zip", str(zip_path), "--candidate-id", slug,
-                        "--expected-zip-sha256", zip_hash, "--sqlite", str(db),
-                        "--output-dir", str(output)], check=True)
-        report = json.loads((output / "complete-canonical-report.json").read_text())
-        metrics = json.loads((output / (slug + "-aggregate-parity.json")).read_text())
-        if (report["candidate_id"] != slug or report["source_zip_sha256"] != zip_hash
-                or report["exact_canonical_sha256_equal"] is not True
-                or metrics["exact_aggregate_metric_parity"] is not True
-                or report["top_level_fields"] != 27 or report["checkpoint_fields"] != 17):
-            raise AssertionError(cid + ": full 27/17 canonical and aggregate parity failed")
-        receipt = {
-            "schema": "nav-sqlite-canonical-reuse-v1",
-            "candidate_id": slug,
-            "candidate_zip_sha256": zip_hash,
-            "global_analysis_fingerprint": env["EXPECTED_GLOBAL_FINGERPRINT"],
-            "analysis_fingerprint": env["ANALYSIS_FINGERPRINT"],
-            "canonical_detail_sha256": report["source_sha256"],
-            "canonical_detail_bytes": report["source_bytes"],
-            "sqlite_sha256": sha256_file(db),
-            "sqlite_bytes": db.stat().st_size,
-            "original_candidate_run_id": run_id,
-        }
-        (output / "sqlite-reuse-receipt.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
-        report_rows.append({"candidate_id": cid, "zip_sha256": zip_hash,
-                            "sqlite_sha256": receipt["sqlite_sha256"],
-                            "canonical_sha256": report["source_sha256"],
-                            "sqlite_bytes": db.stat().st_size,
-                            "canonical_bytes": report["source_bytes"],
-                            "seconds": round(time.monotonic() - started, 2)})
-        zip_path.unlink()
-        print("SQLITE_785 VERIFIED", n, "/", len(selected), cid,
-              "sqlite_bytes", db.stat().st_size, flush=True)
+        try:
+            slug = cid.replace(" ", "_")
+            if not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*_[0-9]+", slug):
+                raise ValueError("Unsafe NAV candidate slug")
+            download_candidate_artifacts([artifact], SOURCE_ROOT, expected_count=1, max_workers=1)
+            zip_path = SOURCE_ROOT / slug / (slug + ".zip")
+            zip_hash = sha256_file(zip_path)
+            output = ROOT / slug
+            output.mkdir(exist_ok=False)
+            started = time.monotonic()
+            subprocess.run([sys.executable, "scripts/workflows/sqlite_canonical_bounded.py",
+                            "--candidate-zip", str(zip_path), "--candidate-id", slug,
+                            "--expected-zip-sha256", zip_hash, "--output-dir", str(output)], check=True)
+            db = output / (slug.lower() + "-complete.sqlite")
+            subprocess.run([sys.executable, "scripts/workflows/sqlite_candidate_aggregate_parity.py",
+                            "--candidate-zip", str(zip_path), "--candidate-id", slug,
+                            "--expected-zip-sha256", zip_hash, "--sqlite", str(db),
+                            "--output-dir", str(output)], check=True)
+            report = json.loads((output / "complete-canonical-report.json").read_text())
+            metrics = json.loads((output / (slug + "-aggregate-parity.json")).read_text())
+            if (report["candidate_id"] != slug or report["source_zip_sha256"] != zip_hash
+                    or report["exact_canonical_sha256_equal"] is not True
+                    or metrics["exact_aggregate_metric_parity"] is not True
+                    or report["top_level_fields"] != 27 or report["checkpoint_fields"] != 17):
+                raise AssertionError(cid + ": full 27/17 canonical and aggregate parity failed")
+            receipt = {
+                "schema": "nav-sqlite-canonical-reuse-v1",
+                "candidate_id": slug,
+                "candidate_zip_sha256": zip_hash,
+                "global_analysis_fingerprint": env["EXPECTED_GLOBAL_FINGERPRINT"],
+                "analysis_fingerprint": env["ANALYSIS_FINGERPRINT"],
+                "canonical_detail_sha256": report["source_sha256"],
+                "canonical_detail_bytes": report["source_bytes"],
+                "sqlite_sha256": sha256_file(db),
+                "sqlite_bytes": db.stat().st_size,
+                "original_candidate_run_id": run_id,
+            }
+            (output / "sqlite-reuse-receipt.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n")
+            report_rows.append({"candidate_id": cid, "zip_sha256": zip_hash,
+                                "sqlite_sha256": receipt["sqlite_sha256"],
+                                "canonical_sha256": report["source_sha256"],
+                                "sqlite_bytes": db.stat().st_size,
+                                "canonical_bytes": report["source_bytes"],
+                                "seconds": round(time.monotonic() - started, 2)})
+            zip_path.unlink()
+            print("SQLITE_785 VERIFIED", n, "/", len(selected), cid,
+                  "sqlite_bytes", db.stat().st_size, flush=True)
+
+        except Exception as exc:
+            failures.append({"candidate_id": cid, "type": type(exc).__name__, "error": str(exc)[:1200]})
+            print("SQLITE_785_CANDIDATE_FAILED", cid, type(exc).__name__, str(exc), flush=True)
+            continue
 
     (ROOT / f"shard-receipt-{shard}.json").write_text(json.dumps({
         "schema": "nav-hardened-sqlite-785-shard-v1",
@@ -120,8 +127,10 @@ def main():
         "global_fingerprint": env["EXPECTED_GLOBAL_FINGERPRINT"],
         "analysis_fingerprint": env["ANALYSIS_FINGERPRINT"],
         "candidate_count": len(selected), "candidates": report_rows,
-        "all_exact": True,
+        "all_exact": not failures, "failures": failures,
     }, sort_keys=True, indent=2) + "\n")
+    if failures:
+        raise RuntimeError(f"SQLite shard {shard} has {len(failures)} failed candidates: " + repr(failures[:5]))
     print("SQLITE_785_SHARD_SUCCESS", shard, len(selected), flush=True)
 
 

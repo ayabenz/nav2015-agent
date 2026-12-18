@@ -1,4 +1,9 @@
 
+## Native candidate parity recovery
+- Run 50348437847: 27/27 canonical detail values and all five provenance checks match; standalone checkpoint byte SHA differs, value parity not yet verified.
+- Run 50348465894: native knowledge import success, 36.79s vs JSON 472.84s; peak RSS 1762460 vs 2067568 KiB; all reported section counts equal; artifact 17250310733. Full retrieval payload parity pending.
+- Commit 495b0b7 adds standalone checkpoint field equality verification, retains byte comparison as evidence. Retry trigger 3e4fd69642f9820c316ea8bd885bdcb416a11a87; runs [{"id":50349441071,"status":"in_progress","conclusion":null}]. No retracing. Acceptance open; inspect checkpoint mismatch and preserve immutable artifacts. No production change.
+
 ## Native SQLite import failure recovery
 - Run 50345229355, worker 155308875123: ModuleNotFoundError nav_ai.analysis.native_candidate_sqlite after tracing; no candidate ZIP published.
 - Fix commits 468cff0 and 513be43: resolve workflow module via explicit PYTHONPATH, preflight import before tracing.

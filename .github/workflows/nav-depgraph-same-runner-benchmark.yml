@@ -1,0 +1,85 @@
+name: Benchmark Datascrip Depgraph 4 vs 6 vs 8 on Same Runner
+on:
+  push:
+    branches: [benchmark-depgraph-4-6-8-same-runner-20261218]
+    paths: ['.github/depgraph-same-runner-request.txt']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout pinned real Datascrip sources
+        uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            src
+            scripts
+            data/input
+          sparse-checkout-cone-mode: true
+      - name: Setup verified shared NAV runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
+      - name: Download immutable baseline Semantic Diff
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-incremental-analysis-50201128712
+          repository: ${{ github.repository }}
+          run-id: 50201128712
+          github-token: ${{ github.token }}
+          path: baseline
+      - name: Verify baseline source and stage real Semantic Diff
+        run: |
+          set -euo pipefail
+          .venv/bin/python - <<'PY'
+          import hashlib, json, shutil
+          from pathlib import Path
+          source=Path("data/input/datascrip/datascrip.zip")
+          manifest=Path("baseline/data/depgraph/datascrip/depgraph_manifest.json")
+          assert source.is_file() and manifest.is_file()
+          baseline=json.loads(manifest.read_text())
+          assert hashlib.sha256(source.read_bytes()).hexdigest()==baseline["source_zip_sha256"]
+          diff=Path("baseline/reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx")
+          assert diff.is_file()
+          target=Path("reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx")
+          target.parent.mkdir(parents=True,exist_ok=True)
+          shutil.copyfile(diff,target)
+          print("Exact baseline source ZIP sha256:", baseline["source_zip_sha256"])
+          PY
+      - name: Compare cold 4, 6, and 8 worker scans on this one runner
+        env:
+          NAV_DEPGRAPH_SCAN_MODE: full
+          NAV_DEPGRAPH_SCAN_CACHE_DIR: ''
+          PYTHONUNBUFFERED: '1'
+        run: |
+          set -euo pipefail
+          echo "Runner uname: $(uname -a)"
+          echo "Logical CPUs: $(nproc)"
+          .venv/bin/python scripts/benchmark_depgraph_workers.py --output benchmark-4-6-8.json | tee benchmark-4-6-8.log
+          .venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          info=json.loads(Path("benchmark-4-6-8.json").read_text())
+          assert [run["workers"] for run in info["runs"]]==[4,6,8]
+          assert all(run["exact"] for run in info["runs"])
+          rows=["| Workers | Analyze seconds | Exact |","|---:|---:|---|"]
+          for run in info["runs"]:
+              rows.append(f'| {run["workers"]} | {run["analyze_seconds"]:.3f} | {run["exact"]} |')
+          rows.append(f'\nFastest observed: **{info["fastest_observed_workers"]} workers**')
+          Path(__import__("os").environ["GITHUB_STEP_SUMMARY"]).write_text(
+              "## Datascrip same-runner cold graph benchmark\n\n"+"\n".join(rows)+"\n")
+          PY
+      - name: Upload reproducible benchmark evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: depgraph-4-6-8-same-runner-${{ github.run_id }}
+          path: |
+            benchmark-4-6-8.json
+            benchmark-4-6-8.log
+          if-no-files-found: error
+          retention-days: 30

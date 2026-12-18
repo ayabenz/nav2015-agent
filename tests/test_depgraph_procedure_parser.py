@@ -193,3 +193,53 @@ def test_incremental_index_preserves_xmlport_and_menusuite_across_runs(tmp_path)
     with sqlite3.connect(db_path) as db:
         keys = db.execute("SELECT object_type,object_id FROM symbols WHERE kind='object' ORDER BY object_type").fetchall()
         assert keys == [("Menusuite", 1010), ("Xmlport", 50000)]
+
+
+def test_dependency_graph_parallel_scan_and_exact_cache_match_cold_sequential(tmp_path):
+    """Same canonical graph across ordered fork workers, cache hits, and changed sources."""
+    from nav_ai.analysis.depgraph import analyze
+    company = {
+        ("Codeunit", 9187): """OBJECT Codeunit 9187 WorkerA
+{
+  CODE
+  {
+    VAR
+      Next@1 : Codeunit 9188;
+    PROCEDURE Execute()
+    BEGIN
+      Next.Execute;
+    END;
+  }
+}
+""",
+        ("Codeunit", 9188): """OBJECT Codeunit 9188 WorkerB
+{
+  CODE
+  {
+    PROCEDURE Execute()
+    BEGIN
+      MESSAGE('unchanged');
+    END;
+  }
+}
+""",
+    }
+    baseline = {k: v for k, v in company.items()}
+    fields = ("objects", "procs", "edges", "usage", "c2s")
+    reference = analyze(baseline, company, set(), set(), set(), workers=1)
+    cold = analyze(baseline, company, set(), set(), set(),
+                   workers=2, cache_dir=tmp_path / "scans")
+    assert {k: reference[k] for k in fields} == {k: cold[k] for k in fields}
+    cached_files = list((tmp_path / "scans").rglob("*.json"))
+    assert len(cached_files) == 2
+    warm = analyze(baseline, company, set(), set(), set(),
+                   workers=2, cache_dir=tmp_path / "scans")
+    assert {k: reference[k] for k in fields} == {k: warm[k] for k in fields}
+    changed = dict(company)
+    changed[("Codeunit", 9188)] = changed[("Codeunit", 9188)].replace(
+        "MESSAGE('unchanged');", "Execute;")
+    fresh = analyze(baseline, changed, {("Codeunit", 9188)}, set(), set(), workers=1)
+    recomputed = analyze(baseline, changed, {("Codeunit", 9188)}, set(), set(),
+                         workers=2, cache_dir=tmp_path / "scans")
+    assert {k: fresh[k] for k in fields} == {k: recomputed[k] for k in fields}
+    assert len(list((tmp_path / "scans").rglob("*.json"))) > len(cached_files)

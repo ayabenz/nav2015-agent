@@ -57,3 +57,5 @@ Checkout sparse reports elimination benchmark
 2026-12-18 [all-candidates] Verify one-file Aggregate metadata reuse for 785 candidates: expect 785 consolidated index hits, zero per-candidate manifest downloads, zero re-tracing; provenance remains strict, no production.
 
 2026-12-18 [all-candidates] REUSE-ONLY verification after successful #50317071247: all 785 candidates, skip_completed_candidate=true, use consolidated schema-v3 metadata, no forced rebuild; verify prepare/aggregate publication and ZIP provenance; testing only.
+
+2026-12-18 [all-candidates] [simulate-five-changed] Simulate five changed objects Codeunit 12, Codeunit 22, Codeunit 5704, Codeunit 5705, Report 121 without modifying canonical source; rebuild only these 5; reuse remaining 780 including CU80 and CU90; verify 785/785 Aggregate and metadata-only consolidated index. Testing branch only.

@@ -73,9 +73,16 @@ def uncomment(s, braces=False):
 def split_procs(block):
     code = n.code_section(block)
     ms = list(n.PROC.finditer(code))
-    return {m.group(2).strip('"'): {"raw": code[m.start():(ms[i+1].start() if i+1 < len(ms) else len(code))],
-                                    "line": code.count("\n", 0, m.start()) + 1, "local": bool(m.group(1))}
-            for i, m in enumerate(ms)}
+    result = {}
+    previous_offset, line_number = 0, 1
+    for i, m in enumerate(ms):
+        line_number += code.count("\n", previous_offset, m.start())
+        previous_offset = m.start()
+        result[m.group(2).strip('"')] = {
+            "raw": code[m.start():(ms[i+1].start() if i+1 < len(ms) else len(code))],
+            "line": line_number, "local": bool(m.group(1)),
+        }
+    return result
 
 class Index:
     """Name -> id(s) and procedure-name lookup over every known object (company wins over original).

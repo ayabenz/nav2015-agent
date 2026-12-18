@@ -64,3 +64,68 @@ def test_worker_sqlite_artifact_rejects_wrong_generation_bundle(tmp_path: Path, 
     monkeypatch.setattr(sqlite_dl,"download_artifact_with_retry",lambda _id:outer)
     with pytest.raises(ValueError,match="bundle digest mismatch"):
         sqlite_dl.unpack_one("Codeunit 80",{"id":3,"name":"candidate-sqlite-Codeunit_80","digest":"sha256:"+outer_sha},"0"*64,tmp_path)
+
+
+def test_worker_generated_sqlite_roundtrips_into_aggregate_without_retracing(tmp_path: Path, monkeypatch):
+    """Canonical producer -> immutable GitHub bundle -> downloader -> Aggregate reader."""
+    import subprocess
+    import sys
+    import zipfile
+    from scripts.workflows.build_candidate_inventory_summary import _accumulate_condition_metrics_stream
+    from scripts.workflows.sqlite_candidate_aggregate_parity import blank, normalized
+    from scripts.workflows.sqlite_summary_integration import metrics_from_verified_sqlite
+
+    monkeypatch.syspath_prepend(str(Path("scripts/workflows").resolve()))
+    slug = "Codeunit_2"
+    candidate_id = "Codeunit 2"
+    detail = {
+        "procedure_count": 1,
+        "condition_analysis_count": 1,
+        "procedures": [{"condition_analysis": {"status": "analyzed", "nodes": []}}],
+        "process_summary": {"branch_effect_counts": {"record_filter": 2}},
+    }
+    original = (json.dumps(detail, ensure_ascii=False, indent=2) + "\n").encode()
+    source_zip = tmp_path / "Codeunit_2.zip"
+    with zipfile.ZipFile(source_zip,"w",zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("objects/Codeunit_2.json",original)
+    source_sha = hashlib.sha256(source_zip.read_bytes()).hexdigest()
+    worker = tmp_path / "worker" / slug
+    subprocess.run([sys.executable, "scripts/workflows/sqlite_canonical_bounded.py",
+                    "--candidate-id",slug,"--candidate-zip",str(source_zip),
+                    "--expected-zip-sha256",source_sha,"--output-dir",str(worker)],
+                   check=True)
+    db_path = worker / "codeunit_2-complete.sqlite"
+    report = json.loads((worker / "complete-canonical-report.json").read_text())
+    assert report["exact_canonical_sha256_equal"]
+    receipt = {
+        "schema": "nav-sqlite-canonical-reuse-v1",
+        "candidate_id": slug,
+        "source_commit_sha": "a"*40,
+        "candidate_zip_sha256": source_sha,
+        "global_analysis_fingerprint": "global-a",
+        "analysis_fingerprint": "analysis-a",
+        "canonical_detail_sha256": report["source_sha256"],
+        "canonical_detail_bytes": report["source_bytes"],
+        "sqlite_sha256": hashlib.sha256(db_path.read_bytes()).hexdigest(),
+        "sqlite_bytes": db_path.stat().st_size,
+        "original_candidate_run_id": 42,
+    }
+    (worker/"sqlite-reuse-receipt.json").write_text(json.dumps(receipt))
+    bundle = io.BytesIO()
+    with zipfile.ZipFile(bundle,"w",zipfile.ZIP_DEFLATED) as archive:
+        for name in ("codeunit_2-complete.sqlite","complete-canonical-report.json","sqlite-reuse-receipt.json"):
+            archive.write(worker/name,f"{slug}/{name}")
+    bundle_bytes = bundle.getvalue()
+    outer = zipped(f"{slug}-sqlite.zip",bundle_bytes)
+    monkeypatch.setattr(sqlite_dl,"download_artifact_with_retry",lambda _id:outer)
+    recovered = tmp_path/"recovered"
+    sqlite_dl.unpack_one(candidate_id,{"id":55,"name":"candidate-sqlite-"+slug,
+       "digest":"sha256:"+hashlib.sha256(outer).hexdigest()},
+       hashlib.sha256(bundle_bytes).hexdigest(),recovered)
+    from scripts.workflows import build_candidate_inventory_summary as summary
+    worker_metrics = metrics_from_verified_sqlite(candidate_id,source_sha,recovered,summary,
+        global_fingerprint="global-a",analysis_fingerprint="analysis-a")
+    original_metrics=blank()
+    with zipfile.ZipFile(source_zip) as archive:
+        _accumulate_condition_metrics_stream(archive,candidate_id,original_metrics)
+    assert normalized(worker_metrics)==normalized(original_metrics)

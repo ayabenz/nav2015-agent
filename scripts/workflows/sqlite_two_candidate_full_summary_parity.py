@@ -170,7 +170,30 @@ def main():
     changed["sqlite_sha256"]="0"*64
     write_json(receipt_path,changed)
     ensure_rejected("sqlite_checksum_changed")
+    changed=dict(receipt)
+    changed["global_analysis_fingerprint"]="tampered-global-fingerprint"
+    write_json(receipt_path,changed)
+    ensure_rejected("global_fingerprint_changed")
     write_json(receipt_path,receipt)
+    # Mutation test uses only the isolated SQLite copy, never source artifact.
+    db_path=base/"codeunit_80-complete.sqlite"
+    with db_path.open("r+b") as stream:
+        stream.seek(4096)
+        original_byte=stream.read(1)
+        if len(original_byte)!=1:
+            raise ValueError("SQLite fixture unexpectedly short")
+        stream.seek(4096)
+        stream.write(bytes([original_byte[0]^0x01]))
+        stream.flush()
+    try:
+        ensure_rejected("sqlite_file_content_mutated")
+    finally:
+        with db_path.open("r+b") as stream:
+            stream.seek(4096)
+            stream.write(original_byte)
+            stream.flush()
+    if digest(db_path)!=receipt["sqlite_sha256"]:
+        raise AssertionError("Fixture SQLite bytes not restored after negative test")
     # Verify valid receipt still authorizes original exact metrics.
     metrics_from_verified_sqlite("Codeunit 80",source_sha,ROOT/"sqlite-source",summary_mod,
         global_fingerprint=global_fingerprint,

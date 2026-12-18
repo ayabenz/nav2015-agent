@@ -365,6 +365,11 @@ def create_server() -> MCPServer:
     def get_candidate_result(candidate_id: str, results_dir: str = "reports/datascrip/business_process") -> dict[str, Any]:
         """Read one persisted Candidate Result and its evidence report."""
         return invoke("get_candidate_result", {"candidate_id": candidate_id, "results_dir": results_dir})
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def search_candidate_knowledge(query: str, candidate_id: str | None = None, section: str | None = None, limit: int = 20) -> dict[str, Any]:
+        """Retrieve bounded static analysis evidence from the configured read-only knowledge index; not runtime proof."""
+        from .candidate_knowledge import search_knowledge
+        return search_knowledge(query, candidate_id=candidate_id, section=section, limit=limit)
     return server
 
 def main() -> None:

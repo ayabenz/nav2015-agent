@@ -642,7 +642,12 @@ jobs:
           script: |
             const name = 'nav-datascrip-analysis-indexes-' + process.env.EXPECTED_SOURCE_FINGERPRINT;
             const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {owner: context.repo.owner, repo: context.repo.repo, name, per_page: 100});
-            for (const artifact of artifacts.sort((a,b) => new Date(b.created_at) - new Date(a.created_at))) {
+            // Pin this isolated benchmark to the exact historical Incremental index
+            // already verified by successful baseline run #49686568745.
+            // Later indexes can share the source fingerprint but use a different analyzer.
+            const baselineIndexRunId = 49434873295;
+            artifacts.sort((a,b) => Number(b.workflow_run?.id === baselineIndexRunId) - Number(a.workflow_run?.id === baselineIndexRunId) || new Date(b.created_at) - new Date(a.created_at));
+            for (const artifact of artifacts) {
               if (artifact.expired || artifact.name !== name || !artifact.workflow_run?.id) continue;
               const {data: run} = await github.rest.actions.getWorkflowRun({owner: context.repo.owner, repo: context.repo.repo, run_id: artifact.workflow_run.id});
               if (run.status !== 'completed' || run.conclusion !== 'success' || run.head_branch !== 'datascrip' || run.path !== '.github/workflows/nav-incremental-analysis.yml') continue;

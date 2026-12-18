@@ -31,6 +31,7 @@ jobs:
             .github
             src
             scripts
+            tests
             reports/datascrip/business_process
             pyproject.toml
             requirements-mcp.txt
@@ -43,6 +44,10 @@ jobs:
           if ! command -v uv >/dev/null 2>&1; then "$pythonLocation/bin/python" -m pip install --disable-pip-version-check 'uv==0.9.21'; fi
           .venv/bin/python -c 'import ijson' || uv pip install --python .venv/bin/python 'ijson==3.4.0.post0'
           .venv/bin/python -m py_compile scripts/workflows/build_candidate_inventory_summary.py scripts/workflows/merge_candidate_results.py
+      - name: Run focused recovery and streaming regression before downloads
+        run: |
+          set -euo pipefail
+          .venv/bin/python -m pytest -q tests/test_candidate_inventory_summary.py tests/test_download_current_run_candidate_zips.py --disable-warnings
       - name: Recover exact Global Analysis snapshot from original failed Hardened
         uses: actions/download-artifact@v8
         with:

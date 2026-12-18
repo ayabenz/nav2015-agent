@@ -256,14 +256,32 @@ jobs:
           expected_sha="$EXPECTED_VALIDATED_SHA"
           current_sha="$(git rev-parse HEAD)"
 
-          # Fetch only the pinned workflow history, never all branch refs or tags.
-          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
-            git fetch --no-tags --unshallow origin "$current_sha"
-          fi
-          git fetch --no-tags --depth=1 origin b6801976db50092b5548ca308b5fa12d99509928
-          git fetch --no-tags --depth=1 origin "$expected_sha"
-          git cat-file -e "${expected_sha}^{commit}"
+          # Keep the exact ancestry and changed-file checks, but avoid fetching
+          # the entire repository history on a shallow checkout. Deepen only the
+          # pinned commit's parent chain, using blobless transfer to minimize I/O.
+          # Fail closed: never accept a partial history as proof of ancestry.
           git cat-file -e "${current_sha}^{commit}"
+          history_started=$SECONDS
+          for deepen in 64 256 1024 4096; do
+            if git cat-file -e "${expected_sha}^{commit}" 2>/dev/null &&
+               git merge-base --is-ancestor "$expected_sha" "$current_sha"; then
+              break
+            fi
+            if [ "$(git rev-parse --is-shallow-repository)" != true ]; then
+              break
+            fi
+            echo "[extended-history] Fetching up to ${deepen} more commits (blobless)"
+            git -c protocol.version=2 fetch --no-tags --filter=blob:none --deepen="$deepen" origin "$current_sha"
+          done
+          # Unrelated histories must not pass. A full-history fallback is needed
+          # only if the expected ancestor was not reached within the bounded window.
+          if [ "$(git rev-parse --is-shallow-repository)" = true ] &&
+             ! git merge-base --is-ancestor "$expected_sha" "$current_sha" 2>/dev/null; then
+            echo "[extended-history] Expected commit outside bounded history; fetching remaining commit graph"
+            git -c protocol.version=2 fetch --no-tags --filter=blob:none --unshallow origin "$current_sha"
+          fi
+          git cat-file -e "${expected_sha}^{commit}"
+          echo "[extended-history] Commit graph fetch completed in $((SECONDS-history_started))s"
           if ! git merge-base --is-ancestor "$expected_sha" "$current_sha"; then
             echo "::error::Current branch is not a descendant of the Extended Validation source commit."
             exit 1

@@ -186,7 +186,10 @@ def _read_candidate_detail(candidate_zip: Path, candidate_id: str, *, opened=Non
         if expected not in archive.namelist() and native in archive.namelist():
             import tempfile
             import shutil
-            from native_candidate_sqlite import read_detail
+            if __package__:
+                from .native_candidate_sqlite import read_detail
+            else:
+                from native_candidate_sqlite import read_detail
             with tempfile.TemporaryDirectory() as directory:
                 path = Path(directory) / "detail.sqlite"
                 with archive.open(native) as src, path.open("wb") as dst:
@@ -272,7 +275,10 @@ def calculate_worker_summary_metrics(candidate_id: str, trace: dict[str, Any], d
     if trace.get("analysis_kind") == "call_graph":
         native_path = detail_path.with_suffix(".sqlite")
         if native_path.is_file():
-            from native_candidate_sqlite import field_value, iter_members
+            if __package__:
+                from .native_candidate_sqlite import field_value, iter_members
+            else:
+                from native_candidate_sqlite import field_value, iter_members
             import sqlite3
             with sqlite3.connect(native_path.resolve().as_uri()+"?mode=ro", uri=True) as db:
                 detail = {key: field_value(db, key) for key in ("procedure_count", "condition_analysis_count", "process_summary")}

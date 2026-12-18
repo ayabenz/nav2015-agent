@@ -1,0 +1,1 @@
+2026-12-18 approved: prove all 785 original candidate ZIPs from Hardened 50268998858 with canonical SQLite SHA-256 byte identity, 27/17 fields, aggregate condition metric equivalence, and immutable provenance. No retracing, no automatic promotion.

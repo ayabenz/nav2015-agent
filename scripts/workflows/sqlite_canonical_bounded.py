@@ -257,11 +257,23 @@ def ingest(db,archive,member):
             "procedure_count":procedure_pos,**{k+"_entries":v for k,v in cache_pos.items()}}
 
 class HashedWriter:
-    def __init__(self):
+    def __init__(self,original_stream=None):
         self.hash=hashlib.sha256()
         self.length=0
+        self.original_stream=original_stream
     def write(self,s):
         b=s.encode("utf-8")
+        if self.original_stream is not None:
+            expected=self.original_stream.read(len(b))
+            if expected!=b:
+                common=min(len(b),len(expected))
+                at=next((i for i in range(common) if b[i]!=expected[i]),common)
+                start=max(0,at-90)
+                end=at+150
+                raise ValueError(
+                    f"First canonical byte difference at absolute offset {self.length+at}; "
+                    f"expected={expected[start:end]!r} actual={b[start:end]!r}; "
+                    f"written_before={self.length} chunk_bytes={len(b)}")
         self.hash.update(b)
         self.length+=len(b)
     def hexdigest(self):return self.hash.hexdigest()
@@ -323,8 +335,8 @@ def render_checkpoint(db,writer,indent):
                 yield name,lambda h=digest:pretty_value(writer,load(db,h),indent+2)
     json_object(writer,fields(),indent)
 
-def render_original(db):
-    writer=HashedWriter()
+def render_original(db,original_stream=None):
+    writer=HashedWriter(original_stream)
     def top():
         for _,name,kind,digest in db.execute("SELECT * FROM top_fields ORDER BY pos"):
             if kind=="checkpoint":
@@ -376,7 +388,15 @@ def main():
         ingest_time=time.monotonic()-start
         source_hash,source_len=checksum_zip_member(archive,member)
         start=time.monotonic()
-        result_hash,result_len=render_original(db)
+        try:
+            with archive.open(member) as original_stream:
+                result_hash,result_len=render_original(db,original_stream)
+                if original_stream.read(1):
+                    raise ValueError("Reconstruction shorter than original, first trailing offset "+str(result_len))
+        except ValueError as exc:
+            (args.output_dir/"first-canonical-mismatch.txt").write_text(str(exc)+"\n")
+            print("[canonical sqlite] FIRST DIFFERENCE",str(exc),flush=True)
+            raise
         reconstruction_time=time.monotonic()-start
         metrics={
             **counts,"source_sha256":source_hash,"roundtrip_sha256":result_hash,

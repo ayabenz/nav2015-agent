@@ -43,13 +43,17 @@ jobs:
               request=json.loads(Path('.github/nav-knowledge-index-request.json').read_text())
               run=str(request['producer_run_id'])
               candidate=request.get('candidate','')
+              abort_after=request.get('abort_after',0)
           else:
               run=os.environ['REQUEST_RUN']
               candidate=os.environ['REQUEST_CANDIDATE']
+              abort_after=0
           if not re.fullmatch(r'[1-9][0-9]*',run) or not isinstance(candidate,str) or '\n' in candidate or '\r' in candidate:
               raise SystemExit('Invalid scope')
+          if type(abort_after) is not int or not 0 <= abort_after <= 5:
+              raise SystemExit('Invalid recovery test budget')
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:
-              out.write(f'run_id={run}\ncandidate={candidate}\n')
+              out.write(f'run_id={run}\ncandidate={candidate}\nabort_after={abort_after}\n')
           PY
       - name: Restore compatible knowledge checkpoint
         uses: actions/cache/restore@v5
@@ -64,6 +68,7 @@ jobs:
           GH_REPOSITORY: ${{ github.repository }}
           PRODUCER_RUN: ${{ steps.scope.outputs.run_id }}
           CANDIDATE: ${{ steps.scope.outputs.candidate }}
+          NAV_KNOWLEDGE_ABORT_AFTER: ${{ steps.scope.outputs.abort_after }}
         run: |
           set -euo pipefail
           python -m py_compile scripts/workflows/build_knowledge_index.py

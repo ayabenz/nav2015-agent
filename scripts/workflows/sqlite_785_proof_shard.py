@@ -111,7 +111,7 @@ def main():
         print("SQLITE_785 VERIFIED", n, "/", len(selected), cid,
               "sqlite_bytes", db.stat().st_size, flush=True)
 
-    (ROOT / "shard-receipt.json").write_text(json.dumps({
+    (ROOT / f"shard-receipt-{shard}.json").write_text(json.dumps({
         "schema": "nav-hardened-sqlite-785-shard-v1",
         "source_run_id": run_id, "shard": shard, "shards": MAX_SHARDS,
         "source_sha": env["SOURCE_SHA"],

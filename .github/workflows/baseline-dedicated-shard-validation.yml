@@ -42,6 +42,14 @@ jobs:
           assert "SHARD_PRIORITY_CANDIDATE" in worker["env"]
           assert "matrix.priority_candidate_id" in worker["env"]["SHARD_PRIORITY_CANDIDATE"]
           assert "SHARD_FOLLOW_UP_CANDIDATES" not in worker["env"]
+          priority=data["jobs"]["priority-workers"]
+          gate=data["jobs"]["priority-start-gate"]
+          assert "priority_matrix" in priority["strategy"]["matrix"]
+          assert "ordinary_matrix" in worker["strategy"]["matrix"]
+          assert "priority-start-gate" in worker["needs"]
+          assert "priority-workers" not in worker["needs"]
+          assert "Trace candidates in parallel within this shard (max 6)" in gate["steps"][0]["with"]["script"]
+          assert worker["steps"] == priority["steps"]
           assert "Verify shard assignment against exact lifecycle input snapshot" in text
           runner=pathlib.Path("scripts/run_candidate_inventory_shard.py").read_text()
           assert "CU80/CU90 worker must contain exactly its dedicated candidate" in runner

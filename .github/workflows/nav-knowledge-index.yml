@@ -51,6 +51,13 @@ jobs:
           with open(os.environ['GITHUB_OUTPUT'],'a') as out:
               out.write(f'run_id={run}\ncandidate={candidate}\n')
           PY
+      - name: Restore compatible knowledge checkpoint
+        uses: actions/cache/restore@v5
+        with:
+          path: knowledge/nav_knowledge.building
+          key: nav-knowledge-${{ steps.scope.outputs.run_id }}-${{ steps.scope.outputs.candidate }}-${{ hashFiles('scripts/workflows/build_knowledge_index.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            nav-knowledge-${{ steps.scope.outputs.run_id }}-${{ steps.scope.outputs.candidate }}-${{ hashFiles('scripts/workflows/build_knowledge_index.py') }}-
       - name: Build verified knowledge database
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,6 +68,12 @@ jobs:
           set -euo pipefail
           python -m py_compile scripts/workflows/build_knowledge_index.py
           /usr/bin/time -v python scripts/workflows/build_knowledge_index.py --run-id "$PRODUCER_RUN" --candidate "$CANDIDATE" --output knowledge/nav_knowledge.sqlite
+      - name: Preserve committed partial knowledge checkpoint
+        if: failure()
+        uses: actions/cache/save@v5
+        with:
+          path: knowledge/nav_knowledge.building
+          key: nav-knowledge-${{ steps.scope.outputs.run_id }}-${{ steps.scope.outputs.candidate }}-${{ hashFiles('scripts/workflows/build_knowledge_index.py') }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Validate read-only MCP retrieval contract
         env:
           NAV_KNOWLEDGE_DB: knowledge/nav_knowledge.sqlite
@@ -71,7 +84,7 @@ jobs:
           from nav_ai.candidate_knowledge import search_knowledge
           from pathlib import Path
           with sqlite3.connect(Path("knowledge/nav_knowledge.sqlite").resolve().as_uri()+"?mode=ro",uri=True) as db:
-              row=db.execute("SELECT candidate_id,procedure,section FROM records WHERE section IN ('procedures','structural_report') AND procedure IS NOT NULL ORDER BY section LIMIT 1").fetchone()
+              row=db.execute("SELECT candidate_id,procedure,section FROM records WHERE section IN ('procedures','structural_report','structural_detail') AND procedure IS NOT NULL ORDER BY section LIMIT 1").fetchone()
           if not row:
               raise SystemExit("Missing searchable evidence")
           result=search_knowledge(row[1],candidate_id=row[0],section=row[2])

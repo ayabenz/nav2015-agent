@@ -29,9 +29,9 @@ jobs:
       - name: Run focused summary and archive download recovery tests
         run: |
           set -euo pipefail
-          .venv/bin/python -m pytest -q tests/test_candidate_inventory_summary.py tests/test_download_current_run_candidate_zips.py --disable-warnings
+          .venv/bin/python -m pytest -q tests/test_candidate_inventory_summary.py tests/test_download_current_run_candidate_zips.py tests/test_worker_sqlite_artifacts.py --disable-warnings
       - name: Validate summary source syntax and streaming import
         run: |
           set -euo pipefail
-          .venv/bin/python -m py_compile scripts/workflows/build_candidate_inventory_summary.py scripts/workflows/sqlite_canonical_bounded.py scripts/workflows/sqlite_candidate_aggregate_parity.py scripts/workflows/sqlite_summary_integration.py
+          .venv/bin/python -m py_compile scripts/workflows/build_candidate_inventory_summary.py scripts/workflows/sqlite_canonical_bounded.py scripts/workflows/sqlite_candidate_aggregate_parity.py scripts/workflows/sqlite_summary_integration.py scripts/workflows/download_worker_sqlite_artifacts.py scripts/run_candidate_inventory_shard.py scripts/workflows/validate_reusable_manifests.py
           .venv/bin/python -c 'import ijson; from scripts.workflows import build_candidate_inventory_summary as s; assert s._ijson is not None'

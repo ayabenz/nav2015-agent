@@ -1,0 +1,64 @@
+name: Hardened Direct SQLite Aggregate Focused Proof
+on:
+  push:
+    branches: [feature/hardened-sqlite-785-20261218]
+    paths: ['.github/sqlite-direct-summary-request.txt']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  direct:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        candidate: [Page_7364, Codeunit_103]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            scripts
+            src
+            pyproject.toml
+            requirements.txt
+      - uses: ./.github/actions/setup-nav-ai-runtime
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-${{ matrix.candidate }}
+          run-id: 50268998858
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: source
+      - name: Verify bounded SQLite freshly built from original ZIP matches ijson exact metrics
+        env:
+          CANDIDATE: ${{ matrix.candidate }}
+        run: |
+          set -euo pipefail
+          .venv/bin/python - <<'PY'
+          import hashlib,os,sys,zipfile
+          from pathlib import Path
+          from collections import Counter
+          sys.path.insert(0,'scripts/workflows')
+          import build_candidate_inventory_summary as s
+          from sqlite_candidate_aggregate_parity import normalized
+          from sqlite_summary_integration import metrics_from_fresh_sqlite
+          p=list(Path('source').rglob('*.zip'))
+          assert len(p)==1
+          cid=os.environ['CANDIDATE'].replace('_',' ')
+          source_sha=hashlib.sha256(p[0].read_bytes()).hexdigest()
+          prototype={key:Counter() if isinstance(val,Counter) else 0 for key,val in s.condition_metrics.items()} if hasattr(s,'condition_metrics') else None
+          if prototype is None:
+              from sqlite_candidate_aggregate_parity import blank
+              prototype=blank()
+          with zipfile.ZipFile(p[0]) as z:
+              s._accumulate_condition_metrics_stream(z,cid,prototype)
+          sqlite=metrics_from_fresh_sqlite(cid,source_sha,p[0],s,
+            global_fingerprint='17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b',
+            analysis_fingerprint='e348cd5396eeaeb3449e8d2533adfe3f559a4d0bd67b41516f1a8263590f9e2d',
+            original_candidate_run_id=50268998858)
+          assert normalized(prototype)==normalized(sqlite)
+          print('DIRECT_SQLITE_EXACT',cid,'original_zip_sha256',source_sha,flush=True)
+          PY

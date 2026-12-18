@@ -169,7 +169,7 @@ def test_worker_generated_sqlite_roundtrips_into_aggregate_without_retracing(tmp
     assert summary._load_worker_aggregate_metrics(
         metric_dir / (slug + ".json"), candidate_id, source_sha,
         "global-a", "analysis-a", blank(),
-    ) == serialized_metrics
+    ) == json.loads(json.dumps(serialized_metrics))
 
 def test_worker_manifest_metrics_reuse_without_sqlite_download(tmp_path: Path):
     """GitHub-authenticated Worker manifest carries exact summary counters."""

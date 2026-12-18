@@ -415,6 +415,7 @@ def main() -> None:
         out.write("source_sha=" + source_sha + "\n")
         out.write("candidate_count=" + str(len(candidates)) + "\n")
         out.write("pending_count=" + str(len(pending)) + "\n")
+        out.write("reuse_count=" + str(artifact_skipped) + "\n")
         out.write("analysis_fingerprint=" + analysis_fingerprint + "\n")
         out.write("semantic_fingerprint=" + semantic_fingerprint + "\n")
         out.write("max_depth=" + str(requested_depth) + "\n")

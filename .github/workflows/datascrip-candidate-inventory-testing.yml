@@ -915,7 +915,7 @@ jobs:
 
   workers:
     if: needs.prepare.outputs.pending_count != '0'
-    name: worker(shard ${{ matrix.shard }}, ${{ matrix.shard_candidate_count }} candidates)
+    name: worker(shard ${{ matrix.shard }}, ${{ matrix.shard_candidate_count }} first-phase, ${{ matrix.follow_up_candidate_count }} follow-up)
     needs: [prepare, bootstrap]
     runs-on: ubuntu-24.04
     timeout-minutes: 360
@@ -926,6 +926,8 @@ jobs:
     env:
       SHARD_CANDIDATES: ${{ toJson(matrix.candidates) }}
       SHARD_CANDIDATE_COUNT: ${{ matrix.shard_candidate_count }}
+      SHARD_FOLLOW_UP_CANDIDATES: ${{ toJson(matrix.follow_up_candidates) }}
+      SHARD_FOLLOW_UP_COUNT: ${{ matrix.follow_up_candidate_count }}
       SHARD_PRIORITY_CANDIDATE: ${{ matrix.priority_candidate_id }}
       SHARD_INDEX: ${{ matrix.shard }}
       GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
@@ -1079,21 +1081,27 @@ jobs:
               plan_path=Path('candidate-lifecycle-plan/candidate-lifecycle-plan.json'),
               reuse_path=Path('candidate-reuse-index/validated_candidate_artifacts.json'))
           shard = json.loads(os.environ['SHARD_CANDIDATES'])
+          follow_up = json.loads(os.environ['SHARD_FOLLOW_UP_CANDIDATES'])
           scheduled = {r['candidate_id'] for r in plan['decisions'] if r['action'] == 'rebuild'}
-          ids = [item['candidate_id'] for item in shard]
+          initial_ids = [item['candidate_id'] for item in shard]
+          follow_up_ids = [item['candidate_id'] for item in follow_up]
+          ids = initial_ids + follow_up_ids
           priority = os.environ.get('SHARD_PRIORITY_CANDIDATE', '')
           if (priority and (priority not in ('Codeunit 80', 'Codeunit 90')
-                           or not ids or ids[0] != priority or len(ids) > 26)):
-              raise SystemExit('Invalid dedicated worker assignment')
-          if not priority and len(ids) > 25:
+                           or initial_ids != [priority] or len(follow_up_ids) > 25)):
+              raise SystemExit('Invalid dedicated worker phases')
+          if not priority and (len(initial_ids) > 25 or follow_up_ids):
               raise SystemExit('Ordinary worker exceeds 25 candidates')
+          if len(initial_ids) != int(os.environ['SHARD_CANDIDATE_COUNT']):
+              raise SystemExit('First-phase count mismatch')
+          if len(follow_up_ids) != int(os.environ['SHARD_FOLLOW_UP_COUNT']):
+              raise SystemExit('Follow-up count mismatch')
           if (plan.get('source_commit_sha') != os.environ['SOURCE_COMMIT_SHA']
                   or plan.get('global_analysis_fingerprint') != os.environ['GLOBAL_FINGERPRINT']
                   or plan.get('legacy_analysis_fingerprint') != os.environ['ANALYSIS_FINGERPRINT']
                   or plan.get('run_policy') != {
                       'requested_max_depth': int(os.environ['CANDIDATE_MAX_DEPTH']),
                       'max_nodes': int(os.environ['CANDIDATE_MAX_NODES'])}
-                  or len(ids) != int(os.environ['SHARD_CANDIDATE_COUNT'])
                   or len(ids) != len(set(ids))
                   or not set(ids) <= scheduled):
               raise SystemExit('Worker shard differs from verified lifecycle scheduling receipt')

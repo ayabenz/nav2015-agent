@@ -79,7 +79,9 @@ jobs:
             scripts
             data
             reports/datascrip/business_process
+            reports/datascrip/runtime_validation/stage14
             reports/datascrip/runtime_validation/stage15
+            completed/business-process-reconstruction
           sparse-checkout-cone-mode: true
       - name: Measure checkout footprint
         shell: bash

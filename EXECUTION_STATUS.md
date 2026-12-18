@@ -1,4 +1,8 @@
 
+## Verified native selective aggregate acceptance
+- Run 50360478832 succeeded; aggregate job 155363631051 restored exact native snapshot 17252121907, downloaded only 5 current ZIPs (67605876 bytes, 1.237s), skipped all 780 reusable ZIPs by digest, consolidated metadata 785 verified. Prior 50358900810 redundant 780 downloads and import failure resolved. Superseded run 50360181362 cancelled.
+- Native full rebuild and targeted checkpoint parity passed. Full knowledge run 50358912738 still in progress; native resume execution, full knowledge retrieval/evidence acceptance and remote MCP deployment remain pending. No production changes.
+
 ## Native selective aggregate recovery
 - Run 50358900810 aggregate job 155357275912 failed Build consolidated candidate metadata and inventory summary: ModuleNotFoundError native_candidate_sqlite in package-import fallback reader. Prior snapshot discovery restored old artifact 17245150558 instead of full native snapshot 17252121907; 780 ZIP downloads, 600702671 bytes, 142s. Fix exact run/attempt snapshot query and artifact digest verification 6d987c3. Fix package-aware native reader a7a556f. Retry trigger 5343964feac5abb38d37f1a73c944ff5e764551e: [{"id":50360478832,"status":"pending","conclusion":null}]. Verify actual snapshot identity, zero redundant downloads, complete summary and selective coverage. Production unchanged.
 

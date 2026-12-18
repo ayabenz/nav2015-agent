@@ -1,4 +1,9 @@
 
+## Native checkpoint bootstrap recovery
+- Run 50350217474 failed bootstrap F823 local shutil shadowing at worker line 113; aggregate failure consequential, no worker tracing. Fix c255b26 removes redundant local import. Retry c45e275a812a63cf3907330899de20e21631f069: [{"id":50350762248,"status":"in_progress","conclusion":null}].
+- MCP knowledge run 50350305989 passed local retrieval contract, artifact 17249453877, 42.04s, RSS 1761704 KiB; same database SHA as previous run. Remote transport and deployment not verified.
+- Next verify retry checkpoint, then native full rebuild and selective reuse. Acceptance open; no production changes.
+
 ## Native SQLite integration acceptance checkpoint
 - Verified parity run 50349441071: 27/27 detail fields, 17/17 legacy checkpoint values and five provenance checks match; checkpoint byte digests differ.
 - Native checkpoint implementation commits 8330ed9, 9f6f391, cb22da1, bac7754. Targeted forced native CU80 run 50350217474 submitted; acceptance pending.

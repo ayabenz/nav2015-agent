@@ -3,3 +3,4 @@ Stage 15 verified warm-cache Hardened rerun after registry recovery; skip comple
 Retry verified warm-cache Hardened after recovery-workflow provenance allowlist correction; 2026-12-15.
 
 2026-12-18 optimized Hardened focused Codeunit 80 only, zero completed reuse, no canonical publication.
+2026-12-18 full rebuild requested by user: all Datascrip candidates, skip_completed=false, persistent Worker SQLite artifacts, full Stage Knowledge; automatic production promotion remains disabled.

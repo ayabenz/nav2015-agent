@@ -1,0 +1,1 @@
+2026-12-18 operator-requested standalone orjson 785-candidate summary benchmark. Use immutable worker results run 50207355657 and recovered ijson baseline run 50211519628. No worker tracing, production change, or deployment. Memory ceiling 6 GiB; assert canonical summary and metric parity.

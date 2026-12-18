@@ -1,0 +1,129 @@
+name: Hardened SQLite 785 Full Summary Output Byte Parity
+on:
+  push:
+    branches: [feature/hardened-sqlite-785-20261218]
+    paths: ['.github/hardened-sqlite-full-summary-request.txt']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: hardened-sqlite-785-summary-parity
+  cancel-in-progress: false
+jobs:
+  attest:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Independently verify immutable SQLite and ijson producers
+        uses: actions/github-script@v9
+        with:
+          script: |
+            for (const [id,path,branch] of [
+              [50273357966,'.github/workflows/hardened-sqlite-785-proof.yml','feature/hardened-sqlite-785-20261218'],
+              [50272479440,'.github/workflows/hardened-785-baseline-recovery.yml','datascrip']
+            ]) {
+              const {data:r}=await github.rest.actions.getWorkflowRun({owner:context.repo.owner,repo:context.repo.repo,run_id:id});
+              if(r.status!=='completed'||r.conclusion!=='success'||r.path!==path||r.head_branch!==branch)
+                throw new Error('Immutable producer gate failed for run '+id+': '+r.status+'/'+r.conclusion);
+              const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner:context.repo.owner,repo:context.repo.repo,run_id:id,per_page:100});
+              if(!artifacts.length||artifacts.some(a=>a.expired))throw new Error('Producer artifact unavailable '+id);
+              if(id===50273357966){
+                for(let shard=0;shard<32;shard++){
+                  for(const kind of ['databases','evidence']){
+                    const name='hardened-sqlite-785-'+kind+'-shard-'+shard+'-'+id;
+                    if(!artifacts.some(a=>a.name===name && a.digest?.startsWith('sha256:')))throw new Error('Missing authentic shard '+name);
+                  }
+                }
+              } else if(!artifacts.some(a=>a.name==='hardened-785-original-ijson-baseline-'+id && a.digest?.startsWith('sha256:')))
+                throw new Error('Missing original 785 baseline snapshot');
+            }
+            core.notice('Validated independent canonical SQLite and original ijson generation producer metadata and all shard artifacts');
+  sqlite-metrics:
+    needs: attest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            scripts
+            src
+            pyproject.toml
+            requirements.txt
+      - uses: ./.github/actions/setup-nav-ai-runtime
+      - uses: actions/download-artifact@v8
+        with:
+          name: hardened-sqlite-785-databases-shard-${{ matrix.shard }}-50273357966
+          run-id: 50273357966
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: db
+      - uses: actions/download-artifact@v8
+        with:
+          name: hardened-sqlite-785-evidence-shard-${{ matrix.shard }}-50273357966
+          run-id: 50273357966
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: evidence
+      - name: Extract native-order condition metrics from verified SQLite
+        run: .venv/bin/python -u scripts/workflows/sqlite_785_native_metrics_export.py
+      - uses: actions/upload-artifact@v7
+        if: success()
+        with:
+          name: sqlite-785-native-metrics-shard-${{ matrix.shard }}-${{ github.run_id }}
+          path: sqlite-native-metrics/sqlite-metrics.json
+          if-no-files-found: error
+          retention-days: 30
+  full-summary:
+    needs: [attest, sqlite-metrics]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            scripts
+            src
+            pyproject.toml
+            requirements.txt
+      - uses: ./.github/actions/setup-nav-ai-runtime
+      - uses: actions/download-artifact@v8
+        with:
+          name: hardened-785-original-ijson-baseline-50272479440
+          run-id: 50272479440
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: baseline
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-global-analysis-50268998858
+          run-id: 50268998858
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: global-analysis
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: sqlite-785-native-metrics-shard-*-${{ github.run_id }}
+          merge-multiple: false
+          path: sqlite-metric-shards
+      - name: Verify 785 SQLite metric semantics and exact JSON Markdown and metrics cache bytes
+        run: .venv/bin/python -u scripts/workflows/sqlite_785_full_summary_parity.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hardened-sqlite-785-full-summary-parity-${{ github.run_id }}
+          path: |
+            sqlite-785-full-summary-parity.json
+            reports/datascrip/business_process/candidate_inventory_summary.json
+            reports/datascrip/business_process/candidate_inventory_summary.md
+            reports/datascrip/business_process/candidate_summary_cache.json
+          if-no-files-found: warn
+          retention-days: 90

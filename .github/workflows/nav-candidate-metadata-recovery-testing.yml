@@ -1,0 +1,99 @@
+name: Candidate Metadata Aggregate Recovery - Focused Testing
+on:
+  push:
+    branches: [baseline-49686568745-hardened-optimization]
+    paths: ['.github/candidate-metadata-recovery-request.txt']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  recover-metadata-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            scripts
+      - name: Verify previously merged candidate artifacts and generate metadata-only index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          SOURCE_RUN_ID: '50314203330'
+          SOURCE_WORKFLOW_SHA: '4b858d12f4b3378b70ccfdc7bc3317cf89510c05'
+          SOURCE_COMMIT_SHA: '1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd'
+          GLOBAL_FINGERPRINT: '2cc545b47931e3194c1328447a5b629e531a462976b0e082aa4482c37eb2f1f6'
+          ANALYSIS_FINGERPRINT: 'f76990420981b20b2324ee5dbb3dea2b1bf173597c018d4d322472875376ba06'
+        run: |
+          python - <<'PY'
+          import hashlib, io, json, os, urllib.request, zipfile
+          from pathlib import Path
+          repo=os.environ['GH_REPOSITORY']; run_id=os.environ['SOURCE_RUN_ID']
+          headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'}
+          def get(url):
+              with urllib.request.urlopen(urllib.request.Request(url,headers=headers),timeout=90) as response:
+                  return json.load(response)
+          base=f'https://api.github.com/repos/{repo}'
+          run=get(f'{base}/actions/runs/{run_id}')
+          if run.get('head_sha')!=os.environ['SOURCE_WORKFLOW_SHA'] or run.get('head_branch')!='baseline-49686568745-hardened-optimization':
+              raise SystemExit('Wrong immutable source run identity')
+          jobs=[]
+          for page in range(1,10):
+              batch=get(f'{base}/actions/runs/{run_id}/jobs?per_page=100&page={page}')['jobs']
+              jobs+=batch
+              if len(batch)<100:break
+          aggregate=[j for j in jobs if j['name']=='aggregate']
+          if len(aggregate)!=1 or not any(s['name']=='Merge candidate results into durable registry' and s['conclusion']=='success' for s in aggregate[0]['steps']):
+              raise SystemExit('Source Aggregate has no successful validated merge')
+          workers=[j for j in jobs if j['name'].startswith(('worker(', 'priority-worker('))]
+          if len(workers)!=34 or any(j['conclusion']!='success' for j in workers):
+              raise SystemExit('Expected all 34 workers to succeed')
+          artifacts={}
+          for page in range(1,50):
+              batch=get(f'{base}/actions/runs/{run_id}/artifacts?per_page=100&page={page}')['artifacts']
+              for a in batch:
+                  if not a['expired']: artifacts[a['name']]=a
+              if len(batch)<100:break
+          from scripts.workflows.inventory_utils import download_artifact
+          entries={}; all_candidates=set()
+          for shard in range(34):
+              name=f'candidate-worker-diagnostics-{run_id}-shard-{shard}'
+              artifact=artifacts.get(name)
+              if artifact is None:raise SystemExit('Missing worker shard receipt: '+name)
+              payload=download_artifact(artifact['id'])
+              if artifact.get('digest')!='sha256:'+hashlib.sha256(payload).hexdigest():
+                  raise SystemExit('Receipt archive digest mismatch: '+name)
+              with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+                  files=[n for n in archive.namelist() if n.split('/')[-1]=='_worker_summary.json']
+                  if len(files)!=1:raise SystemExit('Missing summary: '+name)
+                  summary=json.loads(archive.read(files[0]))
+              if summary.get('shard')!=shard or summary.get('failed_count') or summary.get('completed_count')!=summary.get('candidate_count'):
+                  raise SystemExit('Invalid shard summary: '+name)
+              for row in summary['results']:
+                  record=row.get('manifest_index_entry')
+                  if row['status']!='completed' or not isinstance(record,dict):
+                      raise SystemExit('Invalid candidate receipt')
+                  cid=record['candidate_id']
+                  if cid in all_candidates:raise SystemExit('Duplicate candidate: '+cid)
+                  all_candidates.add(cid)
+                  zipname=record['result_artifact_name']; mname=record['manifest_artifact_name']
+                  za=artifacts.get(zipname); ma=artifacts.get(mname)
+                  if za is None or ma is None or za['id']!=record['result_artifact_id'] or ma['id']!=record['manifest_artifact_id']:
+                      raise SystemExit('Missing/mismatched immutable artifact: '+cid)
+                  if record['source_commit_sha']!=os.environ['SOURCE_COMMIT_SHA'] or record['global_analysis_fingerprint']!=os.environ['GLOBAL_FINGERPRINT'] or record['legacy_analysis_fingerprint']!=os.environ['ANALYSIS_FINGERPRINT']:
+                      raise SystemExit('Fingerprint mismatch: '+cid)
+                  if len(record['zip_sha256'])!=64 or any(ch not in '0123456789abcdef' for ch in record['zip_sha256']):
+                      raise SystemExit('Invalid candidate digest: '+cid)
+                  if record.get('dependency_snapshot') is not None or record.get('source_compatibility_proof') is not None:
+                      raise SystemExit('Unbounded or cross-revision metadata: '+cid)
+                  entries[str(ma['id'])]={'candidate_id':cid,'manifest_artifact_name':mname,'manifest_size_bytes':ma['size_in_bytes'],'result_artifact_id':za['id'],'validated_record':record}
+          if len(entries)!=785:raise SystemExit(f'Incomplete candidate metadata: {len(entries)}/785')
+          output=Path('consolidated-candidate-manifest.json')
+          output.write_text(json.dumps({'schema_version':3,'entries':entries},separators=(',',':'))+'\n')
+          print(f'PASS: {len(entries)}/785 metadata; {len(workers)} shards, source Aggregate merge successful; {output.stat().st_size} bytes')
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: consolidated-candidate-manifest
+          path: consolidated-candidate-manifest.json
+          retention-days: 30

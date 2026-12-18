@@ -1,3 +1,5 @@
 2026-12-18: validate standalone baseline Codeunit 80 / 90 dedicated first phase, 25 follow-up candidates per worker, 785/785 unique coverage, 25 max ordinary shards. No production deployment.
 
 2026-12-18: corrected isolated phase-only CU80/CU90 assignment, followed by independently bounded 25 candidate batches; verify 785/785 unique scheduling and worker execution order.
+
+2026-12-18 CORRECTION: exactly two exclusive single-candidate workers CU80, CU90; remaining 783 candidates assigned to ordinary 25-max workers; absolutely no follow-up for dedicated workers.

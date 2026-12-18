@@ -1438,10 +1438,11 @@ jobs:
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
           EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
+          EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
         run: |
           set -euo pipefail
           python - <<'PY'
-          import hashlib, json, os, urllib.request
+          import hashlib, io, json, os, urllib.request, zipfile
           from pathlib import Path
           repo = os.environ["GH_REPOSITORY"]
           run_id = os.environ["GITHUB_RUN_ID"]
@@ -1503,6 +1504,57 @@ jobs:
           expected = int(os.environ["EXPECTED_PENDING_COUNT"])
           if len(entries) != expected:
               raise SystemExit(f"Metadata receipt count mismatch: {len(entries)} != {expected}")
+          # Merge unchanged, *explicitly validated* reused candidates from the
+          # prior compact index. Never copy arbitrary old or cross-revision rows.
+          plan = json.loads(Path("candidate-lifecycle-plan/candidate-lifecycle-plan.json").read_text())
+          reuse_ids = {r["candidate_id"] for r in plan["decisions"] if r["action"] == "reuse"}
+          if reuse_ids:
+              prior_request = urllib.request.Request(
+                  f"https://api.github.com/repos/{repo}/actions/artifacts?name=consolidated-candidate-manifest&per_page=100",
+                  headers=headers)
+              with urllib.request.urlopen(prior_request, timeout=60) as response:
+                  historical_artifacts = json.load(response)["artifacts"]
+              from scripts.workflows.inventory_utils import download_artifact
+              prior = None
+              for artifact in historical_artifacts:
+                  if artifact.get("expired"):
+                      continue
+                  try:
+                      with zipfile.ZipFile(io.BytesIO(download_artifact(artifact["id"]))) as archive:
+                          document = json.loads(archive.read("consolidated-candidate-manifest.json"))
+                      if document.get("schema_version") == 3 and isinstance(document.get("entries"), dict):
+                          prior = document["entries"]
+                          break
+                  except (OSError, ValueError, KeyError, zipfile.BadZipFile):
+                      continue
+              if prior is None:
+                  raise SystemExit("No prior metadata index for verified reused candidates; refusing partial publication")
+              reuse_index = json.loads(Path("candidate-reuse-index/validated_candidate_artifacts.json").read_text())
+              retained = set()
+              for key, entry in prior.items():
+                  cid = entry.get("candidate_id") if isinstance(entry, dict) else None
+                  if cid not in reuse_ids:
+                      continue
+                  record = entry.get("validated_record")
+                  validated = reuse_index.get(cid)
+                  if (not isinstance(record, dict) or not isinstance(validated, dict)
+                          or record.get("candidate_id") != cid
+                          or record.get("manifest_artifact_id") != validated.get("manifest_artifact_id")
+                          or record.get("result_artifact_id") != validated.get("result_artifact_id")
+                          or record.get("zip_sha256") != validated.get("zip_sha256")
+                          or record.get("global_analysis_fingerprint") != os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+                          or record.get("legacy_analysis_fingerprint") != os.environ["ANALYSIS_FINGERPRINT"]
+                          or record.get("source_commit_sha") != os.environ["SOURCE_SHA"]
+                          or record.get("source_compatibility_proof") is not None):
+                      continue
+                  if key not in entries:
+                      entries[key] = entry
+                  retained.add(cid)
+              if retained != reuse_ids:
+                  raise SystemExit(f"Missing compatible prior metadata for {len(reuse_ids - retained)} reused candidates")
+          expected_total = int(os.environ["EXPECTED_CANDIDATE_COUNT"])
+          if len(entries) != expected_total:
+              raise SystemExit(f"Consolidated index incomplete: {len(entries)} != {expected_total}")
           output = Path("consolidated-candidate-manifest.json")
           output.write_text(json.dumps({"schema_version": 3, "entries": entries},
                                        ensure_ascii=False, separators=(",", ":")) + "\n")

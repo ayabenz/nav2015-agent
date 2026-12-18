@@ -1,0 +1,81 @@
+name: NAV SQLite 785 Selective Reuse Manifest Planner
+on:
+  push:
+    branches: [test-hardened-summary-orjson-20261218]
+    paths: ['.github/nav-sqlite-785-plan-request.txt']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-sqlite-785-plan
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout only focused planner
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/workflows/plan_sqlite_785_selective_reuse.py
+          filter: blob:none
+      - name: Verify parser and syntax without dependency installation
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/workflows/plan_sqlite_785_selective_reuse.py
+      - name: Restore immutable 785 candidate ZIP size and SHA256 manifest
+        uses: actions/download-artifact@v8
+        with:
+          name: hardened-785-artifact-size-comparison-50223667524
+          run-id: 50223667524
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: manifest
+      - name: Validate 785 candidate coverage and fail-closed reuse classifications
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import importlib.util,hashlib,json,tempfile
+          from pathlib import Path
+          script=Path('scripts/workflows/plan_sqlite_785_selective_reuse.py')
+          spec=importlib.util.spec_from_file_location('planner',script)
+          module=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          manifest=Path('manifest/artifact-size-manifest-oom.json')
+          with tempfile.TemporaryDirectory() as d:
+              root=Path(d)
+              original=module.plan(manifest,root,'test-global-fp','test-analysis-fp',50207355657)
+              assert original['candidate_count']==785
+              assert original['decisions']=={'reuse_exact':0,'build_required':785,'blocked_invalid_receipt':0}
+              first=original['candidates'][0]['candidate_id']
+              path=root/first
+              path.mkdir()
+              (path/'sqlite-reuse-receipt.json').write_text('{"schema":"nav-sqlite-canonical-reuse-v1","candidate_id":"'+first+'"}')
+              (path/'complete-canonical-report.json').write_text('{"exact_canonical_sha256_equal":true}')
+              (path/(first.lower()+'-complete.sqlite')).write_bytes(b'invalid database')
+              bad=module.plan(manifest,root,'test-global-fp','test-analysis-fp',50207355657)
+              assert bad['decisions']=={'reuse_exact':0,'build_required':784,'blocked_invalid_receipt':1}
+              duplicate=json.loads(manifest.read_text())
+              duplicate[1]=dict(duplicate[0])
+              duplicate_path=root/'duplicate.json'
+              duplicate_path.write_text(json.dumps(duplicate))
+              try:module.plan(duplicate_path,root,'test-global-fp','test-analysis-fp',50207355657)
+              except ValueError:pass
+              else:raise AssertionError('duplicate source identity accepted')
+              try:module.plan(manifest,root,'','test-analysis-fp',50207355657)
+              except ValueError:pass
+              else:raise AssertionError('missing generation fingerprint accepted')
+              print('[785 planner] VERIFIED complete real source-manifest coverage, zero false reuse and corrupt receipt rejection',flush=True)
+          PY
+      - name: Publish conservative 785 coverage plan without source regeneration
+        run: |
+          set -euo pipefail
+          python scripts/workflows/plan_sqlite_785_selective_reuse.py --manifest manifest/artifact-size-manifest-oom.json --sqlite-root empty-unmaterialized-sqlite-receipts --global-fingerprint manifest-evidence-not-live-generation --analysis-fingerprint manifest-evidence-not-live-analysis --source-run-id 50207355657 --output sqlite-785-planner/coverage-plan.json
+      - name: Publish immutable conservative plan
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-sqlite-785-selective-plan-${{ github.run_id }}
+          path: sqlite-785-planner/
+          retention-days: 14
+          if-no-files-found: warn

@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 import hashlib
+import math
+import statistics
 import json
 import os
 import re
@@ -45,15 +47,22 @@ def dedicated_candidate_groups(pending, max_per_shard, weight, parallel_workers=
     if groups:
         capacities = [len(group) for group in groups]
         groups = [[] for _ in capacities]
-        loads = [0] * len(groups)
+        slots = [[0.0] * 6 for _ in groups]
         for item in sorted(other, key=lambda item: (-weight(item), item["index"])):
-            target = min(
-                (i for i, cap in enumerate(capacities) if len(groups[i]) < cap),
-                key=lambda i: (loads[i], len(groups[i]), i),
-            )
+            duration = weight(item)
+            def projected(i):
+                slot = min(range(6), key=lambda j: (slots[i][j], j))
+                return (max(max(slots[i]), slots[i][slot] + duration),
+                        sum(slots[i]), len(groups[i]), i)
+            target = min((i for i, cap in enumerate(capacities) if len(groups[i]) < cap),
+                         key=projected)
+            slot = min(range(6), key=lambda j: (slots[target][j], j))
+            slots[target][slot] += duration
             groups[target].append(item)
-            loads[target] += weight(item)
-        print(f"Estimated ordinary shard loads (historical procedure/node counts): {loads}")
+        # Start estimated longest shards first when matrix slots are limited.
+        ordered = sorted(zip(groups, slots), key=lambda pair: -max(pair[1]))
+        groups = [group for group, _ in ordered]
+        print(f"Estimated ordinary shard makespans: {[round(max(v), 2) for _, v in ordered]}")
     assignments = special + [
         {"priority_candidate_id": "", "candidates": group} for group in groups
     ]
@@ -430,13 +439,31 @@ def main() -> None:
     # Reserve isolated first-phase slots for the two historically slowest objects.
     # After each has completed, the same worker processes up to 25 other objects.
     # All ordinary shards continue to have at most max_candidate_per_shard entries.
-    def weight(item):
+    def complexity(item):
         record = records.get(item["candidate_id"], {})
         prior = validated_index.get(item["candidate_id"], {})
         counts = [record.get("procedure_count"), record.get("visited_node_count"),
                   prior.get("visited_node_count")]
         known = [v for v in counts if isinstance(v, int) and v > 0]
         return max(known, default=100)
+
+    timing = {}
+    try:
+        history = json.loads(Path("consolidated-candidate-manifest.previous.json").read_text())
+        if history.get("schema_version") == 3:
+            for entry in history["entries"].values():
+                value = entry.get("tracing_seconds")
+                if (isinstance(value, (int, float)) and not isinstance(value, bool)
+                        and math.isfinite(value) and value > 0):
+                    timing[entry["candidate_id"]] = value
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        timing = {}
+    ratios = [timing[item["candidate_id"]] / complexity(item)
+              for item in pending if item["candidate_id"] in timing]
+    scale = statistics.median(ratios) if ratios else 1.0
+    print(f"Historical tracing estimates: {sum(item['candidate_id'] in timing for item in pending)}/{len(pending)}")
+    def weight(item):
+        return timing.get(item["candidate_id"], max(0.001, complexity(item) * scale))
 
     assignments, dedicated_count = dedicated_candidate_groups(pending, shard_size, weight)
     print(f"Dedicated first-phase candidates: "

@@ -71,7 +71,10 @@ def inspect_success(artifact: dict) -> dict:
         cached = json.loads(path.read_text())
         if cached.get("artifact_id") == artifact["id"] and cached.get("outer_artifact_bytes") == artifact["size_in_bytes"]:
             return cached
-    archive = api(f"https://api.github.com/repos/{REPO}/actions/artifacts/{artifact['id']}/zip", binary=True)
+    # Follow GitHub's artifact redirect without forwarding the bearer token to
+    # Azure blob storage (the regular urllib redirect may be rejected with 401).
+    from inventory_utils import download_artifact
+    archive = download_artifact(int(artifact["id"]), api_timeout=90, redirect_timeout=180)
     if len(archive) != artifact["size_in_bytes"]:
         raise ValueError(f"{artifact['name']}: outer archive size mismatch")
     digest_bytes(archive, artifact.get("digest") or "", artifact["name"])

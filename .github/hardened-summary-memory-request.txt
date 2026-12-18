@@ -1,3 +1,5 @@
 2026-12-18 focused regression for streaming Hardened aggregate; reuse candidate worker evidence from #50207355657; no Hardened rerun.
 
 2026-12-18 rerun focused metrics parity after pinned uv bootstrap correction; no Hardened workers.
+
+2026-12-18 focused attempt 3 pinned system Python uv bootstrap, no candidate regeneration.

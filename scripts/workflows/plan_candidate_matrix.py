@@ -258,7 +258,7 @@ def main() -> None:
     # modifying canonical source files or weakening fingerprint/provenance checks.
     simulation_raw = os.environ.get("SIMULATED_CHANGED_CANDIDATE_IDS", "").strip()
     simulated_changed = set(
-        item.strip() for item in re.split(r"[,;\\n]+", simulation_raw) if item.strip()
+        item.strip() for item in re.split(r"[,;\n]+", simulation_raw) if item.strip()
     )
     if simulated_changed:
         catalog_ids = {str(item["object"]) for item in candidates}

@@ -859,28 +859,23 @@ def test_dedicated_codeunit_80_and_90_shards_cover_785_without_duplicates():
     from plan_candidate_matrix import dedicated_candidate_groups
 
     pending = [
-        {"candidate_id": candidate_id, "index": index}
-        for index, candidate_id in enumerate(
+        {"candidate_id": cid, "index": i}
+        for i, cid in enumerate(
             ["Codeunit 80", "Codeunit 90"] + [f"Page {i}" for i in range(783)]
         )
     ]
     weight = lambda item: 1000 if item["candidate_id"].startswith("Codeunit") else item["index"] + 1
-    assignments, dedicated = dedicated_candidate_groups(pending, 25, weight)
-    assert dedicated == 2
-    assert len(assignments) == 32
-    assert [batch["priority_candidate_id"] for batch in assignments[:2]] == [
+    batches, special_count = dedicated_candidate_groups(pending, 25, weight)
+    assert special_count == 2
+    assert len(batches) == 34
+    assert [batch["priority_candidate_id"] for batch in batches[:2]] == [
         "Codeunit 80", "Codeunit 90"
     ]
     assert [[item["candidate_id"] for item in batch["candidates"]]
-            for batch in assignments[:2]] == [["Codeunit 80"], ["Codeunit 90"]]
-    assert [len(batch["follow_up_candidates"]) for batch in assignments[:2]] == [25, 25]
-    assert all(not batch["priority_candidate_id"] and not batch["follow_up_candidates"]
-               and 1 <= len(batch["candidates"]) <= 25
-               for batch in assignments[2:])
-    ids = [
-        item["candidate_id"] for batch in assignments
-        for item in batch["candidates"] + batch["follow_up_candidates"]
-    ]
+            for batch in batches[:2]] == [["Codeunit 80"], ["Codeunit 90"]]
+    assert all(not batch["priority_candidate_id"] and
+               1 <= len(batch["candidates"]) <= 25 for batch in batches[2:])
+    ids = [item["candidate_id"] for batch in batches for item in batch["candidates"]]
     assert len(ids) == len(set(ids)) == 785
     assert set(ids) == {item["candidate_id"] for item in pending}
 
@@ -892,15 +887,11 @@ def test_dedicated_shards_support_targeted_and_single_candidate_runs():
     for ids in ([], ["Page 1", "Page 2"], ["Codeunit 80"],
                 ["Codeunit 90", "Page 1", "Page 2"],
                 ["Codeunit 80", "Codeunit 90"]):
-        pending = [{"candidate_id": value, "index": index} for index, value in enumerate(ids)]
-        assignments, dedicated = dedicated_candidate_groups(pending, 25, weight)
-        assert dedicated == sum(value in ids for value in ("Codeunit 80", "Codeunit 90"))
-        flattened = [
-            item["candidate_id"] for batch in assignments
-            for item in batch["candidates"] + batch["follow_up_candidates"]
-        ]
-        assert sorted(flattened) == sorted(ids)
-        assert all(len(batch["candidates"]) <= 25
-                   and len(batch["follow_up_candidates"]) <= 25
-                   and (not batch["follow_up_candidates"] or batch["priority_candidate_id"])
-                   for batch in assignments)
+        pending = [{"candidate_id": cid, "index": i} for i, cid in enumerate(ids)]
+        batches, special_count = dedicated_candidate_groups(pending, 25, weight)
+        assert special_count == sum(cid in ids for cid in ("Codeunit 80", "Codeunit 90"))
+        found = [item["candidate_id"] for batch in batches for item in batch["candidates"]]
+        assert sorted(found) == sorted(ids)
+        assert all(1 <= len(batch["candidates"]) <= 25 for batch in batches)
+        assert all(batch["candidates"][0]["candidate_id"] == batch["priority_candidate_id"]
+                   and len(batch["candidates"]) == 1 for batch in batches[:special_count])

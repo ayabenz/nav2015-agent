@@ -1,3 +1,8 @@
+## 2026-12-18 — Extended Validation overhead optimization
+- Baseline #50190983928 passed, 70 tests, warm runtime reuse, validation cache hit. Approximate log step intervals checkout 7.8s, NAV Test attestation 15.6s, shared runtime 7.8s, packaging 6s; not official job duration.
+- Use sparse checkout retaining source, tests, scripts, ci, input archives, validation reports and local actions. Pass exact upstream NAV Test run ID from Incremental, authenticate it or use bounded latest-success lookup when missing; keep current-branch compatibility checks. ZIP level 1 instead of 9, remove stale ZIP first, retain unzip integrity test and SHA256 evidence; outer artifact compression level 1. Shared runtime unchanged pending profiling: already reused; no weakened validation.
+- Validation fingerprint binds workflow content, so new first run may miss report cache. No manual workflow dispatch; verify prior Hardened completion before next pinned pipeline. Production hold unchanged.
+
 ## 2026-12-18 — Verify cross-workflow shared runtime pipeline
 - NAV-only run #50190097236 passed 125 tests, cache v2 hit and verified reuse=true, setup substeps ~2.99s vs cold #50189760775 ~10.23s. User-reported official workflow/job durations 31s/27s; log span 24.55s is not official workflow duration. Downstream dispatch skipped as requested.
 - Operator now requests NAV pipeline. Trigger normal focused pipeline with [codeunit-80-only] marker, no production promotion or full candidate rebuild. Verify cross-workflow reuse and exact Bootstrap/worker receipt before acceptance. Prior Global #50189864480 failed safe provenance gate after code changes; new pinned chain required.

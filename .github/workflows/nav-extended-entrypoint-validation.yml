@@ -11,6 +11,10 @@ on:
         description: "Commit SHA analyzed by Incremental Analysis"
         required: true
         type: string
+      nav_test_run_id:
+        description: Optional exact successful upstream NAV Test run
+        required: false
+        type: string
 
 permissions:
   actions: write
@@ -29,6 +33,17 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.expected_commit_sha }}
+          fetch-depth: 1
+          fetch-tags: false
+          sparse-checkout: |
+            .github
+            src
+            tests
+            scripts
+            ci
+            data/input
+            reports/datascrip/runtime_validation/extended_entrypoints
+          sparse-checkout-cone-mode: true
 
       - name: Require successful Incremental Analysis for this exact commit
         id: incremental-attestation
@@ -60,17 +75,25 @@ jobs:
         uses: actions/github-script@v9
         env:
           EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
+          NAV_TEST_RUN_ID: ${{ inputs.nav_test_run_id }}
         with:
           script: |
-            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
-              owner: context.repo.owner, repo: context.repo.repo,
-              workflow_id: 'python-tests.yml', branch: context.ref.replace(/^refs\/heads\//, ''),
-              status: 'success', per_page: 100
-            });
             const expectedSha = process.env.EXPECTED_COMMIT_SHA;
-            const latestPassed = runs.find(run => run.conclusion === 'success');
-            if (!latestPassed) throw new Error('No successful NAV Agent Tests run is available; source code cannot be assumed validated.');
             if (!/^[0-9a-f]{40}$/.test(expectedSha || '')) throw new Error('Expected source commit SHA is missing or invalid.');
+            const branch = context.ref.replace(/^refs\/heads\//, '');
+            const supplied = process.env.NAV_TEST_RUN_ID;
+            let latestPassed;
+            if (supplied) {
+              if (!/^[1-9][0-9]*$/.test(supplied) || !Number.isSafeInteger(Number(supplied))) throw new Error('Invalid NAV Test run ID.');
+              latestPassed = (await github.rest.actions.getWorkflowRun({owner: context.repo.owner, repo: context.repo.repo, run_id: Number(supplied)})).data;
+              if (latestPassed.head_sha !== expectedSha) throw new Error('NAV Test run does not match pinned commit.');
+            } else {
+              const result = await github.rest.actions.listWorkflowRuns({
+                owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'python-tests.yml', branch, status: 'success', per_page: 1
+              });
+              latestPassed = result.data.workflow_runs[0];
+            }
+            if (!latestPassed || latestPassed.status !== 'completed' || latestPassed.conclusion !== 'success' || latestPassed.path !== '.github/workflows/python-tests.yml' || latestPassed.head_branch !== branch) throw new Error('No valid successful NAV Agent Tests evidence.');
             const codeChanged = files => (files || []).some(file =>
               file.filename.startsWith('src/') || file.filename.startsWith('tests/') ||
               file.filename.startsWith('scripts/') || file.filename.startsWith('.github/workflows/') ||
@@ -338,7 +361,8 @@ jobs:
           test -s reports/datascrip/runtime_validation/extended_entrypoints/runtime_validation_summary.md
           mkdir -p reports/datascrip/runtime_validation
           cd reports/datascrip/runtime_validation
-          zip -9 -r extended-entrypoint-validation.zip extended_entrypoints
+          rm -f extended-entrypoint-validation.zip
+          zip -1 -r extended-entrypoint-validation.zip extended_entrypoints
           unzip -t extended-entrypoint-validation.zip
           sha256sum extended-entrypoint-validation.zip
 
@@ -361,6 +385,7 @@ jobs:
             reports/datascrip/runtime_validation/extended-entrypoint-validation.zip
           if-no-files-found: error
           retention-days: 90
+          compression-level: 1
 
       - name: Dispatch Global Analysis with validation attestation
         if: success()

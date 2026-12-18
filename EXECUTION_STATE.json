@@ -1717,5 +1717,19 @@
     "cold_runtime_seconds": 10.221,
     "warm_tests_passed": 125,
     "warm_reuse_verified": true
+  },
+  "extended_validation_optimization": {
+    "status": "implemented_pending_validation",
+    "baseline_run": 50190983928,
+    "nav_test_seconds": 15.646,
+    "checkout_seconds": 7.776,
+    "runtime_seconds": 7.845,
+    "package_seconds": 5.998,
+    "changes": [
+      "sparse checkout",
+      "exact NAV test run ID with bounded legacy lookup",
+      "ZIP level 1 and artifact compression level 1"
+    ],
+    "next_action": "Verify focused tests and full evidence file hashes/ZIP integrity; benchmark exact pinned chain. Validation workflow fingerprint changes and first run may rebuild."
   }
 }

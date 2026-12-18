@@ -491,8 +491,9 @@ jobs:
         uses: actions/github-script@v9
         env:
           EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
+          NAV_TEST_RUN_ID: ${{ inputs.nav_test_run_id }}
         with:
           script: |
-            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', ref: context.ref.replace(/^refs\/heads\//, ''), inputs: { incremental_run_id: String(context.runId), expected_commit_sha: process.env.EXPECTED_COMMIT_SHA } });
+            await github.rest.actions.createWorkflowDispatch({ owner: context.repo.owner, repo: context.repo.repo, workflow_id: 'nav-extended-entrypoint-validation.yml', ref: context.ref.replace(/^refs\/heads\//, ''), inputs: { incremental_run_id: String(context.runId), expected_commit_sha: process.env.EXPECTED_COMMIT_SHA, nav_test_run_id: process.env.NAV_TEST_RUN_ID || '' } });
             core.notice('Incremental Analysis succeeded; dispatched Extended Entry-point Runtime Validation.');
 

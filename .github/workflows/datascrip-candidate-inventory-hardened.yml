@@ -753,7 +753,15 @@ jobs:
           test -d "$SOURCE_CACHE_DIR/objects"
           tar -cf - -C "$SOURCE_CACHE_DIR" manifest.json objects | gzip -1 > candidate-source-objects.tar.gz
 
+      - name: Restore fingerprint-bound shared tracing runtime bundle
+        id: tracing_bundle_cache
+        uses: actions/cache/restore@v6
+        with:
+          path: candidate-tracing-runtime.tar.gz
+          key: ${{ runner.os }}-${{ runner.arch }}-hardened-tracing-bundle-v1-${{ needs.prepare.outputs.source_sha }}-${{ hashFiles('scripts/apply_trace_instrumentation.py', 'scripts/run_candidate_inventory_shard.py', 'src/nav_ai/analysis/source_discovery.py') }}
+
       - name: Apply tracing instrumentation once in bootstrap
+        if: steps.tracing_bundle_cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           python scripts/apply_trace_instrumentation.py
@@ -762,6 +770,7 @@ jobs:
           .venv/bin/python -m compileall -q scripts/run_candidate_inventory_shard.py scripts/apply_trace_instrumentation.py
 
       - name: Prepare shared artifact uploader runtime once
+        if: steps.tracing_bundle_cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           test -d node_modules/@actions/artifact
@@ -783,6 +792,19 @@ jobs:
           } catch (error) { console.error("ARTIFACT_UPLOAD_FAILED"); console.error(error?.stack || error); process.exitCode = 1; }
           JS
           tar -cf - -C candidate-tracing-runtime . | gzip -1 > candidate-tracing-runtime.tar.gz
+
+      - name: Save fingerprint-bound shared tracing runtime bundle
+        if: steps.tracing_bundle_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: candidate-tracing-runtime.tar.gz
+          key: ${{ steps.tracing_bundle_cache.outputs.cache-primary-key }}
+
+      - name: Require verified shared tracing runtime bundle
+        run: |
+          set -euo pipefail
+          test -s candidate-tracing-runtime.tar.gz
+          tar -tzf candidate-tracing-runtime.tar.gz | grep -q 'upload_candidate_artifact.mjs'
 
       - name: Export scoped bootstrap artifact runtime credentials
         id: bootstrap-artifact-runtime

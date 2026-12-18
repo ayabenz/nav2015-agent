@@ -1,1 +1,1 @@
-{"producer_run_id":50352287034,"candidate":"Page 668","abort_after":1}
+{"producer_run_id":50352287034,"candidate":"Page 668","abort_after":0,"recovery_test":"restore prior committed candidate"}

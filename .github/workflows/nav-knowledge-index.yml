@@ -1,0 +1,70 @@
+name: NAV Knowledge SQLite Builder
+on:
+  workflow_dispatch:
+    inputs:
+      producer_run_id:
+        description: Successful candidate inventory producer run ID
+        required: true
+        default: '50336674111'
+        type: string
+      candidate:
+        description: Exact candidate ID; empty indexes all candidates
+        required: false
+        default: 'Codeunit 80'
+        type: string
+  push:
+    branches: [baseline-49686568745-hardened-optimization]
+    paths: ['.github/nav-knowledge-index-request.json']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install streaming parser
+        run: python -m pip install 'ijson==3.4.0.post0'
+      - name: Resolve immutable producer and candidate scope
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          REQUEST_RUN: ${{ inputs.producer_run_id }}
+          REQUEST_CANDIDATE: ${{ inputs.candidate }}
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          if os.environ['EVENT']=='push':
+              request=json.loads(Path('.github/nav-knowledge-index-request.json').read_text())
+              run=str(request['producer_run_id'])
+              candidate=request.get('candidate','')
+          else:
+              run=os.environ['REQUEST_RUN']
+              candidate=os.environ['REQUEST_CANDIDATE']
+          if not re.fullmatch(r'[1-9][0-9]*',run) or not isinstance(candidate,str) or '\n' in candidate or '\r' in candidate:
+              raise SystemExit('Invalid scope')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+              out.write(f'run_id={run}\ncandidate={candidate}\n')
+          PY
+      - name: Build verified knowledge database
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          PRODUCER_RUN: ${{ steps.scope.outputs.run_id }}
+          CANDIDATE: ${{ steps.scope.outputs.candidate }}
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/workflows/build_knowledge_index.py
+          /usr/bin/time -v python scripts/workflows/build_knowledge_index.py --run-id "$PRODUCER_RUN" --candidate "$CANDIDATE" --output knowledge/nav_knowledge.sqlite
+      - name: Upload verified database and provenance
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-knowledge-sqlite-${{ github.run_id }}
+          path: knowledge/
+          if-no-files-found: error
+          retention-days: 30

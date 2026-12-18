@@ -1826,5 +1826,27 @@
     },
     "production_promotion": false,
     "acceptance_note": "All-catalog Global Analysis complete; no per-candidate Hardened processing."
+  },
+  "incremental_optimization_p1_p7_20261218": {
+    "status": "real_source_parity_in_progress",
+    "branch": "optimize-incremental-p1-p7-20261218",
+    "baseline_run_id": 50201128712,
+    "baseline_depgraph_seconds": {
+      "load": 3.117,
+      "analyze": 79.961,
+      "sqlite": 0.499,
+      "excel": 10.976
+    },
+    "focused_run_id": 50202725169,
+    "focused_result": "success",
+    "focused_tests_passed": 33,
+    "focused_bounded_parity": "exact sqlite rows + workbook cells + parser + audit",
+    "real_parity_run_id": 50202999837,
+    "real_parity_result": "pending",
+    "datascrip_merged": false,
+    "hardened_prior_run_id": 50201828217,
+    "hardened_prior_result": "cancelled",
+    "acceptance": "pending real-source parity, performance benchmark and integration",
+    "production_promotion": false
   }
 }

@@ -1,0 +1,133 @@
+name: Hardened 785 Immutable Worker Recovery and Baseline Aggregate
+on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/hardened-785-baseline-recovery-request.txt']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: hardened-785-staged-recovery-50268998858
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CANDIDATE_ARTIFACT_RUN_ID: '50268998858'
+      SOURCE_SHA: 79c09836866bd2e68fd27e1cf2d9cb5d28ed04e4
+      EXPECTED_GLOBAL_FINGERPRINT: 17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b
+      ANALYSIS_FINGERPRINT: e348cd5396eeaeb3449e8d2533adfe3f559a4d0bd67b41516f1a8263590f9e2d
+      EXPECTED_PENDING_COUNT: '785'
+      EXPECTED_CANDIDATE_COUNT: '785'
+      CURRENT_RUN_DOWNLOAD_WORKERS: '12'
+      RECOVERY_PINNED_GLOBAL_MANIFEST_PATH: global-analysis/manifest.json
+      GH_TOKEN: ${{ github.token }}
+      GH_REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            src
+            scripts
+            tests
+            reports/datascrip/business_process
+            pyproject.toml
+            requirements.txt
+      - uses: ./.github/actions/setup-nav-ai-runtime
+      - name: Verify focused baseline aggregate and recovery contracts
+        env:
+          CANDIDATE_ARTIFACT_RUN_ID: ''
+        run: |
+          set -euo pipefail
+          .venv/bin/python -m pytest -q tests/test_candidate_inventory_summary.py tests/test_download_current_run_candidate_zips.py --disable-warnings
+      - name: Recover exact original Global Analysis
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-global-analysis-50268998858
+          run-id: 50268998858
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: global-analysis
+      - name: Restore immutable candidate lifecycle plan
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-lifecycle-plan-50268998858
+          run-id: 50268998858
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: candidate-lifecycle-plan
+      - name: Restore original validated reuse availability index
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-reuse-index-50268998858
+          run-id: 50268998858
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: candidate-reuse-index
+      - name: Verify exact scheduled decisions independently of reusable artifact availability
+        env:
+          PYTHONPATH: scripts/workflows
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          from plan_candidate_matrix import verify_archived_lifecycle_plan
+          p=verify_archived_lifecycle_plan(plan_path=Path('candidate-lifecycle-plan/candidate-lifecycle-plan.json'),reuse_path=Path('candidate-reuse-index/validated_candidate_artifacts.json'))
+          assert p['counts']['rebuild']==785 and p['counts']['reuse']==0
+          assert len([r for r in p['decisions'] if r['action']=='rebuild'])==785
+          print('VERIFIED original lifecycle: 785 rebuilds, zero actual reuse, verified available reuse index')
+          PY
+      - name: Download and digest-attest exactly 785 immutable candidate ZIPs
+        run: .venv/bin/python -u scripts/workflows/download_current_run_candidate_zips.py
+      - name: Reassemble authenticated candidate registry with original source run provenance
+        run: |
+          set -euo pipefail
+          .venv/bin/python -u scripts/workflows/merge_candidate_results.py
+          .venv/bin/python - <<'PY'
+          import json,os
+          from pathlib import Path
+          m=json.loads(Path('reports/datascrip/business_process/candidate_manifest.json').read_text())
+          assert m['source_sha']==os.environ['SOURCE_SHA']
+          assert m['global_analysis_fingerprint']==os.environ['EXPECTED_GLOBAL_FINGERPRINT']
+          assert m['analysis_fingerprint']==os.environ['ANALYSIS_FINGERPRINT']
+          assert m['completed_candidate_count']==m['total_candidate_count']==785 and m['remaining_candidate_count']==0
+          assert len(m['candidates'])==785
+          assert all(str(v.get('completed_run_id'))==os.environ['CANDIDATE_ARTIFACT_RUN_ID'] for v in m['candidates'].values())
+          print('VERIFIED original 785/785 candidate registry, no retracing.')
+          PY
+      - name: Build immutable 785-candidate streaming ijson baseline summary
+        run: |
+          set -euo pipefail
+          .venv/bin/python -u scripts/workflows/build_candidate_inventory_summary.py
+          .venv/bin/python - <<'PY'
+          import json,os,hashlib
+          from pathlib import Path
+          base=Path('reports/datascrip/business_process')
+          summary=json.loads((base/'candidate_inventory_summary.json').read_text())
+          assert summary['total_candidate_count']==785
+          assert summary['completed_candidate_count']==785
+          assert summary['remaining_candidate_count']==0
+          assert summary['global_analysis_fingerprint']==os.environ['EXPECTED_GLOBAL_FINGERPRINT']
+          required=('candidate_manifest.json','candidate_inventory_summary.json','candidate_inventory_summary.md','candidate_summary_cache.json')
+          digests={name:hashlib.sha256((base/name).read_bytes()).hexdigest() for name in required}
+          (base/'candidate_zero_work_receipt.json').write_text(json.dumps(digests,sort_keys=True,indent=2)+'\n')
+          print('BASELINE_785_VERIFIED',json.dumps(digests,sort_keys=True),flush=True)
+          PY
+      - name: Stage immutable baseline only, never production publication
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: hardened-785-original-ijson-baseline-${{ github.run_id }}
+          path: |
+            reports/datascrip/business_process/candidate_manifest.json
+            reports/datascrip/business_process/candidates/
+            reports/datascrip/business_process/candidate_inventory_summary.json
+            reports/datascrip/business_process/candidate_inventory_summary.md
+            reports/datascrip/business_process/candidate_summary_cache.json
+            reports/datascrip/business_process/candidate_zero_work_receipt.json
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 1

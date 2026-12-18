@@ -1,3 +1,7 @@
+## 2026-12-18 — Unified compact metadata/summary and duration scheduling (testing, acceptance OPEN)
+- Baseline 50328312997: 785/785 candidates, Aggregate 94s, summary 0.19s. Implemented single receipt pass, in-memory SHA-bound metrics, compact timing metadata, six-slot estimated makespan with CU80/CU90 dedicated and cap 25. Commits 5c01cfce, 90178247, f9138b71, 1659c9e8, c321fc8a; focused CI 50334129851 at ddd603b0 pending. No production changes.
+- Next: inspect focused CI; run standalone all-candidate forced rebuild to seed actual timing, compare report semantics and provenance, then second full rebuild to exercise historical timing and selective reuse simulation. Timing is advisory only; previous sample retained for reused entries, latest measured duration for rebuilt entries. EMA not implemented. Do not claim acceptance before artifact and CI verification.
+
 ## 2026-12-16 — Direct immutable analysis-index reuse accepted (Codeunit 80)
 - E2E workflow 49682211143 SUCCESS: Prepare 38s, Bootstrap 26s, Worker Codeunit 80 126s, Aggregate 22s, Finalize 8s, all success. Immutable index source run 49434873295, Worker validated source/analyzer fingerprints, file SHA-256, SQLite integrity and required schema.
 - Bootstrap published only three artifacts (source objects 16945917564, Python env 16945632772, tracing runtime 16944939920), parallel upload 1330ms; avoided redundant ~48MB index upload. npm cache hit; `@actions/artifact@6.3.1` reused. Compared to warm baseline Bootstrap 51s (run 49681291667), observed 25s reduction (49%). Runtime variability caveat.

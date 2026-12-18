@@ -254,6 +254,20 @@ def main() -> None:
     records = state.get("candidates", {}) if same_run else {}
     skip_completed = os.environ["SKIP_COMPLETED_CANDIDATE"].lower() == "true"
     retry = not skip_completed
+    # Isolated testing: simulate changed candidate source/dependencies without
+    # modifying canonical source files or weakening fingerprint/provenance checks.
+    simulation_raw = os.environ.get("SIMULATED_CHANGED_CANDIDATE_IDS", "").strip()
+    simulated_changed = set(
+        item.strip() for item in re.split(r"[,;\\n]+", simulation_raw) if item.strip()
+    )
+    if simulated_changed:
+        catalog_ids = {str(item["object"]) for item in candidates}
+        if (len(simulated_changed) != 5
+                or any(item in ("Codeunit 80", "Codeunit 90") for item in simulated_changed)
+                or not simulated_changed.issubset(catalog_ids)
+                or not skip_completed):
+            raise SystemExit("Five-object simulation must select exactly five catalog candidates excluding CU80/CU90 with reuse enabled")
+        print(f"[simulation] forcing targeted rebuild for changed objects: {sorted(simulated_changed)}")
 
     requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()
     requested_ids = []
@@ -345,7 +359,7 @@ def main() -> None:
                 prior_truncated=validated.get("trace_truncated"),
             )
         )
-        if candidate_id in validated_artifact_ids and not retry and not needs_depth_extension:
+        if candidate_id in validated_artifact_ids and not retry and not needs_depth_extension and candidate_id not in simulated_changed:
             lifecycle_decisions.append({
                 "candidate_id": candidate_id, "action": "reuse",
                 "reason": "verified_cross_revision_dependencies" if validated.get("source_compatibility_proof") else "validated_exact_identity_artifact",
@@ -360,7 +374,7 @@ def main() -> None:
         lifecycle_decisions.append({
             "candidate_id": candidate_id, "action": "rebuild",
             "reason": "trace_budget_extension" if needs_depth_extension else
-                      "explicit_retry" if retry else "missing_or_unproved_compatible_artifact",
+                      "explicit_retry" if retry else "simulated_changed_object" if candidate_id in simulated_changed else "missing_or_unproved_compatible_artifact",
         })
         if needs_depth_extension:
             depth_extensions += 1
@@ -479,6 +493,7 @@ def main() -> None:
         "requested_depth": requested_depth,
         "requested_nodes": requested_nodes,
         "skip_completed": skip_completed,
+        "simulated_changed_candidate_ids": sorted(simulated_changed),
         "validated_reuse_index_sha256": hashlib.sha256(
             json.dumps(validated_index, sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest(),

@@ -1888,7 +1888,7 @@
     }
   },
   "company_scan_optimization_20261218": {
-    "status": "real_source_graph_exact_verified_pending_merge",
+    "status": "integrated_graph_exact_verified",
     "branch": "optimize-depgraph-scan-parallel-cache-20261218",
     "baseline_run_id": 50202999837,
     "failed_ci_run_id": 50204383925,
@@ -1923,6 +1923,14 @@
     "hardened_previous_run_id": 50201828217,
     "hardened_accepted": false,
     "production_promotion": false,
-    "next_action": "Integrate validated changes via safe fast-forward and inspect automatic dispatch gate, no Hardened until separately requested."
+    "next_action": "Integrate validated changes via safe fast-forward and inspect automatic dispatch gate, no Hardened until separately requested.",
+    "merge_sha": "4e9d3a7a85de632d5313572aeea04845b77f0723",
+    "datascrip_merged": true,
+    "ci_run_id": 50204496125,
+    "ci_conclusion": "success",
+    "production_gate_run_id": 50204793365,
+    "production_gate_result": "success_auto_rebuild_blocked",
+    "automatic_production_rebuild": false,
+    "remaining": "real-source warm-cache performance benchmark optional; Stage15 full hardened acceptance separate"
   }
 }

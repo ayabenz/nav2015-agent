@@ -45,3 +45,5 @@ Checkout sparse reports elimination benchmark
 2026-12-18 [all-candidates] [full-rebuild] verify corrected two-phase dedicated workers on all 785: CU80/CU90 alone first, each joins a separate max-25 follow-up batch; remaining workers ordinary 25; preserve exact artifact fingerprints; no production deployment.
 
 2026-12-18 [all-candidates] [full-rebuild] CORRECTED: worker 0 CU80 alone; worker 1 CU90 alone; all 783 other candidates assigned to ordinary shards of max 25; NO dedicated worker follow-up. Verify 34 shards, Aggregate, SHA and registry; no production promotion.
+
+2026-12-18 [all-candidates] [full-rebuild] Verify START PRIORITY: separate CU80-only/CU90-only dedicated jobs must reach trace step before ANY ordinary max25 worker may start; preserve 785/785 identity, artifact SHA, Aggregate, production disabled.

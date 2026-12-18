@@ -5,3 +5,5 @@
 2026-12-18 focused attempt 3 pinned system Python uv bootstrap, no candidate regeneration.
 
 2026-12-18 focused regression for measured peak RSS instrumentation at fd50561; no new worker rebuild.
+
+2026-12-18 validate shared runtime cache v3, pinned ijson 3.4.0.post0, focused aggregate regression on datascrip; no worker rebuild.

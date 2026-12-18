@@ -1964,5 +1964,45 @@
     "performance_caveat": "6 slower than 4 on different runners; hardware not controlled",
     "production_promotion": false,
     "next_action": "Fast-forward integrate six-worker setting, verify gate and remote head"
+  },
+  "depgraph_same_runner_worker_benchmark_20261218": {
+    "status": "verified",
+    "branch": "benchmark-depgraph-4-6-8-same-runner-20261218",
+    "run_id": 50205641288,
+    "run_conclusion": "success",
+    "runner_logical_cpus": 4,
+    "source_zip_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+    "cache_hits": 0,
+    "comparisons": [
+      {
+        "workers": 4,
+        "company_scan_seconds": 15.388,
+        "baseline_scan_seconds": 2.813,
+        "analyze_seconds": 21.079,
+        "canonical_exact": true
+      },
+      {
+        "workers": 6,
+        "company_scan_seconds": 15.573,
+        "baseline_scan_seconds": 2.825,
+        "analyze_seconds": 21.296,
+        "canonical_exact": true
+      },
+      {
+        "workers": 8,
+        "company_scan_seconds": 15.464,
+        "baseline_scan_seconds": 2.831,
+        "analyze_seconds": 21.222,
+        "canonical_exact": true
+      }
+    ],
+    "fastest_observed_workers": 4,
+    "artifact_id": 17186092678,
+    "artifact_sha256": "42384cf60350e633379f695767fd54e2fb53df37aa8909fa46cc5fe6adb53c84",
+    "datascrip_worker_setting": 6,
+    "changed_datascrip": false,
+    "production_promotion": false,
+    "caveat": "one trial each; CPU contention variability can reverse a 1% delta",
+    "next_action": "Optionally compare multiple randomized-order trials before changing 6-worker production workflow"
   }
 }

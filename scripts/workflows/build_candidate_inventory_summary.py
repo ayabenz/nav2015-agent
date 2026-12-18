@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import zipfile
 import time
@@ -233,6 +234,46 @@ def _accumulate_condition_metrics(detail: dict[str, Any], metrics: dict[str, Any
                 metrics["option_allowed_value_count"] += len(option.get("allowed_values", []))
 
 
+
+def _empty_condition_metrics() -> dict[str, Any]:
+    return {
+        "call_graph_candidate_count": 0,
+        "procedure_count": 0,
+        "condition_analysis_count": 0,
+        "procedures_with_condition_analysis": 0,
+        "if_node_count": 0,
+        "case_node_count": 0,
+        "field_reference_resolution_counts": Counter(),
+        "field_references": Counter(),
+        "option_member_resolution_counts": Counter(),
+        "option_allowed_value_count": 0,
+        "branch_effect_counts": Counter(),
+    }
+
+
+def calculate_worker_summary_metrics(candidate_id: str, trace: dict[str, Any], detail_path: Path) -> dict[str, Any]:
+    """Compute immutable candidate summary values without reopening the finished ZIP.
+
+    The same condition metric accumulator is used by the Aggregate fallback.
+    This receipt is only trusted after its containing worker artifact and matching
+    candidate ZIP SHA-256 have been validated by Aggregate.
+    """
+    metrics = _empty_condition_metrics()
+    if trace.get("analysis_kind") == "call_graph":
+        detail = _loads_archive_json(detail_path.read_bytes())
+        if not isinstance(detail, dict):
+            raise ValueError(f"{candidate_id}: detail JSON is not an object")
+        _accumulate_condition_metrics(detail, metrics)
+    return {
+        "schema_version": 1,
+        "candidate_id": candidate_id,
+        "trace": {name: trace.get(name) for name in ("status", "analysis_kind", "evidence_class")},
+        "metrics": {
+            name: list(value.items()) if isinstance(value, Counter) else value
+            for name, value in metrics.items()
+        },
+    }
+
 def _top_tables(candidates: list[dict[str, Any]], member_ids: list[str]) -> list[dict[str, Any]]:
     members = set(member_ids)
     counts: Counter[str] = Counter()
@@ -316,6 +357,15 @@ def build_inventory_summary(
     previous_metrics = cache.get("metrics", {})
     next_metrics = {}
     hits = 0
+    worker_metric_receipts = {}
+    receipt_path = Path(os.environ.get("CANDIDATE_WORKER_METRICS_PATH", "candidate-worker-summary-metrics.json"))
+    if receipt_path.is_file():
+        receipt_document = _loads_archive_json(receipt_path.read_bytes())
+        if (not isinstance(receipt_document, dict)
+                or receipt_document.get("schema_version") != 1
+                or not isinstance(receipt_document.get("candidates"), dict)):
+            raise ValueError("Invalid worker metric receipt schema")
+        worker_metric_receipts = receipt_document["candidates"]
     if len(available_zips) < total and not all(
         zip_index.get(f"{_slug(cid)}.zip") or (
             record.get("zip_sha256") and previous_metrics.get(cid, {}).get("sha256") == record.get("zip_sha256")
@@ -411,19 +461,7 @@ def build_inventory_summary(
     trace_statuses: Counter[str] = Counter()
     analysis_kinds: Counter[str] = Counter()
     evidence_classes: Counter[str] = Counter()
-    condition_metrics: dict[str, Any] = {
-        "call_graph_candidate_count": 0,
-        "procedure_count": 0,
-        "condition_analysis_count": 0,
-        "procedures_with_condition_analysis": 0,
-        "if_node_count": 0,
-        "case_node_count": 0,
-        "field_reference_resolution_counts": Counter(),
-        "field_references": Counter(),
-        "option_member_resolution_counts": Counter(),
-        "option_allowed_value_count": 0,
-        "branch_effect_counts": Counter(),
-    }
+    condition_metrics: dict[str, Any] = _empty_condition_metrics()
     mismatches: list[str] = []
     # Verify and parse independent candidate archives concurrently; fold results
     # in stable candidate order so all summary bytes remain deterministic.
@@ -459,6 +497,21 @@ def build_inventory_summary(
             cache_hit = True
         else:
             cache_hit = False
+            receipt = worker_metric_receipts.get(candidate_id)
+            if isinstance(receipt, dict) and receipt.get("zip_sha256") == key:
+                metric_data = receipt.get("summary_metrics")
+                if (isinstance(metric_data, dict)
+                        and metric_data.get("schema_version") == 1
+                        and metric_data.get("candidate_id") == candidate_id
+                        and isinstance(metric_data.get("trace"), dict)
+                        and isinstance(metric_data.get("metrics"), dict)
+                        and set(metric_data["metrics"]) == set(condition_metrics)
+                        and all(isinstance(metric_data["metrics"][k], list)
+                                if isinstance(v, Counter) else type(metric_data["metrics"][k]) is int
+                                for k, v in condition_metrics.items())
+                        and metric_data["trace"].get("status") == record.get("trace_status")):
+                    return key, metric_data["trace"], metric_data["metrics"], False, timings
+                raise ValueError(f"{candidate_id}: invalid SHA-bound worker summary metrics")
             if not zip_matches:
                 raise ValueError(f"{candidate_id}: missing ZIP for cache miss")
             local_metrics = {

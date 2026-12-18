@@ -1,7 +1,7 @@
 name: Full Datascrip Graph P1-P7 Parity Benchmark
 on:
   push:
-    branches: [optimize-incremental-p1-p7-20261218]
+    branches: [optimize-depgraph-scan-parallel-cache-20261218]
     paths: ['.github/nav-incremental-p1-p7-real-request.txt']
 
 permissions:
@@ -46,12 +46,15 @@ jobs:
           assert digest==baseline["source_zip_sha256"], "Baseline graph source differs from checked-out real ZIP"
           print("Pinned actual source archive sha256:",digest)
           PY
+      - name: Validate existing depgraph and cache contract regressions
+        run: |
+          .venv/bin/python -m pytest -q tests/test_depgraph_procedure_parser.py tests/test_graph_manifest_contract.py tests/test_incremental_full_equivalence.py --disable-warnings
       - name: Generate optimized graph from all real NAV objects
         run: |
           set -euo pipefail
           mkdir -p reports/datascrip
           cp baseline/reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx
-          .venv/bin/python -m nav_ai.analysis.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx --source-zip data/input/datascrip/datascrip.zip | tee "$RUNNER_TEMP/optimized-graph-timings.log"
+          .venv/bin/python -m nav_ai.analysis.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx --source-zip data/input/datascrip/datascrip.zip --scan-workers 4 --scan-cache-dir .cache/nav-depgraph-scans | tee "$RUNNER_TEMP/optimized-graph-timings.log"
       - name: Compare complete SQLite rows and workbook cell values with baseline
         run: |
           set -euo pipefail

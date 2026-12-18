@@ -1773,5 +1773,38 @@
     "accepted_run_id": 50198964170,
     "accepted_commit_sha": "22de8b79031ab6c6a03b7f38022f55dcc947bb6d",
     "performance_note": "No demonstrated total speedup over warm baseline ~26 seconds. Full suite and other scope materialization not independently CI-tested"
+  },
+  "nav_to_extended_only": {
+    "status": "accepted",
+    "date": "2026-12-18",
+    "tested_commit_sha": "2fa57950726d9294677de502bc8f835ff78f3f81",
+    "branch": "datascrip",
+    "runs": {
+      "nav_test": {
+        "id": 50199638633,
+        "conclusion": "success",
+        "passed": 125
+      },
+      "source_cache": {
+        "id": 50199715522,
+        "conclusion": "success"
+      },
+      "incremental": {
+        "id": 50199777994,
+        "conclusion": "success",
+        "focused_tests_passed": 121
+      },
+      "extended": {
+        "id": 50199872369,
+        "conclusion": "success",
+        "tests_passed": 70,
+        "artifact_id": 17181964672,
+        "artifact_sha256": "88e43d3a7e6a7a315a2da9036400f179cef2f2e6009a74471e0517b34f4103d7"
+      }
+    },
+    "global_dispatch": "explicitly_skipped_by_marker",
+    "hardened": "not_run",
+    "production_promotion": false,
+    "scope": "NAV Test through Extended Validation only; not full Stage 15 acceptance"
   }
 }

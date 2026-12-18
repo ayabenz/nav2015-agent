@@ -1,0 +1,1 @@
+2026-12-18 operator request: verify Codeunit, Page, Report canonical SQLite exact equivalence against verified 50268998858 worker artifact; never publish or deploy.

@@ -1,1 +1,3 @@
 2026-12-18 one focused validation: compare exact original Hardened ijson conditional summary metrics with already SHA256-verified bounded SQLite Codeunit80/90. Use only immutable artifacts from runs #50207355657, #50229640598, #50230393361 and 785-candidate manifest #50223667524. No trace, rebuild, workflow chain, or production deployment.
+
+2026-12-18 retry one focused Aggregate metric comparison after provenance-safe legacy Codeunit80 candidate_id compatibility fix 3c78dbd. Verify both metric equivalence and published results, no trace/rebuild/deployment.

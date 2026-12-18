@@ -67,7 +67,8 @@ def build_index(inputs, db_path):
     db = sqlite3.connect(db_path)
     # Bulk-load first; maintaining three secondary indexes for each symbol row
     # adds redundant B-tree mutations. Recreate the same indexes once after insert.
-    db.executescript(SCHEMA.split("CREATE INDEX")[0])
+    table_schema, index_schema = SCHEMA.split("CREATE INDEX", 1)
+    db.executescript(table_schema)
     seen, skipped = set(), []
     for src in inputs:                                  # later inputs replace earlier ones for the same object
         for name, first_line, block in iter_objects(src):
@@ -79,7 +80,7 @@ def build_index(inputs, db_path):
             if key in seen: db.execute("DELETE FROM symbols WHERE object_type=? AND object_id=?", key)
             seen.add(key)
             db.executemany("INSERT INTO symbols VALUES(?,?,?,?,?,?,?,?,?,?)", symbols_of(parsed, name, first_line))
-    db.executescript(SCHEMA.split("CREATE INDEX", 1)[1].join(["CREATE INDEX", ""]))
+    db.executescript("CREATE INDEX" + index_schema)
     db.commit()
     counts = dict(db.execute("SELECT kind, COUNT(*) FROM symbols GROUP BY kind"))
     db.close()

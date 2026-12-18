@@ -79,3 +79,5 @@ Verify direct immutable analysis index reuse and worker SHA Codeunit 80
 2026-12-18 [priority-smoke] [full-rebuild] Verify CU80/CU90 enter tracing before Codeunit 12 ordinary shard; 500ms gate polling; no wait for priority completion; testing only, no production deployment.
 
 Native SQLite direct report benchmark Codeunit 80; preserve JSON checkpoint and test-only provenance.
+
+Retry native SQLite after worker module import correction.

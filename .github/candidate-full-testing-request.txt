@@ -55,3 +55,5 @@ Checkout sparse reports elimination benchmark
 2026-12-18 [all-candidates] [full-rebuild] Operator rerun: end-to-end 785-candidate Hardened standalone testing with metadata-only consolidated manifest generated in Aggregate from verified worker receipts; verify artifact SHA-256, 785/785 registry, index publication, priority-first concurrency; no production changes.
 
 2026-12-18 [all-candidates] Verify one-file Aggregate metadata reuse for 785 candidates: expect 785 consolidated index hits, zero per-candidate manifest downloads, zero re-tracing; provenance remains strict, no production.
+
+2026-12-18 [all-candidates] REUSE-ONLY verification after successful #50317071247: all 785 candidates, skip_completed_candidate=true, use consolidated schema-v3 metadata, no forced rebuild; verify prepare/aggregate publication and ZIP provenance; testing only.

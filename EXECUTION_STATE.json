@@ -1719,7 +1719,7 @@
     "warm_reuse_verified": true
   },
   "extended_validation_optimization": {
-    "status": "implemented_pending_validation",
+    "status": "pipeline_requested",
     "baseline_run": 50190983928,
     "nav_test_seconds": 15.646,
     "checkout_seconds": 7.776,
@@ -1730,6 +1730,6 @@
       "exact NAV test run ID with bounded legacy lookup",
       "ZIP level 1 and artifact compression level 1"
     ],
-    "next_action": "Verify focused tests and full evidence file hashes/ZIP integrity; benchmark exact pinned chain. Validation workflow fingerprint changes and first run may rebuild."
+    "next_action": "Inspect new Extended Validation step timing and exact attestation/ZIP checks; downstream Codeunit 80 only"
   }
 }

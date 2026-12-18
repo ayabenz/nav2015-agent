@@ -1,3 +1,6 @@
+## 2026-12-18 — Request Extended Validation optimization pipeline
+- Explicit operator request; focused NAV Tests through Extended Validation and Global to Hardened Codeunit 80. Preserve production hold. Verify new workflow fingerprint and evidence before comparing timings.
+
 ## 2026-12-18 — Extended Validation overhead optimization
 - Baseline #50190983928 passed, 70 tests, warm runtime reuse, validation cache hit. Approximate log step intervals checkout 7.8s, NAV Test attestation 15.6s, shared runtime 7.8s, packaging 6s; not official job duration.
 - Use sparse checkout retaining source, tests, scripts, ci, input archives, validation reports and local actions. Pass exact upstream NAV Test run ID from Incremental, authenticate it or use bounded latest-success lookup when missing; keep current-branch compatibility checks. ZIP level 1 instead of 9, remove stale ZIP first, retain unzip integrity test and SHA256 evidence; outer artifact compression level 1. Shared runtime unchanged pending profiling: already reused; no weakened validation.

@@ -1,0 +1,48 @@
+name: Baseline Dedicated Worker Shard Validation
+
+on:
+  push:
+    branches: [baseline-49686568745-hardened-optimization]
+    paths: ['.github/dedicated-shard-validation-request.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated baseline branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts
+            tests/test_plan_candidate_matrix.py
+            .github/workflows/datascrip-candidate-inventory-testing.yml
+            .github/workflows/baseline-dedicated-shard-validation.yml
+          sparse-checkout-cone-mode: false
+      - name: Compile planner and worker runner
+        run: python -m py_compile scripts/workflows/plan_candidate_matrix.py scripts/run_candidate_inventory_shard.py
+      - name: Install focused test dependencies
+        run: python -m pip install --quiet pytest pyyaml
+      - name: Validate dedicated shard distribution and YAML wiring
+        env:
+          PYTHONPATH: scripts/workflows
+        run: |
+          python -m pytest -q tests/test_plan_candidate_matrix.py -k dedicated
+          python - <<'PY'
+          import pathlib, yaml
+          path=pathlib.Path(".github/workflows/datascrip-candidate-inventory-testing.yml")
+          text=path.read_text()
+          data=yaml.safe_load(text)
+          worker=data["jobs"]["workers"]
+          assert "SHARD_PRIORITY_CANDIDATE" in worker["env"]
+          assert "matrix.priority_candidate_id" in worker["env"]["SHARD_PRIORITY_CANDIDATE"]
+          assert "Verify shard assignment against exact lifecycle input snapshot" in text
+          runner=pathlib.Path("scripts/run_candidate_inventory_shard.py").read_text()
+          assert runner.index("results.append(trace_one(1, candidates[0]))") < runner.index("if follow_up:")
+          print("Dedicated-worker phase order and matrix wiring verified")
+          PY

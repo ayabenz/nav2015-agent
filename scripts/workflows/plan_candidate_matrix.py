@@ -173,6 +173,7 @@ def verify_archived_lifecycle_plan(root=Path("global-analysis"),
         "requested_depth": snapshot.get("requested_depth"),
         "requested_nodes": snapshot.get("requested_nodes"),
         "skip_completed": snapshot.get("skip_completed"),
+        "simulated_changed_candidate_ids": snapshot.get("simulated_changed_candidate_ids", []),
         "validated_reuse_index_sha256": hashlib.sha256(
             json.dumps(index, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
     }
@@ -190,6 +191,14 @@ def verify_archived_lifecycle_plan(root=Path("global-analysis"),
         raise ValueError("Lifecycle plan decisions missing")
     retired = [r["candidate_id"] for r in decisions if isinstance(r, dict) and r.get("action") == "retire"]
     validate_lifecycle_decisions(decisions, selected, retired, counts.get("reuse"), counts.get("rebuild"))
+    simulated = expected["simulated_changed_candidate_ids"]
+    if (not isinstance(simulated, list) or simulated != sorted(set(simulated))
+            or (simulated and (len(simulated) != 5
+                               or set(simulated) - set(selected)
+                               or {"Codeunit 80", "Codeunit 90"} & set(simulated)
+                               or any(r["action"] != "rebuild" or r.get("reason") != "simulated_changed_object"
+                                      for r in decisions if r["candidate_id"] in simulated)))):
+        raise ValueError("Simulated changed object lifecycle proof invalid")
     if (receipt.get("decisions_sha256") != hashlib.sha256(
             json.dumps(decisions, sort_keys=True, separators=(",", ":")).encode()).hexdigest()):
         raise ValueError("Lifecycle plan decisions checksum mismatch")

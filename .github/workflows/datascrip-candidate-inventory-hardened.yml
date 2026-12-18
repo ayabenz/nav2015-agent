@@ -758,7 +758,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: candidate-tracing-runtime.tar.gz
-          key: ${{ runner.os }}-${{ runner.arch }}-hardened-tracing-bundle-v1-${{ needs.prepare.outputs.source_sha }}-${{ hashFiles('scripts/apply_trace_instrumentation.py', 'scripts/run_candidate_inventory_shard.py', 'src/nav_ai/analysis/source_discovery.py') }}
+          key: ${{ runner.os }}-${{ runner.arch }}-hardened-tracing-bundle-v1-${{ needs.prepare.outputs.source_sha }}-${{ hashFiles('scripts/apply_trace_instrumentation.py', 'scripts/run_candidate_inventory_shard.py', 'src/nav_ai/analysis/source_discovery.py', '.github/workflows/datascrip-candidate-inventory-hardened.yml') }}
 
       - name: Apply tracing instrumentation once in bootstrap
         if: steps.tracing_bundle_cache.outputs.cache-hit != 'true'
@@ -804,7 +804,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s candidate-tracing-runtime.tar.gz
-          tar -tzf candidate-tracing-runtime.tar.gz | grep -q 'upload_candidate_artifact.mjs'
+          tar -tzf candidate-tracing-runtime.tar.gz './upload_candidate_artifact.mjs' > /dev/null
 
       - name: Export scoped bootstrap artifact runtime credentials
         id: bootstrap-artifact-runtime

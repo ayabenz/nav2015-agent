@@ -434,8 +434,14 @@ def main() -> None:
             "candidates": batch["candidates"],
         })
 
+    priority_shards = [row for row in shards if row["priority_candidate_id"]]
+    ordinary_shards = [row for row in shards if not row["priority_candidate_id"]]
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         out.write("matrix=" + json.dumps({"include": shards}, separators=(",", ":")) + "\n")
+        out.write("priority_matrix=" + json.dumps({"include": priority_shards}, separators=(",", ":")) + "\n")
+        out.write("ordinary_matrix=" + json.dumps({"include": ordinary_shards}, separators=(",", ":")) + "\n")
+        out.write("priority_count=" + str(len(priority_shards)) + "\n")
+        out.write("ordinary_count=" + str(len(ordinary_shards)) + "\n")
         out.write(
             "pending_candidate_ids="
             + json.dumps([item["candidate_id"] for item in pending], separators=(",", ":"))

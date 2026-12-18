@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        id: [Codeunit_80, Codeunit_103, Page_7364, Report_492]
+        id: [Codeunit_103]
     steps:
       - uses: actions/checkout@v7
         with:

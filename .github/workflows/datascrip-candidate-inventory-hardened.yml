@@ -1134,6 +1134,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
           EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
+          DOWNLOAD_WORKER_METRICS: 'true'
         run: |
           set -euo pipefail
           python scripts/workflows/download_current_run_candidate_zips.py

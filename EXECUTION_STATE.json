@@ -1964,5 +1964,18 @@
     "performance_caveat": "6 slower than 4 on different runners; hardware not controlled",
     "production_promotion": false,
     "next_action": "Fast-forward integrate six-worker setting, verify gate and remote head"
+  },
+  "depgraph_worker_setting_20261218": {
+    "workers": 4,
+    "status": "verified_remote",
+    "config_commit_sha": "947a365f5bd01b26a47d781466e30632ef2b73e1",
+    "benchmark_run_id": 50205641288,
+    "benchmark_analyze_seconds": {
+      "4": 21.079,
+      "6": 21.296,
+      "8": 21.222
+    },
+    "production_promotion": false,
+    "workflow_triggered": false
   }
 }

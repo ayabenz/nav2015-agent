@@ -1735,5 +1735,20 @@
       "ZIP level 1 and artifact compression level 1"
     ],
     "next_action": "Inspect new Extended Validation step timing and exact attestation/ZIP checks; downstream Codeunit 80 only"
+  },
+  "nav_test_startup_optimization": {
+    "status": "focused_ci_pending",
+    "date": "2026-12-18",
+    "baseline_cold_run_id": 50197032584,
+    "baseline_warm_run_id": 50197470653,
+    "implemented": [
+      "P1 scope checkout",
+      "P2 verified receipt fast imports",
+      "P3 pinned UV reuse",
+      "P4 Stage15 parallel independent shards",
+      "P5 performance evidence"
+    ],
+    "acceptance": "125 passing tests, exact runtime verified, compare timing; cold key rebuild expected",
+    "production_promotion": false
   }
 }

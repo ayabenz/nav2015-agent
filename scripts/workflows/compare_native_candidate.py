@@ -65,16 +65,32 @@ def main():
                         del value
                 missing=sorted(expected-set(matches))
             checkpoint="checkpoints/Codeunit_80.json"
-            with bz.open(checkpoint) as bf,nz.open(checkpoint) as nf:
-                checkpoint_byte_exact=hashlib.file_digest(bf,"sha256").hexdigest()==hashlib.file_digest(nf,"sha256").hexdigest()
             checkpoint_fields={}
-            with bz.open(checkpoint) as bf,nz.open(checkpoint) as nf:
-                from itertools import zip_longest
-                for left,right in zip_longest(ijson.kvitems(bf,"",use_float=True),ijson.kvitems(nf,"",use_float=True)):
-                    if left is None or right is None or left[0]!=right[0]:
-                        raise ValueError("Checkpoint field order or coverage mismatch")
-                    checkpoint_fields[left[0]]=left[1]==right[1]
-                    print("CHECKPOINT FIELD",left[0],checkpoint_fields[left[0]],flush=True)
+            if "checkpoints/Codeunit_80.sqlite" in nz.namelist():
+                cp=root/"checkpoint.sqlite"
+                with nz.open("checkpoints/Codeunit_80.sqlite") as source,cp.open("wb") as dest:
+                    shutil.copyfileobj(source,dest,1024*1024)
+                with sqlite3.connect(cp.resolve().as_uri()+"?mode=ro",uri=True) as db:
+                    if db.execute("PRAGMA quick_check").fetchone()!=("ok",):
+                        raise ValueError("Native checkpoint integrity failure")
+                    expected={name for name, in db.execute("SELECT name FROM fields")}
+                    with bz.open(checkpoint) as bf:
+                        for name,value in ijson.kvitems(bf,"",use_float=True):
+                            checkpoint_fields[name]=name in expected and value==field_value(db,name)
+                            print("CHECKPOINT FIELD",name,checkpoint_fields[name],flush=True)
+                    if expected!=set(checkpoint_fields):
+                        raise ValueError("Native checkpoint field coverage mismatch")
+                checkpoint_byte_exact=False
+            else:
+                with bz.open(checkpoint) as bf,nz.open(checkpoint) as nf:
+                    checkpoint_byte_exact=hashlib.file_digest(bf,"sha256").hexdigest()==hashlib.file_digest(nf,"sha256").hexdigest()
+                with bz.open(checkpoint) as bf,nz.open(checkpoint) as nf:
+                    from itertools import zip_longest
+                    for left,right in zip_longest(ijson.kvitems(bf,"",use_float=True),ijson.kvitems(nf,"",use_float=True)):
+                        if left is None or right is None or left[0]!=right[0]:
+                            raise ValueError("Checkpoint field order or coverage mismatch")
+                        checkpoint_fields[left[0]]=left[1]==right[1]
+                        print("CHECKPOINT FIELD",left[0],checkpoint_fields[left[0]],flush=True)
             checkpoint_value_exact=bool(checkpoint_fields) and all(checkpoint_fields.values())
         report={"checkpoint_fields":checkpoint_fields,"checkpoint_value_exact":checkpoint_value_exact,"baseline_run":a.baseline,"native_run":a.native,"identity":identity,"fields":matches,"extra_native_fields":missing,"checkpoint_byte_exact":checkpoint_byte_exact,
                 "exact":all(identity.values()) and all(matches.values()) and not missing and checkpoint_value_exact}

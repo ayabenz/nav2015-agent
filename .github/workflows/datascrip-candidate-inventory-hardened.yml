@@ -68,7 +68,7 @@ jobs:
       max_depth: ${{ steps.plan.outputs.max_depth }}
       max_nodes: ${{ steps.plan.outputs.max_nodes }}
       reuse_count: ${{ steps.plan.outputs.reuse_count }}
-      reuse_available_count: ${{ steps.reuse.outputs.count }}
+      reuse_available_count: ${{ steps.reuse.outputs.count || '0' }}
       zero_work_verified: ${{ steps.zero_work.outputs.verified }}
     steps:
       - uses: actions/checkout@v7
@@ -297,6 +297,7 @@ jobs:
           echo "Verified Extended Validation provenance; only separately fingerprinted candidate-inventory code may have changed."
 
       - name: Discover existing per-candidate result artifacts
+        if: ${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, '[full-rebuild]')) && !(github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
         id: existing
         uses: actions/github-script@v9
         with:
@@ -377,6 +378,7 @@ jobs:
             core.notice(`Found ${candidates.filter(a => a.name.startsWith("candidate-manifest-")).length} reusable manifests and ${candidates.filter(a => a.name.startsWith("candidate-result-")).length} candidate ZIP artifacts; index written to existing_candidate_artifacts.json.`);
 
       - name: Download and validate reusable candidate manifests
+        if: ${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, '[full-rebuild]')) && !(github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
         id: reuse
         env:
           GH_TOKEN: ${{ github.token }}
@@ -415,6 +417,7 @@ jobs:
           CONSOLIDATED_MANIFEST=true python scripts/workflows/validate_reusable_manifests.py
 
       - name: Check whether consolidated manifest changed
+        if: ${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, '[full-rebuild]')) && !(github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
         id: consolidated-change
         run: |
           python - <<'PY'
@@ -427,8 +430,17 @@ jobs:
               out.write(f"changed={str(changed).lower()}\n")
           PY
 
+      - name: Initialize exact empty reuse inputs for explicitly requested full rebuild
+        if: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[full-rebuild]')) || (github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
+        run: |
+          set -euo pipefail
+          printf '{}\\n' > validated_candidate_artifacts.json
+          printf '[]\\n' > validated_candidate_artifact_ids.json
+          printf '{"schema_version":1,"manifests":{}}\\n' > consolidated-candidate-manifest.json
+          printf '{"mode":"explicit-full-rebuild","historical_artifact_discovery":"skipped","reuse_count":0}\\n' > candidate-discovery-receipt.json
+
       - name: Publish Hardened consolidated manifest cache
-        if: steps.consolidated-change.outputs.changed == 'true'
+        if: steps.consolidated-change.outputs.changed == 'true' && ${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, '[full-rebuild]')) && !(github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
         uses: actions/upload-artifact@v7
         with:
           name: hardened-consolidated-candidate-manifest
@@ -445,7 +457,7 @@ jobs:
           retention-days: 30
 
       - name: Upload reusable candidate artifact index
-        if: steps.reuse.outputs.count != '0'
+        if: steps.reuse.outputs.count != '' && steps.reuse.outputs.count != '0'
         uses: actions/upload-artifact@v7
         with:
           name: candidate-reuse-index-${{ github.run_id }}
@@ -1333,7 +1345,7 @@ jobs:
   stage-knowledge:
     needs: [prepare, aggregate]
     if: >-
-      always() && (inputs.stage_knowledge_generation || (github.event_name == 'push' && github.event.head_commit.message == 'ci: request Stage 15 native knowledge staging validation')) && (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == '' && needs.prepare.result == 'success' && (needs.aggregate.result == 'success' || (needs.aggregate.result == 'skipped' && needs.prepare.outputs.zero_work_verified == 'true'))
+      always() && (inputs.stage_knowledge_generation || (github.event_name == 'push' && (github.event.head_commit.message == 'ci: request Stage 15 native knowledge staging validation' || contains(github.event.head_commit.message, '[full-rebuild]')))) && (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == '' && needs.prepare.result == 'success' && (needs.aggregate.result == 'success' || (needs.aggregate.result == 'skipped' && needs.prepare.outputs.zero_work_verified == 'true'))
     runs-on: ubuntu-24.04
     permissions:
       contents: read

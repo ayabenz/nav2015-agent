@@ -1,4 +1,9 @@
 
+## Full knowledge failure and native resume checkpoint
+- Full knowledge run 50358912738 failed at Page 668 after 393/785, 1043.21s, peak RSS 1999828 KiB: missing/ambiguous candidate detail. Structural report support fd85378/c770779, MCP contract 831757e; targeted Page 668 retry 50407561669 in progress. Missing call graph detail remains fatal. Root cause hypothesis pending targeted artifact validation.
+- Native checkpoint depth-six resume trigger 6aafcba6177c9a1a00cbab07ad6aeaaf8693cdbb, runs [{"id":50407590997,"status":"queued","conclusion":null}]. Verify actual resume not cold rebuild.
+- Full knowledge resumable checkpoint not yet implemented; prior partial database not published, so cannot claim reuse of 393 imported candidates. Next validate structural candidate, implement persistent bounded knowledge checkpoint, then retry full knowledge generation and verify complete inventory and retrieval. Remote MCP deployment not authorized in this branch. Production unchanged.
+
 ## Verified native selective aggregate acceptance
 - Run 50360478832 succeeded; aggregate job 155363631051 restored exact native snapshot 17252121907, downloaded only 5 current ZIPs (67605876 bytes, 1.237s), skipped all 780 reusable ZIPs by digest, consolidated metadata 785 verified. Prior 50358900810 redundant 780 downloads and import failure resolved. Superseded run 50360181362 cancelled.
 - Native full rebuild and targeted checkpoint parity passed. Full knowledge run 50358912738 still in progress; native resume execution, full knowledge retrieval/evidence acceptance and remote MCP deployment remain pending. No production changes.

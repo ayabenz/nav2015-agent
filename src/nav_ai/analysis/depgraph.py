@@ -303,7 +303,14 @@ def parse_diff(path):
     """
     path = Path(path)
     if path.suffix.lower() == ".xlsx":
-        x = pd.read_excel(path, sheet_name=None)
+        # Only these two sheets affect graph classification. Avoid parsing the
+        # Dashboard and Section Changes worksheets, preserving exact rows.
+        with pd.ExcelFile(path) as workbook:
+            required_sheets = [
+                name for name in ("Object Semantic Summary", "Procedure Changes")
+                if name in workbook.sheet_names
+            ]
+            x = {name: workbook.parse(name) for name in required_sheets}
         o = x.get("Object Semantic Summary", pd.DataFrame())
         p = x.get("Procedure Changes", pd.DataFrame())
     elif path.suffix.lower() == ".csv":

@@ -41,9 +41,10 @@ jobs:
           worker=data["jobs"]["workers"]
           assert "SHARD_PRIORITY_CANDIDATE" in worker["env"]
           assert "matrix.priority_candidate_id" in worker["env"]["SHARD_PRIORITY_CANDIDATE"]
-          assert "matrix.follow_up_candidates" in worker["env"]["SHARD_FOLLOW_UP_CANDIDATES"]
+          assert "SHARD_FOLLOW_UP_CANDIDATES" not in worker["env"]
           assert "Verify shard assignment against exact lifecycle input snapshot" in text
           runner=pathlib.Path("scripts/run_candidate_inventory_shard.py").read_text()
-          assert runner.index("results.append(trace_one(1, first_phase_candidates[0]))") < runner.index("if follow_up:")
+          assert "CU80/CU90 worker must contain exactly its dedicated candidate" in runner
+          assert "Ordinary worker exceeded 25 candidates" in runner
           print("Dedicated-worker phase order and matrix wiring verified")
           PY

@@ -46,6 +46,48 @@ def manifest_rows(path):
         by_name[candidate_id]=row
     return by_name
 
+
+def generation_identity(source_manifest, candidate_manifest, global_manifest, catalog):
+    """Authenticate generation fingerprints and 785 identities before planning.
+
+    The source ZIP size manifest does NOT contain Global/Analysis fingerprints,
+    so it cannot independently authorize generation-specific reuse.
+    """
+    candidates=manifest_rows(source_manifest)
+    registry=json.loads(Path(candidate_manifest).read_text(encoding="utf-8"))
+    global_info=json.loads(Path(global_manifest).read_text(encoding="utf-8"))
+    catalog_raw=Path(catalog).read_bytes()
+    catalog_info=json.loads(catalog_raw)
+    if global_info.get("complete") is not True:
+        raise ValueError("Global Analysis generation is not complete")
+    if hashlib.sha256(catalog_raw).hexdigest()!=global_info.get("files",{}).get("candidate_catalog.json"):
+        raise ValueError("Global Analysis catalog checksum mismatch")
+    global_fp=registry.get("global_analysis_fingerprint")
+    analysis_fp=registry.get("analysis_fingerprint")
+    if not isinstance(global_fp,str) or not global_fp or not isinstance(analysis_fp,str) or not analysis_fp:
+        raise ValueError("Candidate registry missing Global/Analysis fingerprints")
+    live_fp=global_info.get("global_analysis_fingerprint") or global_info.get("source_fingerprint")
+    if global_fp!=live_fp:
+        raise ValueError("Candidate/Global Analysis generation fingerprint mismatch")
+    records=registry.get("candidates")
+    catalog_rows=catalog_info.get("candidates")
+    if not isinstance(records,dict) or not isinstance(catalog_rows,list):
+        raise ValueError("Candidate registry or Global catalog invalid")
+    indexed=[row.get("object") for row in catalog_rows if isinstance(row,dict)]
+    if len(indexed)!=785 or len(set(indexed))!=785:
+        raise ValueError("Global candidate catalog must contain 785 unique identities")
+    if len(records)!=785 or registry.get("total_candidate_count")!=785 or set(records)!=set(indexed):
+        raise ValueError("Candidate registry incomplete or mismatched Global catalog")
+    if set(candidates)!={name.replace(" ","_") for name in records}:
+        raise ValueError("Source ZIP manifest identity coverage differs from candidate registry")
+    for name,record in records.items():
+        if not isinstance(record,dict) or record.get("status")!="completed":
+            raise ValueError("Candidate registry contains incomplete candidate "+name)
+        digest_expected=record.get("zip_sha256")
+        if not digest_expected or candidates[name.replace(" ","_")]["zip_sha256"]!=digest_expected:
+            raise ValueError("Candidate registry/source ZIP checksum mismatch "+name)
+    return global_fp,analysis_fp
+
 def decide(name,row,root,global_fp,analysis_fp,source_run):
     location=Path(root)/name
     receipt_path=location/"sqlite-reuse-receipt.json"
@@ -119,12 +161,14 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--manifest",type=Path,required=True)
     parser.add_argument("--sqlite-root",type=Path,required=True)
-    parser.add_argument("--global-fingerprint",required=True)
-    parser.add_argument("--analysis-fingerprint",required=True)
+    parser.add_argument("--candidate-manifest",type=Path,required=True)
+    parser.add_argument("--global-manifest",type=Path,required=True)
+    parser.add_argument("--global-catalog",type=Path,required=True)
     parser.add_argument("--source-run-id",type=int,required=True)
     parser.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
-    result=plan(args.manifest,args.sqlite_root,args.global_fingerprint,args.analysis_fingerprint,args.source_run_id)
+    global_fp,analysis_fp=generation_identity(args.manifest,args.candidate_manifest,args.global_manifest,args.global_catalog)
+    result=plan(args.manifest,args.sqlite_root,global_fp,analysis_fp,args.source_run_id)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     if args.output.exists():
         raise ValueError("Refusing to overwrite immutable selective reuse plan")

@@ -75,8 +75,13 @@ jobs:
           book = openpyxl.load_workbook(excel, read_only=True, data_only=False)
           sheets = {s.title: [list(row) for row in s.values] for s in book.worksheets}
           parsed = ingest_directory(sample, workspace/"parsed", workspace/"snapshots", mode="full")
+          # Runner-specific absolute snapshot paths are noncanonical metadata.
+          objects = json.loads(json.dumps(parsed["objects"]))
+          for obj in objects:
+              obj.get("source", {}).pop("original_path", None)
+              obj.get("source", {}).pop("snapshot_path", None)
           payload = {"sqlite_rows":logical,"excel_cells":sheets,
-                     "parsed_objects":parsed["objects"],
+                     "parsed_objects":objects,
                      "procedures": {str(k):semantic_diff.procedures(v) for k,v in company.items()},
                      "audit_summary":audit.summarize("a b c","a d c")}
           serial = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str).encode()

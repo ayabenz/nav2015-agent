@@ -75,7 +75,6 @@ jobs:
             .github
             ci
             src
-            tests
             scripts
             data
             reports/datascrip/business_process
@@ -112,6 +111,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export NAV_SPARSE_TEST_SELECTION=1
           echo "mode=full" >> "$GITHUB_OUTPUT"
           if [[ "$EVENT_NAME" == schedule || "$FULL_REQUESTED" == true ]]; then
             echo "Full regression explicitly scheduled/requested"
@@ -141,6 +141,46 @@ jobs:
             git -c protocol.version=2 fetch --no-tags --depth=1 origin "$BEFORE_SHA" || exit 0
           fi
           git diff --name-only -z "$BEFORE_SHA" "$GITHUB_SHA" | python scripts/select_nav_test_batch.py --changed >> "$GITHUB_OUTPUT"
+      - name: Materialize only selected test files
+        if: steps.scope.outputs.mode != 'skip' && steps.scope.outputs.mode != 'ci'
+        shell: bash
+        env:
+          SELECTED_MODE: ${{ steps.scope.outputs.mode }}
+          TEST_FILES: ${{ steps.scope.outputs.test_files }}
+        run: |
+          set -euo pipefail
+          if [[ "$SELECTED_MODE" == "full" ]]; then
+            git sparse-checkout add tests
+          else
+            files=()
+            if [[ "$SELECTED_MODE" == "selected" || "$SELECTED_MODE" == "changed_test" ]]; then
+              read -r -a files <<< "$TEST_FILES"
+            elif [[ "$SELECTED_MODE" == "recursive" ]]; then
+              files=(tests/test_recursive_dispatch.py tests/test_mcp_recursive.py)
+            elif [[ "$SELECTED_MODE" == "discovery" ]]; then
+              files=(tests/test_object_resolver.py tests/test_object_resolver_datascrip.py tests/test_business_discovery.py tests/test_business_discovery_stage6.py tests/test_business_process_analysis.py tests/test_discovery_stage5.py)
+            elif [[ "$SELECTED_MODE" == "mcp" ]]; then
+              files=(tests/test_mcp_server.py tests/test_mcp_http.py tests/test_mcp_recursive.py tests/test_mcp_candidate_results.py tests/test_remote_mcp.py tests/test_agent_tools.py)
+            elif [[ "$SELECTED_MODE" == "analysis" ]]; then
+              files=(tests/test_depgraph_procedure_parser.py tests/test_incremental_ingest.py tests/test_cal_lexer.py tests/test_entrypoint_call_mapping.py tests/test_source_discovery.py)
+            else
+              echo "Unknown NAV scope '$SELECTED_MODE'; refuse incomplete test checkout" >&2
+              exit 1
+            fi
+            (( ${#files[@]} > 0 )) || { echo 'No selected test files' >&2; exit 1; }
+            # Restore exactly the selected test blobs from the pinned commit,
+            # even though tests/ is excluded by the initial sparse checkout.
+            for file in "${files[@]}"; do
+              [[ "$file" == tests/test_*.py && "$file" != *..* ]] || exit 1
+              git cat-file -e "HEAD:$file"
+            done
+            git restore --ignore-skip-worktree-bits --source=HEAD --worktree -- "${files[@]}"
+            for file in "${files[@]}"; do
+              test -f "$file" || { echo "Missing selected test: $file" >&2; exit 1; }
+            done
+          fi
+          echo "Materialized test files: $(find tests -maxdepth 1 -name 'test_*.py' -type f | wc -l)"
+          echo "Total materialized files: $(find . -type f -not -path './.git/*' | wc -l)"
       - name: Validate CI workflow configuration
         if: steps.scope.outputs.mode == 'ci'
         shell: bash

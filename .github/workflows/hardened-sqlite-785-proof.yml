@@ -12,7 +12,7 @@ concurrency:
 jobs:
   attest:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 100
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPOSITORY: ${{ github.repository }}

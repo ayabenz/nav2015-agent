@@ -67,7 +67,7 @@ jobs:
       analysis_fingerprint: ${{ steps.plan.outputs.analysis_fingerprint }}
       max_depth: ${{ steps.plan.outputs.max_depth }}
       max_nodes: ${{ steps.plan.outputs.max_nodes }}
-      reuse_count: ${{ steps.reuse.outputs.count }}
+      reuse_count: ${{ steps.plan.outputs.reuse_count }}
       zero_work_verified: ${{ steps.zero_work.outputs.verified }}
     steps:
       - uses: actions/checkout@v7

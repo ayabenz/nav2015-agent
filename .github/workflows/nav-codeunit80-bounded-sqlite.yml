@@ -39,8 +39,8 @@ jobs:
                 {"node":"b","source":{"status":"resolved"},"condition_analysis":{"nodes":[{"if":"x"}]}}],
             "business_flow":[{"step":1,"source":["a","b"]},{"step":2}],
             "call_edges":[{"src":"a","dst":"b"}],
-            "interprocedural_analysis":{"analyzed_edge_count":1,"edges":[{"src":"a","dst":"b","nested":[1,2]}],"procedure_summaries":{"a":{"filter":[1,2]},"b":{"filter":[3]}}},
-            "interprocedural_filter_analysis":{"edges":[{"src":"a","dst":"b","effects":{"a":1}}],"procedure_summaries":{"a":{"records":[]}}},
+            "interprocedural_analysis":{"analyzed_edge_count":1,"edges":[{"src":"a","dst":"b","nested":[1,2]}],"procedure_summaries":[{"node":"a","filter":[1,2]},{"node":"b","filter":[3]}]},
+            "interprocedural_filter_analysis":{"edges":[{"src":"a","dst":"b","effects":{"a":1}}],"procedure_summaries":[{"node":"a","records":[]}]},
             "traversal_checkpoint":{"identity":"x","condition_cache":{"a":{"key":"x","result":{"nodes":[1,2]}}},"local_analysis_cache":{"k":{"f":1}},"frontier":[]},
             "process_summary":{"procedure_count":2},"semantics":{"runtime_evaluated":False}}
           with tempfile.TemporaryDirectory() as d:

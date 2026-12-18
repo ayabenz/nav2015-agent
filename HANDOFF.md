@@ -1,4 +1,9 @@
 
+## Native candidate parity recovery
+- Run 50348437847: 27/27 canonical detail values and all five provenance checks match; standalone checkpoint byte SHA differs, value parity not yet verified.
+- Run 50348465894: native knowledge import success, 36.79s vs JSON 472.84s; peak RSS 1762460 vs 2067568 KiB; all reported section counts equal; artifact 17250310733. Full retrieval payload parity pending.
+- Commit 495b0b7 adds standalone checkpoint field equality verification, retains byte comparison as evidence. Retry trigger 3e4fd69642f9820c316ea8bd885bdcb416a11a87; runs [{"id":50349441071,"status":"in_progress","conclusion":null}]. No retracing. Acceptance open; inspect checkpoint mismatch and preserve immutable artifacts. No production change.
+
 ## Native SQLite parity and knowledge import checkpoint
 - Native targeted run 50346016936 successful; candidate ZIP artifact 17249382163, worker 155311301458, 142s trace step. Baseline JSON run 50336674111 artifact 17243868449.
 - Direct native knowledge importer commit 7bebef7; parity script 95b0f11; workflow 9804ec3; parity run 50348437847 triggered, knowledge request 70312446c1edded74c710d29c800a7240f989c06 triggered. No retracing or production changes.

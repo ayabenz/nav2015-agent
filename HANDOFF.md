@@ -1,4 +1,7 @@
 
+## 2026-12-18 — NAV startup focused CI correction
+- Focused run #50197995657 failed: 124 passed, one missing tracked fixture data/depgraph/datascrip/depgraph.db, caused by narrowed P1 checkout; cold cache built and saved, runtime verification passed. Restored required depgraph/datascrip path at 4df3388. No tests suppressed. One corrective focused rerun pending; final P1–P5 acceptance not yet achieved.
+
 ## 2026-12-18 — NAV Agent Tests startup P1–P5
 - Baseline cold #50197032584 (125 passed, ~36.6s log span, cache miss) and warm #50197470653 (125 passed, ~26.0s log span, 53MB cache hit, reuse=true). Warm checkout ~9.9s, shared runtime ~5.2s, pytest 8.62s.
 - P1 restricted checkout to input/datascrip and stage15/business-process fixtures; preserve exact SHA checkout and runtime requirements. P2 reduced receipt verification heavy imports to module existence checks while retaining orjson import, exact package inventory/receipt, executable shebang, editable nav_ai and interpreter checks. P3 reuse only exact uv 0.9.21 on runner, otherwise install pinned version. P4 run two isolated Stage 15 pytest shards, propagate both failures and capture test counts; other scopes unchanged. P5 capture checkout footprint, cache reuse and GitHub Actions step timing in job summary.

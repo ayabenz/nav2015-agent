@@ -1,4 +1,9 @@
 
+## Native SQLite parity and knowledge import checkpoint
+- Native targeted run 50346016936 successful; candidate ZIP artifact 17249382163, worker 155311301458, 142s trace step. Baseline JSON run 50336674111 artifact 17243868449.
+- Direct native knowledge importer commit 7bebef7; parity script 95b0f11; workflow 9804ec3; parity run 50348437847 triggered, knowledge request 70312446c1edded74c710d29c800a7240f989c06 triggered. No retracing or production changes.
+- Acceptance OPEN: inspect both runs; verify all field and checkpoint comparisons, provenance and knowledge counts; compare latency/RSS and fix any mismatches. Native checkpoint, full and selective acceptance remain pending.
+
 ## Native SQLite testing checkpoint — 2026-12-19
 - Experimental direct SQLite report writer, worker metrics reader and opt-in testing workflow implemented in commits bbeadb2, 55c27b9, 0de5dc9, c5512cc.
 - Codeunit 80 forced targeted native benchmark: commit 4ce90484030ae17f03950542e0585d1518fc2da8, run 50345229355 queued at checkpoint. No production promotion.

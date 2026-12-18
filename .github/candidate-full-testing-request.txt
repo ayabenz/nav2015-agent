@@ -39,3 +39,5 @@ Profile conditional reuse-index upload optimization
 Checkout sparse reports elimination benchmark
 
 2026-12-16: force full testing rebuild of all catalog candidates, no reuse
+
+2026-12-18 explicit operator request: [all-candidates] [full-rebuild]. Run all 785 candidates from verified #49686568745 standalone baseline on isolated branch. Force skip_completed_candidate=false, max_depth=5, max_nodes=1000, max 25 per shard; validate Aggregate and provenance, never promote production.

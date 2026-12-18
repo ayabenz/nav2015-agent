@@ -322,6 +322,9 @@ def main():
             for section,count in counts.items():
                 totals[section]=totals.get(section,0)+count
             print(f"[knowledge] {index}/{len(chosen)} {cid} records={sum(counts.values())}",flush=True)
+            abort_after=int(os.environ.get("NAV_KNOWLEDGE_ABORT_AFTER","0"))
+            if abort_after and len(completed)+index >= abort_after:
+                raise RuntimeError("INTENTIONAL_KNOWLEDGE_RECOVERY_TEST after committed candidate "+cid)
         metadata={"schema_version":1,"producer_run_id":args.run_id,"producer_head_sha":run["head_sha"],
                   "manifest_sha256":manifest_hash,"scope":"targeted" if args.candidate else "full",
                   "candidate_count":len(chosen),"inventory_count":len(entries),"section_counts":totals,

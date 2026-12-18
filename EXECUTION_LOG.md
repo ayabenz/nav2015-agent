@@ -1,4 +1,8 @@
 
+## 2026-12-18 — Verified NAV Test through Extended only
+- Operator-requested pinned commit 2fa57950726d9294677de502bc8f835ff78f3f81 with `[nav-through-extended-only]`. NAV Tests #50199638633 SUCCESS (125 passed), Source Object Cache #50199715522 SUCCESS, Incremental Analysis #50199777994 SUCCESS (121 focused regression passed), Extended Validation #50199872369 SUCCESS (70 tests passed). Extended evidence ZIP `unzip -t` passed, SHA256 `88e43d3a7e6a7a315a2da9036400f179cef2f2e6009a74471e0517b34f4103d7`, uploaded Actions artifact ID 17181964672 (`nav-extended-entrypoint-runtime-validation`).
+- Extended dispatch log explicitly states Global Analysis skipped because tested commit subject contains `[nav-through-extended-only]`. No Hardened triggered. Default chain remains enabled for requests without marker; production promotion unchanged. All 4 workflows have completed successfully; acceptance limited to requested NAV→Extended portion, not Stage15 full pipeline acceptance.
+
 ## 2026-12-18 — Operator NAV Test → Extended only
 - Added fail-closed exact pinned commit check and one-time `[nav-through-extended-only]` marker in Extended successful dispatch step, to suppress Global/Hardened only for explicit operator request. Default pipeline dispatch unchanged. NAV Test→Source Cache→Incremental→Extended retain upstream attestation and artifact checks; no production promotion. Pending focused chained run and evidence. Trigger commit must contain marker in subject; downstream requires same exact SHA. Do not mark completed until Extended success and no Global dispatch verified.
 

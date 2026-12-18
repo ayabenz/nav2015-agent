@@ -1,3 +1,6 @@
+## 2026-12-18 — Shared runtime cold/warm analysis
+- NAV #50188914985 and #50189116633 both passed 125 tests. Cold build+save succeeded; warm restore downloaded same 53MB cache but receipt differed and rebuilt. Source Cache #50189002842 also succeeded after same fallback. Cause of receipt mismatch not yet proven; previous distribution enumeration included ambient paths and duplicates. Normalize inventory to virtualenv purelib only with canonical distribution names, isolate user site/PYTHONPATH, record package list and log exact differences; bump cache namespace v2 to avoid immutable rejected cache. Preserve exact worker receipt gate. Existing Incremental #50189130530 active; no extra pipeline dispatch to avoid stale/duplicate runs. Next validate new cold and warm receipts.
+
 ## 2026-12-18 — Request focused NAV Agent Tests
 - Explicit operator request; trigger NAV pipeline on current shared runtime implementation. Downstream candidate scope Codeunit 80 only; production hold unchanged. Verify actual test and runtime receipts before acceptance.
 

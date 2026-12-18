@@ -39,7 +39,7 @@ runs:
       uses: actions/cache/restore@v6
       with:
         path: .venv
-        key: nav-shared-python-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}
+        key: nav-shared-python-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}
     - name: Validate bootstrap environment
       id: artifact_check
       if: inputs.artifact-runtime == 'true'
@@ -59,7 +59,7 @@ runs:
       uses: actions/cache/restore@v6
       with:
         path: .venv
-        key: nav-shared-python-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}
+        key: nav-shared-python-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}
     - name: Activate or build verified runtime
       id: activate
       shell: bash
@@ -87,4 +87,4 @@ runs:
       uses: actions/cache/save@v6
       with:
         path: .venv
-        key: nav-shared-python-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}
+        key: nav-shared-python-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}

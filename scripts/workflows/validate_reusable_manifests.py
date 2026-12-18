@@ -483,7 +483,15 @@ def main() -> None:
         # Store identifiers and hashes only; never embed raw candidate manifests,
         # dependency snapshots, or tracing reports in a consolidated artifact.
         manifest_metadata = {int(item["id"]): item for item in manifests}
-        compact_entries = {}
+        # Keep untouched, live entries on targeted runs; do not shrink the
+        # full-company index when validating only one or three candidates.
+        compact_entries = {
+            key: value for key, value in consolidated.items()
+            if key.isdecimal()
+            and int(key) in manifest_metadata
+            and isinstance(value, dict)
+            and isinstance(value.get("validated_record"), dict)
+        }
         for candidate_id, row in valid.items():
             manifest_id = row["manifest_artifact_id"]
             artifact = manifest_metadata.get(manifest_id)

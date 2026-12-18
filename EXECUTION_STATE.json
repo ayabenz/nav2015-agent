@@ -1828,7 +1828,7 @@
     "acceptance_note": "All-catalog Global Analysis complete; no per-candidate Hardened processing."
   },
   "incremental_optimization_p1_p7_20261218": {
-    "status": "real_source_parity_in_progress",
+    "status": "focused_and_graph_parity_verified",
     "branch": "optimize-incremental-p1-p7-20261218",
     "baseline_run_id": 50201128712,
     "baseline_depgraph_seconds": {
@@ -1842,11 +1842,37 @@
     "focused_tests_passed": 33,
     "focused_bounded_parity": "exact sqlite rows + workbook cells + parser + audit",
     "real_parity_run_id": 50202999837,
-    "real_parity_result": "pending",
+    "real_parity_result": "success",
     "datascrip_merged": false,
     "hardened_prior_run_id": 50201828217,
     "hardened_prior_result": "cancelled",
     "acceptance": "pending real-source parity, performance benchmark and integration",
-    "production_promotion": false
+    "production_promotion": false,
+    "real_source_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+    "real_parity": {
+      "sqlite_rows": {
+        "objects": 4696,
+        "procedures": 20293,
+        "edges": 77482,
+        "table_usage": 54491,
+        "custom_to_standard": 5031
+      },
+      "excel_worksheets_exact": 7
+    },
+    "new_depgraph_seconds": {
+      "load": 2.536,
+      "analyze": 57,
+      "sqlite": 0.606,
+      "excel": 7.005,
+      "company_scans": 45.318,
+      "baseline_scans": 8.389
+    },
+    "pending_acceptance": [
+      "Full real Audit XLSX and Semantic Diff XLSX equivalence",
+      "Full real ingestion / symbol-index equivalence",
+      "Controlled same-run benchmark",
+      "Fresh pinned pipeline regression after integration"
+    ],
+    "next_action": "Integrate fast-forward into datascrip without production promotion; require fresh pinned evidence for subsequent candidate rebuild"
   }
 }

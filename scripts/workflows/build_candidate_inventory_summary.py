@@ -561,7 +561,9 @@ def build_inventory_summary(
                             # provenance; never silently fall back on invalid DB.
                             from sqlite_summary_integration import metrics_from_verified_sqlite
                             local_metrics = metrics_from_verified_sqlite(
-                                candidate_id, key, sqlite_root, sys.modules[__name__])
+                                candidate_id, key, sqlite_root, sys.modules[__name__],
+                                global_fingerprint=fingerprint,
+                                analysis_fingerprint=str(manifest.get("analysis_fingerprint") or ""))
                             print(f"[summary sqlite] verified candidate={candidate_id}", flush=True)
                         else:
                             _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)

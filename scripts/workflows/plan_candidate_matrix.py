@@ -33,57 +33,40 @@ def balanced_candidate_groups(pending, max_per_shard, parallel_workers=6):
 
 
 def dedicated_candidate_groups(pending, max_per_shard, weight, parallel_workers=24):
-    """Two single-candidate first-phase workers, then 25-item follow-up batches.
-
-    Other workers begin their normal bounded batches immediately. The two
-    dedicated runners finish CU80/CU90 before executing their follow-up batch.
-    """
+    """CU80/CU90 each occupy a single-candidate worker; all others <= 25."""
     dedicated_ids = ("Codeunit 80", "Codeunit 90")
     by_id = {item["candidate_id"]: item for item in pending}
-    dedicated = [by_id[candidate_id] for candidate_id in dedicated_ids
-                 if candidate_id in by_id]
-    remaining = [item for item in pending if item["candidate_id"] not in dedicated_ids]
-    # Choose inexpensive follow-up items to avoid a long tail after CU80/CU90.
-    follow_up = sorted(remaining, key=lambda item: (weight(item), item["index"]))[
-        :len(dedicated) * max_per_shard
+    special = [
+        {"priority_candidate_id": cid, "candidates": [by_id[cid]]}
+        for cid in dedicated_ids if cid in by_id
     ]
-    follow_up_ids = {item["candidate_id"] for item in follow_up}
-    dedicated_batches = [
-        {"priority_candidate_id": item["candidate_id"], "candidates": [item],
-         "follow_up_candidates": follow_up[index::len(dedicated)]}
-        for index, item in enumerate(dedicated)
-    ]
-    ordinary = [item for item in remaining if item["candidate_id"] not in follow_up_ids]
-    groups = balanced_candidate_groups(ordinary, max_per_shard, parallel_workers)
+    other = [item for item in pending if item["candidate_id"] not in dedicated_ids]
+    groups = balanced_candidate_groups(other, max_per_shard, parallel_workers)
     if groups:
         capacities = [len(group) for group in groups]
         groups = [[] for _ in capacities]
         loads = [0] * len(groups)
-        for item in sorted(ordinary, key=lambda item: (-weight(item), item["index"])):
-            eligible = [i for i, capacity in enumerate(capacities) if len(groups[i]) < capacity]
-            target = min(eligible, key=lambda i: (loads[i], len(groups[i]), i))
+        for item in sorted(other, key=lambda item: (-weight(item), item["index"])):
+            target = min(
+                (i for i, cap in enumerate(capacities) if len(groups[i]) < cap),
+                key=lambda i: (loads[i], len(groups[i]), i),
+            )
             groups[target].append(item)
             loads[target] += weight(item)
         print(f"Estimated ordinary shard loads (historical procedure/node counts): {loads}")
-    assignments = dedicated_batches + [
-        {"priority_candidate_id": "", "candidates": group, "follow_up_candidates": []}
-        for group in groups
+    assignments = special + [
+        {"priority_candidate_id": "", "candidates": group} for group in groups
     ]
-    assigned = [
-        item["candidate_id"] for batch in assignments
-        for item in batch["candidates"] + batch["follow_up_candidates"]
-    ]
+    assigned = [item["candidate_id"] for batch in assignments for item in batch["candidates"]]
     if (len(assigned) != len(pending) or len(set(assigned)) != len(pending)
             or set(assigned) != {item["candidate_id"] for item in pending}
-            or any(len(batch["candidates"]) > max_per_shard
-                   or len(batch["follow_up_candidates"]) > max_per_shard
+            or any(not batch["candidates"] or len(batch["candidates"]) > max_per_shard
                    or (batch["priority_candidate_id"]
-                       and (len(batch["candidates"]) != 1
-                            or batch["candidates"][0]["candidate_id"] != batch["priority_candidate_id"]))
-                   or (not batch["priority_candidate_id"] and batch["follow_up_candidates"])
+                       and [item["candidate_id"] for item in batch["candidates"]]
+                       != [batch["priority_candidate_id"]])
                    for batch in assignments)):
-        raise ValueError("Dedicated worker phases lost, duplicated, or overloaded candidates")
-    return assignments, len(dedicated)
+        raise ValueError("Dedicated worker assignment lost or duplicated candidates")
+    return assignments, len(special)
 
 
 def validate_reuse_index(artifact_ids, index, expected_source_sha=None):
@@ -447,10 +430,8 @@ def main() -> None:
         shards.append({
             "shard": shard,
             "shard_candidate_count": len(batch["candidates"]),
-            "follow_up_candidate_count": len(batch["follow_up_candidates"]),
             "priority_candidate_id": batch["priority_candidate_id"],
             "candidates": batch["candidates"],
-            "follow_up_candidates": batch["follow_up_candidates"],
         })
 
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:

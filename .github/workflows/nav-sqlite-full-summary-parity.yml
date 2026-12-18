@@ -1,0 +1,84 @@
+name: NAV SQLite Complete Two-Candidate Aggregate Summary Parity
+on:
+  push:
+    branches: [test-hardened-summary-orjson-20261218]
+    paths: ['.github/nav-sqlite-full-summary-parity-request.txt']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-sqlite-full-summary-parity
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout focused builder and SQLite integration
+        uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: scripts/workflows
+      - name: Install pinned parser and compile
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check 'ijson==3.4.0.post0'
+          python -m py_compile scripts/workflows/build_candidate_inventory_summary.py scripts/workflows/sqlite_summary_integration.py scripts/workflows/sqlite_candidate_aggregate_parity.py scripts/workflows/sqlite_two_candidate_full_summary_parity.py
+      - name: Restore immutable 785 source manifest
+        uses: actions/download-artifact@v8
+        with:
+          name: hardened-785-artifact-size-comparison-50223667524
+          run-id: 50223667524
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: manifest
+      - name: Restore SHA256 accepted Codeunit80 SQLite
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-codeunit80-bounded-sqlite-50229640598
+          run-id: 50229640598
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: sqlite-input/Codeunit_80
+      - name: Restore SHA256 accepted Codeunit90 SQLite
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-codeunit90-bounded-sqlite-50230393361
+          run-id: 50230393361
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: sqlite-input/Codeunit_90
+      - name: Restore original Codeunit80 candidate ZIP
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_80
+          run-id: 50207355657
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: source/Codeunit_80
+      - name: Restore original Codeunit90 candidate ZIP
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_90
+          run-id: 50207355657
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: source/Codeunit_90
+      - name: Run entire Hardened two-real-candidate summary through original and SQLite and compare exact output bytes
+        run: |
+          set -euo pipefail
+          python -u scripts/workflows/sqlite_two_candidate_full_summary_parity.py
+      - name: Upload exact summary parity report and baseline/SQLite outputs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-sqlite-full-summary-parity-${{ github.run_id }}
+          path: |
+            sqlite-full-summary-experiment/full-summary-parity.json
+            sqlite-full-summary-experiment/baseline/candidate_inventory_summary.json
+            sqlite-full-summary-experiment/baseline/candidate_inventory_summary.md
+            sqlite-full-summary-experiment/sqlite/candidate_inventory_summary.json
+            sqlite-full-summary-experiment/sqlite/candidate_inventory_summary.md
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 3

@@ -1687,14 +1687,18 @@
     "next_action": "Verify focused NAV Test and exact upstream artifacts; compare Global payload and phase timing; Codeunit 80 only downstream"
   },
   "incremental_optimization": {
-    "status": "integrated_pending_validation",
+    "status": "warm_fast_path_implemented_pending_ci",
     "branch": "datascrip",
     "baseline_full_run": 50107110141,
     "baseline_incremental_run": 50186516373,
     "active_extended_run": 50187016469,
     "production_rebuild_enabled": false,
-    "next_action": "Inspect prior pinned Global run; validate current snapshot and exact graph/report equivalence before promotion",
-    "active_global_run": 50187274696
+    "next_action": "Validate receipt migration and repeat warm snapshot; compare inventory object and CSV hashes, zero delta, graph/index hashes and official timings",
+    "active_global_run": 50187274696,
+    "baseline_warm_runs": [
+      50190857814,
+      50195163180
+    ]
   },
   "shared_python_runtime": {
     "status": "nav_warm_verified_pipeline_requested",

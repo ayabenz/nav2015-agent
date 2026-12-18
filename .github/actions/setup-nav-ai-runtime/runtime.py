@@ -35,6 +35,8 @@ print(json.dumps(sorted({(re.sub(r'[-_.]+', '-', d.metadata['Name']).lower(), d.
 
 def main():
     try:
+        if sys.argv[1] != "record" and not RECEIPT.is_file():
+            raise ValueError("Runtime receipt missing")
         actual = evidence()
         if sys.argv[1] == "record":
             RECEIPT.write_text(json.dumps(actual, sort_keys=True) + "\n")

@@ -1,3 +1,6 @@
+## 2026-12-18 — Incremental warm path P1–P7
+- P1 sparse checkout. P2/P3 content-bound ingestion receipt, exact source/analyzer/source-object fingerprints and hashes of parsed/snapshot files; refresh only run metadata on match, skip source restore and ingestion, otherwise original verified ingestion. P4 prior snapshot includes index manifest; validate existing indexes before fallback download. P5 skip snapshot save when exact prior snapshot reused. P6 upload compression level 1. P7 reject missing runtime receipt before expensive import validation; retain all warm checks. No production rebuild enablement. First run migrates cache; subsequent warm validation required. Baselines #50190857814 and #50195163180. No manual workflow dispatch.
+
 ## 2026-12-18 — Request Extended Validation optimization pipeline
 - Explicit operator request; focused NAV Tests through Extended Validation and Global to Hardened Codeunit 80. Preserve production hold. Verify new workflow fingerprint and evidence before comparing timings.
 

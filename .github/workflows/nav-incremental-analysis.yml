@@ -45,7 +45,16 @@ jobs:
         with:
           ref: ${{ inputs.expected_commit_sha }}
           fetch-tags: false
-          filter: blob:none
+          sparse-checkout: |
+            .github
+            src
+            tests
+            scripts
+            ci
+            data/input
+            reports/datascrip
+            completed/business-process-reconstruction
+          sparse-checkout-cone-mode: true
 
       - name: Require successful Source Object Cache run for this exact commit
         id: source-cache-attestation
@@ -124,7 +133,24 @@ jobs:
           print("Verified source bundle commit and archive SHA-256.")
           PY
 
+      - name: Restore prior incremental analysis snapshot with receipt
+        id: prior_snapshot
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            data/parsed/datascrip/
+            data/snapshots/datascrip/
+            data/search/datascrip/
+            data/depgraph/datascrip/
+            data/analysis-index-manifest.json
+            data/incremental-reuse-receipt.json
+            reports/datascrip/NAV_Dependency_Report.xlsx
+          key: nav-incremental-snapshot-v2-${{ github.run_id }}
+          restore-keys: |
+            nav-incremental-snapshot-v2-
+
       - name: Restore prior incremental analysis cache
+        if: steps.prior_snapshot.outputs.cache-matched-key == ''
         uses: actions/cache/restore@v6
         with:
           path: |
@@ -171,22 +197,10 @@ jobs:
           ANALYZER_FINGERPRINT="$(python scripts/verify_inventory_fingerprint.py --kind analyzer)"
           echo "fingerprint=$SOURCE_FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "analyzer=$ANALYZER_FINGERPRINT" >> "$GITHUB_OUTPUT"
+          echo "source_object=$(python scripts/verify_inventory_fingerprint.py --kind source-object)" >> "$GITHUB_OUTPUT"
 
-      - name: Restore fingerprint-matched downstream analysis indexes
-        id: downstream_cache
-        uses: actions/cache/restore@v6
-        with:
-          path: |
-            data/search/datascrip/search.db
-            data/depgraph/datascrip/depgraph.db
-            data/depgraph/datascrip/depgraph_manifest.json
-            data/analysis-index-manifest.json
-          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ steps.fingerprint.outputs.analyzer }}
-          restore-keys: |
-            nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ steps.fingerprint.outputs.analyzer }}-
-
-      - name: Validate restored downstream indexes
-        id: downstream_validation
+      - name: Validate prior snapshot indexes
+        id: prior_indexes
         env:
           SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
           ANALYZER_FINGERPRINT: ${{ steps.fingerprint.outputs.analyzer }}
@@ -254,19 +268,121 @@ jobs:
               output.write(f"reuse={'true' if valid else 'false'}\n")
           PY
 
+      - name: Restore fingerprint-matched downstream analysis indexes
+        id: downstream_cache
+        if: steps.prior_indexes.outputs.reuse != 'true' && env.ANALYSIS_MODE != 'full'
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            data/search/datascrip/search.db
+            data/depgraph/datascrip/depgraph.db
+            data/depgraph/datascrip/depgraph_manifest.json
+            data/analysis-index-manifest.json
+          key: nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ steps.fingerprint.outputs.analyzer }}
+          restore-keys: |
+            nav-datascrip-analysis-indexes-${{ steps.fingerprint.outputs.fingerprint }}-${{ steps.fingerprint.outputs.analyzer }}-
+
+      - name: Validate restored downstream indexes
+        id: downstream_validation
+        if: steps.prior_indexes.outputs.reuse != 'true'
+        env:
+          SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+          ANALYZER_FINGERPRINT: ${{ steps.fingerprint.outputs.analyzer }}
+          ANALYSIS_MODE: ${{ env.ANALYSIS_MODE }}
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, sqlite3
+          from pathlib import Path
+
+          manifest_path = Path("data/analysis-index-manifest.json")
+          specs = {
+              "symbol_index": (Path("data/search/datascrip/search.db"), {"symbols"}),
+              "dependency_graph": (Path("data/depgraph/datascrip/depgraph.db"), {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),
+          }
+          valid = False
+          reason = "full mode forces downstream rebuild" if os.environ.get("ANALYSIS_MODE") == "full" else "manifest missing"
+          if os.environ.get("ANALYSIS_MODE") != "full" and manifest_path.is_file():
+              try:
+                  manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                  valid = manifest.get("schema_version") == 1 and manifest.get("company") == "datascrip" and manifest.get("source_fingerprint") == os.environ["SOURCE_FINGERPRINT"] and manifest.get("analyzer_fingerprint") == os.environ["ANALYZER_FINGERPRINT"]
+                  if not valid:
+                      reason = "source/analyzer fingerprint or manifest schema mismatch"
+                  for name, (path, required) in specs.items():
+                      entry = manifest.get("artifacts", {}).get(name, {})
+                      if not valid or not path.is_file() or not path.stat().st_size:
+                          valid = False
+                          reason = f"{name} missing"
+                          break
+                      if hashlib.sha256(path.read_bytes()).hexdigest() != entry.get("sha256") or entry.get("source_fingerprint") != os.environ["SOURCE_FINGERPRINT"]:
+                          valid = False
+                          reason = f"{name} checksum/fingerprint mismatch"
+                          break
+                      with sqlite3.connect(path) as db:
+                          if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                              valid = False
+                              reason = f"{name} SQLite integrity failure"
+                              break
+                          tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                          if not required.issubset(tables):
+                              valid = False
+                              reason = f"{name} required tables missing"
+                              break
+                  if valid:
+                      graph_manifest_path = Path("data/depgraph/datascrip/depgraph_manifest.json")
+                      source_zip = Path("data/input/datascrip/datascrip.zip")
+                      if not graph_manifest_path.is_file() or not source_zip.is_file():
+                          valid = False
+                          reason = "source-bound graph manifest or source ZIP missing"
+                      else:
+                          graph_manifest = json.loads(graph_manifest_path.read_text(encoding="utf-8"))
+                          source_sha = hashlib.sha256(source_zip.read_bytes()).hexdigest()
+                          if (graph_manifest.get("schema_version") != 1
+                                  or graph_manifest.get("source_zip_sha256") != source_sha
+                                  or graph_manifest.get("graph_sha256") !=
+                                  manifest["artifacts"]["dependency_graph"]["sha256"]):
+                              valid = False
+                              reason = "source-bound graph manifest checksum mismatch"
+                  if valid:
+                      reason = "fingerprint, checksums, graph provenance, SQLite integrity and required tables verified"
+              except Exception as exc:
+                  valid = False
+                  reason = f"validation error: {exc}"
+          print(f"Downstream index reuse: {valid} ({reason})")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"reuse={'true' if valid else 'false'}\n")
+          PY
+
+      - name: Verify unchanged ingestion receipt and refresh delta
+        id: ingestion_reuse
+        env:
+          SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+          ANALYZER_FINGERPRINT: ${{ steps.fingerprint.outputs.analyzer }}
+          SOURCE_OBJECT_FINGERPRINT: ${{ steps.fingerprint.outputs.source_object }}
+        run: python scripts/workflows/reuse_incremental_ingestion.py reuse
+
       - name: Restore verified source-object cache
+        if: steps.ingestion_reuse.outputs.reuse != 'true'
         id: source_object_cache
         uses: ./.github/actions/restore-nav-source-object-cache
 
       - name: Incremental or full ingestion from cached NAV objects
+        if: steps.ingestion_reuse.outputs.reuse != 'true'
         run: |
           test -d "${{ steps.source_object_cache.outputs.cache-dir }}/objects"
           python -m nav_ai.analysis.cli ingest datascrip \
             --input-dir "${{ steps.source_object_cache.outputs.cache-dir }}/objects" \
             --mode "$ANALYSIS_MODE"
 
+      - name: Record verified ingestion receipt
+        if: steps.ingestion_reuse.outputs.reuse != 'true'
+        env:
+          SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+          ANALYZER_FINGERPRINT: ${{ steps.fingerprint.outputs.analyzer }}
+          SOURCE_OBJECT_FINGERPRINT: ${{ steps.fingerprint.outputs.source_object }}
+        run: python scripts/workflows/reuse_incremental_ingestion.py record
+
       - name: Rebuild symbol index when downstream cache is not reusable
-        if: steps.downstream_validation.outputs.reuse != 'true'
+        if: steps.prior_indexes.outputs.reuse != 'true' && steps.downstream_validation.outputs.reuse != 'true'
         run: python -m nav_ai.analysis.search index --company datascrip
 
       - name: Restore semantic diff report cache
@@ -359,7 +475,7 @@ jobs:
           key: nav-audit-v1-${{ steps.fingerprint.outputs.fingerprint }}-${{ steps.fingerprint.outputs.analyzer }}-${{ steps.diff_fingerprint.outputs.sha256 }}
 
       - name: Rebuild dependency graph and impact database when downstream cache is not reusable
-        if: steps.downstream_validation.outputs.reuse != 'true'
+        if: steps.prior_indexes.outputs.reuse != 'true' && steps.downstream_validation.outputs.reuse != 'true'
         run: python -m nav_ai.analysis.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx --source-zip data/input/datascrip/datascrip.zip
  
       - name: Build conservative object-level incremental impact plan
@@ -396,7 +512,7 @@ jobs:
           PY
 
       - name: Publish fingerprinted analysis index manifest
-        if: steps.downstream_validation.outputs.reuse != 'true'
+        if: steps.prior_indexes.outputs.reuse != 'true' && steps.downstream_validation.outputs.reuse != 'true'
         env:
           SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
           ANALYZER_FINGERPRINT: ${{ steps.fingerprint.outputs.analyzer }}
@@ -435,11 +551,11 @@ jobs:
           PY
 
       - name: Verify fingerprinted analysis index manifest JSON
-        if: steps.downstream_validation.outputs.reuse != 'true'
+        if: steps.prior_indexes.outputs.reuse != 'true' && steps.downstream_validation.outputs.reuse != 'true'
         run: python -c "import json; json.load(open('data/analysis-index-manifest.json', encoding='utf-8'))"
 
       - name: Save fingerprinted analysis indexes for Global Analysis
-        if: steps.downstream_validation.outputs.reuse != 'true'
+        if: steps.prior_indexes.outputs.reuse != 'true' && steps.downstream_validation.outputs.reuse != 'true'
         uses: actions/cache/save@v6
         with:
           path: |
@@ -460,8 +576,10 @@ jobs:
             data/analysis-index-manifest.json
           if-no-files-found: error
           retention-days: 90
+          compression-level: 1
 
       - name: Save incremental analysis cache
+        if: steps.ingestion_reuse.outputs.reuse != 'true' || steps.prior_indexes.outputs.reuse != 'true'
         uses: actions/cache/save@v6
         with:
           path: |
@@ -469,7 +587,10 @@ jobs:
             data/snapshots/datascrip/
             data/search/datascrip/
             data/depgraph/datascrip/
-          key: nav-incremental-datascrip-${{ github.run_id }}
+            data/analysis-index-manifest.json
+            data/incremental-reuse-receipt.json
+            reports/datascrip/NAV_Dependency_Report.xlsx
+          key: nav-incremental-snapshot-v2-${{ github.run_id }}
 
       - name: Upload analysis evidence
         uses: actions/upload-artifact@v7
@@ -486,6 +607,7 @@ jobs:
             reports/datascrip/NAV_Dependency_Report.xlsx
           if-no-files-found: error
           retention-days: 30
+          compression-level: 1
       - name: Dispatch Extended Validation after successful Incremental Analysis
         if: success() && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing')
         uses: actions/github-script@v9

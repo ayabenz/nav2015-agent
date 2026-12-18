@@ -1828,7 +1828,7 @@
     "acceptance_note": "All-catalog Global Analysis complete; no per-candidate Hardened processing."
   },
   "incremental_optimization_p1_p7_20261218": {
-    "status": "focused_and_graph_parity_verified",
+    "status": "integrated_graph_parity_verified",
     "branch": "optimize-incremental-p1-p7-20261218",
     "baseline_run_id": 50201128712,
     "baseline_depgraph_seconds": {
@@ -1843,7 +1843,7 @@
     "focused_bounded_parity": "exact sqlite rows + workbook cells + parser + audit",
     "real_parity_run_id": 50202999837,
     "real_parity_result": "success",
-    "datascrip_merged": false,
+    "datascrip_merged": true,
     "hardened_prior_run_id": 50201828217,
     "hardened_prior_result": "cancelled",
     "acceptance": "pending real-source parity, performance benchmark and integration",
@@ -1868,11 +1868,23 @@
       "baseline_scans": 8.389
     },
     "pending_acceptance": [
-      "Full real Audit XLSX and Semantic Diff XLSX equivalence",
-      "Full real ingestion / symbol-index equivalence",
-      "Controlled same-run benchmark",
-      "Fresh pinned pipeline regression after integration"
+      "full Audit semantic diff ingestion and search parity",
+      "same-run controlled performance benchmark",
+      "fresh end-to-end pipeline acceptance"
     ],
-    "next_action": "Integrate fast-forward into datascrip without production promotion; require fresh pinned evidence for subsequent candidate rebuild"
+    "next_action": "Do not auto trigger; assess bounded remaining parity then operator-authorized fresh pinned pipeline",
+    "merged_commit_sha": "44f8fcbe1b6f9d3f9e8dabcfaede968d4bb418de",
+    "full_graph_equivalence": "all 5 SQLite tables and 7 workbook worksheets exact for 4696 NAV objects",
+    "production_gate": {
+      "run_id": 50203425087,
+      "conclusion": "success",
+      "automatic_rebuild": "blocked",
+      "acceptance_mode": "validation_only"
+    },
+    "hardened_previous_run": {
+      "run_id": 50201828217,
+      "conclusion": "cancelled",
+      "acceptance": false
+    }
   }
 }

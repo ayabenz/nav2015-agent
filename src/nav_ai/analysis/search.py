@@ -64,7 +64,10 @@ def symbols_of(parsed, source_file, first_line):
 def build_index(inputs, db_path):
     db_path = Path(db_path); db_path.parent.mkdir(parents=True, exist_ok=True)
     if db_path.exists(): db_path.unlink()
-    db = sqlite3.connect(db_path); db.executescript(SCHEMA)
+    db = sqlite3.connect(db_path)
+    # Bulk-load first; maintaining three secondary indexes for each symbol row
+    # adds redundant B-tree mutations. Recreate the same indexes once after insert.
+    db.executescript(SCHEMA.split("CREATE INDEX")[0])
     seen, skipped = set(), []
     for src in inputs:                                  # later inputs replace earlier ones for the same object
         for name, first_line, block in iter_objects(src):
@@ -76,6 +79,7 @@ def build_index(inputs, db_path):
             if key in seen: db.execute("DELETE FROM symbols WHERE object_type=? AND object_id=?", key)
             seen.add(key)
             db.executemany("INSERT INTO symbols VALUES(?,?,?,?,?,?,?,?,?,?)", symbols_of(parsed, name, first_line))
+    db.executescript(SCHEMA.split("CREATE INDEX", 1)[1].join(["CREATE INDEX", ""]))
     db.commit()
     counts = dict(db.execute("SELECT kind, COUNT(*) FROM symbols GROUP BY kind"))
     db.close()

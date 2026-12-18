@@ -1,4 +1,9 @@
 
+## Native SQLite parity and knowledge import checkpoint
+- Native targeted run 50346016936 successful; candidate ZIP artifact 17249382163, worker 155311301458, 142s trace step. Baseline JSON run 50336674111 artifact 17243868449.
+- Direct native knowledge importer commit 7bebef7; parity script 95b0f11; workflow 9804ec3; parity run 50348437847 triggered, knowledge request 70312446c1edded74c710d29c800a7240f989c06 triggered. No retracing or production changes.
+- Acceptance OPEN: inspect both runs; verify all field and checkpoint comparisons, provenance and knowledge counts; compare latency/RSS and fix any mismatches. Native checkpoint, full and selective acceptance remain pending.
+
 ## Native SQLite import failure recovery
 - Run 50345229355, worker 155308875123: ModuleNotFoundError nav_ai.analysis.native_candidate_sqlite after tracing; no candidate ZIP published.
 - Fix commits 468cff0 and 513be43: resolve workflow module via explicit PYTHONPATH, preflight import before tracing.

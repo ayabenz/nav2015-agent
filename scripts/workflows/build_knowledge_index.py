@@ -88,7 +88,7 @@ def add(db,cid,section,ordinal,item,procedure=None,object_node=None,search=False
     h=digest(payload.encode())
     db.execute("INSERT OR IGNORE INTO evidence VALUES(?,?)",(h,payload))
     if isinstance(item,dict):
-        procedure=procedure or item.get("procedure") or item.get("qualified_name") or item.get("name")
+        procedure=procedure or item.get("procedure") or item.get("qualified_name") or item.get("node") or item.get("name")
         object_node=object_node or item.get("object_node")
     procedure=procedure if isinstance(procedure,str) else None
     object_node=object_node if isinstance(object_node,str) else None
@@ -161,6 +161,51 @@ def import_detail(db,cid,archive,member):
                     counts["field:"+key]=1
     return counts
 
+def targeted_record(rows,cid):
+    slug=re.sub(r"[^A-Za-z0-9._-]+","_",cid).strip("._-")
+    matches=[r for r in rows.values() if r["name"]=="candidate-manifest-"+slug]
+    if len(matches)!=1:
+        raise ValueError("Missing targeted candidate manifest")
+    with verified_outer(matches[0]) as archive:
+        names=[n for n in archive.namelist() if n.endswith("candidate-manifest.json")]
+        if len(names)!=1:
+            raise ValueError("Invalid targeted manifest")
+        raw=archive.read(names[0])
+    m=json.loads(raw)
+    if m["candidate_id"]!=cid or m["status"]!="completed" or not m["batch_complete"]:
+        raise ValueError("Incomplete targeted manifest")
+    m.update(result_artifact_id=m["zip_artifact_id"],result_artifact_name=m["zip_artifact_name"],
+             legacy_analysis_fingerprint=m["analysis_fingerprint"])
+    if m["result_artifact_id"] not in rows:
+        raise ValueError("Targeted ZIP not produced by selected run")
+    return {cid:m},digest(raw)
+
+def import_native_detail(db,cid,path):
+    from native_candidate_sqlite import iter_members,field_value
+    counts={}
+    with sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True) as src:
+        if src.execute("PRAGMA user_version").fetchone()!=(1,) or src.execute("PRAGMA quick_check").fetchone()!=("ok",):
+            raise ValueError("Invalid native detail")
+        for key,kind in src.execute("SELECT name,kind FROM fields ORDER BY pos"):
+            if key=="traversal_checkpoint":
+                continue
+            if kind!="array":
+                add(db,cid,"field:"+key,0,field_value(src,key))
+                counts["field:"+key]=1
+                continue
+            count=0
+            for i,(_,item) in enumerate(iter_members(src,key)):
+                add(db,cid,key,i,item,search=key in SECTIONS)
+                count+=1
+                if key=="procedures" and isinstance(item,dict):
+                    proc=item.get("node") or item.get("procedure") or item.get("name")
+                    for node in walk_conditions((item.get("condition_analysis") or {}).get("nodes",[])):
+                        j=counts.get("conditions",0)
+                        add(db,cid,"conditions",j,node,proc,item.get("object_node"),True)
+                        counts["conditions"]=j+1
+            counts[key]=count
+    return counts
+
 def import_candidate(db,cid,record,row):
     if row["name"]!=record["result_artifact_name"] or int(row["id"])!=record["result_artifact_id"]:
         raise ValueError("Artifact identity mismatch: "+cid)
@@ -179,8 +224,9 @@ def import_candidate(db,cid,record,row):
         with zipfile.ZipFile(path) as archive:
             slug=re.sub(r"[^A-Za-z0-9._-]+","_",cid).strip("._-")
             member="objects/"+slug+".json"
-            if archive.namelist().count(member)!=1:
-                raise ValueError("Missing or duplicated candidate detail: "+cid)
+            native=member.removesuffix(".json")+".sqlite"
+            if archive.namelist().count(member)+archive.namelist().count(native)!=1:
+                raise ValueError("Missing or ambiguous candidate detail: "+cid)
             # Stream lookup of the candidate's own trace without loading unrelated data.
             with archive.open("process_inventory.json") as stream:
                 trace=next(ijson.items(stream,"traces."+cid,use_float=True),None)
@@ -191,7 +237,13 @@ def import_candidate(db,cid,record,row):
                     (cid,int(row["id"]),actual,record["source_commit_sha"],record["legacy_analysis_fingerprint"],
                      record["global_analysis_fingerprint"],record.get("semantic_fingerprint"),trace.get("status"),trace.get("analysis_kind")))
                 add(db,cid,"trace",0,trace)
-                counts=import_detail(db,cid,archive,member)
+                if native in archive.namelist():
+                    native_path=Path(tmp)/"detail.sqlite"
+                    with archive.open(native) as source,native_path.open("wb") as target:
+                        shutil.copyfileobj(source,target,1024*1024)
+                    counts=import_native_detail(db,cid,native_path)
+                else:
+                    counts=import_detail(db,cid,archive,member)
     return counts
 
 def main():
@@ -204,7 +256,10 @@ def main():
     if (run.get("status"),run.get("conclusion"))!=("completed","success") or run.get("repository",{}).get("full_name")!=os.environ["GH_REPOSITORY"] or run.get("path") not in (".github/workflows/datascrip-candidate-inventory-testing.yml",".github/workflows/datascrip-candidate-inventory-hardened.yml"):
         raise ValueError("Untrusted producer run")
     rows=artifacts(args.run_id)
-    entries,manifest_hash=read_manifest(rows)
+    if args.candidate and not any(r["name"]=="consolidated-candidate-manifest" for r in rows.values()):
+        entries,manifest_hash=targeted_record(rows,args.candidate)
+    else:
+        entries,manifest_hash=read_manifest(rows)
     if not entries:
         raise ValueError("Empty candidate inventory")
     identities={(r["source_commit_sha"],r["legacy_analysis_fingerprint"],r["global_analysis_fingerprint"]) for r in entries.values()}

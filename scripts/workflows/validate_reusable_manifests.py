@@ -417,6 +417,13 @@ def main() -> None:
                     "result_artifact_name": expected_zip,
                     "zip_size_bytes": manifest["zip_size_bytes"],
                     "zip_sha256": manifest["zip_sha256"],
+                    # Optional worker-native SQLite receipt; validated again by
+                    # the downloader and consumer before any reuse.
+                    "sqlite_artifact_id": manifest.get("sqlite_artifact_id"),
+                    "sqlite_artifact_name": manifest.get("sqlite_artifact_name"),
+                    "sqlite_bundle_sha256": manifest.get("sqlite_bundle_sha256"),
+                    "sqlite_sha256": manifest.get("sqlite_sha256"),
+
                     "legacy_analysis_fingerprint": manifest.get("analysis_fingerprint"),
                     "semantic_fingerprint": semantic_fingerprint,
                     "legacy_completed_only": declared_semantic is None,

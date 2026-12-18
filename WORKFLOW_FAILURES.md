@@ -1,3 +1,8 @@
+
+## Native SQLite import failure recovery
+- Run 50345229355, worker 155308875123: ModuleNotFoundError nav_ai.analysis.native_candidate_sqlite after tracing; no candidate ZIP published.
+- Fix commits 468cff0 and 513be43: resolve workflow module via explicit PYTHONPATH, preflight import before tracing.
+- Retry trigger 7d616accc80145a974409ec28e3bc7c27946bb1e, native SQLite Codeunit 80 only. Acceptance remains open; inspect retry and compare canonical evidence. Production unchanged.
 ## 2026-12-15 — Strict-mode fixture recovery VERIFIED
 - Commit fc46dc18d8ec2180b9d447621c2eb230f3cd8b5b repaired three pre-existing positive fixtures by explicitly setting acceptance_mode=strict. No production gate weakening.
 - Stage 15 Trigger Contract 49441812693 SUCCESS, 13 passed. Knowledge Lifecycle Validation 49441812761 SUCCESS, 329 passed, 1 deselected; separate isolated differential 1 passed. Artifact 16833014239 digest sha256:a8feda3bdeb5419c5191a3a53fb96572f9935013b7aa4631a66e6a83fe515321, unexpired at inspection.

@@ -1204,6 +1204,7 @@ jobs:
           set -euo pipefail
           # Needed only for aggregate's bounded-memory JSON streaming.
           # Keep candidate tracing runtime and semantic fingerprints unchanged.
+          if ! command -v uv >/dev/null 2>&1; then python -m pip install --disable-pip-version-check 'uv==0.9.21'; fi
           .venv/bin/python -c 'import ijson' || uv pip install --python .venv/bin/python 'ijson==3.4.0.post0'
           .venv/bin/python scripts/workflows/build_candidate_inventory_summary.py
 

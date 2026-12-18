@@ -1,4 +1,9 @@
 
+## Native SQLite import failure recovery
+- Run 50345229355, worker 155308875123: ModuleNotFoundError nav_ai.analysis.native_candidate_sqlite after tracing; no candidate ZIP published.
+- Fix commits 468cff0 and 513be43: resolve workflow module via explicit PYTHONPATH, preflight import before tracing.
+- Retry trigger 7d616accc80145a974409ec28e3bc7c27946bb1e, native SQLite Codeunit 80 only. Acceptance remains open; inspect retry and compare canonical evidence. Production unchanged.
+
 ## Native SQLite testing checkpoint — 2026-12-19
 - Experimental direct SQLite report writer, worker metrics reader and opt-in testing workflow implemented in commits bbeadb2, 55c27b9, 0de5dc9, c5512cc.
 - Codeunit 80 forced targeted native benchmark: commit 4ce90484030ae17f03950542e0585d1518fc2da8, run 50345229355 queued at checkpoint. No production promotion.

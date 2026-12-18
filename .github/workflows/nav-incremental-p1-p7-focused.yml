@@ -1,0 +1,90 @@
+name: Focused Incremental P1-P7 Optimization Validation
+on:
+  push:
+    branches: [optimize-incremental-p1-p7-20261218]
+    paths: ['.github/nav-incremental-p1-p7-request.txt']
+
+permissions:
+  contents: read
+
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout pinned optimization branch
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            src
+            tests
+            scripts
+            ci
+            data/input
+          sparse-checkout-cone-mode: true
+      - name: Setup verified NAV Python runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
+      - name: Run existing targeted parser and graph equivalence tests
+        run: |
+          set -euo pipefail
+          .venv/bin/python -m pytest -q --durations=15             tests/test_incremental_full_equivalence.py             tests/test_incremental_ingest.py             tests/test_depgraph_procedure_parser.py             tests/test_graph_manifest_contract.py             tests/test_cal_lexer.py             tests/test_nav_source_object_cache.py
+      - name: Compare exact bounded canonical output with untouched datascrip baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin datascrip
+          mkdir -p "$RUNNER_TEMP/nav-p1p7-base"
+          cp -a src/nav_ai "$RUNNER_TEMP/nav-p1p7-base/nav_ai"
+          for name in depgraph audit semantic_diff search ingest; do
+            git show FETCH_HEAD:src/nav_ai/analysis/"$name".py > "$RUNNER_TEMP/nav-p1p7-base/nav_ai/analysis/$name.py"
+          done
+          cat > "$RUNNER_TEMP/nav-p1p7-oracle.py" <<'PY'
+          import hashlib, json, os, sqlite3, sys, zipfile
+          from pathlib import Path
+          from nav_ai.analysis import depgraph, semantic_diff, audit
+          from nav_ai.analysis.ingest import ingest_directory
+          import openpyxl
+          workspace = Path(os.environ["ORACLE_WORKSPACE"])
+          workspace.mkdir(parents=True, exist_ok=True)
+          company_archive = Path("data/input/datascrip/datascrip.zip")
+          with zipfile.ZipFile(company_archive) as zin:
+              eligible = [x for x in zin.namelist() if x.lower().endswith(".txt")]
+              preferred = [x for x in eligible if x.lower().endswith(("codeunit80.txt","codeunit90.txt","table18.txt"))]
+              selected = preferred if len(preferred) >= 2 else eligible[:3]
+              sample = workspace / "sample.zip"
+              with zipfile.ZipFile(sample,"w") as zout:
+                  for member in selected:
+                      zout.writestr(member, zin.read(member))
+          company = semantic_diff.load_objects(sample)
+          original = dict(company)
+          key = sorted(company)[0]
+          old = original[key]
+          original[key] = old.replace("OBJECT ", "OBJECT ", 1)
+          changed, added, updated = set(), set(), set()
+          graph = depgraph.analyze(original, company, changed, added, updated)
+          db_file = workspace / "graph.db"
+          depgraph.write_db(db_file, graph)
+          with sqlite3.connect(db_file) as db:
+              tables = ("objects","procedures","edges","table_usage","custom_to_standard")
+              logical = {t: sorted(map(list, db.execute(f'SELECT * FROM "{t}"'))) for t in tables}
+          excel = workspace / "graph.xlsx"
+          depgraph.write_excel(excel, graph)
+          book = openpyxl.load_workbook(excel, read_only=True, data_only=False)
+          sheets = {s.title: [list(row) for row in s.values] for s in book.worksheets}
+          parsed = ingest_directory(sample, workspace/"parsed", workspace/"snapshots", mode="full")
+          payload = {"sqlite_rows":logical,"excel_cells":sheets,
+                     "parsed_objects":parsed["objects"],
+                     "procedures": {str(k):semantic_diff.procedures(v) for k,v in company.items()},
+                     "audit_summary":audit.summarize("a b c","a d c")}
+          serial = json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str).encode()
+          print(hashlib.sha256(serial).hexdigest())
+          PY
+          ORACLE_WORKSPACE="$RUNNER_TEMP/nav-p1p7-baseline" PYTHONPATH="$RUNNER_TEMP/nav-p1p7-base" .venv/bin/python "$RUNNER_TEMP/nav-p1p7-oracle.py" > "$RUNNER_TEMP/nav-baseline.txt"
+          ORACLE_WORKSPACE="$RUNNER_TEMP/nav-p1p7-optimized" PYTHONPATH="$PWD/src" .venv/bin/python "$RUNNER_TEMP/nav-p1p7-oracle.py" > "$RUNNER_TEMP/nav-optimized.txt"
+          tail -n 1 "$RUNNER_TEMP/nav-baseline.txt" > "$RUNNER_TEMP/baseline-sha.txt"
+          tail -n 1 "$RUNNER_TEMP/nav-optimized.txt" > "$RUNNER_TEMP/optimized-sha.txt"
+          diff -u "$RUNNER_TEMP/baseline-sha.txt" "$RUNNER_TEMP/optimized-sha.txt"
+          echo "Verified identical bounded SQLite logical rows, Excel cells, parser outputs and audit summary."

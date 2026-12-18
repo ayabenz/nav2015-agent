@@ -351,6 +351,7 @@ jobs:
                     id: artifact.id,
                     name: artifact.name,
                     size_in_bytes: artifact.size_in_bytes,
+                    digest: artifact.digest,
                     created_at: artifact.created_at,
                     run_conclusion: run.conclusion
                   });

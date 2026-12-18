@@ -1,0 +1,103 @@
+name: NAV Hardened SQLite Production Integration Gate
+on:
+  push:
+    branches: [integration/hardened-sqlite-optin-20261218]
+    paths: ['.github/nav-hardened-sqlite-integration-request.txt']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-hardened-sqlite-integration-gate
+  cancel-in-progress: false
+jobs:
+  prove:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout only proven SQLite integration and published registry
+        uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            scripts/workflows
+            reports/datascrip/business_process/candidate_manifest.json
+      - name: Verify Python integration imports and install pinned streaming decoder
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check 'ijson==3.4.0.post0'
+          python -m py_compile scripts/workflows/build_candidate_inventory_summary.py scripts/workflows/sqlite_canonical_bounded.py scripts/workflows/sqlite_candidate_aggregate_parity.py scripts/workflows/sqlite_summary_integration.py scripts/workflows/sqlite_two_candidate_full_summary_parity.py scripts/workflows/audit_sqlite_real_generation.py
+      - name: Restore immutable 785 OOM candidate ZIP source hash inventory
+        uses: actions/download-artifact@v8
+        with:
+          name: hardened-785-artifact-size-comparison-50223667524
+          run-id: 50223667524
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: manifest
+      - name: Restore source-run Global Analysis artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-global-analysis-50207355657
+          run-id: 50207355657
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: original-global
+      - name: Restore source-run consolidated candidate manifest
+        uses: actions/download-artifact@v8
+        with:
+          name: hardened-consolidated-candidate-manifest
+          run-id: 50207355657
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: original-consolidated
+      - name: Authenticate 785 source-generation identity versus published production registry
+        run: |
+          set -euo pipefail
+          python -u scripts/workflows/audit_sqlite_real_generation.py
+      - name: Restore Codeunit80 canonical SQLite exact artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-codeunit80-bounded-sqlite-50229640598
+          run-id: 50229640598
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: sqlite-input/Codeunit_80
+      - name: Restore Codeunit90 canonical SQLite exact artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-codeunit90-bounded-sqlite-50230393361
+          run-id: 50230393361
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: sqlite-input/Codeunit_90
+      - name: Restore source Codeunit80 original ZIP
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_80
+          run-id: 50207355657
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: source/Codeunit_80
+      - name: Restore source Codeunit90 original ZIP
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_90
+          run-id: 50207355657
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: source/Codeunit_90
+      - name: Validate original Hardened complete JSON and markdown against gated SQLite read path
+        run: |
+          set -euo pipefail
+          python -u scripts/workflows/sqlite_two_candidate_full_summary_parity.py
+      - name: Publish actual generation gate and byte exact comparison
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-hardened-sqlite-production-integration-gate-${{ github.run_id }}
+          path: |
+            integration-gate/
+            sqlite-full-summary-experiment/full-summary-parity.json
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 3

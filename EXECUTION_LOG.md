@@ -1,3 +1,6 @@
+## 2026-12-18 — Request focused NAV Agent Tests
+- Explicit operator request; trigger NAV pipeline on current shared runtime implementation. Downstream candidate scope Codeunit 80 only; production hold unchanged. Verify actual test and runtime receipts before acceptance.
+
 ## 2026-12-18 — Direct shared runtime restore for Hardened workers
 - Remove candidate-python-env packaging, upload, worker download/link and extraction. Bootstrap restores/builds verified runtime; workers independently restore exact shared cache and must match Bootstrap runtime receipt. Cache miss rebuild is permitted only if receipt matches; no dependency drift accepted.
 - BPR #50188129349 failed on uv venv unsupported --copies flag; remove flag. Knowledge Lifecycle #50188129337 succeeded. No change to OAuth, fingerprints or production hold. Pending cold/warm runtime validation, actual worker receipt match and timing. No manual full rebuild.

@@ -1,0 +1,44 @@
+name: Candidate Worker Metrics Equivalence - Focused Testing
+on:
+  push:
+    branches: [baseline-49686568745-hardened-optimization]
+    paths: ['.github/candidate-metrics-equivalence-request.txt']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Validate Python source and worker metric equivalence
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/run_candidate_inventory_shard.py scripts/workflows/build_candidate_inventory_summary.py
+          python - <<'PY'
+          import json,sys,tempfile,zipfile
+          from pathlib import Path
+          from collections import Counter
+          sys.path.insert(0,"scripts/workflows")
+          from build_candidate_inventory_summary import _accumulate_condition_metrics,_empty_condition_metrics,calculate_worker_summary_metrics,_read_candidate_detail
+          detail={"procedure_count":7,"condition_analysis_count":2,"process_summary":{"branch_effect_counts":{"WRITE":3}},
+                  "procedures":[{"condition_analysis":{"status":"analyzed","nodes":[{"type":"if",
+                  "condition_resolution":{"field_references":[{"resolution":"resolved","table_id":36,"table_name":"Sales Header","field":"No."}],
+                  "option_members":[{"resolution":"resolved","allowed_values":["Open","Released"]}]}}]}}]}
+          with tempfile.TemporaryDirectory() as root:
+              root=Path(root)
+              path=root/"Codeunit_80.json"
+              path.write_text(json.dumps(detail))
+              trace={"status":"generated","analysis_kind":"call_graph","evidence_class":"source_backed"}
+              receipt=calculate_worker_summary_metrics("Codeunit 80",trace,path)
+              legacy=_empty_condition_metrics()
+              _accumulate_condition_metrics(detail,legacy)
+              legacy={k:list(v.items()) if isinstance(v,Counter) else v for k,v in legacy.items()}
+              assert receipt["metrics"]==legacy
+              assert receipt["trace"]==trace
+              empty=calculate_worker_summary_metrics("Page 55",{"status":"generated","analysis_kind":"structural","evidence_class":"source_backed"},root/"missing.json")
+              assert empty["metrics"]=={k:[] if isinstance(v,Counter) else 0 for k,v in _empty_condition_metrics().items()}
+              print("PASS: worker and legacy metrics exact, non-CALL fallback, Python syntax")
+          PY

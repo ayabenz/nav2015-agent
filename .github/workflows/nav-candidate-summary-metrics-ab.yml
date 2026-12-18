@@ -1,0 +1,88 @@
+name: Candidate Summary Worker Metrics A-B Comparison
+on:
+  push:
+    branches: [baseline-49686568745-hardened-optimization]
+    paths: ['.github/candidate-summary-metrics-comparison-request.txt']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            .github/candidate-summary-metrics-comparison-request.txt
+      - name: Read comparison source and enforce completed successful producer runs
+        id: refs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import json,os,re,urllib.request
+          from pathlib import Path
+          rows=Path(".github/candidate-summary-metrics-comparison-request.txt").read_text().strip().splitlines()
+          if len(rows)!=2 or rows[0]!="baseline=50322864220" or not re.fullmatch(r"candidate=[1-9][0-9]*",rows[1]):
+              raise SystemExit("Comparison request must pin baseline and exact candidate run")
+          new=rows[1].split("=")[1]
+          headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"}
+          for run_id in ("50322864220",new):
+              url=f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/runs/{run_id}"
+              with urllib.request.urlopen(urllib.request.Request(url,headers=headers)) as f:
+                  run=json.load(f)
+              if (run.get("status")!="completed" or run.get("conclusion")!="success"
+                  or run.get("head_branch")!="baseline-49686568745-hardened-optimization"
+                  or run.get("repository",{}).get("full_name")!=os.environ["GH_REPOSITORY"]):
+                  raise SystemExit("Run is not an authenticated completed success: "+run_id)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write("candidate="+new+"\n")
+          PY
+      - uses: actions/download-artifact@v8
+        with:
+          run-id: 50322864220
+          name: candidate-aggregate-snapshot-50322864220-1
+          github-token: ${{ github.token }}
+          path: baseline
+      - uses: actions/download-artifact@v8
+        with:
+          run-id: ${{ steps.refs.outputs.candidate }}
+          name: candidate-aggregate-snapshot-${{ steps.refs.outputs.candidate }}-1
+          github-token: ${{ github.token }}
+          path: optimized
+      - name: Compare exact summary and canonical candidate coverage
+        run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          b=Path("baseline/reports/datascrip/business_process")
+          n=Path("optimized/reports/datascrip/business_process")
+          def find(base,name):
+              m=list(base.rglob(name))
+              if len(m)!=1:raise SystemExit("Missing or duplicate "+name+" under "+str(base))
+              return m[0]
+          changed=[]
+          for name in ("candidate_inventory_summary.json","candidate_inventory_summary.md"):
+              p,q=find(b,name),find(n,name)
+              h=lambda path:hashlib.sha256(path.read_bytes()).hexdigest()
+              print(f"EXACT {name} baseline={h(p)} optimized={h(q)} match={h(p)==h(q)}")
+              if p.read_bytes()!=q.read_bytes():
+                  changed.append(name)
+                  if name.endswith(".json"):
+                      a,c=json.loads(p.read_text()),json.loads(q.read_text())
+                      keys=sorted(k for k in set(a)|set(c) if a.get(k)!=c.get(k))
+                      print("MISMATCH_TOP_LEVEL_KEYS",keys[:30])
+          c0=json.loads(find(b,"candidate_summary_cache.json").read_text())
+          c1=json.loads(find(n,"candidate_summary_cache.json").read_text())
+          expected=set(c0["metrics"])
+          if (len(expected)!=785 or set(c1["metrics"])!=expected or
+              c0["clusters"]!=c1["clusters"]):
+              raise SystemExit("Metric cache candidate coverage/cluster equality failure")
+          metrics_changed=[cid for cid in expected if c0["metrics"][cid]["metrics"]!=c1["metrics"][cid]["metrics"] or c0["metrics"][cid]["trace"]!=c1["metrics"][cid]["trace"]]
+          zip_changed=sum(c0["metrics"][cid]["sha256"]!=c1["metrics"][cid]["sha256"] for cid in expected)
+          print(f"METRIC_PARITY {785-len(metrics_changed)}/785; different ZIP digests={zip_changed}")
+          if changed or metrics_changed:
+              raise SystemExit(f"AB COMPARISON FAILED: summary={changed} metric mismatches={metrics_changed[:12]}")
+          print("PASS: full JSON/MD summaries exact and 785/785 candidate metrics identical")
+          PY

@@ -1,0 +1,105 @@
+name: NAV SQLite Candidate Aggregate Metric Parity
+on:
+  push:
+    branches: [test-hardened-summary-orjson-20261218]
+    paths: ['.github/nav-sqlite-aggregate-parity-request.txt']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-sqlite-aggregate-parity
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout focused candidate summary and SQLite adapters
+        uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: scripts/workflows
+      - name: Install exact streaming dependency
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check 'ijson==3.4.0.post0'
+          python -m py_compile scripts/workflows/sqlite_candidate_aggregate_parity.py
+      - name: Restore immutable comparison manifest
+        uses: actions/download-artifact@v8
+        with:
+          name: hardened-785-artifact-size-comparison-50223667524
+          run-id: 50223667524
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: manifest
+      - name: Restore exact validated Codeunit 80 SQLite database
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-codeunit80-bounded-sqlite-50229640598
+          run-id: 50229640598
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: sqlite-input/Codeunit_80
+      - name: Restore exact validated Codeunit 90 SQLite database
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-codeunit90-bounded-sqlite-50230393361
+          run-id: 50230393361
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: sqlite-input/Codeunit_90
+      - name: Restore original immutable Codeunit 80 ZIP
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_80
+          run-id: 50207355657
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: source/Codeunit_80
+      - name: Restore original immutable Codeunit 90 ZIP
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_90
+          run-id: 50207355657
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: source/Codeunit_90
+      - name: Compare exact Hardened aggregate metrics with SQLite candidate queries
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,hashlib,subprocess,sys
+          from pathlib import Path
+          manifest=json.loads(Path("manifest/artifact-size-manifest-oom.json").read_text())
+          assert len(manifest)==785
+          for name in ("Codeunit_80","Codeunit_90"):
+              rows=[x for x in manifest if x["artifact_name"]=="candidate-result-"+name]
+              assert len(rows)==1,name
+              zips=list((Path("source")/name).rglob("*.zip"))
+              dbs=list((Path("sqlite-input")/name).rglob("*.sqlite"))
+              assert len(zips)==1 and len(dbs)==1,(name,zips,dbs)
+              zip_path=zips[0]
+              expected=rows[0]["zip_sha256"]
+              assert hashlib.sha256(zip_path.read_bytes()).hexdigest()==expected
+              report=list((Path("sqlite-input")/name).rglob("complete-canonical-report.json"))
+              assert len(report)==1
+              verified=json.loads(report[0].read_text())
+              assert verified["exact_canonical_sha256_equal"] is True
+              assert verified["source_bytes"]==rows[0]["json_uncompressed_bytes"]
+              assert verified["candidate_id"]==name
+              assert verified["source_sha256"]==verified["roundtrip_sha256"]
+              print("[aggregate] immutable SQLite and ZIP identity accepted",name,flush=True)
+              subprocess.run([sys.executable,"-u","scripts/workflows/sqlite_candidate_aggregate_parity.py",
+                  "--candidate-id",name,"--sqlite",str(dbs[0]),"--candidate-zip",str(zip_path),
+                  "--expected-zip-sha256",expected,"--output-dir","sqlite-aggregate-comparison"],check=True)
+          print("[aggregate] BOTH candidates VERIFIED",flush=True)
+          PY
+      - name: Publish independent original ijSON vs SQLite metrics comparison
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-sqlite-aggregate-metric-parity-${{ github.run_id }}
+          path: sqlite-aggregate-comparison/
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 3

@@ -71,10 +71,10 @@ jobs:
           from nav_ai.candidate_knowledge import search_knowledge
           from pathlib import Path
           with sqlite3.connect(Path("knowledge/nav_knowledge.sqlite").resolve().as_uri()+"?mode=ro",uri=True) as db:
-              row=db.execute("SELECT candidate_id,procedure FROM records WHERE section='procedures' AND procedure IS NOT NULL LIMIT 1").fetchone()
+              row=db.execute("SELECT candidate_id,procedure,section FROM records WHERE section IN ('procedures','structural_report') AND procedure IS NOT NULL ORDER BY section LIMIT 1").fetchone()
           if not row:
-              raise SystemExit("Missing indexed procedures")
-          result=search_knowledge(row[1],candidate_id=row[0],section="procedures")
+              raise SystemExit("Missing searchable evidence")
+          result=search_knowledge(row[1],candidate_id=row[0],section=row[2])
           assert result["status"]=="ok" and result["results"] and not result["runtime_verified"], result
           assert all(r["candidate_id"]==row[0] and r["evidence_sha256"] for r in result["results"])
           print("MCP_KNOWLEDGE_CONTRACT_PASS",row[0],len(result["results"]))

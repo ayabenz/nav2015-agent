@@ -20,6 +20,8 @@ jobs:
           sparse-checkout: |
             .github
             src
+            tests
+            scripts
             data/input
           sparse-checkout-cone-mode: true
       - name: Setup verified shared runtime

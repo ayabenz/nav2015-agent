@@ -97,6 +97,36 @@ jobs:
           assert all(r["candidate_id"]==row[0] and r["evidence_sha256"] for r in result["results"])
           print("MCP_KNOWLEDGE_CONTRACT_PASS",row[0],len(result["results"]))
           PY
+      - name: Install focused MCP protocol dependencies
+        if: steps.scope.outputs.candidate != ''
+        run: python -m pip install -e '.[mcp]'
+      - name: Verify MCP stdio registration and indexed retrieval
+        if: steps.scope.outputs.candidate != ''
+        env:
+          NAV_KNOWLEDGE_DB: knowledge/nav_knowledge.sqlite
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          import asyncio, os, sqlite3, sys
+          from pathlib import Path
+          from mcp import ClientSession, StdioServerParameters
+          from mcp.client.stdio import stdio_client
+          with sqlite3.connect(Path(os.environ["NAV_KNOWLEDGE_DB"]).resolve().as_uri()+"?mode=ro",uri=True) as db:
+              candidate,procedure,section=db.execute("SELECT candidate_id,procedure,section FROM records WHERE section IN ('procedures','structural_detail') AND procedure IS NOT NULL ORDER BY section LIMIT 1").fetchone()
+          async def run():
+              params=StdioServerParameters(command=sys.executable,args=["-m","nav_ai.mcp_server"],env=os.environ.copy())
+              async with stdio_client(params) as (read,write):
+                  async with ClientSession(read,write) as session:
+                      await session.initialize()
+                      listed=await session.list_tools()
+                      assert "search_candidate_knowledge" in {tool.name for tool in listed.tools}
+                      response=await session.call_tool("search_candidate_knowledge",{"query":procedure,"candidate_id":candidate,"section":section})
+                      assert not response.is_error,response
+                      result=response.structured_content
+                      assert result["status"]=="ok" and result["results"] and result["results"][0]["candidate_id"]==candidate,result
+                      print("MCP_STDIO_KNOWLEDGE_PASS",candidate,len(result["results"]))
+          asyncio.run(run())
+          PY
       - name: Upload verified database and provenance
         uses: actions/upload-artifact@v7
         with:

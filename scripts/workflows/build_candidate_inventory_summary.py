@@ -283,6 +283,54 @@ def _accumulate_condition_metrics_stream(archive: zipfile.ZipFile, candidate_id:
     print(f"[summary stream] candidate={candidate_id} procedures={count}", flush=True)
 
 
+def _read_worker_metrics(candidate_id: str, zip_sha256: str, fingerprint: str,
+                         analysis_fingerprint: str, expected_trace: dict) -> dict | None:
+    """Consume small immutable Worker receipts; never download SQLite in Aggregate.
+
+    The candidate ZIP SHA-256 is independently verified by Aggregate, and the
+    receipt must match the same fingerprints and trace classification.
+    """
+    path = Path(os.environ.get("NAV_WORKER_METRICS_DIR", "candidate-worker-metrics")) / (_slug(candidate_id) + ".json")
+    if not path.is_file():
+        return None
+    receipt = _loads_archive_json(path.read_bytes())
+    if not isinstance(receipt, dict) or any(receipt.get(k) != v for k, v in {
+        "schema": "nav-worker-condition-metrics-v1",
+        "candidate_id": candidate_id,
+        "candidate_zip_sha256": zip_sha256,
+        "global_analysis_fingerprint": fingerprint,
+        "analysis_fingerprint": analysis_fingerprint,
+    }.items()):
+        raise ValueError(f"{candidate_id}: invalid Worker metrics receipt identity/provenance")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(receipt.get("sqlite_sha256") or "")):
+        raise ValueError(f"{candidate_id}: missing immutable Worker SQLite checksum")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(receipt.get("sqlite_bundle_sha256") or "")):
+        raise ValueError(f"{candidate_id}: missing immutable Worker bundle checksum")
+    if not re.fullmatch(r"[0-9a-f]{40}", str(receipt.get("source_commit_sha") or "")):
+        raise ValueError(f"{candidate_id}: missing Worker source provenance")
+    if receipt.get("trace") != expected_trace:
+        raise ValueError(f"{candidate_id}: Worker metrics and candidate ZIP trace differ")
+    metrics = receipt.get("metrics")
+    scalar_keys = ("call_graph_candidate_count", "procedure_count", "condition_analysis_count",
+                   "procedures_with_condition_analysis", "if_node_count", "case_node_count",
+                   "option_allowed_value_count")
+    counter_keys = ("field_reference_resolution_counts", "field_references",
+                    "option_member_resolution_counts", "branch_effect_counts")
+    if not isinstance(metrics, dict) or set(metrics) != set(scalar_keys) | set(counter_keys):
+        raise ValueError(f"{candidate_id}: invalid Worker metrics fields")
+    for name in scalar_keys:
+        if type(metrics[name]) is not int or metrics[name] < 0:
+            raise ValueError(f"{candidate_id}: invalid Worker metric {name}")
+    for name in counter_keys:
+        if not isinstance(metrics[name], list) or any(
+            not isinstance(row, list) or len(row) != 2 or
+            (name == "field_references" and (not isinstance(row[0], list) or len(row[0]) != 3)) or
+            type(row[1]) is not int or row[1] < 0 for row in metrics[name]
+        ):
+            raise ValueError(f"{candidate_id}: invalid Worker counter {name}")
+    return metrics
+
+
 def _top_tables(candidates: list[dict[str, Any]], member_ids: list[str]) -> list[dict[str, Any]]:
     members = set(member_ids)
     counts: Counter[str] = Counter()
@@ -521,68 +569,81 @@ def build_inventory_summary(
                 timings["trace_read"] = time.monotonic() - phase
                 if trace.get("analysis_kind") == "call_graph":
                     phase = time.monotonic()
-                    # Benchmark-only selector. Production keeps bounded-memory streaming.
-                    # The full-object path is the legacy orjson algorithm and must
-                    # not be enabled outside isolated performance experiments.
-                    parser = os.environ.get("NAV_SUMMARY_BENCHMARK_PARSER", "ijson")
-                    if parser == "orjson":
-                        if _orjson is None:
-                            raise RuntimeError("orjson is unavailable")
-                        # Deliberately reject unsafe full-object allocation. This
-                        # experiment must not reproduce the OOM on large traces.
-                        member = archive.getinfo(f"objects/{candidate_slug}.json")
-                        ceiling = int(os.environ.get("NAV_ORJSON_MAX_DETAIL_BYTES", str(16 * 1024 * 1024)))
-                        if member.file_size > ceiling:
-                            raise RuntimeError(
-                                f"{candidate_id}: orjson full-object benchmark unsafe: "
-                                f"detail_json_bytes={member.file_size} > ceiling={ceiling}. "
-                                "Use hybrid benchmark or streaming ijson."
-                            )
-                        detail = _read_candidate_detail(zip_matches[0], candidate_id, opened=archive)
-                        _accumulate_condition_metrics(detail, local_metrics)
-                        del detail
-                    elif parser == "hybrid":
-                        member = archive.getinfo(f"objects/{candidate_slug}.json")
-                        ceiling = int(os.environ.get("NAV_ORJSON_MAX_DETAIL_BYTES", str(16 * 1024 * 1024)))
-                        if member.file_size <= ceiling:
+                    verified_trace = {name: trace.get(name) for name in ("status", "analysis_kind", "evidence_class")}
+                    worker_metrics = _read_worker_metrics(
+                        candidate_id, key, fingerprint,
+                        str(manifest.get("analysis_fingerprint") or ""), verified_trace,
+                    )
+                    if worker_metrics is not None:
+                        local_metrics = worker_metrics
+                        print(f"[summary worker metrics] verified candidate={candidate_id}", flush=True)
+                    elif os.environ.get("NAV_REQUIRE_WORKER_METRICS", "false").lower() == "true" and str(record.get("completed_run_id")) == os.environ.get("GITHUB_RUN_ID"):
+                        raise ValueError(f"{candidate_id}: required current-run Worker metrics missing")
+                    if worker_metrics is not None:
+                        pass  # Immutable receipt verified above; no candidate SQLite required.
+                    else:
+                        # Benchmark-only selector. Production keeps bounded-memory streaming.
+                        # The full-object path is the legacy orjson algorithm and must
+                        # not be enabled outside isolated performance experiments.
+                        parser = os.environ.get("NAV_SUMMARY_BENCHMARK_PARSER", "ijson")
+                        if parser == "orjson":
                             if _orjson is None:
                                 raise RuntimeError("orjson is unavailable")
+                            # Deliberately reject unsafe full-object allocation. This
+                            # experiment must not reproduce the OOM on large traces.
+                            member = archive.getinfo(f"objects/{candidate_slug}.json")
+                            ceiling = int(os.environ.get("NAV_ORJSON_MAX_DETAIL_BYTES", str(16 * 1024 * 1024)))
+                            if member.file_size > ceiling:
+                                raise RuntimeError(
+                                    f"{candidate_id}: orjson full-object benchmark unsafe: "
+                                    f"detail_json_bytes={member.file_size} > ceiling={ceiling}. "
+                                    "Use hybrid benchmark or streaming ijson."
+                                )
                             detail = _read_candidate_detail(zip_matches[0], candidate_id, opened=archive)
                             _accumulate_condition_metrics(detail, local_metrics)
                             del detail
-                            print(f"[summary hybrid] orjson candidate={candidate_id} bytes={member.file_size}", flush=True)
+                        elif parser == "hybrid":
+                            member = archive.getinfo(f"objects/{candidate_slug}.json")
+                            ceiling = int(os.environ.get("NAV_ORJSON_MAX_DETAIL_BYTES", str(16 * 1024 * 1024)))
+                            if member.file_size <= ceiling:
+                                if _orjson is None:
+                                    raise RuntimeError("orjson is unavailable")
+                                detail = _read_candidate_detail(zip_matches[0], candidate_id, opened=archive)
+                                _accumulate_condition_metrics(detail, local_metrics)
+                                del detail
+                                print(f"[summary hybrid] orjson candidate={candidate_id} bytes={member.file_size}", flush=True)
+                            else:
+                                _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
+                                print(f"[summary hybrid] ijson candidate={candidate_id} bytes={member.file_size}", flush=True)
                         else:
-                            _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
-                            print(f"[summary hybrid] ijson candidate={candidate_id} bytes={member.file_size}", flush=True)
-                    else:
-                        worker_sqlite = os.environ.get("NAV_SUMMARY_WORKER_SQLITE", "false").lower() == "true"
-                        worker_root = Path(os.environ.get("NAV_WORKER_SQLITE_DIR", "candidate-sqlite"))
-                        if worker_sqlite and (worker_root / candidate_slug).exists():
-                            # Use persistent, immutable Worker artifact, never build SQLite here.
-                            from sqlite_summary_integration import metrics_from_verified_sqlite
-                            local_metrics = metrics_from_verified_sqlite(
-                                candidate_id, key, worker_root, sys.modules[__name__],
-                                global_fingerprint=fingerprint,
-                                analysis_fingerprint=str(manifest.get("analysis_fingerprint") or ""))
-                            print(f"[summary worker sqlite] verified candidate={candidate_id}", flush=True)
-                        elif worker_sqlite:
-                            # Old manifests created before worker SQLite rollout retain their
-                            # verified original ZIP. Do not regenerate SQLite in Aggregate.
-                            if any("current-run" in match.parts for match in zip_matches):
-                                raise ValueError(f"{candidate_id}: missing required current-run Worker SQLite artifact")
-                            print(f"[summary legacy] immutable ZIP streaming (no worker SQLite): {candidate_id}", flush=True)
-                            _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
-                        elif os.environ.get("NAV_SUMMARY_DIRECT_SQLITE", "false").lower() == "true":
-                            from sqlite_summary_integration import metrics_from_fresh_sqlite
-                            local_metrics = metrics_from_fresh_sqlite(
-                                candidate_id, key, zip_matches[0], sys.modules[__name__],
-                                global_fingerprint=fingerprint,
-                                analysis_fingerprint=str(manifest.get("analysis_fingerprint") or ""),
-                                original_candidate_run_id=int(record.get("completed_run_id") or 0),
-                            )
-                            print(f"[summary sqlite direct] verified candidate={candidate_id}", flush=True)
-                        else:
-                            _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
+                            worker_sqlite = os.environ.get("NAV_SUMMARY_WORKER_SQLITE", "false").lower() == "true"
+                            worker_root = Path(os.environ.get("NAV_WORKER_SQLITE_DIR", "candidate-sqlite"))
+                            if worker_sqlite and (worker_root / candidate_slug).exists():
+                                # Use persistent, immutable Worker artifact, never build SQLite here.
+                                from sqlite_summary_integration import metrics_from_verified_sqlite
+                                local_metrics = metrics_from_verified_sqlite(
+                                    candidate_id, key, worker_root, sys.modules[__name__],
+                                    global_fingerprint=fingerprint,
+                                    analysis_fingerprint=str(manifest.get("analysis_fingerprint") or ""))
+                                print(f"[summary worker sqlite] verified candidate={candidate_id}", flush=True)
+                            elif worker_sqlite:
+                                # Old manifests created before worker SQLite rollout retain their
+                                # verified original ZIP. Do not regenerate SQLite in Aggregate.
+                                if any("current-run" in match.parts for match in zip_matches):
+                                    raise ValueError(f"{candidate_id}: missing required current-run Worker SQLite artifact")
+                                print(f"[summary legacy] immutable ZIP streaming (no worker SQLite): {candidate_id}", flush=True)
+                                _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
+                            elif os.environ.get("NAV_SUMMARY_DIRECT_SQLITE", "false").lower() == "true":
+                                from sqlite_summary_integration import metrics_from_fresh_sqlite
+                                local_metrics = metrics_from_fresh_sqlite(
+                                    candidate_id, key, zip_matches[0], sys.modules[__name__],
+                                    global_fingerprint=fingerprint,
+                                    analysis_fingerprint=str(manifest.get("analysis_fingerprint") or ""),
+                                    original_candidate_run_id=int(record.get("completed_run_id") or 0),
+                                )
+                                print(f"[summary sqlite direct] verified candidate={candidate_id}", flush=True)
+                            else:
+                                _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
                     timings["detail_stream_and_metrics"] = time.monotonic() - phase
             local_metrics = {
                 name: list(value.items()) if isinstance(value, Counter) else value

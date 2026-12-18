@@ -12,3 +12,4 @@
 2026-12-18 validate worker-generated persistent SQLite bundles, reusable manifest metadata and Aggregate receipt consumer; no tracing.
 2026-12-18 focused real sqlite producer -> artifact bundle -> downloader -> Aggregate reader integration, no trace.
 2026-12-18: focused validation Worker metrics manifest -> authenticated downloader -> Aggregate, no SQLite download; Prepare full rebuild skip historical scan; Stage/Finalize gating.
+2026-12-18 final focused CI: Prepare no historical scan, Bootstrap runtime/source reuse, Worker immutable metrics, Aggregate no SQLite, Stage/Finalize gates; all docs checkpointed.

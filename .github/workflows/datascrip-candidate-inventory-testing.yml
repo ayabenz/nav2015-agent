@@ -51,6 +51,10 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
+      priority_matrix: ${{ steps.plan.outputs.priority_matrix }}
+      ordinary_matrix: ${{ steps.plan.outputs.ordinary_matrix }}
+      priority_count: ${{ steps.plan.outputs.priority_count }}
+      ordinary_count: ${{ steps.plan.outputs.ordinary_count }}
       source_sha: ${{ steps.plan.outputs.source_sha }}
       candidate_count: ${{ steps.plan.outputs.candidate_count }}
       pending_count: ${{ steps.plan.outputs.pending_count }}
@@ -913,16 +917,16 @@ jobs:
           node .candidate-bootstrap-parallel-upload.mjs
           rm .candidate-bootstrap-parallel-upload.mjs
 
-  workers:
-    if: needs.prepare.outputs.pending_count != '0'
-    name: worker(shard ${{ matrix.shard }}, ${{ matrix.shard_candidate_count }} candidates)
+  priority-workers:
+    if: needs.prepare.outputs.priority_count != '0'
+    name: priority-worker(shard ${{ matrix.shard }}, ${{ matrix.shard_candidate_count }} candidates)
     needs: [prepare, bootstrap]
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     strategy:
       fail-fast: false
       max-parallel: 24
-      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+      matrix: ${{ fromJson(needs.prepare.outputs.priority_matrix) }}
     env:
       SHARD_CANDIDATES: ${{ toJson(matrix.candidates) }}
       SHARD_CANDIDATE_COUNT: ${{ matrix.shard_candidate_count }}
@@ -933,7 +937,7 @@ jobs:
       ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
       CANDIDATE_MAX_DEPTH: ${{ needs.prepare.outputs.max_depth }}
       CANDIDATE_MAX_NODES: ${{ needs.prepare.outputs.max_nodes }}
-    steps:
+    steps: &shared_candidate_worker_steps
       - uses: actions/checkout@v7
         with:
           # Workers need only the runner/cache verifier and the editable NAV package.
@@ -1163,9 +1167,80 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  priority-start-gate:
+    name: Verify CU80/CU90 tracing started before ordinary Workers
+    needs: [prepare, bootstrap]
+    if: needs.prepare.outputs.pending_count != '0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Wait for priority candidate tracing to start
+        uses: actions/github-script@v9
+        env:
+          PRIORITY_COUNT: ${{ needs.prepare.outputs.priority_count }}
+        with:
+          script: |
+            const expected = Number(process.env.PRIORITY_COUNT);
+            if (!expected) {
+              core.notice('No CU80/CU90 candidate pending; ordinary workers may start.');
+              return;
+            }
+            const deadline = Date.now() + 9 * 60 * 1000;
+            while (Date.now() < deadline) {
+              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+                owner: context.repo.owner, repo: context.repo.repo,
+                run_id: context.runId, per_page: 100
+              });
+              const priority = jobs.filter(j => j.name.startsWith('priority-worker('));
+              const started = priority.filter(j =>
+                (j.steps || []).some(step =>
+                  step.name === 'Trace candidates in parallel within this shard (max 6)' &&
+                  (step.status === 'in_progress' || step.conclusion === 'success')
+                )
+              );
+              if (started.length === expected) {
+                core.notice('CU80/CU90 tracing started on all ' + expected +
+                  ' dedicated workers; now releasing ordinary Workers.');
+                return;
+              }
+              const failure = priority.find(j =>
+                j.conclusion === 'failure' || j.conclusion === 'cancelled');
+              if (failure) throw Error('Priority Worker failed before tracing: ' + failure.name);
+              await new Promise(resolve => setTimeout(resolve, 4000));
+            }
+            throw Error('CU80/CU90 priority-start gate timed out; refusing to run ordinary Workers first.');
+
+  workers:
+    if: needs.prepare.outputs.ordinary_count != '0'
+    name: worker(shard ${{ matrix.shard }}, ${{ matrix.shard_candidate_count }} candidates)
+    needs: [prepare, bootstrap, priority-start-gate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 24
+      matrix: ${{ fromJson(needs.prepare.outputs.ordinary_matrix) }}
+    env:
+      SHARD_CANDIDATES: ${{ toJson(matrix.candidates) }}
+      SHARD_CANDIDATE_COUNT: ${{ matrix.shard_candidate_count }}
+      SHARD_PRIORITY_CANDIDATE: ${{ matrix.priority_candidate_id }}
+      SHARD_INDEX: ${{ matrix.shard }}
+      GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+      SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
+      ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
+      CANDIDATE_MAX_DEPTH: ${{ needs.prepare.outputs.max_depth }}
+      CANDIDATE_MAX_NODES: ${{ needs.prepare.outputs.max_nodes }}
+    steps: *shared_candidate_worker_steps
+
   aggregate:
-    needs: [prepare, workers]
-    if: always() && needs.prepare.result == 'success' && needs.prepare.outputs.zero_work_verified != 'true' && (needs.prepare.outputs.pending_count == '0' || needs.workers.result == 'success')
+    needs: [prepare, priority-workers, priority-start-gate, workers]
+    if: >-
+      always() && needs.prepare.result == 'success' &&
+      needs.prepare.outputs.zero_work_verified != 'true' &&
+      (needs.prepare.outputs.pending_count == '0' ||
+        ((needs.priority-workers.result == 'success' || needs.priority-workers.result == 'skipped') &&
+         (needs.workers.result == 'success' || needs.workers.result == 'skipped') &&
+         (needs.priority-start-gate.result == 'success' || needs.priority-start-gate.result == 'skipped')))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -1362,7 +1437,7 @@ jobs:
   finalize:
     name: Finalize candidate inventory run status
     if: ${{ always() }}
-    needs: [prepare, bootstrap, workers, aggregate]
+    needs: [prepare, bootstrap, priority-workers, priority-start-gate, workers, aggregate]
     runs-on: ubuntu-24.04
     steps:
       - name: Publish authoritative run and job status
@@ -1396,14 +1471,18 @@ jobs:
             core.info(JSON.stringify(report, null, 2));
 
   report-failure:
-    needs: [prepare, bootstrap, workers, aggregate]
+    needs: [prepare, bootstrap, priority-workers, priority-start-gate, workers, aggregate]
     if: >-
       always() && (
         needs.prepare.result == 'failure' ||
         needs.bootstrap.result == 'failure' ||
         needs.bootstrap.result == 'cancelled' ||
         needs.aggregate.result == 'failure' ||
-        (needs.prepare.outputs.pending_count != '0' && needs.workers.result != 'success' && needs.workers.result != 'skipped')
+        (needs.prepare.outputs.pending_count != '0' && (
+          (needs.priority-workers.result != 'success' && needs.priority-workers.result != 'skipped') ||
+          (needs.priority-start-gate.result != 'success' && needs.priority-start-gate.result != 'skipped') ||
+          (needs.workers.result != 'success' && needs.workers.result != 'skipped')
+        ))
       )
     runs-on: ubuntu-latest
     steps:

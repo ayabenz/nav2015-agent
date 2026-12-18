@@ -84,9 +84,9 @@ jobs:
       - name: Measure checkout footprint
         shell: bash
         run: |
-          echo "NAV_CHECKOUT_FILE_COUNT=$(git ls-files | wc -l)" >> "$GITHUB_ENV"
+          echo "NAV_CHECKOUT_FILE_COUNT=$(find . -type f -not -path './.git/*' | wc -l)" >> "$GITHUB_ENV"
           echo "NAV_CHECKOUT_BYTES=$(du -sb --exclude=.git . | cut -f1)" >> "$GITHUB_ENV"
-          echo "Checkout files: $(git ls-files | wc -l)"
+          echo "Checkout files: $(find . -type f -not -path './.git/*' | wc -l)"
           echo "Checkout bytes: $(du -sb --exclude=.git . | cut -f1)"
       - name: Verify dispatched snapshot
         env:

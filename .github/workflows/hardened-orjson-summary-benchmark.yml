@@ -1,0 +1,160 @@
+name: NAV Hardened Aggregate Orjson Isolated Benchmark
+on:
+  push:
+    branches: [test-hardened-summary-orjson-20261218]
+    paths: ['.github/hardened-orjson-benchmark-request.txt']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: hardened-orjson-benchmark-50207355657
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CANDIDATE_ARTIFACT_RUN_ID: '50207355657'
+      SOURCE_SHA: d9a034dbde770e9dcdd2033bccd1b02e65055c6b
+      EXPECTED_GLOBAL_FINGERPRINT: 17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b
+      ANALYSIS_FINGERPRINT: 009c587b65759c8f0beb4521a00f65bdd9526e5de807a91a9313d91a2f1827a3
+      EXPECTED_PENDING_COUNT: '785'
+      EXPECTED_CANDIDATE_COUNT: '785'
+      CURRENT_RUN_DOWNLOAD_WORKERS: '12'
+      RECOVERY_PINNED_GLOBAL_MANIFEST_PATH: global-analysis/manifest.json
+    steps:
+      - name: Checkout revised aggregate only
+        uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            src
+            scripts
+            tests
+            reports/datascrip/business_process
+            pyproject.toml
+            requirements-mcp.txt
+          sparse-checkout-cone-mode: true
+      - name: Setup verified NAV runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
+      - name: Validate shared streaming runtime and aggregate source
+        run: |
+          set -euo pipefail
+          .venv/bin/python -c "import importlib.metadata as md, ijson; assert md.version('ijson') == '3.4.0.post0'"
+          .venv/bin/python -m py_compile scripts/workflows/build_candidate_inventory_summary.py scripts/workflows/merge_candidate_results.py
+      - name: Run focused recovery and streaming regression before downloads
+        env:
+          CANDIDATE_ARTIFACT_RUN_ID: ''
+        run: |
+          set -euo pipefail
+          .venv/bin/python -m pytest -q tests/test_candidate_inventory_summary.py tests/test_download_current_run_candidate_zips.py --disable-warnings
+      - name: Recover exact Global Analysis snapshot from original failed Hardened
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-global-analysis-50207355657
+          run-id: 50207355657
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: global-analysis
+      - name: Verify immutable Global fingerprint before any ZIP fetch
+        run: |
+          set -euo pipefail
+          .venv/bin/python - <<'PY'
+          import json,os
+          from pathlib import Path
+          manifest=json.loads(Path('global-analysis/manifest.json').read_text())
+          actual=manifest.get('global_analysis_fingerprint') or manifest.get('source_fingerprint')
+          assert actual==os.environ['EXPECTED_GLOBAL_FINGERPRINT'],(actual,os.environ['EXPECTED_GLOBAL_FINGERPRINT'])
+          assert manifest.get('complete') is True
+          print('Exact Global Analysis fingerprint and completeness verified.')
+          PY
+      - name: Download and attest original 785 result ZIPs without retracing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          .venv/bin/python scripts/workflows/download_current_run_candidate_zips.py
+      - name: Reassemble registry from authenticated original candidate ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          .venv/bin/python scripts/workflows/merge_candidate_results.py
+          .venv/bin/python - <<'PY'
+          import json,os
+          from pathlib import Path
+          d=json.loads(Path('reports/datascrip/business_process/candidate_manifest.json').read_text())
+          assert d.get('source_sha')==os.environ['SOURCE_SHA']
+          assert d.get('global_analysis_fingerprint')==os.environ['EXPECTED_GLOBAL_FINGERPRINT']
+          assert d.get('analysis_fingerprint')==os.environ['ANALYSIS_FINGERPRINT']
+          assert d.get('completed_candidate_count')==785 and d.get('remaining_candidate_count')==0
+          assert len(d.get('candidates',{}))==785
+          assert all(str(row.get('completed_run_id'))==os.environ['CANDIDATE_ARTIFACT_RUN_ID'] for row in d['candidates'].values())
+          print('Authenticated original 785 candidate results retained with original generation run provenance.')
+          PY
+      - name: Download immutable ijson reference summary for parity check
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-recovered-aggregate-50207355657-50211519628
+          run-id: 50211519628
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: baseline-reference
+      - name: Benchmark orjson consolidated summary with 6 GiB virtual memory ceiling
+        env:
+          NAV_SUMMARY_BENCHMARK_PARSER: orjson
+        run: |
+          set -euo pipefail
+          ulimit -v 6291456
+          .venv/bin/python scripts/workflows/build_candidate_inventory_summary.py
+          .venv/bin/python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          base=Path('reports/datascrip/business_process')
+          summary=json.loads((base/'candidate_inventory_summary.json').read_text())
+          assert summary['total_candidate_count']==785
+          assert summary['completed_candidate_count']==785
+          assert summary['remaining_candidate_count']==0
+          assert summary['global_analysis_fingerprint']==os.environ['EXPECTED_GLOBAL_FINGERPRINT']
+          names=('candidate_manifest.json','candidate_inventory_summary.json','candidate_inventory_summary.md','candidate_summary_cache.json')
+          digest={name:hashlib.sha256((base/name).read_bytes()).hexdigest() for name in names}
+          (base/'candidate_zero_work_receipt.json').write_text(json.dumps(digest,sort_keys=True,indent=2)+'\n')
+          print('Summary exact candidate coverage, fingerprints, and digest receipts verified.')
+          PY
+      - name: Verify canonical summary and metrics against ijson reference
+        run: |
+          .venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          current=Path('reports/datascrip/business_process')
+          baseline=Path('baseline-reference')
+          def load(name):
+              matches=list(baseline.rglob(name))
+              assert len(matches)==1,(name,len(matches))
+              return json.loads(matches[0].read_text())
+          actual=json.loads((current/'candidate_inventory_summary.json').read_text())
+          expected=load('candidate_inventory_summary.json')
+          assert actual==expected,'canonical inventory summary differs from ijson reference'
+          actual_cache=json.loads((current/'candidate_summary_cache.json').read_text())
+          expected_cache=load('candidate_summary_cache.json')
+          assert actual_cache['metrics']==expected_cache['metrics'],'candidate metrics differ from ijson reference'
+          assert len(actual_cache['metrics'])==785
+          print('PASS: canonical summary parity and all 785 candidate metrics match reference')
+          PY
+      - name: Upload immutable recovered aggregate snapshot for review
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidate-orjson-benchmark-50207355657-${{ github.run_id }}
+          path: |
+            reports/datascrip/business_process/candidate_manifest.json
+            reports/datascrip/business_process/candidates/
+            reports/datascrip/business_process/candidate_inventory_summary.json
+            reports/datascrip/business_process/candidate_inventory_summary.md
+            reports/datascrip/business_process/candidate_summary_cache.json
+            reports/datascrip/business_process/candidate_zero_work_receipt.json
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1

@@ -47,13 +47,14 @@ def from_sqlite(conn, summary):
     metrics["call_graph_candidate_count"]+=1
     for k in ("procedure_count","condition_analysis_count"):
         row=conn.execute("SELECT digest,kind FROM top_fields WHERE name=?",(k,)).fetchone()
-        if row is None or row[1]!="value":
-            raise ValueError("Missing top level canonical field "+k)
+        if row is None:
+            # The original ijson fold treats absent scalar fields as zero.
+            continue
+        if row[1]!="value":
+            raise ValueError("Invalid canonical field kind "+k)
         metrics[k]+=int(load(conn,row[0]) or 0)
     row=conn.execute("SELECT digest FROM top_fields WHERE name='process_summary'").fetchone()
-    if row is None:
-        raise ValueError("Missing process_summary")
-    for effect,count in (load(conn,row[0]).get("branch_effect_counts") or {}).items():
+    for effect,count in ((load(conn,row[0]).get("branch_effect_counts") or {}) if row else {}).items():
         metrics["branch_effect_counts"][str(effect)]+=int(count or 0)
     rows=conn.execute("SELECT pos,condition_hash FROM procedures ORDER BY pos")
     observed=0

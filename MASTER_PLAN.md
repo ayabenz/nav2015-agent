@@ -1,4 +1,8 @@
 
+## Native checkpoint resume verified
+- Run 50409980469 succeeded; prepare explicitly selected resume_checkpoint=True, native checkpoint checkpoints/Codeunit_80.sqlite, semantic_match=True, prior depth 6/nodes 1000, requested depth 7/nodes 2000. Worker and targeted aggregate passed, including worker guard against missing resumed_from_depth.
+- Full Knowledge Builder retry 50410081814 in progress, producer 50352287034. Structural Page 668 validation 50409899121 passed. Next verify full knowledge coverage, recovery cache if failure, MCP remote transport and deployment authorization. Production unchanged.
+
 ## Verified native selective aggregate acceptance
 - Run 50360478832 succeeded; aggregate job 155363631051 restored exact native snapshot 17252121907, downloaded only 5 current ZIPs (67605876 bytes, 1.237s), skipped all 780 reusable ZIPs by digest, consolidated metadata 785 verified. Prior 50358900810 redundant 780 downloads and import failure resolved. Superseded run 50360181362 cancelled.
 - Native full rebuild and targeted checkpoint parity passed. Full knowledge run 50358912738 still in progress; native resume execution, full knowledge retrieval/evidence acceptance and remote MCP deployment remain pending. No production changes.

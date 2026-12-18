@@ -841,14 +841,34 @@ def trace_one(position: int, item: dict) -> dict:
         }
 
 
-parallelism = min(6, len(candidates))
-log(f"Shard {os.environ['SHARD_INDEX']}: {total} candidates; parallelism={parallelism}")
-with concurrent.futures.ThreadPoolExecutor(max_workers=parallelism) as executor:
-    futures = {
-        executor.submit(trace_one, position, item): (position, str(item["candidate_id"]))
-        for position, item in enumerate(candidates, 1)
-    }
-    results = [future.result() for future in concurrent.futures.as_completed(futures)]
+priority_candidate_id = os.environ.get("SHARD_PRIORITY_CANDIDATE", "").strip()
+if len(candidates) != total or len({item["candidate_id"] for item in candidates}) != total:
+    raise SystemExit("Invalid or duplicated worker candidate assignment")
+if priority_candidate_id and (not candidates or candidates[0]["candidate_id"] != priority_candidate_id):
+    raise SystemExit("Dedicated candidate must be first in its worker shard")
+if priority_candidate_id and priority_candidate_id not in ("Codeunit 80", "Codeunit 90"):
+    raise SystemExit("Unknown dedicated candidate identity")
+if len(candidates) > (26 if priority_candidate_id else 25):
+    raise SystemExit("Worker exceeded its bounded candidate capacity")
+parallelism = min(6, len(candidates) - bool(priority_candidate_id))
+log(f"Shard {os.environ['SHARD_INDEX']}: {total} candidates; "
+    f"priority={priority_candidate_id or 'none'}; follow-up parallelism={parallelism}")
+results = []
+if priority_candidate_id:
+    log(f"Dedicated first-phase trace START: {priority_candidate_id}; "
+        "remaining candidates will not start until it finishes")
+    results.append(trace_one(1, candidates[0]))
+    log(f"Dedicated first-phase trace FINISHED: {priority_candidate_id}; "
+        f"starting {len(candidates) - 1} follow-up candidates")
+follow_up = list(enumerate(candidates[1:] if priority_candidate_id else candidates,
+                           2 if priority_candidate_id else 1))
+if follow_up:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=parallelism) as executor:
+        futures = {
+            executor.submit(trace_one, position, item): (position, str(item["candidate_id"]))
+            for position, item in follow_up
+        }
+        results.extend(future.result() for future in concurrent.futures.as_completed(futures))
 
 results.sort(
     key=lambda item: next(

@@ -5,3 +5,5 @@ Native SQLite full inventory acceptance: 785 candidates; native checkpoint and w
 Native SQLite selective acceptance: simulate five changed candidates, reuse other 780 from verified full inventory.
 
 Repeat selective native rebuild to verify exact snapshot lookup and zero reusable ZIP downloads.
+
+Retry selective native aggregate with package-aware fallback import.

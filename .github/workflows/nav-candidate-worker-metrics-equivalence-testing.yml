@@ -16,7 +16,7 @@ jobs:
       - name: Validate Python source and worker metric equivalence
         run: |
           set -euo pipefail
-          python -m py_compile scripts/run_candidate_inventory_shard.py scripts/workflows/build_candidate_inventory_summary.py
+          python -m py_compile scripts/run_candidate_inventory_shard.py scripts/workflows/build_candidate_inventory_summary.py scripts/workflows/plan_candidate_matrix.py
           python - <<'PY'
           import json,sys,tempfile,zipfile
           from pathlib import Path
@@ -41,4 +41,30 @@ jobs:
               empty=calculate_worker_summary_metrics("Page 55",{"status":"generated","analysis_kind":"structural","evidence_class":"source_backed"},root/"missing.json")
               assert empty["metrics"]=={k:[] if isinstance(v,Counter) else 0 for k,v in _empty_condition_metrics().items()}
               print("PASS: worker and legacy metrics exact, non-CALL fallback, Python syntax")
+          PY
+      - name: Validate consolidated step syntax and bounded duration scheduling
+        run: |
+          python - <<'PY'
+          import ast, inspect, sys
+          from pathlib import Path
+          sys.path.insert(0, "scripts/workflows")
+          from plan_candidate_matrix import dedicated_candidate_groups
+          from build_candidate_inventory_summary import build_inventory_summary
+          assert "verified_worker_metrics" in inspect.signature(build_inventory_summary).parameters
+          text = Path(".github/workflows/datascrip-candidate-inventory-testing.yml").read_text()
+          step = text.split("      - name: Build consolidated candidate metadata and inventory summary",1)[1].split("      - name:",1)[0]
+          body = step.split("python - <<'PY'\n",1)[1].split("          PY\n",1)[0]
+          ast.parse("\n".join(line[10:] for line in body.splitlines()))
+          assert body.count('rglob("_worker_summary.json")') == 1
+          assert "verified_worker_metrics=evidence" in body
+          assert "candidate-worker-summary-metrics.json" not in body
+          items = [{"candidate_id": f"Page {i}", "index": i} for i in range(783)]
+          items += [{"candidate_id": "Codeunit 80", "index": 783}, {"candidate_id": "Codeunit 90", "index": 784}]
+          weight = lambda item: float(item["index"] % 73 + 1)
+          groups, count = dedicated_candidate_groups(items, 25, weight)
+          assert count == 2 and len(groups) == 34
+          assert sorted(x["index"] for g in groups for x in g["candidates"]) == list(range(785))
+          assert all(0 < len(g["candidates"]) <= 25 for g in groups)
+          assert all(g["candidates"] == sorted(g["candidates"], key=lambda x: (-weight(x), x["index"])) for g in groups)
+          print("PASS: single-pass aggregate syntax, in-memory API, 785 candidate coverage and scheduling")
           PY

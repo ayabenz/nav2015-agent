@@ -17,8 +17,12 @@ import re
 import shutil
 import zipfile
 
-from download_current_run_candidate_zips import _fetch_artifact_page, verified_artifact_run_id, verify_recovery_run_with_github
-from download_reusable_zips import download_artifact_with_retry
+try:
+    from .download_current_run_candidate_zips import _fetch_artifact_page, verified_artifact_run_id, verify_recovery_run_with_github
+    from .download_reusable_zips import download_artifact_with_retry
+except ImportError:  # direct workflow invocation
+    from download_current_run_candidate_zips import _fetch_artifact_page, verified_artifact_run_id, verify_recovery_run_with_github
+    from download_reusable_zips import download_artifact_with_retry
 
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 NAME = re.compile(r"^candidate-sqlite-([A-Za-z][A-Za-z0-9]*_[0-9]+)$")

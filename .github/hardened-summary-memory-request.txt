@@ -8,3 +8,4 @@
 
 2026-12-18 validate shared runtime cache v3, pinned ijson 3.4.0.post0, focused aggregate regression on datascrip; no worker rebuild.
 2026-12-18 verify guarded SQLite module integration on datascrip commit 65644c7; focused summary regression; no auto production deployment.
+2026-12-18 SQLITE default integration focused regression without artifact downloads; source commit d9a844bc, workflow df64ea5c.

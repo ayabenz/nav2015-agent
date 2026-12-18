@@ -1,4 +1,10 @@
 
+## Native SQLite integration acceptance checkpoint
+- Verified parity run 50349441071: 27/27 detail fields, 17/17 legacy checkpoint values and five provenance checks match; checkpoint byte digests differ.
+- Native checkpoint implementation commits 8330ed9, 9f6f391, cb22da1, bac7754. Targeted forced native CU80 run 50350217474 submitted; acceptance pending.
+- MCP opt-in read-only search_candidate_knowledge commits 85e6efa, e8681bf; retrieval contract CI c820668, run 50350305989 using existing native artifact. Not deployed.
+- Next: inspect targeted checkpoint and MCP contract results; verify native checkpoint roundtrip and resume; run full native 785 candidate rebuild, then simulate five changed candidates using exact compatible artifacts (verify 5 pending/780 reused), compare full/selective evidence and validate knowledge generation. Do not mark acceptance until verified. Production unchanged.
+
 ## Native candidate parity recovery
 - Run 50348437847: 27/27 canonical detail values and all five provenance checks match; standalone checkpoint byte SHA differs, value parity not yet verified.
 - Run 50348465894: native knowledge import success, 36.79s vs JSON 472.84s; peak RSS 1762460 vs 2067568 KiB; all reported section counts equal; artifact 17250310733. Full retrieval payload parity pending.

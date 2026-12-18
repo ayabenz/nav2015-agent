@@ -360,7 +360,7 @@ def main() -> None:
             prior_nodes = 500 if prior_nodes is None else prior_nodes
         has_checkpoint = (
             validated.get("checkpoint_schema_version") == 1
-            and validated.get("checkpoint_file") == f"checkpoints/{candidate_key}.json"
+            and validated.get("checkpoint_file") in (f"checkpoints/{candidate_key}.json", f"checkpoints/{candidate_key}.sqlite")
             and validated.get("semantic_fingerprint") == semantic_fingerprint
             and type(validated.get("completed_depth")) is int
             and validated["completed_depth"] >= -1

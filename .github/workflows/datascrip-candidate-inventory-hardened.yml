@@ -68,6 +68,7 @@ jobs:
       max_depth: ${{ steps.plan.outputs.max_depth }}
       max_nodes: ${{ steps.plan.outputs.max_nodes }}
       reuse_count: ${{ steps.plan.outputs.reuse_count }}
+      reuse_available_count: ${{ steps.reuse.outputs.count }}
       zero_work_verified: ${{ steps.zero_work.outputs.verified }}
     steps:
       - uses: actions/checkout@v7
@@ -917,7 +918,7 @@ jobs:
 
       - name: Link downloaded artifacts into the unchanged worker layout
         env:
-          EXPECT_REUSE_INDEX: ${{ needs.prepare.outputs.reuse_count }}
+          EXPECT_REUSE_INDEX: ${{ needs.prepare.outputs.reuse_available_count }}
         run: |
           set -euo pipefail
           for spec in \

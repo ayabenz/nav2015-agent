@@ -33,18 +33,26 @@ def balanced_candidate_groups(pending, max_per_shard, parallel_workers=6):
 
 
 def dedicated_candidate_groups(pending, max_per_shard, weight, parallel_workers=24):
-    """Isolate CU80/CU90 first, then queue 25 follow-ups on their same runners."""
+    """Two single-candidate first-phase workers, then 25-item follow-up batches.
+
+    Other workers begin their normal bounded batches immediately. The two
+    dedicated runners finish CU80/CU90 before executing their follow-up batch.
+    """
     dedicated_ids = ("Codeunit 80", "Codeunit 90")
     by_id = {item["candidate_id"]: item for item in pending}
-    dedicated = [[by_id[candidate_id]] for candidate_id in dedicated_ids if candidate_id in by_id]
+    dedicated = [by_id[candidate_id] for candidate_id in dedicated_ids
+                 if candidate_id in by_id]
     remaining = [item for item in pending if item["candidate_id"] not in dedicated_ids]
-    # Avoid leaving the two slow workers with the heaviest follow-up work.
+    # Choose inexpensive follow-up items to avoid a long tail after CU80/CU90.
     follow_up = sorted(remaining, key=lambda item: (weight(item), item["index"]))[
         :len(dedicated) * max_per_shard
     ]
     follow_up_ids = {item["candidate_id"] for item in follow_up}
-    for index, item in enumerate(follow_up):
-        dedicated[index % len(dedicated)].append(item)
+    dedicated_batches = [
+        {"priority_candidate_id": item["candidate_id"], "candidates": [item],
+         "follow_up_candidates": follow_up[index::len(dedicated)]}
+        for index, item in enumerate(dedicated)
+    ]
     ordinary = [item for item in remaining if item["candidate_id"] not in follow_up_ids]
     groups = balanced_candidate_groups(ordinary, max_per_shard, parallel_workers)
     if groups:
@@ -57,14 +65,26 @@ def dedicated_candidate_groups(pending, max_per_shard, weight, parallel_workers=
             groups[target].append(item)
             loads[target] += weight(item)
         print(f"Estimated ordinary shard loads (historical procedure/node counts): {loads}")
-    groups = dedicated + groups
-    assigned = [item["candidate_id"] for group in groups for item in group]
+    assignments = dedicated_batches + [
+        {"priority_candidate_id": "", "candidates": group, "follow_up_candidates": []}
+        for group in groups
+    ]
+    assigned = [
+        item["candidate_id"] for batch in assignments
+        for item in batch["candidates"] + batch["follow_up_candidates"]
+    ]
     if (len(assigned) != len(pending) or len(set(assigned)) != len(pending)
             or set(assigned) != {item["candidate_id"] for item in pending}
-            or any(len(group) > max_per_shard + (1 if i < len(dedicated) else 0)
-                   for i, group in enumerate(groups))):
-        raise ValueError("Dedicated candidate scheduling lost, duplicated, or overloaded candidates")
-    return groups, len(dedicated)
+            or any(len(batch["candidates"]) > max_per_shard
+                   or len(batch["follow_up_candidates"]) > max_per_shard
+                   or (batch["priority_candidate_id"]
+                       and (len(batch["candidates"]) != 1
+                            or batch["candidates"][0]["candidate_id"] != batch["priority_candidate_id"]))
+                   or (not batch["priority_candidate_id"] and batch["follow_up_candidates"])
+                   for batch in assignments)):
+        raise ValueError("Dedicated worker phases lost, duplicated, or overloaded candidates")
+    return assignments, len(dedicated)
+
 
 def validate_reuse_index(artifact_ids, index, expected_source_sha=None):
     if not isinstance(artifact_ids, set) or not isinstance(index, dict):
@@ -412,10 +432,10 @@ def main() -> None:
         known = [v for v in counts if isinstance(v, int) and v > 0]
         return max(known, default=100)
 
-    groups, dedicated_count = dedicated_candidate_groups(pending, shard_size, weight)
+    assignments, dedicated_count = dedicated_candidate_groups(pending, shard_size, weight)
     print(f"Dedicated first-phase candidates: "
-          f"{[group[0]['candidate_id'] for group in groups[:dedicated_count]]}")
-    shard_count = len(groups)
+          f"{[batch['priority_candidate_id'] for batch in assignments[:dedicated_count]]}")
+    shard_count = len(assignments)
     if shard_count > 256:
         raise SystemExit(
             f"max_candidate_per_shard={shard_size} creates {shard_count} shards; "
@@ -423,15 +443,15 @@ def main() -> None:
         )
 
     shards = []
-    for shard, group in enumerate(groups):
-        shards.append(
-            {
-                "shard": shard,
-                "shard_candidate_count": len(group),
-                "priority_candidate_id": group[0]["candidate_id"] if shard < dedicated_count else "",
-                "candidates": group,
-            }
-        )
+    for shard, batch in enumerate(assignments):
+        shards.append({
+            "shard": shard,
+            "shard_candidate_count": len(batch["candidates"]),
+            "follow_up_candidate_count": len(batch["follow_up_candidates"]),
+            "priority_candidate_id": batch["priority_candidate_id"],
+            "candidates": batch["candidates"],
+            "follow_up_candidates": batch["follow_up_candidates"],
+        })
 
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         out.write("matrix=" + json.dumps({"include": shards}, separators=(",", ":")) + "\n")

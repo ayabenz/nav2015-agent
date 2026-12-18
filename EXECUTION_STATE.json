@@ -1737,7 +1737,7 @@
     "next_action": "Inspect new Extended Validation step timing and exact attestation/ZIP checks; downstream Codeunit 80 only"
   },
   "nav_test_startup_optimization": {
-    "status": "pending_corrective_ci",
+    "status": "pending_clean_ci",
     "date": "2026-12-18",
     "baseline_cold_run_id": 50197032584,
     "baseline_warm_run_id": 50197470653,
@@ -1752,16 +1752,17 @@
     "production_promotion": false,
     "failed_run_ids": [
       50197995657,
-      50198195952
+      50198195952,
+      50198522182
     ],
-    "failed_reason": "Stage15 baseline fixture missing in narrow sparse checkout; restored full data after second failure",
-    "last_fix_commit": "293572684946740c40598637ee0d71f633b326a4",
+    "failed_reason": "P1 narrowed immutable Stage15 baseline fixtures; third run missed stage14 verification-receipt.json",
+    "last_fix_commit": "9042a6f0eb4f9c2bd3ab14c8bc107d46376dfd53",
     "verified": {
       "runtime_cache_reuse": true,
-      "run_id": 50198195952,
+      "run_id": 50198522182,
       "tests_passed": 124,
       "tests_failed": 1
     },
-    "next_action": "one focused NAV Test on datascrip via nav-pipeline-request.txt with [nav-test-only]; require 125 passed and compare timing"
+    "next_action": "one NAV-only focused CI via request file [nav-test-only] after restoring canonical checkout; require 125 passed and benchmark"
   }
 }

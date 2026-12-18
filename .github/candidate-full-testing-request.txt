@@ -51,3 +51,5 @@ Checkout sparse reports elimination benchmark
 2026-12-18 [all-candidates] [full-rebuild] Validate 785 candidates with two dedicated first-start CU80/CU90 workers and 32 ordinary max-25 shards; release ordinary immediately on verified trace start (500ms polling), never await priority completion; assert aggregate, SHA/provenance; TESTING ONLY.
 
 2026-12-18 [all-candidates] Validate one-file schema-v3 compact metadata index across 785 candidate manifests, with strict fingerprint/artifact ID reuse; no retracing, no production promotion.
+
+2026-12-18 [all-candidates] [full-rebuild] Operator rerun: end-to-end 785-candidate Hardened standalone testing with metadata-only consolidated manifest generated in Aggregate from verified worker receipts; verify artifact SHA-256, 785/785 registry, index publication, priority-first concurrency; no production changes.

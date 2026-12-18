@@ -103,7 +103,8 @@ def unpack_one(candidate_id: str, artifact: dict, expected_bundle_sha: str | Non
             if receipt.get("candidate_id") != slug or report.get("candidate_id") != slug:
                 raise ValueError(f"{candidate_id}: source candidate identity differs")
             db = out / (slug.lower() + "-complete.sqlite")
-            db_digest = hashlib.file_digest(db.open("rb"), "sha256").hexdigest()
+            with db.open("rb") as stream:
+                db_digest = hashlib.file_digest(stream, "sha256").hexdigest()
             if receipt.get("sqlite_sha256") != db_digest:
                 raise ValueError(f"{candidate_id}: sqlite payload hash mismatch")
             if receipt.get("source_commit_sha") is None:
@@ -118,10 +119,9 @@ def main() -> None:
     output = Path("candidate-sqlite")
     output.mkdir(parents=True, exist_ok=True)
     pending = candidate_ids()
-    run_id = verified_artifact_run_id(os.environ)
     if os.environ.get("CANDIDATE_ARTIFACT_RUN_ID") and os.environ["CANDIDATE_ARTIFACT_RUN_ID"] != os.environ.get("GITHUB_RUN_ID"):
         verify_recovery_run_with_github(os.environ)
-        run_id = verified_artifact_run_id(os.environ)
+    run_id = verified_artifact_run_id(os.environ)
     found = discover_current_sqlite(run_id)
     wanted = {cid.replace(" ", "_"): cid for cid in pending}
     if set(found) != set(wanted):

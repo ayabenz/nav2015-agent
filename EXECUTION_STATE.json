@@ -1979,7 +1979,7 @@
     "workflow_triggered": false
   },
   "hardened_aggregate_recovery_20261218": {
-    "status": "recovery_workflow_prepared_pending_dispatch",
+    "status": "recovery_50211519628_in_progress",
     "failed_hardened_run_id": 50207355657,
     "failed_step": "build_candidate_inventory_summary.py",
     "error": "orjson.JSONDecodeError: Not enough memory to allocate buffer for parsing",
@@ -1999,6 +1999,12 @@
     "analysis_fingerprint": "009c587b65759c8f0beb4521a00f65bdd9526e5de807a91a9313d91a2f1827a3",
     "recovery_method": "original immutable result ZIPs+source-verifying global manifest+sequential ijson summary; no tracing",
     "production_promotion": false,
-    "next_action": "Trigger one standalone recovery workflow and inspect proof; do not rerun 32 workers or old pinned failed aggregate"
+    "next_action": "Inspect recovery workflow #50211519628; verify 785 candidate hashes and recovered immutable snapshot; do not duplicate execution.",
+    "initial_recovery_failure_id": 50211322201,
+    "initial_recovery_failure": "unit test inherited CANDIDATE_ARTIFACT_RUN_ID from job environment; fixed",
+    "recovery_run_id": 50211519628,
+    "recovery_current_step": "Download and attest original 785 result ZIPs without retracing",
+    "recovery_expected_candidate_count": 785,
+    "worker_rerun": false
   }
 }

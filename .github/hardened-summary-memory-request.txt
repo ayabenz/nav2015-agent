@@ -1,0 +1,1 @@
+2026-12-18 focused regression for streaming Hardened aggregate; reuse candidate worker evidence from #50207355657; no Hardened rerun.

@@ -73,3 +73,5 @@ Verify direct immutable analysis index reuse and worker SHA Codeunit 80
 2026-12-18 isolated baseline #49686568745 rerun, Codeunit 80 only; preserve baseline implementation and fingerprint checks; no production deployment.
 
 2026-12-18 retry Codeunit 80 standalone baseline using verified Incremental index run 49434873295 (same baseline index as successful run 49686568745); no production deployment.
+
+2026-12-18 [top-five] operator-requested focused five largest verified baseline candidate ZIPs except Codeunit 80: Codeunit 90, Codeunit 5705, Codeunit 5704, Codeunit 22, Codeunit 12. Standalone workflow, retain immutable fingerprints, no production promotion.

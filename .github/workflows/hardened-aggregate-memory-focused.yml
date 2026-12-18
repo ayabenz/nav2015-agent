@@ -1,0 +1,36 @@
+name: Hardened Aggregate Streaming Memory Fix Validation
+on:
+  push:
+    branches: [fix-hardened-aggregate-memory-20261218]
+    paths: ['.github/hardened-summary-memory-request.txt']
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            src
+            scripts
+            tests
+            data/input
+          sparse-checkout-cone-mode: true
+      - uses: ./.github/actions/setup-nav-ai-runtime
+      - name: Install aggregate-only bounded-memory reader
+        run: |
+          set -euo pipefail
+          uv pip install --python .venv/bin/python 'ijson==3.4.0.post0'
+      - name: Run focused summary and archive download recovery tests
+        run: |
+          set -euo pipefail
+          .venv/bin/python -m pytest -q tests/test_candidate_inventory_summary.py tests/test_download_current_run_candidate_zips.py --disable-warnings
+      - name: Validate summary source syntax and streaming import
+        run: |
+          set -euo pipefail
+          .venv/bin/python -m py_compile scripts/workflows/build_candidate_inventory_summary.py
+          .venv/bin/python -c 'import ijson; from scripts.workflows import build_candidate_inventory_summary as s; assert s._ijson is not None'

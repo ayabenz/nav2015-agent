@@ -1,4 +1,4 @@
-name: NAV Hardened Aggregate Orjson Isolated Benchmark
+name: NAV Hardened Aggregate Bounded Hybrid Orjson Benchmark
 on:
   push:
     branches: [test-hardened-summary-orjson-20261218]
@@ -103,9 +103,10 @@ jobs:
           repository: ${{ github.repository }}
           github-token: ${{ github.token }}
           path: baseline-reference
-      - name: Benchmark orjson consolidated summary with 6 GiB virtual memory ceiling
+      - name: Benchmark size-gated orjson and streaming ijson with 6 GiB memory ceiling
         env:
-          NAV_SUMMARY_BENCHMARK_PARSER: orjson
+          NAV_SUMMARY_BENCHMARK_PARSER: hybrid
+          NAV_ORJSON_MAX_DETAIL_BYTES: '16777216'
         run: |
           set -euo pipefail
           ulimit -v 6291456

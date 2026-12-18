@@ -85,8 +85,38 @@ jobs:
         with:
           path: candidate-results/current-run
           key: hardened-orjson-source-zips-v1-50207355657-d9a034dbde770e9dcdd2033bccd1b02e65055c6b
-      - name: Download original candidate ZIPs only on first bundle cache miss
+      - name: Find previously published immutable ZIP bundle on cache miss
         if: steps.candidate_bundle.outputs.cache-hit != 'true'
+        id: previous_bundle
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const name = 'hardened-orjson-original-785-zips-50207355657';
+            const { data } = await github.rest.actions.listArtifactsForRepo({
+              owner: context.repo.owner, repo: context.repo.repo, name, per_page: 100
+            });
+            for (const artifact of data.artifacts || []) {
+              if (artifact.expired || artifact.name !== name || artifact.workflow_run?.head_branch !== context.ref.replace(/^refs\\/heads\\//, '')) continue;
+              const run = await github.rest.actions.getWorkflowRun({
+                owner: context.repo.owner, repo: context.repo.repo,
+                run_id: artifact.workflow_run.id
+              });
+              if (run.data.path !== '.github/workflows/hardened-orjson-summary-benchmark.yml') continue;
+              core.setOutput('run_id', String(run.data.id));
+              core.notice('Restoring authenticated one-bundle ZIP archive from prior run ' + run.data.id);
+              break;
+            }
+      - name: Restore immutable ZIP artifact instead of 785 downloads
+        if: steps.candidate_bundle.outputs.cache-hit != 'true' && steps.previous_bundle.outputs.run_id != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: hardened-orjson-original-785-zips-50207355657
+          run-id: ${{ steps.previous_bundle.outputs.run_id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: candidate-results/current-run
+      - name: Download original candidate ZIPs only when no verified bundle exists
+        if: steps.candidate_bundle.outputs.cache-hit != 'true' && steps.previous_bundle.outputs.run_id == ''
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
@@ -104,7 +134,7 @@ jobs:
           path: candidate-results/current-run
           key: hardened-orjson-source-zips-v1-50207355657-d9a034dbde770e9dcdd2033bccd1b02e65055c6b
       - name: Publish immutable ZIP bundle for recovery independent of cache eviction
-        if: steps.candidate_bundle.outputs.cache-hit != 'true'
+        if: steps.candidate_bundle.outputs.cache-hit != 'true' && steps.previous_bundle.outputs.run_id == ''
         uses: actions/upload-artifact@v7
         with:
           name: hardened-orjson-original-785-zips-50207355657

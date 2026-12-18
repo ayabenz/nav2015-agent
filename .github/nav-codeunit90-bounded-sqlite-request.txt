@@ -1,0 +1,1 @@
+2026-12-18: user authorizes one Codeunit90 bounded SQLite complete canonical parity run, compare with Codeunit80 verified #50229640598. Use existing immutable original OOM Codeunit90 source ZIP from #50207355657 and size comparison #50223667524, assert SHA256 and full byte reconstruction; no tracing, no 785 rebuild, no production deployment.

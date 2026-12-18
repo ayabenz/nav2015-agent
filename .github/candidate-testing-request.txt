@@ -69,3 +69,5 @@ Verify corrected ESM bootstrap cache and artifact uploads
 Benchmark warm pinned npm cache Codeunit 80
 
 Verify direct immutable analysis index reuse and worker SHA Codeunit 80
+
+2026-12-18 isolated baseline #49686568745 rerun, Codeunit 80 only; preserve baseline implementation and fingerprint checks; no production deployment.

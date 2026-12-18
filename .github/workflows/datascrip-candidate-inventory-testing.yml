@@ -1462,6 +1462,7 @@ jobs:
           else:
               raise SystemExit("Artifact listing exceeded bounded pagination")
           entries = {}
+          seen_candidates = set()
           for receipt in sorted(Path("candidate-worker-receipts").rglob("_worker_summary.json")):
               summary = json.loads(receipt.read_text())
               if summary["failed_count"] or summary["completed_count"] != summary["candidate_count"]:
@@ -1471,8 +1472,9 @@ jobs:
                   if result["status"] != "completed" or not isinstance(record, dict):
                       raise SystemExit("Missing candidate metadata receipt: " + str(receipt))
                   cid = record["candidate_id"]
-                  if cid in entries:
+                  if cid in seen_candidates:
                       raise SystemExit("Duplicate metadata candidate: " + cid)
+                  seen_candidates.add(cid)
                   zip_artifact = artifacts.get(record["result_artifact_id"])
                   manifest_artifact = artifacts.get(record["manifest_artifact_id"])
                   if not zip_artifact or zip_artifact["name"] != record["result_artifact_name"]:
@@ -1503,7 +1505,7 @@ jobs:
               raise SystemExit(f"Metadata receipt count mismatch: {len(entries)} != {expected}")
           output = Path("consolidated-candidate-manifest.json")
           output.write_text(json.dumps({"schema_version": 3, "entries": entries},
-                                       ensure_ascii=False, separators=(",", ":")) + "\\n")
+                                       ensure_ascii=False, separators=(",", ":")) + "\n")
           print(f"Aggregate consolidated metadata: {len(entries)} verified, bytes={output.stat().st_size}")
           PY
 

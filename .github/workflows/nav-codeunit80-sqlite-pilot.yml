@@ -1,0 +1,83 @@
+name: NAV Codeunit 80 SQLite Pilot
+on:
+  push:
+    branches: [test-hardened-summary-orjson-20261218]
+    paths: ['.github/nav-codeunit80-sqlite-pilot-request.txt']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-codeunit80-sqlite-pilot
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout pilot code only
+        uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: scripts/workflows
+      - name: Install pinned streaming dependency only
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check 'ijson==3.4.0.post0'
+          python -m py_compile scripts/workflows/sqlite_candidate_pilot.py
+      - name: Restore verified OOM size manifest from completed comparison
+        uses: actions/download-artifact@v8
+        with:
+          name: hardened-785-artifact-size-comparison-50223667524
+          run-id: 50223667524
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: comparison
+      - name: Download original Codeunit 80 artifact only, no re-tracing
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_80
+          run-id: 50207355657
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: source-artifact
+      - name: Verify immutable candidate ID and SHA-256
+        id: identity
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib,json,zipfile,os
+          manifest=json.loads(Path('comparison/artifact-size-manifest-oom.json').read_text())
+          assert len(manifest)==785
+          matches=[x for x in manifest if x['artifact_name']=='candidate-result-Codeunit_80']
+          assert len(matches)==1
+          sources=list(Path('source-artifact').rglob('*.zip'))
+          assert len(sources)==1, sources
+          src=sources[0]
+          h=hashlib.sha256(src.read_bytes()).hexdigest()
+          assert h==matches[0]['zip_sha256'],(h,matches[0]['zip_sha256'])
+          assert src.stat().st_size==matches[0]['zip_bytes']
+          with zipfile.ZipFile(src) as z:
+              member=z.getinfo('objects/Codeunit_80.json')
+              assert member.file_size==matches[0]['json_uncompressed_bytes']
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+              print('path='+str(src),file=out)
+              print('sha256='+h,file=out)
+          print('Original Codeunit 80 ZIP SHA-256 and uncompressed member length VERIFIED',h,flush=True)
+          PY
+      - name: Normalize one real Codeunit 80 to SQLite and verify complete procedure/cache parity
+        env:
+          CANDIDATE_ZIP: ${{ steps.identity.outputs.path }}
+          CANDIDATE_SHA256: ${{ steps.identity.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/sqlite_candidate_pilot.py --candidate-zip "$CANDIDATE_ZIP" --expected-zip-sha256 "$CANDIDATE_SHA256" --output-dir sqlite-pilot
+      - name: Publish isolated SQLite pilot report and database
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-codeunit80-sqlite-pilot-${{ github.run_id }}
+          path: sqlite-pilot/
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 1

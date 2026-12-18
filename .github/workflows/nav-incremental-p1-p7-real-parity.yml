@@ -1,7 +1,7 @@
 name: Full Datascrip Graph P1-P7 Parity Benchmark
 on:
   push:
-    branches: [optimize-depgraph-scan-parallel-cache-20261218]
+    branches: [depgraph-six-worker-validation-20261218]
     paths: ['.github/nav-incremental-p1-p7-real-request.txt']
 
 permissions:
@@ -56,7 +56,7 @@ jobs:
           set -euo pipefail
           mkdir -p reports/datascrip
           cp baseline/reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx
-          .venv/bin/python -m nav_ai.analysis.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx --source-zip data/input/datascrip/datascrip.zip --scan-workers 4 --scan-cache-dir .cache/nav-depgraph-scans | tee "$RUNNER_TEMP/optimized-graph-timings.log"
+          .venv/bin/python -m nav_ai.analysis.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx --source-zip data/input/datascrip/datascrip.zip --scan-workers 6 --scan-cache-dir .cache/nav-depgraph-scans | tee "$RUNNER_TEMP/optimized-graph-timings.log"
       - name: Compare complete SQLite rows and workbook cell values with baseline
         run: |
           set -euo pipefail

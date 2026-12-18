@@ -1202,10 +1202,7 @@ jobs:
         if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         run: |
           set -euo pipefail
-          # Needed only for aggregate's bounded-memory JSON streaming.
-          # Keep candidate tracing runtime and semantic fingerprints unchanged.
-          if ! command -v uv >/dev/null 2>&1; then "$pythonLocation/bin/python" -m pip install --disable-pip-version-check 'uv==0.9.21'; fi
-          .venv/bin/python -c 'import ijson' || uv pip install --python .venv/bin/python 'ijson==3.4.0.post0'
+          # The verified shared NAV AI runtime already pins and checks ijson.
           .venv/bin/python scripts/workflows/build_candidate_inventory_summary.py
 
       - name: Record verified publication digests

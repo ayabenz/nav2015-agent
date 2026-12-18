@@ -65,3 +65,5 @@ Checkout sparse reports elimination benchmark
 2026-12-18 [all-candidates] [simulate-five-changed] Retry verified lifecycle snapshot consistency: exactly 5 forced rebuild and 780 reuse; metadata Aggregate, no production.
 
 2026-12-18 [all-candidates] [full-rebuild] Operator performance retest: force all 785 candidate rebuilds, start CU80/CU90 first, 25 max per ordinary shard; profile runner concurrency, worker critical path, Aggregate download, summary build and consolidated metadata SHA; testing branch only, no production promotion.
+
+2026-12-18 [all-candidates] [full-rebuild] Performance A/B: 785 candidate full rebuild with SHA-bound summary_metrics computed in each worker; compare summary SHA-256 and 785/785 registry versus prior #50322864220; profile worker RSS and Aggregate build; testing only.

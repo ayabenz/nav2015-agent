@@ -555,7 +555,16 @@ def build_inventory_summary(
                             _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
                             print(f"[summary hybrid] ijson candidate={candidate_id} bytes={member.file_size}", flush=True)
                     else:
-                        _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
+                        sqlite_root = os.environ.get("NAV_SUMMARY_EXPERIMENTAL_SQLITE_DIR")
+                        if sqlite_root and (Path(sqlite_root) / candidate_slug).exists():
+                            # Experimental only: require exact ZIP and canonical
+                            # provenance; never silently fall back on invalid DB.
+                            from sqlite_summary_integration import metrics_from_verified_sqlite
+                            local_metrics = metrics_from_verified_sqlite(
+                                candidate_id, key, sqlite_root, sys.modules[__name__])
+                            print(f"[summary sqlite] verified candidate={candidate_id}", flush=True)
+                        else:
+                            _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
                     timings["detail_stream_and_metrics"] = time.monotonic() - phase
             local_metrics = {
                 name: list(value.items()) if isinstance(value, Counter) else value

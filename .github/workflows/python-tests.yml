@@ -78,6 +78,7 @@ jobs:
             tests
             scripts
             data/input/datascrip
+            data/depgraph/datascrip
             reports/datascrip/business_process
             reports/datascrip/runtime_validation/stage15
           sparse-checkout-cone-mode: true

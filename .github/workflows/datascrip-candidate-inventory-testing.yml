@@ -445,7 +445,7 @@ jobs:
           PY
 
       - name: Publish consolidated candidate manifest
-        if: steps.consolidated-change.outputs.changed == 'true'
+        if: 'false' # Aggregate is the sole publisher of final candidate metadata.
         uses: actions/upload-artifact@v7
         with:
           name: consolidated-candidate-manifest
@@ -1420,6 +1420,101 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/workflows/merge_candidate_results.py
+
+      - name: Download current-run shard metadata receipts
+        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        uses: actions/download-artifact@v8
+        with:
+          pattern: candidate-worker-diagnostics-${{ github.run_id }}-shard-*
+          path: candidate-worker-receipts
+          merge-multiple: false
+
+      - name: Generate compact consolidated candidate metadata after Aggregate
+        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
+          SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os, urllib.request
+          from pathlib import Path
+          repo = os.environ["GH_REPOSITORY"]
+          run_id = os.environ["GITHUB_RUN_ID"]
+          headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                     "Accept": "application/vnd.github+json"}
+          artifacts = {}
+          for page in range(1, 100):
+              req = urllib.request.Request(
+                  f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/artifacts?per_page=100&page={page}",
+                  headers=headers)
+              with urllib.request.urlopen(req, timeout=60) as response:
+                  rows = json.load(response)["artifacts"]
+              for row in rows:
+                  if not row.get("expired"):
+                      artifacts[row["id"]] = row
+              if len(rows) < 100:
+                  break
+          else:
+              raise SystemExit("Artifact listing exceeded bounded pagination")
+          entries = {}
+          for receipt in sorted(Path("candidate-worker-receipts").rglob("_worker_summary.json")):
+              summary = json.loads(receipt.read_text())
+              if summary["failed_count"] or summary["completed_count"] != summary["candidate_count"]:
+                  raise SystemExit("Incomplete shard metadata receipt: " + str(receipt))
+              for result in summary["results"]:
+                  record = result.get("manifest_index_entry")
+                  if result["status"] != "completed" or not isinstance(record, dict):
+                      raise SystemExit("Missing candidate metadata receipt: " + str(receipt))
+                  cid = record["candidate_id"]
+                  if cid in entries:
+                      raise SystemExit("Duplicate metadata candidate: " + cid)
+                  zip_artifact = artifacts.get(record["result_artifact_id"])
+                  manifest_artifact = artifacts.get(record["manifest_artifact_id"])
+                  if not zip_artifact or zip_artifact["name"] != record["result_artifact_name"]:
+                      raise SystemExit("Missing/incorrect result artifact: " + cid)
+                  if not manifest_artifact or manifest_artifact["name"] != record["manifest_artifact_name"]:
+                      raise SystemExit("Missing/incorrect manifest artifact: " + cid)
+                  if (record["global_analysis_fingerprint"] != os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+                          or record["legacy_analysis_fingerprint"] != os.environ["ANALYSIS_FINGERPRINT"]
+                          or record["source_commit_sha"] != os.environ["SOURCE_SHA"]):
+                      raise SystemExit("Fingerprint/source mismatch: " + cid)
+                  slug = record["result_artifact_name"].removeprefix("candidate-result-")
+                  zip_path = Path("candidate-results") / slug / (slug + ".zip")
+                  if not zip_path.is_file() or zip_path.stat().st_size != record["zip_size_bytes"]:
+                      raise SystemExit("Aggregate ZIP missing or size mismatch: " + cid)
+                  with zip_path.open("rb") as stream:
+                      digest = hashlib.file_digest(stream, "sha256").hexdigest()
+                  if digest != record["zip_sha256"]:
+                      raise SystemExit("Aggregate ZIP SHA-256 mismatch: " + cid)
+                  entries[str(record["manifest_artifact_id"])] = {
+                      "candidate_id": cid,
+                      "manifest_artifact_name": record["manifest_artifact_name"],
+                      "manifest_size_bytes": manifest_artifact["size_in_bytes"],
+                      "result_artifact_id": record["result_artifact_id"],
+                      "validated_record": record,
+                  }
+          expected = int(os.environ["EXPECTED_PENDING_COUNT"])
+          if len(entries) != expected:
+              raise SystemExit(f"Metadata receipt count mismatch: {len(entries)} != {expected}")
+          output = Path("consolidated-candidate-manifest.json")
+          output.write_text(json.dumps({"schema_version": 3, "entries": entries},
+                                       ensure_ascii=False, separators=(",", ":")) + "\\n")
+          print(f"Aggregate consolidated metadata: {len(entries)} verified, bytes={output.stat().st_size}")
+          PY
+
+      - name: Publish Aggregate consolidated candidate metadata
+        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: consolidated-candidate-manifest
+          path: consolidated-candidate-manifest.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Prepare native JSON parser for summary aggregation
         if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''

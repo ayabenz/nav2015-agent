@@ -723,6 +723,28 @@ def trace_one(position: int, item: dict) -> dict:
                 "sqlite-reuse-receipt.json",
             ):
                 archive.write(sqlite_directory / name, f"{slug}/{name}")
+        # Compute Aggregate's bounded condition metrics once where the SQLite is
+        # produced. Reuse the exact canonical fold; retain Counter insertion order.
+        from sqlite_candidate_aggregate_parity import blank, from_sqlite, load_summary
+        import sqlite3
+        if (data.get("traces", {}).get(candidate_id, {}) or {}).get("analysis_kind") == "call_graph":
+            with sqlite3.connect("file:" + sqlite_path.resolve().as_posix() + "?mode=ro", uri=True) as metrics_db:
+                aggregate_metrics = from_sqlite(metrics_db, load_summary())
+        else:
+            aggregate_metrics = blank()
+        aggregate_metrics = {
+            name: list(value.items()) if hasattr(value, "items") else value
+            for name, value in aggregate_metrics.items()
+        }
+        aggregate_metrics_receipt = {
+            "schema": "nav-worker-aggregate-metrics-v1",
+            "candidate_id": candidate_id,
+            "candidate_zip_sha256": zip_sha256,
+            "sqlite_sha256": sqlite_sha256,
+            "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+            "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
+            "metrics": aggregate_metrics,
+        }
         sqlite_bundle_sha256 = sha256_file(sqlite_bundle)
         stage(f"SQLITE GENERATION COMPLETE: bytes={sqlite_path.stat().st_size}; sha256={sqlite_sha256}")
         sqlite_upload = subprocess.run(
@@ -826,6 +848,7 @@ def trace_one(position: int, item: dict) -> dict:
             "sqlite_bundle_sha256": sqlite_bundle_sha256,
             "sqlite_size_bytes": sqlite_receipt["sqlite_bytes"],
             "sqlite_receipt_schema": sqlite_receipt["schema"],
+            "aggregate_metrics": aggregate_metrics_receipt,
             "required_files": required_files,
             "object_reports": sorted(
                 path.relative_to(output_dir).as_posix() for path in object_reports

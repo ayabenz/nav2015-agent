@@ -81,3 +81,5 @@ Verify direct immutable analysis index reuse and worker SHA Codeunit 80
 Native SQLite direct report benchmark Codeunit 80; preserve JSON checkpoint and test-only provenance.
 
 Retry native SQLite after worker module import correction.
+
+Native SQLite checkpoint targeted integration.

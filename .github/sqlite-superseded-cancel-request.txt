@@ -1,1 +1,3 @@
 2026-12-18 cancel only obsolete #50272586389 which already has verified failures due sparse candidate handling; preserve completed receipts; new 785 proof #50273357966 already queued.
+
+Cancel ONLY already-failing #50273357966 due authenticated GitHub API HTTP 403 so same-run attestation recovery can proceed.

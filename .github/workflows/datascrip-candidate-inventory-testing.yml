@@ -2,7 +2,7 @@ name: NAV Datascrip Candidate Inventory - Standalone Testing
 
 on:
   push:
-    branches: [optimize-candidate-pipeline]
+    branches: [baseline-49686568745-hardened-optimization]
     paths: ['.github/candidate-testing-request.txt', '.github/candidate-full-testing-request.txt']
   workflow_dispatch:
     inputs:
@@ -47,7 +47,7 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.ref_name == 'optimize-candidate-pipeline'
+    if: github.ref_name == 'baseline-49686568745-hardened-optimization'
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}

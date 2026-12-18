@@ -1,0 +1,28 @@
+name: Cancel Superseded Hardened SQLite Parity Attempt
+on:
+  push:
+    branches: [feature/hardened-sqlite-785-20261218]
+    paths: ['.github/sqlite-superseded-cancel-request.txt']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  cancel:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Cancel only already-failed immutable proof run with obsolete sparse parser
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const runId = 50272586389;
+            const {data: run} = await github.rest.actions.getWorkflowRun({owner:context.repo.owner,repo:context.repo.repo,run_id:runId});
+            if (run.workflow_id !== 0 && run.path !== '.github/workflows/hardened-sqlite-785-proof.yml') throw new Error('Unexpected workflow identity');
+            if (run.head_branch !== 'feature/hardened-sqlite-785-20261218' || run.head_sha !== 'e32dd75e97c0689be248e72ebdba8a615b2552b4') throw new Error('Unexpected obsolete proof commit');
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun,{owner:context.repo.owner,repo:context.repo.repo,run_id:runId,per_page:100});
+            if (!jobs.some(j=>j.conclusion==='failure')) throw new Error('Do not cancel a run without demonstrated failed proof');
+            if (run.status!=='completed') {
+              await github.rest.actions.cancelWorkflowRun({owner:context.repo.owner,repo:context.repo.repo,run_id:runId});
+              core.notice('Cancelled obsolete failed SQLite proof run ' + runId + ' to release guarded next run');
+            } else {
+              core.notice('Superseded proof already completed');
+            }

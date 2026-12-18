@@ -1,0 +1,1 @@
+2026-12-18: user-authorized one focused full artifact size comparison of SUCCESS run 49686568745 vs OOM run 50207355657. Inspect 785/785 artifact metadata using all API pages, scan nested ZIP central directories, reuse OOM immutable artifact 17193272416; preserve SHA256 and results, no retracing/deployment.

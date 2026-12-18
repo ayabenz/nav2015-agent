@@ -1,4 +1,8 @@
 
+## 2026-12-18 — P1–P5 verification checkpoint after 2 focused CI runs
+- Focused #50197995657 failed (124 passed/1 missing data/depgraph/datascrip/depgraph.db). Corrected scoped depgraph path. #50198195952 failed (124 passed/1 missing data/input/original/original.zip), proving Stage15 immutable baseline requires broader data fixtures. Restore full `data` tree for Stage15 at commit 2935726; retain removal of unused stage14 and completed trees, Stage15 isolated pytest shards, measured checkout footprint and verified shared runtime. #50198195952 verified `reuse=true` on exact 53 MB warm cache; both failed runs are NOT acceptance.
+- Do not run a third CI in this session. Next exact action: trigger one NAV Test only using `.github/nav-pipeline-request.txt` and `[nav-test-only]`, verify 125/125 tests, runtime receipt and full job timings, compare warm baseline #50197470653. If it fails for another missing source, fail closed and restore canonical checkout. Preserve downstream disabled and no production promotion.
+
 ## 2026-12-18 — NAV startup focused CI correction
 - Focused run #50197995657 failed: 124 passed, one missing tracked fixture data/depgraph/datascrip/depgraph.db, caused by narrowed P1 checkout; cold cache built and saved, runtime verification passed. Restored required depgraph/datascrip path at 4df3388. No tests suppressed. One corrective focused rerun pending; final P1–P5 acceptance not yet achieved.
 

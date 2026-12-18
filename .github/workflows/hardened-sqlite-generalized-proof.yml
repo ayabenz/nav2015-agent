@@ -1,0 +1,68 @@
+name: Hardened SQLite Generalized Canonical Proof
+on:
+  push:
+    branches: [feature/hardened-sqlite-785-20261218]
+    paths: ['.github/hardened-sqlite-generalized-request.txt']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        id: [Codeunit_80, Page_7364, Report_492]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            scripts
+            src
+            pyproject.toml
+            requirements.txt
+      - uses: ./.github/actions/setup-nav-ai-runtime
+      - name: Download original immutable candidate ZIP
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-${{ matrix.id }}
+          run-id: 50268998858
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: source
+      - name: Verify canonical SQLite and exact Hardened condition metrics
+        env:
+          CANDIDATE_ID: ${{ matrix.id }}
+          ORIGINAL_RUN_ID: '50268998858'
+        run: |
+          set -euo pipefail
+          zip_file="$(find source -type f -name '*.zip' | head -n 1)"
+          test -n "$zip_file"
+          source_sha="$(sha256sum "$zip_file" | cut -d ' ' -f 1)"
+          .venv/bin/python scripts/workflows/sqlite_canonical_bounded.py --candidate-id "$CANDIDATE_ID" --candidate-zip "$zip_file" --expected-zip-sha256 "$source_sha" --output-dir sqlite
+          db="sqlite/$(printf '%s' "$CANDIDATE_ID" | tr '[:upper:]' '[:lower:]')-complete.sqlite"
+          .venv/bin/python scripts/workflows/sqlite_candidate_aggregate_parity.py --candidate-id "$CANDIDATE_ID" --candidate-zip "$zip_file" --expected-zip-sha256 "$source_sha" --sqlite "$db" --output-dir parity
+          .venv/bin/python - <<'PY'
+          import json,os
+          from pathlib import Path
+          cid=os.environ['CANDIDATE_ID']
+          report=json.loads(Path('sqlite/complete-canonical-report.json').read_text())
+          assert report['candidate_id']==cid
+          assert report['exact_canonical_sha256_equal']
+          report['original_candidate_run_id']=int(os.environ['ORIGINAL_RUN_ID'])
+          Path('sqlite/complete-canonical-report.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+          print('VERIFIED',cid,'fields',report['top_level_fields'],report['checkpoint_fields'])
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hardened-sqlite-generalized-${{ matrix.id }}-${{ github.run_id }}
+          path: |
+            sqlite/complete-canonical-report.json
+            sqlite/first-canonical-mismatch.txt
+            parity/
+          if-no-files-found: warn
+          retention-days: 30

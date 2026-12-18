@@ -1153,12 +1153,14 @@ jobs:
       - name: Trace candidates in parallel within this shard (max 6)
         id: trace
         env:
+          PYTHONPATH: ${{ github.workspace }}/scripts/workflows
           NAV_PROFILE_CODEUNIT80: '0'
           NAV_NATIVE_CANDIDATE_SQLITE: ${{ ((github.event_name == 'push' && contains(github.event.head_commit.message, '[native-sqlite]')) || inputs.native_candidate_sqlite) && '1' || '0' }}
           ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
         run: |
           set -euo pipefail
+          python -c 'from native_candidate_sqlite import write_detail; assert callable(write_detail)'
           python scripts/run_candidate_inventory_shard.py
 
       - name: Upload worker diagnostics (always)

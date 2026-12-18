@@ -1395,13 +1395,62 @@ jobs:
           set -euo pipefail
           python scripts/workflows/merge_candidate_results.py
 
-      - name: Download current-run shard metadata receipts
+      - name: Download current-run shard metadata receipts with full pagination
         if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
-        uses: actions/download-artifact@v8
-        with:
-          pattern: candidate-worker-diagnostics-${{ github.run_id }}-shard-*
-          path: candidate-worker-receipts
-          merge-multiple: false
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, io, json, os, re, urllib.request, zipfile
+          from pathlib import Path
+          from scripts.workflows.inventory_utils import download_artifact
+          run_id = os.environ["GITHUB_RUN_ID"]
+          repo = os.environ["GH_REPOSITORY"]
+          headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                     "Accept": "application/vnd.github+json"}
+          prefix = f"candidate-worker-diagnostics-{run_id}-shard-"
+          diagnostics = {}
+          for page in range(1, 100):
+              request = urllib.request.Request(
+                  f"https://api.github.com/repos/{repo}/actions/runs/{run_id}/artifacts?per_page=100&page={page}",
+                  headers=headers)
+              with urllib.request.urlopen(request, timeout=60) as response:
+                  rows = json.load(response)["artifacts"]
+              for artifact in rows:
+                  name = artifact["name"]
+                  if name.startswith(prefix) and not artifact.get("expired"):
+                      suffix = name[len(prefix):]
+                      if not suffix.isdecimal() or suffix in diagnostics:
+                          raise SystemExit("Invalid/duplicate worker shard receipt artifact: " + name)
+                      diagnostics[suffix] = artifact
+              if len(rows) < 100:
+                  break
+          else:
+              raise SystemExit("Worker diagnostics pagination exceeded 99 pages")
+          if int(os.environ["EXPECTED_PENDING_COUNT"]) > 0 and not diagnostics:
+              raise SystemExit("Worker diagnostics artifacts are missing")
+          destination = Path("candidate-worker-receipts")
+          for shard, artifact in sorted(diagnostics.items(), key=lambda x: int(x[0])):
+              payload = download_artifact(artifact["id"])
+              digest = artifact.get("digest", "")
+              if not digest.startswith("sha256:") or hashlib.sha256(payload).hexdigest() != digest[7:]:
+                  raise SystemExit("Worker receipt artifact digest mismatch: " + shard)
+              with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+                  members = [name for name in archive.namelist()
+                             if not name.endswith("/") and name.split("/")[-1] == "_worker_summary.json"]
+                  if len(members) != 1:
+                      raise SystemExit("Worker summary missing or duplicated: " + shard)
+                  summary = json.loads(archive.read(members[0]))
+              if str(summary.get("shard")) != shard:
+                  raise SystemExit("Worker shard identity mismatch: " + shard)
+              target = destination / ("shard-" + shard)
+              target.mkdir(parents=True, exist_ok=True)
+              (target / "_worker_summary.json").write_text(json.dumps(summary))
+          print(f"Verified {len(diagnostics)} worker shard receipt artifacts across paginated run listing")
+          PY
 
       - name: Generate compact consolidated candidate metadata after Aggregate
         if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''

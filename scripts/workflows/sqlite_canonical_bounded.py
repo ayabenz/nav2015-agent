@@ -248,7 +248,10 @@ def ingest(db,archive,member):
                         raise ValueError("Unsupported streamed component "+target["kind"])
                 else:active=target
     db.commit()
-    if not root_pos or not procedure_pos:raise ValueError("Missing top-level or procedures")
+    # Some valid NAV objects have zero traversed procedures. The canonical
+    # "procedures": [] array is mandatory, but nonempty content is not.
+    if not root_pos or db.execute("SELECT COUNT(*) FROM top_fields WHERE name='procedures' AND kind='procedures'").fetchone()[0] != 1:
+        raise ValueError("Missing canonical top-level procedures array")
     for path in sorted(split_pos):
         print(f"[canonical sqlite split] {path}={split_pos[path]} entries",flush=True)
     for table in ("top_fields","checkpoint_fields"):

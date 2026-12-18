@@ -1,0 +1,1 @@
+2026-12-18: user-authorized one focused SQLite procedure/cache normalization benchmark on original OOM Codeunit 80 artifact run #50207355657, pinned from verified comparison artifact #17195265042. Do not retrace, rebuild 785 candidates, alter canonical artifacts, or deploy. Require SHA256 and procedure/cache exact parity. SQLite remains experimental.

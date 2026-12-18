@@ -143,8 +143,10 @@ def scan(key, block, idx):
     full = uncomment(block)
     head = uncomment(block.replace(code_raw, "", 1)) if code_raw else full
     # Trigger code: CODE section before first procedure (trigger bodies like OnInsert, OnValidate).
-    _proc_matches = list(n.PROC.finditer(code_raw))
-    trigger_code = code_raw[:_proc_matches[0].start()] if _proc_matches else code_raw
+    # Only the first match is needed for the trigger boundary; avoid materializing
+    # every procedure regex match for large NAV codeunits a second time.
+    first_proc = n.PROC.search(code_raw)
+    trigger_code = code_raw[:first_proc.start()] if first_proc else code_raw
     varmap = defaultdict(set)
     for m in VAR_RE.finditer(full):
         tt, tid = KIND[m.group(2).lower()], int(m.group(3))

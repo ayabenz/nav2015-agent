@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Heuristic semantic diff for Microsoft Dynamics NAV C/AL TXT object exports."""
 from __future__ import annotations
-import argparse, hashlib, re, zipfile
+import argparse, hashlib, re, zipfile, time
 from pathlib import Path
 import pandas as pd
 from openpyxl import Workbook
@@ -179,14 +179,17 @@ def procedures(block):
     code = code_section(block)
     matches = list(PROC.finditer(code))
     result = {}
+    previous_offset, line_number = 0, 1
     for i, m in enumerate(matches):
+        line_number += code.count("\n", previous_offset, m.start())
+        previous_offset = m.start()
         end = matches[i+1].start() if i+1 < len(matches) else len(code)
         raw = code[m.start():end]
         name = m.group(2).strip('"')
         semi = raw.find(';')
         signature = raw[:semi+1] if semi >= 0 else raw[:1000]
         result[name] = {"tokens": lexical_tokens(raw), "signature": lexical_tokens(signature),
-                        "line": code.count("\n", 0, m.start()) + 1, "raw": raw}
+                        "line": line_number, "raw": raw}
     return result
 
 def trigger_tokens(block):
@@ -210,6 +213,7 @@ def metadata(block, key):
     return m.group(1).strip() if m else ""
 
 def analyze(original, company):
+    start = time.perf_counter()
     object_rows, procedure_rows, section_rows = [], [], []
     for key in sorted(set(original) & set(company)):
         ob, cb = original[key], company[key]
@@ -248,6 +252,7 @@ def analyze(original, company):
                     "Company Signature":after["signature"] if after else "",
                     "Original Code Excerpt":before["raw"][:1200].strip() if before else "",
                     "Company Code Excerpt":after["raw"][:1200].strip() if after else ""})
+    print(f"[semantic-diff] compare and tokenize: {time.perf_counter()-start:.3f}s", flush=True)
     return pd.DataFrame(object_rows), pd.DataFrame(procedure_rows), pd.DataFrame(section_rows)
 
 def add_table(wb, name, frame, table_name):
@@ -297,10 +302,14 @@ def main():
     original_dir = "data/input/original"
     company_dir = f"data/input/{args.company}"
     output_dir = f"reports/{args.company}/{args.output}"
+    start = time.perf_counter()
     original, company = load_original(original_dir), load_company(company_dir)
+    print(f"[semantic-diff] load objects: {time.perf_counter()-start:.3f}s", flush=True)
     objects, procs, sections = analyze(original,company)
     Path(output_dir).parent.mkdir(parents=True, exist_ok=True)
+    start = time.perf_counter()
     write_report(output_dir,objects,procs,sections)
+    print(f"[semantic-diff] workbook: {time.perf_counter()-start:.3f}s", flush=True)
     print(f"Original objects: {len(original)}")
     print(f"Company objects: {len(company)}")
     print(f"Matched objects: {len(objects)}")

@@ -1,4 +1,8 @@
 
+## 2026-12-18 — Scope-selected NAV test materialization
+- Preserve original validated checkout of src/scripts/data/reports/stage14/stage15/completed and exact Git SHA. Do not materialize entire tests directory during initial checkout; selector validates scoped tests from pinned Git tree using NAV_SPARSE_TEST_SELECTION=1. After scope selection restore only selected tests through git restore --ignore-skip-worktree-bits with exact HEAD blob checks; full regression uses git sparse-checkout add tests. Other scope modes get their explicit required test list. Do not omit baseline data or reports; retain all test cases, failure propagation, receipt validation, pipeline hold and performance measurements.
+- Pending one NAV-only focused CI, 125/125 acceptance and comparison to warm baseline #50197470653. Shared runtime cache may be cold because selector changes but runtime cache inputs unchanged.
+
 ## 2026-12-18 — NAV Test focused run #50198522182
 - Run 50198522182 on 5512b60 failed: 124 passed, 1 failed. Missing Stage14 baseline verification receipt under reports/datascrip/runtime_validation/stage14/verification-receipt.json after P1 scoped checkout. Verified runtime cache hit/reuse=true. No downstream triggered.
 - Restored canonical original Stage15 sparse-checkout scope (including data, reports stage14/stage15, completed/business-process-reconstruction) at 9042a6f. P1 checkout speedup not accepted: real immutable baseline requires comprehensive evidence; avoid repeating omission-driven failures. P2/P3/P4/P5 changes remain implementation pending clean 125/125 CI and duration benchmark. No new workflow in this session. Next: one focused NAV-only trigger after statically verifying baseline paths; compare against 50197470653.

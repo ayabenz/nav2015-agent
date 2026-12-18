@@ -141,7 +141,6 @@ def trace_one(position: int, item: dict) -> dict:
                 )
             if checkpoint_member.endswith(".sqlite"):
                 import tempfile
-                import shutil
                 from native_candidate_sqlite import read_detail
                 with tempfile.TemporaryDirectory() as tmp:
                     restored_path = Path(tmp) / "checkpoint.sqlite"

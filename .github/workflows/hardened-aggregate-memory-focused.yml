@@ -24,7 +24,7 @@ jobs:
       - name: Install aggregate-only bounded-memory reader
         run: |
           set -euo pipefail
-          if ! command -v uv >/dev/null 2>&1; then python -m pip install --disable-pip-version-check 'uv==0.9.21'; fi
+          if ! command -v uv >/dev/null 2>&1; then "$pythonLocation/bin/python" -m pip install --disable-pip-version-check 'uv==0.9.21'; fi
           uv pip install --python .venv/bin/python 'ijson==3.4.0.post0'
       - name: Run focused summary and archive download recovery tests
         run: |

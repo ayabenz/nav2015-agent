@@ -42,3 +42,5 @@ Mode: source-analysis full; Hardened all candidates, skip_completed_candidate=fa
 2026-12-18 requested full NAV Test -> Source Cache -> full incremental (4 depgraph workers) -> Extended -> Global -> Hardened all candidates; skip_completed_candidate=false; production promotion disabled.
 
 2026-12-18 operator-authorized NAV Test -> Source Cache -> Incremental -> Extended -> Global Analysis -> Hardened after pinned ijson shared runtime v3 validation #50216623006. Preserve strict fingerprint gates and immutable receipts; no production deployment/promotion, automatic production rebuild disabled.
+
+2026-12-18 operator-authorized cold rebuild: NAV Tests -> Source Object Cache -> FULL Incremental -> Extended -> Global -> Hardened all candidates. Enforce pinned SHA/fingerprint and immutable provenance, skip_completed_candidate=false. Stage15 production promotion remains disabled.

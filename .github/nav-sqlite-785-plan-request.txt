@@ -1,1 +1,3 @@
 2026-12-18: one focused manifest-only 785 selective reuse coverage audit against original pinned OOM ZIP hashes; no ZIP download, no candidate processing, no tracing, no production rebuild. Test incomplete/falsified receipts fail closed, publish conservative plan with no claimed reuse until exact live generation provenance available.
+
+2026-12-18: focused retry after duplicate-normalized-ID fix 704d744; assert 785 verified manifest candidate identities, duplicate rejection, corrupt receipt blocked, no candidate downloads or tracing.

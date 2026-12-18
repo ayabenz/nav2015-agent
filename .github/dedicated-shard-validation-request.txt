@@ -3,3 +3,5 @@
 2026-12-18: corrected isolated phase-only CU80/CU90 assignment, followed by independently bounded 25 candidate batches; verify 785/785 unique scheduling and worker execution order.
 
 2026-12-18 CORRECTION: exactly two exclusive single-candidate workers CU80, CU90; remaining 783 candidates assigned to ordinary 25-max workers; absolutely no follow-up for dedicated workers.
+
+2026-12-18 prioritize launch: separate CU80/CU90 priority-worker jobs, ordinary workers blocked by trace-step start gate; independent max-25 scheduling; focus CI.

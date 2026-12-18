@@ -101,3 +101,19 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
           compression-level: 3
+      - name: Enforce production fail-closed identity gate
+        if: always()
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("integration-gate/real-generation-provenance.json")
+          if not p.exists():
+              raise SystemExit("BLOCKED: no authenticated source generation report")
+          report=json.loads(p.read_text())
+          if report.get("status")!="original_candidate_identity_matches_published_registry":
+              raise SystemExit("BLOCKED: 785 original candidate ZIP hashes or Global/Analysis fingerprints do not match production registry")
+          if report.get("production_sqlite_reuse_authorized") is not True:
+              raise SystemExit("BLOCKED: source generation parity alone does not authorize SQLite production reuse; independent Stage15 acceptance and authenticated deployment required")
+          PY

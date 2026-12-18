@@ -87,6 +87,20 @@ def main():
         # the existing verified report, not to the accepted original report.
         verify["source_zip_sha256"]=expected
         write_json(db_dir/"complete-canonical-report.json",verify)
+        write_json(db_dir/"sqlite-reuse-receipt.json",{
+            "schema":"nav-sqlite-canonical-reuse-v1",
+            "candidate_id":slug,
+            "candidate_zip_sha256":expected,
+            "canonical_detail_sha256":verify["source_sha256"],
+            "canonical_detail_bytes":verify["source_bytes"],
+            "sqlite_sha256":digest(db_dir/(slug.lower()+"-complete.sqlite")),
+            "sqlite_bytes":verify["sqlite_bytes"],
+            "global_analysis_fingerprint":global_fingerprint,
+            "analysis_fingerprint":"isolated-two-candidate-parity-fixture-only",
+            "original_candidate_run_id":50207355657,
+            "source_sqlite_workflow_run_id":50229640598 if slug=="Codeunit_80" else 50230393361,
+            "scope":"verified-pinned-immovable-inputs-synthetic-two-candidate-only",
+        })
     catalog={"candidates":candidates,"similarities":[],"min_similarity":0.25}
     write_json(ROOT/"global"/"candidate_catalog.json",catalog)
     write_json(ROOT/"global"/"manifest.json",{
@@ -124,6 +138,44 @@ def main():
                            "byte_exact":first.read_bytes()==second.read_bytes()}
         if not results[filename]["byte_exact"]:
             raise AssertionError("SQLite vs ijson complete two-candidate output mismatch: "+filename)
+    # Negative controls: mutate a copy of the reuse receipt (fingerprint) and
+    # an otherwise valid SQLite DB (content), then ensure the adapter fails
+    # before any cached data can influence the summary.
+    from importlib.machinery import SourceFileLoader
+    summary_mod=SourceFileLoader("nav_negative_summary",str(SCRIPT)).load_module()
+    from sqlite_summary_integration import metrics_from_verified_sqlite
+    base=ROOT/"sqlite-source"/"Codeunit_80"
+    source_sha=registry["Codeunit 80"]["zip_sha256"]
+    receipt_path=base/"sqlite-reuse-receipt.json"
+    receipt=json.loads(receipt_path.read_text())
+    attempts={}
+    def ensure_rejected(name):
+        try:
+            metrics_from_verified_sqlite("Codeunit 80",source_sha,ROOT/"sqlite-source",summary_mod,
+                global_fingerprint=global_fingerprint,
+                analysis_fingerprint="isolated-two-candidate-parity-fixture-only")
+        except ValueError as exc:
+            attempts[name]=str(exc)
+        else:
+            raise AssertionError("Unsafe SQLite reuse accepted: "+name)
+    changed=dict(receipt)
+    changed["analysis_fingerprint"]="tampered-analysis-fingerprint"
+    write_json(receipt_path,changed)
+    ensure_rejected("analysis_fingerprint_changed")
+    changed=dict(receipt)
+    changed["candidate_zip_sha256"]="0"*64
+    write_json(receipt_path,changed)
+    ensure_rejected("candidate_zip_sha256_changed")
+    changed=dict(receipt)
+    changed["sqlite_sha256"]="0"*64
+    write_json(receipt_path,changed)
+    ensure_rejected("sqlite_checksum_changed")
+    write_json(receipt_path,receipt)
+    # Verify valid receipt still authorizes original exact metrics.
+    metrics_from_verified_sqlite("Codeunit 80",source_sha,ROOT/"sqlite-source",summary_mod,
+        global_fingerprint=global_fingerprint,
+        analysis_fingerprint="isolated-two-candidate-parity-fixture-only")
+    results["negative_reuse_controls"]=attempts
     results["scope"]="synthetic two-candidate catalog using original immutable NAV candidate ZIPs, not full 785 production inventory"
     results["complete_two_candidate_summary_exact"]=True
     write_json(ROOT/"full-summary-parity.json",results)

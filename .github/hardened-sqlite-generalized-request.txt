@@ -1,3 +1,4 @@
 2026-12-18 operator request: verify Codeunit, Page, Report canonical SQLite exact equivalence against verified 50268998858 worker artifact; never publish or deploy.
 2026-12-18 recheck all three types with generic metric comparator and authenticated new runner code.
 2026-12-18 focused proof of zero-procedure Codeunit 103 plus three previously verified types.
+Focused only Codeunit 103: classify native sparse candidate canonical payload and exact roundtrip.

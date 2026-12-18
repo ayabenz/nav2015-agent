@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Audit every object flagged by nav_semantic_diff: per-element diff, whitespace-only marked."""
-import argparse, difflib, re
+import argparse, difflib, re, time
+from functools import lru_cache
 from pathlib import Path
 import pandas as pd
 from . import semantic_diff as n
@@ -29,6 +30,16 @@ def main():
     orig, comp = n.load_original("data/input/original"), n.load_company(f"data/input/{args.company}")
     args.output = f"reports/{args.company}/{args.output}"
     rows = []
+    t0 = time.perf_counter()
+    @lru_cache(maxsize=8192)
+    def object_procedures(block):
+        return n.procedures(block)
+    @lru_cache(maxsize=32768)
+    def object_trigger(block):
+        return n.trigger_tokens(block)
+    @lru_cache(maxsize=32768)
+    def object_section(block, section):
+        return n.section_tokens(block, section)
     def add(key, name, kind, elem, a, b):
         ws = squash(a) == squash(b) and a != b
         art = not ws and kind in ("PROC CHANGED", "CODE HEADER/VARS") and strip_tail(a) == strip_tail(b)
@@ -42,16 +53,18 @@ def main():
         if ob == cb:
             continue
         head = n.HEADER.search(cb); name = head.group(3).strip() if head else ""
-        op, cp = n.procedures(ob), n.procedures(cb)
+        op, cp = object_procedures(ob), object_procedures(cb)
         for p in sorted(set(cp) - set(op)): add(key, name, "PROC ADDED", p, "", cp[p]["tokens"])
         for p in sorted(set(op) - set(cp)): add(key, name, "PROC REMOVED", p, op[p]["tokens"], "")
         for p in sorted(set(op) & set(cp)):
             if op[p]["tokens"] != cp[p]["tokens"]: add(key, name, "PROC CHANGED", p, op[p]["tokens"], cp[p]["tokens"])
-        a, b = n.trigger_tokens(ob), n.trigger_tokens(cb)
+        a, b = object_trigger(ob), object_trigger(cb)
         if a != b: add(key, name, "CODE HEADER/VARS", "(before first procedure)", a, b)
         for sec in n.SECTIONS:
-            a, b = n.section_tokens(ob, sec), n.section_tokens(cb, sec)
+            a, b = object_section(ob, sec), object_section(cb, sec)
             if a != b: add(key, name, "SECTION", sec, a, b)
+    print(f"[audit] compare elements: {time.perf_counter()-t0:.3f}s; rows={len(rows)}", flush=True)
+    t0 = time.perf_counter()
     detail = pd.DataFrame(rows)
     g = detail.groupby(["Object Type", "Object ID", "Object Name"], sort=False)
     summ = g.agg(**{"Elements Changed": ("Element", "size"),
@@ -61,6 +74,8 @@ def main():
                     "Tokens Deleted": ("Tokens Deleted", "sum"), "Tokens Inserted": ("Tokens Inserted", "sum")}).reset_index()
     summ["Verdict"] = summ.apply(lambda r: "NOISE ONLY (whitespace/boundary)" if r["Real Elements"] == 0 else
                                  ("REAL + NOISE" if r["Elements Changed"] > r["Real Elements"] else "REAL"), axis=1)
+    print(f"[audit] aggregate detail: {time.perf_counter()-t0:.3f}s", flush=True)
+    t0 = time.perf_counter()
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
     with pd.ExcelWriter(args.output, engine="openpyxl") as xw:
         summ.to_excel(xw, sheet_name="Object Verdict", index=False)

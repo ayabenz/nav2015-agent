@@ -7,6 +7,8 @@ import json
 import re
 import zipfile
 import time
+import resource
+import sys
 
 from collections import Counter
 from pathlib import Path
@@ -26,6 +28,12 @@ except ImportError:
 def _loads_archive_json(data: bytes) -> Any:
     """Decode potentially large candidate JSON with a native parser when available."""
     return _orjson.loads(data) if _orjson is not None else json.loads(data)
+
+
+def _peak_rss_mib() -> float:
+    """Maximum resident memory of this process, in MiB (Linux/macOS)."""
+    usage = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return usage / (1024 * 1024 if sys.platform == "darwin" else 1024)
 
 
 SUMMARY_CACHE_IDENTITY = "candidate-summary-metrics-v1"
@@ -829,7 +837,7 @@ def build_inventory_summary(
     temporary_cache = cache_path.with_suffix(".tmp")
     payload = {"identity": cache_identity, "metrics": next_metrics, "clusters": cluster_cache}
     temporary_cache.write_bytes(_orjson.dumps(payload) if _orjson is not None else json.dumps(payload, ensure_ascii=False).encode("utf-8"))
-    print(f"[summary profile] output and cache wall={time.monotonic()-output_started:.3f}s", flush=True)
+    print(f"[summary profile] output and cache wall={time.monotonic()-output_started:.3f}s peak_rss_mib={_peak_rss_mib():.1f}", flush=True)
     temporary_cache.replace(cache_path)
     print(f"Summary metrics cache: {hits} hits, {total - hits} misses; elapsed={time.monotonic()-started:.2f}s", flush=True)
     return summary

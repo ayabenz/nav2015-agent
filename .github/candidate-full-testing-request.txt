@@ -63,3 +63,5 @@ Checkout sparse reports elimination benchmark
 2026-12-18 [all-candidates] [simulate-five-changed] Retry corrected ID parser: rebuild Codeunit 12,Codeunit 22,Codeunit 5704,Codeunit 5705,Report 121; reuse 780; no production.
 
 2026-12-18 [all-candidates] [simulate-five-changed] Retry verified lifecycle snapshot consistency: exactly 5 forced rebuild and 780 reuse; metadata Aggregate, no production.
+
+2026-12-18 [all-candidates] [full-rebuild] Operator performance retest: force all 785 candidate rebuilds, start CU80/CU90 first, 25 max per ordinary shard; profile runner concurrency, worker critical path, Aggregate download, summary build and consolidated metadata SHA; testing branch only, no production promotion.

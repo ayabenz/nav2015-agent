@@ -11,3 +11,4 @@
 2026-12-18 SQLITE default integration focused regression without artifact downloads; source commit d9a844bc, workflow df64ea5c.
 2026-12-18 validate worker-generated persistent SQLite bundles, reusable manifest metadata and Aggregate receipt consumer; no tracing.
 2026-12-18 focused real sqlite producer -> artifact bundle -> downloader -> Aggregate reader integration, no trace.
+2026-12-18: focused validation Worker metrics manifest -> authenticated downloader -> Aggregate, no SQLite download; Prepare full rebuild skip historical scan; Stage/Finalize gating.

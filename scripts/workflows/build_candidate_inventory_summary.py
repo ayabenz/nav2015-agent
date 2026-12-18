@@ -527,52 +527,52 @@ def build_inventory_summary(
     fold_started = time.monotonic()
     for candidate_id in ordered_ids:
         key, trace, local_metrics, cache_hit, timings = load_candidate(candidate_id)
-        if True:  # Keep the original deterministic fold scope and indentation.
-            candidate = catalog_by_id[candidate_id]
-            record = manifest_candidates[candidate_id]
-            profile.update(timings)
-            hits += int(cache_hit)
-            next_metrics[candidate_id] = {"sha256": key, "trace": trace, "metrics": local_metrics}
-            trace_status = str(trace.get("status") or "unknown")
-            manifest_trace_status = str(record.get("trace_status") or "unknown")
-            if trace_status != manifest_trace_status:
-                mismatches.append(
-                    f"{candidate_id}: ZIP trace={trace_status}, manifest={manifest_trace_status}"
-                )
-            analysis_kind = str(trace.get("analysis_kind") or "not_specified")
-            evidence_class = str(trace.get("evidence_class") or "not_specified")
-            trace_statuses[trace_status] += 1
-            analysis_kinds[analysis_kind] += 1
-            evidence_classes[evidence_class] += 1
-            for name, value in local_metrics.items():
-                if isinstance(condition_metrics[name], Counter):
-                    for field, count in value:
-                        condition_metrics[name][tuple(field) if isinstance(field, list) else field] += count
-                else:
-                    condition_metrics[name] += value
 
-            classification = candidate.get("domain_classification") or {}
-            operational = classification.get("operational_profile") or {}
-            rows.append({
-                "object": candidate_id,
-                "name": candidate.get("name"),
-                "type": candidate.get("type"),
-                "origin": candidate.get("origin"),
-                "score": candidate.get("score"),
-                "domain": classification.get("primary_domain") or "unclassified",
-                "domain_confidence": classification.get("confidence") or "unknown",
-                "role_hint": operational.get("role_hint") or "undetermined",
-                "indexed_procedure_count": int(candidate.get("procedure_count") or 0),
-                "reachable_procedure_count": int(candidate.get("reachable_procedure_count") or 0),
-                "trace_procedure_count": int(record.get("procedure_count") or 0),
-                "table_count": len(candidate.get("table_ids", [])),
-                "truncated": bool(candidate.get("truncated", False)),
-                "unresolved_call_target_count": len(candidate.get("unresolved_call_targets", [])),
-                "trace_status": trace_status,
-                "analysis_kind": analysis_kind,
-                "evidence_class": evidence_class,
-                "report": record.get("report"),
-            })
+        candidate = catalog_by_id[candidate_id]
+        record = manifest_candidates[candidate_id]
+        profile.update(timings)
+        hits += int(cache_hit)
+        next_metrics[candidate_id] = {"sha256": key, "trace": trace, "metrics": local_metrics}
+        trace_status = str(trace.get("status") or "unknown")
+        manifest_trace_status = str(record.get("trace_status") or "unknown")
+        if trace_status != manifest_trace_status:
+            mismatches.append(
+                f"{candidate_id}: ZIP trace={trace_status}, manifest={manifest_trace_status}"
+            )
+        analysis_kind = str(trace.get("analysis_kind") or "not_specified")
+        evidence_class = str(trace.get("evidence_class") or "not_specified")
+        trace_statuses[trace_status] += 1
+        analysis_kinds[analysis_kind] += 1
+        evidence_classes[evidence_class] += 1
+        for name, value in local_metrics.items():
+            if isinstance(condition_metrics[name], Counter):
+                for field, count in value:
+                    condition_metrics[name][tuple(field) if isinstance(field, list) else field] += count
+            else:
+                condition_metrics[name] += value
+
+        classification = candidate.get("domain_classification") or {}
+        operational = classification.get("operational_profile") or {}
+        rows.append({
+            "object": candidate_id,
+            "name": candidate.get("name"),
+            "type": candidate.get("type"),
+            "origin": candidate.get("origin"),
+            "score": candidate.get("score"),
+            "domain": classification.get("primary_domain") or "unclassified",
+            "domain_confidence": classification.get("confidence") or "unknown",
+            "role_hint": operational.get("role_hint") or "undetermined",
+            "indexed_procedure_count": int(candidate.get("procedure_count") or 0),
+            "reachable_procedure_count": int(candidate.get("reachable_procedure_count") or 0),
+            "trace_procedure_count": int(record.get("procedure_count") or 0),
+            "table_count": len(candidate.get("table_ids", [])),
+            "truncated": bool(candidate.get("truncated", False)),
+            "unresolved_call_target_count": len(candidate.get("unresolved_call_targets", [])),
+            "trace_status": trace_status,
+            "analysis_kind": analysis_kind,
+            "evidence_class": evidence_class,
+            "report": record.get("report"),
+        })
 
     if mismatches:
         raise ValueError("Candidate trace/manifest status mismatches: " + "; ".join(mismatches[:10]))

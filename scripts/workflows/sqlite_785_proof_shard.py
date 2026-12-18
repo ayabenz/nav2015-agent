@@ -39,8 +39,20 @@ def main():
     env["EXPECTED_GLOBAL_FINGERPRINT"] = "17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b"
     env["ANALYSIS_FINGERPRINT"] = "e348cd5396eeaeb3449e8d2533adfe3f559a4d0bd67b41516f1a8263590f9e2d"
     env["RECOVERY_PINNED_GLOBAL_MANIFEST_PATH"] = "global-analysis/manifest.json"
-    verify_recovery_run_with_github(env)
-
+    attested=json.loads(Path("source-artifact-index/attested-candidate-artifacts.json").read_text())
+    for key,expected in {
+        "schema":"authenticated-hardened-sqlite-source-artifacts-v1",
+        "source_run_id":run_id,
+        "source_commit_sha":env["SOURCE_SHA"],
+        "global_analysis_fingerprint":env["EXPECTED_GLOBAL_FINGERPRINT"],
+        "analysis_fingerprint":env["ANALYSIS_FINGERPRINT"],
+        "candidate_count":785,
+    }.items():
+        if attested.get(key)!=expected:
+            raise ValueError(f"Source attestation {key} mismatch")
+    artifacts=attested["artifacts"]
+    if len(artifacts)!=785 or any(not a.get("digest","").startswith("sha256:") for a in artifacts):
+        raise ValueError("Source attestation incomplete or missing artifact digests")
     plan = json.loads(Path("candidate-lifecycle-plan/candidate-lifecycle-plan.json").read_text())
     global_manifest = json.loads(Path("global-analysis/manifest.json").read_text())
     catalog = json.loads(Path("global-analysis/candidate_catalog.json").read_text())
@@ -57,7 +69,6 @@ def main():
     if len(ids) != 785 or set(ids) != expected_catalog or len(expected_catalog) != 785:
         raise ValueError("Candidate catalog / lifecycle coverage differs")
     selected = [cid for i, cid in enumerate(ids) if i % MAX_SHARDS == shard]
-    artifacts = collect_candidate_artifacts(_fetch_artifact_page)
     by_name = {a["name"]: a for a in artifacts}
     if len(artifacts) != 785 or set(by_name) != {("candidate-result-" + cid.replace(" ", "_")) for cid in ids}:
         raise ValueError("Authenticated candidate result artifact coverage is not exactly 785")

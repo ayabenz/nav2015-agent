@@ -115,7 +115,7 @@ def validated_checkpoint_metadata(manifest, candidate_id, declared_required_file
     depth = manifest.get("completed_depth")
     visited = manifest.get("visited_node_count")
     if checkpoint_file is not None:
-        if (checkpoint_file != f"checkpoints/{slug(candidate_id)}.json"
+        if (checkpoint_file not in (f"checkpoints/{slug(candidate_id)}.json", f"checkpoints/{slug(candidate_id)}.sqlite")
                 or checkpoint_file not in declared_required_files
                 or checkpoint_schema != 1):
             raise ValueError("candidate checkpoint metadata is incomplete or inconsistent")

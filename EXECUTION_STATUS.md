@@ -1,4 +1,7 @@
 
+## 2026-12-18 — Shared Runtime ijson focused CI verified
+- #50216623006 SUCCESS (job 154873821298); clean runtime build installed ijson==3.4.0.post0 under nav-shared-python-v3, verified exact version and shared runtime receipt; 46 focused tests passed, aggregate source syntax/import checks passed. Code integrated on datascrip; automatic production rebuild OFF. Warm cache reuse and real 785-candidate peak RSS have not been benchmarked following runtime v3; no Hardened full rebuild started.
+
 ## 2026-12-18 — Shared Runtime ijson integration
 - Pinned `ijson==3.4.0.post0` in `.github/actions/setup-nav-ai-runtime/action.yml`; shared runtime receipt verifier imports ijson and checks exact distribution version in `runtime.py`. Cache namespace moved `nav-shared-python-v2` -> `nav-shared-python-v3` (runtime input digests also change) so old cached environments cannot be accepted. Removed ad hoc installs in regular Hardened Aggregate and original-artifact Recovery; focused validator now verifies ijson from shared runtime and runs aggregate-specific regression. Changes committed on datascrip through focused trigger e8ef91d46d402f2ad2340c1e03c21b947448a65e. Focused CI triggered by `.github/hardened-summary-memory-request.txt`; result pending verification. No full Hardened or production promotion requested, automatic production rebuild remains off. Original recovery proof #50211519628 (785/785) remains valid, but new shared runtime has not yet passed current focused CI.
 

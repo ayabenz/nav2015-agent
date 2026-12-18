@@ -1,0 +1,1 @@
+2026-12-18 Validate worker summary metrics algorithm parity and syntax, then full Hardened benchmark. Testing branch only.

@@ -1592,7 +1592,7 @@ jobs:
             core.info(JSON.stringify(report, null, 2));
 
       - name: Dispatch exact staged downstream reconstruction validation
-        if: needs.stage-knowledge.result == 'success' && needs.prepare.result == 'success'
+        if: needs.stage-knowledge.result == 'success' && needs.prepare.result == 'success' && needs.aggregate.result == 'success' && (needs.workers.result == 'success' || (needs.workers.result == 'skipped' && needs.prepare.outputs.pending_count == '0'))
         uses: actions/github-script@v9
         with:
           script: |

@@ -1,0 +1,8 @@
+{
+  "mode": "global-only",
+  "candidate_scope": "all",
+  "validation_run_id": 50199872369,
+  "expected_commit_sha": "2fa57950726d9294677de502bc8f835ff78f3f81",
+  "requested_at": "2026-12-18",
+  "downstream": "disabled"
+}

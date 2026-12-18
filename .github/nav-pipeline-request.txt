@@ -32,3 +32,5 @@ Mode: source-analysis full; Hardened all candidates, skip_completed_candidate=fa
 2026-12-18 corrective NAV-only P1 fixture restoration acceptance run; no downstream.
 
 2026-12-18 NAV P1-P5 corrected checkout focused acceptance, Stage15 only; no downstream.
+
+2026-12-18 scoped NAV test files only acceptance; full baseline fixtures kept; no downstream pipeline.

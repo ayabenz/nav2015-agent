@@ -36,3 +36,5 @@ Mode: source-analysis full; Hardened all candidates, skip_completed_candidate=fa
 2026-12-18 scoped NAV test files only acceptance; full baseline fixtures kept; no downstream pipeline.
 
 2026-12-18 operator request: NAV Test through Extended Validation only; stop before Global/Hardened; pinned SHA.
+
+2026-12-18 operator-authorized cold-start NAV Test -> Source Cache -> FULL Incremental -> Extended -> Global -> Hardened all 785 candidates; skip_completed_candidate=false. Do not promote/deploy production.

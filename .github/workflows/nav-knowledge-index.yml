@@ -61,6 +61,24 @@ jobs:
           set -euo pipefail
           python -m py_compile scripts/workflows/build_knowledge_index.py
           /usr/bin/time -v python scripts/workflows/build_knowledge_index.py --run-id "$PRODUCER_RUN" --candidate "$CANDIDATE" --output knowledge/nav_knowledge.sqlite
+      - name: Validate read-only MCP retrieval contract
+        env:
+          NAV_KNOWLEDGE_DB: knowledge/nav_knowledge.sqlite
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          import sqlite3
+          from nav_ai.candidate_knowledge import search_knowledge
+          from pathlib import Path
+          with sqlite3.connect(Path("knowledge/nav_knowledge.sqlite").resolve().as_uri()+"?mode=ro",uri=True) as db:
+              row=db.execute("SELECT candidate_id,procedure FROM records WHERE section='procedures' AND procedure IS NOT NULL LIMIT 1").fetchone()
+          if not row:
+              raise SystemExit("Missing indexed procedures")
+          result=search_knowledge(row[1],candidate_id=row[0],section="procedures")
+          assert result["status"]=="ok" and result["results"] and not result["runtime_verified"], result
+          assert all(r["candidate_id"]==row[0] and r["evidence_sha256"] for r in result["results"])
+          print("MCP_KNOWLEDGE_CONTRACT_PASS",row[0],len(result["results"]))
+          PY
       - name: Upload verified database and provenance
         uses: actions/upload-artifact@v7
         with:

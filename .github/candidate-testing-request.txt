@@ -87,3 +87,5 @@ Native SQLite checkpoint targeted integration.
 Retry native checkpoint after F823 import scope fix.
 
 Validate compatible native checkpoint depth extension to six.
+
+Validate resume with depth seven and 2000-node budget.

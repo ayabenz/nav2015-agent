@@ -20,12 +20,17 @@ def main():
         with urllib.request.urlopen(urllib.request.Request(runs_url, headers=headers), timeout=30) as response:
             runs = json.load(response)["workflow_runs"]
         for run in runs:
-            with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/runs/{run['id']}/artifacts?per_page=100", headers=headers), timeout=30) as response:
+            name = f"candidate-aggregate-snapshot-{run['id']}-{run['run_attempt']}"
+            query = urlencode({"name": name, "per_page": 100})
+            with urllib.request.urlopen(urllib.request.Request(f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/runs/{run['id']}/artifacts?{query}", headers=headers), timeout=30) as response:
                 artifacts = json.load(response)["artifacts"]
-            artifact = next((a for a in artifacts if not a["expired"] and a["name"].startswith("candidate-aggregate-snapshot-")), None)
+            artifact = next((a for a in artifacts if not a["expired"] and a["name"] == name), None)
             if not artifact:
                 continue
-            with zipfile.ZipFile(io.BytesIO(download_artifact(artifact["id"]))) as archive:
+            raw = download_artifact(artifact["id"])
+            if len(raw) != artifact["size_in_bytes"] or "sha256:" + hashlib.sha256(raw).hexdigest() != artifact.get("digest"):
+                raise ValueError("Aggregate snapshot artifact digest mismatch")
+            with zipfile.ZipFile(io.BytesIO(raw)) as archive:
                 receipt_name = "candidate_zero_work_receipt.json"
                 receipt = json.loads(archive.read(receipt_name))
                 names = ("candidate_manifest.json", "candidate_inventory_summary.json", "candidate_inventory_summary.md", "candidate_summary_cache.json")

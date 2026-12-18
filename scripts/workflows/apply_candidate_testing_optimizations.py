@@ -41,7 +41,20 @@ def _candidate_json_bytes(value, *, default=None, newline=True):
 
 def inventory(text):
     text = json_writers(text)
-    return replace_once(text, 'candidate_checkpoint = json.loads(\n                        checkpoint_path.read_text(encoding="utf-8")\n                    )', 'candidate_checkpoint = orjson.loads(checkpoint_path.read_bytes())')
+    text = replace_once(text, 'candidate_checkpoint = json.loads(\n                        checkpoint_path.read_text(encoding="utf-8")\n                    )', 'candidate_checkpoint = orjson.loads(checkpoint_path.read_bytes())')
+
+    text = replace_once(text, '                if checkpoint_path and checkpoint_path.is_file():', '''                import os
+                from native_candidate_sqlite import read_detail, write_detail
+                if checkpoint_path and os.environ.get("NAV_NATIVE_CANDIDATE_SQLITE") == "1":
+                    checkpoint_path = checkpoint_path.with_suffix(".sqlite")
+                if checkpoint_path and checkpoint_path.is_file():''')
+    text = replace_once(text, 'candidate_checkpoint = orjson.loads(checkpoint_path.read_bytes())', 'candidate_checkpoint = read_detail(checkpoint_path) if checkpoint_path.suffix == ".sqlite" else orjson.loads(checkpoint_path.read_bytes())')
+    text = replace_once(text, '                    temporary_checkpoint = checkpoint_path.with_suffix(".json.tmp")', '''                    temporary_checkpoint = checkpoint_path.with_suffix(".json.tmp")
+                    if checkpoint_path.suffix == ".sqlite":
+                        write_detail(checkpoint_path, trace["traversal_checkpoint"])
+                    else:''')
+    text = replace_once(text, '                    temporary_checkpoint.write_bytes(_candidate_json_bytes(trace["traversal_checkpoint"]))\n                    temporary_checkpoint.replace(checkpoint_path)', '                        temporary_checkpoint.write_bytes(_candidate_json_bytes(trace["traversal_checkpoint"]))\n                        temporary_checkpoint.replace(checkpoint_path)')
+    return text
 
 def discovery(text):
     # Condition results are complete at this point. Share the fresh result with

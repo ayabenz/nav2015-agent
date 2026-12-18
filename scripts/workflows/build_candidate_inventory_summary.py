@@ -283,6 +283,53 @@ def _accumulate_condition_metrics_stream(archive: zipfile.ZipFile, candidate_id:
     print(f"[summary stream] candidate={candidate_id} procedures={count}", flush=True)
 
 
+def _load_worker_aggregate_metrics(
+    path: Path, candidate_id: str, zip_sha256: str,
+    global_fingerprint: str, analysis_fingerprint: str,
+    expected_fields: dict[str, Any],
+) -> dict[str, Any]:
+    """Consume authenticated Worker receipt; refuse stale or incomplete counters."""
+    receipt = _loads_archive_json(path.read_bytes())
+    identity = {
+        "schema": "nav-worker-aggregate-metrics-v1",
+        "candidate_id": candidate_id,
+        "candidate_zip_sha256": zip_sha256,
+        "global_analysis_fingerprint": global_fingerprint,
+        "analysis_fingerprint": analysis_fingerprint,
+    }
+    if not isinstance(receipt, dict) or any(receipt.get(k) != v for k, v in identity.items()):
+        raise ValueError(f"{candidate_id}: Worker metric identity/fingerprint/ZIP SHA mismatch")
+    if not re.fullmatch(r"[0-9a-f]{64}", str(receipt.get("sqlite_sha256", ""))):
+        raise ValueError(f"{candidate_id}: missing canonical Worker SQLite SHA256")
+    metrics = receipt.get("metrics")
+    if not isinstance(metrics, dict) or set(metrics) != set(expected_fields):
+        raise ValueError(f"{candidate_id}: Worker metric keys incomplete")
+    for name, template in expected_fields.items():
+        value = metrics[name]
+        if isinstance(template, Counter):
+            if not isinstance(value, list):
+                raise ValueError(f"{candidate_id}: {name} must be counter entries")
+            keys = set()
+            for pair in value:
+                if not isinstance(pair, list) or len(pair) != 2:
+                    raise ValueError(f"{candidate_id}: malformed {name} entry")
+                key, count = pair
+                if isinstance(key, list):
+                    if not all(isinstance(part, str) for part in key):
+                        raise ValueError(f"{candidate_id}: invalid {name} compound key")
+                    identity_key = tuple(key)
+                elif isinstance(key, str):
+                    identity_key = key
+                else:
+                    raise ValueError(f"{candidate_id}: invalid {name} key")
+                if identity_key in keys or type(count) is not int or count < 0:
+                    raise ValueError(f"{candidate_id}: duplicate/invalid {name} count")
+                keys.add(identity_key)
+        elif type(value) is not int or value < 0:
+            raise ValueError(f"{candidate_id}: invalid {name} scalar")
+    return metrics
+
+
 def _top_tables(candidates: list[dict[str, Any]], member_ids: list[str]) -> list[dict[str, Any]]:
     members = set(member_ids)
     counts: Counter[str] = Counter()
@@ -555,34 +602,49 @@ def build_inventory_summary(
                             _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
                             print(f"[summary hybrid] ijson candidate={candidate_id} bytes={member.file_size}", flush=True)
                     else:
-                        worker_sqlite = os.environ.get("NAV_SUMMARY_WORKER_SQLITE", "false").lower() == "true"
-                        worker_root = Path(os.environ.get("NAV_WORKER_SQLITE_DIR", "candidate-sqlite"))
-                        if worker_sqlite and (worker_root / candidate_slug).exists():
-                            # Use persistent, immutable Worker artifact, never build SQLite here.
-                            from sqlite_summary_integration import metrics_from_verified_sqlite
-                            local_metrics = metrics_from_verified_sqlite(
-                                candidate_id, key, worker_root, sys.modules[__name__],
-                                global_fingerprint=fingerprint,
-                                analysis_fingerprint=str(manifest.get("analysis_fingerprint") or ""))
-                            print(f"[summary worker sqlite] verified candidate={candidate_id}", flush=True)
-                        elif worker_sqlite:
-                            # Old manifests created before worker SQLite rollout retain their
-                            # verified original ZIP. Do not regenerate SQLite in Aggregate.
-                            if any("current-run" in match.parts for match in zip_matches):
-                                raise ValueError(f"{candidate_id}: missing required current-run Worker SQLite artifact")
-                            print(f"[summary legacy] immutable ZIP streaming (no worker SQLite): {candidate_id}", flush=True)
-                            _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
-                        elif os.environ.get("NAV_SUMMARY_DIRECT_SQLITE", "false").lower() == "true":
-                            from sqlite_summary_integration import metrics_from_fresh_sqlite
-                            local_metrics = metrics_from_fresh_sqlite(
-                                candidate_id, key, zip_matches[0], sys.modules[__name__],
-                                global_fingerprint=fingerprint,
-                                analysis_fingerprint=str(manifest.get("analysis_fingerprint") or ""),
-                                original_candidate_run_id=int(record.get("completed_run_id") or 0),
+                        worker_metrics = os.environ.get("NAV_SUMMARY_WORKER_METRICS", "false").lower() == "true"
+                        worker_path = Path(os.environ.get("NAV_WORKER_METRICS_DIR", "candidate-metrics")) / (candidate_slug + ".json")
+                        if worker_metrics and worker_path.is_file():
+                            local_metrics = _load_worker_aggregate_metrics(
+                                worker_path, candidate_id, key, fingerprint,
+                                str(manifest.get("analysis_fingerprint") or ""), condition_metrics,
                             )
-                            print(f"[summary sqlite direct] verified candidate={candidate_id}", flush=True)
-                        else:
+                            print(f"[summary worker metrics] verified candidate={candidate_id}", flush=True)
+                        elif worker_metrics:
+                            if ("current-run" in zip_matches[0].parts
+                                    and not os.environ.get("CANDIDATE_ARTIFACT_RUN_ID")):
+                                raise ValueError(f"{candidate_id}: missing current-run Worker metrics; refusing incomplete publication")
                             _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
+                            print(f"[summary legacy] verified ZIP streaming: {candidate_id}", flush=True)
+                        else:
+                            worker_sqlite = os.environ.get("NAV_SUMMARY_WORKER_SQLITE", "false").lower() == "true"
+                            worker_root = Path(os.environ.get("NAV_WORKER_SQLITE_DIR", "candidate-sqlite"))
+                            if worker_sqlite and (worker_root / candidate_slug).exists():
+                                # Use persistent, immutable Worker artifact, never build SQLite here.
+                                from sqlite_summary_integration import metrics_from_verified_sqlite
+                                local_metrics = metrics_from_verified_sqlite(
+                                    candidate_id, key, worker_root, sys.modules[__name__],
+                                    global_fingerprint=fingerprint,
+                                    analysis_fingerprint=str(manifest.get("analysis_fingerprint") or ""))
+                                print(f"[summary worker sqlite] verified candidate={candidate_id}", flush=True)
+                            elif worker_sqlite:
+                                # Old manifests created before worker SQLite rollout retain their
+                                # verified original ZIP. Do not regenerate SQLite in Aggregate.
+                                if any("current-run" in match.parts for match in zip_matches):
+                                    raise ValueError(f"{candidate_id}: missing required current-run Worker SQLite artifact")
+                                print(f"[summary legacy] immutable ZIP streaming (no worker SQLite): {candidate_id}", flush=True)
+                                _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
+                            elif os.environ.get("NAV_SUMMARY_DIRECT_SQLITE", "false").lower() == "true":
+                                from sqlite_summary_integration import metrics_from_fresh_sqlite
+                                local_metrics = metrics_from_fresh_sqlite(
+                                    candidate_id, key, zip_matches[0], sys.modules[__name__],
+                                    global_fingerprint=fingerprint,
+                                    analysis_fingerprint=str(manifest.get("analysis_fingerprint") or ""),
+                                    original_candidate_run_id=int(record.get("completed_run_id") or 0),
+                                )
+                                print(f"[summary sqlite direct] verified candidate={candidate_id}", flush=True)
+                            else:
+                                _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
                     timings["detail_stream_and_metrics"] = time.monotonic() - phase
             local_metrics = {
                 name: list(value.items()) if isinstance(value, Counter) else value

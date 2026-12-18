@@ -520,7 +520,17 @@ def build_inventory_summary(
                 timings["trace_read"] = time.monotonic() - phase
                 if trace.get("analysis_kind") == "call_graph":
                     phase = time.monotonic()
-                    _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
+                    # Benchmark-only selector. Production keeps bounded-memory streaming.
+                    # The full-object path is the legacy orjson algorithm and must
+                    # not be enabled outside isolated performance experiments.
+                    if os.environ.get("NAV_SUMMARY_BENCHMARK_PARSER") == "orjson":
+                        if _orjson is None:
+                            raise RuntimeError("orjson is unavailable")
+                        detail = _read_candidate_detail(zip_matches[0], candidate_id, opened=archive)
+                        _accumulate_condition_metrics(detail, local_metrics)
+                        del detail
+                    else:
+                        _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
                     timings["detail_stream_and_metrics"] = time.monotonic() - phase
             local_metrics = {
                 name: list(value.items()) if isinstance(value, Counter) else value

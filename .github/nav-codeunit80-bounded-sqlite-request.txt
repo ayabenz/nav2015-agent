@@ -1,0 +1,1 @@
+2026-12-18: run one focused Codeunit80 bounded-memory SQLite full canonical SHA256 test after prior #50227833881 proved exact 27-field equivalence but peak RSS 2664 MiB. Use only original verified OOM Codeunit80 ZIP, no retracing/full candidate rebuild/deployment; require exact 27 fields SHA256+size, compare RSS/size to previous. Fail closed.

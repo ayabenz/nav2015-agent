@@ -1806,5 +1806,25 @@
     "hardened": "not_run",
     "production_promotion": false,
     "scope": "NAV Test through Extended Validation only; not full Stage 15 acceptance"
+  },
+  "global_analysis_only_20261218": {
+    "status": "accepted",
+    "validated_source_commit": "2fa57950726d9294677de502bc8f835ff78f3f81",
+    "extended_run_id": 50199872369,
+    "dispatcher_run_id": 50200564540,
+    "global_run_id": 50200590195,
+    "candidate_catalog_count": 785,
+    "fingerprint": "a6a57fd237fe025de97414dcfe1fb040f2d77260a8a275157c917e0e8adb0782",
+    "artifact_id": 17183892562,
+    "artifact_archive_sha256": "f6f424b37dbb454661734d972cc4cc22da4833bc3dbaa643cbeafb51fd9e5ee2",
+    "global_cache_reused": true,
+    "candidate_inventory_dispatch": "skipped",
+    "checkpoint": {
+      "next_offset": 0,
+      "last_offset": -1,
+      "complete": false
+    },
+    "production_promotion": false,
+    "acceptance_note": "All-catalog Global Analysis complete; no per-candidate Hardened processing."
   }
 }

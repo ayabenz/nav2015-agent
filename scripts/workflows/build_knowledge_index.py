@@ -225,13 +225,18 @@ def import_candidate(db,cid,record,row):
             slug=re.sub(r"[^A-Za-z0-9._-]+","_",cid).strip("._-")
             member="objects/"+slug+".json"
             native=member.removesuffix(".json")+".sqlite"
-            if archive.namelist().count(member)+archive.namelist().count(native)!=1:
-                raise ValueError("Missing or ambiguous candidate detail: "+cid)
             # Stream lookup of the candidate's own trace without loading unrelated data.
             with archive.open("process_inventory.json") as stream:
                 trace=next(ijson.items(stream,"traces."+cid,use_float=True),None)
             if not isinstance(trace,dict):
                 raise ValueError("Missing trace identity: "+cid)
+            detail_count=archive.namelist().count(member)+archive.namelist().count(native)
+            if detail_count>1 or (detail_count==0 and trace.get("analysis_kind")=="call_graph"):
+                raise ValueError(f"Missing or ambiguous candidate detail: {cid}; kind={trace.get('analysis_kind')}; members={archive.namelist()[:30]}")
+            if detail_count==0:
+                report="objects/"+slug+".md"
+                if archive.namelist().count(report)!=1 or not trace.get("analysis_kind") or not trace.get("status"):
+                    raise ValueError(f"Missing structural report or trace identity: {cid}")
             with db:
                 db.execute("INSERT INTO candidates VALUES(?,?,?,?,?,?,?,?,?)",
                     (cid,int(row["id"]),actual,record["source_commit_sha"],record["legacy_analysis_fingerprint"],
@@ -242,8 +247,12 @@ def import_candidate(db,cid,record,row):
                     with archive.open(native) as source,native_path.open("wb") as target:
                         shutil.copyfileobj(source,target,1024*1024)
                     counts=import_native_detail(db,cid,native_path)
-                else:
+                elif detail_count:
                     counts=import_detail(db,cid,archive,member)
+                else:
+                    add(db,cid,"structural_report",0,archive.read(report).decode("utf-8"),search=True)
+                    counts={"structural_report":1}
+                    print(f"[knowledge] structural-only candidate {cid}; kind={trace.get('analysis_kind')}",flush=True)
     return counts
 
 def main():

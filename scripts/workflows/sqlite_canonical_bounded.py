@@ -238,9 +238,13 @@ def ingest(db,archive,member):
                         db.execute("UPDATE top_fields SET digest=? WHERE pos=?",(store(db,v),target["pos"]))
                     elif target["kind"]=="checkpoint":
                         db.execute("UPDATE checkpoint_fields SET digest=? WHERE pos=?",(store(db,v),target["pos"]))
-                    else:
+                    elif target["kind"]=="split_item":
+                        add_split(target["path"],target.get("name"),"value",v)
+                    elif target["kind"]=="cache":
                         insert_cache(db,target["section"],target["pos"],target["name"],v)
                         cache_pos[target["section"]]+=1
+                    else:
+                        raise ValueError("Unsupported streamed component "+target["kind"])
                 else:active=target
     db.commit()
     if not root_pos or not procedure_pos:raise ValueError("Missing top-level or procedures")

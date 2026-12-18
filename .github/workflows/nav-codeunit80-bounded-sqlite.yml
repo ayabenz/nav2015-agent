@@ -1,0 +1,119 @@
+name: NAV Codeunit 80 Bounded SQLite Canonical Parity
+on:
+  push:
+    branches: [test-hardened-summary-orjson-20261218]
+    paths: ['.github/nav-codeunit80-bounded-sqlite-request.txt']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-codeunit80-bounded-sqlite
+  cancel-in-progress: false
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout only focused canonical SQLite scripts
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/workflows
+          filter: blob:none
+      - name: Install pinned streaming parser and compile
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check 'ijson==3.4.0.post0'
+          python -m py_compile scripts/workflows/sqlite_canonical_bounded.py
+      - name: Validate exact synthetic nested arrays and maps before expensive artifact download
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import importlib.util,sqlite3,zipfile,json,tempfile,hashlib
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location("pilot","scripts/workflows/sqlite_canonical_bounded.py")
+          module=importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+          sample={
+            "start":"Codeunit 80","procedures":[
+                {"node":"a","source":{"status":"resolved"},"condition_analysis":{"nodes":[{"if":"x"}]}},
+                {"node":"b","source":{"status":"resolved"},"condition_analysis":{"nodes":[{"if":"x"}]}}],
+            "business_flow":[{"step":1,"source":["a","b"]},{"step":2}],
+            "call_edges":[{"src":"a","dst":"b"}],
+            "interprocedural_analysis":{"analyzed_edge_count":1,"edges":[{"src":"a","dst":"b","nested":[1,2]}],"procedure_summaries":{"a":{"filter":[1,2]},"b":{"filter":[3]}}},
+            "interprocedural_filter_analysis":{"edges":[{"src":"a","dst":"b","effects":{"a":1}}],"procedure_summaries":{"a":{"records":[]}}},
+            "traversal_checkpoint":{"identity":"x","condition_cache":{"a":{"key":"x","result":{"nodes":[1,2]}}},"local_analysis_cache":{"k":{"f":1}},"frontier":[]},
+            "process_summary":{"procedure_count":2},"semantics":{"runtime_evaluated":False}}
+          with tempfile.TemporaryDirectory() as d:
+              root=Path(d);archive=root/"fixture.zip"
+              data=(json.dumps(sample,ensure_ascii=False,indent=2,default=str)+"\n").encode()
+              with zipfile.ZipFile(archive,"w",compression=zipfile.ZIP_DEFLATED) as z:
+                  z.writestr("objects/Codeunit_80.json",data)
+              with zipfile.ZipFile(archive) as z:
+                  db=sqlite3.connect(root/"fixture.sqlite")
+                  module.schema(db)
+                  counts=module.ingest(db,z,"objects/Codeunit_80.json")
+                  sha,length=module.render_original(db)
+                  assert length==len(data),(length,len(data))
+                  assert sha==hashlib.sha256(data).hexdigest(),(sha,hashlib.sha256(data).hexdigest())
+                  assert counts["procedure_count"]==2
+                  assert counts["condition_cache_entries"]==1
+                  assert counts["local_analysis_cache_entries"]==1
+                  print("PASS synthetic exact canonical byte SHA256 nested split arrays/maps/procedures/checkpoints")
+                  db.close()
+          PY
+      - name: Recover immutable 785 candidate source manifest
+        uses: actions/download-artifact@v8
+        with:
+          name: hardened-785-artifact-size-comparison-50223667524
+          run-id: 50223667524
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: comparison
+      - name: Recover only original Codeunit 80 OOM ZIP
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_80
+          run-id: 50207355657
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: original-artifact
+      - name: Verify exact pinned ZIP SHA-256 and JSON member length
+        id: source
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os,zipfile
+          from pathlib import Path
+          rows=json.loads(Path("comparison/artifact-size-manifest-oom.json").read_text())
+          assert len(rows)==785
+          expected=[r for r in rows if r["artifact_name"]=="candidate-result-Codeunit_80"]
+          assert len(expected)==1
+          matches=list(Path("original-artifact").rglob("*.zip"))
+          assert len(matches)==1,matches
+          p=matches[0]
+          h=hashlib.sha256(p.read_bytes()).hexdigest()
+          assert h==expected[0]["zip_sha256"]
+          assert p.stat().st_size==expected[0]["zip_bytes"]
+          with zipfile.ZipFile(p) as z:
+              assert z.getinfo("objects/Codeunit_80.json").file_size==expected[0]["json_uncompressed_bytes"]
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              print("path="+str(p),file=f)
+              print("sha256="+h,file=f)
+          print("PASS original SHA256+size+member identity",h)
+          PY
+      - name: Stream normalize large canonical arrays and graph maps and assert byte-exact SHA256
+        env:
+          CANDIDATE_ZIP: ${{ steps.source.outputs.path }}
+          CANDIDATE_SHA256: ${{ steps.source.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          python -u scripts/workflows/sqlite_canonical_bounded.py --candidate-zip "$CANDIDATE_ZIP" --expected-zip-sha256 "$CANDIDATE_SHA256" --output-dir sqlite-bounded
+      - name: Publish bounded SQLite DB and complete parity report even if failed
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-codeunit80-bounded-sqlite-${{ github.run_id }}
+          path: sqlite-bounded/
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 1

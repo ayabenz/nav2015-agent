@@ -1206,7 +1206,7 @@ jobs:
               const failure = priority.find(j =>
                 j.conclusion === 'failure' || j.conclusion === 'cancelled');
               if (failure) throw Error('Priority Worker failed before tracing: ' + failure.name);
-              await new Promise(resolve => setTimeout(resolve, 4000));
+              await new Promise(resolve => setTimeout(resolve, 500));
             }
             throw Error('CU80/CU90 priority-start gate timed out; refusing to run ordinary Workers first.');
 
@@ -1218,7 +1218,7 @@ jobs:
     timeout-minutes: 360
     strategy:
       fail-fast: false
-      max-parallel: 24
+      max-parallel: 32
       matrix: ${{ fromJson(needs.prepare.outputs.ordinary_matrix) }}
     env:
       SHARD_CANDIDATES: ${{ toJson(matrix.candidates) }}

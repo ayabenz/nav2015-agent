@@ -1,0 +1,1 @@
+2026-12-18 verify native SQLite-direct summary conversion on original Codeunit 103 and Page 7364 with SHA checks and no tracing.

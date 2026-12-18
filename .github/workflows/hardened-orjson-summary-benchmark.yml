@@ -69,13 +69,49 @@ jobs:
           assert manifest.get('complete') is True
           print('Exact Global Analysis fingerprint and completeness verified.')
           PY
-      - name: Download and attest original 785 result ZIPs without retracing
+      - name: Download immutable ijson reference summary for parity check
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-recovered-aggregate-50207355657-50211519628
+          run-id: 50211519628
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: baseline-reference
+      # Immutable source ZIP bundle: GitHub's per-job filesystem is ephemeral.
+      # Cache exactly one provenance-pinned bundle before running the benchmark.
+      - name: Restore previously verified 785-candidate ZIP bundle
+        id: candidate_bundle
+        uses: actions/cache/restore@v6
+        with:
+          path: candidate-results/current-run
+          key: hardened-orjson-source-zips-v1-50207355657-d9a034dbde770e9dcdd2033bccd1b02e65055c6b
+      - name: Download original candidate ZIPs only on first bundle cache miss
+        if: steps.candidate_bundle.outputs.cache-hit != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           .venv/bin/python scripts/workflows/download_current_run_candidate_zips.py
+      - name: Verify exact 785 ZIP digests against immutable recovery registry
+        run: |
+          set -euo pipefail
+          .venv/bin/python scripts/workflows/verify_orjson_benchmark_bundle.py
+      - name: Save verified source ZIP bundle before potentially failing benchmark
+        if: steps.candidate_bundle.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: candidate-results/current-run
+          key: hardened-orjson-source-zips-v1-50207355657-d9a034dbde770e9dcdd2033bccd1b02e65055c6b
+      - name: Publish immutable ZIP bundle for recovery independent of cache eviction
+        if: steps.candidate_bundle.outputs.cache-hit != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: hardened-orjson-original-785-zips-50207355657
+          path: candidate-results/current-run/
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
       - name: Reassemble registry from authenticated original candidate ZIPs
         env:
           GH_TOKEN: ${{ github.token }}
@@ -95,14 +131,6 @@ jobs:
           assert all(str(row.get('completed_run_id'))==os.environ['CANDIDATE_ARTIFACT_RUN_ID'] for row in d['candidates'].values())
           print('Authenticated original 785 candidate results retained with original generation run provenance.')
           PY
-      - name: Download immutable ijson reference summary for parity check
-        uses: actions/download-artifact@v8
-        with:
-          name: candidate-recovered-aggregate-50207355657-50211519628
-          run-id: 50211519628
-          repository: ${{ github.repository }}
-          github-token: ${{ github.token }}
-          path: baseline-reference
       - name: Benchmark size-gated orjson and streaming ijson with 6 GiB memory ceiling
         env:
           NAV_SUMMARY_BENCHMARK_PARSER: hybrid

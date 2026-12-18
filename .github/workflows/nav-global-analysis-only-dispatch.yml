@@ -1,0 +1,76 @@
+name: Dispatch NAV Global Analysis Only
+# An explicit operator request starts one pinned Global Analysis run only.
+on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/nav-global-analysis-only-request.json']
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Dispatch verified Global Analysis without Hardened
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const response = await github.rest.repos.getContent({
+              owner: context.repo.owner, repo: context.repo.repo,
+              path: '.github/nav-global-analysis-only-request.json', ref: context.sha
+            });
+            const body = Buffer.from(response.data.content, 'base64').toString('utf8');
+            const request = JSON.parse(body);
+            const expectedSha = request.expected_commit_sha;
+            const validationId = Number(request.validation_run_id);
+            if (!/^[a-f0-9]{40}$/.test(expectedSha || '') ||
+                !Number.isSafeInteger(validationId) || validationId <= 0 ||
+                request.mode !== 'global-only' || request.candidate_scope !== 'all') {
+              throw new Error('Invalid immutable Global-only operator request.');
+            }
+            const validated = await github.rest.actions.getWorkflowRun({
+              owner: context.repo.owner, repo: context.repo.repo, run_id: validationId
+            });
+            const run = validated.data;
+            if (run.status !== 'completed' || run.conclusion !== 'success' ||
+                run.path !== '.github/workflows/nav-extended-entrypoint-validation.yml' ||
+                run.head_branch !== 'datascrip' || run.head_sha !== expectedSha) {
+              throw new Error('Requested Extended Validation does not attest the exact source commit.');
+            }
+            const comparison = await github.rest.repos.compareCommits({
+              owner: context.repo.owner, repo: context.repo.repo,
+              base: expectedSha, head: context.sha
+            });
+            if (comparison.data.status !== 'ahead' && comparison.data.status !== 'identical') {
+              throw new Error('Request is not based on the validated commit.');
+            }
+            if ((comparison.data.files || []).length >= 300) throw new Error('Unbounded diff.');
+            const allowed = new Set([
+              '.github/workflows/datascrip-global-analysis.yml',
+              '.github/workflows/nav-global-analysis-only-dispatch.yml',
+              '.github/nav-global-analysis-only-request.json',
+              'EXECUTION_STATUS.md', 'EXECUTION_PLAN.md', 'EXECUTION_LOG.md',
+              'EXECUTION_STATE.json', 'HANDOFF.md'
+            ]);
+            if ((comparison.data.files || []).some(file => !allowed.has(file.filename))) {
+              throw new Error('Non-control-plane files changed since validated SHA.');
+            }
+            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
+              owner: context.repo.owner, repo: context.repo.repo, run_id: validationId, per_page: 100
+            });
+            if (!artifacts.some(a => !a.expired && a.name === 'nav-extended-entrypoint-runtime-validation')) {
+              throw new Error('Validated Extended artifact is missing or expired.');
+            }
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner, repo: context.repo.repo,
+              workflow_id: 'datascrip-global-analysis.yml', ref: 'datascrip',
+              inputs: {
+                validation_run_id: String(validationId),
+                expected_commit_sha: expectedSha,
+                dispatch_candidate_inventory: 'false'
+              }
+            });
+            core.notice('Dispatched all-candidate Global Analysis only for validated ' + expectedSha +
+              ' using Extended run ' + validationId + '; Hardened explicitly disabled.');

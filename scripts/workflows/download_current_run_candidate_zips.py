@@ -30,7 +30,8 @@ except ImportError:  # direct script execution from the workflow runner
 
 
 def collect_candidate_artifacts(
-    fetch_page: Callable[[int], dict], *, per_page: int = 100
+    fetch_page: Callable[[int], dict], *, per_page: int = 100,
+    manifest_sink: list[dict] | None = None
 ) -> list[dict]:
     """Collect all non-expired candidate-result artifacts across API pages."""
     if per_page < 1:
@@ -46,7 +47,13 @@ def collect_candidate_artifacts(
             raise ValueError(f"Invalid artifact list on page {page}")
         for artifact in artifacts:
             name = str(artifact.get("name", ""))
-            if not name.startswith("candidate-result-") or artifact.get("expired"):
+            if artifact.get("expired"):
+                continue
+            if name.startswith("candidate-manifest-"):
+                if manifest_sink is not None:
+                    manifest_sink.append(artifact)
+                continue
+            if not name.startswith("candidate-result-"):
                 continue
             artifact_id = int(artifact["id"])
             if artifact_id in seen_ids:
@@ -449,10 +456,77 @@ def verified_artifact_run_id(environment: dict[str, str]) -> str:
     return requested
 
 
+
+def download_worker_manifest_metrics(
+    artifacts: list[dict], candidate_zips: list[dict], destination: Path,
+    *, downloader: Callable[[int], bytes] = download_artifact_with_retry,
+    max_workers: int = 8,
+) -> None:
+    """Read small Worker manifests from the same paginated API inventory as ZIPs.
+
+    The GitHub outer archive SHA-256 is checked before trusting the embedded
+    manifest. Summary verifies the candidate ZIP digest and fingerprints again.
+    Legacy manifests without metrics are allowed for immutable recovery.
+    """
+    expected = {str(item["name"]).removeprefix("candidate-result-") for item in candidate_zips}
+    names = [str(item.get("name", "")) for item in artifacts]
+    received = [name.removeprefix("candidate-manifest-") for name in names]
+    if len(received) != len(set(received)) or set(received) != expected:
+        raise ValueError("Worker manifest/ZIP artifact sets disagree")
+    destination.mkdir(parents=True, exist_ok=True)
+
+    def read_one(artifact: dict) -> tuple[str, dict | None]:
+        name = str(artifact["name"])
+        candidate_slug = name.removeprefix("candidate-manifest-")
+        if not candidate_slug or slug(candidate_slug) != candidate_slug:
+            raise ValueError(f"Unsafe worker manifest artifact: {name}")
+        outer_bytes = downloader(int(artifact["id"]))
+        if int(artifact.get("size_in_bytes") or -1) != len(outer_bytes):
+            raise ValueError(f"{name}: manifest outer archive size mismatch")
+        expected_digest = str(artifact.get("digest") or "")
+        if not expected_digest.startswith("sha256:") or len(expected_digest) != 71:
+            raise ValueError(f"{name}: missing authenticated outer archive digest")
+        if hashlib.sha256(outer_bytes).hexdigest() != expected_digest[7:]:
+            raise ValueError(f"{name}: manifest outer archive checksum mismatch")
+        with zipfile.ZipFile(io.BytesIO(outer_bytes)) as archive:
+            members = [item for item in archive.namelist() if not item.endswith("/")]
+            if len(members) != 1 or Path(members[0]).name != "candidate-manifest.json":
+                raise ValueError(f"{name}: unexpected worker manifest archive members")
+            manifest = json.loads(archive.read(members[0]))
+        if (not isinstance(manifest, dict)
+                or manifest.get("candidate_id", "").replace(" ", "_") != candidate_slug
+                or manifest.get("status") != "completed"):
+            raise ValueError(f"{name}: worker manifest identity/status mismatch")
+        record = manifest.get("aggregate_metrics")
+        if record is not None:
+            if (not isinstance(record, dict)
+                    or record.get("schema") != "nav-worker-aggregate-metrics-v1"
+                    or record.get("candidate_id") != manifest["candidate_id"]
+                    or record.get("candidate_zip_sha256") != manifest.get("zip_sha256")
+                    or record.get("sqlite_sha256") != manifest.get("sqlite_sha256")
+                    or record.get("global_analysis_fingerprint") != manifest.get("global_analysis_fingerprint")
+                    or record.get("analysis_fingerprint") != manifest.get("analysis_fingerprint")):
+                raise ValueError(f"{name}: invalid Worker metric provenance")
+        return candidate_slug, record
+
+    with concurrent.futures.ThreadPoolExecutor(
+        max_workers=max(1, min(max_workers, len(artifacts) or 1))
+    ) as pool:
+        results = list(pool.map(read_one, artifacts))
+    for candidate_slug, record in results:
+        if record is not None:
+            (destination / (candidate_slug + ".json")).write_text(
+                json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n",
+                encoding="utf-8",
+            )
+    print(f"[worker metrics] VERIFIED manifests={len(artifacts)} metric_receipts={sum(record is not None for _, record in results)}", flush=True)
+
+
 def main() -> None:
     expected_count = int(os.environ["EXPECTED_PENDING_COUNT"])
     verify_recovery_run_with_github(os.environ)
-    artifacts = collect_candidate_artifacts(_fetch_artifact_page)
+    manifest_artifacts: list[dict] = []
+    artifacts = collect_candidate_artifacts(_fetch_artifact_page, manifest_sink=manifest_artifacts)
     print(
         f"[current-run ZIP] discovered={len(artifacts)} "
         f"expected_pending={expected_count}",
@@ -463,6 +537,10 @@ def main() -> None:
         Path("candidate-results/current-run"),
         expected_count=expected_count,
         max_workers=configured_download_workers(os.environ.get("CURRENT_RUN_DOWNLOAD_WORKERS", "24")),
+    )
+    download_worker_manifest_metrics(
+        manifest_artifacts, artifacts, Path("candidate-metrics"),
+        max_workers=min(8, configured_download_workers(os.environ.get("CURRENT_RUN_DOWNLOAD_WORKERS", "24"))),
     )
 
 

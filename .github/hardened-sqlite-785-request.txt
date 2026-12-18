@@ -3,3 +3,5 @@ Retry 2026-12-18: pass exact expected 785 pending source worker count into authe
 2026-12-18 full sharded proof recheck after verified Codeunit 103 sparse native schema and exact condition metrics support; preserve all per-candidate diagnostics.
 
 Retry with one authenticated 785-artifact source index and max three SQLite shard workers to avoid GitHub API throttle; full SHA and per-candidate proof unchanged.
+
+Retry original 785 SQLite validation with one complete authenticated source inventory and wait for actual GitHub installation API rate limit reset; no unverified reuse or tracing.

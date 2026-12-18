@@ -520,3 +520,23 @@ def test_replay_preserves_full_nonpublishing_aggregate_evidence():
     assert "reports/datascrip/business_process/candidates/" in workflow
     assert "retention-days: 30" in workflow
     assert workflow.index("Preserve complete nonpublishing aggregate replay evidence") < workflow.index("Record nonpublishing replay receipt")
+
+
+def test_advanced_hardened_dispatch_head_needs_verified_global_source_proof():
+    source = "d" * 40
+    run = {"id": 42, "status": "completed", "event": "workflow_dispatch",
+           "head_branch": "datascrip", "head_sha": "e" * 40,
+           "inputs": None}
+    jobs = [{"name": "prepare", "conclusion": "success"},
+            {"name": "bootstrap", "conclusion": "success"},
+            {"name": "worker(shard 0, 1 candidates)", "conclusion": "success"}]
+    with pytest.raises(ValueError, match="source SHA"):
+        validate_recovery_run_metadata(
+            run, jobs, expected_run_id="42", expected_source_sha=source)
+    validate_recovery_run_metadata(
+        run, jobs, expected_run_id="42", expected_source_sha=source,
+        verified_global_manifest={"source_commit_sha": source})
+    with pytest.raises(ValueError, match="source SHA"):
+        validate_recovery_run_metadata(
+            run, jobs, expected_run_id="42", expected_source_sha=source,
+            verified_global_manifest={"source_commit_sha": "f" * 40})

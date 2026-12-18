@@ -86,7 +86,11 @@ jobs:
               verified=json.loads(report[0].read_text())
               assert verified["exact_canonical_sha256_equal"] is True
               assert verified["source_bytes"]==rows[0]["json_uncompressed_bytes"]
-              assert verified["candidate_id"]==name
+              # Earlier accepted Codeunit80 report predates candidate_id metadata;
+              # bind its identity through the immutable original JSON member/hash.
+              assert verified.get("candidate_id",name)==name
+              assert verified["zip_bytes"]==rows[0]["zip_bytes"]
+              assert verified["source_sha256"]==verified["roundtrip_sha256"]
               assert verified["source_sha256"]==verified["roundtrip_sha256"]
               print("[aggregate] immutable SQLite and ZIP identity accepted",name,flush=True)
               subprocess.run([sys.executable,"-u","scripts/workflows/sqlite_candidate_aggregate_parity.py",

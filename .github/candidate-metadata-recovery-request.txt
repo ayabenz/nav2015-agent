@@ -1,0 +1,1 @@
+2026-12-18 focused metadata recovery from verified worker artifacts of run 50314203330; no candidate retracing or production promotion.

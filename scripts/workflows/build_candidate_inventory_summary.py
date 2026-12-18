@@ -182,6 +182,16 @@ def _read_candidate_detail(candidate_zip: Path, candidate_id: str, *, opened=Non
     expected = f"objects/{_slug(candidate_id)}.json"
     from contextlib import nullcontext
     with (nullcontext(opened) if opened is not None else zipfile.ZipFile(candidate_zip)) as archive:
+        native = expected.removesuffix(".json") + ".sqlite"
+        if expected not in archive.namelist() and native in archive.namelist():
+            import tempfile
+            import shutil
+            from native_candidate_sqlite import read_detail
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "detail.sqlite"
+                with archive.open(native) as src, path.open("wb") as dst:
+                    shutil.copyfileobj(src, dst, 1024 * 1024)
+                return read_detail(path)
         if expected not in archive.namelist():
             raise ValueError(f"{candidate_id}: detailed trace JSON is missing ({expected})")
         detail = _loads_archive_json(archive.read(expected))
@@ -260,10 +270,21 @@ def calculate_worker_summary_metrics(candidate_id: str, trace: dict[str, Any], d
     """
     metrics = _empty_condition_metrics()
     if trace.get("analysis_kind") == "call_graph":
-        detail = _loads_archive_json(detail_path.read_bytes())
-        if not isinstance(detail, dict):
-            raise ValueError(f"{candidate_id}: detail JSON is not an object")
-        _accumulate_condition_metrics(detail, metrics)
+        native_path = detail_path.with_suffix(".sqlite")
+        if native_path.is_file():
+            from native_candidate_sqlite import field_value, iter_members
+            import sqlite3
+            with sqlite3.connect(native_path.resolve().as_uri()+"?mode=ro", uri=True) as db:
+                detail = {key: field_value(db, key) for key in ("procedure_count", "condition_analysis_count", "process_summary")}
+                detail["procedures"] = (value for _, value in iter_members(db, "procedures"))
+                _accumulate_condition_metrics(detail, metrics)
+            detail = None
+        else:
+            detail = _loads_archive_json(detail_path.read_bytes())
+        if detail is not None:
+            if not isinstance(detail, dict):
+                raise ValueError(f"{candidate_id}: detail JSON is not an object")
+            _accumulate_condition_metrics(detail, metrics)
     return {
         "schema_version": 1,
         "candidate_id": candidate_id,

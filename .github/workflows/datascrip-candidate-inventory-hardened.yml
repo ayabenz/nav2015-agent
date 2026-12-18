@@ -545,6 +545,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       source_sha256: ${{ steps.source_object_cache.outputs.source-sha256 }}
+      runtime_receipt: ${{ steps.shared_runtime.outputs.runtime-receipt }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -563,6 +564,7 @@ jobs:
           test -s data/input/datascrip/datascrip.zip
 
       - name: Setup shared NAV AI runtime
+        id: shared_runtime
         uses: ./.github/actions/setup-nav-ai-runtime
 
       - name: Compute source and analyzer fingerprints for shared analysis indexes
@@ -684,7 +686,7 @@ jobs:
           path: node_modules
           key: ${{ runner.os }}-${{ runner.arch }}-candidate-bootstrap-artifact-npm-6.3.1-v1
 
-      - name: Package shared Python environment and prepare uploader dependencies
+      - name: Verify shared Python runtime and prepare uploader dependencies
         run: |
           set -euo pipefail
           # uv creates the same isolated Python 3.11 environment without running ensurepip.
@@ -702,7 +704,6 @@ jobs:
           node --input-type=module -e 'import {DefaultArtifactClient} from "@actions/artifact"; import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("node_modules/@actions/artifact/package.json","utf8")); if(p.version!=="6.3.1" || typeof DefaultArtifactClient!=="function") process.exit(1)'
           .venv/bin/python -m compileall -q src/nav_ai
           .venv/bin/nav-intel inventory --help | grep -q -- "--skip-global-analysis"
-          tar -cf - .venv | gzip -1 > nav-candidate-python-env.tar.gz
 
       - name: Save pinned bootstrap artifact uploader dependencies
         if: steps.bootstrap_npm_cache.outputs.cache-hit != 'true'
@@ -807,7 +808,6 @@ jobs:
             ["candidate-source-objects", "candidate-source-objects.tar.gz"],
             ["candidate-tracing-runtime", "candidate-tracing-runtime.tar.gz"],
             ["candidate-analysis-indexes", "candidate-analysis-indexes"],
-            ["candidate-python-env", "nav-candidate-python-env.tar.gz"],
           ];
           const uploads = specs.map(([prefix, input]) => {
             const absolute = path.resolve(root, input);
@@ -906,8 +906,7 @@ jobs:
             "candidate-source-objects:worker-source-cache" \
             "candidate-global-analysis:global-analysis" \
             "candidate-lifecycle-plan:candidate-lifecycle-plan" \
-            "candidate-tracing-runtime:tracing-runtime" \
-            "candidate-python-env:bootstrap-env"; do
+            "candidate-tracing-runtime:tracing-runtime"; do
             prefix="${spec%%:*}"
             destination="${spec#*:}"
             source_dir="worker-artifacts/${prefix}-${GITHUB_RUN_ID}"
@@ -993,15 +992,17 @@ jobs:
           test -d candidate-tracing-runtime/node_modules/@actions/artifact
           cp -a candidate-tracing-runtime/node_modules/. ./node_modules/
 
-      - name: Restore shared Python environment
-        run: |
-          tar -xzf bootstrap-env/nav-candidate-python-env.tar.gz
-          test -x .venv/bin/python
-          test -x .venv/bin/nav-intel
-      - name: Verify shared worker Python runtime
+      - name: Restore shared worker Python runtime
+        id: shared_runtime
         uses: ./.github/actions/setup-nav-ai-runtime
-        with:
-          artifact-runtime: 'true'
+      - name: Require exact Bootstrap runtime dependency receipt
+        env:
+          EXPECTED_RUNTIME_RECEIPT: ${{ needs.bootstrap.outputs.runtime_receipt }}
+          ACTUAL_RUNTIME_RECEIPT: ${{ steps.shared_runtime.outputs.runtime-receipt }}
+        run: |
+          set -euo pipefail
+          test -n "$EXPECTED_RUNTIME_RECEIPT"
+          test "$EXPECTED_RUNTIME_RECEIPT" = "$ACTUAL_RUNTIME_RECEIPT"
 
       - name: Export scoped GitHub artifact runtime credentials
         id: artifact-runtime

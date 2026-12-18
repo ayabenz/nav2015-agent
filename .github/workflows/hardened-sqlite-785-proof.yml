@@ -8,7 +8,7 @@ permissions:
   actions: read
 concurrency:
   group: hardened-sqlite-785-source-50268998858
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   attest:
     runs-on: ubuntu-24.04

@@ -1,4 +1,7 @@
 
+## 2026-12-18 — Restore Datascrip depgraph scan to 4 workers
+- Operator-requested rollback 6 -> 4 workers applied to `.github/workflows/nav-incremental-analysis.yml` at commit 947a365f5bd01b26a47d781466e30632ef2b73e1 (datascrip); exact remote file verified NAV_DEPGRAPH_SCAN_WORKERS='4'. Same-runner benchmark #50205641288 SUCCESS (4 CPUs, cold/full: analyze 4=21.079s, 6=21.296s, 8=21.222s, all 5 graph table hashes exact; 1 trial each). This is configuration-only; previously verified source semantics unchanged. No additional pipeline or Hardened manually started. Automatic production rebuild remains disabled.
+
 ## 2026-12-18 — Six-worker depgraph scan requested and tested
 - Operator requested 6 workers in NAV Incremental depgraph. Focused CI #50205125448 SUCCESS: 21 regression tests passed, full real source verified against immutable original #50201128712. Exact canonical SQLite: 4696 objects, 20293 procedures, 77482 edges, 54491 table usage, 5031 custom-to-standard; all seven XLSX worksheet cell values identical. Cold run cache hits=0, recomputed 4696 company objects + 525 baseline objects using 6 workers.
 - Timing comparison across distinct runners: 4-worker #50204496125 company 18.897s, baseline 3.568s, analyze 25.757s; 6-worker #50205125448 company 26.327s, baseline 4.965s, analyze 35.530s. Six workers were slower in this run; cannot infer causal regression without controlled hardware comparison. Use 6 as explicitly requested; no changes to output and no Hardened deployment. Production automatic rebuild stays disabled.

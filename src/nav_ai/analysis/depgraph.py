@@ -17,6 +17,7 @@ Classification criteria (no dependency on Modified=Yes or object ID):
 """
 from __future__ import annotations
 import argparse, hashlib, json, re, sqlite3, zipfile, time
+from functools import lru_cache
 from collections import Counter, defaultdict, deque
 from pathlib import Path
 import pandas as pd
@@ -41,6 +42,7 @@ WRITES = {"INSERT", "MODIFY", "DELETE", "MODIFYALL", "DELETEALL", "RENAME", "VAL
 READS = {"GET", "FIND", "FINDFIRST", "FINDLAST", "FINDSET", "NEXT", "SETRANGE", "SETFILTER",
          "CALCFIELDS", "CALCSUMS", "COUNT", "ISEMPTY", "SETCURRENTKEY", "SETRECFILTER"}
 
+@lru_cache(maxsize=131072)
 def obj_of(node):
     # "Table 18 TRIGGERS" is the trigger scope of "Table 18"
     return node.split(".", 1)[0].removesuffix(" TRIGGERS")
@@ -84,6 +86,8 @@ class Index:
     def __init__(self, objects):
         self.names: dict[tuple[str, str], list[int]] = {}
         self.pn, self.nodes, self.obj_name = {}, set(), {}
+        self.procedure_blocks = {}
+        self.source_blocks = objects
         for key, block in objects.items():
             h = n.HEADER.match(block)
             name = h.group(3).strip() if h else ""
@@ -91,9 +95,12 @@ class Index:
             self.names.setdefault(lk, []).append(key[1])
             self.obj_name[f"{key[0]} {key[1]}"] = name
             self.nodes.add(f"{key[0]} {key[1]}")
-            self.pn[key] = {p.lower(): (p, v["line"], v["local"]) for p, v in split_procs(block).items()}
+            parsed = split_procs(block)
+            self.procedure_blocks[key] = parsed
+            self.pn[key] = {p.lower(): (p, v["line"], v["local"]) for p, v in parsed.items()}
             for p in self.pn[key].values(): self.nodes.add(f"{key[0]} {key[1]}.{p[0]}")
 
+    @lru_cache(maxsize=131072)
     def resolve(self, kind, name):
         """Resolve a type/name only when exactly one object matches.
 
@@ -118,7 +125,11 @@ def scan(key, block, idx):
     def resolve(kind, name):
         return idx.resolve(kind, name)
 
-    procs = split_procs(block)
+    # Reuse exact per-object procedure parsing already performed by Index.
+    # Baseline objects with changed source must be parsed independently.
+    procs = idx.procedure_blocks.get(key) if idx.source_blocks.get(key) == block else None
+    if procs is None:
+        procs = split_procs(block)
     code_raw = n.section(block, "CODE")
     full = uncomment(block)
     head = uncomment(block.replace(code_raw, "", 1)) if code_raw else full
@@ -193,7 +204,10 @@ def scan(key, block, idx):
 
 def analyze(orig, comp, changed_objs, added, changed):
     """changed_objs: {(type,id)}; added/changed: {(type,id,proc)} from the Semantic Diff report."""
+    phase_start = time.perf_counter()
     idx = Index({**orig, **comp})
+    print(f"[depgraph] phase index: {time.perf_counter() - phase_start:.3f}s", flush=True)
+    phase_start = time.perf_counter()
     edges, tops = Counter(), Counter()
     oedges, otops = set(), set()
     identical = set()
@@ -204,19 +218,26 @@ def analyze(orig, comp, changed_objs, added, changed):
         if key in orig and orig[key] == block:
             identical.add(key)
             oedges.update(e); otops.update(t)
+    print(f"[depgraph] phase company scans: {time.perf_counter() - phase_start:.3f}s", flush=True)
+    phase_start = time.perf_counter()
     for key, block in orig.items():
         if key not in identical:
             e, t = scan(key, block, idx); oedges.update(e); otops.update(t)
+    print(f"[depgraph] phase baseline scans: {time.perf_counter() - phase_start:.3f}s", flush=True)
+    phase_start = time.perf_counter()
     print(f"[depgraph] Identical baseline scans reused: {len(identical)}", flush=True)
-    orig_procs = {k: {p.lower() for p in split_procs(b)} for k, b in orig.items()}
+    orig_procs = {k: set(idx.pn[k]) if idx.source_blocks.get(k) == b else
+                  {p.lower() for p in split_procs(b)} for k, b in orig.items()}
 
     def obj_origin(key):
         if key in orig:
             if key in changed_objs: return "MODIFIED_STANDARD"
             return "STANDARD_UNCHANGED"
         return "CUSTOM"
+    @lru_cache(maxsize=131072)
     def key_of(node):
         t, i = obj_of(node).rsplit(" ", 1); return (t, int(i))
+    @lru_cache(maxsize=131072)
     def origin(node):
         key = key_of(node)
         if "." not in node: return obj_origin(key)
@@ -238,6 +259,8 @@ def analyze(orig, comp, changed_objs, added, changed):
         if o == "MODIFIED_STANDARD" and "." not in src and new: return "MODIFIED_OBJECT"
         return None
 
+    print(f"[depgraph] phase baseline procedure identities: {time.perf_counter() - phase_start:.3f}s", flush=True)
+    phase_start = time.perf_counter()
     objects, procs, edge_rows, use_rows, c2s = [], [], [], [], []
     deg_out, deg_in, nproc = Counter(), Counter(), Counter()
     for (s, d, k), c in edges.items(): deg_out[s] += 1; deg_in[d] += 1
@@ -258,6 +281,7 @@ def analyze(orig, comp, changed_objs, added, changed):
             c2s.append((s, sc, k, d, "MODIFIED_STANDARD" if do in ("MODIFIED_STANDARD", "CHANGED") else "STANDARD", c))
     for (s, tb, op), c in sorted(tops.items()):
         use_rows.append((s, origin(s), tb, idx.obj_name.get(tb, ""), op, c, int((s, tb, op) not in otops or key_of(s) not in orig), obj_of(s)))
+    print(f"[depgraph] phase classify and assemble: {time.perf_counter() - phase_start:.3f}s", flush=True)
     return {"objects": objects, "procs": procs, "edges": edge_rows, "usage": use_rows, "c2s": c2s,
             "origin": origin, "names": idx.obj_name}
 

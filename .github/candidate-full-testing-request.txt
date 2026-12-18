@@ -49,3 +49,5 @@ Checkout sparse reports elimination benchmark
 2026-12-18 [all-candidates] [full-rebuild] Verify START PRIORITY: separate CU80-only/CU90-only dedicated jobs must reach trace step before ANY ordinary max25 worker may start; preserve 785/785 identity, artifact SHA, Aggregate, production disabled.
 
 2026-12-18 [all-candidates] [full-rebuild] Validate 785 candidates with two dedicated first-start CU80/CU90 workers and 32 ordinary max-25 shards; release ordinary immediately on verified trace start (500ms polling), never await priority completion; assert aggregate, SHA/provenance; TESTING ONLY.
+
+2026-12-18 [all-candidates] Validate one-file schema-v3 compact metadata index across 785 candidate manifests, with strict fingerprint/artifact ID reuse; no retracing, no production promotion.

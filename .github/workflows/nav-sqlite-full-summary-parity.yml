@@ -79,6 +79,7 @@ jobs:
             sqlite-full-summary-experiment/baseline/candidate_inventory_summary.md
             sqlite-full-summary-experiment/sqlite/candidate_inventory_summary.json
             sqlite-full-summary-experiment/sqlite/candidate_inventory_summary.md
+            sqlite-full-summary-experiment/sqlite-source/*/sqlite-reuse-receipt.json
           if-no-files-found: warn
           retention-days: 14
           compression-level: 3

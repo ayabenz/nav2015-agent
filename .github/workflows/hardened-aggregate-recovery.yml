@@ -21,6 +21,7 @@ jobs:
       EXPECTED_PENDING_COUNT: '785'
       EXPECTED_CANDIDATE_COUNT: '785'
       CURRENT_RUN_DOWNLOAD_WORKERS: '12'
+      RECOVERY_PINNED_GLOBAL_MANIFEST_PATH: global-analysis/manifest.json
     steps:
       - name: Checkout revised aggregate only
         uses: actions/checkout@v7

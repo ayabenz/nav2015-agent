@@ -1,3 +1,5 @@
 2026-12-18: run one focused Codeunit80 bounded-memory SQLite full canonical SHA256 test after prior #50227833881 proved exact 27-field equivalence but peak RSS 2664 MiB. Use only original verified OOM Codeunit80 ZIP, no retracing/full candidate rebuild/deployment; require exact 27 fields SHA256+size, compare RSS/size to previous. Fail closed.
 
 2026-12-18 focused diagnostic retry: use 715e77b first-byte canonical mismatch reporter on original pinned Codeunit80 ZIP; one workflow only, fail closed, do not rebuild.
+
+2026-12-18: single focused follow-up after verified interprocedural procedure_summaries type fix commits 4867612 and 189d36a. Require exact Codeunit 80 SHA256 canonical, report peak RSS, no retrace or prod changes.

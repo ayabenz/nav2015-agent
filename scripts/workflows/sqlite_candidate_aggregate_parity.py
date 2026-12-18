@@ -9,6 +9,7 @@ import argparse
 from collections import Counter
 import hashlib
 import importlib.util
+from functools import lru_cache
 import json
 from pathlib import Path
 import sqlite3
@@ -20,6 +21,7 @@ SCRIPT_DIR=Path(__file__).resolve().parent
 sys.path.insert(0,str(SCRIPT_DIR))
 from sqlite_canonical_bounded import load, rss_mib
 
+@lru_cache(maxsize=1)
 def load_summary():
     spec=importlib.util.spec_from_file_location("nav_candidate_summary",SCRIPT_DIR/"build_candidate_inventory_summary.py")
     module=importlib.util.module_from_spec(spec)

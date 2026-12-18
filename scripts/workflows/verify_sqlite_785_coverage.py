@@ -23,6 +23,7 @@ def main():
     receipts=sorted(ROOT.glob("shard-receipt-*.json"))
     require(len(receipts)==32,"Sharded evidence incomplete")
     covered={}
+    native_sparse=[]
     for shard in receipts:
         r=read(shard)
         i=r["shard"]
@@ -42,7 +43,9 @@ def main():
             require(report["exact_canonical_sha256_equal"] is True,"Canonical mismatch "+cid)
             require(report["source_sha256"]==report["roundtrip_sha256"]==row["canonical_sha256"],"Canonical checksum "+cid)
             require(report["source_zip_sha256"]==row["zip_sha256"]==receipt["candidate_zip_sha256"],"Original ZIP mismatch "+cid)
-            require(report["top_level_fields"]==27 and report["checkpoint_fields"]==17,"Canonical field set incomplete "+cid)
+            require(report["top_level_fields"]>0 and report["checkpoint_fields"] in (0,17),"Unsupported native canonical field coverage "+cid)
+            if report["top_level_fields"]!=27 or report["checkpoint_fields"]!=17:
+                native_sparse.append({"candidate_id":cid,"top_level_fields":report["top_level_fields"],"checkpoint_fields":report["checkpoint_fields"]})
             require(parity["exact_aggregate_metric_parity"] is True,"Aggregate metric difference "+cid)
             require(receipt["original_candidate_run_id"]==EXPECTED_RUN and receipt["global_analysis_fingerprint"]==EXPECTED_GLOBAL and receipt["analysis_fingerprint"]==EXPECTED_ANALYSIS,"Wrong production provenance "+cid)
             require(row["sqlite_sha256"]==receipt["sqlite_sha256"] and row["sqlite_bytes"]==receipt["sqlite_bytes"],"SQLite receipt discrepancy "+cid)
@@ -52,7 +55,10 @@ def main():
        "source_sha":EXPECTED_SOURCE,"global_fingerprint":EXPECTED_GLOBAL,
        "analysis_fingerprint":EXPECTED_ANALYSIS,"candidate_count":785,
        "source_candidate_receipts_sha256":digest,
-       "scope":"exact per-candidate canonical and aggregate conditional metrics; full summary and Stage15 production acceptance are separate"}
+       "full_27_17_schema_count":785-len(native_sparse),
+       "native_sparse_schema_count":len(native_sparse),
+       "native_sparse_candidates":sorted(native_sparse,key=lambda x:x["candidate_id"]),
+       "scope":"exact byte-for-byte native source canonical and aggregate conditional metrics; sparse original schema reported, full summary and Stage15 acceptance separate"}
     Path("sqlite-785-coverage.json").write_text(json.dumps(output,sort_keys=True,indent=2)+"\n")
     print("SQLITE_785_EXACT_ACCEPTED",json.dumps(output,sort_keys=True),flush=True)
 

@@ -29,8 +29,13 @@ def manifest_rows(path):
         if not isinstance(row,dict):
             raise ValueError("Invalid source manifest row")
         name=row.get("artifact_name")
-        if not isinstance(name,str) or not name.startswith("candidate-result-") or name in by_name:
-            raise ValueError("Missing/duplicate candidate source identity")
+        if not isinstance(name,str) or not name.startswith("candidate-result-"):
+            raise ValueError("Missing/invalid candidate source identity")
+        candidate_id=name.removeprefix("candidate-result-")
+        if (not candidate_id or candidate_id in by_name
+                or any(ch not in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-" for ch in candidate_id)
+                or candidate_id in (".","..")):
+            raise ValueError("Duplicate or unsafe candidate source identity")
         h=row.get("zip_sha256")
         if not isinstance(h,str) or len(h)!=64 or any(c not in "0123456789abcdef" for c in h):
             raise ValueError(name+": missing/invalid original source ZIP digest")
@@ -38,7 +43,7 @@ def manifest_rows(path):
             raise ValueError(name+": missing ZIP byte length")
         if not isinstance(row.get("json_uncompressed_bytes"),int) or row["json_uncompressed_bytes"]<=0:
             raise ValueError(name+": missing canonical JSON byte length")
-        by_name[name.removeprefix("candidate-result-")]=row
+        by_name[candidate_id]=row
     return by_name
 
 def decide(name,row,root,global_fp,analysis_fp,source_run):

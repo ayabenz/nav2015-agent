@@ -1886,5 +1886,43 @@
       "conclusion": "cancelled",
       "acceptance": false
     }
+  },
+  "company_scan_optimization_20261218": {
+    "status": "real_source_graph_exact_verified_pending_merge",
+    "branch": "optimize-depgraph-scan-parallel-cache-20261218",
+    "baseline_run_id": 50202999837,
+    "failed_ci_run_id": 50204383925,
+    "accepted_ci_run_id": 50204496125,
+    "tests_passed": 21,
+    "source_object_count": 4696,
+    "graph_exact": {
+      "objects": 4696,
+      "procedures": 20293,
+      "edges": 77482,
+      "table_usage": 54491,
+      "custom_to_standard": 5031,
+      "excel_worksheets": 7
+    },
+    "seconds": {
+      "baseline_company": 45.318,
+      "optimized_company": 18.897,
+      "baseline_analyze": 57,
+      "optimized_analyze": 25.757,
+      "optimized_baseline_scan": 3.568,
+      "optimized_excel": 7.143
+    },
+    "optimizations": {
+      "parallel_workers": 4,
+      "cache_identity": "SHA256 source block + analyzer source + resolved symbol graph",
+      "cache_invalidation": "verified in bounded regression",
+      "parallel_merge": "ordered",
+      "trigger_parsing": "first regex match",
+      "full_mode": "per-object cache disabled"
+    },
+    "real_cold_cache_hits": 0,
+    "hardened_previous_run_id": 50201828217,
+    "hardened_accepted": false,
+    "production_promotion": false,
+    "next_action": "Integrate validated changes via safe fast-forward and inspect automatic dispatch gate, no Hardened until separately requested."
   }
 }

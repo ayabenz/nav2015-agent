@@ -1,0 +1,82 @@
+name: NAV Codeunit 90 Bounded SQLite Canonical Parity
+on:
+  push:
+    branches: [test-hardened-summary-orjson-20261218]
+    paths: ['.github/nav-codeunit90-bounded-sqlite-request.txt']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-codeunit90-bounded-sqlite
+  cancel-in-progress: false
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout bounded SQLite implementation
+        uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: scripts/workflows
+      - name: Install pinned streaming parser and compile
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check 'ijson==3.4.0.post0'
+          python -m py_compile scripts/workflows/sqlite_canonical_bounded.py
+      - name: Recover immutable 785 candidate comparison manifest
+        uses: actions/download-artifact@v8
+        with:
+          name: hardened-785-artifact-size-comparison-50223667524
+          run-id: 50223667524
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: comparison
+      - name: Restore original OOM Codeunit 90 ZIP only
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_90
+          run-id: 50207355657
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: original-artifact
+      - name: Verify candidate identity fingerprint and ZIP SHA-256
+        id: pinned
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os,zipfile
+          from pathlib import Path
+          rows=json.loads(Path('comparison/artifact-size-manifest-oom.json').read_text())
+          assert len(rows)==785
+          matches=[r for r in rows if r['artifact_name']=='candidate-result-Codeunit_90']
+          assert len(matches)==1, matches
+          source=list(Path('original-artifact').rglob('*.zip'))
+          assert len(source)==1,source
+          p=source[0]
+          h=hashlib.sha256(p.read_bytes()).hexdigest()
+          assert h==matches[0]['zip_sha256'],(h,matches[0]['zip_sha256'])
+          assert p.stat().st_size==matches[0]['zip_bytes']
+          with zipfile.ZipFile(p) as z:
+              assert z.getinfo('objects/Codeunit_90.json').file_size==matches[0]['json_uncompressed_bytes']
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+              print('path='+str(p),file=out)
+              print('sha256='+h,file=out)
+          print('VERIFIED pinned Codeunit 90 source',h,flush=True)
+          PY
+      - name: Validate complete Codeunit 90 canonical SHA256 and bounded RSS
+        env:
+          CANDIDATE_ZIP: ${{ steps.pinned.outputs.path }}
+          CANDIDATE_SHA256: ${{ steps.pinned.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          python -u scripts/workflows/sqlite_canonical_bounded.py --candidate-id Codeunit_90 --candidate-zip "$CANDIDATE_ZIP" --expected-zip-sha256 "$CANDIDATE_SHA256" --output-dir sqlite-codeunit90
+      - name: Publish SQLite database and exact canonical report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-codeunit90-bounded-sqlite-${{ github.run_id }}
+          path: sqlite-codeunit90/
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 1

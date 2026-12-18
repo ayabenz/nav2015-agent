@@ -16,7 +16,9 @@ Classification criteria (no dependency on Modified=Yes or object ID):
 - Procedure changed on standard object    -> CHANGED
 """
 from __future__ import annotations
-import argparse, hashlib, json, re, sqlite3, zipfile, time
+import argparse, hashlib, json, os, re, sqlite3, zipfile, time
+import multiprocessing
+from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from collections import Counter, defaultdict, deque
 from pathlib import Path
@@ -209,8 +211,132 @@ def scan(key, block, idx):
             add(src, f"{me}.{own_lc[meth.lower()]}", "CALL")
     return edges, tops
 
-def analyze(orig, comp, changed_objs, added, changed):
+
+# Forked workers inherit a read-only Index via copy-on-write, rather than
+# serializing all 4,696 object bodies into every task. Fork is only supported
+# on POSIX; other platforms retain the exact sequential implementation.
+_SCAN_INDEX = None
+_SCAN_CACHE_SCHEMA = 1
+
+
+def _scan_worker(item):
+    key, block = item
+    return scan(key, block, _SCAN_INDEX)
+
+
+def _scan_index_identity(idx):
+    """Include all resolver-visible symbol state, not only the source ZIP hash."""
+    descriptor = {
+        "names": sorted((typ, name, ids) for (typ, name), ids in idx.names.items()),
+        "procedures": sorted((typ, oid, sorted(pns.items()))
+                             for (typ, oid), pns in idx.pn.items()),
+        "nodes": sorted(idx.nodes),
+    }
+    encoded = json.dumps(descriptor, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _scan_cache_identity(idx):
+    engine = hashlib.sha256()
+    # Include executable analyzers, so any semantic change fails closed.
+    for source in (Path(__file__), Path(n.__file__)):
+        engine.update(hashlib.sha256(source.read_bytes()).digest())
+    engine.update(_scan_index_identity(idx).encode())
+    return engine.hexdigest()
+
+
+def _scan_cache_filename(root, identity, key, block):
+    source_digest = hashlib.sha256(block.encode("utf-8")).hexdigest()
+    return root / identity[:2] / identity / key[0].lower() / f"{key[1]}-{source_digest}.json"
+
+
+def _read_scan_cache(path, identity):
+    try:
+        blob = json.loads(path.read_text(encoding="utf-8"))
+        if blob.get("schema") != _SCAN_CACHE_SCHEMA or blob.get("identity") != identity:
+            return None
+        body = blob.get("result")
+        if not isinstance(body, dict) or not isinstance(body.get("edges"), list) or not isinstance(body.get("usage"), list):
+            return None
+        digest = hashlib.sha256(json.dumps(body, separators=(",", ":"), ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+        if digest != blob.get("result_sha256"):
+            return None
+        return (Counter({tuple(k): int(v) for *k, v in body["edges"]}),
+                Counter({tuple(k): int(v) for *k, v in body["usage"]}))
+    except (OSError, ValueError, TypeError, KeyError):
+        return None
+
+
+def _write_scan_cache(path, identity, result):
+    edges, usage = result
+    body = {
+        "edges": [list(k) + [v] for k, v in sorted(edges.items())],
+        "usage": [list(k) + [v] for k, v in sorted(usage.items())],
+    }
+    encoded = json.dumps(body, separators=(",", ":"), ensure_ascii=False, sort_keys=True).encode()
+    blob = {"schema": _SCAN_CACHE_SCHEMA, "identity": identity,
+            "result_sha256": hashlib.sha256(encoded).hexdigest(), "result": body}
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # Per-run atomic publication: incomplete cache never becomes a valid hit.
+    tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
+    try:
+        tmp.write_text(json.dumps(blob, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _scan_many(items, idx, workers=1, cache_dir=None):
+    """Preserve ordered Counter accumulation with deterministic per-object reuse.
+
+    Scan cache is optional. In full mode callers explicitly disable cache,
+    retaining a genuine full computation; parallelism remains permitted.
+    """
+    ordered = list(items)
+    identity = _scan_cache_identity(idx) if cache_dir is not None else None
+    root = Path(cache_dir) if cache_dir is not None else None
+    pending, results = [], {}
+    hits = 0
+    for key, block in ordered:
+        path = _scan_cache_filename(root, identity, key, block) if root is not None else None
+        cached = _read_scan_cache(path, identity) if path is not None else None
+        if cached is not None:
+            results[key] = cached
+            hits += 1
+        else:
+            pending.append((key, block, path))
+    # A single process stays the reference path. Workers share only read-only
+    # inherited index and return per-object Counters; parent merges in order.
+    if pending:
+        if workers > 1 and os.name == "posix":
+            global _SCAN_INDEX
+            _SCAN_INDEX = idx
+            try:
+                ctx = multiprocessing.get_context("fork")
+                with ProcessPoolExecutor(max_workers=workers, mp_context=ctx) as executor:
+                    computed = executor.map(_scan_worker, ((key, block) for key, block, _ in pending), chunksize=8)
+                    for (key, _, path), result in zip(pending, computed):
+                        results[key] = result
+                        if path is not None:
+                            _write_scan_cache(path, identity, result)
+            finally:
+                _SCAN_INDEX = None
+        else:
+            for key, block, path in pending:
+                result = scan(key, block, idx)
+                results[key] = result
+                if path is not None:
+                    _write_scan_cache(path, identity, result)
+    print(f"[depgraph] scan batch: {len(ordered)} objects; cache hits {hits}; recomputed {len(pending)}; workers {workers if os.name == 'posix' else 1}", flush=True)
+    return (results[key] for key, _ in ordered)
+
+def analyze(orig, comp, changed_objs, added, changed, *, workers=None, cache_dir=None):
     """changed_objs: {(type,id)}; added/changed: {(type,id,proc)} from the Semantic Diff report."""
+    if workers is None:
+        workers = int(os.environ.get("NAV_DEPGRAPH_SCAN_WORKERS", "1"))
+    workers = max(1, min(16, int(workers)))
+    if cache_dir is None and os.environ.get("NAV_DEPGRAPH_SCAN_CACHE_DIR") and os.environ.get("NAV_DEPGRAPH_SCAN_MODE", "incremental") != "full":
+        cache_dir = os.environ["NAV_DEPGRAPH_SCAN_CACHE_DIR"]
     phase_start = time.perf_counter()
     idx = Index({**orig, **comp})
     print(f"[depgraph] phase index: {time.perf_counter() - phase_start:.3f}s", flush=True)
@@ -218,8 +344,8 @@ def analyze(orig, comp, changed_objs, added, changed):
     edges, tops = Counter(), Counter()
     oedges, otops = set(), set()
     identical = set()
-    for key, block in comp.items():
-        e, t = scan(key, block, idx); edges.update(e); tops.update(t)
+    for (key, block), (e, t) in zip(comp.items(), _scan_many(comp.items(), idx, workers, cache_dir)):
+        edges.update(e); tops.update(t)
         # Both passes use the same merged Index. Identical raw objects have
         # exactly the same scan output, so reuse baseline edge/usage membership.
         if key in orig and orig[key] == block:
@@ -227,9 +353,12 @@ def analyze(orig, comp, changed_objs, added, changed):
             oedges.update(e); otops.update(t)
     print(f"[depgraph] phase company scans: {time.perf_counter() - phase_start:.3f}s", flush=True)
     phase_start = time.perf_counter()
-    for key, block in orig.items():
-        if key not in identical:
-            e, t = scan(key, block, idx); oedges.update(e); otops.update(t)
+    remaining = ((key, block) for key, block in orig.items() if key not in identical)
+    # Original versions may differ from merged company metadata; cache identity
+    # remains the full resolver index, while each source has its own digest.
+    baseline_items = list(remaining)
+    for e, t in _scan_many(baseline_items, idx, workers, cache_dir):
+        oedges.update(e); otops.update(t)
     print(f"[depgraph] phase baseline scans: {time.perf_counter() - phase_start:.3f}s", flush=True)
     phase_start = time.perf_counter()
     print(f"[depgraph] Identical baseline scans reused: {len(identical)}", flush=True)
@@ -483,6 +612,8 @@ def main():
     #ap.add_argument("--db", default="data/depgraph/depgraph.db")
     ap.add_argument("--excel", default="NAV_Dependency_Report.xlsx")
     ap.add_argument("--source-zip", default=None, help="Explicit source ZIP for graph provenance manifest; omit to leave graph unbound")
+    ap.add_argument("--scan-workers", type=int, default=None, help="Process workers for per-object scan (default NAV_DEPGRAPH_SCAN_WORKERS or 1)")
+    ap.add_argument("--scan-cache-dir", default=None, help="Optional verified per-object scan cache; full mode disables it")
     ap.add_argument("--impact", action="append", default=[], help='node, e.g. "Codeunit 80.PostItemJnlLine": transitive dependents')
     ap.add_argument("--kinds", default="CALL", help="edge kinds followed by --impact (default CALL; add REF for loose navigation links)")
     args = ap.parse_args()
@@ -512,7 +643,11 @@ def main():
     original, company = n.load_original(original_dir), n.load_company(company_dir)
     print(f"[depgraph] load sources: {time.perf_counter()-started:.3f}s", flush=True)
     started = time.perf_counter()
-    res = analyze(original, company, changed_objs, added, changed)
+    scan_cache = args.scan_cache_dir or os.environ.get("NAV_DEPGRAPH_SCAN_CACHE_DIR")
+    if os.environ.get("NAV_DEPGRAPH_SCAN_MODE") == "full":
+        scan_cache = None
+    res = analyze(original, company, changed_objs, added, changed,
+                  workers=args.scan_workers, cache_dir=scan_cache)
     print(f"[depgraph] analyze: {time.perf_counter()-started:.3f}s", flush=True)
     Path(excel_path).parent.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()

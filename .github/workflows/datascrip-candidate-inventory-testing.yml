@@ -16,6 +16,10 @@ on:
         required: false
         type: string
         default: ""
+      native_candidate_sqlite:
+        description: "Experimental direct SQLite detail output (force rebuild to benchmark)"
+        type: boolean
+        default: false
       skip_completed_candidate:
         description: "Skip candidates already completed for the same fingerprint"
         required: true
@@ -949,6 +953,7 @@ jobs:
             scripts/nav_source_object_cache.py
             scripts/workflows/inventory_utils.py
             scripts/workflows/build_candidate_inventory_summary.py
+            scripts/workflows/native_candidate_sqlite.py
             scripts/workflows/plan_candidate_matrix.py
             scripts/workflows/download_reusable_zips.py
             scripts/apply_trace_instrumentation.py
@@ -1149,6 +1154,7 @@ jobs:
         id: trace
         env:
           NAV_PROFILE_CODEUNIT80: '0'
+          NAV_NATIVE_CANDIDATE_SQLITE: ${{ ((github.event_name == 'push' && contains(github.event.head_commit.message, '[native-sqlite]')) || inputs.native_candidate_sqlite) && '1' || '0' }}
           ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
         run: |

@@ -403,7 +403,10 @@ def main() -> None:
             print(
                 f"Scheduling trace extension for {candidate_id}: prior_depth={prior_depth}; "
                 f"requested_depth={requested_depth}; prior_nodes={prior_nodes}; "
-                f"requested_nodes={requested_nodes}; resume_checkpoint={resume_checkpoint}"
+                f"requested_nodes={requested_nodes}; resume_checkpoint={resume_checkpoint}; "
+                f"has_checkpoint={has_checkpoint}; checkpoint_file={validated.get('checkpoint_file')}; "
+                f"visited_nodes={validated.get('visited_node_count')}; "
+                f"semantic_match={validated.get('semantic_fingerprint') == semantic_fingerprint}"
             )
             pending.append({
                 "index": index,

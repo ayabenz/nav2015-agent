@@ -1,0 +1,1 @@
+2026-12-18 single-run same-machine cold depgraph 4,6,8; no Hardened, source pinned baseline 50201128712.

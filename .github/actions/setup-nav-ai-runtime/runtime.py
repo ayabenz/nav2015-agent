@@ -14,7 +14,9 @@ PYTHON = VENV / "bin/python"
 def evidence():
     code = """
 import importlib.metadata as md, importlib.util, json, pathlib, sys, sysconfig, re
-import pandas, openpyxl, pytest, ruff, mcp, jwt, yaml, orjson
+import orjson
+for name in ('pandas', 'openpyxl', 'pytest', 'ruff', 'mcp', 'jwt', 'yaml'):
+    assert importlib.util.find_spec(name) is not None, 'Missing runtime package: ' + name
 from pathlib import Path
 root = Path.cwd()
 spec = importlib.util.find_spec('nav_ai')

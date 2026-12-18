@@ -65,12 +65,73 @@ jobs:
               try:module.plan(manifest,root,'','test-analysis-fp',50207355657)
               except ValueError:pass
               else:raise AssertionError('missing generation fingerprint accepted')
-              print('[785 planner] VERIFIED complete real source-manifest coverage, zero false reuse and corrupt receipt rejection',flush=True)
+              # Reconcile synthetic registry/catalog against all 785 REAL source hashes.
+              # These fingerprints are test-only; never publish them as a live generation.
+              from hashlib import sha256
+              rows=module.manifest_rows(manifest)
+              indexed=[]
+              registry={}
+              for cid,item in rows.items():
+                  name=cid.replace('_',' ')
+                  indexed.append({'object':name})
+                  registry[name]={'status':'completed','zip_sha256':item['zip_sha256']}
+              catalog=root/'catalog.json'
+              catalog.write_text(json.dumps({'candidates':indexed}))
+              global_path=root/'global.json'
+              global_path.write_text(json.dumps({
+                  'complete':True,'global_analysis_fingerprint':'synthetic-fixture-global',
+                  'files':{'candidate_catalog.json':sha256(catalog.read_bytes()).hexdigest()}}))
+              candidate_path=root/'registry.json'
+              candidate_path.write_text(json.dumps({
+                  'global_analysis_fingerprint':'synthetic-fixture-global',
+                  'analysis_fingerprint':'synthetic-fixture-analysis',
+                  'total_candidate_count':785,'candidates':registry}))
+              fp=module.generation_identity(manifest,candidate_path,global_path,catalog)
+              assert fp==('synthetic-fixture-global','synthetic-fixture-analysis')
+              verified=module.plan(manifest,root,*fp,50207355657)
+              assert verified['candidate_count']==785
+              tampered=json.loads(candidate_path.read_text())
+              tampered['global_analysis_fingerprint']='wrong-global'
+              candidate_path.write_text(json.dumps(tampered))
+              try: module.generation_identity(manifest,candidate_path,global_path,catalog)
+              except ValueError:pass
+              else:raise AssertionError('cross-generation registry fingerprint accepted')
+              tampered['global_analysis_fingerprint']='synthetic-fixture-global'
+              tampered['candidates'][indexed[0]['object']]['zip_sha256']='0'*64
+              candidate_path.write_text(json.dumps(tampered))
+              try: module.generation_identity(manifest,candidate_path,global_path,catalog)
+              except ValueError:pass
+              else:raise AssertionError('stale source ZIP checksum accepted')
+              print('[785 planner] VERIFIED manifest coverage, synthetic generation binding, stale fingerprint/hash and corrupt receipt rejection',flush=True)
           PY
       - name: Publish conservative 785 coverage plan without source regeneration
         run: |
           set -euo pipefail
-          python scripts/workflows/plan_sqlite_785_selective_reuse.py --manifest manifest/artifact-size-manifest-oom.json --sqlite-root empty-unmaterialized-sqlite-receipts --global-fingerprint manifest-evidence-not-live-generation --analysis-fingerprint manifest-evidence-not-live-analysis --source-run-id 50207355657 --output sqlite-785-planner/coverage-plan.json
+          # The historical ZIP-size manifest has no authenticated Global/Analysis
+          # generation fingerprints. Do NOT fabricate production fingerprints:
+          # publish source inventory plus an explicit blocked-generation receipt.
+          python - <<'PY'
+          import importlib.util,json
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location('planner','scripts/workflows/plan_sqlite_785_selective_reuse.py')
+          mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+          source=Path('manifest/artifact-size-manifest-oom.json')
+          rows=mod.manifest_rows(source)
+          report={
+            'status':'blocked_missing_authenticated_generation_manifests',
+            'scope':'785 authentic original ZIP digest inventory only, NO SQLite reuse authorization',
+            'source_manifest_sha256':mod.digest(source),
+            'original_source_run_id':50207355657,
+            'candidate_count':len(rows),
+            'eligible_sqlite_reuse_count':0,
+            'reason':'Global Analysis manifest, candidate registry, and verified catalog are required to bind actual Global/Analysis fingerprints',
+            'production_rebuild_authorized':False
+          }
+          target=Path('sqlite-785-planner/coverage-plan.json')
+          target.parent.mkdir(parents=True,exist_ok=True)
+          target.write_text(json.dumps(report,sort_keys=True,indent=2)+'\\n')
+          print('[785 planner] generation binding BLOCKED; no fabricated production fingerprints',flush=True)
+          PY
       - name: Publish immutable conservative plan
         if: always()
         uses: actions/upload-artifact@v7

@@ -524,12 +524,36 @@ def build_inventory_summary(
                     # Benchmark-only selector. Production keeps bounded-memory streaming.
                     # The full-object path is the legacy orjson algorithm and must
                     # not be enabled outside isolated performance experiments.
-                    if os.environ.get("NAV_SUMMARY_BENCHMARK_PARSER") == "orjson":
+                    parser = os.environ.get("NAV_SUMMARY_BENCHMARK_PARSER", "ijson")
+                    if parser == "orjson":
                         if _orjson is None:
                             raise RuntimeError("orjson is unavailable")
+                        # Deliberately reject unsafe full-object allocation. This
+                        # experiment must not reproduce the OOM on large traces.
+                        member = archive.getinfo(f"objects/{candidate_slug}.json")
+                        ceiling = int(os.environ.get("NAV_ORJSON_MAX_DETAIL_BYTES", str(16 * 1024 * 1024)))
+                        if member.file_size > ceiling:
+                            raise RuntimeError(
+                                f"{candidate_id}: orjson full-object benchmark unsafe: "
+                                f"detail_json_bytes={member.file_size} > ceiling={ceiling}. "
+                                "Use hybrid benchmark or streaming ijson."
+                            )
                         detail = _read_candidate_detail(zip_matches[0], candidate_id, opened=archive)
                         _accumulate_condition_metrics(detail, local_metrics)
                         del detail
+                    elif parser == "hybrid":
+                        member = archive.getinfo(f"objects/{candidate_slug}.json")
+                        ceiling = int(os.environ.get("NAV_ORJSON_MAX_DETAIL_BYTES", str(16 * 1024 * 1024)))
+                        if member.file_size <= ceiling:
+                            if _orjson is None:
+                                raise RuntimeError("orjson is unavailable")
+                            detail = _read_candidate_detail(zip_matches[0], candidate_id, opened=archive)
+                            _accumulate_condition_metrics(detail, local_metrics)
+                            del detail
+                            print(f"[summary hybrid] orjson candidate={candidate_id} bytes={member.file_size}", flush=True)
+                        else:
+                            _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
+                            print(f"[summary hybrid] ijson candidate={candidate_id} bytes={member.file_size}", flush=True)
                     else:
                         _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
                     timings["detail_stream_and_metrics"] = time.monotonic() - phase

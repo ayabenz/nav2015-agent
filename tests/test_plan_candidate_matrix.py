@@ -865,13 +865,22 @@ def test_dedicated_codeunit_80_and_90_shards_cover_785_without_duplicates():
         )
     ]
     weight = lambda item: 1000 if item["candidate_id"].startswith("Codeunit") else item["index"] + 1
-    groups, special_count = dedicated_candidate_groups(pending, 25, weight)
-    assert special_count == 2
-    assert len(groups) == 32
-    assert [group[0]["candidate_id"] for group in groups[:2]] == ["Codeunit 80", "Codeunit 90"]
-    assert [len(group) for group in groups[:2]] == [26, 26]
-    assert all(1 <= len(group) <= 25 for group in groups[2:])
-    ids = [item["candidate_id"] for group in groups for item in group]
+    assignments, dedicated = dedicated_candidate_groups(pending, 25, weight)
+    assert dedicated == 2
+    assert len(assignments) == 32
+    assert [batch["priority_candidate_id"] for batch in assignments[:2]] == [
+        "Codeunit 80", "Codeunit 90"
+    ]
+    assert [[item["candidate_id"] for item in batch["candidates"]]
+            for batch in assignments[:2]] == [["Codeunit 80"], ["Codeunit 90"]]
+    assert [len(batch["follow_up_candidates"]) for batch in assignments[:2]] == [25, 25]
+    assert all(not batch["priority_candidate_id"] and not batch["follow_up_candidates"]
+               and 1 <= len(batch["candidates"]) <= 25
+               for batch in assignments[2:])
+    ids = [
+        item["candidate_id"] for batch in assignments
+        for item in batch["candidates"] + batch["follow_up_candidates"]
+    ]
     assert len(ids) == len(set(ids)) == 785
     assert set(ids) == {item["candidate_id"] for item in pending}
 
@@ -884,9 +893,14 @@ def test_dedicated_shards_support_targeted_and_single_candidate_runs():
                 ["Codeunit 90", "Page 1", "Page 2"],
                 ["Codeunit 80", "Codeunit 90"]):
         pending = [{"candidate_id": value, "index": index} for index, value in enumerate(ids)]
-        groups, dedicated = dedicated_candidate_groups(pending, 25, weight)
+        assignments, dedicated = dedicated_candidate_groups(pending, 25, weight)
         assert dedicated == sum(value in ids for value in ("Codeunit 80", "Codeunit 90"))
-        flattened = [item["candidate_id"] for group in groups for item in group]
+        flattened = [
+            item["candidate_id"] for batch in assignments
+            for item in batch["candidates"] + batch["follow_up_candidates"]
+        ]
         assert sorted(flattened) == sorted(ids)
-        assert all(len(group) <= (26 if index < dedicated else 25)
-                   for index, group in enumerate(groups))
+        assert all(len(batch["candidates"]) <= 25
+                   and len(batch["follow_up_candidates"]) <= 25
+                   and (not batch["follow_up_candidates"] or batch["priority_candidate_id"])
+                   for batch in assignments)

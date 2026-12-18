@@ -433,3 +433,55 @@ def test_build_inventory_summary_rejects_present_zip_that_disagrees_with_registr
     import pytest
     with pytest.raises(ValueError, match="does not match candidate registry status"):
         build_inventory_summary(global_dir, manifest_path, results_dir, output_dir)
+
+
+def test_streamed_candidate_metrics_exactly_match_existing_in_memory_reference(tmp_path: Path):
+    import pytest
+    ijson = pytest.importorskip("ijson")
+    from collections import Counter
+    from scripts.workflows import build_candidate_inventory_summary as builder
+    detail = {
+        "procedure_count": 2,
+        "condition_analysis_count": 3,
+        "process_summary": {"branch_effect_counts": {"read": 3, "write": 2}},
+        "procedures": [
+            {"condition_analysis": {"status": "analyzed", "nodes": [
+                {"type": "if", "condition_resolution": {
+                    "field_references": [{"resolution": "resolved", "table_id": 36,
+                                          "table_name": "Sales Header", "field": "Document Type"}],
+                    "option_members": [{"resolution": "unverified", "allowed_values": ["A", "B"]}]
+                }, "nested": [{"type": "case", "expression_resolution": {
+                    "field_references": [{"resolution": "unresolved"}],
+                    "option_members": [{"resolution": "resolved", "allowed_values": ["C"]}]
+                }}]}
+            ]}},
+            {"condition_analysis": {"status": "skipped", "nodes": []}},
+        ],
+        "irrelevant_heavy_field": ["x" * 256] * 200,
+    }
+    keys = ("call_graph_candidate_count", "procedure_count", "condition_analysis_count",
+            "procedures_with_condition_analysis", "if_node_count", "case_node_count",
+            "option_allowed_value_count")
+    counter_keys = ("field_reference_resolution_counts", "field_references",
+                    "option_member_resolution_counts", "branch_effect_counts")
+    def new_metrics():
+        return {**{k: 0 for k in keys}, **{k: Counter() for k in counter_keys}}
+    expected = new_metrics()
+    builder._accumulate_condition_metrics(detail, expected)
+    path = tmp_path / "candidate.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("objects/Codeunit_80.json", json.dumps(detail))
+    actual = new_metrics()
+    with zipfile.ZipFile(path) as archive:
+        builder._accumulate_condition_metrics_stream(archive, "Codeunit 80", actual)
+    assert actual == expected
+
+
+def test_streamed_summary_requires_streaming_library_and_missing_detail_is_fail_closed(tmp_path: Path, monkeypatch):
+    from scripts.workflows import build_candidate_inventory_summary as builder
+    with zipfile.ZipFile(tmp_path / "empty.zip", "w") as archive:
+        archive.writestr("irrelevant", "content")
+    with zipfile.ZipFile(tmp_path / "empty.zip") as archive:
+        import pytest
+        with pytest.raises(ValueError, match="detailed trace JSON is missing"):
+            builder._accumulate_condition_metrics_stream(archive, "Codeunit 80", {})

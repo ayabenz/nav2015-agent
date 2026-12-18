@@ -26,3 +26,5 @@ Mode: source-analysis full; Hardened all candidates, skip_completed_candidate=fa
 2026-12-18 operator request: focused NAV Agent Tests only after 70ec1fb; no downstream analysis.
 
 2026-12-18 warm NAV Test benchmark against cold run 50197032584; NAV Test only.
+
+2026-12-18 NAV Test P1-P5 focused acceptance, no downstream; cold after runtime identity change.

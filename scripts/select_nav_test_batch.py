@@ -1,5 +1,7 @@
 """Select explicit NAV test groups without repeating shared test files."""
 import json
+import os
+import subprocess
 from pathlib import Path
 
 GROUPS = {
@@ -37,6 +39,18 @@ def select(batch):
     return "selected", sorted({f"tests/{name}" for scope in scopes for name in GROUPS[scope]})
 
 
+def available_test(path):
+    """Allow pinned Git objects to stand in for tests not yet materialized by sparse checkout."""
+    if Path(path).is_file():
+        return True
+    if os.environ.get("NAV_SPARSE_TEST_SELECTION") != "1":
+        return False
+    return subprocess.run(
+        ["git", "cat-file", "-e", f"HEAD:{path}"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False,
+    ).returncode == 0
+
+
 def select_changed(paths):
     """Union known dependency groups; fail safe for unknown executable inputs."""
     scopes, tests = set(), set()
@@ -55,7 +69,7 @@ def select_changed(paths):
         if path in exact:
             scopes.update(exact[path])
         elif path.startswith("tests/test_") and path.endswith(".py"):
-            if not Path(path).is_file():
+            if not available_test(path):
                 return "full", []
             tests.add(path)
         elif path.startswith("src/nav_ai/mcp") and path.endswith(".py"):
@@ -84,7 +98,7 @@ if __name__ == "__main__":
     else:
         raise ValueError("Unknown selector arguments")
     for file in files:
-        if not Path(file).is_file():
+        if not available_test(file):
             raise FileNotFoundError(file)
     print(f"mode={mode}")
     print("test_files=" + " ".join(files))

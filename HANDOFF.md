@@ -1,4 +1,9 @@
 
+## Native SQLite full acceptance checkpoint
+- Targeted native checkpoint run 50350762248 passed all required jobs; candidate artifact 17249774509, manifest artifact 17250078659, ZIP SHA f3892cd686e89da0634e855f25fea65b9413de4dd287defcd33ab1fbd2d2a82f. Native checkpoint independent parity still pending; comparator commit 5b45ce8, trigger f5223c5, runs [{"id":50352377112,"status":"in_progress","conclusion":null}].
+- Full 785 candidate native rebuild triggered by 7ebd2b7065431cc4515859d02a13981ad58413fd, run 50352287034 queued. Verify actual full coverage and receipts; do not accept from targeted smoke alone.
+- Next after successful full rebuild: native selective five-changed rebuild and verify 5 rebuilt/780 reused; checkpoint resume validation and knowledge full inventory/MCP transport acceptance pending. Local MCP contract passed 50350305989. No production changes.
+
 ## Native checkpoint bootstrap recovery
 - Run 50350217474 failed bootstrap F823 local shutil shadowing at worker line 113; aggregate failure consequential, no worker tracing. Fix c255b26 removes redundant local import. Retry c45e275a812a63cf3907330899de20e21631f069: [{"id":50350762248,"status":"in_progress","conclusion":null}].
 - MCP knowledge run 50350305989 passed local retrieval contract, artifact 17249453877, 42.04s, RSS 1761704 KiB; same database SHA as previous run. Remote transport and deployment not verified.

@@ -1,0 +1,87 @@
+name: Full Datascrip Graph P1-P7 Parity Benchmark
+on:
+  push:
+    branches: [optimize-incremental-p1-p7-20261218]
+    paths: ['.github/nav-incremental-p1-p7-real-request.txt']
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  real-graph:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Checkout bounded real Datascrip source and optimized analyzer
+        uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            src
+            data/input
+          sparse-checkout-cone-mode: true
+      - name: Setup verified shared runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
+      - name: Download immutable full-source baseline evidence
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-incremental-analysis-50201128712
+          repository: ${{ github.repository }}
+          run-id: 50201128712
+          github-token: ${{ github.token }}
+          path: baseline
+      - name: Verify original Datascrip source archive provenance
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          source=Path("data/input/datascrip/datascrip.zip")
+          manifest=Path("baseline/data/depgraph/datascrip/depgraph_manifest.json")
+          assert source.is_file() and manifest.is_file()
+          baseline=json.loads(manifest.read_text())
+          digest=hashlib.sha256(source.read_bytes()).hexdigest()
+          assert digest==baseline["source_zip_sha256"], "Baseline graph source differs from checked-out real ZIP"
+          print("Pinned actual source archive sha256:",digest)
+          PY
+      - name: Generate optimized graph from all real NAV objects
+        run: |
+          set -euo pipefail
+          mkdir -p reports/datascrip
+          cp baseline/reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx reports/datascrip/NAV_Semantic_Source_Diff_Report_v3.xlsx
+          .venv/bin/python -m nav_ai.analysis.depgraph --company datascrip --diff NAV_Semantic_Source_Diff_Report_v3.xlsx --excel NAV_Dependency_Report.xlsx --source-zip data/input/datascrip/datascrip.zip | tee "$RUNNER_TEMP/optimized-graph-timings.log"
+      - name: Compare complete SQLite rows and workbook cell values with baseline
+        run: |
+          set -euo pipefail
+          .venv/bin/python - <<'PY'
+          import hashlib,json,sqlite3
+          from pathlib import Path
+          from openpyxl import load_workbook
+          base=Path("baseline/data/depgraph/datascrip/depgraph.db")
+          latest=Path("data/depgraph/datascrip/depgraph.db")
+          tables=("objects","procedures","edges","table_usage","custom_to_standard")
+          with sqlite3.connect(base) as old,sqlite3.connect(latest) as new:
+              for name in tables:
+                  old_rows=sorted(old.execute(f'SELECT * FROM "{name}"').fetchall())
+                  new_rows=sorted(new.execute(f'SELECT * FROM "{name}"').fetchall())
+                  assert old_rows==new_rows, f"Canonical SQL row mismatch: {name}, baseline={len(old_rows)} optimized={len(new_rows)}"
+                  print(f"EXACT SQLite {name}: {len(new_rows)} rows")
+          orig=Path("baseline/reports/datascrip/NAV_Dependency_Report.xlsx")
+          opt=Path("reports/datascrip/NAV_Dependency_Report.xlsx")
+          with load_workbook(orig,read_only=True,data_only=False) as before,load_workbook(opt,read_only=True,data_only=False) as after:
+              assert before.sheetnames==after.sheetnames
+              for name in before.sheetnames:
+                  lhs=before[name]
+                  rhs=after[name]
+                  assert lhs.max_row==rhs.max_row and lhs.max_column==rhs.max_column,(name,"shape")
+                  count=0
+                  for row_a,row_b in zip(lhs.values,rhs.values):
+                      assert row_a==row_b,(name,count)
+                      count+=1
+                  print(f"EXACT workbook {name}: {count} rows")
+          mf=json.loads(Path("data/depgraph/datascrip/depgraph_manifest.json").read_text())
+          assert mf["source_zip_sha256"]==json.loads(Path("baseline/data/depgraph/datascrip/depgraph_manifest.json").read_text())["source_zip_sha256"]
+          print("PASS real Datascrip graph canonical rows + workbook cell equivalence")
+          PY

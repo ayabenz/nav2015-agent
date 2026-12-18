@@ -299,6 +299,8 @@ def build_inventory_summary(
     candidate_manifest_path: Path,
     candidate_results_dir: Path,
     output_dir: Path,
+    *,
+    verified_worker_metrics: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     global_manifest_path = global_analysis_dir / "manifest.json"
     catalog_path = global_analysis_dir / "candidate_catalog.json"
@@ -357,9 +359,9 @@ def build_inventory_summary(
     previous_metrics = cache.get("metrics", {})
     next_metrics = {}
     hits = 0
-    worker_metric_receipts = {}
+    worker_metric_receipts = verified_worker_metrics if verified_worker_metrics is not None else {}
     receipt_path = Path(os.environ.get("CANDIDATE_WORKER_METRICS_PATH", "candidate-worker-summary-metrics.json"))
-    if receipt_path.is_file():
+    if verified_worker_metrics is None and receipt_path.is_file():
         receipt_document = _loads_archive_json(receipt_path.read_bytes())
         if (not isinstance(receipt_document, dict)
                 or receipt_document.get("schema_version") != 1

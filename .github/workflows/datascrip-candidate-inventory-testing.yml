@@ -446,6 +446,7 @@ jobs:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[priority-smoke]') && 'Codeunit 80,Codeunit 90,Codeunit 12' || github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) }}
           SKIP_COMPLETED_CANDIDATE: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[full-rebuild]') && 'false' || ((github.event_name == 'push' && contains(github.event.head_commit.message, '[all-candidates]')) || (github.event_name != 'push' && inputs.skip_completed_candidate != false)) }}
+          SIMULATED_CHANGED_CANDIDATE_IDS: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[simulate-five-changed]') && 'Codeunit 12,Codeunit 22,Codeunit 5704,Codeunit 5705,Report 121' || '' }}
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard || 25 }}
           CANDIDATE_MAX_DEPTH: ${{ inputs.max_depth || 5 }}
           CANDIDATE_MAX_NODES: ${{ inputs.max_nodes || 1000 }}

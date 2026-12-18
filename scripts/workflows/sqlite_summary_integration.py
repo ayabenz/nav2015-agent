@@ -124,7 +124,7 @@ def metrics_from_fresh_sqlite(candidate_id, candidate_sha256, candidate_zip, sum
             "sqlite_bytes": db_path.stat().st_size,
             "original_candidate_run_id": original_candidate_run_id,
         }
-        (output/"sqlite-reuse-receipt.json").write_text(json.dumps(receipt,sort_keys=True,indent=2)+"\\n")
+        (output/"sqlite-reuse-receipt.json").write_text(json.dumps(receipt,sort_keys=True,indent=2))
         return metrics_from_verified_sqlite(
             candidate_id, candidate_sha256, root, summary_module,
             global_fingerprint=global_fingerprint, analysis_fingerprint=analysis_fingerprint)

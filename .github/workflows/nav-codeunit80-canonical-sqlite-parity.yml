@@ -1,0 +1,83 @@
+name: NAV Codeunit 80 Full Canonical SQLite Parity
+on:
+  push:
+    branches: [test-hardened-summary-orjson-20261218]
+    paths: ['.github/nav-codeunit80-canonical-sqlite-request.txt']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-codeunit80-canonical-sqlite-parity
+  cancel-in-progress: false
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Checkout complete canonical SQLite implementation
+        uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: scripts/workflows
+      - name: Install exact streaming dependency and compile code
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check 'ijson==3.4.0.post0'
+          python -m py_compile scripts/workflows/sqlite_canonical_complete.py
+      - name: Restore pinned verified candidate manifest
+        uses: actions/download-artifact@v8
+        with:
+          name: hardened-785-artifact-size-comparison-50223667524
+          run-id: 50223667524
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: comparison
+      - name: Restore only original OOM Codeunit 80 ZIP
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-result-Codeunit_80
+          run-id: 50207355657
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+          path: original-artifact
+      - name: Pin candidate ZIP SHA256 against accepted 785 manifest
+        id: source
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          import zipfile
+          rows=json.loads(Path('comparison/artifact-size-manifest-oom.json').read_text())
+          assert len(rows)==785
+          pins=[x for x in rows if x['artifact_name']=='candidate-result-Codeunit_80']
+          assert len(pins)==1
+          matches=list(Path('original-artifact').rglob('*.zip'))
+          assert len(matches)==1,matches
+          p=matches[0]
+          h=hashlib.sha256(p.read_bytes()).hexdigest()
+          assert h==pins[0]['zip_sha256']
+          assert p.stat().st_size==pins[0]['zip_bytes']
+          with zipfile.ZipFile(p) as z:
+              assert z.getinfo('objects/Codeunit_80.json').file_size==pins[0]['json_uncompressed_bytes']
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('path='+str(p),file=f)
+              print('sha256='+h,file=f)
+          print('Pinned immutable Codeunit 80 source',h,flush=True)
+          PY
+      - name: Normalize ALL canonical fields and check reconstructed JSON SHA-256
+        env:
+          CANDIDATE_ZIP: ${{ steps.source.outputs.path }}
+          CANDIDATE_SHA256: ${{ steps.source.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          python -u scripts/workflows/sqlite_canonical_complete.py --candidate-zip "$CANDIDATE_ZIP" --expected-zip-sha256 "$CANDIDATE_SHA256" --output-dir sqlite-canonical-complete
+      - name: Publish complete SQLite and parity diagnostics even on failure
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-codeunit80-complete-sqlite-${{ github.run_id }}
+          path: sqlite-canonical-complete/
+          if-no-files-found: warn
+          retention-days: 14
+          compression-level: 1

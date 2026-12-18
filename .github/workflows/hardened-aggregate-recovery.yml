@@ -38,11 +38,10 @@ jobs:
           sparse-checkout-cone-mode: true
       - name: Setup verified NAV runtime
         uses: ./.github/actions/setup-nav-ai-runtime
-      - name: Install bounded-memory streaming dependency
+      - name: Validate shared streaming runtime and aggregate source
         run: |
           set -euo pipefail
-          if ! command -v uv >/dev/null 2>&1; then "$pythonLocation/bin/python" -m pip install --disable-pip-version-check 'uv==0.9.21'; fi
-          .venv/bin/python -c 'import ijson' || uv pip install --python .venv/bin/python 'ijson==3.4.0.post0'
+          .venv/bin/python -c "import importlib.metadata as md, ijson; assert md.version('ijson') == '3.4.0.post0'"
           .venv/bin/python -m py_compile scripts/workflows/build_candidate_inventory_summary.py scripts/workflows/merge_candidate_results.py
       - name: Run focused recovery and streaming regression before downloads
         env:

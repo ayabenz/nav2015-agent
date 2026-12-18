@@ -23,14 +23,9 @@ from inventory_utils import (
     compute_candidate_semantic_fingerprint,
 )
 
-first_phase_candidates = json.loads(os.environ["SHARD_CANDIDATES"])
-follow_up_candidates = json.loads(os.environ.get("SHARD_FOLLOW_UP_CANDIDATES", "[]"))
-if len(first_phase_candidates) != int(os.environ["SHARD_CANDIDATE_COUNT"]):
-    raise SystemExit("First-phase count mismatch")
-if len(follow_up_candidates) != int(os.environ.get("SHARD_FOLLOW_UP_COUNT", "0")):
-    raise SystemExit("Follow-up count mismatch")
-candidates = first_phase_candidates + follow_up_candidates
-total = len(candidates)
+candidates = json.loads(os.environ["SHARD_CANDIDATES"])
+total = int(os.environ["SHARD_CANDIDATE_COUNT"])
+
 root = Path("candidate-output")
 root.mkdir(parents=True, exist_ok=True)
 logs_root = root / "_logs"
@@ -848,37 +843,23 @@ def trace_one(position: int, item: dict) -> dict:
 
 
 priority_candidate_id = os.environ.get("SHARD_PRIORITY_CANDIDATE", "").strip()
-if len({item["candidate_id"] for item in candidates}) != total:
-    raise SystemExit("Duplicated worker candidate identity")
+ids = [item["candidate_id"] for item in candidates]
+if len(ids) != total or len(set(ids)) != total:
+    raise SystemExit("Invalid or duplicated worker candidate assignment")
 if priority_candidate_id:
-    if priority_candidate_id not in ("Codeunit 80", "Codeunit 90"):
-        raise SystemExit("Unknown dedicated candidate")
-    if len(first_phase_candidates) != 1 or first_phase_candidates[0]["candidate_id"] != priority_candidate_id:
-        raise SystemExit("Dedicated first phase must contain only CU80 or CU90")
-    if len(follow_up_candidates) > 25:
-        raise SystemExit("Dedicated follow-up batch exceeds 25 candidates")
-else:
-    if follow_up_candidates or len(first_phase_candidates) > 25:
-        raise SystemExit("Ordinary worker must have one batch of at most 25 candidates")
-parallelism = min(6, len(follow_up_candidates) if priority_candidate_id else len(candidates))
-log(f"Shard {os.environ['SHARD_INDEX']}: first phase={len(first_phase_candidates)}; "
-    f"follow-up={len(follow_up_candidates)}; priority={priority_candidate_id or 'none'}")
-results = []
-if priority_candidate_id:
-    log(f"Dedicated first-phase trace START: {priority_candidate_id}; "
-        "no follow-up candidate started")
-    results.append(trace_one(1, first_phase_candidates[0]))
-    log(f"Dedicated first-phase trace FINISHED: {priority_candidate_id}; "
-        f"starting separate batch of {len(follow_up_candidates)} other candidates")
-follow_up = list(enumerate(follow_up_candidates if priority_candidate_id else first_phase_candidates,
-                           2 if priority_candidate_id else 1))
-if follow_up:
-    with concurrent.futures.ThreadPoolExecutor(max_workers=parallelism) as executor:
-        futures = {
-            executor.submit(trace_one, position, item): (position, str(item["candidate_id"]))
-            for position, item in follow_up
-        }
-        results.extend(future.result() for future in concurrent.futures.as_completed(futures))
+    if priority_candidate_id not in ("Codeunit 80", "Codeunit 90") or ids != [priority_candidate_id]:
+        raise SystemExit("CU80/CU90 worker must contain exactly its dedicated candidate")
+elif len(candidates) > 25:
+    raise SystemExit("Ordinary worker exceeded 25 candidates")
+parallelism = min(6, total)
+log(f"Shard {os.environ['SHARD_INDEX']}: {total} candidates; "
+    f"priority={priority_candidate_id or 'none'}; parallelism={parallelism}")
+with concurrent.futures.ThreadPoolExecutor(max_workers=parallelism) as executor:
+    futures = {
+        executor.submit(trace_one, position, item): (position, str(item["candidate_id"]))
+        for position, item in enumerate(candidates, 1)
+    }
+    results = [future.result() for future in concurrent.futures.as_completed(futures)]
 
 results.sort(
     key=lambda item: next(

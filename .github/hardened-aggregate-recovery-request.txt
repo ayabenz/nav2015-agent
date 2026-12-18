@@ -2,3 +2,5 @@ Recover Hardened run 49320616995 aggregate artifact 16771953740; pin c9496356f87
 Retry artifact-only recovery after evidence file extension validation fix.
 
 2026-12-18 recovery #50207355657 exact 785 original worker artifacts; source d9a034d, streaming summary and no worker rerun or production promotion.
+
+2026-12-18 recovery retry after unit-test environment isolation; preserve 785 old workers.

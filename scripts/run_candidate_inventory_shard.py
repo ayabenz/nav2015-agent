@@ -398,6 +398,7 @@ def trace_one(position: int, item: dict) -> dict:
                             flush=True,
                         )
             return_code = process.wait()
+            tracing_seconds = round(time.monotonic() - process_started, 3)
             with debug_lock:
                 debug_state["process"].update(
                     {
@@ -826,6 +827,7 @@ def trace_one(position: int, item: dict) -> dict:
             # Small immutable reuse proof; Aggregate consumes per-shard summaries,
             # never the full dependency_snapshot or candidate manifest bodies.
             "summary_metrics": summary_metrics,
+            "tracing_seconds": tracing_seconds,
             "manifest_index_entry": {
                 "candidate_id": candidate_id,
                 "manifest_artifact_id": int(uploaded_manifest["id"]),

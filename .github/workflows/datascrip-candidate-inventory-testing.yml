@@ -1461,7 +1461,7 @@ jobs:
                           or record["source_commit_sha"] != os.environ["SOURCE_SHA"]):
                       raise SystemExit("Fingerprint/source mismatch: " + cid)
                   slug = record["result_artifact_name"].removeprefix("candidate-result-")
-                  zip_path = Path("candidate-results") / slug / (slug + ".zip")
+                  zip_path = Path("candidate-results/current-run") / slug / (slug + ".zip")
                   if not zip_path.is_file() or zip_path.stat().st_size != record["zip_size_bytes"]:
                       raise SystemExit("Aggregate ZIP missing or size mismatch: " + cid)
                   with zip_path.open("rb") as stream:

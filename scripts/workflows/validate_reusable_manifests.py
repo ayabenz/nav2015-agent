@@ -479,46 +479,6 @@ def main() -> None:
     receipt = build_discovery_receipt(
         newest_manifests, checked, rejected, valid, wanted, max_history, rejection_reasons
     )
-    if os.environ.get("CONSOLIDATED_MANIFEST") == "true":
-        # Store identifiers and hashes only; never embed raw candidate manifests,
-        # dependency snapshots, or tracing reports in a consolidated artifact.
-        manifest_metadata = {int(item["id"]): item for item in manifests}
-        # Keep untouched, live entries on targeted runs; do not shrink the
-        # full-company index when validating only one or three candidates.
-        compact_entries = {
-            key: value for key, value in consolidated.items()
-            if key.isdecimal()
-            and int(key) in manifest_metadata
-            and isinstance(value, dict)
-            and isinstance(value.get("validated_record"), dict)
-        }
-        for candidate_id, row in valid.items():
-            manifest_id = row["manifest_artifact_id"]
-            artifact = manifest_metadata.get(manifest_id)
-            if artifact is None:
-                continue
-            # Only exact-source, exact-fingerprint records are standalone reusable.
-            # Dependency snapshots/cross-revision proofs are intentionally excluded.
-            if (row.get("source_commit_sha") != current_source_sha
-                    or row.get("global_analysis_fingerprint") != fingerprint
-                    or row.get("legacy_analysis_fingerprint") != analysis_fingerprint
-                    or row.get("source_compatibility_proof") is not None):
-                continue
-            compact_record = {key: value for key, value in row.items()
-                              if key not in ("dependency_snapshot", "source_compatibility_proof")}
-            compact_record["dependency_snapshot"] = None
-            compact_record["source_compatibility_proof"] = None
-            compact_entries[str(manifest_id)] = {
-                "candidate_id": candidate_id,
-                "manifest_artifact_name": artifact["name"],
-                "manifest_size_bytes": artifact.get("size_in_bytes"),
-                "result_artifact_id": row["result_artifact_id"],
-                "validated_record": compact_record,
-            }
-        consolidated_path.write_text(json.dumps(
-            {"schema_version": 3, "entries": compact_entries},
-            ensure_ascii=False, separators=(",", ":")
-        ))
     receipt["consolidated_manifest_hits"] = cache_hits
     receipt["discovery_elapsed_seconds"] = round(time.monotonic() - discovery_started_at, 3)
     receipt["history_download_rounds"] = history_rounds

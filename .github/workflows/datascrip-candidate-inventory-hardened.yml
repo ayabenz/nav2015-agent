@@ -587,9 +587,20 @@ jobs:
           SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin "$SOURCE_COMMIT_SHA"
-          git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
-          test -s data/input/datascrip/datascrip.zip
+          # The selected source commit is immutable. Reuse an identical checked-out
+          # archive instead of always re-streaming the potentially large ZIP.
+          if ! git cat-file -e "${SOURCE_COMMIT_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$SOURCE_COMMIT_SHA"
+          fi
+          expected_blob="$(git rev-parse "${SOURCE_COMMIT_SHA}:data/input/datascrip/datascrip.zip")"
+          if [ -s data/input/datascrip/datascrip.zip ] && [ "$(git hash-object data/input/datascrip/datascrip.zip)" = "$expected_blob" ]; then
+            echo "[source restore] Reusing exact checkout source archive blob=$expected_blob"
+          else
+            git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
+            test -s data/input/datascrip/datascrip.zip
+            test "$(git hash-object data/input/datascrip/datascrip.zip)" = "$expected_blob"
+            echo "[source restore] Materialized verified immutable source blob=$expected_blob"
+          fi
 
       - name: Setup shared NAV AI runtime
         id: shared_runtime
@@ -1394,9 +1405,20 @@ jobs:
           SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth=1 origin "$SOURCE_COMMIT_SHA"
-          git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
-          test -s data/input/datascrip/datascrip.zip
+          # The selected source commit is immutable. Reuse an identical checked-out
+          # archive instead of always re-streaming the potentially large ZIP.
+          if ! git cat-file -e "${SOURCE_COMMIT_SHA}^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 origin "$SOURCE_COMMIT_SHA"
+          fi
+          expected_blob="$(git rev-parse "${SOURCE_COMMIT_SHA}:data/input/datascrip/datascrip.zip")"
+          if [ -s data/input/datascrip/datascrip.zip ] && [ "$(git hash-object data/input/datascrip/datascrip.zip)" = "$expected_blob" ]; then
+            echo "[source restore] Reusing exact checkout source archive blob=$expected_blob"
+          else
+            git show "$SOURCE_COMMIT_SHA:data/input/datascrip/datascrip.zip" > data/input/datascrip/datascrip.zip
+            test -s data/input/datascrip/datascrip.zip
+            test "$(git hash-object data/input/datascrip/datascrip.zip)" = "$expected_blob"
+            echo "[source restore] Materialized verified immutable source blob=$expected_blob"
+          fi
       - name: Compute source and analyzer fingerprints for shared analysis indexes
         if: needs.prepare.outputs.pending_count == '0' && needs.prepare.outputs.zero_work_verified != 'true'
         id: index_fingerprint

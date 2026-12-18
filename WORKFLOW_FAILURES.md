@@ -1,4 +1,7 @@
 
+## Native selective aggregate recovery
+- Run 50358900810 aggregate job 155357275912 failed Build consolidated candidate metadata and inventory summary: ModuleNotFoundError native_candidate_sqlite in package-import fallback reader. Prior snapshot discovery restored old artifact 17245150558 instead of full native snapshot 17252121907; 780 ZIP downloads, 600702671 bytes, 142s. Fix exact run/attempt snapshot query and artifact digest verification 6d987c3. Fix package-aware native reader a7a556f. Retry trigger 5343964feac5abb38d37f1a73c944ff5e764551e: [{"id":50360478832,"status":"pending","conclusion":null}]. Verify actual snapshot identity, zero redundant downloads, complete summary and selective coverage. Production unchanged.
+
 ## Native checkpoint bootstrap recovery
 - Run 50350217474 failed bootstrap F823 local shutil shadowing at worker line 113; aggregate failure consequential, no worker tracing. Fix c255b26 removes redundant local import. Retry c45e275a812a63cf3907330899de20e21631f069: [{"id":50350762248,"status":"in_progress","conclusion":null}].
 - MCP knowledge run 50350305989 passed local retrieval contract, artifact 17249453877, 42.04s, RSS 1761704 KiB; same database SHA as previous run. Remote transport and deployment not verified.

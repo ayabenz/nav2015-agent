@@ -1697,14 +1697,14 @@
     "active_global_run": 50187274696
   },
   "shared_python_runtime": {
-    "status": "warm_receipt_fix_pending_ci",
+    "status": "nav_test_only_requested",
     "cache_version": 1,
     "runner": "ubuntu-24.04",
     "python": "3.11",
     "uv": "0.9.21",
     "orjson": "3.11.5",
     "production_rebuild_enabled": false,
-    "next_action": "Validate normalized venv-only package receipt on next cold/warm run; inspect active incremental 50189130530",
+    "next_action": "Verify v2 runtime receipt on focused NAV tests only; no downstream dispatch",
     "bootstrap_artifact_transfer": false,
     "worker_exact_receipt_required": true,
     "failed_bpr_run": 50188129349,

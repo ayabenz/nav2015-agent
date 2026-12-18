@@ -724,6 +724,44 @@ def trace_one(position: int, item: dict) -> dict:
             ):
                 archive.write(sqlite_directory / name, f"{slug}/{name}")
         sqlite_bundle_sha256 = sha256_file(sqlite_bundle)
+        metrics_receipt["sqlite_bundle_sha256"] = sqlite_bundle_sha256
+        metrics_path.write_text(json.dumps(metrics_receipt, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+        stage("METRICS GENERATION START: bounded verified Worker SQLite")
+        from collections import Counter
+        from sqlite_summary_integration import metrics_from_verified_sqlite
+        import importlib.util
+        summary_spec = importlib.util.spec_from_file_location(
+            "nav_worker_candidate_summary",
+            Path("scripts/workflows/build_candidate_inventory_summary.py").resolve(),
+        )
+        summary_module = importlib.util.module_from_spec(summary_spec)
+        summary_spec.loader.exec_module(summary_module)
+        local_metrics = metrics_from_verified_sqlite(
+            candidate_id, zip_sha256, sqlite_directory.parent, summary_module,
+            global_fingerprint=os.environ["GLOBAL_FINGERPRINT"],
+            analysis_fingerprint=os.environ["ANALYSIS_FINGERPRINT"],
+        )
+        candidate_trace = data.get("traces", {}).get(candidate_id, {})
+        metrics_receipt = {
+            "schema": "nav-worker-condition-metrics-v1",
+            "candidate_id": candidate_id,
+            "candidate_zip_sha256": zip_sha256,
+            "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+            "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
+            "source_commit_sha": os.environ["SOURCE_COMMIT_SHA"],
+            "sqlite_sha256": sqlite_sha256,
+            "sqlite_bundle_sha256": None,
+            "trace": {k: candidate_trace.get(k) for k in ("status", "analysis_kind", "evidence_class")},
+            "metrics": {
+                name: list(value.items()) if isinstance(value, Counter) else value
+                for name, value in local_metrics.items()
+            },
+        }
+        metrics_dir = root / "_metrics"
+        metrics_dir.mkdir(parents=True, exist_ok=True)
+        metrics_path = metrics_dir / f"{slug}.json"
+        metrics_path.write_text(json.dumps(metrics_receipt, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+        stage(f"METRICS GENERATION COMPLETE: {slug} bytes={metrics_path.stat().st_size}")
         stage(f"SQLITE GENERATION COMPLETE: bytes={sqlite_path.stat().st_size}; sha256={sqlite_sha256}")
         sqlite_upload = subprocess.run(
             ["node", "upload_candidate_artifact.mjs",

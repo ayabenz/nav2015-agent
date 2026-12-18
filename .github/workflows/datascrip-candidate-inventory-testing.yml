@@ -926,6 +926,7 @@ jobs:
     env:
       SHARD_CANDIDATES: ${{ toJson(matrix.candidates) }}
       SHARD_CANDIDATE_COUNT: ${{ matrix.shard_candidate_count }}
+      SHARD_PRIORITY_CANDIDATE: ${{ matrix.priority_candidate_id }}
       SHARD_INDEX: ${{ matrix.shard }}
       GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
       SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}
@@ -1080,6 +1081,12 @@ jobs:
           shard = json.loads(os.environ['SHARD_CANDIDATES'])
           scheduled = {r['candidate_id'] for r in plan['decisions'] if r['action'] == 'rebuild'}
           ids = [item['candidate_id'] for item in shard]
+          priority = os.environ.get('SHARD_PRIORITY_CANDIDATE', '')
+          if (priority and (priority not in ('Codeunit 80', 'Codeunit 90')
+                           or not ids or ids[0] != priority or len(ids) > 26)):
+              raise SystemExit('Invalid dedicated worker assignment')
+          if not priority and len(ids) > 25:
+              raise SystemExit('Ordinary worker exceeds 25 candidates')
           if (plan.get('source_commit_sha') != os.environ['SOURCE_COMMIT_SHA']
                   or plan.get('global_analysis_fingerprint') != os.environ['GLOBAL_FINGERPRINT']
                   or plan.get('legacy_analysis_fingerprint') != os.environ['ANALYSIS_FINGERPRINT']

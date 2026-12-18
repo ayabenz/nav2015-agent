@@ -1977,5 +1977,28 @@
     },
     "production_promotion": false,
     "workflow_triggered": false
+  },
+  "hardened_aggregate_recovery_20261218": {
+    "status": "recovery_workflow_prepared_pending_dispatch",
+    "failed_hardened_run_id": 50207355657,
+    "failed_step": "build_candidate_inventory_summary.py",
+    "error": "orjson.JSONDecodeError: Not enough memory to allocate buffer for parsing",
+    "worker_shards_success": 32,
+    "candidate_worker_results": 785,
+    "registry_merged_in_failed_runner": 785,
+    "registry_published": false,
+    "focus_ci_failures": [
+      50210441737,
+      50210646764
+    ],
+    "focused_ci_pass_id": 50210759487,
+    "focused_tests_passed": 45,
+    "source_commit_sha": "d9a034dbde770e9dcdd2033bccd1b02e65055c6b",
+    "source_hardened_head_sha": "3e69aab523aade21355a2ae380b0cd41ba4b08b9",
+    "global_fingerprint": "17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b",
+    "analysis_fingerprint": "009c587b65759c8f0beb4521a00f65bdd9526e5de807a91a9313d91a2f1827a3",
+    "recovery_method": "original immutable result ZIPs+source-verifying global manifest+sequential ijson summary; no tracing",
+    "production_promotion": false,
+    "next_action": "Trigger one standalone recovery workflow and inspect proof; do not rerun 32 workers or old pinned failed aggregate"
   }
 }

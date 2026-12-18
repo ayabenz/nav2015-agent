@@ -434,13 +434,13 @@ jobs:
         if: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[full-rebuild]')) || (github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
         run: |
           set -euo pipefail
-          printf '{}\\n' > validated_candidate_artifacts.json
-          printf '[]\\n' > validated_candidate_artifact_ids.json
-          printf '{"schema_version":1,"manifests":{}}\\n' > consolidated-candidate-manifest.json
-          printf '{"mode":"explicit-full-rebuild","historical_artifact_discovery":"skipped","reuse_count":0}\\n' > candidate-discovery-receipt.json
+          printf '{}\n' > validated_candidate_artifacts.json
+          printf '[]\n' > validated_candidate_artifact_ids.json
+          printf '{"schema_version":1,"manifests":{}}\n' > consolidated-candidate-manifest.json
+          printf '{"mode":"explicit-full-rebuild","historical_artifact_discovery":"skipped","reuse_count":0}\n' > candidate-discovery-receipt.json
 
       - name: Publish Hardened consolidated manifest cache
-        if: steps.consolidated-change.outputs.changed == 'true' && ${{ !(github.event_name == 'push' && contains(github.event.head_commit.message, '[full-rebuild]')) && !(github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
+        if: steps.consolidated-change.outputs.changed == 'true'
         uses: actions/upload-artifact@v7
         with:
           name: hardened-consolidated-candidate-manifest

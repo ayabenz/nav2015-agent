@@ -1,7 +1,7 @@
 name: Hardened Aggregate Streaming Memory Fix Validation
 on:
   push:
-    branches: [fix-hardened-aggregate-memory-20261218]
+    branches: [datascrip]
     paths: ['.github/hardened-summary-memory-request.txt']
 permissions:
   contents: read
@@ -21,11 +21,11 @@ jobs:
             data/input
           sparse-checkout-cone-mode: true
       - uses: ./.github/actions/setup-nav-ai-runtime
-      - name: Install aggregate-only bounded-memory reader
+      - name: Verify ijson in shared runtime
         run: |
           set -euo pipefail
-          if ! command -v uv >/dev/null 2>&1; then "$pythonLocation/bin/python" -m pip install --disable-pip-version-check 'uv==0.9.21'; fi
-          uv pip install --python .venv/bin/python 'ijson==3.4.0.post0'
+          .venv/bin/python -c "import importlib.metadata as md, ijson; assert md.version('ijson') == '3.4.0.post0'"
+          RUNTIME_KEY='' python -m py_compile .github/actions/setup-nav-ai-runtime/runtime.py
       - name: Run focused summary and archive download recovery tests
         run: |
           set -euo pipefail

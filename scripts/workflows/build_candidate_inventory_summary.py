@@ -9,7 +9,6 @@ import zipfile
 import time
 
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +16,11 @@ try:
     import orjson as _orjson
 except ImportError:
     _orjson = None
+
+try:
+    import ijson as _ijson
+except ImportError:
+    _ijson = None
 
 
 def _loads_archive_json(data: bytes) -> Any:
@@ -201,36 +205,73 @@ def _walk_condition_nodes(value: Any):
                 yield from _walk_condition_nodes(child)
 
 
+def _accumulate_procedure_metrics(procedure: dict[str, Any], metrics: dict[str, Any]) -> None:
+    analysis = procedure.get("condition_analysis") or {}
+    if analysis.get("status") == "analyzed":
+        metrics["procedures_with_condition_analysis"] += 1
+    for node in _walk_condition_nodes(analysis.get("nodes", [])):
+        kind = str(node.get("type"))
+        metrics["if_node_count" if kind == "if" else "case_node_count"] += 1
+        resolution_key = "condition_resolution" if kind == "if" else "expression_resolution"
+        resolution = node.get(resolution_key) or {}
+        for reference in resolution.get("field_references", []):
+            state = str(reference.get("resolution") or "unknown")
+            metrics["field_reference_resolution_counts"][state] += 1
+            field_key = (
+                str(reference.get("table_id") or "unresolved"),
+                str(reference.get("table_name") or "unknown"),
+                str(reference.get("field") or "unknown"),
+            )
+            metrics["field_references"][field_key] += 1
+        for option in resolution.get("option_members", []):
+            state = str(option.get("resolution") or "unknown")
+            metrics["option_member_resolution_counts"][state] += 1
+            metrics["option_allowed_value_count"] += len(option.get("allowed_values", []))
+
+
 def _accumulate_condition_metrics(detail: dict[str, Any], metrics: dict[str, Any]) -> None:
     metrics["call_graph_candidate_count"] += 1
     metrics["procedure_count"] += int(detail.get("procedure_count") or 0)
     metrics["condition_analysis_count"] += int(detail.get("condition_analysis_count") or 0)
-    process_summary = detail.get("process_summary") or {}
-    for effect, count in (process_summary.get("branch_effect_counts") or {}).items():
+    for effect, count in ((detail.get("process_summary") or {}).get("branch_effect_counts") or {}).items():
         metrics["branch_effect_counts"][str(effect)] += int(count or 0)
-
     for procedure in detail.get("procedures", []):
-        analysis = procedure.get("condition_analysis") or {}
-        if analysis.get("status") == "analyzed":
-            metrics["procedures_with_condition_analysis"] += 1
-        for node in _walk_condition_nodes(analysis.get("nodes", [])):
-            kind = str(node.get("type"))
-            metrics["if_node_count" if kind == "if" else "case_node_count"] += 1
-            resolution_key = "condition_resolution" if kind == "if" else "expression_resolution"
-            resolution = node.get(resolution_key) or {}
-            for reference in resolution.get("field_references", []):
-                state = str(reference.get("resolution") or "unknown")
-                metrics["field_reference_resolution_counts"][state] += 1
-                field_key = (
-                    str(reference.get("table_id") or "unresolved"),
-                    str(reference.get("table_name") or "unknown"),
-                    str(reference.get("field") or "unknown"),
-                )
-                metrics["field_references"][field_key] += 1
-            for option in resolution.get("option_members", []):
-                state = str(option.get("resolution") or "unknown")
-                metrics["option_member_resolution_counts"][state] += 1
-                metrics["option_allowed_value_count"] += len(option.get("allowed_values", []))
+        _accumulate_procedure_metrics(procedure, metrics)
+
+
+def _accumulate_condition_metrics_stream(archive: zipfile.ZipFile, candidate_id: str, metrics: dict[str, Any]) -> None:
+    """Read one procedure at a time, never materialize a multi-GiB detailed trace.
+
+    Each JSON reader is bounded to one scalar/subtree and shares the same
+    authenticated ZIP member. This preserves the original counters and rejects
+    missing/invalid data rather than publishing a partial summary.
+    """
+    if _ijson is None:
+        raise RuntimeError("ijson is required for bounded-memory Hardened aggregate; refusing full JSON allocation")
+    expected = f"objects/{_slug(candidate_id)}.json"
+    if expected not in archive.namelist():
+        raise ValueError(f"{candidate_id}: detailed trace JSON is missing ({expected})")
+    metrics["call_graph_candidate_count"] += 1
+    for key in ("procedure_count", "condition_analysis_count"):
+        with archive.open(expected) as stream:
+            values = list(_ijson.items(stream, key))
+        if len(values) > 1:
+            raise ValueError(f"{candidate_id}: multiple {key} values")
+        metrics[key] += int(values[0] or 0) if values else 0
+    with archive.open(expected) as stream:
+        values = list(_ijson.items(stream, "process_summary.branch_effect_counts"))
+    if len(values) > 1:
+        raise ValueError(f"{candidate_id}: multiple process_summary.branch_effect_counts values")
+    for effect, count in (values[0] if values else {}).items():
+        metrics["branch_effect_counts"][str(effect)] += int(count or 0)
+    count = 0
+    with archive.open(expected) as stream:
+        for procedure in _ijson.items(stream, "procedures.item"):
+            if not isinstance(procedure, dict):
+                raise ValueError(f"{candidate_id}: expected procedure object")
+            _accumulate_procedure_metrics(procedure, metrics)
+            count += 1
+    print(f"[summary stream] candidate={candidate_id} procedures={count}", flush=True)
 
 
 def _top_tables(candidates: list[dict[str, Any]], member_ids: list[str]) -> list[dict[str, Any]]:
@@ -425,8 +466,8 @@ def build_inventory_summary(
         "branch_effect_counts": Counter(),
     }
     mismatches: list[str] = []
-    # Verify and parse independent candidate archives concurrently; fold results
-    # in stable candidate order so all summary bytes remain deterministic.
+    # Avoid concurrent decompression / JSON allocations across huge candidate
+    # artifacts. One streaming procedure is retained at a time in a stable order.
     def load_candidate(candidate_id: str):
         phase = time.monotonic()
         timings = {}
@@ -471,11 +512,8 @@ def build_inventory_summary(
                 timings["trace_read"] = time.monotonic() - phase
                 if trace.get("analysis_kind") == "call_graph":
                     phase = time.monotonic()
-                    detail = _read_candidate_detail(zip_matches[0], candidate_id, opened=archive)
-                    timings["detail_read"] = time.monotonic() - phase
-                    phase = time.monotonic()
-                    _accumulate_condition_metrics(detail, local_metrics)
-                    timings["condition_metrics"] = time.monotonic() - phase
+                    _accumulate_condition_metrics_stream(archive, candidate_id, local_metrics)
+                    timings["detail_stream_and_metrics"] = time.monotonic() - phase
             local_metrics = {
                 name: list(value.items()) if isinstance(value, Counter) else value
                 for name, value in local_metrics.items()
@@ -487,10 +525,9 @@ def build_inventory_summary(
     ordered_ids = sorted(catalog_by_id, key=lambda value: value.casefold())
     profile = Counter()
     fold_started = time.monotonic()
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        for candidate_id, (key, trace, local_metrics, cache_hit, timings) in zip(
-            ordered_ids, pool.map(load_candidate, ordered_ids)
-        ):
+    for candidate_id in ordered_ids:
+        key, trace, local_metrics, cache_hit, timings = load_candidate(candidate_id)
+        if True:  # Keep the original deterministic fold scope and indentation.
             candidate = catalog_by_id[candidate_id]
             record = manifest_candidates[candidate_id]
             profile.update(timings)

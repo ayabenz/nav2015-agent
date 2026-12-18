@@ -33,6 +33,8 @@ def main():
         raise ValueError("Shard out of range")
     env = os.environ
     env["CANDIDATE_ARTIFACT_RUN_ID"] = str(run_id)
+    env["EXPECTED_PENDING_COUNT"] = "785"
+    env["EXPECTED_CANDIDATE_COUNT"] = "785"
     env["SOURCE_SHA"] = "79c09836866bd2e68fd27e1cf2d9cb5d28ed04e4"
     env["EXPECTED_GLOBAL_FINGERPRINT"] = "17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b"
     env["ANALYSIS_FINGERPRINT"] = "e348cd5396eeaeb3449e8d2533adfe3f559a4d0bd67b41516f1a8263590f9e2d"

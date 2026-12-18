@@ -538,10 +538,11 @@ def main() -> None:
         expected_count=expected_count,
         max_workers=configured_download_workers(os.environ.get("CURRENT_RUN_DOWNLOAD_WORKERS", "24")),
     )
-    download_worker_manifest_metrics(
-        manifest_artifacts, artifacts, Path("candidate-metrics"),
-        max_workers=min(8, configured_download_workers(os.environ.get("CURRENT_RUN_DOWNLOAD_WORKERS", "24"))),
-    )
+    if os.environ.get("DOWNLOAD_WORKER_METRICS", "false").lower() == "true":
+        download_worker_manifest_metrics(
+            manifest_artifacts, artifacts, Path("candidate-metrics"),
+            max_workers=min(8, configured_download_workers(os.environ.get("CURRENT_RUN_DOWNLOAD_WORKERS", "24"))),
+        )
 
 
 if __name__ == "__main__":

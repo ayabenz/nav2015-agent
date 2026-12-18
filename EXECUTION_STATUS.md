@@ -1,3 +1,7 @@
+## 2026-12-18 — Verify cross-workflow shared runtime pipeline
+- NAV-only run #50190097236 passed 125 tests, cache v2 hit and verified reuse=true, setup substeps ~2.99s vs cold #50189760775 ~10.23s. User-reported official workflow/job durations 31s/27s; log span 24.55s is not official workflow duration. Downstream dispatch skipped as requested.
+- Operator now requests NAV pipeline. Trigger normal focused pipeline with [codeunit-80-only] marker, no production promotion or full candidate rebuild. Verify cross-workflow reuse and exact Bootstrap/worker receipt before acceptance. Prior Global #50189864480 failed safe provenance gate after code changes; new pinned chain required.
+
 ## 2026-12-18 — Shared runtime cold/warm analysis
 - NAV #50188914985 and #50189116633 both passed 125 tests. Cold build+save succeeded; warm restore downloaded same 53MB cache but receipt differed and rebuilt. Source Cache #50189002842 also succeeded after same fallback. Cause of receipt mismatch not yet proven; previous distribution enumeration included ambient paths and duplicates. Normalize inventory to virtualenv purelib only with canonical distribution names, isolate user site/PYTHONPATH, record package list and log exact differences; bump cache namespace v2 to avoid immutable rejected cache. Preserve exact worker receipt gate. Existing Incremental #50189130530 active; no extra pipeline dispatch to avoid stale/duplicate runs. Next validate new cold and warm receipts.
 

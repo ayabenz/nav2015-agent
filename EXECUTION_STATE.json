@@ -1697,19 +1697,25 @@
     "active_global_run": 50187274696
   },
   "shared_python_runtime": {
-    "status": "nav_test_only_requested",
-    "cache_version": 1,
+    "status": "nav_warm_verified_pipeline_requested",
+    "cache_version": 2,
     "runner": "ubuntu-24.04",
     "python": "3.11",
     "uv": "0.9.21",
     "orjson": "3.11.5",
     "production_rebuild_enabled": false,
-    "next_action": "Verify v2 runtime receipt on focused NAV tests only; no downstream dispatch",
+    "next_action": "Verify exact cross-workflow v2 cache reuse and Hardened Codeunit 80 worker receipt; compare stage timing and artifacts",
     "bootstrap_artifact_transfer": false,
     "worker_exact_receipt_required": true,
     "failed_bpr_run": 50188129349,
     "cold_nav_run": 50188914985,
     "warm_nav_run": 50189116633,
-    "source_cache_run": 50189002842
+    "source_cache_run": 50189002842,
+    "cold_v2_run": 50189760775,
+    "warm_v2_run": 50190097236,
+    "warm_runtime_seconds": 2.991,
+    "cold_runtime_seconds": 10.221,
+    "warm_tests_passed": 125,
+    "warm_reuse_verified": true
   }
 }

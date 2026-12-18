@@ -1,3 +1,7 @@
+## 2026-12-18 — Verify cross-workflow shared runtime pipeline
+- NAV-only run #50190097236 passed 125 tests, cache v2 hit and verified reuse=true, setup substeps ~2.99s vs cold #50189760775 ~10.23s. User-reported official workflow/job durations 31s/27s; log span 24.55s is not official workflow duration. Downstream dispatch skipped as requested.
+- Operator now requests NAV pipeline. Trigger normal focused pipeline with [codeunit-80-only] marker, no production promotion or full candidate rebuild. Verify cross-workflow reuse and exact Bootstrap/worker receipt before acceptance. Prior Global #50189864480 failed safe provenance gate after code changes; new pinned chain required.
+
 ## 2026-12-18 — NAV test only
 - Explicit operator request. Add [nav-test-only] push marker to suppress downstream advancement while retaining focused tests. No Source Cache, Incremental, Extended, Global or Hardened dispatch from this request.
 

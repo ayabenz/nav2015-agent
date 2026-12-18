@@ -166,28 +166,30 @@ def ingest_directory(
 
         parsed_objects = parse_zip(path) if path.suffix.lower() == ".zip" else [parse_file(path)]
         parsed_files.append(relative)
-        for parsed in parsed_objects:
-            object_source = parsed.setdefault("source", {})
-            object_source["file"] = relative
-            object_source["original_path"] = str(path)
-            member_hash = object_source.get("member_sha256") or source_hash
-            snapshot = snapshots_dir / member_hash[:16] / (
-                Path(object_source.get("zip_member", path.name)).name
-            )
-            snapshot.parent.mkdir(parents=True, exist_ok=True)
-            if not snapshot.exists():
-                if path.suffix.lower() == ".zip":
-                    import zipfile
+        # Keep the archive open for all member snapshots. Previous behavior
+        # reopened and parsed the ZIP central directory per member, which
+        # scales poorly when a full source export contains thousands of files.
+        from contextlib import nullcontext
+        import zipfile
+        archive_context = zipfile.ZipFile(path) if path.suffix.lower() == ".zip" else nullcontext(None)
+        with archive_context as archive:
+            for parsed in parsed_objects:
+                object_source = parsed.setdefault("source", {})
+                object_source["file"] = relative
+                object_source["original_path"] = str(path)
+                member_hash = object_source.get("member_sha256") or source_hash
+                snapshot = snapshots_dir / member_hash[:16] / (
+                    Path(object_source.get("zip_member", path.name)).name
+                )
+                snapshot.parent.mkdir(parents=True, exist_ok=True)
+                if not snapshot.exists():
                     member = object_source.get("zip_member")
-                    if member:
-                        with zipfile.ZipFile(path) as archive:
-                            snapshot.write_bytes(archive.read(member))
+                    if archive is not None and member:
+                        snapshot.write_bytes(archive.read(member))
                     else:
                         shutil.copy2(path, snapshot)
-                else:
-                    shutil.copy2(path, snapshot)
-            object_source["snapshot_path"] = str(snapshot)
-            objects.append(parsed)
+                object_source["snapshot_path"] = str(snapshot)
+                objects.append(parsed)
         manifest_files.append({
             "file": relative,
             "sha256": source_hash,

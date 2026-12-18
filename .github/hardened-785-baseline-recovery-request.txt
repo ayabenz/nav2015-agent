@@ -1,0 +1,1 @@
+2026-12-18 user-authorized recover 785 immutable candidate results from #50268998858, strict fingerprints and original plan, rebuild ijson baseline, no tracing and no publication.

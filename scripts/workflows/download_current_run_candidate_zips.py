@@ -250,7 +250,8 @@ def configured_download_workers(raw: str) -> int:
 
 
 def validate_recovery_run_metadata(
-    run: dict, jobs: list[dict], *, expected_run_id: str, expected_source_sha: str
+    run: dict, jobs: list[dict], *, expected_run_id: str, expected_source_sha: str,
+    verified_global_manifest: dict | None = None
 ) -> None:
     """Fail closed unless GitHub confirms a completed worker generation."""
     if str(run.get("id")) != expected_run_id:
@@ -268,7 +269,12 @@ def validate_recovery_run_metadata(
         if pinned_sha != expected_source_sha:
             raise ValueError("Recovery run pinned source revision mismatch")
     elif run.get("head_sha") != expected_source_sha:
-        raise ValueError("Recovery run source SHA is not authenticated by GitHub")
+        # A Hardened workflow dispatched after Global checkpoint publication can
+        # have a newer branch head than the exact validated SOURCE SHA. Permit
+        # this only with the original run's digest-verified Global artifact,
+        # never from a caller's unauthenticated source revision assertion.
+        if not verified_global_manifest or verified_global_manifest.get("source_commit_sha") != expected_source_sha:
+            raise ValueError("Recovery run source SHA is not authenticated by GitHub or verified Global artifact")
     if not jobs or sum(job.get("name") == "prepare" and job.get("conclusion") == "success" for job in jobs) != 1:
         raise ValueError("Recovery prepare job not uniquely verified")
     if sum(job.get("name") == "bootstrap" and job.get("conclusion") == "success" for job in jobs) != 1:
@@ -328,7 +334,24 @@ def verify_recovery_run_with_github(
         if len(batch) < 100:
             break
         page += 1
-    validate_recovery_run_metadata(run, jobs, expected_run_id=run_id, expected_source_sha=source_sha)
+    verified_global_manifest = None
+    manifest_path = environment.get("RECOVERY_PINNED_GLOBAL_MANIFEST_PATH", "").strip()
+    if manifest_path:
+        manifest_file = Path(manifest_path)
+        catalog_file = manifest_file.with_name("candidate_catalog.json")
+        if not manifest_file.is_file() or not catalog_file.is_file():
+            raise ValueError("Pinned recovery Global artifact is missing")
+        verified_global_manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+        if (verified_global_manifest.get("complete") is not True
+                or verified_global_manifest.get("source_commit_sha") != source_sha
+                or verified_global_manifest.get("global_analysis_fingerprint") != environment["EXPECTED_GLOBAL_FINGERPRINT"]
+                or verified_global_manifest.get("files", {}).get("candidate_catalog.json") !=
+                hashlib.sha256(catalog_file.read_bytes()).hexdigest()):
+            raise ValueError("Pinned Global candidate catalog/source/fingerprint integrity mismatch")
+    validate_recovery_run_metadata(
+        run, jobs, expected_run_id=run_id, expected_source_sha=source_sha,
+        verified_global_manifest=verified_global_manifest,
+    )
     # The source workflow must belong to the exact Hardened workflow definition.
     # A successful unrelated dispatch must never authorize candidate recovery.
     expected_workflow_path = ".github/workflows/datascrip-candidate-inventory-hardened.yml"

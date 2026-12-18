@@ -112,7 +112,7 @@ SPLIT_TOP_ARRAYS = {
     "table_usage_summary", "object_dispatch_targets", "unresolved_call_targets",
 }
 SPLIT_TOP_MAPS = {"interprocedural_analysis", "interprocedural_filter_analysis"}
-SPLIT_NESTED = {"edges": "split_array", "procedure_summaries": "split_map"}
+SPLIT_NESTED = {"edges": "split_array", "procedure_summaries": "split_array"}
 
 def ingest(db,archive,member):
     root_name=None

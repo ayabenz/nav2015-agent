@@ -56,8 +56,8 @@ jobs:
           python - <<'PY'
           import hashlib,json
           from pathlib import Path
-          b=Path("baseline/reports/datascrip/business_process")
-          n=Path("optimized/reports/datascrip/business_process")
+          b=Path("baseline")
+          n=Path("optimized")
           def find(base,name):
               m=list(base.rglob(name))
               if len(m)!=1:raise SystemExit("Missing or duplicate "+name+" under "+str(base))

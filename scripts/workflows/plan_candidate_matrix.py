@@ -366,28 +366,50 @@ def main() -> None:
             "max_candidate_per_shard cannot exceed 25; each worker uploads at most 50 candidate artifacts (ZIP and manifest)."
         )
 
-    # Historical trace size is a scheduling hint only, never reuse evidence.
-    # Spread expensive candidates across shards rather than clustering by catalog order.
-    groups = balanced_candidate_groups(pending, shard_size, parallel_workers=24)
+    # Reserve isolated first-phase slots for the two historically slowest objects.
+    # After each has completed, the same worker processes up to 25 other objects.
+    # All ordinary shards continue to have at most max_candidate_per_shard entries.
+    def weight(item):
+        record = records.get(item["candidate_id"], {})
+        prior = validated_index.get(item["candidate_id"], {})
+        counts = [record.get("procedure_count"), record.get("visited_node_count"),
+                  prior.get("visited_node_count")]
+        known = [v for v in counts if isinstance(v, int) and v > 0]
+        return max(known, default=100)
+
+    dedicated_ids = ("Codeunit 80", "Codeunit 90")
+    by_id = {item["candidate_id"]: item for item in pending}
+    dedicated = [[by_id[candidate_id]] for candidate_id in dedicated_ids if candidate_id in by_id]
+    dedicated_set = set(dedicated_ids)
+    remaining = [item for item in pending if item["candidate_id"] not in dedicated_set]
+    # Give the dedicated workers lighter follow-up objects; heavy work elsewhere
+    # is balanced across ordinary shards using the original weighted scheduler.
+    follow_up = sorted(remaining, key=lambda item: (weight(item), item["index"]))[
+        :len(dedicated) * shard_size
+    ]
+    follow_up_ids = {item["candidate_id"] for item in follow_up}
+    for index, item in enumerate(follow_up):
+        dedicated[index % len(dedicated)].append(item)
+    ordinary = [item for item in remaining if item["candidate_id"] not in follow_up_ids]
+    groups = balanced_candidate_groups(ordinary, shard_size, parallel_workers=24)
     if groups:
         capacities = [len(group) for group in groups]
         groups = [[] for _ in capacities]
         loads = [0] * len(groups)
-
-        def weight(item):
-            record = records.get(item["candidate_id"], {})
-            prior = validated_index.get(item["candidate_id"], {})
-            counts = [record.get("procedure_count"), record.get("visited_node_count"),
-                      prior.get("visited_node_count")]
-            known = [v for v in counts if isinstance(v, int) and v > 0]
-            return max(known, default=100)
-
-        for item in sorted(pending, key=lambda item: (-weight(item), item["index"])):
+        for item in sorted(ordinary, key=lambda item: (-weight(item), item["index"])):
             eligible = [i for i, capacity in enumerate(capacities) if len(groups[i]) < capacity]
             target = min(eligible, key=lambda i: (loads[i], len(groups[i]), i))
             groups[target].append(item)
             loads[target] += weight(item)
-        print(f"Estimated shard loads (historical procedure/node counts): {loads}")
+        print(f"Estimated ordinary shard loads (historical procedure/node counts): {loads}")
+    groups = dedicated + groups
+    assigned = [item["candidate_id"] for group in groups for item in group]
+    if (len(assigned) != len(pending) or len(set(assigned)) != len(pending)
+            or set(assigned) != {item["candidate_id"] for item in pending}
+            or any(len(group) > shard_size + (1 if i < len(dedicated) else 0)
+                   for i, group in enumerate(groups))):
+        raise SystemExit("Dedicated candidate scheduling lost, duplicated, or overloaded candidates")
+    print(f"Dedicated first-phase candidates: {[group[0]['candidate_id'] for group in dedicated]}")
     shard_count = len(groups)
     if shard_count > 256:
         raise SystemExit(
@@ -401,6 +423,7 @@ def main() -> None:
             {
                 "shard": shard,
                 "shard_candidate_count": len(group),
+                "priority_candidate_id": group[0]["candidate_id"] if shard < len(dedicated) else "",
                 "candidates": group,
             }
         )

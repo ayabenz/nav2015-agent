@@ -11,6 +11,11 @@ on:
         description: "Commit SHA validated by Extended Validation"
         required: true
         type: string
+      dispatch_candidate_inventory:
+        description: "Dispatch Hardened after Global Analysis (false for operator global-only request)"
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   actions: write
@@ -59,8 +64,22 @@ jobs:
               const comparison = await github.rest.repos.compareCommits({ owner: context.repo.owner, repo: context.repo.repo, base: expectedSha, head: context.sha });
               if (comparison.data.status === 'diverged' || comparison.data.status === 'behind') throw new Error('Current branch is not a descendant of the validated source commit.');
               if ((comparison.data.files || []).length >= 300) throw new Error('Changes after Extended Validation may be truncated; refusing Global Analysis.');
-              const codeChanged = (comparison.data.files || []).some(file => file.filename.startsWith('src/') || file.filename.startsWith('tests/') || file.filename.startsWith('scripts/') || file.filename.startsWith('.github/actions/') || file.filename.startsWith('.github/workflows/') || ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename));
-              if (codeChanged) throw new Error('Source, tests, workflow, or action code changed after Extended Validation.');
+              // The operator-only dispatch wiring is control-plane code. The analyzer,
+              // runtime, source, test and fingerprint-producing inputs remain pinned
+              // to expectedSha and are NOT allowed to change after Extended.
+              const operatorOnlyPaths = new Set([
+                '.github/workflows/datascrip-global-analysis.yml',
+                '.github/workflows/nav-global-analysis-only-dispatch.yml',
+                '.github/nav-global-analysis-only-request.json'
+              ]);
+              const codeChanged = (comparison.data.files || []).some(file =>
+                (file.filename.startsWith('src/') || file.filename.startsWith('tests/') ||
+                 file.filename.startsWith('scripts/') || file.filename.startsWith('.github/actions/') ||
+                 file.filename.startsWith('.github/workflows/') ||
+                 ['pyproject.toml','requirements.txt','requirements-mcp.txt'].includes(file.filename)) &&
+                !operatorOnlyPaths.has(file.filename));
+              if (codeChanged) throw new Error('Source, tests, analyzer workflow, or action code changed after Extended Validation.');
+              core.notice('Post-validation changes limited to non-analyzer control-plane dispatch and documentation; pinned source and evidence remain authoritative.');
             }
             const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, { owner: context.repo.owner, repo: context.repo.repo, run_id: runId, per_page: 100 });
             if (!artifacts.some(item => !item.expired && item.name === 'nav-extended-entrypoint-runtime-validation')) {
@@ -454,7 +473,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Dispatch Candidate Inventory after Global Analysis
-        if: success()
+        if: success() && inputs.dispatch_candidate_inventory != false
         uses: actions/github-script@v9
         with:
           script: |

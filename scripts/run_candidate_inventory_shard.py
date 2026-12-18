@@ -788,6 +788,13 @@ def trace_one(position: int, item: dict) -> dict:
             raise RuntimeError(
                 f"manifest artifact upload failed with code {manifest_upload.returncode}"
             )
+        uploaded_manifest = next((
+            json.loads(line.split("ARTIFACT_UPLOADED", 1)[1].strip())
+            for line in manifest_upload.stdout.splitlines()
+            if "ARTIFACT_UPLOADED" in line
+        ), None)
+        if not uploaded_manifest or not uploaded_manifest.get("id"):
+            raise RuntimeError("Manifest artifact upload returned no artifact ID")
         stage(f"MANIFEST UPLOAD COMPLETE: {manifest_name}")
 
         stage("CLEANUP START: removing temporary files")
@@ -807,6 +814,30 @@ def trace_one(position: int, item: dict) -> dict:
             "candidate_id": candidate_id,
             "status": "completed",
             "artifact_name": artifact_name,
+            # Small immutable reuse proof; Aggregate consumes per-shard summaries,
+            # never the full dependency_snapshot or candidate manifest bodies.
+            "manifest_index_entry": {
+                "candidate_id": candidate_id,
+                "manifest_artifact_id": int(uploaded_manifest["id"]),
+                "manifest_artifact_name": manifest_name,
+                "result_artifact_id": int(uploaded_record["id"]),
+                "result_artifact_name": artifact_name,
+                "zip_size_bytes": uploaded_size,
+                "zip_sha256": zip_sha256,
+                "legacy_analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
+                "semantic_fingerprint": semantic_fingerprint,
+                "legacy_completed_only": False,
+                "source_commit_sha": os.environ["SOURCE_COMMIT_SHA"],
+                "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+                "source_compatibility_proof": None,
+                "completed_depth": manifest["completed_depth"],
+                "trace_truncated": manifest["trace_truncated"],
+                "checkpoint_schema_version": manifest["checkpoint_schema_version"],
+                "checkpoint_file": manifest["checkpoint_file"],
+                "visited_node_count": manifest["visited_node_count"],
+                "run_policy": run_policy,
+                "dependency_snapshot": None,
+            },
         }
     except Exception as exc:
         heartbeat_stop.set()

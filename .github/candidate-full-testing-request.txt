@@ -1,3 +1,5 @@
 2026-12-18 second full rebuild using historical tracing duration from run 50334302432
 
 Native SQLite full inventory acceptance: 785 candidates; native checkpoint and worker metrics; no production publication.
+
+Native SQLite selective acceptance: simulate five changed candidates, reuse other 780 from verified full inventory.

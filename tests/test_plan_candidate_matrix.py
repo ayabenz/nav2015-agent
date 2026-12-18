@@ -853,3 +853,40 @@ def test_hardened_parallel_runtime_avoids_recompressing_candidate_zips():
     workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text()
     assert "compressionLevel: 0" in workflow
     assert "max-parallel: 24" in workflow
+
+
+def test_dedicated_codeunit_80_and_90_shards_cover_785_without_duplicates():
+    from plan_candidate_matrix import dedicated_candidate_groups
+
+    pending = [
+        {"candidate_id": candidate_id, "index": index}
+        for index, candidate_id in enumerate(
+            ["Codeunit 80", "Codeunit 90"] + [f"Page {i}" for i in range(783)]
+        )
+    ]
+    weight = lambda item: 1000 if item["candidate_id"].startswith("Codeunit") else item["index"] + 1
+    groups, special_count = dedicated_candidate_groups(pending, 25, weight)
+    assert special_count == 2
+    assert len(groups) == 32
+    assert [group[0]["candidate_id"] for group in groups[:2]] == ["Codeunit 80", "Codeunit 90"]
+    assert [len(group) for group in groups[:2]] == [26, 26]
+    assert all(1 <= len(group) <= 25 for group in groups[2:])
+    ids = [item["candidate_id"] for group in groups for item in group]
+    assert len(ids) == len(set(ids)) == 785
+    assert set(ids) == {item["candidate_id"] for item in pending}
+
+
+def test_dedicated_shards_support_targeted_and_single_candidate_runs():
+    from plan_candidate_matrix import dedicated_candidate_groups
+
+    weight = lambda item: 100
+    for ids in ([], ["Page 1", "Page 2"], ["Codeunit 80"],
+                ["Codeunit 90", "Page 1", "Page 2"],
+                ["Codeunit 80", "Codeunit 90"]):
+        pending = [{"candidate_id": value, "index": index} for index, value in enumerate(ids)]
+        groups, dedicated = dedicated_candidate_groups(pending, 25, weight)
+        assert dedicated == sum(value in ids for value in ("Codeunit 80", "Codeunit 90"))
+        flattened = [item["candidate_id"] for group in groups for item in group]
+        assert sorted(flattened) == sorted(ids)
+        assert all(len(group) <= (26 if index < dedicated else 25)
+                   for index, group in enumerate(groups))

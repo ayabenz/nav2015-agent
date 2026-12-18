@@ -1,1 +1,3 @@
 2026-12-18 one focused complete two-candidate Hardened summary A/B: real pinned OOM Codeunit80/90 ZIPs, accepted full canonical SQLite, synthetic explicitly nonproduction two-candidate catalog+manifest, byte-compare complete JSON/Markdown/cache; fail closed, no tracing/rebuild/production changes.
+
+2026-12-18 one focused validation of cross-workflow SQLite reuse receipts: bind immutable source ZIP SHA256, 27-field canonical SHA256, SQLite file digest, global/analysis fingerprints; verify original 2-candidate full output byte parity and reject tampered receipts. No tracing/rebuild/deployment.

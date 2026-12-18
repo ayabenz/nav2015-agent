@@ -1,4 +1,9 @@
 
+## Native SQLite full acceptance checkpoint
+- Targeted native checkpoint run 50350762248 passed all required jobs; candidate artifact 17249774509, manifest artifact 17250078659, ZIP SHA f3892cd686e89da0634e855f25fea65b9413de4dd287defcd33ab1fbd2d2a82f. Native checkpoint independent parity still pending; comparator commit 5b45ce8, trigger f5223c5, runs [{"id":50352377112,"status":"in_progress","conclusion":null}].
+- Full 785 candidate native rebuild triggered by 7ebd2b7065431cc4515859d02a13981ad58413fd, run 50352287034 queued. Verify actual full coverage and receipts; do not accept from targeted smoke alone.
+- Next after successful full rebuild: native selective five-changed rebuild and verify 5 rebuilt/780 reused; checkpoint resume validation and knowledge full inventory/MCP transport acceptance pending. Local MCP contract passed 50350305989. No production changes.
+
 ## Native SQLite integration acceptance checkpoint
 - Verified parity run 50349441071: 27/27 detail fields, 17/17 legacy checkpoint values and five provenance checks match; checkpoint byte digests differ.
 - Native checkpoint implementation commits 8330ed9, 9f6f391, cb22da1, bac7754. Targeted forced native CU80 run 50350217474 submitted; acceptance pending.

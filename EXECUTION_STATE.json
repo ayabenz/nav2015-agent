@@ -1737,7 +1737,7 @@
     "next_action": "Inspect new Extended Validation step timing and exact attestation/ZIP checks; downstream Codeunit 80 only"
   },
   "nav_test_startup_optimization": {
-    "status": "pending_clean_ci",
+    "status": "scope_selected_tests_pending_ci",
     "date": "2026-12-18",
     "baseline_cold_run_id": 50197032584,
     "baseline_warm_run_id": 50197470653,
@@ -1763,6 +1763,8 @@
       "tests_passed": 124,
       "tests_failed": 1
     },
-    "next_action": "one NAV-only focused CI via request file [nav-test-only] after restoring canonical checkout; require 125 passed and benchmark"
+    "next_action": "NAV only focused trigger [nav-test-only]; require 125 passing and compare timings",
+    "tests_checkout_strategy": "skip tests in initial sparse checkout; validate test blobs in HEAD; restore selected tests; full mode restores all tests",
+    "baseline_run_id": 50197470653
   }
 }

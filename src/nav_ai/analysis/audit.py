@@ -16,9 +16,15 @@ def strip_tail(s):  # object's closing "BEGIN END." block is glued to the last p
 
 def summarize(a, b):
     ta, tb = a.split(), b.split()
-    ops = [(t, " ".join(ta[i1:i2]), " ".join(tb[j1:j2]))
-           for t, i1, i2, j1, j2 in difflib.SequenceMatcher(None, ta, tb, autojunk=False).get_opcodes() if t != "equal"]
-    deleted = sum(len(o[1].split()) for o in ops); inserted = sum(len(o[2].split()) for o in ops)
+    # Preserve the exact textual summaries without splitting joined token slices again.
+    ops = []
+    deleted = inserted = 0
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, ta, tb, autojunk=False).get_opcodes():
+        if tag == "equal":
+            continue
+        deleted += i2 - i1
+        inserted += j2 - j1
+        ops.append((tag, " ".join(ta[i1:i2]), " ".join(tb[j1:j2])))
     text = " | ".join(f"{t}: [{x[:80]}] -> [{y[:80]}]" for t, x, y in ops[:3])
     return len(ops), deleted, inserted, text
 
@@ -31,13 +37,13 @@ def main():
     args.output = f"reports/{args.company}/{args.output}"
     rows = []
     t0 = time.perf_counter()
-    @lru_cache(maxsize=8192)
+    @lru_cache(maxsize=128)
     def object_procedures(block):
         return n.procedures(block)
-    @lru_cache(maxsize=32768)
+    @lru_cache(maxsize=128)
     def object_trigger(block):
         return n.trigger_tokens(block)
-    @lru_cache(maxsize=32768)
+    @lru_cache(maxsize=128)
     def object_section(block, section):
         return n.section_tokens(block, section)
     def add(key, name, kind, elem, a, b):

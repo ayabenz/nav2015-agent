@@ -1,4 +1,8 @@
 
+## Verified native selective aggregate acceptance
+- Run 50360478832 succeeded; aggregate job 155363631051 restored exact native snapshot 17252121907, downloaded only 5 current ZIPs (67605876 bytes, 1.237s), skipped all 780 reusable ZIPs by digest, consolidated metadata 785 verified. Prior 50358900810 redundant 780 downloads and import failure resolved. Superseded run 50360181362 cancelled.
+- Native full rebuild and targeted checkpoint parity passed. Full knowledge run 50358912738 still in progress; native resume execution, full knowledge retrieval/evidence acceptance and remote MCP deployment remain pending. No production changes.
+
 ## Native full inventory acceptance checkpoint
 - Full native run 50352287034 passed 785/785 ZIP verification, 34/34 shards, 785/785 SHA-bound metric receipts, 668326290 verified ZIP bytes, aggregate/finalize success.
 - Native checkpoint parity 50352377112 passed 27/27 detail and 17/17 checkpoint value fields, five provenance checks. Resume execution remains pending.

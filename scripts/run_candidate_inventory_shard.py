@@ -32,6 +32,7 @@ logs_root = root / "_logs"
 logs_root.mkdir(parents=True, exist_ok=True)
 print_lock = threading.Lock()
 file_lock = threading.Lock()
+summary_metrics_lock = threading.Semaphore(2)  # bound large JSON parse memory per shard
 shutdown_event = threading.Event()
 active_process_lock = threading.Lock()
 active_processes: set[subprocess.Popen[str]] = set()
@@ -632,6 +633,14 @@ def trace_one(position: int, item: dict) -> dict:
         candidate_trace = data.get("traces", {}).get(candidate_id, {})
         if candidate_trace.get("analysis_kind") != "call_graph":
             (output_dir / "checkpoints" / (slug + ".json")).unlink(missing_ok=True)
+        # Metrics are derived from the exact output that will be packaged.
+        # Running under a bounded semaphore avoids concurrent large detail parses.
+        from build_candidate_inventory_summary import calculate_worker_summary_metrics
+        with summary_metrics_lock:
+            summary_metrics = calculate_worker_summary_metrics(
+                candidate_id, candidate_trace, output_dir / "objects" / (slug + ".json")
+            )
+        stage("SUMMARY METRICS COMPLETE: values available in SHA-bound worker receipt")
         stage("PACKAGING START: creating candidate ZIP")
         zip_path = candidate_dir / f"{slug}.zip"
         if zip_path.exists():
@@ -816,6 +825,7 @@ def trace_one(position: int, item: dict) -> dict:
             "artifact_name": artifact_name,
             # Small immutable reuse proof; Aggregate consumes per-shard summaries,
             # never the full dependency_snapshot or candidate manifest bodies.
+            "summary_metrics": summary_metrics,
             "manifest_index_entry": {
                 "candidate_id": candidate_id,
                 "manifest_artifact_id": int(uploaded_manifest["id"]),

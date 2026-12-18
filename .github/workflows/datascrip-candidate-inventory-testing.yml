@@ -949,6 +949,7 @@ jobs:
             scripts/run_candidate_inventory_shard.py
             scripts/nav_source_object_cache.py
             scripts/workflows/inventory_utils.py
+            scripts/workflows/build_candidate_inventory_summary.py
             scripts/workflows/plan_candidate_matrix.py
             scripts/workflows/download_reusable_zips.py
             scripts/apply_trace_instrumentation.py
@@ -1583,6 +1584,36 @@ jobs:
           output.write_text(json.dumps({"schema_version": 3, "entries": entries},
                                        ensure_ascii=False, separators=(",", ":")) + "\n")
           print(f"Aggregate consolidated metadata: {len(entries)} verified, bytes={output.stat().st_size}")
+          PY
+
+      - name: Verify SHA-bound worker metrics for consolidated summary
+        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          metadata=json.loads(Path("consolidated-candidate-manifest.json").read_text())["entries"]
+          by_id={row["candidate_id"]:row["validated_record"] for row in metadata.values()}
+          evidence={}
+          for path in sorted(Path("candidate-worker-receipts").rglob("_worker_summary.json")):
+              summary=json.loads(path.read_text())
+              if summary["failed_count"] or summary["completed_count"]!=summary["candidate_count"]:
+                  raise SystemExit("Unsuccessful worker receipt: "+str(path))
+              for row in summary["results"]:
+                  cid=row["candidate_id"]
+                  identity=row.get("manifest_index_entry",{})
+                  receipt=row.get("summary_metrics")
+                  if cid in evidence or cid not in by_id or identity.get("zip_sha256")!=by_id[cid].get("zip_sha256"):
+                      raise SystemExit("Duplicate or incompatible worker metric receipt: "+cid)
+                  if receipt is None:
+                      continue  # Historical workers: summary builder falls back to ZIP.
+                  if receipt.get("schema_version")!=1 or receipt.get("candidate_id")!=cid:
+                      raise SystemExit("Invalid worker metric identity: "+cid)
+                  evidence[cid]={"zip_sha256":identity["zip_sha256"],"summary_metrics":receipt}
+          Path("candidate-worker-summary-metrics.json").write_text(
+              json.dumps({"schema_version":1,"candidates":evidence},separators=(",",":"))+"\n")
+          print(f"Verified SHA-bound worker summary metric receipts: {len(evidence)}/{len(by_id)}")
           PY
 
       - name: Prepare native JSON parser for summary aggregation

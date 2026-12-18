@@ -385,26 +385,6 @@ jobs:
           REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[priority-smoke]') && 'Codeunit 80,Codeunit 90,Codeunit 12' || github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) }}
         run: |
           set -euo pipefail
-          # A forced rebuild never consumes existing candidate manifests. Downloading
-          # their 785+ individual artifacts cannot affect its lifecycle decisions.
-          if [ "$FORCE_FULL_REBUILD" = "true" ]; then
-            python - <<'PY'
-          import json, os
-          from pathlib import Path
-          Path("validated_candidate_artifacts.json").write_text("{}\n")
-          Path("validated_candidate_artifact_ids.json").write_text("[]\n")
-          Path("candidate-discovery-receipt.json").write_text(json.dumps({
-              "schema_version": 1, "mode": "forced_full_rebuild",
-              "validated_candidate_count": 0,
-              "download_requested_manifest_count": 0,
-              "rejections": []
-          }, indent=2) + "\n")
-          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
-              out.write("count=0\n")
-          print("[manifest-only] Forced full rebuild: skipped downloading legacy manifests (0 requested).")
-          PY
-            exit 0
-          fi
           python - <<'PY'
           import io, json, os, zipfile, urllib.request
           from pathlib import Path
@@ -425,6 +405,25 @@ jobs:
           except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
               print("Consolidated manifest unavailable:", type(exc).__name__)
           PY
+          # Full rebuild can consume compact timing hints, never reuse proofs.
+          if [ "$FORCE_FULL_REBUILD" = "true" ]; then
+            python - <<'PY'
+          import json, os
+          from pathlib import Path
+          Path("validated_candidate_artifacts.json").write_text("{}\n")
+          Path("validated_candidate_artifact_ids.json").write_text("[]\n")
+          Path("candidate-discovery-receipt.json").write_text(json.dumps({
+              "schema_version": 1, "mode": "forced_full_rebuild",
+              "validated_candidate_count": 0,
+              "download_requested_manifest_count": 0,
+              "rejections": []
+          }, indent=2) + "\n")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("count=0\n")
+          print("[manifest-only] Forced full rebuild: skipped downloading legacy manifests (0 requested).")
+          PY
+            exit 0
+          fi
           PUBLISH_LEGACY_FINGERPRINT_HASHES=true CONSOLIDATED_MANIFEST=true python scripts/workflows/validate_reusable_manifests.py
 
       - name: Archive candidate discovery reconciliation receipt

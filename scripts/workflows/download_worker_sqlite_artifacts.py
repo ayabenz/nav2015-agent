@@ -136,9 +136,12 @@ def main() -> None:
     jobs = []
     for slug, artifact in found.items():
         jobs.append((wanted[slug], artifact, None))
+    # Only restore SQLite for historical ZIPs actually needed by this Aggregate.
+    # Verified cache hits do not need database downloads in warm runs.
+    available_zip_slugs = {p.stem for p in Path("candidate-results").rglob("*.zip")}
     # Reuse exact SQLite artifact ID stored in the separately verified candidate manifest.
     for cid, entry in reuse.items():
-        if cid in pending or not isinstance(entry, dict):
+        if cid in pending or cid.replace(" ", "_") not in available_zip_slugs or not isinstance(entry, dict):
             continue
         artifact_id = entry.get("sqlite_artifact_id")
         bundle_sha = entry.get("sqlite_bundle_sha256")

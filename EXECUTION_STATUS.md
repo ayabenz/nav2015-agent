@@ -1,3 +1,10 @@
+
+## Native SQLite testing checkpoint — 2026-12-19
+- Experimental direct SQLite report writer, worker metrics reader and opt-in testing workflow implemented in commits bbeadb2, 55c27b9, 0de5dc9, c5512cc.
+- Codeunit 80 forced targeted native benchmark: commit 4ce90484030ae17f03950542e0585d1518fc2da8, run 50345229355 queued at checkpoint. No production promotion.
+- Knowledge index builder from original JSON ZIP: run 50341899196 success, build and upload verified by job 155296368134.
+- Acceptance OPEN: inspect native benchmark logs and artifact; compare all detail fields and metrics against compatible JSON baseline; checkpoint remains JSON; validate resume, full aggregate and knowledge importer compatibility before broader rebuild. No native equivalence or performance claim yet.
+
 ## 2026-12-18 — Unified compact metadata/summary and duration scheduling (testing, acceptance OPEN)
 - Baseline 50328312997: 785/785 candidates, Aggregate 94s, summary 0.19s. Implemented single receipt pass, in-memory SHA-bound metrics, compact timing metadata, six-slot estimated makespan with CU80/CU90 dedicated and cap 25. Commits 5c01cfce, 90178247, f9138b71, 1659c9e8, c321fc8a; focused CI 50334129851 at ddd603b0 pending. No production changes.
 - Next: inspect focused CI; run standalone all-candidate forced rebuild to seed actual timing, compare report semantics and provenance, then second full rebuild to exercise historical timing and selective reuse simulation. Timing is advisory only; previous sample retained for reused entries, latest measured duration for rebuilt entries. EMA not implemented. Do not claim acceptance before artifact and CI verification.

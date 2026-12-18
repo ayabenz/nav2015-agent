@@ -129,3 +129,69 @@ def test_worker_generated_sqlite_roundtrips_into_aggregate_without_retracing(tmp
     with zipfile.ZipFile(source_zip) as archive:
         _accumulate_condition_metrics_stream(archive,candidate_id,original_metrics)
     assert normalized(worker_metrics)==normalized(original_metrics)
+
+def test_worker_manifest_metrics_reuse_without_sqlite_download(tmp_path: Path):
+    """GitHub-authenticated Worker manifest carries exact summary counters."""
+    from scripts.workflows.download_current_run_candidate_zips import download_worker_manifest_metrics
+    from scripts.workflows.sqlite_candidate_aggregate_parity import blank
+    from scripts.workflows import build_candidate_inventory_summary as summary
+
+    metrics = {
+        name: list(value.items()) if hasattr(value, "items") else value
+        for name, value in blank().items()
+    }
+    metrics["call_graph_candidate_count"] = 1
+    metrics["procedure_count"] = 2
+    receipt = {
+        "schema": "nav-worker-aggregate-metrics-v1",
+        "candidate_id": "Codeunit 80",
+        "candidate_zip_sha256": "f" * 64,
+        "sqlite_sha256": "e" * 64,
+        "global_analysis_fingerprint": "a" * 64,
+        "analysis_fingerprint": "b" * 64,
+        "metrics": metrics,
+    }
+    manifest = {
+        "status": "completed",
+        "candidate_id": "Codeunit 80",
+        "zip_sha256": receipt["candidate_zip_sha256"],
+        "sqlite_sha256": receipt["sqlite_sha256"],
+        "global_analysis_fingerprint": receipt["global_analysis_fingerprint"],
+        "analysis_fingerprint": receipt["analysis_fingerprint"],
+        "aggregate_metrics": receipt,
+    }
+    outer = zipped("candidate-manifest.json", json.dumps(manifest).encode())
+    artifact = {
+        "id": 3,
+        "name": "candidate-manifest-Codeunit_80",
+        "size_in_bytes": len(outer),
+        "digest": "sha256:" + hashlib.sha256(outer).hexdigest(),
+    }
+    zip_artifact = {"id": 2, "name": "candidate-result-Codeunit_80"}
+    download_worker_manifest_metrics([artifact], [zip_artifact], tmp_path, downloader=lambda _: outer)
+    path = tmp_path / "Codeunit_80.json"
+    assert path.is_file()
+    assert summary._load_worker_aggregate_metrics(
+        path, "Codeunit 80", "f" * 64, "a" * 64, "b" * 64, blank()
+    ) == metrics
+    with pytest.raises(ValueError, match="identity/fingerprint"):
+        summary._load_worker_aggregate_metrics(
+            path, "Codeunit 80", "0" * 64, "a" * 64, "b" * 64, blank()
+        )
+
+
+def test_worker_manifest_metrics_reject_corrupt_artifact(tmp_path: Path):
+    from scripts.workflows.download_current_run_candidate_zips import download_worker_manifest_metrics
+
+    payload = zipped("candidate-manifest.json", b"{}")
+    artifact = {
+        "id": 1,
+        "name": "candidate-manifest-Codeunit_80",
+        "size_in_bytes": len(payload),
+        "digest": "sha256:" + "0" * 64,
+    }
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        download_worker_manifest_metrics(
+            [artifact], [{"name": "candidate-result-Codeunit_80"}],
+            tmp_path, downloader=lambda _: payload,
+        )

@@ -1,4 +1,7 @@
 
+## 2026-12-18 — Shared Runtime ijson focused CI verified
+- #50216623006 SUCCESS (job 154873821298); clean runtime build installed ijson==3.4.0.post0 under nav-shared-python-v3, verified exact version and shared runtime receipt; 46 focused tests passed, aggregate source syntax/import checks passed. Code integrated on datascrip; automatic production rebuild OFF. Warm cache reuse and real 785-candidate peak RSS have not been benchmarked following runtime v3; no Hardened full rebuild started.
+
 ## 2026-12-18 — Hardened aggregate original-worker recovery ongoing
 - Focused CI #50210759487 SUCCESS, 45 regression tests. Recovery #50211322201 FAILED before downloading artifacts because regular downloader unit test inherited CANDIDATE_ARTIFACT_RUN_ID; isolated test environment. Recovery #50211519628 has passed focused regression and exact Global Analysis artifact steps; last observed active step: 'Download and attest original 785 result ZIPs without retracing'. Original Hardened 32/32 shards SUCCESS, #50207355657 aggregate OOM, not yet published; do not rerun workers. Recovery job preserves source run #50207355657 in final registry and uses ijson streaming for condition metrics. No recovery acceptance claim until 785/785 registry + summary + snapshot artifact verified. Production promotion OFF. Next: inspect #50211519628 jobs and logs; if successful retrieve artifact digest and validate candidate reports, then consider controlled merge; if failure fix root cause without retracing.
 

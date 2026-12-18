@@ -394,6 +394,16 @@ jobs:
           EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}
         with:
           script: |
+            const { execFileSync } = require('child_process');
+            const testedCommit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+            if (testedCommit !== process.env.EXPECTED_COMMIT_SHA) {
+              throw new Error('Extended dispatch is not pinned to the expected tested commit.');
+            }
+            const subject = execFileSync('git', ['log', '-1', '--format=%s'], { encoding: 'utf8' }).trim();
+            if (subject.includes('[nav-through-extended-only]')) {
+              core.notice('Operator requested NAV Test through Extended only; Global Analysis dispatch intentionally skipped after successful Extended acceptance.');
+              return;
+            }
             await github.rest.actions.createWorkflowDispatch({
               owner: context.repo.owner, repo: context.repo.repo,
               workflow_id: 'datascrip-global-analysis.yml', ref: context.ref.replace(/^refs\/heads\//, ''),

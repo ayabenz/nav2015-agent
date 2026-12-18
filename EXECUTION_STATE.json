@@ -1737,7 +1737,7 @@
     "next_action": "Inspect new Extended Validation step timing and exact attestation/ZIP checks; downstream Codeunit 80 only"
   },
   "nav_test_startup_optimization": {
-    "status": "focused_ci_pending",
+    "status": "pending_corrective_ci",
     "date": "2026-12-18",
     "baseline_cold_run_id": 50197032584,
     "baseline_warm_run_id": 50197470653,
@@ -1749,6 +1749,19 @@
       "P5 performance evidence"
     ],
     "acceptance": "125 passing tests, exact runtime verified, compare timing; cold key rebuild expected",
-    "production_promotion": false
+    "production_promotion": false,
+    "failed_run_ids": [
+      50197995657,
+      50198195952
+    ],
+    "failed_reason": "Stage15 baseline fixture missing in narrow sparse checkout; restored full data after second failure",
+    "last_fix_commit": "293572684946740c40598637ee0d71f633b326a4",
+    "verified": {
+      "runtime_cache_reuse": true,
+      "run_id": 50198195952,
+      "tests_passed": 124,
+      "tests_failed": 1
+    },
+    "next_action": "one focused NAV Test on datascrip via nav-pipeline-request.txt with [nav-test-only]; require 125 passed and compare timing"
   }
 }

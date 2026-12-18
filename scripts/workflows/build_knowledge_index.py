@@ -97,6 +97,8 @@ def add(db,cid,section,ordinal,item,procedure=None,object_node=None,search=False
     if search:
         # Only index bounded retrieval text, not complete nested analysis/cache blobs.
         words=[procedure or "",object_node or ""]
+        if section=="structural_detail":
+            words.append(payload[:16000])
         if section=="structural_report" and isinstance(item,str):
             words.append(item[:16000])
         if isinstance(item,dict):
@@ -233,7 +235,7 @@ def import_candidate(db,cid,record,row):
             if not isinstance(trace,dict):
                 raise ValueError("Missing trace identity: "+cid)
             detail_count=archive.namelist().count(member)+archive.namelist().count(native)
-            if detail_count>1 or (detail_count==0 and trace.get("analysis_kind")=="call_graph"):
+            if archive.namelist().count(member)>1 or archive.namelist().count(native)>1 or (detail_count!=1 and trace.get("analysis_kind")=="call_graph"):
                 raise ValueError(f"Missing or ambiguous candidate detail: {cid}; kind={trace.get('analysis_kind')}; members={archive.namelist()[:30]}")
             if detail_count==0:
                 report="objects/"+slug+".md"
@@ -249,6 +251,12 @@ def import_candidate(db,cid,record,row):
                     with archive.open(native) as source,native_path.open("wb") as target:
                         shutil.copyfileobj(source,target,1024*1024)
                     counts=import_native_detail(db,cid,native_path)
+                    if member in archive.namelist():
+                        with archive.open(member) as source:
+                            structural=json.load(source)
+                        add(db,cid,"structural_detail",0,structural,procedure=cid,search=True)
+                        counts["structural_detail"]=1
+                        print(f"[knowledge] preserved dual structural projections {cid}",flush=True)
                 elif detail_count:
                     counts=import_detail(db,cid,archive,member)
                 else:
@@ -279,14 +287,31 @@ def main():
     chosen={args.candidate:entries[args.candidate]} if args.candidate else entries
     args.output.parent.mkdir(parents=True,exist_ok=True)
     temporary=args.output.with_suffix(".building")
-    if temporary.exists() or args.output.exists():
+    if args.output.exists():
         raise ValueError("Refusing to overwrite database generation")
-    totals={}
+    resume_identity=encode({"manifest":manifest_hash,"producer":args.run_id,"candidate":args.candidate,"builder":digest(Path(__file__).read_bytes())})
+    resumed=temporary.exists()
     with sqlite3.connect(temporary) as db:
-        db.executescript(SCHEMA)
+        if not resumed:
+            db.executescript(SCHEMA)
+            db.execute("INSERT INTO metadata VALUES(?,?)",("build_identity",resume_identity))
+            db.commit()
+        else:
+            if db.execute("SELECT value FROM metadata WHERE key='build_identity'").fetchone()!=(resume_identity,):
+                raise ValueError("Incompatible knowledge checkpoint")
+            if db.execute("PRAGMA quick_check").fetchone()!=("ok",) or db.execute("PRAGMA foreign_key_check").fetchone():
+                raise ValueError("Invalid knowledge checkpoint")
+        db.execute("PRAGMA foreign_keys=ON")
+        completed=dict(db.execute("SELECT candidate_id,zip_sha256 FROM candidates"))
+        if any(cid not in chosen or chosen[cid]["zip_sha256"]!=sha for cid,sha in completed.items()):
+            raise ValueError("Checkpoint candidate identity mismatch")
+        totals=dict(db.execute("SELECT section,count(*) FROM records WHERE section!='trace' GROUP BY section"))
+        print(f"[knowledge] restored {len(completed)} committed candidates",flush=True)
         db.execute("PRAGMA cache_size=-32768")
         db.execute("PRAGMA temp_store=FILE")
         for index,(cid,record) in enumerate(sorted(chosen.items()),1):
+            if cid in completed:
+                continue
             row=rows.get(record["result_artifact_id"])
             if row is None:
                 # Selective manifests may refer to immutable artifacts from prior runs.
@@ -301,7 +326,7 @@ def main():
                   "manifest_sha256":manifest_hash,"scope":"targeted" if args.candidate else "full",
                   "candidate_count":len(chosen),"inventory_count":len(entries),"section_counts":totals,
                   "checkpoint_indexed":False}
-        db.executemany("INSERT INTO metadata VALUES(?,?)",[(k,encode(v)) for k,v in metadata.items()])
+        db.executemany("INSERT OR REPLACE INTO metadata VALUES(?,?)",[(k,encode(v)) for k,v in metadata.items()])
         db.commit()
         assert db.execute("SELECT count(*) FROM candidates").fetchone()[0]==len(chosen)
         if db.execute("PRAGMA integrity_check").fetchall()!=[("ok",)] or db.execute("PRAGMA foreign_key_check").fetchone():

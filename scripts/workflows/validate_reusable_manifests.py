@@ -267,19 +267,17 @@ def main() -> None:
 
     phase = time.monotonic()
     consolidated_path = Path("consolidated-candidate-manifest.json")
+    # Metadata-only index. Never load old schema-v1 bundled manifest bodies:
+    # dependency_snapshot and per-object reports can grow without bound.
     consolidated = {}
     if os.environ.get("CONSOLIDATED_MANIFEST") == "true" and consolidated_path.is_file():
         try:
             document = json.loads(consolidated_path.read_text())
-            if document.get("schema_version") == 1:
-                consolidated = document["manifests"]
-                if not isinstance(consolidated, dict):
-                    consolidated = {}
-        except (OSError, ValueError, KeyError, TypeError):
-            consolidated = {}
-    active_ids = {str(item["id"]) for item in manifests}
-    consolidated = {key: value for key, value in consolidated.items() if key in active_ids and isinstance(value, dict)}
-    print(f'[prepare profile] consolidated load={time.monotonic()-phase:.3f}s', flush=True)
+            if document.get("schema_version") != 2:
+                print("[prepare profile] ignoring legacy full-manifest bundle", flush=True)
+        except (OSError, ValueError, TypeError):
+            pass
+    print(f'[prepare profile] metadata-only consolidated index ready={time.monotonic()-phase:.3f}s', flush=True)
     cache_hits = 0
     discovery_started_at = time.monotonic()
     history_rounds = []
@@ -328,7 +326,7 @@ def main() -> None:
                                 f"expected one candidate-manifest.json; found {len(entries)}"
                             )
                         manifest = json.loads(outer.read(entries[0]))
-                    consolidated[key] = manifest
+                    # Validated summary is recorded below; do not cache full manifest bodies.
 
                 expected_zip = "candidate-result-" + candidate_slug
                 required = {
@@ -445,7 +443,23 @@ def main() -> None:
         newest_manifests, checked, rejected, valid, wanted, max_history, rejection_reasons
     )
     if os.environ.get("CONSOLIDATED_MANIFEST") == "true":
-        consolidated_path.write_text(json.dumps({"schema_version": 1, "manifests": consolidated}, ensure_ascii=False, separators=(",", ":")))
+        # Store identifiers and hashes only; never embed raw candidate manifests,
+        # dependency snapshots, or tracing reports in a consolidated artifact.
+        compact_entries = {
+            str(row["manifest_artifact_id"]): {
+                "candidate_id": candidate_id,
+                "result_artifact_id": row["result_artifact_id"],
+                "zip_sha256": row["zip_sha256"],
+                "global_analysis_fingerprint": row["global_analysis_fingerprint"],
+                "analysis_fingerprint": row["legacy_analysis_fingerprint"],
+                "source_commit_sha": row["source_commit_sha"],
+            }
+            for candidate_id, row in valid.items()
+        }
+        consolidated_path.write_text(json.dumps(
+            {"schema_version": 2, "entries": compact_entries},
+            ensure_ascii=False, separators=(",", ":")
+        ))
     receipt["consolidated_manifest_hits"] = cache_hits
     receipt["discovery_elapsed_seconds"] = round(time.monotonic() - discovery_started_at, 3)
     receipt["history_download_rounds"] = history_rounds

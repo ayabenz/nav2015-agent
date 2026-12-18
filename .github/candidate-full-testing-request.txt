@@ -61,3 +61,5 @@ Checkout sparse reports elimination benchmark
 2026-12-18 [all-candidates] [simulate-five-changed] Simulate five changed objects Codeunit 12, Codeunit 22, Codeunit 5704, Codeunit 5705, Report 121 without modifying canonical source; rebuild only these 5; reuse remaining 780 including CU80 and CU90; verify 785/785 Aggregate and metadata-only consolidated index. Testing branch only.
 
 2026-12-18 [all-candidates] [simulate-five-changed] Retry corrected ID parser: rebuild Codeunit 12,Codeunit 22,Codeunit 5704,Codeunit 5705,Report 121; reuse 780; no production.
+
+2026-12-18 [all-candidates] [simulate-five-changed] Retry verified lifecycle snapshot consistency: exactly 5 forced rebuild and 780 reuse; metadata Aggregate, no production.

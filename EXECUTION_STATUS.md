@@ -1,4 +1,8 @@
 
+## Native checkpoint resume verified
+- Run 50409980469 succeeded; prepare explicitly selected resume_checkpoint=True, native checkpoint checkpoints/Codeunit_80.sqlite, semantic_match=True, prior depth 6/nodes 1000, requested depth 7/nodes 2000. Worker and targeted aggregate passed, including worker guard against missing resumed_from_depth.
+- Full Knowledge Builder retry 50410081814 in progress, producer 50352287034. Structural Page 668 validation 50409899121 passed. Next verify full knowledge coverage, recovery cache if failure, MCP remote transport and deployment authorization. Production unchanged.
+
 ## Knowledge structural projection and resume recovery
 - Page 668 targeted run 50407561669 failed: object_structure contains both objects/Page_668.json and .sqlite, not missing detail. Fix dcd3eec preserves both structural projections separately, rejects ambiguous call graph detail. Partial knowledge checkpoint support commits dcd3eec/d052a6f, cache keyed by producer/scope/builder, committed candidate digest checks; cache capacity/actual recovery pending.
 - Depth-six run 50407590997 succeeded but resume_checkpoint=False; not resume acceptance. Depth-seven/2000-node diagnostic retry d833680/7865b73, trigger 5ff764f. Targeted structural retry 812afeec. Runs [{"sha":"812afeec84453662d9f7ba7a0f76508682757efb","runs":[{"id":50409899121,"status":"completed","conclusion":"success"}]},{"sha":"5ff764f64180b433746bf79b51ffb5b0e041b037","runs":[{"id":50409980469,"status":"queued","conclusion":null}]}].

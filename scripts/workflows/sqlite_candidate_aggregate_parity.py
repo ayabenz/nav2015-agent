@@ -77,7 +77,7 @@ def normalized(metrics):
 
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument("--candidate-id",required=True,choices=("Codeunit_80","Codeunit_90"))
+    ap.add_argument("--candidate-id",required=True)
     ap.add_argument("--sqlite",type=Path,required=True)
     ap.add_argument("--candidate-zip",type=Path,required=True)
     ap.add_argument("--expected-zip-sha256",required=True)

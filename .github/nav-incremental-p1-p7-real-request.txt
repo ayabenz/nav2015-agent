@@ -3,3 +3,5 @@
 2026-12-18 4-worker full Datascrip depgraph vs baseline 50201128712; verify ordered parallel, cache contract and canonical parity.
 
 2026-12-18 rerun after restoring focused test checkout, no downstream pipeline.
+
+2026-12-18 compare six-worker cold real Datascrip graph against baseline, no Hardened downstream.

@@ -1,0 +1,1 @@
+2026-12-18: user-authorized one focused byte-exact full canonical SQLite roundtrip from immutable original Codeunit80 ZIP #50207355657, pinned manifest #17195265042. No tracing, no source rebuild, no deployment, no datascrip edits. Fail closed unless SHA-256 matches reconstructed full canonical JSON.

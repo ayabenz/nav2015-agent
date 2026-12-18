@@ -14,3 +14,4 @@
 2026-12-18: focused validation Worker metrics manifest -> authenticated downloader -> Aggregate, no SQLite download; Prepare full rebuild skip historical scan; Stage/Finalize gating.
 2026-12-18 final focused CI: Prepare no historical scan, Bootstrap runtime/source reuse, Worker immutable metrics, Aggregate no SQLite, Stage/Finalize gates; all docs checkpointed.
 2026-12-18 synthetic real SQLite -> Worker aggregate metrics -> authenticated manifest -> Aggregate no SQLite regression, latest.
+2026-12-18: retry focused synthetic Worker SQLite metrics → GitHub-authenticated manifest → Aggregate parity with normalized JSON pair types (fix to test only).

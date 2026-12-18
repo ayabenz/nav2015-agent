@@ -1932,5 +1932,37 @@
     "production_gate_result": "success_auto_rebuild_blocked",
     "automatic_production_rebuild": false,
     "remaining": "real-source warm-cache performance benchmark optional; Stage15 full hardened acceptance separate"
+  },
+  "depgraph_six_worker_20261218": {
+    "status": "validated_pending_merge",
+    "branch": "depgraph-six-worker-validation-20261218",
+    "ci_run_id": 50205125448,
+    "ci_conclusion": "success",
+    "tests_passed": 21,
+    "workers": 6,
+    "source_cache_hits": 0,
+    "canonical_parity": {
+      "objects": 4696,
+      "procedures": 20293,
+      "edges": 77482,
+      "table_usage": 54491,
+      "custom_to_standard": 5031,
+      "xlsx_sheets": 7
+    },
+    "seconds": {
+      "six_workers": {
+        "company": 26.327,
+        "baseline": 4.965,
+        "analyze": 35.53
+      },
+      "four_workers_prior_run": {
+        "company": 18.897,
+        "baseline": 3.568,
+        "analyze": 25.757
+      }
+    },
+    "performance_caveat": "6 slower than 4 on different runners; hardware not controlled",
+    "production_promotion": false,
+    "next_action": "Fast-forward integrate six-worker setting, verify gate and remote head"
   }
 }

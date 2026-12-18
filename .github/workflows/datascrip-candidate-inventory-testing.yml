@@ -1454,7 +1454,11 @@ jobs:
           print(f"Verified {len(diagnostics)} worker shard receipt artifacts across paginated run listing")
           PY
 
-      - name: Generate compact consolidated candidate metadata after Aggregate
+      - name: Prepare native JSON parser for summary aggregation
+        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
+        run: python -m pip install --disable-pip-version-check 'orjson>=3.10,<4'
+
+      - name: Build consolidated candidate metadata and inventory summary
         if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         env:
           GH_TOKEN: ${{ github.token }}
@@ -1487,6 +1491,8 @@ jobs:
                   break
           else:
               raise SystemExit("Artifact listing exceeded bounded pagination")
+          import math
+          evidence = {}
           entries = {}
           seen_candidates = set()
           for receipt in sorted(Path("candidate-worker-receipts").rglob("_worker_summary.json")):
@@ -1519,7 +1525,19 @@ jobs:
                       digest = hashlib.file_digest(stream, "sha256").hexdigest()
                   if digest != record["zip_sha256"]:
                       raise SystemExit("Aggregate ZIP SHA-256 mismatch: " + cid)
+                  if result["candidate_id"] != cid:
+                      raise SystemExit("Worker result identity mismatch: " + cid)
+                  metrics = result.get("summary_metrics")
+                  if metrics is not None:
+                      if metrics.get("schema_version") != 1 or metrics.get("candidate_id") != cid:
+                          raise SystemExit("Invalid worker metric identity: " + cid)
+                      evidence[cid] = {"zip_sha256": digest, "summary_metrics": metrics}
+                  timing = result.get("tracing_seconds")
+                  timing_fields = {}
+                  if isinstance(timing, (int, float)) and not isinstance(timing, bool) and math.isfinite(timing) and timing > 0:
+                      timing_fields = {"tracing_seconds": timing, "timing_sample_count": 1}
                   entries[str(record["manifest_artifact_id"])] = {
+                      **timing_fields,
                       "candidate_id": cid,
                       "manifest_artifact_name": record["manifest_artifact_name"],
                       "manifest_size_bytes": manifest_artifact["size_in_bytes"],
@@ -1584,47 +1602,12 @@ jobs:
           output.write_text(json.dumps({"schema_version": 3, "entries": entries},
                                        ensure_ascii=False, separators=(",", ":")) + "\n")
           print(f"Aggregate consolidated metadata: {len(entries)} verified, bytes={output.stat().st_size}")
+          print(f"Verified SHA-bound worker summary metric receipts: {len(evidence)}/{len(entries)}")
+          from scripts.workflows.build_candidate_inventory_summary import build_inventory_summary
+          root = Path("reports/datascrip/business_process")
+          build_inventory_summary(Path("global-analysis"), root / "candidate_manifest.json",
+                                  Path("candidate-results"), root, verified_worker_metrics=evidence)
           PY
-
-      - name: Verify SHA-bound worker metrics for consolidated summary
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          metadata=json.loads(Path("consolidated-candidate-manifest.json").read_text())["entries"]
-          by_id={row["candidate_id"]:row["validated_record"] for row in metadata.values()}
-          evidence={}
-          for path in sorted(Path("candidate-worker-receipts").rglob("_worker_summary.json")):
-              summary=json.loads(path.read_text())
-              if summary["failed_count"] or summary["completed_count"]!=summary["candidate_count"]:
-                  raise SystemExit("Unsuccessful worker receipt: "+str(path))
-              for row in summary["results"]:
-                  cid=row["candidate_id"]
-                  identity=row.get("manifest_index_entry",{})
-                  receipt=row.get("summary_metrics")
-                  if cid in evidence or cid not in by_id or identity.get("zip_sha256")!=by_id[cid].get("zip_sha256"):
-                      raise SystemExit("Duplicate or incompatible worker metric receipt: "+cid)
-                  if receipt is None:
-                      continue  # Historical workers: summary builder falls back to ZIP.
-                  if receipt.get("schema_version")!=1 or receipt.get("candidate_id")!=cid:
-                      raise SystemExit("Invalid worker metric identity: "+cid)
-                  evidence[cid]={"zip_sha256":identity["zip_sha256"],"summary_metrics":receipt}
-          Path("candidate-worker-summary-metrics.json").write_text(
-              json.dumps({"schema_version":1,"candidates":evidence},separators=(",",":"))+"\n")
-          print(f"Verified SHA-bound worker summary metric receipts: {len(evidence)}/{len(by_id)}")
-          PY
-
-      - name: Prepare native JSON parser for summary aggregation
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
-        run: python -m pip install --disable-pip-version-check 'orjson>=3.10,<4'
-
-      - name: Build consolidated candidate inventory summary (digest-bound cache)
-        if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
-        run: |
-          set -euo pipefail
-          python scripts/workflows/build_candidate_inventory_summary.py
 
       - name: Record verified publication digests
         if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''

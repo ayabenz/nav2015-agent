@@ -15,6 +15,7 @@ def evidence():
     code = """
 import importlib.metadata as md, importlib.util, json, pathlib, sys, sysconfig, re
 import orjson
+import ijson
 for name in ('pandas', 'openpyxl', 'pytest', 'ruff', 'mcp', 'jwt', 'yaml'):
     assert importlib.util.find_spec(name) is not None, 'Missing runtime package: ' + name
 from pathlib import Path
@@ -24,6 +25,7 @@ locations = list(spec.submodule_search_locations or []) if spec else []
 assert any(Path(p).resolve() == (root / 'src/nav_ai').resolve() for p in locations), locations
 assert pathlib.Path(sys.prefix).resolve() == (root / '.venv').resolve()
 assert orjson.__version__ == '3.11.5'
+assert md.version('ijson') == '3.4.0.post0'
 print(json.dumps(sorted({(re.sub(r'[-_.]+', '-', d.metadata['Name']).lower(), d.version) for d in md.distributions(path=[sysconfig.get_path('purelib')])}), separators=(',', ':')))
 """
     packages = subprocess.check_output([str(PYTHON), "-c", code], text=True, env={**os.environ, "PYTHONNOUSERSITE": "1", "PYTHONPATH": ""})

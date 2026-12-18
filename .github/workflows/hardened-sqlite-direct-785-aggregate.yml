@@ -1,0 +1,138 @@
+name: Hardened SQLite Direct 785 Aggregate Full End-to-End Parity
+on:
+  push:
+    branches: [feature/hardened-sqlite-785-20261218]
+    paths: ['.github/hardened-sqlite-direct-785-request.txt']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: hardened-sqlite-direct-785-50268998858
+  cancel-in-progress: false
+jobs:
+  direct:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      CANDIDATE_ARTIFACT_RUN_ID: '50268998858'
+      SOURCE_SHA: 79c09836866bd2e68fd27e1cf2d9cb5d28ed04e4
+      EXPECTED_GLOBAL_FINGERPRINT: 17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b
+      ANALYSIS_FINGERPRINT: e348cd5396eeaeb3449e8d2533adfe3f559a4d0bd67b41516f1a8263590f9e2d
+      EXPECTED_PENDING_COUNT: '785'
+      EXPECTED_CANDIDATE_COUNT: '785'
+      CURRENT_RUN_DOWNLOAD_WORKERS: '12'
+      RECOVERY_PINNED_GLOBAL_MANIFEST_PATH: global-analysis/manifest.json
+      GH_TOKEN: ${{ github.token }}
+      GH_REPOSITORY: ${{ github.repository }}
+      NAV_SUMMARY_DIRECT_SQLITE: 'true'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            scripts
+            src
+            reports/datascrip/business_process
+            pyproject.toml
+            requirements.txt
+      - uses: ./.github/actions/setup-nav-ai-runtime
+      - name: Independently authenticate completed original baseline and SQLite 785 proof
+        uses: actions/github-script@v9
+        with:
+          script: |
+            for (const [id,path] of [[50272479440,'.github/workflows/hardened-785-baseline-recovery.yml'],
+                                     [50273357966,'.github/workflows/hardened-sqlite-785-proof.yml']]) {
+              const {data:r}=await github.rest.actions.getWorkflowRun({owner:context.repo.owner,repo:context.repo.repo,run_id:id});
+              if(r.status!=='completed'||r.conclusion!=='success'||r.path!==path)
+                throw new Error('Independent producer has not passed acceptance: '+id+' '+r.status+'/'+r.conclusion);
+            }
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-global-analysis-50268998858
+          run-id: 50268998858
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: global-analysis
+      - uses: actions/download-artifact@v8
+        with:
+          name: hardened-785-original-ijson-baseline-50272479440
+          run-id: 50272479440
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: baseline
+      - name: Validate native ijson 785 baseline against current immutable source generation
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          a=json.loads(Path('baseline/candidate_manifest.json').read_text())
+          s=json.loads(Path('baseline/candidate_inventory_summary.json').read_text())
+          m=json.loads(Path('global-analysis/manifest.json').read_text())
+          for item in (a,s):
+              assert item['total_candidate_count']==item['completed_candidate_count']==785
+              assert item['remaining_candidate_count']==0
+              assert item['global_analysis_fingerprint']==os.environ['EXPECTED_GLOBAL_FINGERPRINT']
+              assert item['analysis_fingerprint']==os.environ['ANALYSIS_FINGERPRINT']
+          assert a['source_sha']==m['source_commit_sha']==os.environ['SOURCE_SHA']
+          assert len(a['candidates'])==785
+          print('Verified native baseline 785 source Global analysis candidate identities')
+          PY
+      - name: Download and verify all original 785 worker ZIPs without tracing
+        run: .venv/bin/python -u scripts/workflows/download_current_run_candidate_zips.py
+      - name: Prepare exact registry, no prior metrics cache permitted
+        run: |
+          set -euo pipefail
+          mkdir -p reports/datascrip/business_process
+          cp baseline/candidate_manifest.json reports/datascrip/business_process/candidate_manifest.json
+          cp -a baseline/candidates reports/datascrip/business_process/
+          rm -f reports/datascrip/business_process/candidate_summary_cache.json
+          test -z "$(find reports/datascrip/business_process -name '*.sqlite' -print -quit)"
+          echo "Cold SQLite direct Aggregate: 785 candidate ZIPs, 0 metrics-cache hits expected"
+      - name: Generate summary using per-candidate canonical SQLite direct conversion
+        run: |
+          set -euo pipefail
+          .venv/bin/python -u scripts/workflows/build_candidate_inventory_summary.py
+          .venv/bin/python - <<'PY'
+          import json,os
+          from pathlib import Path
+          base=Path('reports/datascrip/business_process')
+          summary=json.loads((base/'candidate_inventory_summary.json').read_text())
+          assert summary['total_candidate_count']==summary['completed_candidate_count']==785
+          assert summary['remaining_candidate_count']==0
+          assert summary['global_analysis_fingerprint']==os.environ['EXPECTED_GLOBAL_FINGERPRINT']
+          print('DIRECT_SQLITE_785_COMPLETED',flush=True)
+          PY
+      - name: Enforce full summary output and metrics-cache byte-exact parity
+        run: |
+          set -euo pipefail
+          .venv/bin/python - <<'PY'
+          import hashlib,json,resource
+          from pathlib import Path
+          base=Path('reports/datascrip/business_process')
+          names=('candidate_inventory_summary.json','candidate_inventory_summary.md','candidate_summary_cache.json')
+          rows={}
+          for name in names:
+              h=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+              original,current=h(Path('baseline')/name),h(base/name)
+              rows[name]={'ijson_sha256':original,'sqlite_direct_sha256':current,'byte_exact':original==current}
+          output={'source_run_id':50268998858,'candidate_count':785,'sqlite_direct_full_aggregate':True,
+                  'outputs':rows,'full_output_byte_exact':all(row['byte_exact'] for row in rows.values()),
+                  'max_parent_rss_mib':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024,
+                  'scope':'true direct per-candidate temp SQLite conversion, no metric cache reuse, exact legacy ijson output comparison'}
+          Path('sqlite-direct-785-parity.json').write_text(json.dumps(output,sort_keys=True,indent=2)+'\n')
+          print('DIRECT_SQLITE_785_PARITY',json.dumps(output,sort_keys=True),flush=True)
+          if not output['full_output_byte_exact']:raise SystemExit('Full Hardened output byte mismatch; production promotion rejected')
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hardened-sqlite-direct-785-aggregate-parity-${{ github.run_id }}
+          path: |
+            sqlite-direct-785-parity.json
+            reports/datascrip/business_process/candidate_inventory_summary.json
+            reports/datascrip/business_process/candidate_inventory_summary.md
+            reports/datascrip/business_process/candidate_summary_cache.json
+          if-no-files-found: warn
+          retention-days: 90

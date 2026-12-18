@@ -1,4 +1,9 @@
 
+## Native full inventory acceptance checkpoint
+- Full native run 50352287034 passed 785/785 ZIP verification, 34/34 shards, 785/785 SHA-bound metric receipts, 668326290 verified ZIP bytes, aggregate/finalize success.
+- Native checkpoint parity 50352377112 passed 27/27 detail and 17/17 checkpoint value fields, five provenance checks. Resume execution remains pending.
+- Selective simulation and full knowledge builder triggered: [{"sha":"accd80703578ce6af6b260c306bfa778e6a4ed57","runs":[{"id":50358900810,"status":"in_progress","conclusion":null}]},{"sha":"1d7fa43813772c1596a1298b910f4ad74df75fad","runs":[{"id":50358912738,"status":"in_progress","conclusion":null}]}]. Verify 5/780 actual split, full coverage, knowledge payload and local retrieval. Remote transport and deployment not verified; production unchanged.
+
 ## Native SQLite full acceptance checkpoint
 - Targeted native checkpoint run 50350762248 passed all required jobs; candidate artifact 17249774509, manifest artifact 17250078659, ZIP SHA f3892cd686e89da0634e855f25fea65b9413de4dd287defcd33ab1fbd2d2a82f. Native checkpoint independent parity still pending; comparator commit 5b45ce8, trigger f5223c5, runs [{"id":50352377112,"status":"in_progress","conclusion":null}].
 - Full 785 candidate native rebuild triggered by 7ebd2b7065431cc4515859d02a13981ad58413fd, run 50352287034 queued. Verify actual full coverage and receipts; do not accept from targeted smoke alone.

@@ -85,3 +85,5 @@ Retry native SQLite after worker module import correction.
 Native SQLite checkpoint targeted integration.
 
 Retry native checkpoint after F823 import scope fix.
+
+Validate compatible native checkpoint depth extension to six.

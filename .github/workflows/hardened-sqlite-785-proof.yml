@@ -1,0 +1,107 @@
+name: Hardened SQLite 785 Candidate Exact Canonical and Metric Proof
+on:
+  push:
+    branches: [feature/hardened-sqlite-785-20261218]
+    paths: ['.github/hardened-sqlite-785-request.txt']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: hardened-sqlite-785-source-50268998858
+  cancel-in-progress: false
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31]
+    env:
+      SOURCE_RUN_ID: '50268998858'
+      SQLITE_SHARD: ${{ matrix.shard }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPOSITORY: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            .github
+            scripts
+            src
+            pyproject.toml
+            requirements.txt
+      - uses: ./.github/actions/setup-nav-ai-runtime
+      - name: Restore original pinned Global Analysis manifest and catalog
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-global-analysis-50268998858
+          run-id: 50268998858
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: global-analysis
+      - name: Restore original immutable native lifecycle plan
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-lifecycle-plan-50268998858
+          run-id: 50268998858
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: candidate-lifecycle-plan
+      - name: Authenticate source run and prove exact SQLite roundtrip/condition metrics
+        run: .venv/bin/python -u scripts/workflows/sqlite_785_proof_shard.py
+      - name: Upload each shard's immutable proof reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: hardened-sqlite-785-evidence-shard-${{ matrix.shard }}-${{ github.run_id }}
+          path: |
+            sqlite-785/shard-receipt-*.json
+            sqlite-785/*/complete-canonical-report.json
+            sqlite-785/*/*-aggregate-parity.json
+            sqlite-785/*/sqlite-reuse-receipt.json
+            sqlite-785/*/first-canonical-mismatch.txt
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 5
+      - name: Preserve exact SQLite databases only for successful shards
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: hardened-sqlite-785-databases-shard-${{ matrix.shard }}-${{ github.run_id }}
+          path: sqlite-785/*/*.sqlite
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 1
+  coverage:
+    needs: proof
+    if: always() && needs.proof.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: scripts/workflows
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate-global-analysis-50268998858
+          run-id: 50268998858
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: global-analysis
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: hardened-sqlite-785-evidence-shard-*-${{ github.run_id }}
+          merge-multiple: true
+          path: all-evidence
+      - name: Require all 785 exact canonical and condition metric proofs
+        run: python scripts/workflows/verify_sqlite_785_coverage.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: hardened-sqlite-785-coverage-${{ github.run_id }}
+          path: sqlite-785-coverage.json
+          if-no-files-found: warn
+          retention-days: 90

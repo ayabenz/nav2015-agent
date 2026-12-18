@@ -130,13 +130,26 @@ def trace_one(position: int, item: dict) -> dict:
             raise RuntimeError(
                 f"validated checkpoint ZIP is missing for depth extension: {candidate_id}"
             )
-        checkpoint_member = f"checkpoints/{slug}.json"
+        checkpoint_member = item.get("checkpoint_file") or f"checkpoints/{slug}.json"
         with zipfile.ZipFile(previous_zip) as previous_archive:
+            native_member = f"checkpoints/{slug}.sqlite"
+            if checkpoint_member not in previous_archive.namelist() and native_member in previous_archive.namelist():
+                checkpoint_member = native_member
             if checkpoint_member not in previous_archive.namelist():
                 raise RuntimeError(
                     f"checkpoint {checkpoint_member} is absent from reusable artifact"
                 )
-            restored_checkpoint = json.loads(previous_archive.read(checkpoint_member))
+            if checkpoint_member.endswith(".sqlite"):
+                import tempfile
+                import shutil
+                from native_candidate_sqlite import read_detail
+                with tempfile.TemporaryDirectory() as tmp:
+                    restored_path = Path(tmp) / "checkpoint.sqlite"
+                    with previous_archive.open(checkpoint_member) as source, restored_path.open("wb") as target:
+                        shutil.copyfileobj(source, target, 1024 * 1024)
+                    restored_checkpoint = read_detail(restored_path)
+            else:
+                restored_checkpoint = json.loads(previous_archive.read(checkpoint_member))
         if (
             restored_checkpoint.get("schema_version") != 1
             or restored_checkpoint.get("identity") != semantic_fingerprint
@@ -147,10 +160,14 @@ def trace_one(position: int, item: dict) -> dict:
             )
         checkpoint_dir = output_dir / "checkpoints"
         checkpoint_dir.mkdir(parents=True, exist_ok=True)
-        (checkpoint_dir / f"{slug}.json").write_text(
-            json.dumps(restored_checkpoint, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
+        if os.environ.get("NAV_NATIVE_CANDIDATE_SQLITE") == "1":
+            from native_candidate_sqlite import write_detail
+            write_detail(checkpoint_dir / f"{slug}.sqlite", restored_checkpoint)
+        else:
+            (checkpoint_dir / f"{slug}.json").write_text(
+                json.dumps(restored_checkpoint, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
     requested_max_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))
     requested_max_nodes = int(os.environ.get("CANDIDATE_MAX_NODES", "500"))
     run_policy = candidate_run_policy(max_depth=requested_max_depth, max_nodes=requested_max_nodes)
@@ -466,9 +483,15 @@ def trace_one(position: int, item: dict) -> dict:
             raise RuntimeError("inventory/progress trace mismatch")
         if trace.get("analysis_kind") == "call_graph" and trace.get("status") == "generated":
             checkpoint_path = output_dir / "checkpoints" / f"{slug}.json"
+            if checkpoint_path.with_suffix(".sqlite").is_file():
+                checkpoint_path = checkpoint_path.with_suffix(".sqlite")
             if not checkpoint_path.is_file():
                 raise RuntimeError("generated CALL trace missing checkpoint")
-            saved_checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            if checkpoint_path.suffix == ".sqlite":
+                from native_candidate_sqlite import read_detail
+                saved_checkpoint = read_detail(checkpoint_path)
+            else:
+                saved_checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
             if (saved_checkpoint.get("identity") != semantic_fingerprint
                     or saved_checkpoint.get("start") != candidate_id
                     or saved_checkpoint.get("requested_max_depth") != requested_max_depth
@@ -633,7 +656,8 @@ def trace_one(position: int, item: dict) -> dict:
 
         candidate_trace = data.get("traces", {}).get(candidate_id, {})
         if candidate_trace.get("analysis_kind") != "call_graph":
-            (output_dir / "checkpoints" / (slug + ".json")).unlink(missing_ok=True)
+            for suffix in (".json", ".sqlite"):
+                (output_dir / "checkpoints" / (slug + suffix)).unlink(missing_ok=True)
         # Metrics are derived from the exact output that will be packaged.
         # Running under a bounded semaphore avoids concurrent large detail parses.
         from build_candidate_inventory_summary import calculate_worker_summary_metrics
@@ -677,7 +701,8 @@ def trace_one(position: int, item: dict) -> dict:
         checkpoint_files = (
             sorted(
                 path.relative_to(output_dir).as_posix()
-                for path in checkpoint_root.rglob("*.json")
+                for path in checkpoint_root.rglob("*")
+                if path.suffix in (".json", ".sqlite")
                 if path.is_file()
             )
             if checkpoint_root.is_dir() else []
@@ -725,10 +750,13 @@ def trace_one(position: int, item: dict) -> dict:
 
         stage(f"MANIFEST BUILD START: {manifest_name}")
         checkpoint_path = output_dir / "checkpoints" / (slug + ".json")
-        checkpoint_summary = (
-            json.loads(checkpoint_path.read_text(encoding="utf-8"))
-            if checkpoint_path.is_file() else None
-        )
+        if checkpoint_path.with_suffix(".sqlite").is_file():
+            checkpoint_path = checkpoint_path.with_suffix(".sqlite")
+        if checkpoint_path.suffix == ".sqlite":
+            from native_candidate_sqlite import read_detail
+            checkpoint_summary = read_detail(checkpoint_path)
+        else:
+            checkpoint_summary = json.loads(checkpoint_path.read_text(encoding="utf-8")) if checkpoint_path.is_file() else None
         candidate_trace = data.get("traces", {}).get(candidate_id, {})
         dependency_snapshot = build_candidate_dependency_snapshot(candidate_trace, candidate_id)
         manifest = {
@@ -752,7 +780,7 @@ def trace_one(position: int, item: dict) -> dict:
                 if isinstance(checkpoint_summary, dict) else None
             ),
             "checkpoint_file": (
-                f"checkpoints/{slug}.json" if checkpoint_summary is not None else None
+                checkpoint_path.relative_to(output_dir).as_posix() if checkpoint_summary is not None else None
             ),
             "visited_node_count": candidate_trace.get("visited_node_count"),
             "zip_artifact_name": artifact_name,

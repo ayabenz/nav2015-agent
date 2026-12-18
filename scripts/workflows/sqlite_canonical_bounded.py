@@ -368,18 +368,19 @@ def checksum_zip_member(archive,member):
 def main():
     p=argparse.ArgumentParser()
     p.add_argument("--candidate-zip",type=Path,required=True)
+    p.add_argument("--candidate-id",choices=("Codeunit_80","Codeunit_90"),default="Codeunit_80")
     p.add_argument("--expected-zip-sha256",required=True)
     p.add_argument("--output-dir",type=Path,required=True)
     args=p.parse_args()
     args.output_dir.mkdir(parents=True,exist_ok=True)
-    dest=args.output_dir/"codeunit80-complete.sqlite"
+    dest=args.output_dir/(args.candidate_id.lower()+"-complete.sqlite")
     if dest.exists():raise ValueError("Refusing to overwrite existing DB")
     h=hashlib.sha256()
     with args.candidate_zip.open("rb") as stream:
         for b in iter(lambda:stream.read(4*1024*1024),b""):h.update(b)
     if h.hexdigest()!=args.expected_zip_sha256:raise ValueError("Immutable source ZIP SHA256 mismatch")
     with zipfile.ZipFile(args.candidate_zip) as archive:
-        member="objects/Codeunit_80.json"
+        member=f"objects/{args.candidate_id}.json"
         original_len=archive.getinfo(member).file_size
         db=sqlite3.connect(dest)
         schema(db)
@@ -399,7 +400,7 @@ def main():
             raise
         reconstruction_time=time.monotonic()-start
         metrics={
-            **counts,"source_sha256":source_hash,"roundtrip_sha256":result_hash,
+            **counts,"candidate_id":args.candidate_id,"source_sha256":source_hash,"roundtrip_sha256":result_hash,
             "source_bytes":source_len,"roundtrip_bytes":result_len,
             "exact_canonical_sha256_equal":source_hash==result_hash,
             "ingest_seconds":round(ingest_time,3),
@@ -409,7 +410,7 @@ def main():
             "peak_rss_mib":rss_mib(),
             "distinct_content_blobs":db.execute("SELECT COUNT(*) FROM blobs").fetchone()[0],
             "split_members":db.execute("SELECT COUNT(*) FROM split_members").fetchone()[0],
-            "scope":"all Codeunit 80 canonical detail fields and checkpoint caches, byte-exact",
+            "scope":"all candidate canonical detail fields and checkpoint caches, byte-exact",
         }
         (args.output_dir/"complete-canonical-report.json").write_text(json.dumps(metrics,indent=2,sort_keys=True)+"\n")
         print("[canonical sqlite] REPORT",json.dumps(metrics,sort_keys=True),flush=True)

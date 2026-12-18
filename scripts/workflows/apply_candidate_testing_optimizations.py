@@ -286,7 +286,18 @@ def var_mutations(text):
 
 
 patch("trace_filters.py", filters)
-patch("business_docs.py", json_writers)
+def native_report(text):
+    text = json_writers(text)
+    return replace_once(text, '    json_path.write_bytes(_candidate_json_bytes(trace, default=str))', '''    import os
+    if os.environ.get("NAV_NATIVE_CANDIDATE_SQLITE") == "1":
+        from .native_candidate_sqlite import write_detail
+        json_path = write_detail(markdown_path.with_suffix(".sqlite"), trace)
+    else:
+        json_path.write_bytes(_candidate_json_bytes(trace, default=str))''')
+
+(root / "native_candidate_sqlite.py").write_text(
+    Path("scripts/workflows/native_candidate_sqlite.py").read_text())
+patch("business_docs.py", native_report)
 patch("business_inventory.py", inventory)
 patch("source_discovery.py", discovery)
 patch("var_mutation.py", var_mutations)

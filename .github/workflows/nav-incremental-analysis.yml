@@ -199,6 +199,34 @@ jobs:
           echo "analyzer=$ANALYZER_FINGERPRINT" >> "$GITHUB_OUTPUT"
           echo "source_object=$(python scripts/verify_inventory_fingerprint.py --kind source-object)" >> "$GITHUB_OUTPUT"
 
+      - name: Declare full rebuild versus exact verified reuse policy
+        shell: bash
+        env:
+          EXPECTED_SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
+          EXPECTED_ANALYZER_FINGERPRINT: ${{ steps.fingerprint.outputs.analyzer }}
+        run: |
+          set -euo pipefail
+          case "$ANALYSIS_MODE" in
+            full)
+              policy="force-rebuild-indexes-and-reports"
+              ;;
+            incremental)
+              policy="reuse-only-after-exact-sha-fingerprint-and-sqlite-validation"
+              ;;
+            *)
+              echo "Unrecognized analysis mode: $ANALYSIS_MODE" >&2
+              exit 1
+              ;;
+          esac
+          {
+            echo "### NAV Incremental Analysis policy"
+            echo "- Mode: $ANALYSIS_MODE"
+            echo "- Policy: $policy"
+            echo "- Source fingerprint: $EXPECTED_SOURCE_FINGERPRINT"
+            echo "- Analyzer fingerprint: $EXPECTED_ANALYZER_FINGERPRINT"
+            echo "- Evidence: GitHub Actions per-step timings; depgraph, audit and semantic-diff internal phase logs"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Rebuild policy: $policy"
       - name: Validate prior snapshot indexes
         id: prior_indexes
         env:

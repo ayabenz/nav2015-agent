@@ -1,0 +1,1 @@
+2026-12-18: one focused manifest-only 785 selective reuse coverage audit against original pinned OOM ZIP hashes; no ZIP download, no candidate processing, no tracing, no production rebuild. Test incomplete/falsified receipts fail closed, publish conservative plan with no claimed reuse until exact live generation provenance available.

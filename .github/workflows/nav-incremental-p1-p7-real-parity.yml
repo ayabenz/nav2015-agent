@@ -70,7 +70,9 @@ jobs:
                   print(f"EXACT SQLite {name}: {len(new_rows)} rows")
           orig=Path("baseline/reports/datascrip/NAV_Dependency_Report.xlsx")
           opt=Path("reports/datascrip/NAV_Dependency_Report.xlsx")
-          with load_workbook(orig,read_only=True,data_only=False) as before,load_workbook(opt,read_only=True,data_only=False) as after:
+          before=load_workbook(orig,read_only=True,data_only=False)
+          after=load_workbook(opt,read_only=True,data_only=False)
+          try:
               assert before.sheetnames==after.sheetnames
               for name in before.sheetnames:
                   lhs=before[name]
@@ -81,6 +83,9 @@ jobs:
                       assert row_a==row_b,(name,count)
                       count+=1
                   print(f"EXACT workbook {name}: {count} rows")
+          finally:
+              before.close()
+              after.close()
           mf=json.loads(Path("data/depgraph/datascrip/depgraph_manifest.json").read_text())
           assert mf["source_zip_sha256"]==json.loads(Path("baseline/data/depgraph/datascrip/depgraph_manifest.json").read_text())["source_zip_sha256"]
           print("PASS real Datascrip graph canonical rows + workbook cell equivalence")

@@ -687,6 +687,32 @@ def trace_one(position: int, item: dict) -> dict:
                 raise RuntimeError("candidate ZIP is missing its object report")
 
         stage(f"PACKAGING COMPLETE: ZIP created; bytes={zip_path.stat().st_size}")
+        native_internal_enabled = os.environ.get("NAV_NATIVE_CANDIDATE_SQLITE", "1") == "1"
+        if native_internal_enabled:
+            internal_dir = candidate_dir / "native-internal"
+            internal_path = internal_dir / (slug + ".sqlite")
+            stage("INTERNAL NATIVE SQLITE START: immutable full-fidelity candidate reference")
+            command_internal = [
+                sys.executable, "scripts/workflows/project_worker_candidate_internal.py",
+                "--source-dir", str(output_dir),
+                "--candidate", candidate_id,
+                "--destination", str(internal_path),
+            ]
+            if candidate_trace.get("analysis_kind") != "call_graph":
+                command_internal.append("--allow-json-for-non-graph")
+            internal_result = subprocess.run(
+                command_internal, check=False, text=True,
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900,
+            )
+            for projection_line in internal_result.stdout.splitlines():
+                log(f"[{position}/{total} {candidate_id}] {projection_line}")
+            if internal_result.returncode:
+                raise RuntimeError(f"Internal native SQLite projection failed with code {internal_result.returncode}")
+            internal_receipt = json.loads(
+                internal_path.with_suffix(".receipt.json").read_text(encoding="utf-8")
+            )
+            stage(f"INTERNAL NATIVE SQLITE COMPLETE: bytes={internal_receipt['sqlite_bytes']} "
+                  f"sha256={internal_receipt['sqlite_sha256']}")
         native_mcp_enabled = os.environ.get("NAV_WORKER_MCP_PROJECTION") == "1"
         if native_mcp_enabled:
             # Project MCP-only evidence from the already produced worker object.
@@ -777,6 +803,28 @@ def trace_one(position: int, item: dict) -> dict:
             f"bytes={uploaded_size} sha256={zip_sha256}"
         )
 
+        if native_internal_enabled:
+            internal_artifact_name = f"nav-internal-candidate-references-{slug}"
+            stage(f"INTERNAL UPLOAD START: {internal_artifact_name}")
+            internal_upload = subprocess.run(
+                ["node", "upload_candidate_artifact.mjs",
+                 internal_artifact_name, str(internal_path.resolve())],
+                check=False, text=True, stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT, env=os.environ.copy(), timeout=600,
+            )
+            for upload_line in internal_upload.stdout.splitlines():
+                log(f"[{position}/{total} {candidate_id}] {upload_line}")
+            if internal_upload.returncode:
+                raise RuntimeError(f"Internal native SQLite upload failed with code {internal_upload.returncode}")
+            internal_uploaded = next((
+                json.loads(line.split("ARTIFACT_UPLOADED", 1)[1].strip())
+                for line in internal_upload.stdout.splitlines()
+                if "ARTIFACT_UPLOADED" in line
+            ), None)
+            if not internal_uploaded or not internal_uploaded.get("id"):
+                raise RuntimeError("Internal native SQLite upload returned no artifact ID")
+            stage(f"INTERNAL UPLOAD COMPLETE: {internal_artifact_name} artifact_id={internal_uploaded['id']}")
+
         if native_mcp_enabled:
             # Publish per-candidate MCP evidence independently from internal ZIP.
             # The aggregate must verify this digest against its own manifest before promotion.
@@ -848,6 +896,16 @@ def trace_one(position: int, item: dict) -> dict:
             "completed_count": 1,
             "batch_complete": True,
         }
+        if native_internal_enabled:
+            manifest.update({
+                "internal_projection_version": 1,
+                "internal_artifact_name": internal_artifact_name,
+                "internal_artifact_id": int(internal_uploaded["id"]),
+                "internal_sqlite_sha256": internal_receipt["sqlite_sha256"],
+                "internal_sqlite_bytes": internal_receipt["sqlite_bytes"],
+                "internal_source_kind": internal_receipt["source_kind"],
+                "internal_sqlite_schema_version": internal_receipt["sqlite_schema_version"],
+            })
         if native_mcp_enabled:
             manifest.update({
                 "mcp_analysis_kind": candidate_trace.get("analysis_kind"),
@@ -906,6 +964,8 @@ def trace_one(position: int, item: dict) -> dict:
         shutil.rmtree(output_dir)
         if native_mcp_enabled:
             shutil.rmtree(native_mcp_dir, ignore_errors=True)
+        if native_internal_enabled:
+            shutil.rmtree(internal_dir, ignore_errors=True)
         zip_path.unlink(missing_ok=True)
         try:
             candidate_dir.rmdir()
@@ -946,6 +1006,14 @@ def trace_one(position: int, item: dict) -> dict:
                 "visited_node_count": manifest["visited_node_count"],
                 "run_policy": run_policy,
                 "dependency_snapshot": None,
+                **({
+                    "internal_projection_version": 1,
+                    "internal_artifact_name": internal_artifact_name,
+                    "internal_artifact_id": int(internal_uploaded["id"]),
+                    "internal_sqlite_sha256": internal_receipt["sqlite_sha256"],
+                    "internal_sqlite_bytes": internal_receipt["sqlite_bytes"],
+                    "internal_source_kind": internal_receipt["source_kind"],
+                } if native_internal_enabled else {}),
                 **({
                     "mcp_projection_version": 2,
                     "mcp_evidence_artifact_name": mcp_artifact_name,

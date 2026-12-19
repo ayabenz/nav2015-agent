@@ -13,6 +13,8 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"/"workflows"))
 from native_candidate_sqlite import write_detail,field_value
 from project_worker_candidate_mcp import project
+from project_worker_candidate_internal import project as project_internal
+from native_candidate_sqlite import write_detail_from_json
 import build_candidate_catalog as catalog
 
 
@@ -45,6 +47,53 @@ class WorkerMcpContractTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(self.source_path.read_bytes()).hexdigest(),original_bytes)
         with self.assertRaisesRegex(ValueError,"overwrite"):
             project(self.source,self.cid,self.destination)
+
+
+    def test_internal_sqlite_is_full_fidelity_and_distinct_from_mcp(self):
+        internal=self.root/"internal"/"Codeunit_80.sqlite"
+        original_sha=hashlib.sha256(self.source_path.read_bytes()).hexdigest()
+        receipt=project_internal(self.source,self.cid,internal)
+        self.assertEqual(receipt["source_kind"],"native")
+        self.assertEqual(receipt["sqlite_sha256"],original_sha)
+        self.assertEqual(hashlib.sha256(internal.read_bytes()).hexdigest(),original_sha)
+        with sqlite3.connect(internal) as db:
+            self.assertEqual(field_value(db,"traversal_checkpoint"),self.original["traversal_checkpoint"])
+            self.assertEqual(field_value(db,"procedures"),self.original["procedures"])
+        mcp_receipt=project(self.source,self.cid,self.destination)
+        self.assertNotEqual(mcp_receipt["detail_sha256"],receipt["sqlite_sha256"])
+        with sqlite3.connect(self.destination) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM fields WHERE name='traversal_checkpoint'").fetchone(),(0,))
+        with self.assertRaisesRegex(ValueError,"existing artifact"):
+            project_internal(self.source,self.cid,internal)
+
+    def test_stream_native_conversion_preserves_canonical_nested_details(self):
+        source=self.root/"worker"/"objects"/"Codeunit_22.json"
+        detail={
+            "procedure_count":2,"procedures":[
+                {"name":"Codeunit22.Post","condition_analysis":{"branches":[{"a":1},{"a":2}]}},
+                {"name":"Codeunit22.Run","calls":["Codeunit80.Post"]}],
+            "process_summary":{"branch_effect_counts":{"record_filter":1},"tables":[{"id":36}]},
+            "traversal_checkpoint":{"frontier":[{"node":"Codeunit22.Post"}],"private":"internal"},
+            "optional":None,
+        }
+        source.write_text(json.dumps(detail),encoding="utf-8")
+        native=source.with_suffix(".sqlite")
+        write_detail_from_json(native,source)
+        with sqlite3.connect(native) as db:
+            self.assertEqual(db.execute("PRAGMA quick_check").fetchone(),("ok",))
+            for key,val in detail.items():
+                self.assertEqual(field_value(db,key),val,key)
+        mcp=self.root/"mcp2"/"Codeunit_22.sqlite"
+        project(self.source,"Codeunit 22",mcp)
+        with sqlite3.connect(mcp) as db:
+            self.assertEqual(field_value(db,"procedures"),detail["procedures"])
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM fields WHERE name='traversal_checkpoint'").fetchone(),(0,))
+        with self.assertRaisesRegex(ValueError,"Existing destination"):
+            write_detail_from_json(native,source)
+
+    def test_internal_missing_call_graph_native_fails_closed(self):
+        with self.assertRaisesRegex(ValueError,"Missing native internal SQLite"):
+            project_internal(self.source,"Codeunit 999",self.root/"internal"/"Codeunit_999.sqlite")
 
     def test_aggregate_import_worker_projection_and_reject_tampering(self):
         receipt=project(self.source,self.cid,self.destination)

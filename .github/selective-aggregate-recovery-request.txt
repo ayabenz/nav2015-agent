@@ -1,0 +1,1 @@
+2026-12-19 selective 780-cache + five authenticated completed Worker artifacts from #50493373728; prohibit 780 ZIP download and any summary stream; compare exact full canonical summary; do not trace or promote.

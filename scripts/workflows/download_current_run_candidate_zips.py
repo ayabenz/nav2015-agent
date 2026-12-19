@@ -57,7 +57,7 @@ def collect_candidate_artifacts(
             break
         page += 1
 
-    selected.sort(key=lambda item: str(item["name"]))
+    # Drain small artifacts first and keep large transfers from blocking all slots.\n    selected.sort(key=lambda item: (int(item.get("size_in_bytes") or 0), str(item["name"])))
     names = [str(item["name"]) for item in selected]
     if len(names) != len(set(names)):
         raise ValueError("Duplicate candidate-result artifact names in current run")
@@ -439,7 +439,7 @@ def main() -> None:
         artifacts,
         Path("candidate-results/current-run"),
         expected_count=expected_count,
-        max_workers=configured_download_workers(os.environ.get("CURRENT_RUN_DOWNLOAD_WORKERS", "24")),
+        max_workers=configured_download_workers(os.environ.get("CURRENT_RUN_DOWNLOAD_WORKERS", "8")),
     )
 
 

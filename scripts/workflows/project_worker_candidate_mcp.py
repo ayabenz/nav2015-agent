@@ -6,6 +6,7 @@ Keeps the original candidate ZIP/SQLite intact. Output is staged separately.
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import sqlite3
 import sys
@@ -21,8 +22,9 @@ def digest(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 def project(source, candidate, destination):
-    from build_candidate_catalog import slug
-    slugged = slug(candidate)
+    slugged = re.sub(r"[^A-Za-z0-9._-]+", "_", candidate).strip("._-")
+    if not slugged:
+        raise ValueError("Invalid candidate identity")
     objects = source / "objects"
     native = objects / (slugged + ".sqlite")
     legacy = objects / (slugged + ".json")

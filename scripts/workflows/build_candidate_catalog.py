@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Build immutable native per-candidate SQLite evidence plus a small global catalog.
+
+Only verified candidate artifacts are read. Full detail is never inserted into the
+global catalog: candidate SQLite remains canonical and lossless.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import sqlite3
+import tempfile
+import zipfile
+from pathlib import Path
+
+import ijson
+
+from build_knowledge_index import api, artifacts, read_manifest, targeted_record, verified_outer
+from native_candidate_sqlite import write_detail
+
+SCHEMA = """
+PRAGMA foreign_keys=ON;
+CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+CREATE TABLE candidates(
+ candidate_id TEXT PRIMARY KEY, source_sha TEXT NOT NULL,
+ analysis_fingerprint TEXT NOT NULL, zip_sha256 TEXT NOT NULL,
+ artifact_id INTEGER NOT NULL, detail_path TEXT NOT NULL UNIQUE,
+ detail_sha256 TEXT NOT NULL, detail_bytes INTEGER NOT NULL,
+ kind TEXT NOT NULL, status TEXT NOT NULL,
+ extra_path TEXT, extra_sha256 TEXT);
+CREATE TABLE fields(
+ candidate_id TEXT NOT NULL REFERENCES candidates(candidate_id),
+ section TEXT NOT NULL, kind TEXT NOT NULL, member_count INTEGER NOT NULL,
+ PRIMARY KEY(candidate_id,section));
+CREATE TABLE symbols(
+ id INTEGER PRIMARY KEY, candidate_id TEXT NOT NULL REFERENCES candidates(candidate_id),
+ section TEXT NOT NULL, ordinal INTEGER NOT NULL, name TEXT NOT NULL, context TEXT NOT NULL);
+CREATE INDEX symbols_candidate_section ON symbols(candidate_id,section,ordinal);
+CREATE VIRTUAL TABLE symbols_fts USING fts5(name,context,section,content='symbols',content_rowid='id');
+"""
+
+INDEX_SECTIONS = frozenset({
+    "procedures", "call_edges", "business_flow", "table_dependencies",
+    "origin_transitions", "object_dispatch_targets", "table_usage_summary",
+    "unresolved_call_targets", "typed_variable_calls", "trigger_declarations",
+    "actions", "controls", "declarations", "dependencies", "variables",
+    "event_publishers", "event_subscribers", "dynamic_run_targets",
+})
+NAME_KEYS = ("node", "procedure", "qualified_name", "name", "caller",
+             "callee", "object_node", "target", "table_node", "table_name",
+             "expression", "condition", "type", "source_label", "usage")
+
+
+def sha(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream,"sha256").hexdigest()
+
+
+def slug(candidate):
+    return re.sub(r"[^A-Za-z0-9._-]+","_",candidate).strip("._-")
+
+
+def terms(value, *, max_terms=14):
+    """Only a bounded descriptor goes to the catalog, never the full payload."""
+    found=[]
+    stack=[value]
+    while stack and len(found)<max_terms:
+        item=stack.pop()
+        if isinstance(item,dict):
+            for key in reversed(NAME_KEYS):
+                value=item.get(key)
+                if isinstance(value,(str,int,float)):
+                    found.append(str(value)[:256])
+                    if len(found)>=max_terms: break
+            if len(found)<max_terms:
+                for key in ("calls","targets","edges"):
+                    value=item.get(key)
+                    if isinstance(value,(dict,list)):
+                        stack.append(value)
+        elif isinstance(item,list):
+            stack.extend(reversed(item[:5]))
+        elif isinstance(item,str):
+            found.append(item[:256])
+    return found[:max_terms]
+
+
+def create_symbols(db,cid,section,iterator):
+    for ordinal,item in iterator:
+        labels=terms(item)
+        if not labels: continue
+        name=labels[0]
+        context=" ".join(labels)
+        row=db.execute("INSERT INTO symbols(candidate_id,section,ordinal,name,context) VALUES(?,?,?,?,?)",
+                       (cid,section,ordinal,name,context))
+        db.execute("INSERT INTO symbols_fts(rowid,name,context,section) VALUES(?,?,?,?)",
+                   (row.lastrowid,name,context,section))
+
+
+def index_detail(db,cid,path):
+    with sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True) as src:
+        if src.execute("PRAGMA user_version").fetchone()!=(1,) or src.execute("PRAGMA quick_check").fetchone()!=("ok",):
+            raise ValueError("Invalid native candidate SQLite: "+cid)
+        cols=src.execute("SELECT pos,name,kind FROM fields ORDER BY pos").fetchall()
+        for pos,section,kind in cols:
+            count=src.execute("SELECT COUNT(*) FROM members WHERE field_pos=?",(pos,)).fetchone()[0]
+            db.execute("INSERT INTO fields VALUES(?,?,?,?)",(cid,section,kind,count))
+            if section not in INDEX_SECTIONS:
+                continue
+            # Stream individual JSON values: never reconstruct a whole candidate document.
+            def members():
+                for ordinal,payload in src.execute("SELECT pos,payload FROM members WHERE field_pos=? ORDER BY pos",(pos,)):
+                    yield ordinal,json.loads(payload)
+            create_symbols(db,cid,section,members())
+
+
+def import_one(db,root,cid,record,row):
+    if int(row["id"])!=int(record["result_artifact_id"]) or row["name"]!=record["result_artifact_name"]:
+        raise ValueError("Artifact identity mismatch: "+cid)
+    filename=slug(cid)
+    if not filename:
+        raise ValueError("Invalid candidate identity")
+    with tempfile.TemporaryDirectory() as folder:
+        nested=Path(folder)/"candidate.zip"
+        with verified_outer(row) as outer:
+            members=[name for name in outer.namelist() if name.endswith(".zip") and not name.endswith("/")]
+            if len(members)!=1:
+                raise ValueError("Ambiguous nested candidate ZIP: "+cid)
+            with outer.open(members[0]) as source,nested.open("wb") as target:
+                shutil.copyfileobj(source,target,1024*1024)
+        if sha(nested)!=record["zip_sha256"] or nested.stat().st_size!=record["zip_size_bytes"]:
+            raise ValueError("Candidate ZIP provenance mismatch: "+cid)
+        with zipfile.ZipFile(nested) as archive:
+            names=archive.namelist()
+            native=f"objects/{filename}.sqlite"
+            legacy=f"objects/{filename}.json"
+            report=f"objects/{filename}.md"
+            with archive.open("process_inventory.json") as stream:
+                trace=next(ijson.items(stream,"traces."+cid,use_float=True),None)
+            if not isinstance(trace,dict) or not trace.get("analysis_kind"):
+                raise ValueError("Candidate trace missing: "+cid)
+            destination=root/"candidates"/(filename+".sqlite")
+            if destination.exists():
+                raise ValueError("Refusing to overwrite candidate: "+cid)
+            if names.count(native)==1:
+                with archive.open(native) as stream,destination.open("wb") as target:
+                    shutil.copyfileobj(stream,target,1024*1024)
+            elif names.count(legacy)==1:
+                # Structural or older JSON detail; convert losslessly to native schema.
+                with archive.open(legacy) as stream:
+                    detail=json.load(stream)
+                if not isinstance(detail,dict):
+                    raise ValueError("Invalid JSON candidate detail: "+cid)
+                write_detail(destination,detail)
+            elif names.count(report)==1:
+                write_detail(destination,{"structural_report":archive.read(report).decode("utf-8")})
+            else:
+                raise ValueError("Missing candidate detail: "+cid)
+            extra_path=None
+            extra_sha=None
+            if native in names and legacy in names:
+                # Some structural objects have an additional JSON projection.
+                extra=root/"structural"/(filename+".json")
+                with archive.open(legacy) as source,extra.open("wb") as target:
+                    shutil.copyfileobj(source,target,1024*1024)
+                extra_path=extra.relative_to(root).as_posix()
+                extra_sha=sha(extra)
+            with db:
+                db.execute("INSERT INTO candidates VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",(
+                    cid,record["source_commit_sha"],record["legacy_analysis_fingerprint"],
+                    record["zip_sha256"],int(row["id"]),destination.relative_to(root).as_posix(),
+                    sha(destination),destination.stat().st_size,trace["analysis_kind"],trace.get("status","unknown"),
+                    extra_path,extra_sha))
+                index_detail(db,cid,destination)
+    return destination.stat().st_size
+
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--run-id",type=int,required=True)
+    parser.add_argument("--candidate",default="")
+    parser.add_argument("--output-dir",type=Path,required=True)
+    args=parser.parse_args()
+    run=api(f"actions/runs/{args.run_id}")
+    if (run.get("status"),run.get("conclusion"))!=("completed","success") or run.get("repository",{}).get("full_name")!=os.environ["GH_REPOSITORY"]:
+        raise ValueError("Untrusted candidate producer")
+    if run.get("path") not in (".github/workflows/datascrip-candidate-inventory-testing.yml",
+                              ".github/workflows/datascrip-candidate-inventory-hardened.yml"):
+        raise ValueError("Unsupported producer workflow")
+    rows=artifacts(args.run_id)
+    if args.candidate and not any(x["name"]=="consolidated-candidate-manifest" for x in rows.values()):
+        entries,manifest_sha=targeted_record(rows,args.candidate)
+    else:
+        entries,manifest_sha=read_manifest(rows)
+    identity={(r["source_commit_sha"],r["legacy_analysis_fingerprint"],r["global_analysis_fingerprint"]) for r in entries.values()}
+    if len(identity)!=1 or not entries:
+        raise ValueError("Empty or mixed candidate generation")
+    chosen={args.candidate:entries[args.candidate]} if args.candidate else entries
+    root=args.output_dir
+    if root.exists():
+        raise ValueError("Refusing overwrite of immutable candidate generation")
+    (root/"candidates").mkdir(parents=True)
+    (root/"structural").mkdir()
+    try:
+        with sqlite3.connect(root/"catalog.sqlite") as db:
+            db.executescript(SCHEMA)
+            db.execute("PRAGMA foreign_keys=ON")
+            size=0
+            for i,(cid,record) in enumerate(sorted(chosen.items()),1):
+                row=rows.get(int(record["result_artifact_id"]))
+                if row is None:
+                    row=api(f"actions/artifacts/{int(record['result_artifact_id'])}")
+                if row.get("expired"):
+                    raise ValueError("Expired candidate: "+cid)
+                size+=import_one(db,root,cid,record,row)
+                print(f"[catalog] {i}/{len(chosen)} {cid} native_bytes_total={size}",flush=True)
+            meta={"schema_version":1,"producer_run_id":args.run_id,"producer_sha":run["head_sha"],
+                  "manifest_sha256":manifest_sha,"candidate_count":len(chosen),
+                  "inventory_count":len(entries),"scope":"targeted" if args.candidate else "full",
+                  "source_sha":next(iter(identity))[0]}
+            db.executemany("INSERT INTO metadata VALUES(?,?)",((k,json.dumps(v)) for k,v in meta.items()))
+            db.commit()
+            if db.execute("PRAGMA integrity_check").fetchone()!=("ok",) or db.execute("PRAGMA foreign_key_check").fetchone():
+                raise ValueError("Catalog integrity failure")
+            db.execute("INSERT INTO symbols_fts(symbols_fts) VALUES('integrity-check')")
+            db.commit()
+        receipt={**meta,"catalog_sha256":sha(root/"catalog.sqlite"),
+                 "catalog_bytes":(root/"catalog.sqlite").stat().st_size,
+                 "candidate_bytes":size,"indexed_candidates":len(chosen)}
+        (root/"receipt.json").write_text(json.dumps(receipt,sort_keys=True,separators=(",",":"))+"\n")
+        print("[catalog] VERIFIED "+json.dumps(receipt,sort_keys=True),flush=True)
+    except Exception:
+        # Keep committed per-candidate outputs for root-cause analysis; do not publish.
+        raise
+
+
+if __name__=="__main__":
+    main()

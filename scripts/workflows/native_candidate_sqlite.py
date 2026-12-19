@@ -96,8 +96,20 @@ def compress_native_detail(path, *, min_bytes=512, level=6):
                     compressed_count+=1
                 else:
                     encoded=bytes((0,))+raw
-                restored=zlib.decompress(encoded[1:]) if encoded[0]==1 else encoded[1:]
-                if restored!=raw:
+                # Verify byte-for-byte parity with bounded decompression memory.
+                # A CU80 checkpoint JSON member can exceed 360 MB; never materialize
+                # a second 360 MB decoded copy solely for comparison.
+                if encoded[0]==1:
+                    import hashlib
+                    decoder=zlib.decompressobj()
+                    restored_sha=hashlib.sha256()
+                    for offset in range(1,len(encoded),8192):
+                        restored_sha.update(decoder.decompress(encoded[offset:offset+8192]))
+                    restored_sha.update(decoder.flush())
+                    exact=restored_sha.digest()==hashlib.sha256(raw).digest()
+                else:
+                    exact=encoded[1:]==raw
+                if not exact:
                     raise ValueError("Lossless native compression parity mismatch")
                 stored+=len(encoded)
                 dst.execute("INSERT INTO members VALUES(?,?,?,?)",(field_pos,pos,name,encoded))

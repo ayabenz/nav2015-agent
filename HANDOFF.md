@@ -1,4 +1,8 @@
 
+## Full-fidelity MCP retrieval acceptance final
+- Focused workflow 50415733749 SUCCESS: real MCP stdio session, section enumeration, non-FTS record discovery, SHA-bound lossless evidence pagination. MCP_FULL_EVIDENCE_PASS Page 668 16 chunks 4054 chars, MCP_STDIO_KNOWLEDGE_PASS Page 668 1; published targeted artifact. Earlier 50415665622 also passed evidence pagination and digest.
+- Full knowledge 785/785 SQLite 14.28GB remains unchanged and sourced from immutable ZIP generation. This verifies focused representative candidate, NOT exhaustive cross-785 retrieval quality or remote authenticated MCP. Keep rollout gated, source ZIP canonical, full indexed SQLite active evidence, debug/checkpoint only in ZIP.
+
 ## Full-fidelity MCP Knowledge Access — 2026-12-19
 - User acceptance focus corrected: complete source-backed evidence for high-quality MCP answers, not reducing SQLite/ZIP storage. Full immutable 785-candidate knowledge SQLite 14277083136 bytes remains primary indexed evidence; ZIPs preserve operational checkpoint/original artifact.
 - Gap verified: search_candidate_knowledge returned FTS only with max 50 records, 16k payload, 60k total; full structured evidence inaccessible despite DB storing it. New read-only MCP tools: list_candidate_knowledge_sections, list_candidate_knowledge_records (including non-FTS fields), get_candidate_knowledge_evidence (exact SHA-256 verification, 32k-char lossless pagination). Commits 17ea15a, f081e2f, 22125f6, 0936d2c; targeted real MCP stdio proof run 50415665622 SUCCESS, MCP_FULL_EVIDENCE_PASS Page 668 16 chunks / 4054 chars and SHA match. Extended section browse protocol run 50415733749 in_progress/null.

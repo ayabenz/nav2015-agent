@@ -175,3 +175,27 @@ def test_zero_work_integration_never_implicitly_redownloads_candidate_zips():
     assert "[allow-warm-reconstruction]" in workflow
     assert "Refusing per-candidate ZIP downloads and streamed summary regeneration" in workflow
     assert "needs.prepare.outputs.zero_work_verified != 'true'" in workflow
+
+
+
+def test_selective_snapshot_seeds_old_metrics_without_download_candidate_zips(tmp_path, monkeypatch):
+    # The single candidate is pending, therefore its old digest may be obsolete.
+    downloaded, root = _run(monkeypatch, tmp_path, zip_sha="b"*64,
+                            pending='["Codeunit 12"]', archive=_snapshot(zip_sha="a"*64))
+    assert downloaded == [42]
+    registry = json.loads((root/"candidate_manifest.json").read_text())
+    cache = json.loads((root/"candidate_summary_cache.json").read_text())
+    assert registry["candidates"]["Codeunit 12"]["zip_sha256"] == "a"*64
+    assert cache["metrics"]["Codeunit 12"]["sha256"] == "a"*64
+    assert (root/"candidates/Codeunit_12.md").is_file()
+    assert not (root/"candidate_zero_work_receipt.json").exists()
+    assert not (tmp_path/"candidate-results").exists()
+
+
+def test_selective_workflow_requires_verified_reuse_cache_before_zip_downloader():
+    workflow = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text()
+    assert "PENDING_CANDIDATE_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}" in workflow
+    assert "Require digest-bound Summary cache for selective rebuild" in workflow
+    assert "SE​​LECTIVE_VERIFIED_CACHE_SEED".replace("\u200b","") in workflow
+    assert workflow.index("Require digest-bound Summary cache for selective rebuild") < workflow.index(
+        "Download reusable ZIPs not covered by verified registry and report digests")

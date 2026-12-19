@@ -78,6 +78,7 @@ runs:
       shell: bash
       env:
         RUNTIME_KEY: ${{ steps.identity.outputs.key }}
+        RUNTIME_PROFILE: ${{ inputs.profile }}
       run: |
         set -euo pipefail
         reused=true

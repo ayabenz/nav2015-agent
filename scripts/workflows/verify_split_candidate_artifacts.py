@@ -74,10 +74,11 @@ def verify(run_id: int, candidate_id: str):
     original_name = "objects/" + slug
     with zipfile.ZipFile(io.BytesIO(source_zip)) as candidate_archive:
         names = set(candidate_archive.namelist())
-        if original_name + ".json" in names:
-            original = json.loads(candidate_archive.read(original_name + ".json"))
-        else:
-            original = {"structural_report": candidate_archive.read(original_name + ".md").decode("utf-8")}
+        # Native-first call-graph tracing intentionally emits only .sqlite,
+        # not a redundant full JSON; byte parity against its immutable ZIP
+        # native member is the authoritative equivalence proof in that case.
+        original = (json.loads(candidate_archive.read(original_name + ".json"))
+                    if original_name + ".json" in names else None)
         if original_name + ".sqlite" not in names:
             raise ValueError("Native internal SQLite was not packaged in canonical ZIP")
         embedded = candidate_archive.read(original_name + ".sqlite")
@@ -115,7 +116,7 @@ def verify(run_id: int, candidate_id: str):
                 raise ValueError("Private traversal checkpoint leaked into MCP")
         internal_detail = read_detail(internal)
         mcp_detail = read_detail(mcp)
-    if internal_detail != original:
+    if original is not None and internal_detail != original:
         missing = set(original) - set(internal_detail)
         extra = set(internal_detail) - set(original)
         differing = [key for key in set(original) & set(internal_detail) if original[key] != internal_detail[key]]

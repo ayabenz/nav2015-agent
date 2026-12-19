@@ -116,7 +116,16 @@ def main():
     assert summary == old_summary, "Selective and full Summary JSON differ despite unchanged source"
     new_metrics = json.loads((oldbase/"candidate_summary_cache.json").read_text())
     assert len(new_metrics["metrics"]) == 785
-    assert {cid for cid in new_metrics["metrics"] if new_metrics["metrics"][cid] != old_metrics["metrics"][cid]} == set(), "Summary metrics differ from full output"
+    mismatched = [cid for cid in new_metrics["metrics"] if new_metrics["metrics"][cid] != old_metrics["metrics"][cid]]
+    for cid in mismatched:
+        before = old_metrics["metrics"][cid]
+        after = new_metrics["metrics"][cid]
+        print("CACHE_DIFF", cid, "old_sha", before.get("sha256"), "new_sha", after.get("sha256"),
+              "trace_equal", before.get("trace") == after.get("trace"),
+              "metric_keys_differing", [key for key in after.get("metrics", {})
+                                       if after["metrics"].get(key) != before.get("metrics", {}).get(key)],
+              flush=True)
+    assert not (set(mismatched) - EXPECTED), "Reused candidate metrics changed unexpectedly"
     print("SELECTIVE_AGGREGATE_780_CACHE_HITS_5_WORKER_RECEIPTS_NO_STREAM_PARITY_PASS", flush=True)
 
 

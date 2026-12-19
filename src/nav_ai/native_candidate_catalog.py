@@ -57,6 +57,20 @@ def _candidate(db,root,candidate_id):
             "analysis_fingerprint":row[4],"candidate_zip_sha256":row[5],"kind":row[6],"status":row[7]}
 
 
+
+def _decode(db,payload):
+    version=db.execute("PRAGMA user_version").fetchone()[0]
+    if version==1:
+        return payload.decode("utf-8") if isinstance(payload,bytes) else payload
+    if version!=2 or not isinstance(payload,bytes) or not payload:
+        raise ValueError("Unsupported native candidate payload")
+    if payload[0]==0:
+        return payload[1:].decode("utf-8")
+    if payload[0]==1:
+        import zlib
+        return zlib.decompress(payload[1:]).decode("utf-8")
+    raise ValueError("Unrecognized compressed candidate payload")
+
 def search(query, *, candidate_id=None, section=None,limit=20):
     root=_root()
     if root is None:
@@ -120,9 +134,12 @@ def records(candidate_id,section,*,offset=0,limit=50):
         total=native.execute("SELECT count(*) FROM members WHERE field_pos=?",(row[0],)).fetchone()[0]
         items=native.execute("SELECT pos,name,payload FROM members WHERE field_pos=? ORDER BY pos LIMIT ? OFFSET ?",
                              (row[0],limit,offset)).fetchall()
-    output=[{"ordinal":pos,"member_name":name,
-             "evidence_sha256":hashlib.sha256(payload.encode("utf-8")).hexdigest(),
-             "payload_chars":len(payload)} for pos,name,payload in items]
+        output=[]
+        for pos,name,payload in items:
+            raw=_decode(native,payload)
+            output.append({"ordinal":pos,"member_name":name,
+                           "evidence_sha256":hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+                           "payload_chars":len(raw)})
     return {"status":"ok","candidate_id":candidate_id,"section":section,
             "records":output,"total_records":total,
             "next_offset":offset+len(output) if offset+len(output)<total else None,
@@ -147,7 +164,8 @@ def evidence(candidate_id,section,ordinal,*,offset=0,max_chars=16000,expected_sh
                               WHERE f.name=? AND m.pos=?""",(section,ordinal)).fetchone()
     if row is None:
         return {"status":"not_found"}
-    member_name,payload=row
+    member_name,stored=row
+    payload=_decode(native,stored)
     actual=hashlib.sha256(payload.encode("utf-8")).hexdigest()
     if expected_sha256 is not None and actual!=expected_sha256:
         return {"status":"digest_mismatch","evidence_sha256":actual}

@@ -836,6 +836,12 @@ def trace_one(position: int, item: dict) -> dict:
             "zip_file_name": zip_path.name,
             "zip_size_bytes": uploaded_size,
             "zip_sha256": zip_sha256,
+            "mcp_analysis_kind": candidate_trace.get("analysis_kind"),
+            "mcp_trace_status": candidate_trace.get("status"),
+            "mcp_has_structural_extra": (
+                (output_dir / "objects" / (slug + ".sqlite")).is_file()
+                and (output_dir / "objects" / (slug + ".json")).is_file()
+            ),
             "mcp_projection_version": 2,
             "mcp_evidence_artifact_name": mcp_artifact_name,
             "mcp_evidence_artifact_id": int(mcp_uploaded["id"]),

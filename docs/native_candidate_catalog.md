@@ -1,3 +1,30 @@
+## Strict internal vs MCP split (2026-12-19)
+
+The two consumers have different immutable data contracts:
+
+| Consumer | Storage | Included | Excluded |
+| --- | --- | --- | --- |
+| Internal worker lifecycle | Original SHA-verified nested ZIP in GitHub artifact, referenced by `internal/artifact-references.json` | Full native v1 candidate detail, `traversal_checkpoint`, `local_analysis_cache` and `condition_cache` nested in checkpoint, progress and debugging inputs | Nothing from the original analysis |
+| MCP read-only retrieval | Compressed native v2 SQLite in `candidates/<slug>.sqlite` plus `catalog.sqlite` | All original sections except operational-only `traversal_checkpoint`; complete procedures, conditions, interprocedural analysis, call graph and dependencies | `traversal_checkpoint` (includes internal resume state and caches) |
+
+The original internal candidate ZIP **is not copied** into the MCP deployment
+artifact. The compact MCP SQLite projection is generated from that ZIP with
+byte-for-byte parity checks on every included member. Original immutable ZIP
+provenance is captured in the catalog, receipt and internal artifact reference.
+
+CI publishes two distinct artifacts, `nav-mcp-candidate-evidence-<run>`
+and `nav-internal-candidate-references-<run>`. The latter holds provenance
+pointers, **not** the large original checkpoint; the actual checkpoint remains
+in the verified, retention-limited worker ZIP. In production, internal
+artifact references and ZIP storage require a separate persistent retention
+policy; only the MCP artifact should be mounted into the remote service.
+
+The exclusion list is explicit and shared by all candidate projections.
+A new internal-only field must be added deliberately, with parity and MCP
+visibility tests, before promotion. The full 785-candidate rebuild must
+validate that every knowledge-relevant field remains visible to the MCP
+and that no internal-only field leaked.
+
 # Native Candidate SQLite + Global Candidate Catalog
 
 ## Purpose

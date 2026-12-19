@@ -1,2 +1,3 @@
-baseline=50472851392
-candidate=50475221620
+baseline=50475221620
+candidate=50477382105
+expected_rebuilt=Codeunit 12,Codeunit 22,Codeunit 5704,Codeunit 5705,Report 121

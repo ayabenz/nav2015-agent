@@ -1,0 +1,1 @@
+2026-12-19: authenticated single-Codeunit103 real Worker native SQLite default + independent internal and MCP artifacts; no full rebuild, no production changes.

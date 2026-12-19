@@ -1,1 +1,1 @@
-{"producer_run_id":50352287034,"candidate":"Codeunit 80","test":"strict internal checkpoint vs MCP evidence split","iteration":3}
+{"producer_run_id":50352287034,"candidate":"Codeunit 80","test":"strict internal/MCP split - fixed JSON references","iteration":4}

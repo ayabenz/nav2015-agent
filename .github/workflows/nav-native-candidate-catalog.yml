@@ -59,6 +59,34 @@ jobs:
           set -euo pipefail
           python -m py_compile scripts/workflows/build_candidate_catalog.py src/nav_ai/native_candidate_catalog.py
           /usr/bin/time -v python scripts/workflows/build_candidate_catalog.py --run-id "$PRODUCER_RUN" --candidate "$CANDIDATE" --output-dir knowledge/native-candidates
+      - name: Profile native SQLite physical storage by field
+        if: steps.scope.outputs.candidate == 'Codeunit 80'
+        env:
+          NAV_CANDIDATE_CATALOG_DIR: knowledge/native-candidates
+        run: |
+          python - <<'PY'
+          import json,sqlite3
+          from pathlib import Path
+          root=Path('knowledge/native-candidates')
+          path=root/'candidates/Codeunit_80.sqlite'
+          with sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True) as db:
+              total=path.stat().st_size
+              page_size=db.execute('PRAGMA page_size').fetchone()[0]
+              page_count=db.execute('PRAGMA page_count').fetchone()[0]
+              free=db.execute('PRAGMA freelist_count').fetchone()[0]
+              rows=db.execute("""SELECT f.name,COUNT(*),SUM(length(CAST(m.payload AS BLOB))),
+                   MAX(length(CAST(m.payload AS BLOB))) FROM members m
+                   JOIN fields f ON f.pos=m.field_pos GROUP BY f.name
+                   ORDER BY SUM(length(CAST(m.payload AS BLOB))) DESC""").fetchall()
+              try:
+                  tables=db.execute("SELECT name,SUM(pgsize),SUM(payload),SUM(unused) FROM dbstat GROUP BY name ORDER BY SUM(pgsize) DESC").fetchall()
+              except sqlite3.DatabaseError:
+                  tables=[]
+          print('NATIVE_SQLITE_SIZE_PROFILE',json.dumps({
+              'file_bytes':total,'page_size':page_size,'page_count':page_count,
+              'free_pages':free,'payload_bytes':sum(x[2] or 0 for x in rows),
+              'top_fields':rows[:30],'table_pages':tables},separators=(',',':')),flush=True)
+          PY
       - name: Verify native file provenance, all section records and real MCP stdio retrieval
         env:
           NAV_CANDIDATE_CATALOG_DIR: knowledge/native-candidates

@@ -13,3 +13,5 @@
 2026-12-19 cold native split complete rebuild request: full 785 canonical candidates, 0 reuse, generate new candidate-result-*, candidate-manifest-*, nav-internal-candidate-references-* (SQLite v1 full), nav-mcp-candidate-evidence-* (SQLite v2), worker receipts, consolidated metadata, summary and scoped staging validation; do not deploy production.
 
 2026-12-19 verified native 785 warm [all-candidates] [reuse-only]: reuse exact cold #50499182756 full native internal/MCP artifacts, 785/785 exact SHA matches, zero pending, zero individual manifest downloads, zero reusable candidate ZIP downloads, no Bootstrap, Worker or Aggregate, keep OAuth and production unchanged.
+
+2026-12-19 selective ten-object simulation [all-candidates] [simulate-ten-changed]: exactly 10 Codeunit 2, Codeunit 12, Codeunit 22, Codeunit 103, Codeunit 5704, Codeunit 5705, Page 403, Page 5753, Page 50205, Report 121; 775 old candidates from SHA-verified full cold #50499182756, 10 new native internal/MCP SQLite Worker outputs, verified consolidated Aggregate, no bulk 775 ZIP downloads or summary stream; maintain unchanged source baseline/OAuth, no production deploy.

@@ -9,6 +9,67 @@ import zipfile
 from urllib.parse import urlencode
 from inventory_utils import download_artifact
 
+NAMES = ("candidate_manifest.json", "candidate_inventory_summary.json",
+         "candidate_inventory_summary.md", "candidate_summary_cache.json")
+
+
+def _verify_snapshot(raw: bytes, reuse: dict, expected: dict) -> dict[str, bytes]:
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        receipt = json.loads(archive.read("candidate_zero_work_receipt.json"))
+        if not isinstance(receipt, dict) or set(receipt) != set(NAMES):
+            raise ValueError("invalid snapshot publication receipt")
+        files = {name: archive.read(name) for name in NAMES}
+        for name, digest in receipt.items():
+            if not re.fullmatch(r"[0-9a-f]{64}", str(digest)) or hashlib.sha256(files[name]).hexdigest() != digest:
+                raise ValueError("snapshot publication SHA-256 mismatch: " + name)
+        registry = json.loads(files["candidate_manifest.json"])
+        cache = json.loads(files["candidate_summary_cache.json"])
+        summary = json.loads(files["candidate_inventory_summary.json"])
+        from build_candidate_inventory_summary import accepted_cache_identity
+        if (registry.get("global_analysis_fingerprint") != expected["global"]
+                or registry.get("analysis_fingerprint") != expected["analysis"]
+                or registry.get("source_sha") != expected["source"]
+                or registry.get("total_candidate_count") != expected["total"]
+                or not isinstance(registry.get("candidates"), dict)
+                or len(registry["candidates"]) != expected["total"]
+                or not accepted_cache_identity(cache.get("identity"))
+                or not isinstance(cache.get("metrics"), dict)
+                or summary.get("global_analysis_fingerprint") != expected["global"]
+                or summary.get("analysis_fingerprint") != expected["analysis"]
+                or summary.get("total_candidate_count") != expected["total"]
+                or summary.get("completed_candidate_count") != expected["total"]):
+            raise ValueError("snapshot fingerprint, catalog coverage or summary cache mismatch")
+        candidates = registry["candidates"]
+        for cid, proof in reuse.items():
+            row = candidates.get(cid)
+            metrics = cache["metrics"].get(cid)
+            if (not isinstance(row, dict)
+                    or not isinstance(metrics, dict)
+                    or row.get("candidate_id") != cid
+                    or row.get("status") != "completed"
+                    or row.get("zip_sha256") != proof.get("zip_sha256")
+                    or metrics.get("sha256") != proof.get("zip_sha256")):
+                raise ValueError("candidate digest/identity not covered by snapshot: " + cid)
+        for cid, row in candidates.items():
+            if row.get("candidate_id") != cid or row.get("status") != "completed":
+                raise ValueError("snapshot candidate registry is incomplete: " + cid)
+            for field, digest_field in (("report", "report_sha256"),
+                                        ("evidence_file", "evidence_file_sha256")):
+                name = row.get(field)
+                if not name:
+                    continue
+                if not re.fullmatch(r"candidates/[A-Za-z0-9_.-]+", name):
+                    raise ValueError("unsafe snapshot report path: " + cid)
+                data = archive.read(name)
+                if not re.fullmatch(r"[0-9a-f]{64}", str(row.get(digest_field, ""))):
+                    raise ValueError("snapshot report missing digest: " + cid)
+                if hashlib.sha256(data).hexdigest() != row[digest_field]:
+                    raise ValueError("snapshot candidate report digest mismatch: " + cid)
+                files[name] = data
+        files["candidate_zero_work_receipt.json"] = archive.read("candidate_zero_work_receipt.json")
+        return files
+
+
 def main():
     base = Path("reports/datascrip/business_process")
     headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"}
@@ -82,6 +143,14 @@ def main():
                         verified = index.get(cid, {})
                         if row.get("candidate_id") != cid or row.get("status") != "completed" or not verified.get("zip_sha256") or row.get("zip_sha256") != verified["zip_sha256"] or cache.get("metrics", {}).get(cid, {}).get("sha256") != verified["zip_sha256"]:
                             raise ValueError("Snapshot candidate lacks matching verified artifact: " + cid)
+                    # Independent per-report, per-candidate and summary publication validation.
+                    # Keep this even when the existing snapshot is compatible with prior registry.
+                    _verify_snapshot(payload, index, {
+                        "global": expected["global_analysis_fingerprint"],
+                        "analysis": expected["analysis_fingerprint"],
+                        "source": expected["source_sha"],
+                        "total": len(registry["candidates"]),
+                    })
                     # A historical snapshot is only a cache, never a replacement for newer canonical data.
                     existing = base / "candidate_manifest.json"
                     if existing.is_file():

@@ -178,11 +178,49 @@ def import_one(db,root,cid,record,row):
     return destination.stat().st_size
 
 
+
+def reuse_one(db,root,reuse_root,prior,cid,record):
+    """Copy a prior immutable native candidate only on exact source/fingerprint/ZIP identity."""
+    old=prior.execute(
+        """SELECT detail_path,detail_sha256,detail_bytes,source_sha,analysis_fingerprint,
+                  zip_sha256,kind,status,extra_path,extra_sha256
+           FROM candidates WHERE candidate_id=?""",(cid,)).fetchone()
+    if old is None or old[3]!=record["source_commit_sha"] or old[4]!=record["legacy_analysis_fingerprint"] or old[5]!=record["zip_sha256"]:
+        return None
+    def verified_path(relative,expected,size=None):
+        path=Path(relative)
+        if path.is_absolute() or ".." in path.parts:
+            raise ValueError("Unsafe prior catalog path: "+cid)
+        resolved=(reuse_root/path).resolve()
+        if not resolved.is_relative_to(reuse_root) or not resolved.is_file():
+            raise ValueError("Missing prior candidate: "+cid)
+        if (size is not None and resolved.stat().st_size!=size) or sha(resolved)!=expected:
+            raise ValueError("Invalid prior candidate SHA-256: "+cid)
+        return resolved
+    previous=verified_path(old[0],old[1],old[2])
+    destination=root/old[0]
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(previous,destination)
+    if old[8] is not None:
+        supplement=verified_path(old[8],old[9])
+        extra=root/old[8]
+        extra.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(supplement,extra)
+    with db:
+        db.execute("INSERT INTO candidates VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",(
+            cid,record["source_commit_sha"],record["legacy_analysis_fingerprint"],
+            record["zip_sha256"],int(record["result_artifact_id"]),
+            old[0],old[1],old[2],old[6],old[7],old[8],old[9]))
+        index_detail(db,cid,destination)
+    return old[2]
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--run-id",type=int,required=True)
     parser.add_argument("--candidate",default="")
     parser.add_argument("--output-dir",type=Path,required=True)
+    parser.add_argument("--reuse-dir",type=Path,default=None,help="Verified prior catalog generation, for exact per-candidate reuse")
     args=parser.parse_args()
     run=api(f"actions/runs/{args.run_id}")
     if (run.get("status"),run.get("conclusion"))!=("completed","success") or run.get("repository",{}).get("full_name")!=os.environ["GH_REPOSITORY"]:
@@ -209,14 +247,35 @@ def main():
             db.executescript(SCHEMA)
             db.execute("PRAGMA foreign_keys=ON")
             size=0
-            for i,(cid,record) in enumerate(sorted(chosen.items()),1):
-                row=rows.get(int(record["result_artifact_id"]))
-                if row is None:
-                    row=api(f"actions/artifacts/{int(record['result_artifact_id'])}")
-                if row.get("expired"):
-                    raise ValueError("Expired candidate: "+cid)
-                size+=import_one(db,root,cid,record,row)
-                print(f"[catalog] {i}/{len(chosen)} {cid} native_bytes_total={size}",flush=True)
+            reused=0
+            prior=None
+            reuse_root=args.reuse_dir.resolve() if args.reuse_dir else None
+            if reuse_root is not None:
+                if not (reuse_root/"catalog.sqlite").is_file():
+                    raise ValueError("Prior catalog missing")
+                prior=sqlite3.connect((reuse_root/"catalog.sqlite").resolve().as_uri()+"?mode=ro",uri=True)
+                if prior.execute("PRAGMA quick_check").fetchone()!=("ok",):
+                    raise ValueError("Prior catalog integrity failure")
+                schema=prior.execute("SELECT value FROM metadata WHERE key='schema_version'").fetchone()
+                if schema is None or json.loads(schema[0])!=1:
+                    raise ValueError("Prior catalog schema mismatch")
+            try:
+                for i,(cid,record) in enumerate(sorted(chosen.items()),1):
+                    consumed=reuse_one(db,root,reuse_root,prior,cid,record) if prior is not None else None
+                    if consumed is not None:
+                        reused+=1
+                    else:
+                        row=rows.get(int(record["result_artifact_id"]))
+                        if row is None:
+                            row=api(f"actions/artifacts/{int(record['result_artifact_id'])}")
+                        if row.get("expired"):
+                            raise ValueError("Expired candidate: "+cid)
+                        consumed=import_one(db,root,cid,record,row)
+                    size+=consumed
+                    print(f"[catalog] {i}/{len(chosen)} {cid} native_bytes_total={size} reused={reused}",flush=True)
+            finally:
+                if prior is not None:
+                    prior.close()
             meta={"schema_version":1,"producer_run_id":args.run_id,"producer_sha":run["head_sha"],
                   "manifest_sha256":manifest_sha,"candidate_count":len(chosen),
                   "inventory_count":len(entries),"scope":"targeted" if args.candidate else "full",
@@ -229,7 +288,7 @@ def main():
             db.commit()
         receipt={**meta,"catalog_sha256":sha(root/"catalog.sqlite"),
                  "catalog_bytes":(root/"catalog.sqlite").stat().st_size,
-                 "candidate_bytes":size,"indexed_candidates":len(chosen)}
+                 "candidate_bytes":size,"indexed_candidates":len(chosen),"reused_candidates":reused}
         (root/"receipt.json").write_text(json.dumps(receipt,sort_keys=True,separators=(",",":"))+"\n")
         print("[catalog] VERIFIED "+json.dumps(receipt,sort_keys=True),flush=True)
     except Exception:

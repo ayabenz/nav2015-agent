@@ -5,3 +5,5 @@
 2026-12-19 warm-only retry after validated reuse gate output fix; verify 785 exact artifacts, no tracing and zero-work acceptance.
 
 2026-12-19 regression verification [all-candidates] [reuse-only]: Snapshot reuse from completed failed-downstream run with successful aggregate, exact SHA fingerprint and digests; expect 785/785 and ZERO_WORK=true, ZIP download=0. No production promotion.
+
+2026-12-19 warm repeat [all-candidates] [reuse-only]: verify 785/785 reuse, 0 pending, SHA-verified Aggregate snapshot zero-work true; no candidate ZIP download, no Bootstrap, Worker or Aggregate execution, no production deployment.

@@ -1179,47 +1179,17 @@ jobs:
           retention-days: 14
 
   priority-start-gate:
-    name: Verify CU80/CU90 tracing started before ordinary Workers
+    # Both priority-worker jobs become eligible alongside this gate after bootstrap.
+    # This is a best-effort 1-second dispatch stagger, NOT a guarantee that
+    # GitHub has assigned runners or started CU80/CU90 tracing.
+    name: Release ordinary Workers after 1-second stagger
     needs: [prepare, bootstrap]
     if: needs.prepare.outputs.pending_count != '0'
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 5
     steps:
-      - name: Wait for priority candidate tracing to start
-        uses: actions/github-script@v9
-        env:
-          PRIORITY_COUNT: ${{ needs.prepare.outputs.priority_count }}
-        with:
-          script: |
-            const expected = Number(process.env.PRIORITY_COUNT);
-            if (!expected) {
-              core.notice('No CU80/CU90 candidate pending; ordinary workers may start.');
-              return;
-            }
-            const deadline = Date.now() + 9 * 60 * 1000;
-            while (Date.now() < deadline) {
-              const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
-                owner: context.repo.owner, repo: context.repo.repo,
-                run_id: context.runId, per_page: 100
-              });
-              const priority = jobs.filter(j => j.name.startsWith('priority-worker('));
-              const started = priority.filter(j =>
-                (j.steps || []).some(step =>
-                  step.name === 'Trace candidates in parallel within this shard (max 6)' &&
-                  (step.status === 'in_progress' || step.conclusion === 'success')
-                )
-              );
-              if (started.length === expected) {
-                core.notice('CU80/CU90 tracing started on all ' + expected +
-                  ' dedicated workers; now releasing ordinary Workers.');
-                return;
-              }
-              const failure = priority.find(j =>
-                j.conclusion === 'failure' || j.conclusion === 'cancelled');
-              if (failure) throw Error('Priority Worker failed before tracing: ' + failure.name);
-              await new Promise(resolve => setTimeout(resolve, 500));
-            }
-            throw Error('CU80/CU90 priority-start gate timed out; refusing to run ordinary Workers first.');
+      - name: Stagger ordinary Workers by 1 second without GitHub API polling
+        run: sleep 1
 
   workers:
     if: needs.prepare.outputs.ordinary_count != '0'

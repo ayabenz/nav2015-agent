@@ -1,0 +1,231 @@
+name: NAV Native Candidate Catalog (Testing)
+on:
+  workflow_dispatch:
+    inputs:
+      producer_run_id:
+        type: string
+        required: true
+        default: ''
+      candidate:
+        type: string
+        required: false
+        default: 'Page 668'
+permissions:
+  actions: read
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install focused parser and MCP runtime
+        run: python -m pip install 'ijson==3.4.0.post0' 'mcp==2.3.0'
+      - name: Resolve verified producer input
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          REQUEST_RUN: ${{ inputs.producer_run_id }}
+          REQUEST_CANDIDATE: ${{ inputs.candidate }}
+        run: |
+          python - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          if os.environ['EVENT']=='push':
+              row=json.loads(Path('.github/nav-native-catalog-request.json').read_text())
+              run=str(row['producer_run_id'])
+              candidate=row.get('candidate','')
+          else:
+              run=os.environ['REQUEST_RUN']
+              candidate=os.environ['REQUEST_CANDIDATE']
+          if not re.fullmatch(r'[1-9][0-9]*',run) or not isinstance(candidate,str) or '\n' in candidate or '\r' in candidate:
+              raise SystemExit('Invalid catalog request')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+              out.write(f'run={run}\ncandidate={candidate}\n')
+          PY
+      - name: Build catalog directly from immutable verified candidate artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          PRODUCER_RUN: ${{ steps.scope.outputs.run }}
+          CANDIDATE: ${{ steps.scope.outputs.candidate }}
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/workflows/build_candidate_catalog.py src/nav_ai/native_candidate_catalog.py
+          /usr/bin/time -v python scripts/workflows/build_candidate_catalog.py --run-id "$PRODUCER_RUN" --candidate "$CANDIDATE" --output-dir knowledge/native-candidates
+      - name: Profile native SQLite physical storage by field
+        if: steps.scope.outputs.candidate == 'Codeunit 80'
+        env:
+          NAV_CANDIDATE_CATALOG_DIR: knowledge/native-candidates
+        run: |
+          python - <<'PY'
+          import json,sqlite3
+          from pathlib import Path
+          root=Path('knowledge/native-candidates')
+          path=root/'candidates/Codeunit_80.sqlite'
+          with sqlite3.connect(path.resolve().as_uri()+'?mode=ro',uri=True) as db:
+              total=path.stat().st_size
+              page_size=db.execute('PRAGMA page_size').fetchone()[0]
+              page_count=db.execute('PRAGMA page_count').fetchone()[0]
+              free=db.execute('PRAGMA freelist_count').fetchone()[0]
+              rows=db.execute("""SELECT f.name,COUNT(*),SUM(length(CAST(m.payload AS BLOB))),
+                   MAX(length(CAST(m.payload AS BLOB))) FROM members m
+                   JOIN fields f ON f.pos=m.field_pos GROUP BY f.name
+                   ORDER BY SUM(length(CAST(m.payload AS BLOB))) DESC""").fetchall()
+              try:
+                  tables=db.execute("SELECT name,SUM(pgsize),SUM(payload),SUM(unused) FROM dbstat GROUP BY name ORDER BY SUM(pgsize) DESC").fetchall()
+              except sqlite3.DatabaseError:
+                  tables=[]
+          print('NATIVE_SQLITE_SIZE_PROFILE',json.dumps({
+              'file_bytes':total,'page_size':page_size,'page_count':page_count,
+              'free_pages':free,'payload_bytes':sum(x[2] or 0 for x in rows),
+              'top_fields':rows[:30],'table_pages':tables},separators=(',',':')),flush=True)
+          PY
+      - name: Verify strict MCP vs internal field separation
+        if: steps.scope.outputs.candidate == 'Codeunit 80'
+        env:
+          NAV_CANDIDATE_CATALOG_DIR: knowledge/native-candidates
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          import json,os,sqlite3
+          from pathlib import Path
+          from nav_ai.native_candidate_catalog import sections,records,evidence
+          root=Path(os.environ['NAV_CANDIDATE_CATALOG_DIR'])
+          native=root/'candidates/Codeunit_80.sqlite'
+          with sqlite3.connect(native) as db:
+              assert db.execute('PRAGMA user_version').fetchone()==(2,)
+              names={x[0] for x in db.execute('SELECT name FROM fields')}
+              assert 'traversal_checkpoint' not in names
+              assert all(x in names for x in ('procedures','interprocedural_analysis','interprocedural_filter_analysis','call_edges','business_flow','table_dependencies'))
+          refs=json.loads((root/'internal/artifact-references.json').read_text())
+          assert len(refs['records'])==1
+          assert refs['records'][0]['candidate_id']=='Codeunit 80'
+          assert refs['records'][0]['internal_sections']==['traversal_checkpoint']
+          assert refs['records'][0]['candidate_zip_sha256']
+          api=sections('Codeunit 80')
+          assert api['status']=='ok' and 'traversal_checkpoint' not in {s['section'] for s in api['sections']}
+          assert records('Codeunit 80','traversal_checkpoint')['status']=='not_found'
+          assert evidence('Codeunit 80','traversal_checkpoint',0)['status']=='not_found'
+          print('MCP_INTERNAL_SEPARATION_PASS',len(names),native.stat().st_size)
+          PY
+      - name: Verify native file provenance, all section records and real MCP stdio retrieval
+        env:
+          NAV_CANDIDATE_CATALOG_DIR: knowledge/native-candidates
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          import asyncio,hashlib,json,os,sqlite3,sys
+          from pathlib import Path
+          from mcp import ClientSession,StdioServerParameters
+          from mcp.client.stdio import stdio_client
+          from nav_ai.native_candidate_catalog import sections,records,evidence,search
+          root=Path(os.environ['NAV_CANDIDATE_CATALOG_DIR'])
+          manifest=json.loads((root/'receipt.json').read_text())
+          with sqlite3.connect(root/'catalog.sqlite') as db:
+              rows=db.execute('SELECT candidate_id,detail_path,detail_sha256 FROM candidates ORDER BY candidate_id').fetchall()
+              assert len(rows)==manifest['candidate_count']
+              assert db.execute('PRAGMA integrity_check').fetchone()==('ok',)
+          for cid,path,digest in rows:
+              with (root/path).open('rb') as f:
+                  assert hashlib.file_digest(f,'sha256').hexdigest()==digest
+              fields=sections(cid)
+              assert fields['status']=='ok' and fields['sections']
+              selected=next((s for s in fields['sections'] if s['member_count'] and s['section']=='procedures'),None)
+              selected=selected or next(s for s in fields['sections'] if s['member_count'])
+              items=records(cid,selected['section'],limit=1)
+              assert items['status']=='ok' and items['records']
+              row=items['records'][0]
+              cursor=0
+              chunks=[]
+              while True:
+                  part=evidence(cid,selected['section'],row['ordinal'],offset=cursor,max_chars=128,expected_sha256=row['evidence_sha256'])
+                  assert part['status']=='ok',part
+                  chunks.append(part['payload_chunk'])
+                  if part['complete']:break
+                  assert part['next_offset']>cursor
+                  cursor=part['next_offset']
+              payload=''.join(chunks)
+              assert hashlib.sha256(payload.encode()).hexdigest()==row['evidence_sha256']
+              assert len(payload)==part['total_chars']
+              print('NATIVE_CATALOG_EVIDENCE_PASS',cid,len(payload),len(chunks))
+          with sqlite3.connect(root/'catalog.sqlite') as db:
+              symbol=db.execute('SELECT candidate_id,name FROM symbols ORDER BY id LIMIT 1').fetchone()
+          if symbol is not None:
+              import re
+              token=re.findall(r'\w+',symbol[1])[0]
+              result=search(token,candidate_id=symbol[0])
+              assert result['status']=='ok' and result['results'],result
+              print('NATIVE_CATALOG_SEARCH_PASS',symbol[0],len(result['results']))
+          async def protocol():
+              params=StdioServerParameters(command=sys.executable,args=['-m','nav_ai.mcp_server'],env=os.environ.copy())
+              async with stdio_client(params) as (r,w):
+                  async with ClientSession(r,w) as session:
+                      await session.initialize()
+                      names={x.name for x in (await session.list_tools()).tools}
+                      required={'search_native_candidate_catalog','list_native_candidate_sections','list_native_candidate_records','get_native_candidate_evidence'}
+                      assert required<=names,names
+                      cid=rows[0][0]
+                      response=await session.call_tool('list_native_candidate_sections',{'candidate_id':cid})
+                      assert not response.is_error and response.structured_content['status']=='ok',response
+                      if symbol is not None:
+                          found=await session.call_tool('search_candidate_knowledge',{'query':token,'candidate_id':symbol[0]})
+                          assert not found.is_error and found.structured_content['status']=='ok'
+                          assert found.structured_content['results'],found
+                      fields=response.structured_content['sections']
+                      selected=next(x for x in fields if x['member_count'])
+                      browse=await session.call_tool('list_native_candidate_records',{'candidate_id':cid,'section':selected['section'],'limit':1})
+                      assert not browse.is_error and browse.structured_content['status']=='ok',browse
+                      rec=browse.structured_content['records'][0]
+                      detail=await session.call_tool('get_native_candidate_evidence',{
+                          'candidate_id':cid,'section':selected['section'],'ordinal':rec['ordinal'],
+                          'max_chars':128,'expected_sha256':rec['evidence_sha256']})
+                      assert not detail.is_error and detail.structured_content['status']=='ok',detail
+                      print('NATIVE_CATALOG_MCP_PASS',cid,len(fields))
+          asyncio.run(protocol())
+          print('NATIVE_CATALOG_ACCEPTANCE_PASS',len(rows))
+          PY
+      - name: Verify exact native candidate reuse without ZIP redownload
+        if: steps.scope.outputs.candidate != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          PRODUCER_RUN: ${{ steps.scope.outputs.run }}
+          CANDIDATE: ${{ steps.scope.outputs.candidate }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/build_candidate_catalog.py --run-id "$PRODUCER_RUN" --candidate "$CANDIDATE" --reuse-dir knowledge/native-candidates --output-dir knowledge/native-candidates-reused
+          python - <<'PY'
+          import json,sqlite3
+          from pathlib import Path
+          old=Path('knowledge/native-candidates')
+          new=Path('knowledge/native-candidates-reused')
+          receipt=json.loads((new/'receipt.json').read_text())
+          assert receipt['reused_candidates']==receipt['candidate_count']==1,receipt
+          with sqlite3.connect(old/'catalog.sqlite') as a,sqlite3.connect(new/'catalog.sqlite') as b:
+              old_rows=a.execute('SELECT candidate_id,detail_sha256,zip_sha256 FROM candidates').fetchall()
+              new_rows=b.execute('SELECT candidate_id,detail_sha256,zip_sha256 FROM candidates').fetchall()
+              assert old_rows==new_rows
+          print('NATIVE_CATALOG_EXACT_REUSE_PASS',receipt['reused_candidates'])
+          PY
+      - name: Upload MCP-only candidate evidence and catalog
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-mcp-candidate-evidence-${{ github.run_id }}
+          path: |
+            knowledge/native-candidates/catalog.sqlite
+            knowledge/native-candidates/receipt.json
+            knowledge/native-candidates/candidates/
+            knowledge/native-candidates/structural/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload internal-only worker artifact references
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-internal-candidate-references-${{ github.run_id }}
+          path: knowledge/native-candidates/internal/artifact-references.json
+          if-no-files-found: error
+          retention-days: 30

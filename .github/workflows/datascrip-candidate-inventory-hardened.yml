@@ -1042,6 +1042,29 @@ jobs:
           set -euo pipefail
           python scripts/workflows/build_candidate_inventory_summary.py
 
+      - name: Build SHA-bound consolidated candidate manifest from verified workers
+        if: inputs.candidate_ids == ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
+          SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
+          EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/build_hardened_consolidated_manifest.py
+
+      - name: Publish immutable consolidated candidate manifest for Native MCP
+        if: inputs.candidate_ids == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: consolidated-candidate-manifest
+          path: consolidated-candidate-manifest.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Record verified publication digests
         if: inputs.candidate_ids == ''
         run: |

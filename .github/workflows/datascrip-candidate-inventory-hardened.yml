@@ -487,6 +487,7 @@ jobs:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
           REQUESTED_CANDIDATE_IDS: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[priority-smoke]') && 'Codeunit 80,Codeunit 90,Codeunit 12' || github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) }}
           SKIP_COMPLETED_CANDIDATE: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[full-rebuild]') && 'false' || ((github.event_name == 'push' && contains(github.event.head_commit.message, '[all-candidates]')) || (github.event_name != 'push' && inputs.skip_completed_candidate != false)) }}
+          TEN_OBJECT_RESUME_ONLY: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[resume-ten-depth-seven]') && contains(github.event.head_commit.message, '[all-candidates]') && 'true' || 'false' }}
           SIMULATED_CHANGED_CANDIDATE_IDS: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[simulate-ten-changed]') && 'Codeunit 2,Codeunit 12,Codeunit 22,Codeunit 103,Codeunit 5704,Codeunit 5705,Page 403,Page 5753,Page 50205,Report 121' || github.event_name == 'push' && contains(github.event.head_commit.message, '[simulate-five-changed]') && 'Codeunit 12,Codeunit 22,Codeunit 5704,Codeunit 5705,Report 121' || '' }}
           MAX_CANDIDATE_PER_SHARD: ${{ inputs.max_candidate_per_shard || 25 }}
           CANDIDATE_MAX_DEPTH: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[resume-depth-seven]') && 7) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[resume-depth-six]') && 6) || inputs.max_depth || 5 }}
@@ -1204,6 +1205,19 @@ jobs:
               raise SystemExit('CU80/CU90 worker must contain exactly one dedicated candidate')
           if not priority and len(ids) > 25:
               raise SystemExit('Ordinary worker exceeds 25 candidates')
+          overrides = plan.get('input_snapshot', {}).get('per_candidate_run_policy', {})
+          for row in shard:
+              cid = row['candidate_id']
+              policy = overrides.get(cid)
+              if policy is None:
+                  if any(key in row for key in ('requested_max_depth','max_nodes','require_resume_checkpoint')):
+                      raise SystemExit('Unexpected per-candidate depth override: ' + cid)
+              elif (row.get('requested_max_depth') != policy['requested_max_depth']
+                    or row.get('max_nodes') != policy['max_nodes']
+                    or row.get('require_resume_checkpoint') is not True
+                    or row.get('resume_checkpoint') is not True
+                    or not row.get('checkpoint_file', '').startswith('checkpoints/')):
+                  raise SystemExit('Unverified checkpoint resume depth override: ' + cid)
           if (plan.get('source_commit_sha') != os.environ['SOURCE_COMMIT_SHA']
                   or plan.get('global_analysis_fingerprint') != os.environ['GLOBAL_FINGERPRINT']
                   or plan.get('legacy_analysis_fingerprint') != os.environ['ANALYSIS_FINGERPRINT']

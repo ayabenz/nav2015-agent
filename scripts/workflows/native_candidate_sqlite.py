@@ -39,6 +39,97 @@ def write_detail(path, data):
     return path
 
 
+def write_detail_from_json(path, source_json):
+    """Stream an existing canonical detail JSON into native SQLite, one member at a time.
+
+    Unlike json.load(), this never materializes the entire procedures array.
+    Existing canonical JSON in the Worker ZIP remains unchanged for recovery.
+    """
+    import ijson
+    path = Path(path)
+    source_json = Path(source_json)
+    if path.exists() or not source_json.is_file():
+        raise ValueError("Existing destination or missing canonical JSON detail")
+    temp = path.with_suffix(".sqlite.tmp")
+    if temp.exists():
+        raise ValueError("Pre-existing native SQLite staging file")
+    path.parent.mkdir(parents=True, exist_ok=True)
+
+    def consume(first, events):
+        from ijson.common import ObjectBuilder
+        _, event, value = first
+        if event not in ("start_map", "start_array"):
+            if event not in ("string", "number", "boolean", "null"):
+                raise ValueError("Unexpected JSON scalar event: " + event)
+            return value
+        builder = ObjectBuilder()
+        builder.event(event, value)
+        depth = 1
+        while depth:
+            _, event, value = next(events)
+            builder.event(event, value)
+            if event in ("start_map", "start_array"):
+                depth += 1
+            elif event in ("end_map", "end_array"):
+                depth -= 1
+        return builder.value
+
+    try:
+        with sqlite3.connect(temp) as db, source_json.open("rb") as src:
+            db.execute("PRAGMA foreign_keys=ON")
+            db.execute("PRAGMA cache_size=-16384")
+            db.executescript(SCHEMA)
+            events = iter(ijson.parse(src, use_float=True))
+            if next(events)[1] != "start_map":
+                raise ValueError("Canonical detail root must be an object")
+            field_index = 0
+            while True:
+                prefix, event, key = next(events)
+                if prefix == "" and event == "end_map":
+                    break
+                if prefix != "" or event != "map_key":
+                    raise ValueError("Invalid canonical root field")
+                start = next(events)
+                kind = ("array" if start[1] == "start_array" else
+                        "object" if start[1] == "start_map" else "scalar")
+                db.execute("INSERT INTO fields VALUES(?,?,?)", (field_index, key, kind))
+                if kind == "array":
+                    position = 0
+                    while True:
+                        first = next(events)
+                        if first[1] == "end_array" and first[0] == key:
+                            break
+                        value = consume(first, events)
+                        db.execute("INSERT INTO members VALUES(?,?,?,?)",
+                                   (field_index, position, None, encode(value)))
+                        position += 1
+                elif kind == "object":
+                    position = 0
+                    while True:
+                        member_prefix, member_event, member_name = next(events)
+                        if member_event == "end_map" and member_prefix == key:
+                            break
+                        if member_event != "map_key" or member_prefix != key:
+                            raise ValueError("Unexpected native object member")
+                        value = consume(next(events), events)
+                        db.execute("INSERT INTO members VALUES(?,?,?,?)",
+                                   (field_index, position, str(member_name), encode(value)))
+                        position += 1
+                else:
+                    db.execute("INSERT INTO members VALUES(?,?,?,?)",
+                               (field_index, 0, None, encode(consume(start, events))))
+                field_index += 1
+            db.execute("PRAGMA user_version=1")
+            db.commit()
+            if db.execute("PRAGMA quick_check").fetchone() != ("ok",):
+                raise ValueError("Native SQLite streaming conversion integrity failure")
+        temp.replace(path)
+        return path
+    except Exception:
+        temp.unlink(missing_ok=True)
+        raise
+
+
 # Version 2 is a lossless, per-member compressed projection for MCP deployment.
 # Original worker artifacts remain schema v1 and are never modified.
 import zlib

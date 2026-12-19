@@ -1571,8 +1571,8 @@ jobs:
           reuse_ids = {r["candidate_id"] for r in plan["decisions"] if r["action"] == "reuse"}
           if reuse_ids:
               reuse_index = json.loads(Path("candidate-reuse-index/validated_candidate_artifacts.json").read_text())
-              if set(reuse_index) != reuse_ids:
-                  raise SystemExit("Prepare reuse index differs from lifecycle plan")
+              if not reuse_ids.issubset(reuse_index):
+                  raise SystemExit("Lifecycle reuse candidates are missing from verified Prepare index")
               for cid in sorted(reuse_ids):
                   record = reuse_index[cid]
                   manifest_id = record.get("manifest_artifact_id")

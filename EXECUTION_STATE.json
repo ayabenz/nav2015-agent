@@ -4,7 +4,7 @@
   "branch": "datascrip",
   "status": "static_scope_complete_runtime_deferred",
   "created_at": "2026-12-10",
-  "updated_at": "2026-12-15",
+  "updated_at": "2026-12-19",
   "baseline": {
     "source": "Live candidate manifest and reconstruction state agree; 785 candidates; RBP CI 48606100047 verified source archive. No UKR code-change fingerprint regression yet.",
     "candidate_count_expected": 785,
@@ -1674,7 +1674,10 @@
   "bootstrap_index_transfer_optimization": {
     "status": "verified_targeted_codeunit_80_e2e",
     "branch": "optimize-candidate-pipeline",
-    "implementation_commits": ["9ea8de71c24ebcf27311c106ac84e9d0655571f5", "ffa6fc40d3267c374bf8953ffdb762f5f6c0877b"],
+    "implementation_commits": [
+      "9ea8de71c24ebcf27311c106ac84e9d0655571f5",
+      "ffa6fc40d3267c374bf8953ffdb762f5f6c0877b"
+    ],
     "validation_run_id": 49682211143,
     "baseline_run_id": 49681291667,
     "baseline_bootstrap_seconds": 51,
@@ -1688,9 +1691,85 @@
     "finalize_seconds": 8,
     "workflow_conclusion": "success",
     "manifest_semantic_equal_excluding_run_artifact_metadata": true,
-    "compared_manifest_artifact_ids": [16945917306, 16947367099],
-    "manifest_differences": [".zip_artifact_id", ".zip_sha256", ".zip_size_bytes"],
+    "compared_manifest_artifact_ids": [
+      16945917306,
+      16947367099
+    ],
+    "manifest_differences": [
+      ".zip_artifact_id",
+      ".zip_sha256",
+      ".zip_size_bytes"
+    ],
     "pending": [],
     "production_promotion_authorized": false
+  },
+  "hardened_metadata_aggregate_acceptance": {
+    "status": "accepted_scoped",
+    "branch": "baseline-49686568745-hardened-optimization",
+    "verified_at": "2026-12-19",
+    "production_promotion_authorized": false,
+    "automatic_production_rebuild": false,
+    "criteria": [
+      {
+        "id": "HA-01",
+        "status": "passed",
+        "run_id": 50472851392,
+        "detail": "785 full rebuild"
+      },
+      {
+        "id": "HA-02",
+        "status": "passed",
+        "run_id": 50475221620,
+        "detail": "785/785 warm reuse; 0 candidate ZIP downloaded"
+      },
+      {
+        "id": "HA-03",
+        "status": "passed",
+        "run_id": 50477382105,
+        "detail": "780 reuse + 5 selective rebuild; 5 ZIPs downloaded; 780 skipped"
+      },
+      {
+        "id": "HA-04",
+        "status": "passed",
+        "run_id": 50477660497,
+        "detail": "full/warm summary exact SHA and 785/785 trace/metrics parity"
+      },
+      {
+        "id": "HA-05",
+        "status": "passed",
+        "run_id": 50477772694,
+        "detail": "full/delta summary exact SHA, 785/785 trace/metrics, 5 changed ZIP digests only"
+      },
+      {
+        "id": "HA-06",
+        "status": "passed",
+        "run_id": 50477580670,
+        "detail": "snapshot integrity tamper and provenance security regression"
+      },
+      {
+        "id": "HA-07",
+        "status": "passed",
+        "run_ids": [
+          50477973772,
+          50478060274
+        ],
+        "detail": "partial manifest recovery and repeated 785/785 Prepare-only zero-work; aggregate and recovery skipped"
+      },
+      {
+        "id": "HA-08",
+        "status": "passed",
+        "detail": "immutable originals retained; automatic production rebuild disabled; historical artifacts not modified"
+      }
+    ],
+    "pending_outside_scope": [
+      "cross-revision genuine changed-source selective/full equivalence",
+      "Stage 15 strict migration producer acceptance",
+      "authenticated remote generation and rollback/deployment acceptance"
+    ],
+    "last_verified_ci_run_id": 50478060274,
+    "source_simulation_only": true,
+    "sha256_exact_summary_json": "981584d0e239f35a7e1135d10403e34f15d35cbfecd70c4c0aa8de71e9ef74ff",
+    "sha256_exact_summary_markdown": "e54ebfe352cc09072827636cf04855f1352790e06d34a001b10f467dcf0f9e42",
+    "next_action": "Stage 15 strict readiness audit; do not enable production rebuild or deploy without authenticated remote and full parity proofs"
   }
 }

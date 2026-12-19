@@ -168,8 +168,17 @@ def trace_one(position: int, item: dict) -> dict:
                 json.dumps(restored_checkpoint, ensure_ascii=False, indent=2) + "\n",
                 encoding="utf-8",
             )
-    requested_max_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))
-    requested_max_nodes = int(os.environ.get("CANDIDATE_MAX_NODES", "500"))
+    requested_max_depth = int(item.get("requested_max_depth", os.environ.get("CANDIDATE_MAX_DEPTH", "2")))
+    requested_max_nodes = int(item.get("max_nodes", os.environ.get("CANDIDATE_MAX_NODES", "500")))
+    if item.get("require_resume_checkpoint"):
+        if (item.get("resume_checkpoint") is not True
+                or requested_max_depth != 7 or requested_max_nodes != 2000
+                or candidate_id not in {
+                    "Codeunit 2", "Codeunit 12", "Codeunit 22",
+                    "Codeunit 5704", "Codeunit 5705", "Page 403",
+                    "Page 5753", "Page 50205", "Report 121",
+                }):
+            raise RuntimeError("Refusing non-resumable full retrace under ten-object checkpoint-only extension")
     run_policy = candidate_run_policy(max_depth=requested_max_depth, max_nodes=requested_max_nodes)
     metadata = {
         "candidate_id": candidate_id,
@@ -497,6 +506,8 @@ def trace_one(position: int, item: dict) -> dict:
                     or saved_checkpoint.get("requested_max_depth") != requested_max_depth
                     or saved_checkpoint.get("node_budget") != requested_max_nodes):
                 raise RuntimeError("generated checkpoint identity or policy mismatch")
+        if item.get("require_resume_checkpoint") and trace.get("analysis_kind") != "call_graph":
+            raise RuntimeError("Checkpoint-only extension unexpectedly changed trace analysis kind")
         if item.get("resume_checkpoint") is True and trace.get("resumed_from_depth") is None:
             raise RuntimeError("scheduled checkpoint resume did not occur")
         trace_failure = data.get("trace_failures", {}).get(candidate_id, {})

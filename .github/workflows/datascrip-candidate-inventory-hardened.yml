@@ -303,7 +303,7 @@ jobs:
             const discoverRun = async (run) => {
               const cached = cachedRuns[run.id];
               // Refresh nonempty listings periodically to detect manual deletion.
-              if (cached && cached.attempt === run.run_attempt && Date.now() - cached.checked_at < 1800000 && Array.isArray(cached.artifacts)) {
+              if (cached && cached.attempt === run.run_attempt && Date.now() - cached.checked_at < 1800000 && Array.isArray(cached.artifacts) && (cached.artifacts.some(a => a.name.startsWith("nav-mcp-candidate-evidence-")) || !cached.artifacts.some(a => a.name.startsWith("candidate-manifest-")))) {
                 const live = cached.artifacts.filter(a => Date.parse(a.expires_at) > Date.now());
                 nextRuns[run.id] = {...cached, artifacts: live};
                 candidates.push(...live);
@@ -332,7 +332,8 @@ jobs:
               for (const artifact of artifacts || []) {
                 if (!artifact.expired && (
                   artifact.name.startsWith("candidate-result-") ||
-                  artifact.name.startsWith("candidate-manifest-")
+                  artifact.name.startsWith("candidate-manifest-") ||
+                  artifact.name.startsWith("nav-mcp-candidate-evidence-")
                 )) {
                   entries.push({
                     id: artifact.id,

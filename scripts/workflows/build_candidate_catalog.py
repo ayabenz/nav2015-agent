@@ -234,9 +234,17 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--run-id",type=int,required=True)
     parser.add_argument("--candidate",default="")
+    parser.add_argument("--shard-index",type=int,default=None)
+    parser.add_argument("--shard-size",type=int,default=25)
     parser.add_argument("--output-dir",type=Path,required=True)
     parser.add_argument("--reuse-dir",type=Path,default=None,help="Verified prior catalog generation, for exact per-candidate reuse")
     args=parser.parse_args()
+    if args.shard_size < 1 or args.shard_size > 50:
+        raise ValueError("Invalid shard size")
+    if args.candidate and args.shard_index is not None:
+        raise ValueError("Candidate and shard selectors are mutually exclusive")
+    if args.shard_index is not None and args.shard_index < 0:
+        raise ValueError("Invalid shard index")
     run=api(f"actions/runs/{args.run_id}")
     if (run.get("status"),run.get("conclusion"))!=("completed","success") or run.get("repository",{}).get("full_name")!=os.environ["GH_REPOSITORY"]:
         raise ValueError("Untrusted candidate producer")
@@ -251,7 +259,20 @@ def main():
     identity={(r["source_commit_sha"],r["legacy_analysis_fingerprint"],r["global_analysis_fingerprint"]) for r in entries.values()}
     if len(identity)!=1 or not entries:
         raise ValueError("Empty or mixed candidate generation")
-    chosen={args.candidate:entries[args.candidate]} if args.candidate else entries
+    selected_ids=sorted(entries)
+    if args.shard_index is not None:
+        start=args.shard_index*args.shard_size
+        if start>=len(selected_ids):
+            raise ValueError("Shard index exceeds inventory")
+        selected_ids=selected_ids[start:start+args.shard_size]
+    elif args.candidate:
+        if args.candidate not in entries:
+            raise ValueError("Candidate missing from verified manifest")
+        selected_ids=[args.candidate]
+    chosen={cid:entries[cid] for cid in selected_ids}
+    selected_ids_sha256=hashlib.sha256(
+        json.dumps(selected_ids,sort_keys=True,separators=(",",":")).encode()
+    ).hexdigest()
     root=args.output_dir
     if root.exists():
         raise ValueError("Refusing overwrite of immutable candidate generation")
@@ -293,10 +314,12 @@ def main():
                 if prior is not None:
                     prior.close()
             meta={"schema_version":1,"mcp_projection_version":MCP_PROJECTION_VERSION,
+                  "shard_index":args.shard_index,"shard_size":args.shard_size if args.shard_index is not None else None,
+                  "selected_ids_sha256":selected_ids_sha256,
                   "internal_only_fields":sorted(INTERNAL_ONLY_FIELDS),
                   "producer_run_id":args.run_id,"producer_sha":run["head_sha"],
                   "manifest_sha256":manifest_sha,"candidate_count":len(chosen),
-                  "inventory_count":len(entries),"scope":"targeted" if args.candidate else "full",
+                  "inventory_count":len(entries),"scope":"shard" if args.shard_index is not None else "targeted" if args.candidate else "full",
                   "source_sha":next(iter(identity))[0]}
             db.executemany("INSERT INTO metadata VALUES(?,?)",((k,json.dumps(v)) for k,v in meta.items()))
             db.commit()

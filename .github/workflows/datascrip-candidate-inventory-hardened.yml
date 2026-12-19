@@ -552,6 +552,15 @@ jobs:
 
       # Aggregate is skipped on verified zero-work runs; avoid uploading its
       # short-lived input artifact when no consumer will execute.
+      - name: Preserve exact verified consolidated manifest on zero-work acceptance
+        if: steps.zero_work.outputs.verified == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: consolidated-candidate-manifest
+          path: consolidated-candidate-manifest.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Upload reusable candidate artifact index for aggregation
         if: steps.reuse.outputs.count != '0' && steps.zero_work.outputs.verified != 'true'
         uses: actions/upload-artifact@v7
@@ -1661,7 +1670,7 @@ jobs:
 
   partial-consolidate:
     needs: [prepare, priority-workers, priority-start-gate, workers, aggregate]
-    if: ${{ always() && needs.prepare.result == 'success' && needs.aggregate.result != 'success' }}
+    if: ${{ always() && needs.prepare.result == 'success' && needs.prepare.outputs.zero_work_verified != 'true' && (needs.aggregate.result == 'failure' || needs.aggregate.result == 'cancelled') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

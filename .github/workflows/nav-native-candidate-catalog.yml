@@ -135,6 +135,29 @@ jobs:
           asyncio.run(protocol())
           print('NATIVE_CATALOG_ACCEPTANCE_PASS',len(rows))
           PY
+      - name: Verify exact native candidate reuse without ZIP redownload
+        if: steps.scope.outputs.candidate != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          PRODUCER_RUN: ${{ steps.scope.outputs.run }}
+          CANDIDATE: ${{ steps.scope.outputs.candidate }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/build_candidate_catalog.py --run-id "$PRODUCER_RUN" --candidate "$CANDIDATE" --reuse-dir knowledge/native-candidates --output-dir knowledge/native-candidates-reused
+          python - <<'PY'
+          import json,sqlite3
+          from pathlib import Path
+          old=Path('knowledge/native-candidates')
+          new=Path('knowledge/native-candidates-reused')
+          receipt=json.loads((new/'receipt.json').read_text())
+          assert receipt['reused_candidates']==receipt['candidate_count']==1,receipt
+          with sqlite3.connect(old/'catalog.sqlite') as a,sqlite3.connect(new/'catalog.sqlite') as b:
+              old_rows=a.execute('SELECT candidate_id,detail_sha256,zip_sha256 FROM candidates').fetchall()
+              new_rows=b.execute('SELECT candidate_id,detail_sha256,zip_sha256 FROM candidates').fetchall()
+              assert old_rows==new_rows
+          print('NATIVE_CATALOG_EXACT_REUSE_PASS',receipt['reused_candidates'])
+          PY
       - name: Upload native files and catalog with immutable receipt
         uses: actions/upload-artifact@v7
         with:

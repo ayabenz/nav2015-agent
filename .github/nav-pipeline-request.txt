@@ -48,3 +48,5 @@ Mode: source-analysis full; Hardened all candidates, skip_completed_candidate=fa
 2026-12-18 operator-authorized pipeline after Hardened six-stage optimizations: NAV Test -> Source Object Cache -> FULL Incremental Analysis -> Extended Validation -> Global Analysis -> Hardened all candidates (full rebuild) -> Stage Knowledge -> Finalize/BPR validation. Explicit request; automatic production promotion remains disabled. Do not rely on previous Hardened run outcome.
 
 2026-12-19 isolated branch operator-requested cold/full rebuild: NAV Agent Tests -> Source Object Cache -> FULL Incremental Analysis -> Extended Validation -> Global Analysis -> Hardened 785 candidates (skip_completed_candidate=false) -> Stage Knowledge. Preserve OAuth, immutable provenance and rollback. No automatic production rebuild or deployment.
+
+2026-12-19 retry after Stage15 test expectation fix: full isolated NAV tests -> Source Cache -> full Incremental -> Extended -> Global -> all 785 Hardened; only immutable stage, no production.

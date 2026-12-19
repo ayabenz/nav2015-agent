@@ -1,0 +1,40 @@
+name: NAV Ten Object Depth Resume Checkpoint Probe
+on:
+  push:
+    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    paths: ['.github/ten-resume-checkpoint-probe-request.txt']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: consolidated-candidate-manifest
+          run-id: 50503376438
+          github-token: ${{ github.token }}
+          path: proof
+      - name: Inspect ten exact existing candidate checkpoint and policy identities
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path('proof/consolidated-candidate-manifest.json').read_text())
+          names=['Codeunit 2','Codeunit 12','Codeunit 22','Codeunit 103','Codeunit 5704','Codeunit 5705','Page 403','Page 5753','Page 50205','Report 121']
+          records={v['candidate_id']:v['validated_record'] for v in data['entries'].values()}
+          assert len(records)==785
+          for name in names:
+              row=records[name]
+              print('TEN_RESUME_CHECKPOINT',json.dumps({
+                  'candidate':name,'policy':row.get('run_policy'),'completed_depth':row.get('completed_depth'),
+                  'visited_node_count':row.get('visited_node_count'),'trace_truncated':row.get('trace_truncated'),
+                  'checkpoint_file':row.get('checkpoint_file'),
+                  'checkpoint_schema_version':row.get('checkpoint_schema_version'),
+                  'semantic_fingerprint':bool(row.get('semantic_fingerprint')),
+                  'zip_id':row.get('result_artifact_id'),
+                  'status':row.get('status'),
+              },sort_keys=True),flush=True)
+          PY

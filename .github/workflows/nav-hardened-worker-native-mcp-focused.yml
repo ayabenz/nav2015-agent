@@ -11,6 +11,7 @@ on:
       - 'scripts/workflows/build_hardened_consolidated_manifest.py'
       - '.github/workflows/nav-native-candidate-catalog-resumable.yml'
       - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
+      - '.github/workflows/datascrip-candidate-inventory-testing.yml'
       - 'tests/test_worker_mcp_projection.py'
   workflow_dispatch:
 permissions:

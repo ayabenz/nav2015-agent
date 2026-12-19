@@ -105,3 +105,32 @@ def get_knowledge_evidence(candidate_id: str, evidence_sha256: str, offset: int 
             "offset": offset, "next_offset": end if end < len(payload) else None,
             "total_chars": len(payload), "complete": end == len(payload),
             "runtime_verified": False}
+
+
+def list_knowledge_records(candidate_id: str, section: str, offset: int = 0, limit: int = 50) -> dict:
+    """Enumerate every indexed record, including non-FTS cache/analysis fields."""
+    if not isinstance(candidate_id, str) or not candidate_id.strip() or not isinstance(section, str) or not section.strip():
+        return {"status": "invalid_identity", "records": []}
+    if type(offset) is not int or offset < 0 or type(limit) is not int or not 1 <= limit <= 100:
+        return {"status": "invalid_page", "records": []}
+    configured = os.environ.get("NAV_KNOWLEDGE_DB")
+    if not configured or not Path(configured).is_file():
+        return {"status": "unavailable", "records": []}
+    path = Path(configured).resolve()
+    with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True) as db:
+        db.execute("PRAGMA query_only=ON")
+        provenance = db.execute("SELECT source_sha,analysis_fingerprint,zip_sha256 FROM candidates WHERE candidate_id=?", (candidate_id,)).fetchone()
+        if provenance is None:
+            return {"status": "not_found", "records": []}
+        rows = db.execute(
+            """SELECT ordinal,procedure,object_node,digest FROM records
+               WHERE candidate_id=? AND section=? ORDER BY ordinal LIMIT ? OFFSET ?""",
+            (candidate_id, section, limit + 1, offset),
+        ).fetchall()
+    more = len(rows) > limit
+    return {"status": "ok", "candidate_id": candidate_id, "section": section,
+            "source_sha": provenance[0], "analysis_fingerprint": provenance[1],
+            "candidate_zip_sha256": provenance[2],
+            "records": [{"ordinal": i, "procedure": procedure, "object_node": node,
+                         "evidence_sha256": sha} for i, procedure, node, sha in rows[:limit]],
+            "next_offset": offset + limit if more else None, "runtime_verified": False}

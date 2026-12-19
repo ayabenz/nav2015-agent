@@ -15,3 +15,5 @@ Retry selective native aggregate with package-aware fallback import.
 2026-12-19: Require MCP v2 manifest+live artifact identity during partial recovery; corrected validator environment scope; only missing candidates rebuild.
 
 2026-12-19: Verify Aggregate stale-index fix with all 785 catalog candidates, five simulated rebuilds, remaining verified MCP v2 receipts reused; no production promotion.
+
+2026-12-19: [all-candidates] [full-rebuild] verify consolidated-only Prepare, full 785 rebuild, and partial recovery publication on shard failures.

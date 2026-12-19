@@ -1,0 +1,38 @@
+name: NAV Ten Object Native Depth 7 Checkpoint Resume Acceptance
+on:
+  push:
+    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    paths: ['.github/ten-native-resume-acceptance-request.txt']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_REPOSITORY: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONPATH: scripts/workflows
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/workflows/verify_ten_native_resume.py
+            scripts/workflows/native_candidate_sqlite.py
+            scripts/workflows/inventory_utils.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: consolidated-candidate-manifest
+          run-id: 50503376438
+          github-token: ${{ github.token }}
+          path: previous
+      - uses: actions/download-artifact@v8
+        with:
+          name: consolidated-candidate-manifest
+          run-id: 50504606182
+          github-token: ${{ github.token }}
+          path: current
+      - name: Audit each resumed native traversal checkpoint and unchanged 776 artifacts
+        run: python scripts/workflows/verify_ten_native_resume.py

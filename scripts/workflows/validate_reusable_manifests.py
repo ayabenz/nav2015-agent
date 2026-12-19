@@ -213,6 +213,11 @@ def main() -> None:
 
     artifacts = json.loads(artifact_index_path.read_text())
     slug_to_id = {slug(candidate_id): candidate_id for candidate_id in wanted}
+    require_mcp = os.environ.get("REQUIRE_MCP_WORKER_PROJECTION") == "true"
+    mcp_artifact_ids = {
+        int(item["id"]): item for item in artifacts
+        if item.get("name", "").startswith("nav-mcp-candidate-evidence-")
+    }
     result_artifact_ids = {
         int(item["id"]): item
         for item in artifacts
@@ -302,7 +307,7 @@ def main() -> None:
             result = (result_artifact_ids.get(cached.get("result_artifact_id"))
                       if isinstance(cached, dict) else None)
             record = cached.get("validated_record") if isinstance(cached, dict) else None
-            if (isinstance(record, dict)
+            if (not require_mcp and isinstance(record, dict)
                     and cached.get("candidate_id") == candidate_id
                     and cached.get("manifest_artifact_name") == artifact.get("name")
                     and cached.get("manifest_size_bytes") == artifact.get("size_in_bytes")
@@ -411,6 +416,20 @@ def main() -> None:
                             or not isinstance(dependency_snapshot.get("source_labels"), dict)
                         ):
                             raise ValueError("invalid candidate dependency snapshot")
+                    if require_mcp:
+                        mcp_artifact_id = int(manifest.get("mcp_evidence_artifact_id") or 0)
+                        mcp_expected_name = "nav-mcp-candidate-evidence-" + candidate_slug
+                        mcp_artifact = mcp_artifact_ids.get(mcp_artifact_id)
+                        if manifest.get("mcp_projection_version") != 2:
+                            raise ValueError("worker MCP v2 projection missing; rebuild required")
+                        if manifest.get("mcp_evidence_artifact_name") != mcp_expected_name:
+                            raise ValueError("worker MCP evidence artifact name mismatch")
+                        if not mcp_artifact or mcp_artifact.get("name") != mcp_expected_name:
+                            raise ValueError("worker MCP evidence artifact missing or expired")
+                        if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("mcp_evidence_sha256") or "")):
+                            raise ValueError("worker MCP evidence SHA256 absent")
+                        if not isinstance(manifest.get("mcp_evidence_bytes"), int) or manifest["mcp_evidence_bytes"] <= 0:
+                            raise ValueError("worker MCP evidence size absent")
                     if manifest.get("zip_artifact_name") != expected_zip:
                         raise ValueError("ZIP artifact name mismatch")
 
@@ -442,6 +461,11 @@ def main() -> None:
 
                     valid[candidate_id] = {
                         "candidate_id": candidate_id,
+                        "mcp_projection_version": manifest.get("mcp_projection_version"),
+                        "mcp_evidence_artifact_id": manifest.get("mcp_evidence_artifact_id"),
+                        "mcp_evidence_artifact_name": manifest.get("mcp_evidence_artifact_name"),
+                        "mcp_evidence_sha256": manifest.get("mcp_evidence_sha256"),
+                        "mcp_evidence_bytes": manifest.get("mcp_evidence_bytes"),
                         "manifest_artifact_id": artifact["id"],
                         "manifest_artifact_name": name,
                         "result_artifact_id": zip_artifact_id,

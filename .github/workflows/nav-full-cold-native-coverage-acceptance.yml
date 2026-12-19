@@ -9,7 +9,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 240
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPOSITORY: ${{ github.repository }}
@@ -20,5 +20,30 @@ jobs:
           sparse-checkout: |
             scripts/workflows/verify_full_cold_native_generation.py
           sparse-checkout-cone-mode: false
+      - name: Await immutable cold Hardened run completion without rebuilding any candidate
+        env:
+          TARGET_RUN_ID: '50499182756'
+        run: |
+          python - <<'PY'
+          import json, os, time, urllib.request
+          token = os.environ['GH_TOKEN']
+          repo = os.environ['GH_REPOSITORY']
+          run = os.environ['TARGET_RUN_ID']
+          url = f'https://api.github.com/repos/{repo}/actions/runs/{run}'
+          headers={'Authorization': 'Bearer '+token, 'Accept':'application/vnd.github+json'}
+          for attempt in range(400):
+              with urllib.request.urlopen(urllib.request.Request(url,headers=headers), timeout=60) as response:
+                  data=json.load(response)
+              if data['status']=='completed':
+                  print(f"COLD_GENERATION_TERMINAL run={run} conclusion={data['conclusion']}",flush=True)
+                  if data['conclusion']!='success':
+                      raise SystemExit('Cold Hardened did not complete successfully; audit cannot mark accepted.')
+                  break
+              if attempt%5==0:
+                  print(f"Cold Hardened still running status={data['status']} retry={attempt}",flush=True)
+              time.sleep(30)
+          else:
+              raise SystemExit('Cold Hardened still running after bounded acceptance wait')
+          PY
       - name: Verify every regenerated candidate ZIP, manifest, native internal SQLite and MCP SQLite
         run: python scripts/workflows/verify_full_cold_native_generation.py --run-id 50499182756 --expected 785

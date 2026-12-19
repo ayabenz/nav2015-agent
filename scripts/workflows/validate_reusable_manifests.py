@@ -218,6 +218,10 @@ def main() -> None:
         int(item["id"]): item for item in artifacts
         if item.get("name", "").startswith("nav-mcp-candidate-evidence-")
     }
+    internal_artifact_ids = {
+        int(item["id"]): item for item in artifacts
+        if item.get("name", "").startswith("nav-internal-candidate-references-")
+    }
     result_artifact_ids = {
         int(item["id"]): item
         for item in artifacts
@@ -302,6 +306,7 @@ def main() -> None:
         manifest = next((x for x in artifacts if x.get("id") == record.get("manifest_artifact_id")), None)
         result = result_artifact_ids.get(record.get("result_artifact_id"))
         mcp = mcp_artifact_ids.get(record.get("mcp_evidence_artifact_id"))
+        internal = internal_artifact_ids.get(record.get("internal_artifact_id"))
         if (not isinstance(manifest, dict) or not isinstance(result, dict)
                 or record.get("candidate_id") != cid
                 or entry.get("manifest_artifact_name") != manifest.get("name")
@@ -313,6 +318,14 @@ def main() -> None:
                 or record.get("legacy_analysis_fingerprint") != analysis_fingerprint
                 or record.get("semantic_fingerprint") != semantic_fingerprint
                 or record.get("source_commit_sha") != current_source_sha
+                or (record.get("internal_projection_version") is not None and (
+                    record.get("internal_projection_version") != 1
+                    or not isinstance(internal, dict)
+                    or internal.get("name") != "nav-internal-candidate-references-" + slug(cid)
+                    or record.get("internal_artifact_name") != internal.get("name")
+                    or not re.fullmatch(r"[0-9a-f]{64}", str(record.get("internal_sqlite_sha256", "")))
+                    or not isinstance(record.get("internal_sqlite_bytes"), int)
+                    or record["internal_sqlite_bytes"] <= 0))
                 or record.get("source_compatibility_proof") is not None
                 or not isinstance(record.get("zip_size_bytes"), int)
                 or record["zip_size_bytes"] <= 0

@@ -1,6 +1,6 @@
 # Hardened worker native MCP integration checkpoint — 2026-12-19
 
-Status: PARTIAL; do not promote or enable production rebuild.
+Status: INTEGRATION TESTING; do not promote or enable production rebuild.
 
 Branch: `integrate-native-mcp-hardened-worker-20261219`
 Baseline: `07eacf1ee8d466a18d9d90f393e61006d9973b01`
@@ -13,11 +13,13 @@ Baseline: `07eacf1ee8d466a18d9d90f393e61006d9973b01`
 - CI #50445194846 completed SUCCESS; focused job projection SUCCESS. CI #50445355628 completed SUCCESS including mocked worker manifest -> catalog SQLite import, checksum-tamper rejection, and source immutability. CI #50445430400 was triggered for a verified real Page668 candidate and awaits final inspection.
 
 ## Not yet accepted
-- Catalog builder now prefers worker-produced MCP SQLite v2 using authenticated candidate manifest and artifact ID, digest, source SHA, analysis fingerprints and ZIP identity. It retains original ZIP fallback for legacy producers or structural auxiliary evidence. But Hardened Aggregate is not yet wired to generate consolidated candidate manifest and run native catalog merge; no 785/785 worker-integrated run.
+- Catalog builder now prefers worker-produced MCP SQLite v2 using authenticated candidate manifest and artifact ID, digest, source SHA, analysis fingerprints and ZIP identity. It retains original ZIP fallback for legacy producers or structural auxiliary evidence.
+- Hardened Aggregate now builds and uploads immutable SHA-bound consolidated candidate manifest using worker receipts and validated existing catalog for unchanged candidates; downstream resumable native catalog is configured for successful Hardened workflow_run events on datascrip (once integrated). No 785/785 worker-integrated run yet.
 - Reuse path currently bypasses worker and needs either verified prior MCP artifact reuse or a fallback single-candidate projection, without re-tracing.
 - Need CI simulating changed/unchanged candidate and interrupted worker; validate aggregate, lossless parity and performance/peak RSS relative to baseline.
+- Focused CI #50445430400 SUCCESS with verified real Page668 artifact, no tracing; #50445562135 and #50445623181 SUCCESS with compilation and workflow linkage checks; #50445673233 SUCCESS after serialized projection and cleanup. Real CU80 standalone tracing workflow #50445728392 has been triggered on integration branch; inspect its actual job logs and artifacts before marking worker runtime acceptance.
 - Need verified production-compatible Stage 15 acceptance and Railway staging authenticated remote MCP tests before promotion.
 - Never infer stage acceptance from focused passing job.
 
 ## Next exact action
-Wire Hardened Aggregate to publish an immutable consolidated manifest and invoke the native catalog merge using verified worker projections, including historical exact-fingerprint candidate reuse, then run a focused Hardened candidate and verify end-to-end catalog merge. Keep production automatic rebuild disabled. Keep production automatic rebuild disabled.
+Inspect real CU80 workflow #50445728392 and fix any failures. Then verify global manifest/resumable catalog together on the same generation, test exact-fingerprint reuse and mid-run retry, and reconcile changes against datascrip (branches diverged 293 ahead/928 behind as of 2026-12-19). Do not merge broad baseline history into datascrip; port only isolated tested commits/files. Keep production automatic rebuild disabled. Keep production automatic rebuild disabled.

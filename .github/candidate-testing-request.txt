@@ -89,3 +89,5 @@ Retry native checkpoint after F823 import scope fix.
 Validate compatible native checkpoint depth extension to six.
 
 Validate resume with depth seven and 2000-node budget.
+
+Hardened worker native MCP v2 real CU80 smoke; isolated integration branch; no production promotion.

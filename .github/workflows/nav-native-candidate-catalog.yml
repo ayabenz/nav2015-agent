@@ -99,6 +99,14 @@ jobs:
               assert hashlib.sha256(payload.encode()).hexdigest()==row['evidence_sha256']
               assert len(payload)==part['total_chars']
               print('NATIVE_CATALOG_EVIDENCE_PASS',cid,len(payload),len(chunks))
+          with sqlite3.connect(root/'catalog.sqlite') as db:
+              symbol=db.execute('SELECT candidate_id,name FROM symbols ORDER BY id LIMIT 1').fetchone()
+          if symbol is not None:
+              import re
+              token=re.findall(r'\w+',symbol[1])[0]
+              result=search(token,candidate_id=symbol[0])
+              assert result['status']=='ok' and result['results'],result
+              print('NATIVE_CATALOG_SEARCH_PASS',symbol[0],len(result['results']))
           async def protocol():
               params=StdioServerParameters(command=sys.executable,args=['-m','nav_ai.mcp_server'],env=os.environ.copy())
               async with stdio_client(params) as (r,w):
@@ -110,7 +118,20 @@ jobs:
                       cid=rows[0][0]
                       response=await session.call_tool('list_native_candidate_sections',{'candidate_id':cid})
                       assert not response.is_error and response.structured_content['status']=='ok',response
-                      print('NATIVE_CATALOG_MCP_PASS',cid,len(response.structured_content['sections']))
+                      if symbol is not None:
+                          found=await session.call_tool('search_candidate_knowledge',{'query':token,'candidate_id':symbol[0]})
+                          assert not found.is_error and found.structured_content['status']=='ok'
+                          assert found.structured_content['results'],found
+                      fields=response.structured_content['sections']
+                      selected=next(x for x in fields if x['member_count'])
+                      browse=await session.call_tool('list_native_candidate_records',{'candidate_id':cid,'section':selected['section'],'limit':1})
+                      assert not browse.is_error and browse.structured_content['status']=='ok',browse
+                      rec=browse.structured_content['records'][0]
+                      detail=await session.call_tool('get_native_candidate_evidence',{
+                          'candidate_id':cid,'section':selected['section'],'ordinal':rec['ordinal'],
+                          'max_chars':128,'expected_sha256':rec['evidence_sha256']})
+                      assert not detail.is_error and detail.structured_content['status']=='ok',detail
+                      print('NATIVE_CATALOG_MCP_PASS',cid,len(fields))
           asyncio.run(protocol())
           print('NATIVE_CATALOG_ACCEPTANCE_PASS',len(rows))
           PY

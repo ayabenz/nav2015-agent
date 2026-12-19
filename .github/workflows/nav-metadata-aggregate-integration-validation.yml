@@ -57,9 +57,9 @@ jobs:
           workflow=yaml.load(Path('.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text(), Loader=yaml.BaseLoader)
           assert 'stage-knowledge' in workflow['jobs'], 'Preserve production Stage 15 staging integration'
           expected_benchmark_sources={
-              "scripts/workflows/plan_candidate_matrix.py":"3d0a80ba7b2397653598a20f3535fdda54e8c865",
+              "scripts/workflows/plan_candidate_matrix.py":"731b212e32a67ac02a552707eacee6ab2c479f4d",
               "scripts/workflows/validate_reusable_manifests.py":"c5bcaf3e364df6e96ca9440306d445ad9b3dc9dc",
-              "scripts/run_candidate_inventory_shard.py":"7a1f4ebb15882cfb1a02783c0b9886ff06f2b4b2",
+              "scripts/run_candidate_inventory_shard.py":"2993726d3b3439189d6495fd520cbed87049c7c2",
               "scripts/workflows/merge_candidate_results.py":"73a63d10abe89fb56d3fb0ffbcb9a7f851b0a8b1",
               "scripts/workflows/apply_candidate_testing_optimizations.py":"d158e23c52b446be958cafdc710030a6016d87e5",
               "scripts/workflows/native_candidate_sqlite.py":"c3c7e0aaadf4712f7e5025da4914592a51bb460e",

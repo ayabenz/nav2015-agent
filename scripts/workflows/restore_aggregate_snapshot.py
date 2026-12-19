@@ -79,6 +79,8 @@ def main() -> None:
     base = Path("reports/datascrip/business_process")
     index_path = Path("candidate-reuse-index/validated_candidate_artifacts.json")
     if not index_path.is_file():
+        index_path = Path("validated_candidate_artifacts.json")
+    if not index_path.is_file():
         print("[snapshot] No Prepare reuse index; not restoring an unproven view", flush=True)
         return
     reuse = json.loads(index_path.read_text())

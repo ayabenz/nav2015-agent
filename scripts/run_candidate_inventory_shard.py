@@ -658,6 +658,25 @@ def trace_one(position: int, item: dict) -> dict:
         if candidate_trace.get("analysis_kind") != "call_graph":
             for suffix in (".json", ".sqlite"):
                 (output_dir / "checkpoints" / (slug + suffix)).unlink(missing_ok=True)
+        if os.environ.get("NAV_NATIVE_CANDIDATE_SQLITE", "1") == "1":
+            # Convert only if the analyzer did not already produce native SQLite.
+            # Stream JSON one member at a time; preserve original JSON in the
+            # immutable candidate ZIP for existing checksum/recovery consumers.
+            from native_candidate_sqlite import write_detail_from_json
+            object_json = output_dir / "objects" / (slug + ".json")
+            object_sqlite = object_json.with_suffix(".sqlite")
+            if object_json.is_file() and not object_sqlite.is_file():
+                stage("NATIVE OBJECT SQLITE START: bounded-memory streaming conversion")
+                write_detail_from_json(object_sqlite, object_json)
+                stage(f"NATIVE OBJECT SQLITE COMPLETE: bytes={object_sqlite.stat().st_size}")
+            if candidate_trace.get("analysis_kind") == "call_graph" and not object_sqlite.is_file():
+                raise RuntimeError("Native SQLite is mandatory for call-graph candidate")
+            checkpoint_json = output_dir / "checkpoints" / (slug + ".json")
+            checkpoint_sqlite = checkpoint_json.with_suffix(".sqlite")
+            if checkpoint_json.is_file() and not checkpoint_sqlite.is_file():
+                stage("NATIVE CHECKPOINT SQLITE START: bounded-memory streaming conversion")
+                write_detail_from_json(checkpoint_sqlite, checkpoint_json)
+                stage(f"NATIVE CHECKPOINT SQLITE COMPLETE: bytes={checkpoint_sqlite.stat().st_size}")
         # Metrics are derived from the exact output that will be packaged.
         # Running under a bounded semaphore avoids concurrent large detail parses.
         from build_candidate_inventory_summary import calculate_worker_summary_metrics

@@ -86,18 +86,39 @@ def main():
     runs = []
     try:
         for reuse_branch in branches:
-            runs.extend(get("workflows/" + workflow + "/runs?" + urlencode({"branch": reuse_branch, "status": "success", "per_page": 25}))["workflow_runs"])
+            # A successful Aggregate is a reusable producer even if a downstream
+            # Stage Knowledge job failed. Never accept an incomplete/running producer.
+            runs.extend(get("workflows/" + workflow + "/runs?" + urlencode({
+                "branch": reuse_branch, "status": "completed", "per_page": 100
+            }))["workflow_runs"])
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"[snapshot] Discovery unavailable: {type(exc).__name__}: {exc}")
         return
     for run in runs:
         try:
-            if run.get("head_branch") not in branches or run.get("conclusion") != "success" or run.get("path") != ".github/workflows/" + workflow:
+            if (run.get("head_branch") not in branches or run.get("status") != "completed"
+                    or run.get("path") != ".github/workflows/" + workflow):
                 continue
-            artifacts = get(f"runs/{run['id']}/artifacts?per_page=100")["artifacts"]
-            artifact = next((a for a in artifacts if not a["expired"] and a["name"].startswith("candidate-aggregate-snapshot-")), None)
+            run_id = int(run["id"])
+            attempt = int(run.get("run_attempt") or 1)
+            artifact_name = f"candidate-aggregate-snapshot-{run_id}-{attempt}"
+            # A run with thousands of per-candidate artifacts can hide this snapshot
+            # beyond the first page. Query the exact name at repository scope.
+            artifacts = get("artifacts?" + urlencode({"name": artifact_name, "per_page": 100}))["artifacts"]
+            artifact = next((a for a in artifacts
+                             if not a.get("expired") and a.get("name") == artifact_name
+                             and a.get("workflow_run", {}).get("id") == run_id), None)
             if not artifact:
                 continue
+            if run.get("conclusion") != "success":
+                # Fail closed for runs where Aggregate did not finish successfully.
+                # Historical runs may have a failed downstream staging job only.
+                jobs = get(f"runs/{run_id}/jobs?per_page=100")["jobs"]
+                if not any(job.get("name") == "aggregate" and
+                           job.get("status") == "completed" and
+                           job.get("conclusion") == "success" for job in jobs):
+                    print(f"[snapshot] Rejected incomplete aggregate producer run {run_id}")
+                    continue
             payload = download_artifact(artifact["id"])
             if (len(payload) != artifact.get("size_in_bytes")
                     or artifact.get("digest") != "sha256:" + hashlib.sha256(payload).hexdigest()):

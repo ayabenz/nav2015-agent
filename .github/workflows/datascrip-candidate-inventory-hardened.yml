@@ -1608,6 +1608,7 @@ jobs:
           EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
           EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
           PENDING_CANDIDATE_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}
+          SCHEDULED_REUSE_COUNT: ${{ needs.prepare.outputs.scheduled_reuse_count }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -1735,11 +1736,12 @@ jobs:
               pending = set(json.loads(os.environ['PENDING_CANDIDATE_IDS']))
               if pending and set(evidence) != pending:
                   raise SystemExit(f'Selective Aggregate missing SHA-bound Worker metrics: {sorted(pending - set(evidence))}')
-              cache = json.loads((Path('reports/datascrip/business_process')/'candidate_summary_cache.json').read_text())
-              prior = set(cache.get('metrics', {}))
-              if pending and prior != set(json.loads((Path('reports/datascrip/business_process')/'candidate_manifest.json').read_text())['candidates']):
-                  raise SystemExit('Selective Aggregate missing complete preexisting metrics cache')
-              print(f'SELECTIVE_SUMMARY_NO_STREAM: cached={len(prior - pending)} worker_receipts={len(evidence)}', flush=True)
+              if pending and int(os.environ['SCHEDULED_REUSE_COUNT']) > 0:
+                  cache = json.loads((Path('reports/datascrip/business_process')/'candidate_summary_cache.json').read_text())
+                  prior = set(cache.get('metrics', {}))
+                  if prior != set(json.loads((Path('reports/datascrip/business_process')/'candidate_manifest.json').read_text())['candidates']):
+                      raise SystemExit('Selective Aggregate missing complete preexisting metrics cache')
+                  print(f'SELECTIVE_SUMMARY_NO_STREAM: cached={len(prior - pending)} worker_receipts={len(evidence)}', flush=True)
           from scripts.workflows.build_candidate_inventory_summary import build_inventory_summary
           root = Path("reports/datascrip/business_process")
           build_inventory_summary(Path("global-analysis"), root / "candidate_manifest.json",

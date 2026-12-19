@@ -1,0 +1,24 @@
+name: NAV Full Cold Native 785 Candidate Artifact Coverage Acceptance
+on:
+  push:
+    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    paths: ['.github/full-cold-native-coverage-request.txt']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPOSITORY: ${{ github.repository }}
+    steps:
+      - name: Fetch only immutable candidate coverage verifier
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/workflows/verify_full_cold_native_generation.py
+          sparse-checkout-cone-mode: false
+      - name: Verify every regenerated candidate ZIP, manifest, native internal SQLite and MCP SQLite
+        run: python scripts/workflows/verify_full_cold_native_generation.py --run-id 50499182756 --expected 785

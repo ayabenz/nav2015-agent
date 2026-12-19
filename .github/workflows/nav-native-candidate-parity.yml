@@ -27,7 +27,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
-        env:
           BASELINE_RUN_ID: ${{ inputs.baseline_run_id }}
           NATIVE_RUN_ID: ${{ inputs.native_run_id }}
         run: |

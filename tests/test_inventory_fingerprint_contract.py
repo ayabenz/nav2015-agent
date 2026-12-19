@@ -311,7 +311,7 @@ def test_candidate_uses_global_manifest_source_and_validation_identity():
     assert "EXPECTED_VALIDATION_RUN_ID" in workflow
     assert "needs.bootstrap.result == 'failure'" in workflow
     assert "Verify Extended Validation provenance of reused Global Analysis" in workflow
-    assert "validated.head_branch !== context.ref.replace(/^refs\\/heads\\//, \"\")" in workflow
+    assert "validated.head_branch !== context.ref.replace(/^refs\\/heads\\//, \'\')" in workflow
     assert "Verify Global Analysis artifact provenance" in workflow
     assert "Global Analysis manifest fingerprint does not match the selected artifact" in workflow
 
@@ -358,7 +358,7 @@ def test_global_and_candidate_artifacts_are_checksum_verified():
     assert "EXPECTED_SOURCE_OBJECT_FINGERPRINT" in candidate
     assert "Verify Extended Validation provenance of reused Global Analysis" in candidate
     assert "Global Analysis artifact checksum mismatch" in candidate
-    assert "validated.head_branch !== context.ref.replace(/^refs\\/heads\\//, \"\")" in candidate
+    assert "validated.head_branch !== context.ref.replace(/^refs\\/heads\\//, \'\')" in candidate
     assert "Changes after Extended Validation may be truncated" not in candidate
 
 

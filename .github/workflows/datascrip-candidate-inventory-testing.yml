@@ -2,7 +2,7 @@ name: NAV Datascrip Candidate Inventory - Standalone Testing
 
 on:
   push:
-    branches: [baseline-49686568745-hardened-optimization]
+    branches: [baseline-49686568745-hardened-optimization, integrate-native-mcp-hardened-worker-20261219]
     paths: ['.github/candidate-testing-request.txt', '.github/candidate-full-testing-request.txt']
   workflow_dispatch:
     inputs:
@@ -51,7 +51,7 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.ref_name == 'baseline-49686568745-hardened-optimization'
+    if: contains(fromJSON('["baseline-49686568745-hardened-optimization","integrate-native-mcp-hardened-worker-20261219"]'), github.ref_name)
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}

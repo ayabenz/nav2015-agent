@@ -13,6 +13,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Match Prepare: exclude potentially stale committed Aggregate registry.
+          sparse-checkout: |
+            .github/actions/setup-nav-ai-runtime
+            scripts
+            src
+            pyproject.toml
       - name: Setup shared minimal NAV runtime
         uses: ./.github/actions/setup-nav-ai-runtime
         with:

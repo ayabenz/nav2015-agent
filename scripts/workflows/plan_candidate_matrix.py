@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 import hashlib
+import math
+import statistics
 import json
 import os
 import re
@@ -29,6 +31,51 @@ def balanced_candidate_groups(pending, max_per_shard, parallel_workers=6):
         groups.append(pending[start:start + size])
         start += size
     return groups
+
+
+
+def dedicated_candidate_groups(pending, max_per_shard, weight, parallel_workers=24):
+    """CU80/CU90 each occupy a single-candidate worker; all others <= 25."""
+    dedicated_ids = ("Codeunit 80", "Codeunit 90")
+    by_id = {item["candidate_id"]: item for item in pending}
+    special = [
+        {"priority_candidate_id": cid, "candidates": [by_id[cid]]}
+        for cid in dedicated_ids if cid in by_id
+    ]
+    other = [item for item in pending if item["candidate_id"] not in dedicated_ids]
+    groups = balanced_candidate_groups(other, max_per_shard, parallel_workers)
+    if groups:
+        capacities = [len(group) for group in groups]
+        groups = [[] for _ in capacities]
+        slots = [[0.0] * 6 for _ in groups]
+        for item in sorted(other, key=lambda item: (-weight(item), item["index"])):
+            duration = weight(item)
+            def projected(i):
+                slot = min(range(6), key=lambda j: (slots[i][j], j))
+                return (max(max(slots[i]), slots[i][slot] + duration),
+                        sum(slots[i]), len(groups[i]), i)
+            target = min((i for i, cap in enumerate(capacities) if len(groups[i]) < cap),
+                         key=projected)
+            slot = min(range(6), key=lambda j: (slots[target][j], j))
+            slots[target][slot] += duration
+            groups[target].append(item)
+        # Start estimated longest shards first when matrix slots are limited.
+        ordered = sorted(zip(groups, slots), key=lambda pair: -max(pair[1]))
+        groups = [group for group, _ in ordered]
+        print(f"Estimated ordinary shard makespans: {[round(max(v), 2) for _, v in ordered]}")
+    assignments = special + [
+        {"priority_candidate_id": "", "candidates": group} for group in groups
+    ]
+    assigned = [item["candidate_id"] for batch in assignments for item in batch["candidates"]]
+    if (len(assigned) != len(pending) or len(set(assigned)) != len(pending)
+            or set(assigned) != {item["candidate_id"] for item in pending}
+            or any(not batch["candidates"] or len(batch["candidates"]) > max_per_shard
+                   or (batch["priority_candidate_id"]
+                       and [item["candidate_id"] for item in batch["candidates"]]
+                       != [batch["priority_candidate_id"]])
+                   for batch in assignments)):
+        raise ValueError("Dedicated worker assignment lost or duplicated candidates")
+    return assignments, len(special)
 
 
 def validate_reuse_index(artifact_ids, index, expected_source_sha=None):
@@ -135,6 +182,7 @@ def verify_archived_lifecycle_plan(root=Path("global-analysis"),
         "requested_depth": snapshot.get("requested_depth"),
         "requested_nodes": snapshot.get("requested_nodes"),
         "skip_completed": snapshot.get("skip_completed"),
+        "simulated_changed_candidate_ids": snapshot.get("simulated_changed_candidate_ids", []),
         "validated_reuse_index_sha256": hashlib.sha256(
             json.dumps(index, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
     }
@@ -152,6 +200,14 @@ def verify_archived_lifecycle_plan(root=Path("global-analysis"),
         raise ValueError("Lifecycle plan decisions missing")
     retired = [r["candidate_id"] for r in decisions if isinstance(r, dict) and r.get("action") == "retire"]
     validate_lifecycle_decisions(decisions, selected, retired, counts.get("reuse"), counts.get("rebuild"))
+    simulated = expected["simulated_changed_candidate_ids"]
+    if (not isinstance(simulated, list) or simulated != sorted(set(simulated))
+            or (simulated and (len(simulated) != 5
+                               or set(simulated) - set(selected)
+                               or {"Codeunit 80", "Codeunit 90"} & set(simulated)
+                               or any(r["action"] != "rebuild" or r.get("reason") != "simulated_changed_object"
+                                      for r in decisions if r["candidate_id"] in simulated)))):
+        raise ValueError("Simulated changed object lifecycle proof invalid")
     if (receipt.get("decisions_sha256") != hashlib.sha256(
             json.dumps(decisions, sort_keys=True, separators=(",", ":")).encode()).hexdigest()):
         raise ValueError("Lifecycle plan decisions checksum mismatch")
@@ -216,6 +272,20 @@ def main() -> None:
     records = state.get("candidates", {}) if same_run else {}
     skip_completed = os.environ["SKIP_COMPLETED_CANDIDATE"].lower() == "true"
     retry = not skip_completed
+    # Isolated testing: simulate changed candidate source/dependencies without
+    # modifying canonical source files or weakening fingerprint/provenance checks.
+    simulation_raw = os.environ.get("SIMULATED_CHANGED_CANDIDATE_IDS", "").strip()
+    simulated_changed = set(
+        item.strip() for item in re.split(r"[,;\n]+", simulation_raw) if item.strip()
+    )
+    if simulated_changed:
+        catalog_ids = {str(item["object"]) for item in candidates}
+        if (len(simulated_changed) != 5
+                or any(item in ("Codeunit 80", "Codeunit 90") for item in simulated_changed)
+                or not simulated_changed.issubset(catalog_ids)
+                or not skip_completed):
+            raise SystemExit("Five-object simulation must select exactly five catalog candidates excluding CU80/CU90 with reuse enabled")
+        print(f"[simulation] forcing targeted rebuild for changed objects: {sorted(simulated_changed)}")
 
     requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()
     requested_ids = []
@@ -290,7 +360,7 @@ def main() -> None:
             prior_nodes = 500 if prior_nodes is None else prior_nodes
         has_checkpoint = (
             validated.get("checkpoint_schema_version") == 1
-            and validated.get("checkpoint_file") == f"checkpoints/{candidate_key}.json"
+            and validated.get("checkpoint_file") in (f"checkpoints/{candidate_key}.json", f"checkpoints/{candidate_key}.sqlite")
             and validated.get("semantic_fingerprint") == semantic_fingerprint
             and type(validated.get("completed_depth")) is int
             and validated["completed_depth"] >= -1
@@ -307,7 +377,7 @@ def main() -> None:
                 prior_truncated=validated.get("trace_truncated"),
             )
         )
-        if candidate_id in validated_artifact_ids and not retry and not needs_depth_extension:
+        if candidate_id in validated_artifact_ids and not retry and not needs_depth_extension and candidate_id not in simulated_changed:
             lifecycle_decisions.append({
                 "candidate_id": candidate_id, "action": "reuse",
                 "reason": "verified_cross_revision_dependencies" if validated.get("source_compatibility_proof") else "validated_exact_identity_artifact",
@@ -322,7 +392,7 @@ def main() -> None:
         lifecycle_decisions.append({
             "candidate_id": candidate_id, "action": "rebuild",
             "reason": "trace_budget_extension" if needs_depth_extension else
-                      "explicit_retry" if retry else "missing_or_unproved_compatible_artifact",
+                      "explicit_retry" if retry else "simulated_changed_object" if candidate_id in simulated_changed else "missing_or_unproved_compatible_artifact",
         })
         if needs_depth_extension:
             depth_extensions += 1
@@ -333,7 +403,10 @@ def main() -> None:
             print(
                 f"Scheduling trace extension for {candidate_id}: prior_depth={prior_depth}; "
                 f"requested_depth={requested_depth}; prior_nodes={prior_nodes}; "
-                f"requested_nodes={requested_nodes}; resume_checkpoint={resume_checkpoint}"
+                f"requested_nodes={requested_nodes}; resume_checkpoint={resume_checkpoint}; "
+                f"has_checkpoint={has_checkpoint}; checkpoint_file={validated.get('checkpoint_file')}; "
+                f"visited_nodes={validated.get('visited_node_count')}; "
+                f"semantic_match={validated.get('semantic_fingerprint') == semantic_fingerprint}"
             )
             pending.append({
                 "index": index,
@@ -366,29 +439,39 @@ def main() -> None:
             "max_candidate_per_shard cannot exceed 25; each worker uploads at most 50 candidate artifacts (ZIP and manifest)."
         )
 
-    # Historical trace size is a scheduling hint only, never reuse evidence.
-    # Spread expensive candidates across shards rather than clustering by catalog order.
-    groups = balanced_candidate_groups(pending, shard_size, parallel_workers=24)
-    if groups:
-        capacities = [len(group) for group in groups]
-        groups = [[] for _ in capacities]
-        loads = [0] * len(groups)
+    # Reserve isolated first-phase slots for the two historically slowest objects.
+    # After each has completed, the same worker processes up to 25 other objects.
+    # All ordinary shards continue to have at most max_candidate_per_shard entries.
+    def complexity(item):
+        record = records.get(item["candidate_id"], {})
+        prior = validated_index.get(item["candidate_id"], {})
+        counts = [record.get("procedure_count"), record.get("visited_node_count"),
+                  prior.get("visited_node_count")]
+        known = [v for v in counts if isinstance(v, int) and v > 0]
+        return max(known, default=100)
 
-        def weight(item):
-            record = records.get(item["candidate_id"], {})
-            prior = validated_index.get(item["candidate_id"], {})
-            counts = [record.get("procedure_count"), record.get("visited_node_count"),
-                      prior.get("visited_node_count")]
-            known = [v for v in counts if isinstance(v, int) and v > 0]
-            return max(known, default=100)
+    timing = {}
+    try:
+        history = json.loads(Path("consolidated-candidate-manifest.previous.json").read_text())
+        if history.get("schema_version") == 3:
+            for entry in history["entries"].values():
+                value = entry.get("tracing_seconds")
+                if (isinstance(value, (int, float)) and not isinstance(value, bool)
+                        and math.isfinite(value) and value > 0):
+                    timing[entry["candidate_id"]] = value
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        timing = {}
+    ratios = [timing[item["candidate_id"]] / complexity(item)
+              for item in pending if item["candidate_id"] in timing]
+    scale = statistics.median(ratios) if ratios else 1.0
+    print(f"Historical tracing estimates: {sum(item['candidate_id'] in timing for item in pending)}/{len(pending)}")
+    def weight(item):
+        return timing.get(item["candidate_id"], max(0.001, complexity(item) * scale))
 
-        for item in sorted(pending, key=lambda item: (-weight(item), item["index"])):
-            eligible = [i for i, capacity in enumerate(capacities) if len(groups[i]) < capacity]
-            target = min(eligible, key=lambda i: (loads[i], len(groups[i]), i))
-            groups[target].append(item)
-            loads[target] += weight(item)
-        print(f"Estimated shard loads (historical procedure/node counts): {loads}")
-    shard_count = len(groups)
+    assignments, dedicated_count = dedicated_candidate_groups(pending, shard_size, weight)
+    print(f"Dedicated first-phase candidates: "
+          f"{[batch['priority_candidate_id'] for batch in assignments[:dedicated_count]]}")
+    shard_count = len(assignments)
     if shard_count > 256:
         raise SystemExit(
             f"max_candidate_per_shard={shard_size} creates {shard_count} shards; "
@@ -396,17 +479,22 @@ def main() -> None:
         )
 
     shards = []
-    for shard, group in enumerate(groups):
-        shards.append(
-            {
-                "shard": shard,
-                "shard_candidate_count": len(group),
-                "candidates": group,
-            }
-        )
+    for shard, batch in enumerate(assignments):
+        shards.append({
+            "shard": shard,
+            "shard_candidate_count": len(batch["candidates"]),
+            "priority_candidate_id": batch["priority_candidate_id"],
+            "candidates": batch["candidates"],
+        })
 
+    priority_shards = [row for row in shards if row["priority_candidate_id"]]
+    ordinary_shards = [row for row in shards if not row["priority_candidate_id"]]
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
         out.write("matrix=" + json.dumps({"include": shards}, separators=(",", ":")) + "\n")
+        out.write("priority_matrix=" + json.dumps({"include": priority_shards}, separators=(",", ":")) + "\n")
+        out.write("ordinary_matrix=" + json.dumps({"include": ordinary_shards}, separators=(",", ":")) + "\n")
+        out.write("priority_count=" + str(len(priority_shards)) + "\n")
+        out.write("ordinary_count=" + str(len(ordinary_shards)) + "\n")
         out.write(
             "pending_candidate_ids="
             + json.dumps([item["candidate_id"] for item in pending], separators=(",", ":"))
@@ -415,7 +503,6 @@ def main() -> None:
         out.write("source_sha=" + source_sha + "\n")
         out.write("candidate_count=" + str(len(candidates)) + "\n")
         out.write("pending_count=" + str(len(pending)) + "\n")
-        out.write("reuse_count=" + str(artifact_skipped) + "\n")
         out.write("analysis_fingerprint=" + analysis_fingerprint + "\n")
         out.write("semantic_fingerprint=" + semantic_fingerprint + "\n")
         out.write("max_depth=" + str(requested_depth) + "\n")
@@ -445,6 +532,7 @@ def main() -> None:
         "requested_depth": requested_depth,
         "requested_nodes": requested_nodes,
         "skip_completed": skip_completed,
+        "simulated_changed_candidate_ids": sorted(simulated_changed),
         "validated_reuse_index_sha256": hashlib.sha256(
             json.dumps(validated_index, sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest(),

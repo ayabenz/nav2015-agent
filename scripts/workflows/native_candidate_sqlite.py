@@ -96,6 +96,9 @@ def compress_native_detail(path, *, min_bytes=512, level=6):
                     compressed_count+=1
                 else:
                     encoded=bytes((0,))+raw
+                restored=zlib.decompress(encoded[1:]) if encoded[0]==1 else encoded[1:]
+                if restored!=raw:
+                    raise ValueError("Lossless native compression parity mismatch")
                 stored+=len(encoded)
                 dst.execute("INSERT INTO members VALUES(?,?,?,?)",(field_pos,pos,name,encoded))
             dst.execute("PRAGMA user_version=2")

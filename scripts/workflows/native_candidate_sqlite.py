@@ -38,9 +38,81 @@ def write_detail(path, data):
     tmp.replace(path)
     return path
 
+
+# Version 2 is a lossless, per-member compressed projection for MCP deployment.
+# Original worker artifacts remain schema v1 and are never modified.
+import zlib
+
+COMPRESSED_SCHEMA = """
+CREATE TABLE fields(pos INTEGER PRIMARY KEY,name TEXT UNIQUE NOT NULL,kind TEXT NOT NULL);
+CREATE TABLE members(field_pos INTEGER NOT NULL REFERENCES fields(pos),pos INTEGER NOT NULL,
+ name TEXT,payload BLOB NOT NULL,PRIMARY KEY(field_pos,pos)) WITHOUT ROWID;
+CREATE INDEX member_names ON members(field_pos,name);
+"""
+
+def decode_payload(db, payload):
+    """Restore the exact original JSON text from schema v1 or v2."""
+    version = db.execute("PRAGMA user_version").fetchone()[0]
+    if version == 1:
+        return payload.decode("utf-8") if isinstance(payload, bytes) else payload
+    if version != 2 or not isinstance(payload, bytes) or not payload:
+        raise ValueError("Unsupported candidate payload encoding")
+    if payload[0] == 0:
+        return payload[1:].decode("utf-8")
+    if payload[0] == 1:
+        return zlib.decompress(payload[1:]).decode("utf-8")
+    raise ValueError("Unknown native payload codec")
+
+def compress_native_detail(path, *, min_bytes=512, level=6):
+    """Convert v1 member JSON into losslessly compressed v2, bounded per row.
+
+    Produces the same field/member names and decoded JSON; source worker v1
+    must remain available as an immutable ZIP for restart and provenance.
+    """
+    path = Path(path)
+    if not 0 <= level <= 9:
+        raise ValueError("Invalid compression level")
+    output = path.with_suffix(".compressed.tmp")
+    if output.exists():
+        raise ValueError("Refusing pre-existing compression staging file")
+    try:
+        with sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True) as src, sqlite3.connect(output) as dst:
+            if src.execute("PRAGMA user_version").fetchone()!=(1,) or src.execute("PRAGMA quick_check").fetchone()!=("ok",):
+                raise ValueError("Only verified native v1 can be compressed")
+            dst.execute("PRAGMA foreign_keys=ON")
+            dst.executescript(COMPRESSED_SCHEMA)
+            dst.executemany("INSERT INTO fields VALUES(?,?,?)",
+                            src.execute("SELECT pos,name,kind FROM fields ORDER BY pos"))
+            stored = 0
+            original = 0
+            compressed_count = 0
+            cursor=src.execute("SELECT field_pos,pos,name,payload FROM members ORDER BY field_pos,pos")
+            for field_pos,pos,name,payload in cursor:
+                raw=payload.encode("utf-8") if isinstance(payload,str) else payload
+                original+=len(raw)
+                zipped=zlib.compress(raw,level) if len(raw)>=min_bytes else b""
+                if zipped and len(zipped)+1 < len(raw)+1:
+                    encoded=b"\\x01"+zipped
+                    compressed_count+=1
+                else:
+                    encoded=b"\\x00"+raw
+                stored+=len(encoded)
+                dst.execute("INSERT INTO members VALUES(?,?,?,?)",(field_pos,pos,name,encoded))
+            dst.execute("PRAGMA user_version=2")
+            dst.commit()
+            if dst.execute("PRAGMA quick_check").fetchone()!=("ok",) or dst.execute("PRAGMA foreign_key_check").fetchone():
+                raise ValueError("Compressed native SQLite integrity failure")
+            if src.execute("SELECT COUNT(*) FROM members").fetchone()!=dst.execute("SELECT COUNT(*) FROM members").fetchone():
+                raise ValueError("Compressed native SQLite member count mismatch")
+        output.replace(path)
+        return {"original_payload_bytes": original, "stored_payload_bytes": stored,
+                "compressed_members":compressed_count, "file_bytes":path.stat().st_size}
+    finally:
+        output.unlink(missing_ok=True)
+
 def iter_members(db, field):
     for name,payload in db.execute("SELECT m.name,m.payload FROM members m JOIN fields f ON f.pos=m.field_pos WHERE f.name=? ORDER BY m.pos",(field,)):
-        yield name,json.loads(payload)
+        yield name,json.loads(decode_payload(db,payload))
 
 def field_value(db, name):
     row=db.execute("SELECT kind FROM fields WHERE name=?",(name,)).fetchone()
@@ -55,6 +127,6 @@ def field_value(db, name):
 
 def read_detail(path):
     with sqlite3.connect(Path(path).resolve().as_uri()+"?mode=ro",uri=True) as db:
-        if db.execute("PRAGMA user_version").fetchone()[0]!=1:
+        if db.execute("PRAGMA user_version").fetchone()[0] not in (1,2):
             raise ValueError("Unsupported native SQLite schema")
         return {name:field_value(db,name) for (name,) in db.execute("SELECT name FROM fields ORDER BY pos")}

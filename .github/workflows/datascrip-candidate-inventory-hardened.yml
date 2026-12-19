@@ -1379,6 +1379,13 @@ jobs:
           path: candidate-reuse-index
           merge-multiple: true
 
+      - name: Remove stale checkout-only candidate reports before verified snapshot recovery
+        # The checked-in reports may predate the immutable Global/Analysis input.
+        # They cannot be used as proof for a selective rebuild; only an authenticated
+        # Aggregate snapshot is allowed to seed the 780 reusable candidates.
+        if: needs.prepare.outputs.reuse_count != '0' && needs.prepare.outputs.pending_count != '0' && github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219'
+        run: rm -rf reports/datascrip/business_process
+
       - name: Restore previous verified aggregate snapshot
         if: needs.prepare.outputs.reuse_count != '0' && (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         env:
@@ -1390,8 +1397,39 @@ jobs:
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
           EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
+          PENDING_CANDIDATE_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}
         run: |
           python scripts/workflows/restore_aggregate_snapshot.py
+
+      - name: Require digest-bound Summary cache for selective rebuild
+        # No silent 780-ZIP rehydration/streaming when only 5 candidates changed.
+        if: needs.prepare.outputs.pending_count != '0' && needs.prepare.outputs.reuse_count != '0' && github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219'
+        env:
+          PENDING_CANDIDATE_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}
+          EXPECTED_TOTAL: ${{ needs.prepare.outputs.candidate_count }}
+        run: |
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          from scripts.workflows.build_candidate_inventory_summary import accepted_cache_identity
+          root=Path('reports/datascrip/business_process')
+          registry=json.loads((root/'candidate_manifest.json').read_text())
+          cache=json.loads((root/'candidate_summary_cache.json').read_text())
+          index=json.loads(Path('candidate-reuse-index/validated_candidate_artifacts.json').read_text())
+          pending=set(json.loads(os.environ['PENDING_CANDIDATE_IDS']))
+          required=set(registry['candidates'])-pending
+          assert len(registry['candidates'])==int(os.environ['EXPECTED_TOTAL'])
+          assert accepted_cache_identity(cache['identity'])
+          assert set(cache['metrics'])==set(registry['candidates'])
+          for cid in required:
+              row=registry['candidates'][cid]
+              assert cid in index and cache['metrics'][cid]['sha256']==row['zip_sha256']==index[cid]['zip_sha256'],cid
+              for field,digest in (('report','report_sha256'),('evidence_file','evidence_file_sha256')):
+                  if row.get(field):
+                      data=root/row[field]
+                      assert data.is_file() and hashlib.sha256(data.read_bytes()).hexdigest()==row[digest],cid
+          print(f'SELECTIVE_VERIFIED_CACHE_SEED: reuse={len(required)} rebuild={len(pending)} ZIPs_to_download=0',flush=True)
+          PY
 
       - name: Download reusable ZIPs not covered by verified registry and report digests
         env:

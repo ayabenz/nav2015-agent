@@ -529,6 +529,8 @@ jobs:
       - name: Restore verified aggregate snapshot for zero-work verification
         if: steps.plan.outputs.pending_count == '0' && (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         env:
+          HARDENED_SNAPSHOT_REUSE: 'true'
+          ALLOW_BASELINE_DATASCRIP_REUSE: 'true'
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
@@ -1365,6 +1367,8 @@ jobs:
       - name: Restore previous verified aggregate snapshot
         if: needs.prepare.outputs.reuse_count != '0' && (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
         env:
+          HARDENED_SNAPSHOT_REUSE: 'true'
+          ALLOW_BASELINE_DATASCRIP_REUSE: 'true'
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}

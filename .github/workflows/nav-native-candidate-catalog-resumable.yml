@@ -1,9 +1,9 @@
 name: NAV Native MCP Catalog Resumable (Testing)
 on:
   workflow_run:
-    workflows: ['NAV Datascrip Candidate-Level Business Process Inventory - Hardened']
+    workflows: ['NAV Datascrip Candidate Inventory - Standalone Testing']
     types: [completed]
-    branches: [datascrip]
+    branches: [integrate-native-mcp-hardened-worker-20261219]
   workflow_dispatch:
     inputs:
       producer_run_id:
@@ -52,7 +52,7 @@ jobs:
           elif os.environ['EVENT_NAME']=='workflow_run':
               event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
               parent=event['workflow_run']
-              if parent.get('conclusion')!='success' or parent.get('head_branch')!='datascrip':
+              if parent.get('conclusion')!='success' or parent.get('head_branch')!='integrate-native-mcp-hardened-worker-20261219':
                   raise SystemExit('Unverified Hardened parent run')
               run=str(parent['id'])
           else:

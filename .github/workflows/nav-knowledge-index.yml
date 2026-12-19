@@ -127,6 +127,10 @@ jobs:
                       available=await session.call_tool("list_candidate_knowledge_sections",{"candidate_id":candidate})
                       assert not available.is_error and available.structured_content["status"]=="ok"
                       assert any(s["section"]==section for s in available.structured_content["sections"])
+                      records=await session.call_tool("list_candidate_knowledge_records",{
+                          "candidate_id":candidate,"section":section,"offset":0,"limit":1})
+                      assert not records.is_error and records.structured_content["status"]=="ok",records
+                      assert records.structured_content["records"],records
                       evidence=result["results"][0]
                       cursor=0
                       chunks=[]

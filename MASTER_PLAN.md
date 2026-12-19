@@ -1,4 +1,13 @@
 
+## Native 785 MCP catalog corrected-name rerun ACCEPTED — 2026-12-19
+- Workflow https://github.com/ayabenz/nav2015-agent/actions/runs/50441292524: SUCCESS all 34 jobs (plan, 32 shards, aggregate); head commit 07eacf1ee8d466a18d9d90f393e61006d9973b01.
+- Proven reuse: shard 0 showed Cache hit, Cache restored successfully and NATIVE_SHARD_CACHE 0 REUSED. No candidate tracing rerun.
+- FULL_ACCEPTANCE 785/785, 32/32 independently validated shards, producer run 50352287034, manifest SHA256 3e780a55878682e7fb39f81710850156319dd84038e583ad6e852337fa62996f; original source SHA 1fbf0e4b4c25b0a3dc01b0dfcce6f882d7bf20cd.
+- Native candidate v2 payload aggregate 386,945,024 bytes, global catalog 34,111,488 bytes (SHA256 dedc5ea27964ba7ce5a4278a5b06e4f3f712e480f7f9dc93b9bf678c3248c34f). No traversal_checkpoint in MCP. Global real MCP stdio 39 registered tools and source-grounded evidence for CU80, CU90, Page668 passed: GLOBAL_785_ACCEPTANCE_PASS 785 32.
+- Final artifact MCP: nav-mcp-candidate-evidence-50441292524, artifact ID 17291125483, 265,039,865 bytes compressed, digest sha256:5fdec6a521ce0f65075445d41384000b45f35ebc56ee8455e9d78b2d2296e4ef.
+- Final artifact internal: nav-internal-candidate-references-50441292524, artifact ID 17291120566, 37,450 bytes compressed, digest sha256:056eda7368cfe5b6d8b488518efb88fdf874d50712605b2fa09ad2cb69a64e55.
+- Intermediate nav-native-checkpoint shard artifacts are for recoverable 25-candidate processing, not deployment. Previous complete run #50434714858 produced correct evidence under outdated final naming. Updated workflow commit 84e24dc fixed final names. Production and Railway staging unchanged; full testing artifact accepted, authenticated Railway staging deployment and remote MCP quality validation still outstanding.
+
 ## Resumable 785-native-MCP catalog checkpoint design (2026-12-19)
 - User requirement: rerun CI testing for all 785 candidate MCP evidence projections and independently published internal worker references, but never discard completed work if mid-run failure occurs.
 - Previous full single-job run #50433896701 CANCELLED with no resumable checkpoints; earlier #50432275175 CANCELLED after ~320 candidate details (14.8GB uncompressed v1). Neither is an acceptance result.

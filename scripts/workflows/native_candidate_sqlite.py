@@ -92,10 +92,10 @@ def compress_native_detail(path, *, min_bytes=512, level=6):
                 original+=len(raw)
                 zipped=zlib.compress(raw,level) if len(raw)>=min_bytes else b""
                 if zipped and len(zipped)+1 < len(raw)+1:
-                    encoded=b"\\x01"+zipped
+                    encoded=bytes((1,))+zipped
                     compressed_count+=1
                 else:
-                    encoded=b"\\x00"+raw
+                    encoded=bytes((0,))+raw
                 stored+=len(encoded)
                 dst.execute("INSERT INTO members VALUES(?,?,?,?)",(field_pos,pos,name,encoded))
             dst.execute("PRAGMA user_version=2")

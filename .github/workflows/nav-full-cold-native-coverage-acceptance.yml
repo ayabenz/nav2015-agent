@@ -13,12 +13,14 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPOSITORY: ${{ github.repository }}
+      PYTHONPATH: scripts/workflows
     steps:
       - name: Fetch only immutable candidate coverage verifier
         uses: actions/checkout@v4
         with:
           sparse-checkout: |
             scripts/workflows/verify_full_cold_native_generation.py
+            scripts/workflows/inventory_utils.py
           sparse-checkout-cone-mode: false
       - name: Await immutable cold Hardened run completion without rebuilding any candidate
         env:

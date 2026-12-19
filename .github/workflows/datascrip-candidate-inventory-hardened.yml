@@ -811,7 +811,7 @@ jobs:
           set -euo pipefail
           # Shared minimal runtime is already verified and cache-backed.
           test -s .venv/.nav-runtime.json
-          python .github/actions/setup-nav-ai-runtime/runtime.py verify
+          # The shared action has already verified the fingerprint-bound receipt.
           # npm uploader dependencies can still be restored independently.
           if node --input-type=module -e 'import {DefaultArtifactClient} from "@actions/artifact"; import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("node_modules/@actions/artifact/package.json","utf8")); if(p.version!=="6.3.1" || typeof DefaultArtifactClient!=="function") process.exit(1)' 2>/dev/null; then
             echo "[bootstrap] Reusing pinned @actions/artifact@6.3.1 dependencies"

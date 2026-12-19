@@ -19,3 +19,5 @@ Retry selective native aggregate with package-aware fallback import.
 2026-12-19: [all-candidates] [full-rebuild] verify consolidated-only Prepare, full 785 rebuild, and partial recovery publication on shard failures.
 
 2026-12-19: [all-candidates] [full-rebuild] retry after Python heredoc fix c8bdd11.
+
+2026-12-19: [all-candidates] [full-rebuild] benchmark aggregate download concurrency=8 after 0d765ba.

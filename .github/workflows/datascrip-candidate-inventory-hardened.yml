@@ -1668,6 +1668,9 @@ jobs:
                       digest = hashlib.file_digest(stream, "sha256").hexdigest()
                   if digest != record["zip_sha256"]:
                       raise SystemExit("Aggregate ZIP SHA-256 mismatch: " + cid)
+                  if os.environ.get("GITHUB_REF_NAME") == "integrate-metadata-aggregate-datascrip-20261219":
+                      if record.get("internal_projection_version") != 1 or record.get("mcp_projection_version") != 2:
+                          raise SystemExit("New Worker must publish both internal native and MCP SQLite: " + cid)
                   internal_id = record.get("internal_artifact_id")
                   if record.get("internal_projection_version") is not None:
                       internal_artifact = artifacts.get(internal_id)

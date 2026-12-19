@@ -44,6 +44,7 @@ jobs:
         run: |
           python -m compileall -q scripts/workflows scripts/run_candidate_inventory_shard.py src/nav_ai/candidate_knowledge.py src/nav_ai/native_candidate_catalog.py src/nav_ai/mcp_server.py
           python - <<'PY'
+          import yaml
           from pathlib import Path
           for path in Path('.github/workflows').glob('nav-native-candidate-*.yml'):
               content=yaml.load(path.read_text(), Loader=yaml.BaseLoader)
@@ -124,7 +125,6 @@ jobs:
           from pathlib import Path
           import orjson, ijson
           import importlib.metadata as md
-          import yaml
           receipt = Path(".venv/.nav-runtime.json")
           data = json.loads(receipt.read_text())
           assert data["schema"] == 3 and data["profile"] == "minimal"

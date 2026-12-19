@@ -319,7 +319,7 @@ def main():
             } for cid,rec in sorted(chosen.items())]
         }
         (root/"internal"/"artifact-references.json").write_text(
-            json.dumps(internal_manifest,sort_keys=True,separators=(",",":"))+"\\n")
+            json.dumps(internal_manifest,sort_keys=True,separators=(",",":"))+"\n")
         receipt={**meta,"catalog_sha256":sha(root/"catalog.sqlite"),
                  "catalog_bytes":(root/"catalog.sqlite").stat().st_size,
                  "candidate_bytes":size,"indexed_candidates":len(chosen),"reused_candidates":reused}

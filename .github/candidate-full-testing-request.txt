@@ -13,3 +13,5 @@ Retry selective native aggregate with package-aware fallback import.
 2026-12-19: Recover failed 7 ordinary shards after missing source artifact wildcard download; exact-name downloads and require worker MCP v2 receipts; reuse all verified previous candidates, rebuild only missing.
 
 2026-12-19: Require MCP v2 manifest+live artifact identity during partial recovery; corrected validator environment scope; only missing candidates rebuild.
+
+2026-12-19: Verify Aggregate stale-index fix with all 785 catalog candidates, five simulated rebuilds, remaining verified MCP v2 receipts reused; no production promotion.

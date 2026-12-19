@@ -26,6 +26,48 @@ jobs:
         run: python -m compileall -q scripts/run_candidate_inventory_shard.py scripts/workflows/project_worker_candidate_mcp.py scripts/workflows/native_candidate_sqlite.py
       - name: Test worker-to-aggregate native projection and provenance
         run: python -m unittest discover -s tests -p 'test_worker_mcp_projection.py' -v
+      - name: Project verified real Page668 Hardened candidate without tracing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json,hashlib,re,shutil,sqlite3,tempfile,zipfile
+          from pathlib import Path
+          from build_knowledge_index import artifacts,read_manifest,verified_outer
+          from project_worker_candidate_mcp import project
+          entries,manifest_sha=read_manifest(artifacts(50352287034))
+          cid=next(cid for cid in entries if cid.replace(" ","").lower()=="page668")
+          record=entries[cid]
+          rows=artifacts(50352287034)
+          row=rows[int(record["result_artifact_id"])]
+          with tempfile.TemporaryDirectory() as tmp:
+              root=Path(tmp)
+              source=root/"worker"
+              (source/"objects").mkdir(parents=True)
+              slug=re.sub(r"[^A-Za-z0-9._-]+","_",cid).strip("._-")
+              with verified_outer(row) as outer:
+                  zips=[n for n in outer.namelist() if n.endswith(".zip") and not n.endswith("/")]
+                  assert len(zips)==1
+                  nested=root/"candidate.zip"
+                  with outer.open(zips[0]) as i,nested.open("wb") as o:
+                      shutil.copyfileobj(i,o,1024*1024)
+              assert hashlib.sha256(nested.read_bytes()).hexdigest()==record["zip_sha256"]
+              with zipfile.ZipFile(nested) as source_archive:
+                  available=[f"objects/{slug}{x}" for x in (".sqlite",".json",".md")]
+                  selected=[x for x in available if x in source_archive.namelist()]
+                  assert selected, "Original candidate detail missing"
+                  for name in selected:
+                      with source_archive.open(name) as i,(source/name).open("wb") as o:
+                          shutil.copyfileobj(i,o,1024*1024)
+              out=root/"mcp"/(slug+".sqlite")
+              receipt=project(source,cid,out)
+              with sqlite3.connect(out) as db:
+                  assert db.execute("PRAGMA user_version").fetchone()==(2,)
+                  assert db.execute("PRAGMA quick_check").fetchone()==("ok",)
+                  assert db.execute("SELECT COUNT(*) FROM fields WHERE name='traversal_checkpoint'").fetchone()==(0,)
+              print("REAL_WORKER_MCP_PASS",cid,receipt["detail_bytes"],manifest_sha)
+          PY
       - name: Lossless native projection and internal separation
         run: |
           PYTHONPATH=scripts/workflows python - <<'PY'

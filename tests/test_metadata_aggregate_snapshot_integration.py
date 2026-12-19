@@ -76,7 +76,8 @@ class _Response:
 
 
 def _run(monkeypatch, tmp_path, zip_sha="a"*64, pending="[]",
-         source="source-verified", archive=None, corrupt_digest=False):
+         source="source-verified", archive=None, corrupt_digest=False,
+         conclusion="failure", aggregate_conclusion="success"):
     monkeypatch.chdir(tmp_path)
     (tmp_path/"candidate-reuse-index").mkdir()
     verified = {} if pending != "[]" else {"Codeunit 12": {"zip_sha256": zip_sha}}
@@ -103,14 +104,19 @@ def _run(monkeypatch, tmp_path, zip_sha="a"*64, pending="[]",
         if "/workflows/" in url and "/runs?" in url:
             b = "datascrip" if "branch=datascrip" in url else BRANCH
             return _Response({"workflow_runs": ([{"id": 101, "head_branch": "datascrip",
-                "conclusion": "success",
+                "status": "completed", "run_attempt": 1,
+                "conclusion": conclusion,
                 "path": ".github/workflows/datascrip-candidate-inventory-hardened.yml"}]
                 if b == "datascrip" else [])})
-        if "/runs/101/artifacts?" in url:
+        if "/runs/101/jobs?" in url:
+            return _Response({"jobs": [{"name": "aggregate", "status": "completed",
+                                         "conclusion": aggregate_conclusion}]})
+        if "/artifacts?" in url and "name=candidate-aggregate-snapshot-101-1" in url:
             digest = "sha256:" + hashlib.sha256(payload).hexdigest()
             return _Response({"artifacts": [{
                 "id": 42, "name": "candidate-aggregate-snapshot-101-1",
-                "expired": False, "digest": ("sha256:" + "0"*64 if corrupt_digest else digest),
+                "expired": False, "workflow_run": {"id": 101},
+                "digest": ("sha256:" + "0"*64 if corrupt_digest else digest),
                 "size_in_bytes": len(payload),
             }]})
         raise AssertionError("unexpected URL " + url)
@@ -146,4 +152,16 @@ def test_snapshot_rejects_invalid_artifact_without_publication(tmp_path, monkeyp
                 archive.writestr(name, raw)
         downloaded, root = _run(monkeypatch, tmp_path, archive=buf.getvalue())
     assert downloaded == [42]
+    assert not (root/"candidate_manifest.json").exists()
+
+
+def test_failed_downstream_run_reuses_successful_aggregate(tmp_path, monkeypatch):
+    downloaded, root = _run(monkeypatch, tmp_path, conclusion="failure", aggregate_conclusion="success")
+    assert downloaded == [42]
+    assert (root/"candidate_manifest.json").is_file()
+
+
+def test_failed_aggregate_is_never_reused(tmp_path, monkeypatch):
+    downloaded, root = _run(monkeypatch, tmp_path, conclusion="failure", aggregate_conclusion="failure")
+    assert downloaded == []
     assert not (root/"candidate_manifest.json").exists()

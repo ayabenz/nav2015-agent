@@ -599,6 +599,19 @@ jobs:
           print(f"Verified zero-work fast path: {verified}")
           PY
 
+      - name: Reject warm zero-work reconstruction without a verified snapshot
+        # On the isolated integration branch, no work means no candidate ZIP
+        # downloads or ijson summary rebuild. Historical recovery remains
+        # explicitly opt-in for maintenance; never silently rehydrate 785 ZIPs.
+        if: >-
+          github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219' &&
+          steps.plan.outputs.pending_count == '0' &&
+          steps.zero_work.outputs.verified != 'true' &&
+          !(github.event_name == 'push' && contains(github.event.head_commit.message, '[allow-warm-reconstruction]'))
+        run: |
+          echo "::error::Warm Hardened has 0 pending candidates, but no fingerprint- and checksum-verified Aggregate snapshot. Refusing per-candidate ZIP downloads and streamed summary regeneration. Restore/recover a compatible snapshot, or explicitly request [allow-warm-reconstruction]."
+          exit 1
+
       # Aggregate is skipped on verified zero-work runs; avoid uploading its
       # short-lived input artifact when no consumer will execute.
       - name: Preserve exact verified consolidated manifest on zero-work acceptance

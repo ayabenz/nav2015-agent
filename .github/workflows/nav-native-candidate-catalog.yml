@@ -1,0 +1,123 @@
+name: NAV Native Candidate Catalog (Testing)
+on:
+  workflow_dispatch:
+    inputs:
+      producer_run_id:
+        type: string
+        required: true
+        default: '50352287034'
+      candidate:
+        type: string
+        required: false
+        default: 'Page 668'
+  push:
+    branches: [baseline-49686568745-hardened-optimization]
+    paths: ['.github/nav-native-catalog-request.json']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install focused parser and MCP runtime
+        run: python -m pip install 'ijson==3.4.0.post0' 'mcp==2.3.0'
+      - name: Resolve verified producer input
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          REQUEST_RUN: ${{ inputs.producer_run_id }}
+          REQUEST_CANDIDATE: ${{ inputs.candidate }}
+        run: |
+          python - <<'PY'
+          import json,os,re
+          from pathlib import Path
+          if os.environ['EVENT']=='push':
+              row=json.loads(Path('.github/nav-native-catalog-request.json').read_text())
+              run=str(row['producer_run_id'])
+              candidate=row.get('candidate','')
+          else:
+              run=os.environ['REQUEST_RUN']
+              candidate=os.environ['REQUEST_CANDIDATE']
+          if not re.fullmatch(r'[1-9][0-9]*',run) or not isinstance(candidate,str) or '\n' in candidate or '\r' in candidate:
+              raise SystemExit('Invalid catalog request')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+              out.write(f'run={run}\ncandidate={candidate}\n')
+          PY
+      - name: Build catalog directly from immutable verified candidate artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          PRODUCER_RUN: ${{ steps.scope.outputs.run }}
+          CANDIDATE: ${{ steps.scope.outputs.candidate }}
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/workflows/build_candidate_catalog.py src/nav_ai/native_candidate_catalog.py
+          /usr/bin/time -v python scripts/workflows/build_candidate_catalog.py --run-id "$PRODUCER_RUN" --candidate "$CANDIDATE" --output-dir knowledge/native-candidates
+      - name: Verify native file provenance, all section records and real MCP stdio retrieval
+        env:
+          NAV_CANDIDATE_CATALOG_DIR: knowledge/native-candidates
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          import asyncio,hashlib,json,os,sqlite3,sys
+          from pathlib import Path
+          from mcp import ClientSession,StdioServerParameters
+          from mcp.client.stdio import stdio_client
+          from nav_ai.native_candidate_catalog import sections,records,evidence,search
+          root=Path(os.environ['NAV_CANDIDATE_CATALOG_DIR'])
+          manifest=json.loads((root/'receipt.json').read_text())
+          with sqlite3.connect(root/'catalog.sqlite') as db:
+              rows=db.execute('SELECT candidate_id,detail_path,detail_sha256 FROM candidates ORDER BY candidate_id').fetchall()
+              assert len(rows)==manifest['candidate_count']
+              assert db.execute('PRAGMA integrity_check').fetchone()==('ok',)
+          for cid,path,digest in rows:
+              with (root/path).open('rb') as f:
+                  assert hashlib.file_digest(f,'sha256').hexdigest()==digest
+              fields=sections(cid)
+              assert fields['status']=='ok' and fields['sections']
+              selected=next((s for s in fields['sections'] if s['member_count'] and s['section']=='procedures'),None)
+              selected=selected or next(s for s in fields['sections'] if s['member_count'])
+              items=records(cid,selected['section'],limit=1)
+              assert items['status']=='ok' and items['records']
+              row=items['records'][0]
+              cursor=0
+              chunks=[]
+              while True:
+                  part=evidence(cid,selected['section'],row['ordinal'],offset=cursor,max_chars=128,expected_sha256=row['evidence_sha256'])
+                  assert part['status']=='ok',part
+                  chunks.append(part['payload_chunk'])
+                  if part['complete']:break
+                  assert part['next_offset']>cursor
+                  cursor=part['next_offset']
+              payload=''.join(chunks)
+              assert hashlib.sha256(payload.encode()).hexdigest()==row['evidence_sha256']
+              assert len(payload)==part['total_chars']
+              print('NATIVE_CATALOG_EVIDENCE_PASS',cid,len(payload),len(chunks))
+          async def protocol():
+              params=StdioServerParameters(command=sys.executable,args=['-m','nav_ai.mcp_server'],env=os.environ.copy())
+              async with stdio_client(params) as (r,w):
+                  async with ClientSession(r,w) as session:
+                      await session.initialize()
+                      names={x.name for x in (await session.list_tools()).tools}
+                      required={'search_native_candidate_catalog','list_native_candidate_sections','list_native_candidate_records','get_native_candidate_evidence'}
+                      assert required<=names,names
+                      cid=rows[0][0]
+                      response=await session.call_tool('list_native_candidate_sections',{'candidate_id':cid})
+                      assert not response.is_error and response.structured_content['status']=='ok',response
+                      print('NATIVE_CATALOG_MCP_PASS',cid,len(response.structured_content['sections']))
+          asyncio.run(protocol())
+          print('NATIVE_CATALOG_ACCEPTANCE_PASS',len(rows))
+          PY
+      - name: Upload native files and catalog with immutable receipt
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-native-candidate-catalog-${{ github.run_id }}
+          path: knowledge/native-candidates/
+          if-no-files-found: error
+          retention-days: 30

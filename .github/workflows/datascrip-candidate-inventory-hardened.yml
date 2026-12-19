@@ -481,6 +481,20 @@ jobs:
           set -euo pipefail
           python scripts/workflows/plan_candidate_matrix.py
 
+      - name: Fail closed on isolated reuse-only acceptance (never trace missing candidates)
+        if: github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219' && github.event_name == 'push' && contains(github.event.head_commit.message, '[reuse-only]')
+        env:
+          EXPECTED_PENDING_COUNT: ${{ steps.plan.outputs.pending_count }}
+          EXPECTED_REUSE_COUNT: ${{ steps.plan.outputs.reuse_count }}
+          EXPECTED_CANDIDATE_COUNT: ${{ steps.plan.outputs.candidate_count }}
+        run: |
+          set -euo pipefail
+          if [ "$EXPECTED_PENDING_COUNT" != "0" ] || [ "$EXPECTED_REUSE_COUNT" != "$EXPECTED_CANDIDATE_COUNT" ]; then
+            echo "::error::Isolated warm acceptance refused: $EXPECTED_PENDING_COUNT candidates need tracing; no rebuild authorized."
+            exit 1
+          fi
+          echo "Isolated warm acceptance: all $EXPECTED_CANDIDATE_COUNT candidates proven reusable; no rebuild."
+
       - name: Verify candidate lifecycle plan against exact scheduling inputs
         env:
           VERIFY_ARCHIVED_LIFECYCLE_PLAN: 'true'

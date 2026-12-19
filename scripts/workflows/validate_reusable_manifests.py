@@ -338,7 +338,7 @@ def main() -> None:
                     and re.fullmatch(r"[0-9a-f]{64}", str(record.get("zip_sha256", "")))
                     and isinstance(record.get("run_policy"), dict)
                     and record.get("dependency_snapshot") is None):
-                valid[candidate_id] = dict(record)
+                valid[candidate_id] = {**record, "manifest_size_bytes": artifact["size_in_bytes"]}
                 seen_candidates.add(candidate_id)
                 checked += 1
                 cache_hits += 1
@@ -478,6 +478,7 @@ def main() -> None:
                         "mcp_evidence_bytes": manifest.get("mcp_evidence_bytes"),
                         "manifest_artifact_id": artifact["id"],
                         "manifest_artifact_name": name,
+                        "manifest_size_bytes": artifact["size_in_bytes"],
                         "result_artifact_id": zip_artifact_id,
                         "result_artifact_name": expected_zip,
                         "zip_size_bytes": manifest["zip_size_bytes"],

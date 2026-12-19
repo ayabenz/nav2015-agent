@@ -120,6 +120,74 @@ def index_detail(db,cid,path):
             create_symbols(db,cid,section,members())
 
 
+
+def import_worker_projection(db,root,cid,record,rows):
+    """Prefer native v2 emitted by a Hardened worker; never redownload its candidate ZIP.
+
+    Legacy or structural-extra candidates fall back to import_one, preserving
+    full original sidecars. All fast-path evidence is bound to the validated
+    candidate ZIP, source and analysis fingerprint via the worker manifest.
+    """
+    filename=slug(cid)
+    manifests=[r for r in rows.values() if r["name"]=="candidate-manifest-"+filename]
+    if len(manifests)!=1:
+        return None
+    with verified_outer(manifests[0]) as outer:
+        members=[x for x in outer.namelist() if x.endswith("candidate-manifest.json")]
+        if len(members)!=1:
+            raise ValueError("Ambiguous worker manifest: "+cid)
+        manifest=json.loads(outer.read(members[0]))
+    if manifest.get("mcp_projection_version") is None:
+        return None  # Older producer, proven immutable ZIP fallback.
+    if (manifest.get("mcp_projection_version")!=MCP_PROJECTION_VERSION
+        or manifest.get("candidate_id")!=cid
+        or manifest.get("status")!="completed"
+        or manifest.get("zip_sha256")!=record["zip_sha256"]
+        or int(manifest.get("zip_artifact_id",0))!=int(record["result_artifact_id"])
+        or manifest.get("source_commit_sha")!=record["source_commit_sha"]
+        or manifest.get("analysis_fingerprint")!=record["legacy_analysis_fingerprint"]
+        or manifest.get("global_analysis_fingerprint")!=record["global_analysis_fingerprint"]):
+        raise ValueError("Worker MCP source provenance mismatch: "+cid)
+    if manifest.get("mcp_has_structural_extra"):
+        return None  # Preserve original auxiliary structural evidence.
+    identity=int(manifest.get("mcp_evidence_artifact_id",0))
+    evidence=rows.get(identity)
+    if (evidence is None or evidence.get("expired")
+        or evidence["name"]!="nav-mcp-candidate-evidence-"+filename
+        or manifest.get("mcp_evidence_artifact_name")!=evidence["name"]):
+        raise ValueError("Missing immutable worker MCP artifact: "+cid)
+    destination=root/"candidates"/(filename+".sqlite")
+    if destination.exists():
+        raise ValueError("Refusing overwrite: "+cid)
+    with verified_outer(evidence) as outer:
+        members=[x for x in outer.namelist() if x.endswith("/"+filename+".sqlite") or x==filename+".sqlite"]
+        if len(members)!=1:
+            raise ValueError("Ambiguous MCP SQLite artifact: "+cid)
+        with outer.open(members[0]) as source,destination.open("wb") as target:
+            shutil.copyfileobj(source,target,1024*1024)
+    if (sha(destination)!=manifest.get("mcp_evidence_sha256")
+        or destination.stat().st_size!=manifest.get("mcp_evidence_bytes")):
+        raise ValueError("Worker MCP evidence checksum mismatch: "+cid)
+    with sqlite3.connect(destination) as native:
+        if native.execute("PRAGMA user_version").fetchone()!=(2,) or native.execute("PRAGMA quick_check").fetchone()!=("ok",):
+            raise ValueError("Unsupported worker MCP evidence: "+cid)
+        if native.execute("SELECT COUNT(*) FROM fields WHERE name='traversal_checkpoint'").fetchone()!=(0,):
+            raise ValueError("Internal checkpoint leaked into MCP: "+cid)
+    kind=manifest.get("mcp_analysis_kind")
+    status=manifest.get("mcp_trace_status")
+    if not isinstance(kind,str) or not kind or not isinstance(status,str) or not status:
+        raise ValueError("Worker MCP trace metadata missing: "+cid)
+    with db:
+        db.execute("INSERT INTO candidates VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",(
+            cid,record["source_commit_sha"],record["legacy_analysis_fingerprint"],
+            record["zip_sha256"],int(record["result_artifact_id"]),
+            destination.relative_to(root).as_posix(),sha(destination),
+            destination.stat().st_size,kind,status,None,None))
+        index_detail(db,cid,destination)
+    print("[catalog] REUSED_WORKER_MCP "+cid,flush=True)
+    return destination.stat().st_size
+
+
 def import_one(db,root,cid,record,row):
     if int(row["id"])!=int(record["result_artifact_id"]) or row["name"]!=record["result_artifact_name"]:
         raise ValueError("Artifact identity mismatch: "+cid)
@@ -307,7 +375,9 @@ def main():
                             row=api(f"actions/artifacts/{int(record['result_artifact_id'])}")
                         if row.get("expired"):
                             raise ValueError("Expired candidate: "+cid)
-                        consumed=import_one(db,root,cid,record,row)
+                        consumed=import_worker_projection(db,root,cid,record,rows)
+                        if consumed is None:
+                            consumed=import_one(db,root,cid,record,row)
                     size+=consumed
                     print(f"[catalog] {i}/{len(chosen)} {cid} native_bytes_total={size} reused={reused}",flush=True)
             finally:

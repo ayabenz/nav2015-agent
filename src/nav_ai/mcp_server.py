@@ -370,6 +370,17 @@ def create_server() -> MCPServer:
         """Retrieve bounded static analysis evidence from the configured read-only knowledge index; not runtime proof."""
         from .candidate_knowledge import search_knowledge
         return search_knowledge(query, candidate_id=candidate_id, section=section, limit=limit)
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def list_candidate_knowledge_sections(candidate_id: str, limit: int = 100) -> dict[str, Any]:
+        """Enumerate ALL indexed evidence sections and record counts for a candidate; not limited to full-text matches."""
+        from .candidate_knowledge import list_knowledge_sections
+        return list_knowledge_sections(candidate_id, limit=limit)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_candidate_knowledge_evidence(candidate_id: str, evidence_sha256: str, offset: int = 0, max_chars: int = 16000) -> dict[str, Any]:
+        """Retrieve immutable candidate evidence by exact digest, page by page, with checksum and source provenance."""
+        from .candidate_knowledge import get_knowledge_evidence
+        return get_knowledge_evidence(candidate_id, evidence_sha256, offset=offset, max_chars=max_chars)
     return server
 
 def main() -> None:

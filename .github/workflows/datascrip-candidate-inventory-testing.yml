@@ -194,7 +194,6 @@ jobs:
         id: global-provenance
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
-          REQUIRE_MCP_WORKER_PROJECTION: 'true'
           EXPECTED_ANALYZER_FINGERPRINT: ${{ steps.expected.outputs.analyzer_fingerprint }}
           EXPECTED_SOURCE_OBJECT_FINGERPRINT: ${{ steps.expected.outputs.source_object_fingerprint }}
           EXPECTED_VALIDATION_FINGERPRINT: ${{ steps.expected.outputs.validation_fingerprint }}
@@ -383,6 +382,7 @@ jobs:
       - name: Download and validate reusable candidate manifests
         id: reuse
         env:
+          REQUIRE_MCP_WORKER_PROJECTION: 'true'
           FORCE_FULL_REBUILD: ${{ (github.event_name == 'push' && contains(github.event.head_commit.message, '[full-rebuild]')) || (github.event_name == 'workflow_dispatch' && inputs.skip_completed_candidate == false) }}
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}

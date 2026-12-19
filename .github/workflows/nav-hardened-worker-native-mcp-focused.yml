@@ -8,6 +8,7 @@ on:
       - 'scripts/workflows/project_worker_candidate_mcp.py'
       - 'scripts/workflows/native_candidate_sqlite.py'
       - 'scripts/workflows/build_candidate_catalog.py'
+      - 'scripts/workflows/validate_reusable_manifests.py'
       - 'scripts/workflows/build_hardened_consolidated_manifest.py'
       - '.github/workflows/nav-native-candidate-catalog-resumable.yml'
       - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
@@ -40,7 +41,23 @@ jobs:
           aggregate=str(hardened['jobs']['aggregate'])
           assert 'consolidated-candidate-manifest' in aggregate
           assert 'NAV_WORKER_MCP_PROJECTION' in str(hardened['jobs']['priority-workers'])
+          prepare=str(hardened['jobs']['prepare'])
+          assert 'candidate-validated-manifest-index' in prepare
+          assert 'Download and validate reusable candidate manifests' in prepare
+          assert 'REQUIRE_MCP_WORKER_PROJECTION' in prepare
           print('HARDENED_TESTING_NATIVE_WORKFLOW_LINK_PASS')
+          PY
+      - name: Validate compact Prepare manifest cache source contract
+        run: |
+          python -m py_compile scripts/workflows/validate_reusable_manifests.py
+          python - <<'PY'
+          from pathlib import Path
+          src=Path('scripts/workflows/validate_reusable_manifests.py').read_text()
+          assert 'mcp_cache_ok' in src
+          assert 'mcp_artifact_ids' in src
+          assert 'record.get("mcp_evidence_sha256")' in src
+          assert 'validated_candidate_artifacts.json' in src
+          print("PREPARE_COMPACT_MCP_INDEX_CONTRACT_PASS")
           PY
       - name: Compile worker and projection
         run: python -m compileall -q scripts/run_candidate_inventory_shard.py scripts/workflows/project_worker_candidate_mcp.py scripts/workflows/native_candidate_sqlite.py scripts/workflows/build_hardened_consolidated_manifest.py scripts/workflows/build_candidate_catalog.py

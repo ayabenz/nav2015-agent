@@ -6,6 +6,16 @@ on:
       - '.github/workflows/nav-metadata-aggregate-integration-validation.yml'
       - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
       - 'scripts/workflows/restore_aggregate_snapshot.py'
+      - 'scripts/workflows/plan_candidate_matrix.py'
+      - 'scripts/workflows/validate_reusable_manifests.py'
+      - 'scripts/workflows/build_candidate_inventory_summary.py'
+      - 'scripts/workflows/native_candidate_sqlite.py'
+      - 'scripts/workflows/project_worker_candidate_mcp.py'
+      - 'scripts/run_candidate_inventory_shard.py'
+      - 'tests/test_plan_candidate_matrix.py'
+      - 'tests/test_worker_mcp_projection.py'
+      - 'tests/test_candidate_inventory_summary.py'
+      - 'tests/test_verified_aggregate_snapshot.py'
       - 'tests/test_metadata_aggregate_snapshot_integration.py'
       - '.github/metadata-aggregate-validation-request.txt'
   workflow_dispatch:
@@ -21,15 +31,29 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install focused dependencies
-        run: python -m pip install --disable-pip-version-check pytest pyyaml 'ijson==3.4.0.post0'
+        run: python -m pip install --disable-pip-version-check pytest pyyaml 'ijson==3.4.0.post0' orjson
       - name: Compile integration code and reject production promotion
         run: |
-          python -m py_compile scripts/workflows/restore_aggregate_snapshot.py scripts/workflows/download_reusable_zips.py
+          python -m compileall -q scripts/workflows scripts/run_candidate_inventory_shard.py
           python - <<'PY'
           import yaml
           from pathlib import Path
           workflow=yaml.load(Path('.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text(), Loader=yaml.BaseLoader)
           assert 'stage-knowledge' in workflow['jobs'], 'Preserve production Stage 15 staging integration'
+          assert 'priority-workers' in workflow['jobs'] and 'priority-start-gate' in workflow['jobs'], 'Missing priority CU80/CU90'
+          assert 'partial-consolidate' in workflow['jobs'], 'Missing partial recovery'
+          assert 'NAV_WORKER_MCP_PROJECTION' in str(workflow['jobs']['priority-workers']), 'Missing native MCP projection'
+          assert 'nav-mcp-candidate-evidence-' in str(workflow['jobs']['aggregate']), 'Missing independent MCP projection identity'
+          assert 'zero_work_verified' in workflow['jobs']['prepare']['outputs']
+          assert 'needs.prepare.outputs.zero_work_verified' in str(workflow['jobs']['aggregate'])
+          assert 'REQUIRE_MCP_WORKER_PROJECTION' in str(workflow['jobs']['prepare'])
+          assert 'consolidated-candidate-manifest' in str(workflow['jobs']['aggregate'])
+          assert workflow['jobs']['stage-knowledge']['permissions']['actions'] == 'read'
+          assert "github.ref_name == 'datascrip'" in str(workflow['jobs']['finalize']), 'Dispatch must remain pinned to datascrip'
+          assert 'HARDENED_SNAPSHOT_REUSE' in str(workflow['jobs']['aggregate'])
+          from subprocess import check_output
+          assert check_output(['git','hash-object','src/nav_ai/mcp_server.py'], text=True).strip() == '40a4181376f484b40014916a3a6094cf11099564', 'OAuth MCP server changed'
+          assert check_output(['git','hash-object','.github/workflows/stage15-strict-migration-acceptance.yml'], text=True).strip() == 'af14af62d1eb5a4c5619fcc1e6fcf665f4fd0fb8', 'Stage15 strict gate changed'
           assert workflow['permissions']['contents'] == 'write', 'Preserve original authenticated publication contract'
           assert workflow['on']['workflow_dispatch']['inputs']['stage_knowledge_generation']['default'] == 'false'
           assert 'ALLOW_BASELINE_DATASCRIP_REUSE' in str(workflow['jobs']['aggregate'])
@@ -43,4 +67,6 @@ jobs:
         env:
           PYTHONPATH: src:.:scripts/workflows
         run: |
-          python -m pytest -q tests/test_metadata_aggregate_snapshot_integration.py tests/test_candidate_inventory_summary.py -k 'test_exact_datascrip_snapshot or test_snapshot_rejects_invalid_artifact or test_build_inventory_summary_joins_all_candidate_traces'
+          python -m pytest -q tests/test_metadata_aggregate_snapshot_integration.py tests/test_verified_aggregate_snapshot.py tests/test_candidate_inventory_summary.py -k 'test_exact_datascrip_snapshot or test_snapshot_rejects_invalid_artifact or test_verified_aggregate_snapshot or test_build_inventory_summary_joins_all_candidate_traces'
+          python -m pytest -q tests/test_plan_candidate_matrix.py -k 'dedicated or priority or lifecycle'
+          python -m pytest -q tests/test_worker_mcp_projection.py

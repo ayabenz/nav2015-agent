@@ -409,6 +409,7 @@ jobs:
                   print("Restored consolidated manifest", artifact["id"])
           except (OSError, ValueError, KeyError, zipfile.BadZipFile) as exc:
               print("Consolidated manifest unavailable:", type(exc).__name__)
+          PY
           # Full rebuild can consume compact timing hints, never reuse proofs.
           if [ "$FORCE_FULL_REBUILD" = "true" ]; then
             python - <<'PY'

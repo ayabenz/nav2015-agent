@@ -116,7 +116,15 @@ def verify(run_id: int, candidate_id: str):
         internal_detail = read_detail(internal)
         mcp_detail = read_detail(mcp)
     if internal_detail != original:
-        raise ValueError("Internal SQLite is not lossless relative to canonical JSON")
+        missing = set(original) - set(internal_detail)
+        extra = set(internal_detail) - set(original)
+        differing = [key for key in set(original) & set(internal_detail) if original[key] != internal_detail[key]]
+        for key in differing[:20]:
+            left, right = original[key], internal_detail[key]
+            print("INTERNAL_PARITY_DIAGNOSTIC", key, "original_type", type(left).__name__,
+                  "native_type", type(right).__name__, "original_count", len(left) if hasattr(left,"__len__") else None,
+                  "native_count", len(right) if hasattr(right,"__len__") else None, flush=True)
+        raise ValueError(f"Internal SQLite not lossless: missing={sorted(missing)} extra={sorted(extra)} differs={sorted(differing)}")
     if mcp_detail != {key: value for key, value in internal_detail.items() if key != "traversal_checkpoint"}:
         raise ValueError("MCP SQLite differs from projected canonical evidence")
     print(f"SPLIT_NATIVE_SQLITE_REAL_ARTIFACT_PASS run={run_id} candidate={candidate_id} internal_bytes={len(internal_data)} mcp_bytes={len(mcp_data)} verified=4", flush=True)

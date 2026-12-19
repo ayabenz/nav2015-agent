@@ -215,6 +215,31 @@ def test_build_inventory_summary_joins_all_candidate_traces(tmp_path: Path):
     assert incremental == fresh
     assert incremental["evidence_class_counts"]["updated"] == 1
 
+    # Worker-side native metrics receipt must exactly reproduce bounded-memory
+    # Aggregate results and be bound to the independently validated ZIP digest.
+    from scripts.workflows.build_candidate_inventory_summary import calculate_worker_summary_metrics
+    updated_page_zip = results_dir / "Page_1" / "Page_1.zip"
+    with zipfile.ZipFile(updated_page_zip) as archive:
+        page_trace = json.loads(archive.read("process_inventory.json"))["traces"]["Page 1"]
+    page_metrics = calculate_worker_summary_metrics("Page 1", page_trace, tmp_path / "missing-page-detail.json")
+    page_receipt = {"zip_sha256": hashlib.sha256(updated_page_zip.read_bytes()).hexdigest(), "summary_metrics": page_metrics}
+    (output_dir / "candidate_summary_cache.json").unlink()
+    received = build_inventory_summary(
+        global_dir, manifest_path, tmp_path / "candidate-results", output_dir,
+        verified_worker_metrics={"Page 1": page_receipt}
+    )
+    assert received == fresh
+    (output_dir / "candidate_summary_cache.json").unlink()
+    import pytest
+    with pytest.raises(ValueError, match="SHA-bound worker summary metrics"):
+        build_inventory_summary(
+            global_dir, manifest_path, tmp_path / "candidate-results", output_dir,
+            verified_worker_metrics={"Page 1": {**page_receipt, "zip_sha256": "0" * 64}}
+        )
+    # Leave the tested cached data available for ZERO_WORK/DELTA_MERGE cases.
+    build_inventory_summary(global_dir, manifest_path, tmp_path / "candidate-results", output_dir)
+
+
     # ZERO_WORK: all candidate ZIPs are absent; use only digest-bound cache.
     old_codeunit_zip = (results_dir / "Codeunit_2" / "Codeunit_2.zip").read_bytes()
     for cid, record in manifest["candidates"].items():

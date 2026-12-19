@@ -671,16 +671,10 @@ jobs:
           test -s "$source_path"
           test "$(git hash-object "$source_path")" = "$expected_blob"
 
-      - uses: actions/setup-python@v7
+      - name: Setup shared minimal NAV AI runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
         with:
-          python-version: "3.11"
-
-      # Pinned installer action and uv version; cache is disabled to avoid
-      # costly cache restores/saves on short targeted testing runs.
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.13.6"
-          enable-cache: false
+          profile: minimal
 
       - name: Compute source and analyzer fingerprints for shared analysis indexes
         id: index_fingerprint
@@ -815,10 +809,10 @@ jobs:
       - name: Build shared Python environment and uploader dependencies concurrently
         run: |
           set -euo pipefail
-          # uv creates the same isolated Python 3.11 environment without running ensurepip.
-          # The worker restore remains guarded by its existing runtime sanity checks.
-          uv venv --python "$(command -v python)" .venv
-          # Independent npm and pip installs overlap network and filesystem latency.
+          # Shared minimal runtime is already verified and cache-backed.
+          test -s .venv/.nav-runtime.json
+          python .github/actions/setup-nav-ai-runtime/runtime.py verify
+          # npm uploader dependencies can still be restored independently.
           if node --input-type=module -e 'import {DefaultArtifactClient} from "@actions/artifact"; import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("node_modules/@actions/artifact/package.json","utf8")); if(p.version!=="6.3.1" || typeof DefaultArtifactClient!=="function") process.exit(1)' 2>/dev/null; then
             echo "[bootstrap] Reusing pinned @actions/artifact@6.3.1 dependencies"
           else
@@ -827,7 +821,7 @@ jobs:
           fi
           # Workers only need runtime requirements; bootstrap lint needs Ruff.
           # Pytest is not executed in this targeted workflow, so omit dev extras.
-          uv pip install --python .venv/bin/python -e . "ruff>=0.11" "orjson==3.11.5"
+          .venv/bin/python -c "import orjson, ijson, ruff; assert orjson.__version__ == '3.11.5'"
           if [ -n "${npm_pid:-}" ]; then wait "$npm_pid"; fi
           node --input-type=module -e 'import {DefaultArtifactClient} from "@actions/artifact"; import {readFileSync} from "node:fs"; const p=JSON.parse(readFileSync("node_modules/@actions/artifact/package.json","utf8")); if(p.version!=="6.3.1" || typeof DefaultArtifactClient!=="function") process.exit(1)'
           .venv/bin/python -m compileall -q src/nav_ai
@@ -1233,6 +1227,7 @@ jobs:
           tar -xzf bootstrap-env/nav-candidate-python-env.tar.gz
           test -x .venv/bin/python
           test -x .venv/bin/nav-intel
+          .venv/bin/python -c "import orjson, ijson, ruff; assert orjson.__version__ == '3.11.5'"
           echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
           echo "VIRTUAL_ENV=$GITHUB_WORKSPACE/.venv" >> "$GITHUB_ENV"
 
@@ -1320,7 +1315,7 @@ jobs:
         ((needs.priority-workers.result == 'success' || needs.priority-workers.result == 'skipped') &&
          (needs.workers.result == 'success' || needs.workers.result == 'skipped') &&
          (needs.priority-start-gate.result == 'success' || needs.priority-start-gate.result == 'skipped')))
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1331,10 +1326,17 @@ jobs:
           fetch-tags: false
           filter: blob:none
           sparse-checkout: |
+            .github/actions/setup-nav-ai-runtime
             scripts
+            src
             reports/datascrip/business_process
             pyproject.toml
 
+
+      - name: Setup shared minimal NAV AI runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
+        with:
+          profile: minimal
 
       - name: Restore NAV artifact download cache
         # The smoke test validates a single candidate, not a full inventory.
@@ -1540,9 +1542,9 @@ jobs:
           print(f"Verified {len(diagnostics)} worker shard receipt artifacts across paginated run listing")
           PY
 
-      - name: Prepare native JSON parser for summary aggregation
+      - name: Verify native JSON parser from shared runtime
         if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''
-        run: python -m pip install --disable-pip-version-check 'orjson>=3.10,<4'
+        run: .venv/bin/python -c "import orjson; assert orjson.__version__ == '3.11.5'"
 
       - name: Build consolidated candidate metadata and inventory summary
         if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[top-five]') && 'Codeunit 90,Codeunit 5705,Codeunit 5704,Codeunit 22,Codeunit 12' || github.event_name == 'push' && !contains(github.event.head_commit.message, '[all-candidates]') && 'Codeunit 80' || inputs.candidate_ids) == ''

@@ -38,6 +38,9 @@ def project(source_dir: Path, candidate: str, destination: Path, *, allow_json_f
         if not isinstance(data, dict):
             raise ValueError("Internal non-graph source is not a JSON object")
         write_detail(destination, data)
+    elif allow_json_for_non_graph and (source_dir / "objects" / (slug + ".md")).is_file():
+        report = (source_dir / "objects" / (slug + ".md"))
+        write_detail(destination, {"structural_report": report.read_text(encoding="utf-8")})
     else:
         raise ValueError("Missing native internal SQLite for call-graph candidate: " + candidate)
     with sqlite3.connect(destination.resolve().as_uri() + "?mode=ro", uri=True) as db:

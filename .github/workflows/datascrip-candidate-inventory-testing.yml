@@ -1562,54 +1562,42 @@ jobs:
           expected = int(os.environ["EXPECTED_PENDING_COUNT"])
           if len(entries) != expected:
               raise SystemExit(f"Metadata receipt count mismatch: {len(entries)} != {expected}")
-          # Merge unchanged, *explicitly validated* reused candidates from the
-          # prior compact index. Never copy arbitrary old or cross-revision rows.
+          # Reuse receipts were validated independently by Prepare against live
+          # manifest/ZIP/MCP artifact IDs, fingerprints, and candidate dependencies.
+          # The previous Aggregate index is only a cache and may lag behind
+          # newly published worker artifacts after an interrupted run. Never
+          # require historical Aggregate entries for a validated reuse decision.
           plan = json.loads(Path("candidate-lifecycle-plan/candidate-lifecycle-plan.json").read_text())
           reuse_ids = {r["candidate_id"] for r in plan["decisions"] if r["action"] == "reuse"}
           if reuse_ids:
-              prior_request = urllib.request.Request(
-                  f"https://api.github.com/repos/{repo}/actions/artifacts?name=consolidated-candidate-manifest&per_page=100",
-                  headers=headers)
-              with urllib.request.urlopen(prior_request, timeout=60) as response:
-                  historical_artifacts = json.load(response)["artifacts"]
-              from scripts.workflows.inventory_utils import download_artifact
-              prior = None
-              for artifact in historical_artifacts:
-                  if artifact.get("expired"):
-                      continue
-                  try:
-                      with zipfile.ZipFile(io.BytesIO(download_artifact(artifact["id"]))) as archive:
-                          document = json.loads(archive.read("consolidated-candidate-manifest.json"))
-                      if document.get("schema_version") == 3 and isinstance(document.get("entries"), dict):
-                          prior = document["entries"]
-                          break
-                  except (OSError, ValueError, KeyError, zipfile.BadZipFile):
-                      continue
-              if prior is None:
-                  raise SystemExit("No prior metadata index for verified reused candidates; refusing partial publication")
               reuse_index = json.loads(Path("candidate-reuse-index/validated_candidate_artifacts.json").read_text())
-              retained = set()
-              for key, entry in prior.items():
-                  cid = entry.get("candidate_id") if isinstance(entry, dict) else None
-                  if cid not in reuse_ids:
-                      continue
-                  record = entry.get("validated_record")
-                  validated = reuse_index.get(cid)
-                  if (not isinstance(record, dict) or not isinstance(validated, dict)
-                          or record.get("candidate_id") != cid
-                          or record.get("manifest_artifact_id") != validated.get("manifest_artifact_id")
-                          or record.get("result_artifact_id") != validated.get("result_artifact_id")
-                          or record.get("zip_sha256") != validated.get("zip_sha256")
+              if set(reuse_index) != reuse_ids:
+                  raise SystemExit("Prepare reuse index differs from lifecycle plan")
+              for cid in sorted(reuse_ids):
+                  record = reuse_index[cid]
+                  manifest_id = record.get("manifest_artifact_id")
+                  mcp_name = record.get("mcp_evidence_artifact_name")
+                  if (record.get("candidate_id") != cid
                           or record.get("global_analysis_fingerprint") != os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
                           or record.get("legacy_analysis_fingerprint") != os.environ["ANALYSIS_FINGERPRINT"]
                           or record.get("source_commit_sha") != os.environ["SOURCE_SHA"]
-                          or record.get("source_compatibility_proof") is not None):
-                      continue
-                  if key not in entries:
-                      entries[key] = entry
-                  retained.add(cid)
-              if retained != reuse_ids:
-                  raise SystemExit(f"Missing compatible prior metadata for {len(reuse_ids - retained)} reused candidates")
+                          or record.get("source_compatibility_proof") is not None
+                          or record.get("mcp_projection_version") != 2
+                          or mcp_name != "nav-mcp-candidate-evidence-" + cid.replace(" ", "_")
+                          or not isinstance(record.get("mcp_evidence_artifact_id"), int)
+                          or not isinstance(record.get("manifest_size_bytes"), int)
+                          or record["manifest_size_bytes"] <= 0):
+                      raise SystemExit("Invalid compatible Prepare reuse receipt: " + cid)
+                  key = str(manifest_id)
+                  if key in entries:
+                      raise SystemExit("Duplicate current/reuse manifest artifact: " + cid)
+                  entries[key] = {
+                      "candidate_id": cid,
+                      "manifest_artifact_name": record["manifest_artifact_name"],
+                      "manifest_size_bytes": record["manifest_size_bytes"],
+                      "result_artifact_id": record["result_artifact_id"],
+                      "validated_record": record,
+                  }
           expected_total = int(os.environ["EXPECTED_CANDIDATE_COUNT"])
           if len(entries) != expected_total:
               raise SystemExit(f"Consolidated index incomplete: {len(entries)} != {expected_total}")

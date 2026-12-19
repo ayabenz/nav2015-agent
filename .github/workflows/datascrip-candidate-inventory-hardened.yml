@@ -498,7 +498,7 @@ jobs:
         if: github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219' && github.event_name == 'push' && contains(github.event.head_commit.message, '[reuse-only]')
         env:
           PENDING: ${{ steps.plan.outputs.pending_count }}
-          REUSE: ${{ steps.plan.outputs.reuse_count }}
+          REUSE: ${{ steps.reuse.outputs.count }}
           TOTAL: ${{ steps.plan.outputs.candidate_count }}
         run: |
           test "$PENDING" = "0" && test "$REUSE" = "$TOTAL" || {

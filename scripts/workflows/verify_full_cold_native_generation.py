@@ -15,6 +15,8 @@ import re
 import urllib.request
 import zipfile
 
+from inventory_utils import download_artifact
+
 PREFIXES = (
     "candidate-result-",
     "candidate-manifest-",
@@ -38,9 +40,9 @@ def verify(run_id: int, expected: int, branch: str) -> dict:
         with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=120) as response:
             return json.load(response)
     def download(artifact_id: int) -> bytes:
-        url = base + f"/actions/artifacts/{artifact_id}/zip"
-        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=300) as response:
-            return response.read()
+        # GitHub artifact API redirects to a signed blob URL. Never forward
+        # GITHUB_TOKEN to the redirect host; use the verified existing downloader.
+        return download_artifact(artifact_id, redirect_timeout=300)
 
     run = fetch_json(base + f"/actions/runs/{run_id}")
     if (run.get("status") != "completed" or run.get("head_branch") != branch

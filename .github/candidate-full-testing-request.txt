@@ -9,3 +9,5 @@ Repeat selective native rebuild to verify exact snapshot lookup and zero reusabl
 Retry selective native aggregate with package-aware fallback import.
 
 2026-12-19: Full 785-candidate optimized Hardened Testing worker native SQLite MCP v2 acceptance run; per-candidate MCP artifacts separate from immutable candidate ZIP; verify manifest and catalog provenance.
+
+2026-12-19: Recover failed 7 ordinary shards after missing source artifact wildcard download; exact-name downloads and require worker MCP v2 receipts; reuse all verified previous candidates, rebuild only missing.

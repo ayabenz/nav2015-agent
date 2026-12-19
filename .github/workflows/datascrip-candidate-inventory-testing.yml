@@ -1648,6 +1648,94 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  partial-consolidate:
+    needs: [prepare, priority-workers, priority-start-gate, workers, aggregate]
+    if: ${{ always() && needs.prepare.result == 'success' && needs.aggregate.result != 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.expected_commit_sha || github.sha }}
+          sparse-checkout: scripts
+      - name: Collect verified successful candidate receipts despite failed shards
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
+          SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
+          EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
+        run: |
+          python - <<'PY'
+          import hashlib, io, json, os, urllib.request, zipfile
+          from pathlib import Path
+          from scripts.workflows.inventory_utils import download_artifact
+          repo = os.environ["GH_REPOSITORY"]
+          headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"}
+          artifacts = []
+          for page in range(1, 100):
+              request = urllib.request.Request(f"https://api.github.com/repos/{repo}/actions/runs/{os.environ['GITHUB_RUN_ID']}/artifacts?per_page=100&page={page}", headers=headers)
+              with urllib.request.urlopen(request, timeout=60) as response:
+                  batch = json.load(response)["artifacts"]
+              artifacts.extend(a for a in batch if not a.get("expired"))
+              if len(batch) < 100:
+                  break
+          by_id = {a["id"]: a for a in artifacts}
+          prefix = f"candidate-worker-diagnostics-{os.environ['GITHUB_RUN_ID']}-shard-"
+          entries = {}
+          candidates = set()
+          for artifact in artifacts:
+              if not artifact["name"].startswith(prefix):
+                  continue
+              payload = download_artifact(artifact["id"])
+              digest = artifact.get("digest", "")
+              if not digest.startswith("sha256:") or hashlib.sha256(payload).hexdigest() != digest[7:]:
+                  raise SystemExit("Worker receipt digest mismatch: " + artifact["name"])
+              with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+                  names = [n for n in archive.namelist() if n.endswith("_worker_summary.json")]
+                  if len(names) != 1:
+                      raise SystemExit("Invalid worker receipt archive")
+                  summary = json.loads(archive.read(names[0]))
+              for item in summary.get("results", []):
+                  record = item.get("manifest_index_entry")
+                  if item.get("status") != "completed" or not isinstance(record, dict):
+                      continue
+                  cid = record["candidate_id"]
+                  manifest = by_id.get(record["manifest_artifact_id"])
+                  result = by_id.get(record["result_artifact_id"])
+                  if (cid in candidates or not manifest or not result
+                          or manifest["name"] != record["manifest_artifact_name"]
+                          or result["name"] != record["result_artifact_name"]
+                          or record["global_analysis_fingerprint"] != os.environ["EXPECTED_GLOBAL_FINGERPRINT"]
+                          or record["legacy_analysis_fingerprint"] != os.environ["ANALYSIS_FINGERPRINT"]
+                          or record["source_commit_sha"] != os.environ["SOURCE_SHA"]
+                          or record.get("mcp_projection_version") != 2):
+                      continue
+                  mcp = by_id.get(record.get("mcp_evidence_artifact_id"))
+                  if not mcp or mcp["name"] != record.get("mcp_evidence_artifact_name"):
+                      continue
+                  candidates.add(cid)
+                  entries[str(manifest["id"])] = {
+                      "candidate_id": cid, "manifest_artifact_name": manifest["name"],
+                      "manifest_size_bytes": manifest["size_in_bytes"],
+                      "result_artifact_id": result["id"], "validated_record": record,
+                  }
+          document = {"schema_version": 3, "status": "partial",
+                      "expected_count": int(os.environ["EXPECTED_CANDIDATE_COUNT"]),
+                      "verified_count": len(candidates), "entries": entries,
+                      "source_commit_sha": os.environ["SOURCE_SHA"],
+                      "global_analysis_fingerprint": os.environ["EXPECTED_GLOBAL_FINGERPRINT"]}
+          Path("consolidated-candidate-manifest.json").write_text(json.dumps(document, separators=(",", ":")) + "\n")
+          print("Partial consolidated checkpoint:", len(candidates), "verified")
+          PY
+      - name: Publish partial consolidated manifest for recovery
+        uses: actions/upload-artifact@v7
+        with:
+          name: consolidated-candidate-manifest
+          path: consolidated-candidate-manifest.json
+          if-no-files-found: error
+          retention-days: 30
+
   finalize:
     name: Finalize candidate inventory run status
     if: ${{ always() }}

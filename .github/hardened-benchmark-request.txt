@@ -15,3 +15,5 @@ Retry verified warm-cache Hardened after recovery-workflow provenance allowlist 
 2026-12-19: [all-candidates] [simulate-five-changed] acceptance delta 780 reuse + five rebuild excluding CU80/CU90, immutable digest-bound registry/summary check, production disabled.
 
 2026-12-19: [all-candidates] verify accepted post-delta 785 reuse Prepare fast path, zero worker/aggregate and zero candidate ZIP download.
+
+2026-12-19: [all-candidates] recheck zero-work after partial-consolidate gate fix; skip poisoned partial manifest; republish SHA-verified full index.

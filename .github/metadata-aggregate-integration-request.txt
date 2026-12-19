@@ -1,1 +1,3 @@
 2026-12-19: isolated [reuse-only] metadata Aggregate warm acceptance. Assert 785/785 reuse before workers; never rebuild or stage production.
+
+2026-12-19 explicit warm Hardened acceptance: [all-candidates] [reuse-only] require exact 785/785 reuse, pending=0, no worker/bootstrap rebuild, validate consolidated metadata and zero-work snapshot; branch isolated and production promotion prohibited.

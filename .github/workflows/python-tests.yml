@@ -4,7 +4,7 @@ name: NAV Agent Tests
 
 on:
   push:
-    branches: [datascrip]
+    branches: [datascrip, integrate-metadata-aggregate-datascrip-20261219]
     paths:
       - '.github/nav-pipeline-request.txt'
   workflow_dispatch:
@@ -284,7 +284,7 @@ jobs:
             echo "- Per-step authoritative elapsed time: GitHub Actions job steps/log timestamps"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Advance NAV analysis pipeline only for analysis-impacting changes
-        if: success() && steps.scope.outputs.mode != 'skip' && steps.scope.outputs.mode != 'ci' && ((github.event_name == 'push' && !contains(github.event.head_commit.message, '[nav-test-only]')) || (github.event_name == 'workflow_dispatch' && inputs.advance_analysis)) && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing')
+        if: success() && steps.scope.outputs.mode != 'skip' && steps.scope.outputs.mode != 'ci' && ((github.event_name == 'push' && !contains(github.event.head_commit.message, '[nav-test-only]')) || (github.event_name == 'workflow_dispatch' && inputs.advance_analysis)) && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing' || github.ref == 'refs/heads/integrate-metadata-aggregate-datascrip-20261219')
         uses: actions/github-script@v9
         with:
           script: |
@@ -294,7 +294,7 @@ jobs:
             // Stage 15: ordinary pushes remain fail-closed. An explicit request-file
             // push is an operator-authorized analysis run, never a production promotion.
             const explicitRequest = context.eventName === 'push' &&
-              context.ref === 'refs/heads/datascrip' &&
+              (context.ref === 'refs/heads/datascrip' || context.ref === 'refs/heads/integrate-metadata-aggregate-datascrip-20261219') &&
               require('child_process').execFileSync('git', ['diff-tree', '--no-commit-id', '--name-only', '-r', context.sha], { encoding: 'utf8' }).trim().split(/\s+/).includes('.github/nav-pipeline-request.txt');
             if (!isManual && context.ref === 'refs/heads/datascrip' && !explicitRequest) {
               core.notice('Automatic production analysis is held until Stage 15 migration acceptance and gated trigger integration.');

@@ -24,25 +24,29 @@ jobs:
           import json,os,re,urllib.request
           from pathlib import Path
           rows=Path(".github/candidate-summary-metrics-comparison-request.txt").read_text().strip().splitlines()
-          if len(rows)!=2 or rows[0]!="baseline=50322864220" or not re.fullmatch(r"candidate=[1-9][0-9]*",rows[1]):
+          if len(rows) not in (2,3) or not re.fullmatch(r"baseline=[1-9][0-9]*",rows[0]) or not re.fullmatch(r"candidate=[1-9][0-9]*",rows[1]) or (len(rows)==3 and rows[2]!="expected_rebuilt=Codeunit 12,Codeunit 22,Codeunit 5704,Codeunit 5705,Report 121"):
               raise SystemExit("Comparison request must pin baseline and exact candidate run")
+          base=rows[0].split("=")[1]
           new=rows[1].split("=")[1]
           headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"}
-          for run_id in ("50322864220",new):
+          for run_id in (base,new):
               url=f"https://api.github.com/repos/{os.environ['GH_REPOSITORY']}/actions/runs/{run_id}"
               with urllib.request.urlopen(urllib.request.Request(url,headers=headers)) as f:
                   run=json.load(f)
               if (run.get("status")!="completed" or run.get("conclusion")!="success"
                   or run.get("head_branch")!="baseline-49686568745-hardened-optimization"
-                  or run.get("repository",{}).get("full_name")!=os.environ["GH_REPOSITORY"]):
+                  or run.get("repository",{}).get("full_name")!=os.environ["GH_REPOSITORY"]
+                  or run.get("path") not in (".github/workflows/datascrip-candidate-inventory-testing.yml",".github/workflows/datascrip-candidate-inventory-hardened.yml")):
                   raise SystemExit("Run is not an authenticated completed success: "+run_id)
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write("baseline="+base+"\n")
               f.write("candidate="+new+"\n")
+              f.write("expected_rebuilt="+str(len(rows)==3).lower()+"\n")
           PY
       - uses: actions/download-artifact@v8
         with:
-          run-id: 50322864220
-          name: candidate-aggregate-snapshot-50322864220-1
+          run-id: ${{ steps.refs.outputs.baseline }}
+          name: candidate-aggregate-snapshot-${{ steps.refs.outputs.baseline }}-1
           github-token: ${{ github.token }}
           path: baseline
       - uses: actions/download-artifact@v8
@@ -52,9 +56,12 @@ jobs:
           github-token: ${{ github.token }}
           path: optimized
       - name: Compare exact summary and canonical candidate coverage
+        env:
+          DELTA_RUN_ID: ${{ steps.refs.outputs.candidate }}
+          EXPECTED_REBUILT: ${{ steps.refs.outputs.expected_rebuilt }}
         run: |
           python - <<'PY'
-          import hashlib,json
+          import hashlib,json,os
           from pathlib import Path
           b=Path("baseline")
           n=Path("optimized")
@@ -84,5 +91,23 @@ jobs:
           print(f"METRIC_PARITY {785-len(metrics_changed)}/785; different ZIP digests={zip_changed}")
           if changed or metrics_changed:
               raise SystemExit(f"AB COMPARISON FAILED: summary={changed} metric mismatches={metrics_changed[:12]}")
+          if os.environ.get("EXPECTED_REBUILT")=="true":
+              registry0=json.loads(find(b,"candidate_manifest.json").read_text())["candidates"]
+              registry1=json.loads(find(n,"candidate_manifest.json").read_text())["candidates"]
+              rebuilt={"Codeunit 12","Codeunit 22","Codeunit 5704","Codeunit 5705","Report 121"}
+              if set(registry0)!=expected or set(registry1)!=expected:
+                  raise SystemExit("DELTA COVERAGE ERROR: registry candidates do not match metrics")
+              changed={cid for cid in expected if registry0[cid]["zip_sha256"]!=registry1[cid]["zip_sha256"]}
+              if changed!=rebuilt:
+                  raise SystemExit(f"DELTA ZIP PROVENANCE ERROR: expected={sorted(rebuilt)} actual={sorted(changed)}")
+              for cid in expected:
+                  if registry1[cid]["zip_sha256"]!=c1["metrics"][cid]["sha256"]:
+                      raise SystemExit("DELTA CACHE DIGEST ERROR: "+cid)
+                  if cid in rebuilt:
+                      if str(registry1[cid].get("completed_run_id"))!=os.environ["DELTA_RUN_ID"]:
+                          raise SystemExit("DELTA WORKER PROVENANCE ERROR: "+cid)
+                  elif registry0[cid]["zip_sha256"]!=registry1[cid]["zip_sha256"]:
+                      raise SystemExit("DELTA REUSE CHANGED UNEXPECTEDLY: "+cid)
+              print("DELTA_EXACT_PARITY_PASS 780 reused 5 rebuilt 785 summary+metric parity")
           print("PASS: full JSON/MD summaries exact and 785/785 candidate metrics identical")
           PY

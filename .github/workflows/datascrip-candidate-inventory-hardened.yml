@@ -484,6 +484,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
+          EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
+          ANALYSIS_FINGERPRINT: ${{ steps.plan.outputs.analysis_fingerprint }}
+          SOURCE_SHA: ${{ steps.plan.outputs.source_sha }}
+          EXPECTED_CANDIDATE_COUNT: ${{ steps.plan.outputs.candidate_count }}
         run: |
           python scripts/workflows/restore_aggregate_snapshot.py
 

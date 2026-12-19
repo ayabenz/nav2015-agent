@@ -115,7 +115,7 @@ def validated_checkpoint_metadata(manifest, candidate_id, declared_required_file
     depth = manifest.get("completed_depth")
     visited = manifest.get("visited_node_count")
     if checkpoint_file is not None:
-        if (checkpoint_file != f"checkpoints/{slug(candidate_id)}.json"
+        if (checkpoint_file not in (f"checkpoints/{slug(candidate_id)}.json", f"checkpoints/{slug(candidate_id)}.sqlite")
                 or checkpoint_file not in declared_required_files
                 or checkpoint_schema != 1):
             raise ValueError("candidate checkpoint metadata is incomplete or inconsistent")
@@ -213,6 +213,11 @@ def main() -> None:
 
     artifacts = json.loads(artifact_index_path.read_text())
     slug_to_id = {slug(candidate_id): candidate_id for candidate_id in wanted}
+    require_mcp = os.environ.get("REQUIRE_MCP_WORKER_PROJECTION") == "true"
+    mcp_artifact_ids = {
+        int(item["id"]): item for item in artifacts
+        if item.get("name", "").startswith("nav-mcp-candidate-evidence-")
+    }
     result_artifact_ids = {
         int(item["id"]): item
         for item in artifacts
@@ -267,19 +272,85 @@ def main() -> None:
 
     phase = time.monotonic()
     consolidated_path = Path("consolidated-candidate-manifest.json")
+    # Metadata-only index. Never load old schema-v1 bundled manifest bodies:
+    # dependency_snapshot and per-object reports can grow without bound.
     consolidated = {}
     if os.environ.get("CONSOLIDATED_MANIFEST") == "true" and consolidated_path.is_file():
         try:
             document = json.loads(consolidated_path.read_text())
-            if document.get("schema_version") == 1:
-                consolidated = document["manifests"]
-                if not isinstance(consolidated, dict):
-                    consolidated = {}
-        except (OSError, ValueError, KeyError, TypeError):
-            consolidated = {}
-    active_ids = {str(item["id"]) for item in manifests}
-    consolidated = {key: value for key, value in consolidated.items() if key in active_ids and isinstance(value, dict)}
-    print(f'[prepare profile] consolidated load={time.monotonic()-phase:.3f}s', flush=True)
+            if document.get("schema_version") == 3 and isinstance(document.get("entries"), dict):
+                consolidated = document["entries"]
+            else:
+                print("[prepare profile] ignoring legacy/incomplete manifest index", flush=True)
+        except (OSError, ValueError, TypeError):
+            pass
+    print(f'[prepare profile] metadata-only index entries={len(consolidated)} load={time.monotonic()-phase:.3f}s', flush=True)
+    # Consolidated-only recovery: never download per-candidate manifests in Prepare.
+    # A missing or incompatible entry is scheduled for rebuild, not probed through
+    # historical individual manifests. Aggregate is the sole index publisher.
+    valid = {}
+    reasons = []
+    for entry in consolidated.values():
+        if not isinstance(entry, dict):
+            continue
+        cid = entry.get("candidate_id")
+        if cid not in wanted or cid in valid:
+            continue
+        record = entry.get("validated_record")
+        if not isinstance(record, dict):
+            continue
+        manifest = next((x for x in artifacts if x.get("id") == record.get("manifest_artifact_id")), None)
+        result = result_artifact_ids.get(record.get("result_artifact_id"))
+        mcp = mcp_artifact_ids.get(record.get("mcp_evidence_artifact_id"))
+        if (not isinstance(manifest, dict) or not isinstance(result, dict)
+                or record.get("candidate_id") != cid
+                or entry.get("manifest_artifact_name") != manifest.get("name")
+                or entry.get("manifest_size_bytes") != manifest.get("size_in_bytes")
+                or record.get("manifest_artifact_name") != manifest.get("name")
+                or record.get("result_artifact_name") != result.get("name")
+                or result.get("name") != "candidate-result-" + slug(cid)
+                or record.get("global_analysis_fingerprint") != fingerprint
+                or record.get("legacy_analysis_fingerprint") != analysis_fingerprint
+                or record.get("semantic_fingerprint") != semantic_fingerprint
+                or record.get("source_commit_sha") != current_source_sha
+                or record.get("source_compatibility_proof") is not None
+                or not isinstance(record.get("zip_size_bytes"), int)
+                or record["zip_size_bytes"] <= 0
+                or not re.fullmatch(r"[0-9a-f]{64}", str(record.get("zip_sha256", "")))
+                or not isinstance(record.get("run_policy"), dict)
+                or record.get("dependency_snapshot") is not None
+                or (require_mcp and (
+                    not isinstance(mcp, dict)
+                    or record.get("mcp_projection_version") != 2
+                    or mcp.get("name") != "nav-mcp-candidate-evidence-" + slug(cid)
+                    or record.get("mcp_evidence_artifact_name") != mcp.get("name")
+                    or not re.fullmatch(r"[0-9a-f]{64}", str(record.get("mcp_evidence_sha256", "")))
+                    or not isinstance(record.get("mcp_evidence_bytes"), int)
+                    or record["mcp_evidence_bytes"] <= 0))):
+            reasons.append(cid)
+            continue
+        valid[cid] = {**record, "manifest_size_bytes": manifest["size_in_bytes"]}
+    receipt = {
+        "schema_version": 1, "mode": "consolidated_only",
+        "selected_manifest_count": len(consolidated),
+        "checked_manifest_count": len(consolidated),
+        "rejected_manifest_count": len(reasons),
+        "validated_candidate_count": len(valid),
+        "requested_candidate_count": len(wanted),
+        "manifest_history_per_candidate": 0,
+        "validated_candidates": sorted(valid),
+        "rejections": [{"candidate_id": x, "reason": "incompatible consolidated entry"} for x in reasons],
+        "consolidated_manifest_hits": len(valid),
+        "download_requested_manifest_count": 0,
+    }
+    Path("candidate-discovery-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    Path("validated_candidate_artifacts.json").write_text(json.dumps(valid, indent=2) + "\n")
+    Path("validated_candidate_artifact_ids.json").write_text(json.dumps(sorted(valid), indent=2) + "\n")
+    with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+        output.write(f"count={len(valid)}\n")
+    print(f"Consolidated-only reuse: {len(valid)}/{len(wanted)} validated; 0 individual manifests downloaded.", flush=True)
+    return
+
     cache_hits = 0
     discovery_started_at = time.monotonic()
     history_rounds = []
@@ -288,171 +359,227 @@ def main() -> None:
         batch = manifest_history_batch(history_by_candidate, valid, history_depth)
         if not batch:
             break
-        missing = [item for item in batch if str(item["id"]) not in consolidated]
-        downloaded_manifest_count += len(missing)
-        cache_hits += len(batch) - len(missing)
-        manifest_ids = [int(item["id"]) for item in missing]
-        manifest_sizes = {int(item["id"]): int(item["size_in_bytes"])
-                          for item in batch if item.get("size_in_bytes") is not None}
-        print(f"[manifest-only] History round {history_depth + 1}: downloading {len(missing)} manifests; consolidated hits={len(batch)-len(missing)}", flush=True)
         round_started_at = time.monotonic()
-        manifest_payloads = download_artifacts_parallel(
-            manifest_ids, max_workers=max_workers, artifact_sizes=manifest_sizes
-        ) if manifest_ids else {}
-        history_rounds.append({"depth": history_depth + 1, "requested": len(batch),
-                               "download_seconds": round(time.monotonic() - round_started_at, 3)})
+        # Entries in the previously validated metadata index are accepted only
+        # when current exact fingerprints AND live artifact identities match.
+        # Incomplete, expired, or cross-revision entries fall back to individual
+        # manifests for full provenance/dependency validation.
+        fetch_batch = []
         for artifact in batch:
-            name = str(artifact.get("name", ""))
-            candidate_slug = name[len("candidate-manifest-") :]
-            candidate_id = slug_to_id.get(candidate_slug)
-            if not should_validate_manifest(candidate_id, valid):
+            candidate_id = slug_to_id.get(str(artifact.get("name", ""))[len("candidate-manifest-"):])
+            cached = consolidated.get(str(artifact.get("id")))
+            if candidate_id in valid:
                 continue
-            seen_candidates.add(candidate_id)
-            checked += 1
-            if os.environ.get("MANIFEST_VERBOSE") == "true":
-                print(f"[manifest-only] START name={name} id={artifact.get('id')} candidate={candidate_id}", flush=True)
-            try:
-                key = str(artifact["id"])
-                if key in consolidated:
-                    manifest = consolidated[key]
-                else:
+            result = (result_artifact_ids.get(cached.get("result_artifact_id"))
+                      if isinstance(cached, dict) else None)
+            record = cached.get("validated_record") if isinstance(cached, dict) else None
+            mcp_artifact = (mcp_artifact_ids.get(record.get("mcp_evidence_artifact_id"))
+                            if isinstance(record, dict) else None)
+            mcp_cache_ok = (not require_mcp or (
+                record.get("mcp_projection_version") == 2
+                and isinstance(mcp_artifact, dict)
+                and mcp_artifact.get("name") == "nav-mcp-candidate-evidence-" + slug(candidate_id)
+                and record.get("mcp_evidence_artifact_name") == mcp_artifact["name"]
+                and re.fullmatch(r"[0-9a-f]{64}", str(record.get("mcp_evidence_sha256") or ""))
+                and type(record.get("mcp_evidence_bytes")) is int
+                and record["mcp_evidence_bytes"] > 0))
+            if (mcp_cache_ok and isinstance(record, dict)
+                    and cached.get("candidate_id") == candidate_id
+                    and cached.get("manifest_artifact_name") == artifact.get("name")
+                    and cached.get("manifest_size_bytes") == artifact.get("size_in_bytes")
+                    and record.get("manifest_artifact_id") == artifact.get("id")
+                    and record.get("manifest_artifact_name") == artifact.get("name")
+                    and record.get("result_artifact_id") == cached.get("result_artifact_id")
+                    and isinstance(result, dict)
+                    and result.get("name") == record.get("result_artifact_name")
+                    and result.get("name") == "candidate-result-" + slug(candidate_id)
+                    and record.get("candidate_id") == candidate_id
+                    and record.get("global_analysis_fingerprint") == fingerprint
+                    and record.get("legacy_analysis_fingerprint") == analysis_fingerprint
+                    and record.get("semantic_fingerprint") == semantic_fingerprint
+                    and record.get("source_commit_sha") == current_source_sha
+                    and record.get("source_compatibility_proof") is None
+                    and type(record.get("zip_size_bytes")) is int
+                    and record["zip_size_bytes"] > 0
+                    and re.fullmatch(r"[0-9a-f]{64}", str(record.get("zip_sha256", "")))
+                    and isinstance(record.get("run_policy"), dict)
+                    and record.get("dependency_snapshot") is None):
+                valid[candidate_id] = {**record, "manifest_size_bytes": artifact["size_in_bytes"]}
+                seen_candidates.add(candidate_id)
+                checked += 1
+                cache_hits += 1
+                continue
+            fetch_batch.append(artifact)
+        # Bound simultaneous manifest ZIP payload memory to sixteen artifacts.
+        for offset in range(0, len(fetch_batch), 16):
+            part = fetch_batch[offset:offset + 16]
+            downloaded_manifest_count += len(part)
+            manifest_ids = [int(item["id"]) for item in part]
+            manifest_sizes = {int(item["id"]): int(item["size_in_bytes"])
+                              for item in part if item.get("size_in_bytes") is not None}
+            manifest_payloads = download_artifacts_parallel(
+                manifest_ids, max_workers=max_workers, artifact_sizes=manifest_sizes
+            ) if manifest_ids else {}
+            for artifact in part:
+                name = str(artifact.get("name", ""))
+                candidate_slug = name[len("candidate-manifest-") :]
+                candidate_id = slug_to_id.get(candidate_slug)
+                if not should_validate_manifest(candidate_id, valid):
+                    continue
+                seen_candidates.add(candidate_id)
+                checked += 1
+                if os.environ.get("MANIFEST_VERBOSE") == "true":
+                    print(f"[manifest-only] START name={name} id={artifact.get('id')} candidate={candidate_id}", flush=True)
+                try:
+                    key = str(artifact["id"])
                     payload = manifest_payloads[int(artifact["id"])]
                     with zipfile.ZipFile(io.BytesIO(payload)) as outer:
                         entries = [
-                            entry
-                            for entry in outer.namelist()
+                            entry for entry in outer.namelist()
                             if entry.endswith("candidate-manifest.json")
                         ]
                         if len(entries) != 1:
-                            raise ValueError(
-                                f"expected one candidate-manifest.json; found {len(entries)}"
-                            )
+                            raise ValueError("expected one candidate-manifest.json")
                         manifest = json.loads(outer.read(entries[0]))
-                    consolidated[key] = manifest
 
-                expected_zip = "candidate-result-" + candidate_slug
-                required = {
-                    "candidate_metadata.json",
-                    "candidate_progress.json",
-                    "process_inventory.json",
-                    "process_inventory.md",
-                }
-                declared_files = set(manifest.get("required_files", []))
-                if "debug_metadata.json" in declared_files:
-                    required.add("debug_metadata.json")
+                    expected_zip = "candidate-result-" + candidate_slug
+                    required = {
+                        "candidate_metadata.json",
+                        "candidate_progress.json",
+                        "process_inventory.json",
+                        "process_inventory.md",
+                    }
+                    declared_files = set(manifest.get("required_files", []))
+                    if "debug_metadata.json" in declared_files:
+                        required.add("debug_metadata.json")
 
-                if manifest.get("schema_version") != 1 or manifest.get("status") != "completed":
-                    raise ValueError("unsupported schema or incomplete manifest status")
-                if str(manifest.get("candidate_id")) != candidate_id:
-                    raise ValueError("candidate ID mismatch")
-                if manifest.get("fingerprint_contract_version") != 2:
-                    raise ValueError("unsupported candidate manifest fingerprint contract; re-tracing is required")
-                if require_exact_source_or_cross_revision_proof(manifest, fingerprint, current_source_sha):
-                    if manifest.get("analysis_fingerprint") != analysis_fingerprint:
-                        raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
-                    source_proof = None
-                else:
-                    if current_source_hashes is None:
-                        current_source_hashes = _source_hashes_for_commit(
-                            current_source_sha, source_hash_cache
+                    if manifest.get("schema_version") != 1 or manifest.get("status") != "completed":
+                        raise ValueError("unsupported schema or incomplete manifest status")
+                    if str(manifest.get("candidate_id")) != candidate_id:
+                        raise ValueError("candidate ID mismatch")
+                    if manifest.get("fingerprint_contract_version") != 2:
+                        raise ValueError("unsupported candidate manifest fingerprint contract; re-tracing is required")
+                    if require_exact_source_or_cross_revision_proof(manifest, fingerprint, current_source_sha):
+                        if manifest.get("analysis_fingerprint") != analysis_fingerprint:
+                            raise ValueError("Candidate analysis fingerprint mismatch; re-tracing is required")
+                        source_proof = None
+                    else:
+                        if current_source_hashes is None:
+                            current_source_hashes = _source_hashes_for_commit(
+                                current_source_sha, source_hash_cache
+                            )
+                        source_proof = _cross_revision_proof(
+                            manifest,
+                            candidate_id,
+                            current_source_sha,
+                            current_source_hashes,
+                            source_hash_cache,
+                            semantic_fingerprint,
                         )
-                    source_proof = _cross_revision_proof(
-                        manifest,
-                        candidate_id,
-                        current_source_sha,
-                        current_source_hashes,
-                        source_hash_cache,
-                        semantic_fingerprint,
-                    )
-                declared_semantic = manifest.get("semantic_fingerprint")
-                if declared_semantic is not None and (
-                    manifest.get("semantic_fingerprint_contract_version") != 2
-                    or declared_semantic != semantic_fingerprint
-                ):
-                    raise ValueError("Candidate semantic fingerprint mismatch; artifact semantics are incompatible")
-                dependency_snapshot = manifest.get("dependency_snapshot")
-                if dependency_snapshot is not None:
-                    if (
-                        dependency_snapshot.get("schema_version") not in (1, 2)
-                        or str(dependency_snapshot.get("candidate_id")) != candidate_id
-                        or not isinstance(dependency_snapshot.get("objects"), list)
-                        or not isinstance(dependency_snapshot.get("call_edges"), list)
-                        or not isinstance(dependency_snapshot.get("source_labels"), dict)
+                    declared_semantic = manifest.get("semantic_fingerprint")
+                    if declared_semantic is not None and (
+                        manifest.get("semantic_fingerprint_contract_version") != 2
+                        or declared_semantic != semantic_fingerprint
                     ):
-                        raise ValueError("invalid candidate dependency snapshot")
-                if manifest.get("zip_artifact_name") != expected_zip:
-                    raise ValueError("ZIP artifact name mismatch")
+                        raise ValueError("Candidate semantic fingerprint mismatch; artifact semantics are incompatible")
+                    dependency_snapshot = manifest.get("dependency_snapshot")
+                    if dependency_snapshot is not None:
+                        if (
+                            dependency_snapshot.get("schema_version") not in (1, 2)
+                            or str(dependency_snapshot.get("candidate_id")) != candidate_id
+                            or not isinstance(dependency_snapshot.get("objects"), list)
+                            or not isinstance(dependency_snapshot.get("call_edges"), list)
+                            or not isinstance(dependency_snapshot.get("source_labels"), dict)
+                        ):
+                            raise ValueError("invalid candidate dependency snapshot")
+                    if require_mcp:
+                        mcp_artifact_id = int(manifest.get("mcp_evidence_artifact_id") or 0)
+                        mcp_expected_name = "nav-mcp-candidate-evidence-" + candidate_slug
+                        mcp_artifact = mcp_artifact_ids.get(mcp_artifact_id)
+                        if manifest.get("mcp_projection_version") != 2:
+                            raise ValueError("worker MCP v2 projection missing; rebuild required")
+                        if manifest.get("mcp_evidence_artifact_name") != mcp_expected_name:
+                            raise ValueError("worker MCP evidence artifact name mismatch")
+                        if not mcp_artifact or mcp_artifact.get("name") != mcp_expected_name:
+                            raise ValueError("worker MCP evidence artifact missing or expired")
+                        if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("mcp_evidence_sha256") or "")):
+                            raise ValueError("worker MCP evidence SHA256 absent")
+                        if not isinstance(manifest.get("mcp_evidence_bytes"), int) or manifest["mcp_evidence_bytes"] <= 0:
+                            raise ValueError("worker MCP evidence size absent")
+                    if manifest.get("zip_artifact_name") != expected_zip:
+                        raise ValueError("ZIP artifact name mismatch")
 
-                zip_artifact_id = int(manifest.get("zip_artifact_id", 0))
-                if zip_artifact_id not in result_artifact_ids:
-                    raise ValueError("referenced ZIP artifact is missing or expired")
-                if result_artifact_ids[zip_artifact_id].get("name") != expected_zip:
-                    raise ValueError("manifest ZIP artifact ID has an unexpected name")
-                if (
-                    not isinstance(manifest.get("zip_size_bytes"), int)
-                    or manifest["zip_size_bytes"] <= 0
-                ):
-                    raise ValueError("invalid ZIP size")
-                if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("zip_sha256", ""))):
-                    raise ValueError("invalid ZIP SHA-256")
-                declared_required_files = set(manifest.get("required_files", []))
-                if not required.issubset(declared_required_files):
-                    raise ValueError("required inventory files are not declared")
-                checkpoint_file, checkpoint_schema = validated_checkpoint_metadata(
-                    manifest, candidate_id, declared_required_files
-                )
+                    zip_artifact_id = int(manifest.get("zip_artifact_id", 0))
+                    if zip_artifact_id not in result_artifact_ids:
+                        raise ValueError("referenced ZIP artifact is missing or expired")
+                    if result_artifact_ids[zip_artifact_id].get("name") != expected_zip:
+                        raise ValueError("manifest ZIP artifact ID has an unexpected name")
+                    if (
+                        not isinstance(manifest.get("zip_size_bytes"), int)
+                        or manifest["zip_size_bytes"] <= 0
+                    ):
+                        raise ValueError("invalid ZIP size")
+                    if not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("zip_sha256", ""))):
+                        raise ValueError("invalid ZIP SHA-256")
+                    declared_required_files = set(manifest.get("required_files", []))
+                    if not required.issubset(declared_required_files):
+                        raise ValueError("required inventory files are not declared")
+                    checkpoint_file, checkpoint_schema = validated_checkpoint_metadata(
+                        manifest, candidate_id, declared_required_files
+                    )
 
-                reports = manifest.get("object_reports", [])
-                if not reports or not all(
-                    isinstance(p, str) and p.startswith("objects/") and p.endswith(".md")
-                    for p in reports
-                ):
-                    raise ValueError("object report is not declared")
+                    reports = manifest.get("object_reports", [])
+                    if not reports or not all(
+                        isinstance(p, str) and p.startswith("objects/") and p.endswith(".md")
+                        for p in reports
+                    ):
+                        raise ValueError("object report is not declared")
 
-                valid[candidate_id] = {
-                    "candidate_id": candidate_id,
-                    "manifest_artifact_id": artifact["id"],
-                    "manifest_artifact_name": name,
-                    "result_artifact_id": zip_artifact_id,
-                    "result_artifact_name": expected_zip,
-                    "zip_size_bytes": manifest["zip_size_bytes"],
-                    "zip_sha256": manifest["zip_sha256"],
-                    # Optional worker-native SQLite receipt; validated again by
-                    # the downloader and consumer before any reuse.
-                    "sqlite_artifact_id": manifest.get("sqlite_artifact_id"),
-                    "sqlite_artifact_name": manifest.get("sqlite_artifact_name"),
-                    "sqlite_bundle_sha256": manifest.get("sqlite_bundle_sha256"),
-                    "sqlite_sha256": manifest.get("sqlite_sha256"),
+                    valid[candidate_id] = {
+                        "candidate_id": candidate_id,
+                        "mcp_projection_version": manifest.get("mcp_projection_version"),
+                        "mcp_evidence_artifact_id": manifest.get("mcp_evidence_artifact_id"),
+                        "mcp_evidence_artifact_name": manifest.get("mcp_evidence_artifact_name"),
+                        "mcp_evidence_sha256": manifest.get("mcp_evidence_sha256"),
+                        "mcp_evidence_bytes": manifest.get("mcp_evidence_bytes"),
+                        "manifest_artifact_id": artifact["id"],
+                        "manifest_artifact_name": name,
+                        "manifest_size_bytes": artifact["size_in_bytes"],
+                        "result_artifact_id": zip_artifact_id,
+                        "result_artifact_name": expected_zip,
+                        "zip_size_bytes": manifest["zip_size_bytes"],
+                        "zip_sha256": manifest["zip_sha256"],
+                        "legacy_analysis_fingerprint": manifest.get("analysis_fingerprint"),
+                        "semantic_fingerprint": semantic_fingerprint,
+                        "legacy_completed_only": declared_semantic is None,
+                        "source_commit_sha": manifest.get("source_commit_sha"),
+                        "global_analysis_fingerprint": manifest.get("global_analysis_fingerprint"),
+                        "source_compatibility_proof": source_proof,
+                        "completed_depth": manifest.get("completed_depth"),
+                        "trace_truncated": manifest.get("trace_truncated"),
+                        "checkpoint_schema_version": checkpoint_schema,
+                        "checkpoint_file": checkpoint_file,
+                        "visited_node_count": manifest.get("visited_node_count"),
+                        "run_policy": manifest.get("run_policy"),
+                        "dependency_snapshot": dependency_snapshot,
+                    }
+                    if os.environ.get("MANIFEST_VERBOSE") == "true":
+                        print(f"[manifest-only] VALID name={name} candidate={candidate_id} zip={expected_zip}", flush=True)
+                except Exception as exc:
+                    rejected += 1
+                    rejection_reasons.append({"candidate_id": candidate_id, "manifest_artifact_id": artifact.get("id"), "reason_type": type(exc).__name__, "reason": str(exc)[:500]})
+                    print(
+                        f"[manifest-only] REJECT name={name} candidate={candidate_id}: {type(exc).__name__}: {exc}",
+                        flush=True,
+                    )
 
-                    "legacy_analysis_fingerprint": manifest.get("analysis_fingerprint"),
-                    "semantic_fingerprint": semantic_fingerprint,
-                    "legacy_completed_only": declared_semantic is None,
-                    "source_commit_sha": manifest.get("source_commit_sha"),
-                    "global_analysis_fingerprint": manifest.get("global_analysis_fingerprint"),
-                    "source_compatibility_proof": source_proof,
-                    "completed_depth": manifest.get("completed_depth"),
-                    "trace_truncated": manifest.get("trace_truncated"),
-                    "checkpoint_schema_version": checkpoint_schema,
-                    "checkpoint_file": checkpoint_file,
-                    "visited_node_count": manifest.get("visited_node_count"),
-                    "run_policy": manifest.get("run_policy"),
-                    "dependency_snapshot": dependency_snapshot,
-                }
-                if os.environ.get("MANIFEST_VERBOSE") == "true":
-                    print(f"[manifest-only] VALID name={name} candidate={candidate_id} zip={expected_zip}", flush=True)
-            except Exception as exc:
-                rejected += 1
-                rejection_reasons.append({"candidate_id": candidate_id, "manifest_artifact_id": artifact.get("id"), "reason_type": type(exc).__name__, "reason": str(exc)[:500]})
-                print(
-                    f"[manifest-only] REJECT name={name} candidate={candidate_id}: {type(exc).__name__}: {exc}",
-                    flush=True,
-                )
+        history_rounds.append({"depth": history_depth + 1, "requested": len(batch),
+                               "download_seconds": round(time.monotonic() - round_started_at, 3)})
+        print(f"[manifest-only] History round {history_depth + 1}: processed {len(batch)} manifests; metadata hits={cache_hits}", flush=True)
 
     receipt = build_discovery_receipt(
         newest_manifests, checked, rejected, valid, wanted, max_history, rejection_reasons
     )
-    if os.environ.get("CONSOLIDATED_MANIFEST") == "true":
-        consolidated_path.write_text(json.dumps({"schema_version": 1, "manifests": consolidated}, ensure_ascii=False, separators=(",", ":")))
     receipt["consolidated_manifest_hits"] = cache_hits
     receipt["discovery_elapsed_seconds"] = round(time.monotonic() - discovery_started_at, 3)
     receipt["history_download_rounds"] = history_rounds

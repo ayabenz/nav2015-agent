@@ -1,4 +1,8 @@
 
+## Artifact naming correction — 2026-12-19
+- Clarification: `nav-native-checkpoint-50352287034-<shard>` is the intermediate resumable checkpoint for each of 32 shards, NOT an MCP deployment artifact. Its existence is deliberate for resume-on-error. Earlier resumable workflow mistakenly configured FINAL aggregate names `nav-mcp-native-785-<run>` and `nav-internal-native-785-<run>`, inconsistent with CU80 artifact contract.
+- Commit 84e24dc changes aggregate OUTPUT names to `nav-mcp-candidate-evidence-<run>` and `nav-internal-candidate-references-<run>`, matching focused CI. Intermediate checkpoint names unchanged. Current run #50434714858 was launched before rename and uses its pinned workflow revision, so its future final artifacts may still have old names; new run required for corrected final naming. Never cancel verified shards to rename; after completion (or failure), new rerun should reuse exact SHA-bound 25-object caches. As of inspection 20 jobs success (plan + 19 shards), 4 in progress, 9 queued, no failures. Aggregate not yet accepted, production untouched.
+
 ## Resumable 785-native-MCP catalog checkpoint design (2026-12-19)
 - User requirement: rerun CI testing for all 785 candidate MCP evidence projections and independently published internal worker references, but never discard completed work if mid-run failure occurs.
 - Previous full single-job run #50433896701 CANCELLED with no resumable checkpoints; earlier #50432275175 CANCELLED after ~320 candidate details (14.8GB uncompressed v1). Neither is an acceptance result.

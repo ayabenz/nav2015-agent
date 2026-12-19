@@ -58,7 +58,7 @@ jobs:
           assert 'stage-knowledge' in workflow['jobs'], 'Preserve production Stage 15 staging integration'
           expected_benchmark_sources={
               "scripts/workflows/plan_candidate_matrix.py":"893c994e1fb0fbb0835921bef4e0f6e32b73e84f",
-              "scripts/workflows/validate_reusable_manifests.py":"c475e7a008abbb9e18773485f31c8c139ffe8612",
+              "scripts/workflows/validate_reusable_manifests.py":"c5bcaf3e364df6e96ca9440306d445ad9b3dc9dc",
               "scripts/run_candidate_inventory_shard.py":"7a1f4ebb15882cfb1a02783c0b9886ff06f2b4b2",
               "scripts/workflows/merge_candidate_results.py":"73a63d10abe89fb56d3fb0ffbcb9a7f851b0a8b1",
               "scripts/workflows/apply_candidate_testing_optimizations.py":"d158e23c52b446be958cafdc710030a6016d87e5",

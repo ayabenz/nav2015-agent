@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install focused dependencies
-        run: python -m pip install --disable-pip-version-check pytest pyyaml
+        run: python -m pip install --disable-pip-version-check pytest pyyaml 'ijson==3.4.0.post0'
       - name: Compile integration code and reject production promotion
         run: |
           python -m py_compile scripts/workflows/restore_aggregate_snapshot.py scripts/workflows/download_reusable_zips.py

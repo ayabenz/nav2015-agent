@@ -194,6 +194,7 @@ jobs:
         id: global-provenance
         env:
           EXPECTED_GLOBAL_FINGERPRINT: ${{ steps.discover.outputs.fingerprint }}
+          REQUIRE_MCP_WORKER_PROJECTION: 'true'
           EXPECTED_ANALYZER_FINGERPRINT: ${{ steps.expected.outputs.analyzer_fingerprint }}
           EXPECTED_SOURCE_OBJECT_FINGERPRINT: ${{ steps.expected.outputs.source_object_fingerprint }}
           EXPECTED_VALIDATION_FINGERPRINT: ${{ steps.expected.outputs.validation_fingerprint }}

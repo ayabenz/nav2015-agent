@@ -1,0 +1,127 @@
+name: NAV Hardened Worker Native MCP Projection (Focused Testing)
+on:
+  push:
+    branches: [baseline-49686568745-hardened-optimization]
+    paths:
+      - '.github/workflows/nav-hardened-worker-native-mcp-focused.yml'
+      - 'scripts/run_candidate_inventory_shard.py'
+      - 'scripts/workflows/project_worker_candidate_mcp.py'
+      - 'scripts/workflows/native_candidate_sqlite.py'
+      - 'scripts/workflows/build_candidate_catalog.py'
+      - 'scripts/workflows/build_hardened_consolidated_manifest.py'
+      - '.github/workflows/nav-native-candidate-catalog-resumable.yml'
+      - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
+      - 'tests/test_worker_mcp_projection.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  projection:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install focused dependencies
+        run: python -m pip install 'ijson==3.4.0.post0' PyYAML
+      - name: Parse and check Hardened plus downstream workflow linkage
+        run: |
+          python - <<'PY'
+          import yaml
+          from pathlib import Path
+          hardened=yaml.load(Path('.github/workflows/datascrip-candidate-inventory-testing.yml').read_text(),Loader=yaml.BaseLoader)
+          downstream=yaml.load(Path('.github/workflows/nav-native-candidate-catalog-resumable.yml').read_text(),Loader=yaml.BaseLoader)
+          assert 'priority-workers' in hardened['jobs'] and 'aggregate' in hardened['jobs']
+          assert 'workflow_run' in downstream['on']
+          events=downstream['on']['workflow_run']['workflows']
+          assert hardened['name'] in events
+          aggregate=str(hardened['jobs']['aggregate'])
+          assert 'consolidated-candidate-manifest' in aggregate
+          assert 'NAV_WORKER_MCP_PROJECTION' in str(hardened['jobs']['priority-workers'])
+          print('HARDENED_TESTING_NATIVE_WORKFLOW_LINK_PASS')
+          PY
+      - name: Compile worker and projection
+        run: python -m compileall -q scripts/run_candidate_inventory_shard.py scripts/workflows/project_worker_candidate_mcp.py scripts/workflows/native_candidate_sqlite.py scripts/workflows/build_hardened_consolidated_manifest.py scripts/workflows/build_candidate_catalog.py
+      - name: Test worker-to-aggregate native projection and provenance
+        run: python -m unittest discover -s tests -p 'test_worker_mcp_projection.py' -v
+      - name: Project verified real Page668 Hardened candidate without tracing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json,hashlib,re,shutil,sqlite3,tempfile,zipfile
+          from pathlib import Path
+          from build_knowledge_index import artifacts,read_manifest,verified_outer
+          from project_worker_candidate_mcp import project
+          entries,manifest_sha=read_manifest(artifacts(50352287034))
+          cid=next(cid for cid in entries if cid.replace(" ","").lower()=="page668")
+          record=entries[cid]
+          rows=artifacts(50352287034)
+          row=rows[int(record["result_artifact_id"])]
+          with tempfile.TemporaryDirectory() as tmp:
+              root=Path(tmp)
+              source=root/"worker"
+              (source/"objects").mkdir(parents=True)
+              slug=re.sub(r"[^A-Za-z0-9._-]+","_",cid).strip("._-")
+              with verified_outer(row) as outer:
+                  zips=[n for n in outer.namelist() if n.endswith(".zip") and not n.endswith("/")]
+                  assert len(zips)==1
+                  nested=root/"candidate.zip"
+                  with outer.open(zips[0]) as i,nested.open("wb") as o:
+                      shutil.copyfileobj(i,o,1024*1024)
+              assert hashlib.sha256(nested.read_bytes()).hexdigest()==record["zip_sha256"]
+              with zipfile.ZipFile(nested) as source_archive:
+                  available=[f"objects/{slug}{x}" for x in (".sqlite",".json",".md")]
+                  selected=[x for x in available if x in source_archive.namelist()]
+                  assert selected, "Original candidate detail missing"
+                  for name in selected:
+                      with source_archive.open(name) as i,(source/name).open("wb") as o:
+                          shutil.copyfileobj(i,o,1024*1024)
+              out=root/"mcp"/(slug+".sqlite")
+              receipt=project(source,cid,out)
+              with sqlite3.connect(out) as db:
+                  assert db.execute("PRAGMA user_version").fetchone()==(2,)
+                  assert db.execute("PRAGMA quick_check").fetchone()==("ok",)
+                  assert db.execute("SELECT COUNT(*) FROM fields WHERE name='traversal_checkpoint'").fetchone()==(0,)
+              print("REAL_WORKER_MCP_PASS",cid,receipt["detail_bytes"],manifest_sha)
+          PY
+      - name: Lossless native projection and internal separation
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json, tempfile, sqlite3, hashlib
+          from pathlib import Path
+          from native_candidate_sqlite import write_detail, field_value
+          from project_worker_candidate_mcp import project
+          with tempfile.TemporaryDirectory() as tmp:
+              root=Path(tmp)
+              source=root/'worker'
+              (source/'objects').mkdir(parents=True)
+              original={'procedures':[{'name':'Codeunit80.Post','calls':['Codeunit90.Run']}],
+                        'business_flow':{'steps':[{'node':'Codeunit80.Post'}]},
+                        'traversal_checkpoint':{'private':'internal-only'},
+                        'table_dependencies':[{'table':'Sales Header'}]}
+              source_path=source/'objects'/'Codeunit_80.sqlite'
+              write_detail(source_path,original)
+              source_sha=hashlib.sha256(source_path.read_bytes()).hexdigest()
+              result=project(source,'Codeunit 80',root/'mcp'/'Codeunit_80.sqlite')
+              assert result['projection_version']==2
+              assert result['detail_bytes']>0
+              with sqlite3.connect(root/'mcp'/'Codeunit_80.sqlite') as db:
+                  assert db.execute('PRAGMA user_version').fetchone()==(2,)
+                  assert db.execute('PRAGMA quick_check').fetchone()==('ok',)
+                  assert field_value(db,'procedures')==original['procedures']
+                  assert field_value(db,'business_flow')==original['business_flow']
+                  assert field_value(db,'table_dependencies')==original['table_dependencies']
+                  assert db.execute("SELECT COUNT(*) FROM fields WHERE name='traversal_checkpoint'").fetchone()==(0,)
+              assert hashlib.sha256(source_path.read_bytes()).hexdigest()==source_sha
+              assert json.loads((root/'mcp'/'Codeunit_80.receipt.json').read_text())['detail_sha256']==result['detail_sha256']
+              try:
+                  project(source,'Codeunit 80',root/'mcp'/'Codeunit_80.sqlite')
+              except ValueError as e:
+                  assert 'overwrite' in str(e)
+              else:
+                  raise AssertionError('Must refuse overwriting immutable MCP evidence')
+              print('WORKER_NATIVE_MCP_FOCUSED_PASS')
+          PY

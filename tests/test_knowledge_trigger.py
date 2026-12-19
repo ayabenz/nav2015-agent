@@ -85,6 +85,11 @@ def test_hardened_downstream_staging_is_explicitly_gated_and_never_promotes():
     assert "needs.aggregate.result == 'success'" in stage
     assert "needs.prepare.outputs.zero_work_verified == 'true'" in stage
     assert 'candidate-aggregate-snapshot-' in stage
+    assert 'needs: [prepare, bootstrap, aggregate]' in workflow
+    assert "needs.bootstrap.outputs.immutable_index_run_id == ''" in stage
+    assert "needs.bootstrap.outputs.immutable_index_run_id != ''" in stage
+    assert "nav-datascrip-analysis-indexes-" in stage
+    assert "STAGE_KNOWLEDGE_INDEX_PROVENANCE_PASS" in stage
     assert 'build_knowledge_generation.py --reconcile' in stage
     assert 'contents: read' in stage
     assert 'git push' not in stage

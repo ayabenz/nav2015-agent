@@ -23,3 +23,10 @@ Baseline: `07eacf1ee8d466a18d9d90f393e61006d9973b01`
 
 ## Next exact action
 Inspect real CU80 workflow #50445728392 and fix any failures. Then verify global manifest/resumable catalog together on the same generation, test exact-fingerprint reuse and mid-run retry, and reconcile changes against datascrip (branches diverged 293 ahead/928 behind as of 2026-12-19). Do not merge broad baseline history into datascrip; port only isolated tested commits/files. Keep production automatic rebuild disabled. Keep production automatic rebuild disabled.
+
+## Scope correction: optimized Hardened Testing only
+- User clarified target is `.github/workflows/datascrip-candidate-inventory-testing.yml` on baseline branch, not `datascrip-candidate-inventory-hardened.yml`.
+- Restored original Hardened workflow content in this integration branch (blob f10bee186d1472766387c9cf17d104dbf49152af). Shared worker MCP operations now require explicit `NAV_WORKER_MCP_PROJECTION=1`, enabled only by testing worker environment. Production does not enable it.
+- Initial real CU80 test #50445728392 failed *after successful tracing* because testing worker sparse checkout omitted `project_worker_candidate_mcp.py`; missing file error was fixed in testing workflow. Rerun #50446246702 started on commit 5547ee7e4f6a2755c874469d22b85f275b5565f5.
+- Resumable catalog workflow listener now names Standalone Testing, but GitHub workflow_run availability and branch scope must be verified; focused YAML check alone does not prove automatic downstream dispatch.
+- Avoid merging to datascrip until optimized testing demonstrates worker artifact, aggregate, and native catalog acceptance.

@@ -16,7 +16,10 @@ def evidence():
 import importlib.metadata as md, importlib.util, json, pathlib, sys, sysconfig, re
 import orjson
 import ijson
-for name in ('pandas', 'openpyxl', 'pytest', 'ruff', 'mcp', 'jwt', 'yaml'):
+profile = __import__('os').environ.get('RUNTIME_PROFILE', 'full')
+assert profile in ('minimal', 'full')
+required = ('ruff',) if profile == 'minimal' else ('pandas', 'openpyxl', 'pytest', 'ruff', 'mcp', 'jwt', 'yaml')
+for name in required:
     assert importlib.util.find_spec(name) is not None, 'Missing runtime package: ' + name
 from pathlib import Path
 root = Path.cwd()
@@ -35,7 +38,7 @@ print(json.dumps(sorted({(re.sub(r'[-_.]+', '-', d.metadata['Name']).lower(), d.
             raise ValueError("Missing entry point: " + command)
         if path.read_bytes().splitlines()[0] != ("#!" + str(PYTHON)).encode():
             raise ValueError("Entry point interpreter mismatch: " + command)
-    return {"schema": 2, "key": os.environ["RUNTIME_KEY"], "packages": json.loads(packages), "packages_sha256": hashlib.sha256(packages.encode()).hexdigest()}
+    return {"schema": 3, "profile": os.environ.get("RUNTIME_PROFILE", "full"), "key": os.environ["RUNTIME_KEY"], "packages": json.loads(packages), "packages_sha256": hashlib.sha256(packages.encode()).hexdigest()}
 
 def main():
     try:

@@ -964,15 +964,49 @@ jobs:
             src/nav_ai
           sparse-checkout-cone-mode: false
 
-      - name: Download current-run bootstrap and planning artifacts concurrently
-        # Each artifact retains its own directory; action v8 verifies its digest.
-        # Matches only immutable artifacts suffixed with this run ID (not candidate
-        # result ZIPs, which are named by candidate and uploaded by workers).
+      - name: Download candidate-source-objects by exact artifact name
         uses: actions/download-artifact@v8
         with:
-          pattern: candidate-*-${{ github.run_id }}
-          path: worker-artifacts
-          merge-multiple: false
+          name: candidate-source-objects-${{ github.run_id }}
+          path: worker-artifacts/candidate-source-objects-${{ github.run_id }}
+
+      - name: Download candidate-global-analysis by exact artifact name
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-global-analysis-${{ github.run_id }}
+          path: worker-artifacts/candidate-global-analysis-${{ github.run_id }}
+
+      - name: Download candidate-lifecycle-plan by exact artifact name
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-lifecycle-plan-${{ github.run_id }}
+          path: worker-artifacts/candidate-lifecycle-plan-${{ github.run_id }}
+
+      - name: Download candidate-tracing-runtime by exact artifact name
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-tracing-runtime-${{ github.run_id }}
+          path: worker-artifacts/candidate-tracing-runtime-${{ github.run_id }}
+
+      - name: Download candidate-python-env by exact artifact name
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-python-env-${{ github.run_id }}
+          path: worker-artifacts/candidate-python-env-${{ github.run_id }}
+
+      - name: Download candidate-reuse-index by exact artifact name
+        if: needs.prepare.outputs.reuse_count != '0'
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-reuse-index-${{ github.run_id }}
+          path: worker-artifacts/candidate-reuse-index-${{ github.run_id }}
+
+      - name: Download candidate-analysis-indexes by exact artifact name
+        if: needs.bootstrap.outputs.immutable_index_run_id == ''
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-analysis-indexes-${{ github.run_id }}
+          path: worker-artifacts/candidate-analysis-indexes-${{ github.run_id }}
 
       - name: Download immutable analysis indexes directly from verified Incremental Analysis run
         if: needs.bootstrap.outputs.immutable_index_run_id != ''

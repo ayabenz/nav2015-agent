@@ -6,6 +6,11 @@ import sqlite3
 from pathlib import Path
 
 def search_knowledge(query, *, candidate_id=None, section=None, limit=20):
+    # Prefer complete, immutable per-candidate evidence when the native catalog is installed.
+    # The monolithic Knowledge SQLite remains available for historical compatibility.
+    if os.environ.get("NAV_CANDIDATE_CATALOG_DIR"):
+        from .native_candidate_catalog import search as native_search
+        return native_search(query, candidate_id=candidate_id, section=section, limit=limit)
     configured=os.environ.get("NAV_KNOWLEDGE_DB")
     if not configured:
         return {"status":"unavailable","reason":"NAV_KNOWLEDGE_DB not configured","results":[]}

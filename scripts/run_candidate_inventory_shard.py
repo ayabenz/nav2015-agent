@@ -946,6 +946,13 @@ def trace_one(position: int, item: dict) -> dict:
                 "visited_node_count": manifest["visited_node_count"],
                 "run_policy": run_policy,
                 "dependency_snapshot": None,
+                **({
+                    "mcp_projection_version": 2,
+                    "mcp_evidence_artifact_name": mcp_artifact_name,
+                    "mcp_evidence_artifact_id": int(mcp_uploaded["id"]),
+                    "mcp_evidence_sha256": native_mcp_receipt["detail_sha256"],
+                    "mcp_evidence_bytes": native_mcp_receipt["detail_bytes"],
+                } if native_mcp_enabled else {}),
             },
         }
     except Exception as exc:

@@ -3,3 +3,5 @@
 2026-12-19 explicit warm Hardened acceptance: [all-candidates] [reuse-only] require exact 785/785 reuse, pending=0, no worker/bootstrap rebuild, validate consolidated metadata and zero-work snapshot; branch isolated and production promotion prohibited.
 
 2026-12-19 warm-only retry after validated reuse gate output fix; verify 785 exact artifacts, no tracing and zero-work acceptance.
+
+2026-12-19 regression verification [all-candidates] [reuse-only]: Snapshot reuse from completed failed-downstream run with successful aggregate, exact SHA fingerprint and digests; expect 785/785 and ZERO_WORK=true, ZIP download=0. No production promotion.

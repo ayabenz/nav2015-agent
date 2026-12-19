@@ -1,3 +1,9 @@
+## 2026-12-19 — Shared Python Runtime minimal/full integration verified
+- Branch: integrate-metadata-aggregate-datascrip-20261219. Commits c60a1ae (profile/cache), 2bbe596 (receipt validation), 06ff9e1/6ebed6e (Hardened wiring), 1478bd9 (environment fix), 0b8244a (focused CI correction).
+- Bootstrap and Aggregate use fingerprint-bound minimal profile on ubuntu-24.04; Bootstrap packages verified .venv for Workers (no reinstall). Stage Knowledge retains full profile. Isolated nav-shared-python-v4 profile cache keys. Aggregate ad-hoc orjson install removed.
+- CI #50486461310 SUCCESS: focused regression and minimal runtime smoke. Job rerun #155779627445 SUCCESS with exact shared cache hit and verified reuse=true; SHARED_MINIMAL_RUNTIME_CONTRACT_PASS packages SHA256 3098a59c9b260c7e61c6b350b055fbdc5b0f51874dcfc6032f89ff6e675f2f51.
+- No 785 Hardened E2E/selective parity, remote staging/rollback, production promotion. Global Analysis fingerprint gate remains blocked. Stage15 strict acceptance OPEN; automatic production rebuild OFF. Next: obtain exact authenticated Global Analysis and run warm/selective/full validation with provenance.
+
 ## 2026-12-18 — Final focused validation of Hardened Worker-metrics path
 - Last implementation commit before focused trigger: b86391390920188d00a245156a0d415de2910dce; optimized workflow/producer library at 9e6bbda9d3f9fac04b953eda085a5cef9bf313df and e0a2ebc7d240a832152801ae235106608a8440f6.
 - CI #50282363438 SUCCESS at 1bcd69145653e1f322bf555ee1b2559e71d4fd22: 52 focused tests PASSED, syntax/import checks passed, including synthetic canonical SQLite -> Worker metrics -> SHA-authenticated candidate-manifest -> Aggregate metrics parity without downloading SQLite.

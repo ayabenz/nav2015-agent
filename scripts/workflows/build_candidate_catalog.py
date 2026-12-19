@@ -20,7 +20,7 @@ from pathlib import Path
 import ijson
 
 from build_knowledge_index import api, artifacts, read_manifest, targeted_record, verified_outer
-from native_candidate_sqlite import write_detail
+from native_candidate_sqlite import write_detail, compress_native_detail, decode_payload
 
 SCHEMA = """
 PRAGMA foreign_keys=ON;
@@ -102,7 +102,7 @@ def create_symbols(db,cid,section,iterator):
 
 def index_detail(db,cid,path):
     with sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True) as src:
-        if src.execute("PRAGMA user_version").fetchone()!=(1,) or src.execute("PRAGMA quick_check").fetchone()!=("ok",):
+        if src.execute("PRAGMA user_version").fetchone()[0] not in (1,2) or src.execute("PRAGMA quick_check").fetchone()!=("ok",):
             raise ValueError("Invalid native candidate SQLite: "+cid)
         cols=src.execute("SELECT pos,name,kind FROM fields ORDER BY pos").fetchall()
         for pos,section,kind in cols:
@@ -113,7 +113,7 @@ def index_detail(db,cid,path):
             # Stream individual JSON values: never reconstruct a whole candidate document.
             def members():
                 for ordinal,payload in src.execute("SELECT pos,payload FROM members WHERE field_pos=? ORDER BY pos",(pos,)):
-                    yield ordinal,json.loads(payload)
+                    yield ordinal,json.loads(decode_payload(src,payload))
             create_symbols(db,cid,section,members())
 
 
@@ -168,6 +168,9 @@ def import_one(db,root,cid,record,row):
                     shutil.copyfileobj(source,target,1024*1024)
                 extra_path=extra.relative_to(root).as_posix()
                 extra_sha=sha(extra)
+            if cid == "Codeunit 80" and sqlite3.connect(destination).execute("PRAGMA user_version").fetchone()[0] == 1:
+                compression=compress_native_detail(destination)
+                print("[catalog] CU80_NATIVE_COMPRESSED "+json.dumps(compression,sort_keys=True),flush=True)
             with db:
                 db.execute("INSERT INTO candidates VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",(
                     cid,record["source_commit_sha"],record["legacy_analysis_fingerprint"],

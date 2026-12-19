@@ -30,16 +30,16 @@ jobs:
           python - <<'PY'
           import yaml
           from pathlib import Path
-          hardened=yaml.load(Path('.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text(),Loader=yaml.BaseLoader)
+          hardened=yaml.load(Path('.github/workflows/datascrip-candidate-inventory-testing.yml').read_text(),Loader=yaml.BaseLoader)
           downstream=yaml.load(Path('.github/workflows/nav-native-candidate-catalog-resumable.yml').read_text(),Loader=yaml.BaseLoader)
-          assert 'workers' in hardened['jobs'] and 'aggregate' in hardened['jobs']
+          assert 'priority-workers' in hardened['jobs'] and 'aggregate' in hardened['jobs']
           assert 'workflow_run' in downstream['on']
           events=downstream['on']['workflow_run']['workflows']
           assert hardened['name'] in events
           aggregate=str(hardened['jobs']['aggregate'])
-          assert 'build_hardened_consolidated_manifest.py' in aggregate
           assert 'consolidated-candidate-manifest' in aggregate
-          print('HARDENED_NATIVE_WORKFLOW_LINK_PASS')
+          assert 'NAV_WORKER_MCP_PROJECTION' in str(hardened['jobs']['priority-workers'])
+          print('HARDENED_TESTING_NATIVE_WORKFLOW_LINK_PASS')
           PY
       - name: Compile worker and projection
         run: python -m compileall -q scripts/run_candidate_inventory_shard.py scripts/workflows/project_worker_candidate_mcp.py scripts/workflows/native_candidate_sqlite.py scripts/workflows/build_hardened_consolidated_manifest.py scripts/workflows/build_candidate_catalog.py

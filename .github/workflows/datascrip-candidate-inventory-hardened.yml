@@ -24,7 +24,7 @@ on:
         type: string
         default: ""
       native_candidate_sqlite:
-        description: "Experimental direct SQLite detail output (force rebuild to benchmark)"
+        description: "Deprecated: native per-candidate SQLite is always enabled in Hardened Workers"
         type: boolean
         default: false
       skip_completed_candidate:
@@ -310,7 +310,7 @@ jobs:
             const discoverRun = async (run) => {
               const cached = cachedRuns[run.id];
               // Refresh nonempty listings periodically to detect manual deletion.
-              if (cached && cached.attempt === run.run_attempt && Date.now() - cached.checked_at < 1800000 && Array.isArray(cached.artifacts) && (cached.artifacts.some(a => a.name.startsWith("nav-mcp-candidate-evidence-")) || !cached.artifacts.some(a => a.name.startsWith("candidate-manifest-")))) {
+              if (cached && cached.attempt === run.run_attempt && Date.now() - cached.checked_at < 1800000 && Array.isArray(cached.artifacts) && (cached.artifacts.some(a => a.name.startsWith("nav-mcp-candidate-evidence-") || a.name.startsWith("nav-internal-candidate-references-")) || !cached.artifacts.some(a => a.name.startsWith("candidate-manifest-")))) {
                 const live = cached.artifacts.filter(a => Date.parse(a.expires_at) > Date.now());
                 nextRuns[run.id] = {...cached, artifacts: live};
                 candidates.push(...live);
@@ -340,6 +340,7 @@ jobs:
                 if (!artifact.expired && (
                   artifact.name.startsWith("candidate-result-") ||
                   artifact.name.startsWith("candidate-manifest-") ||
+                  artifact.name.startsWith("nav-internal-candidate-references-") ||
                   artifact.name.startsWith("nav-mcp-candidate-evidence-")
                 )) {
                   entries.push({
@@ -1026,6 +1027,7 @@ jobs:
             scripts/workflows/build_candidate_inventory_summary.py
             scripts/workflows/native_candidate_sqlite.py
             scripts/workflows/project_worker_candidate_mcp.py
+            scripts/workflows/project_worker_candidate_internal.py
             scripts/workflows/build_candidate_catalog.py
             scripts/workflows/build_knowledge_index.py
             scripts/workflows/plan_candidate_matrix.py
@@ -1265,7 +1267,7 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/scripts/workflows
           NAV_PROFILE_CODEUNIT80: '0'
           NAV_WORKER_MCP_PROJECTION: '1'
-          NAV_NATIVE_CANDIDATE_SQLITE: ${{ ((github.event_name == 'push' && contains(github.event.head_commit.message, '[native-sqlite]')) || inputs.native_candidate_sqlite) && '1' || '0' }}
+          NAV_NATIVE_CANDIDATE_SQLITE: '1'
           ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}
         run: |

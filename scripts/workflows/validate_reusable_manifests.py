@@ -285,6 +285,72 @@ def main() -> None:
         except (OSError, ValueError, TypeError):
             pass
     print(f'[prepare profile] metadata-only index entries={len(consolidated)} load={time.monotonic()-phase:.3f}s', flush=True)
+    # Consolidated-only recovery: never download per-candidate manifests in Prepare.
+    # A missing or incompatible entry is scheduled for rebuild, not probed through
+    # historical individual manifests. Aggregate is the sole index publisher.
+    valid = {}
+    reasons = []
+    for entry in consolidated.values():
+        if not isinstance(entry, dict):
+            continue
+        cid = entry.get("candidate_id")
+        if cid not in wanted or cid in valid:
+            continue
+        record = entry.get("validated_record")
+        if not isinstance(record, dict):
+            continue
+        manifest = next((x for x in artifacts if x.get("id") == record.get("manifest_artifact_id")), None)
+        result = result_artifact_ids.get(record.get("result_artifact_id"))
+        mcp = mcp_artifact_ids.get(record.get("mcp_evidence_artifact_id"))
+        if (not isinstance(manifest, dict) or not isinstance(result, dict)
+                or record.get("candidate_id") != cid
+                or entry.get("manifest_artifact_name") != manifest.get("name")
+                or entry.get("manifest_size_bytes") != manifest.get("size_in_bytes")
+                or record.get("manifest_artifact_name") != manifest.get("name")
+                or record.get("result_artifact_name") != result.get("name")
+                or result.get("name") != "candidate-result-" + slug(cid)
+                or record.get("global_analysis_fingerprint") != fingerprint
+                or record.get("legacy_analysis_fingerprint") != analysis_fingerprint
+                or record.get("semantic_fingerprint") != semantic_fingerprint
+                or record.get("source_commit_sha") != current_source_sha
+                or record.get("source_compatibility_proof") is not None
+                or not isinstance(record.get("zip_size_bytes"), int)
+                or record["zip_size_bytes"] <= 0
+                or not re.fullmatch(r"[0-9a-f]{64}", str(record.get("zip_sha256", "")))
+                or not isinstance(record.get("run_policy"), dict)
+                or record.get("dependency_snapshot") is not None
+                or (require_mcp and (
+                    not isinstance(mcp, dict)
+                    or record.get("mcp_projection_version") != 2
+                    or mcp.get("name") != "nav-mcp-candidate-evidence-" + slug(cid)
+                    or record.get("mcp_evidence_artifact_name") != mcp.get("name")
+                    or not re.fullmatch(r"[0-9a-f]{64}", str(record.get("mcp_evidence_sha256", "")))
+                    or not isinstance(record.get("mcp_evidence_bytes"), int)
+                    or record["mcp_evidence_bytes"] <= 0))):
+            reasons.append(cid)
+            continue
+        valid[cid] = {**record, "manifest_size_bytes": manifest["size_in_bytes"]}
+    receipt = {
+        "schema_version": 1, "mode": "consolidated_only",
+        "selected_manifest_count": len(consolidated),
+        "checked_manifest_count": len(consolidated),
+        "rejected_manifest_count": len(reasons),
+        "validated_candidate_count": len(valid),
+        "requested_candidate_count": len(wanted),
+        "manifest_history_per_candidate": 0,
+        "validated_candidates": sorted(valid),
+        "rejections": [{"candidate_id": x, "reason": "incompatible consolidated entry"} for x in reasons],
+        "consolidated_manifest_hits": len(valid),
+        "download_requested_manifest_count": 0,
+    }
+    Path("candidate-discovery-receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
+    Path("validated_candidate_artifacts.json").write_text(json.dumps(valid, indent=2) + "\n")
+    Path("validated_candidate_artifact_ids.json").write_text(json.dumps(sorted(valid), indent=2) + "\n")
+    with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+        output.write(f"count={len(valid)}\n")
+    print(f"Consolidated-only reuse: {len(valid)}/{len(wanted)} validated; 0 individual manifests downloaded.", flush=True)
+    return
+
     cache_hits = 0
     discovery_started_at = time.monotonic()
     history_rounds = []

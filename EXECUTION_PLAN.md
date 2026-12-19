@@ -408,3 +408,22 @@ Baseline: native ChatGPT MCP six successful calls (context, symbol search, orche
 - 2026-12-16: User requested rollback of single/sharded bundle transport to per-candidate downloads. Workflow adb76d42, downloader 7dd8b5aa (retains shared rate-limit cooldown), inventory utilities 48e36974. Existing bundles retained as historical artifacts; no production change. CI verification pending.
 
 - 2026-12-16: Consolidated raw manifest cache in standalone testing (3019ba81, 711a6984). Seed triggered at 22762918; subsequent full reuse benchmark and lifecycle equivalence pending. Result ZIP transport remains individual. No production change.
+
+## 2026-12-19 — Hardened Metadata-Driven Aggregate acceptance: ACCEPTED (isolated branch scope)
+
+**Scope**: branch `baseline-49686568745-hardened-optimization` only; exact-fingerprint consolidated manifest/immutable candidate reuse, ZERO_WORK no candidate ZIP transport, five-object selective DELTA_MERGE, SHA-256/provenance integrity, parity with full 785-run summary. This is NOT Stage 15 strict migration/production deployment acceptance.
+
+| Gate | Verified status | Evidence |
+| --- | --- | --- |
+| HA-01 full 785 producer | PASS | Hardened #50472851392 SUCCESS, all candidates built, Aggregate complete |
+| HA-02 ZERO_WORK baseline | PASS | #50475221620 SUCCESS, 785 reused, 0 candidate ZIPs downloaded, Aggregate 31s, total 86s |
+| HA-03 5-object selective E2E | PASS | #50477382105 SUCCESS, 780 reused + 5 rebuilt (Codeunit12/22/5704/5705, Report121), 5 ZIPs downloaded 60,967,588 bytes in 0.631s, 780 old ZIPs skipped, Aggregate 23s |
+| HA-04 full vs warm exact parity | PASS | Comparator #50477660497 SUCCESS; summary JSON SHA256 `981584d0e239f35a7e1135d10403e34f15d35cbfecd70c4c0aa8de71e9ef74ff`, Markdown SHA256 `e54ebfe352cc09072827636cf04855f1352790e06d34a001b10f467dcf0f9e42`, 785/785 trace+metrics equal, 0 ZIP digest changes |
+| HA-05 full vs delta exact parity | PASS | Comparator #50477772694 SUCCESS; exact same summary JSON/MD, 785/785 trace+metrics equal, exactly 5 ZIP digests differ, 780 unchanged, five new `completed_run_id` match #50477382105 |
+| HA-06 snapshot integrity / MCP regression | PASS | Focused CI #50477580670 SUCCESS, SHA/fingerprint/source/receipt tamper rejection, worker native evidence regression |
+| HA-07 fast zero-work and recovery | PASS | #50477786647 SUCCESS 785 reuse, Aggregate skipped; exposed incorrect partial-recovery trigger. Fixed in af9f70a3, 1ef62561. Recovery #50477973772 SUCCESS (47s): rejected partial index artifact 17306001836; restored full 785 index, skipped all worker/Aggregate/recovery; republished complete manifest. Repeat #50478060274 SUCCESS (48s): 785/785 validated, 0 pending, Prepare-only verified ZERO_WORK, Aggregate and recovery skipped. Focused CI #50477964326 SUCCESS. |
+| HA-08 immutable artifact/backward safety | PASS for this scoped test | Existing candidate artifacts retained, no historic blobs deleted; recovery only publishes on real failure/cancellation and metadata index requires SHA-verified complete catalog. No production changes. |
+
+**Scoped feature acceptance: COMPLETE.** End-to-end real source mutation with cross-revision dependency impact equivalence and full Stage 15 strict migration/generation staging/rollback/authenticated remote deployment acceptance remain **OPEN**; the five-object test forces selected rebuilds with identical source, not a proof of cross-revision source changes. Keep `automatic_production_rebuild=false`. Do not promote this isolated branch into datascrip/production until its independent gates are passed. Historical artifacts and provenance must remain immutable.
+
+Exact next action outside this completed scope: audit Stage 15 strict acceptance, prove changed-source dependency impact and selective/full parity where required, validate authenticated remote generation and rollback before any production promotion.

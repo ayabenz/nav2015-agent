@@ -229,7 +229,7 @@ jobs:
       - name: Upload MCP-only full generation
         uses: actions/upload-artifact@v7
         with:
-          name: nav-mcp-native-785-${{ github.run_id }}
+          name: nav-mcp-candidate-evidence-${{ github.run_id }}
           path: |
             knowledge/native-candidates/catalog.sqlite
             knowledge/native-candidates/receipt.json
@@ -241,7 +241,7 @@ jobs:
       - name: Upload internal-only original worker references
         uses: actions/upload-artifact@v7
         with:
-          name: nav-internal-native-785-${{ github.run_id }}
+          name: nav-internal-candidate-references-${{ github.run_id }}
           path: knowledge/native-candidates/internal/artifact-references.json
           if-no-files-found: error
           retention-days: 30

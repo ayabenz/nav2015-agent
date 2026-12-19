@@ -330,6 +330,22 @@ def _load_worker_aggregate_metrics(
     return metrics
 
 
+def _empty_condition_metrics() -> dict[str, Any]:
+    return {
+        "call_graph_candidate_count": 0,
+        "procedure_count": 0,
+        "condition_analysis_count": 0,
+        "procedures_with_condition_analysis": 0,
+        "if_node_count": 0,
+        "case_node_count": 0,
+        "field_reference_resolution_counts": Counter(),
+        "field_references": Counter(),
+        "option_member_resolution_counts": Counter(),
+        "option_allowed_value_count": 0,
+        "branch_effect_counts": Counter(),
+    }
+
+
 def calculate_worker_summary_metrics(candidate_id: str, trace: dict[str, Any], detail_path: Path) -> dict[str, Any]:
     """Compute immutable candidate summary values without reopening the finished ZIP.
 

@@ -730,6 +730,10 @@ jobs:
           fetch-depth: 1
           sparse-checkout: |
             scripts/run_candidate_inventory_shard.py
+            scripts/workflows/project_worker_candidate_mcp.py
+            scripts/workflows/native_candidate_sqlite.py
+            scripts/workflows/build_candidate_catalog.py
+            scripts/workflows/build_knowledge_index.py
             scripts/nav_source_object_cache.py
             scripts/workflows/inventory_utils.py
             scripts/workflows/plan_candidate_matrix.py

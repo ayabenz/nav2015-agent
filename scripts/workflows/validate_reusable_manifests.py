@@ -307,7 +307,17 @@ def main() -> None:
             result = (result_artifact_ids.get(cached.get("result_artifact_id"))
                       if isinstance(cached, dict) else None)
             record = cached.get("validated_record") if isinstance(cached, dict) else None
-            if (not require_mcp and isinstance(record, dict)
+            mcp_artifact = (mcp_artifact_ids.get(record.get("mcp_evidence_artifact_id"))
+                            if isinstance(record, dict) else None)
+            mcp_cache_ok = (not require_mcp or (
+                record.get("mcp_projection_version") == 2
+                and isinstance(mcp_artifact, dict)
+                and mcp_artifact.get("name") == "nav-mcp-candidate-evidence-" + slug(candidate_id)
+                and record.get("mcp_evidence_artifact_name") == mcp_artifact["name"]
+                and re.fullmatch(r"[0-9a-f]{64}", str(record.get("mcp_evidence_sha256") or ""))
+                and type(record.get("mcp_evidence_bytes")) is int
+                and record["mcp_evidence_bytes"] > 0))
+            if (mcp_cache_ok and isinstance(record, dict)
                     and cached.get("candidate_id") == candidate_id
                     and cached.get("manifest_artifact_name") == artifact.get("name")
                     and cached.get("manifest_size_bytes") == artifact.get("size_in_bytes")

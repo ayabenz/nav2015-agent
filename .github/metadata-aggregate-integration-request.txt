@@ -9,3 +9,5 @@
 2026-12-19 warm repeat [all-candidates] [reuse-only]: verify 785/785 reuse, 0 pending, SHA-verified Aggregate snapshot zero-work true; no candidate ZIP download, no Bootstrap, Worker or Aggregate execution, no production deployment.
 
 2026-12-19 isolated selective acceptance: [all-candidates] [simulate-five-changed]. Simulate five rebuilt objects (Codeunit 12, Codeunit 22, Codeunit 5704, Codeunit 5705, Report 121), 780 exact reusable; verify worker+aggregate and canonical parity with prior 785 full results, no CU80/CU90 rebuild, no production promotion.
+
+2026-12-19 cold native split complete rebuild request: full 785 canonical candidates, 0 reuse, generate new candidate-result-*, candidate-manifest-*, nav-internal-candidate-references-* (SQLite v1 full), nav-mcp-candidate-evidence-* (SQLite v2), worker receipts, consolidated metadata, summary and scoped staging validation; do not deploy production.

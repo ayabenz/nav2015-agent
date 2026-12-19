@@ -22,6 +22,9 @@ import ijson
 from build_knowledge_index import api, artifacts, read_manifest, targeted_record, verified_outer
 from native_candidate_sqlite import write_detail, compress_native_detail, decode_payload
 
+MCP_PROJECTION_VERSION = 2
+INTERNAL_ONLY_FIELDS = frozenset({"traversal_checkpoint"})
+
 SCHEMA = """
 PRAGMA foreign_keys=ON;
 CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL);
@@ -169,7 +172,7 @@ def import_one(db,root,cid,record,row):
                 extra_path=extra.relative_to(root).as_posix()
                 extra_sha=sha(extra)
             if cid == "Codeunit 80" and sqlite3.connect(destination).execute("PRAGMA user_version").fetchone()[0] == 1:
-                compression=compress_native_detail(destination)
+                compression=compress_native_detail(destination,excluded_fields=INTERNAL_ONLY_FIELDS)
                 print("[catalog] CU80_NATIVE_COMPRESSED "+json.dumps(compression,sort_keys=True),flush=True)
             with db:
                 db.execute("INSERT INTO candidates VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",(
@@ -184,6 +187,9 @@ def import_one(db,root,cid,record,row):
 
 def reuse_one(db,root,reuse_root,prior,cid,record):
     """Copy a prior immutable native candidate only on exact source/fingerprint/ZIP identity."""
+    version=prior.execute("SELECT value FROM metadata WHERE key='mcp_projection_version'").fetchone()
+    if version is None or json.loads(version[0])!=MCP_PROJECTION_VERSION:
+        return None
     old=prior.execute(
         """SELECT detail_path,detail_sha256,detail_bytes,source_sha,analysis_fingerprint,
                   zip_sha256,kind,status,extra_path,extra_sha256
@@ -245,6 +251,7 @@ def main():
         raise ValueError("Refusing overwrite of immutable candidate generation")
     (root/"candidates").mkdir(parents=True)
     (root/"structural").mkdir()
+    (root/"internal").mkdir()
     try:
         with sqlite3.connect(root/"catalog.sqlite") as db:
             db.executescript(SCHEMA)
@@ -279,7 +286,9 @@ def main():
             finally:
                 if prior is not None:
                     prior.close()
-            meta={"schema_version":1,"producer_run_id":args.run_id,"producer_sha":run["head_sha"],
+            meta={"schema_version":1,"mcp_projection_version":MCP_PROJECTION_VERSION,
+                  "internal_only_fields":sorted(INTERNAL_ONLY_FIELDS),
+                  "producer_run_id":args.run_id,"producer_sha":run["head_sha"],
                   "manifest_sha256":manifest_sha,"candidate_count":len(chosen),
                   "inventory_count":len(entries),"scope":"targeted" if args.candidate else "full",
                   "source_sha":next(iter(identity))[0]}
@@ -289,6 +298,22 @@ def main():
                 raise ValueError("Catalog integrity failure")
             db.execute("INSERT INTO symbols_fts(symbols_fts) VALUES('integrity-check')")
             db.commit()
+        internal_manifest={
+            "schema_version":1,
+            "purpose":"internal worker resume/debug only; never mount this artifact in MCP runtime",
+            "producer_run_id":args.run_id,
+            "manifest_sha256":manifest_sha,
+            "records":[{
+                "candidate_id":cid,
+                "source_commit_sha":rec["source_commit_sha"],
+                "analysis_fingerprint":rec["legacy_analysis_fingerprint"],
+                "candidate_zip_sha256":rec["zip_sha256"],
+                "worker_artifact_id":int(rec["result_artifact_id"]),
+                "internal_sections":sorted(INTERNAL_ONLY_FIELDS)
+            } for cid,rec in sorted(chosen.items())]
+        }
+        (root/"internal"/"artifact-references.json").write_text(
+            json.dumps(internal_manifest,sort_keys=True,separators=(",",":"))+"\\n")
         receipt={**meta,"catalog_sha256":sha(root/"catalog.sqlite"),
                  "catalog_bytes":(root/"catalog.sqlite").stat().st_size,
                  "candidate_bytes":size,"indexed_candidates":len(chosen),"reused_candidates":reused}

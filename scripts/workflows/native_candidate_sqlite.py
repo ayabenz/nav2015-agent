@@ -63,13 +63,16 @@ def decode_payload(db, payload):
         return zlib.decompress(payload[1:]).decode("utf-8")
     raise ValueError("Unknown native payload codec")
 
-def compress_native_detail(path, *, min_bytes=512, level=6):
+def compress_native_detail(path, *, min_bytes=512, level=6, excluded_fields=()):
     """Convert v1 member JSON into losslessly compressed v2, bounded per row.
 
     Produces the same field/member names and decoded JSON; source worker v1
     must remain available as an immutable ZIP for restart and provenance.
     """
     path = Path(path)
+    excluded_fields=frozenset(excluded_fields)
+    if not all(isinstance(name,str) and name for name in excluded_fields):
+        raise ValueError("Invalid excluded field name")
     if not 0 <= level <= 9:
         raise ValueError("Invalid compression level")
     output = path.with_suffix(".compressed.tmp")
@@ -81,14 +84,24 @@ def compress_native_detail(path, *, min_bytes=512, level=6):
                 raise ValueError("Only verified native v1 can be compressed")
             dst.execute("PRAGMA foreign_keys=ON")
             dst.executescript(COMPRESSED_SCHEMA)
-            dst.executemany("INSERT INTO fields VALUES(?,?,?)",
-                            src.execute("SELECT pos,name,kind FROM fields ORDER BY pos"))
+            included=[(pos,name,kind) for pos,name,kind in src.execute("SELECT pos,name,kind FROM fields ORDER BY pos") if name not in excluded_fields]
+            present={name for _,name,_ in src.execute("SELECT pos,name,kind FROM fields ORDER BY pos")}
+            if excluded_fields-present:
+                raise ValueError("Unknown native internal fields: "+repr(sorted(excluded_fields-present)))
+            dst.executemany("INSERT INTO fields VALUES(?,?,?)",included)
+            allowed_positions={pos for pos,_,_ in included}
             stored = 0
             original = 0
             compressed_count = 0
+            excluded_original_bytes=0
+            excluded_member_count=0
             cursor=src.execute("SELECT field_pos,pos,name,payload FROM members ORDER BY field_pos,pos")
             for field_pos,pos,name,payload in cursor:
                 raw=payload.encode("utf-8") if isinstance(payload,str) else payload
+                if field_pos not in allowed_positions:
+                    excluded_original_bytes+=len(raw)
+                    excluded_member_count+=1
+                    continue
                 original+=len(raw)
                 zipped=zlib.compress(raw,level) if len(raw)>=min_bytes else b""
                 if zipped and len(zipped)+1 < len(raw)+1:
@@ -117,11 +130,16 @@ def compress_native_detail(path, *, min_bytes=512, level=6):
             dst.commit()
             if dst.execute("PRAGMA quick_check").fetchone()!=("ok",) or dst.execute("PRAGMA foreign_key_check").fetchone():
                 raise ValueError("Compressed native SQLite integrity failure")
-            if src.execute("SELECT COUNT(*) FROM members").fetchone()!=dst.execute("SELECT COUNT(*) FROM members").fetchone():
+            source_count=src.execute("SELECT COUNT(*) FROM members").fetchone()[0]
+            destination_count=dst.execute("SELECT COUNT(*) FROM members").fetchone()[0]
+            if source_count-excluded_member_count != destination_count:
                 raise ValueError("Compressed native SQLite member count mismatch")
         output.replace(path)
         return {"original_payload_bytes": original, "stored_payload_bytes": stored,
-                "compressed_members":compressed_count, "file_bytes":path.stat().st_size}
+                "compressed_members":compressed_count, "file_bytes":path.stat().st_size,
+                "excluded_fields": sorted(excluded_fields),
+                "excluded_payload_bytes":excluded_original_bytes,
+                "excluded_members":excluded_member_count}
     finally:
         output.unlink(missing_ok=True)
 

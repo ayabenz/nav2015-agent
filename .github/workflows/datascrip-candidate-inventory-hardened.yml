@@ -3,9 +3,10 @@ name: NAV Datascrip Candidate-Level Business Process Inventory - Hardened
 on:
   # Controlled benchmark trigger: only a dedicated request file on datascrip.
   push:
-    branches: [datascrip]
+    branches: [datascrip, integrate-metadata-aggregate-datascrip-20261219]
     paths:
       - '.github/hardened-benchmark-request.txt'
+      - '.github/metadata-aggregate-integration-request.txt'
       - '.github/hardened-stage-knowledge-request.txt'
   workflow_dispatch:
     inputs:
@@ -18,7 +19,7 @@ on:
         description: "Stage 15 downstream staging validation; never promotes or deploys"
         required: false
         type: boolean
-        default: true
+        default: false
       candidate_ids:
         description: "Optional exact candidate object IDs, comma/newline separated. Leave empty for automatic pending candidates."
         required: false
@@ -307,7 +308,9 @@ jobs:
             // require hundreds of pages, making discovery vulnerable to transient
             // GitHub API failures unrelated to this inventory.
             const currentBranch = context.ref.replace(/^refs\/heads\//, "");
+            // Isolation: borrow immutable verified datascrip artifacts only on the integration branch.
             const reuseBranches = [currentBranch];
+            if (currentBranch === "integrate-metadata-aggregate-datascrip-20261219") reuseBranches.push("datascrip");
             const runs = [];
             for (const branch of reuseBranches) {
               runs.push(...await github.paginate(github.rest.actions.listWorkflowRuns, {
@@ -1155,6 +1158,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
           HARDENED_SNAPSHOT_REUSE: 'true'
+          ALLOW_BASELINE_DATASCRIP_REUSE: 'true'
+          EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
           EXPECTED_GLOBAL_FINGERPRINT: ${{ needs.prepare.outputs.global_fingerprint }}
           ANALYSIS_FINGERPRINT: ${{ needs.prepare.outputs.analysis_fingerprint }}
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}

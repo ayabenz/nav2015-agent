@@ -1607,6 +1607,7 @@ jobs:
           SOURCE_SHA: ${{ needs.prepare.outputs.source_sha }}
           EXPECTED_PENDING_COUNT: ${{ needs.prepare.outputs.pending_count }}
           EXPECTED_CANDIDATE_COUNT: ${{ needs.prepare.outputs.candidate_count }}
+          PENDING_CANDIDATE_IDS: ${{ needs.prepare.outputs.pending_candidate_ids }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -1730,6 +1731,15 @@ jobs:
                                        ensure_ascii=False, separators=(",", ":")) + "\n")
           print(f"Aggregate consolidated metadata: {len(entries)} verified, bytes={output.stat().st_size}")
           print(f"Verified SHA-bound worker summary metric receipts: {len(evidence)}/{len(entries)}")
+          if os.environ.get('GITHUB_REF_NAME') == 'integrate-metadata-aggregate-datascrip-20261219':
+              pending = set(json.loads(os.environ['PENDING_CANDIDATE_IDS']))
+              if pending and set(evidence) != pending:
+                  raise SystemExit(f'Selective Aggregate missing SHA-bound Worker metrics: {sorted(pending - set(evidence))}')
+              cache = json.loads((Path('reports/datascrip/business_process')/'candidate_summary_cache.json').read_text())
+              prior = set(cache.get('metrics', {}))
+              if pending and prior != set(json.loads((Path('reports/datascrip/business_process')/'candidate_manifest.json').read_text())['candidates']):
+                  raise SystemExit('Selective Aggregate missing complete preexisting metrics cache')
+              print(f'SELECTIVE_SUMMARY_NO_STREAM: cached={len(prior - pending)} worker_receipts={len(evidence)}', flush=True)
           from scripts.workflows.build_candidate_inventory_summary import build_inventory_summary
           root = Path("reports/datascrip/business_process")
           build_inventory_summary(Path("global-analysis"), root / "candidate_manifest.json",

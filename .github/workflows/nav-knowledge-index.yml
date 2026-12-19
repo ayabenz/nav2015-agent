@@ -124,6 +124,29 @@ jobs:
                       assert not response.is_error,response
                       result=response.structured_content
                       assert result["status"]=="ok" and result["results"] and result["results"][0]["candidate_id"]==candidate,result
+                      available=await session.call_tool("list_candidate_knowledge_sections",{"candidate_id":candidate})
+                      assert not available.is_error and available.structured_content["status"]=="ok"
+                      assert any(s["section"]==section for s in available.structured_content["sections"])
+                      evidence=result["results"][0]
+                      cursor=0
+                      chunks=[]
+                      while True:
+                          part=await session.call_tool("get_candidate_knowledge_evidence",{
+                              "candidate_id":candidate,"evidence_sha256":evidence["evidence_sha256"],
+                              "offset":cursor,"max_chars":256})
+                          assert not part.is_error and part.structured_content["status"]=="ok",part
+                          payload=part.structured_content
+                          chunks.append(payload["payload_chunk"])
+                          if payload["complete"]:
+                              assert payload["next_offset"] is None
+                              break
+                          assert payload["next_offset"]>cursor
+                          cursor=payload["next_offset"]
+                      import hashlib
+                      whole="".join(chunks)
+                      assert hashlib.sha256(whole.encode()).hexdigest()==evidence["evidence_sha256"]
+                      assert len(whole)==payload["total_chars"]
+                      print("MCP_FULL_EVIDENCE_PASS",candidate,len(chunks),len(whole))
                       print("MCP_STDIO_KNOWLEDGE_PASS",candidate,len(result["results"]))
           asyncio.run(run())
           PY

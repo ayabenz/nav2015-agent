@@ -1,0 +1,74 @@
+name: NAV Hardened Worker to MCP Catalog End-to-End (Focused Testing)
+on:
+  push:
+    branches: [baseline-49686568745-hardened-optimization]
+    paths: ['.github/native-worker-mcp-e2e-request.json']
+  workflow_dispatch:
+    inputs:
+      producer_run_id:
+        description: Completed successful worker producer run
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  worker-native-mcp:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install focused MCP dependencies
+        run: python -m pip install 'ijson==3.4.0.post0' 'mcp==2.3.0'
+      - name: Reconstruct catalog ONLY from verified worker MCP artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            producer="${{ inputs.producer_run_id }}"
+          else
+            producer="$(python -c 'import json;print(json.load(open(".github/native-worker-mcp-e2e-request.json"))["producer_run_id"])')"
+          fi
+          test -n "$producer"
+          PYTHONPATH=scripts/workflows python scripts/workflows/build_candidate_catalog.py --run-id "$producer" --candidate 'Codeunit 80' --output-dir knowledge/native-targeted
+          python - <<'PY'
+          import json,sqlite3,hashlib,os
+          from pathlib import Path
+          root=Path('knowledge/native-targeted')
+          receipt=json.loads((root/'receipt.json').read_text())
+          assert receipt['indexed_candidates']==1 and receipt['candidate_count']==1
+          with sqlite3.connect(root/'catalog.sqlite') as db:
+              assert db.execute('SELECT candidate_id FROM candidates').fetchone()==('Codeunit 80',)
+              path,digest,size=db.execute('SELECT detail_path,detail_sha256,detail_bytes FROM candidates').fetchone()
+              f=root/path
+              with f.open('rb') as stream:
+                  assert hashlib.file_digest(stream,'sha256').hexdigest()==digest
+              assert f.stat().st_size==size
+              with sqlite3.connect(f) as native:
+                  assert native.execute('PRAGMA user_version').fetchone()==(2,)
+                  assert native.execute('PRAGMA quick_check').fetchone()==('ok',)
+                  assert native.execute("SELECT COUNT(*) FROM fields WHERE name='traversal_checkpoint'").fetchone()==(0,)
+          os.environ['NAV_CANDIDATE_CATALOG_DIR']=str(root.resolve())
+          from sys import path as sys_path
+          sys_path.insert(0,'src')
+          from nav_ai.native_candidate_catalog import sections,records
+          result=sections('Codeunit 80')
+          assert result['status']=='ok' and result['sections']
+          section=next(x for x in result['sections'] if x['member_count']>0)
+          retrieved=records('Codeunit 80',section['section'],limit=1)
+          assert retrieved['status']=='ok'
+          assert not (root/'internal'/'traversal_checkpoint').exists()
+          print('REAL_WORKER_TO_MCP_CATALOG_ACCEPTANCE_PASS',receipt['candidate_count'],receipt['candidate_bytes'])
+          PY
+      - name: Publish focused validation receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-worker-mcp-e2e-receipt-${{ github.run_id }}
+          path: |
+            knowledge/native-targeted/receipt.json
+            knowledge/native-targeted/internal/artifact-references.json
+          if-no-files-found: error

@@ -183,6 +183,7 @@ def verify_archived_lifecycle_plan(root=Path("global-analysis"),
         "requested_nodes": snapshot.get("requested_nodes"),
         "skip_completed": snapshot.get("skip_completed"),
         "simulated_changed_candidate_ids": snapshot.get("simulated_changed_candidate_ids", []),
+        "per_candidate_run_policy": snapshot.get("per_candidate_run_policy", {}),
         "validated_reuse_index_sha256": hashlib.sha256(
             json.dumps(index, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
     }
@@ -194,12 +195,34 @@ def verify_archived_lifecycle_plan(root=Path("global-analysis"),
     if receipt.get("run_policy") != {"requested_max_depth": expected["requested_depth"],
                                      "max_nodes": expected["requested_nodes"]}:
         raise ValueError("Lifecycle plan run policy mismatch")
+    overrides = expected["per_candidate_run_policy"]
+    if not isinstance(overrides, dict):
+        raise ValueError("Invalid per-candidate policy overrides")
+    if overrides:
+        approved = {"Codeunit 2", "Codeunit 12", "Codeunit 22",
+                    "Codeunit 103", "Codeunit 5704", "Codeunit 5705",
+                    "Page 403", "Page 5753", "Page 50205", "Report 121"}
+        if (set(overrides) != approved or
+                any(policy != {"requested_max_depth": 7, "max_nodes": 2000}
+                    for policy in overrides.values()) or
+                expected["requested_depth"] != 5 or expected["requested_nodes"] != 1000):
+            raise ValueError("Unauthorized per-candidate trace policy extension")
     decisions = receipt.get("decisions")
     counts = receipt.get("counts")
     if not isinstance(decisions, list) or not isinstance(counts, dict):
         raise ValueError("Lifecycle plan decisions missing")
     retired = [r["candidate_id"] for r in decisions if isinstance(r, dict) and r.get("action") == "retire"]
     validate_lifecycle_decisions(decisions, selected, retired, counts.get("reuse"), counts.get("rebuild"))
+    if overrides:
+        selected_actions = {d["candidate_id"]: d for d in decisions}
+        resumed_ids = set(overrides) - {"Codeunit 103"}
+        if (counts.get("rebuild") != 9 or counts.get("reuse") != len(selected) - 9
+                or not all(selected_actions[cid]["action"] == "rebuild"
+                           and selected_actions[cid]["reason"] == "trace_budget_extension"
+                           for cid in resumed_ids)
+                or selected_actions["Codeunit 103"]["action"] != "reuse"
+                or selected_actions["Codeunit 103"]["reason"] != "no_call_graph_checkpoint_to_extend"):
+            raise ValueError("Ten-object policy extension changed unrelated candidate or omitted checkpoint")
     simulated = expected["simulated_changed_candidate_ids"]
     if (not isinstance(simulated, list) or simulated != sorted(set(simulated))
             or (simulated and (len(simulated) not in (5, 10)
@@ -326,6 +349,25 @@ def main() -> None:
     requested_nodes = int(os.environ.get("CANDIDATE_MAX_NODES", "500"))
     if requested_nodes < 1:
         raise SystemExit("CANDIDATE_MAX_NODES must be positive")
+    # Exact per-object extension; global policy stays at 5/1000 so unrelated
+    # 775 candidates are not inadvertently scheduled or modified.
+    extension_ids = {
+        "Codeunit 2", "Codeunit 12", "Codeunit 22", "Codeunit 103",
+        "Codeunit 5704", "Codeunit 5705", "Page 403", "Page 5753",
+        "Page 50205", "Report 121",
+    } if os.environ.get("TEN_OBJECT_RESUME_ONLY") == "true" else set()
+    if extension_ids:
+        if (not skip_completed or requested_ids or simulated_changed
+                or requested_depth != 5 or requested_nodes != 1000
+                or not extension_ids.issubset({str(c["object"]) for c in candidates})):
+            raise SystemExit("Ten-object resume requires exact full catalog, baseline policy 5/1000, and verified reuse")
+        if not extension_ids.issubset(validated_artifact_ids):
+            raise SystemExit("Ten-object resume requires all ten prior verified artifact identities")
+    policy_overrides = {
+        cid: {"requested_max_depth": 7, "max_nodes": 2000}
+        for cid in sorted(extension_ids)
+    }
+
 
     pending = []
     lifecycle_decisions = []
@@ -358,6 +400,9 @@ def main() -> None:
             # legacy artifacts have no resumable frontier.
             prior_depth = 2 if prior_depth is None else prior_depth
             prior_nodes = 500 if prior_nodes is None else prior_nodes
+        target_extension = candidate_id in extension_ids
+        candidate_depth = 7 if target_extension else requested_depth
+        candidate_nodes = 2000 if target_extension else requested_nodes
         has_checkpoint = (
             validated.get("checkpoint_schema_version") == 1
             and validated.get("checkpoint_file") in (f"checkpoints/{candidate_key}.json", f"checkpoints/{candidate_key}.sqlite")
@@ -371,12 +416,30 @@ def main() -> None:
             candidate_id in validated_artifact_ids
             and candidate_policy_requires_extension(
                 prior_policy,
-                requested_depth=requested_depth,
-                requested_nodes=requested_nodes,
+                requested_depth=candidate_depth,
+                requested_nodes=candidate_nodes,
                 legacy_completed_only=validated.get("legacy_completed_only") is True,
                 prior_truncated=validated.get("trace_truncated"),
             )
         )
+        if target_extension:
+            # Structural-only evidence has no CALL frontier to extend. Preserve
+            # its verified existing artifact instead of retracing from scratch.
+            if (not has_checkpoint and validated.get("checkpoint_file") is None
+                    and validated.get("completed_depth") is None
+                    and validated.get("visited_node_count") is None
+                    and validated.get("trace_truncated") is None):
+                lifecycle_decisions.append({
+                    "candidate_id": candidate_id, "action": "reuse",
+                    "reason": "no_call_graph_checkpoint_to_extend",
+                    "original_provenance": validated,
+                })
+                artifact_skipped += 1
+                print(f"[resume-only] Structural candidate {candidate_id} has no CALL frontier; verified artifact reused")
+                continue
+            if (not has_checkpoint or not needs_depth_extension
+                    or candidate_nodes <= validated.get("visited_node_count", 2000)):
+                raise SystemExit(f"Unsafe ten-object extension: {candidate_id} has no eligible validated resumable CALL frontier")
         if candidate_id in validated_artifact_ids and not retry and not needs_depth_extension and candidate_id not in simulated_changed:
             lifecycle_decisions.append({
                 "candidate_id": candidate_id, "action": "reuse",
@@ -398,12 +461,12 @@ def main() -> None:
             depth_extensions += 1
             resume_checkpoint = bool(
                 has_checkpoint
-                and requested_nodes > int(validated.get("visited_node_count", 0))
+                and candidate_nodes > int(validated.get("visited_node_count", 0))
             )
             print(
                 f"Scheduling trace extension for {candidate_id}: prior_depth={prior_depth}; "
-                f"requested_depth={requested_depth}; prior_nodes={prior_nodes}; "
-                f"requested_nodes={requested_nodes}; resume_checkpoint={resume_checkpoint}; "
+                f"requested_depth={candidate_depth}; prior_nodes={prior_nodes}; "
+                f"requested_nodes={candidate_nodes}; resume_checkpoint={resume_checkpoint}; "
                 f"has_checkpoint={has_checkpoint}; checkpoint_file={validated.get('checkpoint_file')}; "
                 f"visited_nodes={validated.get('visited_node_count')}; "
                 f"semantic_match={validated.get('semantic_fingerprint') == semantic_fingerprint}"
@@ -412,6 +475,10 @@ def main() -> None:
                 "index": index,
                 "candidate_id": candidate_id,
                 "resume_checkpoint": resume_checkpoint,
+                **({"requested_max_depth": candidate_depth,
+                    "max_nodes": candidate_nodes,
+                    "require_resume_checkpoint": True,
+                    "checkpoint_file": validated["checkpoint_file"]} if target_extension else {}),
             })
             continue
         # Registry reports alone do not establish depth coverage or checkpoint integrity.
@@ -533,6 +600,7 @@ def main() -> None:
         "requested_nodes": requested_nodes,
         "skip_completed": skip_completed,
         "simulated_changed_candidate_ids": sorted(simulated_changed),
+        "per_candidate_run_policy": policy_overrides,
         "validated_reuse_index_sha256": hashlib.sha256(
             json.dumps(validated_index, sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest(),

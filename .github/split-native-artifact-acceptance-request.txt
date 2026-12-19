@@ -1,3 +1,5 @@
 2026-12-19: independently authenticate full native internal SQLite and filtered MCP SQLite using actual immutable Codeunit 103 run #50497379818 and Codeunit 2 run #50497754370. Verify all outer artifact SHA, manifest IDs, schema v1/v2, full decoded JSON parity, and no internal checkpoint in MCP. No source rebuild or production promotion.
 
 Retry: diagnose Codeunit 2 internal native vs original canonical JSON fields without rebuilding the worker.
+
+Retry: native-only Codeunit 2 has no canonical JSON by design; compare immutable SQLite source ZIP member byte-for-byte with internal artifact and decoded MCP projection.

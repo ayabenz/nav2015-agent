@@ -16,6 +16,7 @@ on:
       - 'scripts/workflows/build_candidate_inventory_summary.py'
       - 'scripts/workflows/native_candidate_sqlite.py'
       - 'scripts/workflows/project_worker_candidate_mcp.py'
+      - 'scripts/workflows/project_worker_candidate_internal.py'
       - 'scripts/run_candidate_inventory_shard.py'
       - 'tests/test_plan_candidate_matrix.py'
       - 'tests/test_worker_mcp_projection.py'
@@ -58,10 +59,11 @@ jobs:
           expected_benchmark_sources={
               "scripts/workflows/plan_candidate_matrix.py":"893c994e1fb0fbb0835921bef4e0f6e32b73e84f",
               "scripts/workflows/validate_reusable_manifests.py":"c475e7a008abbb9e18773485f31c8c139ffe8612",
-              "scripts/run_candidate_inventory_shard.py":"0b645965168175c9ef041c07cdfbffb57075c333",
+              "scripts/run_candidate_inventory_shard.py":"7a1f4ebb15882cfb1a02783c0b9886ff06f2b4b2",
               "scripts/workflows/merge_candidate_results.py":"73a63d10abe89fb56d3fb0ffbcb9a7f851b0a8b1",
               "scripts/workflows/apply_candidate_testing_optimizations.py":"d158e23c52b446be958cafdc710030a6016d87e5",
-              "scripts/workflows/native_candidate_sqlite.py":"e26753d408a23dc68e9b260e34c276b850fe2fd2",
+              "scripts/workflows/native_candidate_sqlite.py":"c3c7e0aaadf4712f7e5025da4914592a51bb460e",
+              "scripts/workflows/project_worker_candidate_internal.py":"af95d1c62f3a6eb15061eea1cead6f96246c5bc0",
               "scripts/workflows/project_worker_candidate_mcp.py":"23c785637c015f11c0524f529d399c6d8f0091cc",
           }
           from subprocess import check_output
@@ -70,6 +72,9 @@ jobs:
           assert 'priority-workers' in workflow['jobs'] and 'priority-start-gate' in workflow['jobs'], 'Missing priority CU80/CU90'
           assert 'partial-consolidate' in workflow['jobs'], 'Missing partial recovery'
           assert 'NAV_WORKER_MCP_PROJECTION' in str(workflow['jobs']['priority-workers']), 'Missing native MCP projection'
+          assert 'NAV_NATIVE_CANDIDATE_SQLITE' in str(workflow['jobs']['priority-workers']), 'Missing mandatory native SQLite'
+          assert 'nav-internal-candidate-references-' in Path('scripts/run_candidate_inventory_shard.py').read_text(), 'Missing independent internal SQLite publication'
+          assert 'project_worker_candidate_internal.py' in str(workflow['jobs']['priority-workers']), 'Missing native internal projection source'
           assert 'nav-mcp-candidate-evidence-' in str(workflow['jobs']['aggregate']), 'Missing independent MCP projection identity'
           assert 'zero_work_verified' in workflow['jobs']['prepare']['outputs']
           assert 'needs.prepare.outputs.zero_work_verified' in str(workflow['jobs']['aggregate'])

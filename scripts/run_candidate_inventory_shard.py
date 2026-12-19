@@ -25,12 +25,15 @@ from inventory_utils import (
 
 candidates = json.loads(os.environ["SHARD_CANDIDATES"])
 total = int(os.environ["SHARD_CANDIDATE_COUNT"])
+
 root = Path("candidate-output")
 root.mkdir(parents=True, exist_ok=True)
 logs_root = root / "_logs"
 logs_root.mkdir(parents=True, exist_ok=True)
 print_lock = threading.Lock()
 file_lock = threading.Lock()
+summary_metrics_lock = threading.Semaphore(2)  # bound large JSON parse memory per shard
+mcp_projection_lock = threading.Semaphore(1)  # compress one large SQLite at a time per worker
 shutdown_event = threading.Event()
 active_process_lock = threading.Lock()
 active_processes: set[subprocess.Popen[str]] = set()
@@ -128,13 +131,25 @@ def trace_one(position: int, item: dict) -> dict:
             raise RuntimeError(
                 f"validated checkpoint ZIP is missing for depth extension: {candidate_id}"
             )
-        checkpoint_member = f"checkpoints/{slug}.json"
+        checkpoint_member = item.get("checkpoint_file") or f"checkpoints/{slug}.json"
         with zipfile.ZipFile(previous_zip) as previous_archive:
+            native_member = f"checkpoints/{slug}.sqlite"
+            if checkpoint_member not in previous_archive.namelist() and native_member in previous_archive.namelist():
+                checkpoint_member = native_member
             if checkpoint_member not in previous_archive.namelist():
                 raise RuntimeError(
                     f"checkpoint {checkpoint_member} is absent from reusable artifact"
                 )
-            restored_checkpoint = json.loads(previous_archive.read(checkpoint_member))
+            if checkpoint_member.endswith(".sqlite"):
+                import tempfile
+                from native_candidate_sqlite import read_detail
+                with tempfile.TemporaryDirectory() as tmp:
+                    restored_path = Path(tmp) / "checkpoint.sqlite"
+                    with previous_archive.open(checkpoint_member) as source, restored_path.open("wb") as target:
+                        shutil.copyfileobj(source, target, 1024 * 1024)
+                    restored_checkpoint = read_detail(restored_path)
+            else:
+                restored_checkpoint = json.loads(previous_archive.read(checkpoint_member))
         if (
             restored_checkpoint.get("schema_version") != 1
             or restored_checkpoint.get("identity") != semantic_fingerprint
@@ -145,10 +160,14 @@ def trace_one(position: int, item: dict) -> dict:
             )
         checkpoint_dir = output_dir / "checkpoints"
         checkpoint_dir.mkdir(parents=True, exist_ok=True)
-        (checkpoint_dir / f"{slug}.json").write_text(
-            json.dumps(restored_checkpoint, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
+        if os.environ.get("NAV_NATIVE_CANDIDATE_SQLITE") == "1":
+            from native_candidate_sqlite import write_detail
+            write_detail(checkpoint_dir / f"{slug}.sqlite", restored_checkpoint)
+        else:
+            (checkpoint_dir / f"{slug}.json").write_text(
+                json.dumps(restored_checkpoint, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
     requested_max_depth = int(os.environ.get("CANDIDATE_MAX_DEPTH", "2"))
     requested_max_nodes = int(os.environ.get("CANDIDATE_MAX_NODES", "500"))
     run_policy = candidate_run_policy(max_depth=requested_max_depth, max_nodes=requested_max_nodes)
@@ -396,6 +415,7 @@ def trace_one(position: int, item: dict) -> dict:
                             flush=True,
                         )
             return_code = process.wait()
+            tracing_seconds = round(time.monotonic() - process_started, 3)
             with debug_lock:
                 debug_state["process"].update(
                     {
@@ -463,9 +483,15 @@ def trace_one(position: int, item: dict) -> dict:
             raise RuntimeError("inventory/progress trace mismatch")
         if trace.get("analysis_kind") == "call_graph" and trace.get("status") == "generated":
             checkpoint_path = output_dir / "checkpoints" / f"{slug}.json"
+            if checkpoint_path.with_suffix(".sqlite").is_file():
+                checkpoint_path = checkpoint_path.with_suffix(".sqlite")
             if not checkpoint_path.is_file():
                 raise RuntimeError("generated CALL trace missing checkpoint")
-            saved_checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
+            if checkpoint_path.suffix == ".sqlite":
+                from native_candidate_sqlite import read_detail
+                saved_checkpoint = read_detail(checkpoint_path)
+            else:
+                saved_checkpoint = json.loads(checkpoint_path.read_text(encoding="utf-8"))
             if (saved_checkpoint.get("identity") != semantic_fingerprint
                     or saved_checkpoint.get("start") != candidate_id
                     or saved_checkpoint.get("requested_max_depth") != requested_max_depth
@@ -630,7 +656,16 @@ def trace_one(position: int, item: dict) -> dict:
 
         candidate_trace = data.get("traces", {}).get(candidate_id, {})
         if candidate_trace.get("analysis_kind") != "call_graph":
-            (output_dir / "checkpoints" / (slug + ".json")).unlink(missing_ok=True)
+            for suffix in (".json", ".sqlite"):
+                (output_dir / "checkpoints" / (slug + suffix)).unlink(missing_ok=True)
+        # Metrics are derived from the exact output that will be packaged.
+        # Running under a bounded semaphore avoids concurrent large detail parses.
+        from build_candidate_inventory_summary import calculate_worker_summary_metrics
+        with summary_metrics_lock:
+            summary_metrics = calculate_worker_summary_metrics(
+                candidate_id, candidate_trace, output_dir / "objects" / (slug + ".json")
+            )
+        stage("SUMMARY METRICS COMPLETE: values available in SHA-bound worker receipt")
         stage("PACKAGING START: creating candidate ZIP")
         zip_path = candidate_dir / f"{slug}.zip"
         if zip_path.exists():
@@ -652,6 +687,35 @@ def trace_one(position: int, item: dict) -> dict:
                 raise RuntimeError("candidate ZIP is missing its object report")
 
         stage(f"PACKAGING COMPLETE: ZIP created; bytes={zip_path.stat().st_size}")
+        native_mcp_enabled = os.environ.get("NAV_WORKER_MCP_PROJECTION") == "1"
+        if native_mcp_enabled:
+            # Project MCP-only evidence from the already produced worker object.
+            # Keep it outside output_dir: original candidate ZIP remains immutable.
+            native_mcp_dir = candidate_dir / "native-mcp"
+            native_mcp_path = native_mcp_dir / (slug + ".sqlite")
+            stage("MCP PROJECTION START: worker-local lossless SQLite v2")
+            with mcp_projection_lock:
+                projection = subprocess.run(
+                    [
+                        sys.executable,
+                        "scripts/workflows/project_worker_candidate_mcp.py",
+                        "--source-dir", str(output_dir),
+                        "--candidate", candidate_id,
+                        "--destination", str(native_mcp_path),
+                    ],
+                    check=False, text=True, stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT, timeout=900,
+                )
+            for projection_line in projection.stdout.splitlines():
+                log(f"[{position}/{total} {candidate_id}] {projection_line}")
+            if projection.returncode != 0:
+                raise RuntimeError(f"MCP projection failed with code {projection.returncode}")
+            native_mcp_receipt = json.loads(
+                native_mcp_path.with_suffix(".receipt.json").read_text(encoding="utf-8")
+            )
+            stage(f"MCP PROJECTION COMPLETE: bytes={native_mcp_receipt['detail_bytes']} "
+                  f"sha256={native_mcp_receipt['detail_sha256']}")
+
         artifact_name = f"candidate-result-{slug}"
         manifest_name = f"candidate-manifest-{slug}"
         uploaded_size = zip_path.stat().st_size
@@ -666,7 +730,8 @@ def trace_one(position: int, item: dict) -> dict:
         checkpoint_files = (
             sorted(
                 path.relative_to(output_dir).as_posix()
-                for path in checkpoint_root.rglob("*.json")
+                for path in checkpoint_root.rglob("*")
+                if path.suffix in (".json", ".sqlite")
                 if path.is_file()
             )
             if checkpoint_root.is_dir() else []
@@ -674,99 +739,6 @@ def trace_one(position: int, item: dict) -> dict:
         required_files.extend(checkpoint_files)
         if debug_metadata_path.is_file():
             required_files.append("debug_metadata.json")
-
-        # Durable, independently reusable canonical SQLite is produced by the Worker.
-        # Keep the original ZIP as immutable compatibility/recovery evidence.
-        sqlite_artifact_name = f"candidate-sqlite-{slug}"
-        sqlite_directory = candidate_dir / "sqlite" / slug
-        stage(f"SQLITE GENERATION START: {sqlite_artifact_name}")
-        subprocess.run(
-            [
-                sys.executable,
-                str(Path("scripts/workflows/sqlite_canonical_bounded.py").resolve()),
-                "--candidate-zip", str(zip_path.resolve()),
-                "--candidate-id", slug,
-                "--expected-zip-sha256", zip_sha256,
-                "--output-dir", str(sqlite_directory.resolve()),
-            ],
-            check=True,
-            timeout=1800,
-        )
-        from sqlite_summary_integration import sha256_file
-        sqlite_path = sqlite_directory / f"{slug.lower()}-complete.sqlite"
-        sqlite_report = json.loads(
-            (sqlite_directory / "complete-canonical-report.json").read_text(encoding="utf-8")
-        )
-        sqlite_sha256 = sha256_file(sqlite_path)
-        sqlite_receipt = {
-            "schema": "nav-sqlite-canonical-reuse-v1",
-            "candidate_id": slug,
-            "candidate_zip_sha256": zip_sha256,
-            "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
-            "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
-            "source_commit_sha": os.environ["SOURCE_COMMIT_SHA"],
-            "canonical_detail_sha256": sqlite_report["source_sha256"],
-            "canonical_detail_bytes": sqlite_report["source_bytes"],
-            "sqlite_sha256": sqlite_sha256,
-            "sqlite_bytes": sqlite_path.stat().st_size,
-            "original_candidate_run_id": int(os.environ["GITHUB_RUN_ID"]),
-        }
-        (sqlite_directory / "sqlite-reuse-receipt.json").write_text(
-            json.dumps(sqlite_receipt, sort_keys=True, indent=2) + "\n",
-            encoding="utf-8",
-        )
-        sqlite_bundle = candidate_dir / f"{slug}-sqlite.zip"
-        with zipfile.ZipFile(sqlite_bundle, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as archive:
-            for name in (
-                sqlite_path.name,
-                "complete-canonical-report.json",
-                "sqlite-reuse-receipt.json",
-            ):
-                archive.write(sqlite_directory / name, f"{slug}/{name}")
-        # Compute Aggregate's bounded condition metrics once where the SQLite is
-        # produced. Reuse the exact canonical fold; retain Counter insertion order.
-        from sqlite_candidate_aggregate_parity import blank, from_sqlite, load_summary
-        import sqlite3
-        if (data.get("traces", {}).get(candidate_id, {}) or {}).get("analysis_kind") == "call_graph":
-            with sqlite3.connect("file:" + sqlite_path.resolve().as_posix() + "?mode=ro", uri=True) as metrics_db:
-                aggregate_metrics = from_sqlite(metrics_db, load_summary())
-        else:
-            aggregate_metrics = blank()
-        aggregate_metrics = {
-            name: list(value.items()) if hasattr(value, "items") else value
-            for name, value in aggregate_metrics.items()
-        }
-        aggregate_metrics_receipt = {
-            "schema": "nav-worker-aggregate-metrics-v1",
-            "candidate_id": candidate_id,
-            "candidate_zip_sha256": zip_sha256,
-            "sqlite_sha256": sqlite_sha256,
-            "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
-            "analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
-            "metrics": aggregate_metrics,
-        }
-        sqlite_bundle_sha256 = sha256_file(sqlite_bundle)
-        stage(f"SQLITE GENERATION COMPLETE: bytes={sqlite_path.stat().st_size}; sha256={sqlite_sha256}")
-        sqlite_upload = subprocess.run(
-            ["node", "upload_candidate_artifact.mjs",
-             sqlite_artifact_name, str(sqlite_bundle.resolve())],
-            check=False, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-            env=os.environ.copy(), timeout=600,
-        )
-        for upload_line in sqlite_upload.stdout.splitlines():
-            log(f"[{position}/{total} {candidate_id}] {upload_line}")
-        if sqlite_upload.returncode != 0:
-            raise RuntimeError(f"SQLite artifact upload failed: {sqlite_upload.returncode}")
-        sqlite_uploaded = next(
-            (json.loads(line.split("ARTIFACT_UPLOADED", 1)[1].strip())
-             for line in sqlite_upload.stdout.splitlines() if "ARTIFACT_UPLOADED" in line),
-            None,
-        )
-        if not sqlite_uploaded or not sqlite_uploaded.get("id"):
-            raise RuntimeError("SQLite upload did not return authenticated artifact ID")
-        stage(f"SQLITE UPLOAD COMPLETE: {sqlite_artifact_name} artifact_id={sqlite_uploaded['id']}")
-        shutil.rmtree(sqlite_directory.parent)
-        sqlite_bundle.unlink()
 
         stage(f"UPLOAD START: {artifact_name}")
         zip_upload = subprocess.run(
@@ -805,12 +777,39 @@ def trace_one(position: int, item: dict) -> dict:
             f"bytes={uploaded_size} sha256={zip_sha256}"
         )
 
+        if native_mcp_enabled:
+            # Publish per-candidate MCP evidence independently from internal ZIP.
+            # The aggregate must verify this digest against its own manifest before promotion.
+            mcp_artifact_name = f"nav-mcp-candidate-evidence-{slug}"
+            stage(f"MCP UPLOAD START: {mcp_artifact_name}")
+            mcp_upload = subprocess.run(
+                ["node", "upload_candidate_artifact.mjs",
+                 mcp_artifact_name, str(native_mcp_path.resolve())],
+                check=False, text=True, stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT, env=os.environ.copy(), timeout=600,
+            )
+            for upload_line in mcp_upload.stdout.splitlines():
+                log(f"[{position}/{total} {candidate_id}] {upload_line}")
+            if mcp_upload.returncode != 0:
+                raise RuntimeError(f"MCP evidence upload failed with code {mcp_upload.returncode}")
+            mcp_uploaded = next((
+                json.loads(line.split("ARTIFACT_UPLOADED", 1)[1].strip())
+                for line in mcp_upload.stdout.splitlines()
+                if "ARTIFACT_UPLOADED" in line
+            ), None)
+            if not mcp_uploaded or not mcp_uploaded.get("id"):
+                raise RuntimeError("MCP evidence upload returned no artifact ID")
+            stage(f"MCP UPLOAD COMPLETE: {mcp_artifact_name} artifact_id={mcp_uploaded['id']}")
+
         stage(f"MANIFEST BUILD START: {manifest_name}")
         checkpoint_path = output_dir / "checkpoints" / (slug + ".json")
-        checkpoint_summary = (
-            json.loads(checkpoint_path.read_text(encoding="utf-8"))
-            if checkpoint_path.is_file() else None
-        )
+        if checkpoint_path.with_suffix(".sqlite").is_file():
+            checkpoint_path = checkpoint_path.with_suffix(".sqlite")
+        if checkpoint_path.suffix == ".sqlite":
+            from native_candidate_sqlite import read_detail
+            checkpoint_summary = read_detail(checkpoint_path)
+        else:
+            checkpoint_summary = json.loads(checkpoint_path.read_text(encoding="utf-8")) if checkpoint_path.is_file() else None
         candidate_trace = data.get("traces", {}).get(candidate_id, {})
         dependency_snapshot = build_candidate_dependency_snapshot(candidate_trace, candidate_id)
         manifest = {
@@ -834,7 +833,7 @@ def trace_one(position: int, item: dict) -> dict:
                 if isinstance(checkpoint_summary, dict) else None
             ),
             "checkpoint_file": (
-                f"checkpoints/{slug}.json" if checkpoint_summary is not None else None
+                checkpoint_path.relative_to(output_dir).as_posix() if checkpoint_summary is not None else None
             ),
             "visited_node_count": candidate_trace.get("visited_node_count"),
             "zip_artifact_name": artifact_name,
@@ -842,13 +841,6 @@ def trace_one(position: int, item: dict) -> dict:
             "zip_file_name": zip_path.name,
             "zip_size_bytes": uploaded_size,
             "zip_sha256": zip_sha256,
-            "sqlite_artifact_name": sqlite_artifact_name,
-            "sqlite_artifact_id": int(sqlite_uploaded["id"]),
-            "sqlite_sha256": sqlite_sha256,
-            "sqlite_bundle_sha256": sqlite_bundle_sha256,
-            "sqlite_size_bytes": sqlite_receipt["sqlite_bytes"],
-            "sqlite_receipt_schema": sqlite_receipt["schema"],
-            "aggregate_metrics": aggregate_metrics_receipt,
             "required_files": required_files,
             "object_reports": sorted(
                 path.relative_to(output_dir).as_posix() for path in object_reports
@@ -856,6 +848,20 @@ def trace_one(position: int, item: dict) -> dict:
             "completed_count": 1,
             "batch_complete": True,
         }
+        if native_mcp_enabled:
+            manifest.update({
+                "mcp_analysis_kind": candidate_trace.get("analysis_kind"),
+                "mcp_trace_status": candidate_trace.get("status"),
+                "mcp_has_structural_extra": (
+                (output_dir / "objects" / (slug + ".sqlite")).is_file()
+                and (output_dir / "objects" / (slug + ".json")).is_file()
+                ),
+                "mcp_projection_version": 2,
+                "mcp_evidence_artifact_name": mcp_artifact_name,
+                "mcp_evidence_artifact_id": int(mcp_uploaded["id"]),
+                "mcp_evidence_sha256": native_mcp_receipt["detail_sha256"],
+                "mcp_evidence_bytes": native_mcp_receipt["detail_bytes"],
+            })
         manifest_path = candidate_dir / "candidate-manifest.json"
         manifest_path.write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
@@ -887,10 +893,19 @@ def trace_one(position: int, item: dict) -> dict:
             raise RuntimeError(
                 f"manifest artifact upload failed with code {manifest_upload.returncode}"
             )
+        uploaded_manifest = next((
+            json.loads(line.split("ARTIFACT_UPLOADED", 1)[1].strip())
+            for line in manifest_upload.stdout.splitlines()
+            if "ARTIFACT_UPLOADED" in line
+        ), None)
+        if not uploaded_manifest or not uploaded_manifest.get("id"):
+            raise RuntimeError("Manifest artifact upload returned no artifact ID")
         stage(f"MANIFEST UPLOAD COMPLETE: {manifest_name}")
 
         stage("CLEANUP START: removing temporary files")
         shutil.rmtree(output_dir)
+        if native_mcp_enabled:
+            shutil.rmtree(native_mcp_dir, ignore_errors=True)
         zip_path.unlink(missing_ok=True)
         try:
             candidate_dir.rmdir()
@@ -906,6 +921,39 @@ def trace_one(position: int, item: dict) -> dict:
             "candidate_id": candidate_id,
             "status": "completed",
             "artifact_name": artifact_name,
+            # Small immutable reuse proof; Aggregate consumes per-shard summaries,
+            # never the full dependency_snapshot or candidate manifest bodies.
+            "summary_metrics": summary_metrics,
+            "tracing_seconds": tracing_seconds,
+            "manifest_index_entry": {
+                "candidate_id": candidate_id,
+                "manifest_artifact_id": int(uploaded_manifest["id"]),
+                "manifest_artifact_name": manifest_name,
+                "result_artifact_id": int(uploaded_record["id"]),
+                "result_artifact_name": artifact_name,
+                "zip_size_bytes": uploaded_size,
+                "zip_sha256": zip_sha256,
+                "legacy_analysis_fingerprint": os.environ["ANALYSIS_FINGERPRINT"],
+                "semantic_fingerprint": semantic_fingerprint,
+                "legacy_completed_only": False,
+                "source_commit_sha": os.environ["SOURCE_COMMIT_SHA"],
+                "global_analysis_fingerprint": os.environ["GLOBAL_FINGERPRINT"],
+                "source_compatibility_proof": None,
+                "completed_depth": manifest["completed_depth"],
+                "trace_truncated": manifest["trace_truncated"],
+                "checkpoint_schema_version": manifest["checkpoint_schema_version"],
+                "checkpoint_file": manifest["checkpoint_file"],
+                "visited_node_count": manifest["visited_node_count"],
+                "run_policy": run_policy,
+                "dependency_snapshot": None,
+                **({
+                    "mcp_projection_version": 2,
+                    "mcp_evidence_artifact_name": mcp_artifact_name,
+                    "mcp_evidence_artifact_id": int(mcp_uploaded["id"]),
+                    "mcp_evidence_sha256": native_mcp_receipt["detail_sha256"],
+                    "mcp_evidence_bytes": native_mcp_receipt["detail_bytes"],
+                } if native_mcp_enabled else {}),
+            },
         }
     except Exception as exc:
         heartbeat_stop.set()
@@ -941,8 +989,18 @@ def trace_one(position: int, item: dict) -> dict:
         }
 
 
-parallelism = min(6, len(candidates))
-log(f"Shard {os.environ['SHARD_INDEX']}: {total} candidates; parallelism={parallelism}")
+priority_candidate_id = os.environ.get("SHARD_PRIORITY_CANDIDATE", "").strip()
+ids = [item["candidate_id"] for item in candidates]
+if len(ids) != total or len(set(ids)) != total:
+    raise SystemExit("Invalid or duplicated worker candidate assignment")
+if priority_candidate_id:
+    if priority_candidate_id not in ("Codeunit 80", "Codeunit 90") or ids != [priority_candidate_id]:
+        raise SystemExit("CU80/CU90 worker must contain exactly its dedicated candidate")
+elif len(candidates) > 25:
+    raise SystemExit("Ordinary worker exceeded 25 candidates")
+parallelism = min(6, total)
+log(f"Shard {os.environ['SHARD_INDEX']}: {total} candidates; "
+    f"priority={priority_candidate_id or 'none'}; parallelism={parallelism}")
 with concurrent.futures.ThreadPoolExecutor(max_workers=parallelism) as executor:
     futures = {
         executor.submit(trace_one, position, item): (position, str(item["candidate_id"]))

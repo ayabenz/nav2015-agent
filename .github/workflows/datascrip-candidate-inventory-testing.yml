@@ -954,6 +954,9 @@ jobs:
             scripts/workflows/inventory_utils.py
             scripts/workflows/build_candidate_inventory_summary.py
             scripts/workflows/native_candidate_sqlite.py
+            scripts/workflows/project_worker_candidate_mcp.py
+            scripts/workflows/build_candidate_catalog.py
+            scripts/workflows/build_knowledge_index.py
             scripts/workflows/plan_candidate_matrix.py
             scripts/workflows/download_reusable_zips.py
             scripts/apply_trace_instrumentation.py
@@ -1155,6 +1158,7 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}/scripts/workflows
           NAV_PROFILE_CODEUNIT80: '0'
+          NAV_WORKER_MCP_PROJECTION: '1'
           NAV_NATIVE_CANDIDATE_SQLITE: ${{ ((github.event_name == 'push' && contains(github.event.head_commit.message, '[native-sqlite]')) || inputs.native_candidate_sqlite) && '1' || '0' }}
           ACTIONS_RUNTIME_TOKEN: ${{ steps.artifact-runtime.outputs.runtime_token }}
           ACTIONS_RESULTS_URL: ${{ steps.artifact-runtime.outputs.results_url }}

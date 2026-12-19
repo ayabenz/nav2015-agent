@@ -687,32 +687,34 @@ def trace_one(position: int, item: dict) -> dict:
                 raise RuntimeError("candidate ZIP is missing its object report")
 
         stage(f"PACKAGING COMPLETE: ZIP created; bytes={zip_path.stat().st_size}")
-        # Project MCP-only evidence from the already produced worker object.
-        # Keep it outside output_dir: original candidate ZIP remains immutable.
-        native_mcp_dir = candidate_dir / "native-mcp"
-        native_mcp_path = native_mcp_dir / (slug + ".sqlite")
-        stage("MCP PROJECTION START: worker-local lossless SQLite v2")
-        with mcp_projection_lock:
-            projection = subprocess.run(
-                [
-                    sys.executable,
-                    "scripts/workflows/project_worker_candidate_mcp.py",
-                    "--source-dir", str(output_dir),
-                    "--candidate", candidate_id,
-                    "--destination", str(native_mcp_path),
-                ],
-                check=False, text=True, stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT, timeout=900,
+        native_mcp_enabled = os.environ.get("NAV_WORKER_MCP_PROJECTION") == "1"
+        if native_mcp_enabled:
+            # Project MCP-only evidence from the already produced worker object.
+            # Keep it outside output_dir: original candidate ZIP remains immutable.
+            native_mcp_dir = candidate_dir / "native-mcp"
+            native_mcp_path = native_mcp_dir / (slug + ".sqlite")
+            stage("MCP PROJECTION START: worker-local lossless SQLite v2")
+            with mcp_projection_lock:
+                projection = subprocess.run(
+                    [
+                        sys.executable,
+                        "scripts/workflows/project_worker_candidate_mcp.py",
+                        "--source-dir", str(output_dir),
+                        "--candidate", candidate_id,
+                        "--destination", str(native_mcp_path),
+                    ],
+                    check=False, text=True, stdout=subprocess.PIPE,
+                    stderr=subprocess.STDOUT, timeout=900,
+                )
+            for projection_line in projection.stdout.splitlines():
+                log(f"[{position}/{total} {candidate_id}] {projection_line}")
+            if projection.returncode != 0:
+                raise RuntimeError(f"MCP projection failed with code {projection.returncode}")
+            native_mcp_receipt = json.loads(
+                native_mcp_path.with_suffix(".receipt.json").read_text(encoding="utf-8")
             )
-        for projection_line in projection.stdout.splitlines():
-            log(f"[{position}/{total} {candidate_id}] {projection_line}")
-        if projection.returncode != 0:
-            raise RuntimeError(f"MCP projection failed with code {projection.returncode}")
-        native_mcp_receipt = json.loads(
-            native_mcp_path.with_suffix(".receipt.json").read_text(encoding="utf-8")
-        )
-        stage(f"MCP PROJECTION COMPLETE: bytes={native_mcp_receipt['detail_bytes']} "
-              f"sha256={native_mcp_receipt['detail_sha256']}")
+            stage(f"MCP PROJECTION COMPLETE: bytes={native_mcp_receipt['detail_bytes']} "
+                  f"sha256={native_mcp_receipt['detail_sha256']}")
 
         artifact_name = f"candidate-result-{slug}"
         manifest_name = f"candidate-manifest-{slug}"
@@ -775,28 +777,29 @@ def trace_one(position: int, item: dict) -> dict:
             f"bytes={uploaded_size} sha256={zip_sha256}"
         )
 
-        # Publish per-candidate MCP evidence independently from internal ZIP.
-        # The aggregate must verify this digest against its own manifest before promotion.
-        mcp_artifact_name = f"nav-mcp-candidate-evidence-{slug}"
-        stage(f"MCP UPLOAD START: {mcp_artifact_name}")
-        mcp_upload = subprocess.run(
-            ["node", "upload_candidate_artifact.mjs",
-             mcp_artifact_name, str(native_mcp_path.resolve())],
-            check=False, text=True, stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT, env=os.environ.copy(), timeout=600,
-        )
-        for upload_line in mcp_upload.stdout.splitlines():
-            log(f"[{position}/{total} {candidate_id}] {upload_line}")
-        if mcp_upload.returncode != 0:
-            raise RuntimeError(f"MCP evidence upload failed with code {mcp_upload.returncode}")
-        mcp_uploaded = next((
-            json.loads(line.split("ARTIFACT_UPLOADED", 1)[1].strip())
-            for line in mcp_upload.stdout.splitlines()
-            if "ARTIFACT_UPLOADED" in line
-        ), None)
-        if not mcp_uploaded or not mcp_uploaded.get("id"):
-            raise RuntimeError("MCP evidence upload returned no artifact ID")
-        stage(f"MCP UPLOAD COMPLETE: {mcp_artifact_name} artifact_id={mcp_uploaded['id']}")
+        if native_mcp_enabled:
+            # Publish per-candidate MCP evidence independently from internal ZIP.
+            # The aggregate must verify this digest against its own manifest before promotion.
+            mcp_artifact_name = f"nav-mcp-candidate-evidence-{slug}"
+            stage(f"MCP UPLOAD START: {mcp_artifact_name}")
+            mcp_upload = subprocess.run(
+                ["node", "upload_candidate_artifact.mjs",
+                 mcp_artifact_name, str(native_mcp_path.resolve())],
+                check=False, text=True, stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT, env=os.environ.copy(), timeout=600,
+            )
+            for upload_line in mcp_upload.stdout.splitlines():
+                log(f"[{position}/{total} {candidate_id}] {upload_line}")
+            if mcp_upload.returncode != 0:
+                raise RuntimeError(f"MCP evidence upload failed with code {mcp_upload.returncode}")
+            mcp_uploaded = next((
+                json.loads(line.split("ARTIFACT_UPLOADED", 1)[1].strip())
+                for line in mcp_upload.stdout.splitlines()
+                if "ARTIFACT_UPLOADED" in line
+            ), None)
+            if not mcp_uploaded or not mcp_uploaded.get("id"):
+                raise RuntimeError("MCP evidence upload returned no artifact ID")
+            stage(f"MCP UPLOAD COMPLETE: {mcp_artifact_name} artifact_id={mcp_uploaded['id']}")
 
         stage(f"MANIFEST BUILD START: {manifest_name}")
         checkpoint_path = output_dir / "checkpoints" / (slug + ".json")
@@ -838,17 +841,6 @@ def trace_one(position: int, item: dict) -> dict:
             "zip_file_name": zip_path.name,
             "zip_size_bytes": uploaded_size,
             "zip_sha256": zip_sha256,
-            "mcp_analysis_kind": candidate_trace.get("analysis_kind"),
-            "mcp_trace_status": candidate_trace.get("status"),
-            "mcp_has_structural_extra": (
-                (output_dir / "objects" / (slug + ".sqlite")).is_file()
-                and (output_dir / "objects" / (slug + ".json")).is_file()
-            ),
-            "mcp_projection_version": 2,
-            "mcp_evidence_artifact_name": mcp_artifact_name,
-            "mcp_evidence_artifact_id": int(mcp_uploaded["id"]),
-            "mcp_evidence_sha256": native_mcp_receipt["detail_sha256"],
-            "mcp_evidence_bytes": native_mcp_receipt["detail_bytes"],
             "required_files": required_files,
             "object_reports": sorted(
                 path.relative_to(output_dir).as_posix() for path in object_reports
@@ -856,6 +848,20 @@ def trace_one(position: int, item: dict) -> dict:
             "completed_count": 1,
             "batch_complete": True,
         }
+        if native_mcp_enabled:
+            manifest.update({
+                "mcp_analysis_kind": candidate_trace.get("analysis_kind"),
+                "mcp_trace_status": candidate_trace.get("status"),
+                "mcp_has_structural_extra": (
+                (output_dir / "objects" / (slug + ".sqlite")).is_file()
+                and (output_dir / "objects" / (slug + ".json")).is_file()
+                ),
+                "mcp_projection_version": 2,
+                "mcp_evidence_artifact_name": mcp_artifact_name,
+                "mcp_evidence_artifact_id": int(mcp_uploaded["id"]),
+                "mcp_evidence_sha256": native_mcp_receipt["detail_sha256"],
+                "mcp_evidence_bytes": native_mcp_receipt["detail_bytes"],
+            })
         manifest_path = candidate_dir / "candidate-manifest.json"
         manifest_path.write_text(
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
@@ -898,7 +904,8 @@ def trace_one(position: int, item: dict) -> dict:
 
         stage("CLEANUP START: removing temporary files")
         shutil.rmtree(output_dir)
-        shutil.rmtree(native_mcp_dir, ignore_errors=True)
+        if native_mcp_enabled:
+            shutil.rmtree(native_mcp_dir, ignore_errors=True)
         zip_path.unlink(missing_ok=True)
         try:
             candidate_dir.rmdir()

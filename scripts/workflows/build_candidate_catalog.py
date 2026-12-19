@@ -171,9 +171,15 @@ def import_one(db,root,cid,record,row):
                     shutil.copyfileobj(source,target,1024*1024)
                 extra_path=extra.relative_to(root).as_posix()
                 extra_sha=sha(extra)
-            if cid == "Codeunit 80" and sqlite3.connect(destination).execute("PRAGMA user_version").fetchone()[0] == 1:
-                compression=compress_native_detail(destination,excluded_fields=INTERNAL_ONLY_FIELDS)
-                print("[catalog] CU80_NATIVE_COMPRESSED "+json.dumps(compression,sort_keys=True),flush=True)
+            with sqlite3.connect(destination) as existing:
+                native_version=existing.execute("PRAGMA user_version").fetchone()[0]
+                present={name for (name,) in existing.execute("SELECT name FROM fields")}
+            if native_version==1:
+                excluded=INTERNAL_ONLY_FIELDS & present
+                compression=compress_native_detail(destination,excluded_fields=excluded)
+                print("[catalog] MCP_PROJECTION "+cid+" "+json.dumps(compression,sort_keys=True),flush=True)
+            elif native_version!=2:
+                raise ValueError("Unsupported native projection schema: "+cid)
             with db:
                 db.execute("INSERT INTO candidates VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",(
                     cid,record["source_commit_sha"],record["legacy_analysis_fingerprint"],

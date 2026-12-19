@@ -1614,7 +1614,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import hashlib, io, json, os, urllib.request, zipfile
+          import hashlib, io, json, os, re, urllib.request, zipfile
           from pathlib import Path
           repo = os.environ["GH_REPOSITORY"]
           run_id = os.environ["GITHUB_RUN_ID"]
@@ -1668,6 +1668,18 @@ jobs:
                       digest = hashlib.file_digest(stream, "sha256").hexdigest()
                   if digest != record["zip_sha256"]:
                       raise SystemExit("Aggregate ZIP SHA-256 mismatch: " + cid)
+                  internal_id = record.get("internal_artifact_id")
+                  if record.get("internal_projection_version") is not None:
+                      internal_artifact = artifacts.get(internal_id)
+                      if (record.get("internal_projection_version") != 1
+                              or not isinstance(internal_artifact, dict)
+                              or internal_artifact["name"] != "nav-internal-candidate-references-" + slug
+                              or record.get("internal_artifact_name") != internal_artifact["name"]
+                              or not isinstance(record.get("internal_sqlite_bytes"), int)
+                              or record["internal_sqlite_bytes"] <= 0
+                              or not isinstance(record.get("internal_sqlite_sha256"), str)
+                              or not re.fullmatch(r"[0-9a-f]{64}", record["internal_sqlite_sha256"])):
+                          raise SystemExit("Invalid or missing full native internal SQLite artifact: " + cid)
                   if result["candidate_id"] != cid:
                       raise SystemExit("Worker result identity mismatch: " + cid)
                   metrics = result.get("summary_metrics")

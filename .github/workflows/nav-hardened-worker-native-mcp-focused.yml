@@ -15,6 +15,7 @@ on:
       - '.github/workflows/datascrip-candidate-inventory-testing.yml'
       - 'tests/test_worker_mcp_projection.py'
       - 'tests/test_candidate_inventory_summary.py'
+      - 'tests/test_verified_aggregate_snapshot.py'
       - 'scripts/workflows/restore_aggregate_snapshot.py'
       - 'scripts/workflows/download_reusable_zips.py'
   workflow_dispatch:
@@ -67,10 +68,11 @@ jobs:
         run: python -m compileall -q scripts/run_candidate_inventory_shard.py scripts/workflows/project_worker_candidate_mcp.py scripts/workflows/native_candidate_sqlite.py scripts/workflows/build_hardened_consolidated_manifest.py scripts/workflows/build_candidate_catalog.py
       - name: Validate zero-work snapshot and delta summary equivalence (focused)
         env:
-          PYTHONPATH: src:.
+          PYTHONPATH: src:.:scripts/workflows
         run: |
           python -m py_compile scripts/workflows/restore_aggregate_snapshot.py scripts/workflows/download_reusable_zips.py scripts/workflows/build_candidate_inventory_summary.py
           python -m pytest -q tests/test_candidate_inventory_summary.py -k 'test_build_inventory_summary_joins_all_candidate_traces'
+          python -m pytest -q tests/test_verified_aggregate_snapshot.py
       - name: Test worker-to-aggregate native projection and provenance
         run: python -m unittest discover -s tests -p 'test_worker_mcp_projection.py' -v
       - name: Project verified real Page668 Hardened candidate without tracing

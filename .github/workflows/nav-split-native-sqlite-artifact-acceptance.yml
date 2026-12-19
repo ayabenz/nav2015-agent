@@ -1,0 +1,29 @@
+name: NAV Split Native SQLite Independent Real Artifact Acceptance
+on:
+  push:
+    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    paths: ['.github/split-native-artifact-acceptance-request.txt']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      GH_REPOSITORY: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONPATH: scripts/workflows
+    steps:
+      - name: Checkout only independent artifact validator and native decoder
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts/workflows/verify_split_candidate_artifacts.py
+            scripts/workflows/native_candidate_sqlite.py
+            scripts/workflows/inventory_utils.py
+          sparse-checkout-cone-mode: false
+      - name: Authenticate full internal and MCP SQLite from real Worker Codeunit 103
+        run: python scripts/workflows/verify_split_candidate_artifacts.py --run-id 50497379818 --candidate 'Codeunit 103'
+      - name: Authenticate full internal and MCP SQLite from real call-graph Worker Codeunit 2
+        run: python scripts/workflows/verify_split_candidate_artifacts.py --run-id 50497754370 --candidate 'Codeunit 2'

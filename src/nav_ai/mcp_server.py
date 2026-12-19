@@ -381,6 +381,11 @@ def create_server() -> MCPServer:
         """Retrieve immutable candidate evidence by exact digest, page by page, with checksum and source provenance."""
         from .candidate_knowledge import get_knowledge_evidence
         return get_knowledge_evidence(candidate_id, evidence_sha256, offset=offset, max_chars=max_chars)
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def list_candidate_knowledge_records(candidate_id: str, section: str, offset: int = 0, limit: int = 50) -> dict[str, Any]:
+        """Browse every indexed evidence digest in a section, including content not included in full-text search."""
+        from .candidate_knowledge import list_knowledge_records
+        return list_knowledge_records(candidate_id, section, offset=offset, limit=limit)
     return server
 
 def main() -> None:

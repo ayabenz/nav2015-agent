@@ -79,6 +79,7 @@ def main():
             return json.load(response)
     hardened = os.environ.get("HARDENED_SNAPSHOT_REUSE") == "true"
     workflow = "datascrip-candidate-inventory-hardened.yml" if hardened else "datascrip-candidate-inventory-testing.yml"
+    pending = set(json.loads(os.environ.get("PENDING_CANDIDATE_IDS", "[]")))
     branch = os.environ["GITHUB_REF_NAME"]
     branches = [branch]
     if os.environ.get("ALLOW_BASELINE_DATASCRIP_REUSE") == "true" and branch.startswith("integrate-metadata-aggregate-datascrip-"):
@@ -149,8 +150,9 @@ def main():
                     if not index_path.is_file():
                         index_path = Path("candidate-reuse-index/validated_candidate_artifacts.json")
                     index = json.loads(index_path.read_text())
-                    pending = set(json.loads(os.environ.get("PENDING_CANDIDATE_IDS", "[]")))
-                    if set(registry["candidates"]) != set(index) | pending:
+                    if (not set(index).issubset(registry["candidates"])
+                            or len(registry["candidates"]) != int(os.environ["EXPECTED_CANDIDATE_COUNT"])
+                            or not pending.issubset(registry["candidates"])):
                         raise ValueError("Snapshot candidate coverage differs from reuse/pending decisions")
                     cache = json.loads(files["candidate_summary_cache.json"])
                     from build_candidate_inventory_summary import accepted_cache_identity
@@ -166,7 +168,10 @@ def main():
                             raise ValueError("Snapshot candidate lacks matching verified artifact: " + cid)
                     # Independent per-report, per-candidate and summary publication validation.
                     # Keep this even when the existing snapshot is compatible with prior registry.
-                    _verify_snapshot(payload, index, {
+                    # Pending candidates will be replaced by new SHA-verified Worker artifacts.
+                    # Their previous ZIP hashes need not match the current rebuild.
+                    verified_reuse = {cid: proof for cid, proof in index.items() if cid not in pending}
+                    _verify_snapshot(payload, verified_reuse, {
                         "global": expected["global_analysis_fingerprint"],
                         "analysis": expected["analysis_fingerprint"],
                         "source": expected["source_sha"],
@@ -193,6 +198,11 @@ def main():
                             raise ValueError("Report digest mismatch")
                         files[name] = data
                 files[receipt_name] = archive.read(receipt_name)
+            # On selective rebuild, preserve the valid prior metrics for unchanged
+            # candidates. New Worker ZIPs/receipts replace only pending entries.
+            if pending:
+                files.pop("candidate_zero_work_receipt.json", None)
+                print(f"[snapshot] Selective cache seed: {len(registry['candidates']) - len(pending)} reusable; {len(pending)} pending replacements", flush=True)
             for name, data in files.items():
                 target = base / name
                 target.parent.mkdir(parents=True, exist_ok=True)

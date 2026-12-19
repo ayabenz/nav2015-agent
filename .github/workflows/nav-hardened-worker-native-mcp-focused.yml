@@ -42,7 +42,8 @@ jobs:
           assert 'consolidated-candidate-manifest' in aggregate
           assert 'NAV_WORKER_MCP_PROJECTION' in str(hardened['jobs']['priority-workers'])
           prepare=str(hardened['jobs']['prepare'])
-          assert 'candidate-validated-manifest-index' in prepare
+          assert 'candidate-validated-manifest-index' not in prepare
+          assert 'consolidated-candidate-manifest' in prepare
           assert 'Download and validate reusable candidate manifests' in prepare
           assert 'REQUIRE_MCP_WORKER_PROJECTION' in prepare
           print('HARDENED_TESTING_NATIVE_WORKFLOW_LINK_PASS')

@@ -202,7 +202,7 @@ def verify_archived_lifecycle_plan(root=Path("global-analysis"),
     validate_lifecycle_decisions(decisions, selected, retired, counts.get("reuse"), counts.get("rebuild"))
     simulated = expected["simulated_changed_candidate_ids"]
     if (not isinstance(simulated, list) or simulated != sorted(set(simulated))
-            or (simulated and (len(simulated) != 5
+            or (simulated and (len(simulated) not in (5, 10)
                                or set(simulated) - set(selected)
                                or {"Codeunit 80", "Codeunit 90"} & set(simulated)
                                or any(r["action"] != "rebuild" or r.get("reason") != "simulated_changed_object"
@@ -280,11 +280,11 @@ def main() -> None:
     )
     if simulated_changed:
         catalog_ids = {str(item["object"]) for item in candidates}
-        if (len(simulated_changed) != 5
+        if (len(simulated_changed) not in (5, 10)
                 or any(item in ("Codeunit 80", "Codeunit 90") for item in simulated_changed)
                 or not simulated_changed.issubset(catalog_ids)
                 or not skip_completed):
-            raise SystemExit("Five-object simulation must select exactly five catalog candidates excluding CU80/CU90 with reuse enabled")
+            raise SystemExit("Changed-object simulation must select exactly five or ten catalog candidates excluding CU80/CU90 with reuse enabled")
         print(f"[simulation] forcing targeted rebuild for changed objects: {sorted(simulated_changed)}")
 
     requested_raw = os.environ.get("REQUESTED_CANDIDATE_IDS", "").strip()

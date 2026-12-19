@@ -16,6 +16,9 @@ on:
       - 'tests/test_worker_mcp_projection.py'
       - 'tests/test_candidate_inventory_summary.py'
       - 'tests/test_verified_aggregate_snapshot.py'
+      - 'src/nav_ai/mcp_server.py'
+      - 'src/nav_ai/candidate_knowledge.py'
+      - 'src/nav_ai/native_candidate_catalog.py'
       - 'tests/test_metadata_aggregate_snapshot_integration.py'
       - '.github/metadata-aggregate-validation-request.txt'
   workflow_dispatch:
@@ -34,7 +37,14 @@ jobs:
         run: python -m pip install --disable-pip-version-check pytest pyyaml 'ijson==3.4.0.post0' orjson
       - name: Compile integration code and reject production promotion
         run: |
-          python -m compileall -q scripts/workflows scripts/run_candidate_inventory_shard.py
+          python -m compileall -q scripts/workflows scripts/run_candidate_inventory_shard.py src/nav_ai/candidate_knowledge.py src/nav_ai/native_candidate_catalog.py src/nav_ai/mcp_server.py
+          python - <<'PY'
+          import yaml
+          from pathlib import Path
+          for path in Path('.github/workflows').glob('nav-native-candidate-*.yml'):
+              content=yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+              assert 'workflow_dispatch' in content['on'] and 'push' not in content['on'] and 'workflow_run' not in content['on'], path
+          PY
           python - <<'PY'
           import yaml
           from pathlib import Path
@@ -52,7 +62,15 @@ jobs:
           assert "github.ref_name == 'datascrip'" in str(workflow['jobs']['finalize']), 'Dispatch must remain pinned to datascrip'
           assert 'HARDENED_SNAPSHOT_REUSE' in str(workflow['jobs']['aggregate'])
           from subprocess import check_output
-          assert check_output(['git','hash-object','src/nav_ai/mcp_server.py'], text=True).strip() == '40a4181376f484b40014916a3a6094cf11099564', 'OAuth MCP server changed'
+          import hashlib
+          server_source=Path('src/nav_ai/mcp_server.py').read_bytes()
+          start=server_source.index(b'    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))\\n    def search_candidate_knowledge('.replace(b'\\\\n', b'\\n'))
+          end=server_source.index(b'    return server\\n'.replace(b'\\\\n', b'\\n'),start)
+          original=server_source[:start]+server_source[end:]
+          original_blob=hashlib.sha1(b'blob '+str(len(original)).encode()+b'\\x00'+original).hexdigest()
+          assert original_blob == '40a4181376f484b40014916a3a6094cf11099564', 'Original MCP/OAuth tool registration altered'
+          assert server_source.count(b'    def search_native_candidate_catalog(')==1
+          assert server_source.count(b'    def get_native_candidate_evidence(')==1
           assert check_output(['git','hash-object','.github/workflows/stage15-strict-migration-acceptance.yml'], text=True).strip() == 'af14af62d1eb5a4c5619fcc1e6fcf665f4fd0fb8', 'Stage15 strict gate changed'
           assert workflow['permissions']['contents'] == 'write', 'Preserve original authenticated publication contract'
           assert workflow['on']['workflow_dispatch']['inputs']['stage_knowledge_generation']['default'] == 'false'

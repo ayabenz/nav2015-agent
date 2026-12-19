@@ -158,14 +158,14 @@ jobs:
                 run.status !== "completed" ||
                 run.conclusion !== "success" ||
                 run.path !== ".github/workflows/datascrip-global-analysis.yml" ||
-                run.head_branch !== "datascrip"
+                run.head_branch !== context.ref.replace(/^refs\/heads\//, "")
               ) continue;
 
               // Exclude the selected producer, but block any other live or
               // recently queued Global Analysis run before consuming its artifact.
               const globalRuns = await github.paginate(github.rest.actions.listWorkflowRuns, {
                 owner: context.repo.owner, repo: context.repo.repo,
-                workflow_id: "datascrip-global-analysis.yml", branch: "datascrip", per_page: 100
+                workflow_id: "datascrip-global-analysis.yml", branch: context.ref.replace(/^refs\/heads\//, ""), per_page: 100
               });
               const now = Date.now();
               const staleQueueMs = 60 * 60 * 1000;
@@ -187,7 +187,7 @@ jobs:
               return;
             }
 
-            core.setFailed("No successful Global Analysis run with a non-expired artifact matching the current fingerprint " + expectedFingerprint + " was found on branch datascrip.");
+            core.setFailed("No successful Global Analysis run with a non-expired artifact matching the current fingerprint " + expectedFingerprint + " was found on branch " + context.ref.replace(/^refs\/heads\//, "") + ".");
 
       - name: Download immutable Global Analysis artifact
         uses: actions/download-artifact@v8

@@ -64,10 +64,10 @@ jobs:
           from subprocess import check_output
           import hashlib
           server_source=Path('src/nav_ai/mcp_server.py').read_bytes()
-          start=server_source.index(b'    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))\\n    def search_candidate_knowledge('.replace(b'\\\\n', b'\\n'))
-          end=server_source.index(b'    return server\\n'.replace(b'\\\\n', b'\\n'),start)
+          start=server_source.index(b'    @tool(annotations=', server_source.index(b'    def get_candidate_result('))
+          end=server_source.index(b'    return server',start)
           original=server_source[:start]+server_source[end:]
-          original_blob=hashlib.sha1(b'blob '+str(len(original)).encode()+b'\\x00'+original).hexdigest()
+          original_blob=hashlib.sha1(b'blob '+str(len(original)).encode()+bytes([0])+original).hexdigest()
           assert original_blob == '40a4181376f484b40014916a3a6094cf11099564', 'Original MCP/OAuth tool registration altered'
           assert server_source.count(b'    def search_native_candidate_catalog(')==1
           assert server_source.count(b'    def get_native_candidate_evidence(')==1

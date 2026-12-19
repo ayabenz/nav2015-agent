@@ -165,3 +165,13 @@ def test_failed_aggregate_is_never_reused(tmp_path, monkeypatch):
     downloaded, root = _run(monkeypatch, tmp_path, conclusion="failure", aggregate_conclusion="failure")
     assert downloaded == []
     assert not (root/"candidate_manifest.json").exists()
+
+
+def test_zero_work_integration_never_implicitly_redownloads_candidate_zips():
+    workflow = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text()
+    assert "Reject warm zero-work reconstruction without a verified snapshot" in workflow
+    assert "steps.plan.outputs.pending_count == '0'" in workflow
+    assert "steps.zero_work.outputs.verified != 'true'" in workflow
+    assert "[allow-warm-reconstruction]" in workflow
+    assert "Refusing per-candidate ZIP downloads and streamed summary regeneration" in workflow
+    assert "needs.prepare.outputs.zero_work_verified != 'true'" in workflow

@@ -7,6 +7,11 @@ on:
       - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
       - 'scripts/workflows/restore_aggregate_snapshot.py'
       - 'scripts/workflows/plan_candidate_matrix.py'
+      - 'scripts/workflows/apply_candidate_testing_optimizations.py'
+      - '.github/workflows/nav-native-candidate-catalog.yml'
+      - '.github/workflows/nav-native-candidate-catalog-resumable.yml'
+      - '.github/workflows/nav-native-candidate-parity.yml'
+      - '.github/workflows/nav-knowledge-index.yml'
       - 'scripts/workflows/validate_reusable_manifests.py'
       - 'scripts/workflows/build_candidate_inventory_summary.py'
       - 'scripts/workflows/native_candidate_sqlite.py'
@@ -50,6 +55,18 @@ jobs:
           from pathlib import Path
           workflow=yaml.load(Path('.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text(), Loader=yaml.BaseLoader)
           assert 'stage-knowledge' in workflow['jobs'], 'Preserve production Stage 15 staging integration'
+          expected_benchmark_sources={
+              "scripts/workflows/plan_candidate_matrix.py":"893c994e1fb0fbb0835921bef4e0f6e32b73e84f",
+              "scripts/workflows/validate_reusable_manifests.py":"c475e7a008abbb9e18773485f31c8c139ffe8612",
+              "scripts/run_candidate_inventory_shard.py":"0b645965168175c9ef041c07cdfbffb57075c333",
+              "scripts/workflows/merge_candidate_results.py":"73a63d10abe89fb56d3fb0ffbcb9a7f851b0a8b1",
+              "scripts/workflows/apply_candidate_testing_optimizations.py":"d158e23c52b446be958cafdc710030a6016d87e5",
+              "scripts/workflows/native_candidate_sqlite.py":"e26753d408a23dc68e9b260e34c276b850fe2fd2",
+              "scripts/workflows/project_worker_candidate_mcp.py":"23c785637c015f11c0524f529d399c6d8f0091cc",
+          }
+          from subprocess import check_output
+          for filename, expected_sha in expected_benchmark_sources.items():
+              assert check_output(['git','hash-object',filename],text=True).strip()==expected_sha, 'Benchmark port differs: '+filename
           assert 'priority-workers' in workflow['jobs'] and 'priority-start-gate' in workflow['jobs'], 'Missing priority CU80/CU90'
           assert 'partial-consolidate' in workflow['jobs'], 'Missing partial recovery'
           assert 'NAV_WORKER_MCP_PROJECTION' in str(workflow['jobs']['priority-workers']), 'Missing native MCP projection'

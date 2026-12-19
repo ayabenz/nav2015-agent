@@ -1,1 +1,3 @@
 2026-12-19: audit full 785-candidate cold native rebuild run 50499182756 automatically after all Workers, Aggregate, Stage Knowledge and Finalize complete. Require all four per-candidate artifact groups, 785 authenticated SHA-bound Worker receipts, consolidated manifest and snapshot; no candidate retracing, no production promotion.
+
+2026-12-19 verification retry after GitHub signed-blob redirect authentication fix; original full 785 Hardened #50499182756 already SUCCESS, do not rebuild.

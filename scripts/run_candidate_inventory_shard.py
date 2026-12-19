@@ -33,6 +33,7 @@ logs_root.mkdir(parents=True, exist_ok=True)
 print_lock = threading.Lock()
 file_lock = threading.Lock()
 summary_metrics_lock = threading.Semaphore(2)  # bound large JSON parse memory per shard
+mcp_projection_lock = threading.Semaphore(1)  # compress one large SQLite at a time per worker
 shutdown_event = threading.Event()
 active_process_lock = threading.Lock()
 active_processes: set[subprocess.Popen[str]] = set()
@@ -691,17 +692,18 @@ def trace_one(position: int, item: dict) -> dict:
         native_mcp_dir = candidate_dir / "native-mcp"
         native_mcp_path = native_mcp_dir / (slug + ".sqlite")
         stage("MCP PROJECTION START: worker-local lossless SQLite v2")
-        projection = subprocess.run(
-            [
-                sys.executable,
-                "scripts/workflows/project_worker_candidate_mcp.py",
-                "--source-dir", str(output_dir),
-                "--candidate", candidate_id,
-                "--destination", str(native_mcp_path),
-            ],
-            check=False, text=True, stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT, timeout=900,
-        )
+        with mcp_projection_lock:
+            projection = subprocess.run(
+                [
+                    sys.executable,
+                    "scripts/workflows/project_worker_candidate_mcp.py",
+                    "--source-dir", str(output_dir),
+                    "--candidate", candidate_id,
+                    "--destination", str(native_mcp_path),
+                ],
+                check=False, text=True, stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT, timeout=900,
+            )
         for projection_line in projection.stdout.splitlines():
             log(f"[{position}/{total} {candidate_id}] {projection_line}")
         if projection.returncode != 0:
@@ -896,6 +898,7 @@ def trace_one(position: int, item: dict) -> dict:
 
         stage("CLEANUP START: removing temporary files")
         shutil.rmtree(output_dir)
+        shutil.rmtree(native_mcp_dir, ignore_errors=True)
         zip_path.unlink(missing_ok=True)
         try:
             candidate_dir.rmdir()

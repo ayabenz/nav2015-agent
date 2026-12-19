@@ -1,0 +1,77 @@
+name: NAV Hardened Warm Snapshot Zero-Download Acceptance
+on:
+  push:
+    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    paths: ['.github/warm-snapshot-validation-request.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  prove-zero-download:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup shared minimal NAV runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
+        with:
+          profile: minimal
+      - name: Download immutable validated 785-candidate reuse index
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-reuse-index-50489736116
+          run-id: 50489736116
+          github-token: ${{ github.token }}
+          path: candidate-reuse-index
+      - name: Restore existing Aggregate snapshot by verified producer job and archive hash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          HARDENED_SNAPSHOT_REUSE: 'true'
+          ALLOW_BASELINE_DATASCRIP_REUSE: 'false'
+          EXPECTED_GLOBAL_FINGERPRINT: '17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b'
+          ANALYSIS_FINGERPRINT: '009c587b65759c8f0beb4521a00f65bdd9526e5de807a91a9313d91a2f1827a3'
+          SOURCE_SHA: '68ee16f73c9a4fbb6b870f8c9d2e628270662caf'
+          EXPECTED_CANDIDATE_COUNT: '785'
+          PENDING_CANDIDATE_IDS: '[]'
+        run: python scripts/workflows/restore_aggregate_snapshot.py
+      - name: Enforce original SHA-bound full snapshot and zero per-candidate downloads
+        env:
+          EXPECTED_GLOBAL_FINGERPRINT: '17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b'
+          ANALYSIS_FINGERPRINT: '009c587b65759c8f0beb4521a00f65bdd9526e5de807a91a9313d91a2f1827a3'
+          SOURCE_SHA: '68ee16f73c9a4fbb6b870f8c9d2e628270662caf'
+        run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          from scripts.workflows.build_candidate_inventory_summary import accepted_cache_identity
+          root=Path('reports/datascrip/business_process')
+          reuse=json.loads(Path('candidate-reuse-index/validated_candidate_artifacts.json').read_text())
+          manifest=json.loads((root/'candidate_manifest.json').read_text())
+          cache=json.loads((root/'candidate_summary_cache.json').read_text())
+          summary=json.loads((root/'candidate_inventory_summary.json').read_text())
+          receipt=json.loads((root/'candidate_zero_work_receipt.json').read_text())
+          import os
+          expected={key:os.environ[value] for key,value in (
+              ('global_analysis_fingerprint','EXPECTED_GLOBAL_FINGERPRINT'),
+              ('analysis_fingerprint','ANALYSIS_FINGERPRINT'),
+              ('source_sha','SOURCE_SHA'),
+          )}
+          assert set(reuse)==set(manifest['candidates'])==set(cache['metrics'])=={row['object'] for row in summary['candidates']}
+          assert len(reuse)==785
+          assert accepted_cache_identity(cache['identity'])
+          assert manifest['total_candidate_count']==summary['completed_candidate_count']==785
+          assert summary['remaining_candidate_count']==0
+          for doc in (manifest,summary):
+              for k,v in expected.items(): assert doc[k]==v, (k,doc.get(k))
+          for name,hash_value in receipt.items():
+              assert hashlib.sha256((root/name).read_bytes()).hexdigest()==hash_value, name
+          for cid,record in manifest['candidates'].items():
+              assert record['status']=='completed'
+              assert record['zip_sha256']==reuse[cid]['zip_sha256']==cache['metrics'][cid]['sha256']
+              report=root/record['report']
+              assert report.is_file() and hashlib.sha256(report.read_bytes()).hexdigest()==record['report_sha256']
+          assert not Path('candidate-results').exists(), 'A per-candidate ZIP download occurred'
+          print('WARM_SNAPSHOT_785_REUSE_ZERO_CANDIDATE_ZIPS_PASS')
+          PY

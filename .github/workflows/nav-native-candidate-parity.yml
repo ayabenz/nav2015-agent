@@ -1,6 +1,15 @@
 name: NAV Native Candidate Parity
 on:
   workflow_dispatch:
+    inputs:
+      baseline_run_id:
+        description: Authenticated baseline candidate run ID
+        required: true
+        type: string
+      native_run_id:
+        description: Authenticated native candidate run ID
+        required: true
+        type: string
 permissions:
   actions: read
   contents: read
@@ -18,13 +27,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
+        env:
+          BASELINE_RUN_ID: ${{ inputs.baseline_run_id }}
+          NATIVE_RUN_ID: ${{ inputs.native_run_id }}
         run: |
           python -m py_compile scripts/workflows/compare_native_candidate.py scripts/workflows/build_knowledge_index.py
           python - <<'PY'
           import json,subprocess,sys
           from pathlib import Path
-          r=json.loads(Path('.github/nav-native-candidate-parity-request.json').read_text())
-          subprocess.run([sys.executable,'scripts/workflows/compare_native_candidate.py','--baseline',str(int(r['baseline'])),'--native',str(int(r['native'])),'--output','parity/report.json'],check=True)
+          import os
+          source=os.environ
+          baseline=str(int(source['BASELINE_RUN_ID']))
+          native=str(int(source['NATIVE_RUN_ID']))
+          subprocess.run([sys.executable,'scripts/workflows/compare_native_candidate.py','--baseline',baseline,'--native',native,'--output','parity/report.json'],check=True)
           PY
       - uses: actions/upload-artifact@v7
         if: always()

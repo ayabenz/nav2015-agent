@@ -1,0 +1,247 @@
+name: NAV Native MCP Catalog Resumable (Testing)
+on:
+  workflow_dispatch:
+    inputs:
+      producer_run_id:
+        description: Verified full candidate producer run
+        type: string
+        required: true
+        default: '50352287034'
+  push:
+    branches: [baseline-49686568745-hardened-optimization]
+    paths: ['.github/nav-native-catalog-resumable-request.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-native-mcp-resumable-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: false
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      run_id: ${{ steps.plan.outputs.run_id }}
+      manifest_sha: ${{ steps.plan.outputs.manifest_sha }}
+      shard_matrix: ${{ steps.plan.outputs.shard_matrix }}
+      candidate_count: ${{ steps.plan.outputs.candidate_count }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'ijson==3.4.0.post0'
+      - name: Authenticate immutable full-run manifest and plan 25-candidate shards
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          REQUEST_RUN: ${{ inputs.producer_run_id }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json,os,re,hashlib
+          from pathlib import Path
+          from build_knowledge_index import api,artifacts,read_manifest
+          if os.environ['EVENT_NAME']=='push':
+              run=str(json.loads(Path('.github/nav-native-catalog-resumable-request.json').read_text())['producer_run_id'])
+          else:
+              run=os.environ['REQUEST_RUN']
+          if not re.fullmatch(r'[1-9][0-9]*',run):
+              raise SystemExit('Invalid producer run')
+          row=api('actions/runs/'+run)
+          if row.get('repository',{}).get('full_name')!=os.environ['GH_REPOSITORY'] or (row.get('status'),row.get('conclusion'))!=('completed','success'):
+              raise SystemExit('Untrusted producer run')
+          if row.get('path') not in ('.github/workflows/datascrip-candidate-inventory-testing.yml','.github/workflows/datascrip-candidate-inventory-hardened.yml'):
+              raise SystemExit('Unexpected producer workflow')
+          entries,manifest=read_manifest(artifacts(int(run)))
+          if len(entries)!=785:
+              raise SystemExit('Expected 785 source-bound candidates, got '+str(len(entries)))
+          fingerprint={(v['source_commit_sha'],v['legacy_analysis_fingerprint'],v['global_analysis_fingerprint']) for v in entries.values()}
+          if len(fingerprint)!=1:
+              raise SystemExit('Mixed generation identities')
+          shards=list(range((len(entries)+24)//25))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+              out.write(f'run_id={run}\nmanifest_sha={manifest}\ncandidate_count={len(entries)}\n')
+              out.write('shard_matrix='+json.dumps(shards,separators=(',',':'))+'\n')
+          print('RESUMABLE_PLAN_PASS',len(entries),len(shards),manifest,flush=True)
+          PY
+  shard:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shard_matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'ijson==3.4.0.post0'
+      - name: Restore previously verified independent shard checkpoint
+        id: cache
+        uses: actions/cache/restore@v5
+        with:
+          path: knowledge/native-shard
+          key: nav-native-split-v2-${{ needs.plan.outputs.run_id }}-${{ needs.plan.outputs.manifest_sha }}-${{ hashFiles('scripts/workflows/native_candidate_sqlite.py') }}-${{ matrix.shard }}
+      - name: Check restored checkpoint before reuse
+        id: verify_cache
+        env:
+          MANIFEST_SHA: ${{ needs.plan.outputs.manifest_sha }}
+          RUN_ID: ${{ needs.plan.outputs.run_id }}
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,sqlite3,shutil
+          from pathlib import Path
+          root=Path('knowledge/native-shard')
+          ok=False
+          try:
+              doc=json.loads((root/'receipt.json').read_text())
+              ok=(doc['producer_run_id']==int(os.environ['RUN_ID']) and
+                  doc['manifest_sha256']==os.environ['MANIFEST_SHA'] and
+                  doc['mcp_projection_version']==2 and
+                  doc['scope']=='shard' and doc['shard_index']==int(os.environ['SHARD_INDEX']) and
+                  doc['candidate_count']==doc['indexed_candidates'] and doc['candidate_count']<=25)
+              if ok:
+                  catalog=root/'catalog.sqlite'
+                  with catalog.open('rb') as stream:
+                      ok=(hashlib.file_digest(stream,'sha256').hexdigest()==doc['catalog_sha256'])
+                  if ok:
+                      with sqlite3.connect(catalog) as db:
+                          ok=(db.execute('PRAGMA quick_check').fetchone()==('ok',) and
+                              db.execute('SELECT COUNT(*) FROM candidates').fetchone()[0]==doc['candidate_count'])
+              if ok:
+                  for cid,relative,digest,size in sqlite3.connect(root/'catalog.sqlite').execute(
+                    'SELECT candidate_id,detail_path,detail_sha256,detail_bytes FROM candidates'):
+                      p=root/relative
+                      if not p.is_file() or p.stat().st_size!=size:
+                          ok=False
+                          break
+                      with p.open('rb') as stream:
+                          if hashlib.file_digest(stream,'sha256').hexdigest()!=digest:
+                              ok=False
+                              break
+          except (OSError,KeyError,ValueError,sqlite3.DatabaseError):
+              ok=False
+          if not ok and root.exists():
+              shutil.rmtree(root)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:
+              out.write('ready='+str(ok).lower()+'\n')
+          print('NATIVE_SHARD_CACHE',os.environ['SHARD_INDEX'],'REUSED' if ok else 'BUILD',flush=True)
+          PY
+      - name: Build ONLY unfinished shard from verified candidate artifacts
+        if: steps.verify_cache.outputs.ready != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          PRODUCER_RUN: ${{ needs.plan.outputs.run_id }}
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/workflows/build_candidate_catalog.py
+          python scripts/workflows/build_candidate_catalog.py --run-id "$PRODUCER_RUN" --shard-index "$SHARD_INDEX" --shard-size 25 --output-dir knowledge/native-shard
+      - name: Save independently successful shard checkpoint for future retries
+        if: steps.verify_cache.outputs.ready != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: knowledge/native-shard
+          key: nav-native-split-v2-${{ needs.plan.outputs.run_id }}-${{ needs.plan.outputs.manifest_sha }}-${{ hashFiles('scripts/workflows/native_candidate_sqlite.py') }}-${{ matrix.shard }}
+      - name: Publish this verified shard even if another shard fails
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-native-checkpoint-${{ needs.plan.outputs.run_id }}-${{ matrix.shard }}
+          path: knowledge/native-shard/
+          compression-level: 1
+          if-no-files-found: error
+          retention-days: 30
+  aggregate:
+    needs: [plan,shard]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'ijson==3.4.0.post0' 'mcp==2.3.0'
+      - name: Restore all separately published shard checkpoints
+        uses: actions/download-artifact@v7
+        with:
+          pattern: nav-native-checkpoint-${{ needs.plan.outputs.run_id }}-*
+          path: knowledge/shards
+          merge-multiple: false
+      - name: Verify immutable source identity and merge exactly 785 candidates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          PRODUCER_RUN: ${{ needs.plan.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/merge_candidate_catalog_shards.py --producer-run-id "$PRODUCER_RUN" --shard-root knowledge/shards --output-dir knowledge/native-candidates --expected-count 785 --shard-size 25
+      - name: Real MCP stdio integration and provenance check
+        env:
+          NAV_CANDIDATE_CATALOG_DIR: knowledge/native-candidates
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          import asyncio,hashlib,json,os,sqlite3,sys
+          from pathlib import Path
+          from mcp import ClientSession,StdioServerParameters
+          from mcp.client.stdio import stdio_client
+          from nav_ai.native_candidate_catalog import sections,records,evidence,search
+          root=Path(os.environ['NAV_CANDIDATE_CATALOG_DIR'])
+          receipt=json.loads((root/'receipt.json').read_text())
+          assert receipt['candidate_count']==785 and receipt['accepted_checkpoints']==32,receipt
+          with sqlite3.connect(root/'catalog.sqlite') as db:
+              assert db.execute('PRAGMA integrity_check').fetchone()==('ok',)
+              assert db.execute('SELECT COUNT(*) FROM candidates').fetchone()==(785,)
+              names={x[0] for x in db.execute('SELECT candidate_id FROM candidates')}
+              symbol=db.execute('SELECT candidate_id,name FROM symbols ORDER BY id LIMIT 1').fetchone()
+          assert {'Codeunit 80','Codeunit 90','Page 668'}<=names
+          for cid in ('Codeunit 80','Codeunit 90','Page 668'):
+              found=sections(cid)
+              assert found['status']=='ok' and found['sections'],found
+              assert 'traversal_checkpoint' not in {x['section'] for x in found['sections']}
+              wanted='procedures' if any(x['section']=='procedures' and x['member_count']>0 for x in found['sections']) else next(x['section'] for x in found['sections'] if x['member_count'])
+              entry=records(cid,wanted,limit=1)
+              assert entry['status']=='ok' and entry['records'],entry
+              member=entry['records'][0]
+              part=evidence(cid,wanted,member['ordinal'],max_chars=256,expected_sha256=member['evidence_sha256'])
+              assert part['status']=='ok' and part['evidence_sha256']==member['evidence_sha256'],part
+              print('GLOBAL_NATIVE_EVIDENCE_PASS',cid,wanted)
+          async def main():
+              params=StdioServerParameters(command=sys.executable,args=['-m','nav_ai.mcp_server'],env=os.environ.copy())
+              async with stdio_client(params) as (r,w):
+                  async with ClientSession(r,w) as session:
+                      await session.initialize()
+                      registered={x.name for x in (await session.list_tools()).tools}
+                      assert {'search_native_candidate_catalog','list_native_candidate_sections','list_native_candidate_records','get_native_candidate_evidence'}<=registered
+                      result=await session.call_tool('list_native_candidate_sections',{'candidate_id':'Codeunit 80'})
+                      assert not result.is_error and result.structured_content['status']=='ok'
+                      assert 'traversal_checkpoint' not in {x['section'] for x in result.structured_content['sections']}
+                      print('GLOBAL_NATIVE_MCP_PASS',len(registered))
+          asyncio.run(main())
+          print('GLOBAL_785_ACCEPTANCE_PASS',receipt['candidate_count'],receipt['accepted_checkpoints'])
+          PY
+      - name: Upload MCP-only full generation
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-mcp-native-785-${{ github.run_id }}
+          path: |
+            knowledge/native-candidates/catalog.sqlite
+            knowledge/native-candidates/receipt.json
+            knowledge/native-candidates/candidates/
+            knowledge/native-candidates/structural/
+          compression-level: 1
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload internal-only original worker references
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-internal-native-785-${{ github.run_id }}
+          path: knowledge/native-candidates/internal/artifact-references.json
+          if-no-files-found: error
+          retention-days: 30

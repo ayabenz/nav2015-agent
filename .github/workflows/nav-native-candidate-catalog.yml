@@ -87,6 +87,34 @@ jobs:
               'free_pages':free,'payload_bytes':sum(x[2] or 0 for x in rows),
               'top_fields':rows[:30],'table_pages':tables},separators=(',',':')),flush=True)
           PY
+      - name: Verify strict MCP vs internal field separation
+        if: steps.scope.outputs.candidate == 'Codeunit 80'
+        env:
+          NAV_CANDIDATE_CATALOG_DIR: knowledge/native-candidates
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          import json,os,sqlite3
+          from pathlib import Path
+          from nav_ai.native_candidate_catalog import sections,records,evidence
+          root=Path(os.environ['NAV_CANDIDATE_CATALOG_DIR'])
+          native=root/'candidates/Codeunit_80.sqlite'
+          with sqlite3.connect(native) as db:
+              assert db.execute('PRAGMA user_version').fetchone()==(2,)
+              names={x[0] for x in db.execute('SELECT name FROM fields')}
+              assert 'traversal_checkpoint' not in names
+              assert all(x in names for x in ('procedures','interprocedural_analysis','interprocedural_filter_analysis','call_edges','business_flow','table_dependencies'))
+          refs=json.loads((root/'internal/artifact-references.json').read_text())
+          assert len(refs['records'])==1
+          assert refs['records'][0]['candidate_id']=='Codeunit 80'
+          assert refs['records'][0]['internal_sections']==['traversal_checkpoint']
+          assert refs['records'][0]['candidate_zip_sha256']
+          api=sections('Codeunit 80')
+          assert api['status']=='ok' and 'traversal_checkpoint' not in {s['section'] for s in api['sections']}
+          assert records('Codeunit 80','traversal_checkpoint')['status']=='not_found'
+          assert evidence('Codeunit 80','traversal_checkpoint',0)['status']=='not_found'
+          print('MCP_INTERNAL_SEPARATION_PASS',len(names),native.stat().st_size)
+          PY
       - name: Verify native file provenance, all section records and real MCP stdio retrieval
         env:
           NAV_CANDIDATE_CATALOG_DIR: knowledge/native-candidates
@@ -186,10 +214,21 @@ jobs:
               assert old_rows==new_rows
           print('NATIVE_CATALOG_EXACT_REUSE_PASS',receipt['reused_candidates'])
           PY
-      - name: Upload native files and catalog with immutable receipt
+      - name: Upload MCP-only candidate evidence and catalog
         uses: actions/upload-artifact@v7
         with:
-          name: nav-native-candidate-catalog-${{ github.run_id }}
-          path: knowledge/native-candidates/
+          name: nav-mcp-candidate-evidence-${{ github.run_id }}
+          path: |
+            knowledge/native-candidates/catalog.sqlite
+            knowledge/native-candidates/receipt.json
+            knowledge/native-candidates/candidates/
+            knowledge/native-candidates/structural/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload internal-only worker artifact references
+        uses: actions/upload-artifact@v7
+        with:
+          name: nav-internal-candidate-references-${{ github.run_id }}
+          path: knowledge/native-candidates/internal/artifact-references.json
           if-no-files-found: error
           retention-days: 30

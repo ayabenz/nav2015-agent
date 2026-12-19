@@ -1,0 +1,36 @@
+name: NAV Native Internal SQLite Real Worker Acceptance
+on:
+  push:
+    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    paths: ['.github/native-internal-worker-acceptance-request.txt']
+permissions:
+  actions: write
+  contents: read
+jobs:
+  dispatch-real-worker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch exactly one bounded real Worker; prohibit full rebuild and promotion
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const branch = context.ref.replace(/^refs\/heads\//, '');
+            if (branch !== 'integrate-metadata-aggregate-datascrip-20261219') throw Error('Branch guard');
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'datascrip-candidate-inventory-hardened.yml',
+              ref: branch,
+              inputs: {
+                expected_commit_sha: context.sha,
+                candidate_ids: 'Codeunit 103',
+                skip_completed_candidate: 'false',
+                max_candidate_per_shard: '1',
+                max_depth: '5',
+                max_nodes: '1000',
+                stage_knowledge_generation: 'false',
+                native_candidate_sqlite: 'true'
+              }
+            });
+            core.notice('Dispatched isolated single candidate Codeunit 103 native SQLite test; no production stage/promotion.');

@@ -9,3 +9,5 @@ Retry verified warm-cache Hardened after recovery-workflow provenance allowlist 
 2026-12-19: [all-candidates] warm Hardened reuse validation after successful full rebuild #50472851392; preserve all verified artifacts, skip completed candidates.
 
 2026-12-19: [all-candidates] warm reuse regression after native MCP discovery fix 2741edef; do not force rebuild.
+
+2026-12-19: [all-candidates] verify zero-work and delta snapshot-backed metadata Aggregate with no forced rebuild.

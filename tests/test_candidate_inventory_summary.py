@@ -215,6 +215,8 @@ def test_build_inventory_summary_joins_all_candidate_traces(tmp_path: Path):
     assert incremental == fresh
     assert incremental["evidence_class_counts"]["updated"] == 1
 
+    # ZERO_WORK: all candidate ZIPs are absent; use only digest-bound cache.
+    old_codeunit_zip = (results_dir / "Codeunit_2" / "Codeunit_2.zip").read_bytes()
     for cid, record in manifest["candidates"].items():
         zip_path = next(results_dir.rglob(cid.replace(" ", "_") + ".zip"))
         record["zip_sha256"] = hashlib.sha256(zip_path.read_bytes()).hexdigest()
@@ -224,6 +226,22 @@ def test_build_inventory_summary_joins_all_candidate_traces(tmp_path: Path):
         global_dir, manifest_path, results_dir, output_dir
     )
     assert without_zips == fresh
+
+    # DELTA_MERGE: one newly rebuilt candidate ZIP plus one reused cache entry.
+    rebuilt_zip = results_dir / "Page_1" / "Page_1.zip"
+    _write_candidate_zip(rebuilt_zip, "Page 1", {
+        "status": "generated", "analysis_kind": "object_structure",
+        "evidence_class": "rebuilt", "procedure_count": 0,
+    })
+    manifest["candidates"]["Page 1"]["zip_sha256"] = hashlib.sha256(rebuilt_zip.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    delta = build_inventory_summary(global_dir, manifest_path, results_dir, output_dir)
+    assert delta["evidence_class_counts"]["rebuilt"] == 1
+    # Independently rebuild the complete summary using both ZIPs: exact parity.
+    (results_dir / "Codeunit_2" / "Codeunit_2.zip").write_bytes(old_codeunit_zip)
+    (output_dir / "candidate_summary_cache.json").unlink()
+    complete = build_inventory_summary(global_dir, manifest_path, results_dir, output_dir)
+    assert delta == complete
 
 
 

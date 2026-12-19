@@ -3,3 +3,5 @@ Stage 15 verified warm-cache Hardened rerun after registry recovery; skip comple
 Retry verified warm-cache Hardened after recovery-workflow provenance allowlist correction; 2026-12-15.
 
 2026-12-19: run replaced Hardened workflow on baseline branch; verify integration, provenance and 785-candidate aggregate; production rebuild disabled.
+
+2026-12-19: [all-candidates] [full-rebuild] Hardened replacement acceptance: 785 candidates, checksum/provenance and consolidated index.

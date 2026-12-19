@@ -1884,7 +1884,7 @@ jobs:
           retention-days: 30
 
   stage-knowledge:
-    needs: [prepare, aggregate]
+    needs: [prepare, bootstrap, aggregate]
     if: >-
       always() && (inputs.stage_knowledge_generation || (github.event_name == 'push' && (github.event.head_commit.message == 'ci: request Stage 15 native knowledge staging validation' || contains(github.event.head_commit.message, '[full-rebuild]')))) && (github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == '' && needs.prepare.result == 'success' && (needs.aggregate.result == 'success' || (needs.aggregate.result == 'skipped' && needs.prepare.outputs.zero_work_verified == 'true'))
     runs-on: ubuntu-24.04
@@ -1903,11 +1903,76 @@ jobs:
           path: reports/datascrip/business_process
       - name: Setup shared NAV AI runtime
         uses: ./.github/actions/setup-nav-ai-runtime
-      - uses: actions/download-artifact@v8
-        if: needs.prepare.outputs.zero_work_verified != 'true' && needs.prepare.outputs.pending_count != '0'
+      - name: Restore current-run analysis indexes only when Bootstrap uploaded them
+        if: needs.prepare.outputs.zero_work_verified != 'true' && needs.prepare.outputs.pending_count != '0' && needs.bootstrap.outputs.immutable_index_run_id == ''
+        uses: actions/download-artifact@v8
         with:
           name: candidate-analysis-indexes-${{ github.run_id }}
           path: candidate-analysis-indexes
+      - name: Restore exact immutable Incremental Analysis indexes selected by Bootstrap
+        if: needs.prepare.outputs.zero_work_verified != 'true' && needs.prepare.outputs.pending_count != '0' && needs.bootstrap.outputs.immutable_index_run_id != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-datascrip-analysis-indexes-${{ needs.bootstrap.outputs.index_source_fingerprint }}
+          run-id: ${{ needs.bootstrap.outputs.immutable_index_run_id }}
+          github-token: ${{ github.token }}
+          path: immutable-analysis-indexes
+      - name: Normalize exact immutable index layout for staged generation
+        if: needs.prepare.outputs.zero_work_verified != 'true' && needs.prepare.outputs.pending_count != '0' && needs.bootstrap.outputs.immutable_index_run_id != ''
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+          base = Path("immutable-analysis-indexes")
+          candidates = (base / "data", base)
+          required = (
+              Path("analysis-index-manifest.json"),
+              Path("search/datascrip/search.db"),
+              Path("depgraph/datascrip/depgraph.db"),
+          )
+          layouts = [root for root in candidates if all((root / name).is_file() for name in required)]
+          if len(layouts) != 1:
+              raise SystemExit("Immutable analysis indexes missing or ambiguous layout")
+          dest = Path("candidate-analysis-indexes/data")
+          for name in required:
+              target = dest / name
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(layouts[0] / name, target)
+          print("STAGE_KNOWLEDGE_IMMUTABLE_INDEX_RESTORE_PASS")
+          PY
+      - name: Verify indexed source and analyzer provenance before staging
+        if: needs.prepare.outputs.zero_work_verified != 'true' && needs.prepare.outputs.pending_count != '0'
+        run: |
+          python - <<'PY'
+          import hashlib, json, sqlite3
+          from pathlib import Path
+          from sys import path
+          path.insert(0, "scripts/workflows")
+          from knowledge_lifecycle import calculate_source_fingerprint, calculate_analyzer_fingerprint
+          base = Path("candidate-analysis-indexes/data")
+          manifest = json.loads((base / "analysis-index-manifest.json").read_text())
+          if (manifest.get("schema_version") != 1 or manifest.get("company") != "datascrip"
+                  or manifest.get("source_fingerprint") != calculate_source_fingerprint()
+                  or manifest.get("analyzer_fingerprint") != calculate_analyzer_fingerprint()):
+              raise SystemExit("Staged index identity does not match current source/analyzer")
+          for name, filename, required in (
+              ("symbol_index", "search/datascrip/search.db", {"symbols"}),
+              ("dependency_graph", "depgraph/datascrip/depgraph.db", {"objects", "procedures", "edges", "table_usage", "custom_to_standard"}),
+          ):
+              file = base / filename
+              receipt = manifest["artifacts"][name]
+              if (not file.is_file() or receipt.get("source_fingerprint") != manifest["source_fingerprint"]
+                      or hashlib.sha256(file.read_bytes()).hexdigest() != receipt.get("sha256")):
+                  raise SystemExit("Staged index missing or checksum mismatch: " + name)
+              with sqlite3.connect(file) as db:
+                  if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                      raise SystemExit("Staged SQLite integrity failure: " + name)
+                  tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                  if not required.issubset(tables):
+                      raise SystemExit("Staged SQLite schema incomplete: " + name)
+          print("STAGE_KNOWLEDGE_INDEX_PROVENANCE_PASS")
+          PY
       - name: Restore exact source archive selected by candidate planning
         env:
           SOURCE_COMMIT_SHA: ${{ needs.prepare.outputs.source_sha }}

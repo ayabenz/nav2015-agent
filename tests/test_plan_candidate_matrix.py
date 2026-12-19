@@ -853,3 +853,45 @@ def test_hardened_parallel_runtime_avoids_recompressing_candidate_zips():
     workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text()
     assert "compressionLevel: 0" in workflow
     assert "max-parallel: 24" in workflow
+
+
+def test_dedicated_codeunit_80_and_90_shards_cover_785_without_duplicates():
+    from plan_candidate_matrix import dedicated_candidate_groups
+
+    pending = [
+        {"candidate_id": cid, "index": i}
+        for i, cid in enumerate(
+            ["Codeunit 80", "Codeunit 90"] + [f"Page {i}" for i in range(783)]
+        )
+    ]
+    weight = lambda item: 1000 if item["candidate_id"].startswith("Codeunit") else item["index"] + 1
+    batches, special_count = dedicated_candidate_groups(pending, 25, weight)
+    assert special_count == 2
+    assert len(batches) == 34
+    assert [batch["priority_candidate_id"] for batch in batches[:2]] == [
+        "Codeunit 80", "Codeunit 90"
+    ]
+    assert [[item["candidate_id"] for item in batch["candidates"]]
+            for batch in batches[:2]] == [["Codeunit 80"], ["Codeunit 90"]]
+    assert all(not batch["priority_candidate_id"] and
+               1 <= len(batch["candidates"]) <= 25 for batch in batches[2:])
+    ids = [item["candidate_id"] for batch in batches for item in batch["candidates"]]
+    assert len(ids) == len(set(ids)) == 785
+    assert set(ids) == {item["candidate_id"] for item in pending}
+
+
+def test_dedicated_shards_support_targeted_and_single_candidate_runs():
+    from plan_candidate_matrix import dedicated_candidate_groups
+
+    weight = lambda item: 100
+    for ids in ([], ["Page 1", "Page 2"], ["Codeunit 80"],
+                ["Codeunit 90", "Page 1", "Page 2"],
+                ["Codeunit 80", "Codeunit 90"]):
+        pending = [{"candidate_id": cid, "index": i} for i, cid in enumerate(ids)]
+        batches, special_count = dedicated_candidate_groups(pending, 25, weight)
+        assert special_count == sum(cid in ids for cid in ("Codeunit 80", "Codeunit 90"))
+        found = [item["candidate_id"] for batch in batches for item in batch["candidates"]]
+        assert sorted(found) == sorted(ids)
+        assert all(1 <= len(batch["candidates"]) <= 25 for batch in batches)
+        assert all(batch["candidates"][0]["candidate_id"] == batch["priority_candidate_id"]
+                   and len(batch["candidates"]) == 1 for batch in batches[:special_count])

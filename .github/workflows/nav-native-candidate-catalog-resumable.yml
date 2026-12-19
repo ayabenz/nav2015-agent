@@ -1,5 +1,9 @@
 name: NAV Native MCP Catalog Resumable (Testing)
 on:
+  workflow_run:
+    workflows: ['NAV Datascrip Candidate-Level Business Process Inventory - Hardened']
+    types: [completed]
+    branches: [datascrip]
   workflow_dispatch:
     inputs:
       producer_run_id:
@@ -18,6 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   plan:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     outputs:
       run_id: ${{ steps.plan.outputs.run_id }}
@@ -44,6 +49,12 @@ jobs:
           from build_knowledge_index import api,artifacts,read_manifest
           if os.environ['EVENT_NAME']=='push':
               run=str(json.loads(Path('.github/nav-native-catalog-resumable-request.json').read_text())['producer_run_id'])
+          elif os.environ['EVENT_NAME']=='workflow_run':
+              event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+              parent=event['workflow_run']
+              if parent.get('conclusion')!='success' or parent.get('head_branch')!='datascrip':
+                  raise SystemExit('Unverified Hardened parent run')
+              run=str(parent['id'])
           else:
               run=os.environ['REQUEST_RUN']
           if not re.fullmatch(r'[1-9][0-9]*',run):

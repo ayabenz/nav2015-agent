@@ -214,8 +214,17 @@ def _graph_hints(evidence: list[dict], data_dir: str, limit: int = 3) -> dict:
                 "target": target, "data_dir": data_dir})
         except (ValueError, OSError, sqlite3.DatabaseError, KeyError):
             continue
-        if result.get("status") == "success":
-            results.append({"target": target, "graph": result.get("result"),
+        if result.get("status") in ("success", "answered"):
+            body = result.get("result") or {}
+            edges = body.get("evidence") or []
+            results.append({"target": target,
+                            "edge_count": len(edges),
+                            "edges": [
+                                {"node": edge.get("node"), "kind": edge.get("kind"),
+                                 "count": edge.get("count")}
+                                for edge in edges[:12]
+                            ],
+                            "edges_truncated": len(edges) > 12,
                             "runtime_verified": False,
                             "source_generation_equivalence": "not_verified"})
     return {"status": "hints_only" if results else "unavailable",

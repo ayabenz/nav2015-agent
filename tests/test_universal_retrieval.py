@@ -118,3 +118,26 @@ def test_acronym_and_camelcase_indexing_generalizes(tmp_path, monkeypatch):
     approval = retrieve_universal_evidence("approval", str(tmp_path), limit=4)
     assert approval["status"] == "success"
     assert any(item["procedure"] == "ValidateApprovalStatus" for item in approval["evidence"])
+
+
+def test_unseen_natural_language_uses_bounded_semantic_paraphrase(tmp_path, monkeypatch):
+    monkeypatch.setenv("NAV_UNIVERSAL_INDEX_DIR", str(tmp_path / "index"))
+    _archive(tmp_path, {
+        "codeunit/Codeunit909.txt": (
+            "PROCEDURE ValidateApprovalStatus()\n"
+            "IF Document.Status = Status::Approved THEN\n"
+            "  Document.TESTFIELD(Quantity);\n"
+        ),
+    })
+    response = retrieve_universal_evidence(
+        "Siapa yang mengesahkan dokumen tertentu?", str(tmp_path),
+        search_variants=["approval status"],
+    )
+    assert response["status"] == "success"
+    assert response["query_plan"]["semantic_search_variants"] == ["approval status"]
+    assert any(e["path"] == "codeunit/Codeunit909.txt" for e in response["evidence"])
+    assert response["complete_answer_ready"] is False
+    invalid = retrieve_universal_evidence(
+        "Apakah dokumen disetujui?", str(tmp_path), search_variants=["x" * 201]
+    )
+    assert invalid["status"] == "invalid_query"

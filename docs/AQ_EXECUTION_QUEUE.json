@@ -24,14 +24,14 @@
   },
   "current": {
     "head": "2139607640143b39103368e5704e4bafd7a05ea5",
-    "focused_ci": 50636905113,
-    "real_source_ci": 50636925201,
-    "public_image_ci": 50636905116,
-    "public_image_digest": "sha256:b818f2cc56ba088217b88700184fff951c7628a23d5c6f8ec29e63e25865c0a2",
+    "focused_ci": 50688344463,
+    "real_source_ci": 50688685709,
+    "public_image_ci": 50688344475,
+    "public_image_digest": "sha256:e85551f91f231c77a8187d79b672aad7314e65216946e5c983c08ba67efb054b",
     "new_staging_deployment": "465ec242-8ead-48d8-8989-25388fd45456",
     "new_authenticated_e2e": 50624898781,
-    "focused_ci_status": "success_74_of_74",
-    "real_source_ci_status": "success_20_of_20_procedure_recall_523_of_523_target_methods_8_of_8_narrow_causal_holdout",
+    "focused_ci_status": "success_87_tests",
+    "real_source_ci_status": "success_8_of_8_unseen_no_object_error_answers_7_of_8_procedure_condition_holdout",
     "public_image_ci_status": "success",
     "last_verified_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c",
     "new_staging_deployment_status": "success",
@@ -39,11 +39,11 @@
     "stocktake_source_ci": 50627321835,
     "stocktake_staging_e2e": 50627367825,
     "stocktake_staging_status": "success",
-    "code_checkpoint_sha": "cfa5f7d80e97839d691a034b153abd4bdacf5858",
-    "staging_deployment_id": "ec1bf45f-5cf0-4938-b9bb-2615a82e7c3c",
+    "code_checkpoint_sha": "fdb518e000dcdf3606e600179a7a2890286de0eb",
+    "staging_deployment_id": "a8c38a51-ffc2-4e03-883c-c600b3d9f04d",
     "staging_deployment_status": "SUCCESS",
-    "authenticated_e2e": 50637314654,
-    "authenticated_e2e_status": "success_source_first_3_of_3_existing_retrieval_7_of_7"
+    "authenticated_e2e": 50687823812,
+    "authenticated_e2e_status": "success_attempt_3_source_first_3_of_3_existing_retrieval_7_of_7"
   },
   "tasks": [
     {
@@ -156,7 +156,7 @@
       "notes": "Pinned staging image digest 2cb99552 and Railway 465ec242 SUCCESS; authenticated E2E 50624898781 attempt2 verifies 7/7 relevant cited claims. Overall AQ stage still open."
     }
   ],
-  "next_action": "Stage AQ remains PARTIAL/NOT ACCEPTED. Next implement complete CFG/CASE/loop/ELSE semantics and transitive VAR/field lineage; evaluate newly untouched semantic gold queries across business domains, including negative/unanswerable. Keep production unchanged and BPR off default.",
+  "next_action": "AQ PARTIAL/NOT ACCEPTED: implement complete CFG branch/context semantics, independently verified interprocedural VAR/data-flow and actual entity membership, build untouched semantic gold questions without procedure/error literal shortcuts across all NAV domains; keep staging-only and production rebuild OFF.",
   "blockers": [
     "Semantic business truth independently measured on real questions: still not done",
     "CFG executable branch feasibility and transitive VAR lineage: still not done",
@@ -305,6 +305,55 @@
       "independent_full_business_semantic_gold_oracle",
       "unanswerable_abstention_accuracy",
       "production_approval"
+    ]
+  },
+  "universal_generalization_20261221": {
+    "status": "SCOPED_VERIFIED_STAGE_PARTIAL_NOT_ACCEPTED",
+    "source_first": true,
+    "bpr_default_required": false,
+    "reusable_capabilities": [
+      "bounded multi-hop positional VAR actual/formal source lineage with cycle/depth budgets",
+      "field-assignment and expression citation on VAR terminal writes",
+      "question-aligned static IF→effect and VAR graph answer synthesis",
+      "quoted literal AND-token retrieval verified against original NAV ZIP",
+      "cross-object original-source CFG witness verification and fail-closed evidence"
+    ],
+    "regression_qa": {
+      "run": 50688344463,
+      "passed": 87
+    },
+    "original_source": {
+      "run": 50688685709,
+      "source_object_count": 4696,
+      "source_statement_count": 3333131,
+      "unique_procedure_recall": "20/20",
+      "codeunit_target_procedure_oracle": "523/523",
+      "field_assignment_source_oracle": "67/67",
+      "new_unseen_error_message_without_object_or_procedure": "8/8",
+      "procedure_condition_holdout": "7/8",
+      "fixed_threshold": "75_percent",
+      "excluded_previously_debugged_questions": true
+    },
+    "diagnostics": {
+      "initial_error_message_sample": "5/8",
+      "same_debug_sample_after_generic_quoted_literal_fix": "8/8_regression_not_holdout",
+      "remaining_initial_codeunit_only_unique_questions": "5_after_excluding_diagnostic_so_evaluator_expanded_across_NAV_object_families"
+    },
+    "staging": {
+      "image_digest": "sha256:e85551f91f231c77a8187d79b672aad7314e65216946e5c983c08ba67efb054b",
+      "deployment": "a8c38a51-ffc2-4e03-883c-c600b3d9f04d",
+      "status": "SUCCESS",
+      "authenticated_e2e_run": 50687823812,
+      "source_first_checks": "3/3",
+      "existing_retrieval_checks": "7/7",
+      "artifact_id": 17391571903
+    },
+    "limitations": [
+      "evaluated narrow static reverse-cause source relationships, not complete arbitrary business answer accuracy",
+      "complete CFG/CASE/loop branch feasibility remains unverified",
+      "VAR transitive source witnesses are possible writes, not proven runtime effects",
+      "no independent broad domain-semantic gold set or negative abstention accuracy",
+      "production remains unmodified"
     ]
   }
 }

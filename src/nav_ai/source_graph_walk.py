@@ -20,7 +20,7 @@ _OBJECT_PATH = re.compile(
     r"[a-z]+\d+\.txt$"
 )
 _ID = re.compile(r"(?i)^(codeunit|table|page|report|query|xmlport|form)(\d+)$")
-_PROCEDURE = re.compile(r"(?i)^\\s*(?:LOCAL\\s+)?PROCEDURE\\s+([A-Za-z_]\\w*)(?:@\\d+)?\\s*\\(")
+_PROCEDURE = re.compile(r"(?i)^\s*(?:LOCAL\s+)?PROCEDURE\s+([A-Za-z_]\w*)(?:@\d+)?\s*\(")
 
 
 

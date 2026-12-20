@@ -391,13 +391,42 @@ def retrieve_universal_evidence(
                 per_object[item["path"]] = count + 1
                 if len(selected) >= limit:
                     break
+        from .source_fact_extractor import classify_line
         for item in selected:
             lines = source_lines(item["path"])
             radius = 12 if _DECL.search(item["statement"]) else 5
             lo = max(1, item["line"] - radius)
             hi = min(len(lines), item["line"] + radius)
+            chosen = set(range(lo, hi + 1))
+            # Supplement local context with relevant structural statements from
+            # the entire enclosing procedure, not just nearby source lines.
+            if item["procedure"]:
+                declaration = item["line"] - 1
+                while declaration >= 0:
+                    found = _DECL.search(lines[declaration])
+                    if found and found.group(1).lower() == item["procedure"].lower():
+                        break
+                    declaration -= 1
+                if declaration >= 0:
+                    boundary = declaration + 1
+                    while boundary < len(lines) and not _DECL.search(lines[boundary]):
+                        boundary += 1
+                    facts = []
+                    for zero in range(declaration, boundary):
+                        statement = lines[zero]
+                        classified = classify_line(statement)
+                        if classified is None:
+                            continue
+                        tokens = _identifier_words(statement).lower()
+                        relevant = sum(1 for token in plan["expanded_terms"] if token in tokens)
+                        filter_priority = 3 if classified["kind"] in ("filter", "range") else 0
+                        facts.append((-(relevant * 4 + filter_priority), zero + 1))
+                    for _, line_no in sorted(facts)[:16]:
+                        chosen.add(line_no)
+                    item["procedure_context_complete"] = len(facts) <= 16
             item["context"] = [
-                {"line": i, "statement": lines[i - 1]} for i in range(lo, hi + 1)
+                {"line": number, "statement": lines[number - 1]}
+                for number in sorted(chosen)
             ]
     # Independently verify selected records; do not trust FTS as authoritative evidence.
     archive = Path(data_dir) / "input/datascrip/datascrip.zip"

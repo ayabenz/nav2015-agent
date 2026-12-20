@@ -138,9 +138,9 @@ def main():
                 lines = stream.read().decode("utf-8-sig", "replace").splitlines()
             procedure = None
             for index, statement in enumerate(lines[:-1]):
-                found = DECL.search(statement)
-                if found:
-                    procedure = found.group(1)
+                procedure_match = DECL.search(statement)
+                if procedure_match:
+                    procedure = procedure_match.group(1)
                 if not procedure or names[procedure.lower()] != 1:
                     continue
                 if direct_if.fullmatch(statement.strip()) and direct_error.match(
@@ -150,23 +150,51 @@ def main():
     random.Random(20261222).shuffle(causal_candidates)
     holdout = causal_candidates[:8]
     causal_verified = 0
-    for procedure, entry, condition_line, effect_line in holdout:
-        query = f"Mengapa {procedure} menghasilkan error?"
-        response = orchestrate_unseen_question(query, data_dir="data", max_steps=8)
-        source_rules = response.get("graph_condition_candidates") or []
-        if any(
-            rule["source_path"] == entry
-            and rule["source_line"] == effect_line
-            and any(cond["line"] == condition_line
-                    for cond in rule.get("condition_chain", []))
-            for rule in source_rules
-        ):
-            causal_verified += 1
+    causal_failure_classes = Counter()
+    from nav_ai.local_control_flow import local_guarded_effects
+    with ZipFile(SOURCE) as diagnostic_source:
+        for procedure, entry, condition_line, effect_line in holdout:
+            query = f"Mengapa {procedure} menghasilkan error?"
+            response = orchestrate_unseen_question(query, data_dir="data", max_steps=8)
+            source_rules = response.get("graph_condition_candidates") or []
+            successful = any(
+                rule["source_path"] == entry
+                and rule["source_line"] == effect_line
+                and any(cond["line"] == condition_line
+                        for cond in rule.get("condition_chain", []))
+                for rule in source_rules
+            )
+            if successful:
+                causal_verified += 1
+                continue
+            retrieved = any(
+                ref.startswith(f"datascrip.zip!/{entry}:")
+                for ref in (response.get("original_source") or {}).get("citations", [])
+            )
+            visited = entry in (response.get("source_graph") or {}).get("visited_objects", [])
+            if not retrieved:
+                causal_failure_classes["retrieval_or_citation_projection"] += 1
+            elif not visited:
+                causal_failure_classes["graph_seed_or_budget"] += 1
+            else:
+                with diagnostic_source.open(entry) as stream:
+                    body_lines = stream.read().decode("utf-8-sig", "replace").splitlines()
+                actual = local_guarded_effects(entry, body_lines, source_sha256="diagnostic")
+                if not any(
+                    rule["source_line"] == effect_line and
+                    any(cond["line"] == condition_line
+                        for cond in rule["condition_chain"])
+                    for rule in actual.get("rules", [])
+                ):
+                    causal_failure_classes["local_cfg_or_rule_budget"] += 1
+                else:
+                    causal_failure_classes["question_alignment_or_topk"] += 1
     causal_accuracy = (
         round(causal_verified / len(holdout), 3) if holdout else 0.0
     )
     print("AQ_INDEPENDENT_CAUSAL_HOLDOUT", causal_verified, "/", len(holdout))
     print("AQ_INDEPENDENT_CAUSAL_RECALL", causal_accuracy)
+    print("AQ_CAUSAL_FAILURE_CLASSES", dict(causal_failure_classes))
     # Minimum threshold fixed before examining these outcomes. This is a
     # narrow source-condition retrieval benchmark, NOT full business semantics.
     causal_holdout_accepted = len(holdout) == 8 and causal_accuracy >= 0.75
@@ -184,6 +212,7 @@ def main():
         "holdout_recall_at_12": round(recall, 3),
         "p95_query_ms": round(sorted(latencies)[int(0.95 * (len(latencies)-1))], 2),
         "peak_rss_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        "independent_causal_failure_classes": dict(causal_failure_classes),
         "independent_causal_holdout_count": len(holdout),
         "independent_causal_holdout_verified": causal_verified,
         "independent_causal_holdout_recall": causal_accuracy,

@@ -72,14 +72,20 @@ def _identifier_words(value: str) -> str:
     parts = re.sub(r"([A-Z])([A-Z][a-z])", r"\1 \2", parts)
     parts = re.sub(r"([A-Za-z])([0-9])", r"\1 \2", parts)
     parts = re.sub(r"([0-9])([A-Za-z])", r"\1 \2", parts)
-    return parts
+    original_identifiers = [word for word in _WORD.findall(value)
+                            if _identifier_is_compound(word)]
+    return parts + " " + " ".join(original_identifiers)
+
+
+def _identifier_is_compound(word: str) -> bool:
+    return bool(re.search(r"[a-z][A-Z]|[A-Za-z][0-9]|[0-9][A-Za-z]", word))
 
 
 def _index_path(archive: Path, digest: str) -> Path:
     override = os.getenv("NAV_UNIVERSAL_INDEX_DIR")
     root = Path(override) if override else archive.parent / ".source-index"
     root.mkdir(parents=True, exist_ok=True)
-    return root / ("source-v3-" + digest[:32] + ".sqlite")
+    return root / ("source-v4-" + digest[:32] + ".sqlite")
 
 
 def build_source_index(data_dir: str = "data") -> dict:

@@ -40,7 +40,21 @@ def bundle(root: Path, output: Path) -> tuple[str, int]:
             or bpr["source_zip_sha256"] != EXPECTED_SOURCE
             or sha256(root / "data/input/datascrip/datascrip.zip") != EXPECTED_SOURCE):
         raise ValueError("source/BPR/catalog generation mismatch")
-    paths = []
+    # Include the source-bound graph and independently generated source index.
+    # Without these, BPR retrieval works but graph/source answer gates fail.
+    graph = root / "data/depgraph/datascrip/depgraph.db"
+    graph_manifest = root / "data/depgraph/datascrip/depgraph_manifest.json"
+    search = root / "data/search/datascrip/search.db"
+    index_manifest = root / "data/search/datascrip/knowledge_index_manifest.json"
+    proof = json.loads(graph_manifest.read_text())
+    if (proof.get("schema_version") != 1
+            or proof.get("source_zip_sha256") != EXPECTED_SOURCE
+            or sha256(graph) != proof.get("graph_sha256")):
+        raise ValueError("graph is not bound to canonical source")
+    index = json.loads(index_manifest.read_text())
+    if index.get("source_zip_sha256") != EXPECTED_SOURCE or sha256(search) != index.get("index_sha256"):
+        raise ValueError("symbol index is not bound to canonical source")
+    paths = [graph, graph_manifest, search, index_manifest]
     for folder in (native,root / "reports/datascrip/business_process/verified_aggregate_bpr"):
         paths.extend(p for p in folder.rglob("*") if p.is_file())
     paths.append(root / "data/input/datascrip/datascrip.zip")

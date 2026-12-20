@@ -7,6 +7,7 @@ on:
       - 'Dockerfile.mcp-trial'
       - 'src/nav_ai/staging_import.py'
       - 'src/nav_ai/mcp_http.py'
+      - 'src/nav_ai/business_process_orchestrator.py'
       - 'scripts/workflows/upload_trial_mcp_knowledge.py'
   workflow_dispatch:
 permissions:

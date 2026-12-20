@@ -41,6 +41,22 @@ def _words(query: str) -> list[str]:
     return [x for x in words if len(x) > 1 and x not in _STOP][:_MAX_TOKENS]
 
 
+_QUERY_QUOTE = re.compile(r'''(?P<quote>["'\x60])(?P<literal>.+?)(?P=quote)''', re.S)
+
+
+def _quoted_evidence_anchors(query: str) -> list[str]:
+    """Generic user-specified exact literal anchors, regardless of domain."""
+    if not isinstance(query, str):
+        return []
+    return [
+        value for value in dict.fromkeys(
+            re.sub(r"\s+", " ", match["literal"]).strip()
+            for match in _QUERY_QUOTE.finditer(query)
+        )
+        if 5 <= len(value) <= 180
+    ][:3]
+
+
 def plan_query(query: str, search_variants: list[str] | None = None) -> dict:
     """Plan evidence types from universal syntax and user/LLM-provided paraphrases."""
     tokens = _words(query)
@@ -64,6 +80,7 @@ def plan_query(query: str, search_variants: list[str] | None = None) -> dict:
     expanded = list(dict.fromkeys(broadened))[:40]
     return {
         "original_terms": tokens, "expanded_terms": expanded,
+        "exact_literal_anchors": _quoted_evidence_anchors(query),
         "semantic_search_variants": search_variants,
         "evidence_needed": ["source_statement", "enclosing_procedure",
                             "related_conditions", "cross_object_reference"],
@@ -201,6 +218,27 @@ def _search(db: sqlite3.Connection, tokens: list[str], limit: int) -> list[tuple
         "LEFT JOIN procedures p ON p.id=e.procedure_id "
         "WHERE evidence_fts MATCH ? ORDER BY bm25(evidence_fts) LIMIT ?",
         (query, limit),
+    ).fetchall()
+
+
+def _exact_literal_rows(db: sqlite3.Connection, literal: str, limit: int) -> list[tuple]:
+    """AND-match literal tokens in contentless FTS; verify actual text in ZIP."""
+    words = list(dict.fromkeys(
+        word.lower() for word in _WORD.findall(literal) if len(word) >= 3
+    ))
+    if len(words) < 2:
+        return []
+    # Longer, more distinctive words avoid generic tokens monopolizing the
+    # bounded query. AND requires them in the same original source statement.
+    chosen = sorted(words, key=lambda word: (-len(word), word))[:7]
+    expression = " AND ".join('"' + word + '"' for word in chosen)
+    return db.execute(
+        "SELECT o.path,e.line,COALESCE(p.name,''),-100000.0 "
+        "FROM evidence_fts JOIN evidence e ON e.id=evidence_fts.rowid "
+        "JOIN source_objects o ON o.id=e.object_id "
+        "LEFT JOIN procedures p ON p.id=e.procedure_id "
+        "WHERE evidence_fts MATCH ? LIMIT ?",
+        (expression, limit),
     ).fetchall()
 
 
@@ -399,6 +437,26 @@ def _retrieve_universal_evidence_indexed(
                     + _semantic_procedure_rows(db, query, min(max_candidates, 60))
                     + _search(db, terms, max_candidates)
                 )
+                literal_rows = {}
+                for literal in plan["exact_literal_anchors"]:
+                    # Do not trust FTS token coincidence as an exact literal.
+                    # Accept only records whose original ZIP statement contains
+                    # the same normalized quoted phrase.
+                    for path, line, procedure, rank in _exact_literal_rows(
+                        db, literal, min(max_candidates, 80)
+                    ):
+                        lines_for_anchor = source_lines(path)
+                        if 1 <= line <= len(lines_for_anchor):
+                            statement = re.sub(
+                                r"\s+", " ",
+                                lines_for_anchor[line - 1].replace("''", "'")
+                            ).casefold()
+                            needle = re.sub(r"\s+", " ", literal).casefold()
+                            if needle in statement:
+                                literal_rows[(path, line)] = (
+                                    path, line, procedure, rank
+                                )
+                rows.extend(literal_rows.values())
                 # Union separately ranked term searches to avoid common terms
                 # monopolizing the top-k across unrelated source objects.
                 if hop == max_hops - 1 and (plan["requires_enumeration"] or

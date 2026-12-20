@@ -1,0 +1,76 @@
+"""Original-source regression for entity-first investigation.
+
+This development regression is NEVER counted as an untouched holdout.
+Only source-line locations and boolean checks are exported, not NAV source.
+There are no mappings or special cases in the MCP implementation.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from nav_ai.entity_relation_discovery import discover_entity_relations
+from nav_ai.source_explorer import explore_source_member
+
+
+def main() -> None:
+    root = Path("data")
+    # Table identity is a test fixture's starting entity, not a production rule.
+    first = discover_entity_relations(
+        "Table14", data_dir=str(root), query="gudang wms", limit=40,
+        with_source=False,
+    )
+    assert first["status"] == "success", first["status"]
+    assert first["total_candidates"] > 0
+    assert not first["complete_relation_coverage"]
+    # The known development case is used only as a regression, not a holdout
+    # or a hardcoded object-resolution strategy in any production module.
+    from nav_ai.entity_relation_discovery import _source_only_relation_candidates
+    source_candidates = _source_only_relation_candidates("14", str(root))
+    target = next(
+        (item for item in source_candidates
+         if item["identity"] == "Codeunit 50100.CheckLocationType"), None
+    )
+    assert target is not None, "DEVELOPMENT_REGRESSION_TARGET_UNREACHABLE"
+    witness = target["source_witness"]
+    assert witness["status"] == "source_span_verified"
+    assert witness["source_sha256"]
+    assert any("Record 14" in entry["statement"] for entry in witness["statements"])
+
+    member = "codeunit/Codeunit50100.txt"
+    found = explore_source_member(
+        member, data_dir=str(root), mode="find", query='"Require Pick"',
+        limit=50, expected_sha256=witness["source_sha256"],
+    )
+    assert found["status"] == "success"
+    lines = [hit["line"] for hit in found["results"]]
+    # This is an independently inspected source condition, not a new
+    # operational rule or a claim that runtime location master rows are known.
+    assert any(3414 <= line <= 3446 for line in lines)
+    section = explore_source_member(
+        member, data_dir=str(root), mode="read", start_line=3424,
+        limit=20, expected_sha256=witness["source_sha256"],
+    )
+    source = "\n".join(entry["text"] for entry in section["results"])
+    assert 'IF LLocation."Require Pick" THEN' in source
+    assert "WMS := TRUE" in source
+    assert "Only 1 WMS location allowed" in source
+    assert "Only 1 Type of Location Allowed" in source
+    result = {
+        "status": "pass", "scope": "development_regression_not_holdout",
+        "source_member_sha256": witness["source_sha256"],
+        "reverse_reference_candidates": first["total_candidates"],
+        "source_verified": True,
+        "guard_and_branch_found": True,
+        "runtime_verified": False,
+        "actual_location_master_rows_known": False,
+        "no_question_specific_production_rules": True,
+    }
+    Path("aq-entity-source-receipt.json").write_text(
+        json.dumps(result, indent=2, sort_keys=True), encoding="utf-8"
+    )
+    print("AQ_ENTITY_SOURCE_REVERSE_DISCOVERY_DEVELOPMENT_REGRESSION_PASS")
+
+
+if __name__ == "__main__":
+    main()

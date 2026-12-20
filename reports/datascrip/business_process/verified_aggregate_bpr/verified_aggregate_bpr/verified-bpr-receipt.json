@@ -1,0 +1,22 @@
+{
+  "analysis_fingerprint": "009c587b65759c8f0beb4521a00f65bdd9526e5de807a91a9313d91a2f1827a3",
+  "candidate_tracing": false,
+  "global_analysis_fingerprint": "17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b",
+  "producer_artifact_id": 17316083500,
+  "producer_artifact_sha256": "a786258e242a0ba3aca6413d89482905073970c228a7d45936a0e8cd683a1aa2",
+  "producer_run_id": 50504606182,
+  "reports": {
+    "cross_cutting": "6f9bbb782b79c7a81622b0b7679e3142123243eff5a2d4ea118ff8e0353c8a34",
+    "general_journal": "0e411af4a575e145a87fd505e9cfe4673299a6a918f735b4059e5900f44949f6",
+    "p2b": "4cc0b879c7462834ea6daf65ec51baf350c0763e2f07edfaa21725429ca994ca",
+    "purchase_order": "29bf26337a1696a85214dae15913b3b1174a96923887834fe0466894503a143d",
+    "purchase_return": "c676095d0e78f0d6d73ec59e5dea133b8cf6169603cece93f0838f8b0a5daf23",
+    "sales_order": "a8d457cff2ddde95e5d5a09f10fb9d282edf62083d7e55a04c27af77ebf0d684",
+    "sales_return": "8cc4675372ce399c6721ac4f50263e0274ed20ae488103f9ea060e9fd0d1d859",
+    "warehouse": "fddfc0bdb7d8e61d3eb620553f8793047cc3dab51cfa5be189a50dfd6551aa6b"
+  },
+  "schema_version": 1,
+  "source_sha": "68ee16f73c9a4fbb6b870f8c9d2e628270662caf",
+  "source_zip_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+  "status": "verified_static_reconstruction_not_runtime_acceptance"
+}

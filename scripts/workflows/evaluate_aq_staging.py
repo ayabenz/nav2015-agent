@@ -51,7 +51,16 @@ def tool(token, query, request_id, expected_intent):
     status, packet = request(body, token)
     elapsed = round(1000 * (time.monotonic() - start), 2)
     if status != 200 or packet.get("error") or packet.get("result", {}).get("isError"):
-        return {"status": "tool_error", "latency_ms": elapsed}
+        # Only error-class metadata is recorded, never private source or bearer.
+        raw = str(packet.get("result", {}).get("content", []))[:4000]
+        error_classes = ("OperationalError", "IntegrityError", "ProgrammingError",
+                         "TypeError", "KeyError", "AttributeError", "ValueError",
+                         "RuntimeError", "ToolContractError", "InvalidArgument")
+        category = next((kind for kind in error_classes if kind in raw), "unclassified")
+        return {"status": "tool_error", "http_status": status,
+                "error_class": category, "rpc_error": bool(packet.get("error")),
+                "mcp_is_error": bool(packet.get("result", {}).get("isError")),
+                "latency_ms": elapsed}
     response = packet["result"]
     result = response.get("structuredContent")
     if result is None:
@@ -120,6 +129,9 @@ def main():
         "runtime_verified": False, "complete_process_coverage": False,
     }
     OUT.write_text(json.dumps(summary, indent=2, sort_keys=True))
+    for position, row in enumerate(cases):
+        print("AQ_LIVE_CASE", position, row["status"], row.get("intent_observed"),
+              row.get("error_class"), row.get("http_status"), flush=True)
     print("AQ_LIVE_STAGING_VERIFIED_CASES", summary["verified_count"], "/", len(cases))
     print("AQ_LIVE_STAGING_LATENCIES_MS", [c["latency_ms"] for c in cases])
     print("AQ_LIVE_STAGING_RETRIEVAL_ROWS", [c.get("index_rows") for c in cases])

@@ -1,0 +1,37 @@
+name: AQ Real Datascrip Source Holdout Validation
+on:
+  push:
+    branches: [stage-trial-public-mcp-20261220]
+    paths:
+      - 'scripts/workflows/evaluate_aq_real_source.py'
+      - '.github/workflows/aq-real-source.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  original-source-retrieval:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact historical original source, no Hardened
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin 68ee16f73c9a4fbb6b870f8c9d2e628270662caf
+          mkdir -p data/input/datascrip
+          git show 68ee16f73c9a4fbb6b870f8c9d2e628270662caf:data/input/datascrip/datascrip.zip > data/input/datascrip/datascrip.zip
+          echo SOURCE_RESTORED_FOR_DIGEST_CHECK
+      - name: Source archive fingerprint and unseen procedure holdout
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python scripts/workflows/evaluate_aq_real_source.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aq-real-source-metadata-${{ github.run_id }}
+          path: aq-real-source-receipt.json
+          retention-days: 30
+          if-no-files-found: warn

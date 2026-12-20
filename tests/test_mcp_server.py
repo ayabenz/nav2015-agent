@@ -59,6 +59,11 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                     "list_reconstruction_artifacts", "get_reconstruction_artifact", "get_analysis_coverage",
                     "search_business_knowledge", "search_reconstruction_sections",
                     "retrieve_business_evidence", "orchestrate_business_process",
+                    "search_candidate_knowledge", "list_candidate_knowledge_sections",
+                    "list_candidate_knowledge_records", "get_candidate_knowledge_evidence",
+                    "search_native_candidate_catalog", "list_native_candidate_sections",
+                    "list_native_candidate_records", "get_native_candidate_evidence",
+                    "generate_business_answer",
                 }
                 natural_query = await session.call_tool(
                     "search_business_knowledge",

@@ -112,6 +112,7 @@ def main():
             if result.get("persistent_archive_mounted") is not True:
                 raise RuntimeError("staging persistent archive volume not mounted")
             if (not result.get("persistent_archive_cached") and
+                    not result.get("legacy_transfer_candidates") and
                     (result.get("persistent_archive_free_bytes") or 0)
                     < size + 30 * 1024 * 1024):
                 raise RuntimeError("existing volume has insufficient free bytes for sealed archive")
@@ -144,7 +145,8 @@ def main():
                 if code!=200 or done.get("active")!=True or done.get("candidate_count")!=785:
                     raise RuntimeError("staging generation rejected: "+str(code))
                 if (args.require_persistent_cache and done.get("persistent_cache") not in (
-                        "sealed_archive_persisted","verified_existing_exact_generation")):
+                        "sealed_archive_persisted","verified_existing_exact_generation",
+                        "legacy_verified_archive_adopted")):
                     raise RuntimeError("staging generation not sealed to persistent archive volume")
                 print("NAV_TRIAL_STAGING_IMPORT_ACCEPTED",json.dumps(done,sort_keys=True),flush=True)
                 return

@@ -81,6 +81,36 @@ def _archive_cache_receipt(volume: Path):
     return bundle, record["sha256"]
 
 
+def _expanded_archive_fingerprints(path: Path) -> tuple[tuple[str, int, str], ...]:
+    """Checksum each expanded member in streaming chunks (never the full ZIP in RAM)."""
+    result, total = [], 0
+    with zipfile.ZipFile(path) as zf:
+        members = [item for item in zf.infolist() if not item.is_dir()]
+        if len(members) > 10000:
+            raise ValueError("legacy_archive_member_limit")
+        for item in members:
+            total += item.file_size
+            if total > MAX_EXPANDED:
+                raise ValueError("legacy_archive_expansion_limit")
+            name = Path(item.filename)
+            if name.is_absolute() or ".." in name.parts:
+                raise ValueError("legacy_archive_unsafe_name")
+            h = hashlib.sha256()
+            with zf.open(item) as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    h.update(block)
+            result.append((item.filename, item.file_size, h.hexdigest()))
+    return tuple(sorted(result))
+
+
+def _legacy_transfer_candidates(volume: Path) -> list[Path]:
+    folder = volume / "transfers"
+    if not folder.is_dir():
+        return []
+    return [p for p in sorted(folder.glob("*.zip"))[:4]
+            if SHA.fullmatch(p.stem) and p.is_file()]
+
+
 def _persist_verified_archive(artifact: Path, digest: str) -> str:
     """Cache exactly one sealed ZIP. Never destroy previous immutable bytes."""
     volume = _archive_volume()
@@ -96,6 +126,24 @@ def _persist_verified_archive(artifact: Path, digest: str) -> str:
     file, metadata = _archive_cache_location(volume)
     if file.exists() or metadata.exists():
         raise ValueError("incomplete_persistent_archive_receipt")
+    # Old Trial importer saved full verified transfer ZIPs on the attached
+    # volume. Migrate only if *every decompressed member and checksum* equals
+    # the currently verified canonical upload. Never erase unmatched legacy data.
+    for legacy in _legacy_transfer_candidates(volume):
+        if _uploaded_receipt_digests(legacy) != _uploaded_receipt_digests(artifact):
+            continue
+        if _sha(legacy) != legacy.stem:
+            continue
+        if _expanded_archive_fingerprints(legacy) != _expanded_archive_fingerprints(artifact):
+            continue
+        os.replace(legacy, file)
+        metadata.write_text(json.dumps({
+            "cache_kind": "staging-verified-private-archive-v1",
+            "sha256": legacy.stem, "bytes": file.stat().st_size,
+            "producer_run_id": EXPECTED_PRODUCER,
+            "catalog_sha256": EXPECTED_CATALOG_SHA,
+        }, sort_keys=True))
+        return "legacy_verified_archive_adopted"
     available = shutil.disk_usage(volume).free
     if available < artifact.stat().st_size + 30 * 1024 * 1024:
         raise ValueError("persistent_archive_capacity_insufficient")
@@ -342,6 +390,7 @@ async def handle(scope, receive, send):
                     "catalog_sha256":EXPECTED_CATALOG_SHA if current else None,
                     "persistent_archive_mounted":volume is not None,
                     "persistent_archive_cached":cached is not None,
+                    "legacy_transfer_candidates":len(_legacy_transfer_candidates(volume)) if volume else 0,
                     "persistent_archive_free_bytes":(
                         shutil.disk_usage(volume).free if volume else None)})
             if method == "POST" and path == "/_nav/staging/chunk":

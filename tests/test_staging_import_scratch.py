@@ -97,3 +97,20 @@ def test_sealed_cache_never_replaces_different_generation(tmp_path, monkeypatch)
         else:
             with pytest.raises(ValueError,match="different_archive_generation"):
                 _persist_verified_archive(p,hashlib.sha256(p.read_bytes()).hexdigest())
+
+
+
+def test_streaming_expanded_archive_equivalence_ignores_zip_timestamps(tmp_path):
+    import zipfile
+    from nav_ai.staging_import import _expanded_archive_fingerprints
+    paths=[]
+    for y in (2024,2025):
+        path=tmp_path / f"{y}.zip"
+        with zipfile.ZipFile(path,"w") as zf:
+            zf.writestr(zipfile.ZipInfo("data/a.txt",date_time=(y,1,1,0,0,0)),b"same")
+        paths.append(path)
+    assert paths[0].read_bytes() != paths[1].read_bytes()
+    assert _expanded_archive_fingerprints(paths[0]) == _expanded_archive_fingerprints(paths[1])
+    with zipfile.ZipFile(paths[1],"w") as zf:
+        zf.writestr("data/a.txt",b"tampered")
+    assert _expanded_archive_fingerprints(paths[0]) != _expanded_archive_fingerprints(paths[1])

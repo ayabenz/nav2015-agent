@@ -1,3 +1,12 @@
+## 2026-12-20 — Stocktake orchestrator recovery staging verified
+- The exact user-reported question `kapan pengecekan stocktake dilakukan?` previously returned `unresolved` in connected MCP despite existing source. Corrected in branch source_process_fallback.py + business_process_orchestrator.py: canonical BPR miss triggers generic bounded original-source retrieval; verified Start Date <= CURRENTDATETIME and End Date >= CURRENTDATETIME source predicates; no hardcoded stocktake object ID or runtime assertion.
+- Focused AQ CI #50627235176 SUCCESS; original Datascrip #50627321835 SUCCESS with `AQ_REAL_SOURCE_STOCKTAKE_TEMPORAL_FALLBACK_PASS`, 4696 objects, 3,333,131 statements, 20/20 unique procedure holdout and byte SHA-bound source.
+- Public image #50627242261 SUCCESS digest sha256:c0a7c43a97ec82d640349d84b560c20362795bb40edaff2d7ddeb0ee81d1e0d3; Railway staging deployment 1e66b29b-d4db-4ca9-b535-cb7c742c994c SUCCESS, 1/1 online. OAuth and private sealed knowledge retained.
+- Authenticated E2E #50627367825 attempt2 SUCCESS: 7/7 existing question gates plus `AQ_STOCKTAKE_ORCHESTRATOR pass 2` (both time predicates cited), artifact ID 17366378551. First run before image deployment failed as expected, final rerun after pinned staging deployment succeeded.
+- Strict scope: verified source-bound **partial** time explanation in STAGING, not complete CALL trigger/control-flow/runtime proof. Connected PRODUCTION MCP has not been redeployed; Stage15 auto production rebuild remains OFF. AQ1–AQ10 full stage acceptance stays OPEN.
+- Exact next action: independent semantic/CFG/VAR acceptance and approval before any production promotion. Do not rerun Hardened merely to fix routing.
+
+---
 ## 2026-12-20 — Canonical-miss stocktake fallback repair (scoped)
 - User-reported connected MCP orchestrate_business_process('kapan pengecekan stocktake dilakukan?') returned unresolved with missing canonical BPR, stale graph, no source citation, while search_symbols identified Codeunit50107 and source predicates.
 - Implemented generic source_process_fallback.py and early canonical-miss fallback in business_process_orchestrator.py. It returns bounded partial original-source answer with Start Date/End Date CURRENTDATETIME conditions, source SHA and citation; no hardcoded WMS/stocktake object IDs or runtime/CFG overclaim.

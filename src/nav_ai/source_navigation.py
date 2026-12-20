@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import re
 
+from .scoped_symbols import scoped_declarations, resolve_receiver
+
 _OBJECT = re.compile(r"(?i)^(codeunit|table|page|report|query|xmlport|form|dataport|menusuite)/[A-Za-z]+\d+\.txt$")
 _DECLARE = re.compile(r"""(?im)^\s*(?P<variable>[A-Za-z_][\w]*)(?:@\d+)?\s*:\s*
 (?P<type>Record|Codeunit|Page|Report|Query|XMLport|Form)\s+(?P<id>\d+)\s*;""", re.X)
@@ -46,20 +48,15 @@ def source_edges(source_path: str, lines: list[str], source_sha256: str,
     """Return target candidates with exact source pointers and resolution scope."""
     if not _OBJECT.fullmatch(source_path):
         return {"status": "invalid_object", "edges": [], "declarations": []}
-    # Object-level C/AL declarations are visible even if the caller procedure
-    # has local variables; unresolved shadowing is reported, not guessed away.
-    declarations = {}
-    for number, line in enumerate(lines, 1):
-        match = _DECLARE.search(line)
-        if not match:
-            continue
-        var = match["variable"].lower()
-        mapped = _OBJECT_TYPE[match["type"].lower()]
-        declarations.setdefault(var, []).append({
-            "symbol": match["variable"], "object_type": mapped,
-            "object_id": match["id"], "line": number,
-            "citation": f"datascrip.zip!/{source_path}:{number}",
-        })
+    # Local and parameter declarations override globals, but never leak across
+    # unrelated procedures. Source-only symbol scope is not CFG reachability.
+    scoped = scoped_declarations(lines)
+    declarations = [
+        {**entry, "citation": f"datascrip.zip!/{source_path}:{entry['line']}"}
+        for name_map in scoped["scopes"].values()
+        for candidates in name_map.values()
+        for entry in candidates
+    ]
     edges = []
     seen = set()
 
@@ -74,6 +71,7 @@ def source_edges(source_path: str, lines: list[str], source_sha256: str,
             "source_sha256": source_sha256,
             "target_object": f"{obj_type.title()}{obj_id}" if obj_id else None,
             "receiver": symbol, "method": method,
+            "caller_procedure": scoped["procedure_at_line"].get(line_number),
             "resolution": confidence,
             "runtime_verified": False, "call_path_verified": False,
         })
@@ -90,20 +88,22 @@ def source_edges(source_path: str, lines: list[str], source_sha256: str,
                        confidence="literal_target")
         for ref in _REFERENCE.finditer(code):
             receiver = ref["receiver"]
-            matches = declarations.get(receiver.lower(), [])
-            if len(matches) == 1:
+            scope = resolve_receiver(scoped, receiver, number)
+            matches = scope["candidates"]
+            if scope["status"] == "resolved":
                 item = matches[0]
                 append(number, "typed_member_access", item["object_type"],
-                       item["object_id"], receiver, ref["operation"])
-            elif len(matches) > 1:
+                       item["object_id"], receiver, ref["operation"],
+                       confidence="scope_resolved_" + item["role"])
+            elif scope["status"] == "ambiguous_in_scope":
                 append(number, "ambiguous_symbol", None, None, receiver, ref["operation"],
-                       confidence="multiple_declarations")
+                       confidence="multiple_declarations_same_scope")
     return {
         "status": "success",
         "source_path": source_path, "source_sha256": source_sha256,
-        "declarations": [entry for values in declarations.values() for entry in values][:120],
+        "declarations": declarations[:120],
         "edges": edges, "edges_truncated": len(edges) >= max_edges,
-        "scope": "static_object_references_no_CFG_no_interprocedural_VAR",
+        "scope": "procedure_scoped_symbol_resolution_no_CFG_no_interprocedural_VAR",
     }
 
 

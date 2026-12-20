@@ -338,7 +338,10 @@ jobs:
           visibility="$(gh api /user/packages/container/nav2015-agent-mcp-private --jq '.visibility' 2>/dev/null || true)"
           if [ -z "$visibility" ]; then
             mkdir -p "$RUNNER_TEMP/ghcr-private-bootstrap"
-            printf 'FROM scratch\\nLABEL org.opencontainers.image.description="Metadata-only visibility bootstrap; no NAV contents"\\n' > "$RUNNER_TEMP/ghcr-private-bootstrap/Dockerfile"
+            cat > "$RUNNER_TEMP/ghcr-private-bootstrap/Dockerfile" <<'EOF'
+            FROM scratch
+            LABEL org.opencontainers.image.description="Metadata-only visibility bootstrap; no NAV contents"
+            EOF
             docker buildx build --push --tag "$GHCR_IMAGE:bootstrap-${{ github.run_id }}" "$RUNNER_TEMP/ghcr-private-bootstrap"
           fi
           visibility="$(gh api /user/packages/container/nav2015-agent-mcp-private --jq '.visibility' 2>/dev/null || true)"
@@ -451,7 +454,7 @@ jobs:
               "production_changed":False,
               "requires_staging_private_ghcr_read_credentials":True
           }
-          Path("mcp-image-attestation.json").write_text(json.dumps(out,indent=2,sort_keys=True)+"\\n")
+          Path("mcp-image-attestation.json").write_text(json.dumps(out,indent=2,sort_keys=True)+chr(10))
           print("MCP_PRIVATE_GHCR_IMAGE_READY",out['image'])
           PY
       - uses: actions/upload-artifact@v4

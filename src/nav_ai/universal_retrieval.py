@@ -41,15 +41,25 @@ def _words(query: str) -> list[str]:
     return [x for x in words if len(x) > 1 and x not in _STOP][:_MAX_TOKENS]
 
 
-def plan_query(query: str) -> dict:
-    """Plan evidence types from universal syntactic signals, not business-answer templates."""
+def plan_query(query: str, search_variants: list[str] | None = None) -> dict:
+    """Plan evidence types from universal syntax and user/LLM-provided paraphrases."""
     tokens = _words(query)
+    if search_variants is None:
+        search_variants = []
+    if not isinstance(search_variants, list) or len(search_variants) > 3 or any(
+        not isinstance(variant, str) or len(variant) > 200 or not variant.strip()
+        for variant in search_variants
+    ):
+        raise ValueError("search_variants must be at most three non-empty strings of 200 characters")
     broadened = list(tokens)
     for token in tokens:
         broadened.extend(_LEXICON.get(token, ()))
-    expanded = list(dict.fromkeys(broadened))[:32]
+    for variant in search_variants:
+        broadened.extend(_words(variant))
+    expanded = list(dict.fromkeys(broadened))[:40]
     return {
         "original_terms": tokens, "expanded_terms": expanded,
+        "semantic_search_variants": search_variants,
         "evidence_needed": ["source_statement", "enclosing_procedure",
                             "related_conditions", "cross_object_reference"],
         "requires_enumeration": bool(re.search(r"\b(mana saja|daftar|list|which|all)\b", query, re.I)),
@@ -315,10 +325,11 @@ def retrieve_universal_evidence(
     query: str, data_dir: str = "data", limit: int = 12,
     max_hops: int = 2, max_candidates: int = 160,
     results_dir: str = "reports/datascrip/business_process",
+    search_variants: list[str] | None = None,
 ) -> dict:
     """Lexical/structural multi-hop retrieval; citations verified from the original ZIP."""
     try:
-        plan = plan_query(query)
+        plan = plan_query(query, search_variants)
     except ValueError as exc:
         return {"status": "invalid_query", "reason": str(exc), "answer_ready": False}
     if type(limit) is not int or not 1 <= limit <= 50 or type(max_hops) is not int or not 1 <= max_hops <= 3 or type(max_candidates) is not int or not 20 <= max_candidates <= 500:

@@ -32,6 +32,10 @@ def main():
                 raise RuntimeError("incomplete Sales Order process incorrectly marked complete")
             graph = data.get("graph_correlation_diagnostics") or {}
             roots = graph.get("indexed_roots") or []
+            normalized_roots = {str(root).lower().split(".", 1)[0].replace(" ", "")
+                                for root in roots}
+            if not {"codeunit80", "codeunit50081"}.issubset(normalized_roots):
+                raise RuntimeError("Sales posting source root family missing")
             if any(str(root).lower().startswith("codeunit 90.") for root in roots):
                 raise RuntimeError("sales_order selected purchase posting root")
             native = (data.get("evidence_consumption") or {}).get("native_candidate_evidence") or {}

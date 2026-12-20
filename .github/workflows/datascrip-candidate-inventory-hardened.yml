@@ -2302,6 +2302,20 @@ jobs:
               .write();
             core.info(JSON.stringify(report, null, 2));
 
+      - name: Dispatch next BPR from successful integration Hardened aggregate
+        if: github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219' && needs.prepare.result == 'success' && needs.aggregate.result == 'success' && (needs.workers.result == 'success' || (needs.workers.result == 'skipped' && needs.prepare.outputs.pending_count == '0'))
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            await github.rest.actions.createWorkflowDispatch({
+              owner,repo,
+              workflow_id:'datascrip-business-process-reconstruction.yml',
+              ref:context.ref.replace('refs/heads/',''),
+              inputs:{mode:'full',aggregate_run_id:String(context.runId)}
+            });
+            core.notice('Dispatched BPR for current successful Hardened aggregate '+context.runId+'. No candidate retracing.');
+
       - name: Dispatch exact staged downstream reconstruction validation
         if: github.ref_name == 'datascrip' && needs.stage-knowledge.result == 'success' && needs.prepare.result == 'success' && (needs.aggregate.result == 'success' || (needs.aggregate.result == 'skipped' && needs.prepare.outputs.zero_work_verified == 'true')) && needs.aggregate.result == 'success' && (needs.workers.result == 'success' || (needs.workers.result == 'skipped' && needs.prepare.outputs.pending_count == '0'))
         uses: actions/github-script@v9

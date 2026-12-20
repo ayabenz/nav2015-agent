@@ -77,6 +77,23 @@ def create_server() -> MCPServer:
         )
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def navigate_nav_dependencies(
+        path: str, data_dir: str = "data", max_depth: int = 1,
+        max_objects: int = 12, max_edges: int = 80,
+        ranking_query: str | None = None,
+    ) -> dict[str, Any]:
+        """Expand bounded source-backed CALL and object references from a source
+        member path selected by the AI. Returns concise static graph evidence;
+        choose which related object to inspect next. Not runtime execution proof.
+        """
+        from .source_dependency_browser import navigate_source_dependencies
+        return navigate_source_dependencies(
+            path, data_dir=data_dir, max_depth=max_depth,
+            max_objects=max_objects, max_edges=max_edges,
+            ranking_query=ranking_query,
+        )
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def explore_nav_source(
         path: str, data_dir: str = "data", mode: str = "outline",
         start_line: int = 1, limit: int = 80, query: str = "",

@@ -5,6 +5,9 @@ never triggers candidate traversal or a new tracing engine.
 """
 from __future__ import annotations
 
+import base64
+import hashlib
+import json
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -99,6 +102,53 @@ def _verify_selected_citation(pointer: dict, data_dir: str) -> dict | None:
             "source_statement_verified":False}
 
 
+
+def _continuation_identity(query, company, results_dir, data_dir, inspect_source, evidence):
+    """Bind a stateless cursor to canonical report and graph/source generations."""
+    receipts = []
+    for name in ("depgraph_manifest.json",):
+        manifest = Path(data_dir) / "depgraph" / company / name
+        receipts.append(hashlib.sha256(manifest.read_bytes()).hexdigest()
+                        if manifest.is_file() else None)
+    snapshot = {
+        "query": query, "company": company,
+        "results_dir": str(Path(results_dir).resolve()),
+        "data_dir": str(Path(data_dir).resolve()),
+        "inspect_source": inspect_source,
+        "reports": [(entry["artifact_id"], entry["artifact_sha256"])
+                    for entry in evidence],
+        "graph_manifest_digests": receipts,
+    }
+    return hashlib.sha256(json.dumps(snapshot, sort_keys=True,
+                                     separators=(",", ":")).encode()).hexdigest()
+
+
+def _decode_continuation(token, fingerprint, count):
+    """Reject stale, malformed or out-of-range cursors before source reads."""
+    if token is None:
+        return [0] * count
+    if not isinstance(token, str) or len(token) > 4096 or not token:
+        raise ValueError("continuation_cursor_invalid")
+    try:
+        encoded = token + "=" * (-len(token) % 4)
+        state = json.loads(base64.urlsafe_b64decode(encoded))
+    except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError("continuation_cursor_invalid") from exc
+    if not isinstance(state, dict) or state.get("v") != 1 or state.get("identity") != fingerprint:
+        raise ValueError("continuation_cursor_stale")
+    positions = state.get("positions")
+    if not isinstance(positions, list) or len(positions) != count or any(
+            type(value) is not int or value < 0 or value > 10000000 for value in positions):
+        raise ValueError("continuation_cursor_invalid")
+    return positions
+
+
+def _encode_continuation(fingerprint, positions):
+    payload = {"v": 1, "identity": fingerprint, "positions": positions}
+    raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+    return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+
 def orchestrate_business_process(
     query: str,
     results_dir: str = "reports/datascrip/business_process",
@@ -107,6 +157,7 @@ def orchestrate_business_process(
     inspect_source: bool = True,
     max_steps: int = 8,
     max_source_reads: int = 2,
+    continuation_cursor: str | None = None,
 ) -> dict:
     """Compose verified canonical reports and optional bounded source reads."""
     if type(max_steps) is not int or not 1 <= max_steps <= 20:
@@ -145,6 +196,17 @@ def orchestrate_business_process(
         and re.search(
             r"(?i)\b(?:hubungan|relasi|kaitan|terkait|integrasi|relationship|relation|between|linked)\b",
             query))
+    evidence_entries = discovery.get("evidence", [])
+    identity = _continuation_identity(query, company, results_dir, data_dir,
+                                      inspect_source, evidence_entries)
+    try:
+        cursor_positions = _decode_continuation(continuation_cursor, identity,
+                                                 len(evidence_entries))
+    except ValueError as exc:
+        return {"status": "invalid_continuation", "reason": str(exc),
+                "answer_ready": False, "trace_executed": False}
+    next_positions = list(cursor_positions)
+    remaining_sections = False
     steps = []
     unresolved = []
     source_reads = 0
@@ -208,7 +270,7 @@ def orchestrate_business_process(
     citation_checks = {}
     consumed_citations = []
     process_budget = max(1, max_steps // max(1, len(discovery.get("evidence", []))))
-    for entry in discovery.get("evidence", []):
+    for entry_index, entry in enumerate(evidence_entries):
         artifact_id = entry["artifact_id"]
         indexed = indexed_sections(artifact_id, results_dir)
         if indexed["status"] != "success" or indexed["artifact_sha256"] != entry["artifact_sha256"]:
@@ -239,9 +301,16 @@ def orchestrate_business_process(
         # Generic posting queries retain report order (no expensive re-indexing).
         from .reconstruction_search import ranked_sections_for_query
         ordered_sections = ranked_sections_for_query(query, indexed["sections"])
-        for section in ordered_sections:
+        if cursor_positions[entry_index] > len(ordered_sections):
+            return {"status": "invalid_continuation",
+                    "reason": "continuation_cursor_out_of_range",
+                    "answer_ready": False, "trace_executed": False}
+        for section_index, section in enumerate(ordered_sections):
+            if section_index < cursor_positions[entry_index]:
+                continue
             if len(steps) >= max_steps or process_steps >= process_budget:
                 break
+            next_positions[entry_index] = section_index + 1
             body = section["body"]
             references = []
             for match in _SOURCE.finditer(body):
@@ -331,8 +400,20 @@ def orchestrate_business_process(
                             "reason": type(exc).__name__, "source_line_verified": False})
             steps.append(step)
             process_steps += 1
+        # Only remaining eligible report sections count as a continuation.
+        for pending in ordered_sections[next_positions[entry_index]:]:
+            body = pending["body"]
+            if _SOURCE.search(body) or any(t.casefold() in body.casefold() for t in
+                    ("posting", "warehouse", "journal", "ledger", "approval", "commit")):
+                remaining_sections = True
+                break
         if len(steps) >= max_steps:
+            # The entries not reached on this page retain their cursor.
+            if entry_index + 1 < len(evidence_entries):
+                remaining_sections = True
             break
+    next_cursor = (_encode_continuation(identity, next_positions)
+                   if remaining_sections else None)
     # Contract success is transport success, not evidence availability.
     graph_payload = (graph_analysis or {}).get("result", graph_analysis) or {}
     graph_processes = graph_payload.get("processes", [])
@@ -708,7 +789,7 @@ def orchestrate_business_process(
         unresolved.append({"reason": "no_verified_source_spans"})
     if not inspect_source:
         unresolved.append({"reason": "report_only_requested"})
-    if len(steps) >= max_steps:
+    if remaining_sections:
         unresolved.append({"reason": "step_budget_reached"})
     if inspect_source and source_reads >= max_source_reads:
         unresolved.append({"reason": "source_read_budget_reached"})
@@ -1041,8 +1122,12 @@ def orchestrate_business_process(
                     or len(fused) > 120
                     or any(evidence_fusion[k + "_truncated"]
                            for k in ("conflicts", "unresolved"))
-                    or len(steps) >= max_steps),
-        "continuation": "narrow_query_or_increase_max_steps_within_limits",
+                    or remaining_sections),
+        "continuation": ("resume_with_continuation_cursor" if next_cursor
+                         else "narrow_query_if_evidence_unresolved"),
+        "continuation_cursor": next_cursor,
+        "has_more_sections": remaining_sections,
+        "page_positions": next_positions,
         "runtime_verified": False,
     }
     # Stable bounded evidence package for clients that cannot consume the full
@@ -1135,6 +1220,8 @@ def orchestrate_business_process(
             "evidence_completeness": evidence_completeness,
             "answer_ready": answer_ready, "answer_gate": answer_gate,
             "query": query, "steps": steps, "source_reads": source_reads,
+            "continuation_cursor": next_cursor,
+            "continuation_has_more": remaining_sections,
             "direct_source": direct_source,
             "direct_source_provenance": direct_source_provenance,
             "source_discovery": source_discovery, "graph_analysis": graph_analysis,

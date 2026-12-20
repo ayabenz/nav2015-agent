@@ -84,6 +84,25 @@ def main():
             raise RuntimeError("AQ_ENUMERATION_RETRIEVAL_STATUS:" + enumeration["status"])
         assert enumeration["query_plan"]["requires_enumeration"] is True
     print("AQ_REAL_SOURCE_ENUMERATION_NO_ERROR_PASS")
+    # Acceptance for the precise reported failure: no canonical BPR is required
+    # when an independently verified source contains temporal stocktake rules.
+    from nav_ai.source_process_fallback import recover_question_from_source
+    stocktake = recover_question_from_source(
+        "kapan pengecekan stocktake dilakukan?",
+        data_dir="data", results_dir="reports/datascrip/business_process",
+        max_source_reads=3,
+    )
+    temporal = (stocktake or {}).get("source_answer", {}).get("conditional_time_evidence", [])
+    if not stocktake or stocktake["status"] != "partial_source_evidence" or not temporal:
+        raise SystemExit("AQ_STOCKTAKE_TEMPORAL_FALLBACK_NOT_FOUND")
+    if not any(t["field"].casefold() == "start date" for t in temporal) or not any(
+        t["field"].casefold() == "end date" for t in temporal
+    ):
+        raise SystemExit("AQ_STOCKTAKE_DATE_BOUNDARIES_MISSING")
+    if any(t["execution_verified"] for t in temporal) or stocktake["answer_ready"]:
+        raise SystemExit("AQ_STOCKTAKE_RUNTIME_OVERCLAIM")
+    print("AQ_REAL_SOURCE_STOCKTAKE_TEMPORAL_FALLBACK_PASS")
+
     recall = found / len(samples)
     size = Path(index["index_path"]).stat().st_size
     metrics = {

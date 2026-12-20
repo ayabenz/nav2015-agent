@@ -28,7 +28,7 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def verify(root: Path, expected_run: int) -> dict:
+def verify(root: Path, expected_run: int, *, mcp_only: bool = False) -> dict:
     root = root.resolve()
     receipt = json.loads((root / "receipt.json").read_text())
     bpr = json.loads(Path(
@@ -42,7 +42,9 @@ def verify(root: Path, expected_run: int) -> dict:
             or receipt.get("mcp_projection_version") != 2
             or receipt.get("catalog_sha256") != digest(root / "catalog.sqlite")):
         raise ValueError("MCP catalog provenance, integrity or 785 candidate coverage mismatch")
-    if (root / "internal").exists():
+    # The merge workspace legitimately contains internal-only worker references.
+    # Only the deployment artifact must exclude that directory.
+    if mcp_only and (root / "internal").exists():
         raise ValueError("Internal worker references must not be packaged for MCP")
     if sorted(bpr.get("reports", {})) != sorted(PROCESSES):
         raise ValueError("Missing verified BPR reports")
@@ -188,7 +190,8 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("--expected-run", type=int, required=True)
     parser.add_argument("--remote")
+    parser.add_argument("--mcp-only", action="store_true")
     args = parser.parse_args()
-    evidence = verify(args.root, args.expected_run)
+    evidence = verify(args.root, args.expected_run, mcp_only=args.mcp_only)
     if args.remote:
         verify_remote(args.remote, evidence, args.expected_run)

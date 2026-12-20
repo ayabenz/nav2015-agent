@@ -28,6 +28,15 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
                 if item.get("verified") is True]
     navigation = source.get("cross_object_navigation") or {}
     edges = navigation.get("edges") or []
+    # Actual bounded traversal of object references from original NAV source.
+    # Never equate static graph traversal with runtime execution or feasible CFG.
+    from .source_graph_walk import walk_original_source_graph
+    graph = walk_original_source_graph(
+        [item["path"] for item in verified],
+        data_dir=data_dir, source_archive_sha256=source.get("source_sha256"),
+        max_depth=2, max_objects=max(4, min(24, max_steps * 2)),
+        max_edges=max(30, min(250, max_steps * 20)),
+    ) if verified else {"status": "no_verified_seed", "edges": [], "visited_objects": []}
     related = source.get("related_source_evidence") or {}
     claims = (source.get("grounded_answer_draft") or {}).get("claims") or []
     relevant = (source.get("evidence_relevance") or {}).get("rules") or []
@@ -57,7 +66,11 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
         },
         "source_graph": {
             "discovery": "typed_static_graph_candidates",
-            "edges": edges[:max(20, max_steps * 10)],
+            "edges": graph.get("edges") or edges[:max(20, max_steps * 10)],
+            "traversal_status": graph.get("status"),
+            "visited_objects": graph.get("visited_objects", []),
+            "source_generation_sha256": graph.get("source_archive_sha256"),
+            "traversal_truncated": graph.get("truncated"),
             "related_source_evidence": related,
             "edges_prove_runtime_execution": False,
             "interprocedural_path_verified": False,
@@ -84,7 +97,7 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
                 "complete_semantic_answer_not_independently_verified",
             ],
         },
-        "trace_executed": False,
+        "trace_executed": bool(graph.get("visited_objects")),
         "runtime_verified": False,
         "evidence_completeness": "partial" if verified else "unresolved",
         "quality": {

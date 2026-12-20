@@ -8,7 +8,8 @@ from __future__ import annotations
 import re
 import sqlite3
 
-from .native_candidate_catalog import search as native_search, evidence as native_evidence
+from .native_candidate_catalog import (search as native_search, evidence as native_evidence,
+                                       sections as native_sections, records as native_records)
 
 _OBJECT = re.compile(r"\b(Codeunit|Page|Table|Report|XMLport|Query)\s*(\d{1,8})\b", re.I)
 
@@ -34,6 +35,12 @@ def correlate(query: str, reports: list[dict], *, limit: int = 6) -> dict:
                 if match:
                     refs.append(f"{match.group(1).capitalize()}{match.group(2)}")
     refs = list(dict.fromkeys(refs))[:4]
+    sales_order = (any(r.get("process") == "sales_order" for r in reports)
+                   and re.search(r"(?i)\b(?:sales|order|posting|pesanan)\b", query))
+    # The candidate ID is not necessarily tokenized into FTS member text.
+    # Prefer the canonical posting object instead of incidental purchase refs.
+    if sales_order and not _OBJECT.search(query):
+        refs = list(dict.fromkeys(["Codeunit80", "Page42"] + refs))[:4]
     terms = refs or [query[:128]]
     hits = []
     seen = set()
@@ -86,6 +93,45 @@ def correlate(query: str, reports: list[dict], *, limit: int = 6) -> dict:
                 break
         if len(hits) >= limit:
             break
+    # Exact-candidate fallback avoids treating an FTS no_match as absent SQLite.
+    # Every returned record still passes the native reader SHA and generation gate.
+    if not hits and availability is None:
+        for candidate in refs[:2]:
+            try:
+                sections = native_sections(candidate)
+                if sections.get("status") != "ok" or sections.get("source_sha") != source_sha:
+                    continue
+                for sec in sections.get("sections", [])[:4]:
+                    if not sec.get("member_count"):
+                        continue
+                    records = native_records(candidate, sec["section"], limit=1)
+                    for record in records.get("records", [])[:1]:
+                        detail = native_evidence(candidate, sec["section"], record["ordinal"],
+                                                 max_chars=600, expected_sha256=record["evidence_sha256"])
+                        if (detail.get("status") != "ok" or detail.get("source_sha") != source_sha
+                                or detail.get("analysis_fingerprint") != analysis
+                                or detail.get("detail_sha256") != sections.get("detail_sha256")):
+                            mismatches += 1
+                            continue
+                        hits.append({"candidate_id": candidate, "section": sec["section"],
+                                     "ordinal": record["ordinal"],
+                                     "name": record.get("member_name"),
+                                     "source_sha": source_sha, "analysis_fingerprint": analysis,
+                                     "candidate_zip_sha256": detail["candidate_zip_sha256"],
+                                     "evidence_sha256": detail["evidence_sha256"],
+                                     "detail_sha256": detail["detail_sha256"],
+                                     "excerpt": detail.get("payload_chunk", ""),
+                                     "excerpt_truncated": not detail.get("complete", False),
+                                     "continuation_offset": detail.get("next_offset"),
+                                     "evidence_class": "native_sqlite_checksum_verified_static",
+                                     "retrieval_method": "exact_candidate_fallback"})
+                        break
+                    if hits:
+                        break
+            except (OSError, ValueError, RuntimeError, sqlite3.DatabaseError, KeyError):
+                continue
+            if hits:
+                break
     if availability is not None:
         return {"status": availability, "matches": [], "queries": attempts,
                 "runtime_verified": False}

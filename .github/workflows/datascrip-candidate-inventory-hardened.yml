@@ -2303,7 +2303,7 @@ jobs:
             core.info(JSON.stringify(report, null, 2));
 
       - name: Dispatch next BPR from successful integration Hardened aggregate
-        if: github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219' && needs.prepare.result == 'success' && needs.aggregate.result == 'success' && (needs.workers.result == 'success' || (needs.workers.result == 'skipped' && needs.prepare.outputs.pending_count == '0'))
+        if: (github.ref_name == 'datascrip' || github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219') && needs.prepare.result == 'success' && needs.aggregate.result == 'success' && (needs.workers.result == 'success' || (needs.workers.result == 'skipped' && needs.prepare.outputs.pending_count == '0'))
         uses: actions/github-script@v9
         with:
           script: |

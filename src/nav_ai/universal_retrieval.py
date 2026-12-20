@@ -455,7 +455,9 @@ def retrieve_universal_evidence(
             item["verified"] = True
             verified.append(item)
     from .source_fact_extractor import extract_structural_facts
+    from .reasoning_evidence import reason_evidence
     facts = extract_structural_facts(verified)
+    reasoning = reason_evidence(query, verified, plan["expanded_terms"])
     # Coverage is intentionally unknown, even if all returned citations are valid.
     return {
         "status": "success" if verified else "no_evidence",
@@ -471,6 +473,7 @@ def retrieve_universal_evidence(
         "index_reused": index["reused"], "indexed_statements": index["records"],
         "hops_executed": len(searched), "evidence": verified,
         "structural_facts": facts,
+        "question_reasoning": reasoning,
         "native_catalog": _native_catalog_hints(plan["expanded_terms"], limit),
         "business_reconstructions": _bpr_hints(query, results_dir, index["source_sha256"]),
         "dependency_graph": _graph_hints(verified, data_dir),

@@ -94,6 +94,22 @@ def create_server() -> MCPServer:
         )
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def discover_entity_relations(
+        table: str, company: str = "datascrip", data_dir: str = "data",
+        query: str = "", offset: int = 0, limit: int = 12,
+        with_source: bool = True,
+    ) -> dict[str, Any]:
+        """Reverse-discover objects/procedures that use any NAV Table, including
+        custom code whose name is unrelated to the user's question. Paginate
+        and inspect original source witnesses. Indexed relations are candidates,
+        not proof of runtime behavior; AI chooses subsequent exploration.
+        """
+        from .entity_relation_discovery import discover_entity_relations as discover
+        return discover(table, company=company, data_dir=data_dir,
+                        query=query, offset=offset, limit=limit,
+                        with_source=with_source)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def explore_nav_source(
         path: str, data_dir: str = "data", mode: str = "outline",
         start_line: int = 1, limit: int = 80, query: str = "",

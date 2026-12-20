@@ -68,6 +68,14 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
         claim for claim in claims if claim.get("citations")
         and all(ref in cited and ref in allowed for ref in claim["citations"])
     ][:max_steps]
+    # Citations supporting emitted claims must survive the bounded source
+    # index projection even when an object has thousands of context lines.
+    claim_refs = list(dict.fromkeys(
+        citation for claim in grounded_claims
+        for citation in claim.get("citations", [])
+    ))
+    visible_refs = (claim_refs + [citation for citation in sorted(cited)
+                                  if citation not in set(claim_refs)])[:120]
     status = ("partial_source_evidence" if verified else
               source.get("status", "unresolved"))
     return {
@@ -80,7 +88,7 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
         "question_intent": (source.get("question_reasoning") or {}).get("plan"),
         "original_source": {
             "source_sha256": source.get("source_sha256"),
-            "citations": sorted(cited)[:120],
+            "citations": visible_refs,
             "verified_evidence_count": len(verified),
         },
         "source_graph": {

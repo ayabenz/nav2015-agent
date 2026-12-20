@@ -43,6 +43,23 @@ def create_server() -> MCPServer:
         return discover()
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def retrieve_universal_evidence(
+        query: str,
+        data_dir: str = "data",
+        limit: int = 12,
+        max_hops: int = 2,
+        max_candidates: int = 160,
+        results_dir: str = "reports/datascrip/business_process",
+    ) -> dict[str, Any]:
+        """FIRST for arbitrary questions with no object ID: question-agnostic source retrieval with SHA-bound index, multi-hop
+        lexical/structural search, original source line verification and explicit
+        semantic-coverage limitations. Start here for arbitrary NAV questions
+        without known object IDs. Not proof of runtime behavior.
+        """
+        from .universal_retrieval import retrieve_universal_evidence as retrieve
+        return retrieve(query, data_dir, limit, max_hops, max_candidates, results_dir)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_symbols(company: str, query: str, data_dir: str = "data") -> dict[str, Any]:
         """Search indexed NAV symbols and source locations; use to find canonical object/procedure identities before tracing."""
         return invoke("search_symbols", {"company": company, "query": query, "data_dir": data_dir})
@@ -65,7 +82,7 @@ def create_server() -> MCPServer:
         results_dir: str = "reports/datascrip/business_process",
         limit: int = 8,
     ) -> dict[str, Any]:
-        """FIRST for Datascrip posting-order or business-flow questions: find verified canonical reconstructions before tracing. Follow with get_reconstruction_artifact."""
+        """For known posting-order and business-flow questions, retrieve verified canonical reconstructions as supplementary evidence. Not a universal source search."""
         from .reconstruction_search import search_reconstructions
         return search_reconstructions(query, results_dir, limit)
 
@@ -76,7 +93,7 @@ def create_server() -> MCPServer:
         limit: int = 3,
         max_chars: int = 2400,
     ) -> dict[str, Any]:
-        """For Datascrip business questions, return canonical checksum-verified evidence, provenance, source pointers and unresolved gaps BEFORE source inspection or tracing. Does not execute tracing."""
+        """Retrieve canonical BPR evidence for matching business flows; use universal source evidence for arbitrary questions. Does not execute tracing."""
         from .reconstruction_retrieval import retrieve_business_evidence as retrieve
         return retrieve(query, results_dir, limit, max_chars)
 
@@ -91,7 +108,7 @@ def create_server() -> MCPServer:
         max_source_reads: int = 2,
         continuation_cursor: str | None = None,
     ) -> dict[str, Any]:
-        """FIRST for NAV/Datascrip business-process questions, including custom NAV aliases: resolve canonical process and checksum-verified RBP, then correlate dependency graph and cited C/AL source spans. Use answer_gate.ready only for bounded source evidence; a complete process answer requires answer_gate.complete_answer_ready. If false, report missing CFG, semantic and runtime proof rather than claiming complete coverage. Read structured_evidence, evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; preserve artifact IDs, line citations, source provenance, continuation/partial flags and unresolved gaps; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
+        """For identified NAV/Datascrip business processes, including custom NAV aliases: resolve canonical process and checksum-verified RBP, then correlate dependency graph and cited C/AL source spans. Use answer_gate.ready only for bounded source evidence; a complete process answer requires answer_gate.complete_answer_ready. If false, report missing CFG, semantic and runtime proof rather than claiming complete coverage. Read structured_evidence, evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; preserve artifact IDs, line citations, source provenance, continuation/partial flags and unresolved gaps; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
         from .business_process_orchestrator import orchestrate_business_process as orchestrate
         result = orchestrate(query, results_dir, company, data_dir, inspect_source,
                              max_steps, max_source_reads, continuation_cursor)
@@ -447,23 +464,6 @@ def create_server() -> MCPServer:
         """Read exact original evidence pages, bound to the candidate ZIP SHA-256 and native file hash."""
         from .native_candidate_catalog import evidence
         return evidence(candidate_id, section, ordinal, offset=offset, max_chars=max_chars, expected_sha256=expected_sha256)
-
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
-    def retrieve_universal_evidence(
-        query: str,
-        data_dir: str = "data",
-        limit: int = 12,
-        max_hops: int = 2,
-        max_candidates: int = 160,
-        results_dir: str = "reports/datascrip/business_process",
-    ) -> dict[str, Any]:
-        """Question-agnostic full-source retrieval with SHA-bound index, multi-hop
-        lexical/structural search, original source line verification and explicit
-        semantic-coverage limitations. Start here for arbitrary NAV questions
-        without known object IDs. Not proof of runtime behavior.
-        """
-        from .universal_retrieval import retrieve_universal_evidence as retrieve
-        return retrieve(query, data_dir, limit, max_hops, max_candidates, results_dir)
 
     return server
 

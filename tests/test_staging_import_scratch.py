@@ -24,3 +24,23 @@ def test_transfer_scratch_rejects_volume_root(tmp_path, monkeypatch):
     monkeypatch.setenv("NAV_STAGING_UPLOAD_SCRATCH", str(volume))
     with pytest.raises(ValueError):
         _transfer_dir(volume)
+
+
+
+def test_matching_generation_receipts_are_stable_across_zip_metadata(tmp_path):
+    import zipfile
+    from nav_ai.staging_import import (
+        RECEIPT_MEMBERS, _generation_receipt_digests, _uploaded_receipt_digests,
+    )
+    root = tmp_path / "generation"
+    for i, member in enumerate(RECEIPT_MEMBERS):
+        location = root / member
+        location.parent.mkdir(parents=True, exist_ok=True)
+        location.write_bytes(("receipt-" + str(i)).encode())
+    archive = tmp_path / "transfer.zip"
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for member in RECEIPT_MEMBERS:
+            zf.write(root / member, member)
+    assert _generation_receipt_digests(root) == _uploaded_receipt_digests(archive)
+    (root / RECEIPT_MEMBERS[0]).write_text("different-generation")
+    assert _generation_receipt_digests(root) != _uploaded_receipt_digests(archive)

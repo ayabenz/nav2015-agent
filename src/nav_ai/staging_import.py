@@ -129,6 +129,28 @@ def _extract_sealed(archive, output):
                 shutil.copyfileobj(source, target, length=1024 * 1024)
 
 
+# These immutable receipts cover the catalog, BPR, graph and symbol-index
+# generations. Reusing an already-verified active generation must be an
+# *exact receipt match*, not merely a matching company name or source ZIP.
+RECEIPT_MEMBERS = (
+    "knowledge/native-candidates/receipt.json",
+    "reports/datascrip/business_process/verified_aggregate_bpr/verified-bpr-receipt.json",
+    "data/depgraph/datascrip/depgraph_manifest.json",
+    "data/search/datascrip/knowledge_index_manifest.json",
+)
+
+
+def _generation_receipt_digests(root: Path) -> tuple[str, ...]:
+    return tuple(hashlib.sha256((root / name).read_bytes()).hexdigest()
+                 for name in RECEIPT_MEMBERS)
+
+
+def _uploaded_receipt_digests(archive: Path) -> tuple[str, ...]:
+    with zipfile.ZipFile(archive) as zf:
+        return tuple(hashlib.sha256(zf.read(name)).hexdigest()
+                     for name in RECEIPT_MEMBERS)
+
+
 def _current(base):
     current = base / "current"
     if not current.is_symlink():
@@ -211,6 +233,17 @@ async def handle(scope, receive, send):
                 generations = base / "generations"
                 generations.mkdir(parents=True, exist_ok=True)
                 target = generations / digest
+                # A different ZIP compression timestamp must never duplicate
+                # an already accepted 785/8 generation on a limited volume.
+                # Check all four exact generation receipts and independently
+                # verify the active files before reuse. Incompatible content
+                # still follows immutable new-generation staging below.
+                active = _current(base)
+                if active and _generation_receipt_digests(active) == _uploaded_receipt_digests(artifact):
+                    result = _verify(active)
+                    artifact.unlink(missing_ok=True)
+                    return await _send(send, 200, {
+                        **result, "active": True, "reused_verified_generation": True})
                 if not target.is_dir():
                     staging = Path(tempfile.mkdtemp(prefix=".staging-",dir=generations))
                     try:

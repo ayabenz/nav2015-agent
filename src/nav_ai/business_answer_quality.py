@@ -158,6 +158,8 @@ def generate_business_answer(
     cursor = None
     duplicate_sections = 0
     mandatory_unmet = []
+    graph_verified_pages = 0
+    graph_correlation_count = 0
     for number in range(max_pages):
         page = orchestrate_business_process(
             query, results_dir, "datascrip", data_dir, True,
@@ -167,6 +169,16 @@ def generate_business_answer(
                     "answer_ready": False, "pages_read": len(pages)}
         gate = page.get("answer_gate", {})
         mandatory_unmet.extend(gate.get("mandatory_unmet", []))
+        dependency = (page.get("evidence_consumption") or {}).get("dependency_graph") or {}
+        provenance = dependency.get("provenance") or {}
+        graph_valid = (dependency.get("status") == "consumed"
+                       and provenance.get("graph_source_verified") is True)
+        if graph_valid:
+            graph_verified_pages += 1
+            graph_correlation_count += len(dependency.get("correlations") or [])
+        else:
+            mandatory_unmet.append({"source": "dependency_graph",
+                                    "status": "not_verified"})
         for step in page.get("steps", []):
             key = (step["artifact_id"], step["report_line_start"], step["report_line_end"])
             if key in seen:
@@ -190,7 +202,8 @@ def generate_business_answer(
     verification = verify_source_claims(selected, data_dir)
     verified_claims = selected if verification["status"] == "pass" else []
     complete = cursor is None
-    ready = bool(verified_claims and not mandatory_unmet and duplicate_sections == 0)
+    ready = bool(verified_claims and not mandatory_unmet and duplicate_sections == 0
+                 and graph_verified_pages == len(pages))
     return {
         "status": "success" if ready else "partial",
         "answer_ready": ready,
@@ -205,6 +218,11 @@ def generate_business_answer(
             "duplicate_sections": duplicate_sections,
             "pages_read": len(pages),
             "sections_read": len(steps),
+            "graph_verified_pages": graph_verified_pages,
+            "graph_correlations_observed": graph_correlation_count,
+            "bpr_receipt_sha256_count": len({s.get("artifact_sha256") for s in steps
+                                            if s.get("artifact_sha256")}),
+            "graph_proof_scope": "indexed_static_correlation_not_executed_call_path",
             "process_coverage_complete": False,
             "report_pagination_exhausted": complete,
             "semantic_business_accuracy": "not_measured",

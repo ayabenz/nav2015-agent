@@ -478,7 +478,9 @@ def _retrieve_universal_evidence_indexed(
     facts = extract_structural_facts(verified)
     reasoning = reason_evidence(query, verified, plan["expanded_terms"])
     from .evidence_synthesis import synthesize_evidence
-    answer_draft = synthesize_evidence(reasoning)
+    from .answer_relevance import assess_evidence
+    evidence_relevance = assess_evidence(query, verified, plan["expanded_terms"])
+    answer_draft = synthesize_evidence(reasoning, relevance=evidence_relevance)
     from .source_navigation import navigate_from_evidence, expand_related_sources
     with ZipFile(archive) as navigation_source:
         def load_navigation_source(member):
@@ -506,6 +508,7 @@ def _retrieve_universal_evidence_indexed(
         "structural_facts": facts,
         "question_reasoning": reasoning,
         "grounded_answer_draft": answer_draft,
+        "evidence_relevance": evidence_relevance,
         "cross_object_navigation": navigation,
         "related_source_evidence": linked_sources,
         "native_catalog": _native_catalog_hints(plan["expanded_terms"], limit),

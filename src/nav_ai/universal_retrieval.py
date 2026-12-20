@@ -260,9 +260,40 @@ def _graph_hints(evidence: list[dict], data_dir: str, limit: int = 3) -> dict:
             "results": results, "execution_proven": False}
 
 
+def _bpr_hints(query: str, results_dir: str, source_zip_sha256: str) -> dict:
+    """Retrieve only canonical BPR evidence tied to the exact source ZIP SHA."""
+    try:
+        from .reconstruction_retrieval import retrieve_business_evidence
+        result = retrieve_business_evidence(
+            query, results_dir, limit=2, max_chars=1200,
+            expected_source_zip_sha256=source_zip_sha256,
+        )
+    except (OSError, ValueError, KeyError, sqlite3.DatabaseError):
+        return {"status": "unavailable", "evidence": []}
+    if result.get("status") != "success":
+        return {"status": result.get("status", "unavailable"), "evidence": [],
+                "source_generation_equivalence": "not_verified"}
+    verified = []
+    for item in result.get("evidence", [])[:2]:
+        if item.get("source_zip_sha256") != source_zip_sha256:
+            continue
+        verified.append({
+            "artifact_id": item["artifact_id"],
+            "artifact_sha256": item["artifact_sha256"],
+            "analysis_fingerprint": item["analysis_fingerprint"],
+            "process": item["process"],
+            "coverage_complete": False,
+            "sections": item.get("sections", [])[:2],
+        })
+    return {"status": "hints_only" if verified else "unavailable",
+            "evidence": verified, "source_zip_sha256": source_zip_sha256,
+            "runtime_verified": False}
+
+
 def retrieve_universal_evidence(
     query: str, data_dir: str = "data", limit: int = 12,
     max_hops: int = 2, max_candidates: int = 160,
+    results_dir: str = "reports/datascrip/business_process",
 ) -> dict:
     """Lexical/structural multi-hop retrieval; citations verified from the original ZIP."""
     try:
@@ -368,6 +399,7 @@ def retrieve_universal_evidence(
         "index_reused": index["reused"], "indexed_statements": index["records"],
         "hops_executed": len(searched), "evidence": verified,
         "native_catalog": _native_catalog_hints(plan["expanded_terms"], limit),
+        "business_reconstructions": _bpr_hints(query, results_dir, index["source_sha256"]),
         "dependency_graph": _graph_hints(verified, data_dir),
         "quality": {"source_statements_verified": len(verified), "source_statements_rejected": rejected,
                     "semantic_correctness": "not_measured", "retrieval_recall": "not_measured",

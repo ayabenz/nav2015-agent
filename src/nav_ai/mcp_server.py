@@ -172,13 +172,26 @@ def create_server() -> MCPServer:
         max_source_reads: int = 2,
         max_claims: int = 12,
     ) -> dict[str, Any]:
-        """Generate a bounded Indonesian source-backed answer: automatic BPR continuation,
-        exact C/AL statement verification, citations, and explicit coverage/semantic limits.
-        Never claim verified execution order, ledger effects, or full runtime semantics.
+        """Generate source-grounded partial claims from original NAV source and
+        bounded typed graph traversal. BPR is not used by default.
+        Full CFG and business-semantic correctness remain unverified.
         """
-        from .business_answer_quality import generate_business_answer as generate
-        return generate(query, results_dir, data_dir, max_pages,
-                        max_steps_per_page, max_source_reads, max_claims)
+        from .universal_orchestrator import orchestrate_unseen_question
+        evidence = orchestrate_unseen_question(
+            query, results_dir=results_dir, data_dir=data_dir,
+            max_steps=max_steps_per_page, max_source_reads=max_source_reads,
+        )
+        reply = evidence["answer"]
+        return {
+            "status": evidence["status"], "query": query,
+            "answer": reply.get("text", ""),
+            "claims": reply.get("claims", [])[:max_claims],
+            "source_graph": evidence["source_graph"],
+            "source_provenance": evidence["original_source"],
+            "answer_ready": False, "complete_answer_ready": False,
+            "quality": evidence["quality"], "runtime_verified": False,
+            "bpr_dependency": False,
+        }
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_reconstruction_artifacts(
@@ -235,7 +248,7 @@ def create_server() -> MCPServer:
         results_dir: str = "reports/datascrip/business_process",
         max_chars: int = 24000,
     ) -> dict[str, Any]:
-        """Read verified, persisted source-backed business process reconstruction FIRST for posting-order questions. Returns explicit unavailable/invalid status rather than silently tracing. Static evidence is not runtime proof."""
+        """Read optional archived source-backed business process reconstruction by explicit request; it is not the default answer path. Returns explicit unavailable/invalid status rather than silently tracing. Static evidence is not runtime proof."""
         from .reconstruction_registry import get_reconstruction_artifact as fetch
         from .process_reconstruction_reader import KNOWN_PROCESSES
         if process not in KNOWN_PROCESSES:
@@ -253,7 +266,7 @@ def create_server() -> MCPServer:
     def analyze_business_process(company: str, query: str, data_dir: str = "data",
                                  max_depth: int = 3, max_nodes: int = 100,
                                  limit: int = 5) -> dict[str, Any]:
-        """Analyze bounded static CALL flow and table usage for source-backed business entrypoints. For business-process explanations prefer orchestrate_business_process, which combines reports, graph and source. Never claim runtime execution."""
+        """Analyze bounded static CALL flow and table usage for source-backed business entrypoints. For business questions prefer source-first orchestrate_business_process; report evidence is optional. Never claim runtime execution."""
         return invoke("analyze_business_process", {"company": company, "query": query,
                                                    "data_dir": data_dir, "max_depth": max_depth,
                                                    "max_nodes": max_nodes, "limit": limit})
@@ -271,7 +284,7 @@ def create_server() -> MCPServer:
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_object_details(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
-        """Get NAV object metadata by canonical identity or source-indexed name; use discover_business_process first if object is unknown. Ambiguous names require clarification."""
+        """Get NAV object metadata by canonical identity; for unknown objects use source-first retrieval and symbol discovery. Ambiguous names require clarification."""
         return invoke("get_object_details", {"company": company, "target": target, "data_dir": data_dir})
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))

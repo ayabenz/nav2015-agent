@@ -112,7 +112,10 @@ def create_server() -> MCPServer:
         """For arbitrary NAV questions default to original-source retrieval, typed symbol/CALL graph discovery and cited static claims; BPR is not required. Legacy explicit continuation may read canonical reports. Use answer_gate.ready only for bounded source evidence; a complete process answer requires answer_gate.complete_answer_ready. If false, report missing CFG, semantic and runtime proof rather than claiming complete coverage. Read structured_evidence, evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; preserve artifact IDs, line citations, source provenance, continuation/partial flags and unresolved gaps; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
         # Default API must start from original source + typed graph discovery.
         # Legacy report pagination remains available only for explicit continuation.
-        if inspect_source and continuation_cursor is None:
+        if (inspect_source and max_source_reads > 0
+                and continuation_cursor is None
+                and (company is None or
+                     (isinstance(company, str) and company.casefold() == "datascrip"))):
             from .universal_orchestrator import orchestrate_unseen_question
             result = orchestrate_unseen_question(
                 query, data_dir=data_dir, results_dir=results_dir,

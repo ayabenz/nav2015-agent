@@ -200,18 +200,6 @@ def orchestrate_business_process(
         (time.perf_counter() - discovery_started) * 1000, 3)
     if discovery["status"] not in ("success", "unresolved"):
         return discovery
-    # A missing canonical process report must not suppress valid NAV source for
-    # an unknown business question. Do this before stale-graph correlation; no
-    # tracing, production write or unverified graph is needed for source facts.
-    if inspect_source and not discovery.get("evidence") and max_source_reads > 0:
-        from .source_process_fallback import recover_question_from_source
-        fallback = recover_question_from_source(
-            query, data_dir=data_dir, results_dir=results_dir,
-            max_source_reads=max_source_reads,
-        )
-        if fallback is not None:
-            fallback["canonical_catalog_status"] = discovery["status"]
-            return fallback
     # The canonical router intentionally returns both Sales Order and Warehouse
     # for an explicit *relationship* question. That is a requested multi-path
     # analysis, not an ambiguous process name to suppress graph correlation.

@@ -318,7 +318,12 @@ jobs:
               assert result['status']=='success' and result['producer']=='hardened_aggregate_bpr',result
               assert result['artifact_sha256']==reports[key]
               assert result['producer_run_id']==int(os.environ['PRODUCER_RUN'])
-          assert list_reconstructions('bpr-validation')['verified_count']==8
+          listed=list_reconstructions('bpr-validation')
+          assert listed['verified_count']==8
+          assert all(item.get('producer')=='hardened_aggregate_bpr' for item in listed['artifacts'])
+          assert all('related_artifacts' not in item for item in listed['artifacts']), 'historical narratives mixed into new generation'
+          old_narrative=get_reconstruction_artifact('datascrip:bpr:sales_order:narrative','bpr-validation',max_chars=1000)
+          assert old_narrative['status']=='artifact_unavailable' and old_narrative['reason']=='no_current_generation_narrative'
           path=target/'reconstructed/sales_order.md'
           original=path.read_bytes()
           path.write_bytes(original+b'corruption')

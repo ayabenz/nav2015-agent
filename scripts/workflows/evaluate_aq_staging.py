@@ -73,6 +73,24 @@ def tool(token, query, request_id, expected_intent):
     evidence = result.get("evidence") or []
     result_sha = result.get("source_sha256")
     intent = (result.get("question_reasoning") or {}).get("plan", {}).get("question_type")
+    related_rules = (result.get("evidence_relevance") or {}).get("rules") or []
+    answer = result.get("grounded_answer_draft") or {}
+    claim_rows = answer.get("claims") or []
+    verified_citations = {
+        "datascrip.zip!/" + item["path"] + ":" + str(entry["line"])
+        for item in evidence if item.get("verified")
+        for entry in item.get("context", [])
+    }
+    allowed_citations = {
+        citation for rule in related_rules
+        for citation in rule.get("citations", [])
+    }
+    supported_claims = bool(claim_rows) and all(
+        row.get("citations") and
+        all(ref in verified_citations and ref in allowed_citations
+            for ref in row.get("citations", []))
+        for row in claim_rows
+    )
     valid = (
         intent == expected_intent
         and result.get("status") == "success"
@@ -92,6 +110,9 @@ def tool(token, query, request_id, expected_intent):
             "cross_object_links": len((result.get("cross_object_navigation") or {}).get("edges") or []),
             "related_source_count": len((result.get("related_source_evidence") or {}).get("evidence") or []),
             "question_facts_count": len((result.get("question_reasoning") or {}).get("facts") or []),
+            "relevant_rules": len(related_rules), "answer_claims": len(claim_rows),
+            "claims_cited_and_relevant": supported_claims,
+            "answer_claims_not_complete": answer.get("full_answer_verified") is False,
             "candidate_value_count": len((result.get("question_reasoning") or {}).get("candidate_values") or []),
             "index_reused": result.get("index_reused"),
             "index_rows": result.get("indexed_statements"),
@@ -135,6 +156,13 @@ def main():
     print("AQ_LIVE_STAGING_VERIFIED_CASES", summary["verified_count"], "/", len(cases))
     print("AQ_LIVE_STAGING_LATENCIES_MS", [c["latency_ms"] for c in cases])
     print("AQ_LIVE_STAGING_RETRIEVAL_ROWS", [c.get("index_rows") for c in cases])
+    print("AQ_LIVE_RELEVANT_RULES", [c.get("relevant_rules") for c in cases])
+    print("AQ_LIVE_SUPPORTED_CLAIMS", [c.get("answer_claims") for c in cases])
+    print("AQ_LIVE_CLAIMS_CITED", [c.get("claims_cited_and_relevant") for c in cases])
+    if any(c.get("status") == "pass" and c.get("answer_claims") and
+           not c.get("claims_cited_and_relevant") for c in cases):
+        raise SystemExit("AQ_UNSUPPORTED_ANSWER_CLAIM_DETECTED")
+
     if summary["verified_count"] != len(cases):
         raise SystemExit("AQ_STAGING_SOURCE_EVIDENCE_GATE_FAILURE")
 

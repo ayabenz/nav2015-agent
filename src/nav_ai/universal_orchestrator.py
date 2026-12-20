@@ -36,6 +36,7 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
         data_dir=data_dir, source_archive_sha256=source.get("source_sha256"),
         max_depth=2, max_objects=max(4, min(24, max_steps * 2)),
         max_edges=max(30, min(250, max_steps * 20)),
+        ranking_query=query,
     ) if verified else {"status": "no_verified_seed", "edges": [], "visited_objects": []}
     related = source.get("related_source_evidence") or {}
     from .semantic_concepts import matched_concepts

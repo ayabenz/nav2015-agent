@@ -54,8 +54,8 @@ def create_server() -> MCPServer:
     ) -> dict[str, Any]:
         """For unknown custom or standard objects: question-agnostic source retrieval with SHA-bound index, multi-hop
         lexical/structural search, optional LLM-generated query paraphrases (up to 3), original source line verification and explicit
-        semantic-coverage limitations. Start here for arbitrary NAV questions
-        without known object IDs. Not proof of runtime behavior.
+        semantic-coverage limitations. Optional broad retrieval for NAV questions
+        without known object IDs; AI may instead discover, inspect or navigate directly. Not runtime proof.
         """
         from .universal_retrieval import retrieve_universal_evidence as retrieve
         return retrieve(query, data_dir, limit, max_hops, max_candidates, results_dir, search_variants)
@@ -160,7 +160,7 @@ def create_server() -> MCPServer:
         max_source_reads: int = 2,
         continuation_cursor: str | None = None,
     ) -> dict[str, Any]:
-        """For arbitrary NAV questions default to original-source retrieval, typed symbol/CALL graph discovery and cited static claims; BPR is not required. Legacy explicit continuation may read canonical reports. Use answer_gate.ready only for bounded source evidence; a complete process answer requires answer_gate.complete_answer_ready. If false, report missing CFG, semantic and runtime proof rather than claiming complete coverage. Read structured_evidence, evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; preserve artifact IDs, line citations, source provenance, continuation/partial flags and unresolved gaps; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
+        """Optional bounded convenience orchestration for source retrieval, static graph candidates and cited partial observations; AI may explore with independent tools instead. BPR is not required. Legacy explicit continuation may read canonical reports. Use answer_gate.ready only for bounded source evidence; a complete process answer requires answer_gate.complete_answer_ready. If false, report missing CFG, semantic and runtime proof rather than claiming complete coverage. Read structured_evidence, evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; preserve artifact IDs, line citations, source provenance, continuation/partial flags and unresolved gaps; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
         # Default API must start from original source + typed graph discovery.
         # Legacy report pagination remains available only for explicit continuation.
         if (inspect_source and max_source_reads > 0
@@ -226,8 +226,7 @@ def create_server() -> MCPServer:
         max_source_reads: int = 2,
         max_claims: int = 12,
     ) -> dict[str, Any]:
-        """Generate source-grounded partial claims from original NAV source and
-        bounded typed graph traversal. BPR is not used by default.
+        """Optional partial source observation draft using bounded original NAV retrieval and typed graph traversal; the model remains responsible for investigation and answer synthesis. BPR is not used by default.
         Full CFG and business-semantic correctness remain unverified.
         """
         from .universal_orchestrator import orchestrate_unseen_question

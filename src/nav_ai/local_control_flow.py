@@ -44,7 +44,6 @@ def local_guarded_effects(
     last_proc = None
     stack: list[dict] = []
     pending: dict | None = None
-    ambiguous = False
     rules = []
     ignored_unsupported = 0
     discarded_bounded_rules = 0
@@ -99,25 +98,24 @@ def local_guarded_effects(
     for number, raw in enumerate(lines, 1):
         proc = scopes[number]
         if number == 1 or proc != last_proc:
-            stack, pending, ambiguous = [], None, False
+            stack, pending = [], None
             last_proc = proc
         if _COMMENT.match(raw):
             continue
         executable = _unquoted_code(raw).strip()
         if not executable:
             continue
-        # CASE/ELSE and loops require a proper CFG; invalidate local inference
-        # until the next independent procedure.
+        # CASE/ELSE and loops have unknown outer control-flow. Drop only the
+        # inherited enclosing context. A later self-contained IF→effect is
+        # still a sound *syntactic* conditional observation, even inside CASE.
         if _UNSUPPORTED.match(executable) or re.search(r"(?i)\bELSE\b", executable):
-            ambiguous, pending = True, None
+            stack, pending = [], None
             ignored_unsupported += 1
             continue
         if _CLOSE.fullmatch(executable):
             if stack:
                 stack.pop()
             pending = None
-            continue
-        if ambiguous:
             continue
         if pending is not None:
             if _OPEN.match(executable):

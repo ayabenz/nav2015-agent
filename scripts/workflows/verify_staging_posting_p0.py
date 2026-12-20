@@ -27,6 +27,9 @@ def main():
         if response.get("error") or not isinstance(data, dict):
             raise RuntimeError(name + " failed (response unavailable)")
         if name == "orchestrate_business_process":
+            contract = data.get("answer_contract") or {}
+            if contract.get("complete_answer_ready") is not False:
+                raise RuntimeError("incomplete Sales Order process incorrectly marked complete")
             graph = data.get("graph_correlation_diagnostics") or {}
             roots = graph.get("indexed_roots") or []
             if any(str(root).lower().startswith("codeunit 90.") for root in roots):

@@ -4,6 +4,7 @@ on:
     branches: [stage-trial-public-mcp-20261220]
     paths:
       - 'scripts/workflows/evaluate_aq_real_source.py'
+      - 'src/nav_ai/universal_retrieval.py'
       - '.github/workflows/aq-real-source.yml'
   workflow_dispatch:
 permissions:

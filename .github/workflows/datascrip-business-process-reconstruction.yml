@@ -190,7 +190,7 @@ jobs:
     timeout-minutes: 35
     permissions:
       contents: write
-      actions: read
+      actions: write
     env:
       PRODUCER_RUN: ${{ inputs.aggregate_run_id || '50504606182' }}
     steps:

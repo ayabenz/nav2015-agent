@@ -1,0 +1,40 @@
+name: MCP Staging Answer Quality Live Smoke (No Reimport)
+on:
+  push:
+    branches: [stage-trial-public-mcp-20261220]
+    paths:
+      - '.github/workflows/mcp-staging-answer-quality-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mcp-staging-answer-quality-smoke-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify-active-railway:
+    if: github.ref_name == 'stage-trial-public-mcp-20261220'
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify sealed source, graph, BPR, and candidate persisted after deployment
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: python scripts/workflows/verify_staging_restart_persistence.py
+      - name: Test five source-attested generated answers on live staging
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: python scripts/workflows/evaluate_staging_generated_answers.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mcp-staging-answer-quality-live-${{ github.run_id }}
+          path: |
+            mcp-staging-restart-persistence.json
+            mcp-staging-generated-answer-quality.json
+          if-no-files-found: warn
+          retention-days: 30

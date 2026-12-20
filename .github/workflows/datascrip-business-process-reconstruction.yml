@@ -49,7 +49,7 @@ concurrency:
 
 jobs:
   reconstruct:
-    if: github.repository == 'ayabenz/nav2015-agent' && inputs.hardened_run_id == '' && inputs.aggregate_run_id == '' && github.ref_name == 'datascrip'
+    if: github.repository == 'ayabenz/nav2015-agent' && github.event_name == 'workflow_dispatch' && inputs.hardened_run_id == '' && inputs.aggregate_run_id == '' && github.ref_name == 'datascrip'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -185,14 +185,14 @@ jobs:
             });
 
   verify-aggregate-bpr:
-    if: github.repository == 'ayabenz/nav2015-agent' && github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219' && (github.event_name == 'push' || inputs.aggregate_run_id != '')
+    if: github.repository == 'ayabenz/nav2015-agent' && (github.ref_name == 'datascrip' || github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219') && github.event_name == 'workflow_dispatch' && inputs.aggregate_run_id != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     permissions:
       contents: write
       actions: write
     env:
-      PRODUCER_RUN: ${{ inputs.aggregate_run_id || '50504606182' }}
+      PRODUCER_RUN: ${{ inputs.aggregate_run_id }}
     steps:
       - uses: actions/checkout@v4
       - name: Authenticate latest selected Hardened producer and its immutable aggregate
@@ -421,7 +421,7 @@ jobs:
             bpr-validation/input/**/reconstructed/*.md
           if-no-files-found: warn
       - name: Dispatch MCP Knowledge & Staging after verified BPR publication
-        if: github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219' && (github.event_name == 'push' || inputs.aggregate_run_id != '')
+        if: (github.ref_name == 'datascrip' || github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219') && github.event_name == 'workflow_dispatch' && inputs.aggregate_run_id != ''
         uses: actions/github-script@v7
         with:
           script: |

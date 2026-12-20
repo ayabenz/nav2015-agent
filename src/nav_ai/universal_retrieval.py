@@ -83,11 +83,30 @@ def _index_path(archive: Path, digest: str) -> Path:
 
 
 def build_source_index(data_dir: str = "data") -> dict:
-    """Immutable SHA-derived FTS index. Atomic build and fail-closed verification."""
+    """Serialize per-generation builds on Linux, so concurrent requests cannot OOM."""
     archive = Path(data_dir) / "input/datascrip/datascrip.zip"
     if not archive.is_file():
         return {"status": "unavailable", "reason": "source_archive_missing"}
     digest = _digest(archive)
+    lock_path = _index_path(archive, digest).with_suffix(".lock")
+    # Platform fallback is for local development; Railway and Actions use Linux.
+    try:
+        import fcntl
+    except ImportError:
+        return _build_source_index_unlocked(data_dir, digest)
+    with lock_path.open("a+b") as lock:
+        fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+        try:
+            return _build_source_index_unlocked(data_dir, digest)
+        finally:
+            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+
+
+def _build_source_index_unlocked(data_dir: str, digest: str) -> dict:
+    """Immutable SHA-derived FTS index. Atomic build and fail-closed verification."""
+    archive = Path(data_dir) / "input/datascrip/datascrip.zip"
+    if not archive.is_file():
+        return {"status": "unavailable", "reason": "source_archive_missing"}
     destination = _index_path(archive, digest)
     if destination.is_file():
         try:

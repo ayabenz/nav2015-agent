@@ -144,6 +144,9 @@ def main():
         )
         if name == "warehouse":
             diag = contract.get("graph_correlation_diagnostics") or {}
+            print("WAREHOUSE_SELECTED_PHASES",
+                  [step.get("phase") for step in oa.get("steps", [])][:8],
+                  flush=True)
             print("WAREHOUSE_GRAPH_DIAGNOSTICS",
                   json.dumps({key:diag.get(key) for key in (
                       "provenance_status", "indexed_process_count", "indexed_roots",

@@ -396,6 +396,17 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
         return arguments
     field = "query" if name == "search_object_source" else "target"
     target = arguments.get(field)
+    # Normalize an object identity with optional separator to the established
+    # canonical internal representation. This applies to ALL object families,
+    # not to a particular business question or target table.
+    if isinstance(target, str):
+        compact = re.fullmatch(
+            r"(?i)(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\\s*(\\d+)(\\.[A-Za-z_][A-Za-z0-9_]*)?",
+            target.strip(),
+        )
+        if compact:
+            arguments = {**arguments, field: f"{compact.group(1).title()} {compact.group(2)}{compact.group(3) or ''}"}
+            target = arguments[field]
     company = arguments.get("company")
     if not isinstance(target, str) or _CANONICAL_TARGET.fullmatch(target.strip()):
         return arguments

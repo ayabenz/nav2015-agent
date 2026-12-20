@@ -1,3 +1,14 @@
+## 2026-12-20 — Verified universal retrieval milestones (scope-limited)
+
+- Branch source index is a SHA-256 keyed contentless FTS5 index with exact original ZIP source line citations, byte SHA verification, generic CamelCase tokenization, source/graph/native/BPR hints, and explicit incomplete semantic gates.
+- Real original source [CI #50617607067](https://github.com/ayabenz/nav2015-agent/actions/runs/50617607067) SUCCESS: 4,696 objects, 3,333,131 indexed statements; 19/20 independent unique procedure holdout recall@12, 74,539,008-byte FTS index, 44.904-second build, p95 query 125.47 ms, peak process RSS 57,612 KB. This is exact procedure retrieval only, not semantic business accuracy.
+- First large index [#50617045566](https://github.com/ayabenz/nav2015-agent/actions/runs/50617045566) SUCCESS reached 20/20 but 843,714,560 bytes; compact v3 [#50617326401](https://github.com/ayabenz/nav2015-agent/actions/runs/50617326401) FAILED 0/20 due identifier token loss, recovered in v4/v5. Keep observed recall tradeoff explicit.
+- Public runtime image build [#50617597774](https://github.com/ayabenz/nav2015-agent/actions/runs/50617597774) SUCCESS produced ghcr.io/ayabenz/nav2015-agent-mcp@sha256:b96eb793dbecdd7582ad723989ceaa756906244016a3f6f44d8971f2c85192e4, with no private NAV knowledge embedded.
+- Railway staging-only deployment ae5d1ab4-08ab-4f4d-bbae-3687b16d0bd1 SUCCESS and 1/1 online. Existing OAuth and sealed 500MB knowledge volume preserved; production untouched; automatic Hardened production rebuild remains OFF.
+- Initial authenticated staging AQ E2E [#50617828076](https://github.com/ayabenz/nav2015-agent/actions/runs/50617828076) FAILED because knowledge restoration was not ready immediately after deployment. A bounded readiness retry was added at 93ff72b. Subsequent run [#50617893296](https://github.com/ayabenz/nav2015-agent/actions/runs/50617893296) awaiting inspection when recorded.
+- AQ1-AQ10 overall acceptance OPEN: real free-form user-question semantic correctness, full CFG/branch feasibility, graph/lineage integration, independent semantic scoring and staging E2E acceptance remain unproven. Citation integrity and unique-symbol recall cannot establish answer completeness.
+
+---
 # Universal NAV Answer Quality (AQ1-AQ10)
 
 Branch: stage-trial-public-mcp-20261220. Evidence is source-static, not runtime execution.

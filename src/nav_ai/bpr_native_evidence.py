@@ -35,7 +35,7 @@ def correlate(query: str, reports: list[dict], *, limit: int = 6) -> dict:
                 if match:
                     refs.append(f"{match.group(1).capitalize()} {int(match.group(2))}")
     refs = list(dict.fromkeys(refs))[:4]
-    sales_order = (any(r.get("process") == "sales_order" for r in reports)
+    sales_order = ({r.get("process") for r in reports} == {"sales_order"}
                    and re.search(r"(?i)\b(?:sales|order|posting|pesanan)\b", query))
     # The candidate ID is not necessarily tokenized into FTS member text.
     # Prefer the canonical posting object instead of incidental purchase refs.

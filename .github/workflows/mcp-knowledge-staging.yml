@@ -132,7 +132,7 @@ jobs:
               f.write('shards='+json.dumps(shards,separators=(',',':'))+'\n')
               f.write('bpr_source_sha='+receipt['source_sha']+'\n')
               f.write('bpr_analysis_fingerprint='+receipt['analysis_fingerprint']+'\n')
-              f.write('reuse_catalog_run='+reuse+'\\n')
+              f.write('reuse_catalog_run='+reuse+'\n')
           print('MCP_STAGE_EXACT_785_BPR_LINEAGE_PASS',run,len(shards),manifest,
                 'REUSE_CATALOG_RUN='+reuse if reuse else 'NEW_CATALOG')
           PY

@@ -29,7 +29,7 @@ def test_ledger_write_requires_declared_record_table():
              "CustLedger.DELETE;"]
     matches = witnesses(lines, "codeunit/Codeunit22.txt")["ledger_writes"]
     assert [(r["table_id"], r["operation"], r["line"]) for r in matches] == [
-        (32, "INSERT", 5), (17, "MODIFY", 6)]
+        (32, "INSERT", 5), (17, "MODIFY", 6), (21, "DELETE", 7)]
     assert all(r["verification"] == "typed_record_write_statement_only" for r in matches)
 
 

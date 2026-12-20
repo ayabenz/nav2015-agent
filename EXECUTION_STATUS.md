@@ -1,3 +1,12 @@
+## 2026-12-20 — AQ1–AQ10 universal retrieval work in progress (NOT accepted)
+- Requested branch only: `stage-trial-public-mcp-20261220`. Source changes: `70c47ad`, `29ec48e`, `c2d72d7`, `ec1a5ec`, `97d5849`, `310f281`, `ccb27b3`, `c787611`, `d49b612`. No production deployment, no OAuth changes, no Hardened rebuild.
+- Added `src/nav_ai/universal_retrieval.py`: SHA-256-bound original NAV ZIP FTS5, generic CamelCase/acronym identifier normalization, procedure-aware indexing, bounded expanded-query retrieval, diversified cross-object results, source-exact line verification, provenance-separated native catalog hints, fail-closed semantics. Registered `retrieve_universal_evidence` MCP tool in `src/nav_ai/mcp_server.py`.
+- CI `50616528823` FAILED (5 passed, 1 failed): new-index `reused` flag inaccurate; fixed in `97d5849`. CI `50616616059` SUCCESS (6 focused tests). Later CI `50616744796` for acronym indexing and new regression was queued when last checked. Must inspect exact results before acceptance.
+- Full AQ1–AQ10 acceptance is OPEN; see `docs/AQ_UNIVERSAL_ACCEPTANCE.md`. Missing real-source full index footprint/recall benchmark, semantic graph/CFG and native/BPR integration, holdout semantic scoring, staging image/deployment, authenticated E2E, rollback. Prior 100% literal citation integrity must not be interpreted as semantic accuracy. Stage15 production auto rebuild OFF.
+- NEXT: inspect focused run `50616744796` and fix any failure; build authenticated staging-only full-source index benchmark and independent semantic oracle, then finish AQ3–AQ10 integration/testing before declaring completion.
+
+---
+
 ## 2026-12-20 — MCP generated answer C/AL operation coverage + diverse evidence LIVE VERIFIED (scoped)
 - Branch `stage-trial-public-mcp-20261220`, source commits `d78965d6098b166e3a6058e661a5fbc4b4b5924f`, `1a6218e0c3328bb41e046bfcce84e849544129bb`; production/OAuth unchanged and no Hardened rebuild. Future Google Drive per-object single-active-version plan deferred; current goal solely answer quality.
 - Corrected business-answer source claim detection to support C/AL bare `MODIFY;`, `INSERT;`, `DELETE;`, `COMMIT;`, `MODIFYALL`, and `DELETEALL` as source **tokens**, never claiming executed ledger effects/transaction commit. Added comments/string/incorrect-class negative controls.

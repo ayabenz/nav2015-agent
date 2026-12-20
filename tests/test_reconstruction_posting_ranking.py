@@ -3,16 +3,16 @@ from nav_ai.reconstruction_search import ranked_sections_for_query
 
 
 def test_cited_metadata_is_not_an_executed_business_phase():
-    meta = classify_report_section("## Provenance", "Codeunit 80:42 referenced")
+    meta = classify_report_section("## Provenance", "## Provenance\nCodeunit 80:42 referenced")
     assert meta["section_kind"] == "source_evidence"
     assert not meta["counts_as_process_phase"]
     assert not classify_report_section("### Codeunit 80 / object scope",
-                                       "Codeunit 80:42")["counts_as_process_phase"]
+                                       "### Codeunit 80 / object scope\nCodeunit 80:42")["counts_as_process_phase"]
 
 
 def test_action_heading_is_candidate_not_runtime_proof():
     action = classify_report_section("### Page 42 / ActionPostInvoiceClick",
-                                     "page/Page42.txt:895")
+                                     "### Page 42 / ActionPostInvoiceClick\npage/Page42.txt:895")
     assert action["counts_as_process_phase"]
     assert action["classification_scope"] == "heading_semantics_not_executed_control_flow"
 

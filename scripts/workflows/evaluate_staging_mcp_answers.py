@@ -74,12 +74,20 @@ def main():
     if status != 200:
         raise RuntimeError("staging is not ready, status=" + str(status))
     assert health.get("status") == "ok", "bad health"
+    context_call = tool(secret, "get_datascrip_context", {}, 9)
+    context = context_call.get("data") or {}
+    availability = context.get("availability") or {}
     report = {
         "endpoint": URL, "authentication": {"anonymous_http": 401, "authenticated_http": 200},
         "knowledge_generation": health.get("knowledge_generation"),
         "deployed_commit": health.get("commit_sha"),
+        "source_availability": availability,
+        "indexed_objects": (context.get("readiness") or {}).get("indexed_objects"),
         "cases": [], "native_catalog": {}, "limitations": [],
     }
+    if not all(availability.get(key) is True for key in
+               ("source_archive", "dependency_graph", "symbol_index")):
+        raise RuntimeError("source/graph/symbol index missing in Railway staging")
     request_id = 10
     for name, question in CASES:
         request_id += 1
@@ -111,7 +119,13 @@ def main():
             "unresolved_reasons": gate.get("unresolved_reasons", []),
             "semantic_verified_claims": critical_claims,
             "evidence_count": len(evidence),
-            "source_line_verified": any(e.get("source_line_verified") for e in evidence),
+            "source_line_verified": bool(
+                (oa.get("evidence_source_status") or {}).get("source_objects", {}).get("consumed")
+                or any(step.get("evidence_coverage", {}).get("source_spans_verified", 0) > 0
+                       for step in oa.get("steps", []))),
+            "source_spans_verified": sum(
+                step.get("evidence_coverage", {}).get("source_spans_verified", 0)
+                for step in oa.get("steps", [])),
             "bpr_status": ar.get("status", "error"),
             "bpr_producer": ar.get("producer_run_id"),
             "bpr_content_present": bool(ar.get("content")),

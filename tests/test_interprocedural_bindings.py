@@ -98,3 +98,42 @@ def test_cross_object_graph_reports_source_cited_var_binding(tmp_path):
     assert graph["VAR_bindings_observed"] == 1
     assert graph["VAR_possible_write_witnesses"] == 1
     assert graph["transitive_var_propagation_verified"] is False
+
+
+def test_field_assignment_lineage_preserves_literal_field_name_and_origin():
+    lines = [
+        "PROCEDURE SetAmount(VAR Entry@1 : Record 980);",
+        "BEGIN",
+        '  Entry."Posting Amount" := Header."Total Amount";',
+        "END;",
+    ]
+    result = analyze_var_bindings(
+        "Processor.SetAmount(Document);", lines, "SetAmount",
+        caller_citation="datascrip.zip!/codeunit/Codeunit981.txt:7",
+        callee_source_path="codeunit/Codeunit982.txt")
+    binding = result["bindings"][0]
+    assert binding["possible_write"]
+    assert binding["callee_write_witnesses"] == [
+        "datascrip.zip!/codeunit/Codeunit982.txt:3"
+    ]
+    assert binding["callee_write_details"] == [{
+        "source_citation": "datascrip.zip!/codeunit/Codeunit982.txt:3",
+        "operation": "field_assignment", "target_field": "Posting Amount",
+        "value_expression": 'Header."Total Amount"',
+        "value_origin_verified": False, "runtime_verified": False,
+    }]
+
+
+def test_quoted_or_comment_field_assignment_is_not_a_write():
+    result = analyze_var_bindings(
+        "Calculator.Adjust(Line);",
+        ["PROCEDURE Adjust(VAR Item@1 : Record 983);",
+         "BEGIN",
+         '  MESSAGE(\'Item."Posting Amount" := 1;\');',
+         '  // Item."Posting Amount" := 10;',
+         "END;"],
+        "Adjust",
+        caller_citation="datascrip.zip!/codeunit/Codeunit984.txt:6",
+        callee_source_path="codeunit/Codeunit985.txt",
+    )
+    assert not result["bindings"][0]["possible_write"]

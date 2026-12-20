@@ -6,6 +6,7 @@ generation. Search hits are pointers only, not validated execution semantics.
 from __future__ import annotations
 
 import re
+import sqlite3
 
 from .native_candidate_catalog import search as native_search, evidence as native_evidence
 
@@ -43,7 +44,7 @@ def correlate(query: str, reports: list[dict], *, limit: int = 6) -> dict:
         attempts += 1
         try:
             result = native_search(term, limit=min(12, limit * 2))
-        except (OSError, ValueError, RuntimeError):
+        except (OSError, ValueError, RuntimeError, sqlite3.DatabaseError):
             return {"status": "catalog_error", "matches": [],
                     "runtime_verified": False}
         if result.get("status") != "ok":
@@ -63,7 +64,7 @@ def correlate(query: str, reports: list[dict], *, limit: int = 6) -> dict:
             try:
                 detail = native_evidence(row["candidate_id"], row["section"],
                                          row["ordinal"], max_chars=600)
-            except (OSError, ValueError, RuntimeError):
+            except (OSError, ValueError, RuntimeError, sqlite3.DatabaseError):
                 detail = {"status": "unavailable"}
             if (detail.get("status") != "ok" or
                     detail.get("source_sha") != source_sha or

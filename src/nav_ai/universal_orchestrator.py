@@ -106,7 +106,7 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
         visible_ref_set.update(missing)
         supported_observations.append(observation)
     graph_synthesis["observations"] = supported_observations
-    graph_synthesis["text"] = "\\n".join(
+    graph_synthesis["text"] = "\n".join(
         item["text"] for item in supported_observations
     )
     visible_refs.extend(

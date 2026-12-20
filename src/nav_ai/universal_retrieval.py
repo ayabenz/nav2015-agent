@@ -66,11 +66,20 @@ def _digest(path: Path) -> str:
     return h.hexdigest()
 
 
+def _identifier_words(value: str) -> str:
+    """Split NAV CamelCase/acronyms/digits, preserving original token too."""
+    parts = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", value)
+    parts = re.sub(r"([A-Z])([A-Z][a-z])", r"\1 \2", parts)
+    parts = re.sub(r"([A-Za-z])([0-9])", r"\1 \2", parts)
+    parts = re.sub(r"([0-9])([A-Za-z])", r"\1 \2", parts)
+    return parts
+
+
 def _index_path(archive: Path, digest: str) -> Path:
     override = os.getenv("NAV_UNIVERSAL_INDEX_DIR")
     root = Path(override) if override else archive.parent / ".source-index"
     root.mkdir(parents=True, exist_ok=True)
-    return root / ("source-" + digest[:32] + ".sqlite")
+    return root / ("source-v2-" + digest[:32] + ".sqlite")
 
 
 def build_source_index(data_dir: str = "data") -> dict:
@@ -95,8 +104,8 @@ def build_source_index(data_dir: str = "data") -> dict:
     try:
         with sqlite3.connect(temporary) as db:
             db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
-            db.execute("CREATE TABLE evidence(path TEXT NOT NULL, line INTEGER NOT NULL, procedure TEXT NOT NULL, statement TEXT NOT NULL, PRIMARY KEY(path,line))")
-            db.execute("CREATE VIRTUAL TABLE evidence_fts USING fts5(path, procedure, statement, content='evidence', content_rowid='rowid', tokenize='unicode61')")
+            db.execute("CREATE TABLE evidence(path TEXT NOT NULL, line INTEGER NOT NULL, procedure TEXT NOT NULL, statement TEXT NOT NULL, search_tokens TEXT NOT NULL, PRIMARY KEY(path,line))")
+            db.execute("CREATE VIRTUAL TABLE evidence_fts USING fts5(path, procedure, statement, search_tokens, content='evidence', content_rowid='rowid', tokenize='unicode61')")
             with ZipFile(archive) as source:
                 for name in sorted(source.namelist()):
                     if not _OBJECT.fullmatch(name):
@@ -113,8 +122,9 @@ def build_source_index(data_dir: str = "data") -> dict:
                                 procedure = decl.group(1)
                             if not line.strip():
                                 continue
-                            db.execute("INSERT INTO evidence VALUES (?,?,?,?)",
-                                       (name, number, procedure, line))
+                            db.execute("INSERT INTO evidence VALUES (?,?,?,?,?)",
+                                       (name, number, procedure, line,
+                                        _identifier_words(procedure + " " + line)))
             db.execute("INSERT INTO evidence_fts(evidence_fts) VALUES('rebuild')")
             db.execute("INSERT INTO metadata VALUES('source_sha256',?)", (digest,))
             db.commit()
@@ -134,9 +144,9 @@ def _search(db: sqlite3.Connection, tokens: list[str], limit: int) -> list[tuple
     # Every token is escaped and quoted, so FTS syntax cannot be injected.
     query = " OR ".join('"' + term.replace('"', '""') + '"' for term in tokens)
     return db.execute(
-        "SELECT e.path,e.line,e.procedure,e.statement,bm25(evidence_fts,1.0,2.0,1.0) "
+        "SELECT e.path,e.line,e.procedure,e.statement,bm25(evidence_fts,1.0,2.0,1.0,2.0) "
         "FROM evidence_fts JOIN evidence e ON e.rowid=evidence_fts.rowid "
-        "WHERE evidence_fts MATCH ? ORDER BY bm25(evidence_fts,1.0,2.0,1.0) LIMIT ?",
+        "WHERE evidence_fts MATCH ? ORDER BY bm25(evidence_fts,1.0,2.0,1.0,2.0) LIMIT ?",
         (query, limit),
     ).fetchall()
 

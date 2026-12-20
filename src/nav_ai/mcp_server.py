@@ -74,7 +74,7 @@ def create_server() -> MCPServer:
         from .source_object_discovery import discover_source_objects
         return discover_source_objects(
             query, data_dir=data_dir, limit=limit,
-            search_variants=search_variants,
+            search_variants=search_variants, object_type=object_type,
         )
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))

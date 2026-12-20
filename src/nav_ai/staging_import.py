@@ -125,7 +125,7 @@ def current_ready():
 
 
 def _headers(scope):
-    return {k.lower():v.decode("latin1") for k,v in scope.get("headers",[])}
+    return {k.decode("latin1").lower():v.decode("latin1") for k,v in scope.get("headers",[])}
 
 
 async def _send(send, status, data):

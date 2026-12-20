@@ -1,3 +1,10 @@
+## 2026-12-20 — Staging semantic/persistence recovery tests
+- `50604876427` FAILED focused new oracle tests: greedy IF matcher selected Invoice instead of Ship; C/AL `MODIFY;` / `DELETE;` no-parenthesis syntax initially skipped. Fixed lexer/parser and fixtures. Latest `50605831044` SUCCESS **101 tests**.
+- Original source-scanning oracle showed `typed_ledger_writes=0` before no-paren C/AL fix; subsequent pinned-source run `50606113631` verified **18 typed writes**. Never treat this as runtime executed ledger effects.
+- `50605688778` FAILED deliberately at persistent-cache gate because earlier public image did not yet implement the new remote cache-status contract. Upgraded exact public image `ea9ecc5327ecc01fefc4ca64613fe75d6357262a300fa992a228c6ec073318ac` on staging and repeated; `50606113631` SUCCESS with `legacy_verified_archive_adopted`.
+- `50606466132` FAILED restart test due test-code identity mismatch: native `source_sha` is source revision, not original source ZIP SHA-256. Corrected to compare native `source_sha` against canonical BPR `source_sha`. Follow-up `50606597851` SUCCESS, **no reupload**.
+- No historical artifacts deleted, no production/OAuth changes; the 500 MB volume stores only compressed exact source+candidate archive, not expanded generation.
+
 ## 2026-12-20 — MCP Sales Posting P0–P2 staging recovery
 - `50598355497` FAILED from literal `\\n` inserted in new test fixture; fixed at `3587c971`.
 - `50598472920` FAILED broad orchestrator file with stale test expectations (11 failures); corrected behavior-focused fixtures and source-budget assertions without disabling relevant tests; `50601132933` SUCCESS 87/87.

@@ -1,3 +1,16 @@
+## 2026-12-20 — Sales Order MCP P0–P2 staging correction, final remote acceptance pending
+- **Branch only:** `stage-trial-public-mcp-20261220`. No production promotion, no Hardened rebuild, OAuth variables preserved.
+- Fixed Sales flow intent and bounded entrypoint reseeding (`Codeunit50081.Code` and `Codeunit80.PostItemJnlLine`), excluding `Codeunit90` purchase-only roots. Generic posting BPR ranking now interleaves key object families; source citation/metadata alone is not a business phase.
+- Fixed `get_procedure_source(Codeunit 80.OnRun)` by bounded original C/AL trigger lookup. Authenticated live staging source-reader probe progressed through both source tools (failure in subsequent native lookup, not source reader).
+- Native FTS/exact fallback now uses **actual candidate IDs with spaces** (`Codeunit 80`/`Page 42`), while accepting query aliases without spaces. Per-candidate file checksum and source/analysis fingerprint remain mandatory; wrong-generation and purchase-only candidates are rejected.
+- Added explicit `complete_answer_ready=false` for incomplete static process reconstruction, keeping source-evidence readiness separate from semantic/runtime proof.
+- **Focused + affected regression:** [#50601132933](https://github.com/ayabenz/nav2015-agent/actions/runs/50601132933) SUCCESS **87 passed** in 53.37s at commit `6b8edf9e797fa43bb5bd3a26c57d882d40ac3843`.
+- **Runtime GHCR:** [#50601132923](https://github.com/ayabenz/nav2015-agent/actions/runs/50601132923) SUCCESS, source-only public image `sha256:4d0419ed9c7bfd78032c647cbd458efb73be888e661afa1d909faa1c17ab7d56`.
+- **Railway staging only:** deployment `769263e8-94ec-4cf5-ba93-9098f68c7cdc` SUCCESS; OAuth configuration still present; no mounted volume.
+- **Remote acceptance:** [#50601369945](https://github.com/ayabenz/nav2015-agent/actions/runs/50601369945) running to reimport exact 785 native SQLite / eight BPR reports, check pinned source static dispatch, direct `OnRun` source, Sales graph/native correlation, and five generated answers. No PASS claim until jobs/artifact inspected.
+- **Outstanding semantic boundary:** Independent whole-process CFG CALL ordering, branch path feasibility, ledger writes, COMMIT/rollback and runtime execution remain unproved; source-static oracle cannot certify these.
+- **Next exact action:** Inspect #50601369945 job steps/logs and artifact; fix any remaining live no-match/fingerprint failure (max 3 focused retries), then record exact final acceptance and deployment image. Keep production automatic rebuild disabled.
+
 ## 2026-12-20 — P1–P5 MCP Generated-Answer Quality staging E2E VERIFIED (scoped, semantic accuracy still open)
 - Branch `stage-trial-public-mcp-20261220`; implemented `src/nav_ai/business_answer_quality.py`, `generate_business_answer` MCP tool, bounded automatic canonical BPR continuation, independent literal C/AL source verification and graph/BPR provenance gate, explicit scored quality with no unsupported emitted source claims. Focused negative fixtures `tests/test_business_answer_quality.py` + existing continuation tests.
 - CI [#50596111946](https://github.com/ayabenz/nav2015-agent/actions/runs/50596111946) **SUCCESS** (8 tests passed, staged auth fail-closed). Runtime-only public GHCR image digest `sha256:d0bfe7cf795f7a50399464459d82952d62b0210c5172213966faf96d19bb4bbb`.

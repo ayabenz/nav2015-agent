@@ -1,3 +1,10 @@
+## 2026-12-20 — MCP Sales Posting P0–P2 staging recovery
+- `50598355497` FAILED from literal `\\n` inserted in new test fixture; fixed at `3587c971`.
+- `50598472920` FAILED broad orchestrator file with stale test expectations (11 failures); corrected behavior-focused fixtures and source-budget assertions without disabling relevant tests; `50601132933` SUCCESS 87/87.
+- `50599749059` FAILED after 785 native/8 BPR import because `get_procedure_source(Codeunit 80.OnRun)` returned no cited C/AL; OnRun is a PROPERTIES trigger rather than regular PROCEDURE. Fixed source reader and tests at `c746de7d`, later authenticated staging passed the source tool step.
+- `50600889372` FAILED after source tool PASS because native evidence `no_match`: catalog candidate IDs are `Codeunit 80` with a space, while new FTS fallback asked for `Codeunit80`. Fixed at `6b8edf9e` with exact candidate ID + alias tests; fresh live verification `50601369945` pending.
+- No evidence of Hardened mismatch and no reason to rebuild candidates. Prior failures preserved for audit, not treated as acceptance.
+
 ## 2026-12-19 — TEN-object scoped depth7 / node-budget2000 checkpoint-only extension VERIFIED
 - User requested depth7 and 2000 call-edge/node limit only for 10 objects previously simulated, incremental continuation from previous depth5 (no tracing from scratch). Repo interface exposes max_nodes (cumulative procedure-node budget), NOT a distinct max_call_edges knob; do not misrepresent max_nodes=2000 as literal 2000 call edges.
 - Preflight actual immutable #50503376438 consolidated records inspected in probe #50504320769 SUCCESS: 9/10 native v1 SQLite CALL checkpoints with semantic fingerprint, depth5/max_nodes1000 and verified previous artifact ID; Codeunit103 has structural evidence and no CALL graph frontier/checkpoint, therefore must be reused, never retraced.

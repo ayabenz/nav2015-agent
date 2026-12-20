@@ -1,0 +1,113 @@
+"""Authenticated staging E2E for arbitrary source-grounded NAV retrieval.
+
+All public outputs are metadata only. No private source excerpt or bearer token
+may be written to GitHub Actions logs or artifacts.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ENDPOINT = "https://nav2015-agent-staging.up.railway.app/"
+EXPECTED_SOURCE = "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86"
+QUESTIONS = (
+    "Bagaimana pemeriksaan jumlah persediaan saat transaksi?",
+    "Apa saja kondisi yang memblokir dokumen pembelian?",
+    "Jelaskan validasi lokasi untuk pengiriman barang",
+)
+OUT = Path("aq-staging-e2e-metadata.json")
+
+
+def request(payload=None, token=None, timeout=180):
+    headers = {"Accept": "application/json", "x-nav-mcp-health-check": "1"}
+    if token is not None:
+        headers["Authorization"] = "Bearer " + token
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
+    data = json.dumps(payload).encode() if payload is not None else None
+    req = urllib.request.Request(ENDPOINT, data=data, headers=headers,
+                                 method="POST" if payload is not None else "GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.status, json.load(resp)
+    except urllib.error.HTTPError as exc:
+        return exc.code, {"error": "http_" + str(exc.code)}
+
+
+def tool(token, query, request_id):
+    body = {"jsonrpc": "2.0", "id": request_id, "method": "tools/call",
+            "params": {"name": "retrieve_universal_evidence",
+                       "arguments": {"query": query, "limit": 12, "max_hops": 2}}}
+    start = time.monotonic()
+    status, packet = request(body, token)
+    elapsed = round(1000 * (time.monotonic() - start), 2)
+    if status != 200 or packet.get("error") or packet.get("result", {}).get("isError"):
+        return {"status": "tool_error", "latency_ms": elapsed}
+    response = packet["result"]
+    result = response.get("structuredContent")
+    if result is None:
+        try:
+            result = json.loads(response["content"][0]["text"])
+        except (KeyError, IndexError, TypeError, ValueError):
+            return {"status": "decode_error", "latency_ms": elapsed}
+    if not isinstance(result, dict):
+        return {"status": "invalid_result", "latency_ms": elapsed}
+    evidence = result.get("evidence") or []
+    result_sha = result.get("source_sha256")
+    valid = (
+        result.get("status") == "success"
+        and result_sha == EXPECTED_SOURCE
+        and len(evidence) > 0
+        and result.get("answer_ready") is False
+        and result.get("complete_answer_ready") is False
+        and all(isinstance(e, dict) and e.get("verified") is True and
+                e.get("source_citation", "").startswith("datascrip.zip!/") and
+                isinstance(e.get("line"), int) and e.get("line") > 0 and
+                len(e.get("source_sha256", "")) == 64 for e in evidence)
+    )
+    return {"status": "pass" if valid else "fail",
+            "latency_ms": elapsed, "evidence_count": len(evidence),
+            "index_reused": result.get("index_reused"),
+            "index_rows": result.get("indexed_statements"),
+            "source_provenance_valid": result_sha == EXPECTED_SOURCE,
+            "no_overclaimed_completeness": result.get("complete_answer_ready") is False,
+            "source_verification_rejections": (result.get("quality") or {}).get(
+                "source_statements_rejected"),
+            "native_hint_status": (result.get("native_catalog") or {}).get("status"),
+            "bpr_hint_status": (result.get("business_reconstructions") or {}).get("status")}
+
+
+def main():
+    secret = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
+    if len(secret) < 24:
+        raise SystemExit("STAGING_AUTH_NOT_CONFIGURED")
+    anonymous, _ = request()
+    if anonymous != 401:
+        raise SystemExit("ANONYMOUS_AUTH_FAIL")
+    authorized, health = request(token=secret)
+    if authorized != 200 or health.get("status") != "ok":
+        raise SystemExit("STAGING_KNOWLEDGE_NOT_READY")
+    cases = [tool(secret, question, number + 101)
+             for number, question in enumerate(QUESTIONS)]
+    summary = {
+        "anonymous_status": anonymous, "authorized_status": authorized,
+        "question_count": len(cases), "source_sha256": EXPECTED_SOURCE,
+        "results": cases, "verified_count": sum(c["status"] == "pass" for c in cases),
+        "semantic_business_accuracy": "not_measured",
+        "runtime_verified": False, "complete_process_coverage": False,
+    }
+    OUT.write_text(json.dumps(summary, indent=2, sort_keys=True))
+    print("AQ_LIVE_STAGING_VERIFIED_CASES", summary["verified_count"], "/", len(cases))
+    print("AQ_LIVE_STAGING_LATENCIES_MS", [c["latency_ms"] for c in cases])
+    print("AQ_LIVE_STAGING_RETRIEVAL_ROWS", [c.get("index_rows") for c in cases])
+    if summary["verified_count"] != len(cases):
+        raise SystemExit("AQ_STAGING_SOURCE_EVIDENCE_GATE_FAILURE")
+
+
+if __name__ == "__main__":
+    main()

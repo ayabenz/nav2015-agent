@@ -73,6 +73,17 @@ def main():
             raise SystemExit("SOURCE_LINE_CITATION_FAILURE")
         if any(item["path"] == expected_path for item in result["evidence"]):
             found += 1
+    # Two held-out enumeration prompts exercise the intent-specific retrieval
+    # branch that plain procedure-name benchmark queries do not reach.
+    for question in (
+        "Apa saja kondisi yang memblokir dokumen pembelian?",
+        "Daftar kode lokasi gudang yang terkait WMS",
+    ):
+        enumeration = retrieve_universal_evidence(question, "data", limit=12)
+        if enumeration["status"] not in ("success", "no_evidence"):
+            raise RuntimeError("AQ_ENUMERATION_RETRIEVAL_STATUS:" + enumeration["status"])
+        assert enumeration["query_plan"]["requires_enumeration"] is True
+    print("AQ_REAL_SOURCE_ENUMERATION_NO_ERROR_PASS")
     recall = found / len(samples)
     size = Path(index["index_path"]).stat().st_size
     metrics = {

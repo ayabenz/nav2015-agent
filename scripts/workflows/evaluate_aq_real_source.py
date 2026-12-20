@@ -147,7 +147,8 @@ def main():
                     lines[source_index + 1].strip()
                 ):
                     causal_candidates.append((procedure, entry, source_index + 1, source_index + 2))
-    random.Random(20261222).shuffle(causal_candidates)
+    # Previous seed 20261222 is development diagnostics, never final holdout.
+    random.Random(20261224).shuffle(causal_candidates)
     holdout = causal_candidates[:8]
     causal_verified = 0
     causal_failure_classes = Counter()

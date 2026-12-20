@@ -74,8 +74,9 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
         citation for claim in grounded_claims
         for citation in claim.get("citations", [])
     ))
+    claim_ref_set = set(claim_refs)
     visible_refs = (claim_refs + [citation for citation in sorted(cited)
-                                  if citation not in set(claim_refs)])[:120]
+                                  if citation not in claim_ref_set])[:120]
     status = ("partial_source_evidence" if verified else
               source.get("status", "unresolved"))
     return {

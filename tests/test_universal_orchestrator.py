@@ -1,0 +1,70 @@
+"""General source-first orchestration contract; no BPR or known-domain shortcuts."""
+from nav_ai import universal_orchestrator
+
+
+def _source(domain: str):
+    path = f"codeunit/Codeunit{len(domain) + 900}.txt"
+    cite = f"datascrip.zip!/{path}:12"
+    return {
+        "status": "success",
+        "source_sha256": "a" * 64,
+        "evidence": [{"verified": True, "path": path, "line": 12,
+                      "context": [{"line": 12, "statement": f"{domain}.TESTFIELD(Status);"}]}],
+        "cross_object_navigation": {"edges": [{
+            "kind": "typed_member_access", "target_object": "Table44",
+            "source_path": path, "source_line": 12, "citation": cite,
+            "runtime_verified": False, "call_path_verified": False,
+        }]},
+        "related_source_evidence": {"status": "no_matching_related_source", "evidence": []},
+        "evidence_relevance": {"rules": [{"citations": [cite], "kind": "validation_or_error"}]},
+        "grounded_answer_draft": {
+            "intro": "Source menunjukkan validasi.",
+            "claims": [{"citations": [cite], "claim": "Source memeriksa status."}]},
+        "question_reasoning": {"plan": {"question_type": "explanation"}},
+        "quality": {"semantic_correctness": "not_measured"},
+    }
+
+
+def test_arbitrary_domain_source_and_graph_without_bpr(monkeypatch):
+    queries = ["How is vendor approval checked?",
+               "Kapan validasi project allocation dilakukan?",
+               "Why is an assembly document rejected?"]
+    calls = []
+    def fake_source(query, **options):
+        calls.append((query, options))
+        assert options["include_bpr"] is False
+        return _source(query.split()[0])
+    monkeypatch.setattr(universal_orchestrator, "retrieve_universal_evidence", fake_source)
+    for query in queries:
+        result = universal_orchestrator.orchestrate_unseen_question(query)
+        assert result["source_first"] is True
+        assert result["bpr_dependency"] is False
+        assert result["source_graph"]["edges"]
+        assert result["answer"]["claim_count"] == 1
+        assert result["answer"]["claims"][0]["citations"]
+        assert result["answer_ready"] is False
+        assert result["quality"]["semantic_answer_accuracy"] == "not_measured"
+    assert [query for query, _ in calls] == queries
+
+
+def test_unrelated_citation_cannot_become_business_answer(monkeypatch):
+    def fake_source(query, **options):
+        result = _source("Procurement")
+        result["grounded_answer_draft"]["claims"] = [
+            {"claim": "Unrelated source", "citations": ["datascrip.zip!/table/Table1.txt:1"]}
+        ]
+        return result
+    monkeypatch.setattr(universal_orchestrator, "retrieve_universal_evidence", fake_source)
+    result = universal_orchestrator.orchestrate_unseen_question("Why is the invoice rejected?")
+    assert result["answer"]["claim_count"] == 0
+    assert result["answer_ready"] is False
+
+
+def test_missing_original_source_fails_closed(monkeypatch):
+    monkeypatch.setattr(universal_orchestrator, "retrieve_universal_evidence",
+                        lambda *a, **kw: {"status": "unavailable", "evidence": []})
+    result = universal_orchestrator.orchestrate_unseen_question("Unknown transaction state")
+    assert result["status"] == "unavailable"
+    assert result["source_graph"]["edges"] == []
+    assert result["answer"]["claims"] == []
+    assert result["answer_gate"]["status"] == "insufficient_evidence"

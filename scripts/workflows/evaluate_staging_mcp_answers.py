@@ -143,6 +143,20 @@ def main():
             20 * bool(row["orchestrate_ready"])
         )
         if name == "warehouse":
+            fallback = oa.get("graph_fallback") or {}
+            print("WAREHOUSE_GRAPH_FALLBACK",
+                  json.dumps({"status":fallback.get("status"),
+                              "reason":fallback.get("reason"),
+                              "roots":[{"root":p.get("root"),
+                                        "visited_count":p.get("visited_count"),
+                                        "usage_count":len(p.get("table_usage",[]))}
+                                       for p in fallback.get("processes",[])][:6],
+                              "verified_phase_sources":[
+                                  {"phase":step.get("phase"),
+                                   "objects":[p.get("object") for p in step.get("source_pointers",[])
+                                              if p.get("source_line_verified")][:4]}
+                                  for step in oa.get("steps",[])][:8]},
+                             separators=(",",":"),sort_keys=True),flush=True)
             diag = contract.get("graph_correlation_diagnostics") or {}
             print("WAREHOUSE_SELECTED_PHASES",
                   [step.get("phase") for step in oa.get("steps", [])][:8],

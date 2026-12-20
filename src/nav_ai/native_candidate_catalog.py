@@ -1,0 +1,182 @@
+"""Read-only MCP retrieval backed by the global catalog and original native candidate SQLite.
+
+Evidence never has to be materialized in a global 14 GB database.
+"""
+from __future__ import annotations
+
+import functools
+import hashlib
+import json
+import os
+import re
+import sqlite3
+from pathlib import Path
+
+MAX_RESULTS=50
+
+
+def _root():
+    value=os.environ.get("NAV_CANDIDATE_CATALOG_DIR")
+    if not value:
+        return None
+    root=Path(value).resolve()
+    if not (root/"catalog.sqlite").is_file():
+        return None
+    return root
+
+
+def _open(path):
+    db=sqlite3.connect(path.resolve().as_uri()+"?mode=ro",uri=True)
+    db.execute("PRAGMA query_only=ON")
+    return db
+
+
+@functools.lru_cache(maxsize=32)
+def _verified_sha(path,size,mtime_ns):
+    with open(path,"rb") as stream:
+        return hashlib.file_digest(stream,"sha256").hexdigest()
+
+
+def _candidate(db,root,candidate_id):
+    row=db.execute(
+        """SELECT detail_path,detail_sha256,detail_bytes,source_sha,
+                  analysis_fingerprint,zip_sha256,kind,status
+           FROM candidates WHERE candidate_id=?""",(candidate_id,)).fetchone()
+    if row is None:
+        return None
+    relative=Path(row[0])
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError("Unsafe catalog candidate path")
+    path=(root/relative).resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        raise ValueError("Missing immutable candidate file")
+    stat=path.stat()
+    if stat.st_size!=row[2] or _verified_sha(str(path),stat.st_size,stat.st_mtime_ns)!=row[1]:
+        raise ValueError("Native candidate SHA-256 mismatch")
+    return {"path":path,"detail_sha256":row[1],"detail_bytes":row[2],"source_sha":row[3],
+            "analysis_fingerprint":row[4],"candidate_zip_sha256":row[5],"kind":row[6],"status":row[7]}
+
+
+
+def _decode(db,payload):
+    version=db.execute("PRAGMA user_version").fetchone()[0]
+    if version==1:
+        return payload.decode("utf-8") if isinstance(payload,bytes) else payload
+    if version!=2 or not isinstance(payload,bytes) or not payload:
+        raise ValueError("Unsupported native candidate payload")
+    if payload[0]==0:
+        return payload[1:].decode("utf-8")
+    if payload[0]==1:
+        import zlib
+        return zlib.decompress(payload[1:]).decode("utf-8")
+    raise ValueError("Unrecognized compressed candidate payload")
+
+def search(query, *, candidate_id=None, section=None,limit=20):
+    root=_root()
+    if root is None:
+        return {"status":"unavailable","reason":"NAV_CANDIDATE_CATALOG_DIR not configured","results":[]}
+    words=re.findall(r"\w+",str(query)[:512])[:16]
+    if not words:
+        return {"status":"invalid_query","results":[]}
+    if type(limit) is not int or limit<1:
+        return {"status":"invalid_limit","results":[]}
+    limit=min(limit,MAX_RESULTS)
+    expression=" AND ".join('"'+w+'"' for w in words)
+    sql="""SELECT s.candidate_id,s.section,s.ordinal,s.name,s.context,c.source_sha,
+                  c.analysis_fingerprint,c.zip_sha256
+           FROM symbols_fts JOIN symbols s ON s.id=symbols_fts.rowid
+           JOIN candidates c ON c.candidate_id=s.candidate_id WHERE symbols_fts MATCH ?"""
+    params=[expression]
+    if candidate_id is not None:
+        sql+=" AND s.candidate_id=?";params.append(candidate_id)
+    if section is not None:
+        sql+=" AND s.section=?";params.append(section)
+    sql+=" ORDER BY bm25(symbols_fts),s.id LIMIT ?"
+    params.append(limit)
+    with _open(root/"catalog.sqlite") as db:
+        rows=db.execute(sql,params).fetchall()
+    results=[{"candidate_id":r[0],"section":r[1],"ordinal":r[2],"name":r[3],
+              "context":r[4],"source_sha":r[5],"analysis_fingerprint":r[6],
+              "candidate_zip_sha256":r[7]} for r in rows]
+    return {"status":"ok","results":results,"runtime_verified":False}
+
+
+def sections(candidate_id):
+    root=_root()
+    if root is None:
+        return {"status":"unavailable","sections":[]}
+    with _open(root/"catalog.sqlite") as db:
+        candidate=_candidate(db,root,candidate_id)
+        if candidate is None:
+            return {"status":"not_found","sections":[]}
+        rows=db.execute("SELECT section,kind,member_count FROM fields WHERE candidate_id=? ORDER BY section",
+                        (candidate_id,)).fetchall()
+    return {"status":"ok","candidate_id":candidate_id,
+            "sections":[{"section":a,"kind":b,"member_count":c} for a,b,c in rows],
+            "detail_sha256":candidate["detail_sha256"],
+            "source_sha":candidate["source_sha"],"runtime_verified":False}
+
+
+def records(candidate_id,section,*,offset=0,limit=50):
+    root=_root()
+    if root is None:
+        return {"status":"unavailable","records":[]}
+    if type(offset) is not int or offset<0 or type(limit) is not int or limit<1 or limit>100:
+        return {"status":"invalid_page","records":[]}
+    with _open(root/"catalog.sqlite") as db:
+        candidate=_candidate(db,root,candidate_id)
+        if candidate is None:
+            return {"status":"not_found","records":[]}
+    with _open(candidate["path"]) as native:
+        row=native.execute("SELECT pos,kind FROM fields WHERE name=?",(section,)).fetchone()
+        if row is None:
+            return {"status":"not_found","records":[]}
+        total=native.execute("SELECT count(*) FROM members WHERE field_pos=?",(row[0],)).fetchone()[0]
+        items=native.execute("SELECT pos,name,payload FROM members WHERE field_pos=? ORDER BY pos LIMIT ? OFFSET ?",
+                             (row[0],limit,offset)).fetchall()
+        output=[]
+        for pos,name,payload in items:
+            raw=_decode(native,payload)
+            output.append({"ordinal":pos,"member_name":name,
+                           "evidence_sha256":hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+                           "payload_chars":len(raw)})
+    return {"status":"ok","candidate_id":candidate_id,"section":section,
+            "records":output,"total_records":total,
+            "next_offset":offset+len(output) if offset+len(output)<total else None,
+            "detail_sha256":candidate["detail_sha256"],"runtime_verified":False}
+
+
+def evidence(candidate_id,section,ordinal,*,offset=0,max_chars=16000,expected_sha256=None):
+    root=_root()
+    if root is None:
+        return {"status":"unavailable"}
+    if type(ordinal) is not int or ordinal<0 or type(offset) is not int or offset<0:
+        return {"status":"invalid_page"}
+    if type(max_chars) is not int or not 1<=max_chars<=32000:
+        return {"status":"invalid_page"}
+    with _open(root/"catalog.sqlite") as db:
+        candidate=_candidate(db,root,candidate_id)
+        if candidate is None:
+            return {"status":"not_found"}
+    with _open(candidate["path"]) as native:
+        row=native.execute("""SELECT m.name,m.payload FROM members m
+                              JOIN fields f ON f.pos=m.field_pos
+                              WHERE f.name=? AND m.pos=?""",(section,ordinal)).fetchone()
+    if row is None:
+        return {"status":"not_found"}
+    member_name,stored=row
+    payload=_decode(native,stored)
+    actual=hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    if expected_sha256 is not None and actual!=expected_sha256:
+        return {"status":"digest_mismatch","evidence_sha256":actual}
+    if offset>len(payload):
+        return {"status":"invalid_page"}
+    end=min(len(payload),offset+max_chars)
+    return {"status":"ok","candidate_id":candidate_id,"section":section,"ordinal":ordinal,
+            "member_name":member_name,"payload_chunk":payload[offset:end],
+            "offset":offset,"next_offset":end if end<len(payload) else None,
+            "total_chars":len(payload),"complete":end==len(payload),
+            "evidence_sha256":actual,"detail_sha256":candidate["detail_sha256"],
+            "source_sha":candidate["source_sha"],
+            "analysis_fingerprint":candidate["analysis_fingerprint"],
+            "candidate_zip_sha256":candidate["candidate_zip_sha256"],"runtime_verified":False}

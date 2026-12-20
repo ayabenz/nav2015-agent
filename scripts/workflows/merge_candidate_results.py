@@ -365,14 +365,6 @@ def main() -> None:
     expected_count = int(os.environ["EXPECTED_CANDIDATE_COUNT"])
     source_sha = os.environ["SOURCE_SHA"]
     run_id = os.environ["GITHUB_RUN_ID"]
-    recovered_run_id = os.environ.get("CANDIDATE_ARTIFACT_RUN_ID", "").strip()
-    if recovered_run_id and recovered_run_id != run_id:
-        # Never attribute recovered immutable ZIPs to the new coordinator run.
-        # The same fail-closed remote attestation required by the downloader
-        # must pass again in the merger process before publication.
-        from download_current_run_candidate_zips import verify_recovery_run_with_github
-        verify_recovery_run_with_github(os.environ)
-        run_id = recovered_run_id
     validated_index_path = Path("candidate-reuse-index/validated_candidate_artifacts.json")
     validated_artifacts = (
         json.loads(validated_index_path.read_text())

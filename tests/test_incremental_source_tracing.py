@@ -145,9 +145,11 @@ def test_candidate_workflow_discovers_and_publishes_on_dispatch_branch():
     assert 'target_branch="$GITHUB_REF_NAME"' in workflow
     assert 'git push origin "HEAD:refs/heads/$target_branch"' in workflow
     assert "git push origin HEAD:refs/heads/datascrip" not in workflow
-    assert "tests/test_incremental_source_tracing\\.py" in workflow
-    assert "tests/test_candidate_fingerprint_contract\\.py" in workflow
-    assert ".github/workflows/incremental-tracing-checks\\.yml" in workflow
+    # Tracing regression is independently tested upstream; Hardened itself must
+    # retain authenticated fingerprint-gated discovery and branch-safe publication.
+    assert "Discover successful Global Analysis run matching the exact current fingerprint" in workflow
+    assert "Verify Extended Validation provenance of reused Global Analysis" in workflow
+    assert 'run.head_branch !== context.ref.replace(/^refs\\/heads\\//, "")' in workflow
 
 
 

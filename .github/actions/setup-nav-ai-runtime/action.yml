@@ -1,6 +1,9 @@
 name: Setup shared NAV AI runtime
 description: Restore a verified dependency environment and bind NAV AI to the current checkout
 inputs:
+  profile:
+    description: Runtime profile, full for MCP and minimal for Hardened workers and Aggregate
+    default: 'full'
   artifact-runtime:
     description: Validate an already extracted same-run bootstrap runtime before cache fallback
     default: 'false'
@@ -20,15 +23,24 @@ runs:
     - name: Identify compatible Python runtime
       id: identity
       shell: bash
+      env:
+        RUNTIME_PROFILE: ${{ inputs.profile }}
       run: |
         set -euo pipefail
         python - <<'PY'
         import hashlib, json, os, platform, sys, sysconfig
         from pathlib import Path
         root = Path.cwd()
-        paths = ["pyproject.toml", "requirements-mcp.txt", ".github/actions/setup-nav-ai-runtime/action.yml", ".github/actions/setup-nav-ai-runtime/runtime.py"]
+        profile = os.environ["RUNTIME_PROFILE"]
+        if profile not in ("minimal", "full"):
+            raise SystemExit("Unsupported runtime profile: " + profile)
+        paths = ["pyproject.toml", ".github/actions/setup-nav-ai-runtime/action.yml", ".github/actions/setup-nav-ai-runtime/runtime.py"]
+        if profile == "full":
+            paths.append("requirements-mcp.txt")
+        else:
+            paths.append("scripts/workflows/build_candidate_inventory_summary.py")
         inputs = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in paths}
-        identity = {"python": sys.version, "interpreter": sys.executable, "abi": sysconfig.get_config_var("SOABI"), "platform": [platform.system(), platform.machine(), platform.freedesktop_os_release().get("VERSION_ID")], "libc": platform.libc_ver(), "workspace": str(root), "inputs": inputs}
+        identity = {"profile": profile, "python": sys.version, "interpreter": sys.executable, "abi": sysconfig.get_config_var("SOABI"), "platform": [platform.system(), platform.machine(), platform.freedesktop_os_release().get("VERSION_ID")], "libc": platform.libc_ver(), "workspace": str(root), "inputs": inputs}
         key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
         with open(os.environ["GITHUB_OUTPUT"], "a") as out:
             out.write(f"key={key}\n")
@@ -39,13 +51,14 @@ runs:
       uses: actions/cache/restore@v6
       with:
         path: .venv
-        key: nav-shared-python-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}
+        key: nav-shared-python-v4-${{ inputs.profile }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}
     - name: Validate bootstrap environment
       id: artifact_check
       if: inputs.artifact-runtime == 'true'
       shell: bash
       env:
         RUNTIME_KEY: ${{ steps.identity.outputs.key }}
+        RUNTIME_PROFILE: ${{ inputs.profile }}
       run: |
         if python .github/actions/setup-nav-ai-runtime/runtime.py verify; then
           echo 'valid=true' >> "$GITHUB_OUTPUT"
@@ -59,12 +72,13 @@ runs:
       uses: actions/cache/restore@v6
       with:
         path: .venv
-        key: nav-shared-python-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}
+        key: nav-shared-python-v4-${{ inputs.profile }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}
     - name: Activate or build verified runtime
       id: activate
       shell: bash
       env:
         RUNTIME_KEY: ${{ steps.identity.outputs.key }}
+        RUNTIME_PROFILE: ${{ inputs.profile }}
       run: |
         set -euo pipefail
         reused=true
@@ -77,7 +91,11 @@ runs:
             python -m pip install --disable-pip-version-check uv==0.9.21
           fi
           uv venv --python "$(command -v python)" .venv
-          uv pip install --python .venv/bin/python -e '.[dev,mcp]' -r requirements-mcp.txt 'PyYAML>=6,<7' 'orjson==3.11.5' 'ijson==3.4.0.post0'
+          if [ "$RUNTIME_PROFILE" = minimal ]; then
+            uv pip install --python .venv/bin/python -e . 'ruff>=0.11' 'orjson==3.11.5' 'ijson==3.4.0.post0'
+          else
+            uv pip install --python .venv/bin/python -e '.[dev,mcp]' -r requirements-mcp.txt 'PyYAML>=6,<7' 'orjson==3.11.5' 'ijson==3.4.0.post0'
+          fi
           python .github/actions/setup-nav-ai-runtime/runtime.py record
           python .github/actions/setup-nav-ai-runtime/runtime.py verify
         fi
@@ -91,4 +109,4 @@ runs:
       uses: actions/cache/save@v6
       with:
         path: .venv
-        key: nav-shared-python-v3-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}
+        key: nav-shared-python-v4-${{ inputs.profile }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.identity.outputs.key }}

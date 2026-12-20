@@ -32,6 +32,12 @@ def _repository_root(root):
 
 def _read_registered(process, results_dir):
     root = Path(results_dir)
+    from .verified_aggregate_bpr import read as read_aggregate
+    overlay = read_aggregate(root, process)
+    # A present but corrupt overlay must fail closed, not silently serve older
+    # canonical evidence as though the latest generation had been accepted.
+    if overlay is not None:
+        return overlay
     if _repository_root(root) is not None or (root / 'canonical_evidence_manifest.json').exists():
         return _canonical(process, root)
     return read_reconstruction(process, results_dir, 1000)
@@ -112,9 +118,13 @@ def list_reconstructions(results_dir: str = "reports/datascrip/business_process"
             })
         else:
             artifact["reason"] = result.get("reason")
-        narrative = _canonical(process, Path(results_dir), narrative=True)
-        if narrative["status"] == "success":
-            artifact["related_artifacts"] = [{"artifact_id": f"datascrip:bpr:{process}:narrative", "uri": narrative["uri"], "digest_sha256": narrative["artifact_sha256"], "type": "canonical_integrated_narrative"}]
+        # Never advertise historical canonical narratives alongside a newer
+        # Hardened-backed reconstruction: that would mix producer generations.
+        # Historical narratives remain accessible only when no overlay exists.
+        if not (Path(results_dir) / "verified_aggregate_bpr").exists():
+            narrative = _canonical(process, Path(results_dir), narrative=True)
+            if narrative["status"] == "success":
+                artifact["related_artifacts"] = [{"artifact_id": f"datascrip:bpr:{process}:narrative", "uri": narrative["uri"], "digest_sha256": narrative["artifact_sha256"], "type": "canonical_integrated_narrative"}]
         artifacts.append(artifact)
     return {"status": "success", "registry_version": 1,
             "artifacts": artifacts, "verified_count": sum(a["status"] == "success" for a in artifacts)}
@@ -138,6 +148,10 @@ def get_reconstruction_artifact(artifact_id: str, results_dir: str = "reports/da
     # The existing reader verifies the complete file digest before returning
     # bounded content. For offsets, verify via the reader then slice from the
     # same artifact after the reader's validation; recheck digest to avoid TOCTOU.
+    if narrative and (Path(results_dir) / "verified_aggregate_bpr").exists():
+        # Historical narrative is from a different producer generation; do not
+        # expose it through the current BPR API alongside the Hardened overlay.
+        return {"status": "artifact_unavailable", "reason": "no_current_generation_narrative"}
     result = _canonical(process, Path(results_dir), narrative=True) if narrative else _read_registered(process, results_dir)
     if result["status"] != "success":
         return result

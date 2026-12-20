@@ -239,6 +239,24 @@ def stage_repository(store, repository):
         if digest((repository/relative).read_bytes()) != record['output_sha256']:
             raise ValueError('reconstructed draft checksum mismatch')
         paths.add(relative);dependencies[relative]=[source,prefix+'reconstruction_state.json',prefix+'candidate_manifest.json']
+    # Optional immutable Hardened-backed BPR overlay. No staging unless the
+    # complete local MCP reader verifies every report and its producer lineage.
+    overlay = base / 'verified_aggregate_bpr'
+    if overlay.exists():
+        from nav_ai.verified_aggregate_bpr import read as read_aggregate
+        receipts = [read_aggregate(base, key) for key in canonical['artifacts']]
+        if (len(receipts) != 8 or any(item is None or item.get('status') != 'success'
+                                       or item['source_zip_sha256'] != source_digest
+                                       for item in receipts)):
+            raise ValueError('unverified aggregate BPR overlay')
+        overlay_paths = ['verified-bpr-receipt.json',
+                         'candidate_manifest.json', 'reconstruction_state.json']
+        overlay_paths += ['reconstructed/' + process + '.md' for process in canonical['artifacts']]
+        for name in overlay_paths:
+            relative = prefix + 'verified_aggregate_bpr/' + name
+            safe_file(repository, relative).read_bytes()
+            paths.add(relative)
+            dependencies[relative] = [source, prefix + 'verified_aggregate_bpr/verified-bpr-receipt.json'] if name != 'verified-bpr-receipt.json' else [source]
     graph = 'data/depgraph/datascrip/depgraph.db'
     graph_manifest = 'data/depgraph/datascrip/depgraph_manifest.json'
     info = json.loads((repository/graph_manifest).read_text())

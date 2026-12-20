@@ -1,0 +1,48 @@
+name: NAV Native Candidate Parity
+on:
+  workflow_dispatch:
+    inputs:
+      baseline_run_id:
+        description: Authenticated baseline candidate run ID
+        required: true
+        type: string
+      native_run_id:
+        description: Authenticated native candidate run ID
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'ijson==3.4.0.post0'
+      - name: Compare immutable candidate artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          BASELINE_RUN_ID: ${{ inputs.baseline_run_id }}
+          NATIVE_RUN_ID: ${{ inputs.native_run_id }}
+        run: |
+          python -m py_compile scripts/workflows/compare_native_candidate.py scripts/workflows/build_knowledge_index.py
+          python - <<'PY'
+          import json,subprocess,sys
+          from pathlib import Path
+          import os
+          source=os.environ
+          baseline=str(int(source['BASELINE_RUN_ID']))
+          native=str(int(source['NATIVE_RUN_ID']))
+          subprocess.run([sys.executable,'scripts/workflows/compare_native_candidate.py','--baseline',baseline,'--native',native,'--output','parity/report.json'],check=True)
+          PY
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: native-candidate-parity
+          path: parity/
+          if-no-files-found: warn

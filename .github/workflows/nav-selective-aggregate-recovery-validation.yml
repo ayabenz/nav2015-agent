@@ -1,0 +1,65 @@
+name: NAV Hardened Selective 780+5 Aggregate Recovery Validation
+on:
+  push:
+    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    paths: ['.github/selective-aggregate-recovery-request.txt']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  selective:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GH_REPOSITORY: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      EXPECTED_GLOBAL_FINGERPRINT: '17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b'
+      ANALYSIS_FINGERPRINT: '009c587b65759c8f0beb4521a00f65bdd9526e5de807a91a9313d91a2f1827a3'
+      SOURCE_SHA: '68ee16f73c9a4fbb6b870f8c9d2e628270662caf'
+      EXPECTED_CANDIDATE_COUNT: '785'
+      EXPECTED_PENDING_COUNT: '5'
+      PENDING_CANDIDATE_IDS: '["Codeunit 12","Codeunit 22","Codeunit 5704","Codeunit 5705","Report 121"]'
+      PYTHONPATH: 'scripts/workflows:.'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            .github/actions/setup-nav-ai-runtime
+            scripts
+            src
+            pyproject.toml
+      - name: Setup minimal immutable NAV runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
+        with:
+          profile: minimal
+      - name: Reuse exact authenticated Global Analysis
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-global-analysis-50493373728
+          run-id: 50493373728
+          github-token: ${{ github.token }}
+          path: global-analysis
+      - name: Reuse exact authenticated Prepare index (785)
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-reuse-index-50493373728
+          run-id: 50493373728
+          github-token: ${{ github.token }}
+          path: candidate-reuse-index
+      - name: Restore immutable summary cache from verified previous Aggregate snapshot
+        env:
+          HARDENED_SNAPSHOT_REUSE: 'true'
+          ALLOW_BASELINE_DATASCRIP_REUSE: 'false'
+        run: python scripts/workflows/restore_aggregate_snapshot.py
+      - name: Reuse five finished Worker results and attest exact full-summary parity
+        run: python scripts/workflows/verify_selective_aggregate_recovery.py
+      - name: Publish isolated selective acceptance evidence
+        uses: actions/upload-artifact@v7
+        with:
+          name: selective-aggregate-780-plus-5-recovery-${{ github.run_id }}
+          path: |
+            reports/datascrip/business_process/candidate_manifest.json
+            reports/datascrip/business_process/candidate_inventory_summary.json
+            reports/datascrip/business_process/candidate_summary_cache.json
+          if-no-files-found: error
+          retention-days: 14

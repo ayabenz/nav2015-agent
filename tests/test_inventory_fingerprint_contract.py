@@ -147,9 +147,11 @@ def test_candidate_only_changes_dispatch_hardened_without_rebuilding_global_anal
     assert "'.github/workflows/nav-extended-entrypoint-validation.yml'" in tests
     assert "'.github/workflows/datascrip-global-analysis.yml'" in tests
     candidate = Path(".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text(encoding="utf-8")
-    assert "only separately fingerprinted candidate-inventory code may have changed" in candidate
-    assert "inventory_utils|plan_candidate_matrix" in candidate
-    assert "Non-candidate analysis inputs changed after Extended Validation" in candidate
+    # The optimized Hardened orchestration consumes a verified immutable Global
+    # manifest, rather than the former text-based local-history classification.
+    assert "Verify Global Analysis artifact provenance" in candidate
+    assert "Verify Extended Validation provenance of reused Global Analysis" in candidate
+    assert "Global Analysis manifest fingerprint does not match the selected artifact" in candidate
 
 
 def test_incremental_source_analysis_is_dispatch_only_after_validation_gate():
@@ -308,10 +310,10 @@ def test_candidate_uses_global_manifest_source_and_validation_identity():
     assert "manifest.get('validation_run_id')" in workflow
     assert "EXPECTED_VALIDATION_RUN_ID" in workflow
     assert "needs.bootstrap.result == 'failure'" in workflow
-    assert "Verify all changes since Extended Validation using local Git history" in workflow
-    assert 'git merge-base --is-ancestor "$expected_sha" "$current_sha"' in workflow
-    assert 'git diff --name-only "$expected_sha...$current_sha"' in workflow
-    assert "tests/" in workflow
+    assert "Verify Extended Validation provenance of reused Global Analysis" in workflow
+    assert "validated.head_branch !== context.ref.replace(/^refs\\/heads\\//, \'\')" in workflow
+    assert "Verify Global Analysis artifact provenance" in workflow
+    assert "Global Analysis manifest fingerprint does not match the selected artifact" in workflow
 
 
 def test_extended_validation_cleanup_protects_required_attestation_artifact():
@@ -354,8 +356,9 @@ def test_global_and_candidate_artifacts_are_checksum_verified():
     assert "manifest.get('schema_version') != 3" in candidate
     assert "EXPECTED_ANALYZER_FINGERPRINT" in candidate
     assert "EXPECTED_SOURCE_OBJECT_FINGERPRINT" in candidate
-    assert 'git merge-base --is-ancestor "$expected_sha" "$current_sha"' in candidate
-    assert 'git diff --name-only "$expected_sha...$current_sha"' in candidate
+    assert "Verify Extended Validation provenance of reused Global Analysis" in candidate
+    assert "Global Analysis artifact checksum mismatch" in candidate
+    assert "validated.head_branch !== context.ref.replace(/^refs\\/heads\\//, \'\')" in candidate
     assert "Changes after Extended Validation may be truncated" not in candidate
 
 

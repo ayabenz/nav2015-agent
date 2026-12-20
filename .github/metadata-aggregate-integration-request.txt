@@ -1,0 +1,19 @@
+2026-12-19: isolated [reuse-only] metadata Aggregate warm acceptance. Assert 785/785 reuse before workers; never rebuild or stage production.
+
+2026-12-19 explicit warm Hardened acceptance: [all-candidates] [reuse-only] require exact 785/785 reuse, pending=0, no worker/bootstrap rebuild, validate consolidated metadata and zero-work snapshot; branch isolated and production promotion prohibited.
+
+2026-12-19 warm-only retry after validated reuse gate output fix; verify 785 exact artifacts, no tracing and zero-work acceptance.
+
+2026-12-19 regression verification [all-candidates] [reuse-only]: Snapshot reuse from completed failed-downstream run with successful aggregate, exact SHA fingerprint and digests; expect 785/785 and ZERO_WORK=true, ZIP download=0. No production promotion.
+
+2026-12-19 warm repeat [all-candidates] [reuse-only]: verify 785/785 reuse, 0 pending, SHA-verified Aggregate snapshot zero-work true; no candidate ZIP download, no Bootstrap, Worker or Aggregate execution, no production deployment.
+
+2026-12-19 isolated selective acceptance: [all-candidates] [simulate-five-changed]. Simulate five rebuilt objects (Codeunit 12, Codeunit 22, Codeunit 5704, Codeunit 5705, Report 121), 780 exact reusable; verify worker+aggregate and canonical parity with prior 785 full results, no CU80/CU90 rebuild, no production promotion.
+
+2026-12-19 cold native split complete rebuild request: full 785 canonical candidates, 0 reuse, generate new candidate-result-*, candidate-manifest-*, nav-internal-candidate-references-* (SQLite v1 full), nav-mcp-candidate-evidence-* (SQLite v2), worker receipts, consolidated metadata, summary and scoped staging validation; do not deploy production.
+
+2026-12-19 verified native 785 warm [all-candidates] [reuse-only]: reuse exact cold #50499182756 full native internal/MCP artifacts, 785/785 exact SHA matches, zero pending, zero individual manifest downloads, zero reusable candidate ZIP downloads, no Bootstrap, Worker or Aggregate, keep OAuth and production unchanged.
+
+2026-12-19 selective ten-object simulation [all-candidates] [simulate-ten-changed]: exactly 10 Codeunit 2, Codeunit 12, Codeunit 22, Codeunit 103, Codeunit 5704, Codeunit 5705, Page 403, Page 5753, Page 50205, Report 121; 775 old candidates from SHA-verified full cold #50499182756, 10 new native internal/MCP SQLite Worker outputs, verified consolidated Aggregate, no bulk 775 ZIP downloads or summary stream; maintain unchanged source baseline/OAuth, no production deploy.
+
+2026-12-19 targeted native frontier [all-candidates] [resume-ten-depth-seven]: preserve all 785 existing candidate identities, extend only nine eligible CALL graph checkpoints among the ten selected object IDs to per-object depth=7 node_budget=2000 (Codeunit 2,12,22,5704,5705,Page 403,5753,50205,Report121); Codeunit103 structural evidence has no CALL checkpoint and remains reusable. Require ALL nine resume_checkpoint true and trace.resumed_from_depth, fail closed instead of retracing; retain other 775 depth5/node1000, do not trigger full rebuild or production deploy.

@@ -41,7 +41,20 @@ def _candidate_json_bytes(value, *, default=None, newline=True):
 
 def inventory(text):
     text = json_writers(text)
-    return replace_once(text, 'candidate_checkpoint = json.loads(\n                        checkpoint_path.read_text(encoding="utf-8")\n                    )', 'candidate_checkpoint = orjson.loads(checkpoint_path.read_bytes())')
+    text = replace_once(text, 'candidate_checkpoint = json.loads(\n                        checkpoint_path.read_text(encoding="utf-8")\n                    )', 'candidate_checkpoint = orjson.loads(checkpoint_path.read_bytes())')
+
+    text = replace_once(text, '                if checkpoint_path and checkpoint_path.is_file():', '''                import os
+                from native_candidate_sqlite import read_detail, write_detail
+                if checkpoint_path and os.environ.get("NAV_NATIVE_CANDIDATE_SQLITE") == "1":
+                    checkpoint_path = checkpoint_path.with_suffix(".sqlite")
+                if checkpoint_path and checkpoint_path.is_file():''')
+    text = replace_once(text, 'candidate_checkpoint = orjson.loads(checkpoint_path.read_bytes())', 'candidate_checkpoint = read_detail(checkpoint_path) if checkpoint_path.suffix == ".sqlite" else orjson.loads(checkpoint_path.read_bytes())')
+    text = replace_once(text, '                    temporary_checkpoint = checkpoint_path.with_suffix(".json.tmp")', '''                    temporary_checkpoint = checkpoint_path.with_suffix(".json.tmp")
+                    if checkpoint_path.suffix == ".sqlite":
+                        write_detail(checkpoint_path, trace["traversal_checkpoint"])
+                    else:''')
+    text = replace_once(text, '                    temporary_checkpoint.write_bytes(_candidate_json_bytes(trace["traversal_checkpoint"]))\n                    temporary_checkpoint.replace(checkpoint_path)', '                        temporary_checkpoint.write_bytes(_candidate_json_bytes(trace["traversal_checkpoint"]))\n                        temporary_checkpoint.replace(checkpoint_path)')
+    return text
 
 def discovery(text):
     # Condition results are complete at this point. Share the fresh result with
@@ -286,7 +299,18 @@ def var_mutations(text):
 
 
 patch("trace_filters.py", filters)
-patch("business_docs.py", json_writers)
+def native_report(text):
+    text = json_writers(text)
+    return replace_once(text, '    json_path.write_bytes(_candidate_json_bytes(trace, default=str))', '''    import os
+    if os.environ.get("NAV_NATIVE_CANDIDATE_SQLITE") == "1":
+        from native_candidate_sqlite import write_detail
+        json_path = write_detail(markdown_path.with_suffix(".sqlite"), trace)
+    else:
+        json_path.write_bytes(_candidate_json_bytes(trace, default=str))''')
+
+(root / "native_candidate_sqlite.py").write_text(
+    Path("scripts/workflows/native_candidate_sqlite.py").read_text())
+patch("business_docs.py", native_report)
 patch("business_inventory.py", inventory)
 patch("source_discovery.py", discovery)
 patch("var_mutation.py", var_mutations)

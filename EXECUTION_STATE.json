@@ -2006,5 +2006,42 @@
     "recovery_current_step": "Download and attest original 785 result ZIPs without retracing",
     "recovery_expected_candidate_count": 785,
     "worker_rerun": false
+  },
+  "hardened_metadata_aggregate_datascrip_port": {
+    "branch": "integrate-metadata-aggregate-datascrip-20261219",
+    "base_branch": "datascrip",
+    "base_commit": "e156c21e45ee0d49d5cebd22ecd0e46f39e1bbc5",
+    "scope": "full_benchmark_optimization_port_with_preserved_oauth",
+    "status": "code_port_focused_ci_verified_e2e_blocked",
+    "ci": {
+      "run_id": 50483841693,
+      "conclusion": "success",
+      "tests_passed": 15,
+      "source_blob_attestation": true,
+      "original_mcp_prefix_blob": "40a4181376f484b40014916a3a6094cf11099564",
+      "strict_stage15_gate_blob": "af14af62d1eb5a4c5619fcc1e6fcf665f4fd0fb8"
+    },
+    "features": [
+      "compact_global_candidate_manifest",
+      "priority_CU80_CU90_first_start",
+      "ordinary_batches_max_25",
+      "native_MCP_evidence_projections",
+      "native_candidate_SQLite",
+      "Worker_SHA_bound_metrics",
+      "ZERO_WORK_prepare_only",
+      "DELTA_MERGE",
+      "snapshot_recovery",
+      "partial_manifest_fail_closed",
+      "native_MCP_read_only_catalog_tools",
+      "manual_native_catalog_and_parity"
+    ],
+    "production_rebuild_enabled": false,
+    "production_deployed": false,
+    "oauth_preserved": true,
+    "stage15_strict_acceptance": "open",
+    "last_e2e_run_id": 50481252322,
+    "last_e2e_result": "blocked_by_missing_matching_global_analysis_fingerprint_before_workers",
+    "expected_global_analysis_fingerprint": "17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b",
+    "next_action": "Find or produce independently verified exact Global Analysis baseline, then perform E2E and parity before any promotion"
   }
 }

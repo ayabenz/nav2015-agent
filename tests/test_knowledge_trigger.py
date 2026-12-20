@@ -70,17 +70,26 @@ def test_verified_aggregate_retained_before_publication():
     assert 'if-no-files-found: error' in step
 
 
-def test_hardened_downstream_staging_defaults_on_and_never_promotes():
+def test_hardened_downstream_staging_is_explicitly_gated_and_never_promotes():
     root = Path(__file__).resolve().parents[1]
     workflow = (root / '.github/workflows/datascrip-candidate-inventory-hardened.yml').read_text()
     config = workflow.split('stage_knowledge_generation:', 1)[1].split('candidate_ids:', 1)[0]
-    assert 'default: true' in config
+    # Keep staging opt-in for manual requests; a verified full rebuild explicitly
+    # dispatches staging without enabling automatic production promotion.
+    assert 'default: false' in config
+    global_dispatch = (root / '.github/workflows/datascrip-global-analysis.yml').read_text()
+    assert "stage_knowledge_generation: focused ? 'false' : 'true'" in global_dispatch
     stage = workflow.split('  stage-knowledge:', 1)[1].split('  finalize:', 1)[0]
     assert 'inputs.stage_knowledge_generation' in stage
     assert "(github.event_name == 'push' && contains(github.event.head_commit.message, '[codeunit-80-only]') && 'Codeunit 80' || inputs.candidate_ids) == ''" in stage
     assert "needs.aggregate.result == 'success'" in stage
     assert "needs.prepare.outputs.zero_work_verified == 'true'" in stage
     assert 'candidate-aggregate-snapshot-' in stage
+    assert 'needs: [prepare, bootstrap, aggregate]' in workflow
+    assert "needs.bootstrap.outputs.immutable_index_run_id == ''" in stage
+    assert "needs.bootstrap.outputs.immutable_index_run_id != ''" in stage
+    assert "nav-datascrip-analysis-indexes-" in stage
+    assert "STAGE_KNOWLEDGE_INDEX_PROVENANCE_PASS" in stage
     assert 'build_knowledge_generation.py --reconcile' in stage
     assert 'contents: read' in stage
     assert 'git push' not in stage

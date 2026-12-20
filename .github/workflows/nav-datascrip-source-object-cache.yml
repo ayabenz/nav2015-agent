@@ -75,7 +75,7 @@ jobs:
           retention-days: 90
 
       - name: Dispatch Incremental Analysis with exact Source Cache and NAV Test attestations
-        if: success() && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing')
+        if: success() && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing' || github.ref == 'refs/heads/integrate-metadata-aggregate-datascrip-20261219')
         uses: actions/github-script@v9
         env:
           NAV_TEST_RUN_ID: ${{ inputs.nav_test_run_id }}

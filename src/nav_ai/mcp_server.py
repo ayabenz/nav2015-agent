@@ -365,6 +365,51 @@ def create_server() -> MCPServer:
     def get_candidate_result(candidate_id: str, results_dir: str = "reports/datascrip/business_process") -> dict[str, Any]:
         """Read one persisted Candidate Result and its evidence report."""
         return invoke("get_candidate_result", {"candidate_id": candidate_id, "results_dir": results_dir})
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def search_candidate_knowledge(query: str, candidate_id: str | None = None, section: str | None = None, limit: int = 20) -> dict[str, Any]:
+        """Retrieve bounded static analysis evidence from the configured read-only knowledge index; not runtime proof."""
+        from .candidate_knowledge import search_knowledge
+        return search_knowledge(query, candidate_id=candidate_id, section=section, limit=limit)
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def list_candidate_knowledge_sections(candidate_id: str, limit: int = 100) -> dict[str, Any]:
+        """Enumerate ALL indexed evidence sections and record counts for a candidate; not limited to full-text matches."""
+        from .candidate_knowledge import list_knowledge_sections
+        return list_knowledge_sections(candidate_id, limit=limit)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_candidate_knowledge_evidence(candidate_id: str, evidence_sha256: str, offset: int = 0, max_chars: int = 16000) -> dict[str, Any]:
+        """Retrieve immutable candidate evidence by exact digest, page by page, with checksum and source provenance."""
+        from .candidate_knowledge import get_knowledge_evidence
+        return get_knowledge_evidence(candidate_id, evidence_sha256, offset=offset, max_chars=max_chars)
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def list_candidate_knowledge_records(candidate_id: str, section: str, offset: int = 0, limit: int = 50) -> dict[str, Any]:
+        """Browse every indexed evidence digest in a section, including content not included in full-text search."""
+        from .candidate_knowledge import list_knowledge_records
+        return list_knowledge_records(candidate_id, section, offset=offset, limit=limit)
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def search_native_candidate_catalog(query: str, candidate_id: str | None = None, section: str | None = None, limit: int = 20) -> dict[str, Any]:
+        """Find procedures and cross-candidate relationships in the small global catalog."""
+        from .native_candidate_catalog import search
+        return search(query, candidate_id=candidate_id, section=section, limit=limit)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def list_native_candidate_sections(candidate_id: str) -> dict[str, Any]:
+        """Enumerate ALL native SQLite fields and member counts, including fields not indexed in catalog."""
+        from .native_candidate_catalog import sections
+        return sections(candidate_id)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def list_native_candidate_records(candidate_id: str, section: str, offset: int = 0, limit: int = 50) -> dict[str, Any]:
+        """Browse every member in the original native candidate SQLite without omitting any details."""
+        from .native_candidate_catalog import records
+        return records(candidate_id, section, offset=offset, limit=limit)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_native_candidate_evidence(candidate_id: str, section: str, ordinal: int, offset: int = 0, max_chars: int = 16000, expected_sha256: str | None = None) -> dict[str, Any]:
+        """Read exact original evidence pages, bound to the candidate ZIP SHA-256 and native file hash."""
+        from .native_candidate_catalog import evidence
+        return evidence(candidate_id, section, ordinal, offset=offset, max_chars=max_chars, expected_sha256=expected_sha256)
+
     return server
 
 def main() -> None:

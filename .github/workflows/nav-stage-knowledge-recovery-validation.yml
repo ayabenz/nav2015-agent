@@ -1,0 +1,118 @@
+name: NAV Stage Knowledge - Immutable Recovery Validation
+on:
+  push:
+    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    paths: ['.github/stage-knowledge-recovery-request.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-stage-knowledge-recovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  restore-and-stage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - name: Restore existing verified aggregate snapshot without worker rebuild
+        uses: actions/download-artifact@v8
+        with:
+          name: candidate-aggregate-snapshot-50487866038-1
+          run-id: 50487866038
+          github-token: ${{ github.token }}
+          path: reports/datascrip/business_process
+      - name: Restore immutable Incremental Analysis indexes
+        uses: actions/download-artifact@v8
+        with:
+          name: nav-datascrip-analysis-indexes-92c48aa8dc07334f9b9a523bc0ac0681b04d246cccc1421c3f105f882011a754
+          run-id: 50487339907
+          github-token: ${{ github.token }}
+          path: immutable-analysis-indexes
+      - name: Setup shared NAV AI runtime
+        uses: ./.github/actions/setup-nav-ai-runtime
+      - name: Normalize and authenticate original index inputs
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, shutil, sqlite3
+          from pathlib import Path
+          from sys import path
+          path.insert(0, "scripts/workflows")
+          from knowledge_lifecycle import calculate_source_fingerprint, calculate_analyzer_fingerprint
+          root=Path("immutable-analysis-indexes")
+          names=(Path("analysis-index-manifest.json"),Path("search/datascrip/search.db"),Path("depgraph/datascrip/depgraph.db"))
+          layouts=[p for p in (root/"data",root) if all((p/n).is_file() for n in names)]
+          if len(layouts)!=1:
+              raise SystemExit("Invalid immutable index layout")
+          dest=Path("candidate-analysis-indexes/data")
+          for name in names:
+              target=dest/name
+              target.parent.mkdir(parents=True,exist_ok=True)
+              shutil.copyfile(layouts[0]/name,target)
+          receipt=json.loads((dest/names[0]).read_text())
+          if (receipt.get("schema_version")!=1 or receipt.get("company")!="datascrip" or
+              receipt.get("source_fingerprint")!=calculate_source_fingerprint() or
+              receipt.get("analyzer_fingerprint")!=calculate_analyzer_fingerprint()):
+              raise SystemExit("Immutable index fingerprint mismatch")
+          for name,file,required in (("symbol_index",names[1],{"symbols"}),("dependency_graph",names[2],{"objects","procedures","edges","table_usage","custom_to_standard"})):
+              record=receipt["artifacts"][name]
+              database=dest/file
+              if (record.get("source_fingerprint")!=receipt["source_fingerprint"] or
+                  hashlib.sha256(database.read_bytes()).hexdigest()!=record.get("sha256")):
+                  raise SystemExit("Immutable index digest mismatch: "+name)
+              with sqlite3.connect(database) as db:
+                  if db.execute("PRAGMA integrity_check").fetchone()[0]!="ok":
+                      raise SystemExit("SQLite integrity failure: "+name)
+                  tables={row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                  if not required.issubset(tables):
+                      raise SystemExit("Missing SQLite tables: "+name)
+          print("IMMUTABLE_INDEX_RECOVERY_PASS",receipt["source_fingerprint"])
+          PY
+      - name: Restore validated dependency graph for Stage Knowledge
+        run: python scripts/workflows/restore_generation_graph.py candidate-analysis-indexes
+      - name: Reconcile immutable generation without promotion
+        run: python scripts/workflows/build_knowledge_generation.py --reconcile --store "${{ runner.temp }}/knowledge-generations" --receipt generation-receipt.json
+      - name: Verify staged generation and reject promotion
+        env:
+          STAGED_GENERATION_ROOT: ${{ runner.temp }}/knowledge-generations
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from knowledge_generation import GenerationStore
+          receipt=json.loads(Path("generation-receipt.json").read_text())
+          if (receipt.get("status")!="passed" or receipt.get("authenticated_mcp") is not True or
+              receipt.get("integrity") is not True or receipt.get("scope")!="local_authenticated_http_not_remote_deployment"):
+              raise SystemExit("Local authenticated Stage Knowledge receipt invalid")
+          store=GenerationStore(Path(os.environ["STAGED_GENERATION_ROOT"]))
+          store.validate(receipt["generation"])
+          original=store.state()
+          if original["active"] is not None:
+              raise SystemExit("Recovery unexpectedly activated a generation")
+          try:
+              store.promote(receipt["generation"],expected_state=original,verification=receipt)
+          except ValueError as exc:
+              if "verification" not in str(exc): raise
+          else:
+              raise AssertionError("Local-only validation improperly authorized production promotion")
+          if store.state()!=original:
+              raise AssertionError("Recovery mutated active generation")
+          print("STAGE_KNOWLEDGE_RECOVERY_PASS")
+          PY
+      - name: Upload immutable staged generation
+        uses: actions/upload-artifact@v7
+        with:
+          name: recovered-staged-knowledge-generation-${{ github.run_id }}
+          path: ${{ runner.temp }}/knowledge-generations/datascrip/generations/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Preserve receipt when generated
+        if: always() && hashFiles('generation-receipt.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: recovered-staged-knowledge-receipt-${{ github.run_id }}
+          path: generation-receipt.json
+          if-no-files-found: error
+          retention-days: 90

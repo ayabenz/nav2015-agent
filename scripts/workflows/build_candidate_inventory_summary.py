@@ -330,6 +330,59 @@ def _load_worker_aggregate_metrics(
     return metrics
 
 
+def _empty_condition_metrics() -> dict[str, Any]:
+    return {
+        "call_graph_candidate_count": 0,
+        "procedure_count": 0,
+        "condition_analysis_count": 0,
+        "procedures_with_condition_analysis": 0,
+        "if_node_count": 0,
+        "case_node_count": 0,
+        "field_reference_resolution_counts": Counter(),
+        "field_references": Counter(),
+        "option_member_resolution_counts": Counter(),
+        "option_allowed_value_count": 0,
+        "branch_effect_counts": Counter(),
+    }
+
+
+def calculate_worker_summary_metrics(candidate_id: str, trace: dict[str, Any], detail_path: Path) -> dict[str, Any]:
+    """Compute immutable candidate summary values without reopening the finished ZIP.
+
+    The same condition metric accumulator is used by the Aggregate fallback.
+    This receipt is only trusted after its containing worker artifact and matching
+    candidate ZIP SHA-256 have been validated by Aggregate.
+    """
+    metrics = _empty_condition_metrics()
+    if trace.get("analysis_kind") == "call_graph":
+        native_path = detail_path.with_suffix(".sqlite")
+        if native_path.is_file():
+            if __package__:
+                from .native_candidate_sqlite import field_value, iter_members
+            else:
+                from native_candidate_sqlite import field_value, iter_members
+            import sqlite3
+            with sqlite3.connect(native_path.resolve().as_uri()+"?mode=ro", uri=True) as db:
+                detail = {key: field_value(db, key) for key in ("procedure_count", "condition_analysis_count", "process_summary")}
+                detail["procedures"] = (value for _, value in iter_members(db, "procedures"))
+                _accumulate_condition_metrics(detail, metrics)
+            detail = None
+        else:
+            detail = _loads_archive_json(detail_path.read_bytes())
+        if detail is not None:
+            if not isinstance(detail, dict):
+                raise ValueError(f"{candidate_id}: detail JSON is not an object")
+            _accumulate_condition_metrics(detail, metrics)
+    return {
+        "schema_version": 1,
+        "candidate_id": candidate_id,
+        "trace": {name: trace.get(name) for name in ("status", "analysis_kind", "evidence_class")},
+        "metrics": {
+            name: list(value.items()) if isinstance(value, Counter) else value
+            for name, value in metrics.items()
+        },
+    }
+
 def _top_tables(candidates: list[dict[str, Any]], member_ids: list[str]) -> list[dict[str, Any]]:
     members = set(member_ids)
     counts: Counter[str] = Counter()
@@ -355,6 +408,8 @@ def build_inventory_summary(
     candidate_manifest_path: Path,
     candidate_results_dir: Path,
     output_dir: Path,
+    *,
+    verified_worker_metrics: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     global_manifest_path = global_analysis_dir / "manifest.json"
     catalog_path = global_analysis_dir / "candidate_catalog.json"
@@ -554,6 +609,28 @@ def build_inventory_summary(
             trace = cached["trace"]
             local_metrics = cached["metrics"]
             cache_hit = True
+        elif verified_worker_metrics is not None and candidate_id in verified_worker_metrics:
+            receipt = verified_worker_metrics[candidate_id]
+            metric_data = receipt.get("summary_metrics") if isinstance(receipt, dict) else None
+            if (not isinstance(receipt, dict) or receipt.get("zip_sha256") != key
+                    or not isinstance(metric_data, dict)
+                    or metric_data.get("schema_version") != 1
+                    or metric_data.get("candidate_id") != candidate_id
+                    or not isinstance(metric_data.get("trace"), dict)
+                    or not isinstance(metric_data.get("metrics"), dict)
+                    or set(metric_data["metrics"]) != set(condition_metrics)):
+                raise ValueError(f"{candidate_id}: incompatible SHA-bound worker summary metrics")
+            for field, template in condition_metrics.items():
+                value = metric_data["metrics"][field]
+                if isinstance(template, Counter):
+                    if not isinstance(value, list):
+                        raise ValueError(f"{candidate_id}: worker summary counter invalid: {field}")
+                elif type(value) is not int or value < 0:
+                    raise ValueError(f"{candidate_id}: worker summary scalar invalid: {field}")
+            trace = metric_data["trace"]
+            local_metrics = metric_data["metrics"]
+            cache_hit = False
+            print(f"[summary worker receipt] verified ZIP digest and native summary: {candidate_id}", flush=True)
         else:
             cache_hit = False
             if not zip_matches:

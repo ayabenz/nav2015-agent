@@ -1,21 +1,358 @@
-# Register the workflow_dispatch name on the default branch so GitHub can
-# dispatch the full implementation from the verified integration branch.
-# This default-branch registrar cannot deploy or change production.
 name: MCP Knowledge & Staging
 on:
+  push:
+    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    paths:
+      - '.github/workflows/mcp-knowledge-staging.yml'
+      - 'scripts/workflows/verify_mcp_staging_catalog.py'
   workflow_dispatch:
     inputs:
       hardened_run_id:
-        type: string
+        description: Exact successful Hardened producer run
         required: false
+        type: string
       bpr_run_id:
-        type: string
+        description: Exact successful BPR parent run (optional for initial manual run)
         required: false
+        type: string
+      catalog_run_id:
+        description: Previously assembled SHA-verified MCP catalog run (optional; autodiscovered if absent)
+        required: false
+        type: string
 permissions:
+  actions: read
   contents: read
+concurrency:
+  group: mcp-knowledge-staging-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
-  integration_branch_only:
-    if: github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219'
-    runs-on: ubuntu-latest
+  plan:
+    if: github.repository == 'ayabenz/nav2015-agent' && (github.ref_name == 'datascrip' || github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219')
+    runs-on: ubuntu-24.04
+    outputs:
+      hardened: ${{ steps.provenance.outputs.hardened }}
+      manifest: ${{ steps.provenance.outputs.manifest }}
+      shards: ${{ steps.provenance.outputs.shards }}
+      bpr_source_sha: ${{ steps.provenance.outputs.bpr_source_sha }}
+      bpr_analysis_fingerprint: ${{ steps.provenance.outputs.bpr_analysis_fingerprint }}
+      reuse_catalog_run: ${{ steps.provenance.outputs.reuse_catalog_run }}
     steps:
-      - run: echo "Execute the full staging-only workflow from the integration ref."
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check authenticated MCP test credential
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "${NAV_MCP_BEARER_TOKEN}" || { echo "::error::NAV_MCP_BEARER_TOKEN missing. Remote authenticated validation unavailable"; exit 1; }
+      - run: python -m pip install 'ijson==3.4.0.post0'
+      - name: Authenticate BPR and exact Hardened candidate generation
+        id: provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          HARDENED_REQUEST: ${{ inputs.hardened_run_id }}
+          BPR_REQUEST: ${{ inputs.bpr_run_id }}
+          CATALOG_REQUEST: ${{ inputs.catalog_run_id }}
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import hashlib,json,os,re,time
+          from pathlib import Path
+          from build_knowledge_index import api,artifacts,read_manifest
+          receipt=json.loads(Path('reports/datascrip/business_process/verified_aggregate_bpr/verified-bpr-receipt.json').read_text())
+          run=str(receipt['producer_run_id'])
+          if os.environ['HARDENED_REQUEST'] and os.environ['HARDENED_REQUEST']!=run:
+              raise SystemExit('Requested Hardened run does not equal published BPR producer')
+          if not re.fullmatch(r'[1-9][0-9]*',run):
+              raise SystemExit('Invalid producer')
+          parent=os.environ['BPR_REQUEST']
+          if parent:
+              if not re.fullmatch(r'[1-9][0-9]*',parent):
+                  raise SystemExit('Invalid BPR parent')
+              for attempt in range(48):
+                  bpr=api('actions/runs/'+parent)
+                  if bpr['status']=='completed':
+                      break
+                  time.sleep(5)
+              if bpr['status']!='completed' or bpr['conclusion']!='success' or bpr['head_branch']!=os.environ['GITHUB_REF_NAME'] or not str(bpr['path']).endswith('datascrip-business-process-reconstruction.yml'):
+                  raise SystemExit('BPR parent workflow not successfully completed')
+          producer=api('actions/runs/'+run)
+          if (producer['status'],producer['conclusion'])!=('completed','success') or producer['head_branch']!=os.environ['GITHUB_REF_NAME'] or not str(producer['path']).endswith('datascrip-candidate-inventory-hardened.yml'):
+              raise SystemExit('Hardened provenance mismatch')
+          artifact_rows=artifacts(int(run))
+          identity=[a for a in artifact_rows.values() if a['name']=='candidate-aggregate-snapshot-'+run+'-'+str(producer['run_attempt'])]
+          if len(identity)!=1 or identity[0]['digest']!='sha256:'+receipt['producer_artifact_sha256'] or identity[0]['id']!=receipt['producer_artifact_id']:
+              raise SystemExit('BPR aggregate artifact checksum/provenance mismatch')
+          entries,manifest=read_manifest(artifact_rows)
+          if len(entries)!=785:
+              raise SystemExit(f'Incomplete candidate inventory: {len(entries)}/785')
+          fingerprints={(v['source_commit_sha'],v['legacy_analysis_fingerprint']) for v in entries.values()}
+          if fingerprints!={(receipt['source_sha'],receipt['analysis_fingerprint'])}:
+              raise SystemExit('BPR/native producer fingerprints do not match')
+          shards=list(range((len(entries)+24)//25))
+          # Reuse a verified assembled artifact from the same exact Hardened
+          # producer; validate all 785 native files again after downloading.
+          current=int(os.environ['GITHUB_RUN_ID'])
+          requested=os.environ['CATALOG_REQUEST']
+          if requested and not re.fullmatch(r'[1-9][0-9]*',requested):
+              raise SystemExit('Invalid catalog run')
+          candidates=([int(requested)] if requested else [
+              int(row['id']) for row in api(
+                  'actions/runs?branch='+os.environ['GITHUB_REF_NAME']+'&per_page=60'
+              ).get('workflow_runs',[]) if
+              row.get('name')=='MCP Knowledge & Staging' and
+              int(row['id'])!=current
+          ])
+          reuse=''
+          for candidate_run in candidates:
+              source=api('actions/runs/'+str(candidate_run))
+              if (source.get('head_branch')!=os.environ['GITHUB_REF_NAME'] or
+                  not str(source.get('path','')).endswith('mcp-knowledge-staging.yml') or
+                  source.get('status')!='completed'):
+                  continue
+              matching=[artifact for artifact in artifacts(candidate_run).values()
+                        if artifact.get('name')=='nav-mcp-staging-catalog-'+run
+                        and not artifact.get('expired')
+                        and re.fullmatch(r'sha256:[a-f0-9]{64}',str(artifact.get('digest','')))]
+              if len(matching)!=1:
+                  continue
+              jobs=api('actions/runs/'+str(candidate_run)+'/jobs?per_page=100')
+              if not any(job.get('name')=='assemble' and job.get('conclusion')=='success'
+                         for job in jobs.get('jobs',[])):
+                  continue
+              reuse=str(candidate_run)
+              break
+          if requested and not reuse:
+              raise SystemExit('Requested assembled native catalog is unavailable or untrusted')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('hardened='+run+'\nmanifest='+manifest+'\n')
+              f.write('shards='+json.dumps(shards,separators=(',',':'))+'\n')
+              f.write('bpr_source_sha='+receipt['source_sha']+'\n')
+              f.write('bpr_analysis_fingerprint='+receipt['analysis_fingerprint']+'\n')
+              f.write('reuse_catalog_run='+reuse+'\n')
+          print('MCP_STAGE_EXACT_785_BPR_LINEAGE_PASS',run,len(shards),manifest,
+                'REUSE_CATALOG_RUN='+reuse if reuse else 'NEW_CATALOG')
+          PY
+  staging-auth:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install -g @railway/cli
+      - name: Require staging-scoped Railway token before scheduling native work
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN" || { echo "::error::RAILWAY_STAGING_TOKEN is not configured; do not use the production-scoped RAILWAY_TOKEN"; exit 1; }
+          railway link --project aef54bff-13b8-4e79-a3f2-71d13557010c --environment staging --service nav2015-agent --json
+          echo "RAILWAY_STAGING_SCOPED_TOKEN_PASS"
+  shard:
+    needs: [plan,staging-auth]
+    if: needs.plan.outputs.reuse_catalog_run == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'ijson==3.4.0.post0'
+      - uses: actions/cache/restore@v4
+        with:
+          path: knowledge/native-shard
+          key: nav-native-split-v2-${{ needs.plan.outputs.hardened }}-${{ needs.plan.outputs.manifest }}-${{ hashFiles('scripts/workflows/native_candidate_sqlite.py') }}-${{ matrix.shard }}
+      - name: Validate restored SHA-bound shard or discard it
+        id: cache
+        env:
+          HARDENED_RUN: ${{ needs.plan.outputs.hardened }}
+          MANIFEST_SHA: ${{ needs.plan.outputs.manifest }}
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,shutil,sqlite3
+          from pathlib import Path
+          root=Path('knowledge/native-shard')
+          ok=False
+          try:
+              r=json.loads((root/'receipt.json').read_text())
+              ok=(r['producer_run_id']==int(os.environ['HARDENED_RUN']) and
+                  r['manifest_sha256']==os.environ['MANIFEST_SHA'] and
+                  r['shard_index']==int(os.environ['SHARD_INDEX']) and
+                  r['mcp_projection_version']==2 and r['scope']=='shard')
+              with (root/'catalog.sqlite').open('rb') as f:
+                  ok=ok and hashlib.file_digest(f,'sha256').hexdigest()==r['catalog_sha256']
+              with sqlite3.connect(root/'catalog.sqlite') as db:
+                  rows=db.execute('SELECT detail_path,detail_sha256,detail_bytes FROM candidates').fetchall()
+                  ok=ok and len(rows)==r['candidate_count'] and db.execute('PRAGMA quick_check').fetchone()==('ok',)
+              for relative,digest,size in rows:
+                  path=root/relative
+                  if not path.is_file() or path.stat().st_size!=size:
+                      ok=False;break
+                  with path.open('rb') as f:
+                      if hashlib.file_digest(f,'sha256').hexdigest()!=digest:
+                          ok=False;break
+          except (OSError,ValueError,KeyError,sqlite3.DatabaseError):
+              ok=False
+          if not ok and root.exists():
+              shutil.rmtree(root)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('reused='+str(ok).lower()+'\n')
+          print('MCP_NATIVE_SHARD',os.environ['SHARD_INDEX'],'REUSED' if ok else 'REBUILD')
+          PY
+      - name: Build only missing shard from verified native candidate artifacts
+        if: steps.cache.outputs.reused != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          PRODUCER_RUN: ${{ needs.plan.outputs.hardened }}
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: |
+          python scripts/workflows/build_candidate_catalog.py --run-id "$PRODUCER_RUN" --shard-index "$SHARD_INDEX" --shard-size 25 --output-dir knowledge/native-shard
+      - name: Save successful shard for exact reuse
+        if: steps.cache.outputs.reused != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: knowledge/native-shard
+          key: nav-native-split-v2-${{ needs.plan.outputs.hardened }}-${{ needs.plan.outputs.manifest }}-${{ hashFiles('scripts/workflows/native_candidate_sqlite.py') }}-${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nav-native-checkpoint-${{ needs.plan.outputs.hardened }}-${{ matrix.shard }}
+          path: knowledge/native-shard/
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 30
+  assemble:
+    needs: [plan,shard]
+    if: needs.plan.outputs.reuse_catalog_run == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'ijson==3.4.0.post0'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: nav-native-checkpoint-${{ needs.plan.outputs.hardened }}-*
+          path: knowledge/shards
+          merge-multiple: false
+      - name: Merge only current producer shards and verify MCP-only data
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          HARDENED_RUN: ${{ needs.plan.outputs.hardened }}
+          BPR_SOURCE_SHA: ${{ needs.plan.outputs.bpr_source_sha }}
+          BPR_ANALYSIS_FINGERPRINT: ${{ needs.plan.outputs.bpr_analysis_fingerprint }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/merge_candidate_catalog_shards.py --producer-run-id "$HARDENED_RUN" --shard-root knowledge/shards --output-dir knowledge/native-candidates --expected-count 785 --shard-size 25
+          python scripts/workflows/verify_mcp_staging_catalog.py knowledge/native-candidates --expected-run "$HARDENED_RUN"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nav-mcp-staging-catalog-${{ needs.plan.outputs.hardened }}
+          path: |
+            knowledge/native-candidates/catalog.sqlite
+            knowledge/native-candidates/receipt.json
+            knowledge/native-candidates/candidates/
+            knowledge/native-candidates/structural/
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 90
+  staging:
+    needs: [plan,staging-auth,assemble]
+    if: always() && needs.plan.result == 'success' && needs.staging-auth.result == 'success' && (needs.assemble.result == 'success' || (needs.assemble.result == 'skipped' && needs.plan.outputs.reuse_catalog_run != ''))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: staging
+    env:
+      MCP_URL: https://nav2015-agent-staging.up.railway.app/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ needs.plan.outputs.reuse_catalog_run || github.run_id }}
+          github-token: ${{ github.token }}
+          name: nav-mcp-staging-catalog-${{ needs.plan.outputs.hardened }}
+          path: knowledge/native-candidates
+      - name: Validate all 785 native SQLite files and original BPR receipt
+        env:
+          HARDENED_RUN: ${{ needs.plan.outputs.hardened }}
+        run: |
+          python scripts/workflows/verify_mcp_staging_catalog.py knowledge/native-candidates --expected-run "$HARDENED_RUN" --mcp-only
+      - name: Restore exact BPR source and refresh search before staging
+        env:
+          BPR_SOURCE_SHA: ${{ needs.plan.outputs.bpr_source_sha }}
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin "$BPR_SOURCE_SHA"
+          git show "$BPR_SOURCE_SHA:data/input/datascrip/datascrip.zip" > "$RUNNER_TEMP/exact-datascrip.zip"
+          mkdir -p data/input/datascrip
+          mv "$RUNNER_TEMP/exact-datascrip.zip" data/input/datascrip/datascrip.zip
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          receipt=json.loads(Path('reports/datascrip/business_process/verified_aggregate_bpr/verified-bpr-receipt.json').read_text())
+          with Path('data/input/datascrip/datascrip.zip').open('rb') as f:
+              assert hashlib.file_digest(f,'sha256').hexdigest()==receipt['source_zip_sha256'], 'BPR source ZIP digest mismatch'
+          print('MCP_STAGING_SOURCE_ARCHIVE_EXACT_PASS')
+          PY
+          python -m pip install -e '.[mcp]' 'ijson==3.4.0.post0'
+          PYTHONPATH=src:scripts/workflows python - <<'PY'
+          from pathlib import Path
+          from build_knowledge_generation import refresh_search
+          print('MCP_STAGING_SYMBOL_INDEX',refresh_search(Path.cwd()))
+          PY
+      - name: Build isolated MCP-only deployment context
+        run: |
+          set -euo pipefail
+          mkdir -p deploy-context/knowledge/native-candidates
+          cp -a src data reports pyproject.toml deploy-context/
+          cp -a knowledge/native-candidates/catalog.sqlite knowledge/native-candidates/receipt.json knowledge/native-candidates/candidates knowledge/native-candidates/structural deploy-context/knowledge/native-candidates/
+          test ! -e deploy-context/knowledge/native-candidates/internal
+          cp Dockerfile.mcp deploy-context/Dockerfile
+          cat >> deploy-context/Dockerfile <<'EOF'
+          COPY knowledge/native-candidates/ /app/native-candidates/
+          ENV NAV_CANDIDATE_CATALOG_DIR=/app/native-candidates
+          EOF
+          printf 'Docker build context bytes: '; du -sh deploy-context
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install -g @railway/cli
+      - name: Deploy exact source and MCP-only native catalog to staging (never production)
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN"
+          cd deploy-context
+          railway up --ci --project aef54bff-13b8-4e79-a3f2-71d13557010c --environment staging --service nav2015-agent
+      - name: Verify real authenticated MCP with native evidence, BPR and negative security checks
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+          NAV_CANDIDATE_CATALOG_DIR: knowledge/native-candidates
+        run: |
+          set -euo pipefail
+          python scripts/workflows/verify_mcp_staging_catalog.py knowledge/native-candidates --remote "$MCP_URL" --expected-run "${{ needs.plan.outputs.hardened }}" --mcp-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mcp-staging-evidence-${{ github.run_id }}
+          path: mcp-staging-attestation.json
+          if-no-files-found: warn

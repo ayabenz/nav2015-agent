@@ -70,6 +70,30 @@ def search_reconstructions(query: str, results_dir: str = "reports/datascrip/bus
             "guidance": "Read the verified artifact before tracing; distinguish alternate posting paths and unresolved coverage."}
 
 
+
+
+def ranked_sections_for_query(query: str, sections) -> list:
+    """Prioritize relevant verified section content without losing report order for generic queries.
+
+    Ranking only affects which sections enter a bounded answer; citation line
+    positions and source verification remain attached to the original report.
+    """
+    stop = {"jelaskan", "alur", "proses", "posting", "order", "di", "datascrip",
+            "sales", "purchase", "business", "process", "bagaimana", "how",
+            "does", "flow", "warehouse", "gudang", "wms", "return", "journal",
+            "retur", "penjualan", "pembelian", "untuk", "the", "dan"}
+    terms = [term for term in re.findall(r"\w+", str(query).casefold())
+             if len(term) >= 3 and term not in stop]
+    if not terms:
+        return list(sections)
+    def weight(section):
+        heading = section["heading"].casefold()
+        body = section["body"].casefold()
+        return sum(5 if term in heading else 1 if term in body else 0 for term in terms)
+    # Retain stable report order for tied scores; never drop unmatched sections.
+    return [section for _, section in sorted(enumerate(sections),
+             key=lambda pair: (-weight(pair[1]), pair[0]))]
+
 def search_reconstruction_sections(
     query: str, artifact_id: str = "datascrip:bpr:sales_order",
     results_dir: str = "reports/datascrip/business_process", limit: int = 8,

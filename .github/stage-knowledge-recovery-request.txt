@@ -1,0 +1,1 @@
+2026-12-19 exact recovery only: Hardened Aggregate run 50487866038 attempt 1; immutable Incremental Analysis 50487339907. Verify index provenance and stage local authenticated generation without workers, source tracing, merge, or production promotion.

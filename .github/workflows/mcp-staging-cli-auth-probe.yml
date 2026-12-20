@@ -1,0 +1,32 @@
+name: MCP Staging CLI Authorization Probe
+on:
+  push:
+    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    paths: ['.github/workflows/mcp-staging-cli-auth-probe.yml']
+permissions:
+  contents: read
+jobs:
+  test-access:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install -g @railway/cli
+      - name: Diagnose CI token environment scope without deployment
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          ACCOUNT_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          echo "PROJECT_TOKEN_PRESENT=$([ -n "$RAILWAY_TOKEN" ] && echo true || echo false)"
+          echo "ACCOUNT_TOKEN_PRESENT=$([ -n "$ACCOUNT_TOKEN" ] && echo true || echo false)"
+          project=aef54bff-13b8-4e79-a3f2-71d13557010c
+          echo "PROJECT_TOKEN_STAGING_NAME_PROBE"
+          timeout 25 railway link --project "$project" --environment staging --service nav2015-agent --json && echo "PROJECT_TOKEN_STAGING_NAME_PASS" || echo "PROJECT_TOKEN_STAGING_NAME_FAIL"
+          if [ -n "$ACCOUNT_TOKEN" ]; then
+            echo "ACCOUNT_TOKEN_STAGING_NAME_PROBE"
+            RAILWAY_TOKEN= RAILWAY_API_TOKEN="$ACCOUNT_TOKEN" timeout 25 railway link --project "$project" --environment staging --service nav2015-agent --json && echo "ACCOUNT_TOKEN_STAGING_NAME_PASS" || echo "ACCOUNT_TOKEN_STAGING_NAME_FAIL"
+          fi

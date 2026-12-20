@@ -1,0 +1,1 @@
+2026-12-19 verify actual completed native depth7 max_nodes2000 nine resumed traversal checkpoints from #50504606182 against #50503376438; Codeunit103 and all 775 unrelated artifacts unchanged; inspect 9 candidate ZIPs only, no retracing, no production promotion.

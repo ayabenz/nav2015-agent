@@ -1,0 +1,3 @@
+2026-12-19 read-only authenticated full 785-candidate Aggregate snapshot reuse acceptance from prior run #50487866038; zero candidate ZIP downloads, zero tracing; source SHA 68ee16f73c9a4fbb6b870f8c9d2e628270662caf.
+
+Retry 2026-12-19: match Hardened Prepare sparse checkout and validate snapshot 785/785 without the stale historical branch report.

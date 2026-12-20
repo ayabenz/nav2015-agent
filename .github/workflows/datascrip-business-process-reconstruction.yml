@@ -2,14 +2,23 @@ name: Datascrip Business Process Reconstruction
 
 on:
   push:
-    branches: [datascrip]
+    branches: [datascrip, integrate-metadata-aggregate-datascrip-20261219]
     paths:
       - '.github/workflows/datascrip-business-process-reconstruction.yml'
       - 'scripts/workflows/reconstruct_business_process.py'
       - 'scripts/workflows/bpr_source_reconstruction.py'
       - 'tests/test_bpr_reconstruction_workflow.py'
+      - 'tests/test_bpr_mcp_answer_quality.py'
+      - 'src/nav_ai/bpr_native_evidence.py'
+      - 'src/nav_ai/business_process_orchestrator.py'
+      - 'src/nav_ai/reconstruction_search.py'
+      - 'src/nav_ai/reconstruction_retrieval.py'
   workflow_dispatch:
     inputs:
+      aggregate_run_id:
+        description: Completed Hardened run with verified candidate aggregate snapshot (no tracing)
+        required: false
+        type: string
       hardened_run_id:
         description: Exact Hardened run containing verified staged generation
         required: false
@@ -32,7 +41,7 @@ on:
 
 permissions:
   contents: write
-  actions: read
+  actions: write
 
 concurrency:
   group: datascrip-bpr-${{ github.ref }}
@@ -40,13 +49,13 @@ concurrency:
 
 jobs:
   reconstruct:
-    if: github.repository == 'ayabenz/nav2015-agent' && inputs.hardened_run_id == ''
+    if: github.repository == 'ayabenz/nav2015-agent' && github.event_name == 'workflow_dispatch' && inputs.hardened_run_id == '' && inputs.aggregate_run_id == '' && github.ref_name == 'datascrip'
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: datascrip
+          ref: ${{ github.ref_name }}
           fetch-depth: 1
           persist-credentials: true
       - name: Setup shared NAV AI runtime
@@ -93,8 +102,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "docs(bpr): update incremental candidate-backed process drafts"
-          git pull --rebase origin datascrip
-          git push origin HEAD:datascrip
+          git pull --rebase origin "${{ github.ref_name }}"
+          git push origin "HEAD:${{ github.ref_name }}"
       - name: Archive reconstruction diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -106,7 +115,7 @@ jobs:
             reports/datascrip/business_process/reconstructed/
 
   verify-staged-reconstruction:
-    if: github.repository == 'ayabenz/nav2015-agent' && inputs.hardened_run_id != ''
+    if: github.repository == 'ayabenz/nav2015-agent' && inputs.hardened_run_id != '' && inputs.aggregate_run_id == ''
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -129,7 +138,7 @@ jobs:
               if(run.status==='completed') break;
               await new Promise(r=>setTimeout(r,5000));
             }
-            if(run.status!=='completed'||run.conclusion!=='success'||run.head_branch!=='datascrip'||run.path!=='.github/workflows/datascrip-candidate-inventory-hardened.yml'||String(run.run_attempt)!==process.env.ATTEMPT) throw Error('Hardened producer mismatch');
+            if(run.status!=='completed'||run.conclusion!=='success'||run.head_branch!==context.ref.replace('refs/heads/','')||run.path!=='.github/workflows/datascrip-candidate-inventory-hardened.yml'||String(run.run_attempt)!==process.env.ATTEMPT) throw Error('Hardened producer mismatch');
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -164,6 +173,7 @@ jobs:
           path: downstream-receipt.json
           if-no-files-found: error
       - name: Dispatch production-scale equivalence acceptance
+        if: github.ref_name == 'datascrip'
         uses: actions/github-script@v9
         with:
           script: |
@@ -173,3 +183,256 @@ jobs:
               ref: 'datascrip',
               inputs: {bpr_run_id: String(context.runId)}
             });
+
+  verify-aggregate-bpr:
+    if: github.repository == 'ayabenz/nav2015-agent' && (github.ref_name == 'datascrip' || github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219') && github.event_name == 'workflow_dispatch' && inputs.aggregate_run_id != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: write
+      actions: write
+    env:
+      PRODUCER_RUN: ${{ inputs.aggregate_run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Authenticate latest selected Hardened producer and its immutable aggregate
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            if(!/^[0-9]+$/.test(process.env.PRODUCER_RUN)) throw Error('Invalid Hardened run ID');
+            const runId=Number(process.env.PRODUCER_RUN);
+            let run;
+            for(let attempt=0;attempt<60;attempt++){
+              run=(await github.rest.actions.getWorkflowRun({owner,repo,run_id:runId})).data;
+              if(run.status==='completed') break;
+              await new Promise(resolve=>setTimeout(resolve,5000));
+            }
+            if(run.status!=='completed'||run.conclusion!=='success'||run.head_branch!==context.ref.replace('refs/heads/','')||run.path!=='.github/workflows/datascrip-candidate-inventory-hardened.yml') throw Error('Hardened producer mismatch');
+            const expected='candidate-aggregate-snapshot-'+runId+'-'+run.run_attempt;
+            const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner,repo,run_id:runId,per_page:100});
+            const matches=artifacts.filter(a=>a.name===expected&&!a.expired&&a.workflow_run?.id===runId&&/^sha256:[a-f0-9]{64}$/.test(a.digest||''));
+            if(matches.length!==1) throw Error('No unique verified aggregate snapshot for producer '+runId);
+            const a=matches[0];
+            core.exportVariable('ARTIFACT_ID',String(a.id));
+            core.exportVariable('ARTIFACT_SHA',a.digest.slice(7));
+            core.exportVariable('PRODUCER_SHA',run.head_sha);
+            core.exportVariable('PRODUCER_ATTEMPT',String(run.run_attempt));
+            core.notice('Exact Hardened aggregate '+a.id+' provenance '+a.digest);
+      - name: Download and verify exact archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" > "$RUNNER_TEMP/bpr-input.zip"
+          echo "$ARTIFACT_SHA  $RUNNER_TEMP/bpr-input.zip" | sha256sum -c -
+          python - <<'PY'
+          import os, zipfile, pathlib, hashlib, json
+          root=pathlib.Path('bpr-validation/input')
+          with zipfile.ZipFile(pathlib.Path(os.environ['RUNNER_TEMP'])/'bpr-input.zip') as z:
+              names=z.namelist()
+              assert len(names)==len(set(names))
+              assert all(not pathlib.PurePosixPath(n).is_absolute() and '..' not in pathlib.PurePosixPath(n).parts and chr(92) not in n for n in names)
+              z.extractall(root)
+          matches=list(root.rglob('candidate_manifest.json'))
+          assert len(matches)==1
+          base=matches[0].parent
+          manifest=json.loads(matches[0].read_text())
+          receipt=json.loads((base/'candidate_zero_work_receipt.json').read_text())
+          required={'candidate_manifest.json','candidate_inventory_summary.json','candidate_inventory_summary.md','candidate_summary_cache.json'}
+          assert set(receipt)==required
+          for name,digest in receipt.items():
+              assert hashlib.sha256((base/name).read_bytes()).hexdigest()==digest,name
+          records=manifest['candidates']
+          assert len(records)==manifest['total_candidate_count']==785
+          for cid,record in records.items():
+              assert record['status']=='completed' and record['candidate_id']==cid
+              rel=pathlib.PurePosixPath(record['report'])
+              assert len(rel.parts)==2 and rel.parts[0]=='candidates' and rel.suffix=='.md'
+              assert hashlib.sha256((base/rel).read_bytes()).hexdigest()==record['report_sha256'],cid
+          source=manifest['source_sha']
+          assert len(source)==40 and all(c in '0123456789abcdef' for c in source)
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              f.write(f'BPR_ROOT={base}\nBPR_SOURCE_SHA={source}\n')
+          print('BPR_INPUT_785_REPORT_DIGESTS_PASS')
+          PY
+      - name: Restore exact immutable source
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin "$BPR_SOURCE_SHA"
+          git show "$BPR_SOURCE_SHA:data/input/datascrip/datascrip.zip" > "$RUNNER_TEMP/bpr-source.zip"
+          sha256sum "$RUNNER_TEMP/bpr-source.zip"
+      - uses: ./.github/actions/setup-nav-ai-runtime
+      - name: Focused BPR contract and MCP answer-quality tests
+        run: |
+          python -m unittest discover -s tests -p test_bpr_reconstruction_workflow.py -v
+          python -m unittest tests.test_bpr_mcp_answer_quality -v
+      - name: Reconstruct eight processes without candidate tracing
+        run: |
+          python scripts/workflows/reconstruct_business_process.py --root "$BPR_ROOT" --archive "$RUNNER_TEMP/bpr-source.zip" --mode full
+      - name: Verify process coverage and output hashes
+        run: |
+          PYTHONPATH=scripts/workflows python - <<'PY'
+          import os,json,hashlib
+          from pathlib import Path
+          from reconstruct_business_process import PROCESSES
+          root=Path(os.environ['BPR_ROOT'])
+          state=json.loads((root/'reconstruction_state.json').read_text())
+          manifest=json.loads((root/'candidate_manifest.json').read_text())
+          assert set(state['processes'])==set(PROCESSES)
+          for key in ('source_sha','analysis_fingerprint','global_analysis_fingerprint'):
+              assert state[key]==manifest[key]
+          for key,row in state['processes'].items():
+              assert hashlib.sha256((root/'reconstructed'/f'{key}.md').read_bytes()).hexdigest()==row['output_sha256']
+              assert not row['missing'],(key,row['missing'])
+              assert row['candidate_count']==len(PROCESSES[key])
+          Path('bpr-validation/receipt.json').write_text(json.dumps({'producer_run':os.environ['PRODUCER_RUN'],'artifact_id':os.environ['ARTIFACT_ID'],'artifact_sha256':os.environ['ARTIFACT_SHA'],'candidate_tracing':False,'status':'verified_static_reconstruction_not_runtime_acceptance','state':state},indent=2))
+          print('BPR_EIGHT_PROCESS_REPORTS_PASS')
+          PY
+      - name: Build and authenticate MCP-readable BPR overlay
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python - <<'PY'
+          import json,os,hashlib,shutil
+          from pathlib import Path
+          from nav_ai.verified_aggregate_bpr import PROCESSES,read
+          from nav_ai.reconstruction_registry import get_reconstruction_artifact,list_reconstructions
+          base=Path(os.environ['BPR_ROOT'])
+          target=Path('bpr-validation/verified_aggregate_bpr')
+          target.mkdir(parents=True,exist_ok=True)
+          for name in ('candidate_manifest.json','reconstruction_state.json'):
+              shutil.copy2(base/name,target/name)
+          (target/'reconstructed').mkdir(exist_ok=True)
+          state=json.loads((base/'reconstruction_state.json').read_text())
+          receipt=json.loads(Path('bpr-validation/receipt.json').read_text())
+          reports={}
+          for key in sorted(PROCESSES):
+              source=base/'reconstructed'/(key+'.md')
+              shutil.copy2(source,target/'reconstructed'/source.name)
+              reports[key]=hashlib.sha256(source.read_bytes()).hexdigest()
+          manifest={
+              'schema_version':1,'status':receipt['status'],
+              'candidate_tracing':False,'producer_run_id':int(os.environ['PRODUCER_RUN']),
+              'producer_artifact_id':int(os.environ['ARTIFACT_ID']),
+              'producer_artifact_sha256':os.environ['ARTIFACT_SHA'],
+              'source_sha':state['source_sha'],'source_zip_sha256':state['source_zip_sha256'],
+              'analysis_fingerprint':state['analysis_fingerprint'],
+              'global_analysis_fingerprint':state['global_analysis_fingerprint'],
+              'reports':reports}
+          (target/'verified-bpr-receipt.json').write_text(json.dumps(manifest,sort_keys=True,indent=2)+'\n')
+          for key in sorted(PROCESSES):
+              result=get_reconstruction_artifact('datascrip:bpr:'+key,'bpr-validation',max_chars=1000)
+              assert result['status']=='success' and result['producer']=='hardened_aggregate_bpr',result
+              assert result['artifact_sha256']==reports[key]
+              assert result['producer_run_id']==int(os.environ['PRODUCER_RUN'])
+          listed=list_reconstructions('bpr-validation')
+          assert listed['verified_count']==8
+          assert all(item.get('producer')=='hardened_aggregate_bpr' for item in listed['artifacts'])
+          assert all('related_artifacts' not in item for item in listed['artifacts']), 'historical narratives mixed into new generation'
+          old_narrative=get_reconstruction_artifact('datascrip:bpr:sales_order:narrative','bpr-validation',max_chars=1000)
+          assert old_narrative['status']=='artifact_unavailable' and old_narrative['reason']=='no_current_generation_narrative'
+          path=target/'reconstructed/sales_order.md'
+          original=path.read_bytes()
+          path.write_bytes(original+b'corruption')
+          assert read('bpr-validation','sales_order')['status']=='artifact_invalid'
+          path.write_bytes(original)
+          assert read('bpr-validation','sales_order')['status']=='success'
+          print('MCP_VERIFIED_BPR_8_REPORTS_AND_NEGATIVE_CHECKSUM_PASS')
+          PY
+      - name: Stage immutable knowledge and verify local authenticated MCP
+        run: |
+          set -euo pipefail
+          mkdir -p reports/datascrip/business_process/verified_aggregate_bpr
+          cp -a bpr-validation/verified_aggregate_bpr/. reports/datascrip/business_process/verified_aggregate_bpr/
+          PYTHONPATH=src:scripts/workflows python - <<'PY'
+          from pathlib import Path
+          from knowledge_generation import GenerationStore,stage_repository
+          from build_knowledge_generation import verify_local_generation, refresh_search
+          from nav_ai.reconstruction_registry import get_reconstruction_artifact
+          # Symbol-search readiness is a separate MCP requirement. Rebuild only
+          # this source-bound index if its digest/producer receipt is stale.
+          # No Hardened candidate tracing or worker dispatch.
+          print('BPR_MCP_SYMBOL_INDEX', refresh_search(Path.cwd()))
+          store=GenerationStore('bpr-validation/generation-layout')
+          gid=stage_repository(store,Path.cwd())
+          folder,manifest=store.validate(gid)
+          assert any('verified_aggregate_bpr/reconstructed/sales_order.md' in path for path in manifest['files'])
+          result=get_reconstruction_artifact('datascrip:bpr:sales_order',str(folder/'reports/datascrip/business_process'),1000)
+          assert result['status']=='success' and result['producer']=='hardened_aggregate_bpr'
+          local=verify_local_generation(folder)
+          assert local['status']=='passed' and local['generation']==gid
+          print('MCP_AUTHENTICATED_STAGED_BPR_PASS',gid)
+          PY
+      - name: Publish verified BPR generation to integration repository
+        shell: bash
+        env:
+          PYTHONPATH: src
+        run: |
+          set -euo pipefail
+          target=reports/datascrip/business_process/verified_aggregate_bpr
+          test -f "$target/verified-bpr-receipt.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from nav_ai.verified_aggregate_bpr import PROCESSES,read
+          root=Path('reports/datascrip/business_process')
+          receipt=json.loads((root/'verified_aggregate_bpr/verified-bpr-receipt.json').read_text())
+          assert receipt['producer_run_id']==int(os.environ['PRODUCER_RUN'])
+          assert receipt['producer_artifact_id']==int(os.environ['ARTIFACT_ID'])
+          assert all(read(root,key)['status']=='success' for key in PROCESSES)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Do not overwrite a newer verified generation with an older run.
+          git fetch origin "$GITHUB_REF_NAME"
+          current=reports/datascrip/business_process/verified_aggregate_bpr/verified-bpr-receipt.json
+          if git cat-file -e "origin/$GITHUB_REF_NAME:$current" 2>/dev/null; then
+            git show "origin/$GITHUB_REF_NAME:$current" > "$RUNNER_TEMP/prior-bpr-receipt.json"
+            python - <<'PY'
+          import json,os
+          from pathlib import Path
+          prior=json.loads((Path(os.environ['RUNNER_TEMP'])/'prior-bpr-receipt.json').read_text())
+          now=json.loads(Path('reports/datascrip/business_process/verified_aggregate_bpr/verified-bpr-receipt.json').read_text())
+          if prior.get('producer_run_id',0)>now['producer_run_id']:
+              raise SystemExit('BPR_PRODUCER_SUPERSEDED: refusing to replace newer verified generation')
+          PY
+          fi
+          # Remove only the accidental nested copy created by prior cp -a.
+          # Retain the canonical verified root and all historical generations.
+          git rm -r --ignore-unmatch -- "$target/verified_aggregate_bpr"
+          git add "$target"
+          test ! -e "$target/verified_aggregate_bpr"
+          if git diff --cached --quiet; then
+            echo "BPR_ALREADY_PUBLISHED"
+            exit 0
+          fi
+          git commit -m "docs(bpr): publish verified Hardened process generation [skip ci]"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          echo "BPR_GIT_PUBLICATION_PASS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bpr-existing-hardened-validation-${{ github.run_id }}
+          path: |
+            bpr-validation/receipt.json
+            bpr-validation/verified_aggregate_bpr/
+            bpr-validation/input/**/reconstruction_state.json
+            bpr-validation/input/**/reconstructed/*.md
+          if-no-files-found: warn
+      - name: Dispatch MCP Knowledge & Staging after verified BPR publication
+        if: (github.ref_name == 'datascrip' || github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219') && github.event_name == 'workflow_dispatch' && inputs.aggregate_run_id != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            await github.rest.actions.createWorkflowDispatch({
+              owner,repo,
+              workflow_id:'mcp-knowledge-staging.yml',
+              ref:context.ref.replace('refs/heads/',''),
+              inputs:{
+                hardened_run_id:String(process.env.PRODUCER_RUN),
+                bpr_run_id:String(context.runId)
+              }
+            });
+            core.notice('MCP Knowledge & Staging dispatched for verified BPR '+context.runId+' and Hardened '+process.env.PRODUCER_RUN+'. Production unchanged.');

@@ -92,6 +92,10 @@ def orchestrate_business_process(
     source_timings_ms = {}
     discovery_started = time.perf_counter()
     discovery = retrieve_business_evidence(query, results_dir, limit=8)
+    # Correlate source/analysis-compatible native evidence without triggering
+    # candidate tracing, or failing when optional catalog is not installed.
+    from .bpr_native_evidence import correlate as correlate_native
+    native_evidence = correlate_native(query, discovery.get("evidence", []))
     source_timings_ms["canonical_retrieval"] = round(
         (time.perf_counter() - discovery_started) * 1000, 3)
     if discovery["status"] not in ("success", "unresolved"):
@@ -179,7 +183,11 @@ def orchestrate_business_process(
             verified_spans = {}
         # Index headings preserve order; avoid treating report prose as proven CFG.
         process_steps = 0
-        for section in indexed["sections"]:
+        # For specific queries put digest-verified matching report sections first.
+        # Generic posting queries retain report order (no expensive re-indexing).
+        from .reconstruction_search import ranked_sections_for_query
+        ordered_sections = ranked_sections_for_query(query, indexed["sections"])
+        for section in ordered_sections:
             if len(steps) >= max_steps or process_steps >= process_budget:
                 break
             body = section["body"]
@@ -1057,6 +1065,7 @@ def orchestrate_business_process(
                 "rbp": {"status": "consumed" if steps else "unresolved",
                         "sections": [{"artifact_id": s["artifact_id"], "line_start": s["report_line_start"],
                                       "line_end": s["report_line_end"]} for s in steps]},
+                "native_candidate_evidence": native_evidence,
                 "dependency_graph": {"status": ("consumed" if graph_consumed and graph_identity["graph_source_verified"]
                                                 else "unverified_correlation" if graph_consumed
                                                 else graph_payload.get("status", "not_requested")),
@@ -1083,6 +1092,7 @@ def orchestrate_business_process(
                 "trace_checkpoint_hits": trace_plan.get("checkpoint_hits", 0),
                 "runtime_verified": False,
             },
+            "native_candidate_evidence": native_evidence,
             "structured_evidence": structured_evidence,
             "claim_citations": claim_citations[:120],
             "claim_citations_truncated": len(claim_citations) > 120,

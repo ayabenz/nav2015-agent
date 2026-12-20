@@ -79,7 +79,7 @@ def _index_path(archive: Path, digest: str) -> Path:
     override = os.getenv("NAV_UNIVERSAL_INDEX_DIR")
     root = Path(override) if override else archive.parent / ".source-index"
     root.mkdir(parents=True, exist_ok=True)
-    return root / ("source-v2-" + digest[:32] + ".sqlite")
+    return root / ("source-v3-" + digest[:32] + ".sqlite")
 
 
 def build_source_index(data_dir: str = "data") -> dict:
@@ -103,10 +103,8 @@ def build_source_index(data_dir: str = "data") -> dict:
 
 
 def _build_source_index_unlocked(data_dir: str, digest: str) -> dict:
-    """Immutable SHA-derived FTS index. Atomic build and fail-closed verification."""
+    """Contentless FTS3: source text remains exclusively in the original ZIP."""
     archive = Path(data_dir) / "input/datascrip/datascrip.zip"
-    if not archive.is_file():
-        return {"status": "unavailable", "reason": "source_archive_missing"}
     destination = _index_path(archive, digest)
     if destination.is_file():
         try:
@@ -123,28 +121,39 @@ def _build_source_index_unlocked(data_dir: str, digest: str) -> dict:
     try:
         with sqlite3.connect(temporary) as db:
             db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
-            db.execute("CREATE TABLE evidence(path TEXT NOT NULL, line INTEGER NOT NULL, procedure TEXT NOT NULL, statement TEXT NOT NULL, search_tokens TEXT NOT NULL, PRIMARY KEY(path,line))")
-            db.execute("CREATE VIRTUAL TABLE evidence_fts USING fts5(path, procedure, statement, search_tokens, content='evidence', content_rowid='rowid', tokenize='unicode61')")
+            db.execute("CREATE TABLE source_objects(id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE)")
+            db.execute("CREATE TABLE procedures(id INTEGER PRIMARY KEY, object_id INTEGER NOT NULL, name TEXT NOT NULL)")
+            db.execute("CREATE TABLE evidence(id INTEGER PRIMARY KEY, object_id INTEGER NOT NULL, line INTEGER NOT NULL, procedure_id INTEGER NOT NULL)")
+            # Never duplicate original C/AL source text in a second SQLite payload.
+            db.execute("CREATE VIRTUAL TABLE evidence_fts USING fts5(tokens, content='', detail='none', columnsize=0, tokenize='unicode61')")
             with ZipFile(archive) as source:
                 for name in sorted(source.namelist()):
                     if not _OBJECT.fullmatch(name):
                         continue
                     info = source.getinfo(name)
                     if info.file_size > 20 * 1024 * 1024:
-                        continue  # explicit coverage gap, never silently claim complete
-                    procedure = ""
+                        continue
+                    object_id = db.execute("INSERT INTO source_objects(path) VALUES(?)", (name,)).lastrowid
+                    procedure_id = 0
                     with source.open(info) as raw:
                         for number, raw_line in enumerate(raw, 1):
                             line = raw_line.decode("utf-8-sig", "replace").rstrip("\r\n")
                             decl = _DECL.search(line)
                             if decl:
-                                procedure = decl.group(1)
+                                procedure_id = db.execute(
+                                    "INSERT INTO procedures(object_id,name) VALUES(?,?)",
+                                    (object_id, decl.group(1)),
+                                ).lastrowid
                             if not line.strip():
                                 continue
-                            db.execute("INSERT INTO evidence VALUES (?,?,?,?,?)",
-                                       (name, number, procedure, line,
-                                        _identifier_words(procedure + " " + line)))
-            db.execute("INSERT INTO evidence_fts(evidence_fts) VALUES('rebuild')")
+                            evidence_id = db.execute(
+                                "INSERT INTO evidence(object_id,line,procedure_id) VALUES(?,?,?)",
+                                (object_id, number, procedure_id),
+                            ).lastrowid
+                            db.execute(
+                                "INSERT INTO evidence_fts(rowid,tokens) VALUES(?,?)",
+                                (evidence_id, _identifier_words(line)),
+                            )
             db.execute("INSERT INTO metadata VALUES('source_sha256',?)", (digest,))
             db.commit()
         os.replace(temporary, destination)
@@ -160,12 +169,13 @@ def _build_source_index_unlocked(data_dir: str, digest: str) -> dict:
 def _search(db: sqlite3.Connection, tokens: list[str], limit: int) -> list[tuple]:
     if not tokens:
         return []
-    # Every token is escaped and quoted, so FTS syntax cannot be injected.
     query = " OR ".join('"' + term.replace('"', '""') + '"' for term in tokens)
     return db.execute(
-        "SELECT e.path,e.line,e.procedure,e.statement,bm25(evidence_fts,1.0,2.0,1.0,2.0) "
-        "FROM evidence_fts JOIN evidence e ON e.rowid=evidence_fts.rowid "
-        "WHERE evidence_fts MATCH ? ORDER BY bm25(evidence_fts,1.0,2.0,1.0,2.0) LIMIT ?",
+        "SELECT o.path,e.line,COALESCE(p.name,''),bm25(evidence_fts) "
+        "FROM evidence_fts JOIN evidence e ON e.id=evidence_fts.rowid "
+        "JOIN source_objects o ON o.id=e.object_id "
+        "LEFT JOIN procedures p ON p.id=e.procedure_id "
+        "WHERE evidence_fts MATCH ? ORDER BY bm25(evidence_fts) LIMIT ?",
         (query, limit),
     ).fetchall()
 

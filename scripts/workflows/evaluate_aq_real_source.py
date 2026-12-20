@@ -111,7 +111,7 @@ def main():
                 normalized = declaration.upper().split()
                 expected_name = edge["method"].upper()
                 if not any(
-                    chunk.rstrip(";(").split("@")[0] == expected_name
+                    chunk.split("(", 1)[0].split("@", 1)[0] == expected_name
                     for chunk in normalized[1:3]
                 ) or "PROCEDURE" not in normalized:
                     raise SystemExit("AQ_GRAPH_FALSE_DECLARED_METHOD")

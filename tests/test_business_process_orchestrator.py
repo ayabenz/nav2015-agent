@@ -1353,8 +1353,10 @@ def test_stage10_12_graph_roots_are_stable_and_span_verification_is_not_direct_r
         source = result["evidence_consumption"]["source_objects"]
         assert source["status"] == "span_verified", source
         assert source["citations"], source
-        assert source["fallback_reads_attempted"] == 0, source
-        assert result["source_reads"] == 0
+        # Diversified posting ranking may read additional uncited objects,
+        # but it must remain bounded and never turn those reads into proof.
+        assert source["fallback_reads_attempted"] == result["source_reads"], source
+        assert 0 <= result["source_reads"] <= 8
         assert result["direct_source"] is None
         assert result["direct_source_provenance"]["independent_hash_verified"] is False
         assert result["runtime_verified"] is False

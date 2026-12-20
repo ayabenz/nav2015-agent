@@ -85,7 +85,7 @@ def _index_path(archive: Path, digest: str) -> Path:
     override = os.getenv("NAV_UNIVERSAL_INDEX_DIR")
     root = Path(override) if override else archive.parent / ".source-index"
     root.mkdir(parents=True, exist_ok=True)
-    return root / ("source-v5-" + digest[:32] + ".sqlite")
+    return root / ("source-v6-" + digest[:32] + ".sqlite")
 
 
 def build_source_index(data_dir: str = "data") -> dict:
@@ -128,7 +128,7 @@ def _build_source_index_unlocked(data_dir: str, digest: str) -> dict:
         with sqlite3.connect(temporary) as db:
             db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
             db.execute("CREATE TABLE source_objects(id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE)")
-            db.execute("CREATE TABLE procedures(id INTEGER PRIMARY KEY, object_id INTEGER NOT NULL, name TEXT NOT NULL)")
+            db.execute("CREATE TABLE procedures(id INTEGER PRIMARY KEY, object_id INTEGER NOT NULL, name TEXT NOT NULL, line INTEGER NOT NULL)")
             db.execute("CREATE TABLE evidence(id INTEGER PRIMARY KEY, object_id INTEGER NOT NULL, line INTEGER NOT NULL, procedure_id INTEGER NOT NULL)")
             # Never duplicate original C/AL source text in a second SQLite payload.
             db.execute("CREATE VIRTUAL TABLE evidence_fts USING fts5(tokens, content='', detail='none', columnsize=0, tokenize='unicode61')")
@@ -147,8 +147,8 @@ def _build_source_index_unlocked(data_dir: str, digest: str) -> dict:
                             decl = _DECL.search(line)
                             if decl:
                                 procedure_id = db.execute(
-                                    "INSERT INTO procedures(object_id,name) VALUES(?,?)",
-                                    (object_id, decl.group(1)),
+                                    "INSERT INTO procedures(object_id,name,line) VALUES(?,?,?)",
+                                    (object_id, decl.group(1), number),
                                 ).lastrowid
                             if not line.strip():
                                 continue
@@ -160,6 +160,7 @@ def _build_source_index_unlocked(data_dir: str, digest: str) -> dict:
                                 "INSERT INTO evidence_fts(rowid,tokens) VALUES(?,?)",
                                 (evidence_id, _identifier_words(line)),
                             )
+            db.execute("CREATE INDEX procedures_exact_name ON procedures(name COLLATE NOCASE)")
             db.execute("INSERT INTO metadata VALUES('source_sha256',?)", (digest,))
             db.commit()
         os.replace(temporary, destination)
@@ -183,6 +184,20 @@ def _search(db: sqlite3.Connection, tokens: list[str], limit: int) -> list[tuple
         "LEFT JOIN procedures p ON p.id=e.procedure_id "
         "WHERE evidence_fts MATCH ? ORDER BY bm25(evidence_fts) LIMIT ?",
         (query, limit),
+    ).fetchall()
+
+
+def _exact_procedure_rows(db: sqlite3.Connection, tokens: list[str], limit: int) -> list[tuple]:
+    """Promote exact procedure identities; no user-provided SQL or business rules."""
+    if not tokens:
+        return []
+    placeholders = ",".join("?" for _ in tokens)
+    return db.execute(
+        "SELECT o.path,p.line,p.name,-1000.0 FROM procedures p "
+        "JOIN source_objects o ON o.id=p.object_id "
+        "WHERE p.name COLLATE NOCASE IN (" + placeholders + ") "
+        "ORDER BY p.id LIMIT ?",
+        (*tokens[:10], limit),
     ).fetchall()
 
 
@@ -330,7 +345,7 @@ def retrieve_universal_evidence(
                 if not terms:
                     break
                 searched.append(terms)
-                rows = _search(db, terms, max_candidates)
+                rows = _exact_procedure_rows(db, seeds, max_candidates) + _search(db, terms, max_candidates)
                 for path, line, procedure, rank in rows:
                     lines = source_lines(path)
                     if line < 1 or line > len(lines):

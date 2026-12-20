@@ -118,9 +118,13 @@ def list_reconstructions(results_dir: str = "reports/datascrip/business_process"
             })
         else:
             artifact["reason"] = result.get("reason")
-        narrative = _canonical(process, Path(results_dir), narrative=True)
-        if narrative["status"] == "success":
-            artifact["related_artifacts"] = [{"artifact_id": f"datascrip:bpr:{process}:narrative", "uri": narrative["uri"], "digest_sha256": narrative["artifact_sha256"], "type": "canonical_integrated_narrative"}]
+        # Never advertise historical canonical narratives alongside a newer
+        # Hardened-backed reconstruction: that would mix producer generations.
+        # Historical narratives remain accessible only when no overlay exists.
+        if not (Path(results_dir) / "verified_aggregate_bpr").exists():
+            narrative = _canonical(process, Path(results_dir), narrative=True)
+            if narrative["status"] == "success":
+                artifact["related_artifacts"] = [{"artifact_id": f"datascrip:bpr:{process}:narrative", "uri": narrative["uri"], "digest_sha256": narrative["artifact_sha256"], "type": "canonical_integrated_narrative"}]
         artifacts.append(artifact)
     return {"status": "success", "registry_version": 1,
             "artifacts": artifacts, "verified_count": sum(a["status"] == "success" for a in artifacts)}

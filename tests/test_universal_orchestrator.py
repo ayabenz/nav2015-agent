@@ -93,3 +93,36 @@ def test_claim_citations_survive_bounded_projection_with_many_source_lines(monke
     assert len(cited) <= 120
     assert result["answer"]["claim_count"] == 1
     assert all(ref in cited for ref in result["answer"]["claims"][0]["citations"])
+
+
+def test_transitive_var_source_lineage_is_exposed_without_runtime_claim(monkeypatch):
+    from nav_ai import source_graph_walk
+    monkeypatch.setattr(universal_orchestrator, "retrieve_universal_evidence",
+                        lambda query, **kwargs: _source("Accounting"))
+    synthetic_lineage = {
+        "hop_count": 2,
+        "root_actual": "SourceLedger",
+        "terminal_write_citations": ["datascrip.zip!/codeunit/Codeunit992.txt:14"],
+        "terminal_write_details": [{
+            "operation": "field_assignment",
+            "target_field": "Status",
+            "value_expression": "NewStatus",
+            "runtime_verified": False,
+        }],
+        "branch_feasibility_verified": False,
+        "runtime_verified": False,
+    }
+    monkeypatch.setattr(source_graph_walk, "walk_original_source_graph",
+                        lambda *args, **kwargs: {
+                            "status": "static_traversal_finished",
+                            "edges": [], "visited_objects": ["codeunit/Codeunit991.txt"],
+                            "VAR_transitive_possible_path_count": 1,
+                            "VAR_transitive_lineage": {"transitive_paths": [synthetic_lineage]},
+                        })
+    response = universal_orchestrator.orchestrate_unseen_question(
+        "What fields can change through an indirect accounting call?")
+    graph = response["source_graph"]
+    assert graph["possible_transitive_VAR_paths"] == 1
+    assert graph["transitive_VAR_source_lineage"][0]["hop_count"] == 2
+    assert not graph["transitive_VAR_runtime_verified"]
+    assert response["answer_gate"]["complete_answer_ready"] is False

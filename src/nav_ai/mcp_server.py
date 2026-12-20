@@ -64,6 +64,7 @@ def create_server() -> MCPServer:
     def discover_nav_objects(
         query: str, data_dir: str = "data", limit: int = 12,
         search_variants: list[str] | None = None,
+        object_type: str | None = None,
     ) -> dict[str, Any]:
         """Find custom and standard NAV objects from natural-language behavior,
         field or procedure concepts. Returns compact cited candidate objects,

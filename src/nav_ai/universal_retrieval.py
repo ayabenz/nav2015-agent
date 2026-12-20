@@ -62,7 +62,7 @@ def plan_query(query: str, search_variants: list[str] | None = None) -> dict:
         "semantic_search_variants": search_variants,
         "evidence_needed": ["source_statement", "enclosing_procedure",
                             "related_conditions", "cross_object_reference"],
-        "requires_enumeration": bool(re.search(r"\b(mana saja|daftar|list|which|all)\b", query, re.I)),
+        "requires_enumeration": bool(re.search(r"\b(mana saja|apa saja|sebutkan|daftar|list|which|all|enumerate)\b", query, re.I)),
         "requires_causal_analysis": bool(re.search(r"\b(kenapa|mengapa|why|sebab|cause)\b", query, re.I)),
         "runtime_claims_allowed": False,
     }

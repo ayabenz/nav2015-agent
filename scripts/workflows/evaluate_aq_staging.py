@@ -162,23 +162,27 @@ def source_first_orchestrator_gate(token):
         answer = value if isinstance(value, dict) else {}
         trusted = set(provenance.get("citations") or [])
         claims = answer.get("claims") or []
-        valid = (
-            result.get("status") == "partial_source_evidence"
-            and result.get("source_first") is True
-            and result.get("bpr_dependency") is False
-            and provenance.get("source_sha256") == EXPECTED_SOURCE
-            and provenance.get("verified_evidence_count", 0) > 0
-            and graph.get("visited_objects")
-            and graph.get("traversal_status") in
-                ("partial_static_traversal", "static_traversal_finished")
-            and all(all(ref in trusted for ref in claim.get("citations", []))
-                    for claim in claims)
-            and result.get("answer_gate", {}).get("complete_answer_ready") is False
-            and result.get("runtime_verified") is False
-        )
+        checks = {
+            "source_response": result.get("status") == "partial_source_evidence",
+            "source_first": result.get("source_first") is True,
+            "bpr_disabled": result.get("bpr_dependency") is False,
+            "source_generation": provenance.get("source_sha256") == EXPECTED_SOURCE,
+            "verified_evidence": provenance.get("verified_evidence_count", 0) > 0,
+            "visited_objects": bool(graph.get("visited_objects")),
+            "traversal_status": graph.get("traversal_status") in
+                ("partial_static_traversal", "static_traversal_finished"),
+            "supported_claim_citations": all(
+                all(ref in trusted for ref in claim.get("citations", []))
+                for claim in claims
+            ),
+            "not_complete": result.get("answer_gate", {}).get("complete_answer_ready") is False,
+            "runtime_not_claimed": result.get("runtime_verified") is False,
+        }
+        valid = all(checks.values())
         observations.append({
             "status": "pass" if valid else "fail",
             "latency_ms": elapsed,
+            "failed_checks": [name for name, passed in checks.items() if not passed],
             "verified_source_evidence": provenance.get("verified_evidence_count"),
             "graph_objects": len(graph.get("visited_objects") or []),
             "graph_edges": len(graph.get("edges") or []),
@@ -227,6 +231,8 @@ def main():
               row.get("error_class"), row.get("http_status"), flush=True)
     print("AQ_SOURCE_GRAPH_ORCHESTRATOR", source_first["status"],
           [(x.get("graph_objects"), x.get("graph_edges")) for x in source_first["cases"]])
+    print("AQ_SOURCE_GRAPH_FAILED_CHECKS",
+          [case.get("failed_checks") for case in source_first["cases"]])
     print("AQ_LIVE_STAGING_VERIFIED_CASES", summary["verified_count"], "/", len(cases))
     print("AQ_LIVE_STAGING_LATENCIES_MS", [c["latency_ms"] for c in cases])
     print("AQ_LIVE_STAGING_RETRIEVAL_ROWS", [c.get("index_rows") for c in cases])

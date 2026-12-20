@@ -1,3 +1,18 @@
+## 2026-12-20 — Sales Order posting MCP P0–P2 scoped staging acceptance VERIFIED
+- **Branch:** `stage-trial-public-mcp-20261220`; production untouched, OAuth retained, no Hardened rebuild, no forced history rewrites.
+- **Implementation:** deterministic Sales Order intent and verified posting root selection (custom `Codeunit50081.Code`, `Codeunit80`; no unrelated `Codeunit90`); direct `Codeunit 80.OnRun` C/AL trigger reader; native SQLite exact candidate ID `Codeunit 80`/FTS alias fallback with source/analysis/detail fingerprint checks; prevent Purchase candidate leakage without dropping legitimate Sales/Warehouse mixed-process evidence; diversified BPR evidence rank with metadata excluded from phases; separate `complete_answer_ready=false` until independently verified full-process semantic coverage.
+- **Affected regression CI:** [#50601519098](https://github.com/ayabenz/nav2015-agent/actions/runs/50601519098) **SUCCESS: 88 passed, 56.06s**; commit `2ec0102b7babc30e0730b325cb77492ec6082210`.
+- **Public code-only runtime:** [#50601518940](https://github.com/ayabenz/nav2015-agent/actions/runs/50601518940) SUCCESS; pinned GHCR image `ghcr.io/ayabenz/nav2015-agent-mcp@sha256:3e5e95299ffdf50c3044837fe72abea82baf7699b385cfb1388e45be8153cc2d`; no private NAV source embedded.
+- **Staging deployment:** Railway `b3ecaaf7-e2c8-4a3d-a4c8-2f84d07b3976` SUCCESS with that exact digest; OAuth issuer/client/audience/resource/subjects variable names preserved; production not deployed.
+- **Authenticated final remote E2E:** [#50601777587](https://github.com/ayabenz/nav2015-agent/actions/runs/50601777587) **SUCCESS**, workflow head `b3c212fe6ce81723989c48c7bfe3728c88dd466e`. Exact source/graph+785 native evidence and eight BPR reimport verified; original Page42->Codeunit50081->Codeunit80 static dispatch oracle PASS; original `get_object_source` and `get_procedure_source(Codeunit 80.OnRun)` PASS; Sales root/Native SQLite correlation PASS; BPR bounded continuation + stale cursor reject PASS. All five scenarios generated source-attested narratives **5/5 PASS**, each 12/12 source statements verified, 3 pages and 100/100 literal citation support.
+- **Evidence artifact:** [#17355953668](https://github.com/ayabenz/nav2015-agent/actions/runs/50601777587/artifacts/17355953668), ZIP digest `sha256:2abe98e5408a99c9a707032c914d16be76ec83d356c7c23848cee57618b221e1`, size 4035 bytes, not expired when checked. Private source text/tokens not logged.
+- **Acceptance scope:** P0/P1/P2 retrieval, answer-gating and bounded source-backed staging E2E **COMPLETE**. Still **NOT** complete semantic business-process reconstruction: independent CFG branch feasibility, complete CALL-edge ordering, actual ledger effects, transaction rollback/runtime outcomes are *not* proved. `complete_answer_ready=false` for that scope. Do not represent 100/100 literal citation fidelity as whole-process semantic accuracy.
+- **Operational limitation:** Railway Trial staging storage is ephemeral and this image holds no NAV private data; after a container replacement re-run the pinned authenticated knowledge refresh. No persistent volume was attached. Stage15 production auto rebuild stays disabled.
+- **Next independently scoped task:** Source-derived CFG/table write oracle and staged restart-safe storage, followed by independent full business-process semantic acceptance; neither is required for the bounded P0–P2 evidence gate and neither is claimed complete.
+
+
+---
+
 # MCP Answer Quality P1–P5 — scoped staging acceptance (2026-12-20)
 
 ## Evidence and baseline

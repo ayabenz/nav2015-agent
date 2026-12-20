@@ -15,20 +15,24 @@
     "prior_authenticated_e2e": "3/3 source-evidence-only questions; E2E rerun attempt 2 SUCCESS artifact 17363406995",
     "prior_staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp@sha256:3b79dd488fb92a3b4e63b9d3aa4fe3390da98406445b93bf0a0d466e6f3a38db",
     "prior_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c",
-    "latest_full_source_run": 50621894119
+    "latest_full_source_run": 50621894119,
+    "source_image_run": 50622042091,
+    "authenticated_staging_deployment": "718eae16-4fa1-4d63-a9b1-41dd8c3d7dbc"
   },
   "current": {
-    "head": "86d41394b56789b88cdde66e555b36a498ee7127",
+    "head": "a7ed1cbb8e1e411e99cfca5fe88f0fbfb30a5d3c",
     "focused_ci": 50622042110,
     "real_source_ci": 50621894119,
     "public_image_ci": 50622042091,
-    "public_image_digest": null,
-    "new_staging_deployment": null,
-    "new_authenticated_e2e": null,
+    "public_image_digest": "sha256:fc260e204d51778dd299bb79326e287c1efce84d2a3ceb88800a6cdae77d55f7",
+    "new_staging_deployment": "718eae16-4fa1-4d63-a9b1-41dd8c3d7dbc",
+    "new_authenticated_e2e": 50622238099,
     "focused_ci_status": "success",
     "real_source_ci_status": "success",
-    "public_image_ci_status": "validation_success_image_build_pending",
-    "last_verified_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c"
+    "public_image_ci_status": "success",
+    "last_verified_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c",
+    "new_staging_deployment_status": "success",
+    "new_authenticated_e2e_status": "in_progress"
   },
   "tasks": [
     {
@@ -141,37 +145,23 @@
       "notes": "Prior staging image 3b79dd4 deployment ba17c8f9 and E2E attempt2 SUCCESS; newer source fixes image build #50619197571 pending."
     }
   ],
-  "next_action": "Check GHCR build run 50622042091. If SUCCESS pin digest and deploy staging only, run authenticated live E2E. Then continue independent semantic correctness/CFG/VAR proof, keep AQ1–AQ10 OPEN.",
+  "next_action": "Inspect E2E #50622238099 (7 real staging questions); fix focused root causes, rerun, then record verified acceptance. Remaining full CFG/dataflow/semantic truth acceptance still OPEN.",
   "blockers": [
     "Semantic correctness for arbitrary user questions not independently measured",
     "Full interprocedural CFG/branch feasibility and field lineage not proven",
     "Newest immutable-cache fix and bounded-answer policy source changes not yet pinned/tested against staging"
   ],
   "latest_enhancements": {
-    "capabilities": {
-      "intent_recognition": "implemented static question type and value/causal/effect evidence requirements",
-      "entity_discovery": "candidate value/Option/numeric extraction with field alignment; no active runtime membership proof",
-      "evidence_retrieval": "source FTS5+statement context+filter/assignment/option evidence",
-      "context_expansion": "bounded typed source navigation across Table/Codeunit/Page/Report etc",
-      "evidence_prioritization": "goal-aware scoring and per-term source diversification",
-      "recovery": "bounded original ZIP fallback on indexing/database failure",
-      "answer_synthesis": "citation-grounded candidate values and exclusions, no object-only lists",
-      "semantic_search": "LLM-provided optional paraphrases; no independent dense vector model",
-      "symbol_resolution": "C/AL Record/Codeunit declarations and source target hints; shadowing unresolved",
-      "control_flow": "conditional statement classification only, no complete CFG feasibility",
-      "data_flow": "local textual assignment reaching-definition hints, not dominance or transitive VAR",
-      "interprocedural": "one-hop source follow across typed references, not verified call-chain",
-      "reverse_forward": "intent-aware direction and evidence selection; causal effect not proven"
-    },
-    "tests": {
-      "focused_run": 50622042110,
-      "passed": 33
-    },
-    "remaining": [
-      "Independent semantic QA evaluation on real unseen business questions",
-      "Full CFG/branch-path and transitive source variable lineage",
-      "Generation verified native/graph deep fusion and exhaustive entity enumeration",
-      "Latest GHCR image deployment + authenticated staging E2E"
-    ]
+    "intent": "question type enumeration/reverse cause/forward effects + adaptive evidence requirements",
+    "semantic": "bounded model-provided query paraphrases and bilingual NAV term expansion; dense embeddings not implemented",
+    "full_text": "SHA-bound contentless FTS5, term-diverse ranked source retrieval",
+    "symbols": "typed Record/Codeunit/Page/Report variable to object reference hints",
+    "values": "source literal, numeric assignment, field-type alignment, Option extraction and exclusion polarity",
+    "control_flow": "condition observations and source context (CFG feasibility still unverified)",
+    "data_flow": "intra-procedure textual reaching-definition candidates (no dominance proof)",
+    "interprocedural": "one-hop exact-generation source expansion from referenced objects; edges not proven executable",
+    "reverse_forward": "question-directed ranking and source facts; no independent causal proof",
+    "recovery": "bounded original archive scan on SQLite/database exceptions, fail closed if missing",
+    "answer_synthesis": "citation-first candidate values, suppress mismatched-field literals; no runtime/complete claim"
   }
 }

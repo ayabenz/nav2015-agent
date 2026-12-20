@@ -110,7 +110,7 @@ def _source_only_relation_candidates(table_no: str, data_dir: str,
     original = Path(data_dir) / "input/datascrip/datascrip.zip"
     candidates: dict[str, dict] = {}
     with ZipFile(original) as archive:
-        member_cache = {}
+        previous_path, previous_lines, previous_sha = None, None, None
         for path, line_number, procedure in matches:
             found = re.fullmatch(
                 r"(?i)(table|page|codeunit|report|query|xmlport|form|dataport)/[a-z]+(\d+)\.txt",
@@ -118,14 +118,13 @@ def _source_only_relation_candidates(table_no: str, data_dir: str,
             )
             if not found:
                 continue
-            if path not in member_cache:
+            if path != previous_path:
                 with archive.open(path) as stream:
                     member = stream.read()
-                member_cache[path] = (
-                    member.decode("utf-8-sig", "replace").splitlines(),
-                    hashlib.sha256(member).hexdigest(),
-                )
-            source_lines, sha = member_cache[path]
+                previous_lines = member.decode("utf-8-sig", "replace").splitlines()
+                previous_sha = hashlib.sha256(member).hexdigest()
+                previous_path = path
+            source_lines, sha = previous_lines, previous_sha
             if not 1 <= line_number <= len(source_lines):
                 continue
             statement = source_lines[line_number - 1]

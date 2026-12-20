@@ -122,7 +122,10 @@ def build_source_index(data_dir: str = "data") -> dict:
     finally:
         if os.path.exists(temporary):
             os.remove(temporary)
-    return build_source_index(data_dir)
+    with sqlite3.connect(str(destination)) as db:
+        count = db.execute("SELECT count(*) FROM evidence").fetchone()[0]
+    return {"status": "ready", "index_path": str(destination),
+            "source_sha256": digest, "records": count, "reused": False}
 
 
 def _search(db: sqlite3.Connection, tokens: list[str], limit: int) -> list[tuple]:

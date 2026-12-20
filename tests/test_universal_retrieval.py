@@ -45,6 +45,8 @@ def test_unseen_objects_and_source_citation(tmp_path, monkeypatch):
     assert all(item["verified"] and item["source_citation"].startswith("datascrip.zip!/")
                for item in answer["evidence"])
     assert answer["complete_answer_ready"] is False
+    assert answer["bounded_source_answer_allowed"] is True
+    assert answer["answer_ready"] is False
     second = retrieve_universal_evidence("why inventory availability failed", str(tmp_path))
     assert second["status"] == "success"
     assert any(item["path"] == "page/Page935.txt" for item in second["evidence"])

@@ -136,43 +136,75 @@ def analyze_var_bindings(
     callee_source_path: str,
     max_witnesses: int = 8,
 ) -> dict:
-    """Bind VAR actual/formal positions and find source-local write witnesses."""
+    """Bind VAR actual/formal positions and source-local mutation witnesses."""
     signature = procedure_signature(target_lines, method)
     actuals = invocation_arguments(caller_line, method)
     if not signature or signature["status"] != "resolved" or actuals is None:
-        return {
-            "status": "unresolved_signature_or_invocation",
-            "bindings": [], "execution_verified": False,
-        }
+        return {"status": "unresolved_signature_or_invocation",
+                "bindings": [], "execution_verified": False}
     if len(actuals) != len(signature["parameters"]):
-        return {
-            "status": "argument_arity_mismatch",
-            "bindings": [], "execution_verified": False,
-        }
+        return {"status": "argument_arity_mismatch",
+                "bindings": [], "execution_verified": False}
+
     later = target_lines[signature["line"]:]
     next_proc = next(
         (i for i, line in enumerate(later) if _PROC.search(line)), len(later))
     procedure_body = later[:next_proc]
     bindings = []
-    for index, (formal, actual) in enumerate(zip(signature["parameters"], actuals)):
+
+    for position, (formal, actual) in enumerate(zip(signature["parameters"], actuals)):
         if not formal["var"]:
             continue
         valid_lvalue = bool(_LVALUE.fullmatch(actual))
         write_cites = []
         write_details = []
         if valid_lvalue:
+            symbol = re.escape(formal["name"])
+            field_pattern = re.compile(
+                r'(?i)^' + symbol +
+                r'\s*\.\s*(?P<field>"[^"]+"|[A-Za-z_]\w*)\s*:=\s*(?P<rhs>.*)$'
+            )
+            mutation_pattern = re.compile(
+                r"(?i)\b" + symbol +
+                r"\.(?:VALIDATE|INSERT|MODIFY|MODIFYALL|DELETE|DELETEALL|RENAME|TRANSFERFIELDS)\s*(?:\(|;)"
+            )
             for offset, line in enumerate(procedure_body):
-                text = _unquoted_code(line).strip()
                 raw = line.strip()
-                symbol = re.escape(formal["name"])
-                assignment = re.match(r"(?i)^" + symbol + r"\s*:=", text)
-                # Accept a source-cited field assignment only at the beginning
-                # of an executable statement, not inside comments or strings.
-                field_assign = re.match(
-                    r'(?i)^' + symbol +
-                    r'\s*\.\s*(?P<field>"[^"]+"|[A-Za-z_]\w*)\s*:=\s*(?P<rhs>.*?);?
+                if raw.startswith("//"):
+                    continue
+                executable = _unquoted_code(line).strip()
+                whole_assignment = re.match(
+                    r"(?i)^" + symbol + r"\s*:=", executable)
+                field_assignment = field_pattern.match(raw)
+                mutation = mutation_pattern.search(executable)
+                if not (whole_assignment or field_assignment or mutation):
+                    continue
+                citation = (
+                    f"datascrip.zip!/{callee_source_path}:{signature['line'] + offset + 1}"
+                )
+                write_cites.append(citation)
+                write_details.append({
+                    "source_citation": citation,
+                    "operation": (
+                        "field_assignment" if field_assignment else
+                        "parameter_assignment" if whole_assignment else
+                        "record_mutation_call"
+                    ),
+                    "target_field": (
+                        field_assignment["field"].strip('"')
+                        if field_assignment else None
+                    ),
+                    "value_expression": (
+                        field_assignment["rhs"].rstrip(";").strip()
+                        if field_assignment else None
+                    ),
+                    "value_origin_verified": False,
+                    "runtime_verified": False,
+                })
+                if len(write_cites) >= max_witnesses:
+                    break
         bindings.append({
-            "position": index,
+            "position": position,
             "actual_argument": actual,
             "formal_parameter": formal["name"],
             "formal_type": formal["type"],
@@ -181,62 +213,10 @@ def analyze_var_bindings(
             "actual_is_lvalue": valid_lvalue,
             "caller_citation": caller_citation,
             "callee_declaration_citation": (
-                f"datascrip.zip!/{callee_source_path}:{signature['line']}"),
+                f"datascrip.zip!/{callee_source_path}:{signature['line']}"
+            ),
             "callee_write_witnesses": write_cites,
             "callee_write_details": write_details,
-            "possible_write": bool(write_cites),
-            "write_proven_executed": False,
-            "interprocedural_binding_verified": valid_lvalue,
-            "branch_feasibility_verified": False,
-            "runtime_verified": False,
-        })
-    return {
-        "status": "static_binding" if bindings else "no_VAR_formals",
-        "bindings": bindings, "callee_procedure": method,
-        "execution_verified": False,
-    }
-, raw,
-                )
-                record_mutation = re.search(
-                    r"(?i)\b" + symbol + r"\.(?:" +
-                    r"VALIDATE|INSERT|MODIFY|MODIFYALL|DELETE|DELETEALL|RENAME|TRANSFERFIELDS)\s*(?:\(|;)",
-                    text,
-                )
-                if (assignment or field_assign or record_mutation) and not raw.startswith("//"):
-                    citation = (
-                        f"datascrip.zip!/{callee_source_path}:{signature['line'] + offset + 1}")
-                    write_cites.append(citation)
-                    write_details.append({
-                        "source_citation": citation,
-                        "operation": (
-                            "field_assignment" if field_assign else
-                            "parameter_assignment" if assignment else
-                            "record_mutation_call"
-                        ),
-                        "target_field": (
-                            field_assign["field"].strip('"') if field_assign else None
-                        ),
-                        "value_expression": (
-                            field_assign["rhs"].rstrip(";").strip()
-                            if field_assign else None
-                        ),
-                        "value_origin_verified": False,
-                        "runtime_verified": False,
-                    })
-                    if len(write_cites) >= max_witnesses:
-                        break
-        bindings.append({
-            "position": index,
-            "actual_argument": actual,
-            "formal_parameter": formal["name"],
-            "formal_type": formal["type"],
-            "formal_object_id": formal["object_id"],
-            "is_VAR": True,
-            "actual_is_lvalue": valid_lvalue,
-            "caller_citation": caller_citation,
-            "callee_declaration_citation": (
-                f"datascrip.zip!/{callee_source_path}:{signature['line']}"),
-            "callee_write_witnesses": write_cites,
             "possible_write": bool(write_cites),
             "write_proven_executed": False,
             "interprocedural_binding_verified": valid_lvalue,

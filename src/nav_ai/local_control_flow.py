@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 from .scoped_symbols import scoped_declarations
 from .source_fact_extractor import _unquoted_code
+from .semantic_concepts import matched_concepts
 
 _IF = re.compile(r"(?i)^\s*IF\s+(.+?)\s+THEN\b(.*)$")
 _EFFECT = (
@@ -34,6 +35,7 @@ def _effect(executable: str) -> str | None:
 def local_guarded_effects(
     path: str, lines: list[str], *, source_sha256: str,
     max_rules: int = 64,
+    ranking_query: str | None = None,
 ) -> dict:
     """Extract only syntactically adjacent/enclosing IF→effect witnesses."""
     if not 1 <= max_rules <= 500:
@@ -45,15 +47,17 @@ def local_guarded_effects(
     ambiguous = False
     rules = []
     ignored_unsupported = 0
+    discarded_bounded_rules = 0
 
     def cite(number: int) -> str:
         return f"datascrip.zip!/{path}:{number}"
 
     def emit(number: int, kind: str, active: list[dict], statement: str,
              structure: str):
-        if not active or len(rules) >= max_rules:
+        nonlocal discarded_bounded_rules
+        if not active:
             return
-        rules.append({
+        record = {
             "kind": kind, "source_path": path, "source_line": number,
             "caller_procedure": scopes.get(number),
             "source_citation": cite(number), "source_sha256": source_sha256,
@@ -67,7 +71,30 @@ def local_guarded_effects(
             "proof_scope": "syntactic_IF_guard_only",
             "branch_feasibility_verified": False,
             "runtime_verified": False,
-        })
+        }
+        if ranking_query:
+            semantics = matched_concepts(
+                ranking_query,
+                (record["caller_procedure"] or "") + " " + statement + " " +
+                " ".join(g["text"] for g in active),
+            )
+            record["question_relevance"] = semantics
+            record["_rank_score"] = (
+                len(semantics["matched"]) * 100 +
+                (100 if semantics["grounded"] else 0) +
+                int(semantics["coverage"] * 100)
+            )
+        if len(rules) < max_rules:
+            rules.append(record)
+        elif ranking_query:
+            lowest = min(range(len(rules)),
+                         key=lambda index: (rules[index]["_rank_score"],
+                                            -rules[index]["source_line"]))
+            if record["_rank_score"] > rules[lowest]["_rank_score"]:
+                rules[lowest] = record
+            discarded_bounded_rules += 1
+        else:
+            discarded_bounded_rules += 1
 
     for number, raw in enumerate(lines, 1):
         proc = scopes[number]
@@ -131,6 +158,10 @@ def local_guarded_effects(
             active = [frame["guard"] for frame in stack
                       if frame.get("guard") is not None]
             emit(number, kind, active, raw, "BALANCED_BEGIN_END")
+    if ranking_query:
+        rules.sort(key=lambda record: (-record["_rank_score"], record["source_line"]))
+        for record in rules:
+            record.pop("_rank_score", None)
     return {
         "status": "partial_local_guarded_effects",
         "rules": rules,
@@ -139,5 +170,7 @@ def local_guarded_effects(
         "complete_cfg_verified": False,
         "branch_feasibility_verified": False,
         "runtime_verified": False,
-        "truncated": len(rules) >= max_rules,
+        "truncated": discarded_bounded_rules > 0,
+        "discarded_bounded_rules": discarded_bounded_rules,
+        "selection": "question_relevance_ranking" if ranking_query else "source_order",
     }

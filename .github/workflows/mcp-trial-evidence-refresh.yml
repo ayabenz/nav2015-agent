@@ -137,3 +137,5 @@ jobs:
 # Reverify latest staging image sha256:ead1db66a0dc0ed40754810867f2eea1be7b95f76a26c67da44ff2956a218a4d
 
 # P0-P2 authenticated final staging acceptance: image sha256:4d0419ed9c7bfd78032c647cbd458efb73be888e661afa1d909faa1c17ab7d56, deployment 769263e8-94ec-4cf5-ba93-9098f68c7cdc.
+
+# Final exact-code P0-P2 source/native/answer E2E: image sha256:3e5e95299ffdf50c3044837fe72abea82baf7699b385cfb1388e45be8153cc2d, staging deployment b3ecaaf7-e2c8-4a3d-a4c8-2f84d07b3976 SUCCESS, 88/88 focused regressions.

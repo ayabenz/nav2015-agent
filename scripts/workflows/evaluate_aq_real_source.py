@@ -246,7 +246,16 @@ def main():
         item for item in error_message_candidates
         if error_message_frequency[item[0].casefold()] == 1
     ]
-    random.Random(20261226).shuffle(unseen_error_candidates)
+    # Questions from the failed 20261226 diagnostic sample are excluded
+    # from this untouched evaluation, not merely reshuffled.
+    prior_diagnostic = list(unseen_error_candidates)
+    random.Random(20261226).shuffle(prior_diagnostic)
+    prior_keys = {(item[1], item[3]) for item in prior_diagnostic[:8]}
+    unseen_error_candidates = [
+        item for item in unseen_error_candidates
+        if (item[1], item[3]) not in prior_keys
+    ]
+    random.Random(20261227).shuffle(unseen_error_candidates)
     unseen_error_holdout = unseen_error_candidates[:8]
     message_correct = 0
     message_failure_classes = Counter()

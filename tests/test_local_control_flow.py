@@ -128,3 +128,43 @@ def test_late_unseen_procedure_guard_survives_bounded_question_ranking():
                for rule in result["rules"])
     assert len(result["rules"]) <= 4
     assert all(not rule["branch_feasibility_verified"] for rule in result["rules"])
+
+
+def test_independent_if_after_case_is_not_discarded():
+    lines = [
+        "PROCEDURE VerifyCustomerCredit()",
+        "BEGIN",
+        "  CASE CreditPolicy OF",
+        "    CreditPolicy::None: EXIT;",
+        "  END;",
+        "  IF CreditBalance < 0 THEN",
+        "    ERROR('Over credit limit');",
+        "END;",
+    ]
+    result = local_guarded_effects(
+        "codeunit/Codeunit988.txt", lines, source_sha256="a"*64)
+    assert any(rule["source_line"] == 7
+               and rule["condition_chain"][0]["line"] == 6
+               for rule in result["rules"])
+    assert result["ignored_unsupported_control_statements"] >= 1
+    assert result["complete_cfg_verified"] is False
+
+
+def test_independent_if_after_else_does_not_inherit_false_guard():
+    lines = [
+        "PROCEDURE ValidateLocation()",
+        "BEGIN",
+        "  IF FirstCondition THEN",
+        "    Entry.MODIFY;",
+        "  ELSE",
+        "    Entry.DELETE;",
+        "  IF SecondCondition THEN",
+        "    ERROR('Rejected');",
+        "END;",
+    ]
+    result = local_guarded_effects(
+        "codeunit/Codeunit989.txt", lines, source_sha256="b"*64)
+    assert [(item["source_line"],
+             [guard["line"] for guard in item["condition_chain"]])
+            for item in result["rules"]] == [(4, [3]), (8, [7])]
+    assert not any(item["source_line"] == 6 for item in result["rules"])

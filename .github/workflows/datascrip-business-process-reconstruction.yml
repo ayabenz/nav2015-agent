@@ -352,6 +352,8 @@ jobs:
           PY
       - name: Publish verified BPR generation to integration repository
         shell: bash
+        env:
+          PYTHONPATH: src
         run: |
           set -euo pipefail
           target=reports/datascrip/business_process/verified_aggregate_bpr

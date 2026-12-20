@@ -20,19 +20,19 @@
     "authenticated_staging_deployment": "718eae16-4fa1-4d63-a9b1-41dd8c3d7dbc"
   },
   "current": {
-    "head": "a7ed1cbb8e1e411e99cfca5fe88f0fbfb30a5d3c",
-    "focused_ci": 50622042110,
-    "real_source_ci": 50621894119,
-    "public_image_ci": 50622042091,
+    "head": "b834383e6186a20b2bc08e0238f0d6701b2ae0f3",
+    "focused_ci": 50622653866,
+    "real_source_ci": 50622641169,
+    "public_image_ci": 50622653871,
     "public_image_digest": "sha256:fc260e204d51778dd299bb79326e287c1efce84d2a3ceb88800a6cdae77d55f7",
     "new_staging_deployment": "718eae16-4fa1-4d63-a9b1-41dd8c3d7dbc",
     "new_authenticated_e2e": 50622238099,
-    "focused_ci_status": "success",
-    "real_source_ci_status": "success",
-    "public_image_ci_status": "success",
+    "focused_ci_status": "queued",
+    "real_source_ci_status": "in_progress",
+    "public_image_ci_status": "in_progress",
     "last_verified_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c",
     "new_staging_deployment_status": "success",
-    "new_authenticated_e2e_status": "in_progress"
+    "new_authenticated_e2e_status": "failed_5_of_7_until_new_staging_image"
   },
   "tasks": [
     {
@@ -145,7 +145,7 @@
       "notes": "Prior staging image 3b79dd4 deployment ba17c8f9 and E2E attempt2 SUCCESS; newer source fixes image build #50619197571 pending."
     }
   ],
-  "next_action": "Inspect E2E #50622238099 (7 real staging questions); fix focused root causes, rerun, then record verified acceptance. Remaining full CFG/dataflow/semantic truth acceptance still OPEN.",
+  "next_action": "Validate source CI 50622641169 and focused 50622653866. After build 50622653871 success pin new digest to staging; rerun seven-case E2E; do not declare AQ10 complete before 7/7 and independent semantic score.",
   "blockers": [
     "Semantic correctness for arbitrary user questions not independently measured",
     "Full interprocedural CFG/branch feasibility and field lineage not proven",
@@ -163,5 +163,25 @@
     "reverse_forward": "question-directed ranking and source facts; no independent causal proof",
     "recovery": "bounded original archive scan on SQLite/database exceptions, fail closed if missing",
     "answer_synthesis": "citation-first candidate values, suppress mismatched-field literals; no runtime/complete claim"
+  },
+  "latest_live_gate": {
+    "run": 50622238099,
+    "result": "FAILED",
+    "passed": 5,
+    "total": 7,
+    "failed_intents": [
+      "enumeration",
+      "enumeration"
+    ],
+    "root_cause": "KeyError assignment in non_executable observation schema",
+    "fix_commits": [
+      "3a6c986528a8bfeedb86a7859d30d87409e71e4d",
+      "6f4ef612ca31e1026192d0fca523f691f1ac307a",
+      "b834383e6186a20b2bc08e0238f0d6701b2ae0f3"
+    ],
+    "focused_retest": 50622653866,
+    "real_source_retest": 50622641169,
+    "staging_image_retest": 50622653871,
+    "accepted": false
   }
 }

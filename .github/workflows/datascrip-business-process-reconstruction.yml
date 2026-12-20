@@ -267,12 +267,77 @@ jobs:
           Path('bpr-validation/receipt.json').write_text(json.dumps({'producer_run':os.environ['PRODUCER_RUN'],'artifact_id':os.environ['ARTIFACT_ID'],'artifact_sha256':os.environ['ARTIFACT_SHA'],'candidate_tracing':False,'status':'verified_static_reconstruction_not_runtime_acceptance','state':state},indent=2))
           print('BPR_EIGHT_PROCESS_REPORTS_PASS')
           PY
+      - name: Build and authenticate MCP-readable BPR overlay
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python - <<'PY'
+          import json,os,hashlib,shutil
+          from pathlib import Path
+          from nav_ai.verified_aggregate_bpr import PROCESSES,read
+          from nav_ai.reconstruction_registry import get_reconstruction_artifact,list_reconstructions
+          base=Path(os.environ['BPR_ROOT'])
+          target=Path('bpr-validation/verified_aggregate_bpr')
+          target.mkdir(parents=True,exist_ok=True)
+          for name in ('candidate_manifest.json','reconstruction_state.json'):
+              shutil.copy2(base/name,target/name)
+          (target/'reconstructed').mkdir(exist_ok=True)
+          state=json.loads((base/'reconstruction_state.json').read_text())
+          receipt=json.loads(Path('bpr-validation/receipt.json').read_text())
+          reports={}
+          for key in sorted(PROCESSES):
+              source=base/'reconstructed'/(key+'.md')
+              shutil.copy2(source,target/'reconstructed'/source.name)
+              reports[key]=hashlib.sha256(source.read_bytes()).hexdigest()
+          manifest={
+              'schema_version':1,'status':receipt['status'],
+              'candidate_tracing':False,'producer_run_id':int(os.environ['PRODUCER_RUN']),
+              'producer_artifact_id':int(os.environ['ARTIFACT_ID']),
+              'producer_artifact_sha256':os.environ['ARTIFACT_SHA'],
+              'source_sha':state['source_sha'],'source_zip_sha256':state['source_zip_sha256'],
+              'analysis_fingerprint':state['analysis_fingerprint'],
+              'global_analysis_fingerprint':state['global_analysis_fingerprint'],
+              'reports':reports}
+          (target/'verified-bpr-receipt.json').write_text(json.dumps(manifest,sort_keys=True,indent=2)+'\n')
+          for key in sorted(PROCESSES):
+              result=get_reconstruction_artifact('datascrip:bpr:'+key,'bpr-validation',max_chars=1000)
+              assert result['status']=='success' and result['producer']=='hardened_aggregate_bpr',result
+              assert result['artifact_sha256']==reports[key]
+              assert result['producer_run_id']==int(os.environ['PRODUCER_RUN'])
+          assert list_reconstructions('bpr-validation')['verified_count']==8
+          path=target/'reconstructed/sales_order.md'
+          original=path.read_bytes()
+          path.write_bytes(original+b'corruption')
+          assert read('bpr-validation','sales_order')['status']=='artifact_invalid'
+          path.write_bytes(original)
+          assert read('bpr-validation','sales_order')['status']=='success'
+          print('MCP_VERIFIED_BPR_8_REPORTS_AND_NEGATIVE_CHECKSUM_PASS')
+          PY
+      - name: Stage immutable knowledge and verify local authenticated MCP
+        run: |
+          set -euo pipefail
+          cp -a bpr-validation/verified_aggregate_bpr reports/datascrip/business_process/verified_aggregate_bpr
+          PYTHONPATH=src:scripts/workflows python - <<'PY'
+          from pathlib import Path
+          from knowledge_generation import GenerationStore,stage_repository
+          from build_knowledge_generation import verify_local_generation
+          from nav_ai.reconstruction_registry import get_reconstruction_artifact
+          store=GenerationStore('bpr-validation/generation-layout')
+          gid=stage_repository(store,Path.cwd())
+          folder,manifest=store.validate(gid)
+          assert any('verified_aggregate_bpr/reconstructed/sales_order.md' in path for path in manifest['files'])
+          result=get_reconstruction_artifact('datascrip:bpr:sales_order',str(folder/'reports/datascrip/business_process'),1000)
+          assert result['status']=='success' and result['producer']=='hardened_aggregate_bpr'
+          local=verify_local_generation(folder)
+          assert local['status']=='passed' and local['generation']==gid
+          print('MCP_AUTHENTICATED_STAGED_BPR_PASS',gid)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: bpr-existing-hardened-validation-${{ github.run_id }}
           path: |
             bpr-validation/receipt.json
+            bpr-validation/verified_aggregate_bpr/
             bpr-validation/input/**/reconstruction_state.json
             bpr-validation/input/**/reconstructed/*.md
           if-no-files-found: warn

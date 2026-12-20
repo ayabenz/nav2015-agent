@@ -2316,14 +2316,6 @@ jobs:
             });
             core.notice('Dispatched BPR for current successful Hardened aggregate '+context.runId+'. No candidate retracing.');
 
-      - name: Dispatch exact staged downstream reconstruction validation
-        if: github.ref_name == 'datascrip' && needs.stage-knowledge.result == 'success' && needs.prepare.result == 'success' && (needs.aggregate.result == 'success' || (needs.aggregate.result == 'skipped' && needs.prepare.outputs.zero_work_verified == 'true')) && needs.aggregate.result == 'success' && (needs.workers.result == 'success' || (needs.workers.result == 'skipped' && needs.prepare.outputs.pending_count == '0'))
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const {owner,repo}=context.repo;
-            await github.rest.actions.createWorkflowDispatch({owner,repo,workflow_id:'datascrip-business-process-reconstruction.yml',ref:'datascrip',inputs:{mode:'incremental',hardened_run_id:String(context.runId),hardened_attempt:String(context.runAttempt || process.env.GITHUB_RUN_ATTEMPT)}});
-            core.notice('Dispatched read-only downstream acceptance for exact staged generation; no production rebuild.');
 
   report-failure:
     needs: [prepare, bootstrap, priority-workers, priority-start-gate, workers, aggregate]

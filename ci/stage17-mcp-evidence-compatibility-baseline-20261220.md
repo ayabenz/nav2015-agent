@@ -35,3 +35,14 @@ Scope: Stage 17 read-only baseline and compatibility gate; **no Hardened rebuild
 - Avoid direct use of the complete Codeunit80 Markdown report in one response; provide bounded evidence snippets and pagination.
 - Only deploy after authenticating target generation/provenance and validating focused E2E.
 - This file records actual observed API results and planned work, **not a Stage17-complete claim**.
+
+## Focused implementation checkpoint
+
+- Additive candidate reader and MCP contract changes on this branch:
+  - `src/nav_ai/candidate_results.py`: opt-in `report_offset` and `report_max_bytes` with 1000–16000 byte bounded UTF-8 pages; total size / continuation metadata; legacy no-offset behavior preserved.
+  - `src/nav_ai/agent_contract.py` and `src/nav_ai/mcp_server.py`: expose, validate and forward optional paging.
+  - `tests/test_candidate_results.py`: focused large-report, continuation, split-UTF8 and invalid-argument cases.
+- Current branch change commit: `192c28c0e2596aa719591741d2d066c304083fe1`.
+- **Verification pending**: GitHub Actions has no workflow runs on this new branch at inspection; the available GitHub connector exposes workflow/read and rerun operations but no dispatch action. Local checkout network could not resolve github.com. Therefore new focused tests have **not** been executed, and this branch is not ready to merge or deploy.
+- Expected focused command in an authorized checkout: `pytest -q tests/test_candidate_results.py tests/test_mcp_candidate_results.py`.
+- Preserve existing safety: full candidate Markdown is not a substitute for SQLite MCP projection; old historical candidate/report fingerprints still incompatible with current canonical generation until independently attested.

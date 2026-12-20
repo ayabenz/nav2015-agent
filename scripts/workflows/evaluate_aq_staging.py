@@ -89,9 +89,15 @@ def main():
     anonymous, _ = request()
     if anonymous != 401:
         raise SystemExit("ANONYMOUS_AUTH_FAIL")
-    authorized, health = request(token=secret)
+    authorized, health = 0, {}
+    for attempt in range(16):
+        authorized, health = request(token=secret, timeout=30)
+        if authorized == 200 and health.get("status") == "ok":
+            break
+        if attempt < 15:
+            time.sleep(15)
     if authorized != 200 or health.get("status") != "ok":
-        raise SystemExit("STAGING_KNOWLEDGE_NOT_READY")
+        raise SystemExit("STAGING_KNOWLEDGE_RECOVERY_NOT_READY")
     cases = [tool(secret, question, number + 101)
              for number, question in enumerate(QUESTIONS)]
     summary = {

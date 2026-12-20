@@ -118,6 +118,9 @@ def observe_statement(statement: str) -> dict:
                 values.append({"value": value, "kind": "string",
                                "polarity": "exclusion" if excluded else "unclassified",
                                "field_membership_proven": False})
+    if assignment and re.fullmatch(r"\d+(?:\.\d+)?", assignment["expression"]):
+        values.append({"value": assignment["expression"], "kind": "number",
+                       "polarity": "unclassified", "field_membership_proven": False})
     options = [{"reference": m.group("ref"), "option": m.group("option")}
                for m in _OPTION.finditer(code)]
     kind = ("assignment" if assignment else
@@ -204,8 +207,28 @@ def reason_evidence(query: str, verified_evidence: list[dict],
             })
     values = []
     for row in selected:
-        for v in row["observation"]["values"]:
-            values.append({**v, "citation": row["citation"], "evidence_kind": row["observation"]["kind"],
+        observation = row["observation"]
+        statement = row["source_statement"]
+        literal_start = re.search(r"'(?:''|[^'])*'", statement)
+        # Entity typing: do not present error/status literals as warehouse/
+        # customer/etc values solely because their enclosing object matched.
+        ref_text = (observation.get("assignment") or {}).get("target", "")
+        if not ref_text:
+            ref_text = statement[:literal_start.start()] if literal_start else statement
+        identifier_terms = split_identifiers(ref_text)
+        type_match = bool(identifier_terms & set(plan["retrieval_terms"]))
+        for v in observation["values"]:
+            values.append({**v, "citation": row["citation"],
+                           "evidence_kind": observation["kind"],
+                           "entity_field_aligned": type_match,
+                           "business_entity_confirmed": False})
+        for option in observation.get("options", []):
+            ref_aligned = bool(split_identifiers(option["reference"]) &
+                               set(plan["retrieval_terms"]))
+            values.append({"value": option["option"], "kind": "option",
+                           "polarity": "unclassified", "citation": row["citation"],
+                           "evidence_kind": observation["kind"],
+                           "entity_field_aligned": ref_aligned,
                            "business_entity_confirmed": False})
     return {
         "status": "evidence_found" if selected else "no_relevant_facts",

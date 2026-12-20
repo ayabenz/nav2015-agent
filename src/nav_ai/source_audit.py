@@ -393,6 +393,50 @@ def get_procedure_source(company: str, target: str, data_dir: Path,
     resolved = _resolve_object(data_dir, company, target)
     procedures = [item for item in resolved["parsed"].get("procedures", [])
                   if item["name"].casefold() == procedure_name]
+    if not procedures:
+        # OnRun belongs to PROPERTIES in C/AL; it is not a declared PROCEDURE.
+        triggers = [item for item in resolved["parsed"].get("triggers", [])
+                    if item["name"].casefold() == procedure_name]
+        if len(triggers) != 1:
+            raise ValueError(f"Expected one procedure or trigger for {target}; found {len(triggers)} triggers.")
+        trigger = triggers[0]
+        object_lines = resolved["object_text"].splitlines()
+        begin_index = trigger["line"] - 1
+        section = resolved["parsed"].get("sections", {}).get(trigger["section"], {})
+        stop_index = min(len(object_lines), int(section.get("line_end", len(object_lines))))
+        nesting = 0
+        finish = None
+        for index in range(begin_index, stop_index):
+            line = object_lines[index].split("//", 1)[0]
+            line = re.sub(r"'(?:''|[^'])*'", "''", line)
+            for keyword in re.findall(r"\b(?:BEGIN|CASE|END)\b", line, re.I):
+                nesting += 1 if keyword.upper() in ("BEGIN", "CASE") else -1
+                if nesting < 0:
+                    break
+            if nesting == 0 and index > begin_index and re.search(r"\bEND\s*;", line, re.I):
+                finish = index + 1
+                break
+        end_index = finish if finish is not None else min(stop_index, begin_index + 12)
+        start = resolved["object_line_start"] + begin_index
+        end = resolved["object_line_start"] + end_index - 1
+        result = _bounded_lines("\n".join(object_lines[begin_index:end_index]),
+                                start, end, min(max_chars, _MAX_SOURCE_CHARS))
+        if finish is None:
+            result["truncated"] = True
+            result["next_line"] = result["line_end"] + 1
+        result.update({
+            "target": target, "object": resolved["parsed"]["object"],
+            "procedure": {"name": trigger["name"], "signature": trigger["name"],
+                          "local": False, "parameters": [], "return_type": None},
+            "source_scope": ("trigger_body_static" if finish is not None
+                             else "bounded_trigger_excerpt"),
+            "source_file": resolved["source_file"],
+            "source_sha256": resolved["source_sha256"],
+            "source_encoding": resolved["source_encoding"],
+            "source_citation": f"{resolved['source_file']}:{result['line_start']}-{result['line_end']}",
+            "runtime_executed": False,
+        })
+        return result
     if len(procedures) != 1:
         raise ValueError(f"Expected one source procedure for {target}; found {len(procedures)}.")
     procedure = procedures[0]

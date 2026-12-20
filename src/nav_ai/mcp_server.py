@@ -134,6 +134,24 @@ def create_server() -> MCPServer:
         return {"answer_contract": result.pop("answer_contract"), **result}
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def generate_business_answer(
+        query: str,
+        results_dir: str = "reports/datascrip/business_process",
+        data_dir: str = "data",
+        max_pages: int = 3,
+        max_steps_per_page: int = 8,
+        max_source_reads: int = 2,
+        max_claims: int = 12,
+    ) -> dict[str, Any]:
+        """Generate a bounded Indonesian source-backed answer: automatic BPR continuation,
+        exact C/AL statement verification, citations, and explicit coverage/semantic limits.
+        Never claim verified execution order, ledger effects, or full runtime semantics.
+        """
+        from .business_answer_quality import generate_business_answer as generate
+        return generate(query, results_dir, data_dir, max_pages,
+                        max_steps_per_page, max_source_reads, max_claims)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_reconstruction_artifacts(
         results_dir: str = "reports/datascrip/business_process",
     ) -> dict[str, Any]:

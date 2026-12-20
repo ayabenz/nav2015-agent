@@ -63,6 +63,14 @@ jobs:
           assert count>=4000, 'incomplete object index'
           print('TRIAL_SYMBOLS_VERIFIED',count,flush=True)
           PY
+      - name: Verify independent source-derived posting guards and typed ledger writes
+        run: |
+          set -euo pipefail
+          python scripts/workflows/verify_posting_semantic_oracle.py
+      - name: Preflight expanded staging volume budget (read-only)
+        run: |
+          set -euo pipefail
+          python scripts/workflows/verify_staging_volume_budget.py --root .
       - name: Independently verify original Sales Order dispatch source chain
         run: |
           set -euo pipefail
@@ -111,6 +119,8 @@ jobs:
             mcp-staging-attestation.json
             mcp-staging-answer-quality.json
             mcp-staging-posting-static-oracle.json
+            mcp-staging-posting-semantic-oracle.json
+            mcp-staging-volume-budget.json
             mcp-staging-posting-p0-p2.json
             mcp-staging-continuation.json
             mcp-staging-generated-answer-quality.json

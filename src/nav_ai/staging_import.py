@@ -35,6 +35,16 @@ def storage():
     return base
 
 
+def _transfer_dir(base: Path) -> Path:
+    """Keep the incoming ZIP off the persistent volume to avoid double occupancy."""
+    scratch = Path(os.environ.get(
+        "NAV_STAGING_UPLOAD_SCRATCH", "/tmp/nav-mcp-staging-transfers")).resolve()
+    if scratch == base or scratch.is_relative_to(base):
+        raise ValueError("transfer scratch must not reside inside persistent knowledge volume")
+    scratch.mkdir(parents=True, exist_ok=True)
+    return scratch
+
+
 def _sha(path):
     with open(path, "rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
@@ -161,8 +171,7 @@ async def handle(scope, receive, send):
         base = storage()
         if not SHA.fullmatch(digest):
             raise ValueError("invalid archive identity")
-        transfer = base / "transfers"
-        transfer.mkdir(parents=True, exist_ok=True)
+        transfer = _transfer_dir(base)
         artifact = transfer / (digest + ".zip")
         with open(transfer / ".lock", "a+b") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)

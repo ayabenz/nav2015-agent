@@ -355,15 +355,13 @@ def orchestrate_business_process(
         import sqlite3
         roots = list(dict.fromkeys(p["object"] for step in steps
                                    for p in step["source_pointers"]
-                                   if p["source_line_verified"] and
-                                   (explicit_related_paths or not p.get("verified_via_selected_span"))))[:3]
+                                   if p["source_line_verified"]))[:3]
         if roots:
             try:
                 procedure_roots = []
                 for step in steps:
                     objects = list(dict.fromkeys(p["object"] for p in step["source_pointers"]
-                                                 if p["source_line_verified"] and
-                                                 (explicit_related_paths or not p.get("verified_via_selected_span"))))
+                                                 if p["source_line_verified"]))
                     procedure_roots.extend(resolve_indexed_procedure_roots(
                         company, data_dir, objects, step["procedure_references"]))
                     # The canonical report's verified phase heading can name
@@ -374,7 +372,7 @@ def orchestrate_business_process(
                         r"\s*#{1,6}\s*(codeunit|page|table|report|xmlport|query)"
                         r"\s*(\d{1,8})\s*/\s*([A-Za-z][A-Za-z0-9_']*)\s*",
                         str(step.get("phase","")), flags=re.IGNORECASE)
-                    if explicit_related_paths and phase:
+                    if phase:
                         phase_object = f"{phase.group(1).capitalize()} {int(phase.group(2))}"
                         def canonical_object(value):
                             match = re.fullmatch(

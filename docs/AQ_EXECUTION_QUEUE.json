@@ -23,7 +23,7 @@
     "authenticated_staging_artifact": 17365921503
   },
   "current": {
-    "head": "9b79bcfb0e36d1d1ea6ca511a2720bc1aeeb8ebe",
+    "head": "2139607640143b39103368e5704e4bafd7a05ea5",
     "focused_ci": 50624947001,
     "real_source_ci": 50624732348,
     "public_image_ci": 50624947067,
@@ -35,7 +35,10 @@
     "public_image_ci_status": "success",
     "last_verified_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c",
     "new_staging_deployment_status": "success",
-    "new_authenticated_e2e_status": "success_attempt_2_relevance_claim_gate_7_of_7"
+    "new_authenticated_e2e_status": "success_attempt_2_relevance_claim_gate_7_of_7",
+    "stocktake_source_ci": 50627321835,
+    "stocktake_staging_e2e": 50627367825,
+    "stocktake_staging_status": "success"
   },
   "tasks": [
     {
@@ -148,7 +151,7 @@
       "notes": "Pinned staging image digest 2cb99552 and Railway 465ec242 SUCCESS; authenticated E2E 50624898781 attempt2 verifies 7/7 relevant cited claims. Overall AQ stage still open."
     }
   ],
-  "next_action": "Scoped question-relevant answer/citation gate accepted 7/7 on staging. Full AQ1-AQ10 still OPEN: independent domain-semantic correctness oracle, complete interprocedural CFG/VAR/field lineage, live membership proof, and unseen human-rated business questions. Preserve OAuth and production rebuild OFF.",
+  "next_action": "Canonical-miss stocktake behavior verified STAGING ONLY. To update connected production MCP requires separate production acceptance/authenticated promotion after AQ semantic/CFG gates. Continue full AQ1–AQ10 semantic validation without Hardened rebuild.",
   "blockers": [
     "Semantic business truth independently measured on real questions: still not done",
     "CFG executable branch feasibility and transitive VAR lineage: still not done",
@@ -205,5 +208,45 @@
     ],
     "semantic_accuracy_independently_measured": false,
     "runtime_verified": false
+  },
+  "latest_stocktake_recovery": {
+    "question": "kapan pengecekan stocktake dilakukan?",
+    "prior_connected_mcp_status": "unresolved",
+    "fix": "canonical-miss automatic original-source fallback with source-bound temporal predicates",
+    "focused_ci": {
+      "run": 50627235176,
+      "status": "success"
+    },
+    "real_source_ci": {
+      "run": 50627321835,
+      "status": "success",
+      "object_count": 4696,
+      "source_rows": 3333131,
+      "holdout_recall": "20/20",
+      "stocktake_temporal_proof": "Start Date <= CURRENTDATETIME and End Date >= CURRENTDATETIME"
+    },
+    "staging_image": {
+      "run": 50627242261,
+      "status": "success",
+      "digest": "sha256:c0a7c43a97ec82d640349d84b560c20362795bb40edaff2d7ddeb0ee81d1e0d3"
+    },
+    "railway_staging": {
+      "deployment_id": "1e66b29b-d4db-4ca9-b535-cb7c742c994c",
+      "status": "SUCCESS",
+      "running_replicas": 1
+    },
+    "authenticated_e2e": {
+      "run": 50627367825,
+      "attempt": 2,
+      "status": "success",
+      "baseline_questions": "7/7",
+      "stocktake_orchestrator": "PASS",
+      "temporal_evidence_count": 2,
+      "artifact_id": 17366378551
+    },
+    "limitations": [
+      "Static bounded evidence only; exact caller/CFG/runtime execution not verified",
+      "Only staging image is promoted; connected production MCP stays unchanged"
+    ]
   }
 }

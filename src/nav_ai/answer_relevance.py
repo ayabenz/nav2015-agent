@@ -10,6 +10,7 @@ import re
 from collections import defaultdict
 
 from .reasoning_evidence import plan_intent, split_identifiers, observe_statement, _unquoted
+from .semantic_concepts import matched_concepts
 
 _IF = re.compile(r"^\s*(?:IF|ELSE\s+IF)\s+(.*?)\s+THEN\b", re.I)
 _ERROR = re.compile(r"\b(?:ERROR|FIELDERROR|TESTFIELD)\s*\(", re.I)
@@ -27,17 +28,20 @@ def _source_concepts(path: str, procedure: str, statement: str) -> set[str]:
     # File names include non-business ids and must NOT be counted as relevance.
     return split_identifiers(procedure + " " + statement)
 
-def _relevant(anchors: set[str], source_terms: set[str], expanded: set[str]) -> dict:
-    matched = anchors & source_terms
-    expanded_only = (expanded - anchors) & source_terms
-    threshold = 1 if len(anchors) <= 2 else 2
+def _relevant(query: str, source_text: str, expanded: set[str]) -> dict:
+    """Independent bilingual concepts, not accidental multi-synonym hits."""
+    result = matched_concepts(query, source_text)
+    source_terms = split_identifiers(source_text)
+    expanded_only = expanded & source_terms
     return {
-        "original_term_matches": sorted(matched),
+        "original_term_matches": sorted(m["concept"] for m in result["matched"]),
         "expanded_matches": sorted(expanded_only),
-        "original_coverage": round(len(matched) / max(1, len(anchors)), 3),
-        "required_original_matches": threshold,
-        "topic_grounded": len(matched) >= threshold,
+        "original_coverage": result["coverage"],
+        "required_original_matches": result["required"],
+        "topic_grounded": result["grounded"],
+        "missing_concepts": result["missing"],
     }
+
 
 def assess_evidence(query: str, evidence: list[dict],
                     expanded_terms: list[str] | None = None,
@@ -74,8 +78,8 @@ def assess_evidence(query: str, evidence: list[dict],
             if observation["kind"] == "non_executable":
                 continue
             statement_terms = split_identifiers(statement)
-            measured = _relevant(anchors, scope_terms | statement_terms, expanded)
-            direct = anchors & statement_terms
+            measured = _relevant(query, procedure + " " + statement, expanded)
+            direct = matched_concepts(query, statement)["matched"]
             if not measured["topic_grounded"] or not direct:
                 counted["irrelevant_statements"] += 1
                 continue

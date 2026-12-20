@@ -15,6 +15,7 @@ from zipfile import ZipFile
 
 from .source_navigation import source_edges
 from .interprocedural_bindings import analyze_var_bindings
+from .local_control_flow import local_guarded_effects
 
 _OBJECT_PATH = re.compile(
     r"(?i)^(?:codeunit|page|table|report|query|xmlport|form|dataport|menusuite)/"
@@ -41,7 +42,7 @@ def walk_original_source_graph(
                   if isinstance(path, str) and _OBJECT_PATH.fullmatch(path))
     if not queue:
         return {"status": "no_verified_seed", "edges": [], "visited_objects": []}
-    visited, edges = set(), []
+    visited, edges, local_rules = set(), [], []
     target_symbol_cache = {}
 
     with ZipFile(archive_path) as source:
@@ -57,6 +58,12 @@ def walk_original_source_graph(
                 member = stream.read()
             member_sha = hashlib.sha256(member).hexdigest()
             lines = member.decode("utf-8-sig", "replace").splitlines()
+            if len(local_rules) < 120:
+                local = local_guarded_effects(
+                    path, lines, source_sha256=member_sha,
+                    max_rules=min(40, 120 - len(local_rules)),
+                )
+                local_rules.extend(local.get("rules", []))
             resolved = source_edges(path, lines, member_sha,
                                     max_edges=min(400, max_edges * 2))
             visited.add(path)
@@ -131,6 +138,8 @@ def walk_original_source_graph(
     return {
         "status": "partial_static_traversal" if queue else "static_traversal_finished",
         "edges": edges,
+        "local_guarded_effects": local_rules,
+        "local_guarded_effect_count": len(local_rules),
         "visited_objects": sorted(visited),
         "source_archive_sha256": source_archive_sha256,
         "truncated": bool(queue or len(edges) >= max_edges),

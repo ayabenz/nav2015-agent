@@ -362,9 +362,14 @@ def create_server() -> MCPServer:
         return invoke("list_candidate_results", arguments)
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
-    def get_candidate_result(candidate_id: str, results_dir: str = "reports/datascrip/business_process") -> dict[str, Any]:
-        """Read one persisted Candidate Result and its evidence report."""
-        return invoke("get_candidate_result", {"candidate_id": candidate_id, "results_dir": results_dir})
+    def get_candidate_result(candidate_id: str, results_dir: str = "reports/datascrip/business_process",
+                             report_offset: int | None = None, report_max_bytes: int = 8000) -> dict[str, Any]:
+        """Read Candidate Result metadata; optionally page large Markdown using UTF-8 byte offsets."""
+        arguments = {"candidate_id": candidate_id, "results_dir": results_dir,
+                     "report_max_bytes": report_max_bytes}
+        if report_offset is not None:
+            arguments["report_offset"] = report_offset
+        return invoke("get_candidate_result", arguments)
     return server
 
 def main() -> None:

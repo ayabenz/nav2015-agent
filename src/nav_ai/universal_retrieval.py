@@ -361,6 +361,7 @@ def _retrieve_universal_evidence_indexed(
     max_hops: int = 2, max_candidates: int = 160,
     results_dir: str = "reports/datascrip/business_process",
     search_variants: list[str] | None = None,
+    include_bpr: bool = True,
 ) -> dict:
     """Lexical/structural multi-hop retrieval; citations verified from the original ZIP."""
     try:
@@ -565,7 +566,8 @@ def _retrieve_universal_evidence_indexed(
         "cross_object_navigation": navigation,
         "related_source_evidence": linked_sources,
         "native_catalog": _native_catalog_hints(plan["expanded_terms"], limit),
-        "business_reconstructions": _bpr_hints(query, results_dir, index["source_sha256"]),
+        "business_reconstructions": (_bpr_hints(query, results_dir, index["source_sha256"])
+                                     if include_bpr else {"status": "not_requested", "evidence": []}),
         "dependency_graph": _graph_hints(verified, data_dir),
         "quality": {"source_statements_verified": len(verified), "source_statements_rejected": rejected,
                     "semantic_correctness": "not_measured", "retrieval_recall": "not_measured",
@@ -582,12 +584,13 @@ def retrieve_universal_evidence(
     max_hops: int = 2, max_candidates: int = 160,
     results_dir: str = "reports/datascrip/business_process",
     search_variants: list[str] | None = None,
+    include_bpr: bool = True,
 ) -> dict:
     """Recover from indexing/database errors using original-source bounded scan."""
     try:
         return _retrieve_universal_evidence_indexed(
             query, data_dir, limit, max_hops, max_candidates,
-            results_dir, search_variants,
+            results_dir, search_variants, include_bpr,
         )
     except (sqlite3.DatabaseError, OSError, ValueError) as exc:
         try:

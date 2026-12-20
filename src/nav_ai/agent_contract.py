@@ -177,6 +177,8 @@ TOOL_DEFINITIONS.extend([
         _schema({
             **_RESULTS_DIR,
             "candidate_id": _string("Exact NAV candidate identity, e.g. Codeunit 80."),
+            "report_offset": {"type": "integer", "minimum": 0, "default": 0},
+            "report_max_bytes": {"type": "integer", "minimum": 1000, "maximum": 16000, "default": 8000},
         }, ["candidate_id"]),
     ),
 ])
@@ -287,6 +289,14 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
             if type(value) is not int:
                 raise ToolContractError(f"Argument '{key}' must be an integer.")
             lower, upper = {"max_depth": (0, 10), "max_nodes": (1, 1000), "limit": (1, 20)}[key]
+            if not lower <= value <= upper:
+                raise ToolContractError(f"Argument '{key}' must be between {lower} and {upper}.")
+            normalized[key] = value
+            continue
+        if name == "get_candidate_result" and key in {"report_offset", "report_max_bytes"}:
+            if type(value) is not int:
+                raise ToolContractError(f"Argument '{key}' must be an integer.")
+            lower, upper = (0, 2**31 - 1) if key == "report_offset" else (1000, 16000)
             if not lower <= value <= upper:
                 raise ToolContractError(f"Argument '{key}' must be between {lower} and {upper}.")
             normalized[key] = value
@@ -515,7 +525,9 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
                     domain=args.get("domain"),
                 )
                 if name == "list_candidate_results"
-                else get_candidate_result(args["candidate_id"], args["results_dir"])
+                else get_candidate_result(args["candidate_id"], args["results_dir"],
+                    report_offset=args.get("report_offset"),
+                    report_max_bytes=args.get("report_max_bytes", 8000))
             )
             return {
                 "contract_version": CONTRACT_VERSION,

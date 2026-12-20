@@ -72,7 +72,11 @@ def main():
     if bpr.get("status") != "success" or bpr.get("producer_run_id") != EXPECTED_RUN:
         raise RuntimeError("restart lost canonical Sales Order BPR")
     native = call(token,"list_native_candidate_sections",{"candidate_id":"Codeunit 80"},14)
-    if native.get("status") != "ok" or native.get("source_sha") != EXPECTED_SOURCE:
+    # Native catalog source_sha identifies the producer source revision, not
+    # the separate original ZIP fingerprint. Compare like-for-like identities.
+    if (native.get("status") != "ok" or not bpr.get("source_sha")
+            or native.get("source_sha") != bpr.get("source_sha")
+            or not native.get("detail_sha256")):
         raise RuntimeError("restart lost exact Native SQLite")
     summary = {"status":"pass","scope":"post_restart_no_upload",
                "source_graph_symbol_present":True,"bpr_producer":EXPECTED_RUN,

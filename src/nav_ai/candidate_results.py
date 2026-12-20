@@ -171,7 +171,8 @@ def list_candidate_results(
 
 
 def get_candidate_result(
-    candidate_id: str, results_dir: str | Path = DEFAULT_RESULTS_DIR
+    candidate_id: str, results_dir: str | Path = DEFAULT_RESULTS_DIR,
+    *, report_offset: int | None = None, report_max_bytes: int = 8000,
 ) -> dict[str, Any]:
     """Return one candidate's manifest record and its persisted Markdown report."""
     if not isinstance(candidate_id, str) or not candidate_id.strip():
@@ -190,9 +191,31 @@ def get_candidate_result(
     report_path = _report_path(root, record.get("report"))
     report = None
     report_status = "missing"
+    report_next_offset = None
+    report_total_bytes = None
     if report_path is not None:
         size = report_path.stat().st_size
-        if size > MAX_REPORT_BYTES:
+        report_total_bytes = size
+        if report_offset is not None:
+            if report_offset > size:
+                raise CandidateResultError("report_offset exceeds report size.")
+            with report_path.open("rb") as stream:
+                stream.seek(report_offset)
+                page = stream.read(report_max_bytes)
+                # Never split a UTF-8 codepoint across page boundaries.
+                while page:
+                    try:
+                        report = page.decode("utf-8")
+                        break
+                    except UnicodeDecodeError as exc:
+                        if exc.reason != "unexpected end of data":
+                            raise CandidateResultError("Report is not valid UTF-8 or offset splits a codepoint.") from exc
+                        page = page[:exc.start]
+                if report is None:
+                    report = ""
+                report_next_offset = report_offset + len(page)
+                report_status = "excerpt"
+        elif size > MAX_REPORT_BYTES:
             report_status = "too_large"
         else:
             report = report_path.read_text(encoding="utf-8")
@@ -219,5 +242,9 @@ def get_candidate_result(
         "report_path": record.get("report"),
         "report_status": report_status,
         "report_markdown": report,
+        "report_total_bytes": report_total_bytes,
+        "report_offset": report_offset,
+        "report_next_offset": report_next_offset,
+        "report_has_more": (report_next_offset < report_total_bytes if report_next_offset is not None and report_total_bytes is not None else False),
         "read_only": True,
     }

@@ -63,6 +63,8 @@ def _classify_query_intent(query: str) -> str:
     """Route by requested task, not incidental requests for source evidence."""
     if re.search(r"\b(impact|dependency|dependensi|dampak|dipakai|references)\b", query, re.I):
         return "impact"
+    if re.search(r"\b(alur|proses|workflow|business process|process flow|end.to.end|posting flow)\b", query, re.I) and not re.search(r"\b(alur data|data.flow|lineage)\b", query, re.I):
+        return "business_process"
     if re.search(r"\b(rule|aturan|validasi|validation|data.flow|alur data|lineage)\b", query, re.I):
         return "impact"
     if re.search(r"\b(alur|proses|workflow|business process|process flow|end.to.end|posting flow|how does)\b", query, re.I):
@@ -182,6 +184,9 @@ def orchestrate_business_process(
         return {"status": "unresolved", "reason": "canonical_company_mismatch",
                 "steps": [], "trace_executed": False, "runtime_verified": False}
     intent = _classify_query_intent(query)
+    sales_posting_query = bool(re.search(r"(?i)\b(?:posting|post)\b", query) and
+        re.search(r"(?i)\b(?:sales order|order|pesanan)\b", query) and
+        not re.search(r"(?i)\b(?:purchase order|purchasing|pembelian)\b", query))
     orchestration_started = time.perf_counter()
     source_timings_ms = {}
     discovery_started = time.perf_counter()
@@ -452,6 +457,13 @@ def orchestrate_business_process(
         str(node.get("node", "")).split(".", 1)[0].casefold() in canonical_graph_objects
         for process in graph_processes for node in process.get("steps", [])
     )
+    # Object-only matches (e.g. purchase Codeunit90 in a Sales BPR) are
+    # not evidence that the chosen root belongs to the requested posting flow.
+    if sales_posting_query and not discovery.get("ambiguous"):
+        graph_processes = [p for p in graph_processes if
+            re.fullmatch(r"(?i)(?:Page\s*42|Codeunit\s*(?:80|82|50081))",
+                         str(p.get("root", "")).split(".", 1)[0])]
+        initial_graph_correlated = bool(graph_processes)
     # Generic query roots (e.g. Codeunit 100) are not Sales Order evidence.
     # Re-seed bounded indexed lookup from verified canonical source pointers.
     if (inspect_source and intent != "object_or_source" and not initial_graph_correlated
@@ -461,8 +473,11 @@ def orchestrate_business_process(
         roots = list(dict.fromkeys(p["object"] for step in steps
                                    for p in step["source_pointers"]
                                    if p["source_line_verified"]))[:3]
-        if roots:
+        if roots or sales_posting_query:
             try:
+                if sales_posting_query:
+                    roots = resolve_indexed_procedure_roots(company, data_dir,
+                        ["Codeunit 80", "Codeunit 50081"], ["OnRun", "Code"], limit=3)
                 procedure_roots = []
                 for step in steps:
                     objects = list(dict.fromkeys(p["object"] for p in step["source_pointers"]
@@ -489,7 +504,7 @@ def orchestrate_business_process(
                                 canonical_object(obj) for obj in objects}:
                             procedure_roots.extend(resolve_indexed_procedure_roots(
                                 company, data_dir, [phase_object], [phase.group(3)]))
-                roots = list(dict.fromkeys(procedure_roots + roots))[:3]
+                roots = list(dict.fromkeys(roots if sales_posting_query else procedure_roots + roots))[:3]
                 graph_fallback = analyze_indexed_roots(
                     company, [{"identity": root, "source_evidence": []} for root in roots],
                     data_dir, max_depth=2, max_nodes=40)

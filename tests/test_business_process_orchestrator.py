@@ -1388,3 +1388,4 @@ def test_stage17_object_evidence_does_not_require_canonical_process_steps():
     source = inspect.getsource(module.orchestrate_business_process)
     assert 'if not steps and intent == "business_process":' in source
     assert 'if inspect_source and not consumed_citations and not direct_source:' in source
+\n\ndef test_sales_order_flow_with_validation_remains_process_intent():\n    from nav_ai.business_process_orchestrator import _classify_query_intent\n    assert _classify_query_intent("Jelaskan alur posting order, validasi, invoice, inventory dan ledger") == "business_process"\n    assert _classify_query_intent("Apa validasi Sales Order?") == "impact"\n

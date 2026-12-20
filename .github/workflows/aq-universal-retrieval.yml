@@ -7,6 +7,8 @@ on:
       - src/nav_ai/universal_retrieval.py
       - src/nav_ai/universal_orchestrator.py
       - src/nav_ai/source_graph_walk.py
+      - src/nav_ai/source_explorer.py
+      - tests/test_source_explorer.py
       - tests/test_source_graph_walk.py
       - tests/test_universal_orchestrator.py
       - src/nav_ai/source_process_fallback.py
@@ -19,7 +21,7 @@ on:
       - src/nav_ai/interprocedural_bindings.py
       - src/nav_ai/transitive_var_lineage.py
       - src/nav_ai/graph_answer_synthesis.py
-      - tests/test_graph_answer_synthesis.py
+      - tests/test_graph_answer_synthesis.py tests/test_source_explorer.py
       - tests/test_transitive_var_lineage.py
       - src/nav_ai/local_control_flow.py
       - tests/test_local_control_flow.py
@@ -61,5 +63,5 @@ jobs:
       - name: Compile and focused tests
         run: |
           python -m pip install --disable-pip-version-check pytest
-          PYTHONPATH=src python -m compileall -q src/nav_ai/universal_retrieval.py src/nav_ai/source_fact_extractor.py src/nav_ai/reasoning_evidence.py src/nav_ai/source_navigation.py src/nav_ai/retrieval_recovery.py src/nav_ai/mcp_server.py src/nav_ai/evidence_synthesis.py src/nav_ai/source_process_fallback.py src/nav_ai/business_process_orchestrator.py src/nav_ai/universal_orchestrator.py src/nav_ai/source_graph_walk.py src/nav_ai/scoped_symbols.py src/nav_ai/interprocedural_bindings.py src/nav_ai/local_control_flow.py src/nav_ai/transitive_var_lineage.py src/nav_ai/graph_answer_synthesis.py
+          PYTHONPATH=src python -m compileall -q src/nav_ai/universal_retrieval.py src/nav_ai/source_fact_extractor.py src/nav_ai/reasoning_evidence.py src/nav_ai/source_navigation.py src/nav_ai/retrieval_recovery.py src/nav_ai/mcp_server.py src/nav_ai/evidence_synthesis.py src/nav_ai/source_process_fallback.py src/nav_ai/business_process_orchestrator.py src/nav_ai/universal_orchestrator.py src/nav_ai/source_graph_walk.py src/nav_ai/source_explorer.py src/nav_ai/scoped_symbols.py src/nav_ai/interprocedural_bindings.py src/nav_ai/local_control_flow.py src/nav_ai/transitive_var_lineage.py src/nav_ai/graph_answer_synthesis.py
           PYTHONPATH=src python -m pytest -q tests/test_universal_retrieval.py tests/test_source_fact_extractor.py tests/test_universal_discovery_guidance.py tests/test_reasoning_evidence.py tests/test_source_navigation.py tests/test_retrieval_recovery.py tests/test_evidence_synthesis.py tests/test_answer_relevance.py tests/test_semantic_concepts.py tests/test_source_process_fallback.py tests/test_universal_orchestrator.py tests/test_source_graph_walk.py tests/test_scoped_symbols.py tests/test_interprocedural_bindings.py tests/test_local_control_flow.py tests/test_transitive_var_lineage.py tests/test_graph_answer_synthesis.py

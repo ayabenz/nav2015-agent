@@ -148,6 +148,10 @@ def get_reconstruction_artifact(artifact_id: str, results_dir: str = "reports/da
     # The existing reader verifies the complete file digest before returning
     # bounded content. For offsets, verify via the reader then slice from the
     # same artifact after the reader's validation; recheck digest to avoid TOCTOU.
+    if narrative and (Path(results_dir) / "verified_aggregate_bpr").exists():
+        # Historical narrative is from a different producer generation; do not
+        # expose it through the current BPR API alongside the Hardened overlay.
+        return {"status": "artifact_unavailable", "reason": "no_current_generation_narrative"}
     result = _canonical(process, Path(results_dir), narrative=True) if narrative else _read_registered(process, results_dir)
     if result["status"] != "success":
         return result

@@ -14,6 +14,8 @@ import re
 import shutil
 import sqlite3
 import tempfile
+import threading
+import time
 import zipfile
 from pathlib import Path
 
@@ -30,6 +32,8 @@ SHA = re.compile(r"^[a-f0-9]{64}$")
 
 def storage():
     base = Path(os.environ.get("NAV_STAGING_KNOWLEDGE_VOLUME", "/tmp/nav-knowledge")).resolve()
+    if not base.is_dir() and _archive_volume() is not None:
+        base.mkdir(parents=True, exist_ok=True)
     if not base.is_dir():
         raise ValueError("staging volume missing")
     return base
@@ -43,6 +47,134 @@ def _transfer_dir(base: Path) -> Path:
         raise ValueError("transfer scratch must not reside inside persistent knowledge volume")
     scratch.mkdir(parents=True, exist_ok=True)
     return scratch
+
+
+_RECOVERY_LOCK = threading.Lock()
+_RECOVERY_RETRY_AT = 0.0
+
+
+def _archive_volume() -> Path | None:
+    """Optional staging-only sealed knowledge cache; never create a fake mount."""
+    setting = os.environ.get("NAV_STAGING_ARCHIVE_VOLUME", "").strip()
+    if not setting:
+        return None
+    path = Path(setting).resolve()
+    if not path.is_dir():
+        raise ValueError("staging_archive_volume_not_mounted")
+    return path
+
+
+def _archive_cache_location(volume: Path) -> tuple[Path, Path]:
+    return volume / "sealed-active.zip", volume / "sealed-active.json"
+
+
+def _archive_cache_receipt(volume: Path):
+    bundle, metadata = _archive_cache_location(volume)
+    if not bundle.is_file() or not metadata.is_file():
+        return None
+    record = json.loads(metadata.read_text())
+    if (record.get("cache_kind") != "staging-verified-private-archive-v1"
+            or not SHA.fullmatch(record.get("sha256", ""))
+            or record.get("bytes") != bundle.stat().st_size
+            or not 0 < bundle.stat().st_size <= MAX_ARCHIVE):
+        raise ValueError("invalid_persistent_archive_receipt")
+    return bundle, record["sha256"]
+
+
+def _persist_verified_archive(artifact: Path, digest: str) -> str:
+    """Cache exactly one sealed ZIP. Never destroy previous immutable bytes."""
+    volume = _archive_volume()
+    if volume is None:
+        return "not_configured"
+    current = _archive_cache_receipt(volume)
+    if current:
+        old, old_sha = current
+        if (_sha(old) == old_sha and
+                _uploaded_receipt_digests(old) == _uploaded_receipt_digests(artifact)):
+            return "verified_existing_exact_generation"
+        raise ValueError("different_archive_generation_requires_additional_storage")
+    file, metadata = _archive_cache_location(volume)
+    if file.exists() or metadata.exists():
+        raise ValueError("incomplete_persistent_archive_receipt")
+    available = shutil.disk_usage(volume).free
+    if available < artifact.stat().st_size + 30 * 1024 * 1024:
+        raise ValueError("persistent_archive_capacity_insufficient")
+    pending = volume / (".sealed-" + digest + ".part")
+    try:
+        with artifact.open("rb") as src, pending.open("xb") as dst:
+            shutil.copyfileobj(src, dst, 1024 * 1024)
+            dst.flush()
+            os.fsync(dst.fileno())
+        if _sha(pending) != digest:
+            raise ValueError("persistent_archive_checksum_mismatch")
+        os.replace(pending, file)
+        meta_tmp = volume / (".receipt-" + digest + ".part")
+        meta_tmp.write_text(json.dumps({
+            "cache_kind": "staging-verified-private-archive-v1",
+            "sha256": digest, "bytes": file.stat().st_size,
+            "producer_run_id": EXPECTED_PRODUCER, "catalog_sha256": EXPECTED_CATALOG_SHA,
+        }, sort_keys=True))
+        os.replace(meta_tmp, metadata)
+        return "sealed_archive_persisted"
+    finally:
+        pending.unlink(missing_ok=True)
+
+
+def _restore_archive_volume(base: Path) -> None:
+    """Restore verified private source in ephemeral workspace, not public image."""
+    volume = _archive_volume()
+    if volume is None:
+        return
+    entry = _archive_cache_receipt(volume)
+    if entry is None:
+        return
+    artifact, digest = entry
+    generations = base / "generations"
+    generations.mkdir(parents=True, exist_ok=True)
+    with (base / ".restore.lock").open("a+b") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        if _current(base) is not None:
+            return
+        if _sha(artifact) != digest:
+            raise ValueError("sealed_archive_checksum_mismatch")
+        target = generations / digest
+        if not target.is_dir():
+            staging = Path(tempfile.mkdtemp(prefix=".restore-", dir=generations))
+            try:
+                _extract_sealed(artifact, staging)
+                verified = _verify(staging)
+                (staging / "import-receipt.json").write_text(json.dumps({
+                    **verified, "archive_sha256": digest}, sort_keys=True))
+                staging.rename(target)
+            except BaseException:
+                shutil.rmtree(staging, ignore_errors=True)
+                raise
+        else:
+            _verify(target)
+        link = base / (".current-" + digest)
+        link.symlink_to(target)
+        os.replace(link, base / "current")
+
+
+def _recover_in_thread(base: Path) -> None:
+    # Never leak private source or bearer in logs.
+    try:
+        _restore_archive_volume(base)
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile, sqlite3.DatabaseError):
+        pass
+
+
+def _begin_staging_recovery(base: Path) -> None:
+    global _RECOVERY_RETRY_AT
+    if not os.environ.get("NAV_STAGING_ARCHIVE_VOLUME"):
+        return
+    with _RECOVERY_LOCK:
+        now = time.monotonic()
+        if now < _RECOVERY_RETRY_AT:
+            return
+        _RECOVERY_RETRY_AT = now + 120
+        threading.Thread(target=_recover_in_thread, args=(base,), daemon=True,
+                         name="nav-staging-sealed-knowledge-restore").start()
 
 
 def _sha(path):
@@ -164,7 +296,10 @@ def _current(base):
 def current_ready():
     try:
         active = _current(storage())
-        return bool(active and (active / "knowledge/native-candidates/catalog.sqlite").is_file()
+        if active is None:
+            _begin_staging_recovery(storage())
+            return False
+        return bool((active / "knowledge/native-candidates/catalog.sqlite").is_file()
                     and (active / "reports/datascrip/business_process/verified_aggregate_bpr/verified-bpr-receipt.json").is_file())
     except (OSError, ValueError):
         return False
@@ -241,9 +376,11 @@ async def handle(scope, receive, send):
                 active = _current(base)
                 if active and _generation_receipt_digests(active) == _uploaded_receipt_digests(artifact):
                     result = _verify(active)
+                    cache_state = _persist_verified_archive(artifact, digest)
                     artifact.unlink(missing_ok=True)
                     return await _send(send, 200, {
-                        **result, "active": True, "reused_verified_generation": True})
+                        **result, "active": True, "reused_verified_generation": True,
+                        "persistent_cache": cache_state})
                 if not target.is_dir():
                     staging = Path(tempfile.mkdtemp(prefix=".staging-",dir=generations))
                     try:
@@ -257,11 +394,13 @@ async def handle(scope, receive, send):
                         raise
                 else:
                     result = _verify(target)
+                cache_state = _persist_verified_archive(artifact, digest)
                 link = base / (".current-" + digest)
                 link.symlink_to(target)
                 os.replace(link,base / "current")
                 artifact.unlink(missing_ok=True)
-                return await _send(send,200,{**result,"active":True})
+                return await _send(send,200,{
+                    **result,"active":True,"persistent_cache":cache_state})
         return await _send(send,405,{"error":"method_not_allowed"})
     except (OSError,ValueError,KeyError,zipfile.BadZipFile,sqlite3.DatabaseError) as exc:
         return await _send(send,422,{"error":type(exc).__name__})

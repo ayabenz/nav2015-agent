@@ -20,6 +20,8 @@ _OBJECT_PATH = re.compile(
     r"[a-z]+\d+\.txt$"
 )
 _ID = re.compile(r"(?i)^(codeunit|table|page|report|query|xmlport|form)(\d+)$")
+_PROCEDURE = re.compile(r"(?i)^\\s*(?:LOCAL\\s+)?PROCEDURE\\s+([A-Za-z_]\\w*)(?:@\\d+)?\\s*\\(")
+
 
 
 def walk_original_source_graph(
@@ -39,6 +41,8 @@ def walk_original_source_graph(
     if not queue:
         return {"status": "no_verified_seed", "edges": [], "visited_objects": []}
     visited, edges = set(), []
+    target_symbol_cache = {}
+
     with ZipFile(archive_path) as source:
         available = set(source.namelist())
         while queue and len(visited) < max_objects and len(edges) < max_edges:
@@ -70,8 +74,41 @@ def walk_original_source_graph(
                 target_path = f"{typ}/{typ.title()}{number}.txt"
                 if target_path not in available:
                     continue
+                method_status = "not_applicable"
+                method_citation = None
+                method = edge.get("method") or ""
+                if edge["kind"] == "typed_member_access" and typ == "codeunit" and method:
+                    # Verify *symbol existence* in the actual target member.
+                    # This does not prove that the receiver is correctly scoped,
+                    # the CALL executes, or the branch is feasible.
+                    if target_path not in target_symbol_cache:
+                        target_info = source.getinfo(target_path)
+                        if target_info.file_size <= 15 * 1024 * 1024:
+                            with source.open(target_path) as target_stream:
+                                target_content = target_stream.read().decode(
+                                    "utf-8-sig", "replace").splitlines()
+                            target_symbol_cache[target_path] = {
+                                found.group(1).lower(): line_no
+                                for line_no, text in enumerate(target_content, 1)
+                                if (found := _PROCEDURE.search(text))
+                            }
+                        else:
+                            target_symbol_cache[target_path] = None
+                    symbols = target_symbol_cache[target_path]
+                    if symbols is None:
+                        method_status = "target_too_large_unresolved"
+                    elif method.lower() in symbols:
+                        method_status = "declared_in_target_source"
+                        method_citation = (f"datascrip.zip!/{target_path}:"
+                                           f"{symbols[method.lower()]}")
+                    else:
+                        method_status = "not_declared_in_target_source"
+                elif edge["kind"] == "typed_member_access":
+                    method_status = "not_checked_intrinsic_or_non_codeunit"
                 edges.append({**edge, "target_path": target_path, "hop": depth,
                               "source_generation_sha256": source_archive_sha256,
+                              "target_method_resolution": method_status,
+                              "target_method_citation": method_citation,
                               "runtime_verified": False,
                               "call_path_verified": False})
                 if depth < max_depth and target_path not in visited:
@@ -86,6 +123,10 @@ def walk_original_source_graph(
         "max_objects": max_objects,
         "max_edges": max_edges,
         "source_provenance": "original_zip_member_sha256",
+        "source_archive_hash_independently_verified": False,
+        "typed_target_method_proven": sum(
+            e.get("target_method_resolution") == "declared_in_target_source"
+            for e in edges),
         "cfg_branch_feasibility_verified": False,
         "transitive_var_propagation_verified": False,
         "runtime_verified": False,

@@ -71,6 +71,17 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
     ][:max_steps]
     # Citations supporting emitted claims must survive the bounded source
     # index projection even when an object has thousands of context lines.
+    from .graph_answer_synthesis import synthesize_graph_observations
+    intent = (source.get("question_reasoning") or {}).get("plan") or {}
+    graph_synthesis = synthesize_graph_observations(
+        query,
+        question_type=intent.get("question_type", "explanation"),
+        guarded_effects=source_rule_candidates,
+        transitive_var_paths=(
+            (graph.get("VAR_transitive_lineage") or {}).get("transitive_paths", [])
+        ),
+        max_observations=min(5, max_steps),
+    )
     claim_refs = list(dict.fromkeys(
         citation for claim in grounded_claims
         for citation in claim.get("citations", [])
@@ -117,7 +128,13 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
         "source_rules": relevant[:max_steps * 2],
         "graph_condition_candidates": source_rule_candidates[:max_steps * 3],
         "answer": {
-            "text": (source.get("grounded_answer_draft") or {}).get("intro", ""),
+            "text": (
+                (source.get("grounded_answer_draft") or {}).get("intro", "")
+                + ("\n" + graph_synthesis["text"] if graph_synthesis["text"] else "")
+            ).strip(),
+            "graph_source_observations": graph_synthesis["observations"],
+            "graph_observation_count": len(graph_synthesis["observations"]),
+            "graph_observations_semantically_verified": False,
             "claims": grounded_claims,
             "claim_count": len(grounded_claims),
             "conditional_source_candidates": len(source_rule_candidates),

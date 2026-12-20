@@ -68,3 +68,28 @@ def test_missing_original_source_fails_closed(monkeypatch):
     assert result["source_graph"]["edges"] == []
     assert result["answer"]["claims"] == []
     assert result["answer_gate"]["status"] == "insufficient_evidence"
+
+
+def test_claim_citations_survive_bounded_projection_with_many_source_lines(monkeypatch):
+    def fake_source(query, **options):
+        result = _source("Ledger")
+        path = result["evidence"][0]["path"]
+        result["evidence"][0]["context"] = [
+            {"line": i, "statement": "Doc.TESTFIELD(Status);"}
+            for i in range(1, 201)
+        ]
+        required = f"datascrip.zip!/{path}:200"
+        result["grounded_answer_draft"]["claims"] = [
+            {"claim": "Citation far into source context", "citations": [required]}
+        ]
+        result["evidence_relevance"]["rules"] = [
+            {"citations": [required], "kind": "validation_or_error"}
+        ]
+        return result
+    monkeypatch.setattr(universal_orchestrator, "retrieve_universal_evidence", fake_source)
+    result = universal_orchestrator.orchestrate_unseen_question(
+        "Why does an unknown document fail validation?")
+    cited = set(result["original_source"]["citations"])
+    assert len(cited) <= 120
+    assert result["answer"]["claim_count"] == 1
+    assert all(ref in cited for ref in result["answer"]["claims"][0]["citations"])

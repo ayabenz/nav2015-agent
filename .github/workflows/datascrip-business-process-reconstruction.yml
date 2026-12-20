@@ -8,6 +8,11 @@ on:
       - 'scripts/workflows/reconstruct_business_process.py'
       - 'scripts/workflows/bpr_source_reconstruction.py'
       - 'tests/test_bpr_reconstruction_workflow.py'
+      - 'tests/test_bpr_mcp_answer_quality.py'
+      - 'src/nav_ai/bpr_native_evidence.py'
+      - 'src/nav_ai/business_process_orchestrator.py'
+      - 'src/nav_ai/reconstruction_search.py'
+      - 'src/nav_ai/reconstruction_retrieval.py'
   workflow_dispatch:
     inputs:
       aggregate_run_id:
@@ -258,8 +263,10 @@ jobs:
           git show "$BPR_SOURCE_SHA:data/input/datascrip/datascrip.zip" > "$RUNNER_TEMP/bpr-source.zip"
           sha256sum "$RUNNER_TEMP/bpr-source.zip"
       - uses: ./.github/actions/setup-nav-ai-runtime
-      - name: Focused BPR contract tests
-        run: python -m unittest discover -s tests -p test_bpr_reconstruction_workflow.py -v
+      - name: Focused BPR contract and MCP answer-quality tests
+        run: |
+          python -m unittest discover -s tests -p test_bpr_reconstruction_workflow.py -v
+          python -m unittest tests.test_bpr_mcp_answer_quality -v
       - name: Reconstruct eight processes without candidate tracing
         run: |
           python scripts/workflows/reconstruct_business_process.py --root "$BPR_ROOT" --archive "$RUNNER_TEMP/bpr-source.zip" --mode full

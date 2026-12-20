@@ -20,7 +20,7 @@ def synthesize_evidence(reasoning: dict, *, max_claims: int = 8, relevance: dict
         citation for rule in relevance.get("rules", [])
         for citation in rule.get("citations", [])[:1]
     }
-    if mode == "enumeration":
+    if mode == "enumeration" and plan.get("enumeration_target", "values") != "rules":
         for item in values:
             if item.get("entity_field_aligned") is False:
                 continue
@@ -96,7 +96,10 @@ def synthesize_evidence(reasoning: dict, *, max_claims: int = 8, relevance: dict
                 })
                 if len(claims) >= max_claims:
                     break
-    if mode == "enumeration":
+    if mode == "enumeration" and plan.get("enumeration_target") == "rules":
+        intro = (f"Ditemukan {len(claims)} kondisi atau validasi source yang relevan. "
+                 "Daftar ini tidak membuktikan kelengkapan jalur eksekusi.")
+    elif mode == "enumeration":
         negatives = sum(x["proof_kind"] == "excluded_by_source_predicate" for x in claims)
         intro = (f"Ditemukan {len(claims)} literal terkait pertanyaan pada source NAV; "
                  f"{negatives} merupakan pengecualian filter. "

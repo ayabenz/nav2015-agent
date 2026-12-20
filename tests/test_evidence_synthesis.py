@@ -40,3 +40,32 @@ def test_no_cited_facts_results_in_insufficient_evidence():
                                   "facts": [], "candidate_values": []})
     assert result["status"] == "insufficient_evidence"
     assert result["source_citations_present"] is False
+
+
+def test_which_conditions_enumerates_rules_not_constant_values():
+    from nav_ai.reasoning_evidence import plan_intent
+    plan = plan_intent("Apa saja kondisi yang memblokir dokumen pembelian?")
+    assert plan["question_type"] == "enumeration"
+    assert plan["enumeration_target"] == "rules"
+    quality = {"rules": [{
+        "kind": "validation_or_error",
+        "source_path": "codeunit/Codeunit87.txt",
+        "procedure": "VerifyPurchaseStatus",
+        "source_line": 7, "statement": "PurchaseHeader.TESTFIELD(Status);",
+        "citations": ["datascrip.zip!/codeunit/Codeunit87.txt:7"],
+        "guard": None,
+        "question_alignment": {"topic_grounded": True, "original_term_matches": ["pembelian"]}
+    }]}
+    answer = synthesize_evidence(
+        {"plan": plan, "facts": [], "candidate_values": [], "missing_proof": []},
+        relevance=quality,
+    )
+    assert answer["status"] == "partial_supported"
+    assert answer["claims"][0]["kind"] == "validation_or_error"
+    assert "kondisi atau validasi" in answer["intro"]
+    assert answer["full_answer_verified"] is False
+
+
+def test_code_enumeration_still_uses_literals_not_conditions():
+    from nav_ai.reasoning_evidence import plan_intent
+    assert plan_intent("Daftar kode lokasi")["enumeration_target"] == "values"

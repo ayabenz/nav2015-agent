@@ -13,7 +13,7 @@ def test_navigation_returns_compact_source_graph_without_business_answer(monkeyp
             "truncated": False,
             "edges": [{
                 "source_path": "codeunit/Codeunit71234.txt",
-                "source_line": 74,
+                "source_line": 74, "source_sha256": "d" * 64,
                 "citation": "datascrip.zip!/codeunit/Codeunit71234.txt:74",
                 "target_path": "table/Table92345.txt",
                 "target_object": "Table92345",
@@ -29,6 +29,7 @@ def test_navigation_returns_compact_source_graph_without_business_answer(monkeyp
     assert seen[0][1]["max_depth"] == 2
     assert len(result["edges"]) == 1
     assert result["edges"][0]["target_path"] == "table/Table92345.txt"
+    assert result["edges"][0]["source_sha256"] == "d" * 64
     assert "VAR_parameter_evidence" not in str(result)
     assert result["runtime_verified"] is False
     assert result["cfg_branch_feasibility_verified"] is False

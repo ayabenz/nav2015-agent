@@ -131,3 +131,82 @@ def navigate_from_evidence(evidence: list[dict], source_loader,
             "edges": results[:max_edges], "source_objects_scanned": len(seen),
             "source_path_evidence_verified": True,
             "interprocedural_feasibility_verified": False}
+
+
+def expand_related_sources(
+    links: dict, archive_path: str, index_path: str,
+    terms: list[str], source_archive_sha256: str,
+    max_objects: int = 5, max_lines_per_object: int = 4,
+) -> dict:
+    """Retrieve original source from referenced objects (one bounded hop).
+
+    Unlike matching only the initial object, this follows typed Record/Codeunit
+    references into their original source. It does not imply a feasible CALL
+    path or runtime entity membership.
+    """
+    import hashlib
+    import sqlite3
+    from zipfile import ZipFile
+
+    targets = {}
+    for edge in links.get("edges", []):
+        target = edge.get("target_object")
+        if not target or target in targets:
+            continue
+        found = re.fullmatch(r"(?i)(codeunit|table|page|report|query|xmlport|form)(\d+)", target)
+        if not found:
+            continue
+        typ = found.group(1).lower()
+        number = found.group(2)
+        targets[target] = (f"{typ}/{typ.title()}{number}.txt", edge)
+        if len(targets) >= max_objects:
+            break
+    if not targets or not terms:
+        return {"status": "no_links", "evidence": [], "objects_considered": len(targets)}
+    searchable = [t for t in terms if re.fullmatch(r"[A-Za-z_0-9]{2,80}", t)]
+    if not searchable:
+        return {"status": "no_terms", "evidence": [], "objects_considered": len(targets)}
+    expression = " OR ".join('"' + word.replace('"', '""') + '"' for word in searchable[:20])
+    result = []
+    with sqlite3.connect(index_path) as db, ZipFile(archive_path) as archive:
+        stored = db.execute("SELECT value FROM metadata WHERE key='source_sha256'").fetchone()
+        if not stored or stored[0] != source_archive_sha256:
+            return {"status": "generation_mismatch", "evidence": [], "objects_considered": 0}
+        members = set(archive.namelist())
+        for target, (path, edge) in targets.items():
+            if path not in members:
+                continue
+            matches = db.execute(
+                "SELECT e.line,COALESCE(p.name,'') FROM evidence_fts "
+                "JOIN evidence e ON e.id=evidence_fts.rowid "
+                "JOIN source_objects o ON o.id=e.object_id "
+                "LEFT JOIN procedures p ON p.id=e.procedure_id "
+                "WHERE o.path=? AND evidence_fts MATCH ? "
+                "ORDER BY bm25(evidence_fts) LIMIT ?",
+                (path, expression, max_lines_per_object),
+            ).fetchall()
+            if not matches:
+                continue
+            with archive.open(path) as reader:
+                member = reader.read()
+            lines = member.decode("utf-8-sig", "replace").splitlines()
+            member_sha = hashlib.sha256(member).hexdigest()
+            for line, proc in matches:
+                if line < 1 or line > len(lines):
+                    continue
+                result.append({
+                    "path": path, "line": line, "procedure": proc,
+                    "statement": lines[line - 1],
+                    "source_sha256": member_sha,
+                    "source_archive_sha256": source_archive_sha256,
+                    "source_citation": f"datascrip.zip!/{path}:{line}",
+                    "linked_from": edge["citation"],
+                    "link_kind": edge["kind"],
+                    "verified": True, "runtime_verified": False,
+                    "call_path_verified": False, "branch_feasibility_verified": False,
+                })
+    return {"status": "linked_evidence" if result else "no_matching_related_source",
+            "evidence": result,
+            "objects_considered": len(targets),
+            "source_generation_verified": True,
+            "semantic_relation_verified": False}

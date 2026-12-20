@@ -218,6 +218,34 @@ def _exact_procedure_rows(db: sqlite3.Connection, tokens: list[str], limit: int)
     ).fetchall()
 
 
+def _semantic_procedure_rows(db: sqlite3.Connection, query: str, limit: int) -> list[tuple]:
+    """Discover procedures by generic code vocabulary, no known object IDs."""
+    from .semantic_concepts import concepts, _GENERIC_WORDS, _OPERATION_WORDS
+    groups = concepts(query)
+    ranked_groups = sorted(
+        groups,
+        key=lambda group: (group["concept"] in _GENERIC_WORDS | _OPERATION_WORDS,
+                           group["concept"]),
+    )
+    terms = []
+    for group in ranked_groups:
+        alternatives = [a for a in group["alternatives"] if len(a) >= 4]
+        terms.extend(alternatives[:2])
+        if len(terms) >= 10:
+            break
+    terms = list(dict.fromkeys(terms))[:10]
+    if not terms:
+        return []
+    filters = " OR ".join("LOWER(p.name) LIKE ?" for _ in terms)
+    args = [f"%{term.lower()}%" for term in terms]
+    return db.execute(
+        "SELECT o.path,p.line,p.name,-5.0 FROM procedures p "
+        "JOIN source_objects o ON o.id=p.object_id "
+        "WHERE " + filters + " LIMIT ?",
+        (*args, limit),
+    ).fetchall()
+
+
 def _native_catalog_hints(terms: list[str], limit: int) -> dict:
     """Keep independent native receipts separate from original-source proof.
 
@@ -365,12 +393,27 @@ def _retrieve_universal_evidence_indexed(
                 if not terms:
                     break
                 searched.append(terms)
-                rows = _exact_procedure_rows(db, seeds, max_candidates) + _search(db, terms, max_candidates)
+                rows = (
+                    _exact_procedure_rows(db, seeds, max_candidates)
+                    + _semantic_procedure_rows(db, query, min(max_candidates, 60))
+                    + _search(db, terms, max_candidates)
+                )
                 # Union separately ranked term searches to avoid common terms
                 # monopolizing the top-k across unrelated source objects.
                 if hop == max_hops - 1 and (plan["requires_enumeration"] or
                                             question_goal["direction"] != "bidirectional"):
-                    for term in list(dict.fromkeys(terms))[:10]:
+                    from .semantic_concepts import concepts, _GENERIC_WORDS, _OPERATION_WORDS
+                    groups = sorted(
+                        concepts(query), key=lambda group:
+                        (group["concept"] in _GENERIC_WORDS | _OPERATION_WORDS,
+                         group["concept"])
+                    )
+                    priority_terms = []
+                    for group in groups:
+                        priority_terms.extend(
+                            a for a in group["alternatives"] if len(a) >= 3
+                        )
+                    for term in list(dict.fromkeys(priority_terms))[:12]:
                         rows.extend(_search(db, [term], min(25, max_candidates)))
                 for path, line, procedure, rank in rows:
                     lines = source_lines(path)

@@ -164,3 +164,44 @@ def test_candidate_list_rejects_invalid_pagination(tmp_path):
         list_candidate_results(root, limit=0)
     with pytest.raises(CandidateResultError, match="offset"):
         list_candidate_results(root, offset=-1)
+
+
+def test_large_candidate_report_can_be_paged_without_loading_entire_file(tmp_path):
+    root = _candidate_store(tmp_path)
+    path = root / "candidates" / "Codeunit_80.md"
+    path.write_text("A" * 1100 + "é" + "B" * 1_000_000, encoding="utf-8")
+    legacy = get_candidate_result("Codeunit 80", root)
+    assert legacy["report_status"] == "too_large"
+    assert legacy["report_markdown"] is None
+
+    first = call_tool("get_candidate_result", {
+        "candidate_id": "Codeunit 80", "results_dir": str(root),
+        "report_offset": 0, "report_max_bytes": 1101,
+    })
+    assert first["status"] == "success"
+    page = first["result"]
+    assert page["report_status"] == "excerpt"
+    assert page["report_markdown"] == "A" * 1100
+    assert page["report_next_offset"] == 1100
+    assert page["report_has_more"] is True
+    second = call_tool("get_candidate_result", {
+        "candidate_id": "Codeunit 80", "results_dir": str(root),
+        "report_offset": page["report_next_offset"], "report_max_bytes": 1000,
+    })
+    assert second["status"] == "success"
+    assert second["result"]["report_markdown"].startswith("é")
+    assert second["result"]["report_next_offset"] > page["report_next_offset"]
+
+
+def test_candidate_report_paging_rejects_invalid_boundaries_and_limits(tmp_path):
+    root = _candidate_store(tmp_path)
+    path = root / "candidates" / "Codeunit_80.md"
+    path.write_text("A" * 1001 + "é" + "B" * 2000, encoding="utf-8")
+    for offset, budget in [(1002, 1000), (-1, 1000), (0, 999), (0, 16001)]:
+        result = call_tool("get_candidate_result", {
+            "candidate_id": "Codeunit 80", "results_dir": str(root),
+            "report_offset": offset, "report_max_bytes": budget,
+        })
+        assert result["status"] == "error"
+    direct = get_candidate_result("Codeunit 80", root, report_offset=0, report_max_bytes=1000)
+    assert len(direct["report_markdown"].encode("utf-8")) == 1000

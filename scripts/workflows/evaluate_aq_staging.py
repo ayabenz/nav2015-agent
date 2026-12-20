@@ -162,6 +162,33 @@ def source_first_orchestrator_gate(token):
         answer = value if isinstance(value, dict) else {}
         trusted = set(provenance.get("citations") or [])
         claims = answer.get("claims") or []
+        source_observations = answer.get("graph_source_observations") or []
+        graph_refs = set()
+        for rule in graph.get("local_guarded_effects") or []:
+            if rule.get("source_citation"):
+                graph_refs.add(rule["source_citation"])
+            graph_refs.update(
+                item["citation"] for item in rule.get("condition_chain", [])
+                if item.get("citation")
+            )
+        for path in graph.get("transitive_VAR_source_lineage") or []:
+            graph_refs.update(path.get("terminal_write_citations") or [])
+            for hop in path.get("call_chain") or []:
+                if hop.get("call_citation"):
+                    graph_refs.add(hop["call_citation"])
+                if hop.get("declaration_citation"):
+                    graph_refs.add(hop["declaration_citation"])
+        observation_support = (
+            isinstance(answer.get("graph_observation_count"), int)
+            and answer["graph_observation_count"] == len(source_observations)
+            and all(
+                obs.get("citations")
+                and all(ref in graph_refs for ref in obs["citations"])
+                and obs.get("execution_proven") is False
+                and obs.get("claim_semantically_verified") is False
+                for obs in source_observations
+            )
+        )
         checks = {
             "source_response": result.get("status") == "partial_source_evidence",
             "source_first": result.get("source_first") is True,
@@ -176,6 +203,7 @@ def source_first_orchestrator_gate(token):
             ),
             "traversal_status": graph.get("traversal_status") in
                 ("partial_static_traversal", "static_traversal_finished"),
+            "graph_observation_support": observation_support,
             "supported_claim_citations": all(
                 all(ref in trusted for ref in claim.get("citations", []))
                 for claim in claims
@@ -192,6 +220,7 @@ def source_first_orchestrator_gate(token):
             "graph_objects": len(graph.get("visited_objects") or []),
             "graph_edges": len(graph.get("edges") or []),
             "answer_claims": len(claims),
+            "graph_source_observations": len(source_observations),
             "static_graph_only": graph.get("edges_prove_runtime_execution") is False,
         })
     return {

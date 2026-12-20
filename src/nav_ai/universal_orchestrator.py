@@ -103,6 +103,11 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
             "verified_target_procedure_declarations": graph.get("typed_target_method_proven", 0),
             "static_VAR_bindings": graph.get("VAR_bindings_observed", 0),
             "possible_VAR_writes": graph.get("VAR_possible_write_witnesses", 0),
+            "possible_transitive_VAR_paths": graph.get("VAR_transitive_possible_path_count", 0),
+            "transitive_VAR_source_lineage": (
+                (graph.get("VAR_transitive_lineage") or {}).get("transitive_paths", [])
+            )[:min(max_steps * 2, 16)],
+            "transitive_VAR_runtime_verified": False,
             "local_guarded_effect_count": graph.get("local_guarded_effect_count", 0),
             "local_guarded_effects": source_rule_candidates[:max_steps * 3],
             "related_source_evidence": related,

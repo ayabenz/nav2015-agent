@@ -16,6 +16,7 @@ def _archive(tmp_path):
             "END;\n")
         zipped.writestr("codeunit/Codeunit902.txt",
             "OBJECT Codeunit 902 Test\n"
+            "PROCEDURE Process()\n"
             "VAR\n"
             "  Detail : Record 903;\n"
             "BEGIN\n"
@@ -39,6 +40,13 @@ def test_two_hop_original_source_traversal(tmp_path):
     assert all(item["citation"].startswith("datascrip.zip!/")
                for item in result["edges"])
     assert all(item["call_path_verified"] is False for item in result["edges"])
+    declared = [e for e in result["edges"]
+                if e["target_object"] == "Codeunit902"
+                and e["method"] == "Process"]
+    assert len(declared) == 1
+    assert declared[0]["target_method_resolution"] == "declared_in_target_source"
+    assert declared[0]["target_method_citation"].endswith(":2")
+    assert all(not e["runtime_verified"] for e in result["edges"])
     assert result["cfg_branch_feasibility_verified"] is False
 
 

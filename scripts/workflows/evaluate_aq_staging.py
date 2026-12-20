@@ -126,49 +126,70 @@ def tool(token, query, request_id, expected_intent):
 
 
 
-def stocktake_orchestrator_gate(token):
-    """Exact previously failing question, with source-bound temporal assertions."""
-    body = {"jsonrpc": "2.0", "id": 777, "method": "tools/call",
-            "params": {"name": "orchestrate_business_process",
-                       "arguments": {"query": "kapan pengecekan stocktake dilakukan?",
-                                     "company": "datascrip", "max_steps": 6,
-                                     "max_source_reads": 3}}}
-    start = time.monotonic()
-    status, packet = request(body, token, timeout=180)
-    elapsed = round((time.monotonic() - start) * 1000, 2)
-    if status != 200 or packet.get("error") or packet.get("result", {}).get("isError"):
-        return {"status": "tool_error", "latency_ms": elapsed}
-    envelope = packet["result"]
-    result = envelope.get("structuredContent")
-    if result is None:
-        try:
-            result = json.loads(envelope["content"][0]["text"])
-        except (IndexError, TypeError, KeyError, ValueError):
-            return {"status": "decode_error", "latency_ms": elapsed}
-    if not isinstance(result, dict):
-        return {"status": "invalid_result", "latency_ms": elapsed}
-    answer = result.get("source_answer") or {}
-    temporal = answer.get("conditional_time_evidence") or []
-    fields = {r.get("field", "").casefold() for r in temporal}
-    refs = answer.get("citations") or []
-    valid = (
-        result.get("status") == "partial_source_evidence"
-        and result.get("fallback", {}).get("used") is True
-        and result.get("answer_ready") is False
-        and result.get("answer_gate", {}).get("complete_answer_ready") is False
-        and answer.get("source_generation_sha256") == EXPECTED_SOURCE
-        and {"start date", "end date"}.issubset(fields)
-        and all(r.get("source_citation") in refs
-                and r.get("source_sha256") and not r.get("execution_verified", True)
-                for r in temporal)
-        and all(ref.startswith("datascrip.zip!/") for ref in refs)
-        and bool(answer.get("text"))
-    )
-    return {"status": "pass" if valid else "fail",
-            "latency_ms": elapsed, "temporal_filter_count": len(temporal),
-            "temporal_fields": sorted(fields), "citation_count": len(refs),
-            "source_generation_verified": answer.get("source_generation_sha256") == EXPECTED_SOURCE,
-            "runtime_verified": result.get("runtime_verified")}
+def source_first_orchestrator_gate(token):
+    """Regression smoke of source→graph→claims, not semantic answer acceptance.
+
+    Questions are ordinary multi-domain regression examples; semantic accuracy
+    remains unmeasured until independent expected answers exist.
+    """
+    cases = [QUESTIONS[index][1] for index in (0, 2, 5)]
+    observations = []
+    for sequence, question in enumerate(cases, 700):
+        body = {"jsonrpc": "2.0", "id": sequence, "method": "tools/call",
+                "params": {"name": "orchestrate_business_process",
+                           "arguments": {"query": question, "company": "datascrip",
+                                         "max_steps": 6, "max_source_reads": 3}}}
+        start = time.monotonic()
+        status, packet = request(body, token, timeout=180)
+        elapsed = round((time.monotonic() - start) * 1000, 2)
+        if status != 200 or packet.get("error") or packet.get("result", {}).get("isError"):
+            observations.append({"status": "tool_error", "latency_ms": elapsed})
+            continue
+        envelope = packet["result"]
+        result = envelope.get("structuredContent")
+        if result is None:
+            try:
+                result = json.loads(envelope["content"][0]["text"])
+            except (IndexError, KeyError, TypeError, ValueError):
+                observations.append({"status": "decode_error", "latency_ms": elapsed})
+                continue
+        if not isinstance(result, dict):
+            observations.append({"status": "invalid_result", "latency_ms": elapsed})
+            continue
+        graph = result.get("source_graph") or {}
+        provenance = result.get("original_source") or {}
+        answer = result.get("answer") or {}
+        trusted = set(provenance.get("citations") or [])
+        claims = answer.get("claims") or []
+        valid = (
+            result.get("status") == "partial_source_evidence"
+            and result.get("source_first") is True
+            and result.get("bpr_dependency") is False
+            and provenance.get("source_sha256") == EXPECTED_SOURCE
+            and provenance.get("verified_evidence_count", 0) > 0
+            and graph.get("visited_objects")
+            and graph.get("traversal_status") in
+                ("partial_static_traversal", "static_traversal_finished")
+            and all(all(ref in trusted for ref in claim.get("citations", []))
+                    for claim in claims)
+            and result.get("answer_gate", {}).get("complete_answer_ready") is False
+            and result.get("runtime_verified") is False
+        )
+        observations.append({
+            "status": "pass" if valid else "fail",
+            "latency_ms": elapsed,
+            "verified_source_evidence": provenance.get("verified_evidence_count"),
+            "graph_objects": len(graph.get("visited_objects") or []),
+            "graph_edges": len(graph.get("edges") or []),
+            "answer_claims": len(claims),
+            "static_graph_only": graph.get("edges_prove_runtime_execution") is False,
+        })
+    return {
+        "status": "pass" if all(row["status"] == "pass" for row in observations) else "fail",
+        "cases": observations,
+        "semantic_business_accuracy": "not_measured",
+        "runtime_verified": False,
+    }
 
 
 
@@ -190,9 +211,9 @@ def main():
         raise SystemExit("STAGING_KNOWLEDGE_RECOVERY_NOT_READY")
     cases = [tool(secret, question, number + 101, intent)
              for number, (intent, question) in enumerate(QUESTIONS)]
-    stocktake = stocktake_orchestrator_gate(secret)
+    source_first = source_first_orchestrator_gate(secret)
     summary = {
-        "stocktake_orchestrator": stocktake,
+        "source_first_orchestrator": source_first,
         "anonymous_status": anonymous, "authorized_status": authorized,
         "question_count": len(cases), "source_sha256": EXPECTED_SOURCE,
         "results": cases, "verified_count": sum(c["status"] == "pass" for c in cases),
@@ -203,7 +224,8 @@ def main():
     for position, row in enumerate(cases):
         print("AQ_LIVE_CASE", position, row["status"], row.get("intent_observed"),
               row.get("error_class"), row.get("http_status"), flush=True)
-    print("AQ_STOCKTAKE_ORCHESTRATOR", stocktake["status"], stocktake.get("temporal_filter_count"))
+    print("AQ_SOURCE_GRAPH_ORCHESTRATOR", source_first["status"],
+          [(x.get("graph_objects"), x.get("graph_edges")) for x in source_first["cases"]])
     print("AQ_LIVE_STAGING_VERIFIED_CASES", summary["verified_count"], "/", len(cases))
     print("AQ_LIVE_STAGING_LATENCIES_MS", [c["latency_ms"] for c in cases])
     print("AQ_LIVE_STAGING_RETRIEVAL_ROWS", [c.get("index_rows") for c in cases])
@@ -216,8 +238,8 @@ def main():
 
     if summary["verified_count"] != len(cases):
         raise SystemExit("AQ_STAGING_SOURCE_EVIDENCE_GATE_FAILURE")
-    if stocktake["status"] != "pass":
-        raise SystemExit("AQ_STOCKTAKE_CANONICAL_MISS_RECOVERY_GATE_FAILURE")
+    if source_first["status"] != "pass":
+        raise SystemExit("AQ_SOURCE_FIRST_GENERALIZATION_SMOKE_FAILURE")
 
 
 if __name__ == "__main__":

@@ -67,6 +67,20 @@ _STOP = {
 _STOP.remove("order")
 
 
+# Operations and generic record terminology are weaker than the domain/entity
+# under discussion. A matching TESTFIELD + Order must not certify Purchase Order.
+_OPERATION_WORDS = {
+    "validasi", "divalidasi", "pemeriksaan", "memeriksa", "syarat",
+    "kondisi", "gagal", "ditolak", "memblokir", "diposting", "posting",
+    "terbentuk", "dibuat", "membuat", "perubahan", "mengubah",
+    "berubah", "dihapus", "menghapus", "akibat",
+}
+_GENERIC_WORDS = {
+    "order", "dokumen", "document", "status", "jumlah", "kuantitas",
+    "quantity", "kode", "code", "nilai", "value", "line", "header",
+}
+
+
 def concepts(query: str) -> list[dict]:
     plan = plan_intent(query)
     roots = [term for term in plan["target_terms"] if term not in _STOP]
@@ -97,7 +111,15 @@ def matched_concepts(query: str, text: str) -> dict:
     # Two independent concepts for compound questions; never treat name-only
     # procedure matches as sufficient without any direct executable-line match.
     need = 1 if n <= 2 else 2
+    distinctive = {
+        c["concept"] for c in concepts(query)
+        if c["concept"] not in _OPERATION_WORDS | _GENERIC_WORDS
+    }
+    matched_names = {item["concept"] for item in matched}
+    distinct_hit = not distinctive or bool(distinctive & matched_names)
     return {"matched": matched, "missing": missing, "required": need,
-            "grounded": len(matched) >= need,
+            "grounded": len(matched) >= need and distinct_hit,
+            "distinctive_concepts": sorted(distinctive),
+            "distinctive_hit": distinct_hit,
             "coverage": round(len(matched) / max(1, n), 3),
             "concept_count": n}

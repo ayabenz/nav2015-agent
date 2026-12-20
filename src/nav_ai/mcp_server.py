@@ -455,6 +455,7 @@ def create_server() -> MCPServer:
         limit: int = 12,
         max_hops: int = 2,
         max_candidates: int = 160,
+        results_dir: str = "reports/datascrip/business_process",
     ) -> dict[str, Any]:
         """Question-agnostic full-source retrieval with SHA-bound index, multi-hop
         lexical/structural search, original source line verification and explicit
@@ -462,7 +463,7 @@ def create_server() -> MCPServer:
         without known object IDs. Not proof of runtime behavior.
         """
         from .universal_retrieval import retrieve_universal_evidence as retrieve
-        return retrieve(query, data_dir, limit, max_hops, max_candidates)
+        return retrieve(query, data_dir, limit, max_hops, max_candidates, results_dir)
 
     return server
 

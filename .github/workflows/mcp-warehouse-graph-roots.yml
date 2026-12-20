@@ -1,0 +1,28 @@
+name: MCP Warehouse Graph Root Diagnostics
+on:
+  push:
+    branches: [stage-trial-public-mcp-20261220]
+    paths:
+      - '.github/workflows/mcp-warehouse-graph-roots.yml'
+permissions:
+  contents: read
+jobs:
+  inspect-verified-graph:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect only cited NAV object procedure roots and CALL edges
+        run: |
+          python - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db=sqlite3.connect('data/depgraph/datascrip/depgraph.db')
+          for obj in ('Codeunit 5980','Codeunit5980','Codeunit 7307','Codeunit7307','Codeunit 80','Page 42'):
+              rows=db.execute("SELECT node FROM procedures WHERE object_node = ? COLLATE NOCASE ORDER BY node LIMIT 15",(obj,)).fetchall()
+              print('WAREHOUSE_OBJECT_INDEX',repr(obj),'rows',len(rows),'sample',[r[0] for r in rows[:10]])
+              for (node,) in rows[:8]:
+                  call=db.execute("SELECT count(*) FROM edges WHERE src=? AND kind='CALL'",(node,)).fetchone()[0]
+                  usage=db.execute("SELECT count(*) FROM table_usage WHERE src=?",(node,)).fetchone()[0]
+                  print('WAREHOUSE_VERIFIED_ROOT',repr(node),'calls',call,'table_usage',usage)
+          PY

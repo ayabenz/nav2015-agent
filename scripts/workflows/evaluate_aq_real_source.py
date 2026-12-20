@@ -159,8 +159,11 @@ def main():
     # or reusing a list of previously failed user questions.
     from nav_ai.universal_orchestrator import orchestrate_unseen_question
     causal_candidates = []
+    error_message_candidates = []
+    error_message_frequency = Counter()
     direct_if = re.compile(r"(?i)^\s*IF\s+.+\s+THEN\s*$")
     direct_error = re.compile(r"(?i)^\s*(?:ERROR|FIELDERROR|TESTFIELD)\s*\(")
+    literal_error = re.compile(r"(?i)^\s*ERROR\(\s*'(?P<message>(?:''|[^'])+)'\s*\)\s*;?$")
     with ZipFile(SOURCE) as archive:
         for entry in entries:
             if not entry.startswith("codeunit/"):
@@ -169,6 +172,10 @@ def main():
                 continue
             with archive.open(entry) as stream:
                 lines = stream.read().decode("utf-8-sig", "replace").splitlines()
+            for statement in lines:
+                full_literal = literal_error.fullmatch(statement.strip())
+                if full_literal:
+                    error_message_frequency[full_literal["message"].casefold()] += 1
             procedure = None
             for source_index, statement in enumerate(lines[:-1]):
                 procedure_match = DECL.search(statement)
@@ -179,7 +186,15 @@ def main():
                 if direct_if.fullmatch(statement.strip()) and direct_error.match(
                     lines[source_index + 1].strip()
                 ):
-                    causal_candidates.append((procedure, entry, source_index + 1, source_index + 2))
+                    causal_candidates.append(
+                        (procedure, entry, source_index + 1, source_index + 2)
+                    )
+                    literal = literal_error.fullmatch(lines[source_index + 1].strip())
+                    if literal and 12 <= len(literal["message"]) <= 130:
+                        error_message_candidates.append((
+                            literal["message"], entry, source_index + 1,
+                            source_index + 2,
+                        ))
     # Previous seed 20261222 is development diagnostics, never final holdout.
     random.Random(20261224).shuffle(causal_candidates)
     holdout = causal_candidates[:8]
@@ -224,6 +239,60 @@ def main():
                     causal_failure_classes["local_rule_budget_or_ranking"] += 1
                 else:
                     causal_failure_classes["local_cfg_parser_unsupported"] += 1
+    # New, independent reverse-cause evaluation without explicit procedure or
+    # object IDs. The immutable random selection is different from the
+    # procedure-name development and holdout samples above.
+    unseen_error_candidates = [
+        item for item in error_message_candidates
+        if error_message_frequency[item[0].casefold()] == 1
+    ]
+    random.Random(20261226).shuffle(unseen_error_candidates)
+    unseen_error_holdout = unseen_error_candidates[:8]
+    message_correct = 0
+    message_failure_classes = Counter()
+    for message, entry, condition_line, effect_line in unseen_error_holdout:
+        question = "Mengapa pesan error '" + message + "' muncul?"
+        response = orchestrate_unseen_question(
+            question, data_dir="data", max_steps=8
+        )
+        observations = (
+            (response.get("answer") or {}).get("graph_source_observations") or []
+        )
+        expected_cond = f"datascrip.zip!/{entry}:{condition_line}"
+        expected_effect = f"datascrip.zip!/{entry}:{effect_line}"
+        if any(
+            expected_cond in observation.get("citations", [])
+            and expected_effect in observation.get("citations", [])
+            and observation.get("execution_proven") is False
+            for observation in observations
+        ):
+            message_correct += 1
+        elif not any(
+            ref.startswith(f"datascrip.zip!/{entry}:")
+            for ref in (response.get("original_source") or {}).get("citations", [])
+        ):
+            message_failure_classes["retrieval"] += 1
+        elif entry not in (response.get("source_graph") or {}).get("visited_objects", []):
+            message_failure_classes["graph"] += 1
+        elif not any(
+            rule["source_path"] == entry and rule["source_line"] == effect_line
+            for rule in response.get("graph_condition_candidates", [])
+        ):
+            message_failure_classes["relevance_or_local_cfg"] += 1
+        else:
+            message_failure_classes["source_answer_synthesis"] += 1
+    message_recall = round(
+        message_correct / len(unseen_error_holdout), 3
+    ) if unseen_error_holdout else 0.0
+    print("AQ_UNSEEN_MESSAGE_CAUSAL_ANSWER", message_correct, "/",
+          len(unseen_error_holdout))
+    print("AQ_UNSEEN_MESSAGE_FAILURE_CLASSES", dict(message_failure_classes))
+    # Threshold set before observing results. Exceeding it is evidence for
+    # this narrow, non-identifier reverse-cause task only.
+    unseen_error_accepted = (
+        len(unseen_error_holdout) == 8 and message_recall >= 0.75
+    )
+
     causal_accuracy = (
         round(causal_verified / len(holdout), 3) if holdout else 0.0
     )
@@ -247,6 +316,11 @@ def main():
         "holdout_recall_at_12": round(recall, 3),
         "p95_query_ms": round(sorted(latencies)[int(0.95 * (len(latencies)-1))], 2),
         "peak_rss_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        "unseen_error_message_holdout_count": len(unseen_error_holdout),
+        "unseen_error_message_answer_correct": message_correct,
+        "unseen_error_message_answer_recall": message_recall,
+        "unseen_error_message_failure_classes": dict(message_failure_classes),
+        "unseen_error_message_accepted": unseen_error_accepted,
         "independent_causal_failure_classes": dict(causal_failure_classes),
         "independent_causal_holdout_count": len(holdout),
         "independent_causal_holdout_verified": causal_verified,
@@ -272,6 +346,8 @@ def main():
         raise SystemExit("AQ_HOLDOUT_RECALL_BELOW_THRESHOLD")
     if not causal_holdout_accepted:
         raise SystemExit("AQ_INDEPENDENT_CAUSAL_HOLDOUT_BELOW_THRESHOLD")
+    if not unseen_error_accepted:
+        raise SystemExit("AQ_UNSEEN_MESSAGE_CAUSAL_ANSWER_BELOW_THRESHOLD")
 
 
 if __name__ == "__main__":

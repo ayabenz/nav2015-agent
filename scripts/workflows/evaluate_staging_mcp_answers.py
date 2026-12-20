@@ -39,7 +39,7 @@ EXPECTED_ROOTS = {
 def normalized_root(value):
     """Compare NAV object identifiers without confusing Codeunit 8 and 80."""
     import re
-    match = re.match(r"(?i)^\\s*(codeunit|page|table|report|xmlport|query)\\s*(\\d+)\\b",
+    match = re.match(r"(?i)^\s*(codeunit|page|table|report|xmlport|query)\s*(\d+)\b",
                      str(value))
     return match.group(1).title() + match.group(2) if match else ""
 

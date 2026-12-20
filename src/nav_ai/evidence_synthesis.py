@@ -18,6 +18,8 @@ def synthesize_evidence(reasoning: dict, *, max_claims: int = 8) -> dict:
     seen = set()
     if mode == "enumeration":
         for item in values:
+            if item.get("entity_field_aligned") is False:
+                continue
             value = item.get("value", "")
             polarity = item.get("polarity", "unclassified")
             proof_kind = ("excluded_by_source_predicate" if polarity == "exclusion"

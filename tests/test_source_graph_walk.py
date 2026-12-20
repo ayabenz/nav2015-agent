@@ -73,3 +73,45 @@ def test_same_traversal_handles_other_untouched_domain(tmp_path):
     result = walk_original_source_graph(["report/Report918.txt"],
                                         data_dir=str(tmp_path), max_depth=1)
     assert "codeunit/Codeunit919.txt" in result["visited_objects"]
+
+
+def test_late_cross_object_call_survives_large_record_reference_fanout(tmp_path):
+    path = tmp_path / "input/datascrip/datascrip.zip"
+    path.parent.mkdir(parents=True)
+    with ZipFile(path, "w") as zipped:
+        declarations = "".join(f"  Line{n} : Record {970+n};\n" for n in range(25))
+        accesses = "".join(f"  Line{n}.MODIFY;\n" for n in range(25))
+        zipped.writestr("codeunit/Codeunit960.txt",
+            "OBJECT Codeunit 960\nVAR\n" + declarations +
+            "  LastWorker : Codeunit 961;\nPROCEDURE Run()\nBEGIN\n" +
+            accesses + "  LastWorker.Recalculate;\nEND;\n")
+        zipped.writestr("codeunit/Codeunit961.txt",
+            "OBJECT Codeunit 961\nPROCEDURE Recalculate()\nBEGIN\nEND;\n")
+    graph = walk_original_source_graph(
+        ["codeunit/Codeunit960.txt"], data_dir=str(tmp_path),
+        max_depth=1, max_objects=6, max_edges=12)
+    assert "codeunit/Codeunit961.txt" in graph["visited_objects"]
+    assert any(e["target_object"] == "Codeunit961" and
+               e["target_method_resolution"] == "declared_in_target_source"
+               for e in graph["edges"])
+    assert graph["source_archive_hash_independently_verified"] is False
+
+
+def test_many_initial_seeds_leave_budget_for_unseen_graph_targets(tmp_path):
+    archive = tmp_path / "input/datascrip/datascrip.zip"
+    archive.parent.mkdir(parents=True)
+    with ZipFile(archive, "w") as zipped:
+        for number in range(970, 978):
+            target = number + 20
+            zipped.writestr(f"codeunit/Codeunit{number}.txt",
+                f"OBJECT Codeunit {number}\nVAR\n  Worker : Codeunit {target};\n"
+                "PROCEDURE Run()\nBEGIN\n  Worker.Invoke;\nEND;\n")
+            zipped.writestr(f"codeunit/Codeunit{target}.txt",
+                f"OBJECT Codeunit {target}\nPROCEDURE Invoke()\nBEGIN\nEND;\n")
+    graph = walk_original_source_graph(
+        [f"codeunit/Codeunit{n}.txt" for n in range(970, 978)],
+        data_dir=str(tmp_path), max_depth=1, max_objects=9, max_edges=45)
+    assert graph["seed_budget"] == 3
+    assert any(path.startswith("codeunit/Codeunit99")
+               for path in graph["visited_objects"])
+    assert len(graph["visited_objects"]) >= 6

@@ -319,8 +319,12 @@ jobs:
           PYTHONPATH=src:scripts/workflows python - <<'PY'
           from pathlib import Path
           from knowledge_generation import GenerationStore,stage_repository
-          from build_knowledge_generation import verify_local_generation
+          from build_knowledge_generation import verify_local_generation, refresh_search
           from nav_ai.reconstruction_registry import get_reconstruction_artifact
+          # Symbol-search readiness is a separate MCP requirement. Rebuild only
+          # this source-bound index if its digest/producer receipt is stale.
+          # No Hardened candidate tracing or worker dispatch.
+          print('BPR_MCP_SYMBOL_INDEX', refresh_search(Path.cwd()))
           store=GenerationStore('bpr-validation/generation-layout')
           gid=stage_repository(store,Path.cwd())
           folder,manifest=store.validate(gid)

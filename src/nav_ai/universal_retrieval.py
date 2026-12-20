@@ -339,6 +339,8 @@ def retrieve_universal_evidence(
     index = build_source_index(data_dir)
     if index["status"] != "ready":
         return {"status": "unavailable", "reason": index.get("reason"), "answer_ready": False}
+    from .reasoning_evidence import plan_intent, observe_statement
+    question_goal = plan_intent(query, plan["expanded_terms"])
     seeds = plan["original_terms"]
     discovered = {}
     searched = []
@@ -359,6 +361,12 @@ def retrieve_universal_evidence(
                     break
                 searched.append(terms)
                 rows = _exact_procedure_rows(db, seeds, max_candidates) + _search(db, terms, max_candidates)
+                # Union separately ranked term searches to avoid common terms
+                # monopolizing the top-k across unrelated source objects.
+                if hop == max_hops - 1 and (plan["requires_enumeration"] or
+                                            question_goal["direction"] != "bidirectional"):
+                    for term in list(dict.fromkeys(terms))[:10]:
+                        rows.extend(_search(db, [term], min(25, max_candidates)))
                 for path, line, procedure, rank in rows:
                     lines = source_lines(path)
                     if line < 1 or line > len(lines):
@@ -371,7 +379,18 @@ def retrieve_universal_evidence(
                         r"\b(SETFILTER|SETRANGE|IF|CASE|ERROR|TESTFIELD|INSERT|MODIFY|DELETE|EXIT)\b",
                         statement, re.I,
                     ))
-                    relevance = lexical * 4 + int(structural) * 2 - float(rank) / 100.0
+                    observed = observe_statement(statement)
+                    objective = ("candidate_value" in question_goal["evidence_requirements"] and
+                                 bool(observed["values"])) or (
+                                 "value_origin" in question_goal["evidence_requirements"] and
+                                 bool(observed["assignment"])) or (
+                                 question_goal["direction"] == "reverse" and
+                                 observed["condition_present"]) or (
+                                 question_goal["direction"] == "forward" and any(
+                                     edge["kind"] in ("insert", "modify", "delete")
+                                     for edge in observed["relations"]))
+                    relevance = (lexical * 4 + int(structural) * 2 +
+                                 int(objective) * 5 - float(rank) / 100.0)
                     old = discovered.get(key)
                     if old is None or relevance > old["relevance"]:
                         discovered[key] = {

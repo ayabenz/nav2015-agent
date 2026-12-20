@@ -183,22 +183,37 @@ jobs:
     if: github.repository == 'ayabenz/nav2015-agent' && github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219' && (github.event_name == 'push' || inputs.aggregate_run_id != '')
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    permissions:
+      contents: write
+      actions: read
     env:
       PRODUCER_RUN: ${{ inputs.aggregate_run_id || '50504606182' }}
-      PRODUCER_SHA: '53baf8c967e8811b51d44b208d089ef29b3f674c'
-      ARTIFACT_ID: '17316083500'
-      ARTIFACT_SHA: 'a786258e242a0ba3aca6413d89482905073970c228a7d45936a0e8cd683a1aa2'
     steps:
       - uses: actions/checkout@v4
-      - name: Authenticate immutable Hardened aggregate
+      - name: Authenticate latest selected Hardened producer and its immutable aggregate
         uses: actions/github-script@v9
         with:
           script: |
             const {owner,repo}=context.repo;
-            const run=(await github.rest.actions.getWorkflowRun({owner,repo,run_id:Number(process.env.PRODUCER_RUN)})).data;
-            if(run.status!=='completed'||run.conclusion!=='success'||run.run_attempt!==1||run.head_sha!==process.env.PRODUCER_SHA||run.head_branch!==context.ref.replace('refs/heads/','')||run.path!=='.github/workflows/datascrip-candidate-inventory-hardened.yml') throw Error('Producer mismatch');
-            const a=(await github.rest.actions.getArtifact({owner,repo,artifact_id:Number(process.env.ARTIFACT_ID)})).data;
-            if(a.expired||a.name!=='candidate-aggregate-snapshot-'+process.env.PRODUCER_RUN+'-1'||a.digest!=='sha256:'+process.env.ARTIFACT_SHA||a.workflow_run?.id!==run.id) throw Error('Artifact provenance mismatch');
+            if(!/^\\d+$/.test(process.env.PRODUCER_RUN)) throw Error('Invalid Hardened run ID');
+            const runId=Number(process.env.PRODUCER_RUN);
+            let run;
+            for(let attempt=0;attempt<60;attempt++){
+              run=(await github.rest.actions.getWorkflowRun({owner,repo,run_id:runId})).data;
+              if(run.status==='completed') break;
+              await new Promise(resolve=>setTimeout(resolve,5000));
+            }
+            if(run.status!=='completed'||run.conclusion!=='success'||run.head_branch!==context.ref.replace('refs/heads/','')||run.path!=='.github/workflows/datascrip-candidate-inventory-hardened.yml') throw Error('Hardened producer mismatch');
+            const expected='candidate-aggregate-snapshot-'+runId+'-'+run.run_attempt;
+            const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner,repo,run_id:runId,per_page:100});
+            const matches=artifacts.filter(a=>a.name===expected&&!a.expired&&a.workflow_run?.id===runId&&/^sha256:[a-f0-9]{64}$/.test(a.digest||''));
+            if(matches.length!==1) throw Error('No unique verified aggregate snapshot for producer '+runId);
+            const a=matches[0];
+            core.exportVariable('ARTIFACT_ID',String(a.id));
+            core.exportVariable('ARTIFACT_SHA',a.digest.slice(7));
+            core.exportVariable('PRODUCER_SHA',run.head_sha);
+            core.exportVariable('PRODUCER_ATTEMPT',String(run.run_attempt));
+            core.notice('Exact Hardened aggregate '+a.id+' provenance '+a.digest);
       - name: Download and verify exact archive
         env:
           GH_TOKEN: ${{ github.token }}
@@ -335,6 +350,47 @@ jobs:
           assert local['status']=='passed' and local['generation']==gid
           print('MCP_AUTHENTICATED_STAGED_BPR_PASS',gid)
           PY
+      - name: Publish verified BPR generation to integration repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          target=reports/datascrip/business_process/verified_aggregate_bpr
+          test -f "$target/verified-bpr-receipt.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from nav_ai.verified_aggregate_bpr import PROCESSES,read
+          root=Path('reports/datascrip/business_process')
+          receipt=json.loads((root/'verified_aggregate_bpr/verified-bpr-receipt.json').read_text())
+          assert receipt['producer_run_id']==int(os.environ['PRODUCER_RUN'])
+          assert receipt['producer_artifact_id']==int(os.environ['ARTIFACT_ID'])
+          assert all(read(root,key)['status']=='success' for key in PROCESSES)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Do not overwrite a newer verified generation with an older run.
+          git fetch origin "$GITHUB_REF_NAME"
+          current=reports/datascrip/business_process/verified_aggregate_bpr/verified-bpr-receipt.json
+          if git cat-file -e "origin/$GITHUB_REF_NAME:$current" 2>/dev/null; then
+            git show "origin/$GITHUB_REF_NAME:$current" > "$RUNNER_TEMP/prior-bpr-receipt.json"
+            python - <<'PY'
+          import json,os
+          from pathlib import Path
+          prior=json.loads((Path(os.environ['RUNNER_TEMP'])/'prior-bpr-receipt.json').read_text())
+          now=json.loads(Path('reports/datascrip/business_process/verified_aggregate_bpr/verified-bpr-receipt.json').read_text())
+          if prior.get('producer_run_id',0)>now['producer_run_id']:
+              raise SystemExit('BPR_PRODUCER_SUPERSEDED: refusing to replace newer verified generation')
+          PY
+          fi
+          git add "$target"
+          if git diff --cached --quiet; then
+            echo "BPR_ALREADY_PUBLISHED"
+            exit 0
+          fi
+          git commit -m "docs(bpr): publish verified Hardened process generation [skip ci]"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          echo "BPR_GIT_PUBLICATION_PASS"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

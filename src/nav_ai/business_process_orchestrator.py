@@ -8,6 +8,9 @@ from __future__ import annotations
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from zipfile import ZipFile
+
 
 from .reconstruction_retrieval import retrieve_business_evidence
 from .reconstruction_index import indexed_sections
@@ -63,6 +66,39 @@ def _classify_query_intent(query: str) -> str:
     return "business_process"
 
 
+def _verify_selected_citation(pointer: dict, data_dir: str) -> dict | None:
+    """Verify an explicitly report-cited source span, not claim semantics.
+
+    Caller must first have validated the full canonical report digest and
+    source archive digest with verify_source_citations(). Bounded to existing
+    report pointers; no graph inference or untrusted arbitrary file reads.
+    """
+    member = pointer["source_path"]
+    if not _SOURCE.fullmatch(f'{member}:{pointer["line_start"]}-{pointer["line_end"]}'):
+        return None
+    source = Path(data_dir) / "input/datascrip/datascrip.zip"
+    with ZipFile(source) as archive:
+        info = archive.getinfo(member)
+        if info.file_size > 15 * 1024 * 1024:
+            return None
+        with archive.open(info) as stream:
+            lines = stream.read().decode("utf-8-sig", errors="replace").splitlines()
+    first, last = pointer["line_start"], pointer["line_end"]
+    if first < 1 or last < first or last > len(lines) or last - first > 20:
+        return None
+    excerpt = "\n".join(lines[first-1:last])
+    if not excerpt.strip():
+        return None
+    tokens = sorted(set(re.findall(
+        r"(?i)\b(?:INSERT|MODIFY|DELETE|RENAME|VALIDATE|COMMIT|ERROR|TESTFIELD)\b",
+        excerpt)), key=str.casefold)
+    return {"path":member,"start":first,"end":last,
+            "source_excerpt":excerpt[:2000],
+            "source_excerpt_truncated":len(excerpt)>2000,
+            "operation_tokens":tokens, "status":"line_span_exists",
+            "source_statement_verified":False}
+
+
 def orchestrate_business_process(
     query: str,
     results_dir: str = "reports/datascrip/business_process",
@@ -100,6 +136,15 @@ def orchestrate_business_process(
         (time.perf_counter() - discovery_started) * 1000, 3)
     if discovery["status"] not in ("success", "unresolved"):
         return discovery
+    # The canonical router intentionally returns both Sales Order and Warehouse
+    # for an explicit *relationship* question. That is a requested multi-path
+    # analysis, not an ambiguous process name to suppress graph correlation.
+    # Keep unrelated multi-process queries fail-closed.
+    explicit_related_paths = bool(
+        set(discovery.get("related_paths", [])) == {"sales_order", "warehouse"}
+        and re.search(
+            r"(?i)\b(?:hubungan|relasi|kaitan|terkait|integrasi|relationship|relation|between|linked)\b",
+            query))
     steps = []
     unresolved = []
     source_reads = 0
@@ -181,6 +226,13 @@ def orchestrate_business_process(
                               if c["status"] == "line_span_exists"}
         else:
             verified_spans = {}
+        # Exact canonical source digest already checked above; selected report
+        # pointers may lie beyond the first 40 global citations. Verify those
+        # selected spans separately, with an eight-read bound per artifact.
+        selected_source_budget = 8
+        source_archive_verified = (inspect_source and
+            citation_checks.get(artifact_id) in ("success", "partial")
+            and bool(verification.get("checked")))
         # Index headings preserve order; avoid treating report prose as proven CFG.
         process_steps = 0
         # For specific queries put digest-verified matching report sections first.
@@ -239,6 +291,14 @@ def orchestrate_business_process(
                 for pointer in references:
                     citation = verified_spans.get((pointer["source_path"].casefold(),
                                                    pointer["line_start"], pointer["line_end"]))
+                    if citation is None and source_archive_verified and selected_source_budget:
+                        selected_source_budget -= 1
+                        try:
+                            citation = _verify_selected_citation(pointer, data_dir)
+                            if citation is not None:
+                                pointer["verified_via_selected_span"] = True
+                        except (OSError, KeyError, ValueError, UnicodeError):
+                            citation = None
                     if citation is not None:
                         pointer["source_line_verified"] = True
                         consumed_citations.append({"artifact_id": artifact_id, "path": citation["path"],
@@ -290,7 +350,7 @@ def orchestrate_business_process(
     # Generic query roots (e.g. Codeunit 100) are not Sales Order evidence.
     # Re-seed bounded indexed lookup from verified canonical source pointers.
     if (inspect_source and intent != "object_or_source" and not initial_graph_correlated
-            and steps and not discovery.get("ambiguous")):
+            and steps and (not discovery.get("ambiguous") or explicit_related_paths)):
         from .business_process_analysis import analyze_indexed_roots, resolve_indexed_procedure_roots
         import sqlite3
         roots = list(dict.fromkeys(p["object"] for step in steps
@@ -304,6 +364,26 @@ def orchestrate_business_process(
                                                  if p["source_line_verified"]))
                     procedure_roots.extend(resolve_indexed_procedure_roots(
                         company, data_dir, objects, step["procedure_references"]))
+                    # The canonical report's verified phase heading can name
+                    # an exact procedure even when its separate procedure
+                    # reference list is empty. Never use an object-only root
+                    # as reachability proof; resolve it against SQLite first.
+                    phase = re.fullmatch(
+                        r"\s*#{1,6}\s*(codeunit|page|table|report|xmlport|query)"
+                        r"\s*(\d{1,8})\s*/\s*([A-Za-z][A-Za-z0-9_']*)\s*",
+                        str(step.get("phase","")), flags=re.IGNORECASE)
+                    if phase:
+                        phase_object = f"{phase.group(1).capitalize()} {int(phase.group(2))}"
+                        def canonical_object(value):
+                            match = re.fullmatch(
+                                r"\s*(codeunit|page|table|report|xmlport|query)"
+                                r"\s*(\d{1,8})\s*", str(value), re.I)
+                            return ((match.group(1).casefold(),int(match.group(2)))
+                                    if match else None)
+                        if canonical_object(phase_object) in {
+                                canonical_object(obj) for obj in objects}:
+                            procedure_roots.extend(resolve_indexed_procedure_roots(
+                                company, data_dir, [phase_object], [phase.group(3)]))
                 roots = list(dict.fromkeys(procedure_roots + roots))[:3]
                 graph_fallback = analyze_indexed_roots(
                     company, [{"identity": root, "source_evidence": []} for root in roots],
@@ -1029,7 +1109,8 @@ def orchestrate_business_process(
     # Transport success means a tool returned usable material, not that an
     # answer may assert a complete process or impact analysis.
     ambiguous_process = bool(
-        intent != "object_or_source" and not explicit_impact and discovery.get("ambiguous", False))
+        intent != "object_or_source" and not explicit_impact
+        and discovery.get("ambiguous", False) and not explicit_related_paths)
     answer_ready = bool(
         response_status == "success"
         and evidence_requirements["mandatory_satisfied"]
@@ -1110,7 +1191,8 @@ def orchestrate_business_process(
             "trace_executed": any(a.get("payload_validated", False)
                                   for a in trace_plan["attempts"]),
             "targeted_trace": trace_plan, "runtime_verified": False,
-            "ambiguous": discovery.get("ambiguous", False),
+            "ambiguous": ambiguous_process,
+            "explicit_related_process_intent": explicit_related_paths,
             "related_paths": discovery.get("related_paths", []),
             "diagnostics": discovery.get("diagnostics", []),
             "unresolved": unresolved,

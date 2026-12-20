@@ -1,0 +1,174 @@
+name: MCP Trial Public Runtime and Private Knowledge Staging
+on:
+  push:
+    branches: [stage-trial-public-mcp-20261220]
+    paths:
+      - '.github/workflows/mcp-trial-staging.yml'
+      - 'Dockerfile.mcp-trial'
+      - 'src/nav_ai/staging_import.py'
+      - 'src/nav_ai/mcp_http.py'
+      - 'src/nav_ai/business_process_orchestrator.py'
+      - 'scripts/workflows/upload_trial_mcp_knowledge.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  packages: write
+concurrency:
+  group: trial-native-mcp-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m compileall -q src/nav_ai/staging_import.py src/nav_ai/mcp_http.py scripts/workflows/upload_trial_mcp_knowledge.py
+      - run: python -m pip install -e '.[mcp]' httpx
+      - name: Verify staging-only upload authentication and fail-closed empty knowledge
+        run: |
+          python - <<'PY'
+          import os,tempfile
+          from starlette.testclient import TestClient
+          from nav_ai.mcp_http import create_http_app
+          with tempfile.TemporaryDirectory() as temp:
+              os.environ['NAV_MCP_STAGING_IMPORT']='1'
+              os.environ['NAV_MCP_BEARER_TOKEN']='staging-validation-token-32-bytes'
+              os.environ['NAV_STAGING_KNOWLEDGE_VOLUME']=temp
+              with TestClient(create_http_app()) as client:
+                  headers={'X-Nav-Archive-Sha256':'a'*64}
+                  denied=client.get('/_nav/staging/status',headers=headers)
+                  assert denied.status_code==401,denied.text
+                  auth={**headers,'Authorization':'Bearer staging-validation-token-32-bytes'}
+                  allowed=client.get('/_nav/staging/status',headers=auth)
+                  assert allowed.status_code==200,allowed.text
+                  assert allowed.json()['offset']==0
+                  warming=client.get('/',headers={'Authorization':auth['Authorization'],
+                                      'x-nav-mcp-health-check':'1'})
+                  assert warming.status_code==503,warming.text
+          print('TRIAL_STAGING_AUTH_AND_FAIL_CLOSED_PASS')
+          PY
+  public-image:
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    outputs:
+      image: ghcr.io/ayabenz/nav2015-agent-mcp@${{ steps.docker.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create restricted runtime-only build context
+        run: |
+          set -euo pipefail
+          mkdir -p trial-runtime-context
+          cp Dockerfile.mcp-trial trial-runtime-context/Dockerfile
+          cp pyproject.toml trial-runtime-context/
+          cp -a src trial-runtime-context/src
+          test ! -e trial-runtime-context/data
+          test ! -e trial-runtime-context/reports
+          test ! -e trial-runtime-context/knowledge
+          test ! -e trial-runtime-context/credentials
+          echo "PUBLIC_GHCR_CONTEXT_CONTAINS_ONLY_SOURCE_CODE_AND_PYPROJECT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish runtime-only public Docker image
+        id: docker
+        uses: docker/build-push-action@v6
+        with:
+          context: ./trial-runtime-context
+          file: ./trial-runtime-context/Dockerfile
+          push: true
+          tags: ghcr.io/ayabenz/nav2015-agent-mcp:trial-${{ github.sha }}
+          provenance: true
+          sbom: true
+          cache-from: type=gha,scope=trial-mcp-code-only
+          cache-to: type=gha,mode=max,scope=trial-mcp-code-only
+      - name: Publish digest handoff
+        env:
+          DIGEST: ${{ steps.docker.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+          printf 'ghcr.io/ayabenz/nav2015-agent-mcp@%s\n' "$DIGEST" > public-image-reference.txt
+          echo "PUBLIC_RUNTIME_NO_NAV_IMAGE_READY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcp-trial-public-image-${{ github.run_id }}
+          path: public-image-reference.txt
+          if-no-files-found: error
+  import-verified-knowledge:
+    # Dispatch only after Railway staging has been switched to the pinned public
+    # image; this job must never upload into production or the old MCP server.
+    if: github.event_name == 'workflow_dispatch'
+    needs: public-image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50578154541
+          github-token: ${{ github.token }}
+          name: nav-mcp-staging-catalog-50504606182
+          path: knowledge/native-candidates
+      - name: Verify all 785 candidate SQLite files and pinned eight-BPR lineage
+        run: |
+          set -euo pipefail
+          python scripts/workflows/verify_mcp_staging_catalog.py knowledge/native-candidates --expected-run 50504606182 --mcp-only
+          git fetch --depth=1 origin 68ee16f73c9a4fbb6b870f8c9d2e628270662caf
+          git show 68ee16f73c9a4fbb6b870f8c9d2e628270662caf:data/input/datascrip/datascrip.zip > "$RUNNER_TEMP/datascrip.zip"
+          mkdir -p data/input/datascrip
+          mv "$RUNNER_TEMP/datascrip.zip" data/input/datascrip/datascrip.zip
+      - name: Reuse source-bound graph and create exact canonical symbol index
+        run: |
+          set -euo pipefail
+          python -m pip install -e . 'ijson==3.4.0.post0'
+          PYTHONPATH=src:scripts/workflows python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          from build_knowledge_generation import refresh_search
+          root=Path.cwd()
+          graph=root/'data/depgraph/datascrip/depgraph.db'
+          manifest=json.loads(graph.with_name('depgraph_manifest.json').read_text())
+          def digest(path):
+              with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          source=root/'data/input/datascrip/datascrip.zip'
+          assert manifest['source_zip_sha256']==digest(source)
+          assert manifest['graph_sha256']==digest(graph)
+          print('MCP_SOURCE_BOUND_DEPGRAPH_PASS',graph.stat().st_size)
+          result=refresh_search(root)
+          print('MCP_SOURCE_BOUND_SYMBOL_INDEX',result)
+          index=root/'data/search/datascrip/search.db'
+          proof=json.loads(index.with_name('knowledge_index_manifest.json').read_text())
+          assert proof['source_zip_sha256']==digest(source)
+          assert proof['index_sha256']==digest(index)
+          print('MCP_INDEX_SOURCE_FINGERPRINT_PASS')
+          PY
+      - name: Bounded authenticated upload and atomic activation on Railway Trial
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/upload_trial_mcp_knowledge.py --root . --archive "$RUNNER_TEMP/mcp-staging-upload.zip"
+      - name: Verify remote MCP 8 BPR, 785 catalog and anonymous rejection
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/verify_mcp_staging_catalog.py knowledge/native-candidates --expected-run 50504606182 --mcp-only --remote https://nav2015-agent-staging.up.railway.app/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mcp-trial-staging-attestation-${{ github.run_id }}
+          path: mcp-staging-attestation.json
+          if-no-files-found: warn

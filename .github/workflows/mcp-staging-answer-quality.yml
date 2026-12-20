@@ -1,0 +1,37 @@
+name: MCP Staging Answer Quality Evaluation
+on:
+  push:
+    branches: [stage-trial-public-mcp-20261220]
+    paths:
+      - 'scripts/workflows/evaluate_staging_mcp_answers.py'
+      - '.github/workflows/mcp-staging-answer-quality.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: mcp-staging-answer-quality-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  score-live-staging:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile evidence quality probe
+        run: python -m py_compile scripts/workflows/evaluate_staging_mcp_answers.py
+      - name: Evaluate live authenticated MCP answers against real BPR and native evidence
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: python scripts/workflows/evaluate_staging_mcp_answers.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mcp-staging-answer-quality-${{ github.run_id }}
+          path: mcp-staging-answer-quality.json
+          if-no-files-found: warn
+          retention-days: 30

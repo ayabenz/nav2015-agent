@@ -56,6 +56,9 @@ def _classify_query_intent(query: str) -> str:
         return "impact"
     if re.search(r"\b(impact|dependency|dependensi|dampak|dipakai|references)\b", query, re.I):
         return "impact"
+    # A process explanation may request validation as one of its phases.
+    if re.search(r"\b(alur|proses|workflow|business process|process flow|end.to.end|posting flow)\b", query, re.I) and not re.search(r"\b(alur data|data.flow|lineage)\b", query, re.I):
+        return "business_process"
     if re.search(r"\b(rule|aturan|validasi|validation|data.flow|alur data|lineage)\b", query, re.I):
         return "impact"
     if re.search(r"\b(alur|proses|workflow|business process|process flow|end.to.end|posting flow|how does)\b", query, re.I):
@@ -165,6 +168,7 @@ def orchestrate_business_process(
     active_posting_dispatch = {"status": "not_requested", "runtime_verified": False}
     posting_question = bool(re.search(r"(?i)\b(?:posting|post)\b", query) and
                             re.search(r"(?i)\b(?:sales order|order|pesanan)\b", query))
+    full_posting_scope = posting_question and bool(re.search(r"(?i)\b(?:validasi|validation|shipment|inventory|ledger|invoice|finalisasi|finalization|end.to.end|lengkap)\b", query))
     if posting_question and inspect_source and continuation_cursor is not None:
         # The dispatch probe belongs to the initial page. A continuation
         # consumes only new section evidence and never asserts that a
@@ -511,6 +515,14 @@ def orchestrate_business_process(
         in canonical_graph_objects
         for process in graph_processes for node in process.get("steps", [])
     )
+    # For a sales posting question, require a posting entry root, not an incidental purchase procedure.
+    sales_posting_roots = posting_question and not discovery.get("ambiguous") and any(
+        e.get("process") == "sales_order" for e in discovery.get("evidence", []))
+    if sales_posting_roots:
+        graph_processes = [p for p in graph_processes if
+            _graph_object_identity(str(p.get("root", "")).split(".", 1)[0]) in
+            {"page:42", "codeunit:80", "codeunit:82", "codeunit:50081"}]
+        initial_graph_correlated = bool(graph_processes)
     # Generic query roots (e.g. Codeunit 100) are not Sales Order evidence.
     # Re-seed bounded indexed lookup from verified canonical source pointers.
     if (inspect_source and intent != "object_or_source" and not initial_graph_correlated
@@ -520,15 +532,18 @@ def orchestrate_business_process(
         roots = list(dict.fromkeys(p["object"] for step in steps
                                    for p in step["source_pointers"]
                                    if p["source_line_verified"]))[:3]
-        if roots:
+        if roots or sales_posting_roots:
             try:
+                if sales_posting_roots:
+                    roots = resolve_indexed_procedure_roots(company, data_dir,
+                        ["Codeunit 80", "Codeunit 50081"], ["OnRun", "Code"], limit=3)
                 procedure_roots = []
                 for step in steps:
                     objects = list(dict.fromkeys(p["object"] for p in step["source_pointers"]
                                                  if p["source_line_verified"]))
                     procedure_roots.extend(resolve_indexed_procedure_roots(
                         company, data_dir, objects, step["procedure_references"]))
-                roots = list(dict.fromkeys(procedure_roots + roots))[:3]
+                roots = list(dict.fromkeys(roots if sales_posting_roots else procedure_roots + roots))[:3]
                 graph_fallback = analyze_indexed_roots(
                     company, [{"identity": root, "source_evidence": []} for root in roots],
                     data_dir, max_depth=2, max_nodes=40)
@@ -884,7 +899,7 @@ def orchestrate_business_process(
     # Keep the whole-process continuation available but do not prescribe it
     # as necessary for answering the requested scope.
     requested_scope_continuation_required = bool(
-        budget_exhausted and not (posting_question and dispatch_scope_verified))
+        budget_exhausted and not (posting_question and dispatch_scope_verified and not full_posting_scope))
     trace_plan["requested_scope_continuation"] = {
         "required": requested_scope_continuation_required,
         "reason": ("verified_source_dispatch" if posting_question and dispatch_scope_verified
@@ -1307,7 +1322,8 @@ def orchestrate_business_process(
         and response_status == "success"
         and evidence_requirements["mandatory_satisfied"]
         and not ambiguous_process
-        and (not comparison_requested or comparison_source_ready))
+        and (not comparison_requested or comparison_source_ready)
+        and not (full_posting_scope and (budget_exhausted or not graph_consumed)))
     answer_gate = {
         "ready": answer_ready,
         "status": ("ready" if answer_ready else
@@ -1409,7 +1425,8 @@ def orchestrate_business_process(
             "unresolved": unresolved,
             "next_step": "inspect_unresolved_source_and_call_edges",
             "requested_scope": {
-                "kind": "active_sales_order_posting_dispatch" if posting_question else "general_process",
+                "kind": ("full_sales_order_posting_process" if full_posting_scope else
+                          "active_sales_order_posting_dispatch" if posting_question else "general_process"),
                 "source_static_verified": dispatch_scope_verified if posting_question else False,
                 "continuation_required": requested_scope_continuation_required,
                 "runtime_verified": False,

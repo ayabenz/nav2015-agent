@@ -1608,3 +1608,10 @@ def test_stage17_grounded_comparison_answer_requires_exact_active_source(monkeyp
     incomplete = module.orchestrate_business_process("Apa fungsi Codeunit 80?",
                                                       ROOT, max_steps=1, max_source_reads=1)
     assert incomplete["grounded_answer"] is None
+
+
+
+def test_posting_process_validation_does_not_route_to_impact():
+    from nav_ai.business_process_orchestrator import _classify_query_intent
+    assert _classify_query_intent("Jelaskan alur posting sales order, validasi, shipment, invoice dan ledger") == "business_process"
+    assert _classify_query_intent("Apa validasi Sales Order?") == "impact"

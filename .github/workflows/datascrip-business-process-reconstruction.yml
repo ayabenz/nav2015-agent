@@ -335,7 +335,8 @@ jobs:
       - name: Stage immutable knowledge and verify local authenticated MCP
         run: |
           set -euo pipefail
-          cp -a bpr-validation/verified_aggregate_bpr reports/datascrip/business_process/verified_aggregate_bpr
+          mkdir -p reports/datascrip/business_process/verified_aggregate_bpr
+          cp -a bpr-validation/verified_aggregate_bpr/. reports/datascrip/business_process/verified_aggregate_bpr/
           PYTHONPATH=src:scripts/workflows python - <<'PY'
           from pathlib import Path
           from knowledge_generation import GenerationStore,stage_repository
@@ -389,7 +390,11 @@ jobs:
               raise SystemExit('BPR_PRODUCER_SUPERSEDED: refusing to replace newer verified generation')
           PY
           fi
+          # Remove only the accidental nested copy created by prior cp -a.
+          # Retain the canonical verified root and all historical generations.
+          git rm -r --ignore-unmatch -- "$target/verified_aggregate_bpr"
           git add "$target"
+          test ! -e "$target/verified_aggregate_bpr"
           if git diff --cached --quiet; then
             echo "BPR_ALREADY_PUBLISHED"
             exit 0

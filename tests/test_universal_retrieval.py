@@ -1,0 +1,97 @@
+"""Question-agnostic source retrieval regression and held-out NAV fixtures."""
+from __future__ import annotations
+
+from zipfile import ZipFile
+
+from nav_ai.universal_retrieval import build_source_index, plan_query, retrieve_universal_evidence
+
+
+def _archive(root, files):
+    path = root / "input/datascrip/datascrip.zip"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with ZipFile(path, "w") as source:
+        for name, content in files.items():
+            source.writestr(name, content)
+    return path
+
+
+def test_unseen_objects_and_source_citation(tmp_path, monkeypatch):
+    monkeypatch.setenv("NAV_UNIVERSAL_INDEX_DIR", str(tmp_path / "index"))
+    _archive(tmp_path, {
+        "codeunit/Codeunit812.txt": (
+            "OBJECT Codeunit 812 Warehouse\n"
+            "PROCEDURE ValidateLocation()\n"
+            "IF Location.Code = 'ALPHA' THEN\n"
+            "  Stock.TESTFIELD(Quantity);\n"
+            "Location.SETFILTER(Code,'<>ALPHA&<>BETA');\n"
+        ),
+        "table/Table36.txt": (
+            "OBJECT Table 36 Sales\n"
+            "PROCEDURE VerifyOrder()\n"
+            "IF SalesHeader.Status = SalesHeader.Status::Open THEN\n"
+            "  SalesHeader.TESTFIELD(\"Sell-to Customer No.\");\n"
+        ),
+        "page/Page935.txt": (
+            "OBJECT Page 935 Inventory\n"
+            "PROCEDURE InspectAvailability()\n"
+            "IF Item.Quantity = 0 THEN\n"
+            "  ERROR('Insufficient inventory');\n"
+        )
+    })
+    answer = retrieve_universal_evidence("warehouse location filter", str(tmp_path), limit=6)
+    assert answer["status"] == "success"
+    assert answer["quality"]["source_statements_rejected"] == 0
+    assert any("ALPHA" in item["statement"] for item in answer["evidence"])
+    assert all(item["verified"] and item["source_citation"].startswith("datascrip.zip!/")
+               for item in answer["evidence"])
+    assert answer["complete_answer_ready"] is False
+    second = retrieve_universal_evidence("why inventory availability failed", str(tmp_path))
+    assert second["status"] == "success"
+    assert any(item["path"] == "page/Page935.txt" for item in second["evidence"])
+    assert second["index_reused"] is True
+
+
+def test_new_source_archive_invalidates_index(tmp_path, monkeypatch):
+    monkeypatch.setenv("NAV_UNIVERSAL_INDEX_DIR", str(tmp_path / "index"))
+    _archive(tmp_path, {"codeunit/Codeunit10.txt": "PROCEDURE Test()\nAmount := 10;\n"})
+    previous = build_source_index(str(tmp_path))
+    assert previous["status"] == "ready"
+    assert previous["reused"] is False
+    assert build_source_index(str(tmp_path))["reused"] is True
+    _archive(tmp_path, {"codeunit/Codeunit10.txt": "PROCEDURE Test()\nAmount := 20;\n"})
+    current = build_source_index(str(tmp_path))
+    assert current["source_sha256"] != previous["source_sha256"]
+    assert current["index_path"] != previous["index_path"]
+
+
+def test_fallback_expands_business_vocabulary_without_object_hint(tmp_path, monkeypatch):
+    monkeypatch.setenv("NAV_UNIVERSAL_INDEX_DIR", str(tmp_path / "index"))
+    _archive(tmp_path, {"codeunit/Codeunit30.txt":
+                        "PROCEDURE CheckAvailability()\nInventory.SETFILTER(\"Location Code\",'<>X1');\n"})
+    result = retrieve_universal_evidence("persediaan gudang", str(tmp_path), max_hops=2)
+    assert result["status"] == "success"
+    assert result["hops_executed"] == 2
+    assert result["quality"]["runtime_verified"] is False
+
+
+def test_invalid_and_adversarial_inputs_do_not_execute_fts_syntax(tmp_path, monkeypatch):
+    monkeypatch.setenv("NAV_UNIVERSAL_INDEX_DIR", str(tmp_path / "index"))
+    _archive(tmp_path, {"table/Table1.txt": "PROCEDURE Foo()\nQuantity := 1;\n"})
+    assert retrieve_universal_evidence(" ", str(tmp_path))["status"] == "invalid_query"
+    assert retrieve_universal_evidence("quantity", str(tmp_path), limit=0)["status"] == "invalid_limit"
+    result = retrieve_universal_evidence('" OR * NEAR(foo)', str(tmp_path))
+    assert result["status"] in ("success", "no_evidence")
+
+
+def test_no_archive_fails_closed(tmp_path):
+    result = retrieve_universal_evidence("inventory", str(tmp_path))
+    assert result["status"] == "unavailable"
+    assert result["answer_ready"] is False
+
+
+def test_planner_is_structural_not_hardcoded_business_answer():
+    plan = plan_query("Daftar gudang yang memakai WMS")
+    assert plan["requires_enumeration"] is True
+    assert "location" in plan["expanded_terms"]
+    assert "wms" in plan["original_terms"]
+    assert plan["runtime_claims_allowed"] is False

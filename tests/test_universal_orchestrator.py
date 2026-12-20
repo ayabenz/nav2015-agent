@@ -126,3 +126,30 @@ def test_transitive_var_source_lineage_is_exposed_without_runtime_claim(monkeypa
     assert graph["transitive_VAR_source_lineage"][0]["hop_count"] == 2
     assert not graph["transitive_VAR_runtime_verified"]
     assert response["answer_gate"]["complete_answer_ready"] is False
+
+
+def test_graph_observations_reserve_all_citations_and_drop_budget_overflow(monkeypatch):
+    from nav_ai import source_graph_walk, graph_answer_synthesis
+    monkeypatch.setattr(universal_orchestrator, "retrieve_universal_evidence",
+                        lambda query, **kwargs: _source("Manufacturing"))
+    graph_ref = "datascrip.zip!/codeunit/Codeunit990.txt:27"
+    monkeypatch.setattr(source_graph_walk, "walk_original_source_graph",
+                        lambda *args, **kwargs: {"status": "static_traversal_finished",
+                                                 "edges": [], "visited_objects": []})
+    def fake_synthesis(*args, **kwargs):
+        return {"observations": [
+            {"text": "Supported graph observation", "citations": [graph_ref]},
+            {"text": "Cannot fit projection", "citations": [
+                f"datascrip.zip!/table/Table900.txt:{i}" for i in range(1, 121)]},
+        ], "text": "stale graph text"}
+    monkeypatch.setattr(graph_answer_synthesis, "synthesize_graph_observations",
+                        fake_synthesis)
+    result = universal_orchestrator.orchestrate_unseen_question("Unknown quality gate")
+    visible = set(result["original_source"]["citations"])
+    observations = result["answer"]["graph_source_observations"]
+    assert len(visible) <= 120
+    assert len(observations) == 1
+    assert observations[0]["citations"] == [graph_ref]
+    assert graph_ref in visible
+    assert "Cannot fit projection" not in result["answer"]["text"]
+    assert all(set(item["citations"]) <= visible for item in observations)

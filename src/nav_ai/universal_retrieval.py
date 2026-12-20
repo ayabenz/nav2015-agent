@@ -93,8 +93,10 @@ def _identifier_is_compound(word: str) -> bool:
 
 def _index_path(archive: Path, digest: str) -> Path:
     override = os.getenv("NAV_UNIVERSAL_INDEX_DIR")
-    root = Path(override) if override else archive.parent / ".source-index"
-    root.mkdir(parents=True, exist_ok=True)
+    # Never mutate the sealed, verified NAV knowledge generation.
+    root = (Path(override) if override else
+            Path(tempfile.gettempdir()) / ("nav-universal-index-" + str(os.getuid())))
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
     return root / ("source-v6-" + digest[:32] + ".sqlite")
 
 

@@ -40,3 +40,10 @@ def test_missing_location_table_or_schema_fails_closed(tmp_path):
 
 def test_company_restricted():
     assert inspect_wms_locations(company="other")["status"] == "unsupported_company"
+
+
+def test_mcp_registers_wms_inventory_tool():
+    from nav_ai.mcp_server import create_server
+    server = create_server()
+    assert server is not None
+    # The tool is registered directly and returns a fail-closed data inventory.

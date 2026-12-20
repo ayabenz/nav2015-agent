@@ -259,6 +259,12 @@ def create_server() -> MCPServer:
         """Read original NAV object source. Requested lines are relative to the object; citations use absolute export lines."""
         arguments: dict[str, Any] = {"company": company, "target": target, "data_dir": data_dir,
                                      "start_line": start_line, "max_chars": max_chars}
+        if type(max_chars) is not int or not 1000 <= max_chars <= 16000:
+            return {"status": "invalid_limit", "tool_name": "get_object_source",
+                    "error": {"code": "INVALID_MAX_CHARS",
+                              "message": "max_chars must be between 1000 and 16000.",
+                              "retryable": False,
+                              "remediation": "Use max_chars=16000 and start_line/end_line pagination."}}
         if end_line is not None:
             arguments["end_line"] = end_line
         return invoke("get_object_source", arguments)

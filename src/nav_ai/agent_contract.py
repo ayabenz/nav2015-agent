@@ -401,7 +401,7 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
     # not to a particular business question or target table.
     if isinstance(target, str):
         compact = re.fullmatch(
-            r"(?i)(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\\s*(\\d+)(\\.[A-Za-z_][A-Za-z0-9_]*)?",
+            r"(?i)(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\s*(\d+)(\.[A-Za-z_][A-Za-z0-9_]*)?",
             target.strip(),
         )
         if compact:

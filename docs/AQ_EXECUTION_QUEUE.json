@@ -24,21 +24,26 @@
   },
   "current": {
     "head": "2139607640143b39103368e5704e4bafd7a05ea5",
-    "focused_ci": 50624947001,
-    "real_source_ci": 50624732348,
-    "public_image_ci": 50624947067,
-    "public_image_digest": "sha256:2cb9955246eb3bcbf697929925fd28a3d780373bb9b5f4901ecb16d8ac2e8fbc",
+    "focused_ci": 50636905113,
+    "real_source_ci": 50636925201,
+    "public_image_ci": 50636905116,
+    "public_image_digest": "sha256:b818f2cc56ba088217b88700184fff951c7628a23d5c6f8ec29e63e25865c0a2",
     "new_staging_deployment": "465ec242-8ead-48d8-8989-25388fd45456",
     "new_authenticated_e2e": 50624898781,
-    "focused_ci_status": "success_45_tests",
-    "real_source_ci_status": "success_20_of_20_procedure_oracle",
+    "focused_ci_status": "success_74_of_74",
+    "real_source_ci_status": "success_20_of_20_procedure_recall_523_of_523_target_methods_8_of_8_narrow_causal_holdout",
     "public_image_ci_status": "success",
     "last_verified_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c",
     "new_staging_deployment_status": "success",
     "new_authenticated_e2e_status": "success_attempt_2_relevance_claim_gate_7_of_7",
     "stocktake_source_ci": 50627321835,
     "stocktake_staging_e2e": 50627367825,
-    "stocktake_staging_status": "success"
+    "stocktake_staging_status": "success",
+    "code_checkpoint_sha": "cfa5f7d80e97839d691a034b153abd4bdacf5858",
+    "staging_deployment_id": "ec1bf45f-5cf0-4938-b9bb-2615a82e7c3c",
+    "staging_deployment_status": "SUCCESS",
+    "authenticated_e2e": 50637314654,
+    "authenticated_e2e_status": "success_source_first_3_of_3_existing_retrieval_7_of_7"
   },
   "tasks": [
     {
@@ -151,7 +156,7 @@
       "notes": "Pinned staging image digest 2cb99552 and Railway 465ec242 SUCCESS; authenticated E2E 50624898781 attempt2 verifies 7/7 relevant cited claims. Overall AQ stage still open."
     }
   ],
-  "next_action": "Canonical-miss stocktake behavior verified STAGING ONLY. To update connected production MCP requires separate production acceptance/authenticated promotion after AQ semantic/CFG gates. Continue full AQ1–AQ10 semantic validation without Hardened rebuild.",
+  "next_action": "Stage AQ remains PARTIAL/NOT ACCEPTED. Next implement complete CFG/CASE/loop/ELSE semantics and transitive VAR/field lineage; evaluate newly untouched semantic gold queries across business domains, including negative/unanswerable. Keep production unchanged and BPR off default.",
   "blockers": [
     "Semantic business truth independently measured on real questions: still not done",
     "CFG executable branch feasibility and transitive VAR lineage: still not done",
@@ -247,6 +252,59 @@
     "limitations": [
       "Static bounded evidence only; exact caller/CFG/runtime execution not verified",
       "Only staging image is promoted; connected production MCP stays unchanged"
+    ]
+  },
+  "source_first_graph_aq": {
+    "status": "verified_scoped_not_full_aq",
+    "bpr_default_disabled": true,
+    "legacy_explicit_bpr_preserved": true,
+    "symbol_scope": "procedure_and_VAR_parameter_scoped",
+    "typed_calls": "cross_object_target_procedure_declaration_verified",
+    "graph": "bounded_static_typed_object_graph_with_fair_budget",
+    "local_cfg": "unambiguous_IF_effect_witnesses_and_post_CASE_ELSE_recovery_not_full_cfg",
+    "var_flow": "positional_VAR_binding_and_possible_source_writes_not_runtime_or_transitive_proof",
+    "focused_ci": {
+      "run": 50636905113,
+      "passed": 74
+    },
+    "legacy_regression": {
+      "run": 50635249822,
+      "passed": 115,
+      "deselected": 1
+    },
+    "original_source": {
+      "run": 50636925201,
+      "objects": 4696,
+      "statements": 3333131,
+      "procedure_recall": "20/20",
+      "target_declaration_oracle": "523/523",
+      "causal_holdout_seed": "20261224",
+      "causal_holdout": "8/8",
+      "causal_threshold": "75_percent_fixed_before_evaluation",
+      "causal_scope": "source-local adjacent_IF_THEN_ERROR_or_TESTFIELD_recall_not_complete_semantic_business_accuracy"
+    },
+    "diagnostic_development_set": {
+      "seed": "20261222",
+      "baseline": "3/8",
+      "never_count_as_untouched_holdout": true,
+      "root_cause": "local_CFG_parser_abstained_after_CASE_ELSE; source relevancy rule cap"
+    },
+    "staging": {
+      "image_digest": "sha256:b818f2cc56ba088217b88700184fff951c7628a23d5c6f8ec29e63e25865c0a2",
+      "deployment": "ec1bf45f-5cf0-4938-b9bb-2615a82e7c3c",
+      "status": "SUCCESS",
+      "authenticated_e2e": 50637314654,
+      "cross_domain_source_graph": "3/3",
+      "existing_cited_source_regression": "7/7",
+      "artifact": 17370891467
+    },
+    "acceptance": "PARTIAL_NOT_ACCEPTED",
+    "open": [
+      "complete_C_AL_CFG_and_branch_feasibility",
+      "transitive_VAR_and_field_lineage",
+      "independent_full_business_semantic_gold_oracle",
+      "unanswerable_abstention_accuracy",
+      "production_approval"
     ]
   }
 }

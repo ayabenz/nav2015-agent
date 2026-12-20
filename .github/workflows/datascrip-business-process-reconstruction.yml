@@ -195,7 +195,7 @@ jobs:
         with:
           script: |
             const {owner,repo}=context.repo;
-            if(!/^\\d+$/.test(process.env.PRODUCER_RUN)) throw Error('Invalid Hardened run ID');
+            if(!/^[0-9]+$/.test(process.env.PRODUCER_RUN)) throw Error('Invalid Hardened run ID');
             const runId=Number(process.env.PRODUCER_RUN);
             let run;
             for(let attempt=0;attempt<60;attempt++){

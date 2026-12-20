@@ -332,7 +332,7 @@ def retrieve_universal_evidence(
     # Coverage is intentionally unknown, even if all returned citations are valid.
     return {
         "status": "success" if verified else "no_evidence",
-        "answer_ready": bool(verified), "complete_answer_ready": False,
+        "source_evidence_ready": bool(verified), "answer_ready": False, "complete_answer_ready": False,
         "query_plan": plan, "source_sha256": index["source_sha256"],
         "index_reused": index["reused"], "indexed_statements": index["records"],
         "hops_executed": len(searched), "evidence": verified,

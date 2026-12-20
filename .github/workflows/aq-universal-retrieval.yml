@@ -9,9 +9,10 @@ on:
       - src/nav_ai/reasoning_evidence.py
       - src/nav_ai/source_navigation.py
       - tests/test_source_navigation.py
-      - tests/test_reasoning_evidence.py tests/test_source_navigation.py
       - tests/test_source_fact_extractor.py
-      - tests/test_universal_discovery_guidance.py tests/test_reasoning_evidence.py
+      - tests/test_universal_discovery_guidance.py
+      - tests/test_reasoning_evidence.py
+      - tests/test_reasoning_evidence.py
       - src/nav_ai/datascrip_context.py
       - src/nav_ai/mcp_server.py
       - tests/test_universal_retrieval.py

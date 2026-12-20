@@ -104,7 +104,7 @@ jobs:
   import-verified-knowledge:
     # Dispatch only after Railway staging has been switched to the pinned public
     # image; this job must never upload into production or the old MCP server.
-    if: github.event_name == 'workflow_dispatch'
+    if: github.ref_name == 'stage-trial-public-mcp-20261220'
     needs: public-image
     runs-on: ubuntu-24.04
     timeout-minutes: 90

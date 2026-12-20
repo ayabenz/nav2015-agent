@@ -3,6 +3,9 @@ on:
   push:
     branches: [stage-trial-public-mcp-20261220]
     paths:
+      - 'src/nav_ai/wms_location_inventory.py'
+      - 'tests/test_wms_location_inventory.py'
+      - 'src/nav_ai/mcp_server.py'
       - 'src/nav_ai/business_answer_quality.py'
       - 'tests/test_business_answer_quality.py'
       - 'src/nav_ai/business_process_orchestrator.py'
@@ -35,4 +38,4 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install -e '.[mcp]' pytest
       - name: Focused staging business-process regression
-        run: python -m pytest -q tests/test_business_answer_quality.py tests/test_business_process_orchestrator.py tests/test_bpr_native_evidence.py tests/test_source_audit_trigger.py tests/test_reconstruction_posting_ranking.py tests/test_posting_semantic_oracle.py tests/test_staging_import_scratch.py tests/test_staging_volume_budget.py
+        run: python -m pytest -q tests/test_wms_location_inventory.py tests/test_business_answer_quality.py tests/test_business_process_orchestrator.py tests/test_bpr_native_evidence.py tests/test_source_audit_trigger.py tests/test_reconstruction_posting_ranking.py tests/test_posting_semantic_oracle.py tests/test_staging_import_scratch.py tests/test_staging_volume_budget.py

@@ -232,6 +232,17 @@ def create_server() -> MCPServer:
                                                    "max_nodes": max_nodes, "limit": limit})
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def inspect_wms_locations(company: str = "datascrip", data_dir: str = "data") -> dict[str, Any]:
+        """For 'gudang mana saja yang memakai WMS': inspect Table14 configuration.
+        
+        NAV source does not contain current Location master rows. This tool
+        never fabricates active warehouse codes or implies a live NAV connection.
+        """
+        from .wms_location_inventory import inspect_wms_locations as inspect
+        location = str(snapshot.path("data")) if snapshot else data_dir
+        return inspect(company=company, data_dir=location)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_object_details(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Get NAV object metadata by canonical identity or source-indexed name; use discover_business_process first if object is unknown. Ambiguous names require clarification."""
         return invoke("get_object_details", {"company": company, "target": target, "data_dir": data_dir})

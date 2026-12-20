@@ -91,7 +91,7 @@ def main():
                          {"query": question, "limit": 3, "max_chars": 2400}, request_id)
         request_id += 1
         artifact = tool(secret, "get_reconstruction_artifact",
-                        {"artifact_id": BPR + name, "max_chars": 900}, request_id)
+                        {"artifact_id": BPR + name, "max_chars": 1600}, request_id)
         oa = orchestration.get("data") or {}
         rt = retrieval.get("data") or {}
         ar = artifact.get("data") or {}

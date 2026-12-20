@@ -47,3 +47,27 @@ def test_external_source_navigation_requires_verified_member():
     assert len(result["edges"]) == 1
     assert result["edges"][0]["target_object"] == "Table37"
     assert result["interprocedural_feasibility_verified"] is False
+
+
+def test_derived_object_retrieval_follows_typed_record_pointer(tmp_path, monkeypatch):
+    from zipfile import ZipFile
+    from nav_ai.universal_retrieval import retrieve_universal_evidence
+    monkeypatch.setenv("NAV_UNIVERSAL_INDEX_DIR", str(tmp_path / "index"))
+    archive = tmp_path / "input" / "datascrip" / "datascrip.zip"
+    archive.parent.mkdir(parents=True)
+    with ZipFile(archive, "w") as z:
+        z.writestr("codeunit/Codeunit518.txt",
+                   "PROCEDURE InspectPurchase()\n"
+                   "PurchLine@12 : Record 39;\n"
+                   "PurchLine.VALIDATE(Quantity);\n")
+        z.writestr("table/Table39.txt",
+                   "PROCEDURE ValidatePurchaseQuantity()\n"
+                   "IF Quantity <= 0 THEN\n"
+                   "  ERROR('Quantity required');\n")
+    answer = retrieve_universal_evidence("purchase quantity", str(tmp_path), limit=5)
+    assert answer["status"] == "success"
+    assert "related_source_evidence" in answer
+    for row in answer["related_source_evidence"]["evidence"]:
+        assert row["source_archive_sha256"] == answer["source_sha256"]
+        assert row["verified"] is True
+        assert row["call_path_verified"] is False

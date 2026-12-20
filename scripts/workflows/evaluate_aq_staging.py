@@ -93,6 +93,7 @@ def tool(token, query, request_id, expected_intent):
     )
     valid = (
         intent == expected_intent
+        and supported_claims
         and result.get("status") == "success"
         and result_sha == EXPECTED_SOURCE
         and len(evidence) > 0

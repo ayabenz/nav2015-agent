@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 
-from .reasoning_evidence import plan_intent, split_identifiers, observe_statement
+from .reasoning_evidence import plan_intent, split_identifiers, observe_statement, _unquoted
 
 _IF = re.compile(r"^\s*(?:IF|ELSE\s+IF)\s+(.*?)\s+THEN\b", re.I)
 _ERROR = re.compile(r"\b(?:ERROR|FIELDERROR|TESTFIELD)\s*\(", re.I)
@@ -70,6 +70,7 @@ def assess_evidence(query: str, evidence: list[dict],
             if _COMMENT.match(statement):
                 continue
             observation = observe_statement(statement)
+            executable = _unquoted(statement)
             if observation["kind"] == "non_executable":
                 continue
             statement_terms = split_identifiers(statement)
@@ -81,16 +82,16 @@ def assess_evidence(query: str, evidence: list[dict],
             counted["relevant_statements"] += 1
             kind, guard = "source_observation", None
             guard_line = None
-            if _IF.search(statement):
+            if _IF.search(executable):
                 kind = "conditional_predicate"
                 guard = _IF.search(statement).group(1)
-            elif _ERROR.search(statement):
+            elif _ERROR.search(executable):
                 kind = "validation_or_error"
-            elif _FILTER.search(statement):
+            elif _FILTER.search(executable):
                 kind = "record_filter"
-            elif _WRITE.search(statement):
+            elif _WRITE.search(executable):
                 kind = "possible_mutation"
-            elif _RETURN.search(statement):
+            elif _RETURN.search(executable):
                 kind = "possible_return"
             elif observation.get("assignment"):
                 kind = "assignment"
@@ -102,7 +103,7 @@ def assess_evidence(query: str, evidence: list[dict],
                 for prior_line, prior_stmt in reversed(ordered[:i]):
                     if line_no - prior_line > 4:
                         break
-                    hit = _IF.search(prior_stmt)
+                    hit = _IF.search(_unquoted(prior_stmt))
                     if hit:
                         guard, guard_line = hit.group(1), prior_line
                         break

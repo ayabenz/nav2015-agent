@@ -38,7 +38,10 @@ def walk_original_source_graph(
     archive_path = Path(data_dir) / "input/datascrip/datascrip.zip"
     if not archive_path.is_file():
         return {"status": "source_unavailable", "edges": [], "visited_objects": []}
-    queue = deque((path, 0) for path in dict.fromkeys(seed_paths)
+    # Reserve traversal capacity for discovered targets rather than filling
+    # the entire node budget with initial source-retrieval hits.
+    seed_budget = max(1, max_objects // 3)
+    queue = deque((path, 0) for path in list(dict.fromkeys(seed_paths))[:seed_budget]
                   if isinstance(path, str) and _OBJECT_PATH.fullmatch(path))
     if not queue:
         return {"status": "no_verified_seed", "edges": [], "visited_objects": []}
@@ -64,12 +67,31 @@ def walk_original_source_graph(
                     max_rules=min(40, 120 - len(local_rules)),
                 )
                 local_rules.extend(local.get("rules", []))
-            resolved = source_edges(path, lines, member_sha,
-                                    max_edges=min(400, max_edges * 2))
+            resolved = source_edges(
+                path, lines, member_sha,
+                max_edges=min(3000, max(400, max_edges * 12)),
+            )
             visited.add(path)
-            for edge in resolved["edges"]:
-                if len(edges) >= max_edges:
+            # A large object may have thousands of Record accesses. Prioritize
+            # interprocedural Codeunit/explicit RUN links and cap contributions
+            # per object so a single large Codeunit cannot swallow graph budget.
+            per_object_budget = max(8, (max_edges + max_objects - 1) // max_objects)
+            chosen = set()
+            edges_this_object = 0
+            candidates = sorted(resolved["edges"], key=lambda edge: (
+                0 if (edge.get("target_object") or "").lower().startswith("codeunit") else 1,
+                0 if edge["kind"] == "explicit_run" else 1,
+                0 if (edge.get("method") or "").upper() in
+                    {"INSERT", "MODIFY", "DELETE", "VALIDATE", "TESTFIELD"} else 1,
+                edge["source_line"],
+            ))
+            for edge in candidates:
+                if len(edges) >= max_edges or edges_this_object >= per_object_budget:
                     break
+                identity = (edge.get("target_object"), edge.get("method"), edge["kind"])
+                if identity in chosen:
+                    continue
+                chosen.add(identity)
                 if edge["kind"] not in (
                     "typed_member_access", "explicit_run", "explicit_object_ref"
                 ):
@@ -126,6 +148,7 @@ def walk_original_source_graph(
                         caller_citation=edge["citation"],
                         callee_source_path=target_path,
                     )
+                edges_this_object += 1
                 edges.append({**edge, "target_path": target_path, "hop": depth,
                               "VAR_parameter_evidence": var_evidence,
                               "source_generation_sha256": source_archive_sha256,
@@ -145,6 +168,8 @@ def walk_original_source_graph(
         "truncated": bool(queue or len(edges) >= max_edges),
         "max_depth": max_depth,
         "max_objects": max_objects,
+        "seed_budget": seed_budget,
+        "per_object_edge_cap": max(8, (max_edges + max_objects - 1) // max_objects),
         "max_edges": max_edges,
         "source_provenance": "original_zip_member_sha256",
         "source_archive_hash_independently_verified": False,

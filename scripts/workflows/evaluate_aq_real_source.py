@@ -84,24 +84,42 @@ def main():
             raise RuntimeError("AQ_ENUMERATION_RETRIEVAL_STATUS:" + enumeration["status"])
         assert enumeration["query_plan"]["requires_enumeration"] is True
     print("AQ_REAL_SOURCE_ENUMERATION_NO_ERROR_PASS")
-    # Acceptance for the precise reported failure: no canonical BPR is required
-    # when an independently verified source contains temporal stocktake rules.
-    from nav_ai.source_process_fallback import recover_question_from_source
-    stocktake = recover_question_from_source(
-        "kapan pengecekan stocktake dilakukan?",
-        data_dir="data", results_dir="reports/datascrip/business_process",
-        max_source_reads=3,
-    )
-    temporal = (stocktake or {}).get("source_answer", {}).get("conditional_time_evidence", [])
-    if not stocktake or stocktake["status"] != "partial_source_evidence" or not temporal:
-        raise SystemExit("AQ_STOCKTAKE_TEMPORAL_FALLBACK_NOT_FOUND")
-    if not any(t["field"].casefold() == "start date" for t in temporal) or not any(
-        t["field"].casefold() == "end date" for t in temporal
-    ):
-        raise SystemExit("AQ_STOCKTAKE_DATE_BOUNDARIES_MISSING")
-    if any(t["execution_verified"] for t in temporal) or stocktake["answer_ready"]:
-        raise SystemExit("AQ_STOCKTAKE_RUNTIME_OVERCLAIM")
-    print("AQ_REAL_SOURCE_STOCKTAKE_TEMPORAL_FALLBACK_PASS")
+    # Independent original-source structural oracle: sample arbitrary object
+    # graph edges; do not select code paths based on prior user questions.
+    from nav_ai.source_graph_walk import walk_original_source_graph
+    graph_pool = [entry for entry in entries if entry.startswith("codeunit/")]
+    random.Random(20261221).shuffle(graph_pool)
+    checked_graph_edges, verified_declared_methods = 0, 0
+    with ZipFile(SOURCE) as graph_source:
+        for entry in graph_pool[:32]:
+            traversal = walk_original_source_graph(
+                [entry], data_dir="data", source_archive_sha256=EXPECTED_SHA,
+                max_depth=1, max_objects=5, max_edges=80,
+            )
+            for edge in traversal.get("edges", []):
+                if edge.get("target_method_resolution") != "declared_in_target_source":
+                    continue
+                checked_graph_edges += 1
+                target = edge["target_path"]
+                if target not in graph_source.namelist():
+                    raise SystemExit("AQ_GRAPH_TARGET_MISSING")
+                line_no = int(edge["target_method_citation"].rsplit(":", 1)[1])
+                with graph_source.open(target) as stream:
+                    source_lines = stream.read().decode("utf-8-sig", "replace").splitlines()
+                declaration = source_lines[line_no - 1].strip()
+                # Intentionally independent from graph's procedure scanner.
+                normalized = declaration.upper().split()
+                expected_name = edge["method"].upper()
+                if not any(
+                    chunk.rstrip(";(").split("@")[0] == expected_name
+                    for chunk in normalized[1:3]
+                ) or "PROCEDURE" not in normalized:
+                    raise SystemExit("AQ_GRAPH_FALSE_DECLARED_METHOD")
+                verified_declared_methods += 1
+    if checked_graph_edges == 0:
+        raise SystemExit("AQ_GRAPH_REAL_SOURCE_NO_METHOD_EVIDENCE")
+    print("AQ_REAL_SOURCE_GRAPH_METHODS",
+          verified_declared_methods, "/", checked_graph_edges)
 
     recall = found / len(samples)
     size = Path(index["index_path"]).stat().st_size
@@ -116,6 +134,8 @@ def main():
         "holdout_recall_at_12": round(recall, 3),
         "p95_query_ms": round(sorted(latencies)[int(0.95 * (len(latencies)-1))], 2),
         "peak_rss_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        "graph_method_oracle_checked": checked_graph_edges,
+        "graph_method_oracle_verified": verified_declared_methods,
         "semantic_business_accuracy": "not_measured",
         "runtime_verified": False,
         "source_claims_unsupported": 0,

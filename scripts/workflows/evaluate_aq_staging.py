@@ -158,7 +158,8 @@ def source_first_orchestrator_gate(token):
             continue
         graph = result.get("source_graph") or {}
         provenance = result.get("original_source") or {}
-        answer = result.get("answer") or {}
+        value = result.get("answer")
+        answer = value if isinstance(value, dict) else {}
         trusted = set(provenance.get("citations") or [])
         claims = answer.get("claims") or []
         valid = (

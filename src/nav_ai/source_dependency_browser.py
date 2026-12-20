@@ -30,7 +30,7 @@ def navigate_source_dependencies(
             "source_path", "source_line", "caller_procedure", "citation",
             "target_path", "target_object", "method", "kind", "hop",
             "target_method_resolution", "target_method_citation",
-            "source_member_sha256",
+            "source_sha256",
         ) if edge.get(key) is not None}
         for edge in result.get("edges", [])
     ]

@@ -141,3 +141,26 @@ def test_unseen_natural_language_uses_bounded_semantic_paraphrase(tmp_path, monk
         "Apakah dokumen disetujui?", str(tmp_path), search_variants=["x" * 201]
     )
     assert invalid["status"] == "invalid_query"
+
+
+def test_distant_structural_filter_is_found_without_literal_question_hint(tmp_path, monkeypatch):
+    monkeypatch.setenv("NAV_UNIVERSAL_INDEX_DIR", str(tmp_path / "index"))
+    body = (
+        "PROCEDURE CheckAllocationStatus()\n" +
+        "\n".join("Counter := Counter + 1;" for _ in range(40)) + "\n" +
+        "StockAllocation.SETFILTER(\"Location Code\",'<>F1&<>F2&<>F3');\n" +
+        "IF StockAllocation.FINDFIRST THEN\n  EXIT(TRUE);\n"
+    )
+    _archive(tmp_path, {"codeunit/Codeunit764.txt": body})
+    response = retrieve_universal_evidence(
+        "Bagaimana validasi gudang dalam alokasi?",
+        str(tmp_path),
+        search_variants=["CheckAllocationStatus location filter"]
+    )
+    assert response["status"] == "success"
+    assert any(
+        fact["kind"] == "filter" and fact["operator_class"] == "all_exclusions"
+        and fact["conjunctions"] == ["<>F1", "<>F2", "<>F3"]
+        for fact in response["structural_facts"]
+    )
+    assert response["complete_answer_ready"] is False

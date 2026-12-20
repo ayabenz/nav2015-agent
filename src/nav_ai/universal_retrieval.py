@@ -141,6 +141,40 @@ def _search(db: sqlite3.Connection, tokens: list[str], limit: int) -> list[tuple
     ).fetchall()
 
 
+def _native_catalog_hints(terms: list[str], limit: int) -> dict:
+    """Keep independent native receipts separate from original-source proof.
+
+    A native catalog SHA is not automatically the same hash namespace as the
+    original ZIP SHA. Hints can guide follow-up, not certify cross-generation parity.
+    """
+    try:
+        from .native_candidate_catalog import search as search_native
+    except ImportError:
+        return {"status": "unavailable", "results": []}
+    matches = []
+    seen = set()
+    for term in terms[:5]:
+        try:
+            page = search_native(term, limit=min(10, limit))
+        except (OSError, ValueError, sqlite3.DatabaseError):
+            continue
+        for item in page.get("results", []):
+            key = (item.get("candidate_id"), item.get("section"), item.get("ordinal"))
+            if key in seen:
+                continue
+            seen.add(key)
+            matches.append({key: item.get(key) for key in (
+                "candidate_id", "section", "ordinal", "name", "context",
+                "source_sha", "analysis_fingerprint", "candidate_zip_sha256")})
+            if len(matches) >= limit:
+                break
+        if len(matches) >= limit:
+            break
+    return {"status": "hints_only" if matches else "unavailable",
+            "results": matches, "source_generation_equivalence": "not_verified",
+            "runtime_verified": False}
+
+
 def retrieve_universal_evidence(
     query: str, data_dir: str = "data", limit: int = 12,
     max_hops: int = 2, max_candidates: int = 160,
@@ -224,10 +258,12 @@ def retrieve_universal_evidence(
         "query_plan": plan, "source_sha256": index["source_sha256"],
         "index_reused": index["reused"], "indexed_statements": index["records"],
         "hops_executed": len(searched), "evidence": verified,
+        "native_catalog": _native_catalog_hints(plan["expanded_terms"], limit),
         "quality": {"source_statements_verified": len(verified), "source_statements_rejected": rejected,
                     "semantic_correctness": "not_measured", "retrieval_recall": "not_measured",
                     "runtime_verified": False, "exhaustive_coverage": False},
         "limitations": ["Static source evidence, not runtime proof.",
                         "Top-k retrieval is not an exhaustive enumeration.",
+                        "Native catalog hints are separately fingerprinted and not merged as source proof.",
                         "Candidate SQLite and BPR evidence are complementary, not replaced."],
     }

@@ -18,7 +18,7 @@ def test_native_exact_candidate_fallback_on_fts_miss(monkeypatch):
         {"process": "sales_order", "source_sha": source, "analysis_fingerprint": analysis,
          "sections": [{"object_references": ["Codeunit 90"]}]}])
     assert result["status"] == "correlated"
-    assert result["matches"][0]["candidate_id"] == "Codeunit80"
+    assert result["matches"][0]["candidate_id"] == "Codeunit 80"
     assert result["matches"][0]["retrieval_method"] == "exact_candidate_fallback"
 
 
@@ -63,4 +63,4 @@ def test_incidental_purchase_fts_hit_never_consumed_for_sales_flow(monkeypatch):
         {"process": "sales_order", "source_sha": source,
          "analysis_fingerprint": analysis, "sections": []}])
     assert result["status"] == "correlated"
-    assert {row["candidate_id"] for row in result["matches"]} == {"Codeunit80"}
+    assert {row["candidate_id"] for row in result["matches"]} == {"Codeunit 80"}

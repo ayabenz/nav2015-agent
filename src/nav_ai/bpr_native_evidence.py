@@ -25,7 +25,7 @@ def correlate(query: str, reports: list[dict], *, limit: int = 6) -> dict:
     source_sha, analysis = next(iter(identities))
     # Query direct object IDs first; only use user terms when no explicit object
     # has been named. A catalog hit remains untrusted until its identity matches.
-    refs = sorted({f"{m.group(1).capitalize()}{m.group(2)}"
+    refs = sorted({f"{m.group(1).capitalize()} {int(m.group(2))}"
                    for match in _OBJECT.finditer(query)
                    for m in [match]})
     for report in reports:
@@ -33,14 +33,14 @@ def correlate(query: str, reports: list[dict], *, limit: int = 6) -> dict:
             for obj in section.get("object_references", [])[:8]:
                 match = _OBJECT.search(obj)
                 if match:
-                    refs.append(f"{match.group(1).capitalize()}{match.group(2)}")
+                    refs.append(f"{match.group(1).capitalize()} {int(match.group(2))}")
     refs = list(dict.fromkeys(refs))[:4]
     sales_order = (any(r.get("process") == "sales_order" for r in reports)
                    and re.search(r"(?i)\b(?:sales|order|posting|pesanan)\b", query))
     # The candidate ID is not necessarily tokenized into FTS member text.
     # Prefer the canonical posting object instead of incidental purchase refs.
     if sales_order and not _OBJECT.search(query):
-        refs = list(dict.fromkeys(["Codeunit80", "Page42"] + refs))[:4]
+        refs = list(dict.fromkeys(["Codeunit 80", "Page 42"] + refs))[:4]
     terms = refs or [query[:128]]
     hits = []
     seen = set()
@@ -61,7 +61,7 @@ def correlate(query: str, reports: list[dict], *, limit: int = 6) -> dict:
             # Sales Posting process retrieval must not consume an incidental
             # Purchase Posting candidate merely because it appears in the BPR.
             if (sales_order and not _OBJECT.search(query) and
-                    not re.fullmatch(r"(?i)(?:Codeunit(?:80|82|22|12|50081)|Page42)",
+                    not re.fullmatch(r"(?i)(?:Codeunit\s*(?:80|82|22|12|50081)|Page\s*42)",
                                      str(row.get("candidate_id", "")))):
                 continue
             if row.get("source_sha") != source_sha or row.get("analysis_fingerprint") != analysis:

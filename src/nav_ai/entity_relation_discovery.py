@@ -80,6 +80,85 @@ def _source_witness(company: str, identity: str, table_no: str,
     }
 
 
+
+def _source_only_relation_candidates(table_no: str, data_dir: str,
+                                     max_index_hits: int = 3000) -> list[dict]:
+    """Recover typed Record references from original source when graph DB is absent.
+
+    Search an SHA-bound FTS derivative, then re-read exact original ZIP lines
+    for each accepted candidate. This is structural discovery, not a proven
+    reader/writer or complete table-field data flow.
+    """
+    import hashlib
+    import sqlite3
+    from zipfile import ZipFile
+
+    from .universal_retrieval import build_source_index
+    index = build_source_index(data_dir)
+    if index.get("status") != "ready":
+        return []
+    expression = '"record" AND "' + table_no + '"'
+    with sqlite3.connect(index["index_path"]) as db:
+        matches = db.execute(
+            "SELECT o.path,e.line,COALESCE(p.name,'') "
+            "FROM evidence_fts JOIN evidence e ON e.id=evidence_fts.rowid "
+            "JOIN source_objects o ON o.id=e.object_id "
+            "LEFT JOIN procedures p ON p.id=e.procedure_id "
+            "WHERE evidence_fts MATCH ? ORDER BY o.path,e.line LIMIT ?",
+            (expression, max_index_hits),
+        ).fetchall()
+    original = Path(data_dir) / "input/datascrip/datascrip.zip"
+    candidates: dict[str, dict] = {}
+    with ZipFile(original) as archive:
+        member_cache = {}
+        for path, line_number, procedure in matches:
+            found = re.fullmatch(
+                r"(?i)(table|page|codeunit|report|query|xmlport|form|dataport)/[a-z]+(\d+)\.txt",
+                path,
+            )
+            if not found:
+                continue
+            if path not in member_cache:
+                with archive.open(path) as stream:
+                    member = stream.read()
+                member_cache[path] = (
+                    member.decode("utf-8-sig", "replace").splitlines(),
+                    hashlib.sha256(member).hexdigest(),
+                )
+            source_lines, sha = member_cache[path]
+            if not 1 <= line_number <= len(source_lines):
+                continue
+            statement = source_lines[line_number - 1]
+            # Match only a typed declaration, never mere FTS token proximity.
+            if not re.search(rf"(?i)\bRecord\s+{re.escape(table_no)}\b", statement):
+                continue
+            identity = f"{found.group(1).title()} {found.group(2)}"
+            if procedure:
+                identity += "." + procedure
+            candidate = candidates.setdefault(identity, {
+                "identity": identity,
+                "origin": "SOURCE_DERIVED",
+                "operations": ["TYPED_REFERENCE"],
+                "indexed_table_identity": f"Table {table_no}",
+                "indexed_relation_only": False,
+                "source_witness": {
+                    "status": "source_span_verified",
+                    "source_sha256": sha,
+                    "source_file": "datascrip.zip!/" + path,
+                    "source_citation": f"datascrip.zip!/{path}:{line_number}",
+                    "statements": [],
+                    "runtime_verified": False,
+                    "source_truncated": False,
+                },
+            })
+            if len(candidate["source_witness"]["statements"]) < 8:
+                candidate["source_witness"]["statements"].append({
+                    "line": line_number,
+                    "statement": statement,
+                    "citation": f"datascrip.zip!/{path}:{line_number}",
+                })
+    return list(candidates.values())
+
 def discover_entity_relations(
     table: str, *, company: str = "datascrip", data_dir: str = "data",
     query: str = "", offset: int = 0, limit: int = 12,
@@ -98,11 +177,16 @@ def discover_entity_relations(
         raw = call_tool("get_table_usage", {
             "company": company, "target": canonical, "data_dir": data_dir,
         })
-    except (ValueError, OSError) as exc:
-        return {"status": "entity_index_unavailable", "reason": type(exc).__name__,
-                "candidates": []}
-    evidence = (raw.get("result") or {}).get("evidence") or []
+        evidence = (raw.get("result") or {}).get("evidence") or []
+    except (ValueError, OSError):
+        evidence = []
+    source_only = []
     if not evidence:
+        try:
+            source_only = _source_only_relation_candidates(found.group(1), data_dir)
+        except (OSError, ValueError):
+            source_only = []
+    if not evidence and not source_only:
         return {"status": "no_indexed_relations", "table": canonical, "candidates": []}
     # A hit remains even if its name has zero lexical overlap with the query.
     grouped: dict[str, dict] = {}
@@ -118,6 +202,8 @@ def discover_entity_relations(
         operation = edge.get("usage")
         if operation and operation not in candidate["operations"]:
             candidate["operations"].append(operation)
+    for candidate in source_only:
+        grouped.setdefault(candidate["identity"], candidate)
     words = [w.casefold() for w in re.findall(r"[\w]+", query) if len(w) >= 3]
     def sort_key(item: dict):
         name = item["identity"].casefold()
@@ -129,6 +215,8 @@ def discover_entity_relations(
     window = ordered[offset:offset + limit]
     if with_source:
         for candidate in window:
+            if "source_witness" in candidate:
+                continue
             candidate["source_witness"] = _source_witness(
                 company, candidate["identity"], found.group(1), data_dir
             )

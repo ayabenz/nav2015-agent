@@ -32,6 +32,12 @@ def _repository_root(root):
 
 def _read_registered(process, results_dir):
     root = Path(results_dir)
+    from .verified_aggregate_bpr import read as read_aggregate
+    overlay = read_aggregate(root, process)
+    # A present but corrupt overlay must fail closed, not silently serve older
+    # canonical evidence as though the latest generation had been accepted.
+    if overlay is not None:
+        return overlay
     if _repository_root(root) is not None or (root / 'canonical_evidence_manifest.json').exists():
         return _canonical(process, root)
     return read_reconstruction(process, results_dir, 1000)

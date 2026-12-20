@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections import defaultdict
 
 
-def synthesize_evidence(reasoning: dict, *, max_claims: int = 8) -> dict:
+def synthesize_evidence(reasoning: dict, *, max_claims: int = 8, relevance: dict | None = None) -> dict:
     plan = reasoning.get("plan") or {}
     facts = reasoning.get("facts") or []
     values = reasoning.get("candidate_values") or []
@@ -16,9 +16,15 @@ def synthesize_evidence(reasoning: dict, *, max_claims: int = 8) -> dict:
     mode = plan.get("question_type", "explanation")
     claims = []
     seen = set()
+    eligible = None if relevance is None else {
+        citation for rule in relevance.get("rules", [])
+        for citation in rule.get("citations", [])[:1]
+    }
     if mode == "enumeration":
         for item in values:
             if item.get("entity_field_aligned") is False:
+                continue
+            if eligible is not None and item.get("citation") not in eligible:
                 continue
             value = item.get("value", "")
             polarity = item.get("polarity", "unclassified")
@@ -46,6 +52,8 @@ def synthesize_evidence(reasoning: dict, *, max_claims: int = 8) -> dict:
             if kind not in ("condition", "assignment", "filter_or_field"):
                 continue
             citation = item.get("citation")
+            if eligible is not None and citation not in eligible:
+                continue
             if citation in seen:
                 continue
             seen.add(citation)

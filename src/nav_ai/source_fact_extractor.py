@@ -77,7 +77,7 @@ def classify_line(statement: str) -> dict | None:
                 "expression": (match["value"] or "").strip(),
                 "meaning": "source_range_only",
             }
-    branch = _BRANCH.search(executable)
+    branch = _BRANCH.search(statement) if _BRANCH.search(executable) else None
     if branch:
         return {"kind": "branch", "condition_text": branch.group(1).strip(),
                 "meaning": "static_branch_condition_not_feasibility"}

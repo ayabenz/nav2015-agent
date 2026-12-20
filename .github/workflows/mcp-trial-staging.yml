@@ -31,7 +31,7 @@ permissions:
   packages: write
 concurrency:
   group: trial-native-mcp-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 jobs:
   validate:
     runs-on: ubuntu-24.04

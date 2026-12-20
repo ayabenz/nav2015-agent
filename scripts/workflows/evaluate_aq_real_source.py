@@ -137,16 +137,16 @@ def main():
             with archive.open(entry) as stream:
                 lines = stream.read().decode("utf-8-sig", "replace").splitlines()
             procedure = None
-            for index, statement in enumerate(lines[:-1]):
+            for source_index, statement in enumerate(lines[:-1]):
                 procedure_match = DECL.search(statement)
                 if procedure_match:
                     procedure = procedure_match.group(1)
                 if not procedure or names[procedure.lower()] != 1:
                     continue
                 if direct_if.fullmatch(statement.strip()) and direct_error.match(
-                    lines[index + 1].strip()
+                    lines[source_index + 1].strip()
                 ):
-                    causal_candidates.append((procedure, entry, index + 1, index + 2))
+                    causal_candidates.append((procedure, entry, source_index + 1, source_index + 2))
     random.Random(20261222).shuffle(causal_candidates)
     holdout = causal_candidates[:8]
     causal_verified = 0
@@ -179,16 +179,17 @@ def main():
             else:
                 with diagnostic_source.open(entry) as stream:
                     body_lines = stream.read().decode("utf-8-sig", "replace").splitlines()
-                actual = local_guarded_effects(entry, body_lines, source_sha256="diagnostic")
-                if not any(
+                actual = local_guarded_effects(entry, body_lines, source_sha256="diagnostic",
+                                               max_rules=500)
+                if any(
                     rule["source_line"] == effect_line and
                     any(cond["line"] == condition_line
                         for cond in rule["condition_chain"])
                     for rule in actual.get("rules", [])
                 ):
-                    causal_failure_classes["local_cfg_or_rule_budget"] += 1
+                    causal_failure_classes["local_rule_budget_or_ranking"] += 1
                 else:
-                    causal_failure_classes["question_alignment_or_topk"] += 1
+                    causal_failure_classes["local_cfg_parser_unsupported"] += 1
     causal_accuracy = (
         round(causal_verified / len(holdout), 3) if holdout else 0.0
     )

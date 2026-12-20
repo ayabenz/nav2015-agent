@@ -50,14 +50,15 @@ def create_server() -> MCPServer:
         max_hops: int = 2,
         max_candidates: int = 160,
         results_dir: str = "reports/datascrip/business_process",
+        search_variants: list[str] | None = None,
     ) -> dict[str, Any]:
         """FIRST for arbitrary questions with no object ID: question-agnostic source retrieval with SHA-bound index, multi-hop
-        lexical/structural search, original source line verification and explicit
+        lexical/structural search, optional LLM-generated query paraphrases (up to 3), original source line verification and explicit
         semantic-coverage limitations. Start here for arbitrary NAV questions
         without known object IDs. Not proof of runtime behavior.
         """
         from .universal_retrieval import retrieve_universal_evidence as retrieve
-        return retrieve(query, data_dir, limit, max_hops, max_candidates, results_dir)
+        return retrieve(query, data_dir, limit, max_hops, max_candidates, results_dir, search_variants)
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_symbols(company: str, query: str, data_dir: str = "data") -> dict[str, Any]:

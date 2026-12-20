@@ -14,7 +14,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 _WORD = re.compile(r"[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ_0-9]*|\d+")
-_OBJECT = re.compile(r"^(?:codeunit|page|table|report|query|xmlport|form|dataport)/[A-Za-z]+\d+\.txt$", re.I)
+_OBJECT = re.compile(r"^(?:codeunit|page|table|report|query|xmlport|form|dataport|menusuite)/[A-Za-z]+\d+\.txt$", re.I)
 _DECL = re.compile(r"\b(?:LOCAL\s+)?PROCEDURE\s+([A-Za-z_]\w*)", re.I)
 _STOP = frozenset("apa apakah bagaimana mengapa kenapa siapa mana saja yang sudah belum adalah dari dalam pada untuk dengan atau dan di ke ini itu ketika jika terdapat semua menggunakan memakai sistem suatu the what which where when why how does do a an of in is are to for by and or".split())
 _LEXICON = {
@@ -85,7 +85,7 @@ def _index_path(archive: Path, digest: str) -> Path:
     override = os.getenv("NAV_UNIVERSAL_INDEX_DIR")
     root = Path(override) if override else archive.parent / ".source-index"
     root.mkdir(parents=True, exist_ok=True)
-    return root / ("source-v4-" + digest[:32] + ".sqlite")
+    return root / ("source-v5-" + digest[:32] + ".sqlite")
 
 
 def build_source_index(data_dir: str = "data") -> dict:

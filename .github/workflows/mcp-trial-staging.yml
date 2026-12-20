@@ -104,7 +104,7 @@ jobs:
   import-verified-knowledge:
     # Dispatch only after Railway staging has been switched to the pinned public
     # image; this job must never upload into production or the old MCP server.
-    if: github.ref_name == 'stage-trial-public-mcp-20261220'
+    if: github.event_name == 'workflow_dispatch'
     needs: public-image
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -128,6 +128,31 @@ jobs:
           git show 68ee16f73c9a4fbb6b870f8c9d2e628270662caf:data/input/datascrip/datascrip.zip > "$RUNNER_TEMP/datascrip.zip"
           mkdir -p data/input/datascrip
           mv "$RUNNER_TEMP/datascrip.zip" data/input/datascrip/datascrip.zip
+      - name: Reuse source-bound graph and create exact canonical symbol index
+        run: |
+          set -euo pipefail
+          python -m pip install -e . 'ijson==3.4.0.post0'
+          PYTHONPATH=src:scripts/workflows python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          from build_knowledge_generation import refresh_search
+          root=Path.cwd()
+          graph=root/'data/depgraph/datascrip/depgraph.db'
+          manifest=json.loads(graph.with_name('depgraph_manifest.json').read_text())
+          def digest(path):
+              with path.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
+          source=root/'data/input/datascrip/datascrip.zip'
+          assert manifest['source_zip_sha256']==digest(source)
+          assert manifest['graph_sha256']==digest(graph)
+          print('MCP_SOURCE_BOUND_DEPGRAPH_PASS',graph.stat().st_size)
+          result=refresh_search(root)
+          print('MCP_SOURCE_BOUND_SYMBOL_INDEX',result)
+          index=root/'data/search/datascrip/search.db'
+          proof=json.loads(index.with_name('knowledge_index_manifest.json').read_text())
+          assert proof['source_zip_sha256']==digest(source)
+          assert proof['index_sha256']==digest(index)
+          print('MCP_INDEX_SOURCE_FINGERPRINT_PASS')
+          PY
       - name: Bounded authenticated upload and atomic activation on Railway Trial
         env:
           NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}

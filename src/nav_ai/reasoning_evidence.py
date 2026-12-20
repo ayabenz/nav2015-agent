@@ -93,7 +93,9 @@ def observe_statement(statement: str) -> dict:
     """Classify literal source text. Raw literal values are not runtime records."""
     code = _unquoted(statement)
     if not code.strip():
-        return {"kind": "non_executable", "values": [], "relations": []}
+        return {"kind": "non_executable", "assignment": None, "options": [],
+                "condition_present": False, "values": [], "relations": [],
+                "execution_verified": False}
     match = _ASSIGN.match(statement.strip())
     assignment = None
     relations = []

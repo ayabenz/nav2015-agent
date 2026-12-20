@@ -159,19 +159,70 @@ def analyze_var_bindings(
             continue
         valid_lvalue = bool(_LVALUE.fullmatch(actual))
         write_cites = []
+        write_details = []
         if valid_lvalue:
             for offset, line in enumerate(procedure_body):
                 text = _unquoted_code(line).strip()
+                raw = line.strip()
                 symbol = re.escape(formal["name"])
                 assignment = re.match(r"(?i)^" + symbol + r"\s*:=", text)
+                # Accept a source-cited field assignment only at the beginning
+                # of an executable statement, not inside comments or strings.
+                field_assign = re.match(
+                    r'(?i)^' + symbol +
+                    r'\s*\.\s*(?P<field>"[^"]+"|[A-Za-z_]\w*)\s*:=\s*(?P<rhs>.*?);?
+        bindings.append({
+            "position": index,
+            "actual_argument": actual,
+            "formal_parameter": formal["name"],
+            "formal_type": formal["type"],
+            "formal_object_id": formal["object_id"],
+            "is_VAR": True,
+            "actual_is_lvalue": valid_lvalue,
+            "caller_citation": caller_citation,
+            "callee_declaration_citation": (
+                f"datascrip.zip!/{callee_source_path}:{signature['line']}"),
+            "callee_write_witnesses": write_cites,
+            "callee_write_details": write_details,
+            "possible_write": bool(write_cites),
+            "write_proven_executed": False,
+            "interprocedural_binding_verified": valid_lvalue,
+            "branch_feasibility_verified": False,
+            "runtime_verified": False,
+        })
+    return {
+        "status": "static_binding" if bindings else "no_VAR_formals",
+        "bindings": bindings, "callee_procedure": method,
+        "execution_verified": False,
+    }
+, raw,
+                )
                 record_mutation = re.search(
                     r"(?i)\b" + symbol + r"\.(?:" +
                     r"VALIDATE|INSERT|MODIFY|MODIFYALL|DELETE|DELETEALL|RENAME|TRANSFERFIELDS)\s*(?:\(|;)",
                     text,
                 )
-                if (assignment or record_mutation) and not text.startswith("//"):
-                    write_cites.append(
+                if (assignment or field_assign or record_mutation) and not raw.startswith("//"):
+                    citation = (
                         f"datascrip.zip!/{callee_source_path}:{signature['line'] + offset + 1}")
+                    write_cites.append(citation)
+                    write_details.append({
+                        "source_citation": citation,
+                        "operation": (
+                            "field_assignment" if field_assign else
+                            "parameter_assignment" if assignment else
+                            "record_mutation_call"
+                        ),
+                        "target_field": (
+                            field_assign["field"].strip('"') if field_assign else None
+                        ),
+                        "value_expression": (
+                            field_assign["rhs"].rstrip(";").strip()
+                            if field_assign else None
+                        ),
+                        "value_origin_verified": False,
+                        "runtime_verified": False,
+                    })
                     if len(write_cites) >= max_witnesses:
                         break
         bindings.append({

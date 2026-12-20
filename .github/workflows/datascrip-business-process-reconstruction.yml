@@ -420,3 +420,19 @@ jobs:
             bpr-validation/input/**/reconstruction_state.json
             bpr-validation/input/**/reconstructed/*.md
           if-no-files-found: warn
+      - name: Dispatch MCP Knowledge & Staging after verified BPR publication
+        if: github.event_name == 'workflow_dispatch' && inputs.aggregate_run_id != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            await github.rest.actions.createWorkflowDispatch({
+              owner,repo,
+              workflow_id:'mcp-knowledge-staging.yml',
+              ref:context.ref.replace('refs/heads/',''),
+              inputs:{
+                hardened_run_id:String(process.env.PRODUCER_RUN),
+                bpr_run_id:String(context.runId)
+              }
+            });
+            core.notice('MCP Knowledge & Staging dispatched for verified BPR '+context.runId+' and Hardened '+process.env.PRODUCER_RUN+'. Production unchanged.');

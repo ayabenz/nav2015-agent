@@ -86,11 +86,11 @@ def _verify_selected_citation(pointer: dict, data_dir: str) -> dict | None:
     first, last = pointer["line_start"], pointer["line_end"]
     if first < 1 or last < first or last > len(lines) or last - first > 20:
         return None
-    excerpt = "\\n".join(lines[first-1:last])
+    excerpt = "\n".join(lines[first-1:last])
     if not excerpt.strip():
         return None
     tokens = sorted(set(re.findall(
-        r"(?i)\\b(?:INSERT|MODIFY|DELETE|RENAME|VALIDATE|COMMIT|ERROR|TESTFIELD)\\b",
+        r"(?i)\b(?:INSERT|MODIFY|DELETE|RENAME|VALIDATE|COMMIT|ERROR|TESTFIELD)\b",
         excerpt)), key=str.casefold)
     return {"path":member,"start":first,"end":last,
             "source_excerpt":excerpt[:2000],

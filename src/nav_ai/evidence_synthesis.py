@@ -46,26 +46,56 @@ def synthesize_evidence(reasoning: dict, *, max_claims: int = 8, relevance: dict
             if len(claims) >= max_claims:
                 break
     else:
-        for item in facts:
-            observed = item.get("observation") or {}
-            kind = observed.get("kind")
-            if kind not in ("condition", "assignment", "filter_or_field"):
-                continue
-            citation = item.get("citation")
-            if eligible is not None and citation not in eligible:
-                continue
-            if citation in seen:
-                continue
-            seen.add(citation)
-            brief = item["source_statement"].strip()[:180]
-            claims.append({
-                "kind": kind, "proof_kind": "static_source_statement",
-                "citations": [citation],
-                "claim": f"Source menunjukkan: {brief}",
-                "execution_confirmed": False,
-            })
-            if len(claims) >= max_claims:
-                break
+        if relevance is not None:
+            for rule in relevance.get("rules", []):
+                citation = rule["citations"][0]
+                if citation in seen:
+                    continue
+                seen.add(citation)
+                kind = rule["kind"]
+                statement = rule["statement"].strip()[:220]
+                procedure = rule.get("procedure") or "object scope"
+                description = {
+                    "conditional_predicate": "Kondisi yang diperiksa pada source",
+                    "validation_or_error": "Pemeriksaan atau error yang tercantum pada source",
+                    "record_filter": "Filter record yang diterapkan pada source",
+                    "possible_mutation": "Operasi perubahan record yang mungkin dijalankan",
+                    "possible_return": "Nilai keluaran yang mungkin dikembalikan",
+                    "assignment": "Assignment nilai yang terdapat pada source",
+                }.get(kind, "Statement pada source")
+                claim = f"{description} ({procedure}): {statement}"
+                if rule.get("guard") and len(rule["citations"]) > 1:
+                    claim += f". Terdapat kondisi berdekatan: {rule['guard']} (jalur CFG belum diverifikasi)."
+                claims.append({
+                    "kind": kind,
+                    "proof_kind": "static_source_statement",
+                    "citations": rule["citations"],
+                    "claim": claim,
+                    "execution_confirmed": False,
+                    "semantic_question_alignment": rule["question_alignment"],
+                    "control_flow_verified": False,
+                })
+                if len(claims) >= max_claims:
+                    break
+        else:
+            for item in facts:
+                observed = item.get("observation") or {}
+                kind = observed.get("kind")
+                if kind not in ("condition", "assignment", "filter_or_field"):
+                    continue
+                citation = item.get("citation")
+                if citation in seen:
+                    continue
+                seen.add(citation)
+                brief = item["source_statement"].strip()[:180]
+                claims.append({
+                    "kind": kind, "proof_kind": "static_source_statement",
+                    "citations": [citation],
+                    "claim": f"Source menunjukkan: {brief}",
+                    "execution_confirmed": False,
+                })
+                if len(claims) >= max_claims:
+                    break
     if mode == "enumeration":
         negatives = sum(x["proof_kind"] == "excluded_by_source_predicate" for x in claims)
         intro = (f"Ditemukan {len(claims)} literal terkait pertanyaan pada source NAV; "

@@ -358,15 +358,15 @@ def orchestrate_business_process(
                     # reference list is empty. Never use an object-only root
                     # as reachability proof; resolve it against SQLite first.
                     phase = re.fullmatch(
-                        r"\\s*#{1,6}\\s*(codeunit|page|table|report|xmlport|query)"
-                        r"\\s*(\\d{1,8})\\s*/\\s*([A-Za-z][A-Za-z0-9_']*)\\s*",
+                        r"\s*#{1,6}\s*(codeunit|page|table|report|xmlport|query)"
+                        r"\s*(\d{1,8})\s*/\s*([A-Za-z][A-Za-z0-9_']*)\s*",
                         str(step.get("phase","")), flags=re.IGNORECASE)
                     if phase:
                         phase_object = f"{phase.group(1).capitalize()} {int(phase.group(2))}"
                         def canonical_object(value):
                             match = re.fullmatch(
-                                r"\\s*(codeunit|page|table|report|xmlport|query)"
-                                r"\\s*(\\d{1,8})\\s*", str(value), re.I)
+                                r"\s*(codeunit|page|table|report|xmlport|query)"
+                                r"\s*(\d{1,8})\s*", str(value), re.I)
                             return ((match.group(1).casefold(),int(match.group(2)))
                                     if match else None)
                         if canonical_object(phase_object) in {

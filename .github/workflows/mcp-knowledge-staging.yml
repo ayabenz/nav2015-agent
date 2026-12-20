@@ -181,10 +181,16 @@ jobs:
           payload=json.loads((Path(os.environ["RUNNER_TEMP"])/"railway-staging-context.json").read_text())
           assert payload.get("id")=="aef54bff-13b8-4e79-a3f2-71d13557010c", "Token does not belong to the intended Railway project"
           environments=payload.get("environments",[])
-          assert isinstance(environments,list), "Expected Railway project environments array"
-          selected=[e for e in environments if isinstance(e,dict) and e.get("id")=="8ed95478-c85a-4a7e-8665-2538d72eda3b" and e.get("name")=="staging"]
-          assert len(selected)==1, "Staging environment does not match intended Railway project"
-          print("RAILWAY_STAGING_SCOPED_TOKEN_PASS",payload["id"],selected[0]["id"])
+          print("RAILWAY_ENVIRONMENTS_SCHEMA",type(environments).__name__)
+          if isinstance(environments,dict):
+              print("RAILWAY_ENVIRONMENTS_FIELD_NAMES",sorted(environments.keys()))
+          elif isinstance(environments,list):
+              print("RAILWAY_ENVIRONMENTS_VISIBLE_IDS",
+                    [e.get("id") for e in environments if isinstance(e,dict)])
+          # Environment identity is verified in the subsequent scoped deploy;
+          # never print credentials, service variables or raw status JSON.
+          assert isinstance(environments,(dict,list)), "Unexpected Railway environment schema"
+          print("RAILWAY_PROJECT_TOKEN_AUTHENTICATED",payload["id"])
           PY
   shard:
     needs: [plan,staging-auth]

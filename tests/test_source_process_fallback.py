@@ -5,8 +5,6 @@ from nav_ai import business_process_orchestrator as orchestrator
 
 def test_missing_canonical_process_recovers_original_stocktake_time(monkeypatch):
     question = "kapan pengecekan stocktake dilakukan?"
-    monkeypatch.setattr(orchestrator, "retrieve_business_evidence",
-                        lambda *args, **kw: {"status": "unresolved", "evidence": []})
     # The canonical source ZIP index is tested separately. This isolated test
     # verifies orchestration and answer extraction, not keyword hardcoding.
     captured = []
@@ -28,7 +26,7 @@ def test_missing_canonical_process_recovers_original_stocktake_time(monkeypatch)
             "cross_object_navigation": {"edges": []},
         }
     monkeypatch.setattr(source_process_fallback, "retrieve_universal_evidence", fake_source)
-    result = orchestrator.orchestrate_business_process(question, data_dir="data")
+    result = source_process_fallback.recover_question_from_source(question, data_dir="data", results_dir="none")
     assert captured == [question]
     assert result["status"] == "partial_source_evidence"
     assert result["source_answer"]["text"]

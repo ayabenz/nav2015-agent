@@ -277,44 +277,65 @@ def retrieve_universal_evidence(
     seeds = plan["original_terms"]
     discovered = {}
     searched = []
-    with sqlite3.connect(index["index_path"]) as db:
-        for hop in range(max_hops):
-            terms = seeds if hop == 0 else plan["expanded_terms"]
-            if not terms:
-                break
-            searched.append(terms)
-            rows = _search(db, terms, max_candidates)
-            for path, line, procedure, statement, rank in rows:
-                key = (path, line)
-                lexical = sum(1 for token in seeds if token in (procedure + " " + statement).lower())
-                structural = bool(re.search(r"\b(SETFILTER|SETRANGE|IF|CASE|ERROR|TESTFIELD|INSERT|MODIFY|DELETE|EXIT)\b", statement, re.I))
-                relevance = lexical * 4 + int(structural) * 2 - float(rank) / 100.0
-                old = discovered.get(key)
-                if old is None or relevance > old["relevance"]:
-                    discovered[key] = {"path": path, "line": line, "procedure": procedure,
-                                       "statement": statement, "relevance": round(relevance, 4),
-                                       "hop": hop + 1}
-            if len(discovered) >= limit and hop + 1 >= max_hops:
-                break
-        ranked = sorted(discovered.values(), key=lambda x: (-x["relevance"], x["path"], x["line"]))
-        # Prevent one object from monopolizing the answer.
-        selected = []
-        per_object = {}
-        for item in ranked:
-            n = per_object.get(item["path"], 0)
-            if n >= max(2, (limit + 2) // 3):
-                continue
-            selected.append(item)
-            per_object[item["path"]] = n + 1
-            if len(selected) >= limit:
-                break
-        # Condition/neighbor expansion is a separate evidence kind, not executed-path proof.
+    archive = Path(data_dir) / "input/datascrip/datascrip.zip"
+    with ZipFile(archive) as raw_source:
+        source_cache = {}
+
+        def source_lines(path: str) -> list[str]:
+            if path not in source_cache:
+                with raw_source.open(path) as stream:
+                    source_cache[path] = stream.read().decode("utf-8-sig", "replace").splitlines()
+            return source_cache[path]
+
+        with sqlite3.connect(index["index_path"]) as db:
+            for hop in range(max_hops):
+                terms = seeds if hop == 0 else plan["expanded_terms"]
+                if not terms:
+                    break
+                searched.append(terms)
+                rows = _search(db, terms, max_candidates)
+                for path, line, procedure, rank in rows:
+                    lines = source_lines(path)
+                    if line < 1 or line > len(lines):
+                        continue
+                    statement = lines[line - 1]
+                    key = (path, line)
+                    lexical = sum(1 for token in seeds if token in
+                                  _identifier_words(procedure + " " + statement).lower())
+                    structural = bool(re.search(
+                        r"\b(SETFILTER|SETRANGE|IF|CASE|ERROR|TESTFIELD|INSERT|MODIFY|DELETE|EXIT)\b",
+                        statement, re.I,
+                    ))
+                    relevance = lexical * 4 + int(structural) * 2 - float(rank) / 100.0
+                    old = discovered.get(key)
+                    if old is None or relevance > old["relevance"]:
+                        discovered[key] = {
+                            "path": path, "line": line, "procedure": procedure,
+                            "statement": statement, "relevance": round(relevance, 4),
+                            "hop": hop + 1,
+                        }
+                if len(discovered) >= limit and hop + 1 >= max_hops:
+                    break
+            ranked = sorted(discovered.values(), key=lambda x:
+                            (-x["relevance"], x["path"], x["line"]))
+            selected = []
+            per_object = {}
+            for item in ranked:
+                count = per_object.get(item["path"], 0)
+                if count >= max(2, (limit + 2) // 3):
+                    continue
+                selected.append(item)
+                per_object[item["path"]] = count + 1
+                if len(selected) >= limit:
+                    break
         for item in selected:
-            context = db.execute(
-                "SELECT line,statement FROM evidence WHERE path=? AND line BETWEEN ? AND ? ORDER BY line",
-                (item["path"], max(1, item["line"] - 3), item["line"] + 3),
-            ).fetchall()
-            item["context"] = [{"line": ln, "statement": st} for ln, st in context]
+            lines = source_lines(item["path"])
+            radius = 12 if _DECL.search(item["statement"]) else 5
+            lo = max(1, item["line"] - radius)
+            hi = min(len(lines), item["line"] + radius)
+            item["context"] = [
+                {"line": i, "statement": lines[i - 1]} for i in range(lo, hi + 1)
+            ]
     # Independently verify selected records; do not trust FTS as authoritative evidence.
     archive = Path(data_dir) / "input/datascrip/datascrip.zip"
     verified = []

@@ -30,6 +30,13 @@ _TRACE_CHECKPOINTS: dict[tuple, dict] = {}
 _TRACE_CHECKPOINT_LIMIT = 32
 _TRACE_CACHE_METRICS = {"hits": 0, "misses": 0, "evictions": 0}
 
+# Reuse read-only graph discovery between pages of one immutable generation.
+# Stateless cursors still function after process restart; this is only an
+# optimization, never the source of truth or an acceptance receipt.
+_PAGE_GRAPH_CACHE: dict[str, tuple[float, dict, dict]] = {}
+_PAGE_GRAPH_CACHE_LIMIT = 8
+_PAGE_GRAPH_CACHE_TTL_SECONDS = 300
+
 
 def _trace_checkpoint_get(key: tuple) -> dict | None:
     """Return a defensive copy; keys include verified source and graph hashes."""
@@ -212,7 +219,15 @@ def orchestrate_business_process(
     source_reads = 0
     source_discovery = None
     graph_analysis = None
-    if inspect_source:
+    import copy
+    page_cache_entry = _PAGE_GRAPH_CACHE.get(identity) if continuation_cursor else None
+    cache_reused = bool(page_cache_entry and
+                        time.monotonic() - page_cache_entry[0] < _PAGE_GRAPH_CACHE_TTL_SECONDS)
+    if cache_reused:
+        source_discovery = copy.deepcopy(page_cache_entry[1])
+        graph_analysis = copy.deepcopy(page_cache_entry[2])
+        source_timings_ms["indexed_graph_checkpoint_reused"] = True
+    if inspect_source and not cache_reused:
         from .agent_contract import ToolContractError, call_tool
 
         def _retrieve_independent_tool(tool_name, arguments):
@@ -246,6 +261,15 @@ def orchestrate_business_process(
                 source_discovery = result
             else:
                 graph_analysis = result
+        if (continuation_cursor is None and source_discovery and graph_analysis
+                and isinstance(source_discovery, dict) and isinstance(graph_analysis, dict)
+                and source_discovery.get("status") not in ("unavailable", "error")
+                and graph_analysis.get("status") not in ("unavailable", "error")):
+            if len(_PAGE_GRAPH_CACHE) >= _PAGE_GRAPH_CACHE_LIMIT:
+                _PAGE_GRAPH_CACHE.pop(next(iter(_PAGE_GRAPH_CACHE)))
+            _PAGE_GRAPH_CACHE[identity] = (time.monotonic(),
+                                           copy.deepcopy(source_discovery),
+                                           copy.deepcopy(graph_analysis))
     direct_source = None
     explicit_impact = intent == "impact" and bool(re.search(r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\b", query))
     if intent in ("object_or_source", "impact") and inspect_source and max_source_reads > 0:
@@ -670,6 +694,10 @@ def orchestrate_business_process(
         trace_plan["status"] = "report_only"
     elif intent == "object_or_source":
         trace_plan["status"] = "source_only_no_recursive_trace"
+    elif continuation_cursor is not None:
+        # Continuing a bounded report reader must not start another recursive
+        # trace. Previously verified static graph evidence remains authoritative.
+        trace_plan["status"] = "continuation_static_only"
     elif discovery.get("ambiguous"):
         trace_plan["status"] = "ambiguous"
     elif not graph_identity["graph_source_verified"]:

@@ -323,7 +323,7 @@ def _bpr_hints(query: str, results_dir: str, source_zip_sha256: str) -> dict:
             "runtime_verified": False}
 
 
-def retrieve_universal_evidence(
+def _retrieve_universal_evidence_indexed(
     query: str, data_dir: str = "data", limit: int = 12,
     max_hops: int = 2, max_candidates: int = 160,
     results_dir: str = "reports/datascrip/business_process",
@@ -516,3 +516,29 @@ def retrieve_universal_evidence(
                         "Native catalog hints are separately fingerprinted and not merged as source proof.",
                         "Candidate SQLite and BPR evidence are complementary, not replaced."],
     }
+
+
+def retrieve_universal_evidence(
+    query: str, data_dir: str = "data", limit: int = 12,
+    max_hops: int = 2, max_candidates: int = 160,
+    results_dir: str = "reports/datascrip/business_process",
+    search_variants: list[str] | None = None,
+) -> dict:
+    """Recover from indexing/database errors using original-source bounded scan."""
+    try:
+        return _retrieve_universal_evidence_indexed(
+            query, data_dir, limit, max_hops, max_candidates,
+            results_dir, search_variants,
+        )
+    except (sqlite3.DatabaseError, OSError, ValueError) as exc:
+        try:
+            plan = plan_query(query, search_variants)
+        except ValueError:
+            return {"status": "invalid_query", "answer_ready": False}
+        from .retrieval_recovery import archive_fallback
+        result = archive_fallback(
+            plan, str(Path(data_dir) / "input/datascrip/datascrip.zip"), limit=limit,
+        )
+        result["primary_failure_class"] = type(exc).__name__
+        result["query_plan"] = plan
+        return result

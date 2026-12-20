@@ -9,33 +9,33 @@
   "verified": {
     "original_source_run": 50618755646,
     "original_source_holdout_recall": "20/20 exact procedure queries; index 74596352 bytes; 4696 source objects",
-    "focused_tests_run": 50622761753,
-    "focused_tests_passed": 34,
+    "focused_tests_run": 50624947001,
+    "focused_tests_passed": 45,
     "prior_authenticated_staging_run": 50617893296,
     "prior_authenticated_e2e": "3/3 source-evidence-only questions; E2E rerun attempt 2 SUCCESS artifact 17363406995",
     "prior_staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp@sha256:3b79dd488fb92a3b4e63b9d3aa4fe3390da98406445b93bf0a0d466e6f3a38db",
     "prior_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c",
-    "latest_full_source_run": 50622761749,
-    "source_image_run": 50622761779,
-    "authenticated_staging_deployment": "1b0118d4-110b-41fb-b964-ba5ea7367b4a",
-    "authenticated_staging_run": 50622515802,
-    "authenticated_staging_cases": "7/7",
-    "authenticated_staging_artifact": 17365305109
+    "latest_full_source_run": 50624732348,
+    "source_image_run": 50624947067,
+    "authenticated_staging_deployment": "465ec242-8ead-48d8-8989-25388fd45456",
+    "authenticated_staging_run": 50624898781,
+    "authenticated_staging_cases": "7/7 with nonempty relevant cited claims",
+    "authenticated_staging_artifact": 17365921503
   },
   "current": {
-    "head": "b6c3e46f6ec432b55a7e4e2b9121bfe6d633121a",
-    "focused_ci": 50622761753,
-    "real_source_ci": 50622761749,
-    "public_image_ci": 50622761779,
-    "public_image_digest": "sha256:99aa0e0e913ab85a0ca5e60dde2076ce690b386deda59aa6cfb396605f0db7f9",
-    "new_staging_deployment": "1b0118d4-110b-41fb-b964-ba5ea7367b4a",
-    "new_authenticated_e2e": 50622515802,
-    "focused_ci_status": "success_34_tests",
-    "real_source_ci_status": "success_20_of_20_and_enum_2_of_2",
+    "head": "9b79bcfb0e36d1d1ea6ca511a2720bc1aeeb8ebe",
+    "focused_ci": 50624947001,
+    "real_source_ci": 50624732348,
+    "public_image_ci": 50624947067,
+    "public_image_digest": "sha256:2cb9955246eb3bcbf697929925fd28a3d780373bb9b5f4901ecb16d8ac2e8fbc",
+    "new_staging_deployment": "465ec242-8ead-48d8-8989-25388fd45456",
+    "new_authenticated_e2e": 50624898781,
+    "focused_ci_status": "success_45_tests",
+    "real_source_ci_status": "success_20_of_20_procedure_oracle",
     "public_image_ci_status": "success",
     "last_verified_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c",
     "new_staging_deployment_status": "success",
-    "new_authenticated_e2e_status": "success_attempt_2_7_of_7"
+    "new_authenticated_e2e_status": "success_attempt_2_relevance_claim_gate_7_of_7"
   },
   "tasks": [
     {
@@ -106,7 +106,7 @@
         "AQ6"
       ],
       "attempts": 1,
-      "notes": "Original byte SHA/line verification; complete answer gate remains false."
+      "notes": "Source citation-bound answer claims and query-concept alignment pass staging 7/7; still not complete semantic truth/CFG."
     },
     {
       "id": "AQ8",
@@ -128,7 +128,7 @@
         "AQ8"
       ],
       "attempts": 1,
-      "notes": "20/20 exact source procedure holdout and staging evidence 3/3; free-form semantic accuracy unmeasured."
+      "notes": "45 focused regression including misleading Sales/Purchase evidence, 20/20 real procedure retrieval; staging 7/7 non-empty cited relevant claims; human semantic oracle outstanding."
     },
     {
       "id": "AQ10",
@@ -145,14 +145,14 @@
         "AQ9"
       ],
       "attempts": 1,
-      "notes": "Latest staging digest pinned, Railway deployment healthy, 7/7 authenticated intent/source-evidence E2E passed; independent business semantic QA and rollback still open."
+      "notes": "Pinned staging image digest 2cb99552 and Railway 465ec242 SUCCESS; authenticated E2E 50624898781 attempt2 verifies 7/7 relevant cited claims. Overall AQ stage still open."
     }
   ],
-  "next_action": "Scoped AQ functionality, real-source indexing and staging auth E2E pass. Continue independent semantic answer accuracy on held-out real business questions, CFG path feasibility, interprocedural VAR/field lineage and exhaustive entity membership. Do not mark AQ1–AQ10 FULL ACCEPTED until these gates verified. Production untouched.",
+  "next_action": "Scoped question-relevant answer/citation gate accepted 7/7 on staging. Full AQ1-AQ10 still OPEN: independent domain-semantic correctness oracle, complete interprocedural CFG/VAR/field lineage, live membership proof, and unseen human-rated business questions. Preserve OAuth and production rebuild OFF.",
   "blockers": [
-    "Semantic correctness for arbitrary user questions not independently measured",
-    "Full interprocedural CFG/branch feasibility and field lineage not proven",
-    "Newest immutable-cache fix and bounded-answer policy source changes not yet pinned/tested against staging"
+    "Semantic business truth independently measured on real questions: still not done",
+    "CFG executable branch feasibility and transitive VAR lineage: still not done",
+    "Active warehouse and other business entity membership cannot be verified from source alone"
   ],
   "latest_enhancements": {
     "intent": "question type enumeration/reverse cause/forward effects + adaptive evidence requirements",
@@ -168,32 +168,42 @@
     "answer_synthesis": "citation-first candidate values, suppress mismatched-field literals; no runtime/complete claim"
   },
   "latest_live_gate": {
-    "run": 50622515802,
-    "result": "SUCCESS",
+    "run": 50624898781,
     "attempt": 2,
-    "passed": 7,
+    "result": "SUCCESS",
     "total": 7,
+    "passed": 7,
+    "relevance_rules": [
+      16,
+      16,
+      16,
+      16,
+      15,
+      13,
+      4
+    ],
+    "cited_claims": [
+      8,
+      8,
+      8,
+      2,
+      8,
+      8,
+      4
+    ],
+    "claims_cited_all": true,
     "source_statements": 3333131,
-    "latency_ms": [
-      41171.85,
-      669.61,
-      680.56,
-      852.76,
-      879.14,
-      779.02,
-      781
+    "artifact_id": 17365921503,
+    "cold_latency_ms": 40818.84,
+    "warm_latencies_ms": [
+      1371.16,
+      729.03,
+      951.62,
+      1606.11,
+      1111.87,
+      858.33
     ],
-    "artifact_id": 17365305109,
-    "scope": "authenticated_source_provenance_and_intent_evidence_presence_not_semantic_accuracy",
-    "semantic_accuracy_measured": false,
-    "previous_failure_root_causes": [
-      "inconsistent non_executable observation schema",
-      "apa saja missed enumeration regex"
-    ],
-    "fixed_commits": [
-      "3a6c986528a8bfeedb86a7859d30d87409e71e4d",
-      "6f4ef612ca31e1026192d0fca523f691f1ac307a",
-      "b6c3e46f6ec432b55a7e4e2b9121bfe6d633121a"
-    ]
+    "semantic_accuracy_independently_measured": false,
+    "runtime_verified": false
   }
 }

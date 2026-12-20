@@ -203,3 +203,52 @@ def test_enumeration_with_comments_and_nonexecutables_does_not_throw(tmp_path, m
         assert result["status"] in ("success", "no_evidence")
         assert result["query_plan"]["requires_enumeration"] is True
         assert result["answer_ready"] is False
+
+
+def test_quoted_unseen_error_phrase_becomes_verified_exact_source_anchor(tmp_path, monkeypatch):
+    monkeypatch.setenv("NAV_UNIVERSAL_INDEX_DIR", str(tmp_path / "index"))
+    _archive(tmp_path, {
+        "codeunit/Codeunit971.txt": (
+            "PROCEDURE VerifyCalibration()\n"
+            "IF ExpirationDate < TODAY THEN\n"
+            "  ERROR('Calibration request has expired');\n"
+        ),
+        "codeunit/Codeunit972.txt": (
+            "PROCEDURE VerifyAllocation()\n"
+            "IF Allocation = 0 THEN\n"
+            "  ERROR('Calibration status has expired');\n"
+        ),
+    })
+    query = "Mengapa error 'Calibration request has expired' muncul?"
+    result = retrieve_universal_evidence(query, str(tmp_path), limit=4)
+    assert result["status"] == "success"
+    assert result["query_plan"]["exact_literal_anchors"] == [
+        "Calibration request has expired"]
+    assert any(
+        entry["path"] == "codeunit/Codeunit971.txt"
+        and entry["line"] == 3
+        for entry in result["evidence"]
+    )
+    assert all(entry["verified"] for entry in result["evidence"])
+
+
+def test_generic_quoted_literal_handles_other_business_domain_and_fts_syntax(tmp_path, monkeypatch):
+    monkeypatch.setenv("NAV_UNIVERSAL_INDEX_DIR", str(tmp_path / "index"))
+    _archive(tmp_path, {
+        "report/Report976.txt": (
+            "PROCEDURE CheckInvoice()\n"
+            "IF InvoiceAmount = 0 THEN\n"
+            "  ERROR('Invoice currency balance differs');\n"
+        )
+    })
+    query = 'Explain "Invoice currency balance differs" without the procedure name'
+    result = retrieve_universal_evidence(query, str(tmp_path), limit=5)
+    assert result["status"] == "success"
+    assert any(item["path"] == "report/Report976.txt"
+               for item in result["evidence"])
+    # The literal never becomes raw user-defined FTS SQL syntax.
+    malicious = retrieve_universal_evidence(
+        'Explain "Invoice currency balance differs OR * NEAR(x)"',
+        str(tmp_path), limit=5,
+    )
+    assert malicious["status"] in ("success", "no_evidence")

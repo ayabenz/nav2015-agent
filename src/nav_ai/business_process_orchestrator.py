@@ -353,6 +353,26 @@ def orchestrate_business_process(
                                                  if p["source_line_verified"]))
                     procedure_roots.extend(resolve_indexed_procedure_roots(
                         company, data_dir, objects, step["procedure_references"]))
+                    # The canonical report's verified phase heading can name
+                    # an exact procedure even when its separate procedure
+                    # reference list is empty. Never use an object-only root
+                    # as reachability proof; resolve it against SQLite first.
+                    phase = re.fullmatch(
+                        r"\\s*#{1,6}\\s*(codeunit|page|table|report|xmlport|query)"
+                        r"\\s*(\\d{1,8})\\s*/\\s*([A-Za-z][A-Za-z0-9_']*)\\s*",
+                        str(step.get("phase","")), flags=re.IGNORECASE)
+                    if phase:
+                        phase_object = f"{phase.group(1).capitalize()} {int(phase.group(2))}"
+                        def canonical_object(value):
+                            match = re.fullmatch(
+                                r"\\s*(codeunit|page|table|report|xmlport|query)"
+                                r"\\s*(\\d{1,8})\\s*", str(value), re.I)
+                            return ((match.group(1).casefold(),int(match.group(2)))
+                                    if match else None)
+                        if canonical_object(phase_object) in {
+                                canonical_object(obj) for obj in objects}:
+                            procedure_roots.extend(resolve_indexed_procedure_roots(
+                                company, data_dir, [phase_object], [phase.group(3)]))
                 roots = list(dict.fromkeys(procedure_roots + roots))[:3]
                 graph_fallback = analyze_indexed_roots(
                     company, [{"identity": root, "source_evidence": []} for root in roots],

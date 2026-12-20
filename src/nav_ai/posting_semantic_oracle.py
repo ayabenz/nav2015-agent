@@ -21,8 +21,8 @@ CANDIDATES = {
 }
 LEDGERS = {17: "G/L Entry", 21: "Cust. Ledger Entry", 32: "Item Ledger Entry"}
 VAR = re.compile(r'\b("(?:""|[^"]+)"|[A-Za-z_]\w*)@\d+\s*:\s*Record\s+(\d+)\b', re.I)
-WRITE = re.compile(r'\b("(?:""|[^"]+)"|[A-Za-z_]\w*)\s*\.\s*(INSERT|MODIFY|DELETE|MODIFYALL|DELETEALL)\s*\(', re.I)
-GUARD = re.compile(r'\b(?:IF|CASE)\b.*\bSalesHeader\s*\.\s*(Ship|Invoice|Receive)\b', re.I)
+WRITE = re.compile(r'\b("(?:""|[^"]+)"|[A-Za-z_]\w*)\s*\.\s*(INSERT|MODIFY|DELETE|MODIFYALL|DELETEALL)\s*(?:\(|;)', re.I)
+GUARD = re.compile(r'\b(?:IF|CASE)\b.*?\bSalesHeader\s*\.\s*(Ship|Invoice|Receive)\b', re.I)
 CALL = re.compile(r'\b([A-Za-z_]\w*)\s*\.\s*(RUN|RUNWITHCHECK|CODE)\s*\(', re.I)
 SHA = re.compile(r"^[0-9a-f]{64}$")
 

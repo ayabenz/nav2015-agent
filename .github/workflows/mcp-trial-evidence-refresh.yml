@@ -90,3 +90,5 @@ jobs:
             mcp-staging-answer-quality.json
           if-no-files-found: warn
           retention-days: 30
+
+# Warehouse source-phase root fix validated image: sha256:6f5863a723df7fd28b816a2fb0a679d5356e8b721ae9138417591c7053256bcf

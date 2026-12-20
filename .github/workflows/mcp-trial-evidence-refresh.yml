@@ -87,6 +87,12 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/workflows/verify_mcp_staging_continuation.py
+      - name: Evaluate five generated narrative answers and independent source claims
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/evaluate_staging_generated_answers.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -95,6 +101,7 @@ jobs:
             mcp-staging-attestation.json
             mcp-staging-answer-quality.json
             mcp-staging-continuation.json
+            mcp-staging-generated-answer-quality.json
           if-no-files-found: warn
           retention-days: 30
 

@@ -92,3 +92,5 @@ jobs:
           retention-days: 30
 
 # Warehouse source-phase root fix validated image: sha256:6f5863a723df7fd28b816a2fb0a679d5356e8b721ae9138417591c7053256bcf
+
+# Cross-process Warehouse-Sales Order fix tested staging image sha256:6ad90c15d583afdd78f8b9305780b8d5d26adfba14cfb019a3c4d802a802645e

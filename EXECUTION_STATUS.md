@@ -1,3 +1,12 @@
+## 2026-12-20 — Canonical-miss stocktake fallback repair (scoped)
+- User-reported connected MCP orchestrate_business_process('kapan pengecekan stocktake dilakukan?') returned unresolved with missing canonical BPR, stale graph, no source citation, while search_symbols identified Codeunit50107 and source predicates.
+- Implemented generic source_process_fallback.py and early canonical-miss fallback in business_process_orchestrator.py. It returns bounded partial original-source answer with Start Date/End Date CURRENTDATETIME conditions, source SHA and citation; no hardcoded WMS/stocktake object IDs or runtime/CFG overclaim.
+- Focused AQ #50627235176 SUCCESS, public-runtime image #50627242261 SUCCESS digest sha256:c0a7c43a97ec82d640349d84b560c20362795bb40edaff2d7ddeb0ee81d1e0d3. Original Datascrip source #50627321835 SUCCESS: 4696 objects, 3333131 statements, 20/20 procedure recall and AQ_REAL_SOURCE_STOCKTAKE_TEMPORAL_FALLBACK_PASS.
+- Railway STAGING ONLY deployment 1e66b29b-d4db-4ca9-b535-cb7c742c994c SUCCESS, 1/1 online; OAuth and source knowledge volume retained; production unchanged. Exact authenticated orchestrator E2E #50627367825 attempt2 was running when recorded.
+- AQ1-AQ10 full acceptance OPEN: semantic correctness, CFG/VAR, runtime proofs, independent truth oracle. Do not claim connected production MCP updated.
+- NEXT: inspect run #50627367825 attempt2, diagnose/rerun if failure, checkpoint verified outcome. Do not retrace Hardened.
+
+---
 ## 2026-12-20 — AQ semantic relevance/cited-answer stabilization (SCOPED VERIFIED, stage OPEN)
 - Root cause of green-but-wrong responses: source ranking accepted single generic tokens and answer synthesis enumerated literals even when the question requested validation conditions; earlier 7/7 staging checks did not require relevant claims. Independent staging check before fixes showed 5/7 with cited relevant claims and two zero-claim Purchase Order questions. An older image showed 0/7 relevance-gated claim coverage despite 7/7 source retrieval.
 - Implemented general bilingual concept grouping and discriminative domain anchors, FTS + procedure discovery by question concepts (no hardcoded object IDs or WMS values), rule-vs-value enumeration, source question-relevance classification and guarded validation observations, citation-only claim synthesis. Every claim remains static and CFG/runtime unverified. Error/TESTFIELD printed inside MESSAGE literals is rejected as executable evidence.

@@ -181,6 +181,11 @@ jobs:
           payload=json.loads((Path(os.environ["RUNNER_TEMP"])/"railway-staging-context.json").read_text())
           project=payload.get("project",{})
           environment=payload.get("environment",{})
+          print("RAILWAY_STATUS_FIELD_NAMES",sorted(payload.keys()))
+          print("RAILWAY_STATUS_PROJECT_ID",project.get("id") if isinstance(project,dict) else None)
+          print("RAILWAY_STATUS_ENVIRONMENT_ID",environment.get("id") if isinstance(environment,dict) else None)
+          print("RAILWAY_STATUS_TOP_LEVEL_IDS",
+                {key:payload.get(key) for key in ("projectId","environmentId") if isinstance(payload.get(key),str)})
           assert isinstance(project,dict) and isinstance(environment,dict), "Railway status has no selected project/environment"
           assert project.get("id")=="aef54bff-13b8-4e79-a3f2-71d13557010c", "Wrong Railway token project"
           assert environment.get("id")=="8ed95478-c85a-4a7e-8665-2538d72eda3b", "Wrong Railway token environment"

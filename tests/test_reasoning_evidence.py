@@ -71,3 +71,35 @@ def test_no_evidence_never_claims_answer():
     assert result["status"] == "no_relevant_facts"
     assert result["facts"] == []
     assert result["answer_complete"] is False
+
+
+def test_entity_alignment_excludes_unrelated_status_text_from_location_values():
+    evidence = _evidence([
+        "PROCEDURE InspectLocationStatus()",
+        "LocationCode := 'HUB-01';",
+        "IF SalesHeader.Status = 'Blocked' THEN",
+        "  ERROR('Order blocked');",
+    ])
+    result = reason_evidence("Daftar location code", evidence, ["location"])
+    vals = {v["value"]: v for v in result["candidate_values"]}
+    assert vals["HUB-01"]["entity_field_aligned"] is True
+    assert vals["Blocked"]["entity_field_aligned"] is False
+    from nav_ai.evidence_synthesis import synthesize_evidence
+    answer = synthesize_evidence(result)
+    assert any(c.get("value") == "HUB-01" for c in answer["claims"])
+    assert not any(c.get("value") == "Blocked" for c in answer["claims"])
+
+
+def test_option_and_numeric_constant_are_source_values_not_runtime_membership():
+    evidence = _evidence([
+        "PROCEDURE ValidateShippingStatus()",
+        "MaxQuantity := 10;",
+        "IF ShippingStatus = ShippingStatus::Released THEN",
+        "  EXIT(TRUE);",
+    ])
+    result = reason_evidence("daftar shipping status quantity", evidence,
+                             ["shipping", "quantity", "status"])
+    values = {v["value"]: v for v in result["candidate_values"]}
+    assert values["10"]["kind"] == "number"
+    assert values["Released"]["kind"] == "option"
+    assert all(v["business_entity_confirmed"] is False for v in values.values())

@@ -76,10 +76,10 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
     graph_synthesis = synthesize_graph_observations(
         query,
         question_type=intent.get("question_type", "explanation"),
-        guarded_effects=source_rule_candidates,
+        guarded_effects=source_rule_candidates[:max_steps * 3],
         transitive_var_paths=(
             (graph.get("VAR_transitive_lineage") or {}).get("transitive_paths", [])
-        ),
+        )[:min(max_steps * 2, 16)],
         max_observations=min(5, max_steps),
     )
     claim_refs = list(dict.fromkeys(

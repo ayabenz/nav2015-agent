@@ -112,6 +112,9 @@ def test_acronym_and_camelcase_indexing_generalizes(tmp_path, monkeypatch):
     warehouse = retrieve_universal_evidence("WMS", str(tmp_path), limit=4)
     assert warehouse["status"] == "success"
     assert any(item["procedure"] == "CheckInventoryWMS" for item in warehouse["evidence"])
+    exact = retrieve_universal_evidence("CheckInventoryWMS", str(tmp_path), limit=4)
+    assert exact["status"] == "success"
+    assert any(item["procedure"] == "CheckInventoryWMS" for item in exact["evidence"])
     approval = retrieve_universal_evidence("approval", str(tmp_path), limit=4)
     assert approval["status"] == "success"
     assert any(item["procedure"] == "ValidateApprovalStatus" for item in approval["evidence"])

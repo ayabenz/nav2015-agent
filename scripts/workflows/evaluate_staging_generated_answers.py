@@ -42,6 +42,9 @@ def main() -> None:
                   and score.get("unsupported_claims_emitted") == 0
                   and score.get("citation_integrity_score_100") == 100
                   and score.get("duplicate_sections") == 0
+                  and score.get("graph_verified_pages") == score.get("pages_read")
+                  and score.get("graph_correlations_observed", 0) > 0
+                  and score.get("bpr_receipt_sha256_count", 0) > 0
                   and score.get("semantic_business_accuracy") == "not_measured"
                   and score.get("runtime_verified") is False
                   and score.get("process_coverage_complete") is False
@@ -58,6 +61,8 @@ def main() -> None:
             "citation_integrity_score_100": score.get("citation_integrity_score_100"),
             "unsupported_claims_emitted": score.get("unsupported_claims_emitted"),
             "pages_read": score.get("pages_read"),
+            "graph_verified_pages": score.get("graph_verified_pages"),
+            "graph_correlations_observed": score.get("graph_correlations_observed"),
             "sections_read": score.get("sections_read"),
             "has_more": pagination.get("has_more"),
             "semantic_accuracy": score.get("semantic_business_accuracy"),

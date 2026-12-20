@@ -18,8 +18,8 @@ _OPERATIONS = (
     ("validation", re.compile(r"\b(TESTFIELD|VALIDATE)\s*\(", re.I)),
     ("branch", re.compile(r"\b(IF|CASE|ELSE|WHEN)\b", re.I)),
     ("error", re.compile(r"\b(ERROR|FIELDERROR)\s*\(", re.I)),
-    ("data_operation", re.compile(r"\b(INSERT|MODIFY|DELETE|RENAME)\s*\(", re.I)),
-    ("transaction_token", re.compile(r"\bCOMMIT\s*\(", re.I)),
+    ("data_operation", re.compile(r"\b(INSERT|MODIFY|DELETE|RENAME|MODIFYALL|DELETEALL)\s*(?:\(|;)", re.I)),
+    ("transaction_token", re.compile(r"\bCOMMIT\s*(?:\(|;)", re.I)),
 )
 MAX_CLAIMS = 24
 

@@ -115,3 +115,52 @@ def test_bad_inputs_are_bounded():
     for opts in [{"max_pages": 0}, {"max_pages": 999}, {"max_steps_per_page": 21},
                  {"max_source_reads": 9}, {"max_claims": 25}]:
         assert quality.generate_business_answer("Posting", **opts)["status"] == "invalid_limit"
+
+
+def test_source_claims_include_parenthesis_free_cal_writes_and_commit(tmp_path):
+    source = tmp_path / "input/datascrip/datascrip.zip"
+    source.parent.mkdir(parents=True)
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("codeunit/Codeunit80.txt",
+                         "ItemLedgEntry.MODIFY;\nCOMMIT;\nItemLedgEntry.INSERT(TRUE);\n")
+    assertions = [
+        _claim("ItemLedgEntry.MODIFY;", line=1, kind="data_operation"),
+        _claim("COMMIT;", line=2, kind="transaction_token"),
+        _claim("ItemLedgEntry.INSERT(TRUE);", line=3, kind="data_operation"),
+    ]
+    verified = quality.verify_source_claims(assertions, str(tmp_path))
+    assert verified["status"] == "pass"
+    assert verified["verified"] == 3
+    assert verified["verification_scope"] == "exact_source_statement_not_runtime_or_control_flow"
+
+
+def test_parenthesis_free_statements_reject_wrong_class_and_comment(tmp_path):
+    source = tmp_path / "input/datascrip/datascrip.zip"
+    source.parent.mkdir(parents=True)
+    with zipfile.ZipFile(source, "w") as archive:
+        archive.writestr("codeunit/Codeunit80.txt",
+                         "ItemLedgEntry.MODIFY;\nCOMMIT;\n// COMMIT;\nMESSAGE('COMMIT;');\n")
+    for claim in [
+        _claim("ItemLedgEntry.MODIFY;", line=1, kind="transaction_token"),
+        _claim("COMMIT;", line=2, kind="data_operation"),
+        _claim("// COMMIT;", line=3, kind="transaction_token"),
+        _claim("MESSAGE('COMMIT;');", line=4, kind="transaction_token"),
+    ]:
+        result = quality.verify_source_claims([claim], str(tmp_path))
+        assert result["status"] == "fail"
+        assert result["verified"] == 0
+
+
+def test_extracted_steps_include_bare_cal_operations():
+    steps = [{"artifact_id": "a", "artifact_sha256": "a"*64,
+              "phase": "Posting", "source_inspection": [{
+                  "source_line_verified": True,
+                  "source_excerpt_truncated": False,
+                  "source_path": "codeunit/Codeunit80.txt",
+                  "start": 100,
+                  "source_excerpt": "ItemLedgEntry.MODIFY;\nCOMMIT;",
+              }]}]
+    claims = quality._claims_from_steps(steps, 10)
+    assert [(c["kind"], c["source_line"]) for c in claims] == [
+        ("data_operation", 100), ("transaction_token", 101)]
+    assert all(c["business_semantics_verified"] is False for c in claims)

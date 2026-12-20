@@ -16,9 +16,13 @@ from pathlib import Path
 ENDPOINT = "https://nav2015-agent-staging.up.railway.app/"
 EXPECTED_SOURCE = "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86"
 QUESTIONS = (
-    "Bagaimana pemeriksaan jumlah persediaan saat transaksi?",
-    "Apa saja kondisi yang memblokir dokumen pembelian?",
-    "Jelaskan validasi lokasi untuk pengiriman barang",
+    ("explanation", "Bagaimana pemeriksaan jumlah persediaan saat transaksi?"),
+    ("enumeration", "Apa saja kondisi yang memblokir dokumen pembelian?"),
+    ("explanation", "Jelaskan validasi lokasi untuk pengiriman barang"),
+    ("enumeration", "Daftar kode lokasi gudang yang terkait WMS"),
+    ("reverse_cause", "Mengapa Sales Order gagal diposting?"),
+    ("forward_effect", "Apa dampak perubahan jumlah pada Transfer Order?"),
+    ("explanation", "Bagaimana status Purchase Order divalidasi?"),
 )
 OUT = Path("aq-staging-e2e-metadata.json")
 
@@ -39,7 +43,7 @@ def request(payload=None, token=None, timeout=180):
         return exc.code, {"error": "http_" + str(exc.code)}
 
 
-def tool(token, query, request_id):
+def tool(token, query, request_id, expected_intent):
     body = {"jsonrpc": "2.0", "id": request_id, "method": "tools/call",
             "params": {"name": "retrieve_universal_evidence",
                        "arguments": {"query": query, "limit": 12, "max_hops": 2}}}
@@ -59,8 +63,10 @@ def tool(token, query, request_id):
         return {"status": "invalid_result", "latency_ms": elapsed}
     evidence = result.get("evidence") or []
     result_sha = result.get("source_sha256")
+    intent = (result.get("question_reasoning") or {}).get("plan", {}).get("question_type")
     valid = (
-        result.get("status") == "success"
+        intent == expected_intent
+        and result.get("status") == "success"
         and result_sha == EXPECTED_SOURCE
         and len(evidence) > 0
         and result.get("answer_ready") is False
@@ -71,7 +77,13 @@ def tool(token, query, request_id):
                 len(e.get("source_sha256", "")) == 64 for e in evidence)
     )
     return {"status": "pass" if valid else "fail",
+            "intent_expected": expected_intent, "intent_observed": intent,
             "latency_ms": elapsed, "evidence_count": len(evidence),
+            "structural_facts_count": len(result.get("structural_facts") or []),
+            "cross_object_links": len((result.get("cross_object_navigation") or {}).get("edges") or []),
+            "related_source_count": len((result.get("related_source_evidence") or {}).get("evidence") or []),
+            "question_facts_count": len((result.get("question_reasoning") or {}).get("facts") or []),
+            "candidate_value_count": len((result.get("question_reasoning") or {}).get("candidate_values") or []),
             "index_reused": result.get("index_reused"),
             "index_rows": result.get("indexed_statements"),
             "source_provenance_valid": result_sha == EXPECTED_SOURCE,
@@ -98,8 +110,8 @@ def main():
             time.sleep(15)
     if authorized != 200 or health.get("status") != "ok":
         raise SystemExit("STAGING_KNOWLEDGE_RECOVERY_NOT_READY")
-    cases = [tool(secret, question, number + 101)
-             for number, question in enumerate(QUESTIONS)]
+    cases = [tool(secret, question, number + 101, intent)
+             for number, (intent, question) in enumerate(QUESTIONS)]
     summary = {
         "anonymous_status": anonymous, "authorized_status": authorized,
         "question_count": len(cases), "source_sha256": EXPECTED_SOURCE,

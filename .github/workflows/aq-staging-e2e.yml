@@ -1,0 +1,33 @@
+name: AQ Universal Authenticated Staging E2E
+on:
+  push:
+    branches: [stage-trial-public-mcp-20261220]
+    paths:
+      - 'scripts/workflows/evaluate_aq_staging.py'
+      - '.github/workflows/aq-staging-e2e.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  staging-acceptance:
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile evaluation probe
+        run: python -m py_compile scripts/workflows/evaluate_aq_staging.py
+      - name: Authenticated live generalization evidence gate
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: python scripts/workflows/evaluate_aq_staging.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aq-staging-e2e-metadata-${{ github.run_id }}
+          path: aq-staging-e2e-metadata.json
+          if-no-files-found: warn
+          retention-days: 30

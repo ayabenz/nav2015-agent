@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import re
 
+from .source_fact_extractor import _unquoted_code
+
 _PROC = re.compile(
     r"(?i)^\s*(?:LOCAL\s+)?PROCEDURE\s+(?P<name>[A-Za-z_]\w*)"
     r"(?:@\d+)?\s*\("
@@ -159,7 +161,7 @@ def analyze_var_bindings(
         write_cites = []
         if valid_lvalue:
             for offset, line in enumerate(procedure_body):
-                text = line.strip()
+                text = _unquoted_code(line).strip()
                 symbol = re.escape(formal["name"])
                 assignment = re.match(r"(?i)^" + symbol + r"\s*:=", text)
                 record_mutation = re.search(

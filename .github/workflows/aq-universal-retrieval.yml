@@ -11,8 +11,12 @@ on:
       - src/nav_ai/retrieval_recovery.py
       - src/nav_ai/evidence_synthesis.py
       - src/nav_ai/answer_relevance.py
+      - src/nav_ai/semantic_concepts.py
+      - src/nav_ai/semantic_concepts.py
+      - tests/test_semantic_concepts.py
       - src/nav_ai/answer_relevance.py
       - tests/test_answer_relevance.py
+      - tests/test_semantic_concepts.py
       - tests/test_evidence_synthesis.py
       - tests/test_answer_relevance.py
       - tests/test_retrieval_recovery.py

@@ -4,6 +4,7 @@ on:
     branches: [stage-trial-public-mcp-20261220]
     paths:
       - 'scripts/workflows/evaluate_staging_mcp_answers.py'
+      - 'tests/test_staging_semantic_audit.py'
       - '.github/workflows/mcp-staging-answer-quality.yml'
   workflow_dispatch:
 permissions:
@@ -24,6 +25,10 @@ jobs:
           python-version: '3.11'
       - name: Compile evidence quality probe
         run: python -m py_compile scripts/workflows/evaluate_staging_mcp_answers.py
+      - name: Run independent negative-control regression tests
+        run: |
+          python -m pip install pytest
+          python -m pytest -q tests/test_staging_semantic_audit.py
       - name: Evaluate live authenticated MCP answers against real BPR and native evidence
         env:
           NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}

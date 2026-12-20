@@ -73,3 +73,39 @@ def test_bad_identity_and_source_unavailable_do_not_invent_claims(monkeypatch):
     result = er.discover_entity_relations("Table12")
     assert result["candidates"][0]["source_witness"]["status"] == "source_unavailable"
     assert result["candidates"][0]["indexed_relation_only"] is True
+
+
+def test_original_source_index_recovery_without_graph_or_specific_keywords(tmp_path, monkeypatch):
+    from zipfile import ZipFile
+    archive = tmp_path / "input/datascrip/datascrip.zip"
+    archive.parent.mkdir(parents=True)
+    path = "codeunit/Codeunit76767.txt"
+    raw = (
+        "OBJECT Codeunit 76767 Arbitrary Component\n"
+        "CODE\n"
+        "  PROCEDURE UnrelatedRoutine()\n"
+        "  VAR\n"
+        "    SampleRec@12 : Record 712;\n"
+        "  BEGIN\n"
+        "    SampleRec.SETRANGE(Code,KeyValue);\n"
+        "    IF SampleRec.SomeField THEN\n"
+        "      EXIT(TRUE);\n"
+        "  END;\n"
+    )
+    with ZipFile(archive, "w") as archive_file:
+        archive_file.writestr(path, raw)
+    monkeypatch.setattr(er, "call_tool", lambda *a, **kw: {
+        "status": "error", "result": None,
+    })
+    found = er.discover_entity_relations(
+        "Table712", data_dir=str(tmp_path),
+        query="completely unrelated functional behavior",
+    )
+    assert found["status"] == "success"
+    assert found["candidates"]
+    assert found["candidates"][0]["identity"].startswith("Codeunit 76767")
+    witness = found["candidates"][0]["source_witness"]
+    assert witness["status"] == "source_span_verified"
+    assert witness["source_citation"].endswith(":5")
+    assert len(witness["source_sha256"]) == 64
+    assert "Record 712" in witness["statements"][0]["statement"]

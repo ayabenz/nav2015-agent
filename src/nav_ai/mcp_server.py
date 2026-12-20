@@ -448,6 +448,22 @@ def create_server() -> MCPServer:
         from .native_candidate_catalog import evidence
         return evidence(candidate_id, section, ordinal, offset=offset, max_chars=max_chars, expected_sha256=expected_sha256)
 
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def retrieve_universal_evidence(
+        query: str,
+        data_dir: str = "data",
+        limit: int = 12,
+        max_hops: int = 2,
+        max_candidates: int = 160,
+    ) -> dict[str, Any]:
+        """Question-agnostic full-source retrieval with SHA-bound index, multi-hop
+        lexical/structural search, original source line verification and explicit
+        semantic-coverage limitations. Start here for arbitrary NAV questions
+        without known object IDs. Not proof of runtime behavior.
+        """
+        from .universal_retrieval import retrieve_universal_evidence as retrieve
+        return retrieve(query, data_dir, limit, max_hops, max_candidates)
+
     return server
 
 def main() -> None:

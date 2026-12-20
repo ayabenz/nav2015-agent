@@ -4,6 +4,9 @@ on:
     branches: [stage-trial-public-mcp-20261220]
     paths:
       - 'scripts/workflows/evaluate_aq_real_source.py'
+      - 'scripts/workflows/verify_entity_source_regression.py'
+      - 'src/nav_ai/entity_relation_discovery.py'
+      - 'src/nav_ai/source_explorer.py'
       - 'src/nav_ai/universal_retrieval.py'
       - 'src/nav_ai/universal_orchestrator.py'
       - 'src/nav_ai/source_graph_walk.py'
@@ -36,10 +39,16 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH=src python scripts/workflows/evaluate_aq_real_source.py
+      - name: Entity-first original-source discovery regression (development only)
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python scripts/workflows/verify_entity_source_regression.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: aq-real-source-metadata-${{ github.run_id }}
-          path: aq-real-source-receipt.json
+          path: |
+            aq-real-source-receipt.json
+            aq-entity-source-receipt.json
           retention-days: 30
           if-no-files-found: warn

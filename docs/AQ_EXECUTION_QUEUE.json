@@ -9,30 +9,33 @@
   "verified": {
     "original_source_run": 50618755646,
     "original_source_holdout_recall": "20/20 exact procedure queries; index 74596352 bytes; 4696 source objects",
-    "focused_tests_run": 50622042110,
-    "focused_tests_passed": 33,
+    "focused_tests_run": 50622761753,
+    "focused_tests_passed": 34,
     "prior_authenticated_staging_run": 50617893296,
     "prior_authenticated_e2e": "3/3 source-evidence-only questions; E2E rerun attempt 2 SUCCESS artifact 17363406995",
     "prior_staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp@sha256:3b79dd488fb92a3b4e63b9d3aa4fe3390da98406445b93bf0a0d466e6f3a38db",
     "prior_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c",
-    "latest_full_source_run": 50621894119,
-    "source_image_run": 50622042091,
-    "authenticated_staging_deployment": "718eae16-4fa1-4d63-a9b1-41dd8c3d7dbc"
+    "latest_full_source_run": 50622761749,
+    "source_image_run": 50622761779,
+    "authenticated_staging_deployment": "1b0118d4-110b-41fb-b964-ba5ea7367b4a",
+    "authenticated_staging_run": 50622515802,
+    "authenticated_staging_cases": "7/7",
+    "authenticated_staging_artifact": 17365305109
   },
   "current": {
-    "head": "b834383e6186a20b2bc08e0238f0d6701b2ae0f3",
-    "focused_ci": 50622653866,
-    "real_source_ci": 50622641169,
-    "public_image_ci": 50622653871,
-    "public_image_digest": "sha256:fc260e204d51778dd299bb79326e287c1efce84d2a3ceb88800a6cdae77d55f7",
-    "new_staging_deployment": "718eae16-4fa1-4d63-a9b1-41dd8c3d7dbc",
-    "new_authenticated_e2e": 50622238099,
-    "focused_ci_status": "queued",
-    "real_source_ci_status": "in_progress",
-    "public_image_ci_status": "in_progress",
+    "head": "b6c3e46f6ec432b55a7e4e2b9121bfe6d633121a",
+    "focused_ci": 50622761753,
+    "real_source_ci": 50622761749,
+    "public_image_ci": 50622761779,
+    "public_image_digest": "sha256:99aa0e0e913ab85a0ca5e60dde2076ce690b386deda59aa6cfb396605f0db7f9",
+    "new_staging_deployment": "1b0118d4-110b-41fb-b964-ba5ea7367b4a",
+    "new_authenticated_e2e": 50622515802,
+    "focused_ci_status": "success_34_tests",
+    "real_source_ci_status": "success_20_of_20_and_enum_2_of_2",
+    "public_image_ci_status": "success",
     "last_verified_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c",
     "new_staging_deployment_status": "success",
-    "new_authenticated_e2e_status": "failed_5_of_7_until_new_staging_image"
+    "new_authenticated_e2e_status": "success_attempt_2_7_of_7"
   },
   "tasks": [
     {
@@ -142,10 +145,10 @@
         "AQ9"
       ],
       "attempts": 1,
-      "notes": "Prior staging image 3b79dd4 deployment ba17c8f9 and E2E attempt2 SUCCESS; newer source fixes image build #50619197571 pending."
+      "notes": "Latest staging digest pinned, Railway deployment healthy, 7/7 authenticated intent/source-evidence E2E passed; independent business semantic QA and rollback still open."
     }
   ],
-  "next_action": "Validate source CI 50622641169 and focused 50622653866. After build 50622653871 success pin new digest to staging; rerun seven-case E2E; do not declare AQ10 complete before 7/7 and independent semantic score.",
+  "next_action": "Scoped AQ functionality, real-source indexing and staging auth E2E pass. Continue independent semantic answer accuracy on held-out real business questions, CFG path feasibility, interprocedural VAR/field lineage and exhaustive entity membership. Do not mark AQ1–AQ10 FULL ACCEPTED until these gates verified. Production untouched.",
   "blockers": [
     "Semantic correctness for arbitrary user questions not independently measured",
     "Full interprocedural CFG/branch feasibility and field lineage not proven",
@@ -165,23 +168,32 @@
     "answer_synthesis": "citation-first candidate values, suppress mismatched-field literals; no runtime/complete claim"
   },
   "latest_live_gate": {
-    "run": 50622238099,
-    "result": "FAILED",
-    "passed": 5,
+    "run": 50622515802,
+    "result": "SUCCESS",
+    "attempt": 2,
+    "passed": 7,
     "total": 7,
-    "failed_intents": [
-      "enumeration",
-      "enumeration"
+    "source_statements": 3333131,
+    "latency_ms": [
+      41171.85,
+      669.61,
+      680.56,
+      852.76,
+      879.14,
+      779.02,
+      781
     ],
-    "root_cause": "KeyError assignment in non_executable observation schema",
-    "fix_commits": [
+    "artifact_id": 17365305109,
+    "scope": "authenticated_source_provenance_and_intent_evidence_presence_not_semantic_accuracy",
+    "semantic_accuracy_measured": false,
+    "previous_failure_root_causes": [
+      "inconsistent non_executable observation schema",
+      "apa saja missed enumeration regex"
+    ],
+    "fixed_commits": [
       "3a6c986528a8bfeedb86a7859d30d87409e71e4d",
       "6f4ef612ca31e1026192d0fca523f691f1ac307a",
-      "b834383e6186a20b2bc08e0238f0d6701b2ae0f3"
-    ],
-    "focused_retest": 50622653866,
-    "real_source_retest": 50622641169,
-    "staging_image_retest": 50622653871,
-    "accepted": false
+      "b6c3e46f6ec432b55a7e4e2b9121bfe6d633121a"
+    ]
   }
 }

@@ -171,8 +171,21 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$RAILWAY_TOKEN" || { echo "::error::RAILWAY_STAGING_TOKEN is not configured; do not use the production-scoped RAILWAY_TOKEN"; exit 1; }
-          railway link --project aef54bff-13b8-4e79-a3f2-71d13557010c --environment staging --service nav2015-agent --json
-          echo "RAILWAY_STAGING_SCOPED_TOKEN_PASS"
+          # Project tokens identify their own project/environment; "railway
+          # link" requires account-level permissions and rejects some valid
+          # project-scoped tokens. Inspect non-secret token context instead.
+          railway status --json > "$RUNNER_TEMP/railway-staging-context.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          payload=json.loads((Path(os.environ["RUNNER_TEMP"])/"railway-staging-context.json").read_text())
+          project=payload.get("project",{})
+          environment=payload.get("environment",{})
+          assert isinstance(project,dict) and isinstance(environment,dict), "Railway status has no selected project/environment"
+          assert project.get("id")=="aef54bff-13b8-4e79-a3f2-71d13557010c", "Wrong Railway token project"
+          assert environment.get("id")=="8ed95478-c85a-4a7e-8665-2538d72eda3b", "Wrong Railway token environment"
+          print("RAILWAY_STAGING_SCOPED_TOKEN_PASS",project["id"],environment["id"])
+          PY
   shard:
     needs: [plan,staging-auth]
     if: needs.plan.outputs.reuse_catalog_run == ''

@@ -135,3 +135,5 @@ jobs:
 # Reimport exact 785/8 knowledge to ephemeral staging filesystem before answer gate.
 
 # Reverify latest staging image sha256:ead1db66a0dc0ed40754810867f2eea1be7b95f76a26c67da44ff2956a218a4d
+
+# P0-P2 authenticated final staging acceptance: image sha256:4d0419ed9c7bfd78032c647cbd458efb73be888e661afa1d909faa1c17ab7d56, deployment 769263e8-94ec-4cf5-ba93-9098f68c7cdc.

@@ -1,5 +1,9 @@
 name: MCP Trial Private Evidence Refresh
 on:
+  push:
+    branches: [stage-trial-public-mcp-20261220]
+    paths:
+      - '.github/workflows/mcp-trial-evidence-refresh.yml'
   workflow_dispatch:
 permissions:
   contents: read

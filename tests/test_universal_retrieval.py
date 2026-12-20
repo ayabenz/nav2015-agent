@@ -164,3 +164,13 @@ def test_distant_structural_filter_is_found_without_literal_question_hint(tmp_pa
         for fact in response["structural_facts"]
     )
     assert response["complete_answer_ready"] is False
+
+
+def test_default_index_stays_outside_verified_source_generation(tmp_path, monkeypatch):
+    from nav_ai.universal_retrieval import _index_path
+    monkeypatch.delenv("NAV_UNIVERSAL_INDEX_DIR", raising=False)
+    archive = tmp_path / "sealed" / "data" / "input" / "datascrip" / "datascrip.zip"
+    archive.parent.mkdir(parents=True)
+    derived = _index_path(archive, "b" * 64)
+    assert not derived.is_relative_to(tmp_path / "sealed")
+    assert derived.name.startswith("source-v6-")

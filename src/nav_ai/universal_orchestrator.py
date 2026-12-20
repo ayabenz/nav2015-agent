@@ -86,9 +86,34 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
         citation for claim in grounded_claims
         for citation in claim.get("citations", [])
     ))
-    claim_ref_set = set(claim_refs)
-    visible_refs = (claim_refs + [citation for citation in sorted(cited)
-                                  if citation not in claim_ref_set])[:120]
+    # A graph observation is only publishable when its entire source-citation
+    # chain fits the same bounded citation projection as ordinary claims.
+    # Reserve room for accepted claims first; never emit dangling references.
+    citation_budget = 120
+    visible_refs = list(dict.fromkeys(claim_refs))[:citation_budget]
+    visible_ref_set = set(visible_refs)
+    supported_observations = []
+    for observation in graph_synthesis["observations"]:
+        refs = observation.get("citations") or []
+        if not refs or any(not isinstance(ref, str) or not ref.startswith(
+            "datascrip.zip!/"
+        ) for ref in refs):
+            continue
+        missing = [ref for ref in dict.fromkeys(refs) if ref not in visible_ref_set]
+        if len(visible_refs) + len(missing) > citation_budget:
+            continue
+        visible_refs.extend(missing)
+        visible_ref_set.update(missing)
+        supported_observations.append(observation)
+    graph_synthesis["observations"] = supported_observations
+    graph_synthesis["text"] = "\\n".join(
+        item["text"] for item in supported_observations
+    )
+    visible_refs.extend(
+        citation for citation in sorted(cited)
+        if citation not in visible_ref_set
+    )
+    visible_refs = visible_refs[:citation_budget]
     status = ("partial_source_evidence" if verified else
               source.get("status", "unresolved"))
     return {

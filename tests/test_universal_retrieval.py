@@ -95,3 +95,23 @@ def test_planner_is_structural_not_hardcoded_business_answer():
     assert "location" in plan["expanded_terms"]
     assert "wms" in plan["original_terms"]
     assert plan["runtime_claims_allowed"] is False
+
+
+def test_acronym_and_camelcase_indexing_generalizes(tmp_path, monkeypatch):
+    monkeypatch.setenv("NAV_UNIVERSAL_INDEX_DIR", str(tmp_path / "index"))
+    _archive(tmp_path, {
+        "codeunit/Codeunit321.txt": (
+            "PROCEDURE CheckInventoryWMS()\n"
+            "SomeLine.SETFILTER(\"Location Code\",'<>R1&<>R2');\n"
+        ),
+        "table/Table700.txt": (
+            "PROCEDURE ValidateApprovalStatus()\n"
+            "Status.TESTFIELD(Approved);\n"
+        ),
+    })
+    warehouse = retrieve_universal_evidence("WMS", str(tmp_path), limit=4)
+    assert warehouse["status"] == "success"
+    assert any(item["procedure"] == "CheckInventoryWMS" for item in warehouse["evidence"])
+    approval = retrieve_universal_evidence("approval", str(tmp_path), limit=4)
+    assert approval["status"] == "success"
+    assert any(item["procedure"] == "ValidateApprovalStatus" for item in approval["evidence"])

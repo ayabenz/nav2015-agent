@@ -52,13 +52,31 @@ def create_server() -> MCPServer:
         results_dir: str = "reports/datascrip/business_process",
         search_variants: list[str] | None = None,
     ) -> dict[str, Any]:
-        """FIRST for arbitrary questions with no object ID: question-agnostic source retrieval with SHA-bound index, multi-hop
+        """For unknown custom or standard objects: question-agnostic source retrieval with SHA-bound index, multi-hop
         lexical/structural search, optional LLM-generated query paraphrases (up to 3), original source line verification and explicit
         semantic-coverage limitations. Start here for arbitrary NAV questions
         without known object IDs. Not proof of runtime behavior.
         """
         from .universal_retrieval import retrieve_universal_evidence as retrieve
         return retrieve(query, data_dir, limit, max_hops, max_candidates, results_dir, search_variants)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def explore_nav_source(
+        path: str, data_dir: str = "data", mode: str = "outline",
+        start_line: int = 1, limit: int = 80, query: str = "",
+        expected_sha256: str | None = None,
+    ) -> dict[str, Any]:
+        """Read original custom or standard NAV object source progressively.
+        Choose the object from discovery results; use outline for procedure/section
+        locations, find to locate statements, and read for exact cited lines.
+        Continue with next_start_line. You decide which objects and procedures to
+        follow. This tool never synthesizes business answers or asserts runtime execution.
+        """
+        from .source_explorer import explore_source_member
+        return explore_source_member(
+            path, data_dir=data_dir, mode=mode, start_line=start_line,
+            limit=limit, query=query, expected_sha256=expected_sha256,
+        )
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_symbols(company: str, query: str, data_dir: str = "data") -> dict[str, Any]:

@@ -136,6 +136,15 @@ def orchestrate_business_process(
         (time.perf_counter() - discovery_started) * 1000, 3)
     if discovery["status"] not in ("success", "unresolved"):
         return discovery
+    # The canonical router intentionally returns both Sales Order and Warehouse
+    # for an explicit *relationship* question. That is a requested multi-path
+    # analysis, not an ambiguous process name to suppress graph correlation.
+    # Keep unrelated multi-process queries fail-closed.
+    explicit_related_paths = bool(
+        set(discovery.get("related_paths", [])) == {"sales_order", "warehouse"}
+        and re.search(
+            r"(?i)\b(?:hubungan|relasi|kaitan|terkait|integrasi|relationship|relation|between|linked)\b",
+            query))
     steps = []
     unresolved = []
     source_reads = 0
@@ -339,7 +348,7 @@ def orchestrate_business_process(
     # Generic query roots (e.g. Codeunit 100) are not Sales Order evidence.
     # Re-seed bounded indexed lookup from verified canonical source pointers.
     if (inspect_source and intent != "object_or_source" and not initial_graph_correlated
-            and steps and not discovery.get("ambiguous")):
+            and steps and (not discovery.get("ambiguous") or explicit_related_paths)):
         from .business_process_analysis import analyze_indexed_roots, resolve_indexed_procedure_roots
         import sqlite3
         roots = list(dict.fromkeys(p["object"] for step in steps
@@ -1098,7 +1107,8 @@ def orchestrate_business_process(
     # Transport success means a tool returned usable material, not that an
     # answer may assert a complete process or impact analysis.
     ambiguous_process = bool(
-        intent != "object_or_source" and not explicit_impact and discovery.get("ambiguous", False))
+        intent != "object_or_source" and not explicit_impact
+        and discovery.get("ambiguous", False) and not explicit_related_paths)
     answer_ready = bool(
         response_status == "success"
         and evidence_requirements["mandatory_satisfied"]
@@ -1179,7 +1189,8 @@ def orchestrate_business_process(
             "trace_executed": any(a.get("payload_validated", False)
                                   for a in trace_plan["attempts"]),
             "targeted_trace": trace_plan, "runtime_verified": False,
-            "ambiguous": discovery.get("ambiguous", False),
+            "ambiguous": ambiguous_process,
+            "explicit_related_process_intent": explicit_related_paths,
             "related_paths": discovery.get("related_paths", []),
             "diagnostics": discovery.get("diagnostics", []),
             "unresolved": unresolved,

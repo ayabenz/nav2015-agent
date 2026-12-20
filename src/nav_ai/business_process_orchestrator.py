@@ -472,6 +472,7 @@ def orchestrate_business_process(
         # A coincidental static root is insufficient for the full Sales chain.
         # Re-seed exact indexed procedure identities, including the custom wrapper.
         initial_graph_correlated = False
+    retained_sales_graph_hints = list(graph_processes) if sales_primary else []
     # Generic query roots (e.g. Codeunit 100) are not Sales Order evidence.
     # Re-seed bounded indexed lookup from verified canonical source pointers.
     if (inspect_source and intent != "object_or_source" and not initial_graph_correlated
@@ -524,6 +525,9 @@ def orchestrate_business_process(
                 # A seeded object alone is not evidence of indexed reachability.
                 graph_processes = [p for p in graph_processes
                                    if p.get("visited_count", 0) > 1 or p.get("table_usage")]
+                if not graph_processes and retained_sales_graph_hints:
+                    # Preserve matching graph results only as unverified hints.
+                    graph_processes = retained_sales_graph_hints
             except (OSError, sqlite3.Error, ValueError) as exc:
                 graph_fallback = {"status": "unavailable", "reason": type(exc).__name__}
     # Existing graphs without a manifest remain useful hints, not source-bound proof.

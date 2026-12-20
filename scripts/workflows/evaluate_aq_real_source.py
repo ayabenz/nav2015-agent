@@ -90,6 +90,8 @@ def main():
     graph_pool = [entry for entry in entries if entry.startswith("codeunit/")]
     random.Random(20261221).shuffle(graph_pool)
     checked_graph_edges, verified_declared_methods = 0, 0
+    checked_field_lineage_witnesses = 0
+    independently_verified_field_lineage = 0
     with ZipFile(SOURCE) as graph_source:
         for entry in graph_pool[:32]:
             traversal = walk_original_source_graph(
@@ -116,10 +118,41 @@ def main():
                 ) or "PROCEDURE" not in normalized:
                     raise SystemExit("AQ_GRAPH_FALSE_DECLARED_METHOD")
                 verified_declared_methods += 1
+                for binding in (edge.get("VAR_parameter_evidence") or {}).get("bindings", []):
+                    formal = re.escape(binding.get("formal_parameter") or "")
+                    if not formal:
+                        continue
+                    for detail in binding.get("callee_write_details", []):
+                        if detail.get("operation") != "field_assignment":
+                            continue
+                        checked_field_lineage_witnesses += 1
+                        citation = detail["source_citation"]
+                        if not citation.startswith(f"datascrip.zip!/{target}:"):
+                            raise SystemExit("AQ_FIELD_LINEAGE_WRONG_TARGET_OBJECT")
+                        source_line = int(citation.rsplit(":", 1)[1])
+                        if not 1 <= source_line <= len(source_lines):
+                            raise SystemExit("AQ_FIELD_LINEAGE_LINE_OUT_OF_RANGE")
+                        # Independent oracle: parse original source directly,
+                        # without calling interprocedural_bindings or its regex.
+                        plain = source_lines[source_line - 1].strip()
+                        expected_prefix = binding["formal_parameter"] + "."
+                        if not plain.casefold().startswith(expected_prefix.casefold()):
+                            raise SystemExit("AQ_FIELD_LINEAGE_WRONG_VARIABLE")
+                        lhs, sep, rhs = plain.partition(":=")
+                        if not sep:
+                            raise SystemExit("AQ_FIELD_LINEAGE_MISSING_ASSIGNMENT")
+                        true_field = lhs[len(expected_prefix):].strip().strip('"')
+                        if true_field.casefold() != detail["target_field"].casefold():
+                            raise SystemExit("AQ_FIELD_LINEAGE_WRONG_FIELD")
+                        if rhs.rstrip(";").strip() != detail["value_expression"]:
+                            raise SystemExit("AQ_FIELD_LINEAGE_WRONG_VALUE_ORIGIN_EXPRESSION")
+                        independently_verified_field_lineage += 1
     if checked_graph_edges == 0:
         raise SystemExit("AQ_GRAPH_REAL_SOURCE_NO_METHOD_EVIDENCE")
     print("AQ_REAL_SOURCE_GRAPH_METHODS",
           verified_declared_methods, "/", checked_graph_edges)
+    print("AQ_REAL_SOURCE_FIELD_LINEAGE",
+          independently_verified_field_lineage, "/", checked_field_lineage_witnesses)
 
     # Independently sampled untouched procedure conditions. Expected factual
     # pairs are derived from original ZIP syntax without calling the generator
@@ -219,6 +252,9 @@ def main():
         "independent_causal_holdout_verified": causal_verified,
         "independent_causal_holdout_recall": causal_accuracy,
         "independent_causal_holdout_accepted": causal_holdout_accepted,
+        "field_lineage_source_witnesses": checked_field_lineage_witnesses,
+        "field_lineage_source_verified": independently_verified_field_lineage,
+        "field_lineage_recall": "not_measured",
         "graph_method_oracle_checked": checked_graph_edges,
         "graph_method_oracle_verified": verified_declared_methods,
         "semantic_business_accuracy": "not_measured",

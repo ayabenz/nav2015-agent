@@ -36,13 +36,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Check staging-only deployment authorization before catalog work
+      - name: Check authenticated MCP test credential
         env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
         run: |
           set -euo pipefail
-          test -n "${RAILWAY_TOKEN}" || { echo "::error::RAILWAY_TOKEN missing. Staging deploy not authorized in CI"; exit 1; }
           test -n "${NAV_MCP_BEARER_TOKEN}" || { echo "::error::NAV_MCP_BEARER_TOKEN missing. Remote authenticated validation unavailable"; exit 1; }
       - run: python -m pip install 'ijson==3.4.0.post0'
       - name: Authenticate BPR and exact Hardened candidate generation
@@ -96,8 +94,25 @@ jobs:
               f.write('bpr_analysis_fingerprint='+receipt['analysis_fingerprint']+'\n')
           print('MCP_STAGE_EXACT_785_BPR_LINEAGE_PASS',run,len(shards),manifest)
           PY
-  shard:
+  staging-auth:
     needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install -g @railway/cli
+      - name: Require staging-scoped Railway token before scheduling native work
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN" || { echo "::error::RAILWAY_STAGING_TOKEN is not configured; do not use the production-scoped RAILWAY_TOKEN"; exit 1; }
+          railway link --project aef54bff-13b8-4e79-a3f2-71d13557010c --environment staging --service nav2015-agent --json
+          echo "RAILWAY_STAGING_SCOPED_TOKEN_PASS"
+  shard:
+    needs: [plan,staging-auth]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
@@ -275,12 +290,12 @@ jobs:
       - run: npm install -g @railway/cli
       - name: Deploy exact source and MCP-only native catalog to staging (never production)
         env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
         run: |
           set -euo pipefail
           test -n "$RAILWAY_TOKEN"
           cd deploy-context
-          railway up --ci --project aef54bff-13b8-4e79-a3f2-71d13557010c --environment 8ed95478-c85a-4a7e-8665-2538d72eda3b --service 63f5fbb7-b0e0-4398-9e09-a98854a8ed21
+          railway up --ci --project aef54bff-13b8-4e79-a3f2-71d13557010c --environment staging --service nav2015-agent
       - name: Verify real authenticated MCP with native evidence, BPR and negative security checks
         env:
           NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}

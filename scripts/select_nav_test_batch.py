@@ -72,6 +72,8 @@ def select_changed(paths):
             if not available_test(path):
                 return "full", []
             tests.add(path)
+        elif path.startswith(".github/workflows/") and path.endswith((".yml", ".yaml")):
+            scopes.update(("selector", "stage15"))
         elif path.startswith("src/nav_ai/mcp") and path.endswith(".py"):
             scopes.add("mcp")
         elif path.startswith("docs/") or path in {

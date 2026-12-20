@@ -176,3 +176,30 @@ def test_default_index_stays_outside_verified_source_generation(tmp_path, monkey
     derived = _index_path(archive, "b" * 64)
     assert not derived.is_relative_to(tmp_path / "sealed")
     assert derived.name.startswith("source-v6-")
+
+
+def test_enumeration_with_comments_and_nonexecutables_does_not_throw(tmp_path, monkeypatch):
+    monkeypatch.setenv("NAV_UNIVERSAL_INDEX_DIR", str(tmp_path / "index"))
+    _archive(tmp_path, {
+        "table/Table58.txt": (
+            "// Purchase Code Status\n"
+            "PROCEDURE CheckPurchaseStatus()\n"
+            "// Status filter comment\n"
+            "IF PurchHeader.Status = PurchHeader.Status::Released THEN\n"
+            "  PurchHeader.TESTFIELD(Quantity);\n"
+        ),
+        "codeunit/Codeunit747.txt": (
+            "// Location Warehouse stock\n"
+            "PROCEDURE ValidateLocation()\n"
+            "LocationCode := 'WH-01';\n"
+            "Location.SETFILTER(Code,'<>EXCLUDE');\n"
+        )
+    })
+    for prompt in (
+        "Apa saja kondisi yang memblokir dokumen pembelian?",
+        "Daftar kode lokasi gudang yang terkait WMS",
+    ):
+        result = retrieve_universal_evidence(prompt, str(tmp_path))
+        assert result["status"] in ("success", "no_evidence")
+        assert result["query_plan"]["requires_enumeration"] is True
+        assert result["answer_ready"] is False

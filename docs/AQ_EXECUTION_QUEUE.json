@@ -9,24 +9,25 @@
   "verified": {
     "original_source_run": 50618755646,
     "original_source_holdout_recall": "20/20 exact procedure queries; index 74596352 bytes; 4696 source objects",
-    "focused_tests_run": 50619197613,
-    "focused_tests_passed": 15,
+    "focused_tests_run": 50622042110,
+    "focused_tests_passed": 33,
     "prior_authenticated_staging_run": 50617893296,
     "prior_authenticated_e2e": "3/3 source-evidence-only questions; E2E rerun attempt 2 SUCCESS artifact 17363406995",
     "prior_staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp@sha256:3b79dd488fb92a3b4e63b9d3aa4fe3390da98406445b93bf0a0d466e6f3a38db",
-    "prior_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c"
+    "prior_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c",
+    "latest_full_source_run": 50621894119
   },
   "current": {
-    "head": "9db71df9b4ec3ca4d93e21ff34eefa112c81e138",
-    "focused_ci": 50619197613,
-    "real_source_ci": 50618755646,
-    "public_image_ci": 50619197571,
+    "head": "86d41394b56789b88cdde66e555b36a498ee7127",
+    "focused_ci": 50622042110,
+    "real_source_ci": 50621894119,
+    "public_image_ci": 50622042091,
     "public_image_digest": null,
     "new_staging_deployment": null,
     "new_authenticated_e2e": null,
     "focused_ci_status": "success",
     "real_source_ci_status": "success",
-    "public_image_ci_status": "in_progress_at_last_inspection",
+    "public_image_ci_status": "validation_success_image_build_pending",
     "last_verified_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c"
   },
   "tasks": [
@@ -140,10 +141,37 @@
       "notes": "Prior staging image 3b79dd4 deployment ba17c8f9 and E2E attempt2 SUCCESS; newer source fixes image build #50619197571 pending."
     }
   ],
-  "next_action": "GitHub Actions image #50619197571: wait for completed SUCCESS and verified GHCR digest, deploy it to Railway staging ONLY, then authenticated E2E. After this, implement and score independent semantic/CFG/lineage generalization; AQ1-AQ10 cannot be marked accepted until validated.",
+  "next_action": "Check GHCR build run 50622042091. If SUCCESS pin digest and deploy staging only, run authenticated live E2E. Then continue independent semantic correctness/CFG/VAR proof, keep AQ1–AQ10 OPEN.",
   "blockers": [
     "Semantic correctness for arbitrary user questions not independently measured",
     "Full interprocedural CFG/branch feasibility and field lineage not proven",
     "Newest immutable-cache fix and bounded-answer policy source changes not yet pinned/tested against staging"
-  ]
+  ],
+  "latest_enhancements": {
+    "capabilities": {
+      "intent_recognition": "implemented static question type and value/causal/effect evidence requirements",
+      "entity_discovery": "candidate value/Option/numeric extraction with field alignment; no active runtime membership proof",
+      "evidence_retrieval": "source FTS5+statement context+filter/assignment/option evidence",
+      "context_expansion": "bounded typed source navigation across Table/Codeunit/Page/Report etc",
+      "evidence_prioritization": "goal-aware scoring and per-term source diversification",
+      "recovery": "bounded original ZIP fallback on indexing/database failure",
+      "answer_synthesis": "citation-grounded candidate values and exclusions, no object-only lists",
+      "semantic_search": "LLM-provided optional paraphrases; no independent dense vector model",
+      "symbol_resolution": "C/AL Record/Codeunit declarations and source target hints; shadowing unresolved",
+      "control_flow": "conditional statement classification only, no complete CFG feasibility",
+      "data_flow": "local textual assignment reaching-definition hints, not dominance or transitive VAR",
+      "interprocedural": "one-hop source follow across typed references, not verified call-chain",
+      "reverse_forward": "intent-aware direction and evidence selection; causal effect not proven"
+    },
+    "tests": {
+      "focused_run": 50622042110,
+      "passed": 33
+    },
+    "remaining": [
+      "Independent semantic QA evaluation on real unseen business questions",
+      "Full CFG/branch-path and transitive source variable lineage",
+      "Generation verified native/graph deep fusion and exhaustive entity enumeration",
+      "Latest GHCR image deployment + authenticated staging E2E"
+    ]
+  }
 }

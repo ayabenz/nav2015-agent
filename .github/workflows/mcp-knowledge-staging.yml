@@ -15,6 +15,10 @@ on:
         description: Exact successful BPR parent run (optional for initial manual run)
         required: false
         type: string
+      catalog_run_id:
+        description: Previously assembled SHA-verified MCP catalog run (optional; autodiscovered if absent)
+        required: false
+        type: string
 permissions:
   actions: read
   contents: read
@@ -31,6 +35,7 @@ jobs:
       shards: ${{ steps.provenance.outputs.shards }}
       bpr_source_sha: ${{ steps.provenance.outputs.bpr_source_sha }}
       bpr_analysis_fingerprint: ${{ steps.provenance.outputs.bpr_analysis_fingerprint }}
+      reuse_catalog_run: ${{ steps.provenance.outputs.reuse_catalog_run }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -50,6 +55,7 @@ jobs:
           GH_REPOSITORY: ${{ github.repository }}
           HARDENED_REQUEST: ${{ inputs.hardened_run_id }}
           BPR_REQUEST: ${{ inputs.bpr_run_id }}
+          CATALOG_REQUEST: ${{ inputs.catalog_run_id }}
         run: |
           set -euo pipefail
           PYTHONPATH=scripts/workflows python - <<'PY'
@@ -87,12 +93,48 @@ jobs:
           if fingerprints!={(receipt['source_sha'],receipt['analysis_fingerprint'])}:
               raise SystemExit('BPR/native producer fingerprints do not match')
           shards=list(range((len(entries)+24)//25))
+          # Reuse a verified assembled artifact from the same exact Hardened
+          # producer; validate all 785 native files again after downloading.
+          current=int(os.environ['GITHUB_RUN_ID'])
+          requested=os.environ['CATALOG_REQUEST']
+          if requested and not re.fullmatch(r'[1-9][0-9]*',requested):
+              raise SystemExit('Invalid catalog run')
+          candidates=([int(requested)] if requested else [
+              int(row['id']) for row in api(
+                  'actions/runs?branch='+os.environ['GITHUB_REF_NAME']+'&per_page=60'
+              ).get('workflow_runs',[]) if
+              row.get('name')=='MCP Knowledge & Staging' and
+              int(row['id'])!=current
+          ])
+          reuse=''
+          for candidate_run in candidates:
+              source=api('actions/runs/'+str(candidate_run))
+              if (source.get('head_branch')!=os.environ['GITHUB_REF_NAME'] or
+                  not str(source.get('path','')).endswith('mcp-knowledge-staging.yml') or
+                  source.get('status')!='completed'):
+                  continue
+              matching=[artifact for artifact in artifacts(candidate_run).values()
+                        if artifact.get('name')=='nav-mcp-staging-catalog-'+run
+                        and not artifact.get('expired')
+                        and re.fullmatch(r'sha256:[a-f0-9]{64}',str(artifact.get('digest','')))]
+              if len(matching)!=1:
+                  continue
+              jobs=api('actions/runs/'+str(candidate_run)+'/jobs?per_page=100')
+              if not any(job.get('name')=='assemble' and job.get('conclusion')=='success'
+                         for job in jobs.get('jobs',[])):
+                  continue
+              reuse=str(candidate_run)
+              break
+          if requested and not reuse:
+              raise SystemExit('Requested assembled native catalog is unavailable or untrusted')
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:
               f.write('hardened='+run+'\nmanifest='+manifest+'\n')
               f.write('shards='+json.dumps(shards,separators=(',',':'))+'\n')
               f.write('bpr_source_sha='+receipt['source_sha']+'\n')
               f.write('bpr_analysis_fingerprint='+receipt['analysis_fingerprint']+'\n')
-          print('MCP_STAGE_EXACT_785_BPR_LINEAGE_PASS',run,len(shards),manifest)
+              f.write('reuse_catalog_run='+reuse+'\\n')
+          print('MCP_STAGE_EXACT_785_BPR_LINEAGE_PASS',run,len(shards),manifest,
+                'REUSE_CATALOG_RUN='+reuse if reuse else 'NEW_CATALOG')
           PY
   staging-auth:
     needs: plan
@@ -113,6 +155,7 @@ jobs:
           echo "RAILWAY_STAGING_SCOPED_TOKEN_PASS"
   shard:
     needs: [plan,staging-auth]
+    if: needs.plan.outputs.reuse_catalog_run == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
@@ -192,6 +235,7 @@ jobs:
           retention-days: 30
   assemble:
     needs: [plan,shard]
+    if: needs.plan.outputs.reuse_catalog_run == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
@@ -228,7 +272,8 @@ jobs:
           compression-level: 1
           retention-days: 90
   staging:
-    needs: [plan,assemble]
+    needs: [plan,staging-auth,assemble]
+    if: always() && needs.plan.result == 'success' && needs.staging-auth.result == 'success' && (needs.assemble.result == 'success' || (needs.assemble.result == 'skipped' && needs.plan.outputs.reuse_catalog_run != ''))
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     environment: staging
@@ -241,6 +286,8 @@ jobs:
           python-version: '3.11'
       - uses: actions/download-artifact@v4
         with:
+          run-id: ${{ needs.plan.outputs.reuse_catalog_run || github.run_id }}
+          github-token: ${{ github.token }}
           name: nav-mcp-staging-catalog-${{ needs.plan.outputs.hardened }}
           path: knowledge/native-candidates
       - name: Validate all 785 native SQLite files and original BPR receipt

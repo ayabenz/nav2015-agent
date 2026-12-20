@@ -258,8 +258,8 @@ jobs:
           cp -a src data reports pyproject.toml deploy-context/
           cp -a knowledge/native-candidates/catalog.sqlite knowledge/native-candidates/receipt.json knowledge/native-candidates/candidates knowledge/native-candidates/structural deploy-context/knowledge/native-candidates/
           test ! -e deploy-context/knowledge/native-candidates/internal
-          cp Dockerfile.mcp deploy-context/Dockerfile.mcp
-          cat >> deploy-context/Dockerfile.mcp <<'EOF'
+          cp Dockerfile.mcp deploy-context/Dockerfile
+          cat >> deploy-context/Dockerfile <<'EOF'
           COPY knowledge/native-candidates/ /app/native-candidates/
           ENV NAV_CANDIDATE_CATALOG_DIR=/app/native-candidates
           EOF

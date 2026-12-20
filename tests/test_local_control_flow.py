@@ -97,3 +97,34 @@ def test_separate_procedures_cannot_share_old_conditional_scope():
                                    source_sha256="e"*64)
     assert [x["caller_procedure"] for x in result["rules"]] == ["First"]
     assert all(not x["runtime_verified"] for x in result["rules"])
+
+
+def test_late_unseen_procedure_guard_survives_bounded_question_ranking():
+    lines = []
+    for n in range(35):
+        lines.extend([
+            f"PROCEDURE CheckProcess{n}()",
+            "BEGIN",
+            f"  IF Status{n} = 0 THEN",
+            "    ERROR('Rejected');",
+            "END;",
+        ])
+    target_line = len(lines) + 3
+    lines.extend([
+        "PROCEDURE CriticalPaymentHandler()",
+        "BEGIN",
+        "  IF Amount <= 0 THEN",
+        "    ERROR('Payment cannot proceed');",
+        "END;",
+    ])
+    result = local_guarded_effects(
+        "codeunit/Codeunit997.txt", lines, source_sha256="f"*64,
+        max_rules=4,
+        ranking_query="Mengapa CriticalPaymentHandler menghasilkan error?")
+    assert result["selection"] == "question_relevance_ranking"
+    assert result["discarded_bounded_rules"] > 0
+    assert any(rule["caller_procedure"] == "CriticalPaymentHandler"
+               and rule["source_line"] == target_line + 1
+               for rule in result["rules"])
+    assert len(result["rules"]) <= 4
+    assert all(not rule["branch_feasibility_verified"] for rule in result["rules"])

@@ -46,6 +46,18 @@ def plan_intent(query: str, expanded_terms: list[str] | None = None) -> dict:
     causal = bool(_CAUSE.search(query))
     forward = bool(_EFFECT.search(query))
     target = sorted(terms)
+    # Enumeration is an output shape, not synonymous with a list of literal
+    # values. "Which conditions?" asks for source rules, not location codes.
+    rule_nouns = {"kondisi", "syarat", "validasi", "pemeriksaan", "langkah",
+                  "alur", "sebab", "penyebab", "conditions", "rules",
+                  "validations", "checks", "steps"}
+    value_nouns = {"kode", "nilai", "constant", "konstanta", "option",
+                   "nomor", "values", "codes", "numbers"}
+    enumeration_target = (
+        "rules" if enumeration and bool(terms & rule_nouns) else
+        "values" if enumeration and bool(terms & value_nouns) else
+        "mixed" if enumeration else "not_applicable"
+    )
     needs = ["source_literal", "field_reference", "condition", "variable_assignment"]
     if enumeration or _VALUE.search(query):
         needs += ["candidate_value", "value_origin", "membership_proof"]
@@ -57,6 +69,7 @@ def plan_intent(query: str, expanded_terms: list[str] | None = None) -> dict:
         "question_type": ("enumeration" if enumeration else "reverse_cause" if causal else
                           "forward_effect" if forward else "explanation"),
         "direction": "reverse" if causal else "forward" if forward else "bidirectional",
+        "enumeration_target": enumeration_target,
         "target_terms": target,
         "retrieval_terms": sorted(expanded),
         "evidence_requirements": needs,

@@ -80,7 +80,7 @@ jobs:
           NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
         run: |
           set -euo pipefail
-          python scripts/workflows/upload_trial_mcp_knowledge.py --root . --archive "$RUNNER_TEMP/mcp-staging-refresh.zip"
+          python scripts/workflows/upload_trial_mcp_knowledge.py --root . --archive "$RUNNER_TEMP/mcp-staging-refresh.zip" --require-persistent-cache
       - name: Validate authenticated remote MCP with eight BPR and exact native records
         env:
           NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}

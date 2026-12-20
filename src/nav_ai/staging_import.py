@@ -334,10 +334,16 @@ async def handle(scope, receive, send):
             fcntl.flock(lock, fcntl.LOCK_EX)
             if method == "GET" and path == "/_nav/staging/status":
                 current = _current(base)
+                volume = _archive_volume()
+                cached = _archive_cache_receipt(volume) if volume else None
                 return await _send(send, 200, {
                     "offset":artifact.stat().st_size if artifact.exists() else 0,
                     "active":bool(current),
-                    "catalog_sha256":EXPECTED_CATALOG_SHA if current else None})
+                    "catalog_sha256":EXPECTED_CATALOG_SHA if current else None,
+                    "persistent_archive_mounted":volume is not None,
+                    "persistent_archive_cached":cached is not None,
+                    "persistent_archive_free_bytes":(
+                        shutil.disk_usage(volume).free if volume else None)})
             if method == "POST" and path == "/_nav/staging/chunk":
                 total = int(headers.get("x-nav-archive-size","-1"))
                 offset = int(headers.get("x-nav-offset","-1"))

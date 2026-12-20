@@ -94,6 +94,7 @@ def main():
     parser.add_argument("--root",type=Path,default=Path("."))
     parser.add_argument("--endpoint",default="https://nav2015-agent-staging.up.railway.app")
     parser.add_argument("--archive",type=Path,default=Path("mcp-staging-upload.zip"))
+    parser.add_argument("--require-persistent-cache",action="store_true")
     args=parser.parse_args()
     token=os.environ.get("NAV_MCP_BEARER_TOKEN","")
     if len(token)<24:
@@ -106,7 +107,14 @@ def main():
     for cycle in range(4):
         status,result=request(endpoint+"status",token,"GET",headers)
         if status!=200:
-            raise RuntimeError("staging import not ready: HTTP "+str(status)+" "+str(result))
+            raise RuntimeError("staging import not ready: HTTP "+str(status))
+        if args.require_persistent_cache:
+            if result.get("persistent_archive_mounted") is not True:
+                raise RuntimeError("staging persistent archive volume not mounted")
+            if (not result.get("persistent_archive_cached") and
+                    (result.get("persistent_archive_free_bytes") or 0)
+                    < size + 30 * 1024 * 1024):
+                raise RuntimeError("existing volume has insufficient free bytes for sealed archive")
         offset=result["offset"]
         if not 0<=offset<=size:
             raise RuntimeError("invalid staged offset")
@@ -134,7 +142,10 @@ def main():
             else:
                 code,done=request(endpoint+"finalize",token,"POST",headers,b"")
                 if code!=200 or done.get("active")!=True or done.get("candidate_count")!=785:
-                    raise RuntimeError("staging generation rejected: "+str(code)+" "+str(done))
+                    raise RuntimeError("staging generation rejected: "+str(code))
+                if (args.require_persistent_cache and done.get("persistent_cache") not in (
+                        "sealed_archive_persisted","verified_existing_exact_generation")):
+                    raise RuntimeError("staging generation not sealed to persistent archive volume")
                 print("NAV_TRIAL_STAGING_IMPORT_ACCEPTED",json.dumps(done,sort_keys=True),flush=True)
                 return
         time.sleep(cycle+1)

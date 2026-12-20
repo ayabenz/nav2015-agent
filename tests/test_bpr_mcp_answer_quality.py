@@ -76,6 +76,46 @@ class BprMcpAnswerQualityTests(unittest.TestCase):
         search.assert_called()
         evidence.assert_called_once()
 
+    def test_p2_real_native_sqlite_catalog_and_candidate_digest(self):
+        import hashlib
+        import os
+        import sqlite3
+        import tempfile
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "candidates").mkdir()
+            detail_path = root / "candidates/Codeunit80.sqlite"
+            payload = '{"node":"Codeunit80.Post","condition":"Ready"}'
+            with sqlite3.connect(detail_path) as db:
+                db.execute("CREATE TABLE fields(pos INTEGER PRIMARY KEY,name TEXT,kind TEXT)")
+                db.execute("CREATE TABLE members(field_pos INTEGER,pos INTEGER,name TEXT,payload TEXT)")
+                db.execute("INSERT INTO fields VALUES(0,'procedures','array')")
+                db.execute("INSERT INTO members VALUES(0,0,NULL,?)", (payload,))
+                db.execute("PRAGMA user_version=1")
+            digest = hashlib.sha256(detail_path.read_bytes()).hexdigest()
+            source, analysis, zip_sha = "a" * 40, "b" * 64, "c" * 64
+            with sqlite3.connect(root / "catalog.sqlite") as db:
+                db.execute("CREATE TABLE candidates(candidate_id TEXT,detail_path TEXT,detail_sha256 TEXT,detail_bytes INTEGER,source_sha TEXT,analysis_fingerprint TEXT,zip_sha256 TEXT,kind TEXT,status TEXT)")
+                db.execute("CREATE TABLE symbols(id INTEGER PRIMARY KEY,candidate_id TEXT,section TEXT,ordinal INTEGER,name TEXT,context TEXT)")
+                db.execute("CREATE VIRTUAL TABLE symbols_fts USING fts5(name,context,section,content='symbols',content_rowid='id')")
+                db.execute("INSERT INTO candidates VALUES(?,?,?,?,?,?,?,?,?)",
+                           ("Codeunit80", "candidates/Codeunit80.sqlite", digest,
+                            detail_path.stat().st_size, source, analysis, zip_sha,
+                            "codeunit", "completed"))
+                db.execute("INSERT INTO symbols VALUES(1,'Codeunit80','procedures',0,'Codeunit80.Post','Codeunit80 posting')")
+                db.execute("INSERT INTO symbols_fts(rowid,name,context,section) VALUES(1,'Codeunit80.Post','Codeunit80 posting','procedures')")
+            report = {"source_sha": source, "analysis_fingerprint": analysis,
+                      "sections": [{"object_references": ["Codeunit 80"]}]}
+            with patch.dict(os.environ, {"NAV_CANDIDATE_CATALOG_DIR": str(root)}):
+                response = correlate("Codeunit80", [report])
+            self.assertEqual(response["status"], "correlated", response)
+            self.assertEqual(response["matches"][0]["detail_sha256"], digest)
+            self.assertIn("Codeunit80.Post", response["matches"][0]["excerpt"])
+            self.assertEqual(response["matches"][0]["evidence_sha256"],
+                             hashlib.sha256(payload.encode()).hexdigest())
+            self.assertFalse(response["runtime_verified"])
+
     def test_p2_mixed_source_catalog_evidence_is_rejected(self):
         report = {"source_sha": "a" * 40, "analysis_fingerprint": "b" * 64,
                   "sections": [{"object_references": ["Codeunit 80"]}]}

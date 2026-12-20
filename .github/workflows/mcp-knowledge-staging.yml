@@ -167,14 +167,14 @@ jobs:
       - run: npm install -g @railway/cli
       - name: Require staging-scoped Railway token before scheduling native work
         env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+          RAILWAY_STAGING_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
         run: |
           set -euo pipefail
-          test -n "$RAILWAY_TOKEN" || { echo "::error::RAILWAY_STAGING_TOKEN is not configured; do not use the production-scoped RAILWAY_TOKEN"; exit 1; }
+          test -n "$RAILWAY_STAGING_TOKEN" || { echo "::error::RAILWAY_STAGING_TOKEN is missing"; exit 1; }
           # Project tokens identify their own project/environment; "railway
           # link" requires account-level permissions and rejects some valid
           # project-scoped tokens. Inspect non-secret token context instead.
-          railway status --json > "$RUNNER_TEMP/railway-staging-context.json"
+          RAILWAY_TOKEN="$RAILWAY_STAGING_TOKEN" railway status --json > "$RUNNER_TEMP/railway-staging-context.json"
           python - <<'PY'
           import json,os
           from pathlib import Path
@@ -376,14 +376,14 @@ jobs:
       - run: npm install -g @railway/cli
       - name: Deploy exact source and MCP-only native catalog to staging (never production)
         env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+          RAILWAY_STAGING_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
         run: |
           set -euo pipefail
-          test -n "$RAILWAY_TOKEN"
+          test -n "$RAILWAY_STAGING_TOKEN"
           cd deploy-context
           # A Railway project token binds the exact project and environment.
           # Do not use account-level "railway link" with an environment token.
-          railway up --ci --service nav2015-agent
+          RAILWAY_TOKEN="$RAILWAY_STAGING_TOKEN" railway up --ci --service nav2015-agent
       - name: Verify real authenticated MCP with native evidence, BPR and negative security checks
         env:
           NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}

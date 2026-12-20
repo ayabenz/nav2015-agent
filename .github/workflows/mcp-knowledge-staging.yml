@@ -1,7 +1,7 @@
 name: MCP Knowledge & Staging
 on:
   push:
-    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    branches: [datascrip, integrate-metadata-aggregate-datascrip-20261219]
     paths:
       - '.github/workflows/mcp-knowledge-staging.yml'
       - 'scripts/workflows/verify_mcp_staging_catalog.py'
@@ -80,8 +80,20 @@ jobs:
               if bpr['status']!='completed' or bpr['conclusion']!='success' or bpr['head_branch']!=os.environ['GITHUB_REF_NAME'] or not str(bpr['path']).endswith('datascrip-business-process-reconstruction.yml'):
                   raise SystemExit('BPR parent workflow not successfully completed')
           producer=api('actions/runs/'+run)
-          if (producer['status'],producer['conclusion'])!=('completed','success') or producer['head_branch']!=os.environ['GITHUB_REF_NAME'] or not str(producer['path']).endswith('datascrip-candidate-inventory-hardened.yml'):
+          legacy_migration=(
+              os.environ['GITHUB_REF_NAME']=='datascrip'
+              and run=='50504606182'
+              and receipt['source_sha']=='68ee16f73c9a4fbb6b870f8c9d2e628270662caf'
+              and receipt['analysis_fingerprint']=='009c587b65759c8f0beb4521a00f65bdd9526e5de807a91a9313d91a2f1827a3'
+              and receipt['producer_artifact_sha256']=='a786258e242a0ba3aca6413d89482905073970c228a7d45936a0e8cd683a1aa2'
+              and producer['head_branch']=='integrate-metadata-aggregate-datascrip-20261219'
+          )
+          if ((producer['status'],producer['conclusion'])!=('completed','success')
+              or (producer['head_branch']!=os.environ['GITHUB_REF_NAME'] and not legacy_migration)
+              or not str(producer['path']).endswith('datascrip-candidate-inventory-hardened.yml')):
               raise SystemExit('Hardened provenance mismatch')
+          if legacy_migration:
+              print('MCP_CROSS_BRANCH_MERGE_PROVENANCE_PINNED',run,receipt['source_sha'])
           artifact_rows=artifacts(int(run))
           identity=[a for a in artifact_rows.values() if a['name']=='candidate-aggregate-snapshot-'+run+'-'+str(producer['run_attempt'])]
           if len(identity)!=1 or identity[0]['digest']!='sha256:'+receipt['producer_artifact_sha256'] or identity[0]['id']!=receipt['producer_artifact_id']:
@@ -99,19 +111,25 @@ jobs:
           requested=os.environ['CATALOG_REQUEST']
           if requested and not re.fullmatch(r'[1-9][0-9]*',requested):
               raise SystemExit('Invalid catalog run')
-          candidates=([int(requested)] if requested else [
-              int(row['id']) for row in api(
-                  'actions/runs?branch='+os.environ['GITHUB_REF_NAME']+'&per_page=60'
-              ).get('workflow_runs',[]) if
-              row.get('name')=='MCP Knowledge & Staging' and
-              int(row['id'])!=current
-          ])
+          candidates=([int(requested)] if requested else (
+              ([50578154541] if legacy_migration else []) + [
+                  int(row['id']) for row in api(
+                      'actions/runs?branch='+os.environ['GITHUB_REF_NAME']+'&per_page=60'
+                  ).get('workflow_runs',[]) if
+                  row.get('name')=='MCP Knowledge & Staging' and
+                  int(row['id'])!=current
+              ]
+          ))
           reuse=''
           for candidate_run in candidates:
               source=api('actions/runs/'+str(candidate_run))
-              if (source.get('head_branch')!=os.environ['GITHUB_REF_NAME'] or
-                  not str(source.get('path','')).endswith('mcp-knowledge-staging.yml') or
-                  source.get('status')!='completed'):
+              trusted_legacy_catalog=(
+                  legacy_migration and candidate_run==50578154541
+                  and source.get('head_branch')=='integrate-metadata-aggregate-datascrip-20261219')
+              if ((source.get('head_branch')!=os.environ['GITHUB_REF_NAME']
+                   and not trusted_legacy_catalog)
+                  or not str(source.get('path','')).endswith('mcp-knowledge-staging.yml')
+                  or source.get('status')!='completed'):
                   continue
               matching=[artifact for artifact in artifacts(candidate_run).values()
                         if artifact.get('name')=='nav-mcp-staging-catalog-'+run
@@ -119,6 +137,8 @@ jobs:
                         and re.fullmatch(r'sha256:[a-f0-9]{64}',str(artifact.get('digest','')))]
               if len(matching)!=1:
                   continue
+              if trusted_legacy_catalog and matching[0]['digest']!='sha256:3a0cda72e3d29d07fc40f25336b231bd40dbd4b746b39348839fbd6901ed42aa':
+                  raise SystemExit('Merged catalog artifact hash drift')
               jobs=api('actions/runs/'+str(candidate_run)+'/jobs?per_page=100')
               if not any(job.get('name')=='assemble' and job.get('conclusion')=='success'
                          for job in jobs.get('jobs',[])):

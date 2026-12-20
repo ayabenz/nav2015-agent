@@ -361,7 +361,7 @@ def _retrieve_universal_evidence_indexed(
     max_hops: int = 2, max_candidates: int = 160,
     results_dir: str = "reports/datascrip/business_process",
     search_variants: list[str] | None = None,
-    include_bpr: bool = True,
+    include_bpr: bool = False,
 ) -> dict:
     """Lexical/structural multi-hop retrieval; citations verified from the original ZIP."""
     try:
@@ -584,7 +584,7 @@ def retrieve_universal_evidence(
     max_hops: int = 2, max_candidates: int = 160,
     results_dir: str = "reports/datascrip/business_process",
     search_variants: list[str] | None = None,
-    include_bpr: bool = True,
+    include_bpr: bool = False,
 ) -> dict:
     """Recover from indexing/database errors using original-source bounded scan."""
     try:

@@ -166,7 +166,9 @@ def main():
     literal_error = re.compile(r"(?i)^\s*ERROR\(\s*'(?P<message>(?:''|[^'])+)'\s*\)\s*;?$")
     with ZipFile(SOURCE) as archive:
         for entry in entries:
-            if not entry.startswith("codeunit/"):
+            if entry.split("/", 1)[0].lower() not in (
+                "codeunit", "table", "page", "report", "xmlport", "query"
+            ):
                 continue
             if archive.getinfo(entry).file_size > 5 * 1024 * 1024:
                 continue
@@ -248,7 +250,12 @@ def main():
     ]
     # Questions from the failed 20261226 diagnostic sample are excluded
     # from this untouched evaluation, not merely reshuffled.
-    prior_diagnostic = list(unseen_error_candidates)
+    # Reconstruct the original Codeunit-only diagnostic cohort exactly.
+    # Expanding object families must never reintroduce its eight questions.
+    prior_diagnostic = [
+        item for item in unseen_error_candidates
+        if item[1].startswith("codeunit/")
+    ]
     random.Random(20261226).shuffle(prior_diagnostic)
     prior_keys = {(item[1], item[3]) for item in prior_diagnostic[:8]}
     unseen_error_candidates = [

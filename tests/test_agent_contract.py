@@ -461,3 +461,14 @@ def test_business_analysis_contract_bounded_validation(tmp_path):
     for bad in ({"max_depth": 11}, {"max_nodes": 0}, {"limit": 21}, {"max_depth": True}):
         with pytest.raises(ToolContractError):
             agent_contract.call_tool("analyze_business_process", {**base, **bad})
+
+
+@pytest.mark.parametrize("tool", ["get_object_details", "get_object_source", "get_table_usage", "find_callers", "trace_process"])
+@pytest.mark.parametrize("object_type,number", [("Table", 14), ("Codeunit", 80), ("Page", 42)])
+def test_all_resolved_tools_accept_compact_object_identity(tool, object_type, number):
+    """Normalization is syntax-only; it never guesses a real object."""
+    input_target = f"{object_type}{number}"
+    result = agent_contract._resolve_named_target(tool, {
+        "company": "demo", "target": input_target, "data_dir": "data",
+    })
+    assert result["target"] == f"{object_type} {number}"

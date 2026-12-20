@@ -185,6 +185,43 @@ def _native_catalog_hints(terms: list[str], limit: int) -> dict:
             "runtime_verified": False}
 
 
+def _graph_hints(evidence: list[dict], data_dir: str, limit: int = 3) -> dict:
+    """Bounded graph exploration for distinct source-backed object identities.
+
+    Graph edges are hints, not executable-path or fingerprint-equivalence proof.
+    """
+    try:
+        from .agent_contract import call_tool
+    except ImportError:
+        return {"status": "unavailable", "results": []}
+    candidates = []
+    seen = set()
+    for item in evidence:
+        stem = Path(item["path"]).stem
+        found = re.fullmatch(r"([A-Za-z]+)([0-9]+)", stem)
+        if not found:
+            continue
+        target = found.group(1) + " " + found.group(2)
+        if target not in seen:
+            seen.add(target)
+            candidates.append(target)
+        if len(candidates) >= limit:
+            break
+    results = []
+    for target in candidates:
+        try:
+            result = call_tool("find_callees", {"company": "datascrip",
+                "target": target, "data_dir": data_dir})
+        except (ValueError, OSError, sqlite3.DatabaseError, KeyError):
+            continue
+        if result.get("status") == "success":
+            results.append({"target": target, "graph": result.get("result"),
+                            "runtime_verified": False,
+                            "source_generation_equivalence": "not_verified"})
+    return {"status": "hints_only" if results else "unavailable",
+            "results": results, "execution_proven": False}
+
+
 def retrieve_universal_evidence(
     query: str, data_dir: str = "data", limit: int = 12,
     max_hops: int = 2, max_candidates: int = 160,
@@ -269,6 +306,7 @@ def retrieve_universal_evidence(
         "index_reused": index["reused"], "indexed_statements": index["records"],
         "hops_executed": len(searched), "evidence": verified,
         "native_catalog": _native_catalog_hints(plan["expanded_terms"], limit),
+        "dependency_graph": _graph_hints(verified, data_dir),
         "quality": {"source_statements_verified": len(verified), "source_statements_rejected": rejected,
                     "semantic_correctness": "not_measured", "retrieval_recall": "not_measured",
                     "runtime_verified": False, "exhaustive_coverage": False},

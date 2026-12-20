@@ -78,8 +78,12 @@ def verify_source_claims(claims: list[dict], data_dir: str = "data") -> dict:
 
 
 def _claims_from_steps(steps: list[dict], limit: int) -> list[dict]:
+    # Bounded collection before selection: the earliest BPR excerpt may contain
+    # many IF statements and crowd out later validated writes/COMMIT witnesses.
+    # Diversity is about source statement *kinds*, not runtime phase coverage.
     claims = []
     seen = set()
+    candidate_cap = max(128, limit * 16)
     for step in steps:
         for inspected in step.get("source_inspection", []):
             if not inspected.get("source_line_verified") or inspected.get("source_excerpt_truncated"):
@@ -111,9 +115,35 @@ def _claims_from_steps(steps: list[dict], limit: int) -> list[dict]:
                         "runtime_verified": False,
                         "business_semantics_verified": False,
                     })
-                    if len(claims) >= limit:
-                        return claims
-    return claims
+                    if len(claims) >= candidate_cap:
+                        return _diverse_claims(claims, limit)
+    return _diverse_claims(claims, limit)
+
+
+def _diverse_claims(claims: list[dict], limit: int) -> list[dict]:
+    """Reserve one source witness per observed operation kind, then BPR order.
+
+    Exact line verification still runs after selection. A witnessed COMMIT or
+    ledger write must never be described as an executed transaction/effect.
+    """
+    if len(claims) <= limit:
+        return claims
+    selected = []
+    picked = set()
+    kinds = set()
+    for idx, claim in enumerate(claims):
+        if claim["kind"] not in kinds:
+            selected.append(claim)
+            picked.add(idx)
+            kinds.add(claim["kind"])
+            if len(selected) == limit:
+                return selected
+    for idx, claim in enumerate(claims):
+        if idx not in picked:
+            selected.append(claim)
+            if len(selected) == limit:
+                break
+    return selected
 
 
 def _narrative(claims: list[dict], steps: list[dict], complete: bool) -> str:

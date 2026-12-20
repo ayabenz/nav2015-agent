@@ -164,3 +164,22 @@ def test_extracted_steps_include_bare_cal_operations():
     assert [(c["kind"], c["source_line"]) for c in claims] == [
         ("data_operation", 100), ("transaction_token", 101)]
     assert all(c["business_semantics_verified"] is False for c in claims)
+
+
+def test_claim_selection_preserves_late_ledger_and_commit_evidence():
+    claims = [dict(kind="branch", source_line=i) for i in range(1, 20)]
+    claims += [dict(kind="data_operation", source_line=20),
+               dict(kind="transaction_token", source_line=21),
+               dict(kind="validation", source_line=22)]
+    selected = quality._diverse_claims(claims, 5)
+    assert len(selected) == 5
+    assert {c["kind"] for c in selected} == {
+        "branch", "data_operation", "transaction_token", "validation"}
+    assert selected[0]["source_line"] == 1
+    assert all(c["source_line"] <= 22 for c in selected)
+
+
+def test_claim_selection_does_not_duplicate_or_invent_semantic_coverage():
+    claims = [dict(kind="branch", source_line=i) for i in range(3)]
+    assert quality._diverse_claims(claims, 5) == claims
+    assert [c["source_line"] for c in quality._diverse_claims(claims, 2)] == [0, 1]

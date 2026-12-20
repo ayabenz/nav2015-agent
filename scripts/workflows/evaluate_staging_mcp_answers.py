@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Scored, evidence-aware *live staging* MCP response quality check.
+
+This tests what the MCP returns for real NAV questions; it does not
+mistake a well-formed JSON-RPC response for a good factual answer.
+No NAV source, secret, or full proprietary response is put into logs.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import time
+import urllib.request
+import urllib.error
+from pathlib import Path
+
+URL = "https://nav2015-agent-staging.up.railway.app/"
+CASES = [
+    ("sales_order", "Jelaskan urutan posting Sales Order Datascrip, Codeunit80, kondisi dan tabel terdampak."),
+    ("purchase_order", "Jelaskan proses Purchase Order posting di NAV2015 termasuk pemeriksaan dan pencatatan."),
+    ("warehouse", "Bagaimana alur Warehouse Shipment posting, termasuk hubungan ke Sales Order?"),
+    ("sales_return", "Bagaimana Sales Return Order diposting dan kondisi yang membatasi jalurnya?"),
+    ("p2b", "Bagaimana alur proses P2B Datascrip dan relasi kode NAV yang dapat dibuktikan?"),
+]
+BPR = "datascrip:bpr:"
+
+
+def request(token, method, payload=None, *, health=False):
+    headers = {"Accept": "application/json"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    if health:
+        headers["x-nav-mcp-health-check"] = "1"
+    if payload is not None:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(URL, method=method, headers=headers,
+                                 data=json.dumps(payload).encode() if payload is not None else None)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return resp.status, json.loads(resp.read(15_000_000))
+    except urllib.error.HTTPError as exc:
+        raw = exc.read(2048)
+        try:
+            data = json.loads(raw)
+        except (ValueError, UnicodeDecodeError):
+            data = {"error": "http_" + str(exc.code)}
+        return exc.code, data
+
+
+def tool(token, name, arguments, request_id):
+    body = {"jsonrpc": "2.0", "id": request_id, "method": "tools/call",
+            "params": {"name": name, "arguments": arguments}}
+    started = time.monotonic()
+    status, response = request(token, "POST", body)
+    ms = round((time.monotonic() - started) * 1000)
+    if status != 200 or response.get("error") or response.get("result", {}).get("isError"):
+        return {"error": "tool_failed", "http_status": status, "latency_ms": ms}
+    output = response["result"]
+    data = output.get("structuredContent")
+    if data is None:
+        data = json.loads(output["content"][0]["text"])
+    return {"data": data, "latency_ms": ms}
+
+
+def main():
+    secret = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
+    if len(secret) < 24:
+        raise RuntimeError("missing staging auth; refusing unauthenticated quality check")
+    status, _ = request(None, "GET", health=True)
+    if status != 401:
+        raise RuntimeError("anonymous staging endpoint must return HTTP 401")
+    status, health = request(secret, "GET", health=True)
+    if status != 200:
+        raise RuntimeError("staging is not ready, status=" + str(status))
+    assert health.get("status") == "ok", "bad health"
+    report = {
+        "endpoint": URL, "authentication": {"anonymous_http": 401, "authenticated_http": 200},
+        "knowledge_generation": health.get("knowledge_generation"),
+        "deployed_commit": health.get("commit_sha"),
+        "cases": [], "native_catalog": {}, "limitations": [],
+    }
+    request_id = 10
+    for name, question in CASES:
+        request_id += 1
+        orchestration = tool(secret, "orchestrate_business_process",
+                             {"query": question, "inspect_source": True,
+                              "max_steps": 8, "max_source_reads": 2}, request_id)
+        request_id += 1
+        retrieval = tool(secret, "retrieve_business_evidence",
+                         {"query": question, "limit": 3, "max_chars": 2400}, request_id)
+        request_id += 1
+        artifact = tool(secret, "get_reconstruction_artifact",
+                        {"artifact_id": BPR + name, "max_chars": 900}, request_id)
+        oa = orchestration.get("data") or {}
+        rt = retrieval.get("data") or {}
+        ar = artifact.get("data") or {}
+        contract = oa.get("answer_contract") or {}
+        gate = oa.get("answer_gate") or {}
+        evidence = rt.get("evidence") or []
+        critical_claims = (oa.get("coverage") or {}).get("claims_semantically_verified", 0)
+        row = {
+            "id": name, "question": question,
+            "orchestrate_ms": orchestration["latency_ms"],
+            "retrieve_ms": retrieval["latency_ms"],
+            "bpr_ms": artifact["latency_ms"],
+            "orchestrate_status": oa.get("status", "error"),
+            "orchestrate_ready": contract.get("ready", False),
+            "process_coverage_complete": contract.get("complete_process_coverage", False),
+            "mandatory_unmet": contract.get("mandatory_unmet", []),
+            "unresolved_reasons": gate.get("unresolved_reasons", []),
+            "semantic_verified_claims": critical_claims,
+            "evidence_count": len(evidence),
+            "source_line_verified": any(e.get("source_line_verified") for e in evidence),
+            "bpr_status": ar.get("status", "error"),
+            "bpr_producer": ar.get("producer_run_id"),
+            "bpr_content_present": bool(ar.get("content")),
+            "runtime_verified": bool(contract.get("runtime_verified", False)),
+            "missing": [k for k, v in
+                        (("orchestration", oa), ("retrieval", rt), ("artifact", ar)) if not v],
+        }
+        # This is a deterministic *tool evidence readiness score*, not a
+        # model-generated answer or a human-reviewed semantic accuracy score.
+        row["evidence_readiness_score_100"] = (
+            20 * (row["orchestrate_status"] == "success") +
+            20 * (row["bpr_status"] == "success" and row["bpr_content_present"]) +
+            20 * (row["evidence_count"] > 0) +
+            20 * bool(row["source_line_verified"] or row["semantic_verified_claims"] > 0) +
+            20 * bool(row["orchestrate_ready"])
+        )
+        report["cases"].append(row)
+        print("QUALITY_CASE", name, "score", row["evidence_readiness_score_100"],
+              "ready", row["orchestrate_ready"], "bpr", row["bpr_status"],
+              "evidence", row["evidence_count"], "semantics", row["semantic_verified_claims"],
+              "unmet", len(row["mandatory_unmet"]), flush=True)
+    for query in ("Codeunit80", "Codeunit90", "Page668"):
+        request_id += 1
+        result = tool(secret, "search_native_candidate_catalog",
+                      {"query": query, "limit": 3}, request_id)
+        data = result.get("data") or {}
+        report["native_catalog"][query] = {"status": data.get("status", "error"),
+                                            "matches": len(data.get("results", [])),
+                                            "latency_ms": result["latency_ms"]}
+    scores = [row["evidence_readiness_score_100"] for row in report["cases"]]
+    report["average_evidence_readiness_score_100"] = sum(scores) / len(scores)
+    report["all_cases_answer_ready"] = all(row["orchestrate_ready"] for row in report["cases"])
+    report["note"] = ("Readiness score measures evidence availability, not linguistic answer accuracy. "
+                      "BPR artifacts are static; runtime and call-path proof require independent checks.")
+    Path("mcp-staging-answer-quality.json").write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n")
+    print("QUALITY_SUMMARY", report["average_evidence_readiness_score_100"],
+          "all_ready", report["all_cases_answer_ready"], flush=True)
+    # Fail only for access/security and clearly missing native evidence;
+    # partial answers are reported rather than falsely made PASS.
+    if any(r["bpr_status"] != "success" for r in report["cases"]):
+        raise RuntimeError("at least one BPR report unavailable in staging")
+
+
+if __name__ == "__main__":
+    main()

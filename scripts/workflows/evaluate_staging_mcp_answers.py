@@ -142,6 +142,14 @@ def main():
             20 * bool(row["source_line_verified"] or row["semantic_verified_claims"] > 0) +
             20 * bool(row["orchestrate_ready"])
         )
+        if name == "warehouse":
+            diag = contract.get("graph_correlation_diagnostics") or {}
+            print("WAREHOUSE_GRAPH_DIAGNOSTICS",
+                  json.dumps({key:diag.get(key) for key in (
+                      "provenance_status", "indexed_process_count", "indexed_roots",
+                      "canonical_objects", "indexed_node_objects",
+                      "matching_root_objects", "unmatched_canonical_objects")},
+                  separators=(",",":"),sort_keys=True),flush=True)
         report["cases"].append(row)
         print("QUALITY_CASE", name, "score", row["evidence_readiness_score_100"],
               "ready", row["orchestrate_ready"], "bpr", row["bpr_status"],

@@ -54,6 +54,11 @@ def plan_query(query: str, search_variants: list[str] | None = None) -> dict:
     broadened = list(tokens)
     for token in tokens:
         broadened.extend(_LEXICON.get(token, ()))
+    # Generic bilingual concept alternatives are searchable C/AL synonyms.
+    # They are NOT per-question answer templates or company-specific values.
+    from .semantic_concepts import concepts
+    for concept in concepts(query):
+        broadened.extend(concept["alternatives"])
     for variant in search_variants:
         broadened.extend(_words(variant))
     expanded = list(dict.fromkeys(broadened))[:40]
@@ -389,8 +394,13 @@ def _retrieve_universal_evidence_indexed(
                                  question_goal["direction"] == "forward" and any(
                                      edge["kind"] in ("insert", "modify", "delete")
                                      for edge in observed.get("relations", [])))
-                    relevance = (lexical * 4 + int(structural) * 2 +
-                                 int(objective) * 5 - float(rank) / 100.0)
+                    from .semantic_concepts import matched_concepts
+                    semantic = matched_concepts(query, procedure + " " + statement)
+                    relevant_concepts = len(semantic["matched"])
+                    relevance = (lexical * 4 + relevant_concepts * 8 +
+                                 int(semantic["grounded"]) * 16 +
+                                 int(structural) * 2 + int(objective) * 5 -
+                                 float(rank) / 100.0)
                     old = discovered.get(key)
                     if old is None or relevance > old["relevance"]:
                         discovered[key] = {

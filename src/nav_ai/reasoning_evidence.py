@@ -53,9 +53,10 @@ def plan_intent(query: str, expanded_terms: list[str] | None = None) -> dict:
                   "validations", "checks", "steps"}
     value_nouns = {"kode", "nilai", "constant", "konstanta", "option",
                    "nomor", "values", "codes", "numbers"}
+    raw_question_terms = split_identifiers(query)
     enumeration_target = (
-        "rules" if enumeration and bool(terms & rule_nouns) else
-        "values" if enumeration and bool(terms & value_nouns) else
+        "rules" if enumeration and bool(raw_question_terms & rule_nouns) else
+        "values" if enumeration and bool(raw_question_terms & value_nouns) else
         "mixed" if enumeration else "not_applicable"
     )
     needs = ["source_literal", "field_reference", "condition", "variable_assignment"]

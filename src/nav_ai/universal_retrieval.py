@@ -477,12 +477,16 @@ def retrieve_universal_evidence(
     from .reasoning_evidence import reason_evidence
     facts = extract_structural_facts(verified)
     reasoning = reason_evidence(query, verified, plan["expanded_terms"])
-    from .source_navigation import navigate_from_evidence
+    from .source_navigation import navigate_from_evidence, expand_related_sources
     with ZipFile(archive) as navigation_source:
         def load_navigation_source(member):
             with navigation_source.open(member) as stream:
                 return stream.read().decode("utf-8-sig", "replace").splitlines()
         navigation = navigate_from_evidence(verified, load_navigation_source)
+    linked_sources = expand_related_sources(
+        navigation, str(archive), index["index_path"], plan["expanded_terms"],
+        index["source_sha256"],
+    )
     # Coverage is intentionally unknown, even if all returned citations are valid.
     return {
         "status": "success" if verified else "no_evidence",
@@ -500,6 +504,7 @@ def retrieve_universal_evidence(
         "structural_facts": facts,
         "question_reasoning": reasoning,
         "cross_object_navigation": navigation,
+        "related_source_evidence": linked_sources,
         "native_catalog": _native_catalog_hints(plan["expanded_terms"], limit),
         "business_reconstructions": _bpr_hints(query, results_dir, index["source_sha256"]),
         "dependency_graph": _graph_hints(verified, data_dir),

@@ -30,7 +30,7 @@ def walk_original_source_graph(
     seed_paths: list[str], *, data_dir: str = "data",
     source_archive_sha256: str | None = None,
     max_depth: int = 2, max_objects: int = 12,
-    max_edges: int = 120,
+    max_edges: int = 120, ranking_query: str | None = None,
 ) -> dict:
     if not (0 <= max_depth <= 5 and 1 <= max_objects <= 100
             and 1 <= max_edges <= 1000):
@@ -65,6 +65,7 @@ def walk_original_source_graph(
                 local = local_guarded_effects(
                     path, lines, source_sha256=member_sha,
                     max_rules=min(40, 120 - len(local_rules)),
+                    ranking_query=ranking_query,
                 )
                 local_rules.extend(local.get("rules", []))
             resolved = source_edges(

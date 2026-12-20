@@ -76,6 +76,20 @@ class BearerTokenMiddleware:
             return
         static_valid = bool(configured and hmac.compare_digest(supplied.encode('latin-1'), expected.encode('utf-8')))
         authorized = static_valid or (oauth_enabled and await oauth_valid(supplied, issuer, audience))
+        if scope.get("path", "").startswith("/_nav/staging/"):
+            # Never route staging import through MCP/OAuth or production.
+            enabled = os.environ.get("NAV_MCP_STAGING_IMPORT") == "1"
+            if not enabled or not static_valid:
+                status = 404 if not enabled else 401
+                body = b'{"error":"unavailable"}'
+                await send({"type":"http.response.start","status":status,
+                            "headers":[(b"content-type",b"application/json"),
+                                       (b"content-length",str(len(body)).encode())]})
+                await send({"type":"http.response.body","body":body})
+                return
+            from .staging_import import handle as handle_staging_import
+            await handle_staging_import(scope, receive, send)
+            return
         if not configured and not oauth_enabled:
             status = 503
             body = b'{"error":"remote MCP authentication is not configured"}'
@@ -88,6 +102,15 @@ class BearerTokenMiddleware:
                 (b"www-authenticate", (f'Bearer resource_metadata="{resource.rstrip("/")}/.well-known/oauth-protected-resource", scope="nav:read"' if oauth_enabled else "Bearer").encode("ascii")),
             ]
         else:
+            if os.environ.get("NAV_MCP_STAGING_IMPORT") == "1":
+                from .staging_import import current_ready
+                if not current_ready():
+                    body = b'{"status":"warming","reason":"verified_native_knowledge_not_active"}'
+                    await send({"type":"http.response.start","status":503,
+                                "headers":[(b"content-type",b"application/json"),
+                                           (b"content-length",str(len(body)).encode())]})
+                    await send({"type":"http.response.body","body":body})
+                    return
             health_check = (
                 scope.get("method") == "GET"
                 and headers.get(b"x-nav-mcp-health-check") == b"1"

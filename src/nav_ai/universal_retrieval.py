@@ -383,12 +383,12 @@ def _retrieve_universal_evidence_indexed(
                     objective = ("candidate_value" in question_goal["evidence_requirements"] and
                                  bool(observed["values"])) or (
                                  "value_origin" in question_goal["evidence_requirements"] and
-                                 bool(observed["assignment"])) or (
+                                 bool(observed.get("assignment"))) or (
                                  question_goal["direction"] == "reverse" and
-                                 observed["condition_present"]) or (
+                                 observed.get("condition_present", False)) or (
                                  question_goal["direction"] == "forward" and any(
                                      edge["kind"] in ("insert", "modify", "delete")
-                                     for edge in observed["relations"]))
+                                     for edge in observed.get("relations", [])))
                     relevance = (lexical * 4 + int(structural) * 2 +
                                  int(objective) * 5 - float(rank) / 100.0)
                     old = discovered.get(key)

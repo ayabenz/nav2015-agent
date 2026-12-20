@@ -8,6 +8,9 @@ from __future__ import annotations
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from zipfile import ZipFile
+
 
 from .reconstruction_retrieval import retrieve_business_evidence
 from .reconstruction_index import indexed_sections
@@ -61,6 +64,39 @@ def _classify_query_intent(query: str) -> str:
     if re.fullmatch(r"\s*(?:codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\s*", query, re.I):
         return "object_or_source"
     return "business_process"
+
+
+def _verify_selected_citation(pointer: dict, data_dir: str) -> dict | None:
+    """Verify an explicitly report-cited source span, not claim semantics.
+
+    Caller must first have validated the full canonical report digest and
+    source archive digest with verify_source_citations(). Bounded to existing
+    report pointers; no graph inference or untrusted arbitrary file reads.
+    """
+    member = pointer["source_path"]
+    if not _SOURCE.fullmatch(f'{member}:{pointer["line_start"]}-{pointer["line_end"]}'):
+        return None
+    source = Path(data_dir) / "input/datascrip/datascrip.zip"
+    with ZipFile(source) as archive:
+        info = archive.getinfo(member)
+        if info.file_size > 15 * 1024 * 1024:
+            return None
+        with archive.open(info) as stream:
+            lines = stream.read().decode("utf-8-sig", errors="replace").splitlines()
+    first, last = pointer["line_start"], pointer["line_end"]
+    if first < 1 or last < first or last > len(lines) or last - first > 20:
+        return None
+    excerpt = "\\n".join(lines[first-1:last])
+    if not excerpt.strip():
+        return None
+    tokens = sorted(set(re.findall(
+        r"(?i)\\b(?:INSERT|MODIFY|DELETE|RENAME|VALIDATE|COMMIT|ERROR|TESTFIELD)\\b",
+        excerpt)), key=str.casefold)
+    return {"path":member,"start":first,"end":last,
+            "source_excerpt":excerpt[:2000],
+            "source_excerpt_truncated":len(excerpt)>2000,
+            "operation_tokens":tokens, "status":"line_span_exists",
+            "source_statement_verified":False}
 
 
 def orchestrate_business_process(
@@ -181,6 +217,13 @@ def orchestrate_business_process(
                               if c["status"] == "line_span_exists"}
         else:
             verified_spans = {}
+        # Exact canonical source digest already checked above; selected report
+        # pointers may lie beyond the first 40 global citations. Verify those
+        # selected spans separately, with an eight-read bound per artifact.
+        selected_source_budget = 8
+        source_archive_verified = (inspect_source and
+            citation_checks.get(artifact_id) in ("success", "partial")
+            and bool(verification.get("checked")))
         # Index headings preserve order; avoid treating report prose as proven CFG.
         process_steps = 0
         # For specific queries put digest-verified matching report sections first.
@@ -239,6 +282,12 @@ def orchestrate_business_process(
                 for pointer in references:
                     citation = verified_spans.get((pointer["source_path"].casefold(),
                                                    pointer["line_start"], pointer["line_end"]))
+                    if citation is None and source_archive_verified and selected_source_budget:
+                        selected_source_budget -= 1
+                        try:
+                            citation = _verify_selected_citation(pointer, data_dir)
+                        except (OSError, KeyError, ValueError, UnicodeError):
+                            citation = None
                     if citation is not None:
                         pointer["source_line_verified"] = True
                         consumed_citations.append({"artifact_id": artifact_id, "path": citation["path"],

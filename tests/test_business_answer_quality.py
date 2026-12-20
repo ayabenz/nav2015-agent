@@ -44,6 +44,9 @@ def test_generator_automatically_continues_and_emits_only_source_attested_lines(
         assert n <= 3
         return {
             "status": "success", "answer_gate": {"ready": True, "mandatory_unmet": []},
+            "evidence_consumption": {"dependency_graph": {"status": "consumed",
+                "provenance": {"graph_source_verified": True},
+                "correlations": [{"root": "Codeunit 80"}]}},
             "continuation_has_more": n < 3,
             "continuation_cursor": "cursor" + str(n) if n < 3 else None,
             "trace_executed": False,
@@ -73,6 +76,8 @@ def test_generator_automatically_continues_and_emits_only_source_attested_lines(
     assert result["quality"]["source_claims_verified"] == 1
     assert result["quality"]["citation_integrity_score_100"] == 100
     assert result["quality"]["unsupported_claims_emitted"] == 0
+    assert result["quality"]["graph_verified_pages"] == 3
+    assert result["quality"]["graph_correlations_observed"] == 3
     assert result["quality"]["semantic_business_accuracy"] == "not_measured"
     assert "IF Posted THEN BEGIN" in result["answer"]
     assert invoked == [None, "cursor1", "cursor2"]
@@ -83,6 +88,9 @@ def test_page_budget_does_not_claim_complete_coverage(monkeypatch, tmp_path):
     def fake(*args):
         return {
             "status": "success", "answer_gate": {"ready": True, "mandatory_unmet": []},
+            "evidence_consumption": {"dependency_graph": {"status": "consumed",
+                "provenance": {"graph_source_verified": True},
+                "correlations": [{"root": "Codeunit 80"}]}},
             "continuation_has_more": True, "continuation_cursor": "next",
             "steps": [{
                 "artifact_id": "datascrip:bpr:sales_order", "artifact_sha256": "a" * 64,

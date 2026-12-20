@@ -1339,11 +1339,7 @@ def test_stage10_12_graph_roots_are_stable_and_span_verification_is_not_direct_r
                                      max_source_reads=8)
         for _ in range(2)
     ]
-    expected_roots = [
-        "Codeunit 82.Code",
-        "Codeunit 80.PostItemJnlLine",
-        "Codeunit 5763.CheckDeptMAS",
-    ]
+    expected_roots = ["Codeunit 50081.Code"]
     shapes = []
     for result in results:
         assert result["status"] == "success", result

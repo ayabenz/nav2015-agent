@@ -1,0 +1,21 @@
+# Register the workflow_dispatch name on the default branch so GitHub can
+# dispatch the full implementation from the verified integration branch.
+# This default-branch registrar cannot deploy or change production.
+name: MCP Knowledge & Staging
+on:
+  workflow_dispatch:
+    inputs:
+      hardened_run_id:
+        type: string
+        required: false
+      bpr_run_id:
+        type: string
+        required: false
+permissions:
+  contents: read
+jobs:
+  integration_branch_only:
+    if: github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Execute the full staging-only workflow from the integration ref."

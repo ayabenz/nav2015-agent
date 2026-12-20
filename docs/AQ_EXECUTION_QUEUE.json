@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "branch": "stage-trial-public-mcp-20261220",
+  "repository": "ayabenz/nav2015-agent",
+  "accepted": false,
+  "source_archive_sha256": "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86",
+  "production_auto_rebuild": false,
+  "production_deployed": false,
+  "verified": {
+    "original_source_run": 50618093178,
+    "original_source_holdout_recall": "20/20 exact procedure queries",
+    "focused_tests_run": 50618595452,
+    "focused_tests_passed": 13,
+    "prior_authenticated_staging_run": 50617893296,
+    "prior_authenticated_e2e": "3/3 source-evidence-only questions",
+    "prior_staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp@sha256:b96eb793dbecdd7582ad723989ceaa756906244016a3f6f44d8971f2c85192e4",
+    "prior_staging_deployment": "ae5d1ab4-08ab-4f4d-bbae-3687b16d0bd1"
+  },
+  "current": {
+    "head": "48b82160280b336f682c5f4075831db1d8e0e525",
+    "focused_ci": 50618770341,
+    "real_source_ci": 50618755646,
+    "public_image_ci": 50618770329,
+    "public_image_digest": null,
+    "new_staging_deployment": null,
+    "new_authenticated_e2e": null
+  },
+  "tasks": [
+    {
+      "id": "AQ1",
+      "priority": "P0",
+      "status": "partial",
+      "dependencies": [],
+      "attempts": 1,
+      "notes": "Source and native/BPR coverage audited; generation compatibility and semantic completeness open."
+    },
+    {
+      "id": "AQ2",
+      "priority": "P0",
+      "status": "verified_scoped",
+      "dependencies": [
+        "AQ1"
+      ],
+      "attempts": 1,
+      "notes": "Contentless FTS5 over 4696 source objects; original archive SHA; exact procedure lookup."
+    },
+    {
+      "id": "AQ3",
+      "priority": "P0",
+      "status": "partial",
+      "dependencies": [
+        "AQ1",
+        "AQ2"
+      ],
+      "attempts": 1,
+      "notes": "Lexical source + native/BPR/graph hints, no semantic cross-source fusion proven."
+    },
+    {
+      "id": "AQ4",
+      "priority": "P1",
+      "status": "partial",
+      "dependencies": [
+        "AQ2"
+      ],
+      "attempts": 1,
+      "notes": "Bounded dynamic query plan and optional model-provided semantic search variants."
+    },
+    {
+      "id": "AQ5",
+      "priority": "P1",
+      "status": "partial",
+      "dependencies": [
+        "AQ3",
+        "AQ4"
+      ],
+      "attempts": 1,
+      "notes": "Bounded lexical expansion and whole-procedure fact context; graph traversal not integrated as reasoned search."
+    },
+    {
+      "id": "AQ6",
+      "priority": "P1",
+      "status": "partial",
+      "dependencies": [
+        "AQ5"
+      ],
+      "attempts": 1,
+      "notes": "Source grounded filter/range/branch/write classifications, no independent CFG or field lineage proof."
+    },
+    {
+      "id": "AQ7",
+      "priority": "P1",
+      "status": "partial",
+      "dependencies": [
+        "AQ6"
+      ],
+      "attempts": 1,
+      "notes": "Original byte SHA/line verification; complete answer gate remains false."
+    },
+    {
+      "id": "AQ8",
+      "priority": "P2",
+      "status": "partial",
+      "dependencies": [
+        "AQ3",
+        "AQ7"
+      ],
+      "attempts": 1,
+      "notes": "Query expansion, separate native and BPR hints; full fallback on retrieval outage absent."
+    },
+    {
+      "id": "AQ9",
+      "priority": "P2",
+      "status": "partial",
+      "dependencies": [
+        "AQ7",
+        "AQ8"
+      ],
+      "attempts": 1,
+      "notes": "20/20 exact source procedure holdout and staging evidence 3/3; free-form semantic accuracy unmeasured."
+    },
+    {
+      "id": "AQ10",
+      "priority": "P2",
+      "status": "partial",
+      "dependencies": [
+        "AQ2",
+        "AQ3",
+        "AQ4",
+        "AQ5",
+        "AQ6",
+        "AQ7",
+        "AQ8",
+        "AQ9"
+      ],
+      "attempts": 1,
+      "notes": "Previous GHCR pinned staging 3/3 E2E; current head image build and new E2E pending."
+    }
+  ],
+  "next_action": "Inspect workflow 50618770329 and real-source 50618755646, pin successful GHCR digest to Railway staging only, then run authenticated E2E on latest code. Continue independent semantic/CFG/lineage/holdout accuracy work before AQ1-AQ10 completion.",
+  "blockers": [
+    "No independent semantic question-answer correctness evidence",
+    "No full CFG/branch feasibility and transitive data lineage proof",
+    "Newest image not yet deployed/verified in staging"
+  ]
+}

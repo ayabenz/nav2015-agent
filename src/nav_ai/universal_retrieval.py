@@ -283,11 +283,14 @@ def retrieve_universal_evidence(
     rejected = 0
     with ZipFile(archive) as original:
         cache = {}
+        member_hashes = {}
         for item in selected:
             path = item["path"]
             if path not in cache:
                 with original.open(path) as stream:
-                    cache[path] = stream.read().decode("utf-8-sig", "replace").splitlines()
+                    member = stream.read()
+                cache[path] = member.decode("utf-8-sig", "replace").splitlines()
+                member_hashes[path] = hashlib.sha256(member).hexdigest()
             lines = cache[path]
             if (item["line"] > len(lines) or lines[item["line"] - 1] != item["statement"] or
                     any(line["line"] > len(lines) or lines[line["line"] - 1] != line["statement"]
@@ -295,7 +298,7 @@ def retrieve_universal_evidence(
                 rejected += 1
                 continue
             item["source_citation"] = "datascrip.zip!/" + path + ":" + str(item["line"])
-            item["source_sha256"] = hashlib.sha256("\n".join(lines).encode()).hexdigest()
+            item["source_sha256"] = member_hashes[path]
             item["verified"] = True
             verified.append(item)
     # Coverage is intentionally unknown, even if all returned citations are valid.

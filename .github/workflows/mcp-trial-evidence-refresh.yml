@@ -108,3 +108,5 @@ jobs:
 # pinned public image sha256:b638197ae9300a78f79f656aa56e64667004cb9b4377c4ca400803790fad2455,
 # persistent staging-only volume /tmp/nav-knowledge. Trigger this workflow to
 # hydrate verified knowledge after image promotion; production remains untouched.
+
+# Recovery trigger after Trial volume mount removal; Railway staging deployment 04865878-9faf-45f6-976b-abd792715846 SUCCESS.

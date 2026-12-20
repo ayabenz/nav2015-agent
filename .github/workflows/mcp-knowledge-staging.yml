@@ -314,17 +314,36 @@ jobs:
   ghcr-privacy:
     needs: [plan,staging-auth]
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 12
+    env:
+      GHCR_IMAGE: ghcr.io/ayabenz/nav2015-agent-mcp-private
     steps:
-      - name: Verify private GHCR package before downloading large NAV knowledge
+      - name: Require GHCR package-scoped credential before any NAV source or artifact download
         env:
-          GH_TOKEN: ${{ github.token }}
+          GHCR_PRIVATE_PUSH_TOKEN: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
         run: |
           set -euo pipefail
-          visibility="$(gh api /user/packages/container/nav2015-agent-mcp --jq '.visibility' 2>/dev/null || true)"
+          test -n "$GHCR_PRIVATE_PUSH_TOKEN" || { echo "::error::Set GHCR_PRIVATE_PUSH_TOKEN (GitHub classic PAT with write:packages, read:packages) first"; exit 1; }
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ayabenz
+          password: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
+      - name: Bootstrap a fresh unlinked private GHCR package with metadata only
+        env:
+          GH_TOKEN: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          visibility="$(gh api /user/packages/container/nav2015-agent-mcp-private --jq '.visibility' 2>/dev/null || true)"
+          if [ -z "$visibility" ]; then
+            mkdir -p "$RUNNER_TEMP/ghcr-private-bootstrap"
+            printf 'FROM scratch\\nLABEL org.opencontainers.image.description="Metadata-only visibility bootstrap; no NAV contents"\\n' > "$RUNNER_TEMP/ghcr-private-bootstrap/Dockerfile"
+            docker buildx build --push --tag "$GHCR_IMAGE:bootstrap-${{ github.run_id }}" "$RUNNER_TEMP/ghcr-private-bootstrap"
+          fi
+          visibility="$(gh api /user/packages/container/nav2015-agent-mcp-private --jq '.visibility' 2>/dev/null || true)"
           if [ "$visibility" != private ]; then
-            echo "::error::GHCR package nav2015-agent-mcp is not private (current status: ${visibility:-unavailable})."
-            echo "::error::No NAV knowledge will be published. Set GitHub package visibility to PRIVATE."
+            echo "::error::GHCR package must be PRIVATE before publishing proprietary knowledge (found ${visibility:-unavailable})."
             exit 1
           fi
           echo "GHCR_PRIVATE_PACKAGE_PRE_DOWNLOAD_PASS"
@@ -335,7 +354,7 @@ jobs:
     timeout-minutes: 60
     environment: staging
     env:
-      GHCR_IMAGE: ghcr.io/ayabenz/nav2015-agent-mcp
+      GHCR_IMAGE: ghcr.io/ayabenz/nav2015-agent-mcp-private
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -393,7 +412,7 @@ jobs:
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
       - name: Build immutable MCP + native catalog image and push directly to private GHCR
         id: image
         uses: docker/build-push-action@v6
@@ -401,19 +420,19 @@ jobs:
           context: ./deploy-context
           file: ./deploy-context/Dockerfile
           push: true
-          tags: ghcr.io/ayabenz/nav2015-agent-mcp:producer-${{ needs.plan.outputs.hardened }}-${{ github.sha }}
+          tags: ghcr.io/ayabenz/nav2015-agent-mcp-private:producer-${{ needs.plan.outputs.hardened }}-${{ github.sha }}
           provenance: true
           sbom: true
           cache-from: type=gha,scope=mcp-staging-image
           cache-to: type=gha,mode=max,scope=mcp-staging-image
       - name: Reverify package visibility and persist immutable deploy handoff
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
           PRODUCER_RUN: ${{ needs.plan.outputs.hardened }}
           IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
         run: |
           set -euo pipefail
-          test "$(gh api /user/packages/container/nav2015-agent-mcp --jq '.visibility')" = private
+          test "$(gh api /user/packages/container/nav2015-agent-mcp-private --jq '.visibility')" = private
           [[ "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
           python - <<'PY'
           import json,os
@@ -422,7 +441,7 @@ jobs:
           digest=os.environ['IMAGE_DIGEST']
           out={
               "status":"ready_for_staging_private_registry_pull",
-              "image":"ghcr.io/ayabenz/nav2015-agent-mcp@"+digest,
+              "image":"ghcr.io/ayabenz/nav2015-agent-mcp-private@"+digest,
               "digest":digest,
               "hardened_run":int(os.environ['PRODUCER_RUN']),
               "candidate_count":785,

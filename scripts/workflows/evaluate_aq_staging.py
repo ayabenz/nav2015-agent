@@ -169,6 +169,11 @@ def source_first_orchestrator_gate(token):
             "source_generation": provenance.get("source_sha256") == EXPECTED_SOURCE,
             "verified_evidence": provenance.get("verified_evidence_count", 0) > 0,
             "visited_objects": bool(graph.get("visited_objects")),
+            "symbol_and_cfg_metadata": (
+                isinstance(graph.get("verified_target_procedure_declarations"), int)
+                and isinstance(graph.get("static_VAR_bindings"), int)
+                and isinstance(graph.get("local_guarded_effect_count"), int)
+            ),
             "traversal_status": graph.get("traversal_status") in
                 ("partial_static_traversal", "static_traversal_finished"),
             "supported_claim_citations": all(

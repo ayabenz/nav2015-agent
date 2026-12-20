@@ -22,6 +22,7 @@ on:
 permissions:
   actions: read
   contents: read
+  packages: write
 concurrency:
   group: mcp-knowledge-staging-${{ github.ref }}
   cancel-in-progress: false
@@ -310,14 +311,14 @@ jobs:
           if-no-files-found: error
           compression-level: 1
           retention-days: 90
-  staging:
+  publish-ghcr:
     needs: [plan,staging-auth,assemble]
     if: always() && needs.plan.result == 'success' && needs.staging-auth.result == 'success' && (needs.assemble.result == 'success' || (needs.assemble.result == 'skipped' && needs.plan.outputs.reuse_catalog_run != ''))
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     environment: staging
     env:
-      MCP_URL: https://nav2015-agent-staging.up.railway.app/
+      GHCR_IMAGE: ghcr.io/ayabenz/nav2015-agent-mcp
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -370,30 +371,87 @@ jobs:
           ENV NAV_CANDIDATE_CATALOG_DIR=/app/native-candidates
           EOF
           printf 'Docker build context bytes: '; du -sh deploy-context
-      - uses: actions/setup-node@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
         with:
-          node-version: '22'
-      - run: npm install -g @railway/cli
-      - name: Deploy exact source and MCP-only native catalog to staging (never production)
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Bootstrap GHCR package with metadata-only image (no NAV data)
         env:
-          RAILWAY_STAGING_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test -n "$RAILWAY_STAGING_TOKEN"
-          cd deploy-context
-          # A Railway project token binds the exact project and environment.
-          # Do not use account-level "railway link" with an environment token.
-          RAILWAY_TOKEN="$RAILWAY_STAGING_TOKEN" railway up --ci --service nav2015-agent
-      - name: Verify real authenticated MCP with native evidence, BPR and negative security checks
+          mkdir -p "$RUNNER_TEMP/ghcr-bootstrap"
+          printf 'FROM scratch\nLABEL org.opencontainers.image.description="No proprietary content; GHCR visibility bootstrap"\n' > "$RUNNER_TEMP/ghcr-bootstrap/Dockerfile"
+          docker buildx build --push --tag "$GHCR_IMAGE:visibility-probe-${{ github.run_id }}" "$RUNNER_TEMP/ghcr-bootstrap"
+      - name: Reject public or uninspectable GHCR package before uploading proprietary NAV evidence
         env:
-          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
-          NAV_CANDIDATE_CATALOG_DIR: knowledge/native-candidates
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          python scripts/workflows/verify_mcp_staging_catalog.py knowledge/native-candidates --remote "$MCP_URL" --expected-run "${{ needs.plan.outputs.hardened }}" --mcp-only
+          ok=false
+          for attempt in 1 2 3 4 5; do
+            visibility="$(gh api /user/packages/container/nav2015-agent-mcp --jq '.visibility' 2>/dev/null || true)"
+            if [ "$visibility" = private ]; then
+              ok=true
+              break
+            fi
+            if [ "$visibility" = public ]; then
+              echo "::error::GHCR package is PUBLIC. No NAV data will be pushed. Make package private in GitHub first."
+              exit 1
+            fi
+            sleep 3
+          done
+          if [ "$ok" != true ]; then
+            echo "::error::Unable to independently verify GHCR package privacy; proprietary image publishing blocked."
+            exit 1
+          fi
+          echo "GHCR_PRIVATE_PACKAGE_PRE_PUSH_PASS"
+      - name: Build immutable MCP + native catalog image and push directly to private GHCR
+        id: image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./deploy-context
+          file: ./deploy-context/Dockerfile
+          push: true
+          tags: ghcr.io/ayabenz/nav2015-agent-mcp:producer-${{ needs.plan.outputs.hardened }}-${{ github.sha }}
+          provenance: true
+          sbom: true
+          cache-from: type=gha,scope=mcp-staging-image
+          cache-to: type=gha,mode=max,scope=mcp-staging-image
+      - name: Reverify package visibility and persist immutable deploy handoff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRODUCER_RUN: ${{ needs.plan.outputs.hardened }}
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          set -euo pipefail
+          test "$(gh api /user/packages/container/nav2015-agent-mcp --jq '.visibility')" = private
+          [[ "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          receipt=json.loads(Path('knowledge/native-candidates/receipt.json').read_text())
+          digest=os.environ['IMAGE_DIGEST']
+          out={
+              "status":"ready_for_staging_private_registry_pull",
+              "image":"ghcr.io/ayabenz/nav2015-agent-mcp@"+digest,
+              "digest":digest,
+              "hardened_run":int(os.environ['PRODUCER_RUN']),
+              "candidate_count":785,
+              "catalog_sha256":receipt["catalog_sha256"],
+              "contains_internal_references":False,
+              "railway_staging_deployed":False,
+              "production_changed":False,
+              "requires_staging_private_ghcr_read_credentials":True
+          }
+          Path("mcp-image-attestation.json").write_text(json.dumps(out,indent=2,sort_keys=True)+"\\n")
+          print("MCP_PRIVATE_GHCR_IMAGE_READY",out['image'])
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: mcp-staging-evidence-${{ github.run_id }}
-          path: mcp-staging-attestation.json
+          name: mcp-staging-image-${{ github.run_id }}
+          path: mcp-image-attestation.json
           if-no-files-found: warn

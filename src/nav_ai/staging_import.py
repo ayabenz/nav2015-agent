@@ -29,7 +29,7 @@ SHA = re.compile(r"^[a-f0-9]{64}$")
 
 
 def storage():
-    base = Path(os.environ.get("NAV_STAGING_KNOWLEDGE_VOLUME", "/mnt/nav-knowledge")).resolve()
+    base = Path(os.environ.get("NAV_STAGING_KNOWLEDGE_VOLUME", "/tmp/nav-knowledge")).resolve()
     if not base.is_dir():
         raise ValueError("staging volume missing")
     return base

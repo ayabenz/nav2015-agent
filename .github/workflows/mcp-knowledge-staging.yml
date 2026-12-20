@@ -27,7 +27,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   plan:
-    if: github.repository == 'ayabenz/nav2015-agent' && github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219'
+    if: github.repository == 'ayabenz/nav2015-agent' && (github.ref_name == 'datascrip' || github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219')
     runs-on: ubuntu-24.04
     outputs:
       hardened: ${{ steps.provenance.outputs.hardened }}

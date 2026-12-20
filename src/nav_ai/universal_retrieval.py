@@ -477,6 +477,8 @@ def _retrieve_universal_evidence_indexed(
     from .reasoning_evidence import reason_evidence
     facts = extract_structural_facts(verified)
     reasoning = reason_evidence(query, verified, plan["expanded_terms"])
+    from .evidence_synthesis import synthesize_evidence
+    answer_draft = synthesize_evidence(reasoning)
     from .source_navigation import navigate_from_evidence, expand_related_sources
     with ZipFile(archive) as navigation_source:
         def load_navigation_source(member):
@@ -503,6 +505,7 @@ def _retrieve_universal_evidence_indexed(
         "hops_executed": len(searched), "evidence": verified,
         "structural_facts": facts,
         "question_reasoning": reasoning,
+        "grounded_answer_draft": answer_draft,
         "cross_object_navigation": navigation,
         "related_source_evidence": linked_sources,
         "native_catalog": _native_catalog_hints(plan["expanded_terms"], limit),

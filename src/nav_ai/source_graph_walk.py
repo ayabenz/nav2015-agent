@@ -14,6 +14,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from .source_navigation import source_edges
+from .interprocedural_bindings import analyze_var_bindings
 
 _OBJECT_PATH = re.compile(
     r"(?i)^(?:codeunit|page|table|report|query|xmlport|form|dataport|menusuite)/"
@@ -88,24 +89,38 @@ def walk_original_source_graph(
                                 target_content = target_stream.read().decode(
                                     "utf-8-sig", "replace").splitlines()
                             target_symbol_cache[target_path] = {
-                                found.group(1).lower(): line_no
-                                for line_no, text in enumerate(target_content, 1)
-                                if (found := _PROCEDURE.search(text))
+                                "symbols": {
+                                    found.group(1).lower(): line_no
+                                    for line_no, text in enumerate(target_content, 1)
+                                    if (found := _PROCEDURE.search(text))
+                                },
+                                "lines": target_content,
                             }
                         else:
                             target_symbol_cache[target_path] = None
                     symbols = target_symbol_cache[target_path]
                     if symbols is None:
                         method_status = "target_too_large_unresolved"
-                    elif method.lower() in symbols:
+                    elif method.lower() in symbols["symbols"]:
                         method_status = "declared_in_target_source"
                         method_citation = (f"datascrip.zip!/{target_path}:"
-                                           f"{symbols[method.lower()]}")
+                                           f"{symbols['symbols'][method.lower()]}")
                     else:
                         method_status = "not_declared_in_target_source"
                 elif edge["kind"] == "typed_member_access":
                     method_status = "not_checked_intrinsic_or_non_codeunit"
+                var_evidence = {"status": "not_applicable", "bindings": []}
+                if (method_status == "declared_in_target_source"
+                        and edge["kind"] == "typed_member_access"):
+                    var_evidence = analyze_var_bindings(
+                        lines[edge["source_line"] - 1],
+                        target_symbol_cache[target_path]["lines"],
+                        method,
+                        caller_citation=edge["citation"],
+                        callee_source_path=target_path,
+                    )
                 edges.append({**edge, "target_path": target_path, "hop": depth,
+                              "VAR_parameter_evidence": var_evidence,
                               "source_generation_sha256": source_archive_sha256,
                               "target_method_resolution": method_status,
                               "target_method_citation": method_citation,
@@ -127,6 +142,14 @@ def walk_original_source_graph(
         "typed_target_method_proven": sum(
             e.get("target_method_resolution") == "declared_in_target_source"
             for e in edges),
+        "VAR_bindings_observed": sum(
+            len(e.get("VAR_parameter_evidence", {}).get("bindings", []))
+            for e in edges),
+        "VAR_possible_write_witnesses": sum(
+            len(binding.get("callee_write_witnesses", []))
+            for e in edges
+            for binding in e.get("VAR_parameter_evidence", {}).get("bindings", [])
+        ),
         "cfg_branch_feasibility_verified": False,
         "transitive_var_propagation_verified": False,
         "runtime_verified": False,

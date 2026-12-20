@@ -21,7 +21,7 @@ from nav_ai.universal_retrieval import build_source_index, retrieve_universal_ev
 EXPECTED_SHA = "d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86"
 SOURCE = Path("data/input/datascrip/datascrip.zip")
 OUT = Path("aq-real-source-receipt.json")
-OBJECT = re.compile(r"^(codeunit|page|table|report|xmlport|query)/[A-Za-z]+\d+\.txt$", re.I)
+OBJECT = re.compile(r"^(codeunit|page|table|report|xmlport|query|menusuite)/[A-Za-z]+\d+\.txt$", re.I)
 DECL = re.compile(r"\b(?:LOCAL\s+)?PROCEDURE\s+([A-Za-z_]\w*)", re.I)
 
 

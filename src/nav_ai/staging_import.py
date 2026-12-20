@@ -59,6 +59,20 @@ def _verify(root):
         raise ValueError("candidate/BPR canonical provenance mismatch")
     if _sha(root / "data/input/datascrip/datascrip.zip") != EXPECTED_SOURCE_ZIP:
         raise ValueError("original NAV source checksum mismatch")
+    graph = root / "data/depgraph/datascrip/depgraph.db"
+    graph_manifest = json.loads((graph.parent / "depgraph_manifest.json").read_text())
+    if (graph_manifest.get("schema_version") != 1
+            or graph_manifest.get("source_zip_sha256") != EXPECTED_SOURCE_ZIP
+            or _sha(graph) != graph_manifest.get("graph_sha256")):
+        raise ValueError("incompatible dependency graph")
+    search = root / "data/search/datascrip/search.db"
+    search_manifest = json.loads((search.parent / "knowledge_index_manifest.json").read_text())
+    if (search_manifest.get("source_zip_sha256") != EXPECTED_SOURCE_ZIP
+            or _sha(search) != search_manifest.get("index_sha256")):
+        raise ValueError("incompatible symbol index")
+    with sqlite3.connect(search.as_uri() + "?mode=ro", uri=True) as db:
+        if db.execute("SELECT COUNT(*) FROM symbols WHERE kind='object'").fetchone()[0] < 4000:
+            raise ValueError("symbol index incomplete")
     for process in PROCESSES:
         path = root / "reports/datascrip/business_process/verified_aggregate_bpr/reconstructed" / (process + ".md")
         if _sha(path) != bpr["reports"][process]:

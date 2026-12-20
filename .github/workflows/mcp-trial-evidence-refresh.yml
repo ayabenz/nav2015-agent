@@ -63,6 +63,10 @@ jobs:
           assert count>=4000, 'incomplete object index'
           print('TRIAL_SYMBOLS_VERIFIED',count,flush=True)
           PY
+      - name: Independently verify original Sales Order dispatch source chain
+        run: |
+          set -euo pipefail
+          python scripts/workflows/verify_posting_static_oracle.py
       - name: Stream graph + search + 785 native evidence in authenticated chunks
         env:
           NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
@@ -106,6 +110,7 @@ jobs:
           path: |
             mcp-staging-attestation.json
             mcp-staging-answer-quality.json
+            mcp-staging-posting-static-oracle.json
             mcp-staging-posting-p0-p2.json
             mcp-staging-continuation.json
             mcp-staging-generated-answer-quality.json

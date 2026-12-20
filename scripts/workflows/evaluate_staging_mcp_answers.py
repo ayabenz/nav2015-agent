@@ -25,6 +25,60 @@ CASES = [
 ]
 BPR = "datascrip:bpr:"
 
+# Contract fixtures are independent of response readiness; they test whether
+# each answer actually correlates to the expected NAV object family.
+EXPECTED_ROOTS = {
+    "sales_order": ("Codeunit80",),
+    "purchase_order": ("Codeunit90",),
+    "warehouse": ("Codeunit80", "Page42"),
+    "sales_return": ("Codeunit80",),
+    "p2b": ("Codeunit50100",),
+}
+
+
+def normalized_root(value):
+    """Compare NAV object identifiers without confusing Codeunit 8 and 80."""
+    import re
+    match = re.match(r"(?i)^\\s*(codeunit|page|table|report|xmlport|query)\\s*(\\d+)\\b",
+                     str(value))
+    return match.group(1).title() + match.group(2) if match else ""
+
+
+def audit_structural_evidence(case, response):
+    """Independently check root identity and citation contract, not claim truth."""
+    graph = (response.get("evidence_consumption") or {}).get("dependency_graph") or {}
+    roots = set(filter(None, (normalized_root(r) for r in graph.get("roots", []))))
+    expected = set(EXPECTED_ROOTS[case])
+    citations = response.get("claim_citations") or []
+    malformed = sum(
+        not isinstance(item, dict)
+        or item.get("verification_scope") != "excerpt_token_only"
+        or item.get("semantic_verified") is not False
+        or item.get("runtime_verified") is not False
+        or not item.get("source_path")
+        or not isinstance(item.get("source_line_start"), int)
+        or not isinstance(item.get("source_line_end"), int)
+        or item["source_line_start"] < 1
+        or item["source_line_end"] < item["source_line_start"]
+        for item in citations
+    )
+    provenance = graph.get("provenance") or {}
+    return {
+        "expected_roots": sorted(expected),
+        "observed_roots": sorted(roots),
+        "root_identity_matches": expected.issubset(roots),
+        "graph_source_verified": provenance.get("graph_source_verified") is True,
+        "claim_citations_checked": len(citations),
+        "malformed_or_overclaimed_citations": malformed,
+        "citation_contract_valid": malformed == 0,
+        "structural_evidence_pass": (expected.issubset(roots)
+            and provenance.get("graph_source_verified") is True and malformed == 0),
+        "semantic_claims_independently_verified": 0,
+        "semantic_accuracy_status": "not_measured",
+    }
+
+
+
 
 def request(token, method, payload=None, *, health=False):
     headers = {"Accept": "application/json"}
@@ -133,6 +187,7 @@ def main():
             "missing": [k for k, v in
                         (("orchestration", oa), ("retrieval", rt), ("artifact", ar)) if not v],
         }
+        row["independent_structural_audit"] = audit_structural_evidence(name, oa)
         # This is a deterministic *tool evidence readiness score*, not a
         # model-generated answer or a human-reviewed semantic accuracy score.
         row["evidence_readiness_score_100"] = (
@@ -184,12 +239,17 @@ def main():
     scores = [row["evidence_readiness_score_100"] for row in report["cases"]]
     report["average_evidence_readiness_score_100"] = sum(scores) / len(scores)
     report["all_cases_answer_ready"] = all(row["orchestrate_ready"] for row in report["cases"])
+    report["structural_evidence_pass_count"] = sum(r["independent_structural_audit"]["structural_evidence_pass"] for r in report["cases"])
+    report["semantic_accuracy_status"] = "not_measured"
+    report["semantic_accuracy_score"] = None
     report["note"] = ("Readiness score measures evidence availability, not linguistic answer accuracy. "
                       "BPR artifacts are static; runtime and call-path proof require independent checks.")
     Path("mcp-staging-answer-quality.json").write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n")
     print("QUALITY_SUMMARY", report["average_evidence_readiness_score_100"],
           "all_ready", report["all_cases_answer_ready"], flush=True)
+    if report["structural_evidence_pass_count"] != len(CASES):
+        raise RuntimeError("structural root, graph provenance, or citation contract regression")
     # Fail only for access/security and clearly missing native evidence;
     # partial answers are reported rather than falsely made PASS.
     if any(r["bpr_status"] != "success" for r in report["cases"]):

@@ -38,6 +38,25 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
         max_edges=max(30, min(250, max_steps * 20)),
     ) if verified else {"status": "no_verified_seed", "edges": [], "visited_objects": []}
     related = source.get("related_source_evidence") or {}
+    from .semantic_concepts import matched_concepts
+    source_rule_candidates = []
+    for rule in graph.get("local_guarded_effects", []):
+        condition = " ".join(c["condition"] for c in rule["condition_chain"])
+        alignment = matched_concepts(
+            query, (rule.get("caller_procedure") or "") + " " +
+            condition + " " + rule["statement"],
+        )
+        if not alignment["grounded"]:
+            continue
+        source_rule_candidates.append({
+            **rule,
+            "question_alignment": alignment,
+            "conditional_not_executed": True,
+        })
+    source_rule_candidates.sort(
+        key=lambda item: (-item["question_alignment"]["coverage"],
+                          item["source_path"], item["source_line"])
+    )
     claims = (source.get("grounded_answer_draft") or {}).get("claims") or []
     relevant = (source.get("evidence_relevance") or {}).get("rules") or []
     cited = {
@@ -71,15 +90,23 @@ def orchestrate_unseen_question(query: str, *, data_dir: str = "data",
             "visited_objects": graph.get("visited_objects", []),
             "source_generation_sha256": graph.get("source_archive_sha256"),
             "traversal_truncated": graph.get("truncated"),
+            "verified_target_procedure_declarations": graph.get("typed_target_method_proven", 0),
+            "static_VAR_bindings": graph.get("VAR_bindings_observed", 0),
+            "possible_VAR_writes": graph.get("VAR_possible_write_witnesses", 0),
+            "local_guarded_effect_count": graph.get("local_guarded_effect_count", 0),
+            "local_guarded_effects": source_rule_candidates[:max_steps * 3],
             "related_source_evidence": related,
             "edges_prove_runtime_execution": False,
             "interprocedural_path_verified": False,
         },
         "source_rules": relevant[:max_steps * 2],
+        "graph_condition_candidates": source_rule_candidates[:max_steps * 3],
         "answer": {
             "text": (source.get("grounded_answer_draft") or {}).get("intro", ""),
             "claims": grounded_claims,
             "claim_count": len(grounded_claims),
+            "conditional_source_candidates": len(source_rule_candidates),
+            "complete_causal_path_verified": False,
             "citation_verification": "original_source_span_verified",
             "semantically_complete": False,
             "runtime_verified": False,

@@ -1,0 +1,14 @@
+# Public trial image contains MCP application code ONLY. Never COPY NAV source,
+# reports, SQLite, archived worker results, or customer knowledge into GHCR.
+FROM python:3.11-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    NAV_MCP_STAGING_IMPORT=1 \
+    NAV_STAGING_KNOWLEDGE_VOLUME=/mnt/nav-knowledge \
+    NAV_CANDIDATE_CATALOG_DIR=/mnt/nav-knowledge/current/knowledge/native-candidates
+COPY pyproject.toml ./
+COPY src/ ./src/
+RUN python -m pip install --no-cache-dir -e '.[mcp]' uvicorn && \
+    ln -s /mnt/nav-knowledge/current/data /app/data && \
+    ln -s /mnt/nav-knowledge/current/reports /app/reports
+CMD ["sh", "-c", "exec uvicorn nav_ai.mcp_http:create_http_app --factory --host 0.0.0.0 --port ${PORT:-8000}"]

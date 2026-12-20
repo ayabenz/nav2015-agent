@@ -91,7 +91,7 @@ def create_server() -> MCPServer:
         max_source_reads: int = 2,
         continuation_cursor: str | None = None,
     ) -> dict[str, Any]:
-        """FIRST for NAV/Datascrip business-process questions, including custom NAV aliases: resolve canonical process and checksum-verified RBP, then correlate dependency graph and cited C/AL source spans. Enforce answer_gate.ready before presenting a complete answer; if false, report mandatory_unmet and next_actions instead of claiming complete coverage. Read structured_evidence, evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; preserve artifact IDs, line citations, source provenance, continuation/partial flags and unresolved gaps; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
+        """FIRST for NAV/Datascrip business-process questions, including custom NAV aliases: resolve canonical process and checksum-verified RBP, then correlate dependency graph and cited C/AL source spans. Use answer_gate.ready only for bounded source evidence; a complete process answer requires answer_gate.complete_answer_ready. If false, report missing CFG, semantic and runtime proof rather than claiming complete coverage. Read structured_evidence, evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; preserve artifact IDs, line citations, source provenance, continuation/partial flags and unresolved gaps; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
         from .business_process_orchestrator import orchestrate_business_process as orchestrate
         result = orchestrate(query, results_dir, company, data_dir, inspect_source,
                              max_steps, max_source_reads, continuation_cursor)
@@ -113,7 +113,9 @@ def create_server() -> MCPServer:
         ready = result["server_evidence_policy"] == "mandatory_evidence_gate_passed"
         result["answer_contract"] = {
             "ready": ready,
-            "presentation": "evidence_backed" if ready else "partial_evidence_only",
+            "presentation": "bounded_source_evidence" if ready else "partial_evidence_only",
+            "complete_answer_ready": bool(ready and result.get("coverage", {}).get("complete_process_coverage")
+                                          and result.get("coverage", {}).get("claims_semantically_verified", 0) > 0),
             "mandatory_unmet": gate.get("mandatory_unmet", []) if isinstance(gate, dict) else [],
             "next_actions": requirements.get("next_actions", []),
             "evidence_consumption": {

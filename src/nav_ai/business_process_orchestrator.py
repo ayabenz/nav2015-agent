@@ -1270,6 +1270,8 @@ def orchestrate_business_process(
         "unresolved_reasons": sorted({str(item.get("reason")) for item in unresolved
                                       if isinstance(item, dict) and item.get("reason")})[:24],
         "claims_semantically_verified": 0,
+        "complete_answer_ready": False,
+        "answer_claim_scope": "bounded_static_source_not_complete_business_flow",
     }
     return {"status": response_status,
             "evidence_completeness": evidence_completeness,

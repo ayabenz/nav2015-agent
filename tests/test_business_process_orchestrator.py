@@ -1394,3 +1394,11 @@ def test_sales_order_flow_with_validation_remains_process_intent():
     from nav_ai.business_process_orchestrator import _classify_query_intent
     assert _classify_query_intent("Jelaskan alur posting order, validasi, invoice, inventory dan ledger") == "business_process"
     assert _classify_query_intent("Apa validasi Sales Order?") == "impact"
+
+
+def test_complete_business_answer_gate_remains_false_for_static_only_posting():
+    result = orchestrate_business_process("jelaskan alur proses posting Sales Order Datascrip", ROOT,
+                                          inspect_source=False, max_steps=3)
+    assert result["answer_gate"]["complete_answer_ready"] is False
+    assert result["answer_gate"]["complete_process_coverage"] is False
+    assert result["answer_gate"]["claims_semantically_verified"] == 0

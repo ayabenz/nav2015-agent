@@ -61,6 +61,22 @@ def create_server() -> MCPServer:
         return retrieve(query, data_dir, limit, max_hops, max_candidates, results_dir, search_variants)
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def discover_nav_objects(
+        query: str, data_dir: str = "data", limit: int = 12,
+        search_variants: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Find custom and standard NAV objects from natural-language behavior,
+        field or procedure concepts. Returns compact cited candidate objects,
+        not a business answer. Follow any candidate with explore_nav_source,
+        find_callees, find_callers, or other source tools as needed.
+        """
+        from .source_object_discovery import discover_source_objects
+        return discover_source_objects(
+            query, data_dir=data_dir, limit=limit,
+            search_variants=search_variants,
+        )
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def explore_nav_source(
         path: str, data_dir: str = "data", mode: str = "outline",
         start_line: int = 1, limit: int = 80, query: str = "",

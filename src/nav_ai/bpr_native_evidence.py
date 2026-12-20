@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from .native_candidate_catalog import search as native_search
+from .native_candidate_catalog import search as native_search, evidence as native_evidence
 
 _OBJECT = re.compile(r"\b(Codeunit|Page|Table|Report|XMLport|Query)\s*(\d{1,8})\b", re.I)
 
@@ -57,9 +57,30 @@ def correlate(query: str, reports: list[dict], *, limit: int = 6) -> dict:
             if key in seen:
                 continue
             seen.add(key)
-            hits.append({k: row[k] for k in ("candidate_id", "section", "ordinal",
-                         "name", "source_sha", "analysis_fingerprint",
-                         "candidate_zip_sha256") if k in row})
+            # The global FTS catalog is only a locator. An exact native record
+            # becomes answer evidence after its per-candidate SQLite checksum is
+            # checked by the native reader and its identity matches this BPR.
+            try:
+                detail = native_evidence(row["candidate_id"], row["section"],
+                                         row["ordinal"], max_chars=600)
+            except (OSError, ValueError, RuntimeError):
+                detail = {"status": "unavailable"}
+            if (detail.get("status") != "ok" or
+                    detail.get("source_sha") != source_sha or
+                    detail.get("analysis_fingerprint") != analysis or
+                    detail.get("candidate_zip_sha256") != row.get("candidate_zip_sha256")):
+                mismatches += 1
+                continue
+            item = {k: row[k] for k in ("candidate_id", "section", "ordinal",
+                    "name", "source_sha", "analysis_fingerprint",
+                    "candidate_zip_sha256") if k in row}
+            item.update({"evidence_sha256": detail["evidence_sha256"],
+                         "detail_sha256": detail["detail_sha256"],
+                         "excerpt": detail.get("payload_chunk", ""),
+                         "excerpt_truncated": not detail.get("complete", False),
+                         "continuation_offset": detail.get("next_offset"),
+                         "evidence_class": "native_sqlite_checksum_verified_static"})
+            hits.append(item)
             if len(hits) >= limit:
                 break
         if len(hits) >= limit:
@@ -71,5 +92,5 @@ def correlate(query: str, reports: list[dict], *, limit: int = 6) -> dict:
                        "incompatible_generation" if mismatches else "no_match"),
             "matches": hits, "rejected_identity_mismatches": mismatches,
             "queries": attempts, "next_tool": "get_native_candidate_evidence" if hits else None,
-            "evidence_class": "catalog_pointer_only_not_source_or_runtime_proof",
+            "evidence_class": "native_sqlite_checksum_verified_static_not_runtime_proof",
             "runtime_verified": False}

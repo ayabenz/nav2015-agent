@@ -1,5 +1,10 @@
 name: MCP Knowledge & Staging
 on:
+  push:
+    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    paths:
+      - '.github/workflows/mcp-knowledge-staging.yml'
+      - 'scripts/workflows/verify_mcp_staging_catalog.py'
   workflow_dispatch:
     inputs:
       hardened_run_id:
@@ -227,7 +232,7 @@ jobs:
         env:
           HARDENED_RUN: ${{ needs.plan.outputs.hardened }}
         run: |
-          python scripts/workflows/verify_mcp_staging_catalog.py knowledge/native-candidates --expected-run "$HARDENED_RUN"
+          python scripts/workflows/verify_mcp_staging_catalog.py knowledge/native-candidates --expected-run "$HARDENED_RUN" --mcp-only
       - name: Restore exact BPR source and refresh search before staging
         env:
           BPR_SOURCE_SHA: ${{ needs.plan.outputs.bpr_source_sha }}
@@ -282,7 +287,7 @@ jobs:
           NAV_CANDIDATE_CATALOG_DIR: knowledge/native-candidates
         run: |
           set -euo pipefail
-          python scripts/workflows/verify_mcp_staging_catalog.py knowledge/native-candidates --remote "$MCP_URL" --expected-run "${{ needs.plan.outputs.hardened }}"
+          python scripts/workflows/verify_mcp_staging_catalog.py knowledge/native-candidates --remote "$MCP_URL" --expected-run "${{ needs.plan.outputs.hardened }}" --mcp-only
       - uses: actions/upload-artifact@v4
         if: always()
         with:

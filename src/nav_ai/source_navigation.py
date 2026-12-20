@@ -6,7 +6,6 @@ hints. A syntactically valid edge is not proof that a branch ran in production.
 from __future__ import annotations
 
 import re
-from pathlib import PurePosixPath
 
 _OBJECT = re.compile(r"(?i)^(codeunit|table|page|report|query|xmlport|form|dataport|menusuite)/[A-Za-z]+\d+\.txt$")
 _DECLARE = re.compile(r"""(?im)^\s*(?P<variable>[A-Za-z_][\w]*)(?:@\d+)?\s*:\s*
@@ -14,7 +13,7 @@ _DECLARE = re.compile(r"""(?im)^\s*(?P<variable>[A-Za-z_][\w]*)(?:@\d+)?\s*:\s*
 _EXPLICIT = re.compile(r"(?i)\b(?P<type>Codeunit|Table|Page|Report|Query|XMLport)\s*::\s*(?P<identity>[A-Za-z_][\w]*|\d+)")
 _RUN = re.compile(r"(?i)\b(?P<type>CODEUNIT|REPORT|PAGE|XMLPORT)\s*\.\s*RUN(?:MODAL)?\s*\(\s*(?P<id>\d+)")
 _REFERENCE = re.compile(r"\b(?P<receiver>[A-Za-z_]\w*)\s*\.\s*(?P<operation>[A-Za-z_]\w*)\s*(?:\(|;)")
-_OBJECT_TYPE = {"record": "table", "codeunit": "codeunit", "page": "page",
+_OBJECT_TYPE = {"record": "table", "table": "table", "codeunit": "codeunit", "page": "page",
                 "report": "report", "query": "query", "xmlport": "xmlport",
                 "form": "form"}
 

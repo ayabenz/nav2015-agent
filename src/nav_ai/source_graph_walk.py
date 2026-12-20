@@ -1,0 +1,92 @@
+"""Bounded typed NAV object graph traversal directly over original ZIP.
+
+Not a question-to-object lookup. Every edge is parsed from original source and
+tagged with exact object-member SHA. Reachability is *static* only; C/AL CFG,
+indirect dispatch, parameter/value propagation and runtime feasibility remain
+unproven.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+from collections import deque
+from pathlib import Path
+from zipfile import ZipFile
+
+from .source_navigation import source_edges
+
+_OBJECT_PATH = re.compile(
+    r"(?i)^(?:codeunit|page|table|report|query|xmlport|form|dataport|menusuite)/"
+    r"[a-z]+\d+\.txt$"
+)
+_ID = re.compile(r"(?i)^(codeunit|table|page|report|query|xmlport|form)(\d+)$")
+
+
+def walk_original_source_graph(
+    seed_paths: list[str], *, data_dir: str = "data",
+    source_archive_sha256: str | None = None,
+    max_depth: int = 2, max_objects: int = 12,
+    max_edges: int = 120,
+) -> dict:
+    if not (0 <= max_depth <= 5 and 1 <= max_objects <= 100
+            and 1 <= max_edges <= 1000):
+        return {"status": "invalid_budget", "edges": [], "visited_objects": []}
+    archive_path = Path(data_dir) / "input/datascrip/datascrip.zip"
+    if not archive_path.is_file():
+        return {"status": "source_unavailable", "edges": [], "visited_objects": []}
+    queue = deque((path, 0) for path in dict.fromkeys(seed_paths)
+                  if isinstance(path, str) and _OBJECT_PATH.fullmatch(path))
+    if not queue:
+        return {"status": "no_verified_seed", "edges": [], "visited_objects": []}
+    visited, edges = set(), []
+    with ZipFile(archive_path) as source:
+        available = set(source.namelist())
+        while queue and len(visited) < max_objects and len(edges) < max_edges:
+            path, depth = queue.popleft()
+            if path in visited or path not in available:
+                continue
+            info = source.getinfo(path)
+            if info.file_size > 15 * 1024 * 1024:
+                continue
+            with source.open(path) as stream:
+                member = stream.read()
+            member_sha = hashlib.sha256(member).hexdigest()
+            lines = member.decode("utf-8-sig", "replace").splitlines()
+            resolved = source_edges(path, lines, member_sha,
+                                    max_edges=min(400, max_edges * 2))
+            visited.add(path)
+            for edge in resolved["edges"]:
+                if len(edges) >= max_edges:
+                    break
+                if edge["kind"] not in (
+                    "typed_member_access", "explicit_run", "explicit_object_ref"
+                ):
+                    continue
+                target = edge.get("target_object")
+                match = _ID.fullmatch(target or "")
+                if not match:
+                    continue
+                typ, number = match.group(1).lower(), match.group(2)
+                target_path = f"{typ}/{typ.title()}{number}.txt"
+                if target_path not in available:
+                    continue
+                edges.append({**edge, "target_path": target_path, "hop": depth,
+                              "source_generation_sha256": source_archive_sha256,
+                              "runtime_verified": False,
+                              "call_path_verified": False})
+                if depth < max_depth and target_path not in visited:
+                    queue.append((target_path, depth + 1))
+    return {
+        "status": "partial_static_traversal" if queue else "static_traversal_finished",
+        "edges": edges,
+        "visited_objects": sorted(visited),
+        "source_archive_sha256": source_archive_sha256,
+        "truncated": bool(queue or len(edges) >= max_edges),
+        "max_depth": max_depth,
+        "max_objects": max_objects,
+        "max_edges": max_edges,
+        "source_provenance": "original_zip_member_sha256",
+        "cfg_branch_feasibility_verified": False,
+        "transitive_var_propagation_verified": False,
+        "runtime_verified": False,
+    }

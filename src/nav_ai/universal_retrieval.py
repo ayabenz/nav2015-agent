@@ -1,0 +1,230 @@
+"""Question-agnostic, source-grounded NAV retrieval.
+
+The index is a SHA-bound derivative of the original source ZIP, not a replacement
+for original source or native candidate receipts. Never assert runtime execution.
+"""
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import sqlite3
+import tempfile
+from pathlib import Path
+from zipfile import ZipFile
+
+_WORD = re.compile(r"[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ_0-9]*|\d+")
+_OBJECT = re.compile(r"^(?:codeunit|page|table|report|query|xmlport|form|dataport)/[A-Za-z]+\d+\.txt$", re.I)
+_DECL = re.compile(r"\b(?:LOCAL\s+)?PROCEDURE\s+([A-Za-z_]\w*)", re.I)
+_STOP = frozenset("apa apakah bagaimana mengapa kenapa siapa mana saja yang sudah belum adalah dari dalam pada untuk dengan atau dan di ke ini itu ketika jika terdapat semua menggunakan memakai sistem suatu the what which where when why how does do a an of in is are to for by and or".split())
+_LEXICON = {
+    "gudang": ("warehouse", "whse", "location", "bin"),
+    "warehouse": ("gudang", "whse", "location"),
+    "stok": ("inventory", "stock", "item"),
+    "persediaan": ("inventory", "stock", "item"),
+    "pesanan": ("order", "sales", "purchase"),
+    "pengiriman": ("shipment", "ship", "delivery"),
+    "penerimaan": ("receipt", "receive"),
+    "posting": ("post", "posted"),
+    "pelanggan": ("customer", "cust"),
+    "pemasok": ("vendor", "purchase"),
+    "nilai": ("value", "amount"),
+    "jumlah": ("quantity", "qty"),
+}
+_MAX_TOKENS = 10
+
+
+def _words(query: str) -> list[str]:
+    if not isinstance(query, str) or not query.strip() or len(query) > 2000:
+        raise ValueError("query must contain 1-2000 characters")
+    words = list(dict.fromkeys(x.lower() for x in _WORD.findall(query)))
+    return [x for x in words if len(x) > 1 and x not in _STOP][:_MAX_TOKENS]
+
+
+def plan_query(query: str) -> dict:
+    """Plan evidence types from universal syntactic signals, not business-answer templates."""
+    tokens = _words(query)
+    broadened = list(tokens)
+    for token in tokens:
+        broadened.extend(_LEXICON.get(token, ()))
+    expanded = list(dict.fromkeys(broadened))[:32]
+    return {
+        "original_terms": tokens, "expanded_terms": expanded,
+        "evidence_needed": ["source_statement", "enclosing_procedure",
+                            "related_conditions", "cross_object_reference"],
+        "requires_enumeration": bool(re.search(r"\b(mana saja|daftar|list|which|all)\b", query, re.I)),
+        "requires_causal_analysis": bool(re.search(r"\b(kenapa|mengapa|why|sebab|cause)\b", query, re.I)),
+        "runtime_claims_allowed": False,
+    }
+
+
+def _digest(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as stream:
+        for part in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(part)
+    return h.hexdigest()
+
+
+def _index_path(archive: Path, digest: str) -> Path:
+    override = os.getenv("NAV_UNIVERSAL_INDEX_DIR")
+    root = Path(override) if override else archive.parent / ".source-index"
+    root.mkdir(parents=True, exist_ok=True)
+    return root / ("source-" + digest[:32] + ".sqlite")
+
+
+def build_source_index(data_dir: str = "data") -> dict:
+    """Immutable SHA-derived FTS index. Atomic build and fail-closed verification."""
+    archive = Path(data_dir) / "input/datascrip/datascrip.zip"
+    if not archive.is_file():
+        return {"status": "unavailable", "reason": "source_archive_missing"}
+    digest = _digest(archive)
+    destination = _index_path(archive, digest)
+    if destination.is_file():
+        try:
+            with sqlite3.connect(str(destination)) as db:
+                row = db.execute("SELECT value FROM metadata WHERE key='source_sha256'").fetchone()
+                if row and row[0] == digest:
+                    count = db.execute("SELECT count(*) FROM evidence").fetchone()[0]
+                    return {"status": "ready", "index_path": str(destination),
+                            "source_sha256": digest, "records": count, "reused": True}
+        except sqlite3.DatabaseError:
+            pass
+    fd, temporary = tempfile.mkstemp(prefix=".source-build-", suffix=".sqlite", dir=str(destination.parent))
+    os.close(fd)
+    try:
+        with sqlite3.connect(temporary) as db:
+            db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            db.execute("CREATE TABLE evidence(path TEXT NOT NULL, line INTEGER NOT NULL, procedure TEXT NOT NULL, statement TEXT NOT NULL, PRIMARY KEY(path,line))")
+            db.execute("CREATE VIRTUAL TABLE evidence_fts USING fts5(path, procedure, statement, content='evidence', content_rowid='rowid', tokenize='unicode61')")
+            with ZipFile(archive) as source:
+                for name in sorted(source.namelist()):
+                    if not _OBJECT.fullmatch(name):
+                        continue
+                    info = source.getinfo(name)
+                    if info.file_size > 20 * 1024 * 1024:
+                        continue  # explicit coverage gap, never silently claim complete
+                    procedure = ""
+                    with source.open(info) as raw:
+                        for number, raw_line in enumerate(raw, 1):
+                            line = raw_line.decode("utf-8-sig", "replace").rstrip("\r\n")
+                            decl = _DECL.search(line)
+                            if decl:
+                                procedure = decl.group(1)
+                            if not line.strip():
+                                continue
+                            db.execute("INSERT INTO evidence VALUES (?,?,?,?)",
+                                       (name, number, procedure, line))
+            db.execute("INSERT INTO evidence_fts(evidence_fts) VALUES('rebuild')")
+            db.execute("INSERT INTO metadata VALUES('source_sha256',?)", (digest,))
+            db.commit()
+        os.replace(temporary, destination)
+    finally:
+        if os.path.exists(temporary):
+            os.remove(temporary)
+    return build_source_index(data_dir)
+
+
+def _search(db: sqlite3.Connection, tokens: list[str], limit: int) -> list[tuple]:
+    if not tokens:
+        return []
+    # Every token is escaped and quoted, so FTS syntax cannot be injected.
+    query = " OR ".join('"' + term.replace('"', '""') + '"' for term in tokens)
+    return db.execute(
+        "SELECT e.path,e.line,e.procedure,e.statement,bm25(evidence_fts,1.0,2.0,1.0) "
+        "FROM evidence_fts JOIN evidence e ON e.rowid=evidence_fts.rowid "
+        "WHERE evidence_fts MATCH ? ORDER BY bm25(evidence_fts,1.0,2.0,1.0) LIMIT ?",
+        (query, limit),
+    ).fetchall()
+
+
+def retrieve_universal_evidence(
+    query: str, data_dir: str = "data", limit: int = 12,
+    max_hops: int = 2, max_candidates: int = 160,
+) -> dict:
+    """Lexical/structural multi-hop retrieval; citations verified from the original ZIP."""
+    try:
+        plan = plan_query(query)
+    except ValueError as exc:
+        return {"status": "invalid_query", "reason": str(exc), "answer_ready": False}
+    if type(limit) is not int or not 1 <= limit <= 50 or type(max_hops) is not int or not 1 <= max_hops <= 3 or type(max_candidates) is not int or not 20 <= max_candidates <= 500:
+        return {"status": "invalid_limit", "answer_ready": False}
+    index = build_source_index(data_dir)
+    if index["status"] != "ready":
+        return {"status": "unavailable", "reason": index.get("reason"), "answer_ready": False}
+    seeds = plan["original_terms"]
+    discovered = {}
+    searched = []
+    with sqlite3.connect(index["index_path"]) as db:
+        for hop in range(max_hops):
+            terms = seeds if hop == 0 else plan["expanded_terms"]
+            if not terms:
+                break
+            searched.append(terms)
+            rows = _search(db, terms, max_candidates)
+            for path, line, procedure, statement, rank in rows:
+                key = (path, line)
+                lexical = sum(1 for token in seeds if token in (procedure + " " + statement).lower())
+                structural = bool(re.search(r"\b(SETFILTER|SETRANGE|IF|CASE|ERROR|TESTFIELD|INSERT|MODIFY|DELETE|EXIT)\b", statement, re.I))
+                relevance = lexical * 4 + int(structural) * 2 - float(rank) / 100.0
+                old = discovered.get(key)
+                if old is None or relevance > old["relevance"]:
+                    discovered[key] = {"path": path, "line": line, "procedure": procedure,
+                                       "statement": statement, "relevance": round(relevance, 4),
+                                       "hop": hop + 1}
+            if len(discovered) >= limit and hop + 1 >= max_hops:
+                break
+        ranked = sorted(discovered.values(), key=lambda x: (-x["relevance"], x["path"], x["line"]))
+        # Prevent one object from monopolizing the answer.
+        selected = []
+        per_object = {}
+        for item in ranked:
+            n = per_object.get(item["path"], 0)
+            if n >= max(2, (limit + 2) // 3):
+                continue
+            selected.append(item)
+            per_object[item["path"]] = n + 1
+            if len(selected) >= limit:
+                break
+        # Condition/neighbor expansion is a separate evidence kind, not executed-path proof.
+        for item in selected:
+            context = db.execute(
+                "SELECT line,statement FROM evidence WHERE path=? AND line BETWEEN ? AND ? ORDER BY line",
+                (item["path"], max(1, item["line"] - 3), item["line"] + 3),
+            ).fetchall()
+            item["context"] = [{"line": ln, "statement": st} for ln, st in context]
+    # Independently verify selected records; do not trust FTS as authoritative evidence.
+    archive = Path(data_dir) / "input/datascrip/datascrip.zip"
+    verified = []
+    rejected = 0
+    with ZipFile(archive) as original:
+        cache = {}
+        for item in selected:
+            path = item["path"]
+            if path not in cache:
+                with original.open(path) as stream:
+                    cache[path] = stream.read().decode("utf-8-sig", "replace").splitlines()
+            lines = cache[path]
+            if (item["line"] > len(lines) or lines[item["line"] - 1] != item["statement"] or
+                    any(line["line"] > len(lines) or lines[line["line"] - 1] != line["statement"]
+                        for line in item["context"])):
+                rejected += 1
+                continue
+            item["source_citation"] = "datascrip.zip!/" + path + ":" + str(item["line"])
+            item["source_sha256"] = hashlib.sha256("\n".join(lines).encode()).hexdigest()
+            item["verified"] = True
+            verified.append(item)
+    # Coverage is intentionally unknown, even if all returned citations are valid.
+    return {
+        "status": "success" if verified else "no_evidence",
+        "answer_ready": bool(verified), "complete_answer_ready": False,
+        "query_plan": plan, "source_sha256": index["source_sha256"],
+        "index_reused": index["reused"], "indexed_statements": index["records"],
+        "hops_executed": len(searched), "evidence": verified,
+        "quality": {"source_statements_verified": len(verified), "source_statements_rejected": rejected,
+                    "semantic_correctness": "not_measured", "retrieval_recall": "not_measured",
+                    "runtime_verified": False, "exhaustive_coverage": False},
+        "limitations": ["Static source evidence, not runtime proof.",
+                        "Top-k retrieval is not an exhaustive enumeration.",
+                        "Candidate SQLite and BPR evidence are complementary, not replaced."],
+    }

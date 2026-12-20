@@ -58,6 +58,12 @@ def correlate(query: str, reports: list[dict], *, limit: int = 6) -> dict:
             availability = result.get("status", "unavailable")
             break
         for row in result.get("results", []):
+            # Sales Posting process retrieval must not consume an incidental
+            # Purchase Posting candidate merely because it appears in the BPR.
+            if (sales_order and not _OBJECT.search(query) and
+                    not re.fullmatch(r"(?i)(?:Codeunit(?:80|82|22|12|50081)|Page42)",
+                                     str(row.get("candidate_id", "")))):
+                continue
             if row.get("source_sha") != source_sha or row.get("analysis_fingerprint") != analysis:
                 mismatches += 1
                 continue

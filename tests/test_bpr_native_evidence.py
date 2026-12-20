@@ -39,3 +39,28 @@ def test_native_exact_candidate_fallback_rejects_foreign_generation(monkeypatch)
          "sections": []}])
     assert result["status"] == "incompatible_generation"
     assert not result["matches"]
+
+
+
+def test_incidental_purchase_fts_hit_never_consumed_for_sales_flow(monkeypatch):
+    source = "a" * 40
+    analysis = "b" * 64
+    monkeypatch.setattr(module, "native_search", lambda *args, **kwargs: {
+        "status": "ok", "results": [
+            {"candidate_id": "Codeunit90", "section": "calls", "ordinal": 0,
+             "source_sha": source, "analysis_fingerprint": analysis,
+             "candidate_zip_sha256": "f" * 64}]})
+    monkeypatch.setattr(module, "native_sections", lambda candidate: {
+        "status": "ok", "source_sha": source, "detail_sha256": "d" * 64,
+        "sections": [{"section": "calls", "member_count": 1}]})
+    monkeypatch.setattr(module, "native_records", lambda *args, **kwargs: {
+        "status": "ok", "records": [{"ordinal": 0, "evidence_sha256": "e" * 64}]})
+    monkeypatch.setattr(module, "native_evidence", lambda *args, **kwargs: {
+        "status": "ok", "source_sha": source, "analysis_fingerprint": analysis,
+        "detail_sha256": "d" * 64, "candidate_zip_sha256": "f" * 64,
+        "evidence_sha256": "e" * 64, "payload_chunk": "source", "complete": True})
+    result = module.correlate("alur posting sales order", [
+        {"process": "sales_order", "source_sha": source,
+         "analysis_fingerprint": analysis, "sections": []}])
+    assert result["status"] == "correlated"
+    assert {row["candidate_id"] for row in result["matches"]} == {"Codeunit80"}

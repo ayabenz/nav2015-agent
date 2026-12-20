@@ -55,6 +55,7 @@ def local_guarded_effects(
             return
         rules.append({
             "kind": kind, "source_path": path, "source_line": number,
+            "caller_procedure": scopes.get(number),
             "source_citation": cite(number), "source_sha256": source_sha256,
             "statement": statement.strip()[:300],
             "condition_chain": [

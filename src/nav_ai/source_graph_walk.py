@@ -16,6 +16,7 @@ from zipfile import ZipFile
 from .source_navigation import source_edges
 from .interprocedural_bindings import analyze_var_bindings
 from .local_control_flow import local_guarded_effects
+from .transitive_var_lineage import trace_transitive_var_writes
 
 _OBJECT_PATH = re.compile(
     r"(?i)^(?:codeunit|page|table|report|query|xmlport|form|dataport|menusuite)/"
@@ -159,9 +160,15 @@ def walk_original_source_graph(
                               "call_path_verified": False})
                 if depth < max_depth and target_path not in visited:
                     queue.append((target_path, depth + 1))
+    lineage = trace_transitive_var_writes(
+        edges, max_depth=min(5, max_depth + 2),
+        max_paths=min(80, max_edges),
+    )
     return {
         "status": "partial_static_traversal" if queue else "static_traversal_finished",
         "edges": edges,
+        "VAR_transitive_lineage": lineage,
+        "VAR_transitive_possible_path_count": lineage["transitive_path_count"],
         "local_guarded_effects": local_rules,
         "local_guarded_effect_count": len(local_rules),
         "visited_objects": sorted(visited),

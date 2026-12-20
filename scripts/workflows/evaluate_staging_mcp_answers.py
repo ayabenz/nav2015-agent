@@ -146,7 +146,8 @@ def main():
         print("QUALITY_CASE", name, "score", row["evidence_readiness_score_100"],
               "ready", row["orchestrate_ready"], "bpr", row["bpr_status"],
               "evidence", row["evidence_count"], "semantics", row["semantic_verified_claims"],
-              "unmet", len(row["mandatory_unmet"]), flush=True)
+              "unmet", [(item.get("source"),item.get("status")) for item in row["mandatory_unmet"]],
+              "reasons", row["unresolved_reasons"][:4], flush=True)
     for query in ("Codeunit80", "Codeunit90", "Page668"):
         request_id += 1
         result = tool(secret, "search_native_candidate_catalog",

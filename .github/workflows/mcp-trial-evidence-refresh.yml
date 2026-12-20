@@ -117,3 +117,7 @@ jobs:
 # hydrate verified knowledge after image promotion; production remains untouched.
 
 # Recovery trigger after Trial volume mount removal; Railway staging deployment 04865878-9faf-45f6-976b-abd792715846 SUCCESS.
+
+# P1-P5 source-backed answer E2E: staging deployment 748f8f16-cc28-4810-9c36-815ba8e3c9e0 SUCCESS,
+# image ghcr.io/ayabenz/nav2015-agent-mcp@sha256:d0bfe7cf795f7a50399464459d82952d62b0210c5172213966faf96d19bb4bbb.
+# Reimport exact 785/8 knowledge to ephemeral staging filesystem before answer gate.

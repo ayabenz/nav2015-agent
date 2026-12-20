@@ -457,13 +457,20 @@ def orchestrate_business_process(
         str(node.get("node", "")).split(".", 1)[0].casefold() in canonical_graph_objects
         for process in graph_processes for node in process.get("steps", [])
     )
+    # Only apply the Sales Posting seed to a nonambiguous canonical Sales Order,
+    # not a requested Sales/Warehouse relationship.
+    sales_primary = (sales_posting_query and not discovery.get("ambiguous")
+                     and any(e.get("process") == "sales_order"
+                             for e in discovery.get("evidence", [])))
     # Object-only matches (e.g. purchase Codeunit90 in a Sales BPR) are
     # not evidence that the chosen root belongs to the requested posting flow.
-    if sales_posting_query and not discovery.get("ambiguous"):
+    if sales_primary:
         graph_processes = [p for p in graph_processes if
             re.fullmatch(r"(?i)(?:Page\s*42|Codeunit\s*(?:80|82|50081))",
                          str(p.get("root", "")).split(".", 1)[0])]
-        initial_graph_correlated = bool(graph_processes)
+        # A coincidental static root is insufficient for the full Sales chain.
+        # Re-seed exact indexed procedure identities, including the custom wrapper.
+        initial_graph_correlated = False
     # Generic query roots (e.g. Codeunit 100) are not Sales Order evidence.
     # Re-seed bounded indexed lookup from verified canonical source pointers.
     if (inspect_source and intent != "object_or_source" and not initial_graph_correlated
@@ -473,11 +480,15 @@ def orchestrate_business_process(
         roots = list(dict.fromkeys(p["object"] for step in steps
                                    for p in step["source_pointers"]
                                    if p["source_line_verified"]))[:3]
-        if roots or sales_posting_query:
+        if roots or sales_primary:
             try:
-                if sales_posting_query:
-                    roots = resolve_indexed_procedure_roots(company, data_dir,
-                        ["Codeunit 80", "Codeunit 50081"], ["OnRun", "Code"], limit=3)
+                if sales_primary:
+                    roots = []
+                    for obj, proc in (("Codeunit 50081", "Code"),
+                                      ("Codeunit 80", "PostItemJnlLine"),
+                                      ("Codeunit 82", "Code")):
+                        roots.extend(resolve_indexed_procedure_roots(
+                            company, data_dir, [obj], [proc], limit=1))
                 procedure_roots = []
                 for step in steps:
                     objects = list(dict.fromkeys(p["object"] for p in step["source_pointers"]
@@ -504,7 +515,7 @@ def orchestrate_business_process(
                                 canonical_object(obj) for obj in objects}:
                             procedure_roots.extend(resolve_indexed_procedure_roots(
                                 company, data_dir, [phase_object], [phase.group(3)]))
-                roots = list(dict.fromkeys(roots if sales_posting_query else procedure_roots + roots))[:3]
+                roots = list(dict.fromkeys(roots if sales_primary else procedure_roots + roots))[:3]
                 graph_fallback = analyze_indexed_roots(
                     company, [{"identity": root, "source_evidence": []} for root in roots],
                     data_dir, max_depth=2, max_nodes=40)

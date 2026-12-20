@@ -1339,13 +1339,15 @@ def test_stage10_12_graph_roots_are_stable_and_span_verification_is_not_direct_r
                                      max_source_reads=8)
         for _ in range(2)
     ]
-    expected_roots = ["Codeunit 50081.Code"]
+    expected_root_prefixes = {"Codeunit 50081", "Codeunit 80"}
     shapes = []
     for result in results:
         assert result["status"] == "success", result
         graph = result["evidence_consumption"]["dependency_graph"]
         assert graph["status"] == "consumed", graph
-        assert graph["roots"] == expected_roots, graph
+        roots = {root.split(".", 1)[0] for root in graph["roots"]}
+        assert expected_root_prefixes.issubset(roots), graph
+        assert "Codeunit 90" not in roots, graph
         shapes.append([(item["root"], item["visited_count"], item["truncated"])
                        for item in result["graph_fallback"]["processes"]])
         source = result["evidence_consumption"]["source_objects"]

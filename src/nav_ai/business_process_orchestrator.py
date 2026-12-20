@@ -121,6 +121,7 @@ def _continuation_identity(query, company, results_dir, data_dir, inspect_source
                         if manifest.is_file() else None)
     snapshot = {
         "query": query, "company": company,
+        "ranking_policy": "sales_posting_family_v2",
         "results_dir": str(Path(results_dir).resolve()),
         "data_dir": str(Path(data_dir).resolve()),
         "inspect_source": inspect_source,

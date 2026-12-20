@@ -84,6 +84,34 @@ def ranked_sections_for_query(query: str, sections) -> list:
             "retur", "penjualan", "pembelian", "untuk", "the", "dan"}
     terms = [term for term in re.findall(r"\w+", str(query).casefold())
              if len(term) >= 3 and term not in stop]
+    # Posting questions need evidence from several source-object families, not
+    # eight consecutive Page42/metadata sections. Round-robin stable families;
+    # retain every section for stateless cursor pagination.
+    sales_posting = (re.search(r"(?i)\b(?:posting|post)\b", query)
+                     and re.search(r"(?i)\b(?:sales|order|pesanan)\b", query)
+                     and not re.search(r"(?i)\b(?:warehouse|purchase|pembelian)\b", query))
+    if sales_posting:
+        families = ("Page42", "Codeunit50081", "Codeunit80", "Codeunit82",
+                    "Codeunit22", "Codeunit12")
+        buckets = {key: [] for key in families}
+        others = []
+        for index, section in enumerate(sections):
+            heading = str(section.get("heading", ""))
+            match = re.search(r"(?i)\b(page|codeunit)\s*(\d+)\b", heading)
+            family = (match.group(1).capitalize() + str(int(match.group(2)))
+                      if match else None)
+            if (family not in buckets or
+                    section.get("section_kind") in ("structural", "history") or
+                    "object scope" in heading.casefold()):
+                others.append((index, section))
+            else:
+                buckets[family].append((index, section))
+        ordered = []
+        while any(buckets.values()):
+            for family in families:
+                if buckets[family]:
+                    ordered.append(buckets[family].pop(0)[1])
+        return ordered + [section for _, section in others]
     if not terms:
         return list(sections)
     def weight(section):

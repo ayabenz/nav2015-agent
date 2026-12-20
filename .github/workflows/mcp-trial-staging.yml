@@ -13,6 +13,8 @@ on:
       - 'tests/test_business_process_continuation.py'
       - 'src/nav_ai/business_process_orchestrator.py'
       - 'src/nav_ai/source_audit.py'
+      - 'src/nav_ai/reconstruction_index.py'
+      - 'src/nav_ai/reconstruction_search.py'
       - 'src/nav_ai/bpr_native_evidence.py'
       - 'scripts/workflows/upload_trial_mcp_knowledge.py'
   workflow_dispatch:

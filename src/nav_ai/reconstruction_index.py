@@ -44,9 +44,21 @@ def classify_report_section(heading: str, body: str) -> dict:
         kind, reason = "source_evidence", "source_location_mentioned_not_semantics"
     else:
         kind, reason = "unclassified", "retain_unknown_process_prose"
-    return {"section_kind": kind, "section_classification_reason": reason,
-            "counts_as_process_phase": kind in ("source_evidence", "unclassified"),
-            "classification_scope": "report_structure_not_execution_proof"}
+    # A source citation proves a location, not that the heading denotes a phase.
+    # Admit only explicit operation/action headings as *static phase candidates*.
+    phase_candidate = bool(
+        kind in ("source_evidence", "unclassified")
+        and re.search(r"(?i)(?:/\s*(?:ActionPost|Post|Validate|Release|Approve|"
+                      r"CheckVat|ItemLedger|GenJnl|OnRun)|"
+                      r"\b(?:shipment posting|invoice posting|dispatch phase|"
+                      r"financial posting|inventory posting)\b)", title)
+        and not re.search(r"(?i)(?:object scope|candidate evidence|"
+                          r"source.level reconstruction|coverage gaps|provenance)", title))
+    return {"section_kind": kind,
+            "section_classification_reason": ("explicit_action_heading_static_candidate"
+                                              if phase_candidate else reason),
+            "counts_as_process_phase": phase_candidate,
+            "classification_scope": "heading_semantics_not_executed_control_flow"}
 
 
 def indexed_sections(artifact_id: str, results_dir: str) -> dict:

@@ -7,20 +7,20 @@
   "production_auto_rebuild": false,
   "production_deployed": false,
   "verified": {
-    "original_source_run": 50618093178,
-    "original_source_holdout_recall": "20/20 exact procedure queries",
-    "focused_tests_run": 50618595452,
-    "focused_tests_passed": 13,
+    "original_source_run": 50618755646,
+    "original_source_holdout_recall": "20/20 exact procedure queries; index 74596352 bytes; 4696 source objects",
+    "focused_tests_run": 50618770341,
+    "focused_tests_passed": 14,
     "prior_authenticated_staging_run": 50617893296,
-    "prior_authenticated_e2e": "3/3 source-evidence-only questions",
-    "prior_staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp@sha256:b96eb793dbecdd7582ad723989ceaa756906244016a3f6f44d8971f2c85192e4",
-    "prior_staging_deployment": "ae5d1ab4-08ab-4f4d-bbae-3687b16d0bd1"
+    "prior_authenticated_e2e": "3/3 source-evidence-only questions; E2E rerun attempt 2 SUCCESS artifact 17363406995",
+    "prior_staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp@sha256:3b79dd488fb92a3b4e63b9d3aa4fe3390da98406445b93bf0a0d466e6f3a38db",
+    "prior_staging_deployment": "ba17c8f9-b851-4348-8e51-285a26a6192c"
   },
   "current": {
-    "head": "48b82160280b336f682c5f4075831db1d8e0e525",
-    "focused_ci": 50618770341,
+    "head": "9db71df9b4ec3ca4d93e21ff34eefa112c81e138",
+    "focused_ci": 50619197613,
     "real_source_ci": 50618755646,
-    "public_image_ci": 50618770329,
+    "public_image_ci": 50619197571,
     "public_image_digest": null,
     "new_staging_deployment": null,
     "new_authenticated_e2e": null
@@ -133,13 +133,13 @@
         "AQ9"
       ],
       "attempts": 1,
-      "notes": "Previous GHCR pinned staging 3/3 E2E; current head image build and new E2E pending."
+      "notes": "Prior staging image 3b79dd4 deployment ba17c8f9 and E2E attempt2 SUCCESS; newer source fixes image build #50619197571 pending."
     }
   ],
-  "next_action": "Inspect workflow 50618770329 and real-source 50618755646, pin successful GHCR digest to Railway staging only, then run authenticated E2E on latest code. Continue independent semantic/CFG/lineage/holdout accuracy work before AQ1-AQ10 completion.",
+  "next_action": "Inspect focused #50619197613 and runtime-image #50619197571. Once successful, deploy its pinned GHCR digest to Railway staging only and rerun authenticated E2E. Continue independent semantic/CFG/lineage and natural-language holdout correctness work; keep AQ full acceptance OPEN.",
   "blockers": [
-    "No independent semantic question-answer correctness evidence",
-    "No full CFG/branch feasibility and transitive data lineage proof",
-    "Newest image not yet deployed/verified in staging"
+    "Semantic correctness for arbitrary user questions not independently measured",
+    "Full interprocedural CFG/branch feasibility and field lineage not proven",
+    "Newest immutable-cache fix and bounded-answer policy source changes not yet pinned/tested against staging"
   ]
 }

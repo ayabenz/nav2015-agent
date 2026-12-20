@@ -1,0 +1,41 @@
+from nav_ai import bpr_native_evidence as module
+
+
+def test_native_exact_candidate_fallback_on_fts_miss(monkeypatch):
+    source = "a" * 40
+    analysis = "b" * 64
+    monkeypatch.setattr(module, "native_search", lambda *args, **kwargs: {"status": "ok", "results": []})
+    monkeypatch.setattr(module, "native_sections", lambda candidate: {
+        "status": "ok", "source_sha": source, "detail_sha256": "d" * 64,
+        "sections": [{"section": "procedure_call_paths", "member_count": 1}]})
+    monkeypatch.setattr(module, "native_records", lambda *args, **kwargs: {
+        "status": "ok", "records": [{"ordinal": 0, "member_name": "OnRun", "evidence_sha256": "e" * 64}]})
+    monkeypatch.setattr(module, "native_evidence", lambda *args, **kwargs: {
+        "status": "ok", "source_sha": source, "analysis_fingerprint": analysis,
+        "detail_sha256": "d" * 64, "candidate_zip_sha256": "f" * 64,
+        "evidence_sha256": "e" * 64, "payload_chunk": "source", "complete": True})
+    result = module.correlate("Jelaskan alur posting Sales Order", [
+        {"process": "sales_order", "source_sha": source, "analysis_fingerprint": analysis,
+         "sections": [{"object_references": ["Codeunit 90"]}]}])
+    assert result["status"] == "correlated"
+    assert result["matches"][0]["candidate_id"] == "Codeunit80"
+    assert result["matches"][0]["retrieval_method"] == "exact_candidate_fallback"
+
+
+def test_native_exact_candidate_fallback_rejects_foreign_generation(monkeypatch):
+    source = "a" * 40
+    analysis = "b" * 64
+    monkeypatch.setattr(module, "native_search", lambda *args, **kwargs: {"status": "ok", "results": []})
+    monkeypatch.setattr(module, "native_sections", lambda candidate: {
+        "status": "ok", "source_sha": source, "detail_sha256": "d" * 64,
+        "sections": [{"section": "a", "member_count": 1}]})
+    monkeypatch.setattr(module, "native_records", lambda *args, **kwargs: {
+        "status": "ok", "records": [{"ordinal": 0, "evidence_sha256": "e" * 64}]})
+    monkeypatch.setattr(module, "native_evidence", lambda *args, **kwargs: {
+        "status": "ok", "source_sha": source, "analysis_fingerprint": "foreign",
+        "detail_sha256": "d" * 64})
+    result = module.correlate("posting sales order", [
+        {"process": "sales_order", "source_sha": source, "analysis_fingerprint": analysis,
+         "sections": []}])
+    assert result["status"] == "incompatible_generation"
+    assert not result["matches"]

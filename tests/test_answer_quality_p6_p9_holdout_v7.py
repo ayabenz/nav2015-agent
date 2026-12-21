@@ -31,7 +31,8 @@ def test_unseen_source_operations_do_not_promote_runtime(
                "required_branch": True}] if conditional else [])
     event = {"kind": "effect", "operation": operation, "line": 72,
              "source_file": "codeunit/Codeunit93127.txt",
-             "source_sha256": "d" * 64, "path_predicates": guard}
+             "source_sha256": "d" * 64,
+             "source_line_verified": True, "path_predicates": guard}
     candidate = {"claim_id": operation, "scope": scope, **event}
     cfg = [{"status": "static_observations", "target": "Codeunit93127.DoWork",
             "events": [event]}]

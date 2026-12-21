@@ -72,7 +72,7 @@ def rank_audited_procedures(question: str, object_target: str,
         score = len(matches) * 2 + sum(
             0.2 for part in parts if part in operations)
         selected.append({
-            "target": object_target.replace(" ", "") + "." + name,
+            "target": object_target + "." + name,
             "procedure_name": name,
             "line_start": line,
             "line_end": item.get("line_end"),

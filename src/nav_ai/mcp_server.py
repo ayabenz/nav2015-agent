@@ -10,7 +10,6 @@ from mcp.types import ToolAnnotations
 from .agent_contract import ToolContractError, call_tool
 from .agent_tools import execute_agent_tool
 from .agent_tools import list_specialized_agents as get_specialized_agents
-from .investigation_trace import trace_tool
 
 SERVER_NAME = "nav2015-agent"
 
@@ -23,15 +22,9 @@ def create_server() -> MCPServer:
     # never individual paths inside a running evidence request.
     def tool(**options):
         def register(function):
-            evidence_tool = snapshot.tool(function) if snapshot else function
-            # Trace only observed tool execution, never AI decisions. Wrap
-            # after snapshot binding so the event includes actual generation.
-            # MCP SDK v2 can otherwise wrap dynamically traced mapping results
-            # as {"result": ...}. Every NAV tool contract already returns a
-            # mapping: register it explicitly as structured output so source
-            # and knowledge-generation fields remain top-level.
-            return server.tool(**{**options, "structured_output": True})(
-                trace_tool(evidence_tool, tool_name=function.__name__))
+            # Preserve SDK's existing callback and structured result shape.
+            # KnowledgeSnapshot.tool instruments provenanced calls internally.
+            return server.tool(**options)(snapshot.tool(function) if snapshot else function)
         return register
 
     def invoke(name: str, arguments: dict[str, Any]) -> dict[str, Any]:

@@ -196,7 +196,14 @@ def orchestrate_business_process(
             # A field/trigger citation may be hundreds of lines below the object
             # header; read near the indexed line rather than a fixed 1..N slice.
             candidate_line = candidate.get("line_start")
-            start_line = max(1, candidate_line - 4) if type(candidate_line) is int else 1
+            object_origin = candidate.get("object_line_start")
+            # Symbol index line numbers are absolute export lines. The object
+            # reader accepts object-relative lines, so translate ONLY when
+            # both positions are grounded; otherwise read from object start.
+            start_line = (max(1, candidate_line - object_origin - 3)
+                          if type(candidate_line) is int and
+                          type(object_origin) is int and
+                          candidate_line >= object_origin else 1)
             reader_result, elapsed = _retrieve_independent_tool(
                 "get_object_source",
                 {"company": company, "target": target,

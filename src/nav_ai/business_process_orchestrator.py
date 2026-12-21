@@ -21,6 +21,7 @@ from .answer_quality_evidence_fusion import fuse_evidence
 from .answer_quality_interprocedural import compose_static_call_effects
 from .answer_quality_claim_verifier import verify_static_claims
 from .answer_quality_contract import evaluate_completeness, build_answer_contract
+from .answer_quality_data_flow import trace_symbolic_origins
 
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
 _BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
@@ -301,6 +302,11 @@ def orchestrate_business_process(
         cfg_observations.append(analyze_static_cfg(
             observed["result"], expected_target=observed["target"],
             max_events=min(40, max_steps * 4)))
+    symbolic_data_flow = [
+        trace_symbolic_origins(item, max_hops=4,
+                               max_nodes=min(64, max_steps * 8))
+        for item in cfg_observations
+    ]
     interprocedural_evidence = compose_static_call_effects(
         reasoning_frontier, cfg_observations, limit=min(24, max_steps * 3))
     hybrid_evidence = fuse_evidence(
@@ -1347,6 +1353,7 @@ def orchestrate_business_process(
             "cfg_reasoning": cfg_observations,
             "hybrid_evidence": hybrid_evidence,
             "interprocedural_static_evidence": interprocedural_evidence,
+            "symbolic_data_flow": symbolic_data_flow,
             "static_claim_verification": static_claim_verification,
             "answer_completeness": answer_completeness,
             "answer_contract": answer_contract,

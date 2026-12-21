@@ -1053,6 +1053,9 @@ def orchestrate_business_process(
         "impact": (("dependency_graph", "source_objects") if explicit_impact else
                    ("canonical_catalog", "dependency_graph", "source_objects")),
         "object_or_source": ("source_objects",),
+        # Discovery is an upstream source-identity task, not a canonical
+        # business-process report. Missing source proof must stay unmet.
+        "entity_discovery": ("source_objects",),
     }[intent]
     evidence_requirements = {
         "intent": intent,

@@ -1,3 +1,10 @@
+## 2026-12-21 — Docker image reuse verified (cache hit + E2E passed)
+
+- Source image cache seed run [#50804729748](https://github.com/ayabenz/nav2015-agent/actions/runs/50804729748): SUCCESS; cache miss, encrypted image save SUCCESS, `AQ_IMAGE_CACHE_KEY` present, fingerprint `4b3c6755674504811dcef0e7c60803f24147ad23a08ea09ae38676f74f781266`.
+- Independent second trigger [#50806394951](https://github.com/ayabenz/nav2015-agent/actions/runs/50806394951) at commit `d641cdaf9b97930c503e71f54ba7edcac6a6778c`: SUCCESS. Log explicitly confirms encrypted cache restored, authenticated decryption and Docker load succeeded, **Docker build SKIPPED**, `image_reused=true`, `image_cache_secret_present=true`, same fingerprint. Authenticated original-source E2E passed on reused image with knowledge generation `c28d5653d5acc98378126ff420572a4304c261f63ff90085af1f911224acb8f1`.
+- This accepts image reuse infrastructure only. E2E diagnostic probes still do not have independently verified semantic answers or causal findings; AQ remains **PARTIAL / NOT ACCEPTED**. Focus now returns to generic retrieval/CFG/data flow/interprocedural source evidence and untouched holdout evaluation.
+- No modification to `datascrip`, OAuth, Hardened, staging or production. Trigger path remains opt-in only.
+
 ## 2026-12-21 — Encrypted image cache verified, reuse blocked by missing secret
 
 - [Focused #50803915442](https://github.com/ayabenz/nav2015-agent/actions/runs/50803915442): **SUCCESS**, exact selected tests 44 P0 + 3 image-cache + 3 legacy = 50 passed. Fingerprint, streamed AES-GCM round-trip, tamper rejection and missing secret contracts passed.

@@ -115,7 +115,7 @@ def test_evaluator_covers_all_registered_tools_without_business_question_mapping
         "answer_complete": False,
     }
     result = module.evaluate([record])["groups"][0]
-    assert result["evidence_recall"] == 1.0
+    assert result["tool_family_coverage"] == 1.0
     assert result["independent_semantic_accuracy"] == 0.75
     assert result["complete_answer_rate"] == 0
     assert result["comparable_with_single_generation"]

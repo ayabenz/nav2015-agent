@@ -97,8 +97,8 @@ def evaluate(records: list[dict]) -> dict:
             raise ValueError("source generation is mandatory for comparable sessions")
         by_group[(record["model"], record["split"])].append({
             "case_id": record["case_id"],
-            "evidence_recall": len(matched) / len(expected),
-            "missing_evidence_kinds": sorted(expected - observed),
+            "tool_family_coverage": len(matched) / len(expected),
+            "missing_tool_families": sorted(expected - observed),
             "unknown_tool_names": unknown,
             "failed_tool_calls": sum(c.get("status") != "success" for c in calls),
             "semantic_score": score,
@@ -106,6 +106,20 @@ def evaluate(records: list[dict]) -> dict:
             "answer_complete": record["answer_complete"],
             "generation": record["generation"],
         })
+    # Cross-model comparison is meaningful only with the same external cases,
+    # source generation and independently fixed evidence objectives.
+    cross_comparison = {}
+    for record in records:
+        key = record["split"]
+        cross_comparison.setdefault(key, {}).setdefault(record["model"], {})[
+            record["case_id"]] = (record["generation"], tuple(sorted(
+                record["expected_evidence_kinds"])))
+    comparison_ready = {}
+    for split, model_cases in cross_comparison.items():
+        fingerprints = [set(cases.items()) for cases in model_cases.values()]
+        comparison_ready[split] = (
+            len(model_cases) > 1 and all(cases == fingerprints[0]
+                                         for cases in fingerprints[1:]))
     summary = []
     for (model, split), results in sorted(by_group.items()):
         generations = {r["generation"] for r in results}
@@ -113,7 +127,7 @@ def evaluate(records: list[dict]) -> dict:
             "model": model,
             "split": split,
             "cases": len(results),
-            "evidence_recall": round(sum(r["evidence_recall"] for r in results) / len(results), 4),
+            "tool_family_coverage": round(sum(r["tool_family_coverage"] for r in results) / len(results), 4),
             "independent_semantic_accuracy": round(sum(r["semantic_score"] for r in results) / len(results), 4),
             "complete_answer_rate": round(sum(r["answer_complete"] for r in results) / len(results), 4),
             "unsupported_claims": sum(r["unsupported_claims"] for r in results),
@@ -125,7 +139,9 @@ def evaluate(records: list[dict]) -> dict:
         })
     return {"evaluation_kind": "external_model_tool_use_not_mcp_answer_generation",
             "semantic_gold_source": "supplied_independently_not_generated_by_mcp",
-            "groups": summary}
+            "tool_family_coverage_is_not_evidence_recall": True,
+            "groups": summary,
+            "cross_model_same_cases_generation_and_objectives": comparison_ready}
 
 
 def main() -> None:

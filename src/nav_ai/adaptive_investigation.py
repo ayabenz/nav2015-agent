@@ -14,7 +14,7 @@ from .source_graph_walk import walk_original_source_graph
 from .joint_procedure_discovery import discover_joint_procedures
 from .causal_procedure_trace import trace_procedure_witnesses
 from .causal_answer_assembler import synthesize_causal_source_answer
-from .entrypoint_investigation import discover_entrypoint_paths
+from .entrypoint_investigation import discover_entrypoint_paths, summarize_entrypoint_evidence
 
 
 def investigate_nav_question(
@@ -161,6 +161,28 @@ def investigate_nav_question(
         -p["discovery_score"],
     ))
     source_explanation = synthesize_causal_source_answer(question, causal_witnesses)
+    entrypoint_outline = summarize_entrypoint_evidence(entrypoints)
+    if entrypoint_outline.get("source_verified"):
+        if (not source_explanation.get("source_verified") or
+                source_explanation.get("selected_source_path") !=
+                entrypoint_outline.get("selected_source_path")):
+            # A structurally grounded document entrypoint is stronger for
+            # process identification than an unrelated lexical error symptom.
+            # We do not assert full causal correctness if the correct entrypoint
+            # has not yet yielded a complete conditional chain.
+            source_explanation = entrypoint_outline
+        else:
+            combined = (entrypoint_outline["business_summary"] + "\\n" +
+                        source_explanation.get("business_summary", ""))
+            source_explanation["business_summary"] = combined
+            source_explanation["text"] = (
+                entrypoint_outline["text"] + "\\n\\n" +
+                source_explanation["text"]
+            )
+            source_explanation["citations"] = list(dict.fromkeys(
+                entrypoint_outline["citations"] +
+                source_explanation.get("citations", [])
+            ))
     if entrypoints.get("status") == "success":
         attempts.append({"action": "inspect_original_entrypoint_and_local_calls",
                          "status": "success",

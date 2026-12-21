@@ -80,6 +80,13 @@ def main() -> None:
                 "response_status": payload.get("status"),
                 "ranked_sources": payload.get("ranked_source_candidates", {}).get(
                     "total_ranked", 0),
+                "identity_ambiguous": payload.get(
+                    "ranked_source_candidates", {}).get("ambiguous_object_identity"),
+                "multi_entity_question": payload.get(
+                    "ranked_source_candidates", {}).get("multi_entity_question"),
+                "distinct_grounded_entity_count": payload.get(
+                    "ranked_source_candidates", {}).get("distinct_grounded_entity_count"),
+                "p0_index_status": payload.get("p0_index_discovery", {}).get("status"),
                 "candidate_identities": [item.get("target") for item in payload.get("ranked_source_candidates", {}).get("candidates", [])[:5]],
                 "candidate_symbol_names": [item.get("symbol") for item in payload.get("ranked_source_candidates", {}).get("candidates", [])[:5]],
                 "finding_operations": [item.get("operation") for item in payload.get("conditional_source_findings", {}).get("findings", [])[:8]],

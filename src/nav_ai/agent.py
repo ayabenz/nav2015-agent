@@ -172,12 +172,18 @@ def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
     object_part, procedure_name = target.split(".", 1)
     object_type, object_id_text = object_part.split(" ", 1)
     object_id = int(object_id_text)
-    candidates = symbol_search(symbols, [procedure_name], limit=100)
-    exact = [row for row in candidates
-             if row["kind"] == "procedure"
-             and row["object_type"].casefold() == object_type.casefold()
-             and int(row["object_id"]) == object_id
-             and row["name"].casefold() == procedure_name.casefold()]
+    # Exact source identity lookup must not depend on a global top-N keyword
+    # search. An unrelated common procedure can otherwise fill the result
+    # budget before this procedure is considered.
+    rows = symbols.execute(
+        "SELECT kind,name,num,object_type,object_id,object_name,detail,"
+        "source_file,line,line_end FROM symbols "
+        "WHERE kind='procedure' AND object_type=? COLLATE NOCASE "
+        "AND object_id=? AND name=? COLLATE NOCASE "
+        "ORDER BY source_file,line",
+        (object_type, object_id, procedure_name),
+    ).fetchall()
+    exact = list({(row["source_file"], row["line"]): dict(row) for row in rows}.values())
     if len(exact) != 1:
         raise ValueError(f"Expected one indexed source definition for {target}; found {len(exact)}")
     source_row = exact[0]

@@ -339,7 +339,7 @@ def search_nav_object_source_previews(company: str, query: str, data_dir: Path, 
         relative_line = max(0, int(absolute_line) - int(source["object_line_start"]))
         lo = max(0, relative_line - 3)
         hi = min(len(text_lines), relative_line + 12)
-        preview = "\\n".join(
+        preview = "\n".join(
             f"{source['object_line_start'] + pos}: {text_lines[pos]}"
             for pos in range(lo, hi)
         )[:min(2000, max_chars // 2)]

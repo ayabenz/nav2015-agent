@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 from zipfile import ZipFile
 
-from .source_header_catalog import find_source_header_objects
+from .source_header_catalog import _header_catalog
 from .reasoning_evidence import split_identifiers
 from .semantic_concepts import concepts, _GENERIC_WORDS, _OPERATION_WORDS
 from .universal_retrieval import _DECL, _OBJECT
@@ -67,7 +67,7 @@ def _read_object(zipfile: ZipFile, path: str) -> tuple[list[str], str] | None:
 
 def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
                               max_objects: int = 6, max_hops: int = 2,
-                              max_lines: int = 180) -> dict:
+                              max_lines: int = 520) -> dict:
     """Rank matching original-source objects; inspect OnRun and local callees.
 
     Source identity and local symbols are discovered dynamically, not encoded
@@ -77,36 +77,53 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
     if (not isinstance(question, str) or not question.strip() or len(question) > 2000
             or type(max_objects) is not int or not 1 <= max_objects <= 12
             or type(max_hops) is not int or not 0 <= max_hops <= 3
-            or type(max_lines) is not int or not 40 <= max_lines <= 300):
+            or type(max_lines) is not int or not 40 <= max_lines <= 800):
         return {"status": "invalid_request", "paths": []}
     archive = Path(data_dir) / "input/datascrip/datascrip.zip"
     if not archive.is_file():
         return {"status": "source_unavailable", "paths": []}
 
-    # Object headers are independent of the procedure FTS index: this recovers
-    # OnRun and unnamed event/trigger flows that procedure_id > 0 omits.
-    raw = find_source_header_objects(question, data_dir=data_dir,
-                                     limit=30)
+    # Search ALL original object-header identities cheaply. The previous
+    # independently capped top-30 shortlist was already polluted by document
+    # names before an operation-role check could run. Only hash/read selected
+    # objects after ranking; no whole-source rebuild or special IDs.
+    source_stat = archive.stat()
+    headers = _header_catalog(str(archive.resolve()),
+                              source_stat.st_size, source_stat.st_mtime_ns)
     ranked = []
     process_head = _process_head_concepts(question)
     from .semantic_concepts import concepts as _concepts
     process_groups = _concepts(" ".join(process_head)) if process_head else []
-    query_asks_posting = any(group["concept"] in ("posting", "diposting", "post", "posted")
-                             for group in _concepts(question))
-    for row in raw:
-        distinctive, total = _identity_score(question, row["object_name"])
+    query_groups = _concepts(question)
+    query_asks_posting = any(
+        group["concept"] in ("posting", "diposting", "post", "posted")
+        for group in query_groups
+    )
+    for path, typ, number, name, header in headers:
+        distinctive, total = _identity_score(question, name)
         if not distinctive:
             continue
-        type_bonus = 1 if row["object_type"].casefold() == "codeunit" else 0
-        # A posting/process question should prioritize executable OnRun roots
-        # above UI pages that happen to share the document name. This is a
-        # generic capability prior, not a source-specific object mapping.
-        posting_bonus = 14 if query_asks_posting and type_bonus else 0
-        core_hits = sum(bool(set(group["alternatives"]) &
-                             split_identifiers(row["object_name"]))
-                        for group in process_groups)
-        score = distinctive * 9 + total + posting_bonus + core_hits * 24
-        ranked.append((score, distinctive, total, type_bonus, row))
+        type_bonus = int(typ.casefold() == "codeunit")
+        object_tokens = split_identifiers(name)
+        core_hits = sum(
+            bool(set(group["alternatives"]) & object_tokens)
+            for group in process_groups
+        )
+        process_role = int(
+            query_asks_posting and type_bonus and
+            bool(object_tokens & {"post", "posting", "posted"})
+        )
+        # Operation role > noisy document-word count. A conversion, matching
+        # or statistics object sharing business nouns is not necessarily
+        # a posting executor. This only ranks exploration: source and causal
+        # constraints remain required for an answer.
+        role_bonus = (60 * process_role
+                      + (12 if query_asks_posting and type_bonus else 0))
+        score = distinctive * 9 + total + role_bonus + core_hits * 12
+        ranked.append((score, distinctive, total, type_bonus,
+                       {"path": path, "object_name": name, "object_type": typ,
+                        "header": header, "role_score": role_bonus,
+                        "process_head_concepts": process_head}))
     ranked.sort(key=lambda entry: (-entry[0], -entry[1], -entry[2], -entry[3],
                                    entry[4]["path"]))
     investigated = []
@@ -197,6 +214,7 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
                 "object_type": candidate["object_type"], "source_sha256": sha,
                 "matched_distinctive_concepts": distinct,
                 "matched_total_concepts": total,
+                "process_role_score": candidate["role_score"],
                 "investigated": inspected,
                 "verified_original_source": True,
             })

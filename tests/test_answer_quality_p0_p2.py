@@ -409,3 +409,15 @@ def test_low_budget_does_not_expand_unbounded_call_graph(monkeypatch):
         max_steps=1, max_source_reads=0)
     assert "find_callees" not in calls
     assert result["answer_ready"] is False
+
+
+@pytest.mark.parametrize("question", [
+    "Apa dampak perubahan persetujuan transaksi terhadap proses hilir?",
+    "Bagaimana jika lokasi pengiriman diubah sebelum proses dijalankan?",
+    "Dari mana asal nilai yang tersimpan setelah kalkulasi selesai?",
+])
+def test_all_forward_impact_and_lineage_obligations_include_cfg_proof(question):
+    result = make_plan(question)
+    assert "path_conditions" in result["requirements"]
+    assert "explain_condition" in result["tasks"]
+    assert result["complete"] is False

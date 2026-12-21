@@ -1,3 +1,12 @@
+## 2026-12-21 — Original-source E2E passed transport; causal AQ not accepted
+
+- [Original-source authenticated E2E #50801994091](https://github.com/ayabenz/nav2015-agent/actions/runs/50801994091) **SUCCESS** on source commit `a162a546f904cceede1cc1b8ee9a18558802d7db`, knowledge generation SHA `fef506cfc68f9d4059ed731a83a036dd633a4ea20fe0b1257fb21775d988e033`.
+- Five diagnostic probes: 2/5 had selected candidate identities, 1/5 performed a procedure read, 1/5 attested a source line, and 0/5 produced conditional source findings. One source-indexed target yielded partial evidence; the green workflow only verifies HTTP, auth, provenance and response schema. Semantic answer accuracy was `not_scored`.
+- **General failure class:** source-index hits can exist without grounded object eligibility. P0 previously required capitalized name mentions for strong alignment; case-insensitive complete multi-token original object-title containment now supplies a grounded candidate even for lowercase prose. A one-token coincidence remains ineligible, and audit/CFG/semantic gates are unchanged. No object-specific alias or answer map.
+- Focused development regression appended to `tests/test_answer_quality_p0_entity.py`. Dedicated trigger commit `6e4129f5914c20a3089a594756de28f5b50ca002` created for manually opted-in workflow. **No run appeared at the last check**, so latest code/tests remain UNVERIFIED. Do not claim CI green.
+- Next: inspect exact-commit focused run, fix any failures systematically; then run authenticated source E2E via its separate trigger and inspect coverage changes. Evaluate untouched independent semantic holdout separately, with zero unsupported claims.
+- Status: **PARTIAL / NOT ACCEPTED**. Datascrip/OAuth/Hardened/Railway/production unchanged.
+
 ## 2026-12-21 — P0 focused CI verified, original-source E2E requested
 
 - Focused workflow [#50797011946](https://github.com/ayabenz/nav2015-agent/actions/runs/50797011946) **SUCCESS** on commit `01952b27a1d94b7e574bc584d68afb78fd1530da`: 42 explicitly selected P0/entity/orchestration tests passed; 3 exact legacy compatibility tests passed, 72 deselected. This validates focused contracts only, not semantic answer correctness.

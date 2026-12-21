@@ -1,8 +1,14 @@
 name: AQ Isolated Authenticated Original-Source E2E
 
-# Manual-only: the selected ref pins github.sha for this run.
+# Opt-in only: run from a dedicated AQ trigger-file commit or workflow_dispatch.
+# Source/code commits by themselves cannot launch this workflow.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - .github/manual-triggers/aq-source-e2e.trigger
 permissions:
   contents: read
 
@@ -16,6 +22,10 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Verify exact commit SHA
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Verify original NAV source (allow selective search-index generation)
         run: |
           test -s data/input/datascrip/datascrip.zip

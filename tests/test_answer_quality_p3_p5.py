@@ -190,3 +190,18 @@ def test_indexed_call_to_cfg_join_never_overstates_reachability():
                                      "reason": "callee_CFG_not_available"}]
     assert compose_static_call_effects({"procedures": []}, [parsed])[
         "joined_effects"] == []
+
+
+def test_unsupported_loop_cfg_is_partial_not_falsely_complete():
+    sample = {"result": {"target": "Report 91171.UpdateLedger",
+                         "evidence": {"source_file": "report/Report91171.txt"},
+                         "control_flow": {"runtime_evaluated": False, "nodes": [
+                             {"type": "while", "condition": "Journal.NEXT > 0",
+                              "body": {"type": "statement", "line_start": 41,
+                                       "source": "Journal.MODIFY();"}}]}}}
+    result = analyze_static_cfg(sample)
+    assert result["status"] == "partial_unparsed"
+    assert "while" in result["unparsed_node_types"]
+    assert result["static_completeness"] == "partial"
+    assert result["events"] == []
+    assert not result["semantic_verified"]

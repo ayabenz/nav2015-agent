@@ -8,6 +8,9 @@ on:
     paths:
       - .github/workflows/answer-quality-isolated-e2e.yml
       - scripts/workflows/aq_isolated_authenticated_smoke.py
+      - src/nav_ai/mcp_server.py
+      - src/nav_ai/business_process_orchestrator.py
+      - src/nav_ai/answer_quality_contract.py
 
 permissions:
   contents: read

@@ -1,0 +1,81 @@
+"""One-shot untouched P6-P9 static reasoning and private-proof contract holdout.
+
+All entities and sources are synthetic. First execution counts ONLY as
+contract generalization; after execution this dataset is regression.
+Never report its score as NAV answer semantic accuracy.
+"""
+import hashlib
+import json
+import pytest
+
+from nav_ai.answer_quality_claim_verifier import verify_static_claims
+from nav_ai.answer_quality_contract import evaluate_completeness, build_answer_contract
+from nav_ai.answer_quality_evaluation import evaluate, validate_cases
+
+
+@pytest.mark.parametrize("operation,conditional,scope,expected", [
+    ("ERROR", True, "branch_effect", "Conditional"),
+    ("TESTFIELD", True, "runtime_effect", "Possible"),
+    ("MODIFY", False, "source_statement", "Verified"),
+    ("DELETE", True, "branch_effect", "Conditional"),
+    ("INSERT", False, "runtime_effect", "Possible"),
+    ("VALIDATE", False, "source_statement", "Verified"),
+    ("COMMIT", True, "runtime_effect", "Possible"),
+    ("EXIT", True, "branch_effect", "Conditional"),
+    ("FIELDERROR", False, "source_statement", "Verified"),
+    ("DELETEALL", True, "runtime_effect", "Possible"),
+])
+def test_unseen_source_operations_do_not_promote_runtime(
+        operation, conditional, scope, expected):
+    guard = ([{"condition": "Doc.Status = Doc.Status::Open",
+               "required_branch": True}] if conditional else [])
+    event = {"kind": "effect", "operation": operation, "line": 72,
+             "source_file": "codeunit/Codeunit93127.txt",
+             "source_sha256": "d" * 64, "path_predicates": guard}
+    candidate = {"claim_id": operation, "scope": scope, **event}
+    cfg = [{"status": "static_observations", "target": "Codeunit93127.DoWork",
+            "events": [event]}]
+    result = verify_static_claims([candidate], cfg)
+    assert result["claims"][0]["status"] == expected
+    assert not result["semantic_answer_verified"]
+
+
+def test_unseen_private_source_semantic_gate_rejects_attestation_without_bytes():
+    raw = b"OBJECT Codeunit 93128 Example\nIF Customer.Blocked THEN\n  ERROR(Text001);\n"
+    sha = hashlib.sha256(raw).hexdigest()
+    cases = [{"case_id": "unseen", "question": "Unexpected transaction rejection",
+              "split": "holdout", "expected_intents": ["reverse_reasoning"],
+              "expected_claims": ["checked-line"], "expected_abstain": False}]
+    observed = [{"case_id": "unseen", "intents": ["reverse_reasoning"],
+                 "verified_claim_ids": ["checked-line"],
+                 "asserted_claim_ids": ["checked-line"], "abstained": False}]
+    observed_sha = hashlib.sha256(json.dumps(
+        observed[0], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    reviews = [{"case_id": "unseen", "observation_sha256": observed_sha,
+                "verified_claim_ids": ["checked-line"],
+                "abstention_correct": True, "semantic_alignment_verified": True,
+                "source_proofs": [{
+                    "source_file": "private/codeunit/Codeunit93128.txt",
+                    "source_sha256": sha,
+                    "source_citation": "private/codeunit/Codeunit93128.txt:2-3",
+                    "line_start": 2, "line_end": 3,
+                    "expected_statement": "ERROR(Text001);",
+                    "status": "independently_reviewed"}]}]
+    review_sha = hashlib.sha256(json.dumps(
+        reviews, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    args = dict(split="holdout", source_sha="pinned-commit",
+                gold_sha256=validate_cases(cases),
+                independent_reviews=reviews, review_sha256=review_sha)
+    attested = evaluate(cases, observed, **args)
+    assert attested["independent_semantic_accuracy"] == 1
+    assert attested["accepted"] is False
+    assert not attested["source_bytes_verified"]
+    verified = evaluate(cases, observed, **args,
+        original_source_bytes={"private/codeunit/Codeunit93128.txt": raw})
+    assert verified["source_bytes_verified"]
+    assert verified["accepted"] is True
+    assert verified["independent_review_status"] == "attested_not_runtime_verified"
+    wrong = evaluate(cases, observed, **args,
+        original_source_bytes={"private/codeunit/Codeunit93128.txt": b"tampered"})
+    assert wrong["accepted"] is False
+    assert wrong["independent_source_byte_audit"]["errors"]

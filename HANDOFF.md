@@ -1,3 +1,10 @@
+## 2026-12-21 — Answer Quality P0-P2 continuation: original-source candidate recovery focused CI PASS
+- Draft PR #61 remains unmerged. Source-first generic candidate ranking added, implicit-entity source/symbol discovery added, fallback expands verified BPR report sections when initial 8 contextual sections contain no source pointers; all source reads budgeted and their semantic proof status remains false.
+- Independent scoring contract prevents self-reported `verified_claim_ids` from being counted as independently semantic accepted without separately SHA-pinned review of exact answer and cited source provenance.
+- Two new live-MCP questions were independently source-checked with NAV connector; MCP (existing connected version, NOT the new PR branch) returned `partial_source_evidence` and zero independently verified claims, despite relevant static source being present. Do not mistake for an evaluation of this PR.
+- First focused compatibility CI failed with 0 source reads; root cause confirmed first eight BPR steps had zero source pointers. After generic evidence expansion, focused CI #50727980364 SUCCESS; post-cleanup CI **#50728107018 SUCCESS** (21 AQ contracts + 3 legacy orchestration tests). No full suite, Hardened rebuild, production deploy or public original NAV source publication.
+- Status **PARTIAL / NOT ACCEPTED** pending matched-generation authenticated staging and independent untouched source-backed semantic holdout; prior 20/20 was intent-only. See `docs/answer-quality-p0-p2-20261221.md` and PR #61.
+
 ## 2026-12-21 — Answer Quality P0-P2 scoped implementation and unseen intent evaluation (NOT ACCEPTED)
 - Draft PR #61 on `aq-universal-p0-p2-20261221` (no merge/deploy), no Hardened rebuild, no production OAuth changes.
 - P0 independent split scorer + fail-closed SHA256 holdout contract; P1 multi-intent semantic proof obligations; P2 bounded evidence task planning, dynamic symbol/source discovery invocation, explicit unmet proof gaps. Code/docs `docs/answer-quality-p0-p2-20261221.md`.

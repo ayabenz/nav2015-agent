@@ -1654,7 +1654,7 @@
         "evidence": []
       }
     ],
-    "next_action": "Create independent NAV source-backed semantic gold set; run plan on matched staging generation with unchanged OAuth; evaluate untouched semantic answers and extend generic planner for unresolved task dependencies. Avoid question mappings and Hardened rebuild.",
+    "next_action": "Pin independently reviewed original-source gold and stable source generation; verify P0-P2 with live branch-backed staging, then unseen semantic questions. Do not treat connected pre-PR MCP responses as branch acceptance.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "p0_p2_20261221": {
@@ -1667,7 +1667,7 @@
         "evidence_gap_planner",
         "bounded_discovery_dispatch"
       ],
-      "latest_focused_ci": 50726329084,
+      "latest_focused_ci": 50727980364,
       "latest_ci_conclusion": "success",
       "latest_first_run_unseen_intent": {
         "total": 20,
@@ -1676,13 +1676,26 @@
         "metric": "intent_only_not_semantic_accuracy"
       },
       "blocking_gates": [
-        "independent_source_grounded_expected_answers",
-        "full_native_authenticated_staging_E2E",
-        "end_to_end_unseen_semantic_answer_verification",
-        "proof_gap_execution_coverage"
+        "independent_original_source_gold_portfolio",
+        "matched_generation_staging_deployment",
+        "untouched_semantic_end_to_end_evaluation",
+        "CFG_data_flow_claim_verification"
       ],
       "production_deployed": false,
-      "hardened_rebuilt": false
+      "hardened_rebuilt": false,
+      "focused_test_summary": "21 AQ contracts + 3 legacy orchestration compatibility passed",
+      "semantic_gold_baseline": {
+        "first_seen_questions": 2,
+        "status": "partial_source_evidence",
+        "independently_verified_claims": 0,
+        "note": "Both were answered by pre-PR connected MCP; not evidence of new branch behavior."
+      },
+      "new_capabilities": [
+        "source_candidate_ranking",
+        "target_free_symbol_discovery",
+        "bounded_source_recovery_beyond_first_BPR_sections",
+        "separate_review_digest_gate"
+      ]
     }
   },
   "merge_2648826": {

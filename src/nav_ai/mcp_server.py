@@ -277,7 +277,8 @@ def create_server() -> MCPServer:
             draft = deep.get("answer") or {}
             if (deep.get("status") == "partial_source_evidence"
                     and draft.get("source_verified") is True
-                    and draft.get("status") == "conditional_source_explanation"):
+                    and draft.get("status") in ("conditional_source_explanation",
+                                                "entrypoint_static_source_explanation")):
                 original_answer = result.get("answer")
                 if isinstance(original_answer, dict):
                     original_answer["initial_source_observations_text"] = original_answer.get("text", "")

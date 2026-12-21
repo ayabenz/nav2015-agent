@@ -157,7 +157,9 @@ def test_end_to_end_orchestrator_exposes_source_bound_cfg_without_claims(monkeyp
     assert output["answer_contract"]["answer"] is None
     assert output["answer_contract"]["answer_semantically_verified"] is False
     assert output["answer_completeness"]["static_contract_complete"] is False
-    assert output["static_claim_verification"]["counts"]["Unknown"] >= 1
+    assert output["cfg_source_identities"][0]["status"] == "source_identity_consistent"
+    assert output["static_claim_verification"]["counts"]["Conditional"] >= 1
+    assert output["static_claim_verification"]["counts"]["Verified"] == 0
 
 
 def test_symbolic_field_lineage_is_path_scoped_not_transitive_proof():
@@ -296,3 +298,26 @@ def test_unseen_nav_method_syntax_without_parentheses_is_recognized():
     assert [e["operation"] for e in result["events"]] == [
         "MODIFY", "INSERT", "COMMIT", "ERROR", "ASSIGN"]
     assert not result["runtime_verified"]
+
+
+def test_cfg_source_hash_cannot_be_borrowed_from_other_object_or_generation():
+    from nav_ai.answer_quality_evidence_fusion import resolve_cfg_source_identity
+    condition = {"status": "answered", "result": {
+        "target": "Table 90131.Check",
+        "evidence": {"source_file": "table/Table90131.txt",
+                     "control_flow": {"nodes": []}}}}
+    good = [{"candidate": {"target": "Table 90131",
+             "source_file": "table/Table90131.txt", "source_sha256": "c" * 64},
+             "reader": {"status": "success", "result": {
+                 "source_file": "table/Table90131.txt",
+                 "source_sha256": "c" * 64}}}]
+    assert resolve_cfg_source_identity(
+        "Table 90131.Check", condition, good)["source_sha256"] == "c" * 64
+    wrong = [{**good[0], "candidate": {
+        **good[0]["candidate"], "source_sha256": "d" * 64}}]
+    assert resolve_cfg_source_identity(
+        "Table 90131.Check", condition, wrong)["source_sha256"] is None
+    wrong_object = [{**good[0], "candidate": {
+        **good[0]["candidate"], "target": "Table 90132"}}]
+    assert resolve_cfg_source_identity(
+        "Table 90131.Check", condition, wrong_object)["status"] == "unresolved"

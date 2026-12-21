@@ -242,7 +242,8 @@ def investigate_nav_question(
             "reason": "missing_caller_callee_proof",
         })
     return {
-        "status": "partial_source_evidence" if inspected else "insufficient_evidence",
+        "status": ("partial_source_evidence" if inspected or
+                   source_explanation.get("source_verified") else "insufficient_evidence"),
         "contract_version": PROTOCOL_VERSION,
         "question": question,
         "answer": source_explanation,
@@ -260,7 +261,7 @@ def investigate_nav_question(
             },
             "causal_source_witnesses": causal_witnesses[:8],
             "structural_graph_candidates": graph_edges,
-            "verified_source_reads": len(inspected),
+            "verified_source_reads": len(inspected) + len(entrypoints.get("paths", [])),
             "remaining_evidence_gaps": sorted(gaps),
             "next_actions": followups,
             "continuation": continuation,

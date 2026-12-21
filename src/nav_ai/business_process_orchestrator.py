@@ -23,6 +23,7 @@ from .answer_quality_claim_verifier import verify_static_claims
 from .answer_quality_contract import evaluate_completeness, build_answer_contract
 from .answer_quality_data_flow import trace_symbolic_origins
 from .answer_quality_source_line_audit import match_original_source_lines
+from .answer_quality_procedure_inventory import rank_audited_procedures
 from .answer_quality_conditional_findings import synthesize_conditional_findings
 
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
@@ -239,13 +240,40 @@ def orchestrate_business_process(
             "tool": "find_callees", "target": object_target,
             "status": calls.get("status") if isinstance(calls, dict) else "invalid",
             "semantic_verified": False})
-        if frontier_payload["procedures"]:
-            procedure_target = frontier_payload["procedures"][0]["target"]
+        if not frontier_payload["procedures"]:
+            # CALL edges are not an inventory of an object's procedures.
+            # Consult its original source declaration index generically.
+            audit, elapsed = _retrieve_independent_tool(
+                "audit_object", {"company": company, "target": object_target,
+                                 "data_dir": data_dir})
+            source_timings_ms["frontier_audit_object"] = elapsed
+            inventory = rank_audited_procedures(
+                query, object_target, audit,
+                intents=reasoning_plan["understanding"]["intents"],
+                limit=min(3, remaining_task_slots - 1))
+            reasoning_frontier["inventory_status"] = inventory["status"]
+            reasoning_frontier["inventory_total_procedures"] = inventory.get(
+                "total_procedures", 0)
+            reasoning_frontier["procedures"] = inventory["procedures"]
+            if inventory["procedures"]:
+                reasoning_frontier["status"] = "audited_procedure_candidates"
+            reasoning_frontier["tool_observations"].append({
+                "tool": "audit_object", "target": object_target,
+                "status": audit.get("status", "unknown")
+                          if isinstance(audit, dict) else "invalid",
+                "semantic_verified": False, "runtime_verified": False})
+        # Procedure candidates are independently discovered identities, not
+        # reached runtime CALL sites. Inspect several within a fixed budget.
+        for procedure in reasoning_frontier["procedures"][
+                :min(3, remaining_task_slots - 1)]:
+            procedure_target = procedure["target"]
             condition_result, elapsed = _retrieve_independent_tool(
                 "explain_condition",
                 {"company": company, "target": procedure_target,
                  "data_dir": data_dir})
-            source_timings_ms["frontier_explain_condition"] = elapsed
+            source_timings_ms[
+                "frontier_explain_condition_" +
+                str(len(reasoning_frontier["tool_observations"]))] = elapsed
             reasoning_frontier["tool_observations"].append({
                 "tool": "explain_condition", "target": procedure_target,
                 "status": condition_result.get("status", "unknown")

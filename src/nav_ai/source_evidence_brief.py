@@ -83,9 +83,16 @@ def inspect_nav_question(query: str, *, data_dir: str = "data",
         -item["score"], item["path"], item["procedure"]))
     page = ranked[offset:offset + limit]
     for item in page:
-        item["source_statements"].sort(key=lambda row: row["line"])
-        item["source_context_truncated"] |= len(item["source_statements"]) > evidence_per_procedure
-        item["source_statements"] = item["source_statements"][:evidence_per_procedure]
+        # Preserve causal witness diversity under tight budgets rather than
+        # selecting only the earliest source lines. Each witness still carries
+        # its original absolute line and source citation.
+        priority = {"filter": 0, "range": 1, "exit": 2, "branch": 3,
+                    "error": 4, "validation": 5, "declaration": 6}
+        ordered = sorted(item["source_statements"], key=lambda row:
+                         (priority.get(row["kind"], 7), row["line"]))
+        item["source_context_truncated"] |= len(ordered) > evidence_per_procedure
+        item["source_statements"] = sorted(
+            ordered[:evidence_per_procedure], key=lambda row: row["line"])
         item["source_citations"] = list(dict.fromkeys(item["source_citations"]))[:3]
         item["next_tool"] = "explore_nav_source"
     return {

@@ -1,0 +1,96 @@
+"""Unseen-domain synthetic tests of general procedural discovery and causality.
+
+No source names, procedure IDs, or literals from the Datascrip regression are
+used. These tests exercise the algorithm rather than a known question mapping.
+"""
+from __future__ import annotations
+
+from zipfile import ZipFile
+
+from nav_ai.joint_procedure_discovery import discover_joint_procedures
+from nav_ai.causal_procedure_trace import trace_procedure_witnesses
+
+
+def _archive(tmp_path):
+    root = tmp_path / "input" / "datascrip"
+    root.mkdir(parents=True)
+    text = """OBJECT Codeunit 73517 Unseen-Document
+{
+  CODE
+  {
+    PROCEDURE ProcessReversal@1()
+    BEGIN
+      IF MustProcess THEN
+        VerifyDelivery;
+    END;
+    LOCAL PROCEDURE VerifyDelivery@2()
+    VAR
+      ShowError : Boolean;
+    BEGIN
+      CASE Line."Document Type" OF
+        Line."Document Type"::"Reversal":
+          IF ((Location."Require Verification") AND
+              (Line.Quantity >= 0))
+          THEN BEGIN
+            IF Location."Directed Handling" THEN
+              ShowError := TRUE
+            ELSE
+              IF ExistingLines THEN
+                ShowError := TRUE;
+          END;
+      END;
+      IF ShowError THEN
+        ERROR('Validation rejected');
+    END;
+  }
+}
+"""
+    with ZipFile(root / "datascrip.zip", "w") as z:
+        z.writestr("codeunit/Codeunit73517.txt", text)
+        z.writestr("codeunit/Codeunit73518.txt", """OBJECT Codeunit 73518 Unrelated
+{
+ CODE
+ {
+  PROCEDURE ReversalPrinting@1()
+  BEGIN
+    MESSAGE('Printing');
+  END;
+ }
+}
+""")
+    return text
+
+
+def test_joint_procedure_finds_distributed_business_concepts(tmp_path):
+    _archive(tmp_path)
+    result = discover_joint_procedures(
+        "What makes reversal delivery verification reject?", data_dir=str(tmp_path))
+    assert result["status"] == "success"
+    names = [(x["path"], x["procedure"]) for x in result["procedures"]]
+    assert ("codeunit/Codeunit73517.txt", "VerifyDelivery") in names
+    assert result["source_verified"] is False  # index candidate, not yet source proof
+    assert len(result["source_archive_sha256"]) == 64
+
+
+def test_causal_trace_connects_case_condition_assignment_error_and_caller(tmp_path):
+    text = _archive(tmp_path)
+    line = next(i for i, s in enumerate(text.splitlines(), 1)
+                if "PROCEDURE VerifyDelivery" in s)
+    out = trace_procedure_witnesses(
+        "Why does a reversal delivery get rejected?",
+        path="codeunit/Codeunit73517.txt", declaration_line=line,
+        data_dir=str(tmp_path))
+    assert out["status"] == "success"
+    assert out["source_verified"] is True
+    assert out["complete_cfg_verified"] is False
+    assert out["same_object_callers"][0]["caller_procedure"] == "ProcessReversal"
+    assert any(x["guard_variables"] == ["showerror"]
+               for x in out["causal_chains"])
+    chain = next(x for x in out["causal_chains"]
+                 if x["guard_variables"] == ["showerror"])
+    assert any(a["target"] == "ShowError" for a in chain["possible_assignments"])
+    assert any("Reversal" in b["label"] for b in chain["case_branches"])
+    assert any("Require Verification" in g["predicate"]
+               for g in chain["possible_branch_guards"])
+    assert any("ERROR" in c["effect"]["statement"] for c in out["causal_chains"])
+    assert all(c["cfg_path_verified"] is False for c in out["causal_chains"])

@@ -11,6 +11,14 @@ on:
       - src/nav_ai/mcp_server.py
       - src/nav_ai/business_process_orchestrator.py
       - src/nav_ai/answer_quality_contract.py
+      - src/nav_ai/answer_quality_procedure_inventory.py
+      - src/nav_ai/answer_quality_source_discovery.py
+      - src/nav_ai/answer_quality_dependency_executor.py
+      - src/nav_ai/answer_quality_cfg_reasoning.py
+      - src/nav_ai/answer_quality_source_line_audit.py
+      - src/nav_ai/answer_quality_conditional_findings.py
+      - src/nav_ai/answer_quality_claim_verifier.py
+      - src/nav_ai/answer_quality_evidence_fusion.py
 
 permissions:
   contents: read

@@ -73,6 +73,9 @@ def verify_static_claims(claims: list[Mapping], cfg: list[Mapping],
         elif exact is None:
             status = "Unknown"
             reasons.append("exact_event_not_observed")
+        elif exact.get("source_line_verified") is not True:
+            status = "Unknown"
+            reasons.append("original_source_line_not_independently_attested")
         elif scope == "runtime_effect":
             status = "Possible"
             reasons.append("runtime_path_not_observed")
@@ -89,6 +92,8 @@ def verify_static_claims(claims: list[Mapping], cfg: list[Mapping],
             "path_predicates": claim.get("path_predicates", []),
             "reasons": reasons,
             "static_structure_supported": exact is not None,
+            "original_source_line_verified": bool(
+                exact is not None and exact.get("source_line_verified") is True),
             "runtime_verified": False,
         })
     # Contradiction must originate from independently established incompatible

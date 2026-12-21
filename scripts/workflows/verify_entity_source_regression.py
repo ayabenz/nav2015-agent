@@ -86,6 +86,25 @@ def main() -> None:
         assert any("EXIT(CekPurchLine.FINDFIRST)" in line
                    for line in observed_statements), "RETURN_WITNESS_MISSING"
         verified_lines.append(proof["line"])
+    # The lower-call-count MCP primitive must expose verified causal evidence,
+    # not just a matching name. This is a known development regression.
+    from nav_ai.source_evidence_brief import inspect_nav_question
+    brief = inspect_nav_question(
+        "gudang WMS", data_dir=str(root), limit=12,
+        evidence_per_procedure=16,
+    )
+    matched = next(
+        (item for item in brief.get("procedures", [])
+         if item["procedure"] == "CheckGudangWMS"
+         and item["path"] == "codeunit/Codeunit90.txt"), None,
+    )
+    assert matched is not None, "ONE_CALL_PROCEDURE_MISSING"
+    statements = [row["text"] for row in matched["source_statements"]]
+    assert any('CekPurchLine.SETFILTER("Location Code"' in line
+               for line in statements), "ONE_CALL_FILTER_MISSING"
+    assert any("EXIT(CekPurchLine.FINDFIRST)" in line
+               for line in statements), "ONE_CALL_RETURN_MISSING"
+    assert len(matched["source_member_sha256"]) == 64
     result = {
         "compound_procedure_retrieved": True,
         "compound_procedure_lines": verified_lines,

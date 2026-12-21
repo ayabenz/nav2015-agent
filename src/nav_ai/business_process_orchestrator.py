@@ -342,40 +342,65 @@ def orchestrate_business_process(
             observed["result"], expected_target=target,
             source_sha256=identity["source_sha256"],
             max_events=min(40, max_steps * 4))
-        # Inspect the exact procedure if source-read budget remains. A source
-        # reader's numbered line must equal the native CFG statement before
-        # a structural event is considered independently source-attested.
-        if inspect_source and (
-                len(candidate_source_reads) + len(procedure_source_reads)
-                < max_source_reads):
-            procedure_result, elapsed = _retrieve_independent_tool(
-                "get_procedure_source",
-                {"company": company, "target": target, "data_dir": data_dir,
-                 "max_chars": 12000})
-            source_timings_ms["procedure_source_" + str(
-                len(procedure_source_reads))] = elapsed
-            audited = match_original_source_lines(
-                cfg, procedure_result, expected_target=target)
-            if audited["status"] == "source_reader_matched":
-                cfg = audited["cfg"]
-                if audited["audited_events"]:
-                    identity = {
-                        "status": "procedure_source_lines_matched",
-                        "source_sha256": cfg["source_sha256"],
-                        "source_file": cfg["source_file"],
-                        "claim_line_verified": True,
-                        "runtime_verified": False,
-                    }
-            procedure_source_reads.append({
-                "target": target,
-                "status": audited["status"],
-                "source_lines_verified": audited.get("audited_events", 0),
-                "source_file": cfg.get("source_file"),
-                "source_sha256": cfg.get("source_sha256"),
-                "runtime_verified": False,
-            })
         cfg_source_identities.append({"target": target, **identity})
         cfg_observations.append(cfg)
+    # Spend the source reader budget only AFTER inspecting all bounded CFG
+    # candidates. An invalid or empty procedure CFG should not consume the
+    # reserved source slot and starve a source-backed conditional operation.
+    intents = set(reasoning_plan["understanding"]["intents"])
+    cause_ops = {"ERROR", "FIELDERROR", "TESTFIELD", "EXIT"}
+    change_ops = {"INSERT", "MODIFY", "DELETE", "DELETEALL", "VALIDATE",
+                  "COMMIT", "ASSIGN"}
+    prefer_causes = bool(intents & {"reverse_reasoning", "conditional"})
+    prefer_changes = bool(intents & {"forward_reasoning", "impact", "data_lineage"})
+    def _source_priority(item):
+        events = item.get("events", [])
+        ranked_ops = {event.get("operation") for event in events}
+        score = int(bool(events)) * 2
+        score += 4 * len(ranked_ops & cause_ops) if prefer_causes else 0
+        score += 4 * len(ranked_ops & change_ops) if prefer_changes else 0
+        score += int(item.get("status") == "static_observations") * 2
+        score += min(2, len(events))
+        return score
+    source_read_candidates = sorted(
+        range(len(cfg_observations)),
+        key=lambda i: (-_source_priority(cfg_observations[i]), i))
+    for index in source_read_candidates:
+        if not inspect_source or (
+                len(candidate_source_reads) + len(procedure_source_reads)
+                >= max_source_reads):
+            break
+        cfg = cfg_observations[index]
+        if not cfg.get("events"):
+            continue
+        target = cfg_source_identities[index]["target"]
+        procedure_result, elapsed = _retrieve_independent_tool(
+            "get_procedure_source",
+            {"company": company, "target": target, "data_dir": data_dir,
+             "max_chars": 12000})
+        source_timings_ms["procedure_source_" + str(
+            len(procedure_source_reads))] = elapsed
+        audited = match_original_source_lines(
+            cfg, procedure_result, expected_target=target)
+        if audited["status"] == "source_reader_matched":
+            cfg_observations[index] = audited["cfg"]
+            if audited["audited_events"]:
+                cfg_source_identities[index] = {
+                    "target": target,
+                    "status": "procedure_source_lines_matched",
+                    "source_sha256": audited["cfg"]["source_sha256"],
+                    "source_file": audited["cfg"]["source_file"],
+                    "claim_line_verified": True,
+                    "runtime_verified": False,
+                }
+        procedure_source_reads.append({
+            "target": target,
+            "status": audited["status"],
+            "source_lines_verified": audited.get("audited_events", 0),
+            "source_file": cfg_observations[index].get("source_file"),
+            "source_sha256": cfg_observations[index].get("source_sha256"),
+            "runtime_verified": False,
+        })
     symbolic_data_flow = [
         trace_symbolic_origins(item, max_hops=4,
                                max_nodes=min(64, max_steps * 8))

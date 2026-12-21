@@ -7,6 +7,7 @@ from typing import Any
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
+from .investigation_contract import INSTRUCTIONS
 from .agent_contract import ToolContractError, call_tool
 from .agent_tools import execute_agent_tool
 from .agent_tools import list_specialized_agents as get_specialized_agents
@@ -17,7 +18,7 @@ def create_server() -> MCPServer:
     """Create the MCP server and register the NAV tools."""
     from .knowledge_snapshot import KnowledgeSnapshot
     snapshot = KnowledgeSnapshot.configured()
-    server = MCPServer(SERVER_NAME)
+    server = MCPServer(SERVER_NAME, instructions=INSTRUCTIONS)
     # Resolve once at server construction: deployment promotion replaces the server,
     # never individual paths inside a running evidence request.
     def tool(**options):

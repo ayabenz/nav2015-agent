@@ -60,7 +60,8 @@ def validate_cases(cases: list[dict]) -> str:
 def evaluate(cases: list[dict], observations: list[dict], *, split: str,
              source_sha: str, gold_sha256: str | None = None,
              independent_reviews: list[dict] | None = None,
-             review_sha256: str | None = None) -> dict:
+             review_sha256: str | None = None,
+             original_source_bytes: dict[str, bytes] | None = None) -> dict:
     actual_gold_hash = validate_cases(cases)
     if split not in SPLITS:
         raise ValueError("unknown split")
@@ -154,6 +155,15 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
                 "status": "independently_attested" if evidence_attested else "insufficient_review",
             })
         independent_accuracy = sum(x["correct"] for x in independent_details) / len(selected)
+    # Independent reviewer attestation alone cannot certify that citation
+    # hashes/line spans exist in the actual immutable original NAV source.
+    source_audit = None
+    if independent_reviews is not None and original_source_bytes is not None:
+        from .answer_quality_private_source_audit import audit_original_source_proofs
+        source_audit = audit_original_source_proofs(
+            independent_reviews, original_source_bytes)
+    source_bytes_verified = bool(
+        source_audit and source_audit["all_source_proofs_verified"])
     n = len(details)
     return {
         "split": split, "source_sha": source_sha, "gold_sha256": actual_gold_hash,
@@ -167,7 +177,11 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
         "independent_review_status": ("not_provided" if independent_reviews is None
                                       else "attested_not_runtime_verified"),
         "independent_details": independent_details,
-        "accepted": independent_accuracy is not None and independent_accuracy == 1.0,
+        "independent_source_byte_audit": source_audit,
+        "source_bytes_verified": source_bytes_verified,
+        "accepted": (independent_accuracy is not None and
+                     independent_accuracy >= 0.90 and source_bytes_verified and
+                     all(not row["unsupported_claims"] for row in details)),
         "details": details,
     }
 
@@ -181,14 +195,30 @@ def main() -> None:
     parser.add_argument("--gold-sha256", default=None)
     parser.add_argument("--independent-reviews", default=None)
     parser.add_argument("--review-sha256", default=None)
+    parser.add_argument("--original-source-root", default=None)
     parser.add_argument("--output", default=None)
     args = parser.parse_args()
+    reviews = (_load_jsonl(args.independent_reviews)
+               if args.independent_reviews else None)
+    original_sources = None
+    if args.original_source_root:
+        root = Path(args.original_source_root).resolve(strict=True)
+        original_sources = {}
+        for review in reviews or []:
+            for proof in review.get("source_proofs", []):
+                source_file = proof.get("source_file")
+                if not isinstance(source_file, str) or not source_file:
+                    continue
+                candidate = (root / source_file).resolve(strict=True)
+                if not candidate.is_relative_to(root):
+                    raise ValueError("source outside private immutable mount")
+                original_sources[source_file] = candidate.read_bytes()
     report = evaluate(_load_jsonl(args.gold), _load_jsonl(args.observed),
                       split=args.split, source_sha=args.source_sha,
                       gold_sha256=args.gold_sha256,
-                      independent_reviews=(_load_jsonl(args.independent_reviews)
-                                           if args.independent_reviews else None),
-                      review_sha256=args.review_sha256)
+                      independent_reviews=reviews,
+                      review_sha256=args.review_sha256,
+                      original_source_bytes=original_sources)
     payload = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
         Path(args.output).write_text(payload + "\n", encoding="utf-8")

@@ -17,12 +17,25 @@ from .semantic_concepts import concepts, _GENERIC_WORDS, _OPERATION_WORDS
 from .universal_retrieval import _DECL, _OBJECT
 from .source_fact_extractor import _unquoted_code
 
+_BARE_CALL = re.compile(r"^\\s*([A-Za-z_]\\w*)\\s*;\\s*$", re.I)
 _CALL = re.compile(r'(?<![.\w"])' + r'([A-Za-z_]\w*)\s*\(', re.I)
 _TRIGGER = re.compile(r'\b(OnRun|OnValidate|OnInsert|OnModify|OnDelete|OnAction|OnLookup|OnQueryClosePage)\s*=', re.I)
 _STOP = {"if", "error", "testfield", "setrange", "setfilter", "findfirst", "findset",
          "get", "insert", "modify", "delete", "validate", "repeat", "until",
          "case", "copy", "exit", "commit", "fieldcaption", "strsubstno", "calcfields",
          "setcurrentkey", "message", "begin", "end", "with", "while", "evaluate"}
+
+
+def _process_head_concepts(question: str) -> list[str]:
+    """Find noun phrase adjacent to generic operation verb, before qualifiers."""
+    text = question.casefold()
+    match = re.search(r"\\b(?:posting|diposting|post|posted)\\s+([^,?]+)", text)
+    if not match:
+        return []
+    phrase = re.split(r"\\b(?:ketika|kapan|bagaimana|mengapa|kenapa|apakah|apa|dalam|yang|jika|dan|sebelum|setelah)\\b",
+                      match.group(1), maxsplit=1)[0]
+    from .universal_retrieval import _words
+    return list(dict.fromkeys(_words(phrase)))[:5]
 
 
 def _identity_score(question: str, object_name: str) -> tuple[int, int]:
@@ -73,6 +86,7 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
     raw = find_source_header_objects(question, data_dir=data_dir,
                                      limit=30)
     ranked = []
+    process_head = _process_head_concepts(question)
     from .semantic_concepts import concepts as _concepts
     query_asks_posting = any(group["concept"] in ("posting", "diposting", "post", "posted")
                              for group in _concepts(question))
@@ -85,7 +99,10 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
         # above UI pages that happen to share the document name. This is a
         # generic capability prior, not a source-specific object mapping.
         posting_bonus = 14 if query_asks_posting and type_bonus else 0
-        score = distinctive * 9 + total + posting_bonus
+        core_hits = sum(bool(set(group["alternatives"]) &
+                             split_identifiers(row["object_name"]))
+                        for group in _concepts(" ".join(process_head)))
+        score = distinctive * 9 + total + posting_bonus + core_hits * 24
         ranked.append((score, distinctive, total, type_bonus, row))
     ranked.sort(key=lambda entry: (-entry[0], -entry[1], -entry[2], -entry[3],
                                    entry[4]["path"]))
@@ -139,8 +156,14 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
                     if re.search(r'\b(ERROR|FIELDERROR|TESTFIELD)\s*\(', stripped, re.I):
                         effects.append({"line": ln, "source": text.strip(),
                                         "citation": f"datascrip.zip!/{path}:{ln}"})
-                    for match in _CALL.finditer(stripped):
-                        name = match.group(1)
+                    calls = [m.group(1) for m in _CALL.finditer(stripped)]
+                    # C/AL permits a parameterless local CALL written Code;
+                    # or Verify; without parentheses. Resolve by symbol table,
+                    # never by guessing a procedure name from a question.
+                    bare = _BARE_CALL.match(stripped)
+                    if bare:
+                        calls.append(bare.group(1))
+                    for name in list(dict.fromkeys(calls)):
                         target = symbols.get(name.casefold())
                         if name.casefold() in _STOP or target is None:
                             continue
@@ -203,6 +226,18 @@ def summarize_entrypoint_evidence(result: dict) -> dict:
         return {"status": "insufficient_evidence", "text": "",
                 "source_verified": False, "complete_answer_ready": False}
     primary = next((n for n in paths if n.get("symbol") == "OnRun"), paths[0])
+    executable_support = (
+        bool(primary.get("callees") or primary.get("effects"))
+        or any(n.get("caller_edge") and (n.get("effects") or n.get("callees"))
+               for n in paths)
+    )
+    if not executable_support:
+        return {
+            "status": "entrypoint_identity_only",
+            "text": "", "source_verified": False,
+            "selected_source_path": best["path"],
+            "complete_answer_ready": False,
+        }
     statements = [
         f"Original source entrypoint: {best['object_name']}.{primary['symbol']} "
         f"({primary['citation']})."

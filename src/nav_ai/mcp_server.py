@@ -10,6 +10,7 @@ from mcp.types import ToolAnnotations
 from .agent_contract import ToolContractError, call_tool
 from .agent_tools import execute_agent_tool
 from .agent_tools import list_specialized_agents as get_specialized_agents
+from .investigation_trace import trace_tool
 
 SERVER_NAME = "nav2015-agent"
 
@@ -22,7 +23,10 @@ def create_server() -> MCPServer:
     # never individual paths inside a running evidence request.
     def tool(**options):
         def register(function):
-            return server.tool(**options)(snapshot.tool(function) if snapshot else function)
+            evidence_tool = snapshot.tool(function) if snapshot else function
+            # Trace only observed tool execution, never AI decisions. Wrap
+            # after snapshot binding so the event includes actual generation.
+            return server.tool(**options)(trace_tool(evidence_tool, tool_name=function.__name__))
         return register
 
     def invoke(name: str, arguments: dict[str, Any]) -> dict[str, Any]:

@@ -7,6 +7,7 @@ on:
       - 'scripts/workflows/verify_entity_source_regression.py'
       - 'src/nav_ai/entity_relation_discovery.py'
       - 'src/nav_ai/source_explorer.py'
+      - 'src/nav_ai/source_evidence_brief.py'
       - 'src/nav_ai/original_source_text_search.py'
       - 'src/nav_ai/universal_retrieval.py'
       - 'src/nav_ai/universal_orchestrator.py'

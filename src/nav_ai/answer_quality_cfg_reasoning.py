@@ -66,9 +66,15 @@ def _unsupported_nodes(node: object) -> list[str]:
     kind = node.get("type")
     unresolved = ([str(kind)] if kind not in
                   (None, "block", "if", "case", "statement") else [])
-    if kind == "case" and not any(isinstance(node.get(k), list)
-                                  for k in ("branches", "cases")):
-        unresolved.append("case_schema_unresolved")
+    if kind == "case":
+        arms = next((node[k] for k in ("arms", "branches", "cases")
+                     if isinstance(node.get(k), list)), None)
+        if arms is None:
+            unresolved.append("case_schema_unresolved")
+        elif any(not isinstance(arm, Mapping) or
+                 not isinstance(arm.get("body") or arm.get("statement"), Mapping)
+                 for arm in arms):
+            unresolved.append("case_arm_schema_unresolved")
     for value in node.values():
         if isinstance(value, (Mapping, list)):
             unresolved.extend(_unsupported_nodes(value))
@@ -93,15 +99,25 @@ def _branches(node: Mapping):
             for path, leaf in _branches(false_node):
                 yield ((guard, False),) + path, leaf
     elif kind == "case":
-        # CASE schema varies across analyzers. Never invent conditions.
-        for key in ("branches", "cases"):
-            for arm in node.get(key, []):
-                if not isinstance(arm, Mapping):
-                    continue
-                arm_node = arm.get("body") or arm.get("statement")
-                if isinstance(arm_node, Mapping):
-                    for path, leaf in _branches(arm_node):
-                        yield ((str(arm.get("condition", "CASE arm unresolved")), True),) + path, leaf
+        # Native CFG exposes arms/labels/body; older schemas may use
+        # branches or cases. None of these imply actual path feasibility.
+        expression = str(node.get("expression") or "unknown_expression")
+        arms = next((node[k] for k in ("arms", "branches", "cases")
+                     if isinstance(node.get(k), list)), [])
+        for arm in arms:
+            if not isinstance(arm, Mapping):
+                continue
+            arm_node = arm.get("body") or arm.get("statement")
+            if not isinstance(arm_node, Mapping):
+                continue
+            labels = str(arm.get("labels") or arm.get("condition") or
+                         "unknown_case_label")
+            for path, leaf in _branches(arm_node):
+                yield ((f"CASE {expression} OF {labels}", True),) + path, leaf
+        default = node.get("default")
+        if isinstance(default, Mapping):
+            for path, leaf in _branches(default):
+                yield ((f"CASE {expression} ELSE", True),) + path, leaf
     elif kind == "statement":
         yield (), node
 

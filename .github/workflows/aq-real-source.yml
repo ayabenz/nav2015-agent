@@ -18,6 +18,9 @@ on:
       - 'src/nav_ai/semantic_concepts.py'
       - '.github/workflows/aq-real-source.yml'
   workflow_dispatch:
+concurrency:
+  group: aq-real-source-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 permissions:
   contents: read
 jobs:

@@ -1524,25 +1524,37 @@
         "acceptance": "Record reproducible native MCP baseline, source/generation identities and scored representative questions.",
         "attempts": 0,
         "dependencies": [],
-        "workflow_run_ids": [],
+        "workflow_run_ids": [
+          50725623426,
+          50725769200,
+          50726329084
+        ],
         "evidence": [
           "Native MCP six-call baseline; partial process coverage; graph not requested; source retrieval successful.",
-          "Native MCP default-budget A/B: process query with source keyword routes object_or_source and graph missing; without keyword business_process and graph consumed. Direct Codeunit80 source ready; impact Codeunit80 mandatory evidence missing/stale. All four semantic verification counts zero."
+          "Native MCP default-budget A/B: process query with source keyword routes object_or_source and graph missing; without keyword business_process and graph consumed. Direct Codeunit80 source ready; impact Codeunit80 mandatory evidence missing/stale. All four semantic verification counts zero.",
+          "2026-12-21 P0 independent evaluator implemented: split leakage guard, source SHA required, holdout gold SHA256 required, semantic claims not inferred from citations; independently source-verified NAV gold portfolio still NOT AVAILABLE, acceptance remains IN_PROGRESS."
         ]
       },
       {
         "id": "17.2",
         "title": "Intelligent Query Planning",
-        "status": "implementation_pending_integration",
+        "status": "focused_implementation_verified_runtime_acceptance_pending",
         "acceptance": "Route object, process, mutation, error, impact and comparison intents to appropriate evidence.",
         "attempts": 1,
         "dependencies": [
           "17.1"
         ],
-        "workflow_run_ids": [],
+        "workflow_run_ids": [
+          50725884208,
+          50726026209,
+          50726191308,
+          50726282805,
+          50726329084
+        ],
         "evidence": [
           "76f83a592b8967335e23f9ca8de8efc522135685 on stage17-answer-quality; draft PR 55; eight classifier regression cases added; CI pending.",
-          "76f83a5 CI success 49476535141/49476535056; 3a4ecac CI success 49477432359/49477432373; selector 3134c96 focused batch verified 49478090499 and incremental 49478090594; impact graph 74defd4 pending CI."
+          "76f83a5 CI success 49476535141/49476535056; 3a4ecac CI success 49477432359/49477432373; selector 3134c96 focused batch verified 49478090499 and incremental 49478090594; impact graph 74defd4 pending CI.",
+          "2026-12-21 P1/P2 compositional query intents + evidence obligation planner with source-tool dispatch and unknown claim gating. Focused CI 50726329084 SUCCESS, 16 focused tests PASS. First-run unseen intent batches: 7/12, 10/16, 16/20, 20/20; previously observed batches now regression. No independent NAV semantic answer score; no source-grounded holdout acceptance."
         ]
       },
       {
@@ -1642,9 +1654,36 @@
         "evidence": []
       }
     ],
-    "next_action": "Verify 74defd4 focused CI and explicit impact graph correlation/response consistency; complete staging integration and scored baseline.",
+    "next_action": "Create independent NAV source-backed semantic gold set; run plan on matched staging generation with unchanged OAuth; evaluate untouched semantic answers and extend generic planner for unresolved task dependencies. Avoid question mappings and Hardened rebuild.",
     "production_promotion_authorized": false,
-    "hardened_rebuild_requested": false
+    "hardened_rebuild_requested": false,
+    "p0_p2_20261221": {
+      "branch": "aq-universal-p0-p2-20261221",
+      "pr": 61,
+      "status": "partial_not_accepted",
+      "scope": [
+        "independent_evaluation_contract",
+        "compositional_intent",
+        "evidence_gap_planner",
+        "bounded_discovery_dispatch"
+      ],
+      "latest_focused_ci": 50726329084,
+      "latest_ci_conclusion": "success",
+      "latest_first_run_unseen_intent": {
+        "total": 20,
+        "correct": 20,
+        "accuracy": 1,
+        "metric": "intent_only_not_semantic_accuracy"
+      },
+      "blocking_gates": [
+        "independent_source_grounded_expected_answers",
+        "full_native_authenticated_staging_E2E",
+        "end_to_end_unseen_semantic_answer_verification",
+        "proof_gap_execution_coverage"
+      ],
+      "production_deployed": false,
+      "hardened_rebuilt": false
+    }
   },
   "merge_2648826": {
     "source_sha": "26488264b4aec4ef88694b16e5c1a63cdb7acc18",

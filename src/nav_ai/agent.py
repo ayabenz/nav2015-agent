@@ -260,20 +260,22 @@ def answer_question(company: str, question: str, data_dir: str | Path = "data") 
             "medium" if rows else "low",
         )
 
+    # Condition/assignment analysis is source-backed. It must remain usable
+    # if an unrelated graph or symbol index is missing or incomplete.
+    if condition_intent:
+        if "." not in target:
+            return {
+                "status": "needs_clarification",
+                "intent": "condition_explanation",
+                "answer": "Sebutkan prosedur kanonis, misalnya Codeunit 80.PostItemJnlLine.",
+                "evidence": [],
+                "runtime_executed": False,
+            }
+        evidence = _condition_evidence(None, base, company, target)
+        return _result("condition_explanation", target, evidence,
+                       f"Struktur IF/ELSE/CASE statis untuk {target} berhasil dianalisis.")
+
     with _connect(graph_path) as graph:
-        if condition_intent:
-            if "." not in target:
-                return {
-                    "status": "needs_clarification",
-                    "intent": "condition_explanation",
-                    "answer": "Sebutkan prosedur kanonis, misalnya Codeunit 80.PostItemJnlLine.",
-                    "evidence": [],
-                    "runtime_executed": False,
-                }
-            with _connect(symbol_path) as symbols:
-                evidence = _condition_evidence(symbols, base, company, target)
-            return _result("condition_explanation", target, evidence,
-                           f"Struktur IF/ELSE/CASE statis untuk {target} berhasil dianalisis.")
         if process_intent:
             source_root = base / "input" / company
             if not source_root.exists():

@@ -348,33 +348,63 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
         token for token in normalize(query).split() if token in query_focus
     ))
     operation_terms = set(normalize(query).split()) & _GENERIC_BEHAVIOR_TERMS
-    def contains(text: str, token: str) -> bool:
-        compact = normalize(text).replace(" ", "")
-        return token in compact or token[:max(4, len(token) - 3)] in compact
+    from collections import Counter
+    from math import log1p
+    def matched_tokens(label: str) -> set[str]:
+        source_tokens = normalize(label).split()
+        compact = "".join(source_tokens)
+        return {
+            token for token in query_focus
+            if any(
+                token == part
+                or (len(token) >= 6 and len(part) >= 6
+                    and token[:6] == part[:6])
+                for part in source_tokens
+            ) or (len(token) >= 6 and token in compact)
+        }
     def source_label(item: dict) -> str:
         return str(item.get("name") or "") + " " + str(item.get("object_name") or "")
-    anchor = next((
-        token for token in focus_order
-        if any(contains(source_label(item), token) for item in merged)
-    ), None)
+    # Inverse document frequency is calculated only from source-indexed
+    # candidates for this request. Broad terms (Item, Code, Location) are
+    # weaker than a specific multi-term business process label.
+    frequency = Counter(
+        token for item in merged for token in matched_tokens(source_label(item))
+    )
+    population = max(1, len(merged))
     def contextual(item: dict) -> int:
         label = source_label(item)
-        destination = str((item.get("behavior_evidence") or {}).get("destination") or "")
-        relevance = 0
-        if anchor:
-            relevance += 40 if contains(label, anchor) else (
-                8 if contains(destination, anchor) else 0
-            )
-        for token in query_focus - ({anchor} if anchor else set()):
-            relevance += 4 if contains(label, token) else (
-                1 if contains(destination, token) else 0
-            )
-        for token in operation_terms:
-            relevance += 15 if contains(label, token) else (
-                2 if contains(destination, token) else 0
-            )
-        # Negation/reversal is an action modifier, not evidence of the
-        # positive workflow unless the question explicitly requests it.
+        hits = matched_tokens(label)
+        evidence = item.get("behavior_evidence") or {}
+        destination_hits = matched_tokens(str(evidence.get("destination") or "")) - hits
+        relevance = sum(
+            10 + min(25, round(10 * log1p(population / (1 + frequency[token]))))
+            for token in hits
+        )
+        relevance += 2 * len(destination_hits)
+        # Independent term coverage outweighs a coincidence on one very
+        # frequent noun. Multiword source labels provide stronger identity.
+        relevance += 10 * max(0, len(hits) - 1)
+        ordered = [
+            token for token in focus_order
+            if token in hits
+        ]
+        source_tokens = normalize(label).split()
+        for left, right in zip(ordered, ordered[1:]):
+            positions = [
+                index for index, part in enumerate(source_tokens)
+                if part == left or (len(left) >= 6 and len(part) >= 6
+                                    and part[:6] == left[:6])
+            ]
+            if any(
+                index + 1 < len(source_tokens)
+                and (source_tokens[index + 1] == right
+                     or (len(right) >= 6 and len(source_tokens[index + 1]) >= 6
+                         and source_tokens[index + 1][:6] == right[:6]))
+                for index in positions
+            ):
+                relevance += 12
+        # Reversing/cancelling is a distinct action; do not confuse it
+        # with the positive workflow merely because both mention receipt.
         first_word = normalize(str(item.get("object_name") or "")).split()
         if first_word and first_word[0] in {
             "undo", "reverse", "cancel", "correct", "reopen", "return"
@@ -382,18 +412,17 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
             relevance -= 15
         process_intent = bool(operation_terms & {
             "post", "posting", "validate", "validation",
-            "insert", "modify", "delete", "write"
+            "insert", "modify", "delete", "write",
         })
-        # An executable procedure/codeunit is stronger entrypoint evidence
-        # than a UI page that merely displays an already-posted document.
-        # This is a general source role prior, not a domain or ID mapping.
-        object_type = str(item.get("object_identity") or "").split(" ", 1)[0].casefold()
+        object_kind = str(item.get("object_identity") or "").split(" ", 1)[0].casefold()
+        # Prefer executable procedures for posting when source evidence is
+        # comparable, but never let a role prior replace strong lexical proof.
         if process_intent:
             relevance += {
-                "codeunit": 19, "table": 3, "report": -6, "page": -12,
-            }.get(object_type, 0)
+                "codeunit": 12, "table": 2, "report": -3, "page": -5,
+            }.get(object_kind, 0)
             if item.get("kind") == "procedure":
-                relevance += 5
+                relevance += 3
         if item.get("kind") == "object":
             relevance += 5
         return relevance + min(int(item.get("score", 0)), 100) // 10

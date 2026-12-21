@@ -135,3 +135,23 @@ def test_missing_native_cfg_does_not_consume_procedure_read_budget(monkeypatch):
     assert result["procedure_source_reads"] == []
     assert result["cfg_reasoning"][0]["status"] == "unresolved"
     assert result["answer_contract"]["answer_semantically_verified"] is False
+
+
+def test_generic_validation_verb_inflection_prioritizes_causal_procedure():
+    audit = {"result": {
+        "target": "Table 94410",
+        "source": {"file": "datascrip.zip!/table/Table94410.txt", "sha256": "e" * 64},
+        "procedures": [
+            {"name": "GetLedgerDimensionID", "line_start": 19},
+            {"name": "CheckBlockedLedger", "line_start": 200},
+            {"name": "PostAndModify", "line_start": 300},
+        ]}}
+    reverse = rank_audited_procedures(
+        "Mengapa pemeriksaan dimensi ditolak?", "Table 94410",
+        audit, intents=["reverse_reasoning"])
+    assert reverse["procedures"][0]["target"] == "Table 94410.CheckBlockedLedger"
+    impact = rank_audited_procedures(
+        "Apa dampak pengubahan transaksi?", "Table 94410",
+        audit, intents=["forward_reasoning"])
+    assert impact["procedures"][0]["target"] == "Table 94410.PostAndModify"
+    assert all(not item["semantic_verified"] for item in reverse["procedures"])

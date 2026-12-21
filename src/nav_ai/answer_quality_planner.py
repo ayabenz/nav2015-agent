@@ -13,13 +13,13 @@ _OBJECT = re.compile(r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?
 _CUES = {
     "enumeration": (r"\b(?:daftar|list|semua|seluruh|setiap|masing.masing|mana saja|apa saja|which|all|each|every|enumerate|berapa banyak)\b",),
     "reverse_reasoning": (r"\b(?:mengapa|kenapa|penyebab|sebab|menyebab\w*|disebabkan|karena|why|cause|root cause|gagal|error|failed|tertolak)\b",),
-    "forward_reasoning": (r"\b(?:apa yang terjadi|apa akibat\w*|apa konsekuensi\w*|bagaimana jika|what happens|what if|jika diubah|when changed|efek perubahan|memicu|berdampak pada)\b",),
-    "impact": (r"\b(?:impact|dependency|dependensi|dampak|dipakai|references|terpengaruh|berpengaruh)\b",),
-    "data_lineage": (r"\b(?:asal nilai|dari mana|darimana|berasal|bersumber|diperoleh dari|diturunkan dari|lineage|data flow|alur data|assignment|diisi dari|sumber nilai)\b",),
+    "forward_reasoning": (r"\b(?:apa yang terjadi|apa akibat\w*|apa konsekuensi\w*|apa efek|efek apa|bagaimana jika|what happens|what if|jika diubah|when changed|efek perubahan|memicu|berdampak pada)\b",),
+    "impact": (r"\b(?:impact|dependency|dependensi|dampak|dipakai|references|terpengaruh|berpengaruh|pengaruh|mempengaruhi|memengaruhi|ketergantungan)\b",),
+    "data_lineage": (r"\b(?:asal nilai|dari mana|darimana|berasal|bersumber|peroleh|hitung|diperoleh dari|diturunkan dari|lineage|data flow|alur data|assignment|diisi dari|sumber nilai)\b",),
     "conditional": (r"\b(?:syarat|kapan|when|condition|kondisi|validasi|validation|aturan|rule|jika|bila|apabila|ketika|asalkan|seandainya|hanya jika|unless|provided that)\b",),
     "comparison": (r"\b(?:beda|perbedaan|bandingkan|compare|versus|vs\.?|difference|lebih dari)\b",),
     "business_process": (r"\b(?:alur|proses|workflow|business process|process flow|end.to.end|posting flow|how does|posting|post)\b",),
-    "object_or_source": (r"\b(?:source|kode|code|procedure|fungsi|function|object|objek|implementasi)\b",),
+    "object_or_source": (r"\b(?:source|source code|kode sumber|kode program|code|procedure|fungsi|function|object|objek|implementasi)\b",),
     "entity_discovery": (r"\b(?:cari|temukan|find|discover|locate|yang termasuk|memenuhi|termasuk)\b",),
 }
 _ORDER = (
@@ -76,7 +76,12 @@ def understand_question(question: str) -> dict:
         return {"status": "insufficient_question", "intents": [],
                 "primary_intent": "unknown", "proof_requirements": [],
                 "explicit_objects": [], "ambiguities": ["question_empty"]}
+    # Normalize common inflectional/quantifier forms before detecting
+    # reasoning *operations*. This is task grammar, never NAV domain mapping.
     query = " ".join(question.casefold().split())
+    query = re.sub(r"\\bseberapa\\s+banyak\\b", "berapa banyak", query)
+    query = re.sub(r"\\bprasyarat\\b", "syarat", query)
+    query = re.sub(r"\\b(?:di|meng|per)(hitung|peroleh)\\b", r"\\1", query)
     intents = [name for name in _ORDER if any(
         re.search(pattern, query, re.I) for pattern in _CUES[name])]
     objects = list(dict.fromkeys(

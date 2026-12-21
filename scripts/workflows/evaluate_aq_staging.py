@@ -794,6 +794,12 @@ def review_new_questions_round6(token):
         responses.append({
             "question": question,
             "scope": "first_use_new_domain_no_question_or_object_mapping",
+            "default_transport_failure": bool(direct.get("_transport_failure")),
+            "adaptive_transport_failure": bool(deep.get("_transport_failure")),
+            "default_decode_failure": bool(direct.get("_decode_failure")),
+            "adaptive_decode_failure": bool(deep.get("_decode_failure")),
+            "default_latency_ms": direct.get("_latency_ms"),
+            "adaptive_latency_ms": deep.get("_latency_ms"),
             "default_answer": (direct.get("answer") or {}).get("text", "")[:12000],
             "default_causal": summary,
             "default_ready": (direct.get("answer_contract") or {}).get("complete_answer_ready"),
@@ -838,6 +844,23 @@ def main():
             time.sleep(15)
     if authorized != 200 or health.get("status") != "ok":
         raise SystemExit("STAGING_KNOWLEDGE_RECOVERY_NOT_READY")
+    if os.environ.get("NAV_AQ_PROBE_SCOPE") == "fresh":
+        latest = review_new_questions_round6(secret)
+        OUT.write_text(json.dumps({"fresh_first_use": latest}, indent=2, sort_keys=True))
+        print("AQ_FRESH_FIRST_USE", json.dumps(latest, sort_keys=True), flush=True)
+        failures = [
+            row["question"] for row in latest
+            if row.get("default_transport_failure")
+            or row.get("adaptive_transport_failure")
+            or row.get("default_decode_failure")
+            or row.get("adaptive_decode_failure")
+            or not row.get("default_answer")
+        ]
+        if failures:
+            print("AQ_FRESH_FAILURE_COUNT", len(failures), flush=True)
+            raise SystemExit("AQ_FRESH_TOOL_INVOCATION_UNVERIFIED")
+        print("AQ_FRESH_CALLS_VERIFIED", len(latest), flush=True)
+        return
     cases = [tool(secret, question, number + 101, intent)
              for number, (intent, question) in enumerate(QUESTIONS)]
     source_first = source_first_orchestrator_gate(secret)

@@ -1,0 +1,158 @@
+"""Reusable, evidence-driven planning for NAV source questions.
+
+This module does not infer business answers, object IDs or actual runtime
+execution. It describes proof obligations and bounded retrieval tasks.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import Mapping
+
+_OBJECT = re.compile(r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*(\d{1,8})\b")
+_CUES = {
+    "enumeration": (r"\b(?:daftar|list|semua|seluruh|mana saja|apa saja|which|all|enumerate|berapa banyak)\b",),
+    "reverse_reasoning": (r"\b(?:mengapa|kenapa|penyebab|sebab|why|cause|root cause|gagal|error|failed|tertolak)\b",),
+    "forward_reasoning": (r"\b(?:apa yang terjadi|bagaimana jika|what happens|jika diubah|when changed|efek perubahan)\b",),
+    "impact": (r"\b(?:impact|dependency|dependensi|dampak|dipakai|references|terpengaruh|berpengaruh)\b",),
+    "data_lineage": (r"\b(?:asal nilai|dari mana|darimana|lineage|data flow|alur data|assignment|diisi dari|sumber nilai)\b",),
+    "conditional": (r"\b(?:syarat|kapan|when|condition|kondisi|validasi|validation|aturan|rule|hanya jika|unless)\b",),
+    "comparison": (r"\b(?:beda|perbedaan|bandingkan|compare|versus|vs\.?|difference|lebih dari)\b",),
+    "business_process": (r"\b(?:alur|proses|workflow|business process|process flow|end.to.end|posting flow|how does|posting|post)\b",),
+    "object_or_source": (r"\b(?:source|kode|code|procedure|fungsi|function|object|objek|implementasi)\b",),
+    "entity_discovery": (r"\b(?:cari|temukan|find|discover|locate|yang termasuk|memenuhi|termasuk)\b",),
+}
+_ORDER = (
+    "enumeration", "reverse_reasoning", "forward_reasoning", "impact",
+    "data_lineage", "conditional", "comparison", "business_process",
+    "object_or_source", "entity_discovery",
+)
+# Obligations are capabilities, NOT assumptions that evidence has been found.
+_OBLIGATIONS = {
+    "enumeration": ("entity_candidates", "membership_predicate", "search_coverage"),
+    "reverse_reasoning": ("observed_effect", "backward_dependencies", "path_conditions"),
+    "forward_reasoning": ("change_origin", "forward_dependencies", "side_effects"),
+    "impact": ("dependency_graph", "affected_entities", "source_spans"),
+    "data_lineage": ("symbol_resolution", "assignment_origins", "field_lineage"),
+    "conditional": ("branch_conditions", "validation_paths", "source_spans"),
+    "comparison": ("comparison_operands", "comparable_evidence", "differences"),
+    "business_process": ("process_roots", "reachable_calls", "process_effects"),
+    "object_or_source": ("object_identity", "source_spans"),
+    "entity_discovery": ("entity_candidates", "identity_resolution"),
+}
+# Capability-to-tool hints stay domain independent and never imply a tool succeeded.
+_CAPABILITY_TO_TASK = {
+    "entity_candidates": "search_symbols",
+    "membership_predicate": "search_object_source",
+    "search_coverage": "get_analysis_coverage",
+    "observed_effect": "search_object_source",
+    "backward_dependencies": "find_callers",
+    "path_conditions": "explain_condition",
+    "change_origin": "search_object_source",
+    "forward_dependencies": "find_callees",
+    "side_effects": "get_table_usage",
+    "dependency_graph": "analyze_business_process",
+    "affected_entities": "analyze_impact",
+    "source_spans": "get_object_source",
+    "symbol_resolution": "search_symbols",
+    "assignment_origins": "search_object_source",
+    "field_lineage": "search_object_source",
+    "branch_conditions": "explain_condition",
+    "validation_paths": "search_object_source",
+    "comparison_operands": "search_symbols",
+    "comparable_evidence": "retrieve_business_evidence",
+    "differences": "get_procedure_details",
+    "process_roots": "discover_business_process",
+    "reachable_calls": "analyze_business_process",
+    "process_effects": "get_table_usage",
+    "object_identity": "get_object_details",
+    "identity_resolution": "search_symbols",
+}
+
+
+def understand_question(question: str) -> dict:
+    """Return multi-intent proof requirements without inventing NAV facts."""
+    if not isinstance(question, str) or not question.strip():
+        return {"status": "insufficient_question", "intents": [],
+                "primary_intent": "unknown", "proof_requirements": [],
+                "explicit_objects": [], "ambiguities": ["question_empty"]}
+    query = " ".join(question.casefold().split())
+    intents = [name for name in _ORDER if any(
+        re.search(pattern, query, re.I) for pattern in _CUES[name])]
+    objects = list(dict.fromkeys(
+        f"{kind.capitalize()} {int(num)}" for kind, num in _OBJECT.findall(query)
+    ))
+    if objects and not intents:
+        intents = ["object_or_source"]
+    if not intents:
+        # Absence of strong task cues must NOT silently mean a process question.
+        intents = ["entity_discovery"]
+    obligations = list(dict.fromkeys(
+        requirement for intent in intents for requirement in _OBLIGATIONS[intent]
+    ))
+    return {
+        "status": "planned",
+        "intents": intents,
+        "primary_intent": intents[0],
+        "proof_requirements": obligations,
+        "explicit_objects": objects,
+        "ambiguities": [],
+        "runtime_verified": False,
+        "semantic_answer_verified": False,
+    }
+
+
+def make_plan(question: str, *, inspect_source: bool = True,
+              max_steps: int = 8, max_source_reads: int = 2,
+              observed: Mapping | None = None) -> dict:
+    """Compute bounded tasks, then re-plan from observed proof coverage.
+
+    Observed maps requirement names to 'verified', 'missing', 'failed',
+    'contradicted', 'conditional', or 'unknown'. A failed tool is not evidence.
+    """
+    understanding = understand_question(question)
+    seen = observed or {}
+    if not isinstance(seen, Mapping):
+        raise TypeError("observed must be a mapping")
+    requirements = understanding["proof_requirements"]
+    remaining = [key for key in requirements if seen.get(key) != "verified"]
+    tasks = []
+    for requirement in remaining:
+        tool = _CAPABILITY_TO_TASK[requirement]
+        if not inspect_source and tool not in ("retrieve_business_evidence",):
+            continue
+        if tool == "get_object_source" and max_source_reads < 1:
+            continue
+        if tool not in tasks:
+            tasks.append(tool)
+    return {
+        "schema_version": 1,
+        "understanding": understanding,
+        "requirements": requirements,
+        "verified_requirements": [r for r in requirements if seen.get(r) == "verified"],
+        "unmet_requirements": remaining,
+        "tasks": tasks,
+        "task_budget": {"max_steps": max_steps, "max_source_reads": max_source_reads},
+        "status": "insufficient_question" if understanding["status"] != "planned"
+                  else "unresolved" if remaining and not tasks
+                  else "complete" if not remaining else "pending_evidence",
+        "complete": bool(requirements) and not remaining,
+        "runtime_verified": False,
+        "semantic_answer_verified": False,
+    }
+
+
+def replan_from_evidence(plan: Mapping, evidence: Mapping) -> dict:
+    """Replan without promoting retrieved, cited or attempted to verified."""
+    current = plan["understanding"]
+    observed = {key: value for key, value in evidence.items()
+                if key in current["proof_requirements"]
+                and value in ("verified", "missing", "failed", "contradicted",
+                              "conditional", "unknown")}
+    return make_plan(" ".join(current.get("intents", [])),
+                     inspect_source=True,
+                     max_steps=plan["task_budget"]["max_steps"],
+                     max_source_reads=plan["task_budget"]["max_source_reads"],
+                     observed=observed) | {"understanding": current,
+                                         "requirements": current["proof_requirements"],
+                                         "observed": observed}

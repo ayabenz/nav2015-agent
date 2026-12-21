@@ -77,6 +77,16 @@ def main() -> None:
                     "total_ranked", 0),
                 "source_audited_findings": len(payload.get(
                     "conditional_source_findings", {}).get("findings", [])),
+                "procedure_reads": payload.get("source_read_allocation", {}).get(
+                    "procedure_reads", 0),
+                "procedure_slot_reserved": payload.get(
+                    "source_read_allocation", {}).get(
+                    "procedure_slot_reserved", False),
+                "cfg_statuses": [item.get("status") for item in
+                                 payload.get("cfg_reasoning", [])][:6],
+                "frontier_status": payload.get("reasoning_frontier", {}).get("status"),
+                "dependency_blocked": len(payload.get(
+                    "dependency_task_execution", {}).get("blocked", [])),
                 "contract": "aq-proof-v1",
             })
     print(json.dumps({

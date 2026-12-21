@@ -54,7 +54,7 @@ def rank_source_candidates(question: str, observations: Mapping,
         if not isinstance(candidates, list):
             failures.append(tool_name)
             continue
-        for hit in candidates:
+        for provider_rank, hit in enumerate(candidates):
             if not isinstance(hit, Mapping):
                 continue
             kind = hit.get("object_type")
@@ -73,16 +73,24 @@ def rank_source_candidates(question: str, observations: Mapping,
             name_terms = _tokens(str(name))
             object_terms = _tokens(str(object_name or name))
             matched = query_terms & (name_terms | object_terms)
-            if not matched:
-                continue
-            # Coverage is normalized to the *identity*, not the whole question.
-            # This prevents a generic "posting" keyword from winning over the
-            # actual multi-word entity being discussed.
-            coverage = len(matched) / max(1, len(name_terms or object_terms))
-            specificity = min(1.0, len(matched) / 3)
+            # Indexed NAV object names are often compound English identifiers.
+            # The original question may be Indonesian. A returned search hit
+            # must not be discarded merely because no exact whitespace token
+            # overlaps. Preserve it as LOW-confidence discovery evidence.
+            partial = {q for q in query_terms for name_token in
+                       (name_terms | object_terms)
+                       if len(q) >= 5 and len(name_token) >= 5 and
+                       (q in name_token or name_token in q)}
+            relevant_terms = matched | partial
+            coverage = len(relevant_terms) / max(1, len(name_terms or object_terms))
+            specificity = min(1.0, len(relevant_terms) / 3)
             phrase = str(name).casefold().strip()
             phrase_boost = 1.0 if phrase and phrase in question.casefold() else 0.0
-            score = round(coverage * 3 + specificity + phrase_boost, 4)
+            # Provider ordering is only a retrieval hint, NEVER evidence
+            # for a causal/business claim or proof of completeness.
+            provider_hint = round(0.2 / (provider_rank + 1), 4)
+            score = round(coverage * 3 + specificity + phrase_boost
+                          + provider_hint, 4)
             source_line = hit.get("line") or hit.get("object_line_start")
             key = (target, name, source_line)
             item = {
@@ -98,6 +106,11 @@ def rank_source_candidates(question: str, observations: Mapping,
                 "source_citation": hit.get("source_citation"),
                 "rank_score": score,
                 "matched_terms": sorted(matched),
+                "partial_token_matches": sorted(partial),
+                "provider_result_rank": provider_rank,
+                "retrieval_relevance": ("lexical_grounded" if matched
+                    else "compound_name_hint" if partial
+                    else "provider_only_unverified"),
                 "source_retrieved": True,
                 "source_statement_verified": False,
                 "causal_claim_verified": False,
@@ -151,6 +164,12 @@ def query_variants(question: str, *, max_variants: int = 2) -> list[str]:
               word.casefold() not in _QUESTION_CUES]
     if len(tokens) >= 2:
         variants.append(" ".join(tokens[-min(4, len(tokens)):]))
+    # A full natural-language question often matches no NAV symbol index.
+    # Probe the most informative lexical tokens from ALL clauses, rather than
+    # only the final phrase. No business aliases, object IDs or answer maps.
+    tokens = list(dict.fromkeys(
+        token.casefold() for token in tokens if len(token) >= 4))
+    variants.extend(sorted(tokens, key=lambda term: (-len(term), term)))
     seen, output = set(), []
     for item in variants:
         key = item.casefold()

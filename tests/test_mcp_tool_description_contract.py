@@ -78,13 +78,9 @@ def test_original_source_and_graph_tools_remain_independently_available():
         assert "orchestrate_business_process" not in tools[name][0], name
 
 
-def test_traced_tool_registration_requires_structured_mapping_output():
-    """MCP v2 must not silently nest public result fields under result."""
-    tree = ast.parse(SERVER.read_text(encoding="utf-8"))
-    create = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
-                  and node.name == "create_server")
-    register = next(node for node in ast.walk(create)
-                    if isinstance(node, ast.FunctionDef) and node.name == "register")
-    source = ast.get_source_segment(SERVER.read_text(encoding="utf-8"), register)
-    assert '"structured_output": True' in source
-    assert "trace_tool(" in source
+def test_trace_instrumentation_does_not_replace_mcp_registered_callback():
+    """Use the original SDK-compatible snapshot callback for MCP output."""
+    src = SERVER.read_text(encoding="utf-8")
+    assert "server.tool(**options)(snapshot.tool(function) if snapshot else function)" in src
+    assert "server.tool(**{**options" not in src
+    assert "trace_tool(evidence_tool" not in src

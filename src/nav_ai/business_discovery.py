@@ -93,24 +93,35 @@ def _semantic_terms(query: str) -> set[str]:
     }
 
 
-def _behavior_relevance(query_terms: set[str], candidate: dict) -> int:
-    """Rank source-grounded matches; a generic CALL alone is not domain proof."""
-    if not query_terms:
-        return 0
+def _behavior_relevance(query_terms: set[str], candidate: dict,
+                        operation_terms: set[str] | None = None) -> int:
+    """Rank independent domain and operation evidence without question mappings.
+
+    Domain-bearing terms are required for multi-intent queries. Posting,
+    validation, and similar generic verbs provide secondary intent evidence,
+    never sufficient evidence of which business process was selected.
+    """
     evidence = candidate.get("behavior_evidence") or {}
     names = normalize(" ".join(str(candidate.get(key) or "") for key in
                                ("name", "object_name"))).replace(" ", "")
     destination = normalize(str(evidence.get("destination") or "")).replace(" ", "")
-    relevant = 0
+    relevance = 0
     for token in query_terms:
-        # NAV identifiers join words (PostPurchaseReceipt). Prefix equivalence
-        # handles English inflections without a fixed business-question mapping.
         stem = token[:max(4, len(token) - 2)]
         if token in names or stem in names:
-            relevant += 3
+            relevance += 3
         elif token in destination or stem in destination:
-            relevant += 1
-    return relevant
+            relevance += 1
+    if query_terms and not relevance:
+        return 0
+    for token in operation_terms or ():
+        stem = token[:max(4, len(token) - 3)]
+        if token in names or stem in names:
+            relevance += 4
+        elif token in destination or stem in destination:
+            relevance += 1
+    return relevance
+
 
 
 def _behavior_candidates(company: str, query: str, data_dir: str,
@@ -118,6 +129,7 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
     """Bounded, source-anchored read-only CALL fallback for opaque names."""
     words = set(normalize(query).split())
     focus_terms = _semantic_terms(query)
+    operation_terms = words & _GENERIC_BEHAVIOR_TERMS
     terms = set()
     for word in words:
         terms.update(_BEHAVIOR.get(word, ()))
@@ -218,7 +230,7 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
         })
     scored = []
     for candidate in results.values():
-        relevance = _behavior_relevance(focus_terms, candidate)
+        relevance = _behavior_relevance(focus_terms, candidate, operation_terms)
         if focus_terms and relevance == 0:
             continue
         candidate["score"] += min(relevance * 5, 45)
@@ -295,9 +307,12 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
         }
     # Explicit C/AL operation evidence is stronger than a generic graph edge
     # for action-only requests, even when procedure names are opaque.
-    action_only = bool(set(normalize(query).split()) & {
+    # Precise mutation edges take precedence only for operation-only queries.
+    # Mentioning a validation within a named business workflow does not make
+    # every unrelated VALIDATE operation more relevant than the workflow itself.
+    action_only = (not query_focus and bool(set(normalize(query).split()) & {
         "insert", "modify", "delete", "rename", "validate", "validation", "read", "write"
-    })
+    }))
     def rank(item: dict) -> tuple:
         evidence = item.get("behavior_evidence", {})
         specificity = evidence.get("operation_specificity")

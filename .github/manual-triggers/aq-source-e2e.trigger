@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: authenticated MCP tools/list 31 visible and 8 hidden; renamed public tools; indexed source evidence; CALL graph; native candidate evidence; original-source SHA; no compatibility aliases
-purpose: validate committed 28-tool function rename and caller/callee migration in immutable staging-like E2E
+scope: authenticate 31 newly named public tools and eight hidden BPR backend functions; original-source digest and call graph; native candidate contract
+purpose: revalidate no-alias rename after distinguishing transient entrypoint hypotheses from stored candidate evidence in E2E assertions
 requested-at: 2026-12-22
-request-sequence: 23
+request-sequence: 24

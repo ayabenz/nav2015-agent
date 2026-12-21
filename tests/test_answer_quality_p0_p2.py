@@ -343,6 +343,8 @@ def test_call_frontier_discovers_procedure_from_independent_indexed_edge():
     assert result["procedures"][0]["execution_verified"] is False
     assert result["semantic_verified"] is False
     assert expand_indexed_procedure_frontier(
+        "Table 87412", payload, max_procedures=0)["procedures"] == []
+    assert expand_indexed_procedure_frontier(
         "Table 87413", payload)["status"] == "unresolved"
     assert expand_indexed_procedure_frontier(
         "Table 87412", {"status": "error"})["procedures"] == []

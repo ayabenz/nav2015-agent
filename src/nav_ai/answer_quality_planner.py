@@ -79,9 +79,9 @@ def understand_question(question: str) -> dict:
     # Normalize common inflectional/quantifier forms before detecting
     # reasoning *operations*. This is task grammar, never NAV domain mapping.
     query = " ".join(question.casefold().split())
-    query = re.sub(r"\\bseberapa\\s+banyak\\b", "berapa banyak", query)
-    query = re.sub(r"\\bprasyarat\\b", "syarat", query)
-    query = re.sub(r"\\b(?:di|meng|per)(hitung|peroleh)\\b", r"\\1", query)
+    query = re.sub(r"\bseberapa\s+banyak\b", "berapa banyak", query)
+    query = re.sub(r"\bprasyarat\b", "syarat", query)
+    query = re.sub(r"\b(?:di|meng|per)(hitung|peroleh)\b", r"\1", query)
     intents = [name for name in _ORDER if any(
         re.search(pattern, query, re.I) for pattern in _CUES[name])]
     objects = list(dict.fromkeys(

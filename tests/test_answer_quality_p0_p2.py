@@ -11,7 +11,7 @@ from nav_ai.answer_quality_evaluation import evaluate, validate_cases
 
 @pytest.mark.parametrize("question,expected", [
     ("Mengapa validasi transaksi dapat ditolak?", {"reverse_reasoning", "conditional"}),
-    ("Bandingkan efek perubahan nilai terhadap proses hilir", {"comparison", "impact"}),
+    ("Bandingkan dampak perubahan nilai terhadap proses hilir", {"comparison", "impact"}),
     ("Tunjukkan semua entitas yang memenuhi kondisi ini", {"enumeration", "entity_discovery", "conditional"}),
     ("Dari mana asal nilai sebelum dilakukan assignment?", {"data_lineage"}),
     ("Bagaimana jika suatu record diubah?", {"forward_reasoning"}),

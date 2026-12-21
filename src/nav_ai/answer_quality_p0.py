@@ -13,7 +13,9 @@ TITLE = re.compile(r"\b(?:[A-Z][A-Za-z0-9_'/-]*\s+){1,5}[A-Z][A-Za-z0-9_'/-]*\b"
 START = frozenset({"apa", "apakah", "bagaimana", "mengapa", "kenapa", "ketika",
     "jika", "bila", "saat", "kapan", "why", "what", "when", "which", "how",
     "the", "a", "an", "dari", "untuk", "pada", "tunjukkan", "jelaskan",
-    "cari", "temukan"})
+    "cari", "temukan", "periksa", "cek", "lihat", "telusuri",
+    "identifikasi", "analisis", "tampilkan", "show", "find",
+    "inspect", "trace", "check", "explain", "analyze", "analyse"})
 STOP = START | frozenset({"yang", "dengan", "dan", "atau", "oleh", "di", "ke",
     "ini", "itu", "tersebut", "adalah", "dalam", "setelah", "sebelum",
     "agar", "terhadap", "saja", "semua", "seluruh", "akan", "bisa",

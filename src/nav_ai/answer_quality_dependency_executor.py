@@ -1,0 +1,119 @@
+"""Bounded generic dependency resolver for source-grounded reasoning tasks.
+
+Tool arguments are derived from discovered symbol identities. Retrieval or a
+successful call is never promoted to a verified causal/semantic business claim.
+"""
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping
+
+_OBJECT = re.compile(r"(?i)^(codeunit|page|table|report|xmlport|query)\s*(\d+)$")
+_TARGET_TOOLS = frozenset({
+    "find_callers", "find_callees", "explain_condition", "get_table_usage",
+    "analyze_impact", "get_object_details", "get_procedure_details",
+})
+
+
+def _resolved_identity(candidate: Mapping) -> tuple[str, str | None]:
+    target = candidate.get("target")
+    if not isinstance(target, str) or not _OBJECT.fullmatch(target):
+        return "", None
+    symbol = candidate.get("symbol")
+    kind = str(candidate.get("symbol_kind") or "").casefold()
+    if kind not in ("procedure", "function") or not isinstance(symbol, str):
+        return target, None
+    # Accept a declared symbol identity, never construct a procedure from
+    # free-form question text or from an unrelated object.
+    clean = symbol.strip()
+    if not clean or not re.fullmatch(r"[\w .'\-]+", clean):
+        return target, None
+    prefix = target.replace(" ", "")
+    if clean.casefold().startswith(prefix.casefold() + "."):
+        return target, clean
+    if clean.casefold().startswith(target.casefold() + "."):
+        return target, clean
+    # A procedure name tied to the symbol-index hit can be scoped to that
+    # source object, unlike a name inferred from a question.
+    return target, prefix + "." + clean
+
+
+def bind_dependency_tasks(plan: Mapping, ranked: Mapping, *, max_tasks: int = 4) -> dict:
+    """Produce safe existing-tool calls from verified-format object identities."""
+    if type(max_tasks) is not int or not 0 <= max_tasks <= 20:
+        raise ValueError("invalid task budget")
+    requested = [x for x in plan.get("tasks", []) if x in _TARGET_TOOLS]
+    candidates = list(ranked.get("candidates") or [])
+    explicit = list(plan.get("understanding", {}).get("explicit_objects") or [])
+    identities = []
+    for candidate in candidates:
+        if not isinstance(candidate, Mapping):
+            continue
+        obj, proc = _resolved_identity(candidate)
+        if obj:
+            identities.append((obj, proc, candidate))
+    # Explicit object identity is user supplied, not an inferred discovery.
+    # It remains eligible but never becomes a verified claim by itself.
+    for obj in explicit:
+        if isinstance(obj, str) and _OBJECT.fullmatch(obj):
+            identities.append((obj, None, {"target": obj, "symbol_kind": "explicit_object"}))
+    commands, blocked, seen = [], [], set()
+    for tool in requested:
+        emitted = False
+        for obj, proc, evidence in identities:
+            if tool == "explain_condition" and proc is None:
+                continue
+            if tool == "get_procedure_details" and proc is None:
+                continue
+            if tool == "get_table_usage" and not obj.casefold().startswith("table "):
+                continue
+            target = proc if tool in ("explain_condition", "get_procedure_details") else obj
+            key = (tool, target)
+            if key in seen:
+                continue
+            if len(commands) >= max_tasks:
+                break
+            seen.add(key)
+            commands.append({
+                "tool": tool, "target": target,
+                "origin": "indexed_symbol" if evidence.get("symbol_kind") != "explicit_object"
+                          else "user_explicit_object",
+                "origin_source_file": evidence.get("source_file"),
+                "origin_source_sha256": evidence.get("source_sha256"),
+                "semantic_verified": False,
+            })
+            emitted = True
+            # One best grounded target per obligation, while preserving
+            # downstream budget for a different capability.
+            break
+        if not emitted:
+            blocked.append({"tool": tool, "reason":
+                            "budget_exhausted" if len(commands) >= max_tasks
+                            else "procedure_identity_unresolved"
+                            if tool in ("explain_condition", "get_procedure_details")
+                            else "table_identity_unresolved"
+                            if tool == "get_table_usage"
+                            else "object_identity_unresolved"})
+    return {"status": "planned" if commands else "unresolved",
+            "tasks": commands, "blocked": blocked,
+            "budget": max_tasks, "semantic_verified": False,
+            "runtime_verified": False}
+
+
+def summarize_dependency_results(bound: Mapping, outcomes: list[Mapping]) -> dict:
+    """Record execution without confusing returned structures with proof."""
+    output = []
+    for task, outcome in zip(bound.get("tasks", []), outcomes):
+        result = outcome.get("result")
+        status = result.get("status", "unknown") if isinstance(result, Mapping) else "invalid"
+        output.append({"tool": task["tool"], "target": task["target"],
+                       "status": status, "result": result,
+                       "source_identity": task.get("origin_source_sha256"),
+                       "semantic_verified": False, "runtime_verified": False})
+    return {
+        "executed": output,
+        "blocked": list(bound.get("blocked", [])),
+        "incomplete_execution": len(outcomes) < len(bound.get("tasks", [])),
+        "semantic_verified": False,
+        "runtime_verified": False,
+    }

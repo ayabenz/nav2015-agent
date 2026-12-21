@@ -73,8 +73,11 @@ def rank_audited_procedures(question: str, object_target: str,
         # procedures whose declared *operation role* matches that intent.
         # A generic GET function with incidental domain-word overlap must not
         # systematically exhaust the limited condition budget.
-        score = len(matches) * 2 + sum(
-            2.0 for part in parts if part in operations)
+        operation_matches = sum(
+            1 for part in parts if any(
+                part == signal or (len(signal) >= 4
+                    and part.startswith(signal)) for signal in operations))
+        score = len(matches) * 2 + 2.0 * operation_matches
         selected.append({
             "target": object_target + "." + name,
             "procedure_name": name,

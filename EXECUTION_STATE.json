@@ -1604,7 +1604,7 @@
       {
         "id": "17.5",
         "title": "Adaptive Recursive Reasoning",
-        "status": "focused_partial_cfg_not_accepted",
+        "status": "focused_static_cfg_expanded_full_var_pending",
         "acceptance": "Bound targeted tracing by relevance, time and node budget; preserve partial diagnostics.",
         "attempts": 1,
         "dependencies": [
@@ -1616,48 +1616,74 @@
           50737590592,
           50737823719,
           50738060115,
-          50738255426
+          50738255426,
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
         ],
         "evidence": [
           "2026-12-21 P5 consumer of existing native static CFG; path-qualified IF effects, symbolic assignment lineage and indexed CALL→CFG joins. Unsupported loops are marked partial; branch feasibility, scope resolution, VAR transitive propagation and runtime effects remain unverified.",
-          "2026-12-21 CI #50738255426 SUCCESS: 44 focused AQ tests + 3 legacy. SHA identity agreement cannot be promoted to verified claim-specific source span; status remains conditional."
+          "2026-12-21 CI #50738255426 SUCCESS: 44 focused AQ tests + 3 legacy. SHA identity agreement cannot be promoted to verified claim-specific source span; status remains conditional.",
+          "2026-12-21 P5 expanded native nested evidence CFG adapter; real CASE arms/default; loop syntax incomplete guard; path-compatible symbolic backward slice; transitive VAR/true branch feasibility unverified. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
         ]
       },
       {
         "id": "17.6",
         "title": "Automatic Gap Resolution",
-        "status": "pending",
+        "status": "focused_bounded_gap_recovery_partial",
         "acceptance": "Resolve mandatory unanswered claims with bounded follow-up retrieval; never equate ready with complete.",
         "attempts": 0,
         "dependencies": [
           "17.5"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
+        ],
+        "evidence": [
+          "2026-12-21 Generic source/CFG gap recording and bounded recovery implemented; unresolved source and call/frontier failures still require independent expansion. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
+        ]
       },
       {
         "id": "17.7",
         "title": "Claim-Level Semantic Verification",
-        "status": "pending",
+        "status": "focused_structural_claim_verifier_semantic_pending",
         "acceptance": "Verify claim-specific source spans, branches and mutations; distinguish static from runtime.",
         "attempts": 0,
         "dependencies": [
           "17.6"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
+        ],
+        "evidence": [
+          "2026-12-21 P6 exact source event claim statuses Verified(static only), Conditional, Possible, Unknown; no automatic contradiction classification without independent evidence; semantic runtime proof unverified. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
+        ]
       },
       {
         "id": "17.8",
         "title": "Context-Aware Answer Generation",
-        "status": "pending",
+        "status": "focused_model_agnostic_contract_partial",
         "acceptance": "Produce concise relevant answers with citations and explicit unresolved claims.",
         "attempts": 0,
         "dependencies": [
           "17.7"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
+        ],
+        "evidence": [
+          "2026-12-21 P7 proof completeness gate and P8 aq-proof-v1 contract integrated; answer remains null until independently verified semantics; no complete business synthesis. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
+        ]
       },
       {
         "id": "17.9",
@@ -1674,17 +1700,24 @@
       {
         "id": "17.10",
         "title": "Real-World NAV Question Acceptance",
-        "status": "pending",
+        "status": "independent_harness_implemented_real_holdout_pending",
         "acceptance": "Score representative NAV questions >=90/100 with zero critical unsupported claims; focused CI and native staging E2E.",
         "attempts": 0,
         "dependencies": [
           "17.9"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
+        ],
+        "evidence": [
+          "2026-12-21 P9 independent source SHA/line audit and sealed holdout framework with private source bytes; first-run synthetic holdout passes, real matched staging NAV semantic accuracy NOT MEASURED. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
+        ]
       }
     ],
-    "next_action": "Evaluate new P3-P5 branch against private original source on matched authenticated staging with independent gold; deepen CFG/VAR and recovery based on unseen failure classes. No production promotion or Hardened rebuild.",
+    "next_action": "Create private independent NAV source-backed gold, pin source/generation, run matched-branch staging E2E with unseen semantic questions; resolve general failure classes and re-evaluate with untouched holdouts. Do not promote CI pass to stage acceptance.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "p0_p2_20261221": {
@@ -1780,6 +1813,32 @@
       "production_deployed": false,
       "hardened_rebuilt": false,
       "source_span_proof": "SHA metadata consistency is object-identity support only; line-specific claim evidence remains conditional"
+    },
+    "p5_p9_20261221": {
+      "branch": "aq-universal-p0-p2-20261221",
+      "pr": 61,
+      "status": "partial_not_accepted",
+      "focus": [
+        "P5 CFG native envelope and CASE support plus bounded backward data flow",
+        "P6 structural static claim verifier",
+        "P7 proof completeness gate",
+        "P8 model-neutral AQ proof schema",
+        "P9 private original-source bytes and lines audited gold contract"
+      ],
+      "latest_ci_run": 50741331061,
+      "latest_ci_conclusion": "success",
+      "focused_tests": "69 Answer Quality + 3 legacy compatibility passed",
+      "synthetic_holdout": "11 first-run synthetic proof/independent-source contract cases; not real NAV semantic accuracy",
+      "real_semantic_accuracy": "not_measured",
+      "blocked_gates": [
+        "source-backed independent expected answers across NAV domains",
+        "branch-matched authenticated staging E2E",
+        "interprocedural VAR and full CFG feasibility",
+        "native source generation provenance and actual 90% semantic holdout"
+      ],
+      "production_deployed": false,
+      "hardened_rebuilt": false,
+      "merged": false
     }
   },
   "merge_2648826": {

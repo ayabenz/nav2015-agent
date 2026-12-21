@@ -22,10 +22,14 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: Require original NAV source and existing knowledge files
+      - name: Verify original NAV source (allow selective search-index generation)
         run: |
           test -s data/input/datascrip/datascrip.zip
-          test -s data/search/datascrip/search.db
+          if test -s data/search/datascrip/search.db; then
+            echo "Existing original-source search index present"
+          else
+            echo "Search index absent: Docker image generation may build index; Hardened is not invoked"
+          fi
       - uses: docker/setup-buildx-action@v3
       - name: Build immutable original-source image locally (never publish)
         uses: docker/build-push-action@v6

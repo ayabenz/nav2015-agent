@@ -89,6 +89,15 @@ def main() -> None:
                 "p0_index_status": payload.get("p0_index_discovery", {}).get("status"),
                 "candidate_identities": [item.get("target") for item in payload.get("ranked_source_candidates", {}).get("candidates", [])[:5]],
                 "candidate_symbol_names": [item.get("symbol") for item in payload.get("ranked_source_candidates", {}).get("candidates", [])[:5]],
+                "weak_candidate_hints": [
+                    {"target": item.get("target"), "symbol": item.get("symbol"),
+                     "object_name": item.get("object_name"),
+                     "match_class": item.get("match_class"),
+                     "rank_score": item.get("rank_score"),
+                     "eligible_for_target_inspection": item.get(
+                         "eligible_for_target_inspection")}
+                    for item in payload.get("ranked_source_candidates", {}).get(
+                        "weak_candidates", [])[:5]],
                 "finding_operations": [item.get("operation") for item in payload.get("conditional_source_findings", {}).get("findings", [])[:8]],
                 "source_line_citations": [item.get("source_citation") for item in payload.get("conditional_source_findings", {}).get("findings", [])[:6]],
                 "proof_obligations": payload.get("reasoning_plan", {}).get("unmet_requirements", [])[:10],

@@ -1,0 +1,257 @@
+"""P0: grounded business entity discovery before any NAV control-flow analysis.
+
+The output is a source-backed *target plan*, not a business answer or proof of
+execution. No NAV object IDs or business question/answer mappings are embedded.
+"""
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping
+
+WORD = re.compile(r"[\w]+", re.UNICODE)
+TITLE = re.compile(r"\b(?:[A-Z][A-Za-z0-9_'/-]*\s+){1,5}[A-Z][A-Za-z0-9_'/-]*\b")
+START = frozenset({"apa", "apakah", "bagaimana", "mengapa", "kenapa", "ketika",
+    "jika", "bila", "saat", "kapan", "why", "what", "when", "which", "how",
+    "the", "a", "an", "dari", "untuk", "pada", "tunjukkan", "jelaskan",
+    "cari", "temukan"})
+STOP = START | frozenset({"yang", "dengan", "dan", "atau", "oleh", "di", "ke",
+    "ini", "itu", "tersebut", "adalah", "dalam", "setelah", "sebelum",
+    "agar", "terhadap", "saja", "semua", "seluruh", "akan", "bisa",
+    "dapat", "tidak", "ada", "suatu", "where", "does", "did",
+    "from", "with", "after", "before", "then", "is", "are", "of", "in", "to", "for"})
+TRIGGER_VERBS = {
+    "OnDelete": ("hapus", "dihapus", "menghapus", "penghapusan",
+                 "delete", "deleted", "deletion", "remove", "removed"),
+    "OnInsert": ("tambah", "ditambah", "menambah", "buat", "dibuat",
+                 "insert", "inserted", "create", "created"),
+    "OnModify": ("ubah", "diubah", "mengubah", "perubahan", "modifikasi",
+                 "modify", "modified", "change", "changed", "update"),
+    "OnRename": ("ganti", "diganti", "mengganti", "rename", "renamed"),
+    "OnValidate": ("validasi", "divalidasi", "memvalidasi", "validate", "validated"),
+}
+OBJECT = re.compile(r"(?i)^(table|page|codeunit|report|query|xmlport)\s*(\d+)$")
+EXPLICIT = re.compile(r"(?i)\b(table|page|codeunit|report|query|xmlport)\s*[-#:]?\s*(\d{1,8})\b")
+
+
+def normalize(value: str) -> str:
+    return " ".join(WORD.findall(str(value).casefold()))
+
+
+def tokens(value: str) -> list[str]:
+    verbs = {w for group in TRIGGER_VERBS.values() for w in group}
+    return [word for word in WORD.findall(value.casefold())
+            if len(word) > 1 and word not in STOP and word not in verbs
+            and word not in {trigger.casefold() for trigger in TRIGGER_VERBS}]
+
+
+def requested_triggers(question: str) -> list[str]:
+    words = set(WORD.findall(question.casefold()))
+    return [name for name, verbs in TRIGGER_VERBS.items()
+            if words.intersection(verbs) or name.casefold() in words]
+
+
+def entity_mentions(question: str, *, limit: int = 8) -> list[dict]:
+    if type(limit) is not int or not 0 <= limit <= 20:
+        raise ValueError("invalid mention limit")
+    found = {}
+    def add(value: str, position: int, origin: str, strength: int) -> None:
+        terms = value.split()
+        while terms and terms[0].casefold() in START:
+            terms.pop(0)
+        while terms and terms[-1].casefold() in STOP:
+            terms.pop()
+        if len(terms) > 2 and terms[0].casefold() in (
+                "table", "page", "codeunit", "report", "query"):
+            add(" ".join(terms[1:]), position,
+                origin + "_without_object_type", strength + 2)
+        phrase = " ".join(terms)
+        key = normalize(phrase)
+        if not key or len(phrase) < 3 or key in {
+                trigger.casefold() for trigger in TRIGGER_VERBS}:
+            return
+        candidate = {"phrase": phrase, "normalized": key, "origin": origin,
+                     "strength": strength + min(4, len(key.split())),
+                     "position": position}
+        if key not in found or candidate["strength"] > found[key]["strength"]:
+            found[key] = candidate
+    for match in re.finditer(r'["“]([^"”]{3,100})["”]', question):
+        add(match.group(1), match.start(), "quoted", 12)
+    for match in TITLE.finditer(question):
+        parts = match.group().split()
+        while parts and parts[0].casefold() in START:
+            parts.pop(0)
+        if len(parts) >= 2:
+            add(" ".join(parts), match.start(), "capitalized_phrase", 10)
+    for match in re.finditer(r"\b[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)+\b", question):
+        add(match.group(), match.start(), "camel_identifier", 10)
+    return sorted(found.values(), key=lambda item: (
+        -item["strength"], item["position"]))[:limit]
+
+
+def lookup_queries(question: str, *, limit: int = 8) -> list[dict]:
+    if type(limit) is not int or not 0 <= limit <= 16:
+        raise ValueError("invalid lookup budget")
+    queries = [{"query": mention["phrase"], "anchored": True,
+                "origin": mention["origin"]}
+               for mention in entity_mentions(question, limit=limit)]
+    queries += [{"query": word, "anchored": False, "origin": "content_term"}
+                for word in dict.fromkeys(tokens(question)) if len(word) >= 4]
+    seen, result = set(), []
+    for query in queries:
+        key = normalize(query["query"])
+        if key not in seen:
+            seen.add(key)
+            result.append(query)
+        if len(result) >= limit:
+            break
+    return result
+
+
+def _rank_hit(question: str, hit: Mapping, mentions: list[dict],
+              retrieval_query: str) -> dict | None:
+    kind, identifier = hit.get("object_type"), hit.get("object_id")
+    if not isinstance(kind, str) or type(identifier) is not int or identifier < 1:
+        return None
+    if not OBJECT.fullmatch(f"{kind} {identifier}"):
+        return None
+    target = f"{kind.capitalize()} {identifier}"
+    name = str(hit.get("name") or "")
+    object_name = str(hit.get("object_name") or name)
+    obj, symbol = normalize(object_name), normalize(name)
+    strength, classification, phrase = 0.0, "provider_only_unverified", None
+    for mention in mentions:
+        key = mention["normalized"]
+        if key == obj:
+            score, category = 110 + len(key.split()), "exact_object_phrase"
+        elif key == symbol and hit.get("kind") == "object":
+            score, category = 106 + len(key.split()), "exact_symbol_phrase"
+        elif (len(key.split()) > 1 and
+                (obj.startswith(key + " ") or obj.endswith(" " + key))):
+            score, category = 88, "contained_object_phrase"
+        else:
+            continue
+        if score > strength:
+            strength, classification, phrase = score, category, mention["phrase"]
+    overlaps = set(tokens(question)) & (
+        set(tokens(name)) | set(tokens(object_name)))
+    if not strength and overlaps:
+        object_tokens = set(tokens(object_name))
+        strength = (22 * len(overlaps) / max(1, len(object_tokens))
+                    if len(overlaps) > 1 else 10)
+        classification = "lexical_unanchored"
+    symbol_kind = str(hit.get("kind") or "object").casefold()
+    score = strength + (8 if symbol_kind == "object" else
+                        1 if symbol_kind == "procedure" else -5)
+    triggers = requested_triggers(question)
+    if triggers and kind.casefold() == "table":
+        score += 8
+    if triggers and kind.casefold() == "page":
+        score -= 2
+    types = [word for word in WORD.findall(question.casefold())
+             if word in {"table", "page", "codeunit", "report"}]
+    if types:
+        score += 20 if kind.casefold() == types[0] else -20
+    return {
+        "target": target, "symbol": name, "symbol_kind": symbol_kind,
+        "object_name": object_name, "source_file": hit.get("source_file"),
+        "source_sha256": hit.get("source_sha256"),
+        "line_start": hit.get("line") or hit.get("object_line_start"),
+        "line_end": hit.get("line_end"),
+        "object_line_start": hit.get("object_line_start"),
+        "rank_score": round(score, 4),
+        "match_class": classification, "entity_phrase": phrase,
+        "strong_entity_anchor": strength >= 80,
+        "eligible_for_target_inspection": strength >= 80 or (
+            strength >= 20 and not mentions),
+        "retrieval_query": retrieval_query,
+        "source_retrieved": True, "source_statement_verified": False,
+        "semantic_claim_verified": False, "causal_claim_verified": False,
+        "runtime_verified": False,
+    }
+
+
+def rank_entity_hits(question: str, batches: list[Mapping],
+                     *, limit: int = 6) -> dict:
+    if type(limit) is not int or not 1 <= limit <= 20:
+        raise ValueError("invalid candidate budget")
+    mentions, chosen = entity_mentions(question), {}
+    for batch in batches:
+        for position, hit in enumerate(batch.get("evidence") or []):
+            if not isinstance(hit, Mapping):
+                continue
+            item = _rank_hit(question, hit, mentions, str(batch.get("query") or ""))
+            if item is None:
+                continue
+            item["provider_result_rank"] = position
+            key = (item["target"], item["symbol_kind"], item["symbol"])
+            if key not in chosen or item["rank_score"] > chosen[key]["rank_score"]:
+                chosen[key] = item
+    for match in EXPLICIT.finditer(question):
+        target = match.group(1).capitalize() + " " + str(int(match.group(2)))
+        if not any(item["target"] == target for item in chosen.values()):
+            chosen[(target, "explicit", target)] = {
+                "target": target, "object_name": None, "symbol": target,
+                "symbol_kind": "explicit_object", "source_file": None,
+                "source_sha256": None, "line_start": None,
+                "object_line_start": None, "rank_score": 140,
+                "provider_result_rank": 0, "entity_phrase": match.group(0),
+                "match_class": "user_supplied_identifier",
+                "strong_entity_anchor": True,
+                "eligible_for_target_inspection": True,
+                "source_retrieved": False, "source_statement_verified": False,
+                "semantic_claim_verified": False, "causal_claim_verified": False,
+                "runtime_verified": False}
+    ordered = sorted(chosen.values(), key=lambda item: (
+        -item["rank_score"], item["provider_result_rank"], item["target"]))
+    eligible = [item for item in ordered
+                if item["eligible_for_target_inspection"]]
+    ambiguous = (len(eligible) >= 2 and
+                 eligible[0]["target"] != eligible[1]["target"] and
+                 abs(eligible[0]["rank_score"] - eligible[1]["rank_score"]) < 5)
+    return {
+        "status": "candidates_found" if eligible else "insufficient_entity_evidence",
+        "candidates": eligible[:limit],
+        "weak_candidates": ordered[:limit], "eligible_count": len(eligible),
+        "total_ranked": len(ordered), "ambiguous_object_identity": ambiguous,
+        "entity_mentions": mentions,
+        "required_trigger_names": requested_triggers(question),
+        "verified_claims": 0, "semantic_answer_verified": False,
+        "runtime_verified": False,
+    }
+
+
+def confirm_indexed_target(candidate: Mapping, audit: Mapping,
+                           *, requested_trigger_names: list[str] | None = None) -> dict:
+    response = audit.get("result", audit)
+    if not isinstance(response, Mapping):
+        response = {}
+    source = response.get("source")
+    target = candidate.get("target")
+    if (not isinstance(target, str) or not isinstance(source, Mapping)
+            or normalize(target) != normalize(response.get("target") or "")
+            or not isinstance(source.get("file"), str)
+            or not isinstance(source.get("sha256"), str)
+            or not re.fullmatch(r"[0-9a-fA-F]{64}", source["sha256"])):
+        return {"status": "unresolved", "target": target,
+                "reason": "source_identity_not_audited", "semantic_verified": False}
+    filename = candidate.get("source_file")
+    if (filename and not source["file"].replace("\\", "/").casefold().endswith(
+            str(filename).replace("\\", "/").casefold())):
+        return {"status": "unresolved", "target": target,
+                "reason": "source_file_mismatch", "semantic_verified": False}
+    triggers = [item for item in response.get("triggers", [])
+                if isinstance(item, Mapping)]
+    requested = requested_trigger_names or []
+    selected = [dict(item) for item in triggers
+                if item.get("name") in requested]
+    matched_names = {item.get("name") for item in selected}
+    return {
+        "status": "source_identity_audited", "target": target,
+        "object_name": candidate.get("object_name"),
+        "source_file": source["file"], "source_sha256": source["sha256"],
+        "requested_trigger_names": requested, "matched_triggers": selected,
+        "missing_triggers": [t for t in requested if t not in matched_names],
+        "object_identity_verified": True, "trigger_declarations_verified": bool(selected),
+        "trigger_body_verified": False, "effects_verified": False,
+        "semantic_verified": False, "runtime_verified": False,
+    }

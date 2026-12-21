@@ -14,6 +14,8 @@ from .reconstruction_index import indexed_sections
 from .answer_quality_planner import make_plan, replan_from_evidence
 from .answer_quality_source_discovery import (rank_source_candidates, query_variants,
                                               merge_ranked_sources)
+from .answer_quality_p0 import (lookup_queries, rank_entity_hits,
+                                confirm_indexed_target)
 from .answer_quality_dependency_executor import (bind_dependency_tasks, summarize_dependency_results,
                                                 expand_indexed_procedure_frontier)
 from .answer_quality_cfg_reasoning import analyze_static_cfg
@@ -74,7 +76,7 @@ def _classify_query_intent(query: str) -> str:
         return "object_or_source"
     if re.fullmatch(r"\s*(?:codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\s*", query, re.I):
         return "object_or_source"
-    return "business_process"
+    return "entity_discovery"
 
 
 def orchestrate_business_process(
@@ -106,6 +108,8 @@ def orchestrate_business_process(
     # legacy primary route and of the evidence returned by a search.
     reasoning_plan = make_plan(query, inspect_source=inspect_source,
                                max_steps=max_steps, max_source_reads=max_source_reads)
+    p0_queries = lookup_queries(query, limit=min(8, max_steps))
+    p0_first_query = p0_queries[0]["query"] if p0_queries else query
     orchestration_started = time.perf_counter()
     source_timings_ms = {}
     discovery_started = time.perf_counter()
@@ -149,7 +153,7 @@ def orchestrate_business_process(
              {"company": company, "query": query, "data_dir": data_dir,
               "max_depth": 2, "max_nodes": 40, "limit": 3}),
             ("search_symbols" in requested_tools, "search_symbols",
-             {"company": company, "query": query, "data_dir": data_dir}),
+             {"company": company, "query": p0_first_query, "data_dir": data_dir}),
         )
         tool_requests = tuple((name, arguments) for enabled, name, arguments
                               in requested if enabled)
@@ -174,35 +178,80 @@ def orchestrate_business_process(
                 source_discovery = result
             elif tool_name == "analyze_business_process":
                 graph_analysis = result
-    # Source-first lexical grounding is independent of canonical BPR selection.
-    # Candidate ranks are navigation hints, not semantically verified claims.
-    ranked_source = rank_source_candidates(query, planner_tool_results)
+    # P0: only source-indexed, entity-aligned identities can be forwarded as
+    # graph/CFG targets. A provider-only hit is a hint, not permission to trace.
     retrieval_expansion = []
-    # P3-P4: only broaden lookup when the original query did not ground a
-    # strong identity. Quoted/title-case phrases and content terms are query
-    # reformulations, not hardcoded NAV domain mappings.
-    strongest_score = max((x["rank_score"] for x in ranked_source["candidates"]),
-                          default=0.0)
-    if (inspect_source and strongest_score < 2.5 and max_steps >= 3
-            and (reasoning_plan["understanding"]["intents"] != ["business_process"]
-                 or discovery.get("status") != "success")):
-        expanded_batches = []
-        for variant in query_variants(query, max_variants=min(6, max_steps - 2)):
+    symbol_response = (planner_tool_results.get("search_symbols", {})
+                       .get("result") or {})
+    def _indexed_symbol_rows(response):
+        if not isinstance(response, dict):
+            return []
+        payload = response
+        for _ in range(2):
+            if isinstance(payload.get("result"), dict):
+                payload = payload["result"]
+        return payload.get("evidence", []) if isinstance(
+            payload.get("evidence"), list) else []
+
+    p0_batches = ([{"query": p0_first_query,
+                    "evidence": _indexed_symbol_rows(symbol_response)}]
+                  if "search_symbols" in planner_tool_results else [])
+    ranked_source = rank_entity_hits(query, p0_batches, limit=6)
+    if inspect_source and "search_symbols" in requested_tools and max_steps >= 3:
+        # Bounded recovery searches are prioritized by anchored entities
+        # across all clauses, not by the question's trailing words.
+        # Stop once the named object is grounded unless another named
+        # entity still requires a separate indexed lookup.
+        tried = {p0_first_query.casefold()}
+        for hint in p0_queries[1:min(8, max_steps - 1)]:
+            if hint["query"].casefold() in tried:
+                continue
+            tried.add(hint["query"].casefold())
+            grounded_phrases = {
+                str(item.get("entity_phrase") or "").casefold()
+                for item in ranked_source["candidates"]
+                if item.get("strong_entity_anchor")}
+            if ranked_source["eligible_count"] and (
+                    not hint["anchored"] or
+                    hint["query"].casefold() in grounded_phrases):
+                continue
             result, elapsed = _retrieve_independent_tool(
-                "search_symbols", {"company": company, "query": variant,
+                "search_symbols", {"company": company, "query": hint["query"],
                                    "data_dir": data_dir})
-            ranked_variant = rank_source_candidates(
-                query, {"search_symbols": {"result": result}}, limit=6)
-            expanded_batches.append(ranked_variant)
+            p0_batches.append({"query": hint["query"],
+                               "evidence": _indexed_symbol_rows(result)})
+            ranked_source = rank_entity_hits(query, p0_batches, limit=6)
             retrieval_expansion.append({
-                "query": variant, "tool": "search_symbols",
+                "query": hint["query"], "tool": "search_symbols",
                 "status": result.get("status", "unknown")
                           if isinstance(result, dict) else "invalid",
-                "candidate_count": ranked_variant["total_ranked"],
+                "candidate_count": len(p0_batches[-1]["evidence"]),
+                "entity_alignment_verified": False,
                 "source_verified": False, "semantic_verified": False,
                 "latency_ms": elapsed})
-        ranked_source = merge_ranked_sources(ranked_source, expanded_batches,
-                                             limit=4)
+            if len(p0_batches) >= min(6, max_steps - 1):
+                break
+
+    # P0 target audit: inspect only an aligned, indexed object or a user-
+    # supplied explicit identity. Verify the exact original-source identity
+    # and any declared trigger. No effect or runtime claims are made.
+    p0_identity = {"status": "not_requested",
+                   "reason": "no_grounded_entity_or_source_budget",
+                   "object_identity_verified": False,
+                   "semantic_verified": False, "runtime_verified": False}
+    p0_audit_reads = 0
+    if (inspect_source and max_steps >= 3 and max_source_reads >= 2 and
+            ranked_source["candidates"]):
+        lead = ranked_source["candidates"][0]
+        audit_response, elapsed = _retrieve_independent_tool(
+            "audit_object", {"company": company, "target": lead["target"],
+                             "data_dir": data_dir})
+        source_timings_ms["p0_audit_original_object"] = elapsed
+        p0_audit_reads = 1
+        p0_identity = confirm_indexed_target(
+            lead, audit_response,
+            requested_trigger_names=ranked_source["required_trigger_names"])
+        p0_identity["source_read_budget_consumed"] = 1
     # Second-stage dependency binding uses actual discovered identities,
     # never guesses procedure targets from question keywords.
     bound_dependency = bind_dependency_tasks(
@@ -291,7 +340,8 @@ def orchestrate_business_process(
         max_source_reads > 1 and
         bool(causal_tasks.intersection(
             reasoning_plan["understanding"]["intents"])))
-    candidate_read_limit = max_source_reads - int(reserve_procedure_read)
+    candidate_read_limit = max(0, max_source_reads - p0_audit_reads
+                               - int(reserve_procedure_read))
     if inspect_source and candidate_read_limit > 0 and ranked_source["candidates"]:
         # Read only the highest-ranked distinct source identities. Preserve exact
         # source SHA for later independent validation and never infer runtime.
@@ -368,7 +418,7 @@ def orchestrate_business_process(
     for index in source_read_candidates:
         if not inspect_source or (
                 len(candidate_source_reads) + len(procedure_source_reads)
-                >= max_source_reads):
+                + p0_audit_reads >= max_source_reads):
             break
         cfg = cfg_observations[index]
         if not cfg.get("events"):
@@ -435,7 +485,8 @@ def orchestrate_business_process(
                 "verification_scope": "source_reader_unverified",
                 "runtime_verified": False,
             }
-    source_reads += len(candidate_source_reads) + len(procedure_source_reads)
+    source_reads += (len(candidate_source_reads) + len(procedure_source_reads)
+                     + p0_audit_reads)
     inspected = {direct_source["target"]} if direct_source else set()
     inspected.update(x["candidate"]["target"] for x in candidate_source_reads)
     citation_checks = {}
@@ -1457,6 +1508,8 @@ def orchestrate_business_process(
             "reasoning_plan": reasoning_plan,
             "planner_tool_results": planner_tool_results,
             "ranked_source_candidates": ranked_source,
+            "p0_entity_resolution": p0_identity,
+            "p0_lookup_queries": p0_queries,
             "retrieval_expansion": retrieval_expansion,
             "dependency_task_execution": dependency_evidence,
             "reasoning_frontier": reasoning_frontier,
@@ -1474,6 +1527,7 @@ def orchestrate_business_process(
             "source_read_allocation": {
                 "max_reads": max_source_reads,
                 "candidate_limit": candidate_read_limit,
+                "p0_original_object_audits": p0_audit_reads,
                 "procedure_slot_reserved": reserve_procedure_read,
                 "procedure_reads": len(procedure_source_reads),
                 "candidate_reads": len(candidate_source_reads),

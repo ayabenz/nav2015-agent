@@ -111,3 +111,44 @@ def fuse_evidence(*, ranked: Mapping, source_reads: list[Mapping],
         "semantic_answer_verified": False,
         "runtime_verified": False,
     }
+
+
+def resolve_cfg_source_identity(procedure_target: str, condition_response: Mapping,
+                                source_reads: list[Mapping]) -> dict:
+    """Correlate condition CFG to source reader only by exact object and SHA.
+
+    No inferred object IDs, no hash substitution across source generations.
+    A match supports static identity, NOT claim line verification.
+    """
+    if not isinstance(procedure_target, str) or "." not in procedure_target:
+        return {"status": "unresolved", "source_sha256": None}
+    object_target = procedure_target.split(".", 1)[0]
+    normalized_target = "".join(object_target.casefold().split())
+    payload = _body(condition_response)
+    cond_evidence = payload.get("evidence")
+    if not isinstance(cond_evidence, Mapping):
+        return {"status": "unresolved", "source_sha256": None}
+    condition_file = cond_evidence.get("source_file")
+    for item in source_reads:
+        if not isinstance(item, Mapping):
+            continue
+        candidate = item.get("candidate")
+        if not isinstance(candidate, Mapping) or "".join(
+                str(candidate.get("target") or "").casefold().split()
+        ) != normalized_target:
+            continue
+        reader = _body(item.get("reader"))
+        reader_file = reader.get("source_file")
+        indexed_file = candidate.get("source_file")
+        digest = reader.get("source_sha256")
+        indexed_digest = candidate.get("source_sha256")
+        if (isinstance(digest, str) and _SHA.fullmatch(digest)
+                and indexed_digest == digest
+                and isinstance(condition_file, str)
+                and condition_file == reader_file == indexed_file):
+            return {"status": "source_identity_consistent",
+                    "source_sha256": digest, "source_file": condition_file,
+                    "claim_line_verified": False, "runtime_verified": False}
+    return {"status": "unresolved", "source_sha256": None,
+            "reason": "no_exact_source_reader_and_CFG_identity_match",
+            "claim_line_verified": False, "runtime_verified": False}

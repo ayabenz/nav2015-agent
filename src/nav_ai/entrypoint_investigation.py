@@ -73,17 +73,25 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
     raw = find_source_header_objects(question, data_dir=data_dir,
                                      limit=30)
     ranked = []
+    from .semantic_concepts import concepts as _concepts
+    query_asks_posting = any(group["concept"] in ("posting", "diposting", "post", "posted")
+                             for group in _concepts(question))
     for row in raw:
         distinctive, total = _identity_score(question, row["object_name"])
         if not distinctive:
             continue
         type_bonus = 1 if row["object_type"].casefold() == "codeunit" else 0
-        ranked.append((distinctive, total, type_bonus, row))
-    ranked.sort(key=lambda entry: (-entry[0], -entry[1], -entry[2],
-                                   entry[3]["path"]))
+        # A posting/process question should prioritize executable OnRun roots
+        # above UI pages that happen to share the document name. This is a
+        # generic capability prior, not a source-specific object mapping.
+        posting_bonus = 14 if query_asks_posting and type_bonus else 0
+        score = distinctive * 9 + total + posting_bonus
+        ranked.append((score, distinctive, total, type_bonus, row))
+    ranked.sort(key=lambda entry: (-entry[0], -entry[1], -entry[2], -entry[3],
+                                   entry[4]["path"]))
     investigated = []
     with ZipFile(archive) as zipfile:
-        for distinct, total, _, candidate in ranked[:max_objects]:
+        for _, distinct, total, _, candidate in ranked[:max_objects]:
             path = candidate["path"]
             loaded = _read_object(zipfile, path)
             if loaded is None:
@@ -117,6 +125,9 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
                 # smaller source window prevents jumping to unrelated bodies.
                 if depth == 0:
                     upper = min(upper, min((v for v in symbols.values() if v > start),
+                                           default=upper))
+                    upper = min(upper, min((trigger_pos for trigger_pos, _
+                                             in trigger_locations if trigger_pos > start),
                                            default=upper))
                 end = min(upper, start + max_lines)
                 lines = source[start:end]

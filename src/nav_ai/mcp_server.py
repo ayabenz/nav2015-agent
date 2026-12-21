@@ -260,6 +260,46 @@ def create_server() -> MCPServer:
             from .business_process_orchestrator import orchestrate_business_process as orchestrate
             result = orchestrate(query, results_dir, company, data_dir, inspect_source,
                                  max_steps, max_source_reads, continuation_cursor)
+        # Automatically continue partial original-source investigations inside
+        # the default tool. Clients must not need a model-specific prompt or
+        # several separate tool round-trips to discover a relevant validator.
+        # Keep causal-source deductions explicitly conditional, never runtime proof.
+        if (inspect_source and max_source_reads > 0 and continuation_cursor is None
+                and result.get("complete_answer_ready") is not True
+                and (company is None or
+                     (isinstance(company, str) and company.casefold() == "datascrip"))):
+            from .adaptive_investigation import investigate_nav_question as investigate
+            deep = investigate(
+                query, data_dir=data_dir,
+                max_inspections=max(3, min(8, max_source_reads * 2)),
+                expected_source_sha256=(result.get("original_source") or {}).get("source_sha256"),
+            )
+            draft = deep.get("answer") or {}
+            if (deep.get("status") == "partial_source_evidence"
+                    and draft.get("source_verified") is True
+                    and draft.get("status") == "conditional_source_explanation"):
+                original_answer = result.get("answer")
+                if isinstance(original_answer, dict):
+                    original_answer["initial_source_observations_text"] = original_answer.get("text", "")
+                    original_answer["text"] = draft["text"]
+                    original_answer["causal_source_explanation_status"] = draft["status"]
+                    original_answer["semantically_complete"] = False
+                    original_answer["complete_causal_path_verified"] = False
+                result["causal_answer_draft"] = {
+                    key: draft.get(key) for key in (
+                        "status", "business_summary", "selected_procedure",
+                        "selected_source_path", "selected_case_branch", "citations",
+                        "source_verified", "complete_cfg_verified",
+                        "complete_answer_ready", "runtime_verified",
+                    )
+                }
+                result["investigation_progress"] = {
+                    "source_reads": (deep.get("investigation") or {}).get("verified_source_reads"),
+                    "causal_candidates": len((deep.get("investigation") or {}).get("causal_source_witnesses") or []),
+                    "remaining_gaps": (deep.get("investigation") or {}).get("remaining_evidence_gaps", []),
+                    "continuation": (deep.get("investigation") or {}).get("continuation"),
+                    "semantic_accuracy_independently_measured": False,
+                }
         # Surface actionable investigation gaps even when clients choose the
         # older orchestration tool. Tool success never implies answer completeness.
         from .investigation_contract import guidance_for_evidence

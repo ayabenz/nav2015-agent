@@ -34,6 +34,32 @@ def create_server() -> MCPServer:
             raise ValueError(json.dumps(exc.as_error(), ensure_ascii=False)) from exc
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_investigation_contract() -> dict[str, Any]:
+        """Read the provider-independent NAV investigation policy. Start with
+        evidence, evaluate missing proofs, read original procedures and
+        follow source graph as needed; never stop at first retrieval when
+        business claims are still unsupported. This tool is read-only.
+        """
+        from .investigation_contract import get_investigation_contract as read
+        return read()
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def investigate_nav_question(
+        question: str, data_dir: str = "data", max_inspections: int = 3,
+        offset: int = 0, expected_source_sha256: str | None = None,
+    ) -> dict[str, Any]:
+        """Preferred initial investigation for an unseen NAV question:
+        retrieve relevant original source, actually read ranked procedures
+        and return verified source witnesses, unresolved causal gaps and
+        the next evidence action. Repeat by continuation if needed.
+        Return partial, never claim causal correctness without CFG/dataflow proof.
+        No business/object mapping or mandatory BPR.
+        """
+        from .adaptive_investigation import investigate_nav_question as run
+        return run(question, data_dir=data_dir, max_inspections=max_inspections,
+                   offset=offset, expected_source_sha256=expected_source_sha256)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_datascrip_context() -> dict[str, Any]:
         """Start here: discover PT DATASCRIP NAV 2015 dataset, indexed evidence, candidate domains, and how to query its objects."""
         from .datascrip_context import get_datascrip_context as discover
@@ -217,7 +243,7 @@ def create_server() -> MCPServer:
         max_source_reads: int = 2,
         continuation_cursor: str | None = None,
     ) -> dict[str, Any]:
-        """Optional bounded convenience orchestration for source retrieval, static graph candidates and cited partial observations; AI may explore with independent tools instead. BPR is not required. Legacy explicit continuation may read canonical reports. Use answer_gate.ready only for bounded source evidence; a complete process answer requires answer_gate.complete_answer_ready. If false, report missing CFG, semantic and runtime proof rather than claiming complete coverage. Read structured_evidence, evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; preserve artifact IDs, line citations, source provenance, continuation/partial flags and unresolved gaps; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
+        """Follow the adaptive investigation contract when evidence is incomplete. Optional bounded convenience orchestration for source retrieval, static graph candidates and cited partial observations; AI may explore with independent tools instead. BPR is not required. Legacy explicit continuation may read canonical reports. Use answer_gate.ready only for bounded source evidence; a complete process answer requires answer_gate.complete_answer_ready. If false, report missing CFG, semantic and runtime proof rather than claiming complete coverage. Read structured_evidence, evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; preserve artifact IDs, line citations, source provenance, continuation/partial flags and unresolved gaps; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
         # Default API must start from original source + typed graph discovery.
         # Legacy report pagination remains available only for explicit continuation.
         if (inspect_source and max_source_reads > 0

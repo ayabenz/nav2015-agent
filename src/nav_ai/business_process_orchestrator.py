@@ -17,7 +17,7 @@ from .answer_quality_source_discovery import (rank_source_candidates, query_vari
 from .answer_quality_dependency_executor import (bind_dependency_tasks, summarize_dependency_results,
                                                 expand_indexed_procedure_frontier)
 from .answer_quality_cfg_reasoning import analyze_static_cfg
-from .answer_quality_evidence_fusion import fuse_evidence
+from .answer_quality_evidence_fusion import fuse_evidence, resolve_cfg_source_identity
 from .answer_quality_interprocedural import compose_static_call_effects
 from .answer_quality_claim_verifier import verify_static_claims
 from .answer_quality_contract import evaluate_completeness, build_answer_contract
@@ -289,18 +289,17 @@ def orchestrate_business_process(
     # P5: interpret the native CFG and path-sensitive assignment structures.
     # Never evaluate guards or infer that syntactically possible paths ran.
     cfg_observations = []
-    for observed in dependency_evidence["executed"]:
+    cfg_source_identities = []
+    for observed in [*dependency_evidence["executed"],
+                     *reasoning_frontier["tool_observations"]]:
         if observed["tool"] != "explain_condition":
             continue
-        parsed = analyze_static_cfg(
-            observed["result"], expected_target=observed["target"],
-            max_events=min(40, max_steps * 4))
-        cfg_observations.append(parsed)
-    for observed in reasoning_frontier["tool_observations"]:
-        if observed["tool"] != "explain_condition":
-            continue
+        identity = resolve_cfg_source_identity(
+            observed["target"], observed["result"], candidate_source_reads)
+        cfg_source_identities.append({"target": observed["target"], **identity})
         cfg_observations.append(analyze_static_cfg(
             observed["result"], expected_target=observed["target"],
+            source_sha256=identity["source_sha256"],
             max_events=min(40, max_steps * 4)))
     symbolic_data_flow = [
         trace_symbolic_origins(item, max_hops=4,
@@ -1351,6 +1350,7 @@ def orchestrate_business_process(
             "dependency_task_execution": dependency_evidence,
             "reasoning_frontier": reasoning_frontier,
             "cfg_reasoning": cfg_observations,
+            "cfg_source_identities": cfg_source_identities,
             "hybrid_evidence": hybrid_evidence,
             "interprocedural_static_evidence": interprocedural_evidence,
             "symbolic_data_flow": symbolic_data_flow,

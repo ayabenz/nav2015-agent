@@ -12,6 +12,9 @@ import re
 import sqlite3
 import zipfile
 from pathlib import Path
+from contextlib import contextmanager
+
+from .native_candidate_archive import catalog_root, candidate_file, catalog_provenance
 
 MAX_RESULTS=50
 
@@ -177,13 +180,13 @@ def storage_diagnostics() -> dict:
 
 
 def _root():
-    value=os.environ.get("NAV_CANDIDATE_CATALOG_DIR")
-    if not value:
-        return None
-    root=Path(value).resolve()
-    if not (root/"catalog.sqlite").is_file():
-        return None
-    return root
+    configured = os.environ.get("NAV_CANDIDATE_CATALOG_DIR")
+    if configured:
+        directory = Path(configured).resolve()
+        return directory if (directory / "catalog.sqlite").is_file() else None
+    # A sealed archive is a separate, read-only storage mode. The source
+    # manifest and SQLite are verified before the temporary index is exposed.
+    return catalog_root()
 
 
 def _open(path):
@@ -198,25 +201,23 @@ def _verified_sha(path,size,mtime_ns):
         return hashlib.file_digest(stream,"sha256").hexdigest()
 
 
-def _candidate(db,root,candidate_id):
-    row=db.execute(
+@contextmanager
+def _candidate(db, root, candidate_id):
+    row = db.execute(
         """SELECT detail_path,detail_sha256,detail_bytes,source_sha,
                   analysis_fingerprint,zip_sha256,kind,status
-           FROM candidates WHERE candidate_id=?""",(candidate_id,)).fetchone()
+           FROM candidates WHERE candidate_id=?""", (candidate_id,)
+    ).fetchone()
     if row is None:
-        return None
-    relative=Path(row[0])
-    if relative.is_absolute() or ".." in relative.parts:
-        raise ValueError("Unsafe catalog candidate path")
-    path=(root/relative).resolve()
-    if not path.is_relative_to(root) or not path.is_file():
-        raise ValueError("Missing immutable candidate file")
-    stat=path.stat()
-    if stat.st_size!=row[2] or _verified_sha(str(path),stat.st_size,stat.st_mtime_ns)!=row[1]:
-        raise ValueError("Native candidate SHA-256 mismatch")
-    return {"path":path,"detail_sha256":row[1],"detail_bytes":row[2],"source_sha":row[3],
-            "analysis_fingerprint":row[4],"candidate_zip_sha256":row[5],"kind":row[6],"status":row[7]}
-
+        yield None
+        return
+    relative = Path(row[0])
+    with candidate_file(root, relative, row[2], row[1]) as path:
+        yield {
+            "path": path, "detail_sha256": row[1], "detail_bytes": row[2],
+            "source_sha": row[3], "analysis_fingerprint": row[4],
+            "candidate_zip_sha256": row[5], "kind": row[6], "status": row[7],
+        }
 
 
 def _decode(db,payload):
@@ -259,85 +260,117 @@ def search(query, *, candidate_id=None, section=None,limit=20):
     results=[{"candidate_id":r[0],"section":r[1],"ordinal":r[2],"name":r[3],
               "context":r[4],"source_sha":r[5],"analysis_fingerprint":r[6],
               "candidate_zip_sha256":r[7]} for r in rows]
-    return {"status":"ok","results":results,"runtime_verified":False}
+    return {"status":"ok","results":results,"runtime_verified":False, "catalog_provenance":catalog_provenance(root)}
 
 
 def sections(candidate_id):
-    root=_root()
+    root = _root()
     if root is None:
-        return {"status":"unavailable","sections":[]}
-    with _open(root/"catalog.sqlite") as db:
-        candidate=_candidate(db,root,candidate_id)
-        if candidate is None:
-            return {"status":"not_found","sections":[]}
-        rows=db.execute("SELECT section,kind,member_count FROM fields WHERE candidate_id=? ORDER BY section",
-                        (candidate_id,)).fetchall()
-    return {"status":"ok","candidate_id":candidate_id,
-            "sections":[{"section":a,"kind":b,"member_count":c} for a,b,c in rows],
-            "detail_sha256":candidate["detail_sha256"],
-            "source_sha":candidate["source_sha"],"runtime_verified":False}
+        return {"status": "unavailable", "sections": [], "storage_diagnostics": storage_diagnostics()}
+    with _open(root / "catalog.sqlite") as db:
+        with _candidate(db, root, candidate_id) as candidate:
+            if candidate is None:
+                return {"status": "not_found", "sections": []}
+            rows = db.execute(
+                "SELECT section,kind,member_count FROM fields WHERE candidate_id=? ORDER BY section",
+                (candidate_id,),
+            ).fetchall()
+            return {
+                "status": "ok", "candidate_id": candidate_id,
+                "sections": [
+                    {"section": a, "kind": b, "member_count": c}
+                    for a, b, c in rows
+                ],
+                "detail_sha256": candidate["detail_sha256"],
+                "source_sha": candidate["source_sha"], "runtime_verified": False,
+                "catalog_provenance": catalog_provenance(root),
+            }
 
 
-def records(candidate_id,section,*,offset=0,limit=50):
-    root=_root()
+def records(candidate_id, section, *, offset=0, limit=50):
+    root = _root()
     if root is None:
-        return {"status":"unavailable","records":[]}
-    if type(offset) is not int or offset<0 or type(limit) is not int or limit<1 or limit>100:
-        return {"status":"invalid_page","records":[]}
-    with _open(root/"catalog.sqlite") as db:
-        candidate=_candidate(db,root,candidate_id)
-        if candidate is None:
-            return {"status":"not_found","records":[]}
-    with _open(candidate["path"]) as native:
-        row=native.execute("SELECT pos,kind FROM fields WHERE name=?",(section,)).fetchone()
-        if row is None:
-            return {"status":"not_found","records":[]}
-        total=native.execute("SELECT count(*) FROM members WHERE field_pos=?",(row[0],)).fetchone()[0]
-        items=native.execute("SELECT pos,name,payload FROM members WHERE field_pos=? ORDER BY pos LIMIT ? OFFSET ?",
-                             (row[0],limit,offset)).fetchall()
-        output=[]
-        for pos,name,payload in items:
-            raw=_decode(native,payload)
-            output.append({"ordinal":pos,"member_name":name,
-                           "evidence_sha256":hashlib.sha256(raw.encode("utf-8")).hexdigest(),
-                           "payload_chars":len(raw)})
-    return {"status":"ok","candidate_id":candidate_id,"section":section,
-            "records":output,"total_records":total,
-            "next_offset":offset+len(output) if offset+len(output)<total else None,
-            "detail_sha256":candidate["detail_sha256"],"runtime_verified":False}
+        return {"status": "unavailable", "records": [], "storage_diagnostics": storage_diagnostics()}
+    if type(offset) is not int or offset < 0 or type(limit) is not int or not 1 <= limit <= 100:
+        return {"status": "invalid_page", "records": []}
+    with _open(root / "catalog.sqlite") as db:
+        with _candidate(db, root, candidate_id) as candidate:
+            if candidate is None:
+                return {"status": "not_found", "records": []}
+            with _open(candidate["path"]) as native:
+                row = native.execute(
+                    "SELECT pos,kind FROM fields WHERE name=?", (section,)
+                ).fetchone()
+                if row is None:
+                    return {"status": "not_found", "records": []}
+                total = native.execute(
+                    "SELECT count(*) FROM members WHERE field_pos=?", (row[0],)
+                ).fetchone()[0]
+                items = native.execute(
+                    "SELECT pos,name,payload FROM members WHERE field_pos=? ORDER BY pos LIMIT ? OFFSET ?",
+                    (row[0], limit, offset),
+                ).fetchall()
+                output = []
+                for pos, name, stored in items:
+                    raw = _decode(native, stored)
+                    output.append({
+                        "ordinal": pos, "member_name": name,
+                        "evidence_sha256": hashlib.sha256(raw.encode("utf-8")).hexdigest(),
+                        "payload_chars": len(raw),
+                    })
+            return {
+                "status": "ok", "candidate_id": candidate_id,
+                "section": section, "records": output,
+                "total_records": total,
+                "next_offset": offset + len(output) if offset + len(output) < total else None,
+                "detail_sha256": candidate["detail_sha256"],
+                "runtime_verified": False,
+                "catalog_provenance": catalog_provenance(root),
+            }
 
 
-def evidence(candidate_id,section,ordinal,*,offset=0,max_chars=16000,expected_sha256=None):
-    root=_root()
+def evidence(candidate_id, section, ordinal, *, offset=0, max_chars=16000, expected_sha256=None):
+    root = _root()
     if root is None:
-        return {"status":"unavailable"}
-    if type(ordinal) is not int or ordinal<0 or type(offset) is not int or offset<0:
-        return {"status":"invalid_page"}
-    if type(max_chars) is not int or not 1<=max_chars<=32000:
-        return {"status":"invalid_page"}
-    with _open(root/"catalog.sqlite") as db:
-        candidate=_candidate(db,root,candidate_id)
-        if candidate is None:
-            return {"status":"not_found"}
-    with _open(candidate["path"]) as native:
-        row=native.execute("""SELECT m.name,m.payload FROM members m
-                              JOIN fields f ON f.pos=m.field_pos
-                              WHERE f.name=? AND m.pos=?""",(section,ordinal)).fetchone()
-    if row is None:
-        return {"status":"not_found"}
-    member_name,stored=row
-    payload=_decode(native,stored)
-    actual=hashlib.sha256(payload.encode("utf-8")).hexdigest()
-    if expected_sha256 is not None and actual!=expected_sha256:
-        return {"status":"digest_mismatch","evidence_sha256":actual}
-    if offset>len(payload):
-        return {"status":"invalid_page"}
-    end=min(len(payload),offset+max_chars)
-    return {"status":"ok","candidate_id":candidate_id,"section":section,"ordinal":ordinal,
-            "member_name":member_name,"payload_chunk":payload[offset:end],
-            "offset":offset,"next_offset":end if end<len(payload) else None,
-            "total_chars":len(payload),"complete":end==len(payload),
-            "evidence_sha256":actual,"detail_sha256":candidate["detail_sha256"],
-            "source_sha":candidate["source_sha"],
-            "analysis_fingerprint":candidate["analysis_fingerprint"],
-            "candidate_zip_sha256":candidate["candidate_zip_sha256"],"runtime_verified":False}
+        return {"status": "unavailable", "storage_diagnostics": storage_diagnostics()}
+    if type(ordinal) is not int or ordinal < 0 or type(offset) is not int or offset < 0:
+        return {"status": "invalid_page"}
+    if type(max_chars) is not int or not 1 <= max_chars <= 32000:
+        return {"status": "invalid_page"}
+    with _open(root / "catalog.sqlite") as db:
+        with _candidate(db, root, candidate_id) as candidate:
+            if candidate is None:
+                return {"status": "not_found"}
+            with _open(candidate["path"]) as native:
+                row = native.execute(
+                    """SELECT m.name,m.payload FROM members m
+                       JOIN fields f ON f.pos=m.field_pos
+                       WHERE f.name=? AND m.pos=?""",
+                    (section, ordinal),
+                ).fetchone()
+                if row is None:
+                    return {"status": "not_found"}
+                member_name, stored = row
+                # Decode while the connection is open: v2's PRAGMA user_version
+                # is part of the decoding contract.
+                payload = _decode(native, stored)
+            actual = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+            if expected_sha256 is not None and actual != expected_sha256:
+                return {"status": "digest_mismatch", "evidence_sha256": actual}
+            if offset > len(payload):
+                return {"status": "invalid_page"}
+            end = min(len(payload), offset + max_chars)
+            return {
+                "status": "ok", "candidate_id": candidate_id,
+                "section": section, "ordinal": ordinal,
+                "member_name": member_name, "payload_chunk": payload[offset:end],
+                "offset": offset, "next_offset": end if end < len(payload) else None,
+                "total_chars": len(payload), "complete": end == len(payload),
+                "evidence_sha256": actual,
+                "detail_sha256": candidate["detail_sha256"],
+                "source_sha": candidate["source_sha"],
+                "analysis_fingerprint": candidate["analysis_fingerprint"],
+                "candidate_zip_sha256": candidate["candidate_zip_sha256"],
+                "runtime_verified": False,
+                "catalog_provenance": catalog_provenance(root),
+            }

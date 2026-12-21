@@ -41,6 +41,7 @@ def main() -> None:
             # manufacturing contexts. Do not treat as semantic answer gold.
             "Mengapa transfer antar lokasi gagal ketika lot tidak sesuai?",
             "Bagaimana status production order memengaruhi consumption journal?",
+            "Ketika Payment Terms dihapus, apa yang dilakukan trigger OnDelete terhadap data terjemahannya, filter apa yang digunakan, dan apakah trigger itu memeriksa pemakaian oleh customer?",
         )
         diagnostics = []
         for index, question in enumerate(questions, 2):
@@ -79,6 +80,11 @@ def main() -> None:
                 "response_status": payload.get("status"),
                 "ranked_sources": payload.get("ranked_source_candidates", {}).get(
                     "total_ranked", 0),
+                "candidate_identities": [item.get("target") for item in payload.get("ranked_source_candidates", {}).get("candidates", [])[:5]],
+                "candidate_symbol_names": [item.get("symbol") for item in payload.get("ranked_source_candidates", {}).get("candidates", [])[:5]],
+                "finding_operations": [item.get("operation") for item in payload.get("conditional_source_findings", {}).get("findings", [])[:8]],
+                "source_line_citations": [item.get("source_citation") for item in payload.get("conditional_source_findings", {}).get("findings", [])[:6]],
+                "proof_obligations": payload.get("reasoning_plan", {}).get("unmet_requirements", [])[:10],
                 "source_audited_findings": len(payload.get(
                     "conditional_source_findings", {}).get("findings", [])),
                 "procedure_reads": payload.get("source_read_allocation", {}).get(

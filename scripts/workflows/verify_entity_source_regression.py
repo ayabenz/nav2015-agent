@@ -56,7 +56,24 @@ def main() -> None:
     assert "WMS := TRUE" in source
     assert "Only 1 WMS location allowed" in source
     assert "Only 1 Type of Location Allowed" in source
+    # Regression for the observed failure class: a semantically relevant
+    # compound procedure declaration must not be buried by broad lexical
+    # matches. No production mapping to this procedure is introduced.
+    from nav_ai.universal_retrieval import retrieve_universal_evidence
+    retrieved = retrieve_universal_evidence(
+        "gudang WMS", str(root), limit=12, max_hops=2,
+    )
+    proof = next((row for row in retrieved.get("evidence", [])
+                  if row.get("procedure") == "CheckGudangWMS"
+                  and row.get("path") == "codeunit/Codeunit90.txt"
+                  and row.get("verified") is True), None)
+    assert proof is not None, "COMPOUND_PROCEDURE_RETRIEVAL_REGRESSION"
+    assert proof["source_citation"].startswith(
+        "datascrip.zip!/codeunit/Codeunit90.txt:"
+    )
     result = {
+        "compound_procedure_retrieved": True,
+        "compound_procedure_line": proof["line"],
         "status": "pass", "scope": "development_regression_not_holdout",
         "source_member_sha256": witness["source_sha256"],
         "reverse_reference_candidates": first["total_candidates"],

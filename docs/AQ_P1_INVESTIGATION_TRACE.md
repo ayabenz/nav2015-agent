@@ -9,11 +9,14 @@ event to each successful MCP tool response, not a mandatory orchestrator.
 
 ## Trace contract `nav-mcp-tool-trace-v1`
 
-Every registered MCP tool (including existing source, symbol, CALL, and
-composite tools) is wrapped at registration in
-`src/nav_ai/mcp_server.py` using `src/nav_ai/investigation_trace.py`.
-The wrapper preserves the public Python signature and the returned source
-evidence; it records the *observed* call only.
+For a **verified immutable knowledge-generation deployment**, all 39 registered
+MCP tools share the existing `KnowledgeSnapshot.tool` wrapper, which now
+attaches an observed event from `src/nav_ai/investigation_trace.py` **inside**
+the established SDK-compatible callback. The registration in
+`src/nav_ai/mcp_server.py` stays unchanged, preserving public signatures,
+top-level structured content and source-evidence payloads. Legacy servers
+without configured knowledge snapshots do not yet expose this per-call trace:
+no claim of universal instrumentation across unbound deployments is made.
 
 `investigation_trace` fields:
 
@@ -55,9 +58,10 @@ content remain separate; no new business-answer shortcuts were introduced.
   P0 tests; no full suite or Hardened rebuild.
 - E2E: `scripts/workflows/aq_isolated_authenticated_smoke.py` verifies the
   trace through an authenticated MCP `tools/call` boundary and asserts the
-  returned knowledge generation. A second revision independently calls
-  `get_datascrip_context` and `search_symbols` without routing through
-  `orchestrate_business_process`, verifying distinct event IDs.
+  returned knowledge generation. It independently calls
+  `get_datascrip_context` and `search_symbols` without the orchestrator,
+  then five diagnostic composite probes. All seven event IDs must be unique
+  and correlated client-side without exposing raw questions.
 - Staging/production/plugin release is **not** updated. Hosted ChatGPT
   sessions may still see the old deployed server until independently
   authorized promotion.
@@ -66,10 +70,28 @@ content remain separate; no new business-answer shortcuts were introduced.
 
 ## Acceptance boundaries
 
-P1's local integration gate: focused contract tests PASS and authenticated
-original-source MCP `tools/call` returns trace events with valid source
-generation and sanitized metadata. A second independent-tool E2E must pass
-before declaring the multi-tool trace bridge verified.
+**P1 verified-knowledge local integration gate: VERIFIED.** Focused contract
+tests and two authenticated original-source E2E validations passed.
+[Focused #50837359352](https://github.com/ayabenz/nav2015-agent/actions/runs/50837359352):
+67 selected tests PASS (2 immutable-wrapper + 5 generic-trace + 5 description +
+49 P0 + 3 cache + 3 selected legacy).
+[First successful integration #50837514215](https://github.com/ayabenz/nav2015-agent/actions/runs/50837514215):
+SUCCESS; generation `482a191d19411f3efaad8c6c440ab6b614de605d2d5c970b6f4d53dec4796e44`.
+[Cached seven-event E2E #50838089236](https://github.com/ayabenz/nav2015-agent/actions/runs/50838089236):
+SUCCESS, `image_reused=true`; **2 independent tools and 7 unique events**
+across two independent and five composite calls, all generation-bound.
+Source coverage remained 2/5 selected targets, 2/5 procedure reads, 1/5
+conditional findings, `semantic_answer_accuracy=not_scored`.
+
+SDK compatibility failure resolved systemically: the first attempt registered
+an extra decorated function that caused MCP v2 to return `{"result": ...}`
+instead of top-level source/generation data, breaking generation verification
+in [#50835849115](https://github.com/ayabenz/nav2015-agent/actions/runs/50835849115)
+and [#50836235954](https://github.com/ayabenz/nav2015-agent/actions/runs/50836235954).
+Explicit output-schema metadata alone did not resolve it. Moving tracing
+*inside* the established immutable snapshot callback preserves the original
+registered function shape and source-generation contract. A sanitized
+generation mismatch diagnostic was retained, without logging source text.
 
 P1 does **not** prove cross-session semantic consistency, untouched holdout
 quality >=9/10, or that client tool selection is identical. These remain

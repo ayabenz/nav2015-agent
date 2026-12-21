@@ -260,6 +260,10 @@ def create_server() -> MCPServer:
             from .business_process_orchestrator import orchestrate_business_process as orchestrate
             result = orchestrate(query, results_dir, company, data_dir, inspect_source,
                                  max_steps, max_source_reads, continuation_cursor)
+        # Surface actionable investigation gaps even when clients choose the
+        # older orchestration tool. Tool success never implies answer completeness.
+        from .investigation_contract import guidance_for_evidence
+        result["adaptive_investigation"] = guidance_for_evidence(query, result)
         # Server-side guard: the MCP client must not infer completeness from
         # transport success or an optimistic model instruction.
         gate = result.get("answer_gate")
@@ -282,7 +286,7 @@ def create_server() -> MCPServer:
             "complete_answer_ready": bool(ready and result.get("coverage", {}).get("complete_process_coverage")
                                           and result.get("coverage", {}).get("claims_semantically_verified", 0) > 0),
             "mandatory_unmet": gate.get("mandatory_unmet", []) if isinstance(gate, dict) else [],
-            "next_actions": requirements.get("next_actions", []),
+            "next_actions": result["adaptive_investigation"]["next_actions"],
             "evidence_consumption": {
                 key: {"status": value.get("status", "unknown")}
                 if isinstance(value, dict) else {"status": "unknown"}

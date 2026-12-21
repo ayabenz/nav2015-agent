@@ -40,21 +40,3 @@ jobs:
           PYTHONPATH: src
         run: python -m pytest -q --showlocals tests/test_business_process_orchestrator.py -k 'source_inspection_is_bounded_and_uses_existing_reader or missing_canonical_artifact_fails_closed or invalid_limits_and_company'
 
-      - name: Diagnose source pointer regression without dumping NAV source
-        if: failure()
-        env:
-          PYTHONPATH: src
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          from unittest.mock import patch
-          from nav_ai.business_process_orchestrator import orchestrate_business_process
-          root = str(Path("reports/datascrip/business_process").resolve())
-          calls=[]
-          def fake(name,args):
-              calls.append(name)
-              return {"status":"success","source":"static example"}
-          with patch("nav_ai.agent_contract.call_tool",fake), patch("nav_ai.evidence_provenance.verify_source_citations",return_value={"status":"source_unavailable"}):
-              result=orchestrate_business_process("posting order",root,company="datascrip",inspect_source=True,max_steps=8,max_source_reads=1)
-          print({"status":result.get("status"),"reads":result.get("source_reads"),"steps":len(result.get("steps",[])),"pointer_counts":[len(x.get("source_pointers",[])) for x in result.get("steps",[])],"consumed":len(result.get("claim_citations",[])),"calls":calls,"unresolved_reasons":[x.get("reason") for x in result.get("unresolved",[]) if isinstance(x,dict)]})
-          PY

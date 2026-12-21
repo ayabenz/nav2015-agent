@@ -9,7 +9,14 @@ import hashlib
 import re
 from collections.abc import Mapping
 
-_EFFECT = re.compile(r"(?i)\b(ERROR|FIELDERROR|TESTFIELD|VALIDATE|INSERT|MODIFY|DELETE|DELETEALL|COMMIT|EXIT)\s*\(")
+_EFFECT = re.compile(
+    r'(?i)(?<![\w"])(?:[A-Za-z_][\w]*\.)?'
+    r'(ERROR|FIELDERROR|TESTFIELD|VALIDATE|INSERT|MODIFY|DELETE|DELETEALL|COMMIT|EXIT)'
+    r'\b(?=\s*(?:\(|;|$))'
+)
+# Plain NAV C/AL record methods frequently omit parentheses:
+#   GLEntry.MODIFY;  CurrPage.UPDATE;  COMMIT;
+# A method-like token inside a string literal must not become an effect.
 _ASSIGN = re.compile(r"(?s)^\s*(?P<lhs>(?:[A-Za-z_][\w]*\.)?(?:\"[^\"]+\"|[A-Za-z_][\w]*))\s*:=\s*(?P<rhs>.+?)\s*;?\s*$")
 _SOURCE = re.compile(r"(?m)^\s*(\d+)\s*:")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
@@ -170,7 +177,11 @@ def analyze_static_cfg(envelope: object, *, expected_target: str | None = None,
                 truncated = True
                 break
             statement = str(leaf.get("source") or "").strip()
-            effect = _EFFECT.search(statement)
+            # Strip quoted C/AL literals before scanning for operations;
+            # offsets remain stable so a literal containing ERROR( cannot
+            # masquerade as a control-flow effect.
+            effect_statement = re.sub(r"'(?:''|[^'])*'", lambda m: " " * len(m.group()), statement)
+            effect = _EFFECT.search(effect_statement)
             assign = _ASSIGN.match(statement)
             if not effect and not assign:
                 continue

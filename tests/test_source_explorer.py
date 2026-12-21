@@ -55,3 +55,45 @@ def test_source_explorer_fail_closed_on_unsafe_paths_and_missing_evidence(tmp_pa
                                  mode="find", query="")["status"] == "invalid_query"
     assert explore_source_member("table/Table70001.txt", data_dir=str(tmp_path),
                                  limit=0)["status"] == "invalid_limit"
+
+
+def test_find_context_returns_match_and_neighbor_lines_in_one_call(tmp_path):
+    archive = tmp_path / "input/datascrip/datascrip.zip"
+    archive.parent.mkdir(parents=True)
+    member = "codeunit/Codeunit88777.txt"
+    raw = (
+        "OBJECT Codeunit 88777 Arbitrary\n"
+        "PROCEDURE CheckSomething()\n"
+        "  Rec.SETRANGE(Status,Status::Open);\n"
+        "  Rec.SETFILTER(Code,'<>A&<>B');\n"
+        "  IF Rec.FINDFIRST THEN\n"
+        "    EXIT(TRUE);\n"
+        "PROCEDURE Other()\n"
+        "  Rec.SETFILTER(Code,'<>C&<>D');\n"
+        "  EXIT(FALSE);\n"
+    ).encode()
+    with ZipFile(archive, "w") as zf:
+        zf.writestr(member, raw)
+    result = explore_source_member(
+        member, data_dir=str(tmp_path), mode="find_context",
+        query="SETFILTER", limit=1, context_before=2, context_after=2)
+    assert result["status"] == "success"
+    assert result["source_member_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert result["has_more"] is True
+    assert result["next_start_line"] == 5
+    assert result["matched_count"] == 1
+    assert [row["line"] for row in result["results"]] == [2, 3, 4, 5, 6]
+    assert [row["kind"] for row in result["results"]] == [
+        "context", "context", "match", "context", "context"
+    ]
+    continued = explore_source_member(
+        member, data_dir=str(tmp_path), mode="find_context",
+        query="SETFILTER", start_line=result["next_start_line"],
+        expected_sha256=result["source_member_sha256"],
+        limit=1, context_before=1, context_after=1,
+    )
+    assert [row["line"] for row in continued["results"]] == [7, 8, 9]
+    assert not continued["has_more"]
+    assert explore_source_member(member, data_dir=str(tmp_path),
+                                 mode="find_context", query="SETFILTER",
+                                 context_after=13)["status"] == "invalid_context"

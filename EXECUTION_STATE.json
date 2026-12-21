@@ -1827,7 +1827,7 @@
       ],
       "latest_ci_run": 50741331061,
       "latest_ci_conclusion": "success",
-      "focused_tests": "69 Answer Quality + 3 legacy compatibility passed",
+      "focused_tests": "76 Answer Quality contracts + 3 selected legacy compatibility, all passed",
       "synthetic_holdout": "11 first-run synthetic proof/independent-source contract cases; not real NAV semantic accuracy",
       "real_semantic_accuracy": "not_measured",
       "blocked_gates": [
@@ -1848,7 +1848,10 @@
       },
       "latest_ci_candidate": 50767439439,
       "semantic_holdout_measured": false,
-      "staging_matches_branch": false
+      "staging_matches_branch": false,
+      "latest_focused_ci": 50767698068,
+      "branch_matched_staging": false,
+      "real_nav_semantic_accuracy": "not_measured"
     }
   },
   "merge_2648826": {

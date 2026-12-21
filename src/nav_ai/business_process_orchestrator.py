@@ -18,6 +18,7 @@ from .answer_quality_dependency_executor import (bind_dependency_tasks, summariz
                                                 expand_indexed_procedure_frontier)
 from .answer_quality_cfg_reasoning import analyze_static_cfg
 from .answer_quality_evidence_fusion import fuse_evidence
+from .answer_quality_interprocedural import compose_static_call_effects
 
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
 _BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
@@ -298,6 +299,8 @@ def orchestrate_business_process(
         cfg_observations.append(analyze_static_cfg(
             observed["result"], expected_target=observed["target"],
             max_events=min(40, max_steps * 4)))
+    interprocedural_evidence = compose_static_call_effects(
+        reasoning_frontier, cfg_observations, limit=min(24, max_steps * 3))
     hybrid_evidence = fuse_evidence(
         ranked=ranked_source,
         source_reads=candidate_source_reads,
@@ -1296,6 +1299,7 @@ def orchestrate_business_process(
             "reasoning_frontier": reasoning_frontier,
             "cfg_reasoning": cfg_observations,
             "hybrid_evidence": hybrid_evidence,
+            "interprocedural_static_evidence": interprocedural_evidence,
             "candidate_source_reads": candidate_source_reads,
             "evidence_completeness": evidence_completeness,
             "answer_ready": answer_ready, "answer_gate": answer_gate,

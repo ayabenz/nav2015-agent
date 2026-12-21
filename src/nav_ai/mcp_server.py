@@ -13,6 +13,19 @@ from .agent_tools import list_specialized_agents as get_specialized_agents
 
 SERVER_NAME = "nav2015-agent"
 
+# Retained for internal/regression use, but deliberately absent from
+# tools/list so model clients are not steered toward static BPR reports.
+# Change this visibility policy independently of their implementations.
+HIDDEN_BPR_RETRIEVAL_TOOLS = frozenset({
+    "search_reconstruction_sections",
+    "search_business_knowledge",
+    "retrieve_business_evidence",
+    "list_reconstruction_artifacts",
+    "get_reconstruction_artifact",
+    "get_analysis_coverage",
+    "get_business_process_reconstruction",
+})
+
 def create_server() -> MCPServer:
     """Create the MCP server and register the NAV tools."""
     from .knowledge_snapshot import KnowledgeSnapshot
@@ -20,8 +33,15 @@ def create_server() -> MCPServer:
     server = MCPServer(SERVER_NAME)
     # Resolve once at server construction: deployment promotion replaces the server,
     # never individual paths inside a running evidence request.
-    def tool(**options):
+    def tool(*, expose: bool = True, **options):
         def register(function):
+            # Hidden retrieval functions remain defined/importable as backend
+            # capabilities but are not registered in MCP tools/list or callable
+            # as tools/call. No SDK schema, result shape or source logic changes.
+            if not expose:
+                if function.__name__ not in HIDDEN_BPR_RETRIEVAL_TOOLS:
+                    raise ValueError("only approved BPR retrieval can be hidden")
+                return function
             # Preserve SDK's existing callback and structured result shape.
             # KnowledgeSnapshot.tool instruments provenanced calls internally.
             return server.tool(**options)(snapshot.tool(function) if snapshot else function)
@@ -49,7 +69,7 @@ def create_server() -> MCPServer:
         """Look up indexed NAV object, field, variable and procedure symbols and source locations. Suitable for entity discovery; returned names are candidate identities, not verified causal or runtime effects. Continue with original source tools when evidence is insufficient. Use when: Find NAV object/field/procedure names and canonical identity from text. Contrast: Unlike get_procedure_source, an index hit does not include the exact implementation. Inputs: Pass company and a descriptive query; data_dir is optional backend storage root. Returns: Indexed symbol candidates and source locations. Evidence boundary: Verify the relevant original C/AL before causal claims. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides."""
         return invoke("search_symbols", {"company": company, "query": query, "data_dir": data_dir})
 
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_reconstruction_sections(
         query: str,
         artifact_id: str = "datascrip:bpr:sales_order",
@@ -61,7 +81,7 @@ def create_server() -> MCPServer:
         from .reconstruction_search import search_reconstruction_sections as search
         return search(query, artifact_id, results_dir, limit, max_chars)
 
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_business_knowledge(
         query: str,
         results_dir: str = "reports/datascrip/business_process",
@@ -71,7 +91,7 @@ def create_server() -> MCPServer:
         from .reconstruction_search import search_reconstructions
         return search_reconstructions(query, results_dir, limit)
 
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def retrieve_business_evidence(
         query: str,
         results_dir: str = "reports/datascrip/business_process",
@@ -150,7 +170,7 @@ def create_server() -> MCPServer:
         # beginning of large orchestration responses. Preserve every field.
         return {"answer_contract": result.pop("answer_contract"), **result}
 
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_reconstruction_artifacts(
         results_dir: str = "reports/datascrip/business_process",
     ) -> dict[str, Any]:
@@ -158,7 +178,7 @@ def create_server() -> MCPServer:
         from .reconstruction_registry import list_reconstructions
         return list_reconstructions(results_dir)
 
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_reconstruction_artifact(
         artifact_id: str,
         results_dir: str = "reports/datascrip/business_process",
@@ -169,7 +189,7 @@ def create_server() -> MCPServer:
         from .reconstruction_registry import get_reconstruction_artifact as fetch
         return fetch(artifact_id, results_dir, max_chars, offset)
 
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_analysis_coverage(
         process: str = "sales_order",
         results_dir: str = "reports/datascrip/business_process",
@@ -199,7 +219,7 @@ def create_server() -> MCPServer:
             "runtime_verified": False,
         }
 
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_business_process_reconstruction(
         process: str = "sales_order",
         results_dir: str = "reports/datascrip/business_process",

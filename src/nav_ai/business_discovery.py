@@ -70,10 +70,54 @@ def discovery_index_fingerprint(company: str, data_dir: str = "data") -> dict:
     }
 
 
+_DISCOVERY_STOPWORDS = frozenset({
+    "a", "an", "and", "apa", "apakah", "bagaimana", "before", "dalam",
+    "dan", "dari", "di", "does", "for", "how", "if", "ini", "is",
+    "kapan", "ke", "ketika", "mana", "mengapa", "of", "on", "or",
+    "pada", "proses", "process", "sebelum", "setelah", "the", "to",
+    "untuk", "what", "when", "which", "who", "why", "yang",
+})
+_GENERIC_BEHAVIOR_TERMS = frozenset({
+    "post", "posting", "check", "validate", "validation", "read",
+    "write", "insert", "modify", "delete", "rename", "call",
+    "code", "procedure", "function", "document", "data",
+})
+
+
+def _semantic_terms(query: str) -> set[str]:
+    """Extract domain-bearing query terms without mapping questions to objects."""
+    return {
+        token for token in normalize(query).split()
+        if len(token) >= 4 and token not in _DISCOVERY_STOPWORDS
+        and token not in _GENERIC_BEHAVIOR_TERMS
+    }
+
+
+def _behavior_relevance(query_terms: set[str], candidate: dict) -> int:
+    """Rank source-grounded matches; a generic CALL alone is not domain proof."""
+    if not query_terms:
+        return 0
+    evidence = candidate.get("behavior_evidence") or {}
+    names = normalize(" ".join(str(candidate.get(key) or "") for key in
+                               ("name", "object_name"))).replace(" ", "")
+    destination = normalize(str(evidence.get("destination") or "")).replace(" ", "")
+    relevant = 0
+    for token in query_terms:
+        # NAV identifiers join words (PostPurchaseReceipt). Prefix equivalence
+        # handles English inflections without a fixed business-question mapping.
+        stem = token[:max(4, len(token) - 2)]
+        if token in names or stem in names:
+            relevant += 3
+        elif token in destination or stem in destination:
+            relevant += 1
+    return relevant
+
+
 def _behavior_candidates(company: str, query: str, data_dir: str,
                          object_type: str | None, limit: int) -> list[dict]:
     """Bounded, source-anchored read-only CALL fallback for opaque names."""
     words = set(normalize(query).split())
+    focus_terms = _semantic_terms(query)
     terms = set()
     for word in words:
         terms.update(_BEHAVIOR.get(word, ()))
@@ -172,9 +216,16 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
                            "source_file": source_file, "line": line,
                            "alias_origin": "indexed_call_behavior"},
         })
-        if len(results) >= limit:
-            break
-    return sorted(results.values(), key=lambda item: item["identity"])
+    scored = []
+    for candidate in results.values():
+        relevance = _behavior_relevance(focus_terms, candidate)
+        if focus_terms and relevance == 0:
+            continue
+        candidate["score"] += min(relevance * 5, 45)
+        candidate["semantic_match_score"] = relevance
+        scored.append(candidate)
+    scored.sort(key=lambda item: (-item["score"], item["identity"]))
+    return scored[:limit]
 
 
 
@@ -225,23 +276,23 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
             existing.setdefault("behavior_evidence", item["behavior_evidence"])
         else:
             merged.append(item)
-    # A multi-intent warehouse/WMS query must have warehouse-specific source
-    # evidence. Generic posting CALLs alone cannot establish a WMS workflow.
-    query_words = set(normalize(query).split())
-    if "wms" in query_words or "warehouse" in query_words or "gudang" in query_words:
-        def warehouse_evidence(item: dict) -> bool:
-            evidence = item.get("behavior_evidence", {})
-            text = " ".join(str(item.get(key, "")) for key in
-                            ("name", "object_name", "identity")) + " " + str(evidence.get("destination", ""))
-            normalized = normalize(text)
-            return any(term in normalized for term in ("wms", "warehouse", "whse", "gudang"))
-        merged = [item for item in merged if warehouse_evidence(item)]
-        if not merged:
-            return {"status": "insufficient_evidence", "query": query,
-                    "ambiguous": False, "candidates": [],
-                    "limitations": "Generic posting CALL edges do not identify a warehouse/WMS entrypoint; narrow the workflow or provide source evidence.",
-                    "evidence_policy": "indexed_source_only",
-                    "discovery_index": index_identity}
+    # Filter generic graph-only matches by domain-bearing terms. A posting CALL
+    # is insufficient evidence of a named domain, regardless of which domain.
+    query_focus = _semantic_terms(query)
+    if query_focus:
+        merged = [
+            item for item in merged
+            if item.get("match_reason") != "indexed_call_behavior"
+            or _behavior_relevance(query_focus, item) > 0
+        ]
+    if not merged:
+        return {
+            "status": "insufficient_evidence", "query": query,
+            "ambiguous": False, "candidates": [],
+            "limitations": "Indexed edges do not supply domain-matched source evidence.",
+            "evidence_policy": "indexed_source_only",
+            "discovery_index": index_identity,
+        }
     # Explicit C/AL operation evidence is stronger than a generic graph edge
     # for action-only requests, even when procedure names are opaque.
     action_only = bool(set(normalize(query).split()) & {

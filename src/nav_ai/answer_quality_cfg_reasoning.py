@@ -13,6 +13,7 @@ _EFFECT = re.compile(r"(?i)\b(ERROR|FIELDERROR|TESTFIELD|VALIDATE|INSERT|MODIFY|
 _ASSIGN = re.compile(r"(?s)^\s*(?P<lhs>(?:[A-Za-z_][\w]*\.)?(?:\"[^\"]+\"|[A-Za-z_][\w]*))\s*:=\s*(?P<rhs>.+?)\s*;?\s*$")
 _SOURCE = re.compile(r"(?m)^\s*(\d+)\s*:")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
+_LOOP_STATEMENT = re.compile(r"(?i)^\\s*(?:FOR|WHILE|REPEAT|UNTIL)\\b")
 _NAMED_REF = re.compile(r'(?:[A-Za-z_][\w]*\.)?"[^"]+"')
 _WORD_REF = re.compile(r"\b[A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?\b")
 _LITERAL = re.compile(r"'(?:''|[^'])*'")
@@ -66,6 +67,8 @@ def _unsupported_nodes(node: object) -> list[str]:
     kind = node.get("type")
     unresolved = ([str(kind)] if kind not in
                   (None, "block", "if", "case", "statement") else [])
+    if kind == "statement" and _LOOP_STATEMENT.match(str(node.get("source") or "")):
+        unresolved.append("native_loop_statement_not_expanded")
     if kind == "case":
         arms = next((node[k] for k in ("arms", "branches", "cases")
                      if isinstance(node.get(k), list)), None)

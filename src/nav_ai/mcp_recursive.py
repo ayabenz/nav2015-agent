@@ -58,8 +58,21 @@ def _identity(company, target, data_dir, *, analyze_conditions, resolve_object_d
 
 def _bounded_trace(trace, *, include_source, max_chars):
     checkpoint = trace.get("traversal_checkpoint", {})
+    incomplete = []
+    if checkpoint.get("partial_reason"):
+        incomplete.append(str(checkpoint["partial_reason"]))
+    if trace.get("truncated") and "truncated" not in incomplete:
+        incomplete.append("truncated")
+    if trace.get("dispatch_unresolved"):
+        incomplete.append("unresolved_dispatch")
+    if trace.get("entrypoint_source_unavailable"):
+        incomplete.append("entrypoint_source_unavailable")
     result = {
         "target": trace.get("start"), "runtime_executed": False,
+        "semantic_answer_verified": False,
+        "coverage_complete": not incomplete,
+        "recovery_required": bool(incomplete),
+        "incomplete_reasons": incomplete,
         "budget_provenance": trace.get("recursive_budget_provenance"),
         "partial_reason": checkpoint.get("partial_reason"),
         "recursive_checkpoint_identity": trace.get("recursive_checkpoint_identity"),

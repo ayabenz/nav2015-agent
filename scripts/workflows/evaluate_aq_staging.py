@@ -773,6 +773,55 @@ def review_new_questions_round5(token):
     return results
 
 
+def review_new_questions_round6(token):
+    """First-use Service and Fixed Asset domains: no expected IDs to MCP."""
+    questions = [
+        "Pada posting Service Order, validasi apa yang dapat menggagalkan Service Shipment sebelum dokumen diposting, dan bagaimana alur pemanggilnya?",
+        "Pada posting Fixed Asset Journal, kapan transaksi ditolak karena Posting Date atau Fixed Asset tidak memenuhi validasi, dan siapa yang memeriksanya?",
+    ]
+    responses = []
+    for i, question in enumerate(questions):
+        direct = _source_tool(token, "orchestrate_business_process", {
+            "query": question, "company": "datascrip",
+            "max_steps": 8, "max_source_reads": 2,
+        }, 6200 + i * 2)
+        deep = _source_tool(token, "investigate_nav_question", {
+            "question": question, "max_inspections": 8,
+        }, 6201 + i * 2)
+        summary = direct.get("causal_answer_draft") or {}
+        state = deep.get("investigation") or {}
+        typed = (state.get("typed_interprocedural_evidence") or {}).get("targets") or []
+        responses.append({
+            "question": question,
+            "scope": "first_use_new_domain_no_question_or_object_mapping",
+            "default_answer": (direct.get("answer") or {}).get("text", "")[:12000],
+            "default_causal": summary,
+            "default_ready": (direct.get("answer_contract") or {}).get("complete_answer_ready"),
+            "adaptive_answer": (deep.get("answer") or {}).get("text", "")[:10000],
+            "adaptive_source": (deep.get("answer") or {}).get("selected_source_path"),
+            "adaptive_status": (deep.get("answer") or {}).get("status"),
+            "entrypoint_candidates": [
+                {"path": e.get("path"), "name": e.get("object_name"),
+                 "role": e.get("process_role_score"),
+                 "nodes": [{
+                     "symbol": n.get("symbol"),
+                     "effects": n.get("effects", [])[:8],
+                     "calls": n.get("callees", [])[:8]}
+                     for n in e.get("investigated", [])[:5]]}
+                for e in ((state.get("entrypoint_discovery") or {}).get("paths") or [])[:5]
+            ],
+            "resolved_crossobject_edges": [
+                {"caller": t.get("caller_path"), "target": t.get("target_path"),
+                 "method": t.get("target_procedure"),
+                 "matched_conditions": t.get("observations", [])[:8]}
+                for t in typed[:8]
+            ],
+            "unresolved": state.get("remaining_evidence_gaps", []),
+            "semantic_evaluation": "independent_review_required",
+        })
+    return responses
+
+
 def main():
     secret = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
     if len(secret) < 24:
@@ -800,6 +849,7 @@ def main():
     round3 = review_new_questions_round3(secret)
     round4 = review_new_questions_round4(secret)
     round5 = review_new_questions_round5(secret)
+    round6 = review_new_questions_round6(secret)
     summary = {
         "model_directed_source": model_directed,
         "purchase_return_diagnostic": purchase_review,
@@ -809,6 +859,7 @@ def main():
         "new_unseen_round3": round3,
         "new_unseen_round4": round4,
         "new_unseen_round5": round5,
+        "new_unseen_round6": round6,
         "source_first_orchestrator": source_first,
         "anonymous_status": anonymous, "authorized_status": authorized,
         "question_count": len(cases), "source_sha256": EXPECTED_SOURCE,
@@ -845,6 +896,7 @@ def main():
     print("AQ_NEW_UNSEEN_ROUND3", json.dumps(round3, sort_keys=True), flush=True)
     print("AQ_NEW_UNSEEN_ROUND4", json.dumps(round4, sort_keys=True), flush=True)
     print("AQ_NEW_UNSEEN_ROUND5", json.dumps(round5, sort_keys=True), flush=True)
+    print("AQ_NEW_UNSEEN_ROUND6", json.dumps(round6, sort_keys=True), flush=True)
     print("AQ_MODEL_DIRECTED_SOURCE", model_directed["status"],
           [key for key, value in model_directed["checks"].items() if not value])
     if model_directed["status"] != "pass":

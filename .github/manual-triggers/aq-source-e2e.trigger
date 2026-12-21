@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: authenticated MCP tools/list, 31 visible and eight hidden BPR tools; immutable source generation; private composite native proof contract
-purpose: retry contract E2E after separating private backend aq-proof-v1 from hidden MCP legacy adapter
+scope: authenticated MCP 31 visible / 8 hidden, original-source provenance, NAV canonical identifier equivalence via tools/call
+purpose: verify shared normalizer handles compact and spaced NAV targets at exact pinned AQ source generation
 requested-at: 2026-12-22
-request-sequence: 18
+request-sequence: 19

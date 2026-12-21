@@ -1533,6 +1533,9 @@ def orchestrate_business_process(
                 "status": p0_index["status"],
                 "scanned": p0_index["scanned"],
                 "candidate_count": len(p0_index["evidence"]),
+                "matched_count": p0_index.get("matched"),
+                "candidate_results_truncated": p0_index.get(
+                    "candidate_results_truncated", False),
                 "full_scan_complete": p0_index["full_scan_complete"],
                 "source_verified": False, "semantic_verified": False,
             },

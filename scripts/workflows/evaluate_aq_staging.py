@@ -594,6 +594,50 @@ def review_new_receipt_question(token):
     }
 
 
+def review_new_questions_round2(token):
+    """Fresh predeclared questions: no expected object IDs or scoring hooks."""
+    questions = [
+        "Pada posting Warehouse Receipt, validasi apa yang dapat menghentikan proses sebelum penerimaan diposting, dan bagaimana jalur procedure-nya?",
+        "Pada posting output Production Order, kondisi apa yang dapat menyebabkan output ditolak karena warehouse handling, dan bagaimana pemeriksaannya dipanggil?",
+    ]
+    cases = []
+    for i, question in enumerate(questions):
+        default = _source_tool(token, "orchestrate_business_process", {
+            "query": question, "company": "datascrip",
+            "max_steps": 8, "max_source_reads": 2,
+        }, 3400 + 2 * i)
+        inv = _source_tool(token, "investigate_nav_question", {
+            "question": question, "max_inspections": 8,
+        }, 3401 + 2 * i)
+        draft = default.get("causal_answer_draft") or {}
+        state = inv.get("investigation") or {}
+        entry = state.get("entrypoint_discovery") or {}
+        cases.append({
+            "question": question,
+            "status": default.get("status"),
+            "default_answer": (default.get("answer") or {}).get("text", "")[:15000],
+            "default_causal_summary": draft.get("business_summary", "")[:8000],
+            "default_causal_path": draft.get("selected_source_path"),
+            "default_causal_procedure": draft.get("selected_procedure"),
+            "default_ready": (default.get("answer_contract") or {}).get("complete_answer_ready"),
+            "adaptive_answer": (inv.get("answer") or {}).get("text", "")[:10000],
+            "adaptive_status": (inv.get("answer") or {}).get("status"),
+            "entrypoint_candidates": [
+                {"path": ob.get("path"), "name": ob.get("object_name"),
+                 "matched_concepts": ob.get("matched_distinctive_concepts"),
+                 "nodes": [
+                     {"symbol": n.get("symbol"),
+                      "calls": [e.get("callee") for e in n.get("callees", [])[:8]],
+                      "effects": n.get("effects", [])[:5]}
+                     for n in ob.get("investigated", [])[:5]]}
+                for ob in entry.get("paths", [])[:5]
+            ],
+            "evidence_gaps": state.get("remaining_evidence_gaps", []),
+            "independent_expected": "not_used_for_question_or_routing",
+        })
+    return cases
+
+
 def main():
     secret = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
     if len(secret) < 24:
@@ -617,11 +661,13 @@ def main():
     purchase_review = review_known_purchase_return_question(secret)
     transfer_review = review_new_transfer_shipment_question(secret)
     receipt_review = review_new_receipt_question(secret)
+    new_round = review_new_questions_round2(secret)
     summary = {
         "model_directed_source": model_directed,
         "purchase_return_diagnostic": purchase_review,
         "new_transfer_shipment_diagnostic": transfer_review,
         "new_receipt_first_use": receipt_review,
+        "new_unseen_round2": new_round,
         "source_first_orchestrator": source_first,
         "anonymous_status": anonymous, "authorized_status": authorized,
         "question_count": len(cases), "source_sha256": EXPECTED_SOURCE,
@@ -654,6 +700,7 @@ def main():
     print("AQ_PURCHASE_RETURN_DIAGNOSTIC", json.dumps(purchase_review, sort_keys=True), flush=True)
     print("AQ_NEW_TRANSFER_SHIPMENT_DIAGNOSTIC", json.dumps(transfer_review, sort_keys=True), flush=True)
     print("AQ_NEW_RECEIPT_FIRST_USE", json.dumps(receipt_review, sort_keys=True), flush=True)
+    print("AQ_NEW_UNSEEN_ROUND2", json.dumps(new_round, sort_keys=True), flush=True)
     print("AQ_MODEL_DIRECTED_SOURCE", model_directed["status"],
           [key for key, value in model_directed["checks"].items() if not value])
     if model_directed["status"] != "pass":

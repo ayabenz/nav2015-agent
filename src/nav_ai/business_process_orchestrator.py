@@ -19,6 +19,8 @@ from .answer_quality_dependency_executor import (bind_dependency_tasks, summariz
 from .answer_quality_cfg_reasoning import analyze_static_cfg
 from .answer_quality_evidence_fusion import fuse_evidence
 from .answer_quality_interprocedural import compose_static_call_effects
+from .answer_quality_claim_verifier import verify_static_claims
+from .answer_quality_contract import evaluate_completeness, build_answer_contract
 
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
 _BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
@@ -1309,6 +1311,32 @@ def orchestrate_business_process(
         answer_ready = False
         answer_gate["ready"] = False
         answer_gate["status"] = "proof_requirements_unmet"
+    # P6-P8: construct claims only from observed native CFG lines. This is
+    # structural verification, not independent semantic answer correctness.
+    static_claim_requests = []
+    for cfg_entry in cfg_observations:
+        for event in cfg_entry.get("events", []):
+            if len(static_claim_requests) >= 80:
+                break
+            static_claim_requests.append({
+                "claim_id": (
+                    str(cfg_entry.get("target", "")) + ":" +
+                    str(event["line"]) + ":" + event["operation"]),
+                "scope": ("branch_effect" if event["path_predicates"]
+                          else "source_statement"),
+                "operation": event["operation"],
+                "source_file": event["source_file"],
+                "source_sha256": event["source_sha256"],
+                "line": event["line"],
+                "path_predicates": event["path_predicates"],
+            })
+    static_claim_verification = verify_static_claims(
+        static_claim_requests, cfg_observations, max_claims=80)
+    answer_completeness = evaluate_completeness(
+        reasoning_plan, static_claim_verification)
+    answer_contract = build_answer_contract(
+        query, reasoning_plan, static_claim_verification,
+        answer_completeness, evidence=hybrid_evidence)
     return {"status": response_status,
             "reasoning_plan": reasoning_plan,
             "planner_tool_results": planner_tool_results,
@@ -1319,6 +1347,9 @@ def orchestrate_business_process(
             "cfg_reasoning": cfg_observations,
             "hybrid_evidence": hybrid_evidence,
             "interprocedural_static_evidence": interprocedural_evidence,
+            "static_claim_verification": static_claim_verification,
+            "answer_completeness": answer_completeness,
+            "answer_contract": answer_contract,
             "candidate_source_reads": candidate_source_reads,
             "evidence_completeness": evidence_completeness,
             "answer_ready": answer_ready, "answer_gate": answer_gate,

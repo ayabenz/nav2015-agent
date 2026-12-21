@@ -77,6 +77,27 @@ def create_server() -> MCPServer:
         )
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def inspect_nav_question(
+        query: str, data_dir: str = "data", limit: int = 4,
+        evidence_per_procedure: int = 12,
+        search_variants: list[str] | None = None, offset: int = 0,
+        expected_source_sha256: str | None = None,
+    ) -> dict[str, Any]:
+        """One MCP call retrieves a compact, cited original-source procedure
+        evidence brief rather than whole codeunits or a large orchestration
+        report. Search is generic, returns conditions/filters/returns and
+        pagination with source-generation verification; AI may then inspect
+        selected source. It never claims a runtime or exhaustive business answer.
+        """
+        from .source_evidence_brief import inspect_nav_question as inspect
+        return inspect(
+            query, data_dir=data_dir, limit=limit,
+            evidence_per_procedure=evidence_per_procedure,
+            search_variants=search_variants, offset=offset,
+            expected_source_sha256=expected_source_sha256,
+        )
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def discover_nav_objects(
         query: str, data_dir: str = "data", limit: int = 12,
         search_variants: list[str] | None = None,

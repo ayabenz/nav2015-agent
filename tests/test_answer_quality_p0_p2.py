@@ -254,7 +254,7 @@ def test_dependency_binding_uses_observed_symbol_identity_only():
     bound = bind_dependency_tasks(plan, ranked, max_tasks=3)
     assert [(t["tool"], t["target"]) for t in bound["tasks"]] == [
         ("find_callers", "Table 80123"),
-        ("explain_condition", "Table80123.ValidateHeader"),
+        ("explain_condition", "Table 80123.ValidateHeader"),
         ("get_table_usage", "Table 80123"),
     ]
     assert all(t["semantic_verified"] is False for t in bound["tasks"])

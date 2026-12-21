@@ -95,7 +95,7 @@ def test_sealed_zip_supports_readonly_catalog_sections_records_and_exact_evidenc
     assert detail["payload_chunk"] == payload
     assert detail["complete"] is True
     assert detail["analysis_fingerprint"] == "analysis-abc"
-    assert not list(tmp_path.rglob("candidate.sqlite"))[1:]  # source fixture only
+    assert len(list(tmp_path.rglob("candidate.sqlite"))) == 1  # source fixture only
 
 
 def test_sealed_zip_rejects_tampered_candidate_payload(tmp_path, monkeypatch):

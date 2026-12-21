@@ -506,6 +506,55 @@ def review_known_purchase_return_question(token):
     return result
 
 
+
+def review_new_transfer_shipment_question(token):
+    """First-use diagnostic: no expected object/answer is given to the MCP."""
+    question = ("Pada posting Transfer Order, dalam kondisi apa transfer shipment "
+                "harus melalui warehouse handling, dan apa yang menyebabkan "
+                "posting shipment ditolak?")
+    default = _source_tool(token, "orchestrate_business_process", {
+        "query": question, "company": "datascrip",
+        "max_steps": 8, "max_source_reads": 2,
+    }, 2301)
+    adaptive = _source_tool(token, "investigate_nav_question", {
+        "question": question, "max_inspections": 8,
+    }, 2302)
+    progress = adaptive.get("investigation") or {}
+    causal = progress.get("causal_source_witnesses") or []
+    draft = adaptive.get("answer") or {}
+    orchestrator_draft = default.get("causal_answer_draft") or {}
+    return {
+        "question": question,
+        "test_scope": "new_independent_review_first_use_no_expected_mapping",
+        "default_status": default.get("status"),
+        "default_answer": (default.get("answer") or {}).get("text", "")[:11500]
+                          if isinstance(default.get("answer"), dict) else "",
+        "default_causal_status": orchestrator_draft.get("status"),
+        "default_causal_summary": orchestrator_draft.get("business_summary", "")[:8500],
+        "default_causal_procedure": orchestrator_draft.get("selected_procedure"),
+        "default_causal_source_path": orchestrator_draft.get("selected_source_path"),
+        "default_complete_answer_ready": (default.get("answer_contract") or {}).get("complete_answer_ready"),
+        "adaptive_status": adaptive.get("status"),
+        "adaptive_summary": draft.get("business_summary", "")[:10000],
+        "adaptive_source_path": draft.get("selected_source_path"),
+        "adaptive_procedure": draft.get("selected_procedure"),
+        "adaptive_causal_candidates": [
+            {"path": x.get("path"), "procedure": x.get("procedure"),
+             "chains": len(x.get("causal_chains") or []),
+             "same_object_callers": len(x.get("same_object_callers") or [])}
+            for x in causal[:12]
+        ],
+        "joint_candidates": [
+            {"path": x.get("path"), "procedure": x.get("procedure"),
+             "concepts": x.get("matched_concepts")}
+            for x in ((progress.get("joint_discovery") or {}).get("procedure_candidates") or [])[:20]
+        ],
+        "verified_source_reads": progress.get("verified_source_reads"),
+        "unresolved_gaps": progress.get("remaining_evidence_gaps", []),
+        "semantic_accuracy": "requires_independent_original_source_review",
+    }
+
+
 def main():
     secret = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
     if len(secret) < 24:
@@ -527,9 +576,11 @@ def main():
     source_first = source_first_orchestrator_gate(secret)
     model_directed = model_directed_source_gate(secret)
     purchase_review = review_known_purchase_return_question(secret)
+    transfer_review = review_new_transfer_shipment_question(secret)
     summary = {
         "model_directed_source": model_directed,
         "purchase_return_diagnostic": purchase_review,
+        "new_transfer_shipment_diagnostic": transfer_review,
         "source_first_orchestrator": source_first,
         "anonymous_status": anonymous, "authorized_status": authorized,
         "question_count": len(cases), "source_sha256": EXPECTED_SOURCE,
@@ -560,6 +611,7 @@ def main():
     if source_first["status"] != "pass":
         raise SystemExit("AQ_SOURCE_FIRST_GENERALIZATION_SMOKE_FAILURE")
     print("AQ_PURCHASE_RETURN_DIAGNOSTIC", json.dumps(purchase_review, sort_keys=True), flush=True)
+    print("AQ_NEW_TRANSFER_SHIPMENT_DIAGNOSTIC", json.dumps(transfer_review, sort_keys=True), flush=True)
     print("AQ_MODEL_DIRECTED_SOURCE", model_directed["status"],
           [key for key, value in model_directed["checks"].items() if not value])
     if model_directed["status"] != "pass":

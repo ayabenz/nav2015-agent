@@ -274,3 +274,12 @@ def test_symbol_search_recovers_ranked_partial_evidence_without_inventing_source
     assert rows
     assert rows[0]["object_id"] == 880
     assert all(row["source_file"] for row in rows)
+
+
+def test_indonesian_operational_verbs_normalize_without_process_specific_mapping():
+    from nav_ai.object_resolver import normalize
+
+    assert normalize("status dokumen diperiksa sebelum diposting") == (
+        "status dokumen check sebelum posting"
+    )
+    assert normalize("kuantitas divalidasi") == "kuantitas validation"

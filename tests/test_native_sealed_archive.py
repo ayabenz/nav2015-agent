@@ -1,0 +1,117 @@
+"""Focused sealed native catalog retrieval tests with synthetic SQLite fixtures."""
+from __future__ import annotations
+
+import hashlib
+import json
+import sqlite3
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from nav_ai import native_candidate_archive as sealed
+from nav_ai import native_candidate_catalog as catalog
+
+
+def _fixture(tmp_path: Path, monkeypatch, *, corrupt_detail=False, wrong_provenance=False):
+    root = tmp_path / "volume"
+    root.mkdir()
+    build = tmp_path / "builder"
+    build.mkdir()
+    candidate = build / "candidate.sqlite"
+    payload = json.dumps({"conditional": True}, separators=(",", ":"))
+    with sqlite3.connect(candidate) as db:
+        db.execute("PRAGMA user_version=2")
+        db.execute("CREATE TABLE fields(pos INTEGER,name TEXT,kind TEXT)")
+        db.execute("CREATE TABLE members(pos INTEGER,field_pos INTEGER,name TEXT,payload BLOB)")
+        db.execute("INSERT INTO fields VALUES(1,'procedures','array')")
+        db.execute("INSERT INTO members VALUES(0,1,'Check',?)", (b"\\x00" + payload.encode(),))
+    candidate_bytes = candidate.read_bytes()
+    expected = hashlib.sha256(candidate_bytes).hexdigest()
+    index = build / "catalog.sqlite"
+    with sqlite3.connect(index) as db:
+        db.executescript("""
+            CREATE TABLE candidates(
+                candidate_id TEXT, detail_path TEXT, detail_sha256 TEXT,
+                detail_bytes INTEGER, source_sha TEXT, analysis_fingerprint TEXT,
+                zip_sha256 TEXT, kind TEXT, status TEXT);
+            CREATE TABLE symbols(
+                id INTEGER PRIMARY KEY, candidate_id TEXT, section TEXT,
+                ordinal INTEGER, name TEXT, context TEXT);
+            CREATE TABLE fields(candidate_id TEXT,section TEXT,kind TEXT,member_count INTEGER);
+            CREATE VIRTUAL TABLE symbols_fts USING fts5(name,context);
+        """)
+        db.execute("INSERT INTO candidates VALUES(?,?,?,?,?,?,?,?,?)", (
+            "Codeunit 880", "candidates/test.sqlite", expected, len(candidate_bytes),
+            "source-abc", "analysis-abc", "nested-sha", "Codeunit", "completed",
+        ))
+        db.execute("INSERT INTO fields VALUES('Codeunit 880','procedures','array',1)")
+        db.execute("INSERT INTO symbols VALUES(1,'Codeunit 880','procedures',0,'Check','Check')")
+        db.execute("INSERT INTO symbols_fts(rowid,name,context) VALUES(1,'Check','Check')")
+    receipt = {
+        "mcp_projection_version": 2, "candidate_count": 1,
+        "indexed_candidates": 1, "catalog_sha256": hashlib.sha256(index.read_bytes()).hexdigest(),
+        "producer_run_id": 123, "source_sha": "source-abc",
+    }
+    bpr = tmp_path / "reports" / "datascrip" / "business_process" / "verified_aggregate_bpr"
+    bpr.mkdir(parents=True)
+    (bpr / "verified-bpr-receipt.json").write_text(json.dumps({
+        "producer_run_id": 123, "source_sha": "incorrect" if wrong_provenance else "source-abc",
+        "analysis_fingerprint": "analysis-abc",
+    }), encoding="utf-8")
+    with zipfile.ZipFile(root / "sealed.zip", "w", zipfile.ZIP_DEFLATED) as archive:
+        prefix = "knowledge/native-candidates/"
+        archive.write(index, prefix + "catalog.sqlite")
+        archive.writestr(prefix + "receipt.json", json.dumps(receipt))
+        archive.writestr(prefix + "candidates/test.sqlite",
+                         b"corrupt" if corrupt_detail else candidate_bytes)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("NAV_CANDIDATE_CATALOG_DIR", raising=False)
+    monkeypatch.delenv("NAV_CANDIDATE_ARCHIVE_PATH", raising=False)
+    monkeypatch.setenv("RAILWAY_VOLUME_MOUNT_PATH", str(root))
+    sealed._STORES.clear()
+    sealed._ROOTS.clear()
+    return payload, expected
+
+
+def test_sealed_zip_supports_readonly_catalog_sections_records_and_exact_evidence(tmp_path, monkeypatch):
+    payload, sha = _fixture(tmp_path, monkeypatch)
+    result = catalog.search("Check")
+    assert result["status"] == "ok"
+    assert result["results"][0]["candidate_id"] == "Codeunit 880"
+    assert result["catalog_provenance"]["storage_mode"] == "sealed_zip_lazy"
+
+    sections = catalog.sections("Codeunit 880")
+    assert sections["status"] == "ok" and sections["detail_sha256"] == sha
+    assert sections["sections"][0]["section"] == "procedures"
+    records = catalog.records("Codeunit 880", "procedures", limit=1)
+    assert records["status"] == "ok" and len(records["records"]) == 1
+    record = records["records"][0]
+    detail = catalog.evidence(
+        "Codeunit 880", "procedures", record["ordinal"],
+        expected_sha256=record["evidence_sha256"],
+    )
+    assert detail["status"] == "ok"
+    assert detail["payload_chunk"] == payload
+    assert detail["complete"] is True
+    assert detail["analysis_fingerprint"] == "analysis-abc"
+    assert not list(tmp_path.rglob("candidate.sqlite"))[1:]  # source fixture only
+
+
+def test_sealed_zip_rejects_tampered_candidate_payload(tmp_path, monkeypatch):
+    _fixture(tmp_path, monkeypatch, corrupt_detail=True)
+    assert catalog.search("Check")["status"] == "ok"
+    with pytest.raises(ValueError, match="size mismatch|SHA-256 mismatch"):
+        catalog.sections("Codeunit 880")
+
+
+def test_sealed_zip_rejects_mismatched_bpr_generation(tmp_path, monkeypatch):
+    _fixture(tmp_path, monkeypatch, wrong_provenance=True)
+    with pytest.raises(ValueError, match="source/provenance"):
+        catalog.search("Check")
+
+
+def test_explicit_directory_configuration_does_not_silently_use_sealed_archive(tmp_path, monkeypatch):
+    _fixture(tmp_path, monkeypatch)
+    monkeypatch.setenv("NAV_CANDIDATE_CATALOG_DIR", str(tmp_path / "missing"))
+    assert catalog.search("Check")["status"] == "unavailable"

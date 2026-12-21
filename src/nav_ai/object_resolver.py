@@ -188,9 +188,13 @@ def _score(name: str, object_name: str, variants: list[str]) -> tuple[int, str] 
             ]
             def overlap(haystack: str) -> int:
                 compact = haystack.replace(" ", "")
+                # Prefix comparison supports abbreviated source identifiers
+                # (Reclass vs Reclassification) without curated mappings.
+                # One generic word must not tie a three-term process name.
                 return sum(
                     1 for token in significant
-                    if token in compact or token[:max(4, len(token) - 3)] in compact
+                    if token in compact
+                    or token[:min(len(token), 6)] in compact
                 )
             name_matches = overlap(norm_name)
             object_matches = overlap(norm_object)
@@ -199,7 +203,7 @@ def _score(name: str, object_name: str, variants: list[str]) -> tuple[int, str] 
                 continue
             # Partial matches rank beneath exact/all-token matches and
             # reward independent terms rather than one generic posting verb.
-            score = min(54, 24 + coverage * 10 + (5 if name_matches >= 2 else 0))
+            score = min(74, 18 + coverage * 12 + (7 if name_matches >= 2 else 0))
             reason = "partial_query_token_coverage"
         if index:
             score -= 10

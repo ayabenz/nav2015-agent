@@ -1717,7 +1717,7 @@
         ]
       }
     ],
-    "next_action": "Create private independent NAV source-backed gold, pin source/generation, run matched-branch staging E2E with unseen semantic questions; resolve general failure classes and re-evaluate with untouched holdouts. Do not promote CI pass to stage acceptance.",
+    "next_action": "Run final focused CI for branch and checkpoint; then provision verified private branch-backed staging image and independent original-source gold/holdout. Do not count synthetic contract CI as semantic answer quality.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "p0_p2_20261221": {
@@ -1838,7 +1838,17 @@
       ],
       "production_deployed": false,
       "hardened_rebuilt": false,
-      "merged": false
+      "merged": false,
+      "scope_extension_20261221": {
+        "generic_p5": "NAV bare record mutations recognized; source-bound CALL VAR formal-to-actual candidate mapping with unresolved runtime/record alias; CFG source identity from matching original source hash and filename",
+        "generic_p6": "Native CFG events resolve to Conditional when original source identities agree; still no verified runtime cause",
+        "generic_p7": "Empty/conditional/partial CFG claim sets fail completeness",
+        "generic_p8": "Model neutral static proof contract remains answer=null until semantic alignment",
+        "generic_p9": "Require >=10 first-run holdout questions across >=8 domains; independent semantic/causal/completeness >=90%; no unsupported claims; exact original source audit and pinned commit/generation"
+      },
+      "latest_ci_candidate": 50767439439,
+      "semantic_holdout_measured": false,
+      "staging_matches_branch": false
     }
   },
   "merge_2648826": {

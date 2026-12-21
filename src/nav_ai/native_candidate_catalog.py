@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sqlite3
+import zipfile
 from pathlib import Path
 
 MAX_RESULTS=50
@@ -89,6 +90,7 @@ def storage_diagnostics() -> dict:
         checked_dirs = 0
         sqlite_files = 0
         archive_files = 0
+        archive_descriptions = []
         discovered_catalogs = []
         while pending and seen_entries < 2000 and checked_dirs < 120:
             directory, depth = pending.pop(0)
@@ -105,6 +107,27 @@ def storage_diagnostics() -> dict:
                     suffix = entry.suffix.casefold()
                     sqlite_files += suffix in {".sqlite", ".db"}
                     archive_files += suffix in {".zip", ".gz", ".tar"}
+                    if suffix == ".zip" and len(archive_descriptions) < 4:
+                        detail = {
+                            "relative_path": entry.relative_to(Path(mount)).as_posix(),
+                            "bytes": entry.stat().st_size,
+                        }
+                        try:
+                            with zipfile.ZipFile(entry) as zf:
+                                names = zf.namelist()
+                                detail["members"] = len(names)
+                                detail["catalog_members"] = [
+                                    name for name in names
+                                    if name.endswith("/catalog.sqlite")
+                                    or name == "catalog.sqlite"
+                                ][:4]
+                                detail["native_candidate_member_count"] = sum(
+                                    name.endswith(".sqlite") and "candidates/" in name
+                                    for name in names
+                                )
+                        except (OSError, zipfile.BadZipFile):
+                            detail["zip_readable"] = False
+                        archive_descriptions.append(detail)
                     if entry.name == "catalog.sqlite":
                         discovered_catalogs.append(
                             entry.parent.relative_to(Path(mount)).as_posix()
@@ -116,6 +139,7 @@ def storage_diagnostics() -> dict:
             "seen_entries": min(seen_entries, 2000),
             "sqlite_files": sqlite_files,
             "archive_files": archive_files,
+            "archives": archive_descriptions,
             "catalog_directories": discovered_catalogs[:10],
             "scan_truncated": bool(pending or seen_entries >= 2000),
         }

@@ -285,3 +285,31 @@ def test_generic_imperatives_are_not_treated_as_source_entity_names():
             hit("object", "Table", 70011, "Quality Review")]}])
     assert ranked["candidates"][0]["target"] == "Table 70011"
     assert ranked["candidates"][0]["strong_entity_anchor"]
+
+
+def test_source_title_phrase_matches_lowercase_query_without_object_mapping():
+    """Case-insensitive grounded object title must survive incidental mentions."""
+    question = "Bagaimana status production order memengaruhi consumption journal?"
+    ranked = rank_entity_hits(question, [{
+        "query": "original_object_titles",
+        "evidence": [
+            hit("object", "Table", 87101, "Production Order"),
+            hit("object", "Page", 87102, "Consumption Journal"),
+            hit("object", "Table", 87103, "Production Order Line"),
+            hit("object", "Codeunit", 87104, "Unrelated Control"),
+        ]}])
+    targets = {item["target"] for item in ranked["candidates"]}
+    assert {"Table 87101", "Page 87102"}.issubset(targets)
+    assert "Codeunit 87104" not in targets
+    assert any(item["match_class"] == "source_title_in_question"
+               for item in ranked["candidates"])
+    assert ranked["semantic_answer_verified"] is False
+
+
+def test_one_word_overlap_does_not_become_grounded_source_identity():
+    ranked = rank_entity_hits("Mengapa posting gagal?", [{
+        "query": "posting",
+        "evidence": [hit("object", "Codeunit", 87201, "Posting Check")]
+    }])
+    assert ranked["candidates"] == []
+    assert not ranked["semantic_answer_verified"]

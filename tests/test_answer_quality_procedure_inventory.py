@@ -23,7 +23,7 @@ def test_unseen_audit_inventory_recovers_unlinked_procedure_identity():
         intents=["reverse_reasoning"], limit=2)
     assert ranked["status"] == "indexed_candidates"
     assert ranked["total_procedures"] == 3
-    assert ranked["procedures"][0]["target"] == "Codeunit92111.CheckBudgetLimit"
+    assert ranked["procedures"][0]["target"] == "Codeunit 92111.CheckBudgetLimit"
     assert ranked["procedures"][0]["semantic_verified"] is False
     assert ranked["procedures"][0]["runtime_verified"] is False
     assert ranked["truncated"] is True
@@ -94,7 +94,7 @@ def test_orchestrator_uses_audited_procedures_when_call_frontier_empty(monkeypat
     assert ("audit_object", {"company": "datascrip",
         "target": "Codeunit 92111", "data_dir": "data"}) in calls
     assert ("explain_condition", {"company": "datascrip",
-        "target": "Codeunit92111.CheckBudgetLimit", "data_dir": "data"}) in calls
+        "target": "Codeunit 92111.CheckBudgetLimit", "data_dir": "data"}) in calls
     assert response["reasoning_frontier"]["status"] == "audited_procedure_candidates"
     assert response["procedure_source_reads"][0]["source_lines_verified"] == 1
     findings = response["conditional_source_findings"]["findings"]

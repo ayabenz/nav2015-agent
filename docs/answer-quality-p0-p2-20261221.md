@@ -54,3 +54,24 @@ Next: independently source-verify expected answers, pin evaluation generation an
 - Focused CI [50731052294](https://github.com/ayabenz/nav2015-agent/actions/runs/50731052294) SUCCESS: 26 AQ contracts + 3 compatibility. [50731161035](https://github.com/ayabenz/nav2015-agent/actions/runs/50731161035) SUCCESS: 29 AQ + 3 compatibility, including 3 first-run synthetic dependency-planning holdout cases. [50731359775](https://github.com/ayabenz/nav2015-agent/actions/runs/50731359775) SUCCESS: 32 AQ + 3 compatibility. [50731530790](https://github.com/ayabenz/nav2015-agent/actions/runs/50731530790) SUCCESS: 32 AQ + 3 compatibility after zero-budget fix.
 - New private-source-reviewed semantic baseline used **two previously unused finance/item master questions** on the connected, pre-PR MCP. Both returned `partial_source_evidence` and zero independently semantically verified claims, with relevant original NAV source available by authenticated retrieval. These failures are not scored as the PR branch's answer quality and not used as question-specific implementation targets.
 - CI and synthetic holdout validate orchestration mechanics, not answer semantics. No matched-generation staging, independent full original-source semantic holdout, or universal CFG/data-flow proof yet. Remains **PARTIAL / NOT ACCEPTED**; do not report 9/10 end-to-end answer quality or green workflow as stage completion. Original NAV source excerpts are not committed to the public repository; source fingerprint/provenance remains private.
+
+## 2026-12-21 — P3–P5 focused implementation and holdout outcomes
+
+**Root failure classes:** Initial full-question lookup can rank unrelated candidates; native original-source lines and symbol-index lines use different coordinate systems; CALL discovery alone does not justify causal claims; native CFG and assignment evidence were not being turned into question-specific proof obligations; unsupported CFG constructs risk silent omission.
+
+**Implementation:**
+1. `answer_quality_source_discovery.py`: bounded generic lexical/quoted/title-case query variants, source identity deduplication and original-source SHA provenance.
+2. `answer_quality_evidence_fusion.py`: distinguish original source SHA-consistent evidence from symbol-only hits; emit missing provenance and tool gaps, retain partial results.
+3. `answer_quality_cfg_reasoning.py`: interpret native IF/ELSE/CASE (supported schema) CFG, emit guard-qualified syntactic effects, path-qualified symbolic assignment/field candidate dependencies, preserve native path-sensitive diagnostics, flag unsupported loop/CASE nodes as partial and NEVER infer runtime or branch feasibility.
+4. `answer_quality_interprocedural.py`: join only exact indexed CALL callee identities with their CFG source events; labels `possible_static` with caller reachability, VAR and execution unverified.
+5. `business_process_orchestrator.py`: wire P3–P5 to generic bounded source discovery, targeted condition calls and proof-gap replanning. Mandatory original-source span proof added to every intent.
+
+**Focused verification:**
+- [#50737355958](https://github.com/ayabenz/nav2015-agent/actions/runs/50737355958): 37 AQ + 3 legacy PASS (first P3–P5 fixtures).
+- [#50737556971](https://github.com/ayabenz/nav2015-agent/actions/runs/50737556971): 40 AQ + 3 legacy PASS, first-run untouched synthetic P3–P5 retrieval/CFG holdout 3/3. Once executed this set is regression, NOT fresh holdout.
+- [#50737590592](https://github.com/ayabenz/nav2015-agent/actions/runs/50737590592): 41 AQ + 3 legacy PASS, source-bound CFG integration.
+- [#50737823719](https://github.com/ayabenz/nav2015-agent/actions/runs/50737823719): 43 AQ + 3 legacy PASS, symbolic lineage and indexed CALL–CFG join.
+- [#50737950652](https://github.com/ayabenz/nav2015-agent/actions/runs/50737950652): FAIL because reverse intent did not require source spans. Root cause P1 proof contract; corrected universally, not with domain/question mapping.
+- [#50738060115](https://github.com/ayabenz/nav2015-agent/actions/runs/50738060115): **44 AQ + 3 legacy PASS**, all focused checks.
+
+**Limits and acceptance:** This is static evidence interpretation and planning, not an independently validated semantic NAV answer engine. Original NAV source was consulted through the authenticated MCP in preceding baseline probes but private original-source gold and exact branch-matched staging E2E are not yet available. No confidence of 9/10 or complete recursive VAR/data-flow/CFG should be implied. **PARTIAL / NOT ACCEPTED**. Hardened, OAuth and production unchanged.

@@ -144,17 +144,42 @@ def synthesize_causal_source_answer(question: str, witnesses: list[dict]) -> dic
         lines.append(f"IF {guard['predicate']} THEN "
                      f"(datascrip.zip!/{path}:{guard['line_start']}).")
         refs.append(f"datascrip.zip!/{path}:{guard['line_start']}")
+    source_lines = _source_row_map(witness)
+    effect_start = chain["effect"]["line"]
+    effect_rows = []
+    for ln in range(effect_start, effect_start + 12):
+        if ln not in source_lines:
+            break
+        effect_rows.append(source_lines[ln].strip())
+        if ");" in source_lines[ln]:
+            break
+    full_effect = " ".join(effect_rows)
     lines.append(
-        f"Efek: {chain['effect']['statement']} ({chain['effect']['citation']})."
+        f"Efek: {full_effect} "
+        f"(datascrip.zip!/{path}:{effect_start}-{effect_start + len(effect_rows) - 1})."
     )
-    refs.append(chain["effect"]["citation"])
+    refs.append(f"datascrip.zip!/{path}:{effect_start}-{effect_start + len(effect_rows) - 1}")
+    if branch:
+        next_labels = [
+            label["line"] for label in witness.get("case_labels") or []
+            if label["line"] > branch["line"]
+        ]
+        until = min(next_labels) if next_labels else chain["effect"]["line"]
+        branch_rows = [
+            f"{n}: {source_lines[n].rstrip()}" for n in range(branch["line"], min(until, branch["line"] + 45))
+            if n in source_lines
+        ]
+        if branch_rows:
+            lines.append("Blok CASE asli (mempertahankan IF/ELSE):\\n" +
+                         "\\n".join(branch_rows))
+            refs.append(f"datascrip.zip!/{path}:{branch['line']}-{min(until - 1, branch['line'] + 44)}")
     # For unnamed object triggers, preserve source line identity rather than
     # inventing a procedure name. Prioritize direct IF guarded calls.
     callers = witness.get("same_object_callers") or []
     scored = []
     for caller in callers:
         original = " ".join(row.get("text", "")
-                            for row in caller.get("nearby_original_source", []))
+                            for row in (caller.get("caller_scope_source") or caller.get("nearby_original_source", [])))
         coverage = matched_concepts(question, original)["coverage"]
         scored.append((coverage, bool(_caller_guards(caller)), caller))
     scored.sort(key=lambda t: (-t[0], -int(t[1]),
@@ -174,7 +199,7 @@ def synthesize_causal_source_answer(question: str, witnesses: list[dict]) -> dic
             )
             refs.append(f"datascrip.zip!/{path}:{condition['line_start']}")
         # Show relevant source context for filters that bind the posting scope.
-        nearby = caller.get("nearby_original_source") or []
+        nearby = caller.get("caller_scope_source") or caller.get("nearby_original_source") or []
         filters = [
             row for row in nearby
             if any(op in row["text"].upper() for op in ("SETRANGE(", "SETFILTER(", "FIND", "WHSE"))
@@ -182,7 +207,6 @@ def synthesize_causal_source_answer(question: str, witnesses: list[dict]) -> dic
         for row in filters[-9:]:
             lines.append(f"Caller context: {row['text'].strip()} ({row['citation']}).")
             refs.append(row["citation"])
-    source_lines = _source_row_map(witness)
     prologue = [
         {"line": num, "text": source_lines[num]} for num in sorted(source_lines)
         if num < min((branch or {}).get("line", 999999), chain["effect"]["line"])
@@ -193,6 +217,12 @@ def synthesize_causal_source_answer(question: str, witnesses: list[dict]) -> dic
         lines.append(f"Filter/penghentian awal: {row['text'].strip()} "
                      f"(datascrip.zip!/{path}:{row['line']}).")
         refs.append(f"datascrip.zip!/{path}:{row['line']}")
+        if row["text"].strip().upper().startswith("EXIT") and row["line"] - 1 in source_lines:
+            guard = source_lines[row["line"] - 1].strip()
+            if guard.upper().startswith("IF "):
+                lines.append(f"Syarat penghentian awal: {guard} "
+                             f"(datascrip.zip!/{path}:{row['line'] - 1}).")
+                refs.append(f"datascrip.zip!/{path}:{row['line'] - 1}")
     lines.append(qualification)
     return {
         "status": "conditional_source_explanation",

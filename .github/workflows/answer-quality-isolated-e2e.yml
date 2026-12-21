@@ -1,8 +1,15 @@
 name: AQ Isolated Authenticated Original-Source E2E
 
-# Explicit manual workflow_dispatch only; never triggered by source pushes.
+# Opt-in dedicated trigger-file commit or explicit workflow_dispatch.
+# Opt-in execution: only a deliberate commit to this dedicated trigger file.
+# Ordinary source pushes, PRs, and schedules do not run this workflow.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - '.github/manual-triggers/aq-source-e2e.trigger'
 
 permissions:
   contents: read

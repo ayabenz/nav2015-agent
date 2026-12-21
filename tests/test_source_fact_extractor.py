@@ -49,3 +49,17 @@ def test_source_bound_fact_emission_and_limit():
     assert all(f["source_citation"].startswith("datascrip.zip!/codeunit/Codeunit17.txt:")
                for f in extracted)
     assert len(extract_structural_facts(rows, 2)) == 2
+
+
+def test_exit_return_source_extraction_is_domain_independent():
+    for statement in (
+        "EXIT(OrderLine.FINDFIRST);",
+        "EXIT(Amount > 0);",
+        "EXIT(PurchaseHeader.Status = PurchaseHeader.Status::Released);",
+    ):
+        fact = classify_line(statement)
+        assert fact["kind"] == "exit"
+        assert fact["expression"] == statement
+        assert fact["meaning"] == "return_expression_in_original_source_not_runtime_result"
+    for decoy in ("// EXIT(TRUE);", "MESSAGE('EXIT(TRUE)');"):
+        assert classify_line(decoy) is None

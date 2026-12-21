@@ -1,0 +1,29 @@
+name: Answer Quality P0-P2 Focused
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'src/nav_ai/answer_quality_planner.py'
+      - 'src/nav_ai/answer_quality_evaluation.py'
+      - 'src/nav_ai/business_process_orchestrator.py'
+      - 'tests/test_answer_quality_p0_p2.py'
+      - '.github/workflows/answer-quality-p0-p2-focused.yml'
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Focused syntax check
+        run: python -m py_compile src/nav_ai/answer_quality_planner.py src/nav_ai/answer_quality_evaluation.py src/nav_ai/business_process_orchestrator.py tests/test_answer_quality_p0_p2.py
+      - name: Install isolated test runtime
+        run: python -m pip install pytest
+      - name: Run P0-P2 contracts only (no Hardened, no full suite)
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_answer_quality_p0_p2.py

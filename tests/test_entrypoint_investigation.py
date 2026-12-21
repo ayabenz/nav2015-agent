@@ -172,3 +172,40 @@ def test_english_and_nav_abbreviations_expand_symmetrically():
     assert "rcpt" in receipt["alternatives"]
     production = next(c for c in concepts("production") if c["concept"] == "production")
     assert "prod" in production["alternatives"]
+
+
+def test_entrypoint_follows_parameterless_local_procedure_call(tmp_path):
+    root = tmp_path / "input" / "datascrip"
+    root.mkdir(parents=True)
+    with ZipFile(root / "datascrip.zip", "w") as z:
+        z.writestr("codeunit/Codeunit87714.txt", """OBJECT Codeunit 87714 Bottle-Post Audit
+{
+ PROPERTIES
+ {
+   OnRun=BEGIN
+     Code;
+   END;
+ }
+ CODE
+ {
+   LOCAL PROCEDURE Code@9();
+   BEGIN
+     TESTFIELD("Posting Date");
+     IF "Quantity" = 0 THEN
+       ERROR('No lines');
+   END;
+ }
+}
+""")
+    result = discover_entrypoint_paths(
+        "Pada posting bottle audit, kapan transaksi ditolak?",
+        data_dir=str(tmp_path))
+    assert result["status"] == "success"
+    candidate = result["paths"][0]
+    nodes = candidate["investigated"]
+    assert any(edge["callee"] == "Code"
+               for node in nodes if node["symbol"] == "OnRun"
+               for edge in node["callees"])
+    assert any(node["symbol"] == "Code" and
+               any("ERROR" in effect["source"] for effect in node["effects"])
+               for node in nodes)

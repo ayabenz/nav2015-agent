@@ -90,3 +90,39 @@ def test_model_agnostic_answer_contract_never_invents_answer():
     assert response["answer"] is None
     assert not response["answer_semantically_verified"]
     assert response["provenance"]["generation_verified"] is False
+
+
+def test_p9_private_source_proof_requires_actual_original_bytes():
+    import hashlib
+    from nav_ai.answer_quality_private_source_audit import audit_original_source_proofs
+
+    raw = b"OBJECT Table 91317 Example\nIF NOT Rec.ISEMPTY THEN\n  ERROR(Text001);\n"
+    digest = hashlib.sha256(raw).hexdigest()
+    reviews = [{"case_id": "private-1", "source_proofs": [
+        {"source_file": "private/table/Table91317.txt",
+         "source_sha256": digest, "line_start": 2, "line_end": 3,
+         "expected_statement": "ERROR(Text001);"}]}]
+    result = audit_original_source_proofs(
+        reviews, {"private/table/Table91317.txt": raw})
+    assert result["all_source_proofs_verified"]
+    assert result["audited_source_spans"][0]["source_span_present"]
+    assert not result["semantic_answer_verified"]
+    wrong = audit_original_source_proofs(
+        reviews, {"private/table/Table91317.txt": raw + b"EDITED"})
+    assert not wrong["all_source_proofs_verified"]
+    assert wrong["errors"][0]["reason"] == "source_hash_mismatch"
+    missing = audit_original_source_proofs(reviews, {})
+    assert missing["errors"][0]["reason"] == "source_not_mounted"
+
+
+def test_p9_private_source_proof_rejects_wrong_line_and_quote():
+    import hashlib
+    from nav_ai.answer_quality_private_source_audit import audit_original_source_proofs
+    raw = b"IF TRUE THEN\n  TESTFIELD(Quantity);\n"
+    digest = hashlib.sha256(raw).hexdigest()
+    reviews = [{"case_id": "private-2", "source_proofs": [
+        {"source_file": "private/CU.txt", "source_sha256": digest,
+         "line_start": 1, "line_end": 1,
+         "expected_statement": "TESTFIELD(Quantity);"}]}]
+    result = audit_original_source_proofs(reviews, {"private/CU.txt": raw})
+    assert result["errors"][0]["reason"] == "review_statement_not_found"

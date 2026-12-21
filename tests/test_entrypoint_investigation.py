@@ -209,3 +209,53 @@ def test_entrypoint_follows_parameterless_local_procedure_call(tmp_path):
     assert any(node["symbol"] == "Code" and
                any("ERROR" in effect["source"] for effect in node["effects"])
                for node in nodes)
+
+
+def test_operation_role_outranks_document_converter_with_more_noun_matches(tmp_path):
+    root = tmp_path / "input" / "datascrip"
+    root.mkdir(parents=True)
+    with ZipFile(root / "datascrip.zip", "w") as z:
+        z.writestr("codeunit/Codeunit88901.txt", """OBJECT Codeunit 88901 Parcel Order to Dispatch Converter
+{
+ PROPERTIES
+ {
+   OnRun=BEGIN
+     MESSAGE('Converted');
+   END;
+ }
+}
+""")
+        z.writestr("codeunit/Codeunit88902.txt", """OBJECT Codeunit 88902 Parcel-Post
+{
+ PROPERTIES
+ {
+   OnRun=BEGIN
+     TESTFIELD("Posting Date");
+     IF NOT Approved THEN
+       ERROR('Not approved');
+   END;
+ }
+}
+""")
+        # More than the historical 30-header cap; irrelevant high lexical
+        # candidates must not evict a genuine executable posting role.
+        for index in range(50):
+            z.writestr(f"page/Page{89000+index}.txt",
+                       f"""OBJECT Page {89000+index} Parcel Order Dispatch Statistics
+{{
+ PROPERTIES
+ {{
+   OnAction=BEGIN
+     MESSAGE('Statistics');
+   END;
+ }}
+}}
+""")
+    result = discover_entrypoint_paths(
+        "Saat posting parcel order dispatch, apa yang menyebabkan penolakan?",
+        data_dir=str(tmp_path), max_objects=3)
+    assert result["status"] == "success"
+    assert result["paths"][0]["path"] == "codeunit/Codeunit88902.txt"
+    assert result["paths"][0]["investigated"][0]["symbol"] == "OnRun"
+    assert any("TESTFIELD" in effect["source"]
+               for effect in result["paths"][0]["investigated"][0]["effects"])

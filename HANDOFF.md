@@ -1,3 +1,10 @@
+## 2026-12-21 — Latest verified AQ E2E after cross-domain CFG obligations
+
+- [Authenticated original-source E2E #50780890371](https://github.com/ayabenz/nav2015-agent/actions/runs/50780890371) **SUCCESS**, branch-local Docker build, ephemeral bearer auth, pinned knowledge generation `4673c74b2d531a81939d915956034d9129fbd551095755b60805776abbc960f3`. No image registry publishing or Railway mutation.
+- Four cross-domain diagnostic questions: indexed candidates 6/13/19/23; independently source-attested procedure lines 1/1/4/27; conditional source findings 1/0/0/14. Manufacturing (fourth) recovered native CFG and original procedure evidence after generalized `path_conditions` proof obligation for forward/impact/data-lineage (previously 0 CFG). Transfer still has source evidence but unknown semantic relevance; no domain-specific answer mapping.
+- [Focused CI #50780890322](https://github.com/ayabenz/nav2015-agent/actions/runs/50780890322) **SUCCESS 94 AQ + 3 selected legacy tests**.
+- These are E2E evidence-mechanism metrics, not claim-by-claim answer semantic scores. Not all source findings are relevant to the question, and runtime conditions/VAR transitivity are unknown. No untouched independent 10-question 8-domain expected-answer gold or >=90% correctness established. **PARTIAL / NOT ACCEPTED**.
+
 ## 2026-12-21 — AQ Generalization continuing: CALL/CFG source proof, cross-domain E2E
 
 - Implemented source-first conditional findings with exact original NAV procedure line citations; `aq-proof-v1` preserved across MCP HTTP, separately from legacy. Fixed source-tool misuse (canonical-only `search_object_source`), cross-language indexed-symbol discovery, and legacy BPR-only status gating.

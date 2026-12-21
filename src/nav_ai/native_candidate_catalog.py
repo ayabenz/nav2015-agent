@@ -125,6 +125,30 @@ def storage_diagnostics() -> dict:
                                     name.endswith(".sqlite") and "candidates/" in name
                                     for name in names
                                 )
+                                detail["native_candidate_uncompressed_bytes"] = sum(
+                                    info.file_size for info in zf.infolist()
+                                    if info.filename.endswith(".sqlite") and "candidates/" in info.filename
+                                )
+                                detail["catalog_uncompressed_bytes"] = sum(
+                                    info.file_size for info in zf.infolist()
+                                    if info.filename in detail["catalog_members"]
+                                )
+                                receipts = [
+                                    name for name in names
+                                    if name.endswith("/native-candidates/receipt.json")
+                                ]
+                                detail["native_receipt_count"] = len(receipts)
+                                if len(receipts) == 1:
+                                    receipt_info = zf.getinfo(receipts[0])
+                                    if receipt_info.file_size < 100000:
+                                        info = json.loads(zf.read(receipts[0]))
+                                        detail["native_receipt"] = {
+                                            key: info.get(key) for key in
+                                            ("producer_run_id", "candidate_count",
+                                             "indexed_candidates", "mcp_projection_version",
+                                             "catalog_sha256", "source_sha",
+                                             "analysis_fingerprint")
+                                        }
                         except (OSError, zipfile.BadZipFile):
                             detail["zip_readable"] = False
                         archive_descriptions.append(detail)

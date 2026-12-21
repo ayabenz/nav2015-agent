@@ -163,7 +163,8 @@ def test_orchestrator_reads_ranked_source_candidate_for_unseen_entity(monkeypatc
             return {"status": "answered", "result": {"evidence": [
                 {"kind": "object", "object_type": "Table", "object_id": 45678,
                  "name": "Invoice Queue Profile", "object_name": "Invoice Queue Profile",
-                 "line": 51, "source_file": "table/Table45678.txt",
+                 "line": 51, "object_line_start": 1,
+                 "source_file": "table/Table45678.txt",
                  "source_sha256": "a" * 64},
             ]}}
         if tool == "get_object_source":
@@ -236,3 +237,92 @@ def test_independent_review_requires_pinned_answer_and_source_provenance():
     with pytest.raises(ValueError):
         evaluate(cases, answer, split="regression", source_sha="commit",
                  independent_reviews=bad, review_sha256=bad_hash)
+
+
+def test_dependency_binding_uses_observed_symbol_identity_only():
+    from nav_ai.answer_quality_dependency_executor import bind_dependency_tasks
+    plan = {"tasks": ["find_callers", "explain_condition", "get_table_usage"],
+            "understanding": {"explicit_objects": []}}
+    ranked = {"candidates": [
+        {"target": "Table 80123", "symbol": "ValidateHeader",
+         "symbol_kind": "procedure", "source_file": "table/Table80123.txt",
+         "source_sha256": "1" * 64}
+    ]}
+    bound = bind_dependency_tasks(plan, ranked, max_tasks=3)
+    assert [(t["tool"], t["target"]) for t in bound["tasks"]] == [
+        ("find_callers", "Table 80123"),
+        ("explain_condition", "Table80123.ValidateHeader"),
+        ("get_table_usage", "Table 80123"),
+    ]
+    assert all(t["semantic_verified"] is False for t in bound["tasks"])
+    assert bound["blocked"] == []
+
+
+def test_dependency_binding_abstains_without_procedure_identity():
+    from nav_ai.answer_quality_dependency_executor import bind_dependency_tasks
+    plan = {"tasks": ["explain_condition", "find_callers", "get_table_usage"],
+            "understanding": {"explicit_objects": []}}
+    ranked = {"candidates": [
+        {"target": "Codeunit 87000", "symbol": "Audit Engine",
+         "symbol_kind": "object"}
+    ]}
+    bound = bind_dependency_tasks(plan, ranked, max_tasks=2)
+    assert [(t["tool"], t["target"]) for t in bound["tasks"]] == [
+        ("find_callers", "Codeunit 87000")]
+    assert {b["tool"] for b in bound["blocked"]} == {
+        "explain_condition", "get_table_usage"}
+
+
+def test_dependency_binding_invalid_budget_and_source_identifiers():
+    from nav_ai.answer_quality_dependency_executor import (
+        bind_dependency_tasks, summarize_dependency_results)
+    plan = {"tasks": ["find_callers"], "understanding": {"explicit_objects": []}}
+    ranked = {"candidates": [{"target": "DROP TABLE", "symbol_kind": "procedure"}]}
+    assert bind_dependency_tasks(plan, ranked)["tasks"] == []
+    with pytest.raises(ValueError):
+        bind_dependency_tasks(plan, ranked, max_tasks=-1)
+    grounded = bind_dependency_tasks(
+        plan, {"candidates": [{"target": "Page 90320", "symbol_kind": "object",
+                               "source_sha256": "f" * 64}]})
+    output = summarize_dependency_results(grounded, [
+        {"result": {"status": "success", "result": {"edges": [1, 2]}}}])
+    assert output["executed"][0]["semantic_verified"] is False
+    assert output["executed"][0]["source_identity"] == "f" * 64
+
+
+def test_orchestrator_executes_bound_caller_without_inferring_claim(monkeypatch):
+    from nav_ai import agent_contract, business_process_orchestrator, bpr_native_evidence
+    calls = []
+    def fake_call(tool, args):
+        calls.append((tool, args))
+        if tool == "search_symbols":
+            return {"status": "answered", "result": {"evidence": [
+                {"kind": "object", "object_type": "Table", "object_id": 87001,
+                 "name": "Document Verification Matrix",
+                 "object_name": "Document Verification Matrix",
+                 "source_sha256": "e" * 64, "source_file": "table/Table87001.txt",
+                 "line": 1}]}}
+        return {"status": "unresolved", "result": {}}
+    monkeypatch.setattr(agent_contract, "call_tool", fake_call)
+    monkeypatch.setattr(business_process_orchestrator, "retrieve_business_evidence",
+                        lambda *a, **k: {"status": "unresolved", "evidence": [],
+                        "ambiguous": False, "related_paths": []})
+    monkeypatch.setattr(bpr_native_evidence, "correlate",
+                        lambda *a, **k: {"status": "unavailable"})
+    result = business_process_orchestrator.orchestrate_business_process(
+        "Kenapa Document Verification Matrix gagal?", max_steps=4,
+        max_source_reads=1)
+    assert ("find_callers", {"company": "datascrip", "target": "Table 87001",
+                             "data_dir": "data"}) in calls
+    assert result["dependency_task_execution"]["executed"][0]["semantic_verified"] is False
+    assert result["answer_ready"] is False
+
+
+def test_absolute_source_line_without_object_origin_does_not_get_misused():
+    from nav_ai.answer_quality_source_discovery import rank_source_candidates
+    result = rank_source_candidates("Why does Return Audit Profile fail?", {
+        "search_symbols": {"result": {"evidence": [
+            {"kind": "field", "object_type": "Table", "object_id": 90321,
+             "object_name": "Return Audit Profile",
+             "name": "Audit Reason", "line": 1264}]}}})
+    assert result["candidates"][0]["object_line_start"] is None

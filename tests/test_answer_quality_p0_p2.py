@@ -110,7 +110,10 @@ def test_orchestrator_uses_dynamic_discovery_for_unseen_question(monkeypatch):
         inspect_source=True, max_steps=2, max_source_reads=1,
     )
     executed = {tool for tool, _ in calls}
-    assert {"search_symbols", "search_object_source"}.issubset(executed)
+    assert "search_symbols" in executed
+    assert "search_object_source" not in executed
+    # The source-search contract requires an actual canonical target; a
+    # free-form question cannot be passed as its query parameter.
     assert result["reasoning_plan"]["complete"] is False
     assert result["answer_ready"] is False
     assert result["planner_tool_results"]["search_symbols"]["semantic_verified"] is False

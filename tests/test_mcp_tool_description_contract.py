@@ -76,3 +76,15 @@ def test_original_source_and_graph_tools_remain_independently_available():
                  "get_table_usage", "analyze_impact", "get_procedure_details"):
         assert name in tools
         assert "orchestrate_business_process" not in tools[name][0], name
+
+
+def test_traced_tool_registration_requires_structured_mapping_output():
+    """MCP v2 must not silently nest public result fields under result."""
+    tree = ast.parse(SERVER.read_text(encoding="utf-8"))
+    create = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
+                  and node.name == "create_server")
+    register = next(node for node in ast.walk(create)
+                    if isinstance(node, ast.FunctionDef) and node.name == "register")
+    source = ast.get_source_segment(SERVER.read_text(encoding="utf-8"), register)
+    assert '"structured_output": True' in source
+    assert "trace_tool(" in source

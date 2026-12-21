@@ -262,7 +262,7 @@ def test_index_object_scan_budget_independent_of_candidate_limit(tmp_path):
                  f"Quality Review Page {i}", None,
                  f"page/Page{70000+i}.txt", 1, 30))
     result = scan_original_symbol_index(
-        "Periksa Quality Review", data_dir=str(tmp_path),
+        "Ketika Quality Review diubah", data_dir=str(tmp_path),
         max_objects=2, max_candidates=1)
     assert result["scanned"] == 2
     assert result["full_scan_complete"] is False

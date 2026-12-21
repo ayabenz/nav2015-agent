@@ -11,6 +11,8 @@ from .source_evidence_brief import inspect_nav_question
 from .source_explorer import explore_source_member
 from .source_fact_extractor import classify_line
 from .source_graph_walk import walk_original_source_graph
+from .joint_procedure_discovery import discover_joint_procedures
+from .causal_procedure_trace import trace_procedure_witnesses
 
 
 def investigate_nav_question(
@@ -38,6 +40,8 @@ def investigate_nav_question(
                 "investigation": {"completed": False, "attempts": []}}
     inspected, attempts, gaps = [], [], set()
     graph_edges = []
+    causal_witnesses = []
+    joint = discover_joint_procedures(question, data_dir=data_dir, limit=24)
     for candidate in brief["procedures"]:
         path = candidate["path"]
         hints = candidate["source_statements"]
@@ -79,11 +83,48 @@ def investigate_nav_question(
             gaps.add("control_flow_feasibility_unverified")
         if "error" in kinds or "validation" in kinds:
             gaps.add("assignment_and_caller_lineage_unverified")
+    # Generic evidence-gap recovery: a procedure may match the *joint* business
+    # concepts across several lines while none of its lines ranks in top-k.
+    # Open and inspect its original source, including local callers and
+    # assignment→ERROR witnesses, rather than paging only fragment retrieval.
+    visited = {(p["path"], p["procedure"].casefold()) for p in inspected}
+    for candidate in joint.get("procedures", [])[:max(8, max_inspections * 2)]:
+        key = (candidate["path"], candidate["procedure"].casefold())
+        if key in visited:
+            continue
+        witness = trace_procedure_witnesses(
+            question, path=candidate["path"],
+            declaration_line=candidate["declaration_line"],
+            data_dir=data_dir,
+            expected_archive_sha256=brief["source_archive_sha256"],
+        )
+        attempts.append({"action": "inspect_joint_concept_procedure",
+                         "path": candidate["path"],
+                         "procedure": candidate["procedure"],
+                         "status": witness.get("status")})
+        if witness.get("status") != "success":
+            continue
+        visited.add(key)
+        causal_witnesses.append({
+            **witness, "discovery_score": candidate["discovery_score"],
+            "matched_concepts": candidate["matched_concepts"],
+        })
+        if witness.get("causal_chains"):
+            gaps.add("causal_chain_requires_cfg_feasibility")
+    # Evidence-driven priority: investigate high-coverage procedures with
+    # potential causal effects rather than always the first lexical hit.
+    causal_witnesses.sort(key=lambda p: (
+        -int(bool(p["causal_chains"])),
+        -max((c["question_alignment"]["coverage"]
+              for c in p["causal_chains"]), default=0),
+        -p["discovery_score"],
+    ))
     # An additional evidence-dependent investigation step, never a substitute
     # for feasible CFG or proven runtime execution. One bounded graph expansion
     # per page prevents whole-archive scans and repeated irrelevant traversals.
     if inspected:
-        seed = inspected[0]["path"]
+        seed = (causal_witnesses[0]["path"] if causal_witnesses
+                else inspected[0]["path"])
         graph = walk_original_source_graph(
             [seed], data_dir=data_dir,
             source_archive_sha256=brief["source_archive_sha256"],
@@ -122,7 +163,7 @@ def investigate_nav_question(
                      "expected_source_sha256": brief["source_archive_sha256"]},
             "reason": "uninspected_ranked_procedures",
         })
-    for item in inspected[:2]:
+    for item in (causal_witnesses[:2] if causal_witnesses else inspected[:2]):
         followups.append({
             "action": "navigate_nav_dependencies",
             "args": {"path": item["path"], "ranking_query": question,
@@ -139,6 +180,12 @@ def investigate_nav_question(
         "investigation": {
             "completed": False, "attempts": attempts,
             "inspected_procedures": inspected,
+            "joint_discovery": {
+                "status": joint.get("status"),
+                "searched_concepts": joint.get("searched_concepts", []),
+                "procedure_candidates": joint.get("procedures", []),
+            },
+            "causal_source_witnesses": causal_witnesses[:8],
             "structural_graph_candidates": graph_edges,
             "verified_source_reads": len(inspected),
             "remaining_evidence_gaps": sorted(gaps),

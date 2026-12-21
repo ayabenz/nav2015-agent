@@ -1,0 +1,127 @@
+"""Bounded gap-driven NAV source investigation with resumable original-source evidence.
+
+This service makes source inspections itself: initial retrieval is never treated
+as a verified business answer. It exposes unfinished causal obligations instead
+of inferring runtime execution from nearby source lines.
+"""
+from __future__ import annotations
+
+import re
+
+from .investigation_contract import PROTOCOL_VERSION
+from .source_evidence_brief import inspect_nav_question
+from .source_explorer import explore_source_member
+from .source_fact_extractor import classify_line
+
+
+def investigate_nav_question(
+    question: str, *, data_dir: str = "data", max_inspections: int = 3,
+    offset: int = 0, expected_source_sha256: str | None = None,
+) -> dict:
+    """Retrieve, inspect top candidate procedures and plan the next evidence gap.
+
+    Paging is stateless: the caller may resume using next_offset with the
+    source-generation fingerprint. No business rule or object identity is fixed.
+    """
+    if (not isinstance(question, str) or not question.strip() or len(question) > 2000
+            or type(max_inspections) is not int or not 1 <= max_inspections <= 8
+            or type(offset) is not int or offset < 0 or offset > 200):
+        return {"status": "invalid_request", "answer_ready": False}
+    brief = inspect_nav_question(
+        question, data_dir=data_dir, limit=max_inspections,
+        offset=offset, expected_source_sha256=expected_source_sha256,
+        evidence_per_procedure=16,
+    )
+    if brief.get("status") != "success":
+        return {"status": brief.get("status", "unavailable"),
+                "answer_ready": False,
+                "source_archive_sha256": brief.get("actual_source_sha256"),
+                "investigation": {"completed": False, "attempts": []}}
+    inspected, attempts, gaps = [], [], set()
+    for candidate in brief["procedures"]:
+        path = candidate["path"]
+        hints = candidate["source_statements"]
+        # Select the earliest source witness for context, not the entire object.
+        line = min((row["line"] for row in hints), default=1)
+        start = max(1, line - 3)
+        result = explore_source_member(
+            path, data_dir=data_dir, mode="read", start_line=start,
+            limit=60, expected_sha256=candidate["source_member_sha256"],
+        )
+        attempt = {"action": "read_original_source", "path": path,
+                   "procedure": candidate["procedure"], "start_line": start,
+                   "status": result.get("status")}
+        attempts.append(attempt)
+        if result.get("status") != "success":
+            gaps.add("source_read_failed")
+            continue
+        statements = []
+        kinds = set()
+        for row in result["results"]:
+            fact = classify_line(row["text"])
+            if fact:
+                kinds.add(fact["kind"])
+                statements.append({
+                    "line": row["line"], "kind": fact["kind"],
+                    "statement": row["text"],
+                    "citation": row["citation"],
+                })
+        inspected.append({
+            "path": path, "procedure": candidate["procedure"],
+            "source_member_sha256": result["source_member_sha256"],
+            "inspected_range": [start, min(start + 59, result["total_lines"])],
+            "witnesses": statements[:28],
+            "witness_kinds": sorted(kinds),
+            "source_more": result["total_lines"] > start + 59,
+            "runtime_verified": False,
+        })
+        if "branch" in kinds or "error" in kinds or "validation" in kinds:
+            gaps.add("control_flow_feasibility_unverified")
+        if "error" in kinds or "validation" in kinds:
+            gaps.add("assignment_and_caller_lineage_unverified")
+    if not inspected:
+        gaps.add("no_verified_procedure_context")
+    # There is no validated global CFG/causal proof in this projection.
+    gaps.add("claim_semantics_unverified")
+    continuation = {
+        "source_archive_sha256": brief.get("source_archive_sha256"),
+        "next_offset": brief.get("next_offset"),
+        "available": brief.get("next_offset") is not None,
+    }
+    followups = []
+    if continuation["available"]:
+        followups.append({
+            "action": "investigate_nav_question",
+            "args": {"question": question, "offset": continuation["next_offset"],
+                     "max_inspections": max_inspections,
+                     "expected_source_sha256": brief["source_archive_sha256"]},
+            "reason": "uninspected_ranked_procedures",
+        })
+    for item in inspected[:2]:
+        followups.append({
+            "action": "navigate_nav_dependencies",
+            "args": {"path": item["path"], "ranking_query": question,
+                     "max_depth": 1, "max_objects": 12, "max_edges": 60},
+            "reason": "missing_caller_callee_proof",
+        })
+    return {
+        "status": "partial_source_evidence" if inspected else "insufficient_evidence",
+        "contract_version": PROTOCOL_VERSION,
+        "question": question,
+        "answer_ready": False,
+        "complete_answer_ready": False,
+        "source_archive_sha256": brief["source_archive_sha256"],
+        "investigation": {
+            "completed": False, "attempts": attempts,
+            "inspected_procedures": inspected,
+            "verified_source_reads": len(inspected),
+            "remaining_evidence_gaps": sorted(gaps),
+            "next_actions": followups,
+            "continuation": continuation,
+            "stop_reason": ("bounded_inspection_page" if continuation["available"]
+                            else "needs_causal_verification"),
+        },
+        "claim_policy": "static source observations only; no causal runtime or business conclusion inferred",
+        "model_independent": True,
+        "runtime_verified": False,
+    }

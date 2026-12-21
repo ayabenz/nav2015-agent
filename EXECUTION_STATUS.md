@@ -1,3 +1,12 @@
+## 2026-12-21 — AQ source-backed causal findings / original-source smoke (PARTIAL)
+- Root cause: native CFG events were matched only to object SHA metadata, not the independently read exact procedure source line. This allowed raw source structure to appear as verified without line attestation, and left genuine conditional effects Unknown when procedure source was present.
+- Implemented `answer_quality_source_line_audit.py`: compare exact procedure identity, canonical source archive path, original source SHA-256 and numbered statement lines. Fail closed on missing/mismatched statement. Procedure reads consume existing source-read budget; no unbounded fallback or Hardened rebuild.
+- Extended generic CFG walker to preserve branch-scoped SETRANGE/SETFILTER record context separately from mutation events. Added `answer_quality_conditional_findings.py`: generic conditional operation/filter findings with source citations and explicit unresolved record data-flow, reachability and runtime.
+- `answer_quality_claim_verifier.py` now refuses Verified, Conditional or Possible without an exact original-source line-attested event. P8 exposes `conditional_source_findings` and a clearly provisional Indonesian source account separately from `answer=None` and independent semantic acceptance.
+- Focused CI [#50774018979](https://github.com/ayabenz/nav2015-agent/actions/runs/50774018979) **SUCCESS 82 AQ + 3 legacy**, including original Datascrip NAV ZIP archive smoke across two object categories; no object ID or question/answer mappings in production implementation. This validates source-line structural proof mechanics, **not** complete business semantic correctness.
+- Railway staging was verified as fixed GHCR image digest, not PR #61 branch. No new public image published (original NAV source is sensitive), no staging/production deployment, no OAuth change, no Hardened rebuild. Exact-generation authenticated staging and private independent untouched semantic 9/10 holdout still NOT measured.
+- Acceptance **PARTIAL / NOT ACCEPTED**.
+
 ## 2026-12-21 — P5–P9 continuation (source correctness, VAR binding, acceptance gates)
 - Branch-only draft PR #61; no Hardened rebuild, no production deploy or OAuth/config mutation.
 - **P5 root cause:** native C/AL mutations frequently omit parentheses, e.g. Record.MODIFY; / Record.INSERT; / COMMIT;. General static source effect parser now recognizes them, while filtering string literals. Focused CI #50766597359 SUCCESS (70 AQ + 3 legacy).

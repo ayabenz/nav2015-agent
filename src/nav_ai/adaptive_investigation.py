@@ -89,7 +89,7 @@ def investigate_nav_question(
     # Open and inspect its original source, including local callers and
     # assignment→ERROR witnesses, rather than paging only fragment retrieval.
     visited = {(p["path"], p["procedure"].casefold()) for p in inspected}
-    for candidate in joint.get("procedures", [])[:max(8, max_inspections * 2)]:
+    for candidate in joint.get("procedures", [])[:max(20, max_inspections * 3)]:
         key = (candidate["path"], candidate["procedure"].casefold())
         if key in visited:
             continue

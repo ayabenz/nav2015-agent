@@ -1571,10 +1571,12 @@
           50737556971,
           50737590592,
           50737823719,
-          50738060115
+          50738060115,
+          50738255426
         ],
         "evidence": [
-          "2026-12-21 P3 query reformulation, symbol/source candidate fusion, SHA-identity checks and bounded retrieval expansion; CI #50738060115 SUCCESS. Does not prove retrieval recall or original-source semantic accuracy."
+          "2026-12-21 P3 query reformulation, symbol/source candidate fusion, SHA-identity checks and bounded retrieval expansion; CI #50738060115 SUCCESS. Does not prove retrieval recall or original-source semantic accuracy.",
+          "2026-12-21 CI #50738255426 SUCCESS: 44 focused AQ tests + 3 legacy. SHA identity agreement cannot be promoted to verified claim-specific source span; status remains conditional."
         ]
       },
       {
@@ -1591,10 +1593,12 @@
           50737556971,
           50737590592,
           50737823719,
-          50738060115
+          50738060115,
+          50738255426
         ],
         "evidence": [
-          "2026-12-21 P4 indexed CALL target binding, bounded source-recovery and proof obligation gap feedback, source/CFG/CALL fusion with missing and contradiction diagnostics; exact E2E graph reachability not independently verified."
+          "2026-12-21 P4 indexed CALL target binding, bounded source-recovery and proof obligation gap feedback, source/CFG/CALL fusion with missing and contradiction diagnostics; exact E2E graph reachability not independently verified.",
+          "2026-12-21 CI #50738255426 SUCCESS: 44 focused AQ tests + 3 legacy. SHA identity agreement cannot be promoted to verified claim-specific source span; status remains conditional."
         ]
       },
       {
@@ -1611,10 +1615,12 @@
           50737556971,
           50737590592,
           50737823719,
-          50738060115
+          50738060115,
+          50738255426
         ],
         "evidence": [
-          "2026-12-21 P5 consumer of existing native static CFG; path-qualified IF effects, symbolic assignment lineage and indexed CALL→CFG joins. Unsupported loops are marked partial; branch feasibility, scope resolution, VAR transitive propagation and runtime effects remain unverified."
+          "2026-12-21 P5 consumer of existing native static CFG; path-qualified IF effects, symbolic assignment lineage and indexed CALL→CFG joins. Unsupported loops are marked partial; branch feasibility, scope resolution, VAR transitive propagation and runtime effects remain unverified.",
+          "2026-12-21 CI #50738255426 SUCCESS: 44 focused AQ tests + 3 legacy. SHA identity agreement cannot be promoted to verified claim-specific source span; status remains conditional."
         ]
       },
       {
@@ -1751,9 +1757,9 @@
     "p3_p5_20261221": {
       "branch": "aq-universal-p0-p2-20261221",
       "status": "partial_not_accepted",
-      "latest_focused_ci": 50738060115,
+      "latest_focused_ci": 50738255426,
       "latest_ci_conclusion": "success",
-      "focused_tests": "44 AQ contracts + 3 selected legacy tests",
+      "focused_tests": "44 AQ tests and 3 selected legacy tests passed after source-span proof downgrading",
       "first_run_synthetic_p3_p5_holdout": "3/3 contract tests, not semantic NAV answers",
       "implementations": [
         "hybrid query reformulation",
@@ -1772,7 +1778,8 @@
         "full source-integrated validation"
       ],
       "production_deployed": false,
-      "hardened_rebuilt": false
+      "hardened_rebuilt": false,
+      "source_span_proof": "SHA metadata consistency is object-identity support only; line-specific claim evidence remains conditional"
     }
   },
   "merge_2648826": {

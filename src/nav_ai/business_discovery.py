@@ -419,7 +419,7 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
         # comparable, but never let a role prior replace strong lexical proof.
         if process_intent:
             relevance += {
-                "codeunit": 12, "table": 2, "report": -3, "page": -5,
+                "codeunit": 5, "table": 1, "report": 0, "page": 0,
             }.get(object_kind, 0)
             if item.get("kind") == "procedure":
                 relevance += 3

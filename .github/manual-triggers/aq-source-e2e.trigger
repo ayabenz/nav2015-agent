@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: authenticated MCP tools/list advertisement contract plus source-evidence smoke
-purpose: validate P0 nonmandatory multi-tool descriptions at real MCP boundary
+scope: authenticated MCP original-source trace and tools/list contract
+purpose: P1 verify per-call trace IDs, provenance, redaction and unchanged source evidence
 requested-at: 2026-12-21
-request-sequence: 10
+request-sequence: 11

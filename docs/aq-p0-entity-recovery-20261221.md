@@ -29,3 +29,13 @@ The native `search_symbols` endpoint returns only a bounded first page of mixed 
 P0 now uses the **existing original-source SQLite symbol index** read-only, scanning object identities for contiguous source-title matches across the entire question plus exact/prefix anchored entity names. This is generic, bounded by a maximum scanned-object budget, and explicitly reports incomplete scans. No question-specific object mappings or NAV constants are added. All selections remain unverified until independent `audit_object` target+file+SHA validation. If the index is unavailable, MCP retains its existing search results with explicit lower confidence.
 
 Development test: an original-index fixture with 35 earlier Page rows and one later Table checks that P0 finds the Table despite the provider top-N cap. This is regression testing, not independent 9/10 semantic acceptance. **P0 remains NOT ACCEPTED**; integrated branch E2E and untouched multilingual/ambiguous questions must still pass independently.
+
+
+## Follow-up: full-scan candidate selection (2026-12-21)
+
+- **Root cause / failure class:** the initial index recovery still stopped at the first `max_candidates` matches in `ORDER BY object_type,object_id`. Numerous weak matching Page titles could again hide a later exact Table. This is a general **retrieval candidate cutoff** defect, not a business-answer defect.
+- **Reusable repair:** inspect all object rows up to the independent `max_objects` scan budget and maintain a bounded priority heap of strongest source-title identities. Exact anchor is ranked ahead of partial prefixes; a Table tie-breaker is used only for explicit record-lifecycle requests. Preserve provider-only and original-source distinction.
+- **Coverage contract:** `full_scan_complete` now reports scan-budget completeness, while `candidate_results_truncated` and `matched` independently report output pruning. All selected rows remain unverified until source audit. A limited scan is never reported as complete.
+- **Regression (development, not holdout):** 90 matching Page identities precede one exact Table; a three-candidate cap must preserve the Table and still scan all 91. Separate test checks that `max_objects` truncation is disclosed.
+- **Verification:** code and regression committed on the AQ branch. Focused test execution is **NOT VERIFIED** in this session (GitHub connector exposes workflow reads but no manual workflow dispatch; container has no GitHub network). No CI result or semantic quality score is claimed.
+- **Acceptance:** **PARTIAL / NOT ACCEPTED** pending focused tests, authenticated source E2E, independently expected unseen questions across eight domains, and claim-by-claim semantic correctness.

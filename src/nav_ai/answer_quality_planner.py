@@ -124,7 +124,8 @@ def make_plan(question: str, *, inspect_source: bool = True,
     tasks = []
     # All implicit-object questions require entity/symbol discovery before
     # target-bound causal tasks. A reasoning intent never identifies its object.
-    if inspect_source and not understanding["explicit_objects"] and remaining:
+    if (inspect_source and not understanding["explicit_objects"] and remaining
+            and understanding["intents"] != ["business_process"]):
         tasks.append("search_symbols")
     for requirement in remaining:
         tool = _CAPABILITY_TO_TASK[requirement]
@@ -165,7 +166,8 @@ def replan_from_evidence(plan: Mapping, evidence: Mapping) -> dict:
                               "conditional", "unknown")}
     remaining = [key for key in requirements if observed.get(key) != "verified"]
     tasks = []
-    if plan.get("inspect_source", True) and not understanding["explicit_objects"] and remaining:
+    if (plan.get("inspect_source", True) and not understanding["explicit_objects"]
+            and remaining and understanding["intents"] != ["business_process"]):
         tasks.append("search_symbols")
     for requirement in remaining:
         tool = _CAPABILITY_TO_TASK[requirement]

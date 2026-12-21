@@ -87,6 +87,12 @@ def main() -> None:
                 "distinct_grounded_entity_count": payload.get(
                     "ranked_source_candidates", {}).get("distinct_grounded_entity_count"),
                 "p0_index_status": payload.get("p0_index_discovery", {}).get("status"),
+                "structural_status": payload.get(
+                    "p0_structural_discovery", {}).get("status"),
+                "structural_matched_objects": payload.get(
+                    "p0_structural_discovery", {}).get("matched_objects"),
+                "structural_scan_complete": payload.get(
+                    "p0_structural_discovery", {}).get("full_scan_complete"),
                 "candidate_identities": [item.get("target") for item in payload.get("ranked_source_candidates", {}).get("candidates", [])[:5]],
                 "candidate_symbol_names": [item.get("symbol") for item in payload.get("ranked_source_candidates", {}).get("candidates", [])[:5]],
                 "weak_candidate_hints": [

@@ -165,6 +165,24 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
     source_bytes_verified = bool(
         source_audit and source_audit["all_source_proofs_verified"])
     n = len(details)
+    # A single well-constructed example is not generalization evidence.
+    # Real NAV acceptance demands enough unseen and cross-domain questions.
+    # Regression/development results remain useful diagnostics, not acceptance.
+    holdout_domains = {
+        c.get("domain") for c in selected if isinstance(c.get("domain"), str)
+        and c["domain"].strip()
+    }
+    holdout_portfolio_complete = (
+        split == "holdout" and n >= 10 and len(holdout_domains) >= 8)
+    acceptance_blockers = []
+    if not holdout_portfolio_complete:
+        acceptance_blockers.append("insufficient_untouched_cross_domain_holdout")
+    if not source_bytes_verified:
+        acceptance_blockers.append("original_source_bytes_not_verified")
+    if independent_accuracy is None or independent_accuracy < 0.90:
+        acceptance_blockers.append("independent_semantic_accuracy_below_90_percent")
+    if any(row["unsupported_claims"] for row in details):
+        acceptance_blockers.append("unsupported_claims_present")
     return {
         "split": split, "source_sha": source_sha, "gold_sha256": actual_gold_hash,
         "case_count": n, "observed_count": sum(x["status"] == "scored" for x in details),
@@ -179,9 +197,10 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
         "independent_details": independent_details,
         "independent_source_byte_audit": source_audit,
         "source_bytes_verified": source_bytes_verified,
-        "accepted": (independent_accuracy is not None and
-                     independent_accuracy >= 0.90 and source_bytes_verified and
-                     all(not row["unsupported_claims"] for row in details)),
+        "holdout_domains": sorted(holdout_domains),
+        "holdout_portfolio_complete": holdout_portfolio_complete,
+        "acceptance_blockers": acceptance_blockers,
+        "accepted": not acceptance_blockers,
         "details": details,
     }
 

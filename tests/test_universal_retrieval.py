@@ -278,9 +278,9 @@ def test_compound_procedure_recall_after_many_partial_matches(tmp_path, monkeypa
     indexed = build_source_index(str(tmp_path))
     assert indexed["status"] == "ready"
     with sqlite3.connect(indexed["index_path"]) as db:
-        matches = _semantic_procedure_rows(db, "special inventory", limit=12)
+        matches = _semantic_procedure_rows(db, "What are the special inventory rules?", limit=12)
     assert any(name == "CheckSpecialInventory" for _, _, name, _ in matches)
-    result = retrieve_universal_evidence("special inventory", str(tmp_path), limit=8)
+    result = retrieve_universal_evidence("What are the special inventory rules?", str(tmp_path), limit=8)
     assert any(row["procedure"] == "CheckSpecialInventory"
                for row in result["evidence"])
     assert any(row["source_citation"].startswith("datascrip.zip!/")

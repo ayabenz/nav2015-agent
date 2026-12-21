@@ -43,8 +43,14 @@ def canonical_nav_identity(value: str) -> str | None:
 
 
 def normalize(value: str) -> str:
-    """Normalize punctuation and NAV abbreviations without changing source names."""
-    tokens = re.findall(r"[a-z0-9]+", value.casefold())
+    """Tokenize C/AL CamelCase, punctuation and standard NAV abbreviations.
+
+    The original source identifier is never modified. Splitting CamelCase
+    allows domain-independent retrieval of concatenated symbols such as
+    PostItemJnlLine without requiring per-procedure aliases.
+    """
+    separated = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", value)
+    tokens = re.findall(r"[a-z0-9]+", separated.casefold())
     return " ".join(ABBREVIATIONS.get(token, token) for token in tokens)
 
 

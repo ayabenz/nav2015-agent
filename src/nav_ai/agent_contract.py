@@ -103,11 +103,11 @@ def _tool(name: str, description: str, schema: dict[str, Any]) -> dict[str, Any]
 
 
 TOOL_DEFINITIONS = [
-    _tool("search_symbols", "Search indexed NAV symbols and return source locations.", _QUERY),
-    _tool("discover_business_process", "Start here for business questions without an object ID (posting, WMS, sales, inventory); returns ranked source-backed objects, procedures, evidence and uncertainty. Never infer runtime execution.", _DISCOVERY),
+    _tool("search_symbols", "Find canonical NAV symbols and source locations (identity discovery). For exact IF/CASE/ERROR/assignment statements, read original source rather than treating an index hit as proof.", _QUERY),
+    _tool("discover_business_process", "Discover potential NAV source-backed entrypoints for business questions without an object ID. Returns ranked object/procedure hypotheses, evidence and uncertainty. This is an optional discovery capability, not a mandatory first tool or proof of runtime execution.", _DISCOVERY),
     _tool("analyze_business_process", "Analyze bounded static CALL flow and table usage for source-backed business entrypoints; not runtime execution.", _BUSINESS_ANALYSIS),
-    _tool("get_object_details", "Get indexed metadata and dependencies for one NAV object.", _TARGET),
-    _tool("get_procedure_details", "Get indexed details and source evidence for one procedure.", _PROCEDURE),
+    _tool("get_object_details", "Inspect indexed NAV object identity/metadata and dependencies. Unlike get_object_source, does not return the full original C/AL implementation.", _TARGET),
+    _tool("get_procedure_details", "Inspect indexed NAV procedure metadata and source pointers. Unlike get_procedure_source, does not establish exact executable IF/CASE/ERROR/assignment statements.", _PROCEDURE),
     _tool("get_object_source", "Read original NAV object source with line numbers, source hash and bounded pagination. start_line/end_line are 1-based within the object.", _SOURCE_OBJECT),
     _tool("get_procedure_source", "Read exact source body and signature for one NAV procedure with absolute line citations.", _SOURCE_PROCEDURE),
     _tool("audit_object", "Audit one NAV object from original source: identity, sections, fields, keys, triggers, variables, procedure signatures, dependencies, counts and source hash. Static evidence only.", _TARGET),
@@ -119,7 +119,7 @@ TOOL_DEFINITIONS = [
         ["company", "target"],
     )),
     _tool("explain_condition", "Statically explain IF/ELSE/CASE structure for one procedure.", _PROCEDURE),
-    _tool("trace_process", "Trace bounded static CALL paths from a canonical or indexed object/procedure; discover_business_process first when identity is unknown.", _TARGET),
+    _tool("trace_process", "Trace bounded static CALL paths from an identified NAV object/procedure. For unknown identity, obtain and disambiguate a target using any relevant source/symbol discovery method; no fixed sequence is required.", _TARGET),
 ]
 _RECURSIVE_PROPERTIES = {
     **_COMMON,

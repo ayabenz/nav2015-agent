@@ -46,6 +46,26 @@ def main() -> None:
                 description, re.IGNORECASE), (
                 "MCP tools/list advertises a competing mandatory route",
                 item.get("name"))
+        descriptions = {item["name"]: item.get("description", "") for item in advertised}
+        for name, description in descriptions.items():
+            for section in ("Use when:", "Contrast:", "Inputs:",
+                            "Returns:", "Evidence boundary:"):
+                assert section in description, ("incomplete tool guidance", name, section)
+        for metadata, source in (
+            ("get_object_details", "get_object_source"),
+            ("get_procedure_details", "get_procedure_source"),
+        ):
+            assert source in descriptions[metadata]
+            assert metadata in descriptions[source]
+        for name, description in descriptions.items():
+            if "candidate" in name:
+                assert "internal persisted NAV source-analysis unit" in description
+        for item in advertised:
+            props = item.get("inputSchema", {}).get("properties", {})
+            if "data_dir" in props:
+                assert "data_dir is an optional server-side source/index root" in (
+                    descriptions[item["name"]])
+
         composite = next(item for item in advertised if
                          item.get("name") == "orchestrate_business_process")
         assert "Optional bounded composite investigation" in (
@@ -71,6 +91,12 @@ def main() -> None:
             item = envelope.get("structuredContent") or json.loads(
                 envelope["content"][0]["text"])
             assert item.get("knowledge_generation") == generation
+            if tool_name == "get_datascrip_context":
+                vocabulary = item.get("terminology", {})
+                assert "analysis_candidate" in vocabulary
+                assert "not a NAV object type" in vocabulary["analysis_candidate"].lower() or (
+                    "not a nav object type" in vocabulary["analysis_candidate"].lower())
+                assert item.get("guidance")
             trace = item.get("investigation_trace", {})
             assert trace.get("tool") == tool_name
             assert trace.get("observed_result", {}).get(

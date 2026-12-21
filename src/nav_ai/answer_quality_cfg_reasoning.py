@@ -21,6 +21,9 @@ _ASSIGN = re.compile(r"(?s)^\s*(?P<lhs>(?:[A-Za-z_][\w]*\.)?(?:\"[^\"]+\"|[A-Za-
 _SOURCE = re.compile(r"(?m)^\s*(\d+)\s*:")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _LOOP_STATEMENT = re.compile(r"(?i)^\s*(?:FOR|WHILE|REPEAT|UNTIL)\b")
+_RECORD_FILTER = re.compile(
+    r'(?i)\b(?P<record>[A-Za-z_][\w]*)\s*\.\s*'
+    r'(?P<method>SETRANGE|SETFILTER)\s*\(')
 _NAMED_REF = re.compile(r'(?:[A-Za-z_][\w]*\.)?"[^"]+"')
 _WORD_REF = re.compile(r"\b[A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?\b")
 _LITERAL = re.compile(r"'(?:''|[^'])*'")
@@ -168,6 +171,7 @@ def analyze_static_cfg(envelope: object, *, expected_target: str | None = None,
                 "events": [], "semantic_verified": False, "runtime_verified": False}
     unparsed_nodes = _unsupported_nodes(nodes)
     events = []
+    record_filters = []
     truncated = False
     for node in nodes:
         if not isinstance(node, Mapping):
@@ -183,10 +187,24 @@ def analyze_static_cfg(envelope: object, *, expected_target: str | None = None,
             effect_statement = re.sub(r"'(?:''|[^'])*'", lambda m: " " * len(m.group()), statement)
             effect = _EFFECT.search(effect_statement)
             assign = _ASSIGN.match(statement)
-            if not effect and not assign:
-                continue
+            filter_call = _RECORD_FILTER.search(effect_statement)
             line = leaf.get("line_start")
             if type(line) is not int or line < 1:
+                continue
+            if filter_call:
+                record_filters.append({
+                    "record": filter_call.group("record"),
+                    "operation": filter_call.group("method").upper(),
+                    "line": line, "statement": statement[:500],
+                    "source_file": evidence["source_file"],
+                    "source_sha256": source_sha256,
+                    "path_predicates": [
+                        {"condition": expr, "required_branch": branch}
+                        for expr, branch in guards],
+                    "source_line_verified": False,
+                    "runtime_verified": False,
+                })
+            if not effect and not assign:
                 continue
             event = {"kind": "effect" if effect else "assignment",
                      "operation": effect.group(1).upper() if effect else "ASSIGN",
@@ -231,7 +249,8 @@ def analyze_static_cfg(envelope: object, *, expected_target: str | None = None,
             "unparsed_node_types": sorted(set(unparsed_nodes)),
             "static_completeness": "partial" if truncated or unparsed_nodes
                                    else "observed_constructs_only",
-            "events": events, "symbolic_lineage": lineage,
+            "events": events, "record_filters": record_filters,
+            "symbolic_lineage": lineage,
             "truncated": truncated,
             "diagnostics": control.get("diagnostics", []),
             "path_analysis": {"kind": flow.get("analysis") if isinstance(flow, Mapping) else None,

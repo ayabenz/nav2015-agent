@@ -21,3 +21,11 @@ The old orchestrator searched natural-language questions or their trailing token
 - Original NAV source reviewed across Finance (Currency Exchange Rate, VAT), Inventory (Item Tracking Code), Manufacturing (Production BOM), Warehouse (Warehouse Employee), Sales (Customer Posting Group), Transfer (Transfer Route), Jobs (Job Planning Line), Treasury (Bank Account Posting Group), Responsibility Centers, and Purchase Price. Source audit gives identities and declared trigger names but not full business answers.
 - **Not yet independently verified:** integrated branch end-to-end execution, >=90% untouched P0 entity/trigger recall+precision, multilingual unanchored query understanding, complete answer semantics and causal correctness. No Claim P0 COMPLETE until these have genuinely passed.
 - No Hardened rebuild, production/staging deployment, OAuth changes or automatic workflow execution.
+
+## Additional systemic retrieval gap: bounded MCP symbol search
+
+The native `search_symbols` endpoint returns only a bounded first page of mixed object/symbol rows. On genuine Datascrip evidence, a named service entity returned many Page objects while its actual source Table was absent from the first 20 rows; the Table was independently confirmed in the original NAV ZIP. This is **not** a ranking problem: the Table was missing from the candidate pool.
+
+P0 now uses the **existing original-source SQLite symbol index** read-only, scanning object identities for contiguous source-title matches across the entire question plus exact/prefix anchored entity names. This is generic, bounded by a maximum scanned-object budget, and explicitly reports incomplete scans. No question-specific object mappings or NAV constants are added. All selections remain unverified until independent `audit_object` target+file+SHA validation. If the index is unavailable, MCP retains its existing search results with explicit lower confidence.
+
+Development test: an original-index fixture with 35 earlier Page rows and one later Table checks that P0 finds the Table despite the provider top-N cap. This is regression testing, not independent 9/10 semantic acceptance. **P0 remains NOT ACCEPTED**; integrated branch E2E and untouched multilingual/ambiguous questions must still pass independently.

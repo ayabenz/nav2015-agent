@@ -15,7 +15,7 @@ from .answer_quality_planner import make_plan, replan_from_evidence
 from .answer_quality_source_discovery import (rank_source_candidates, query_variants,
                                               merge_ranked_sources)
 from .answer_quality_p0 import (lookup_queries, rank_entity_hits,
-                                confirm_indexed_target)
+                                confirm_indexed_target, scan_original_symbol_index)
 from .answer_quality_dependency_executor import (bind_dependency_tasks, summarize_dependency_results,
                                                 expand_indexed_procedure_frontier)
 from .answer_quality_cfg_reasoning import analyze_static_cfg
@@ -196,6 +196,20 @@ def orchestrate_business_process(
     p0_batches = ([{"query": p0_first_query,
                     "evidence": _indexed_symbol_rows(symbol_response)}]
                   if "search_symbols" in planner_tool_results else [])
+    # The public MCP symbol search is bounded and may omit a later source
+    # Table after many Page hits. Scan the existing original-source symbol
+    # SQLite index read-only to recover exact object titles without inferring
+    # any business fact. Full scan/truncation is exposed for review.
+    p0_index = {"status": "not_requested", "scanned": 0,
+                "full_scan_complete": False, "evidence": []}
+    if (inspect_source and max_steps >= 3 and
+            ("search_symbols" in requested_tools or
+             reasoning_plan["understanding"]["explicit_objects"])):
+        p0_index = scan_original_symbol_index(
+            query, company=company, data_dir=data_dir)
+        if p0_index["evidence"]:
+            p0_batches.insert(0, {"query": "source_index_object_titles",
+                                  "evidence": p0_index["evidence"]})
     ranked_source = rank_entity_hits(query, p0_batches, limit=6)
     if inspect_source and "search_symbols" in requested_tools and max_steps >= 3:
         # Bounded recovery searches are prioritized by anchored entities
@@ -1515,6 +1529,13 @@ def orchestrate_business_process(
             "ranked_source_candidates": ranked_source,
             "p0_entity_resolution": p0_identity,
             "p0_lookup_queries": p0_queries,
+            "p0_index_discovery": {
+                "status": p0_index["status"],
+                "scanned": p0_index["scanned"],
+                "candidate_count": len(p0_index["evidence"]),
+                "full_scan_complete": p0_index["full_scan_complete"],
+                "source_verified": False, "semantic_verified": False,
+            },
             "retrieval_expansion": retrieval_expansion,
             "dependency_task_execution": dependency_evidence,
             "reasoning_frontier": reasoning_frontier,

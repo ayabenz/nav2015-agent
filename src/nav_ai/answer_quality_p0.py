@@ -267,3 +267,71 @@ def confirm_indexed_target(candidate: Mapping, audit: Mapping,
         "trigger_body_verified": False, "effects_verified": False,
         "semantic_verified": False, "runtime_verified": False,
     }
+
+
+def scan_original_symbol_index(question: str, *, data_dir: str = "data",
+                               company: str = "datascrip",
+                               max_objects: int = 50000,
+                               max_candidates: int = 120) -> dict:
+    """Read-only complete NAV object-title lookup beyond a tool's top-N cap.
+
+    No original-source execution is inferred. Every candidate still requires
+    original source identity and trigger attestation before claim promotion.
+    """
+    import sqlite3
+    from pathlib import Path
+    if (not isinstance(company, str) or not re.fullmatch(
+            r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", company)
+            or company in (".", "..") or type(max_objects) is not int
+            or not 1 <= max_objects <= 200000
+            or type(max_candidates) is not int
+            or not 1 <= max_candidates <= 500):
+        raise ValueError("invalid source-index scan request")
+    path = Path(data_dir) / "search" / company / "search.db"
+    if not path.is_file():
+        return {"status": "index_missing", "evidence": [], "scanned": 0,
+                "full_scan_complete": False, "source_verified": False}
+    query = normalize(question)
+    anchors = [m["normalized"] for m in entity_mentions(question)]
+    evidence, scanned, truncated = [], 0, False
+    uri = "file:" + path.resolve().as_posix() + "?mode=ro"
+    try:
+        with sqlite3.connect(uri, uri=True) as db:
+            db.execute("PRAGMA query_only=ON")
+            cursor = db.execute(
+                "SELECT kind,name,object_type,object_id,object_name,"
+                "source_file,line,line_end FROM symbols "
+                "WHERE kind='object' ORDER BY object_type,object_id")
+            for (kind, name, obj_type, object_id, obj_name,
+                 source_file, line, line_end) in cursor:
+                scanned += 1
+                if scanned > max_objects:
+                    truncated = True
+                    break
+                title = normalize(obj_name or name or "")
+                if not title:
+                    continue
+                full = len(title.split()) >= 2 and (
+                    f" {title} " in f" {query} ")
+                anchored = any(
+                    title == anchor or title.startswith(anchor + " ")
+                    or title.endswith(" " + anchor) for anchor in anchors)
+                if not full and not anchored:
+                    continue
+                evidence.append({
+                    "kind": kind, "name": name,
+                    "object_type": obj_type, "object_id": object_id,
+                    "object_name": obj_name, "source_file": source_file,
+                    "line": line, "line_end": line_end})
+                if len(evidence) >= max_candidates:
+                    truncated = True
+                    break
+    except sqlite3.Error:
+        return {"status": "index_error", "evidence": [],
+                "scanned": scanned, "full_scan_complete": False,
+                "source_verified": False}
+    return {
+        "status": "found" if evidence else "no_object_title_match",
+        "evidence": evidence, "scanned": scanned,
+        "full_scan_complete": not truncated,
+        "source_verified": False, "semantic_verified": False}

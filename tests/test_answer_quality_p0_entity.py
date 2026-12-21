@@ -163,3 +163,53 @@ def test_generic_header_and_line_are_ambiguous_without_source_distinction():
         "Table 90404", "Table 90405"}
     assert ranked["ambiguous_object_identity"] is True
     assert not ranked["semantic_answer_verified"]
+
+
+def test_p0_full_index_recovers_table_beyond_top_n_provider_result(tmp_path):
+    import sqlite3
+    from nav_ai.answer_quality_p0 import scan_original_symbol_index
+    root = tmp_path / "search" / "datascrip"
+    root.mkdir(parents=True)
+    with sqlite3.connect(root / "search.db") as db:
+        db.execute("CREATE TABLE symbols (kind TEXT,name TEXT,num INT,"
+                   "object_type TEXT,object_id INT,object_name TEXT,"
+                   "detail TEXT,source_file TEXT,line INT,line_end INT)")
+        for index in range(35):
+            db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                ("object", f"Service Dispatch Card {index}", None, "Page",
+                 92000 + index, f"Service Dispatch Card {index}", None,
+                 f"page/Page{92000 + index}.txt", 1, 40))
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+            ("object", "Service Dispatch", None, "Table", 92411,
+             "Service Dispatch", None, "table/Table92411.txt", 1, 60))
+    query = "Ketika Service Dispatch diubah, trigger apa yang berlaku?"
+    result = scan_original_symbol_index(query, data_dir=str(tmp_path))
+    assert result["status"] == "found"
+    assert result["full_scan_complete"] is True
+    assert result["source_verified"] is False
+    assert any(item["object_id"] == 92411 for item in result["evidence"])
+    ranked = rank_entity_hits(query, [{"query":"indexed_original_object_titles",
+                                      "evidence": result["evidence"]}])
+    assert ranked["candidates"][0]["target"] == "Table 92411"
+
+
+def test_missing_or_truncated_index_does_not_claim_complete_coverage(tmp_path):
+    from nav_ai.answer_quality_p0 import scan_original_symbol_index
+    assert scan_original_symbol_index("Unknown Entity", data_dir=str(tmp_path))[
+        "full_scan_complete"] is False
+    import sqlite3
+    root = tmp_path / "search" / "datascrip"
+    root.mkdir(parents=True)
+    with sqlite3.connect(root / "search.db") as db:
+        db.execute("CREATE TABLE symbols (kind TEXT,name TEXT,num INT,"
+                   "object_type TEXT,object_id INT,object_name TEXT,"
+                   "detail TEXT,source_file TEXT,line INT,line_end INT)")
+        for index in range(4):
+            db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                ("object", f"Warehouse Audit {index}", None, "Table",
+                 92600 + index, f"Warehouse Audit {index}", None,
+                 f"table/Table{92600 + index}.txt", 1, 60))
+    limited = scan_original_symbol_index("Warehouse Audit",
+        data_dir=str(tmp_path), max_objects=2)
+    assert limited["full_scan_complete"] is False
+    assert not limited["source_verified"]

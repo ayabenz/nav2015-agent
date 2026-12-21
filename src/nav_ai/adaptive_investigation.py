@@ -13,6 +13,7 @@ from .source_fact_extractor import classify_line
 from .source_graph_walk import walk_original_source_graph
 from .joint_procedure_discovery import discover_joint_procedures
 from .causal_procedure_trace import trace_procedure_witnesses
+from .causal_answer_assembler import synthesize_causal_source_answer
 
 
 def investigate_nav_question(
@@ -119,6 +120,7 @@ def investigate_nav_question(
               for c in p["causal_chains"]), default=0),
         -p["discovery_score"],
     ))
+    source_explanation = synthesize_causal_source_answer(question, causal_witnesses)
     # An additional evidence-dependent investigation step, never a substitute
     # for feasible CFG or proven runtime execution. One bounded graph expansion
     # per page prevents whole-archive scans and repeated irrelevant traversals.
@@ -174,6 +176,7 @@ def investigate_nav_question(
         "status": "partial_source_evidence" if inspected else "insufficient_evidence",
         "contract_version": PROTOCOL_VERSION,
         "question": question,
+        "answer": source_explanation,
         "answer_ready": False,
         "complete_answer_ready": False,
         "source_archive_sha256": brief["source_archive_sha256"],

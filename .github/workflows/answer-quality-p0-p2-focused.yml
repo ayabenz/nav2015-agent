@@ -38,4 +38,4 @@ jobs:
       - name: Run focused legacy orchestration compatibility
         env:
           PYTHONPATH: src
-        run: python -m pytest -q tests/test_business_process_orchestrator.py -k 'source_inspection_is_bounded_and_uses_existing_reader or missing_canonical_artifact_fails_closed or invalid_limits_and_company'
+        run: python -m pytest -q --showlocals tests/test_business_process_orchestrator.py -k 'source_inspection_is_bounded_and_uses_existing_reader or missing_canonical_artifact_fails_closed or invalid_limits_and_company'

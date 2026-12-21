@@ -13,8 +13,8 @@ _EFFECT = re.compile(r"(?i)\b(ERROR|FIELDERROR|TESTFIELD|VALIDATE|INSERT|MODIFY|
 _ASSIGN = re.compile(r"(?s)^\s*(?P<lhs>(?:[A-Za-z_][\w]*\.)?(?:\"[^\"]+\"|[A-Za-z_][\w]*))\s*:=\s*(?P<rhs>.+?)\s*;?\s*$")
 _SOURCE = re.compile(r"(?m)^\s*(\d+)\s*:")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
-_NAMED_REF = re.compile(r'(?:[A-Za-z_][\\w]*\\.)?"[^"]+"')
-_WORD_REF = re.compile(r"\\b[A-Za-z_][\\w]*(?:\\.[A-Za-z_][\\w]*)?\\b")
+_NAMED_REF = re.compile(r'(?:[A-Za-z_][\w]*\.)?"[^"]+"')
+_WORD_REF = re.compile(r"\b[A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)?\b")
 _LITERAL = re.compile(r"'(?:''|[^'])*'")
 _RESERVED = frozenset({"TRUE", "FALSE", "NOT", "AND", "OR", "DIV", "MOD",
                        "IN", "IF", "THEN", "ELSE", "BEGIN", "END"})

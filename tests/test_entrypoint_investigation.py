@@ -64,3 +64,67 @@ def test_absence_of_original_source_fails_closed(tmp_path):
     r = discover_entrypoint_paths("Posting adjustment inventory", data_dir=str(tmp_path))
     assert r["status"] == "source_unavailable"
     assert r["paths"] == []
+
+
+def test_adaptive_engine_prefers_entrypoint_reachable_error_procedure(tmp_path, monkeypatch):
+    """New symbols/names, no question→object mapping and no known failing case."""
+    from nav_ai import adaptive_investigation as engine
+    from nav_ai.entrypoint_investigation import _read_object
+    import hashlib
+
+    root = tmp_path / "input" / "datascrip"
+    root.mkdir(parents=True)
+    source = """OBJECT Codeunit 87396 FreightInvoice Posting
+{
+ PROPERTIES
+ {
+   OnRun=BEGIN
+     VerifyFreight(Rec);
+   END;
+ }
+ CODE
+ {
+   LOCAL PROCEDURE VerifyFreight@12(VAR Invoice : Record 99);
+   VAR
+     Deny : Boolean;
+   BEGIN
+     IF Invoice.Amount < 0 THEN
+       Deny := TRUE;
+     IF Deny THEN
+       ERROR('Freight blocked');
+   END;
+ }
+}
+"""
+    with ZipFile(root / "datascrip.zip", "w") as z:
+        z.writestr("codeunit/Codeunit87396.txt", source)
+    sha = hashlib.sha256(source.encode()).hexdigest()
+    monkeypatch.setattr(engine, "inspect_nav_question", lambda *args, **kwargs: {
+        "status": "success",
+        "source_archive_sha256": "c"*64,
+        "next_offset": None,
+        "procedures": [{
+            "path": "codeunit/Codeunit87396.txt",
+            "procedure": "VerifyFreight",
+            "source_member_sha256": sha,
+            "source_statements": [{"line": 11}],
+        }],
+    })
+    monkeypatch.setattr(engine, "walk_original_source_graph", lambda *a, **kw: {
+        "status": "success", "edges": [], "truncated": False,
+    })
+    # Intentionally replace noisy independent procedure shortlist: the
+    # structurally discovered entrypoint must still supply the causal witness.
+    monkeypatch.setattr(engine, "discover_joint_procedures", lambda *a, **kw: {
+        "status": "no_joint_procedure", "procedures": [],
+    })
+    result = engine.investigate_nav_question(
+        "Why is freight invoice posting rejected?", data_dir=str(tmp_path))
+    assert result["status"] == "partial_source_evidence"
+    selected = result["answer"]
+    assert selected["status"] == "conditional_source_explanation"
+    assert selected["selected_source_path"] == "codeunit/Codeunit87396.txt"
+    assert "Deny" in selected["text"]
+    assert "ERROR" in selected["text"]
+    assert "OnRun" in selected["business_summary"]
+    assert selected["complete_answer_ready"] is False

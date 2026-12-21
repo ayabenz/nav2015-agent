@@ -46,8 +46,17 @@ def tokens(value: str) -> list[str]:
 
 def requested_triggers(question: str) -> list[str]:
     words = set(WORD.findall(question.casefold()))
+    # General task-grammar stemming, not NAV business-domain aliases.
+    stems = {
+        "OnDelete": ("hapus", "delete", "remov"),
+        "OnInsert": ("tambah", "buat", "insert", "creat"),
+        "OnModify": ("ubah", "modif", "chang", "updat"),
+        "OnRename": ("ganti", "renam"),
+        "OnValidate": ("valid",),
+    }
     return [name for name, verbs in TRIGGER_VERBS.items()
-            if words.intersection(verbs) or name.casefold() in words]
+            if words.intersection(verbs) or name.casefold() in words
+            or any(root in word for root in stems[name] for word in words)]
 
 
 def entity_mentions(question: str, *, limit: int = 8) -> list[dict]:
@@ -143,10 +152,13 @@ def _rank_hit(question: str, hit: Mapping, mentions: list[dict],
     score = strength + (8 if symbol_kind == "object" else
                         1 if symbol_kind == "procedure" else -5)
     triggers = requested_triggers(question)
+    # NAV record lifecycle triggers belong to Table. When a Page title
+    # exactly matches a business entity while the source Table uses a Header
+    # or Line suffix, lifecycle questions must prioritize Table candidates.
     if triggers and kind.casefold() == "table":
-        score += 8
+        score += 26
     if triggers and kind.casefold() == "page":
-        score -= 2
+        score -= 12
     types = [word for word in WORD.findall(question.casefold())
              if word in {"table", "page", "codeunit", "report"}]
     if types:

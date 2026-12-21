@@ -128,7 +128,8 @@ def test_orchestration_synthesizes_guarded_source_findings_from_real_reader_shap
     assert response["evidence_completeness"] == "partial"
     assert response["source_reads"] == 2
     assert response["source_read_allocation"]["procedure_slot_reserved"] is True
-    assert response["source_read_allocation"]["candidate_limit"] == 1
+    assert response["source_read_allocation"]["candidate_limit"] == 0
+    assert response["source_read_allocation"]["p0_original_object_audits"] == 1
     assert response["procedure_source_reads"][0]["source_lines_verified"] == 1
     findings = response["answer_contract"]["conditional_source_findings"]
     assert findings["status"] == "source_attested_static_findings"

@@ -252,10 +252,15 @@ def orchestrate_business_process(
             lead, audit_response,
             requested_trigger_names=ranked_source["required_trigger_names"])
         p0_identity["source_read_budget_consumed"] = 1
+    # Never let an unresolved top-identity tie consume the CALL/CFG budget.
+    # Preserve competing source-backed choices for explicit disambiguation.
+    reasoning_candidates = (
+        {**ranked_source, "candidates": []}
+        if ranked_source.get("ambiguous_object_identity") else ranked_source)
     # Second-stage dependency binding uses actual discovered identities,
     # never guesses procedure targets from question keywords.
     bound_dependency = bind_dependency_tasks(
-        reasoning_plan, ranked_source, max_tasks=min(4, max_steps))
+        reasoning_plan, reasoning_candidates, max_tasks=min(4, max_steps))
     dependency_tool_outcomes = []
     if inspect_source:
         for task in bound_dependency["tasks"]:
@@ -276,8 +281,8 @@ def orchestrate_business_process(
         for item in bound_dependency["blocked"])
     remaining_task_slots = max_steps - len(bound_dependency["tasks"])
     if (inspect_source and blocked_condition and remaining_task_slots >= 2
-            and ranked_source["candidates"]):
-        object_target = ranked_source["candidates"][0]["target"]
+            and reasoning_candidates["candidates"]):
+        object_target = reasoning_candidates["candidates"][0]["target"]
         calls, elapsed = _retrieve_independent_tool(
             "find_callees", {"company": company, "target": object_target,
                              "data_dir": data_dir})
@@ -342,11 +347,11 @@ def orchestrate_business_process(
             reasoning_plan["understanding"]["intents"])))
     candidate_read_limit = max(0, max_source_reads - p0_audit_reads
                                - int(reserve_procedure_read))
-    if inspect_source and candidate_read_limit > 0 and ranked_source["candidates"]:
+    if inspect_source and candidate_read_limit > 0 and reasoning_candidates["candidates"]:
         # Read only the highest-ranked distinct source identities. Preserve exact
         # source SHA for later independent validation and never infer runtime.
         seen_candidate_targets = set()
-        for candidate in ranked_source["candidates"]:
+        for candidate in reasoning_candidates["candidates"]:
             target = candidate["target"]
             if target in seen_candidate_targets or len(candidate_source_reads) >= candidate_read_limit:
                 continue

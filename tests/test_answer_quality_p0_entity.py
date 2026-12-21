@@ -137,3 +137,29 @@ def test_orchestrator_p0_audits_original_target_without_answer_promotion(monkeyp
     assert not selected["effects_verified"]
     assert answer["answer_ready"] is False
     assert answer["answer_contract"]["answer_semantically_verified"] is False
+
+
+def test_generic_lifecycle_inflections_prefer_source_table_over_page():
+    from nav_ai.answer_quality_p0 import requested_triggers
+    assert requested_triggers("apabila baris ditambahkan") == ["OnInsert"]
+    assert requested_triggers("bila data diubah") == ["OnModify"]
+    assert requested_triggers("jika record dihapus") == ["OnDelete"]
+    assert requested_triggers("if an item was renamed") == ["OnRename"]
+    q = "Apa yang terjadi apabila Billing Posting Setup ditambahkan?"
+    ranked = rank_entity_hits(q, [{"query":"Billing Posting Setup","evidence":[
+        hit("object","Page",90401,"Billing Posting Setup"),
+        hit("object","Table",90402,"Billing Posting Setup")]}])
+    assert ranked["candidates"][0]["target"] == "Table 90402"
+    assert ranked["required_trigger_names"] == ["OnInsert"]
+
+
+def test_generic_header_and_line_are_ambiguous_without_source_distinction():
+    q = "Ketika Work Allocation BOM diubah, apa efeknya?"
+    ranked = rank_entity_hits(q, [{"query":"Work Allocation BOM","evidence":[
+        hit("object","Page",90403,"Work Allocation BOM"),
+        hit("object","Table",90404,"Work Allocation BOM Header"),
+        hit("object","Table",90405,"Work Allocation BOM Line")]}])
+    assert {item["target"] for item in ranked["candidates"][:2]} == {
+        "Table 90404", "Table 90405"}
+    assert ranked["ambiguous_object_identity"] is True
+    assert not ranked["semantic_answer_verified"]

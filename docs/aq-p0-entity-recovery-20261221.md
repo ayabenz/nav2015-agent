@@ -1,25 +1,23 @@
-# AQ P0 — Source-backed entity recovery (work in progress)
+# AQ P0 — Entity discovery/evidence-planning checkpoint (2026-12-21)
 
-Scope: `aq-universal-p0-p2-20261221` only. Do not change `datascrip`. No GitHub Actions run, new workflow, Hardened rebuild, deployment or OAuth change.
+Status: **PARTIAL / NOT ACCEPTED**. Scope: branch `aq-universal-p0-p2-20261221` only; `datascrip` unchanged.
 
-## Systemic root causes
+## Root cause identified
 
-- Natural-language query was sent to symbol index as a whole; follow-ups prioritized trailing words and long incidental tokens instead of the named business entity.
-- A provider-only candidate could enter the graph and source-read budget even without semantic alignment, producing exact citations for irrelevant objects.
-- Procedure/CALL-centric reasoning did not distinguish a Table/Page entity from its declared lifecycle trigger.
-- A successful source read or original SHA is not a business answer; the P0 identity must be a source-backed target proposal with explicit unresolved obligations.
+The old orchestrator searched natural-language questions or their trailing tokens in the NAV symbol index, then forwarded weak provider-ranked hits to CFG/CALL tools. It was able to cite a true source statement from a wrong object, yielding an irrelevant business answer. The fix is an upstream grounded-target contract, not a question-specific answer mapping.
 
-## Generic P0 contract
+## Implementation
 
-1. Extract quoted, capitalized, CamelCase or explicit NAV object identity anchors without any hardcoded business object IDs or question answers.
-2. Search indexed source by the entity anchor before generic tokens. Only grounded matches are eligible for target-bound investigation. Unrelated provider results remain weak hints, never source/CFG targets.
-3. Rank original object identity over incidental symbol references. Prefer Table for lifecycle mutations and an explicitly requested object type when present.
-4. Validate selected object and declared lifecycle trigger against original `audit_object` source SHA/file. Keep effect, branch reachability and business answer explicitly unverified.
-5. Budget original audit reads separately and never imply source coverage or semantic completeness from a matched object or trigger.
+- Source-backed entity anchors from quoted/multiword capitalized/CamelCase or explicit NAV identifiers. Anchored lookup is prioritized across the entire question.
+- Generic record lifecycle operation recognition (Delete/Insert/Modify/Rename/Validate) with Indonesian/English inflections; this is NAV task grammar, not business-object hardcoding.
+- Rank exact source object names above incidental variable/procedure matches. For lifecycle mutations, prefer actual source Table over Page (including indexed table Header/Line variants). Reject provider-only results from target-bound graph/source reads.
+- When multiple equally grounded original identities exist, mark **ambiguous** and block downstream target-bound reasoning rather than arbitrarily selecting one.
+- Verify the selected object's canonical identity, source-file path, SHA-256, and any declared trigger via bounded `audit_object`. Report trigger declaration independently from effect/condition or runtime proof.
+- Preserve existing P1+ modules untouched. P0 only changes which source targets can be sent to them. Existing manual focused workflow gains P0 coverage; no workflow created or run.
 
-## Tests and acceptance
+## Verification and limitations
 
-- Local development prototype: 9/9 synthetic/recovery checks pass. These do not count toward independent untouched NAV-source acceptance.
-- Added focused regression/development tests for entity alignment, irrelevant retrieval exclusion, lifecycle declaration and orchestrator dispatch. Existing CI was not invoked.
-- `P0 = NOT ACCEPTED` until the integrated branch shows grounded entity/operation/trigger selection on an independently constructed untouched cross-domain NAV-source holdout (target >=90% accuracy with false positives/abstentions reported). Correct P0 targets alone do not establish complete P1/P2 reasoning or business-answer correctness.
-- No production changes or branch promotion.
+- Local synthetic development prototype: 9/9 tests passed, then independent original NAV symbol/audit inspection found lifecycle object collisions and generic inflection gaps; both failure classes fixed without per-object mappings. These cases are now development/regression, **not untouched holdouts**.
+- Original NAV source reviewed across Finance (Currency Exchange Rate, VAT), Inventory (Item Tracking Code), Manufacturing (Production BOM), Warehouse (Warehouse Employee), Sales (Customer Posting Group), Transfer (Transfer Route), Jobs (Job Planning Line), Treasury (Bank Account Posting Group), Responsibility Centers, and Purchase Price. Source audit gives identities and declared trigger names but not full business answers.
+- **Not yet independently verified:** integrated branch end-to-end execution, >=90% untouched P0 entity/trigger recall+precision, multilingual unanchored query understanding, complete answer semantics and causal correctness. No Claim P0 COMPLETE until these have genuinely passed.
+- No Hardened rebuild, production/staging deployment, OAuth changes or automatic workflow execution.

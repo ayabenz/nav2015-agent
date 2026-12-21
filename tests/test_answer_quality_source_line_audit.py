@@ -124,6 +124,8 @@ def test_orchestration_synthesizes_guarded_source_findings_from_real_reader_shap
         "Mengapa Audit Matrix menolak perubahan?",
         max_steps=8, max_source_reads=2)
     assert "get_procedure_source" in calls
+    assert response["status"] == "partial_source_evidence"
+    assert response["evidence_completeness"] == "partial"
     assert response["source_reads"] == 2
     assert response["source_read_allocation"]["procedure_slot_reserved"] is True
     assert response["source_read_allocation"]["candidate_limit"] == 1

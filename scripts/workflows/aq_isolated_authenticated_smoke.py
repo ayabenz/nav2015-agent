@@ -65,6 +65,11 @@ def main() -> None:
             assert answer_contract.get("semantic_ready") is False
             assert answer_contract.get("answer_semantically_verified") is False
             assert answer_contract.get("answer") is None
+            # These diagnostic questions previously returned zero source
+            # identities. Recovery must discover some candidates, while
+            # retaining explicit unknown semantic correctness.
+            assert payload.get("ranked_source_candidates", {}).get(
+                "total_ranked", 0) > 0, "implicit-entity source discovery exhausted"
             diagnostics.append({
                 "case": index - 1,
                 "response_status": payload.get("status"),

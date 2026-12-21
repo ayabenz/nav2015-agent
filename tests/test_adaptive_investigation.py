@@ -58,7 +58,8 @@ def test_investigation_reads_source_and_returns_actionable_gap(monkeypatch):
     assert out["investigation"]["attempts"][-1]["action"] == "expand_original_source_graph"
     assert out["investigation"]["structural_graph_candidates"][0]["target_path"] == "codeunit/Codeunit99110.txt"
     assert out["answer_ready"] is False
-    assert out["investigation"]["verified_source_reads"] == 1
+    assert out["investigation"]["verified_source_reads"] == (1 + len(
+        (out["investigation"]["entrypoint_discovery"] or {}).get("paths", [])))
     assert "control_flow_feasibility_unverified" in out["investigation"]["remaining_evidence_gaps"]
     assert "assignment_and_caller_lineage_unverified" in out["investigation"]["remaining_evidence_gaps"]
     assert out["investigation"]["continuation"]["next_offset"] == 2

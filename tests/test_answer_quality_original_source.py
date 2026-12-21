@@ -41,7 +41,7 @@ def test_original_archive_source_lines_match_independent_reader_contract():
                         "source_file": source_file,
                         "control_flow": {"runtime_evaluated": False, "nodes": [{
                             "type": "statement", "line_start": number,
-                            "source": line.strip()}]}}})
+                            "source": line.strip()}]}}}})
                 assert cfg["events"] and cfg["events"][0]["operation"] == "ERROR"
                 reader = {"result": {
                     "target": target, "source_file": "datascrip.zip!/" + source_file,

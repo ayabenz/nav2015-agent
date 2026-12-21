@@ -149,9 +149,6 @@ def orchestrate_business_process(
               "max_depth": 2, "max_nodes": 40, "limit": 3}),
             ("search_symbols" in requested_tools, "search_symbols",
              {"company": company, "query": query, "data_dir": data_dir}),
-            ("search_object_source" in requested_tools, "search_object_source",
-             {"company": company, "query": query, "data_dir": data_dir,
-              "limit": 5, "max_chars": 4000}),
         )
         tool_requests = tuple((name, arguments) for enabled, name, arguments
                               in requested if enabled)

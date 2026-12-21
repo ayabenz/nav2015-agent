@@ -262,18 +262,99 @@ def inspect_nav_call_graph_checkpoint(company: str, target: str, data_dir: Path,
 
 def search_nav_object_source_previews(company: str, query: str, data_dir: Path, *,
                          limit=10, offset=0, max_chars=16000):
-    """Bounded source lookup by canonical NAV identity; no broad unbounded ZIP scans."""
-    if not _TARGET.fullmatch(query) or "." in query:
-        raise ValueError("Source lookup requires canonical object identity, e.g. Codeunit 90")
-    source = _resolve_object(data_dir, company, query)
-    text = source["object_text"]
-    preview = text[:min(2000, max_chars // 2)]
-    matches = [{
-        "object": query, "source_file": source["source_file"],
-        "source_sha256": source["source_sha256"],
-        "object_line_start": source["object_line_start"],
-        "object_line_end": source["object_line_end"],
-        "preview": preview,
-    }]
-    return {"query": query, "total": 1, "offset": offset, "limit": limit,
-            "matches": matches[offset:offset + limit], "runtime_executed": False}
+    """Search a bounded source index, then inspect original NAV source.
+
+    A query is not an identity. Multiple candidates are normal evidence for
+    discovery; only exact source reads require a single canonical target.
+    """
+    if _TARGET.fullmatch(query):
+        if "." in query:
+            raise ValueError("Source search requires an object identity")
+        source = _resolve_object(data_dir, company, query)
+        preview = source["object_text"][:min(2000, max_chars // 2)]
+        matches = [{
+            "object": query, "source_file": source["source_file"],
+            "source_sha256": source["source_sha256"],
+            "object_line_start": source["object_line_start"],
+            "object_line_end": source["object_line_end"],
+            "preview": preview, "match_reason": "canonical_identity",
+        }]
+        return {"query": query, "total": 1, "offset": offset, "limit": limit,
+                "matches": matches[offset:offset + limit], "runtime_executed": False}
+
+    # Only the existing immutable symbol index determines possible objects.
+    # Never scan the entire source archive or infer object numbers from text.
+    raw_terms = [
+        word for word in re.findall(r"[a-z0-9]+", query.casefold())
+        if len(word) >= 3 and word not in {
+            "the", "and", "for", "from", "with", "dari", "yang",
+            "untuk", "dalam", "proses", "apa", "bagaimana", "kapan",
+        }
+    ]
+    terms = list(dict.fromkeys(raw_terms))[:10]
+    if not terms:
+        return {"query": query, "total": 0, "offset": offset, "limit": limit,
+                "matches": [], "status": "insufficient_query", "runtime_executed": False}
+    index = data_dir / "search" / company / "search.db"
+    if not index.is_file():
+        return {"query": query, "total": 0, "offset": offset, "limit": limit,
+                "matches": [], "status": "index_unavailable", "runtime_executed": False}
+    sql_text = "lower(coalesce(name,'') || ' ' || coalesce(object_name,'') || ' ' || coalesce(detail,''))"
+    predicates = " OR ".join(sql_text + " LIKE ?" for _ in terms)
+    with sqlite3.connect(f"file:{index.resolve().as_posix()}?mode=ro", uri=True) as db:
+        rows = db.execute(
+            "SELECT kind,name,object_type,object_id,object_name,detail,source_file,line "
+            "FROM symbols WHERE source_file IS NOT NULL AND (" + predicates + ") "
+            "ORDER BY object_type,object_id,line LIMIT 4000",
+            tuple("%" + token + "%" for token in terms),
+        ).fetchall()
+    ranked = {}
+    for kind, name, typ, oid, object_name, detail, filename, line in rows:
+        if not typ or oid is None:
+            continue
+        content = " ".join(str(part or "") for part in (name, object_name, detail)).casefold()
+        hits = sum(1 for term in terms if term in content)
+        if not hits:
+            continue
+        identity = f"{typ} {oid}"
+        score = hits * 10 + (3 if kind == "procedure" else 0)
+        current = ranked.get(identity)
+        if current is None or score > current["score"]:
+            ranked[identity] = {
+                "object": identity, "score": score, "source_symbol": name,
+                "source_file_index": filename, "source_symbol_line": line,
+                "source_symbol_kind": kind,
+            }
+    ordered = sorted(ranked.values(), key=lambda row: (-row["score"], row["object"]))
+    matches = []
+    failed = 0
+    for row in ordered[offset:offset + limit]:
+        try:
+            source = _resolve_object(data_dir, company, row["object"])
+        except (FileNotFoundError, ValueError, OSError):
+            failed += 1
+            continue
+        text_lines = source["object_text"].splitlines()
+        absolute_line = row.get("source_symbol_line") or source["object_line_start"]
+        relative_line = max(0, int(absolute_line) - int(source["object_line_start"]))
+        lo = max(0, relative_line - 3)
+        hi = min(len(text_lines), relative_line + 12)
+        preview = "\\n".join(
+            f"{source['object_line_start'] + pos}: {text_lines[pos]}"
+            for pos in range(lo, hi)
+        )[:min(2000, max_chars // 2)]
+        matches.append({
+            **row, "source_file": source["source_file"],
+            "source_sha256": source["source_sha256"],
+            "object_line_start": source["object_line_start"],
+            "object_line_end": source["object_line_end"],
+            "preview": preview, "match_reason": "indexed_source_content",
+        })
+    return {
+        "query": query, "total": len(ordered), "offset": offset,
+        "limit": limit, "matches": matches,
+        "status": "found" if matches else "not_found",
+        "source_resolution_failures": failed,
+        "index_scan_truncated": len(rows) == 4000,
+        "runtime_executed": False,
+    }

@@ -61,6 +61,22 @@ def create_server() -> MCPServer:
         return retrieve(query, data_dir, limit, max_hops, max_candidates, results_dir, search_variants)
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def search_nav_source_text(
+        query: str, data_dir: str = "data", limit: int = 40,
+    ) -> dict[str, Any]:
+        """Find an exact text identifier anywhere in original C/AL objects,
+        even if unindexed or absent from procedure symbol search. Returns
+        source paths, absolute line citations and member hashes; use
+        explore_nav_source for surrounding statements. Source-only search
+        across all object families; never infers runtime values or answers.
+        """
+        from .original_source_text_search import search_original_source
+        return search_original_source(
+            query, str(__import__("pathlib").Path(data_dir) /
+                       "input/datascrip/datascrip.zip"), max_matches=limit,
+        )
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def discover_nav_objects(
         query: str, data_dir: str = "data", limit: int = 12,
         search_variants: list[str] | None = None,

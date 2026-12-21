@@ -52,11 +52,11 @@ jobs:
           set -euo pipefail
           export PYTHONPATH=src
           python - <<'PY'
-          from nav_ai.business_discovery import discover_business_process
+          from nav_ai.business_discovery import discover_nav_entrypoint_candidates
           from pathlib import Path
           manifest=Path('reports/datascrip/business_process/candidate_manifest.json')
           assert manifest.is_file(), 'Candidate manifest not checked out'
-          inventory_check=discover_business_process('datascrip','posting',candidate_results_dir=str(manifest.parent),limit=5)
+          inventory_check=discover_nav_entrypoint_candidates('datascrip','posting',candidate_results_dir=str(manifest.parent),limit=5)
           assert inventory_check['candidate_inventory']['status']=='validated',inventory_check['candidate_inventory']
           assert inventory_check['candidate_inventory']['total']==785
           print('VALIDATED_CANDIDATE_INVENTORY',inventory_check['candidate_inventory']['total'])
@@ -67,14 +67,14 @@ jobs:
               indexed={f'{typ} {oid}' for typ,oid in db.execute("SELECT object_type,object_id FROM symbols WHERE kind='object'")}
           eligible=sorted(set(manifest_data['candidates']) & indexed)
           assert eligible, 'Candidate manifest has no overlap with source-indexed objects'
-          fused=discover_business_process('datascrip',eligible[0],candidate_results_dir=str(manifest.parent))
+          fused=discover_nav_entrypoint_candidates('datascrip',eligible[0],candidate_results_dir=str(manifest.parent))
           matching=[c for c in fused['candidates'] if c['object_identity']==eligible[0]]
           assert matching and matching[0].get('candidate_evidence',{}).get('candidate_id')==eligible[0]
           assert matching[0]['source_evidence']['file'] and matching[0]['confidence_basis']['runtime_executed'] is False
           print('SOURCE_GRAPH_CANDIDATE_FUSION',eligible[0],matching[0]['candidate_evidence']['status'])
           related_total = 0
           for query in ('warehouse', 'posting', 'sales', 'inventory', 'insert'):
-              result=discover_business_process('datascrip', query, limit=5)
+              result=discover_nav_entrypoint_candidates('datascrip', query, limit=5)
               print(query, result['status'], result.get('graph_status'), [(c['identity'],c['confidence'],c['source_file'],c['line']) for c in result['candidates'][:3]])
               assert result['status']=='found', f'No real-source discovery for {query}'
               assert result['graph_status']=='available', 'Real dependency graph missing or unreadable'
@@ -92,7 +92,7 @@ jobs:
               row=db.execute("SELECT object_name,object_type,object_id FROM symbols WHERE kind='object' AND object_id>=50000 AND length(object_name)>=8 ORDER BY object_id LIMIT 1").fetchone()
           assert row, 'No custom object found in source index'
           custom_name, custom_type, custom_id = row
-          custom=discover_business_process('datascrip', custom_name, limit=20)
+          custom=discover_nav_entrypoint_candidates('datascrip', custom_name, limit=20)
           expected=f'{custom_type} {custom_id}'
           print('CUSTOM_OBJECT_DISCOVERY',custom_name,expected,custom['status'])
           assert any(c['object_identity']==expected and c['source_file'] and c['line']>0 for c in custom['candidates'])
@@ -101,7 +101,7 @@ jobs:
               for object_type in ('Page', 'Report', 'Codeunit', 'XMLport'):
                   row=db.execute("SELECT object_id FROM symbols WHERE kind='object' AND lower(object_type)=lower(?) ORDER BY object_id LIMIT 1",(object_type,)).fetchone()
                   assert row, f'Missing indexed object type {object_type}'
-                  result=discover_business_process('datascrip',f'{object_type} {row[0]}',object_type=object_type)
+                  result=discover_nav_entrypoint_candidates('datascrip',f'{object_type} {row[0]}',object_type=object_type)
                   assert result['status']=='found' and result['candidates'][0]['source_file']
                   print('ENTRYPOINT_OBJECT_TYPE',object_type,result['candidates'][0]['identity'])
               for kind in ('procedure', 'trigger'):
@@ -111,7 +111,7 @@ jobs:
                   result=discover('datascrip',name,kind=kind,object_type=typ,limit=50)
                   assert any(c['object_identity']==f'{typ} {oid}' and c['source_file'] for c in result['candidates']),f'Missing {kind} evidence'
                   print('ENTRYPOINT_SYMBOL_KIND',kind,typ,oid,name)
-          missing=discover_business_process('datascrip', 'zzqv_undiscoverable_932871')
+          missing=discover_nav_entrypoint_candidates('datascrip', 'zzqv_undiscoverable_932871')
           assert missing['status'] != 'found' and not missing['candidates'], 'Unrelated query must not invent source evidence'
           PY
       - uses: actions/upload-artifact@v4

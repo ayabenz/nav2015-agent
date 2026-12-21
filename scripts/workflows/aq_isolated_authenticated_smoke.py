@@ -37,6 +37,10 @@ def main() -> None:
         questions = (
             "Mengapa penyesuaian nilai persediaan dapat ditolak setelah perubahan dimensi?",
             "Apa dampak perubahan kondisi pada pemeriksaan pengiriman pembelian?",
+            # New once-only diagnostics across unrelated transfer and
+            # manufacturing contexts. Do not treat as semantic answer gold.
+            "Mengapa transfer antar lokasi gagal ketika lot tidak sesuai?",
+            "Bagaimana status production order memengaruhi consumption journal?",
         )
         diagnostics = []
         for index, question in enumerate(questions, 2):

@@ -153,6 +153,11 @@ def test_end_to_end_orchestrator_exposes_source_bound_cfg_without_claims(monkeyp
     assert output["reasoning_plan"]["observed"]["path_conditions"] == "conditional"
     assert output["reasoning_plan"]["complete"] is False
     assert output["hybrid_evidence"]["semantic_answer_verified"] is False
+    assert output["answer_contract"]["schema_version"] == "aq-proof-v1"
+    assert output["answer_contract"]["answer"] is None
+    assert output["answer_contract"]["answer_semantically_verified"] is False
+    assert output["answer_completeness"]["static_contract_complete"] is False
+    assert output["static_claim_verification"]["counts"]["Unknown"] >= 1
 
 
 def test_symbolic_field_lineage_is_path_scoped_not_transitive_proof():

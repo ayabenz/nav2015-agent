@@ -33,6 +33,27 @@ def main() -> None:
         init.raise_for_status()
         assert "error" not in init.json(), "MCP initialization failed"
 
+        listed = client.post("/", headers=headers, json={
+            "jsonrpc": "2.0", "id": 100, "method": "tools/list", "params": {}})
+        listed.raise_for_status()
+        advertised = listed.json().get("result", {}).get("tools", [])
+        assert len(advertised) == 39, "registered MCP tool inventory changed"
+        for item in advertised:
+            description = item.get("description") or ""
+            assert not re.search(
+                r"\\b(?:FIRST\\s+for|START\\s+here|BEFORE\\s+(?:source|trac)|"
+                r"prefer\\s+orchestrate_business_process)\\b",
+                description, re.IGNORECASE), (
+                "MCP tools/list advertises a competing mandatory route",
+                item.get("name"))
+        composite = next(item for item in advertised if
+                         item.get("name") == "orchestrate_business_process")
+        assert "Optional bounded composite investigation" in (
+            composite.get("description") or ""), (
+                "server did not advertise AI-controlled optional composite tool")
+        assert {"name", "inputSchema"}.issubset(composite), (
+            "MCP tool calling schema lost during description normalization")
+
         # New cross-domain probes are diagnostic, not expected-answer mappings.
         questions = (
             "Mengapa penyesuaian nilai persediaan dapat ditolak setelah perubahan dimensi?",

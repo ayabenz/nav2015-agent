@@ -52,12 +52,12 @@ def _string(description: str) -> dict[str, str]:
 
 
 _COMMON = {
-    "company": _string("Indexed NAV company identifier."),
+    "company": _string("Indexed NAV dataset/company key, e.g. datascrip. This identifies which source corpus to query, not a NAV Company record filter."),
     "data_dir": {
         "type": "string",
         "minLength": 1,
         "default": "data",
-        "description": "Root directory containing search and depgraph indexes.",
+        "description": "Advanced local backend setting, not an NAV business field. Optional root of source/search/depgraph indexes; default 'data' for normal calls. An immutable snapshot resolves and restricts this path, so clients should normally omit it. Keep only for compatible local/test deployments.",
     },
 }
 _QUERY = _schema(
@@ -77,11 +77,11 @@ _BUSINESS_ANALYSIS = _schema(
     ["company", "query"],
 )
 _TARGET = _schema(
-    {**_COMMON, "target": _string("Canonical NAV identity (Codeunit 80) or indexed object name (Sales-Post); ambiguous names return ranked source-backed choices. For business questions call discover_business_process first.")},
+    {**_COMMON, "target": _string("Canonical NAV object identity (e.g. Codeunit80) or indexed object name (e.g. Sales-Post). Ambiguous names return ranked source-backed choices; choose a verified identity before inspection. For unknown identity, use any suitable source-backed discovery tool; the AI chooses its own tool order.")},
     ["company", "target"],
 )
 _PROCEDURE = _schema(
-    {**_COMMON, "target": _string("Canonical procedure identity (Codeunit 80.PostItemJnlLine) or indexed procedure name; use search_symbols if unknown.")},
+    {**_COMMON, "target": _string("Canonical NAV procedure identity (e.g. Codeunit80.PostItemJnlLine) or indexed procedure name. Obtain and disambiguate using symbol/source search; procedure metadata does not prove conditions or execution.")},
     ["company", "target"],
 )
 _SOURCE_OBJECT = _schema(

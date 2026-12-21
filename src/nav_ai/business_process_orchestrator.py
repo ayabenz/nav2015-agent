@@ -1280,6 +1280,24 @@ def orchestrate_business_process(
     if source_discovery and source_discovery.get("status") == "success":
         # Discovery is never proof of complete process coverage.
         proof_observation["process_roots"] = "unknown"
+    if hybrid_evidence["original_source_provenance_checked"] > 0:
+        # This verifies source identity, not the semantic conclusion.
+        proof_observation["source_spans"] = "verified"
+        proof_observation["object_identity"] = "verified"
+    if any(x.get("status") == "static_observations" for x in cfg_observations):
+        # Static predicate and symbolic origin evidence remain conditional:
+        # branch feasibility and scope resolution were not proved.
+        for obligation in ("branch_conditions", "path_conditions",
+                           "validation_paths", "assignment_origins",
+                           "field_lineage"):
+            if obligation in reasoning_plan["requirements"]:
+                proof_observation[obligation] = "conditional"
+    if interprocedural_evidence["joined_effects"]:
+        # CALL edges do not prove reachability or propagated VAR values.
+        for obligation in ("reachable_calls", "backward_dependencies",
+                           "forward_dependencies", "side_effects"):
+            if obligation in reasoning_plan["requirements"]:
+                proof_observation[obligation] = "conditional"
     reasoning_plan = replan_from_evidence(reasoning_plan, proof_observation)
     # A legacy 'ready' response does not establish composite claim sufficiency.
     if len(reasoning_plan["understanding"]["intents"]) > 1 or any(

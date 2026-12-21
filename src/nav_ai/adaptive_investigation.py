@@ -91,7 +91,10 @@ def investigate_nav_question(
     # concepts across several lines while none of its lines ranks in top-k.
     # Open and inspect its original source, including local callers and
     # assignment→ERROR witnesses, rather than paging only fragment retrieval.
-    visited = {(p["path"], p["procedure"].casefold()) for p in inspected}
+    # A short read-only source excerpt is NOT a completed causal trace. Do
+    # not suppress full CFG/assignment inspection just because the procedure
+    # appeared in the initial retrieval page.
+    visited = set()
     for candidate in joint.get("procedures", [])[:max(20, max_inspections * 3)]:
         key = (candidate["path"], candidate["procedure"].casefold())
         if key in visited:

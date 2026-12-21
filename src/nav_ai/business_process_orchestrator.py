@@ -1281,8 +1281,9 @@ def orchestrate_business_process(
         # Discovery is never proof of complete process coverage.
         proof_observation["process_roots"] = "unknown"
     if hybrid_evidence["original_source_provenance_checked"] > 0:
-        # This verifies source identity, not the semantic conclusion.
-        proof_observation["source_spans"] = "verified"
+        # Consistent SHA metadata establishes object source identity, NOT an
+        # independently checked claim-specific source line span.
+        proof_observation["source_spans"] = "conditional"
         proof_observation["object_identity"] = "verified"
     if any(x.get("status") == "static_observations" for x in cfg_observations):
         # Static predicate and symbolic origin evidence remain conditional:

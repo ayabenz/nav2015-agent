@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: authenticated MCP original-source trace and tools/list contract
-purpose: diagnose generation mismatch from P1 wrapper with safe response shape
+scope: authenticated original NAV source, MCP v2 structured response, and P1 multi-tool trace
+purpose: verify top-level generation restoration and per-tool privacy-safe evidence events
 requested-at: 2026-12-21
-request-sequence: 12
+request-sequence: 13

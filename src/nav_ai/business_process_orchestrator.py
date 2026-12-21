@@ -110,6 +110,7 @@ def orchestrate_business_process(
     source_reads = 0
     source_discovery = None
     graph_analysis = None
+    planner_tool_results = {}
     if inspect_source:
         from .agent_contract import ToolContractError, call_tool
 
@@ -121,26 +122,30 @@ def orchestrate_business_process(
                 result = {"status": "unavailable", "reason": type(exc).__name__}
             return result, round((time.perf_counter() - started) * 1000, 3)
 
-        # Plan source reads from requested proof obligations. The legacy
-        # business-process route is retained for backwards-compatible reports.
+        # Execute only tasks whose required inputs are available. Tasks
+        # needing a resolved target/condition remain unmet; do not invent IDs.
         requested_tools = set(reasoning_plan["tasks"])
         needs_process_roots = "discover_business_process" in requested_tools
         needs_graph = "analyze_business_process" in requested_tools
-        tool_requests = tuple(
-            request for enabled, request in (
-                (needs_process_roots or (intent == "business_process" and
-                                         "entity_discovery" not in reasoning_plan["understanding"]["intents"]),
-                 ("discover_business_process",
-                  {"company": company, "query": query, "data_dir": data_dir})),
-                (needs_graph,
-                 ("analyze_business_process",
-                  {"company": company, "query": query, "data_dir": data_dir,
-                   "max_depth": 2, "max_nodes": 40, "limit": 3})),
-            ) if enabled)
-        if len(tool_requests) == 2:
-            # Both tools are read-only and have independent inputs. Do not share
-            # a database connection across workers; call_tool owns each call.
-            with ThreadPoolExecutor(max_workers=2) as pool:
+        requested = (
+            (needs_process_roots or (intent == "business_process" and
+                                     "entity_discovery" not in reasoning_plan["understanding"]["intents"]),
+             "discover_business_process", {"company": company, "query": query,
+                                           "data_dir": data_dir}),
+            (needs_graph, "analyze_business_process",
+             {"company": company, "query": query, "data_dir": data_dir,
+              "max_depth": 2, "max_nodes": 40, "limit": 3}),
+            ("search_symbols" in requested_tools, "search_symbols",
+             {"company": company, "query": query, "data_dir": data_dir}),
+            ("search_object_source" in requested_tools, "search_object_source",
+             {"company": company, "query": query, "data_dir": data_dir,
+              "limit": 5, "max_chars": 4000}),
+        )
+        tool_requests = tuple((name, arguments) for enabled, name, arguments
+                              in requested if enabled)
+        if len(tool_requests) > 1:
+            # Read-only tools have independent inputs and bounded concurrency.
+            with ThreadPoolExecutor(max_workers=min(3, len(tool_requests))) as pool:
                 futures = [pool.submit(_retrieve_independent_tool, name, args)
                            for name, args in tool_requests]
                 tool_results = [future.result() for future in futures]
@@ -149,9 +154,15 @@ def orchestrate_business_process(
                             for name, args in tool_requests]
         for (tool_name, _), (result, elapsed_ms) in zip(tool_requests, tool_results):
             source_timings_ms[tool_name] = elapsed_ms
+            planner_tool_results[tool_name] = {
+                "status": result.get("status", "unknown") if isinstance(result, dict)
+                          else "invalid",
+                "result": result,
+                "semantic_verified": False,
+            }
             if tool_name == "discover_business_process":
                 source_discovery = result
-            else:
+            elif tool_name == "analyze_business_process":
                 graph_analysis = result
     direct_source = None
     explicit_impact = intent == "impact" and bool(re.search(r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\b", query))
@@ -1087,6 +1098,7 @@ def orchestrate_business_process(
         answer_gate["status"] = "proof_requirements_unmet"
     return {"status": response_status,
             "reasoning_plan": reasoning_plan,
+            "planner_tool_results": planner_tool_results,
             "evidence_completeness": evidence_completeness,
             "answer_ready": answer_ready, "answer_gate": answer_gate,
             "query": query, "steps": steps, "source_reads": source_reads,

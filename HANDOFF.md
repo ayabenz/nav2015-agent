@@ -1,3 +1,12 @@
+## 2026-12-21 — Encrypted image cache verified, reuse blocked by missing secret
+
+- [Focused #50803915442](https://github.com/ayabenz/nav2015-agent/actions/runs/50803915442): **SUCCESS**, exact selected tests 44 P0 + 3 image-cache + 3 legacy = 50 passed. Fingerprint, streamed AES-GCM round-trip, tamper rejection and missing secret contracts passed.
+- [Authenticated original-source E2E #50803998889](https://github.com/ayabenz/nav2015-agent/actions/runs/50803998889): **SUCCESS** on commit `62767a61b13f146320545be16f1821ed4b639507`; source generation `c28d5653d5acc98378126ff420572a4304c261f63ff90085af1f911224acb8f1`. Image fingerprint `4b3c6755674504811dcef0e7c60803f24147ad23a08ea09ae38676f74f781266`.
+- Actual run logs explicitly report `image_reused=false` and `image_cache_secret_present=false`. Build happened locally; encrypted cache restore/save were skipped. **Do not claim live reuse**. To activate encrypted cache in this public repository, a maintainer must add random >=32-character Actions secret `AQ_IMAGE_CACHE_KEY` (repository/organization secret). Never expose or hardcode it in source. Then explicitly trigger one image-cache miss to store ciphertext and another same-fingerprint trigger to prove `image_reused=true` with Docker build skipped.
+- Test/trigger-only changes are excluded from Docker image input and content fingerprint. Original source is never uploaded as plaintext image or pushed to a public registry. No staging/production mutation.
+- Semantic AQ remains **PARTIAL / NOT ACCEPTED**; E2E is still transport/contract-focused, diagnostic probes have 0 verified causal findings and semantic correctness is unscored.
+- Branch isolation: only `aq-universal-p0-p2-20261221` modified; `datascrip` unchanged.
+
 ## 2026-12-21 — Secure content-addressed image reuse (pending E2E result)
 
 - Changed isolated original-source E2E to compute a Git-blob-based fingerprint of exact tracked image inputs. Test-only smoke script and trigger files are excluded from the image; the smoke script is mounted read-only from current checkout. The Dockerfile copies only `.github/workflows/`, not manual trigger files.

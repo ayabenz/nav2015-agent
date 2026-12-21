@@ -19,6 +19,7 @@ on:
       - 'src/nav_ai/answer_quality_var_bindings.py'
       - 'src/nav_ai/answer_quality_source_line_audit.py'
       - 'src/nav_ai/answer_quality_conditional_findings.py'
+      - 'src/nav_ai/answer_quality_procedure_inventory.py'
       - 'src/nav_ai/answer_quality_evaluation.py'
       - 'src/nav_ai/business_process_orchestrator.py'
       - 'src/nav_ai/mcp_server.py'
@@ -29,6 +30,7 @@ on:
       - 'tests/test_answer_quality_source_line_audit.py'
       - 'tests/test_answer_quality_original_source.py'
       - 'tests/test_answer_quality_retrieval_holdout_v8.py'
+      - 'tests/test_answer_quality_procedure_inventory.py'
       - 'tests/test_answer_quality_p6_p9_holdout_v7.py'
       - 'tests/test_answer_quality_p3_p5_holdout_v6.py'
       - 'tests/test_answer_quality_holdout_v1.py'
@@ -49,13 +51,13 @@ jobs:
         with:
           python-version: '3.11'
       - name: Focused syntax check
-        run: python -m py_compile src/nav_ai/answer_quality_planner.py src/nav_ai/answer_quality_source_discovery.py src/nav_ai/answer_quality_dependency_executor.py src/nav_ai/answer_quality_cfg_reasoning.py src/nav_ai/answer_quality_evidence_fusion.py src/nav_ai/answer_quality_interprocedural.py src/nav_ai/answer_quality_claim_verifier.py src/nav_ai/answer_quality_contract.py src/nav_ai/answer_quality_private_source_audit.py src/nav_ai/answer_quality_data_flow.py src/nav_ai/answer_quality_var_bindings.py src/nav_ai/answer_quality_source_line_audit.py src/nav_ai/answer_quality_conditional_findings.py src/nav_ai/answer_quality_evaluation.py src/nav_ai/business_process_orchestrator.py src/nav_ai/mcp_server.py tests/test_answer_quality_p0_p2.py
+        run: python -m py_compile src/nav_ai/answer_quality_planner.py src/nav_ai/answer_quality_source_discovery.py src/nav_ai/answer_quality_dependency_executor.py src/nav_ai/answer_quality_cfg_reasoning.py src/nav_ai/answer_quality_evidence_fusion.py src/nav_ai/answer_quality_interprocedural.py src/nav_ai/answer_quality_claim_verifier.py src/nav_ai/answer_quality_contract.py src/nav_ai/answer_quality_private_source_audit.py src/nav_ai/answer_quality_data_flow.py src/nav_ai/answer_quality_var_bindings.py src/nav_ai/answer_quality_source_line_audit.py src/nav_ai/answer_quality_conditional_findings.py src/nav_ai/answer_quality_procedure_inventory.py src/nav_ai/answer_quality_evaluation.py src/nav_ai/business_process_orchestrator.py src/nav_ai/mcp_server.py tests/test_answer_quality_p0_p2.py
       - name: Install isolated test runtime
         run: python -m pip install pytest
       - name: Run focused P0-P8 contracts (no Hardened, no full suite)
         env:
           PYTHONPATH: src
-        run: python -m pytest -q tests/test_answer_quality_p0_p2.py tests/test_answer_quality_p3_p5.py tests/test_answer_quality_p6_p8.py tests/test_answer_quality_var_bindings.py tests/test_answer_quality_source_line_audit.py tests/test_answer_quality_original_source.py tests/test_answer_quality_retrieval_holdout_v8.py tests/test_answer_quality_p6_p9_holdout_v7.py tests/test_answer_quality_p3_p5_holdout_v6.py tests/test_answer_quality_holdout_v1.py tests/test_answer_quality_holdout_v2.py tests/test_answer_quality_holdout_v3.py tests/test_answer_quality_holdout_v4.py tests/test_answer_quality_dependency_holdout_v5.py
+        run: python -m pytest -q tests/test_answer_quality_p0_p2.py tests/test_answer_quality_p3_p5.py tests/test_answer_quality_p6_p8.py tests/test_answer_quality_var_bindings.py tests/test_answer_quality_source_line_audit.py tests/test_answer_quality_original_source.py tests/test_answer_quality_retrieval_holdout_v8.py tests/test_answer_quality_procedure_inventory.py tests/test_answer_quality_p6_p9_holdout_v7.py tests/test_answer_quality_p3_p5_holdout_v6.py tests/test_answer_quality_holdout_v1.py tests/test_answer_quality_holdout_v2.py tests/test_answer_quality_holdout_v3.py tests/test_answer_quality_holdout_v4.py tests/test_answer_quality_dependency_holdout_v5.py
       - name: Run focused legacy orchestration compatibility
         env:
           PYTHONPATH: src

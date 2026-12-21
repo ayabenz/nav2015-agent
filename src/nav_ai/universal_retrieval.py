@@ -589,7 +589,7 @@ def _retrieve_universal_evidence_indexed(
                             continue
                         tokens = _identifier_words(statement).lower()
                         relevant = sum(1 for token in plan["expanded_terms"] if token in tokens)
-                        filter_priority = 3 if classified["kind"] in ("filter", "range") else 0
+                        filter_priority = 3 if classified["kind"] in ("filter", "range", "exit") else 0
                         facts.append((-(relevant * 4 + filter_priority), zero + 1))
                     for _, line_no in sorted(facts)[:16]:
                         chosen.add(line_no)

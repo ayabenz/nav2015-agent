@@ -21,7 +21,7 @@ def test_unseen_reverse_causality_from_discovered_procedure():
     tasks = bind_dependency_tasks(plan, ranked, max_tasks=3)
     assert tasks["tasks"][0]["tool"] == "find_callers"
     assert tasks["tasks"][0]["target"] == "Codeunit 62047"
-    assert ("explain_condition", "Codeunit62047.ConfirmCancellation") in {
+    assert ("explain_condition", "Codeunit 62047.ConfirmCancellation") in {
         (task["tool"], task["target"]) for task in tasks["tasks"]}
     summarized = summarize_dependency_results(tasks, [
         {"result": {"status": "success", "result": {"edges": []}}}

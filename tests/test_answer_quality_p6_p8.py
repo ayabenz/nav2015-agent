@@ -126,3 +126,53 @@ def test_p9_private_source_proof_rejects_wrong_line_and_quote():
          "expected_statement": "TESTFIELD(Quantity);"}]}]
     result = audit_original_source_proofs(reviews, {"private/CU.txt": raw})
     assert result["errors"][0]["reason"] == "review_statement_not_found"
+
+
+def test_p5_backward_slice_tracks_prior_assignment_without_inventing_scope():
+    from nav_ai.answer_quality_data_flow import trace_symbolic_origins
+    cfg = {"status": "static_observations", "target": "Codeunit91312.ValidateBatch",
+           "events": [
+              {"kind": "assignment", "operation": "ASSIGN", "line": 11,
+               "assignment": {"target": "Initial", "expression": "Rec.Amount"},
+               "path_predicates": []},
+              {"kind": "assignment", "operation": "ASSIGN", "line": 14,
+               "assignment": {"target": "Adjusted", "expression": "Initial"},
+               "path_predicates": []},
+              {"kind": "assignment", "operation": "ASSIGN", "line": 21,
+               "assignment": {"target": "Final", "expression": "Adjusted"},
+               "path_predicates": [{"condition": "Enabled", "required_branch": True}]},
+           ]}
+    result = trace_symbolic_origins(cfg, max_hops=4)
+    origin = result["paths"][2]["origins"][0]
+    assert origin["symbol"] == "Adjusted"
+    assert origin["alternatives"][0]["line"] == 14
+    assert origin["alternatives"][0]["sources"][0]["symbol"] == "Initial"
+    assert origin["alternatives"][0]["sources"][0]["alternatives"][0]["line"] == 11
+    assert not result["VAR_propagation_verified"]
+
+
+def test_p5_backward_slice_does_not_cross_contradictory_branches():
+    from nav_ai.answer_quality_data_flow import trace_symbolic_origins
+    cfg = {"status": "static_observations", "events": [
+        {"kind": "assignment", "operation": "ASSIGN", "line": 5,
+         "assignment": {"target": "Marker", "expression": "FromFalseBranch"},
+         "path_predicates": [{"condition": "Allowed", "required_branch": False}]},
+        {"kind": "assignment", "operation": "ASSIGN", "line": 7,
+         "assignment": {"target": "Result", "expression": "Marker"},
+         "path_predicates": [{"condition": "Allowed", "required_branch": True}]},
+    ]}
+    result = trace_symbolic_origins(cfg)
+    assert result["paths"][1]["origins"][0]["status"] == "external_or_unresolved"
+    assert not result["semantic_verified"]
+
+
+def test_p5_backward_slice_budget_and_unknown_cfg_are_fail_closed():
+    from nav_ai.answer_quality_data_flow import trace_symbolic_origins
+    assert trace_symbolic_origins({"status": "partial_unparsed"})[
+        "status"] == "unresolved"
+    try:
+        trace_symbolic_origins({"status": "static_observations"}, max_hops=-1)
+    except ValueError:
+        pass
+    else:
+        assert False, "negative data-flow depth should be rejected"

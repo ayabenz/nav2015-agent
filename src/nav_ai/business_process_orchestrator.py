@@ -12,7 +12,8 @@ from concurrent.futures import ThreadPoolExecutor
 from .reconstruction_retrieval import retrieve_business_evidence
 from .reconstruction_index import indexed_sections
 from .answer_quality_planner import make_plan, replan_from_evidence
-from .answer_quality_source_discovery import rank_source_candidates
+from .answer_quality_source_discovery import (rank_source_candidates, query_variants,
+                                              merge_ranked_sources)
 from .answer_quality_dependency_executor import (bind_dependency_tasks, summarize_dependency_results,
                                                 expand_indexed_procedure_frontier)
 from .answer_quality_cfg_reasoning import analyze_static_cfg
@@ -172,6 +173,30 @@ def orchestrate_business_process(
     # Source-first lexical grounding is independent of canonical BPR selection.
     # Candidate ranks are navigation hints, not semantically verified claims.
     ranked_source = rank_source_candidates(query, planner_tool_results)
+    retrieval_expansion = []
+    # P3-P4: only broaden lookup when the original query did not ground a
+    # strong identity. Quoted/title-case phrases and content terms are query
+    # reformulations, not hardcoded NAV domain mappings.
+    strongest_score = max((x["rank_score"] for x in ranked_source["candidates"]),
+                          default=0.0)
+    if inspect_source and strongest_score < 2.5 and max_steps >= 3:
+        expanded_batches = []
+        for variant in query_variants(query, max_variants=min(2, max_steps // 3)):
+            result, elapsed = _retrieve_independent_tool(
+                "search_symbols", {"company": company, "query": variant,
+                                   "data_dir": data_dir})
+            ranked_variant = rank_source_candidates(
+                query, {"search_symbols": {"result": result}}, limit=6)
+            expanded_batches.append(ranked_variant)
+            retrieval_expansion.append({
+                "query": variant, "tool": "search_symbols",
+                "status": result.get("status", "unknown")
+                          if isinstance(result, dict) else "invalid",
+                "candidate_count": ranked_variant["total_ranked"],
+                "source_verified": False, "semantic_verified": False,
+                "latency_ms": elapsed})
+        ranked_source = merge_ranked_sources(ranked_source, expanded_batches,
+                                             limit=4)
     # Second-stage dependency binding uses actual discovered identities,
     # never guesses procedure targets from question keywords.
     bound_dependency = bind_dependency_tasks(
@@ -1266,6 +1291,7 @@ def orchestrate_business_process(
             "reasoning_plan": reasoning_plan,
             "planner_tool_results": planner_tool_results,
             "ranked_source_candidates": ranked_source,
+            "retrieval_expansion": retrieval_expansion,
             "dependency_task_execution": dependency_evidence,
             "reasoning_frontier": reasoning_frontier,
             "cfg_reasoning": cfg_observations,

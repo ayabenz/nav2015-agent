@@ -52,7 +52,9 @@ def test_source_vs_metadata_paired_tools_have_explicit_bidirectional_distinction
 
 def test_internal_candidate_term_not_misrepresented_as_nav_entity():
     descriptions = _descriptions()
-    candidate_tools = [n for n in descriptions if "candidate" in n]
+    # Entrypoint hypotheses are not persisted analysis-candidate records.
+    candidate_tools = [n for n in descriptions
+                       if "candidate" in n and "entrypoint" not in n]
     assert len(candidate_tools) >= 10
     for name in candidate_tools:
         desc = descriptions[name][0].lower()

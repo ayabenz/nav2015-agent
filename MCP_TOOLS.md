@@ -1,6 +1,6 @@
 # NAV2015 MCP — Complete Tool Reference (`MCP_TOOLS.md`)
 
-**Sumber:** `src/nav_ai/mcp_server.py` pada branch `aq-universal-p0-p2-20261221`, Git blob `e0e866202bc7c60c8092b3383fd90b053a7b1219`. **Tanggal:** 21 Desember 2026.
+**Sumber:** `src/nav_ai/mcp_server.py` pada branch `aq-universal-p0-p2-20261221`, Git blob `6dec1eac8a25fc1c0baed85becb95db1988b6a3a`. **Tanggal:** 21 Desember 2026.
 
 **Cakupan:** **39 tool** terdaftar pada server branch AQ. Koneksi plugin ChatGPT yang pernah diperiksa hanya menampilkan **31 tool**; dokumentasi ini adalah inventaris server source, **bukan** klaim bahwa 39 tool sudah terpasang/di-deploy.
 
@@ -70,6 +70,26 @@ Parameter `results_dir` dan `candidate_results_dir` juga merupakan lokasi penyim
 
 **E. Source of truth**: signature/default dan docstring di bawah berasal dari source registrasi. Ringkasan output berasal dari return contract/implementasi; **bukan output JSON Schema formal yang identik untuk setiap status**. Validasi rentang parameter khusus tool tetap berada di implementation/`agent_contract.py`.
 
+## Kebijakan visibilitas model AI (AQ branch)
+
+**39 tool tetap di source**, tetapi hanya **32 tool muncul pada MCP `tools/list`**. Tujuh tool pembacaan BPR/reconstruction berikut disembunyikan, **tidak dihapus**:
+
+`search_reconstruction_sections`, `search_business_knowledge`, `retrieve_business_evidence`, `list_reconstruction_artifacts`, `get_reconstruction_artifact`, `get_analysis_coverage`, dan `get_business_process_reconstruction`.
+
+Seluruh implementasi, import helper dan tes backend tetap tersedia. `@tool(expose=False)` mencegah registrasi endpoint ke server MCP; klien model tidak dapat memilihnya langsung. Ini berlaku pada **server branch AQ baru**, bukan otomatis pada plugin NAV MCP yang telah di-deploy.
+
+**Pengecualian penting:** `orchestrate_business_process` masih diekspos dan **masih membaca BPR secara internal** melalui `retrieve_business_evidence`. Menyembunyikan tujuh endpoint tidak menonaktifkan seluruh konsumsi BPR. Evaluasi keterlibatan BPR internal ada di bawah.
+
+### Evaluasi tiga tool yang beririsan
+
+| Tool | Input utama | Perilaku aktual | Keluaran utama | Risiko duplikasi |
+|---|---|---|---|---|
+| `discover_business_process` | `company`, `query` | Hybrid indexed entity discovery, ranking entrypoint, one-hop graph hints | Kandidat identitas source + evidence ranking | Tidak otomatis memeriksa source lengkap/CFG. |
+| `analyze_business_process` | `company`, `query`, depth/nodes/limit | **Memanggil `discover_business_process` sendiri**, kemudian bounded CALL traversal dan Table usage | Kandidat + graph/table reachability | Jika dipanggil sesudah discovery, discovery yang sama dapat diulang; tidak menerima `target` pilihan AI. |
+| `orchestrate_business_process` | `query`, budget, optional source reads | Membaca BPR secara internal, dapat memanggil kedua tool di atas, symbol/source, CFG dan proof planner | Komposit evidence, diagnostics dan proof obligations | Mengulangi pencarian, menambah noise, dan berisiko mengutamakan BPR walaupun endpoint retrieval tersembunyi. |
+
+**Keputusan saat ini:** ketiga tool analisis tetap terlihat agar tidak menghilangkan kemampuan secara prematur. Model boleh memilih salah satunya; jangan menganggap ketiganya langkah wajib. Untuk pembuktian kondisi/assignment, `get_procedure_source` / `explain_condition` tetap lebih langsung. Pengurangan duplikasi atau menyembunyikan orchestrator memerlukan keputusan terpisah setelah pengukuran actual tool-use trace dan semantic correctness.
+
 ## Ringkasan tool
 
 | Kelompok | Jumlah | Tool |
@@ -92,6 +112,8 @@ Parameter `results_dir` dan `candidate_results_dir` juga merupakan lokasi penyim
 
 ### 1. `get_datascrip_context`
 
+**Visibilitas MCP:** Exposed via `tools/list`.
+
 **Deskripsi resmi dari docstring:** Describe the available Datascrip dataset, evidence indexes, candidate domains and provenance. Optional orientation tool; the AI may directly select any other appropriate MCP tool. Dataset readiness does not establish a business answer. Use when: Need dataset readiness, source availability or definitions of internal terms before selecting evidence tools. Contrast: Unlike a source reader, this returns orientation, not a procedure implementation. Inputs: No arguments. Returns: Dataset availability, source/index summary, terminology and optional capability hints. Evidence boundary: Never treat availability as proof of business behavior.
 
 **Signature:**
@@ -111,6 +133,8 @@ Tidak ada parameter.
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `get_datascrip_context`.
 
 ### 2. `search_symbols`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** Look up indexed NAV object, field, variable and procedure symbols and source locations. Suitable for entity discovery; returned names are candidate identities, not verified causal or runtime effects. Continue with original source tools when evidence is insufficient. Use when: Find NAV object/field/procedure names and canonical identity from text. Contrast: Unlike get_procedure_source, an index hit does not include the exact implementation. Inputs: Pass company and a descriptive query; data_dir is optional backend storage root. Returns: Indexed symbol candidates and source locations. Evidence boundary: Verify the relevant original C/AL before causal claims. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
@@ -136,7 +160,9 @@ search_symbols(company: str, query: str, data_dir: str = "data") -> dict[str, An
 
 ### 3. `discover_business_process`
 
-**Deskripsi resmi dari docstring:** Discover ranked possible NAV business-process entrypoints, graph references and source limitations from a natural-language query. Useful for unknown entities, but not a compulsory starting point; inspect original source to confirm relevance. Use when: Find potential NAV business entrypoints without knowing an object ID. Contrast: Unlike search_business_knowledge, this discovers source-indexed objects rather than only reports. Inputs: Supply company and natural-language query; data_dir optional index root. Returns: Ranked entrypoint candidates, matched symbols and structural limits. Evidence boundary: Candidate ranking is not verified flow or executed behavior. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. Terminology: a ranked entrypoint candidate is a possible target hypothesis; it is not automatically a persisted analysis candidate or verified answer.
+**Visibilitas MCP:** Exposed via `tools/list`.
+
+**Deskripsi resmi dari docstring:** Discover ranked possible NAV business-process entrypoints, graph references and source limitations from a natural-language query. This is identity discovery only (with possible one-hop graph hints), not a deep graph analysis. Useful for unknown entities, but not a compulsory starting point; inspect original source to confirm relevance. Use when: Find potential NAV business entrypoints without knowing an object ID. Contrast: Unlike search_business_knowledge, this discovers source-indexed objects rather than only reports. Inputs: Supply company and natural-language query; data_dir optional index root. Returns: Ranked entrypoint candidates, matched symbols and structural limits. Evidence boundary: Candidate ranking is not verified flow or executed behavior. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. Terminology: a ranked entrypoint candidate is a possible target hypothesis; it is not automatically a persisted analysis candidate or verified answer.
 
 **Signature:**
 
@@ -160,6 +186,8 @@ discover_business_process(company: str, query: str, data_dir: str = "data", cand
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `discover_business_process`.
 
 ### 4. `search_object_source`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** Find canonical NAV source objects with bounded original source preview. Use when: Locate canonical NAV objects and obtain bounded previews of original source. Contrast: Unlike search_symbols it returns source snippets; unlike get_object_source it searches rather than opens a known target. Inputs: Supply company/query plus optional pagination. Returns: Matches, canonical object references and bounded source preview. Evidence boundary: Confirm precise procedure/source spans before causal conclusions. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
@@ -191,6 +219,8 @@ search_object_source(company: str, query: str, data_dir: str = "data", limit: in
 
 ### 5. `get_object_details`
 
+**Visibilitas MCP:** Exposed via `tools/list`.
+
 **Deskripsi resmi dari docstring:** Inspect indexed NAV object identity and metadata by canonical target or indexed name. For unknown names, use any suitable symbol/source discovery tool; ambiguous names require source-backed disambiguation before causal claims. Use when: Identify a NAV object and inspect indexed metadata, dependencies and structure. Contrast: Unlike get_object_source it is a metadata lookup, not exact C/AL statements. Inputs: Get canonical object target from search_symbols/discover_business_process or known NAV object identity. Returns: Indexed object identity, available attributes and dependencies. Evidence boundary: Use get_object_source/audit_object when exact declarations, assignments or triggers matter. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
 **Signature:**
@@ -215,6 +245,8 @@ get_object_details(company: str, target: str, data_dir: str = "data") -> dict[st
 
 ### 6. `get_procedure_details`
 
+**Visibilitas MCP:** Exposed via `tools/list`.
+
 **Deskripsi resmi dari docstring:** Get indexed details and source evidence for one NAV procedure. Use when: Identify a NAV C/AL procedure and inspect its indexed metadata and references. Contrast: Unlike get_procedure_source it is metadata/index evidence, not the exact executable body. Inputs: Provide canonical procedure target found from indexed object/symbol discovery. Returns: Indexed procedure identity, structural references and source pointers. Evidence boundary: Use get_procedure_source to verify IF/CASE, assignments, ERROR, VALIDATE and data mutations. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
 **Signature:**
@@ -238,6 +270,8 @@ get_procedure_details(company: str, target: str, data_dir: str = "data") -> dict
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `get_procedure_details`.
 
 ### 7. `get_object_source`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** Read original NAV object source. Requested lines are relative to the object; citations use absolute export lines. Use when: Read the original C/AL text of an NAV object, including its declarations and triggers. Contrast: Unlike get_object_details it exposes exact statements, not just indexed metadata. Inputs: Pass company/object target; start_line/end_line are object-relative; use max_chars for bounded reads. Returns: Original source excerpt, absolute export citations, source hash and pagination. Evidence boundary: A source excerpt may omit relevant procedure lines; paginate or use get_procedure_source. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
@@ -266,6 +300,8 @@ get_object_source(company: str, target: str, data_dir: str = "data", start_line:
 
 ### 8. `get_procedure_source`
 
+**Visibilitas MCP:** Exposed via `tools/list`.
+
 **Deskripsi resmi dari docstring:** Read exact NAV procedure source, signature, line citation and source hash. Use when: Read the exact original C/AL implementation of one NAV procedure. Contrast: Unlike get_procedure_details it exposes IF/CASE, assignment, ERROR, VALIDATE and CALL statements for verification. Inputs: Pass company and canonical procedure target obtained via symbol/discovery tools. Returns: Procedure signature/body, original-source lines and provenance. Evidence boundary: Source code establishes possible logic, not a specific runtime branch being executed. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
 **Signature:**
@@ -290,6 +326,8 @@ get_procedure_source(company: str, target: str, data_dir: str = "data", max_char
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `get_procedure_source`.
 
 ### 9. `audit_object`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** Audit NAV source structure, fields, keys, triggers, variables, procedures, declarations and source provenance. Use when: Enumerate original-source declarations, fields, keys, triggers and procedures of one NAV object. Contrast: Unlike get_object_details it audits the underlying C/AL structure; unlike get_object_source it organizes extracted members. Inputs: Provide verified NAV object target. Returns: Source-audited structure, signatures, counts and provenance. Evidence boundary: Extracted structure must not be mistaken for execution order. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
@@ -318,6 +356,8 @@ audit_object(company: str, target: str, data_dir: str = "data") -> dict[str, Any
 
 ### 10. `find_callers`
 
+**Visibilitas MCP:** Exposed via `tools/list`.
+
 **Deskripsi resmi dari docstring:** Find direct CALL edges into an object or procedure. Use when: Discover direct callers of a known NAV object/procedure. Contrast: Unlike find_callees it searches incoming CALL edges; unlike analyze_impact it is not transitive. Inputs: Provide canonical object or procedure target from a source-backed search. Returns: Incoming direct edges with source references where available. Evidence boundary: An edge means possible invocation, not confirmed runtime execution. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
 **Signature:**
@@ -341,6 +381,8 @@ find_callers(company: str, target: str, data_dir: str = "data") -> dict[str, Any
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `find_callers`.
 
 ### 11. `find_callees`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** Find direct CALL edges from an object or procedure. Use when: Discover direct callees invoked by a known NAV object/procedure. Contrast: Unlike find_callers it follows outgoing CALL edges; unlike trace_process_recursive it is single-hop. Inputs: Provide canonical target and company. Returns: Outgoing direct CALL edges and indexed references. Evidence boundary: Resolve variable dispatch and branch conditions before inferring effects. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
@@ -366,6 +408,8 @@ find_callees(company: str, target: str, data_dir: str = "data") -> dict[str, Any
 
 ### 12. `analyze_impact`
 
+**Visibilitas MCP:** Exposed via `tools/list`.
+
 **Deskripsi resmi dari docstring:** Find transitive callers affected by an object or procedure. Use when: Find possible transitive upstream callers affected by a source change. Contrast: Unlike find_callers it expands beyond one hop; unlike forward execution analysis it does not prove data mutation. Inputs: Provide canonical source target. Returns: Transitive caller/dependency results and scope. Evidence boundary: A potential dependency is not guaranteed production impact. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
 **Signature:**
@@ -389,6 +433,8 @@ analyze_impact(company: str, target: str, data_dir: str = "data") -> dict[str, A
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `analyze_impact`.
 
 ### 13. `get_table_usage`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** Find indexed READ/WRITE usage for a NAV Table. Use when: Find source-indexed READ/WRITE references to a NAV Table. Contrast: Unlike get_object_details it describes operations referencing the table, not its field schema. Inputs: Provide Table target (canonical NAV object identity) and company. Returns: Indexed READ/WRITE references and source locations. Evidence boundary: Indexed usage does not prove a committed database write. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
@@ -414,6 +460,8 @@ get_table_usage(company: str, target: str, data_dir: str = "data") -> dict[str, 
 
 ### 14. `explain_condition`
 
+**Visibilitas MCP:** Exposed via `tools/list`.
+
 **Deskripsi resmi dari docstring:** Statically explain IF/ELSE/CASE structure for one procedure. Use when: Inspect static IF/ELSE/CASE paths of an identified NAV procedure. Contrast: Unlike get_procedure_source it provides interpreted control structure rather than the raw exact body. Inputs: Pass canonical procedure target; obtain it from source/symbol discovery. Returns: Condition branches and static control-flow observations. Evidence boundary: The tool cannot know live values or which branch executed. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
 **Signature:**
@@ -438,6 +486,8 @@ explain_condition(company: str, target: str, data_dir: str = "data") -> dict[str
 
 ### 15. `trace_process`
 
+**Visibilitas MCP:** Exposed via `tools/list`.
+
 **Deskripsi resmi dari docstring:** Trace bounded static CALL paths from an object or procedure. Use when: Inspect bounded static CALL paths from a known NAV target. Contrast: Unlike find_callees it expands call paths; unlike trace_process_recursive it has a simpler bounded traversal contract. Inputs: Provide canonical object/procedure target. Returns: Static paths and traversal limits. Evidence boundary: A path is possible, not an observed runtime trace. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
 **Signature:**
@@ -461,6 +511,8 @@ trace_process(company: str, target: str, data_dir: str = "data") -> dict[str, An
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `trace_process`.
 
 ### 16. `trace_process_recursive`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** Trace source-backed static CALL edges with bounded depth, nodes and time, and compatible checkpoint reuse. Requires a grounded object/procedure target; discover it using any suitable tool if unknown. Static reachability is not proof of executed branches or runtime behavior. Use when: Expand deeper, source-backed CALL relationships with budget/checkpoint controls. Contrast: Unlike trace_process it supports recursive traversal, dispatch resolution and optional condition/source analysis. Inputs: Get canonical target from source/symbol tools; max_depth, max_nodes, timeout_seconds limit work. Returns: Recursive graph, checkpoint/continuation indicators, provenance and partial status. Evidence boundary: Truncation or unresolved dispatch requires further investigation; static paths are not executed paths. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
@@ -494,6 +546,8 @@ trace_process_recursive(company: str, target: str, data_dir: str = "data", max_d
 
 ### 17. `get_trace_status`
 
+**Visibilitas MCP:** Exposed via `tools/list`.
+
 **Deskripsi resmi dari docstring:** Inspect a compatible persistent recursive traversal checkpoint. Use when: Check whether a prior recursive CALL analysis checkpoint can be reused. Contrast: Unlike trace_process_recursive it reports checkpoint compatibility rather than starting graph traversal. Inputs: Provide target and matching analyze_conditions/resolve_object_dispatch settings. Returns: Checkpoint availability, identity and compatibility status. Evidence boundary: Checkpoint existence says nothing about answer correctness. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
 **Signature:**
@@ -520,7 +574,9 @@ get_trace_status(company: str, target: str, data_dir: str = "data", analyze_cond
 
 ### 18. `analyze_business_process`
 
-**Deskripsi resmi dari docstring:** Analyze bounded static CALL flow and Table usage for candidate business entrypoints. The AI may use this directly or alongside independent source tools; no orchestrator is required. Graph edges are potential paths, not observed runtime execution. Use when: Inspect bounded CALL and Table usage associated with business entrypoint candidates. Contrast: Unlike orchestrate_business_process, this focuses on static graph usage rather than mixing persisted reports. Inputs: Provide company/query and depth/node/result budgets. Returns: Static CALL paths, Table usage and coverage status. Evidence boundary: Static reachability is not execution evidence. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. Terminology: a ranked entrypoint candidate is a possible target hypothesis; it is not automatically a persisted analysis candidate or verified answer.
+**Visibilitas MCP:** Exposed via `tools/list`.
+
+**Deskripsi resmi dari docstring:** Analyze bounded static CALL flow and Table usage for candidate business entrypoints. This tool performs its own discover_business_process call for the supplied query, so an earlier discovery call is optional and does not pass a selected candidate into this tool. The AI may use this directly or alongside independent source tools; no orchestrator is required. Graph edges are potential paths, not observed runtime execution. Use when: Inspect bounded CALL and Table usage associated with business entrypoint candidates. Contrast: Unlike orchestrate_business_process, this focuses on static graph usage rather than mixing persisted reports. Inputs: Provide company/query and depth/node/result budgets. Returns: Static CALL paths, Table usage and coverage status. Evidence boundary: Static reachability is not execution evidence. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. Terminology: a ranked entrypoint candidate is a possible target hypothesis; it is not automatically a persisted analysis candidate or verified answer.
 
 **Signature:**
 
@@ -550,6 +606,8 @@ analyze_business_process(company: str, query: str, data_dir: str = "data", max_d
 
 ### 19. `search_reconstruction_sections`
 
+**Visibilitas MCP:** Hidden from `tools/list` (retained internally).
+
 **Deskripsi resmi dari docstring:** Search bounded, digest-verified sections of an existing canonical reconstruction. Useful for locating historical process evidence; source snippets or report presence do not prove runtime behavior or answer completeness. Use when: Find relevant passages inside an existing, checksum-checked business reconstruction. Contrast: Unlike source readers, this searches persisted report text, not the current source implementation. Inputs: Provide query; artifact_id identifies an existing reconstruction; limits cap excerpts. Returns: Matching report sections, snippet locations and digest references. Evidence boundary: A report passage is static secondary evidence and may be incomplete. Storage configuration: results_dir points to server-side reports (default reports/datascrip/business_process), not a NAV business value.
 
 **Signature:**
@@ -576,6 +634,8 @@ search_reconstruction_sections(query: str, artifact_id: str = "datascrip:bpr:sal
 
 ### 20. `search_business_knowledge`
 
+**Visibilitas MCP:** Hidden from `tools/list` (retained internally).
+
 **Deskripsi resmi dari docstring:** Search available canonical process reconstructions by topic; optionally inspect matches with get_reconstruction_artifact. This is one retrieval option, not a mandatory first step; missing or partial reports should not prevent original-source investigation. Use when: Find which persisted reconstructed business-process reports may contain evidence. Contrast: Unlike discover_business_process, it searches known reports, not arbitrary NAV source entrypoints. Inputs: Provide question/query; use returned artifact_id with get_reconstruction_artifact if useful. Returns: Ranked report references and status. Evidence boundary: If no report matches, original-source tools remain independently useful. Storage configuration: results_dir points to server-side reports (default reports/datascrip/business_process), not a NAV business value.
 
 **Signature:**
@@ -599,6 +659,8 @@ search_business_knowledge(query: str, results_dir: str = "reports/datascrip/busi
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `search_business_knowledge`.
 
 ### 21. `retrieve_business_evidence`
+
+**Visibilitas MCP:** Hidden from `tools/list` (retained internally).
 
 **Deskripsi resmi dari docstring:** Retrieve bounded, checksum-verified canonical business evidence, source pointers and unresolved gaps, without tracing. This is optional supporting evidence; inspect original source or graph when the claim requires it. Use when: Retrieve verified report evidence and gaps without tracing any new CALL path. Contrast: Unlike orchestrate_business_process it does not run composite analysis. Inputs: Provide topic query and optional report bounds. Returns: Canonical evidence, source pointers, hashes and unresolved gaps. Evidence boundary: Static evidence alone does not prove runtime execution. Storage configuration: results_dir points to server-side reports (default reports/datascrip/business_process), not a NAV business value.
 
@@ -625,7 +687,9 @@ retrieve_business_evidence(query: str, results_dir: str = "reports/datascrip/bus
 
 ### 22. `orchestrate_business_process`
 
-**Deskripsi resmi dari docstring:** Optional bounded composite investigation helper for NAV/Datascrip business questions. It combines available report, index, graph and C/AL source evidence but is NOT a mandatory entry point and does NOT control an AI client's subsequent tool selection. Inspect answer_contract.answer_semantically_verified and completeness: answer_gate.ready indicates only legacy mandatory evidence presence, not verified semantic correctness. Conditional findings, lexical matches, citations, CALL edges and provisional explanations do not prove execution, causal behavior or complete answers. When partial or unresolved, the AI may independently use search, source, CFG, data-flow and caller/callee tools; preserve source hashes, limits and unresolved gaps. Use when: Request an optional bounded combination of existing reports, source snippets, and graph candidates. Contrast: Unlike direct source tools, its answer may be partial and is not the mandatory tool for a business question. Inputs: Provide query; optional company, max_steps, max_source_reads and inspect_source govern only this call. Returns: answer_contract, candidate hypotheses, evidence, provenance and unfulfilled proof obligations. Evidence boundary: The AI may follow up with any independent source or CALL tool; never equate legacy answer_gate.ready with semantic correctness. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. Terminology: a ranked entrypoint candidate is a possible target hypothesis; it is not automatically a persisted analysis candidate or verified answer. Storage configuration: results_dir points to server-side reports (default reports/datascrip/business_process), not a NAV business value.
+**Visibilitas MCP:** Exposed via `tools/list`.
+
+**Deskripsi resmi dari docstring:** Optional bounded composite investigation helper for NAV/Datascrip business questions. It may internally retrieve persisted BPR reports and invoke both discovery and bounded graph analysis, so choosing this together with discover_business_process and analyze_business_process can repeat work. For source-first needs, direct source/symbol/CALL tools avoid BPR report anchoring. It is NOT a mandatory entry point and does NOT control an AI client's subsequent tool selection. Inspect answer_contract.answer_semantically_verified and completeness: answer_gate.ready indicates only legacy mandatory evidence presence, not verified semantic correctness. Conditional findings, lexical matches, citations, CALL edges and provisional explanations do not prove execution, causal behavior or complete answers. When partial or unresolved, the AI may independently use search, source, CFG, data-flow and caller/callee tools; preserve source hashes, limits and unresolved gaps. Use when: Request an optional bounded combination of existing reports, source snippets, and graph candidates. Contrast: Unlike direct source tools, its answer may be partial and is not the mandatory tool for a business question. Inputs: Provide query; optional company, max_steps, max_source_reads and inspect_source govern only this call. Returns: answer_contract, candidate hypotheses, evidence, provenance and unfulfilled proof obligations. Evidence boundary: The AI may follow up with any independent source or CALL tool; never equate legacy answer_gate.ready with semantic correctness. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. Terminology: a ranked entrypoint candidate is a possible target hypothesis; it is not automatically a persisted analysis candidate or verified answer. Storage configuration: results_dir points to server-side reports (default reports/datascrip/business_process), not a NAV business value.
 
 **Signature:**
 
@@ -653,6 +717,8 @@ orchestrate_business_process(query: str, results_dir: str = "reports/datascrip/b
 
 ### 23. `list_reconstruction_artifacts`
 
+**Visibilitas MCP:** Hidden from `tools/list` (retained internally).
+
 **Deskripsi resmi dari docstring:** List checksum-verified Datascrip business reconstruction artifacts and their provenance without tracing. Use when: Enumerate persisted business-process reconstructions and their identifiers. Contrast: Unlike list_candidate_results, it lists process reports, not per-analysis target results. Inputs: Optional results_dir selects a report storage location. Returns: Available artifact_id values, provenance and checksum status. Evidence boundary: Missing report coverage says nothing conclusive about original source. Storage configuration: results_dir points to server-side reports (default reports/datascrip/business_process), not a NAV business value.
 
 **Signature:**
@@ -674,6 +740,8 @@ list_reconstruction_artifacts(results_dir: str = "reports/datascrip/business_pro
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `list_reconstruction_artifacts`.
 
 ### 24. `get_reconstruction_artifact`
+
+**Visibilitas MCP:** Hidden from `tools/list` (retained internally).
 
 **Deskripsi resmi dari docstring:** Read a verified business reconstruction artifact by canonical ID with bounded pagination; static source evidence only. Use when: Read a known persisted business-process report by artifact_id. Contrast: Unlike get_object_source, it reads a derived narrative/evidence report rather than original C/AL. Inputs: Get artifact_id from search_business_knowledge or list_reconstruction_artifacts; use offset/max_chars to paginate. Returns: Report content, checksum, status and truncation indicators. Evidence boundary: Derived report is not a runtime trace. Storage configuration: results_dir points to server-side reports (default reports/datascrip/business_process), not a NAV business value.
 
@@ -700,6 +768,8 @@ get_reconstruction_artifact(artifact_id: str, results_dir: str = "reports/datasc
 
 ### 25. `get_analysis_coverage`
 
+**Visibilitas MCP:** Hidden from `tools/list` (retained internally).
+
 **Deskripsi resmi dari docstring:** Get bounded, checksum-verified source citation coverage for one canonical Datascrip process. This is source-static evidence, NOT graph reachability or NAV runtime execution. Use when: Inspect verified citation-span coverage of an available process reconstruction. Contrast: Unlike analyze_business_process it checks citation spans, not semantic reachability. Inputs: process is a canonical registry key, not a natural-language query; max_citations caps scanning. Returns: Checked citation counts, verified/unverified source spans and coverage flags. Evidence boundary: Source span existence does not prove business interpretation. Storage configuration: results_dir points to server-side reports (default reports/datascrip/business_process), not a NAV business value.
 
 **Signature:**
@@ -723,6 +793,8 @@ get_analysis_coverage(process: str = "sales_order", results_dir: str = "reports/
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `get_analysis_coverage`.
 
 ### 26. `get_business_process_reconstruction`
+
+**Visibilitas MCP:** Hidden from `tools/list` (retained internally).
 
 **Deskripsi resmi dari docstring:** Read an existing verified, persisted business-process reconstruction when a matching process exists. Optional static report evidence, not a required first step, full process coverage, or proof of runtime execution. An unavailable report is not evidence the behavior is absent. Use when: Fetch one canonical persisted business-process reconstruction by process key. Contrast: Unlike get_reconstruction_artifact it accepts a process name rather than artifact_id. Inputs: Use a supported process key; optional max_chars limits the response. Returns: Stored report or invalid/unavailable status and source metadata. Evidence boundary: Unavailability should not stop source-based investigation. Storage configuration: results_dir points to server-side reports (default reports/datascrip/business_process), not a NAV business value.
 
@@ -751,6 +823,8 @@ get_business_process_reconstruction(process: str = "sales_order", results_dir: s
 
 ### 27. `list_specialized_agents`
 
+**Visibilitas MCP:** Exposed via `tools/list`.
+
 **Deskripsi resmi dari docstring:** List registered NAV specialist agents and their declared capabilities. Use when: Discover declared specialized NAV analysis agents. Contrast: Unlike run_code_intelligence/investigate_nav_issue it lists capabilities, not task results. Inputs: No parameters. Returns: Agent registry and supported task categories. Evidence boundary: An agent description is not evidence of source truth.
 
 **Signature:**
@@ -770,6 +844,8 @@ Tidak ada parameter.
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `list_specialized_agents`.
 
 ### 28. `run_code_intelligence`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** Delegate NAV source-code questions to Agent 1 — Code Intelligence. Use when: Delegate a source-analysis question to a specialized code intelligence agent. Contrast: Unlike direct source tools it returns an agent's interpreted result, not necessarily raw source. Inputs: Provide company and intent; supply query or target as appropriate. Returns: Specialist agent status, answer/evidence and error envelope. Evidence boundary: Verify causal claims with original-source citations; delegation is optional. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
@@ -796,6 +872,8 @@ run_code_intelligence(company: str, intent: str, query: str | None = None, targe
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `run_code_intelligence`.
 
 ### 29. `investigate_nav_issue`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** Delegate a reported NAV issue to Agent 3 — Debugging Agent. Use when: Delegate a reported NAV issue plus known target for debugging analysis. Contrast: Unlike explain_condition it combines investigation hints; unlike direct source reads it may synthesize hypotheses. Inputs: Provide company, issue text and target; target should be source-backed. Returns: Agent diagnostic outcome and evidence references. Evidence boundary: Agent hypotheses and runtime causes need independent verification. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
@@ -824,6 +902,8 @@ investigate_nav_issue(company: str, issue: str, target: str, data_dir: str = "da
 ## Persisted candidate & knowledge
 
 ### 30. `list_candidate_results`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** List validated Candidate Results with pagination and evidence-aware filters. Use when: Find stored analysis results for NAV source-analysis units called candidates. Contrast: Unlike NAV business records, a candidate is an internal analysis target; unlike list_native_candidate_sections this lists high-level results. Inputs: Optional domain/type/status and pagination; no candidate_id required. Returns: Candidate identities, registry metadata and result status. Evidence boundary: Candidate is NOT a native NAV object type or a customer/vendor record. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction. Storage configuration: results_dir points to server-side reports (default reports/datascrip/business_process), not a NAV business value.
 
@@ -854,6 +934,8 @@ list_candidate_results(results_dir: str = "reports/datascrip/business_process", 
 
 ### 31. `get_candidate_result`
 
+**Visibilitas MCP:** Exposed via `tools/list`.
+
 **Deskripsi resmi dari docstring:** Read one persisted Candidate Result and its evidence report. Use when: Read a persisted result for one internal NAV analysis candidate. Contrast: Unlike get_object_details it reads derived pipeline analysis, not native NAV metadata. Inputs: Obtain candidate_id from list_candidate_results or candidate catalog/search. Returns: Persisted analysis report, evidence links and status. Evidence boundary: Candidate Result may be incomplete or stale; verify provenance and original source. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction. Storage configuration: results_dir points to server-side reports (default reports/datascrip/business_process), not a NAV business value.
 
 **Signature:**
@@ -876,6 +958,8 @@ get_candidate_result(candidate_id: str, results_dir: str = "reports/datascrip/bu
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `get_candidate_result`.
 
 ### 32. `search_candidate_knowledge`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** Retrieve bounded static analysis evidence from the configured read-only knowledge index; not runtime proof. Use when: Search stored static-analysis evidence attached to internal NAV analysis candidates. Contrast: Unlike search_symbols it searches derived evidence, not directly the NAV source symbol index. Inputs: Use free-text query; candidate_id and section are optional filters obtained from search/list tools. Returns: Evidence hits with candidate_id, section, digest, preview and source fingerprints. Evidence boundary: A candidate is an internal analysis unit; FTS may omit relevant records, so browse sections when needed. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction.
 
@@ -902,6 +986,8 @@ search_candidate_knowledge(query: str, candidate_id: str | None = None, section:
 
 ### 33. `list_candidate_knowledge_sections`
 
+**Visibilitas MCP:** Exposed via `tools/list`.
+
 **Deskripsi resmi dari docstring:** Enumerate ALL indexed evidence sections and record counts for a candidate; not limited to full-text matches. Use when: List stored evidence sections for one internal candidate from the knowledge index. Contrast: Unlike search_candidate_knowledge it enumerates sections without keyword matching. Inputs: Get candidate_id from candidate search/result catalog; optional limit. Returns: Section names, record counts and provenance. Evidence boundary: A section is an analysis-storage category, not an NAV object section. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction.
 
 **Signature:**
@@ -924,6 +1010,8 @@ list_candidate_knowledge_sections(candidate_id: str, limit: int = 100) -> dict[s
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `list_candidate_knowledge_sections`.
 
 ### 34. `get_candidate_knowledge_evidence`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** Retrieve immutable candidate evidence by exact digest, page by page, with checksum and source provenance. Use when: Read an immutable stored analysis evidence payload by digest. Contrast: Unlike get_procedure_source it returns derived evidence, not necessarily raw C/AL. Inputs: Obtain candidate_id and evidence_sha256 from search_candidate_knowledge or list_candidate_knowledge_records; paginate via offset. Returns: Payload chunks, digest, source fingerprints and completion flags. Evidence boundary: Evidence SHA-256 identifies payload, not source or analysis fingerprint; verify before business claims. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction.
 
@@ -948,6 +1036,8 @@ get_candidate_knowledge_evidence(candidate_id: str, evidence_sha256: str, offset
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `get_candidate_knowledge_evidence`.
 
 ### 35. `list_candidate_knowledge_records`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** Browse every indexed evidence digest in a section, including content not included in full-text search. Use when: Enumerate indexed evidence digests in one candidate section. Contrast: Unlike FTS search it lists non-text-matching records; unlike get_candidate_knowledge_evidence it does not fetch the whole payload. Inputs: Obtain candidate_id and section through candidate searches/section listing. Returns: Record ordinals and evidence digests with pagination. Evidence boundary: Record ordinal is an index position, not an NAV object ID. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction.
 
@@ -977,6 +1067,8 @@ list_candidate_knowledge_records(candidate_id: str, section: str, offset: int = 
 
 ### 36. `search_native_candidate_catalog`
 
+**Visibilitas MCP:** Exposed via `tools/list`.
+
 **Deskripsi resmi dari docstring:** Find procedures and cross-candidate relationships in the small global catalog. Use when: Search a global index for NAV analysis candidates, procedure names and evidence sections. Contrast: Unlike search_symbols this catalogs derived per-candidate analysis stored in SQLite, not the original symbol index. Inputs: Pass query; optional candidate_id/section filters. Returns: Matching candidate IDs, section/ordinal and provenance pointers. Evidence boundary: Index hits can miss unindexed records; native detail requires records/evidence tools. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction.
 
 **Signature:**
@@ -1002,6 +1094,8 @@ search_native_candidate_catalog(query: str, candidate_id: str | None = None, sec
 
 ### 37. `list_native_candidate_sections`
 
+**Visibilitas MCP:** Exposed via `tools/list`.
+
 **Deskripsi resmi dari docstring:** Enumerate ALL native SQLite fields and member counts, including fields not indexed in catalog. Use when: Enumerate every section stored in a candidate's native SQLite analysis file. Contrast: Unlike list_candidate_knowledge_sections this examines the original per-candidate native archive structure. Inputs: Obtain candidate_id from native catalog search or candidate registry. Returns: Section names, kinds, member counts and file provenance. Evidence boundary: Sections are internal analysis categories, not NAV source object types. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction.
 
 **Signature:**
@@ -1023,6 +1117,8 @@ list_native_candidate_sections(candidate_id: str) -> dict[str, Any]
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `list_native_candidate_sections`.
 
 ### 38. `list_native_candidate_records`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** Browse every member in the original native candidate SQLite without omitting any details. Use when: List members of one native SQLite analysis section without loading full payloads. Contrast: Unlike get_native_candidate_evidence it returns ordinals, names, sizes and hashes only. Inputs: Use candidate_id and section from native catalog/section listing; paginate offset/limit. Returns: Record members, ordinal, evidence digest, count and next_offset. Evidence boundary: Ordinals are native storage positions, not procedure IDs. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction.
 
@@ -1048,6 +1144,8 @@ list_native_candidate_records(candidate_id: str, section: str, offset: int = 0, 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `list_native_candidate_records`.
 
 ### 39. `get_native_candidate_evidence`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
 
 **Deskripsi resmi dari docstring:** Read exact original evidence pages, bound to the candidate ZIP SHA-256 and native file hash. Use when: Read exact persisted evidence for one analysis candidate section/member. Contrast: Unlike get_procedure_source it reads saved static-analysis evidence, not necessarily original C/AL. Inputs: Obtain candidate_id, section and ordinal from native catalog/record listing; expected_sha256 may verify payload; use offset/max_chars to page. Returns: Payload chunk, digest, source/analysis/candidate ZIP hashes, completion flag. Evidence boundary: Candidate is a pipeline analysis unit, not a NAV entity; checksum mismatch is an error, and evidence is not runtime proof. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction.
 

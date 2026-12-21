@@ -187,3 +187,52 @@ def test_orchestrator_reads_ranked_source_candidate_for_unseen_entity(monkeypatc
     assert result["ranked_source_candidates"]["candidates"][0]["target"] == "Table 45678"
     assert result["candidate_source_reads"][0]["semantic_claim_verified"] is False
     assert result["answer_ready"] is False
+
+
+def test_self_certified_claims_cannot_pass_independent_semantic_acceptance():
+    cases = [{"case_id": "novel", "question": "Pertanyaan baru tentang sebab",
+              "split": "regression", "expected_intents": ["reverse_reasoning"],
+              "expected_claims": ["external-fact"], "expected_abstain": False}]
+    observations = [{"case_id": "novel", "intents": ["reverse_reasoning"],
+                     "verified_claim_ids": ["external-fact"],
+                     "asserted_claim_ids": ["external-fact"], "abstained": False}]
+    report = evaluate(cases, observations, split="regression", source_sha="source-commit")
+    assert report["semantic_accuracy"] == 1
+    assert report["self_reported_semantic_proxy_only"] is True
+    assert report["independent_semantic_accuracy"] is None
+    assert report["independent_review_status"] == "not_provided"
+    assert report["accepted"] is False
+
+
+def test_independent_review_requires_pinned_answer_and_source_provenance():
+    import hashlib
+    import json
+    cases = [{"case_id": "new", "question": "Uji sumber lain",
+              "split": "regression", "expected_intents": ["conditional"],
+              "expected_claims": ["fact"], "expected_abstain": False}]
+    answer = [{"case_id": "new", "intents": ["conditional"],
+               "asserted_claim_ids": ["fact"], "verified_claim_ids": ["fact"],
+               "abstained": False}]
+    digest = hashlib.sha256(json.dumps(answer[0], sort_keys=True,
+                                     ensure_ascii=False).encode("utf-8")).hexdigest()
+    reviews = [{"case_id": "new", "observation_sha256": digest,
+                "verified_claim_ids": ["fact"], "abstention_correct": True,
+                "semantic_alignment_verified": True,
+                "source_proofs": [{"source_sha256": "a" * 64,
+                                   "source_citation": "archive!/table/Table3.txt:1-4",
+                                   "status": "independently_reviewed"}]}]
+    review_hash = hashlib.sha256(json.dumps(
+        reviews, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    with pytest.raises(ValueError):
+        evaluate(cases, answer, split="regression", source_sha="commit",
+                 independent_reviews=reviews, review_sha256="bad")
+    checked = evaluate(cases, answer, split="regression", source_sha="commit",
+                       independent_reviews=reviews, review_sha256=review_hash)
+    assert checked["independent_semantic_accuracy"] == 1.0
+    assert checked["independent_review_status"] == "attested_not_runtime_verified"
+    bad = [{**reviews[0], "observation_sha256": "b" * 64}]
+    bad_hash = hashlib.sha256(json.dumps(
+        bad, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    with pytest.raises(ValueError):
+        evaluate(cases, answer, split="regression", source_sha="commit",
+                 independent_reviews=bad, review_sha256=bad_hash)

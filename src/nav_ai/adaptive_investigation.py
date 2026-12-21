@@ -6,12 +6,11 @@ of inferring runtime execution from nearby source lines.
 """
 from __future__ import annotations
 
-import re
-
 from .investigation_contract import PROTOCOL_VERSION
 from .source_evidence_brief import inspect_nav_question
 from .source_explorer import explore_source_member
 from .source_fact_extractor import classify_line
+from .source_graph_walk import walk_original_source_graph
 
 
 def investigate_nav_question(
@@ -38,6 +37,7 @@ def investigate_nav_question(
                 "source_archive_sha256": brief.get("actual_source_sha256"),
                 "investigation": {"completed": False, "attempts": []}}
     inspected, attempts, gaps = [], [], set()
+    graph_edges = []
     for candidate in brief["procedures"]:
         path = candidate["path"]
         hints = candidate["source_statements"]
@@ -79,6 +79,31 @@ def investigate_nav_question(
             gaps.add("control_flow_feasibility_unverified")
         if "error" in kinds or "validation" in kinds:
             gaps.add("assignment_and_caller_lineage_unverified")
+    # An additional evidence-dependent investigation step, never a substitute
+    # for feasible CFG or proven runtime execution. One bounded graph expansion
+    # per page prevents whole-archive scans and repeated irrelevant traversals.
+    if inspected:
+        seed = inspected[0]["path"]
+        graph = walk_original_source_graph(
+            [seed], data_dir=data_dir,
+            source_archive_sha256=brief["source_archive_sha256"],
+            max_depth=1, max_objects=6, max_edges=32,
+            ranking_query=question,
+        )
+        attempts.append({"action": "expand_original_source_graph",
+                         "path": seed, "status": graph.get("status"),
+                         "verified_causal_path": False})
+        graph_edges = [{
+            key: edge.get(key) for key in (
+                "source_path", "source_line", "caller_procedure",
+                "target_path", "target_object", "method", "citation",
+                "target_method_citation",
+            ) if edge.get(key) is not None
+        } for edge in graph.get("edges", [])[:32]]
+        if graph_edges:
+            gaps.add("graph_edges_not_cfg_path_proof")
+        if graph.get("truncated"):
+            gaps.add("graph_frontier_truncated")
     if not inspected:
         gaps.add("no_verified_procedure_context")
     # There is no validated global CFG/causal proof in this projection.
@@ -114,6 +139,7 @@ def investigate_nav_question(
         "investigation": {
             "completed": False, "attempts": attempts,
             "inspected_procedures": inspected,
+            "structural_graph_candidates": graph_edges,
             "verified_source_reads": len(inspected),
             "remaining_evidence_gaps": sorted(gaps),
             "next_actions": followups,

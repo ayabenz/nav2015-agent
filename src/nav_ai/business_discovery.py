@@ -300,7 +300,7 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
     limit = max(1, min(int(limit), 50))
     index_identity = discovery_index_fingerprint(company, data_dir)
     inventory, inventory_status = _candidate_inventory(company, candidate_results_dir)
-    matches = discover(company, query, data_dir=data_dir, limit=50, object_type=object_type)
+    matches = discover(company, query, data_dir=data_dir, limit=200, object_type=object_type)
     behavior = _behavior_candidates(company, query, data_dir, object_type, 50)
     if matches["status"] != "found" and not behavior:
         return {"status": matches["status"], "query": query, "candidates": [],
@@ -341,14 +341,74 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
     action_only = (not query_focus and bool(set(normalize(query).split()) & {
         "insert", "modify", "delete", "rename", "validate", "validation", "read", "write"
     }))
+    # Rank actual source labels before interpreting graph-only relationships.
+    # A domain-bearing subject should outweigh a generic Post/Receipt edge.
+    # Query terms are derived from the input, never mapped to known object IDs.
+    focus_order = list(dict.fromkeys(
+        token for token in normalize(query).split() if token in query_focus
+    ))
+    operation_terms = set(normalize(query).split()) & _GENERIC_BEHAVIOR_TERMS
+    def contains(text: str, token: str) -> bool:
+        compact = normalize(text).replace(" ", "")
+        return token in compact or token[:max(4, len(token) - 3)] in compact
+    def source_label(item: dict) -> str:
+        return str(item.get("name") or "") + " " + str(item.get("object_name") or "")
+    anchor = next((
+        token for token in focus_order
+        if any(contains(source_label(item), token) for item in merged)
+    ), None)
+    def contextual(item: dict) -> int:
+        label = source_label(item)
+        destination = str((item.get("behavior_evidence") or {}).get("destination") or "")
+        relevance = 0
+        if anchor:
+            relevance += 40 if contains(label, anchor) else (
+                8 if contains(destination, anchor) else 0
+            )
+        for token in query_focus - ({anchor} if anchor else set()):
+            relevance += 4 if contains(label, token) else (
+                1 if contains(destination, token) else 0
+            )
+        for token in operation_terms:
+            relevance += 15 if contains(label, token) else (
+                2 if contains(destination, token) else 0
+            )
+        # Negation/reversal is an action modifier, not evidence of the
+        # positive workflow unless the question explicitly requests it.
+        first_word = normalize(str(item.get("object_name") or "")).split()
+        if first_word and first_word[0] in {
+            "undo", "reverse", "cancel", "correct", "reopen", "return"
+        } and first_word[0] not in normalize(query).split():
+            relevance -= 15
+        if item.get("kind") == "object":
+            relevance += 5
+        return relevance + min(int(item.get("score", 0)), 100) // 10
     def rank(item: dict) -> tuple:
         evidence = item.get("behavior_evidence", {})
         specificity = evidence.get("operation_specificity")
+        item["contextual_match_score"] = contextual(item)
         return (-int(action_only and specificity == "explicit"),
-                -item["score"], item["identity"])
+                -item["contextual_match_score"],
+                -int(item["score"]), item["identity"])
     merged.sort(key=rank)
-    matches = {"status": "found", "candidates": merged,
-               "ambiguous": len(merged) > 1 and merged[0]["score"] == merged[1]["score"]}
+    total_ranked = len(merged)
+    # Discovery should surface independent entrypoint hypotheses rather than
+    # filling the result budget with dozens of procedures from one object.
+    selected = []
+    per_object = {}
+    for item in merged:
+        key = item["object_identity"]
+        if per_object.get(key, 0) >= 3:
+            continue
+        selected.append(item)
+        per_object[key] = per_object.get(key, 0) + 1
+        if len(selected) >= max(50, limit * 4):
+            break
+    matches = {
+        "status": "found", "candidates": selected,
+        "ambiguous": len(selected) > 1
+        and selected[0]["contextual_match_score"] == selected[1]["contextual_match_score"],
+    }
     path = Path(data_dir) / "depgraph" / company / "depgraph.db"
     graph_available = path.is_file()
     graph = None
@@ -460,7 +520,7 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
             graph.close()
     return {
         "status": "found", "query": query, "ambiguous": matches["ambiguous"],
-        "candidates": candidates[:limit], "total_ranked": len(matches["candidates"]),
+        "candidates": candidates[:limit], "total_ranked": total_ranked,
         "graph_status": "available" if graph else ("unavailable" if graph_available else "missing"),
         "evidence_policy": "indexed_source_only",
         "candidate_inventory": inventory_status,

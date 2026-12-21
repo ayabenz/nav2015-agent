@@ -1,6 +1,6 @@
 # NAV2015 MCP — Complete Tool Reference (`MCP_TOOLS.md`)
 
-**Sumber:** `src/nav_ai/mcp_server.py` pada branch `aq-universal-p0-p2-20261221`, Git blob `6dec1eac8a25fc1c0baed85becb95db1988b6a3a`. **Tanggal:** 21 Desember 2026.
+**Sumber:** `src/nav_ai/mcp_server.py` pada branch `aq-universal-p0-p2-20261221`, Git blob `1675615dc18d27d95eefcadf67f71cf84e70f6ae`. **Tanggal:** 21 Desember 2026.
 
 **Cakupan:** **39 tool** terdaftar pada server branch AQ. Koneksi plugin ChatGPT yang pernah diperiksa hanya menampilkan **31 tool**; dokumentasi ini adalah inventaris server source, **bukan** klaim bahwa 39 tool sudah terpasang/di-deploy.
 
@@ -72,23 +72,24 @@ Parameter `results_dir` dan `candidate_results_dir` juga merupakan lokasi penyim
 
 ## Kebijakan visibilitas model AI (AQ branch)
 
-**39 tool tetap di source**, tetapi hanya **32 tool muncul pada MCP `tools/list`**. Tujuh tool pembacaan BPR/reconstruction berikut disembunyikan, **tidak dihapus**:
+**39 implementasi tetap di source; hanya 31 tool muncul di MCP `tools/list`.** Delapan endpoint berikut disembunyikan melalui `@tool(expose=False)`, tidak dihapus:
 
-`search_reconstruction_sections`, `search_business_knowledge`, `retrieve_business_evidence`, `list_reconstruction_artifacts`, `get_reconstruction_artifact`, `get_analysis_coverage`, dan `get_business_process_reconstruction`.
+- **7 direct BPR retrieval:** `search_reconstruction_sections`, `search_business_knowledge`, `retrieve_business_evidence`, `list_reconstruction_artifacts`, `get_reconstruction_artifact`, `get_analysis_coverage`, dan `get_business_process_reconstruction`.
+- **1 BPR-dependent composite:** `orchestrate_business_process`, karena implementasinya otomatis memanggil `retrieve_business_evidence` dan dapat menjalankan discovery serta graph analysis berulang.
 
-Seluruh implementasi, import helper dan tes backend tetap tersedia. `@tool(expose=False)` mencegah registrasi endpoint ke server MCP; klien model tidak dapat memilihnya langsung. Ini berlaku pada **server branch AQ baru**, bukan otomatis pada plugin NAV MCP yang telah di-deploy.
+Semua backend helper dan original-source evidence tetap tersedia. Hidden tools tidak muncul pada `tools/list` atau sebagai endpoint `tools/call` pada server versi AQ yang baru. Ini **tidak** mengubah plugin yang sudah ter-deploy tanpa deployment terpisah.
 
-**Pengecualian penting:** `orchestrate_business_process` masih diekspos dan **masih membaca BPR secara internal** melalui `retrieve_business_evidence`. Menyembunyikan tujuh endpoint tidak menonaktifkan seluruh konsumsi BPR. Evaluasi keterlibatan BPR internal ada di bawah.
+### Evaluasi tiga tool yang fungsinya beririsan
 
-### Evaluasi tiga tool yang beririsan
+| Tool | Visibilitas | Fungsi aktual | Risiko atau batasan |
+|---|---|---|---|
+| `discover_business_process` | **Visible** | Menemukan dan memberi ranking kemungkinan entrypoint NAV dari symbol/source index, dengan graph hints satu-hop. | Hasil ranking hanya hipotesis; tidak memeriksa source lengkap, CFG, atau runtime. |
+| `analyze_business_process` | **Visible** | **Menjalankan `discover_business_process` lagi secara internal**, lalu traversal CALL graph dan agregasi Table usage dengan batas depth/nodes. | Jika AI memanggil discovery dulu, pencarian dapat diulang. Tool belum menerima target terpilih untuk menghindari re-discovery. |
+| `orchestrate_business_process` | **Hidden (backend retained)** | Composite multi-step yang membaca BPR internal, dapat memanggil discovery, graph analysis, source readers, dan reasoning planner. | Mengulangi tool lain dan menjadikan BPR sebagai salah satu titik awal; tidak menjamin semantic correctness. |
 
-| Tool | Input utama | Perilaku aktual | Keluaran utama | Risiko duplikasi |
-|---|---|---|---|---|
-| `discover_business_process` | `company`, `query` | Hybrid indexed entity discovery, ranking entrypoint, one-hop graph hints | Kandidat identitas source + evidence ranking | Tidak otomatis memeriksa source lengkap/CFG. |
-| `analyze_business_process` | `company`, `query`, depth/nodes/limit | **Memanggil `discover_business_process` sendiri**, kemudian bounded CALL traversal dan Table usage | Kandidat + graph/table reachability | Jika dipanggil sesudah discovery, discovery yang sama dapat diulang; tidak menerima `target` pilihan AI. |
-| `orchestrate_business_process` | `query`, budget, optional source reads | Membaca BPR secara internal, dapat memanggil kedua tool di atas, symbol/source, CFG dan proof planner | Komposit evidence, diagnostics dan proof obligations | Mengulangi pencarian, menambah noise, dan berisiko mengutamakan BPR walaupun endpoint retrieval tersembunyi. |
+**Keputusan:** pertahankan dua kemampuan yang berbeda (entity discovery dan bounded graph analysis) untuk AI. Sembunyikan composite yang bergantung pada BPR agar model tidak kembali ke alur BPR melalui endpoint lain. Internal BPR/report code tetap dapat digunakan dalam pengujian backend, tetapi bukan tool pilihan AI.
 
-**Keputusan saat ini:** ketiga tool analisis tetap terlihat agar tidak menghilangkan kemampuan secara prematur. Model boleh memilih salah satunya; jangan menganggap ketiganya langkah wajib. Untuk pembuktian kondisi/assignment, `get_procedure_source` / `explain_condition` tetap lebih langsung. Pengurangan duplikasi atau menyembunyikan orchestrator memerlukan keputusan terpisah setelah pengukuran actual tool-use trace dan semantic correctness.
+**Catatan generalisasi:** masalah ranking di discovery tidak diselesaikan hanya dengan menyembunyikan tool. `analyze_business_process` juga mewarisi kelemahan discovery internal. Perbaikan berikutnya sebaiknya mendukung explicit source-verified root untuk graph analysis, tanpa mapping pertanyaan spesifik.
 
 ## Ringkasan tool
 
@@ -687,7 +688,7 @@ retrieve_business_evidence(query: str, results_dir: str = "reports/datascrip/bus
 
 ### 22. `orchestrate_business_process`
 
-**Visibilitas MCP:** Exposed via `tools/list`.
+**Visibilitas MCP:** Hidden from `tools/list` (retained internally).
 
 **Deskripsi resmi dari docstring:** Optional bounded composite investigation helper for NAV/Datascrip business questions. It may internally retrieve persisted BPR reports and invoke both discovery and bounded graph analysis, so choosing this together with discover_business_process and analyze_business_process can repeat work. For source-first needs, direct source/symbol/CALL tools avoid BPR report anchoring. It is NOT a mandatory entry point and does NOT control an AI client's subsequent tool selection. Inspect answer_contract.answer_semantically_verified and completeness: answer_gate.ready indicates only legacy mandatory evidence presence, not verified semantic correctness. Conditional findings, lexical matches, citations, CALL edges and provisional explanations do not prove execution, causal behavior or complete answers. When partial or unresolved, the AI may independently use search, source, CFG, data-flow and caller/callee tools; preserve source hashes, limits and unresolved gaps. Use when: Request an optional bounded combination of existing reports, source snippets, and graph candidates. Contrast: Unlike direct source tools, its answer may be partial and is not the mandatory tool for a business question. Inputs: Provide query; optional company, max_steps, max_source_reads and inspect_source govern only this call. Returns: answer_contract, candidate hypotheses, evidence, provenance and unfulfilled proof obligations. Evidence boundary: The AI may follow up with any independent source or CALL tool; never equate legacy answer_gate.ready with semantic correctness. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. Terminology: a ranked entrypoint candidate is a possible target hypothesis; it is not automatically a persisted analysis candidate or verified answer. Storage configuration: results_dir points to server-side reports (default reports/datascrip/business_process), not a NAV business value.
 

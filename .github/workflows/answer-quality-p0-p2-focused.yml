@@ -11,7 +11,7 @@ on:
       - '.github/manual-triggers/aq-p0-focused.trigger'
 
 permissions:
-  contents: write
+  contents: read
 jobs:
   focused:
     runs-on: ubuntu-latest
@@ -24,16 +24,6 @@ jobs:
         run: |
           echo "P0 focused validation sha=${GITHUB_SHA} event=${GITHUB_EVENT_NAME}"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-      - name: Apply explicitly requested no-alias MCP tool migration in checkout
-        shell: bash
-        run: |
-          set -euo pipefail
-          if grep -Fxq 'request: aq-tool-rename' .github/manual-triggers/aq-p0-focused.trigger; then
-            test "$GITHUB_REF_NAME" = 'aq-universal-p0-p2-20261221'
-            python scripts/workflows/rename_mcp_public_tools.py --apply
-            git diff --check
-            echo 'MCP_TOOL_RENAME_APPLIED=true' >> "$GITHUB_ENV"
-          fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -81,21 +71,3 @@ jobs:
         run: python -m pytest -q --showlocals tests/test_business_process_orchestrator.py -k 'source_inspection_is_bounded_and_uses_existing_reader or missing_canonical_artifact_fails_closed or invalid_limits_and_company'
 
 
-      - name: Commit verified no-alias migration only after focused tests pass
-        if: success() && env.MCP_TOOL_RENAME_APPLIED == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$GITHUB_REF_NAME" = 'aq-universal-p0-p2-20261221'
-          python scripts/workflows/rename_mcp_public_tools.py
-          git diff --check
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          test "$(git ls-remote origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)" = "$GITHUB_SHA" || {
-            echo '::error::AQ branch advanced during migration; refusing stale push'; exit 1;
-          }
-          git add -u
-          git diff --cached --quiet && { echo '::error::No actual tool rename modifications'; exit 1; }
-          git commit -m 'refactor(mcp): rename 28 public tools and update all callers without aliases'
-          git push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
-          echo "MCP_PUBLIC_TOOL_RENAME_COMMIT=$(git rev-parse HEAD)"

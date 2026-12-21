@@ -232,6 +232,121 @@ def source_first_orchestrator_gate(token):
 
 
 
+
+def _source_tool(token, name, args, request_id):
+    """Authenticated model-visible MCP call; never print NAV source or tokens."""
+    payload = {
+        "jsonrpc": "2.0", "id": request_id, "method": "tools/call",
+        "params": {"name": name, "arguments": args},
+    }
+    start = time.monotonic()
+    status, packet = request(payload, token, timeout=180)
+    elapsed_ms = round((time.monotonic() - start) * 1000, 2)
+    result_packet = packet.get("result", {}) if isinstance(packet, dict) else {}
+    if status != 200 or packet.get("error") or result_packet.get("isError"):
+        return {"_transport_failure": True, "_latency_ms": elapsed_ms}
+    result = result_packet.get("structuredContent")
+    if result is None:
+        try:
+            result = json.loads(result_packet["content"][0]["text"])
+        except (ValueError, KeyError, TypeError, IndexError):
+            return {"_decode_failure": True, "_latency_ms": elapsed_ms}
+    if not isinstance(result, dict):
+        return {"_decode_failure": True, "_latency_ms": elapsed_ms}
+    return result
+
+
+def model_directed_source_gate(token):
+    """Development regression for AI-selectable primitives on real staging.
+
+    Neither a known object identity nor a business classification is passed to
+    the discovery request. This known example is NOT untouched holdout proof.
+    """
+    query = "Daftar gudang yang menggunakan WMS"
+    overview = _source_tool(
+        token, "discover_nav_objects", {"query": query, "limit": 15}, 1101
+    )
+    entities = _source_tool(
+        token, "discover_nav_objects",
+        {"query": "Location", "object_type": "Table", "limit": 10}, 1102
+    )
+    table = next((row for row in entities.get("objects", [])
+                  if row.get("object_name") == "Location"), None)
+    related = (
+        _source_tool(
+            token, "discover_entity_relations",
+            {"table": "Table " + str(table["object_id"]), "query": "related",
+             "limit": 8, "with_source": False}, 1103,
+        )
+        if table else {}
+    )
+    matching = next((
+        row for row in overview.get("objects", [])
+        if any(e.get("procedure") == "CheckGudangWMS" for e in row.get("evidence", []))
+    ), None)
+    excerpt = (
+        _source_tool(token, "explore_nav_source", {
+            "path": matching["path"], "mode": "find",
+            "query": "CheckGudangWMS", "limit": 8,
+            "expected_sha256": matching["source_member_sha256"],
+        }, 1104) if matching else {}
+    )
+    first_line = next((entry.get("line") for entry in excerpt.get("results", [])
+                       if entry.get("line", 0) > 0), None)
+    source = (
+        _source_tool(token, "explore_nav_source", {
+            "path": matching["path"], "mode": "read",
+            "start_line": first_line, "limit": 35,
+            "expected_sha256": matching["source_member_sha256"],
+        }, 1105)
+        if first_line and matching else {}
+    )
+    statement_text = "\n".join(
+        entry.get("text", "") for entry in source.get("results", [])
+    )
+    retrieved = _source_tool(token, "retrieve_universal_evidence", {
+        "query": "Apa saja kode gudang yang termasuk WMS?",
+        "limit": 12, "max_hops": 2,
+    }, 1106)
+    proof = next((
+        entry for entry in retrieved.get("evidence", [])
+        if matching is not None
+        and entry.get("path") == matching["path"]
+        and entry.get("procedure") == "CheckGudangWMS"
+        and entry.get("verified") is True
+    ), None)
+    relevant = "\n".join(
+        entry.get("statement", "") for entry in (proof or {}).get("context", [])
+    )
+    checks = {
+        "custom_discovery": matching is not None,
+        "entity_discovery": table is not None,
+        "reverse_relation_candidates": related.get("status") == "success"
+                                       and related.get("total_candidates", 0) > 0,
+        "exact_source_witness": source.get("status") == "success"
+                                and len(source.get("source_member_sha256", "")) == 64,
+        "source_filter_witness": 'SETFILTER("Location Code"' in statement_text,
+        "source_return_witness": "EXIT(CekPurchLine.FINDFIRST)" in statement_text,
+        "generic_retrieval_cross_check": proof is not None,
+        "retrieval_filter_witness": 'SETFILTER("Location Code"' in relevant,
+        "retrieval_return_witness": "EXIT(CekPurchLine.FINDFIRST)" in relevant,
+        "same_source_member_hash": (
+            matching is not None
+            and source.get("source_member_sha256") == matching["source_member_sha256"]
+        ),
+        "archive_sha_verified": retrieved.get("source_sha256") == EXPECTED_SOURCE,
+        "source_not_runtime": source.get("runtime_verified") is False
+                              and retrieved.get("complete_answer_ready") is False,
+    }
+    return {
+        "status": "pass" if all(checks.values()) else "fail",
+        "checks": checks,
+        "case_scope": "development_regression_not_untouched_holdout",
+        "semantic_business_accuracy": "not_measured",
+        "runtime_verified": False,
+    }
+
+
 def main():
     secret = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
     if len(secret) < 24:
@@ -251,7 +366,9 @@ def main():
     cases = [tool(secret, question, number + 101, intent)
              for number, (intent, question) in enumerate(QUESTIONS)]
     source_first = source_first_orchestrator_gate(secret)
+    model_directed = model_directed_source_gate(secret)
     summary = {
+        "model_directed_source": model_directed,
         "source_first_orchestrator": source_first,
         "anonymous_status": anonymous, "authorized_status": authorized,
         "question_count": len(cases), "source_sha256": EXPECTED_SOURCE,
@@ -281,6 +398,10 @@ def main():
         raise SystemExit("AQ_STAGING_SOURCE_EVIDENCE_GATE_FAILURE")
     if source_first["status"] != "pass":
         raise SystemExit("AQ_SOURCE_FIRST_GENERALIZATION_SMOKE_FAILURE")
+    print("AQ_MODEL_DIRECTED_SOURCE", model_directed["status"],
+          [key for key, value in model_directed["checks"].items() if not value])
+    if model_directed["status"] != "pass":
+        raise SystemExit("AQ_MODEL_DIRECTED_SOURCE_STAGING_GATE_FAILURE")
 
 
 if __name__ == "__main__":

@@ -158,7 +158,7 @@ def test_end_to_end_orchestrator_exposes_source_bound_cfg_without_claims(monkeyp
     assert output["answer_contract"]["answer_semantically_verified"] is False
     assert output["answer_completeness"]["static_contract_complete"] is False
     assert output["cfg_source_identities"][0]["status"] == "source_identity_consistent"
-    assert output["static_claim_verification"]["counts"]["Conditional"] >= 1
+    assert output["static_claim_verification"]["counts"]["Unknown"] >= 1
     assert output["static_claim_verification"]["counts"]["Verified"] == 0
 
 

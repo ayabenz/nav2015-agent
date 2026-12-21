@@ -410,11 +410,15 @@ def test_stage6_missing_name_error_is_typed_with_source_backed_nearest(tmp_path)
     assert error["retryable"] is False
 
 
-def test_stage6_schema_guides_discovery_first():
+def test_stage6_schema_preserves_optional_source_backed_discovery():
     tools = {t["name"]: t for t in agent_contract.list_tools()}
     assert "business questions" in tools["discover_nav_entrypoint_candidates"]["description"]
-    assert "discover_nav_entrypoint_candidates" in tools["lookup_nav_object_metadata"]["input_schema"]["properties"]["target"]["description"]
-    assert "search_nav_source_symbols" in tools["lookup_nav_procedure_metadata"]["input_schema"]["properties"]["target"]["description"]
+    object_target = tools["lookup_nav_object_metadata"]["input_schema"]["properties"]["target"]["description"]
+    procedure_target = tools["lookup_nav_procedure_metadata"]["input_schema"]["properties"]["target"]["description"]
+    assert "any suitable source-backed discovery tool" in object_target
+    assert "symbol/source search" in procedure_target
+    assert "discover_nav_entrypoint_candidates" not in object_target
+    assert "search_nav_source_symbols" not in procedure_target
 
 
 def test_stage6_missing_index_has_typed_remediation_and_legacy_error(tmp_path):

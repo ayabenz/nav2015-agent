@@ -2,13 +2,13 @@
 
 **Branch:** `aq-universal-p0-p2-20261221`  
 **Scope:** AI-visible MCP contract, not original NAV evidence or pipeline artifacts.  
-**Decision:** Seven direct BPR retrieval endpoints are **hidden, not deleted**; the three overlapping process-analysis endpoints remain visible until independently measured.
+**Decision:** Seven direct BPR retrieval endpoints and the BPR-dependent composite are **hidden, not deleted**; the two non-BPR discovery/graph endpoints remain visible.
 
 ## 1. Model-facing tool exposure
 
 All 39 tool implementations and original docstrings remain present in `src/nav_ai/mcp_server.py`. The registered decorator has a narrowly scoped `expose=False` option that returns an unregistered function for the approved BPR retrieval set only. There is **no automatic environment or question-based exception**.
 
-**Not in `tools/list` (7):**
+**Not in `tools/list` (8):**
 
 - `search_reconstruction_sections`
 - `search_business_knowledge`
@@ -17,8 +17,9 @@ All 39 tool implementations and original docstrings remain present in `src/nav_a
 - `get_reconstruction_artifact`
 - `get_analysis_coverage`
 - `get_business_process_reconstruction`
+- `orchestrate_business_process` (BPR-dependent composite)
 
-**Still model-visible (32):** all remaining source/symbol/CFG/CALL/candidate evidence tools, including `discover_business_process`, `analyze_business_process` and `orchestrate_business_process`.
+**Still model-visible (31):** all remaining source/symbol/CFG/CALL/candidate evidence tools, including `discover_business_process` and `analyze_business_process`; the orchestrator is private backend code.
 
 Hidden tools cannot be invoked by external clients through MCP `tools/call` under the new registration; the implementation and underlying BPR helper modules remain available for internal/regression purposes. This is **not a deployment**. Earlier hosted plugin releases can still advertise them.
 
@@ -42,21 +43,21 @@ Hidden tools cannot be invoked by external clients through MCP `tools/call` unde
 1. **Discovery is repeated**: `analyze_business_process` invokes `discover_business_process(company, query, ...)` itself, rather than accepting an explicitly resolved candidate selected by an AI. Calling both from the client may duplicate index work and may independently reselect candidate roots.
 2. **Graph evidence inherits discovery accuracy**: the graph analyzer traverses the candidates returned by discovery; having correct CALL edges cannot rescue an unrelated starting root.
 3. **Composite performs overlapping work and keeps BPR influence**: `orchestrate_business_process` starts with `retrieve_business_evidence` and, depending on its planner, calls discovery, graph analysis, symbol search and original source. **Hiding only the seven direct BPR endpoints does NOT disable BPR retrieval inside the composite.** `answer_gate.ready` is still not independent semantic verification.
-4. **Surface-level confusion**: three tools accept similar `query` inputs, while only the graph analyzer does bounded multi-hop CALL traversal and only the composite reads both BPR and source under a budget. The refreshed tool descriptions now explicitly name these differences.
+4. **Surface-level confusion**: three tools accept similar `query` inputs, while only the graph analyzer does bounded multi-hop CALL traversal and only the composite reads both BPR and source under a budget. The refreshed tool descriptions now explicitly name these differences. The composite is hidden so new AI sessions cannot accidentally select it.
 
 ## 3. Recommendation (not yet implemented)
 
 - Keep `discover_business_process` for natural-language entrypoint hypotheses and `analyze_business_process` for bounded indexed CALL/Table exploration; neither should substitute for original-source verification.
 - Investigate a **general, source-backed explicit-root analysis contract** for the graph analyzer so clients can pass a confirmed root, avoiding duplicate discovery when already known. Do not hardcode question/entity mappings.
-- Evaluate whether to hide `orchestrate_business_process` by default in a **separately authorized** change if the objective becomes source-first investigation with no BPR retrieval path at all. It currently retains BPR internally and should not be treated as a mandatory investigation controller.
+- **Implemented:** hide `orchestrate_business_process` from model-facing discovery too, because it unconditionally starts BPR retrieval internally. Preserve direct backend execution and regression coverage without encouraging AI to use BPR.
 - Measure latency, evidence precision/recall, root relevance and semantic correctness on independent unseen questions and model-selected tool traces before concluding any one tool improves Answer Quality.
 
 ## 4. Regression and remaining gates
 
-- Static test: `tests/test_mcp_bpr_tool_visibility.py` verifies exact seven hidden / 32 visible registrations, internal helper preservation and actual overlap boundaries.
-- Existing stdio regression test updated to expect 32 advertised tools instead of the historical BPR reader inventory.
-- Authenticated `tools/list` smoke updated to assert none of the seven hidden tools are advertised and all three analysis tools remain.
-- `tests/test_mcp_ai_tool_discoverability.py` validates **all 39** docstrings plus human-readable visibility; cold-start scorer only treats the **32 visible** tools as AI-selectable.
+- Static test: `tests/test_mcp_bpr_tool_visibility.py` verifies exact eight hidden / 31 visible registrations, internal helper preservation and actual overlap boundaries.
+- Existing stdio regression test updated to expect 31 advertised tools, and the BPR composite's existing source-proof checks now invoke its retained backend implementation rather than its removed MCP endpoint.
+- Authenticated `tools/list` smoke updated to assert none of the seven hidden tools are advertised and both BPR-independent discovery/graph analysis tools remain.
+- `tests/test_mcp_ai_tool_discoverability.py` validates **all 39** docstrings plus human-readable visibility; cold-start scorer only treats the **31 visible** tools as AI-selectable.
 - Existing focused CI includes the precise new test file and remains **manual `workflow_dispatch` only**. No workflow has been dispatched for this change. Static repository checks confirmed 39 declarations, seven hidden and Markdown parity; this is not an authenticated E2E pass.
 
 **Gate:** tool visibility change **IMPLEMENTED / RUNTIME VERIFICATION PENDING**. Semantic Answer Quality remains **PARTIAL / NOT ACCEPTED**. Do not claim the active ChatGPT plugin changed until a separately authorized deployment uses the new server image.

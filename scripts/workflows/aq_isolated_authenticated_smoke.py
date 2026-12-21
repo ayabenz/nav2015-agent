@@ -41,8 +41,8 @@ def main() -> None:
         for item in advertised:
             description = item.get("description") or ""
             assert not re.search(
-                r"\\b(?:FIRST\\s+for|START\\s+here|BEFORE\\s+(?:source|trac)|"
-                r"prefer\\s+orchestrate_business_process)\\b",
+                r"\b(?:FIRST\s+for|START\s+here|BEFORE\s+(?:source|trac)|"
+                r"prefer\s+orchestrate_business_process)\b",
                 description, re.IGNORECASE), (
                 "MCP tools/list advertises a competing mandatory route",
                 item.get("name"))

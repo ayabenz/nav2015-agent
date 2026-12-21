@@ -90,7 +90,7 @@ def create_server() -> MCPServer:
         max_steps: int = 8,
         max_source_reads: int = 2,
     ) -> dict[str, Any]:
-        """FIRST for NAV/Datascrip business-process questions, including custom NAV aliases: resolve canonical process and checksum-verified RBP, then correlate dependency graph and cited C/AL source spans. Enforce answer_gate.ready before presenting a complete answer; if false, report mandatory_unmet and next_actions instead of claiming complete coverage. Read structured_evidence, evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; preserve artifact IDs, line citations, source provenance, continuation/partial flags and unresolved gaps; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
+        """FIRST for NAV/Datascrip business-process questions, including custom NAV aliases: resolve canonical process and checksum-verified RBP, then correlate dependency graph and cited C/AL source spans. Enforce answer_gate.ready only as a legacy mandatory-evidence presence check; use answer_contract.answer_semantically_verified and completeness for semantic readiness. Never turn conditional_source_findings or provisional_source_explanation into verified runtime or complete business answers. Read structured_evidence, evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; preserve artifact IDs, line citations, source provenance, continuation/partial flags and unresolved gaps; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
         from .business_process_orchestrator import orchestrate_business_process as orchestrate
         result = orchestrate(query, results_dir, company, data_dir, inspect_source,
                              max_steps, max_source_reads)
@@ -110,7 +110,7 @@ def create_server() -> MCPServer:
         if not isinstance(consumption, dict):
             consumption = {}
         ready = result["server_evidence_policy"] == "mandatory_evidence_gate_passed"
-        result["answer_contract"] = {
+        legacy_contract = {
             "ready": ready,
             "presentation": "evidence_backed" if ready else "partial_evidence_only",
             "mandatory_unmet": gate.get("mandatory_unmet", []) if isinstance(gate, dict) else [],
@@ -128,6 +128,22 @@ def create_server() -> MCPServer:
             "readiness_scope": "mandatory_source_presence_not_full_semantic_or_runtime_proof",
             "graph_correlation_diagnostics": result.get("graph_correlation_diagnostics", {}),
         }
+        # Do not overwrite the model-agnostic P6-P9 proof contract. The old
+        # compact contract is still available for legacy integrations.
+        proof_contract = result.get("answer_contract")
+        if (isinstance(proof_contract, dict) and
+                proof_contract.get("schema_version") == "aq-proof-v1"):
+            result["legacy_answer_contract"] = legacy_contract
+            result["answer_contract"] = {
+                **legacy_contract, **proof_contract,
+                "legacy_mandatory_evidence_ready": ready,
+                "semantic_ready": (
+                    proof_contract.get("answer_semantically_verified") is True
+                    and proof_contract.get("completeness", {}).get(
+                        "static_contract_complete") is True),
+            }
+        else:
+            result["answer_contract"] = legacy_contract
         # Put the actionable contract first: clients often inspect only the
         # beginning of large orchestration responses. Preserve every field.
         return {"answer_contract": result.pop("answer_contract"), **result}

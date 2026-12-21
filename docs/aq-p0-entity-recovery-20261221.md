@@ -39,3 +39,12 @@ Development test: an original-index fixture with 35 earlier Page rows and one la
 - **Regression (development, not holdout):** 90 matching Page identities precede one exact Table; a three-candidate cap must preserve the Table and still scan all 91. Separate test checks that `max_objects` truncation is disclosed.
 - **Verification:** code and regression committed on the AQ branch. Focused test execution is **NOT VERIFIED** in this session (GitHub connector exposes workflow reads but no manual workflow dispatch; container has no GitHub network). No CI result or semantic quality score is claimed.
 - **Acceptance:** **PARTIAL / NOT ACCEPTED** pending focused tests, authenticated source E2E, independently expected unseen questions across eight domains, and claim-by-claim semantic correctness.
+
+
+## Follow-up: generic query-imperative contamination
+
+- **Failure class:** capitalized Indonesian/English instruction verbs were extracted as part of a business-object name; `Periksa Quality Review` was parsed as the single entity title `Periksa Quality Review`. This causes false negative grounded title matching and can hide objects even when the index is complete.
+- **Repair:** recognize generic query imperatives (inspect, check, analyze, trace and Indonesian equivalents) as leading syntax, not NAV business entity aliases or identifiers. This is upstream entity parsing, independent of domain and object ID.
+- **Regression:** independent object-title fixtures verify both imperative stripping and subsequent Table target eligibility. All fixtures are development tests; no accepted holdout score.
+- **Current checkpoint:** candidate heap/scan-budget isolation, query-imperative recognition, and associated regression sources are committed to AQ branch only. Focused CI, original-source integrated E2E, and untouched independent semantic acceptance are **NOT VERIFIED** for these commits. GitHub connector supports reading runs but not workflow_dispatch; the available container cannot resolve github.com. Do not rerun old-SHA CI or claim success.
+- **Next validation:** manually dispatch `Answer Quality P0-P2 Focused` against the exact branch commit, inspect all test failures, then authenticated source E2E on the identical build and untouched gold cases (>=10, >=8 domains). Never count the fixture questions as untouched.

@@ -51,12 +51,12 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 names = {tool.name for tool in listed.tools}
                 # Read-only BPR helpers remain in backend code, but their
                 # public model-facing tools/list registration is disabled.
-                from nav_ai.mcp_server import HIDDEN_BPR_RETRIEVAL_TOOLS
-                assert len(names) == 32
-                assert names.isdisjoint(HIDDEN_BPR_RETRIEVAL_TOOLS)
+                from nav_ai.mcp_server import HIDDEN_BPR_DEPENDENT_TOOLS
+                assert len(names) == 31
+                assert names.isdisjoint(HIDDEN_BPR_DEPENDENT_TOOLS)
                 assert {
                     "search_symbols", "discover_business_process",
-                    "analyze_business_process", "orchestrate_business_process",
+                    "analyze_business_process",
                     "get_object_source", "get_procedure_source",
                     "find_callers", "find_callees", "explain_condition",
                     "search_candidate_knowledge", "get_native_candidate_evidence",
@@ -212,51 +212,35 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
 
 
 
-def test_real_datascrip_stdio_orchestration_evidence_parity():
-    """STDIO and HTTP expose the same real canonical, graph and source evidence contract."""
-    import json
+def test_real_datascrip_hidden_orchestration_backend_retains_evidence_contract():
+    """Hidden MCP endpoint must not remove original backend source analysis."""
     repo_root = Path(__file__).resolve().parents[1]
     assert (repo_root / "data/depgraph/datascrip/depgraph_manifest.json").is_file()
-    env = os.environ.copy()
-    env["PYTHONPATH"] = str(repo_root / "src")
-    params = StdioServerParameters(
-        command=sys.executable, args=["-m", "nav_ai.mcp_server"], env=env)
-
-    async def exercise():
-        async with (
-            stdio_client(params) as (read_stream, write_stream),
-            ClientSession(read_stream, write_stream) as session,
-        ):
-            await session.initialize()
-            response = await session.call_tool("orchestrate_business_process", {
-                "query": "jelaskan alur posting order di datascrip",
-                "company": "datascrip", "inspect_source": True,
-                "max_steps": 5, "max_source_reads": 1})
-            assert not response.is_error, response
-            result = getattr(response, "structuredContent", None)
-            if not result:
-                result = json.loads(response.content[0].text)
-            assert next(iter(result)) == "answer_contract"
-            contract = result["answer_contract"]
-            assert contract["ready"] is result["answer_gate"]["ready"]
-            assert contract["presentation"] == (
-                "evidence_backed" if contract["ready"] else "partial_evidence_only")
-            assert contract["mandatory_unmet"] == result["answer_gate"]["mandatory_unmet"]
-            assert contract["trace_executed"] is result["trace_executed"]
-            assert contract["runtime_verified"] is False
-            assert contract["graph_correlation_diagnostics"] == result["graph_correlation_diagnostics"]
-            assert contract["readiness_scope"] == "mandatory_source_presence_not_full_semantic_or_runtime_proof"
-            assert contract["complete_process_coverage"] is False
-            assert contract["claims_semantically_verified"] == 0
-            assert contract["evidence_consumption"]["dependency_graph"]["status"]
-            consumed = result["evidence_consumption"]
-            assert consumed["canonical_catalog"]["artifact_ids"] == ["datascrip:bpr:sales_order"]
-            assert consumed["rbp"]["sections"]
-            assert consumed["dependency_graph"]["provenance"]["status"] == "verified"
-            assert consumed["source_objects"]["citations"]
-            assert result["trace_executed"] is False
-            assert result["runtime_verified"] is False
-            assert result["answer_ready"] is (result["answer_gate"]["ready"] is True)
-            assert result["server_evidence_policy"] in (
-                "mandatory_evidence_gate_passed", "incomplete_evidence_fail_closed")
-    asyncio.run(exercise())
+    from nav_ai.business_process_orchestrator import orchestrate_business_process
+    result = orchestrate_business_process(
+        query="jelaskan alur posting order di datascrip",
+        company="datascrip", inspect_source=True,
+        max_steps=5, max_source_reads=1)
+    assert next(iter(result)) == "answer_contract"
+    contract = result["answer_contract"]
+    assert contract["ready"] is result["answer_gate"]["ready"]
+    assert contract["presentation"] == (
+        "evidence_backed" if contract["ready"] else "partial_evidence_only")
+    assert contract["mandatory_unmet"] == result["answer_gate"]["mandatory_unmet"]
+    assert contract["trace_executed"] is result["trace_executed"]
+    assert contract["runtime_verified"] is False
+    assert contract["graph_correlation_diagnostics"] == result["graph_correlation_diagnostics"]
+    assert contract["readiness_scope"] == "mandatory_source_presence_not_full_semantic_or_runtime_proof"
+    assert contract["complete_process_coverage"] is False
+    assert contract["claims_semantically_verified"] == 0
+    assert contract["evidence_consumption"]["dependency_graph"]["status"]
+    consumed = result["evidence_consumption"]
+    assert consumed["canonical_catalog"]["artifact_ids"] == ["datascrip:bpr:sales_order"]
+    assert consumed["rbp"]["sections"]
+    assert consumed["dependency_graph"]["provenance"]["status"] == "verified"
+    assert consumed["source_objects"]["citations"]
+    assert result["trace_executed"] is False
+    assert result["runtime_verified"] is False
+    assert result["answer_ready"] is (result["answer_gate"]["ready"] is True)
+    assert result["server_evidence_policy"] in (
+        "mandatory_evidence_gate_passed", "incomplete_evidence_fail_closed")

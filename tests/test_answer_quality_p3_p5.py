@@ -210,3 +210,28 @@ def test_unsupported_loop_cfg_is_partial_not_falsely_complete():
     assert result["static_completeness"] == "partial"
     assert result["events"] == []
     assert not result["semantic_verified"]
+
+
+def test_native_explain_condition_nested_evidence_envelope():
+    # Real MCP 1.1.x returns the CFG in result.evidence.control_flow,
+    # not result.control_flow. Do not regress to silent "unresolved".
+    nested = {"contract_version": "1.1.0", "status": "answered",
+              "result": {"status": "answered",
+              "target": "Table 95431.ValidateAccess",
+              "evidence": {"source_file": "table/Table95431.txt",
+                  "source_citation": "archive!/table/Table95431.txt:20-30",
+                  "control_flow": {"runtime_evaluated": False, "nodes": [
+                      {"type": "if", "condition": "NOT Allowed",
+                       "true_branch": {"type": "statement",
+                           "line_start": 25, "source": "ERROR(Text000);"}}]},
+                  "assignment_flow_analysis": {
+                      "analysis": "path_sensitive_static_assignment_flow",
+                      "final_path_count": 2}}}}
+    result = analyze_static_cfg(nested,
+                                expected_target="Table 95431.ValidateAccess")
+    assert result["status"] == "static_observations"
+    assert result["events"][0]["operation"] == "ERROR"
+    assert result["events"][0]["path_predicates"] == [
+        {"condition": "NOT Allowed", "required_branch": True}]
+    assert result["path_analysis"]["final_path_count"] == 2
+    assert result["semantic_verified"] is False

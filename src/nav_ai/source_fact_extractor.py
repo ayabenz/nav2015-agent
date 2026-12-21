@@ -18,6 +18,7 @@ _BRANCH = re.compile(r"\b(?:IF|ELSE\s+IF)\s+(.+?)\s+THEN\b", re.I)
 _WRITE = re.compile(r"\b(?:INSERT|MODIFY|DELETE|MODIFYALL|DELETEALL|RENAME)\s*(?:\(|;)", re.I)
 _VALIDATION = re.compile(r"\b(?:TESTFIELD|VALIDATE)\s*\(", re.I)
 _ERRORS = re.compile(r"\b(?:ERROR|FIELDERROR)\s*\(", re.I)
+_EXIT = re.compile(r"\bEXIT\s*\(", re.I)
 
 
 def _unquoted_code(line: str) -> str:
@@ -85,6 +86,11 @@ def classify_line(statement: str) -> dict | None:
         return {"kind": "validation", "meaning": "validation_statement_not_execution"}
     if _ERRORS.search(executable):
         return {"kind": "error", "meaning": "error_statement_not_execution"}
+    if _EXIT.search(executable):
+        return {
+            "kind": "exit", "expression": statement.strip(),
+            "meaning": "return_expression_in_original_source_not_runtime_result",
+        }
     if _WRITE.search(executable):
         return {"kind": "write_token", "meaning": "write_source_token_not_ledger_effect"}
     return None

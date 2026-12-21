@@ -25,7 +25,7 @@ def _fixture(tmp_path: Path, monkeypatch, *, corrupt_detail=False, wrong_provena
         db.execute("CREATE TABLE fields(pos INTEGER,name TEXT,kind TEXT)")
         db.execute("CREATE TABLE members(pos INTEGER,field_pos INTEGER,name TEXT,payload BLOB)")
         db.execute("INSERT INTO fields VALUES(1,'procedures','array')")
-        db.execute("INSERT INTO members VALUES(0,1,'Check',?)", (b"\\x00" + payload.encode(),))
+        db.execute("INSERT INTO members VALUES(0,1,'Check',?)", (bytes([0]) + payload.encode(),))
     candidate_bytes = candidate.read_bytes()
     expected = hashlib.sha256(candidate_bytes).hexdigest()
     index = build / "catalog.sqlite"

@@ -81,6 +81,24 @@ def _result_summary(result: Mapping) -> dict:
     return output
 
 
+def make_trace_event(name: str, signature: inspect.Signature, args: tuple,
+                     kwargs: dict, result: Mapping, started: float,
+                     event_id: str) -> dict:
+    """Produce the same privacy-safe contract inside a stable SDK wrapper."""
+    return {
+        "schema_version": "nav-mcp-tool-trace-v1",
+        "event_id": event_id,
+        "tool": name,
+        "observed_parameters": _parameters(signature, args, kwargs),
+        "elapsed_ms": round((time.monotonic() - started) * 1000, 3),
+        "observed_result": _result_summary(result),
+        "model_decision_rationale": "not_observed_by_mcp",
+        "session_correlation": "client_managed",
+        "trace_scope": "single_tool_call",
+        "trace_persisted": False,
+    }
+
+
 def trace_tool(function, *, tool_name: str | None = None):
     """Add a bounded result-owned event without changing the tool schema."""
     signature = inspect.signature(function)
@@ -105,18 +123,8 @@ def trace_tool(function, *, tool_name: str | None = None):
         # The trace is data, not a statement about why the AI selected a tool.
         return {
             **result,
-            "investigation_trace": {
-                "schema_version": "nav-mcp-tool-trace-v1",
-                "event_id": event_id,
-                "tool": name,
-                "observed_parameters": parameters,
-                "elapsed_ms": round((time.monotonic() - start) * 1000, 3),
-                "observed_result": _result_summary(result),
-                "model_decision_rationale": "not_observed_by_mcp",
-                "session_correlation": "client_managed",
-                "trace_scope": "single_tool_call",
-                "trace_persisted": False,
-            },
+            "investigation_trace": make_trace_event(
+                name, signature, args, kwargs, result, start, event_id),
         }
 
     traced.__signature__ = signature

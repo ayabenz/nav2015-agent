@@ -1,0 +1,82 @@
+"""Branch-matched authenticated MCP original-source contract smoke.
+
+Runs inside a temporary local container built from this exact commit. It
+deliberately checks no business expected answers: private untouched semantic
+gold is a separate acceptance gate. Does not contact Railway or production.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+
+from starlette.testclient import TestClient
+from nav_ai.mcp_http import create_http_app
+
+
+def main() -> None:
+    token = os.environ["NAV_MCP_BEARER_TOKEN"]
+    headers = {"Authorization": "Bearer " + token, "Accept": "application/json"}
+    with TestClient(create_http_app()) as client:
+        unauthorized = client.get("/", headers={"x-nav-mcp-health-check": "1"})
+        assert unauthorized.status_code == 401, "auth boundary not enforced"
+        health = client.get("/", headers={**headers, "x-nav-mcp-health-check": "1"})
+        health.raise_for_status()
+        attestation = health.json()
+        generation = attestation.get("knowledge_generation")
+        assert isinstance(generation, str) and re.fullmatch(r"[0-9a-f]{64}", generation)
+        init = client.post("/", headers=headers, json={
+            "jsonrpc": "2.0", "id": 1, "method": "initialize",
+            "params": {"protocolVersion": "2025-03-26",
+                       "capabilities": {},
+                       "clientInfo": {"name": "aq-isolated-e2e", "version": "1"}}})
+        init.raise_for_status()
+        assert "error" not in init.json(), "MCP initialization failed"
+
+        # New cross-domain probes are diagnostic, not expected-answer mappings.
+        questions = (
+            "Mengapa penyesuaian nilai persediaan dapat ditolak setelah perubahan dimensi?",
+            "Apa dampak perubahan kondisi pada pemeriksaan pengiriman pembelian?",
+        )
+        diagnostics = []
+        for index, question in enumerate(questions, 2):
+            response = client.post("/", headers=headers, json={
+                "jsonrpc": "2.0", "id": index, "method": "tools/call",
+                "params": {"name": "orchestrate_business_process",
+                           "arguments": {"company": "datascrip",
+                                         "query": question,
+                                         "inspect_source": True,
+                                         "max_steps": 8,
+                                         "max_source_reads": 2}}})
+            response.raise_for_status()
+            envelope = response.json().get("result", {})
+            assert not envelope.get("isError"), "MCP tool error"
+            payload = envelope.get("structuredContent") or json.loads(
+                envelope["content"][0]["text"])
+            assert payload.get("knowledge_generation") == generation, (
+                "MCP response is not bound to authenticated source generation")
+            answer_contract = payload.get("answer_contract", {})
+            assert answer_contract.get("schema_version") == "aq-proof-v1", (
+                "AQ implementation not installed in built image")
+            assert answer_contract.get("answer_semantically_verified") is False
+            assert answer_contract.get("answer") is None
+            diagnostics.append({
+                "case": index - 1,
+                "response_status": payload.get("status"),
+                "ranked_sources": payload.get("ranked_source_candidates", {}).get(
+                    "total_ranked", 0),
+                "source_audited_findings": len(payload.get(
+                    "conditional_source_findings", {}).get("findings", [])),
+                "contract": "aq-proof-v1",
+            })
+    print(json.dumps({
+        "status": "passed", "scope": "isolated_branch_matched_authenticated_original_source",
+        "generation_sha256": generation,
+        "probes": diagnostics,
+        "semantic_answer_accuracy": "not_scored",
+        "staging_deployed": False,
+    }, ensure_ascii=False, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

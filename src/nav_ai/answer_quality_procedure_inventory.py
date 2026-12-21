@@ -69,8 +69,12 @@ def rank_audited_procedures(question: str, object_target: str,
         parts = _parts(name)
         matches = {q for q in question_terms for p in parts
                    if len(p) >= 4 and (q == p or q in p or p in q)}
+        # A question about validations or downstream changes should inspect
+        # procedures whose declared *operation role* matches that intent.
+        # A generic GET function with incidental domain-word overlap must not
+        # systematically exhaust the limited condition budget.
         score = len(matches) * 2 + sum(
-            0.2 for part in parts if part in operations)
+            2.0 for part in parts if part in operations)
         selected.append({
             "target": object_target + "." + name,
             "procedure_name": name,

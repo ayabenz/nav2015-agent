@@ -313,3 +313,33 @@ def test_one_word_overlap_does_not_become_grounded_source_identity():
     }])
     assert ranked["candidates"] == []
     assert not ranked["semantic_answer_verified"]
+
+
+def test_distinct_named_entities_are_not_a_single_identity_collision():
+    """Question may ask about relationships between two grounded objects."""
+    q = "Bagaimana status Material Request memengaruhi Batch Journal?"
+    result = rank_entity_hits(q, [{"query": "source_index_object_titles",
+        "evidence": [
+            hit("object", "Table", 88001, "Material Request"),
+            hit("object", "Page", 88002, "Batch Journal"),
+        ]}])
+    assert {item["target"] for item in result["candidates"]} == {
+        "Table 88001", "Page 88002"}
+    assert result["multi_entity_question"] is True
+    assert result["distinct_grounded_entity_count"] == 2
+    assert result["ambiguous_object_identity"] is False
+    assert result["semantic_answer_verified"] is False
+
+
+def test_identity_collision_still_blocks_competing_sources_for_one_entity():
+    """A single title naming two NAV object identities must stay ambiguous."""
+    result = rank_entity_hits("Apa isi Master Configuration?", [{
+        "query": "Master Configuration",
+        "evidence": [
+            hit("object", "Table", 88003, "Master Configuration"),
+            hit("object", "Page", 88004, "Master Configuration"),
+        ]}])
+    assert result["distinct_grounded_entity_count"] == 1
+    assert result["multi_entity_question"] is False
+    assert result["ambiguous_object_identity"] is True
+    assert not result["semantic_answer_verified"]

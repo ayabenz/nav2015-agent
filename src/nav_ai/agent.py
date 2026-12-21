@@ -72,6 +72,72 @@ def _terms(question: str) -> list[str]:
 
 
 
+def _adaptive_symbol_search(symbols: sqlite3.Connection, terms: list[str],
+                            limit: int = 20) -> tuple[list[dict[str, Any]], bool]:
+    """Recover source-indexed symbols when a multi-term AND query is too strict.
+
+    Ranking happens over the filtered source index before the result limit,
+    avoiding alphabetic truncation bias. Every row remains source-indexed; a
+    partial keyword match must not be mistaken for causal evidence.
+    """
+    original = symbol_search(symbols, terms, limit=limit)
+    if original or len(terms) <= 1:
+        return original, False
+    from .object_resolver import ABBREVIATIONS, normalize
+
+    focus = []
+    stop = {
+        "what", "when", "which", "where", "does", "after", "before",
+        "about", "dalam", "proses", "sebelum", "setelah", "dengan",
+        "terhadap", "untuk", "dibuat", "melalui", "menjadi",
+    }
+    for term in terms:
+        for token in normalize(term).split():
+            if len(token) < 4 or token in stop:
+                continue
+            variants = {token}
+            variants.update(abbr for abbr, expanded in ABBREVIATIONS.items()
+                            if expanded == token)
+            focus.append(sorted(variants))
+    if not focus:
+        return [], True
+    focus = focus[:10]
+    # Score independent business terms in names more strongly than mentions
+    # in declarations; no curated object/procedure mappings are used.
+    def fields():
+        return (
+            "lower(coalesce(name,''))",
+            "lower(coalesce(object_name,''))",
+            "lower(coalesce(detail,''))",
+        )
+    checks, params = [], []
+    for variations in focus:
+        clauses = []
+        for value in variations:
+            for expression, _weight in zip(fields(), (6, 3, 1)):
+                clauses.append(f"instr({expression}, ?) > 0")
+                params.append(value)
+        checks.append("(" + " OR ".join(clauses) + ")")
+    score_terms, score_params = [], []
+    for variations in focus:
+        weighted = []
+        for value in variations:
+            for expression, weight in zip(fields(), (6, 3, 1)):
+                weighted.append(f"(CASE WHEN instr({expression}, ?) > 0 THEN {weight} ELSE 0 END)")
+                score_params.append(value)
+        score_terms.append("(" + " + ".join(weighted) + ")")
+    rows = symbols.execute(
+        "SELECT kind,name,num,object_type,object_id,object_name,detail,"
+        "source_file,line,line_end FROM symbols WHERE "
+        + " OR ".join(checks)
+        + " ORDER BY (" + " + ".join(score_terms)
+        + ") DESC, CASE kind WHEN 'object' THEN 0 WHEN 'procedure' THEN 1 ELSE 2 END,"
+        " object_type,object_id,line LIMIT ?",
+        (*params, *score_params, limit),
+    ).fetchall()
+    return [dict(row) for row in rows], True
+
+
 def _read_source_text(base: Path, company: str, source_file: str):
     """Resolve an indexed source file inside the company's TXT/ZIP input tree."""
     relative = Path(source_file)
@@ -252,13 +318,17 @@ def answer_question(company: str, question: str, data_dir: str | Path = "data") 
                 "runtime_executed": False,
             }
         with _connect(symbol_path) as symbols:
-            rows = symbol_search(symbols, terms, limit=20)
+            rows, recovered = _adaptive_symbol_search(symbols, terms, limit=20)
         rows = _attach_symbol_sources(rows, base, company)
-        return _result(
+        result = _result(
             "symbol_search", None, rows,
             f"Ditemukan {len(rows)} kandidat simbol untuk kata kunci: {', '.join(terms)}.",
             "medium" if rows else "low",
         )
+        result["retrieval_mode"] = "ranked_partial_keyword_recovery" if recovered else "exact_keyword_intersection"
+        result["semantic_answer_verified"] = False
+        result["retrieval_complete"] = not recovered
+        return result
 
     # Condition/assignment analysis is source-backed. It must remain usable
     # if an unrelated graph or symbol index is missing or incomplete.

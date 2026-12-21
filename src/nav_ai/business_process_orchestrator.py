@@ -13,7 +13,8 @@ from .reconstruction_retrieval import retrieve_business_evidence
 from .reconstruction_index import indexed_sections
 from .answer_quality_planner import make_plan, replan_from_evidence
 from .answer_quality_source_discovery import rank_source_candidates
-from .answer_quality_dependency_executor import bind_dependency_tasks, summarize_dependency_results
+from .answer_quality_dependency_executor import (bind_dependency_tasks, summarize_dependency_results,
+                                                expand_indexed_procedure_frontier)
 
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
 _BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
@@ -183,6 +184,42 @@ def orchestrate_business_process(
             source_timings_ms["dependency_" + task["tool"]] = elapsed
     dependency_evidence = summarize_dependency_results(
         bound_dependency, dependency_tool_outcomes)
+    # When a procedure-only obligation is blocked by an object-only discovery,
+    # expand one indexed CALL frontier rather than fabricating a procedure.
+    reasoning_frontier = {"status": "not_requested", "procedures": [],
+                          "tool_observations": [], "semantic_verified": False,
+                          "runtime_verified": False}
+    blocked_condition = any(
+        item["tool"] == "explain_condition"
+        for item in bound_dependency["blocked"])
+    remaining_task_slots = max_steps - len(bound_dependency["tasks"])
+    if (inspect_source and blocked_condition and remaining_task_slots >= 2
+            and ranked_source["candidates"]):
+        object_target = ranked_source["candidates"][0]["target"]
+        calls, elapsed = _retrieve_independent_tool(
+            "find_callees", {"company": company, "target": object_target,
+                             "data_dir": data_dir})
+        source_timings_ms["frontier_find_callees"] = elapsed
+        frontier_payload = expand_indexed_procedure_frontier(
+            object_target, calls, max_procedures=1)
+        reasoning_frontier.update(frontier_payload)
+        reasoning_frontier["tool_observations"].append({
+            "tool": "find_callees", "target": object_target,
+            "status": calls.get("status") if isinstance(calls, dict) else "invalid",
+            "semantic_verified": False})
+        if frontier_payload["procedures"]:
+            procedure_target = frontier_payload["procedures"][0]["target"]
+            condition_result, elapsed = _retrieve_independent_tool(
+                "explain_condition",
+                {"company": company, "target": procedure_target,
+                 "data_dir": data_dir})
+            source_timings_ms["frontier_explain_condition"] = elapsed
+            reasoning_frontier["tool_observations"].append({
+                "tool": "explain_condition", "target": procedure_target,
+                "status": condition_result.get("status", "unknown")
+                          if isinstance(condition_result, dict) else "invalid",
+                "result": condition_result,
+                "semantic_verified": False, "runtime_verified": False})
     candidate_source_reads = []
     if inspect_source and max_source_reads > 0 and ranked_source["candidates"]:
         # Read only the highest-ranked distinct source identities. Preserve exact
@@ -1206,6 +1243,7 @@ def orchestrate_business_process(
             "planner_tool_results": planner_tool_results,
             "ranked_source_candidates": ranked_source,
             "dependency_task_execution": dependency_evidence,
+            "reasoning_frontier": reasoning_frontier,
             "candidate_source_reads": candidate_source_reads,
             "evidence_completeness": evidence_completeness,
             "answer_ready": answer_ready, "answer_gate": answer_gate,

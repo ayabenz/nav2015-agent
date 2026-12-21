@@ -226,10 +226,73 @@ def synthesize_causal_source_answer(question: str, witnesses: list[dict]) -> dic
                 lines.append(f"Syarat penghentian awal: {guard} "
                              f"(datascrip.zip!/{path}:{row['line'] - 1}).")
                 refs.append(f"datascrip.zip!/{path}:{row['line'] - 1}")
+    # Source-grounded business prose is assembled from the *selected* branch,
+    # its actual guards, assignments and one caller; never from object-specific
+    # or question-specific answer templates. Keep C/AL expressions literal.
+    executive = []
+    if scored:
+        chosen_call = scored[0][2]
+        direct_call_guards = _caller_guards(chosen_call)
+        if direct_call_guards:
+            guard = direct_call_guards[-1]
+            executive.append(
+                f"Pemanggilan {witness['procedure']} terjadi pada jalur "
+                f"IF {guard['predicate']} THEN, melalui "
+                f"{chosen_call['call_statement']} ({chosen_call['citation']})."
+            )
+    if branch:
+        executive.append(
+            f"Untuk CASE {branch['label']} "
+            f"(datascrip.zip!/{path}:{branch['line']}), "
+            "aturan yang diperiksa adalah kondisional, bukan wajib untuk "
+            "setiap transaksi."
+        )
+    branch_guards = [
+        guard for guard in predicate_map.values()
+        if branch is None or guard["line_start"] > branch["line"]
+    ]
+    branch_guards.sort(key=lambda item: item["line_start"])
+    if branch_guards:
+        outer = branch_guards[0]
+        executive.append(
+            f"Syarat awal: {outer['predicate']} "
+            f"(datascrip.zip!/{path}:{outer['line_start']}-{outer['line_end']})."
+        )
+    assignments_by_line = sorted(assignments, key=lambda a: a["line"])
+    for number, assignment in enumerate(assignments_by_line):
+        candidates = _guards_for_assignment(chain, branch, assignment)
+        candidates.sort(key=lambda g: g["line_start"])
+        nested = candidates[-1] if candidates else None
+        conditional = (
+            f"jika {nested['predicate']}" if nested else
+            "pada jalur source ini"
+        )
+        else_line = next((
+            ln for ln in range(assignments_by_line[number - 1]["line"] + 1,
+                               assignment["line"])
+            if number and ln in source_lines
+            and source_lines[ln].strip().upper() == "ELSE"
+        ), None) if number else None
+        prefix = (f"Jika tidak (ELSE baris {else_line}), "
+                  if else_line else "")
+        executive.append(
+            prefix + f"{conditional}, maka {assignment['target']} := "
+            f"{assignment['value'].rstrip(';')} ({assignment['citation']})."
+        )
+    if chain.get("terminal_guards"):
+        terminal = chain["terminal_guards"][-1]
+        executive.append(
+            f"Jika {terminal['predicate']} terpenuhi, "
+            f"pemrosesan memanggil {full_effect} "
+            f"(datascrip.zip!/{path}:{effect_start}-"
+            f"{effect_start + len(effect_rows) - 1})."
+        )
+    executive.append(qualification)
     lines.append(qualification)
     return {
         "status": "conditional_source_explanation",
-        "text": "\n".join(lines),
+        "business_summary": "\\n".join(executive),
+        "text": "\n".join(executive) + "\n\nEvidence source:\n" + "\n".join(lines),
         "selected_procedure": witness["procedure"],
         "selected_source_path": path,
         "selected_case_branch": branch,

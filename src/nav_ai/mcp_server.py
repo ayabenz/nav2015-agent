@@ -16,7 +16,7 @@ SERVER_NAME = "nav2015-agent"
 # Retained for internal/regression use, but deliberately absent from
 # tools/list so model clients are not steered toward static BPR reports.
 # Change this visibility policy independently of their implementations.
-HIDDEN_BPR_RETRIEVAL_TOOLS = frozenset({
+HIDDEN_BPR_DEPENDENT_TOOLS = frozenset({
     "search_reconstruction_sections",
     "search_business_knowledge",
     "retrieve_business_evidence",
@@ -24,6 +24,7 @@ HIDDEN_BPR_RETRIEVAL_TOOLS = frozenset({
     "get_reconstruction_artifact",
     "get_analysis_coverage",
     "get_business_process_reconstruction",
+    "orchestrate_business_process",  # Unconditionally reads BPR internally.
 })
 
 def create_server() -> MCPServer:
@@ -39,7 +40,7 @@ def create_server() -> MCPServer:
             # capabilities but are not registered in MCP tools/list or callable
             # as tools/call. No SDK schema, result shape or source logic changes.
             if not expose:
-                if function.__name__ not in HIDDEN_BPR_RETRIEVAL_TOOLS:
+                if function.__name__ not in HIDDEN_BPR_DEPENDENT_TOOLS:
                     raise ValueError("only approved BPR retrieval can be hidden")
                 return function
             # Preserve SDK's existing callback and structured result shape.
@@ -102,7 +103,7 @@ def create_server() -> MCPServer:
         from .reconstruction_retrieval import retrieve_business_evidence as retrieve
         return retrieve(query, results_dir, limit, max_chars)
 
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def orchestrate_business_process(
         query: str,
         results_dir: str = "reports/datascrip/business_process",

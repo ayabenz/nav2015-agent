@@ -1,5 +1,5 @@
-request: aq-p0-focused
-scope: tests/test_nav_identifier_normalization.py;tests/test_mcp_bpr_tool_visibility.py;tests/test_mcp_ai_tool_discoverability.py;tests/test_mcp_tool_description_contract.py;tests/test_investigation_trace.py;tests/test_knowledge_snapshot_trace.py;focused regression
-purpose: retry universal NAV identifier tests after correcting regex literal escaping
+request: aq-tool-rename
+scope: full public MCP 28-function rename, retained 3 native catalog names and 8 hidden BPR functions; all active callers and callees, API docs, contracts and tests
+purpose: apply rename in checkout, run focused tests, push renamed AQ branch only after tests pass and branch head stays pinned
 requested-at: 2026-12-22
-request-sequence: 14
+request-sequence: 20

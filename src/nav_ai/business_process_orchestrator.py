@@ -333,6 +333,27 @@ def orchestrate_business_process(
             process_steps += 1
         if len(steps) >= max_steps:
             break
+    # Bounded source recovery for BPR evidence with unresolved original
+    # spans. This also works when a symbol index has no matching candidate.
+    # A source read is recorded as a hint, not upgraded to verified evidence.
+    if inspect_source and source_reads < max_source_reads and not consumed_citations:
+        for step in steps:
+            pending = next((p for p in step["source_pointers"]
+                            if p["object"] not in inspected), None)
+            if not pending:
+                continue
+            inspected.add(pending["object"])
+            source_reads += 1
+            source, source_ms = _retrieve_independent_tool(
+                "get_object_source",
+                {"company": company, "target": pending["object"],
+                 "data_dir": data_dir, "start_line": 1, "max_chars": 4000})
+            source_timings_ms["unresolved_pointer_source"] = source_ms
+            step["source_inspection"].append({
+                "target": pending["object"], "result": source,
+                "source_line_verified": False,
+                "semantic_claim_verified": False, "runtime_verified": False})
+            break
     # Contract success is transport success, not evidence availability.
     graph_payload = (graph_analysis or {}).get("result", graph_analysis) or {}
     graph_processes = graph_payload.get("processes", [])

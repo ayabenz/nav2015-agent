@@ -182,3 +182,20 @@ def test_caller_scope_excludes_preceding_unrelated_sibling(tmp_path):
         "Caller context: Ledger.SETFILTER" in result["text"])
     assert "Ledger.SETFILTER" in result["text"]
     assert "IF Preliminary" not in result["text"]
+
+
+def test_case_option_selection_prefers_exact_requested_option_without_prefix_leak():
+    from nav_ai.causal_answer_assembler import _branch_choice
+    chain = {"possible_assignments": [
+        {"line": 13, "target": "Denied", "value": "TRUE",
+         "branch": {"line": 10, "label": 'Entry."Process Type"::Dispatch'}},
+        {"line": 23, "target": "Denied", "value": "TRUE",
+         "branch": {"line": 20, "label": 'Entry."Process Type"::"Reverse Dispatch"'}},
+    ]}
+    direct, assignments = _branch_choice("Why can dispatch fail?", chain)
+    assert direct["line"] == 10
+    assert [a["line"] for a in assignments] == [13]
+    reverse, assignments = _branch_choice(
+        "Why can reverse dispatch fail?", chain)
+    assert reverse["line"] == 20
+    assert [a["line"] for a in assignments] == [23]

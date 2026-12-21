@@ -29,11 +29,15 @@ jobs:
       - name: Syntax check only modified P0 modules
         run: python -m py_compile src/nav_ai/answer_quality_p0.py src/nav_ai/business_process_orchestrator.py tests/test_answer_quality_p0_entity.py
       - name: Install isolated test runtime
-        run: python -m pip install pytest
+        run: python -m pip install pytest cryptography
       - name: Run P0 entity discovery and orchestration contracts only
         env:
           PYTHONPATH: src
         run: python -m pytest -q tests/test_answer_quality_p0_entity.py tests/test_answer_quality_p0_p2.py
+      - name: Test encrypted image reuse contract only
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_aq_image_cache.py
       - name: Run focused legacy orchestration compatibility
         env:
           PYTHONPATH: src

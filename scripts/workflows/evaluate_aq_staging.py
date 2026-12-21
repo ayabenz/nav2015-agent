@@ -828,6 +828,54 @@ def review_new_questions_round6(token):
     return responses
 
 
+def review_new_questions_round7(token):
+    """Next fresh batch spanning Finance, Manufacturing and Resources."""
+    questions = [
+        "Pada posting Bank Reconciliation, pemeriksaan apa yang menyebabkan statement ditolak bila saldo tidak cocok, dan bagaimana alur pemanggilannya?",
+        "Pada posting Assembly Order, kapan output atau consumption ditolak karena Quantity atau lokasi, dan procedure mana yang memeriksanya?",
+        "Saat posting Resource Journal, dalam kondisi apa Posting Date atau Resource No. menyebabkan error, dan bagaimana validasi dipanggil?",
+    ]
+    out = []
+    for i, question in enumerate(questions):
+        direct = _source_tool(token, "orchestrate_business_process", {
+            "query": question, "company": "datascrip",
+            "max_steps": 8, "max_source_reads": 2,
+        }, 7300 + 2 * i)
+        inv = _source_tool(token, "investigate_nav_question", {
+            "question": question, "max_inspections": 8,
+        }, 7301 + 2 * i)
+        state = inv.get("investigation") or {}
+        draft = direct.get("causal_answer_draft") or {}
+        out.append({
+            "question": question,
+            "scope": "first_use_predeclared_before_any_engine_review",
+            "default_transport_failure": bool(direct.get("_transport_failure")),
+            "adaptive_transport_failure": bool(inv.get("_transport_failure")),
+            "default_decode_failure": bool(direct.get("_decode_failure")),
+            "adaptive_decode_failure": bool(inv.get("_decode_failure")),
+            "default_answer": (direct.get("answer") or {}).get("text", "")[:12000],
+            "default_causal": draft,
+            "adaptive_source": (inv.get("answer") or {}).get("selected_source_path"),
+            "adaptive_answer": (inv.get("answer") or {}).get("text", "")[:10000],
+            "entrypoints": [
+                {"path": x.get("path"), "name": x.get("object_name"),
+                 "entity_anchor": x.get("entity_anchor"),
+                 "entity_anchor_hit": x.get("entity_anchor_hit"),
+                 "effects": [e for n in x.get("investigated", [])[:5]
+                             for e in n.get("effects", [])[:6]]}
+                for x in ((state.get("entrypoint_discovery") or {}).get("paths") or [])[:4]
+            ],
+            "crossobject": [
+                {"caller": x.get("caller_path"), "target": x.get("target_path"),
+                 "procedure": x.get("target_procedure"),
+                 "observations": x.get("observations", [])[:6]}
+                for x in ((state.get("typed_interprocedural_evidence") or {}).get("targets") or [])[:5]
+            ],
+            "semantic_accuracy": "requires_independent_original_source_review",
+        })
+    return out
+
+
 def main():
     secret = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
     if len(secret) < 24:
@@ -845,7 +893,7 @@ def main():
     if authorized != 200 or health.get("status") != "ok":
         raise SystemExit("STAGING_KNOWLEDGE_RECOVERY_NOT_READY")
     if os.environ.get("NAV_AQ_PROBE_SCOPE") == "fresh":
-        latest = review_new_questions_round6(secret)
+        latest = review_new_questions_round7(secret)
         OUT.write_text(json.dumps({"fresh_first_use": latest}, indent=2, sort_keys=True))
         print("AQ_FRESH_FIRST_USE", json.dumps(latest, sort_keys=True), flush=True)
         failures = [

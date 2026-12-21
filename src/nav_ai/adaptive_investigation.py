@@ -14,6 +14,7 @@ from .source_graph_walk import walk_original_source_graph
 from .joint_procedure_discovery import discover_joint_procedures
 from .causal_procedure_trace import trace_procedure_witnesses
 from .causal_answer_assembler import synthesize_causal_source_answer
+from .entrypoint_investigation import discover_entrypoint_paths
 
 
 def investigate_nav_question(
@@ -43,6 +44,8 @@ def investigate_nav_question(
     graph_edges = []
     causal_witnesses = []
     joint = discover_joint_procedures(question, data_dir=data_dir, limit=24)
+    entrypoints = discover_entrypoint_paths(question, data_dir=data_dir,
+                                            max_objects=6, max_hops=2)
     for candidate in brief["procedures"]:
         path = candidate["path"]
         hints = candidate["source_statements"]
@@ -121,6 +124,11 @@ def investigate_nav_question(
         -p["discovery_score"],
     ))
     source_explanation = synthesize_causal_source_answer(question, causal_witnesses)
+    if entrypoints.get("status") == "success":
+        attempts.append({"action": "inspect_original_entrypoint_and_local_calls",
+                         "status": "success",
+                         "objects": len(entrypoints.get("paths", []))})
+        gaps.add("entrypoint_static_edges_not_runtime_proof")
     # An additional evidence-dependent investigation step, never a substitute
     # for feasible CFG or proven runtime execution. One bounded graph expansion
     # per page prevents whole-archive scans and repeated irrelevant traversals.
@@ -183,6 +191,7 @@ def investigate_nav_question(
         "investigation": {
             "completed": False, "attempts": attempts,
             "inspected_procedures": inspected,
+            "entrypoint_discovery": entrypoints,
             "joint_discovery": {
                 "status": joint.get("status"),
                 "searched_concepts": joint.get("searched_concepts", []),

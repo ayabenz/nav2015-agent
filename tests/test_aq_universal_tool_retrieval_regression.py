@@ -173,3 +173,47 @@ def test_static_dispatch_resolves_named_and_numeric_targets_without_guessing():
         ("Codeunit 881", "literal_codeunit_run"),
     ]
     assert all(item["span_start"] >= 0 for item in resolved)
+
+
+def test_discovery_context_prefers_source_domain_over_generic_matching_edges(tmp_path):
+    objects = [
+        ("procedure", "PostLine", "Codeunit", 300, "TransferOrder-Post Receipt",
+         "", "Codeunit300.txt", 4),
+        ("object", "Purch.-Post", "Codeunit", 301, "Purch.-Post",
+         "", "Codeunit301.txt", 1),
+        ("procedure", "PostLine", "Codeunit", 302, "Undo Purchase Receipt Line",
+         "", "Codeunit302.txt", 4),
+    ]
+    _indexes(tmp_path, "sample", objects, [
+        ("Codeunit 300.PostLine", "Codeunit 800.PostReceipt"),
+        ("Codeunit 302.PostLine", "Codeunit 800.PostReceipt"),
+    ])
+    result = discover_nav_entrypoint_candidates(
+        "sample",
+        "How does purchase order posting validate quantity before receipt?",
+        str(tmp_path),
+    )
+    assert result["status"] == "found"
+    assert result["candidates"][0]["identity"] == "Codeunit 301"
+    assert result["candidates"][0]["contextual_match_score"] > (
+        result["candidates"][-1]["contextual_match_score"]
+    )
+
+
+def test_discovery_limits_duplicate_procedures_from_one_object(tmp_path):
+    objects = [
+        ("procedure", "PostOne" + str(index), "Codeunit", 501,
+         "Purchase Posting", "", "Codeunit501.txt", index + 1)
+        for index in range(9)
+    ]
+    objects.append(
+        ("object", "Purchase Receipt", "Codeunit", 502,
+         "Purchase Receipt", "", "Codeunit502.txt", 1)
+    )
+    _indexes(tmp_path, "sample", objects)
+    result = discover_nav_entrypoint_candidates(
+        "sample", "purchase posting receipt", str(tmp_path)
+    )
+    candidates = result["candidates"]
+    assert "Codeunit 502" in {item["identity"] for item in candidates}
+    assert sum(item["object_identity"] == "Codeunit 501" for item in candidates) <= 3

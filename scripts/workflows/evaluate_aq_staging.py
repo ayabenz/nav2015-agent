@@ -287,7 +287,7 @@ def model_directed_source_gate(token):
     excerpt = (
         _source_tool(token, "explore_nav_source", {
             "path": matching["path"], "mode": "find",
-            "query": "CheckGudangWMS", "limit": 8,
+            "query": "PROCEDURE CheckGudangWMS", "limit": 8,
             "expected_sha256": matching["source_member_sha256"],
         }, 1104) if matching else {}
     )

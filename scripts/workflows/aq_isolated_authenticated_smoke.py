@@ -134,10 +134,27 @@ def main() -> None:
                     "dependency_task_execution", {}).get("blocked", [])),
                 "contract": "aq-proof-v1",
             })
+    # E2E success only attests auth, source generation and response contracts.
+    # Source coverage is diagnostic, not a semantic answer-quality score.
+    coverage = {
+        "questions": len(diagnostics),
+        "with_selected_source_targets": sum(bool(item["candidate_identities"])
+                                            for item in diagnostics),
+        "with_procedure_reads": sum(item["procedure_reads"] > 0
+                                    for item in diagnostics),
+        "with_source_audited_lines": sum(
+            any(isinstance(n, int) and n > 0 for n in item["source_audited_lines"])
+            for item in diagnostics),
+        "with_conditional_source_findings": sum(
+            item["source_audited_findings"] > 0 for item in diagnostics),
+    }
     print(json.dumps({
-        "status": "passed", "scope": "isolated_branch_matched_authenticated_original_source",
+        "status": "contract_passed",
+        "answer_quality_acceptance": "NOT_ACCEPTED",
+        "scope": "isolated_branch_matched_authenticated_original_source",
         "generation_sha256": generation,
         "probes": diagnostics,
+        "source_coverage_diagnostic": coverage,
         "semantic_answer_accuracy": "not_scored",
         "staging_deployed": False,
     }, ensure_ascii=False, sort_keys=True))

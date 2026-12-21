@@ -37,12 +37,24 @@ def symbolic_dependencies(expression: str) -> list[str]:
 
 
 def _payload(envelope: object) -> Mapping:
+    """Normalize native explain_condition's nested evidence CFG contract."""
     if not isinstance(envelope, Mapping):
         return {}
-    result = envelope.get("result")
-    if isinstance(result, Mapping) and "control_flow" in result:
+    result = envelope.get("result", envelope)
+    if not isinstance(result, Mapping):
+        return {}
+    if "control_flow" in result:
         return result
-    return envelope if "control_flow" in envelope else {}
+    evidence = result.get("evidence")
+    if isinstance(evidence, Mapping) and isinstance(
+            evidence.get("control_flow"), Mapping):
+        return {
+            "target": result.get("target"),
+            "evidence": evidence,
+            "control_flow": evidence["control_flow"],
+            "assignment_flow_analysis": evidence.get("assignment_flow_analysis", {}),
+        }
+    return {}
 
 
 def _unsupported_nodes(node: object) -> list[str]:

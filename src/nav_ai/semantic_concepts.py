@@ -81,6 +81,32 @@ _GENERIC_WORDS = {
 }
 
 
+# Bidirectional generic NAV vocabulary. Alias expansion is symmetric across
+# Indonesian, English and C/AL abbreviations; no business object or answer IDs.
+# Avoid unbounded transitive equivalence across unrelated semantic groups.
+_EQUIVALENCE_GROUPS = (
+    ("warehouse", "whse", "gudang"),
+    ("location", "lokasi", "loc"),
+    ("receipt", "receive", "receiving", "rcpt", "penerimaan"),
+    ("shipment", "ship", "shipping", "shpt", "pengiriman"),
+    ("production", "prod", "manufacturing", "produksi"),
+    ("purchase", "purch", "pembelian"),
+    ("sales", "sale", "penjualan"),
+    ("transfer", "trf", "pemindahan"),
+    ("journal", "jnl", "jurnal"),
+    ("invoice", "invoicing", "faktur"),
+    ("posting", "post", "posted", "diposting"),
+    ("quantity", "qty", "jumlah", "kuantitas"),
+    ("validation", "validate", "check", "verify", "pemeriksaan"),
+    ("error", "reject", "rejected", "gagal", "ditolak"),
+)
+_EQUIVALENTS = {
+    item: set(group)
+    for group in _EQUIVALENCE_GROUPS
+    for item in group
+}
+
+
 def concepts(query: str) -> list[dict]:
     plan = plan_intent(query)
     roots = [term for term in plan["target_terms"] if term not in _STOP]
@@ -88,6 +114,7 @@ def concepts(query: str) -> list[dict]:
     for root in roots:
         alt = {root}
         alt.update(_ALIASES.get(root, ()))
+        alt.update(_EQUIVALENTS.get(root, ()))
         # C/AL identifiers often abbreviate ordinary nouns.
         normalized = set()
         for phrase in alt:

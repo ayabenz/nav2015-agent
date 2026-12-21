@@ -85,3 +85,51 @@ def test_source_budget_and_missing_read_abstain():
     cfg = analyze_static_cfg(_native())
     assert synthesize_conditional_findings([cfg])["status"] == "unresolved"
     assert synthesize_conditional_findings([cfg], max_findings=0)["findings"] == []
+
+
+def test_orchestration_synthesizes_guarded_source_findings_from_real_reader_shape(
+        monkeypatch):
+    from nav_ai import agent_contract, business_process_orchestrator, bpr_native_evidence
+    calls = []
+
+    def fake_call(tool, args):
+        calls.append(tool)
+        if tool == "search_symbols":
+            return {"status": "answered", "result": {"evidence": [{
+                "kind": "procedure", "object_type": "Table", "object_id": 91504,
+                "object_name": "Audit Matrix", "name": "EnsureValid",
+                "source_file": "table/Table91504.txt",
+                "source_sha256": "f" * 64, "line": 41}]}}
+        if tool == "get_object_source":
+            return {"status": "success", "result": {
+                "target": "Table 91504",
+                "source_file": "dataset.zip!/table/Table91504.txt",
+                "source_sha256": "f" * 64,
+                "source": '41: PROCEDURE EnsureValid;'}}
+        if tool == "explain_condition":
+            original = _native()["result"]
+            return {"status": "answered", "result": {
+                **original, "target": args["target"]}}
+        if tool == "get_procedure_source":
+            return _reader()
+        return {"status": "unresolved", "result": {}}
+
+    monkeypatch.setattr(agent_contract, "call_tool", fake_call)
+    monkeypatch.setattr(business_process_orchestrator, "retrieve_business_evidence",
+                        lambda *a, **k: {"status": "unresolved", "evidence": [],
+                         "ambiguous": False, "related_paths": []})
+    monkeypatch.setattr(bpr_native_evidence, "correlate",
+                        lambda *a, **k: {"status": "unavailable"})
+    response = business_process_orchestrator.orchestrate_business_process(
+        "Mengapa Audit Matrix menolak perubahan?",
+        max_steps=8, max_source_reads=2)
+    assert "get_procedure_source" in calls
+    assert response["source_reads"] == 2
+    assert response["procedure_source_reads"][0]["source_lines_verified"] == 1
+    findings = response["answer_contract"]["conditional_source_findings"]
+    assert findings["status"] == "source_attested_static_findings"
+    assert findings["findings"][0]["related_record_filters"][0][
+        "record"] == "Line"
+    assert response["static_claim_verification"]["counts"]["Conditional"] >= 1
+    assert response["answer_contract"]["answer"] is None
+    assert response["answer_gate"]["ready"] is False

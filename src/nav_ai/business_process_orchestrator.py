@@ -187,7 +187,7 @@ def orchestrate_business_process(
                           default=0.0)
     if inspect_source and strongest_score < 2.5 and max_steps >= 3:
         expanded_batches = []
-        for variant in query_variants(query, max_variants=min(2, max_steps // 3)):
+        for variant in query_variants(query, max_variants=min(6, max_steps - 2)):
             result, elapsed = _retrieve_independent_tool(
                 "search_symbols", {"company": company, "query": variant,
                                    "data_dir": data_dir})

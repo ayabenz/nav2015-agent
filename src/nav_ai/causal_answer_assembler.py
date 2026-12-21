@@ -6,7 +6,7 @@ conditions verbatim with explicit static/conditional qualification.
 """
 from __future__ import annotations
 
-from .semantic_concepts import matched_concepts
+from .semantic_concepts import matched_concepts, _GENERIC_WORDS, _OPERATION_WORDS
 
 
 def _branch_choice(question: str, chain: dict) -> tuple[dict | None, list[dict]]:
@@ -170,8 +170,8 @@ def synthesize_causal_source_answer(question: str, witnesses: list[dict]) -> dic
             if n in source_lines
         ]
         if branch_rows:
-            lines.append("Blok CASE asli (mempertahankan IF/ELSE):\\n" +
-                         "\\n".join(branch_rows))
+            lines.append("Blok CASE asli (mempertahankan IF/ELSE):\n" +
+                         "\n".join(branch_rows))
             refs.append(f"datascrip.zip!/{path}:{branch['line']}-{min(until - 1, branch['line'] + 44)}")
     # For unnamed object triggers, preserve source line identity rather than
     # inventing a procedure name. Prioritize direct IF guarded calls.
@@ -180,8 +180,11 @@ def synthesize_causal_source_answer(question: str, witnesses: list[dict]) -> dic
     for caller in callers:
         original = " ".join(row.get("text", "")
                             for row in (caller.get("caller_scope_source") or caller.get("nearby_original_source", [])))
-        coverage = matched_concepts(question, original)["coverage"]
-        scored.append((coverage, bool(_caller_guards(caller)), caller))
+        alignment = matched_concepts(question, original)
+        substantial = sum(1 for match in alignment["matched"]
+                          if match["concept"] not in _GENERIC_WORDS | _OPERATION_WORDS)
+        weighted = substantial * 5 + len(alignment["matched"])
+        scored.append((weighted, bool(_caller_guards(caller)), caller))
     scored.sort(key=lambda t: (-t[0], -int(t[1]),
                                t[2].get("call_line", 0)))
     if scored:

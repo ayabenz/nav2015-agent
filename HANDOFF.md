@@ -1,3 +1,11 @@
+## 2026-12-21 — P0 focused CI verified, original-source E2E requested
+
+- Focused workflow [#50797011946](https://github.com/ayabenz/nav2015-agent/actions/runs/50797011946) **SUCCESS** on commit `01952b27a1d94b7e574bc584d68afb78fd1530da`: 42 explicitly selected P0/entity/orchestration tests passed; 3 exact legacy compatibility tests passed, 72 deselected. This validates focused contracts only, not semantic answer correctness.
+- Fixed generalized `entity_discovery` mandatory source-evidence routing; no business ID or question mapping introduced.
+- Created dedicated, opt-in source E2E trigger path `.github/manual-triggers/aq-source-e2e.trigger`; only commits changing that file on this branch or explicit dispatch can run `answer-quality-isolated-e2e.yml`. E2E runs one script `scripts/workflows/aq_isolated_authenticated_smoke.py`, with exact-commit checkout and private local Docker image (never published).
+- E2E [#50801994091](https://github.com/ayabenz/nav2015-agent/actions/runs/50801994091) triggered at commit `a162a546f904cceede1cc1b8ee9a18558802d7db`, **QUEUED when observed**. Do not claim E2E passed until result and logs are examined.
+- Acceptance **PARTIAL / NOT ACCEPTED**. Still requires original-source E2E verification and independent untouched cross-domain semantic/causal/completeness gold review; CI contracts are not 9/10 answer quality. No datascrip, OAuth, Hardened, Railway, or production changes.
+
 ## 2026-12-21 — AQ P0 retrieval/generalization checkpoint (NOT ACCEPTED)
 
 - Branch-only changes: source-index retrieval now scans independently of candidate-result cap, retains the strongest object-title matches, reports scan coverage vs output truncation separately, and filters generic Indonesian/English imperative prefixes from entity titles.

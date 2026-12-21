@@ -1379,7 +1379,8 @@ def orchestrate_business_process(
         reasoning_plan, static_claim_verification)
     answer_contract = build_answer_contract(
         query, reasoning_plan, static_claim_verification,
-        answer_completeness, evidence=hybrid_evidence)
+        answer_completeness, evidence=hybrid_evidence,
+        conditional_findings=conditional_findings)
     return {"status": response_status,
             "reasoning_plan": reasoning_plan,
             "planner_tool_results": planner_tool_results,

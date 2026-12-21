@@ -146,3 +146,30 @@ def test_partial_natural_language_object_discovery_not_exact_phrase_bound(tmp_pa
     )
     assert result["status"] == "found"
     assert result["candidates"][0]["identity"] == "Codeunit 880"
+
+
+def test_static_dispatch_resolves_named_and_numeric_targets_without_guessing():
+    from nav_ai.recursive_dispatch import explicit_run_targets
+
+    with sqlite3.connect(":memory:") as graph:
+        graph.execute(
+            "CREATE TABLE objects(node TEXT,type TEXT,id INTEGER,name TEXT)"
+        )
+        graph.executemany("INSERT INTO objects VALUES (?,?,?,?)", [
+            ("Codeunit 880", "Codeunit", 880, "Purchase Handler"),
+            ("Codeunit 881", "Codeunit", 881, "Transfer Handler"),
+            ("Codeunit 882", "Codeunit", 882, "Duplicate"),
+            ("Codeunit 883", "Codeunit", 883, "Duplicate"),
+        ])
+        body = (
+            'CODEUNIT.RUN(CODEUNIT::"Purchase Handler", Record);\\n'
+            'CODEUNIT.RUN(881, Record);\\n'
+            'CODEUNIT.RUN(CODEUNIT::"Duplicate", Record);\\n'
+            'CODEUNIT.RUN(TargetCodeunit, Record);\\n'
+        )
+        resolved = explicit_run_targets(body, graph)
+    assert [(item["target"], item["kind"]) for item in resolved] == [
+        ("Codeunit 880", "named_codeunit_run"),
+        ("Codeunit 881", "literal_codeunit_run"),
+    ]
+    assert all(item["span_start"] >= 0 for item in resolved)

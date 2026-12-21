@@ -339,7 +339,7 @@ def orchestrate_business_process(
     if inspect_source and source_reads < max_source_reads and not consumed_citations:
         fallback_targets = []
         object_ref = re.compile(
-            r"(?i)\\b(codeunit|table|page|report|xmlport|query)\\s*[-#:]?\\s*(\\d{1,8})\\b")
+            r"(?i)\b(codeunit|table|page|report|xmlport|query)\s*[-#:]?\s*(\d{1,8})\b")
         for step in steps:
             fallback_targets.extend(p["object"] for p in step["source_pointers"])
             fallback_targets.extend(step["object_references"])

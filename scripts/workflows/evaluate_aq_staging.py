@@ -682,6 +682,52 @@ def review_new_questions_round3(token):
     return cases
 
 
+def review_new_questions_round4(token):
+    """Predeclared first-use Sales, Purchase and Finance questions; not tuned."""
+    questions = [
+        "Saat posting Sales Order biasa, kombinasi pengaturan lokasi dan Quantity apa yang dapat menolak shipment, dan apa prasyarat pemeriksaan itu?",
+        "Pada posting Purchase Order biasa, kapan validasi lokasi mengharuskan warehouse handling dan apa yang bisa menghentikan posting?",
+        "Pada posting General Journal, kapan transaksi ditolak karena Posting Date di luar rentang yang diizinkan, dan bagaimana jalur pengecekannya?",
+    ]
+    results = []
+    for i, question in enumerate(questions):
+        main = _source_tool(token, "orchestrate_business_process", {
+            "query": question, "company": "datascrip", "max_steps": 8,
+            "max_source_reads": 2,
+        }, 4100 + i * 2)
+        extra = _source_tool(token, "investigate_nav_question", {
+            "question": question, "max_inspections": 8,
+        }, 4101 + i * 2)
+        draft = main.get("causal_answer_draft") or {}
+        state = extra.get("investigation") or {}
+        paths = (state.get("entrypoint_discovery") or {}).get("paths") or []
+        results.append({
+            "question": question, "scope": "first_use_before_any_source_review",
+            "default_answer": (main.get("answer") or {}).get("text", "")[:16000],
+            "default_causal": draft,
+            "adaptive_answer": (extra.get("answer") or {}).get("text", "")[:11000],
+            "adaptive_source": (extra.get("answer") or {}).get("selected_source_path"),
+            "adaptive_status": (extra.get("answer") or {}).get("status"),
+            "discovered_entrypoints": [
+                {"path": p.get("path"), "object": p.get("object_name"),
+                 "nodes": [
+                     {"name": n.get("symbol"),
+                      "calls": [e.get("callee") for e in n.get("callees", [])[:6]],
+                      "effects": n.get("effects", [])[:6]}
+                     for n in p.get("investigated", [])[:6]]}
+                for p in paths[:5]
+            ],
+            "causal_candidate_paths": [
+                {"path": w.get("path"), "procedure": w.get("procedure"),
+                 "from_entrypoint": w.get("source_reachable_from_entrypoint")}
+                for w in state.get("causal_source_witnesses", [])[:8]
+            ],
+            "evidence_gaps": state.get("remaining_evidence_gaps", []),
+            "semantic_quality": "independent_source_review_pending",
+        })
+    return results
+
+
 def main():
     secret = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
     if len(secret) < 24:
@@ -707,6 +753,7 @@ def main():
     receipt_review = review_new_receipt_question(secret)
     new_round = review_new_questions_round2(secret)
     round3 = review_new_questions_round3(secret)
+    round4 = review_new_questions_round4(secret)
     summary = {
         "model_directed_source": model_directed,
         "purchase_return_diagnostic": purchase_review,
@@ -714,6 +761,7 @@ def main():
         "new_receipt_first_use": receipt_review,
         "new_unseen_round2": new_round,
         "new_unseen_round3": round3,
+        "new_unseen_round4": round4,
         "source_first_orchestrator": source_first,
         "anonymous_status": anonymous, "authorized_status": authorized,
         "question_count": len(cases), "source_sha256": EXPECTED_SOURCE,
@@ -748,6 +796,7 @@ def main():
     print("AQ_NEW_RECEIPT_FIRST_USE", json.dumps(receipt_review, sort_keys=True), flush=True)
     print("AQ_NEW_UNSEEN_ROUND2", json.dumps(new_round, sort_keys=True), flush=True)
     print("AQ_NEW_UNSEEN_ROUND3", json.dumps(round3, sort_keys=True), flush=True)
+    print("AQ_NEW_UNSEEN_ROUND4", json.dumps(round4, sort_keys=True), flush=True)
     print("AQ_MODEL_DIRECTED_SOURCE", model_directed["status"],
           [key for key, value in model_directed["checks"].items() if not value])
     if model_directed["status"] != "pass":

@@ -95,6 +95,11 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
     from .semantic_concepts import concepts as _concepts
     process_groups = _concepts(" ".join(process_head)) if process_head else []
     query_groups = _concepts(question)
+    entity_anchor = next(
+        (group for group in process_groups
+         if group["concept"] not in _GENERIC_WORDS | _OPERATION_WORDS),
+        None,
+    )
     query_asks_posting = any(
         group["concept"] in ("posting", "diposting", "post", "posted")
         for group in query_groups
@@ -109,6 +114,9 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
             bool(set(group["alternatives"]) & object_tokens)
             for group in process_groups
         )
+        entity_anchor_hit = bool(
+            entity_anchor and set(entity_anchor["alternatives"]) & object_tokens
+        )
         process_role = int(
             query_asks_posting and type_bonus and
             bool(object_tokens & {"post", "posting"})
@@ -119,11 +127,14 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
         # constraints remain required for an answer.
         role_bonus = (60 * process_role
                       + (12 if query_asks_posting and type_bonus else 0))
-        score = distinctive * 9 + total + role_bonus + core_hits * 12
+        score = (distinctive * 9 + total + role_bonus + core_hits * 12
+                 + 95 * entity_anchor_hit)
         ranked.append((score, distinctive, total, type_bonus,
                        {"path": path, "object_name": name, "object_type": typ,
                         "header": header, "role_score": role_bonus,
-                        "process_head_concepts": process_head}))
+                        "process_head_concepts": process_head,
+                        "entity_anchor": entity_anchor["concept"] if entity_anchor else None,
+                        "entity_anchor_hit": entity_anchor_hit}))
     ranked.sort(key=lambda entry: (-entry[0], -entry[1], -entry[2], -entry[3],
                                    entry[4]["path"]))
     investigated = []
@@ -215,6 +226,8 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
                 "matched_distinctive_concepts": distinct,
                 "matched_total_concepts": total,
                 "process_role_score": candidate["role_score"],
+                "entity_anchor_hit": candidate["entity_anchor_hit"],
+                "entity_anchor": candidate["entity_anchor"],
                 "investigated": inspected,
                 "verified_original_source": True,
             })

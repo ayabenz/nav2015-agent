@@ -1,0 +1,6 @@
+# Keep test-only inputs out of the immutable runtime image.
+.git
+tests/
+docs/
+.github/manual-triggers/
+scripts/workflows/aq_isolated_authenticated_smoke.py

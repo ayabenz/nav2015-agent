@@ -6,6 +6,7 @@ from nav_ai.answer_quality_contract import evaluate_completeness, build_answer_c
 def _cfg():
     event = {"kind": "effect", "operation": "ERROR", "line": 41,
              "source_file": "table/Table90311.txt", "source_sha256": "a" * 64,
+             "source_line_verified": True,
              "path_predicates": [{"condition": "NOT Rec.ISEMPTY",
                                   "required_branch": True}]}
     return [{"target": "Table90311.TestAccess", "status": "static_observations",

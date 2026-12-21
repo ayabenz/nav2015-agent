@@ -1,3 +1,12 @@
+## 2026-12-21 — Secure content-addressed image reuse (pending E2E result)
+
+- Changed isolated original-source E2E to compute a Git-blob-based fingerprint of exact tracked image inputs. Test-only smoke script and trigger files are excluded from the image; the smoke script is mounted read-only from current checkout. The Dockerfile copies only `.github/workflows/`, not manual trigger files.
+- On a matching encrypted cache hit, the workflow authenticates AES-256-GCM, loads the Docker image and **skips docker/build-push-action**. On miss it builds locally; with `AQ_IMAGE_CACHE_KEY` (>=32 characters) supplied it encrypts a streamed Docker save and stores only ciphertext in GitHub Actions cache. Without the secret it builds locally without caching to prevent original NAV source disclosure in a public repository.
+- Cache fingerprint and authenticated decryption are tested in `tests/test_aq_image_cache.py` with unchanged test/trigger fingerprint, changed source fingerprint, round trip, tamper rejection and missing secret fail-closed behavior.
+- [Focused CI #50803915442](https://github.com/ayabenz/nav2015-agent/actions/runs/50803915442) **SUCCESS** on trigger SHA `bb7a5251fd10498bd837fb70fea152d94e8e9f6c`: 44 P0, 3 cache-specific, 3 legacy selected tests passed. Not evidence of a real Docker cache hit.
+- [Authenticated original-source E2E #50803998889](https://github.com/ayabenz/nav2015-agent/actions/runs/50803998889) triggered at `62767a61b13f146320545be16f1821ed4b639507`; **IN PROGRESS at checkpoint**. Inspect actual workflow logs for `image_reused` before claiming reuse. A second identical-fingerprint explicit trigger run is needed to verify a cache hit, and requires repository secret `AQ_IMAGE_CACHE_KEY`.
+- Neither result establishes unseen NAV semantic 9/10. Acceptance remains **PARTIAL / NOT ACCEPTED**. No datascrip, OAuth, Hardened or Railway changes.
+
 ## 2026-12-21 — Original-source E2E passed transport; causal AQ not accepted
 
 - [Original-source authenticated E2E #50801994091](https://github.com/ayabenz/nav2015-agent/actions/runs/50801994091) **SUCCESS** on source commit `a162a546f904cceede1cc1b8ee9a18558802d7db`, knowledge generation SHA `fef506cfc68f9d4059ed731a83a036dd633a4ea20fe0b1257fb21775d988e033`.

@@ -283,3 +283,82 @@ def test_indonesian_operational_verbs_normalize_without_process_specific_mapping
         "status dokumen check sebelum posting"
     )
     assert normalize("kuantitas divalidasi") == "kuantitas validation"
+
+
+@pytest.mark.parametrize(
+    ("domain", "workflow", "decoy"),
+    [
+        ("Inventory", "Material Reclass. Journal", "Material Tracking Code"),
+        ("Finance", "Bank Reconciliation Journal", "Bank Account Code"),
+        ("Manufacturing", "Production Output Journal", "Production Output Code"),
+    ],
+)
+def test_multi_term_business_process_outranks_generic_object_name(
+    tmp_path, domain, workflow, decoy
+):
+    _indexes(tmp_path, "sample", [
+        ("object", workflow, "Page", 880, workflow, "", "page/Page880.txt", 1),
+        ("object", decoy, "Page", 881, decoy, "", "page/Page881.txt", 1),
+        ("procedure", "GetJournalCode", "Page", 882, domain + " Tracking",
+         "", "page/Page882.txt", 8),
+    ])
+    query = "When the " + workflow.replace("Reclass.", "Reclassification") + (
+        " is posted, how is the entry source selected?"
+    )
+    result = discover_nav_entrypoint_candidates("sample", query, str(tmp_path))
+    assert result["status"] == "found"
+    assert result["candidates"][0]["identity"] == "Page 880"
+    assert result["candidates"][0]["contextual_match_score"] > (
+        result["candidates"][1]["contextual_match_score"]
+    )
+
+
+def test_bounded_structural_recursive_tracing_preserves_frontier_and_recovery(
+    tmp_path, monkeypatch
+):
+    from nav_ai import recursive_dispatch as dispatch
+
+    with sqlite3.connect(":memory:") as graph:
+        graph.execute("CREATE TABLE objects(node TEXT,type TEXT,id INTEGER,name TEXT)")
+        graph.execute("CREATE TABLE procedures(node TEXT,object_node TEXT)")
+        graph.executemany("INSERT INTO procedures VALUES (?,?)", [
+            ("Codeunit 880.Start", "Codeunit 880"),
+            ("Codeunit 880.Next", "Codeunit 880"),
+            ("Codeunit 881.Final", "Codeunit 881"),
+        ])
+        graph.executemany("INSERT INTO objects VALUES (?,?,?,?)", [
+            ("Codeunit 880", "Codeunit", 880, "Entry"),
+            ("Codeunit 881", "Codeunit", 881, "Next"),
+        ])
+        class StaticSourceProvider:
+            def __init__(self, graph, company, data_dir):
+                self.procedures = {
+                    "Codeunit 880.Start", "Codeunit 880.Next", "Codeunit 881.Final"
+                }
+                self.objects = {"Codeunit 880", "Codeunit 881"}
+                self.evidence = []
+                self.unresolved = []
+            def neighbors(self, node):
+                return {
+                    "Codeunit 880.Start": ["Codeunit 880.Next"],
+                    "Codeunit 880.Next": ["Codeunit 881.Final"],
+                    "Codeunit 881.Final": [],
+                }[node]
+        monkeypatch.setattr(dispatch, "LazyDispatchIndex", StaticSourceProvider)
+        initial = dispatch.trace_recursive_structural(
+            graph, "Codeunit 880.Start", "sample", tmp_path,
+            max_depth=1, max_nodes=10, checkpoint_identity="new-mode",
+        )
+        ck = initial["traversal_checkpoint"]
+        assert ck["visited_count"] == 2
+        assert ck["partial_reason"] == "depth_budget"
+        assert ck["frontier"] == ["Codeunit 880.Next"]
+        expanded = dispatch.trace_recursive_structural(
+            graph, "Codeunit 880.Start", "sample", tmp_path,
+            max_depth=3, max_nodes=10, checkpoint=ck,
+            checkpoint_identity="new-mode",
+        )
+        assert expanded["traversal_checkpoint"]["visited_count"] == 3
+        assert expanded["traversal_checkpoint"]["partial_reason"] is None
+        assert len(expanded["call_edges"]) >= 1
+        assert all(not edge["runtime_executed"] for edge in expanded["call_edges"])

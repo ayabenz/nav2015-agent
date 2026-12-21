@@ -15,6 +15,7 @@ from .joint_procedure_discovery import discover_joint_procedures
 from .causal_procedure_trace import trace_procedure_witnesses
 from .causal_answer_assembler import synthesize_causal_source_answer
 from .entrypoint_investigation import discover_entrypoint_paths, summarize_entrypoint_evidence
+from .crossobject_source_calls import expand_typed_codeunit_calls
 
 
 def investigate_nav_question(
@@ -46,6 +47,11 @@ def investigate_nav_question(
     joint = discover_joint_procedures(question, data_dir=data_dir, limit=24)
     entrypoints = discover_entrypoint_paths(question, data_dir=data_dir,
                                             max_objects=6, max_hops=2)
+    typed_calls = expand_typed_codeunit_calls(
+        question, data_dir=data_dir,
+        entrypoint_paths=entrypoints.get("paths", []),
+        max_targets=10,
+    )
     for candidate in brief["procedures"]:
         path = candidate["path"]
         hints = candidate["source_statements"]
@@ -186,6 +192,43 @@ def investigate_nav_question(
                 entrypoint_outline["citations"] +
                 source_explanation.get("citations", [])
             ))
+    typed_proofs = []
+    for call in (typed_calls.get("targets") or [])[:4]:
+        relevant = [
+            o for o in call.get("observations", [])
+            if o["match_count"] > 0
+        ][:8]
+        if not relevant:
+            continue
+        typed_proofs.append(
+            "Interprocedural typed CALL " + call["call_citation"] +
+            " -> " + call["target_citation"] +
+            " (" + call["target_procedure"] + ")\n" +
+            "\n".join(
+                ("Kondisi/validasi source: " + row["text"] +
+                 " (" + row["citation"] + ")")
+                for row in relevant
+            )
+        )
+    if typed_proofs:
+        combined = "\n".join(typed_proofs)
+        if source_explanation.get("source_verified"):
+            source_explanation["business_summary"] = (
+                combined + "\n" + source_explanation.get("business_summary", "")
+            )
+            source_explanation["text"] = (
+                combined + "\n\n" + source_explanation.get("text", "")
+            )
+        else:
+            source_explanation = {
+                "status": "typed_interprocedural_source_evidence",
+                "text": combined,
+                "business_summary": combined,
+                "source_verified": True,
+                "complete_answer_ready": False,
+                "complete_cfg_verified": False,
+                "runtime_verified": False,
+            }
     if entrypoints.get("status") == "success":
         attempts.append({"action": "inspect_original_entrypoint_and_local_calls",
                          "status": "success",
@@ -257,6 +300,7 @@ def investigate_nav_question(
             "completed": False, "attempts": attempts,
             "inspected_procedures": inspected,
             "entrypoint_discovery": entrypoints,
+            "typed_interprocedural_evidence": typed_calls,
             "joint_discovery": {
                 "status": joint.get("status"),
                 "searched_concepts": joint.get("searched_concepts", []),

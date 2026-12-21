@@ -132,4 +132,9 @@ def test_orchestration_synthesizes_guarded_source_findings_from_real_reader_shap
         "record"] == "Line"
     assert response["static_claim_verification"]["counts"]["Conditional"] >= 1
     assert response["answer_contract"]["answer"] is None
+    provisional = response["answer_contract"]["provisional_source_explanation"]
+    assert provisional and "NOT Line.ISEMPTY" in provisional
+    assert "SETRANGE" in provisional
+    assert "runtime belum terbukti" in provisional
+    assert response["answer_contract"]["answer_semantically_verified"] is False
     assert response["answer_gate"]["ready"] is False

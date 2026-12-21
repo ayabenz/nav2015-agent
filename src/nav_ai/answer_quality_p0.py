@@ -151,6 +151,19 @@ def _rank_hit(question: str, hit: Mapping, mentions: list[dict],
             continue
         if score > strength:
             strength, classification, phrase = score, category, mention["phrase"]
+    # Source-index structural correlation is an inspection hypothesis, not
+    # a named entity or semantic proof. It needs at least two independent
+    # question concepts, including one in the containing object's own title.
+    structural_terms = hit.get("structural_query_terms")
+    title_terms = hit.get("structural_title_terms")
+    indirect = bool(
+        hit.get("kind") == "object" and
+        isinstance(structural_terms, list) and len(set(structural_terms)) >= 2 and
+        isinstance(title_terms, list) and title_terms
+    )
+    if indirect and not strength:
+        strength, classification = 64 + min(8, len(set(structural_terms))), (
+            "structural_source_hypothesis")
     overlaps = set(tokens(question)) & (
         set(tokens(name)) | set(tokens(object_name)))
     if not strength and overlaps:
@@ -183,7 +196,10 @@ def _rank_hit(question: str, hit: Mapping, mentions: list[dict],
         "rank_score": round(score, 4),
         "match_class": classification, "entity_phrase": phrase,
         "strong_entity_anchor": strength >= 80,
-        "eligible_for_target_inspection": strength >= 80 or (
+        "structural_source_hypothesis": indirect and strength < 80,
+        "structural_query_terms": hit.get("structural_query_terms", []),
+        "structural_source_symbols": hit.get("structural_source_symbols", []),
+        "eligible_for_target_inspection": strength >= 80 or indirect or (
             strength >= 20 and not mentions),
         "retrieval_query": retrieval_query,
         "source_retrieved": True, "source_statement_verified": False,
@@ -380,3 +396,116 @@ def scan_original_symbol_index(question: str, *, data_dir: str = "data",
         "matched": matched, "candidate_results_truncated": matched > max_candidates,
         "full_scan_complete": not scan_truncated,
         "source_verified": False, "semantic_verified": False}
+
+
+def scan_structural_symbol_index(question: str, *, data_dir: str = "data",
+                                 company: str = "datascrip",
+                                 max_symbols: int = 200000,
+                                 max_candidates: int = 12) -> dict:
+    """Discover *hypotheses* when titles are not directly named in a question.
+
+    Correlate independent question terms across an indexed object title and
+    its own field/procedure declaration. This is generic structural discovery,
+    never a translation dictionary, a business answer, or proof of execution.
+    A single coincidental source term is intentionally insufficient.
+    """
+    import sqlite3
+    from pathlib import Path
+    if (not isinstance(company, str) or not re.fullmatch(
+            r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", company)
+            or company in (".", "..") or type(max_symbols) is not int
+            or not 1 <= max_symbols <= 500000
+            or type(max_candidates) is not int
+            or not 1 <= max_candidates <= 100):
+        raise ValueError("invalid structural source-index scan request")
+    path = Path(data_dir) / "search" / company / "search.db"
+    if not path.is_file():
+        return {"status": "index_missing", "evidence": [], "scanned": 0,
+                "full_scan_complete": False, "semantic_verified": False}
+    terms = list(dict.fromkeys(t for t in tokens(question) if len(t) >= 3))[:16]
+    if len(terms) < 2:
+        return {"status": "insufficient_query_concepts", "evidence": [],
+                "scanned": 0, "full_scan_complete": False,
+                "semantic_verified": False}
+
+    def correlate(value: str) -> set[str]:
+        source_tokens = normalize(value).split()
+        return {term for term in terms for source in source_tokens
+                if term == source or (
+                    len(term) >= 6 and len(source) >= 6 and
+                    term[:5] == source[:5] and abs(len(term) - len(source)) <= 4)}
+
+    objects: dict[tuple[str, int], dict] = {}
+    scanned, truncated = 0, False
+    uri = "file:" + path.resolve().as_posix() + "?mode=ro"
+    try:
+        with sqlite3.connect(uri, uri=True) as db:
+            db.execute("PRAGMA query_only=ON")
+            cursor = db.execute(
+                "SELECT kind,name,object_type,object_id,object_name,"
+                "source_file,line,line_end FROM symbols "
+                "WHERE kind IN ('object','field','procedure') "
+                "ORDER BY object_type,object_id")
+            for (kind, name, obj_type, object_id, obj_name,
+                 source_file, line, line_end) in cursor:
+                if scanned >= max_symbols:
+                    truncated = True
+                    break
+                scanned += 1
+                if not isinstance(obj_type, str) or type(object_id) is not int:
+                    continue
+                title = obj_name or (name if kind == "object" else "")
+                title_matches = correlate(title)
+                member_matches = correlate(name) if kind != "object" else set()
+                if not title_matches and not member_matches:
+                    continue
+                key = (obj_type, object_id)
+                item = objects.setdefault(key, {
+                    "kind": "object", "name": title,
+                    "object_type": obj_type, "object_id": object_id,
+                    "object_name": title, "source_file": source_file,
+                    "line": 1, "line_end": line_end,
+                    "_title": set(), "_members": set(), "_symbol_names": [],
+                })
+                item["_title"].update(title_matches)
+                item["_members"].update(member_matches)
+                if kind == "object":
+                    item["source_file"] = source_file
+                    item["line"] = line
+                    item["line_end"] = line_end
+                if member_matches and len(item["_symbol_names"]) < 5:
+                    item["_symbol_names"].append({
+                        "kind": kind, "name": name,
+                        "query_terms": sorted(member_matches),
+                        "source_line": line,
+                    })
+    except sqlite3.Error:
+        return {"status": "index_error", "evidence": [],
+                "scanned": scanned, "full_scan_complete": False,
+                "semantic_verified": False}
+    candidates = []
+    for item in objects.values():
+        matched = item["_title"] | item["_members"]
+        if not item["_title"] or len(matched) < 2:
+            continue
+        item["structural_query_terms"] = sorted(matched)
+        item["structural_title_terms"] = sorted(item["_title"])
+        item["structural_source_symbols"] = item.pop("_symbol_names")
+        item["_rank"] = (len(item["_title"]), len(matched),
+                         len(item["structural_source_symbols"]))
+        del item["_title"], item["_members"]
+        candidates.append(item)
+    candidates.sort(key=lambda row: (
+        -row["_rank"][0], -row["_rank"][1], -row["_rank"][2],
+        row["object_type"], row["object_id"]))
+    selected = candidates[:max_candidates]
+    for row in selected:
+        row.pop("_rank", None)
+    return {
+        "status": "hypotheses_found" if selected else "no_structural_match",
+        "evidence": selected, "scanned": scanned,
+        "matched_objects": len(candidates),
+        "candidate_results_truncated": len(candidates) > max_candidates,
+        "full_scan_complete": not truncated,
+        "source_verified": False, "semantic_verified": False,
+    }

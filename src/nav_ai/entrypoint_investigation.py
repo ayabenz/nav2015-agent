@@ -170,3 +170,71 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
         "runtime_verified": False, "complete_cfg_verified": False,
         "no_question_object_mapping": True,
     }
+
+
+def summarize_entrypoint_evidence(result: dict) -> dict:
+    """Readable source facts and CALL chains from the best verified entrypoint.
+
+    Only asserts syntactic source presence and typed local CALL resolution.
+    Never infers runtime reachability, guard feasibility or missing conditions.
+    """
+    if result.get("status") != "success" or not result.get("paths"):
+        return {"status": "insufficient_evidence", "text": "",
+                "source_verified": False, "complete_answer_ready": False}
+    candidates = sorted(result["paths"], key=lambda p: (
+        -p.get("matched_distinctive_concepts", 0),
+        -int(p.get("object_type", "").casefold() == "codeunit"),
+        -p.get("matched_total_concepts", 0),
+        p["path"]))
+    best = candidates[0]
+    paths = best.get("investigated") or []
+    if not paths:
+        return {"status": "insufficient_evidence", "text": "",
+                "source_verified": False, "complete_answer_ready": False}
+    primary = next((n for n in paths if n.get("symbol") == "OnRun"), paths[0])
+    statements = [
+        f"Original source entrypoint: {best['object_name']}.{primary['symbol']} "
+        f"({primary['citation']})."
+    ]
+    refs = [primary["citation"]]
+    # Distinguish field/required-data checks from unconditional error effects.
+    for item in primary.get("effects", [])[:16]:
+        statements.append(
+            f"Validasi atau penolakan tercantum pada source: {item['source']} "
+            f"({item['citation']})."
+        )
+        refs.append(item["citation"])
+    for edge in primary.get("callees", [])[:18]:
+        statements.append(
+            f"CALL lokal yang ditemukan: {edge['caller']} -> {edge['callee']} "
+            f"({edge['citation']})."
+        )
+        refs.append(edge["citation"])
+    for node in paths:
+        if node is primary or not node.get("caller_edge"):
+            continue
+        statements.append(
+            f"Procedure yang terhubung dari pemanggil: {node['symbol']} "
+            f"({node['citation']})."
+        )
+        refs.append(node["citation"])
+        for effect in node.get("effects", [])[:12]:
+            statements.append(
+                f"Validasi/penolakan di {node['symbol']}: {effect['source']} "
+                f"({effect['citation']})."
+            )
+            refs.append(effect["citation"])
+    statements.append(
+        "Bukti ini berasal dari source statis; kondisi kontrol lengkap, "
+        "status konfigurasi aktif, dan eksekusi runtime belum terbukti."
+    )
+    return {
+        "status": "entrypoint_static_source_explanation",
+        "text": "\n".join(statements),
+        "business_summary": "\n".join(statements),
+        "selected_source_path": best["path"],
+        "selected_procedure": primary["symbol"],
+        "citations": list(dict.fromkeys(refs)),
+        "source_verified": True, "complete_cfg_verified": False,
+        "complete_answer_ready": False, "runtime_verified": False,
+    }

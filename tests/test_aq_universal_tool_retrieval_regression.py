@@ -249,3 +249,28 @@ def test_compound_nav_identifiers_are_tokenized_without_business_object_mapping(
     assert normalize("PostItemJnlLine") == "post item journal line"
     assert normalize("TransferOrder-PostReceipt") == "transfer order post receipt"
     assert normalize("ProdOrder") == "production order"
+
+
+def test_symbol_search_recovers_ranked_partial_evidence_without_inventing_source():
+    from nav_ai.agent import _adaptive_symbol_search
+
+    with sqlite3.connect(":memory:") as db:
+        db.row_factory = sqlite3.Row
+        db.execute(
+            "CREATE TABLE symbols(kind TEXT,name TEXT,num INTEGER,"
+            "object_type TEXT,object_id INTEGER,object_name TEXT,"
+            "detail TEXT,source_file TEXT,line INTEGER,line_end INTEGER)"
+        )
+        db.executemany("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)", [
+            ("object", "Purch.-Post", 880, "Codeunit", 880,
+             "Purch.-Post", "", "Codeunit880.txt", 1, 40),
+            ("object", "General Posting", 881, "Codeunit", 881,
+             "General Posting", "", "Codeunit881.txt", 1, 30),
+        ])
+        rows, recovered = _adaptive_symbol_search(
+            db, ["purchase", "posting", "quantity", "validation"], limit=10
+        )
+    assert recovered is True
+    assert rows
+    assert rows[0]["object_id"] == 880
+    assert all(row["source_file"] for row in rows)

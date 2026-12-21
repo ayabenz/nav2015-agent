@@ -35,6 +35,8 @@ def _process_head_concepts(question: str) -> list[str]:
     phrase = re.split(r"\b(?:ketika|kapan|bagaimana|mengapa|kenapa|apakah|apa|dalam|yang|jika|dan|sebelum|setelah)\b",
                       match.group(1), maxsplit=1)[0]
     from .universal_retrieval import _words
+    if not phrase.strip():
+        return []
     return list(dict.fromkeys(_words(phrase)))[:5]
 
 
@@ -88,6 +90,7 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
     ranked = []
     process_head = _process_head_concepts(question)
     from .semantic_concepts import concepts as _concepts
+    process_groups = _concepts(" ".join(process_head)) if process_head else []
     query_asks_posting = any(group["concept"] in ("posting", "diposting", "post", "posted")
                              for group in _concepts(question))
     for row in raw:
@@ -101,7 +104,7 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
         posting_bonus = 14 if query_asks_posting and type_bonus else 0
         core_hits = sum(bool(set(group["alternatives"]) &
                              split_identifiers(row["object_name"]))
-                        for group in _concepts(" ".join(process_head)))
+                        for group in process_groups)
         score = distinctive * 9 + total + posting_bonus + core_hits * 24
         ranked.append((score, distinctive, total, type_bonus, row))
     ranked.sort(key=lambda entry: (-entry[0], -entry[1], -entry[2], -entry[3],

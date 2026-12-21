@@ -61,7 +61,8 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
              source_sha: str, gold_sha256: str | None = None,
              independent_reviews: list[dict] | None = None,
              review_sha256: str | None = None,
-             original_source_bytes: dict[str, bytes] | None = None) -> dict:
+             original_source_bytes: dict[str, bytes] | None = None,
+             source_generation_sha256: str | None = None) -> dict:
     actual_gold_hash = validate_cases(cases)
     if split not in SPLITS:
         raise ValueError("unknown split")
@@ -109,6 +110,8 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
     # exact answer payload can generate an independent semantic score.
     independent_details = []
     independent_accuracy = None
+    independent_causal_accuracy = None
+    independent_completeness_accuracy = None
     if independent_reviews is not None:
         canonical_reviews = json.dumps(
             sorted(independent_reviews, key=lambda row: row.get("case_id", "")),
@@ -150,11 +153,28 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
                            and not (asserted - verified)
                            and review.get("abstention_correct") is True
                            and review.get("semantic_alignment_verified") is True)
+            causal_required = bool(set(case.get("expected_intents", []))
+                                   & {"reverse_reasoning", "forward_reasoning",
+                                      "impact", "data_lineage"})
+            causal_correct = (
+                review.get("causal_reasoning_verified") is True
+                if causal_required else True)
+            completeness_correct = review.get("answer_completeness_verified") is True
             independent_details.append({
                 "case_id": case["case_id"], "correct": correct,
+                "causal_required": causal_required,
+                "causal_correct": correct and causal_correct,
+                "completeness_correct": correct and completeness_correct,
                 "status": "independently_attested" if evidence_attested else "insufficient_review",
             })
         independent_accuracy = sum(x["correct"] for x in independent_details) / len(selected)
+        causal_cases = [x for x in independent_details if x.get("causal_required")]
+        independent_causal_accuracy = (
+            sum(x.get("causal_correct", False) for x in causal_cases) / len(causal_cases)
+            if causal_cases else None)
+        independent_completeness_accuracy = (
+            sum(x.get("completeness_correct", False) for x in independent_details)
+            / len(selected))
     # Independent reviewer attestation alone cannot certify that citation
     # hashes/line spans exist in the actual immutable original NAV source.
     source_audit = None
@@ -183,6 +203,25 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
         acceptance_blockers.append("independent_semantic_accuracy_below_90_percent")
     if any(row["unsupported_claims"] for row in details):
         acceptance_blockers.append("unsupported_claims_present")
+    if (not isinstance(source_generation_sha256, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", source_generation_sha256)):
+        acceptance_blockers.append("source_knowledge_generation_not_pinned")
+    if split == "holdout" and not re.fullmatch(r"[0-9a-f]{40}", source_sha):
+        acceptance_blockers.append("executed_commit_not_pinned")
+    if (independent_completeness_accuracy is None
+            or independent_completeness_accuracy < 0.90):
+        acceptance_blockers.append("independent_answer_completeness_below_90_percent")
+    if (independent_causal_accuracy is not None
+            and independent_causal_accuracy < 0.90):
+        acceptance_blockers.append("independent_causal_correctness_below_90_percent")
+    if split == "holdout" and not any(
+            x.get("causal_required") for x in independent_details):
+        acceptance_blockers.append("no_causal_questions_in_holdout")
+    if independent_reviews is not None and source_generation_sha256:
+        for review in independent_reviews:
+            if review.get("source_generation_sha256") != source_generation_sha256:
+                acceptance_blockers.append("review_source_generation_mismatch")
+                break
     return {
         "split": split, "source_sha": source_sha, "gold_sha256": actual_gold_hash,
         "case_count": n, "observed_count": sum(x["status"] == "scored" for x in details),
@@ -192,6 +231,9 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
         "unsupported_claim_count": sum(x["unsupported_claims"] for x in details),
         "self_reported_semantic_proxy_only": True,
         "independent_semantic_accuracy": independent_accuracy,
+        "independent_causal_accuracy": independent_causal_accuracy,
+        "independent_completeness_accuracy": independent_completeness_accuracy,
+        "source_generation_sha256": source_generation_sha256,
         "independent_review_status": ("not_provided" if independent_reviews is None
                                       else "attested_not_runtime_verified"),
         "independent_details": independent_details,
@@ -211,6 +253,7 @@ def main() -> None:
     parser.add_argument("--observed", required=True)
     parser.add_argument("--split", choices=SPLITS, required=True)
     parser.add_argument("--source-sha", required=True)
+    parser.add_argument("--source-generation-sha256", default=None)
     parser.add_argument("--gold-sha256", default=None)
     parser.add_argument("--independent-reviews", default=None)
     parser.add_argument("--review-sha256", default=None)
@@ -237,7 +280,8 @@ def main() -> None:
                       gold_sha256=args.gold_sha256,
                       independent_reviews=reviews,
                       review_sha256=args.review_sha256,
-                      original_source_bytes=original_sources)
+                      original_source_bytes=original_sources,
+                      source_generation_sha256=args.source_generation_sha256)
     payload = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
         Path(args.output).write_text(payload + "\n", encoding="utf-8")

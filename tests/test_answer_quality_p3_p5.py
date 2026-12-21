@@ -235,3 +235,30 @@ def test_native_explain_condition_nested_evidence_envelope():
         {"condition": "NOT Allowed", "required_branch": True}]
     assert result["path_analysis"]["final_path_count"] == 2
     assert result["semantic_verified"] is False
+
+
+def test_native_case_arms_and_default_preserve_branch_guards():
+    result = analyze_static_cfg({"status": "answered", "result": {
+        "status": "answered", "target": "Codeunit 92176.RouteTransaction",
+        "evidence": {"source_file": "codeunit/Codeunit92176.txt",
+                     "control_flow": {"runtime_evaluated": False, "nodes": [
+                         {"type": "case", "expression": "Status",
+                          "arms": [
+                              {"labels": "Status::Open", "body": {
+                                  "type": "statement", "line_start": 22,
+                                  "source": "VALIDATE(Quantity);"}},
+                              {"labels": "Status::Closed", "body": {
+                                  "type": "statement", "line_start": 25,
+                                  "source": "ERROR(Text003);"}}],
+                          "default": {"type": "statement", "line_start": 27,
+                                      "source": "EXIT(FALSE);"}}]}}}})
+    assert result["status"] == "static_observations"
+    assert not result["unparsed_node_types"]
+    assert [event["operation"] for event in result["events"]] == [
+        "VALIDATE", "ERROR", "EXIT"]
+    assert [event["path_predicates"][0]["condition"]
+            for event in result["events"]] == [
+        "CASE Status OF Status::Open",
+        "CASE Status OF Status::Closed",
+        "CASE Status ELSE"]
+    assert not result["branch_feasibility_verified"]

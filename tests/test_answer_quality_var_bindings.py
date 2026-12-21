@@ -9,7 +9,7 @@ def test_var_formal_actual_mapping_with_nested_expression_arguments():
     result = bind_var_actuals(
         callee_target="Codeunit 91327.UpdateTotals",
         declaration=('PROCEDURE UpdateTotals@9(VAR Bal@1000 : Decimal; '
-                     'Tmp@1001 : Record 27; Count@1002 : Integer);'),
+                     'VAR Tmp@1001 : Record 27; Count@1002 : Integer);'),
         call_statement='UpdateTotals(Balance, TempEntry, Amount + GetAmount(Rec));',
         call_edge_resolved=True,
         source_identity={"call_graph_sha256": "a" * 64})

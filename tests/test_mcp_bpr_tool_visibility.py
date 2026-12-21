@@ -93,3 +93,21 @@ def test_no_external_tool_or_client_is_required_to_read_hidden_bpr():
     for module in ("reconstruction_search.py", "reconstruction_registry.py",
                    "reconstruction_retrieval.py", "evidence_provenance.py"):
         assert (SERVER.parent / module).is_file(), module
+
+
+def test_generation_build_verifies_public_source_tools_without_hidden_bpr_calls():
+    """A hidden MCP endpoint must not break immutable image generation."""
+    verifier = Path(__file__).resolve().parents[1] / (
+        "scripts/workflows/build_knowledge_generation.py")
+    source = verifier.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    function = next(n for n in tree.body if isinstance(n, ast.FunctionDef)
+                    and n.name == "verify_local_generation")
+    verify_source = ast.get_source_segment(source, function)
+    for name in HIDDEN_BPR:
+        assert "('" + name + "'," not in verify_source, name
+    for name in ("get_datascrip_context", "search_symbols",
+                 "discover_business_process", "analyze_business_process"):
+        assert "('" + name + "'," in verify_source, name
+    assert "MCP generation mismatch" in verify_source
+    assert "mixed MCP response generation" in verify_source

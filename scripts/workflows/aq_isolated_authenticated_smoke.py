@@ -68,9 +68,13 @@ def main() -> None:
         ):
             assert source in descriptions[metadata]
             assert metadata in descriptions[source]
+        # Entrypoint candidates are ranked source hypotheses, not persisted
+        # analysis-candidate artifacts. Validate the two evidence kinds separately.
         for name, description in descriptions.items():
-            if "candidate" in name:
+            if "candidate" in name and "entrypoint" not in name:
                 assert "internal persisted NAV source-analysis unit" in description
+        assert "ranked entrypoint candidate" in descriptions[
+            "discover_nav_entrypoint_candidates"]
         for item in advertised:
             props = item.get("inputSchema", {}).get("properties", {})
             if "data_dir" in props:

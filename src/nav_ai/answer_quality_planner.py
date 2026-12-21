@@ -92,9 +92,12 @@ def understand_question(question: str) -> dict:
     if not intents:
         # Absence of strong task cues must NOT silently mean a process question.
         intents = ["entity_discovery"]
-    obligations = list(dict.fromkeys(
+    # Every substantive NAV answer must be traceable to original source.
+    # This is an evidence obligation, not a claim that a matching span exists.
+    obligations = ["source_spans", *dict.fromkeys(
         requirement for intent in intents for requirement in _OBLIGATIONS[intent]
-    ))
+    )]
+    obligations = list(dict.fromkeys(obligations))
     return {
         "status": "planned",
         "intents": intents,

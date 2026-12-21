@@ -252,3 +252,36 @@ def test_generic_quoted_literal_handles_other_business_domain_and_fts_syntax(tmp
         str(tmp_path), limit=5,
     )
     assert malicious["status"] in ("success", "no_evidence")
+
+
+def test_compound_procedure_recall_after_many_partial_matches(tmp_path, monkeypatch):
+    """Unseen joint-intent procedure must survive a broad FTS/procedure top-k."""
+    monkeypatch.setenv("NAV_UNIVERSAL_INDEX_DIR", str(tmp_path / "index"))
+    from nav_ai.universal_retrieval import _semantic_procedure_rows
+    import sqlite3
+    files = {}
+    for num in range(300):
+        files[f"codeunit/Codeunit{12000 + num}.txt"] = (
+            f"OBJECT Codeunit {12000 + num} Generic\n"
+            f"PROCEDURE CheckInventoryState{num}()\n"
+            "BEGIN\n Inventory.TESTFIELD(Quantity);\nEND;\n"
+        )
+    files["codeunit/Codeunit87654.txt"] = (
+        "OBJECT Codeunit 87654 Arbitrary Custom Function\n"
+        "PROCEDURE CheckSpecialInventory()\n"
+        "BEGIN\n"
+        "  Document.SETFILTER(\"Location Code\",'<>A&<>B');\n"
+        "  IF Document.FINDFIRST THEN EXIT(TRUE);\n"
+        "END;\n"
+    )
+    _archive(tmp_path, files)
+    indexed = build_source_index(str(tmp_path))
+    assert indexed["status"] == "ready"
+    with sqlite3.connect(indexed["index_path"]) as db:
+        matches = _semantic_procedure_rows(db, "special inventory", limit=12)
+    assert any(name == "CheckSpecialInventory" for _, _, name, _ in matches)
+    result = retrieve_universal_evidence("special inventory", str(tmp_path), limit=8)
+    assert any(row["procedure"] == "CheckSpecialInventory"
+               for row in result["evidence"])
+    assert any(row["source_citation"].startswith("datascrip.zip!/")
+               for row in result["evidence"] if row["procedure"] == "CheckSpecialInventory")

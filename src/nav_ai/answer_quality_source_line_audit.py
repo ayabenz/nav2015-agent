@@ -42,30 +42,34 @@ def match_original_source_lines(cfg: Mapping, procedure_reader: Mapping,
         match = _NUMBERED.match(row)
         if match:
             lines[int(match.group(1))] = match.group(2).strip()
-    events = []
-    attested = 0
-    for event in cfg.get("events", []):
-        if not isinstance(event, Mapping):
-            continue
-        line = event.get("line")
-        stmt = str(event.get("statement") or "").strip()
-        original = lines.get(line)
-        # This strictly matches a whole source statement. If the native CFG
-        # reformats source, do not silently treat a partial substring as proof.
-        matched = bool(stmt and original and stmt == original)
-        audited = dict(event)
-        audited["source_sha256"] = digest
-        audited["source_file"] = filename
-        audited["source_line_verified"] = matched
-        audited["source_citation"] = (
-            f"{filename}:{line}-{line}" if matched else None)
-        audited["source_line_digest_sha256"] = (
-            hashlib.sha256(original.encode("utf-8")).hexdigest()
-            if matched else None)
-        events.append(audited)
-        attested += int(matched)
+    def audit_records(records):
+        audited_records, matched_count = [], 0
+        for record in records:
+            if not isinstance(record, Mapping):
+                continue
+            line = record.get("line")
+            stmt = str(record.get("statement") or "").strip()
+            original = lines.get(line)
+            # Match complete numbered NAV source text, not a search snippet.
+            matched = bool(stmt and original and stmt == original)
+            audited = dict(record)
+            audited["source_sha256"] = digest
+            audited["source_file"] = filename
+            audited["source_line_verified"] = matched
+            audited["source_citation"] = (
+                f"{filename}:{line}-{line}" if matched else None)
+            audited["source_line_digest_sha256"] = (
+                hashlib.sha256(original.encode("utf-8")).hexdigest()
+                if matched else None)
+            audited_records.append(audited)
+            matched_count += int(matched)
+        return audited_records, matched_count
+
+    events, attested = audit_records(cfg.get("events", []))
+    record_filters, attested_filters = audit_records(cfg.get("record_filters", []))
     updated = dict(cfg)
     updated["events"] = events
+    updated["record_filters"] = record_filters
     updated["source_file"] = filename
     updated["source_sha256"] = digest
     updated["source_span_audit_status"] = (
@@ -73,4 +77,5 @@ def match_original_source_lines(cfg: Mapping, procedure_reader: Mapping,
         else "partial_line_matches" if attested else "no_line_matches")
     return {"status": "source_reader_matched",
             "cfg": updated, "audited_events": attested,
+            "audited_filters": attested_filters,
             "event_count": len(events), "runtime_verified": False}

@@ -7,6 +7,7 @@ conditions verbatim with explicit static/conditional qualification.
 from __future__ import annotations
 
 from .semantic_concepts import matched_concepts, _GENERIC_WORDS, _OPERATION_WORDS
+from .reasoning_evidence import split_identifiers
 
 
 def _branch_choice(question: str, chain: dict) -> tuple[dict | None, list[dict]]:
@@ -22,16 +23,26 @@ def _branch_choice(question: str, chain: dict) -> tuple[dict | None, list[dict]]
         return None, assignments
     ranked = []
     for branch, sources in branch_groups.values():
+        # Compare CASE *option values*, not the Record variable/type prefix.
+        # Prefer the most specific option supported by the question. Avoid
+        # matching a generic option to a more specific sibling by mere prefix.
+        variants = [piece.strip(' "')
+                    for piece in branch["label"].split("::")[1:]]
+        variant_tokens = set().union(*[
+            split_identifiers(value) for value in variants
+        ]) if variants else set()
+        asked = split_identifiers(question)
+        direct_hits = len(variant_tokens & asked)
+        extraneous = len(variant_tokens - asked)
         align = matched_concepts(question, branch["label"])
-        ranked.append((len(align["matched"]), align["coverage"],
-                       -branch["line"], branch, sources))
-    ranked.sort(key=lambda x: (-x[0], -x[1], x[2]))
+        ranked.append((direct_hits, -extraneous,
+                       len(align["matched"]), -branch["line"],
+                       branch, sources))
+    ranked.sort(key=lambda x: (-x[0], -x[1], -x[2], x[3]))
     top = ranked[0]
-    # If a question did not distinguish among CASE branches, do not suppress
-    # alternatives or pretend that selecting one branch proves applicability.
-    if top[0] == 0 or (len(ranked) > 1 and top[:2] == ranked[1][:2]):
+    if top[0] == 0 or (len(ranked) > 1 and top[:3] == ranked[1][:3]):
         return None, assignments
-    return top[3], top[4]
+    return top[4], top[5]
 
 
 def _source_row_map(witness: dict) -> dict[int, str]:

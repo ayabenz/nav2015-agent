@@ -57,7 +57,12 @@ def main() -> None:
                 "MCP response is not bound to authenticated source generation")
             answer_contract = payload.get("answer_contract", {})
             assert answer_contract.get("schema_version") == "aq-proof-v1", (
-                "AQ implementation not installed in built image")
+                "AQ proof contract was lost at MCP server response boundary")
+            assert isinstance(payload.get("legacy_answer_contract"), dict), (
+                "legacy compatibility contract not retained")
+            assert "conditional_source_findings" in answer_contract
+            assert "provisional_source_explanation" in answer_contract
+            assert answer_contract.get("semantic_ready") is False
             assert answer_contract.get("answer_semantically_verified") is False
             assert answer_contract.get("answer") is None
             diagnostics.append({

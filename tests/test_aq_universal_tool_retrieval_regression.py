@@ -241,3 +241,11 @@ def test_recursive_coverage_refuses_completion_on_depth_or_dispatch_gaps():
     assert result["recovery_required"] is True
     assert set(result["incomplete_reasons"]) == {"depth_budget", "unresolved_dispatch"}
     assert result["semantic_answer_verified"] is False
+
+
+def test_compound_nav_identifiers_are_tokenized_without_business_object_mapping():
+    from nav_ai.object_resolver import normalize
+
+    assert normalize("PostItemJnlLine") == "post item journal line"
+    assert normalize("TransferOrder-PostReceipt") == "transfer order post receipt"
+    assert normalize("ProdOrder") == "production order"

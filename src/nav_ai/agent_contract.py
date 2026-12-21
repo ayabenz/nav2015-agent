@@ -30,11 +30,12 @@ _TOOL_INTENTS = {
     "explain_condition": "condition_explanation",
     "trace_process": "process_trace",
 }
-_CANONICAL_TARGET = re.compile(
-    r"^(?:Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport) "
-    r"\d+(?:\.[A-Za-z_][A-Za-z0-9_]*)?$",
-    re.IGNORECASE,
-)
+# A single syntax normalizer serves tool validation, source reads, graph
+# traversal and evidence-backed index resolution. Do not route a canonical
+# type+number spelling through fuzzy name discovery.
+from .object_resolver import CANONICAL as _CANONICAL_TARGET
+from .object_resolver import canonical_nav_identity
+
 _COMPANY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
 
@@ -240,6 +241,13 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
     if missing:
         raise ToolContractError("Missing required argument(s): " + ", ".join(sorted(missing)))
 
+    # Calls through the common adapter and calls through individual tool
+    # callbacks must receive identical canonical NAV identities.
+    identity_field = "query" if name == "search_object_source" else "target"
+    if identity_field in arguments:
+        canonical = canonical_nav_identity(arguments[identity_field])
+        if canonical is not None:
+            arguments = {**arguments, identity_field: canonical}
     normalized: dict[str, Any] = {}
     recursive_tools = {"trace_process_recursive", "get_trace_status", "search_object_source"}
     if name in recursive_tools:
@@ -397,8 +405,13 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
     field = "query" if name == "search_object_source" else "target"
     target = arguments.get(field)
     company = arguments.get("company")
-    if not isinstance(target, str) or _CANONICAL_TARGET.fullmatch(target.strip()):
+    if not isinstance(target, str):
         return arguments
+    canonical = canonical_nav_identity(target)
+    if canonical is not None:
+        # This is a format-only normalization, not a claim that the indexed
+        # object exists. The downstream source/index layer remains authoritative.
+        return {**arguments, field: canonical}
     if not isinstance(company, str) or not _COMPANY.fullmatch(company) or company in {".", ".."}:
         return arguments
     from .object_resolver import discover

@@ -1,7 +1,7 @@
 """Provider-neutral investigation contract and evidence-gap behavior tests."""
 from __future__ import annotations
 
-from nav_ai.investigation_contract import get_investigation_contract
+from nav_ai.investigation_contract import get_investigation_contract, guidance_for_evidence
 from nav_ai import adaptive_investigation as inv
 
 
@@ -84,3 +84,39 @@ def test_source_error_never_promoted_to_verified_business_causality(monkeypatch)
     assert out["investigation"]["verified_source_reads"] == 0
     assert "source_read_failed" in out["investigation"]["remaining_evidence_gaps"]
     assert out["complete_answer_ready"] is False
+
+
+def test_legacy_orchestrator_partial_response_requests_targeted_source_read():
+    evidence = {
+        "complete_answer_ready": False,
+        "answer_gate": {"ready": False, "unresolved_reasons": [
+            "cfg_branch_feasibility_not_verified",
+        ]},
+        "source_rules": [
+            {"source_path": "codeunit/Codeunit77911.txt", "source_line": 403,
+             "source_sha256": "f"*64},
+            {"source_path": "codeunit/Codeunit77911.txt", "source_line": 410,
+             "source_sha256": "f"*64},
+        ],
+    }
+    plan = guidance_for_evidence("How does the unknown custom adjustment work?", evidence)
+    assert plan["status"] == "continue_investigation"
+    assert plan["complete_answer_ready"] is False
+    assert plan["next_actions"][0]["tool"] == "investigate_nav_question"
+    read = plan["next_actions"][1]
+    assert read["tool"] == "explore_nav_source"
+    assert read["arguments"]["start_line"] == 395
+    assert read["arguments"]["expected_sha256"] == "f"*64
+    assert len(plan["next_actions"]) == 2
+
+
+def test_only_verified_complete_gate_suppresses_investigation():
+    incomplete = guidance_for_evidence(
+        "unseen process", {"complete_answer_ready": True,
+                           "answer_gate": {"ready": False}})
+    assert incomplete["status"] == "continue_investigation"
+    done = guidance_for_evidence(
+        "unseen process", {"complete_answer_ready": True,
+                           "answer_gate": {"ready": True}})
+    assert done["status"] == "supported"
+    assert done["next_actions"] == []

@@ -1717,7 +1717,7 @@
         ]
       }
     ],
-    "next_action": "Run final focused CI for branch and checkpoint; then provision verified private branch-backed staging image and independent original-source gold/holdout. Do not count synthetic contract CI as semantic answer quality.",
+    "next_action": "Build or obtain exact feature branch staging image without publishing proprietary NAV source, verify bound source generation and OAuth, then run privately authored independent original-source untouched 10-question 8-domain semantic holdout. Generalize failure classes; no question mapping.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "p0_p2_20261221": {
@@ -1827,7 +1827,7 @@
       ],
       "latest_ci_run": 50741331061,
       "latest_ci_conclusion": "success",
-      "focused_tests": "76 Answer Quality contracts + 3 selected legacy compatibility, all passed",
+      "focused_tests": "82 AQ tests + 3 selected legacy orchestration tests",
       "synthetic_holdout": "11 first-run synthetic proof/independent-source contract cases; not real NAV semantic accuracy",
       "real_semantic_accuracy": "not_measured",
       "blocked_gates": [
@@ -1849,9 +1849,18 @@
       "latest_ci_candidate": 50767439439,
       "semantic_holdout_measured": false,
       "staging_matches_branch": false,
-      "latest_focused_ci": 50767698068,
+      "latest_focused_ci": 50774018979,
       "branch_matched_staging": false,
-      "real_nav_semantic_accuracy": "not_measured"
+      "real_nav_semantic_accuracy": "not_measured",
+      "source_line_audit_extension_20261221": {
+        "feature_branch": "aq-universal-p0-p2-20261221",
+        "provenance": "get_procedure_source exact source line and SHA verified independently from native CFG",
+        "causal_evidence": "source-grounded conditional ERROR/TESTFIELD/effects with preceding SETRANGE/SETFILTER context, no assumed data-flow or runtime",
+        "answer_contract": "provisional_source_explanation separate from independently verified answer",
+        "actual_source_testing": "original datascrip.zip two distinct NAV object categories verified in focused CI",
+        "staging_branch_matched": false,
+        "private_nav_semantic_holdout_measured": false
+      }
     }
   },
   "merge_2648826": {

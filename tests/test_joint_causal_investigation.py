@@ -111,6 +111,8 @@ def test_answer_assembler_selects_relevant_case_and_cites_actual_caller(tmp_path
     assert result["selected_case_branch"]["label"].endswith('::"Reversal"')
     assert "Require Verification" in result["text"]
     assert "ShowError := TRUE" in result["text"]
+    assert "Jika tidak (ELSE" in result["business_summary"]
+    assert "Jika ShowError terpenuhi" in result["business_summary"]
     assert "ProcessReversal" in result["text"]
     assert "ERROR" in result["text"]
     assert result["complete_answer_ready"] is False

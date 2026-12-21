@@ -176,7 +176,7 @@ def trace_procedure_witnesses(
         })
     # Search same member for invocations of this procedure, not just extracted
     # outgoing references. This recovers local calls that graph scanners miss.
-    invoke = re.compile(r'\b' + re.escape(name) + r'\s*\(', re.I)
+    invoke = re.compile(r'\b' + re.escape(name) + r'\s*(?:\(|;)', re.I)
     callers = []
     current_name = ""
     for idx, text in enumerate(lines, 1):

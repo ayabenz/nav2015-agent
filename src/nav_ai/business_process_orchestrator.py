@@ -253,13 +253,24 @@ def orchestrate_business_process(
                 "result": condition_result,
                 "semantic_verified": False, "runtime_verified": False})
     candidate_source_reads = []
-    if inspect_source and max_source_reads > 0 and ranked_source["candidates"]:
+    causal_tasks = {
+        "reverse_reasoning", "forward_reasoning", "data_lineage",
+        "conditional", "impact", "comparison",
+    }
+    # Never spend every source-read slot on object headers when a causal
+    # question still needs the exact procedure statement and guard source.
+    reserve_procedure_read = (
+        max_source_reads > 1 and
+        bool(causal_tasks.intersection(
+            reasoning_plan["understanding"]["intents"])))
+    candidate_read_limit = max_source_reads - int(reserve_procedure_read)
+    if inspect_source and candidate_read_limit > 0 and ranked_source["candidates"]:
         # Read only the highest-ranked distinct source identities. Preserve exact
         # source SHA for later independent validation and never infer runtime.
         seen_candidate_targets = set()
         for candidate in ranked_source["candidates"]:
             target = candidate["target"]
-            if target in seen_candidate_targets or len(candidate_source_reads) >= max_source_reads:
+            if target in seen_candidate_targets or len(candidate_source_reads) >= candidate_read_limit:
                 continue
             seen_candidate_targets.add(target)
             # A field/trigger citation may be hundreds of lines below the object
@@ -1398,6 +1409,13 @@ def orchestrate_business_process(
             "answer_completeness": answer_completeness,
             "answer_contract": answer_contract,
             "candidate_source_reads": candidate_source_reads,
+            "source_read_allocation": {
+                "max_reads": max_source_reads,
+                "candidate_limit": candidate_read_limit,
+                "procedure_slot_reserved": reserve_procedure_read,
+                "procedure_reads": len(procedure_source_reads),
+                "candidate_reads": len(candidate_source_reads),
+            },
             "evidence_completeness": evidence_completeness,
             "answer_ready": answer_ready, "answer_gate": answer_gate,
             "query": query, "steps": steps, "source_reads": source_reads,

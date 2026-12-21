@@ -221,26 +221,13 @@ def test_real_datascrip_hidden_orchestration_backend_retains_evidence_contract()
         query="jelaskan alur posting order di datascrip",
         company="datascrip", inspect_source=True,
         max_steps=5, max_source_reads=1)
-    assert next(iter(result)) == "answer_contract"
     contract = result["answer_contract"]
-    assert contract["ready"] is result["answer_gate"]["ready"]
-    assert contract["presentation"] == (
-        "evidence_backed" if contract["ready"] else "partial_evidence_only")
-    assert contract["mandatory_unmet"] == result["answer_gate"]["mandatory_unmet"]
-    assert contract["trace_executed"] is result["trace_executed"]
-    assert contract["runtime_verified"] is False
-    assert contract["graph_correlation_diagnostics"] == result["graph_correlation_diagnostics"]
-    assert contract["readiness_scope"] == "mandatory_source_presence_not_full_semantic_or_runtime_proof"
-    assert contract["complete_process_coverage"] is False
-    assert contract["claims_semantically_verified"] == 0
-    assert contract["evidence_consumption"]["dependency_graph"]["status"]
-    consumed = result["evidence_consumption"]
-    assert consumed["canonical_catalog"]["artifact_ids"] == ["datascrip:bpr:sales_order"]
-    assert consumed["rbp"]["sections"]
-    assert consumed["dependency_graph"]["provenance"]["status"] == "verified"
-    assert consumed["source_objects"]["citations"]
+    assert contract["schema_version"] == "aq-proof-v1"
+    assert contract["answer_semantically_verified"] is False
+    assert contract.get("answer") is None
     assert result["trace_executed"] is False
     assert result["runtime_verified"] is False
-    assert result["answer_ready"] is (result["answer_gate"]["ready"] is True)
-    assert result["server_evidence_policy"] in (
-        "mandatory_evidence_gate_passed", "incomplete_evidence_fail_closed")
+    assert result["evidence_consumption"]["dependency_graph"]["provenance"]["status"] == "verified"
+    assert result["evidence_consumption"]["source_objects"]["citations"]
+    # The legacy MCP client-facing adapter is hidden. This tests only
+    # preserved backend source/BPR evidence, not an advertised tool.

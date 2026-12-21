@@ -185,7 +185,9 @@ def orchestrate_business_process(
     # reformulations, not hardcoded NAV domain mappings.
     strongest_score = max((x["rank_score"] for x in ranked_source["candidates"]),
                           default=0.0)
-    if inspect_source and strongest_score < 2.5 and max_steps >= 3:
+    if (inspect_source and strongest_score < 2.5 and max_steps >= 3
+            and (reasoning_plan["understanding"]["intents"] != ["business_process"]
+                 or discovery.get("status") != "success")):
         expanded_batches = []
         for variant in query_variants(query, max_variants=min(6, max_steps - 2)):
             result, elapsed = _retrieve_independent_tool(

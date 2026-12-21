@@ -15,6 +15,8 @@ from .answer_quality_planner import make_plan, replan_from_evidence
 from .answer_quality_source_discovery import rank_source_candidates
 from .answer_quality_dependency_executor import (bind_dependency_tasks, summarize_dependency_results,
                                                 expand_indexed_procedure_frontier)
+from .answer_quality_cfg_reasoning import analyze_static_cfg
+from .answer_quality_evidence_fusion import fuse_evidence
 
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
 _BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
@@ -255,6 +257,28 @@ def orchestrate_business_process(
                 "semantic_claim_verified": False,
                 "runtime_verified": False,
             })
+    # P5: interpret the native CFG and path-sensitive assignment structures.
+    # Never evaluate guards or infer that syntactically possible paths ran.
+    cfg_observations = []
+    for observed in dependency_evidence["executed"]:
+        if observed["tool"] != "explain_condition":
+            continue
+        parsed = analyze_static_cfg(
+            observed["result"], expected_target=observed["target"],
+            max_events=min(40, max_steps * 4))
+        cfg_observations.append(parsed)
+    for observed in reasoning_frontier["tool_observations"]:
+        if observed["tool"] != "explain_condition":
+            continue
+        cfg_observations.append(analyze_static_cfg(
+            observed["result"], expected_target=observed["target"],
+            max_events=min(40, max_steps * 4)))
+    hybrid_evidence = fuse_evidence(
+        ranked=ranked_source,
+        source_reads=candidate_source_reads,
+        dependency=dependency_evidence,
+        cfg=cfg_observations,
+        max_items=min(40, max_steps * 5))
     direct_source = None
     explicit_impact = intent == "impact" and bool(re.search(r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\b", query))
     if (intent in ("object_or_source", "impact") and inspect_source and
@@ -1244,6 +1268,8 @@ def orchestrate_business_process(
             "ranked_source_candidates": ranked_source,
             "dependency_task_execution": dependency_evidence,
             "reasoning_frontier": reasoning_frontier,
+            "cfg_reasoning": cfg_observations,
+            "hybrid_evidence": hybrid_evidence,
             "candidate_source_reads": candidate_source_reads,
             "evidence_completeness": evidence_completeness,
             "answer_ready": answer_ready, "answer_gate": answer_gate,

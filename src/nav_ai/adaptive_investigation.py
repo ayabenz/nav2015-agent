@@ -115,9 +115,46 @@ def investigate_nav_question(
         })
         if witness.get("causal_chains"):
             gaps.add("causal_chain_requires_cfg_feasibility")
+    # Promote actual entrypoint-reachable procedures into causal inspection.
+    # A procedure omitted by the lexical index can be reached from OnRun by a
+    # resolved original-source CALL edge. This is generic graph evidence, not
+    # a name/ID override for a prior failed question.
+    strongest = max((obj.get("matched_distinctive_concepts", 0)
+                     for obj in entrypoints.get("paths", [])), default=0)
+    for obj in entrypoints.get("paths", [])[:4]:
+        if obj.get("matched_distinctive_concepts", 0) < max(1, strongest):
+            continue
+        for node in obj.get("investigated", [])[:12]:
+            if node.get("kind") != "procedure" or not node.get("caller_edge"):
+                continue
+            key = (obj["path"], node["symbol"].casefold())
+            if key in visited:
+                continue
+            witness = trace_procedure_witnesses(
+                question, path=obj["path"],
+                declaration_line=node["start_line"],
+                data_dir=data_dir,
+                expected_archive_sha256=brief["source_archive_sha256"],
+            )
+            attempts.append({
+                "action": "inspect_entrypoint_reachable_procedure",
+                "path": obj["path"], "procedure": node["symbol"],
+                "status": witness.get("status"),
+                "origin": node["caller_edge"]["citation"],
+            })
+            if witness.get("status") != "success":
+                continue
+            visited.add(key)
+            witness["source_reachable_from_entrypoint"] = True
+            witness["entrypoint_call_edge"] = node["caller_edge"]
+            witness["discovery_score"] = obj["matched_distinctive_concepts"] * 9
+            causal_witnesses.append(witness)
+            if witness.get("causal_chains"):
+                gaps.add("entrypoint_causal_path_requires_cfg_feasibility")
     # Evidence-driven priority: investigate high-coverage procedures with
     # potential causal effects rather than always the first lexical hit.
     causal_witnesses.sort(key=lambda p: (
+        -int(bool(p.get("source_reachable_from_entrypoint"))),
         -int(bool(p["causal_chains"])),
         -max((c["question_alignment"]["coverage"]
               for c in p["causal_chains"]), default=0),
@@ -132,9 +169,11 @@ def investigate_nav_question(
     # An additional evidence-dependent investigation step, never a substitute
     # for feasible CFG or proven runtime execution. One bounded graph expansion
     # per page prevents whole-archive scans and repeated irrelevant traversals.
-    if inspected:
-        seed = (causal_witnesses[0]["path"] if causal_witnesses
-                else inspected[0]["path"])
+    if inspected or entrypoints.get("paths"):
+        seed = ((entrypoints["paths"][0]["path"])
+                if entrypoints.get("paths") else
+                (causal_witnesses[0]["path"] if causal_witnesses
+                 else inspected[0]["path"]))
         graph = walk_original_source_graph(
             [seed], data_dir=data_dir,
             source_archive_sha256=brief["source_archive_sha256"],

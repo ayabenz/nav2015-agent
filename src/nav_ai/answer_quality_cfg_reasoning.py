@@ -45,6 +45,24 @@ def _payload(envelope: object) -> Mapping:
     return envelope if "control_flow" in envelope else {}
 
 
+def _unsupported_nodes(node: object) -> list[str]:
+    """Track constructs that our bounded static effect walker cannot expand."""
+    if isinstance(node, list):
+        return [kind for child in node for kind in _unsupported_nodes(child)]
+    if not isinstance(node, Mapping):
+        return []
+    kind = node.get("type")
+    unresolved = ([str(kind)] if kind not in
+                  (None, "block", "if", "case", "statement") else [])
+    if kind == "case" and not any(isinstance(node.get(k), list)
+                                  for k in ("branches", "cases")):
+        unresolved.append("case_schema_unresolved")
+    for value in node.values():
+        if isinstance(value, (Mapping, list)):
+            unresolved.extend(_unsupported_nodes(value))
+    return unresolved
+
+
 def _branches(node: Mapping):
     """Traverse source order, preserving only explicitly visible branch guards."""
     kind = node.get("type")
@@ -110,6 +128,7 @@ def analyze_static_cfg(envelope: object, *, expected_target: str | None = None,
     if not isinstance(nodes, list):
         return {"status": "unresolved", "reason": "missing_cfg_nodes",
                 "events": [], "semantic_verified": False, "runtime_verified": False}
+    unparsed_nodes = _unsupported_nodes(nodes)
     events = []
     truncated = False
     for node in nodes:
@@ -164,8 +183,12 @@ def analyze_static_cfg(envelope: object, *, expected_target: str | None = None,
         })
     flow = body.get("assignment_flow_analysis") or {}
     limitations = flow.get("limitations", []) if isinstance(flow, Mapping) else []
-    return {"status": "static_observations" if events else "no_supported_events",
+    return {"status": "partial_unparsed" if unparsed_nodes
+                    else "static_observations" if events else "no_supported_events",
             "target": target,
+            "unparsed_node_types": sorted(set(unparsed_nodes)),
+            "static_completeness": "partial" if truncated or unparsed_nodes
+                                   else "observed_constructs_only",
             "events": events, "symbolic_lineage": lineage,
             "truncated": truncated,
             "diagnostics": control.get("diagnostics", []),

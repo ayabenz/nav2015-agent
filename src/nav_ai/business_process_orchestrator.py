@@ -333,26 +333,53 @@ def orchestrate_business_process(
             process_steps += 1
         if len(steps) >= max_steps:
             break
-    # Bounded source recovery for BPR evidence with unresolved original
-    # spans. This also works when a symbol index has no matching candidate.
-    # A source read is recorded as a hint, not upgraded to verified evidence.
+    # Bounded source recovery: top-ranked report sections may be contextual
+    # headings without source paths. Expand across other indexed sections and
+    # object references rather than treating step_budget as source exhaustion.
     if inspect_source and source_reads < max_source_reads and not consumed_citations:
+        fallback_targets = []
+        object_ref = re.compile(
+            r"(?i)\\b(codeunit|table|page|report|xmlport|query)\\s*[-#:]?\\s*(\\d{1,8})\\b")
         for step in steps:
-            pending = next((p for p in step["source_pointers"]
-                            if p["object"] not in inspected), None)
-            if not pending:
+            fallback_targets.extend(p["object"] for p in step["source_pointers"])
+            fallback_targets.extend(step["object_references"])
+        if not fallback_targets:
+            for entry in discovery.get("evidence", []):
+                other = indexed_sections(entry["artifact_id"], results_dir)
+                if other.get("status") != "success":
+                    continue
+                if other.get("artifact_sha256") != entry["artifact_sha256"]:
+                    continue
+                for section in other.get("sections", [])[:120]:
+                    fallback_targets.extend(section.get("object_references", []))
+                    if fallback_targets:
+                        break
+                if fallback_targets:
+                    break
+        for reference in fallback_targets:
+            match = object_ref.search(str(reference))
+            if not match:
                 continue
-            inspected.add(pending["object"])
+            target = f"{match.group(1).capitalize()} {int(match.group(2))}"
+            if target in inspected:
+                continue
+            inspected.add(target)
             source_reads += 1
             source, source_ms = _retrieve_independent_tool(
-                "get_object_source",
-                {"company": company, "target": pending["object"],
-                 "data_dir": data_dir, "start_line": 1, "max_chars": 4000})
+                "get_object_source", {"company": company, "target": target,
+                                      "data_dir": data_dir, "start_line": 1,
+                                      "max_chars": 4000})
             source_timings_ms["unresolved_pointer_source"] = source_ms
-            step["source_inspection"].append({
-                "target": pending["object"], "result": source,
-                "source_line_verified": False,
-                "semantic_claim_verified": False, "runtime_verified": False})
+            planner_tool_results.setdefault("unresolved_source_expansion", {
+                "target": target, "status": source.get("status", "unknown")
+                          if isinstance(source, dict) else "invalid",
+                "source": source, "semantic_verified": False,
+            })
+            if steps:
+                steps[0]["source_inspection"].append({
+                    "target": target, "result": source,
+                    "source_line_verified": False,
+                    "semantic_claim_verified": False, "runtime_verified": False})
             break
     # Contract success is transport success, not evidence availability.
     graph_payload = (graph_analysis or {}).get("result", graph_analysis) or {}

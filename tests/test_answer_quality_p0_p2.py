@@ -82,3 +82,35 @@ def test_citations_cannot_substitute_for_semantic_claims():
     assert result["intent_accuracy"] == 1
     assert result["semantic_accuracy"] == 0
     assert result["unsupported_claim_count"] == 1
+
+
+def test_orchestrator_uses_dynamic_discovery_for_unseen_question(monkeypatch):
+    """Test actual orchestrator dispatch, not merely a planner task list."""
+    from nav_ai import agent_contract, business_process_orchestrator
+    from nav_ai import bpr_native_evidence
+
+    calls = []
+
+    def fake_call(tool, args):
+        calls.append((tool, args))
+        return {"status": "unresolved", "result": {}}
+
+    monkeypatch.setattr(agent_contract, "call_tool", fake_call)
+    monkeypatch.setattr(
+        business_process_orchestrator, "retrieve_business_evidence",
+        lambda *args, **kwargs: {"status": "unresolved", "evidence": [],
+                                "ambiguous": False, "related_paths": []},
+    )
+    monkeypatch.setattr(
+        bpr_native_evidence, "correlate",
+        lambda *args, **kwargs: {"status": "unavailable", "runtime_verified": False},
+    )
+    result = business_process_orchestrator.orchestrate_business_process(
+        "Temukan seluruh entitas yang memenuhi kondisi tertentu",
+        inspect_source=True, max_steps=2, max_source_reads=1,
+    )
+    executed = {tool for tool, _ in calls}
+    assert {"search_symbols", "search_object_source"}.issubset(executed)
+    assert result["reasoning_plan"]["complete"] is False
+    assert result["answer_ready"] is False
+    assert result["planner_tool_results"]["search_symbols"]["semantic_verified"] is False

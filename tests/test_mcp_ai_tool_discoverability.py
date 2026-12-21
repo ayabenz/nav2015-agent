@@ -89,11 +89,19 @@ def test_human_docs_match_every_live_tool_description():
     for name, (doc, _) in descriptions.items():
         needle = re.compile(
             r"### \d+\. `" + re.escape(name)
-            + r"`\n\n\*\*Deskripsi resmi dari docstring:\*\* (.*?)\n\n\*\*Signature:",
+            + r"`\n\n\*\*Visibilitas MCP:\*\* (.*?)\n\n"
+            + r"\*\*Deskripsi resmi dari docstring:\*\* (.*?)\n\n\*\*Signature:",
             re.S)
         match = needle.search(docs)
         assert match, name
-        assert match.group(1) == doc, name
+        assert match.group(2) == doc, name
+        expected_visibility = "Hidden" if name in {
+            "search_reconstruction_sections", "search_business_knowledge",
+            "retrieve_business_evidence", "list_reconstruction_artifacts",
+            "get_reconstruction_artifact", "get_analysis_coverage",
+            "get_business_process_reconstruction",
+        } else "Exposed"
+        assert match.group(1).startswith(expected_visibility), name
     assert "### Apakah `data_dir` diperlukan?" in docs
 
 

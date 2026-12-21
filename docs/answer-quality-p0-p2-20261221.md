@@ -1,3 +1,13 @@
+## 2026-12-21 — P5–P9 continuation (source correctness, VAR binding, acceptance gates)
+- Branch-only draft PR #61; no Hardened rebuild, no production deploy or OAuth/config mutation.
+- **P5 root cause:** native C/AL mutations frequently omit parentheses, e.g. Record.MODIFY; / Record.INSERT; / COMMIT;. General static source effect parser now recognizes them, while filtering string literals. Focused CI #50766597359 SUCCESS (70 AQ + 3 legacy).
+- **P5 interprocedural:** generic VAR formal/actual positional candidate binding from declared procedure signature + CALL source expression, requiring indexed CALL identity with 64-digit provenance SHA. Expressions and ambiguous alias/record types remain unknown, never marked transitive VAR verified. Focused CI #50767098245 SUCCESS (74 AQ + 3 legacy).
+- **P6 source grounding:** exact object, source file and matching indexed/source-reader SHA now passed to native CFG event analysis; matching guarded effects become Conditional structural claims. Mismatch/no source remains Unknown. This is NOT independent original-source line-byte audit or executed runtime proof.
+- **P7 systemic correctness:** previously static completeness could pass with no verified claims or conditional/partial CFG evidence. New completeness gate rejects empty claims, conditional/possible/unknown claims, truncated CFG and unresolved targets.
+- **P9 acceptance policy:** no single or tiny synthetic example can count as unseen Answer Quality. Real acceptance requires >=10 untouched questions across >=8 domains, independently reviewed semantic accuracy >=90%, causal correctness >=90% on causal questions, completeness >=90%, zero unsupported claims, private original-source SHA+line checks, pinned source generation and matching exact Git commit.
+- **Staging:** Railway staging currently runs fixed `ghcr.io/ayabenz/nav2015-agent-mcp@sha256:...` image, not automatically PR #61; no authenticated branch-matched E2E can be claimed from connected MCP responses. No image/credential changes attempted.
+- **Pending:** real original NAV source backed unseen holdout, matching staging build/image provenance, end-to-end business synthesis, complete loop CFG/VAR propagation. Status PARTIAL / NOT ACCEPTED.
+
 # Answer Quality P0-P2 — 2026-12-21
 
 Scope: branch `aq-universal-p0-p2-20261221`, draft PR #61.

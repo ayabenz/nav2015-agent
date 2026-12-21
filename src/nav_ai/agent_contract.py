@@ -270,10 +270,16 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
         if not _COMPANY.fullmatch(normalized["company"]):
             raise ToolContractError("Invalid company identifier.")
         identity = normalized.get("target", normalized.get("query"))
-        if not _CANONICAL_TARGET.fullmatch(identity):
+        if name == "search_nav_object_source_previews":
+            # Search is discovery, not a known-target source read. Accept a
+            # bounded natural-language query; the search index supplies the
+            # canonical identities before any original source is opened.
+            if len(identity) > 256 or any(c in identity for c in (";", "\\x00", "\\n", "\\r")):
+                raise ToolContractError("Invalid bounded NAV source search query.")
+            if _CANONICAL_TARGET.fullmatch(identity) and "." in identity:
+                raise ToolContractError("Object source search requires an object, not procedure.")
+        elif not _CANONICAL_TARGET.fullmatch(identity):
             raise ToolContractError("Canonical NAV identity required.")
-        if name == "search_nav_object_source_previews" and "." in identity:
-            raise ToolContractError("Object source search requires an object, not procedure.")
         for key in schema["properties"]:
             if key not in normalized and key in defaults:
                 normalized[key] = defaults[key]
@@ -401,6 +407,10 @@ _RESOLVABLE_TARGET_TOOLS = {
 def _resolve_named_target(name: str, arguments: Any) -> Any:
     """Resolve noncanonical names only with indexed evidence; retain strict legacy validation."""
     if name not in _RESOLVABLE_TARGET_TOOLS or not isinstance(arguments, dict):
+        return arguments
+    if name == "search_nav_object_source_previews":
+        # This is a discovery tool. Ambiguity is an expected search result,
+        # not a target-resolution error that stops investigation.
         return arguments
     field = "query" if name == "search_nav_object_source_previews" else "target"
     target = arguments.get(field)

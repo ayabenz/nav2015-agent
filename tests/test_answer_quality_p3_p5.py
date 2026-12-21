@@ -1,0 +1,107 @@
+"""P3-P5 focused domain-independent static evidence contracts.
+
+Fixtures mimic the published tool schema but contain invented identifiers.
+No business expected answers are inferred from test fixture source.
+"""
+from nav_ai.answer_quality_cfg_reasoning import analyze_static_cfg
+from nav_ai.answer_quality_evidence_fusion import fuse_evidence
+
+
+def _cfg(target="Table 81231.CheckRecord"):
+    return {"status": "answered", "result": {
+        "target": target,
+        "evidence": {"source_file": "table/Table81231.txt",
+                     "source_citation": "archive!/table/Table81231.txt:10-40"},
+        "control_flow": {"runtime_evaluated": False, "nodes": [{
+            "type": "block", "children": [
+                {"type": "statement", "source": 'Entry.SETRANGE("Record ID",Code);',
+                 "line_start": 11},
+                {"type": "if", "condition": "NOT Entry.ISEMPTY",
+                 "true_branch": {"type": "block", "children": [
+                     {"type": "statement", "source": "ERROR(Text001);",
+                      "line_start": 13},
+                     {"type": "statement", "source": 'Balance := Outstanding;',
+                      "line_start": 14},
+                 ]},
+                 "false_branch": {"type": "statement",
+                                  "source": "EXIT(FALSE);", "line_start": 16}},
+            ]}]},
+        "assignment_flow_analysis": {
+            "analysis": "path_sensitive_static_assignment_flow",
+            "final_path_count": 2,
+            "limitations": ["External CALL effects unresolved"],
+        },
+    }}
+
+
+def test_cfg_causal_guard_and_symbolic_assignment_without_runtime_claim():
+    result = analyze_static_cfg(_cfg(), expected_target="Table81231.CheckRecord",
+                                source_sha256="a" * 64)
+    assert result["status"] == "static_observations"
+    assert result["source_sha256"] == "a" * 64
+    effects = result["events"]
+    assert {e["operation"] for e in effects} == {"ERROR", "EXIT", "ASSIGN"}
+    assert next(e for e in effects if e["operation"] == "ERROR")[
+        "path_predicates"] == [{"condition": "NOT Entry.ISEMPTY",
+                               "required_branch": True}]
+    assignment = next(e for e in effects if e["operation"] == "ASSIGN")
+    assert assignment["assignment"]["target"] == "Balance"
+    assert assignment["assignment"]["expression"] == "Outstanding"
+    assert result["path_analysis"]["final_path_count"] == 2
+    assert not result["branch_feasibility_verified"]
+    assert not result["transitive_VAR_verified"]
+    assert not result["semantic_verified"]
+
+
+def test_cfg_rejects_target_or_runtime_mismatch_and_invalid_budget():
+    assert analyze_static_cfg(_cfg(), expected_target="Report 9000")[
+        "status"] == "unresolved"
+    runtime = _cfg()
+    runtime["result"]["control_flow"]["runtime_evaluated"] = True
+    assert analyze_static_cfg(runtime)["reason"] == "unexpected_runtime_claim"
+    try:
+        analyze_static_cfg(_cfg(), max_events=-1)
+    except ValueError:
+        pass
+    else:
+        assert False, "negative event limit not rejected"
+
+
+def test_hybrid_fusion_requires_sha_match_between_symbol_and_reader():
+    ranked = {"candidates": [{"target": "Table 81231",
+                               "symbol": "CheckRecord",
+                               "source_sha256": "a" * 64}],
+              "total_ranked": 1}
+    reads = [{"candidate": {"target": "Table 81231"},
+              "reader": {"status": "success",
+                         "result": {"source_sha256": "b" * 64,
+                                    "source_file": "table/Table81231.txt"}}}]
+    result = fuse_evidence(ranked=ranked, source_reads=reads,
+                           dependency={"blocked": []}, cfg=[], max_items=10)
+    assert result["original_source_provenance_checked"] == 0
+    assert "source_sha_mismatch_or_missing" in result["unresolved_proof_gaps"]
+    assert result["objects"][0]["source_provenance_consistent"] is False
+    reads[0]["reader"]["result"]["source_sha256"] = "a" * 64
+    consistent = fuse_evidence(ranked=ranked, source_reads=reads,
+                               dependency={"blocked": []}, cfg=[], max_items=10)
+    assert consistent["original_source_provenance_checked"] == 1
+    assert not consistent["semantic_answer_verified"]
+
+
+def test_fusion_deduplicates_cfg_events_but_does_not_claim_causal_execution():
+    cfg = analyze_static_cfg(_cfg(), source_sha256="c" * 64)
+    output = fuse_evidence(ranked={"candidates": []}, source_reads=[],
+                           dependency={"blocked": [{"tool": "explain_condition",
+                               "reason": "procedure_identity_unresolved"}]},
+                           cfg=[cfg, cfg])
+    assert len(output["cfg_effects"]) == 3
+    assert "procedure_identity_unresolved" in output["unresolved_proof_gaps"]
+    assert not output["cfg_path_feasibility_verified"]
+    assert all(not e["semantic_claim_verified"] for e in output["cfg_effects"])
+
+
+def test_cfg_budget_cap_does_not_assert_absence_of_effects():
+    result = analyze_static_cfg(_cfg(), max_events=0)
+    assert result["events"] == []
+    assert result["truncated"] is True
+    assert not result["semantic_verified"]

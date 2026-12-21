@@ -260,6 +260,24 @@ def _semantic_procedure_rows(db: sqlite3.Connection, query: str, limit: int) -> 
     """Discover procedures by generic code vocabulary, no known object IDs."""
     from .semantic_concepts import concepts, _GENERIC_WORDS, _OPERATION_WORDS
     groups = concepts(query)
+    # Compound NAV procedure identifiers can contain *all* query concepts
+    # (e.g. a user-defined CheckSomethingElse), while broad OR retrieval
+    # returns thousands of earlier, only partially related declarations.
+    # Search the entire procedure symbol table for joint coverage before
+    # spending the bounded budget on single-term semantic alternatives.
+    # This is syntax-only ranking, not a domain-specific object mapping.
+    original = _words(query)
+    joint = []
+    if len(original) >= 2:
+        conditions = " AND ".join("LOWER(p.name) LIKE ?" for _ in original)
+        parameters = [f"%{term}%" for term in original]
+        joint = db.execute(
+            "SELECT o.path,p.line,p.name,-10000.0 FROM procedures p "
+            "JOIN source_objects o ON o.id=p.object_id "
+            "WHERE " + conditions + " ORDER BY p.name COLLATE NOCASE,o.path "
+            "LIMIT ?",
+            (*parameters, limit),
+        ).fetchall()
     ranked_groups = sorted(
         groups,
         key=lambda group: (group["concept"] in _GENERIC_WORDS | _OPERATION_WORDS,
@@ -276,12 +294,17 @@ def _semantic_procedure_rows(db: sqlite3.Connection, query: str, limit: int) -> 
         return []
     filters = " OR ".join("LOWER(p.name) LIKE ?" for _ in terms)
     args = [f"%{term.lower()}%" for term in terms]
-    return db.execute(
+    partial = db.execute(
         "SELECT o.path,p.line,p.name,-5.0 FROM procedures p "
         "JOIN source_objects o ON o.id=p.object_id "
         "WHERE " + filters + " LIMIT ?",
         (*args, limit),
     ).fetchall()
+    # Prefer exact multi-concept matches; avoid duplicates while retaining
+    # candidates from other vocabulary routes when capacity remains.
+    seen = {(path, line) for path, line, _, _ in joint}
+    return (joint + [row for row in partial
+                     if (row[0], row[1]) not in seen])[:limit]
 
 
 def _native_catalog_hints(terms: list[str], limit: int) -> dict:

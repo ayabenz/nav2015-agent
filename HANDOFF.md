@@ -1,3 +1,10 @@
+## 2026-12-21 — P2 dependent task execution / CALL frontier checkpoint (PARTIAL)
+- Branch `aq-universal-p0-p2-20261221`, draft PR #61, latest focused CI **#50731530790 SUCCESS**: 32 AQ contracts + 3 selected legacy orchestration tests; no full suite, Hardened rebuild, OAuth change, or production promotion.
+- Generic target-dependent tool binding from indexed source candidates; one-level bounded indexed CALL→procedure condition expansion; blocked unresolved targets and no runtime or semantic claim upgrade. Fixed absolute/relative source-line confusion and zero-budget frontier bug.
+- First-run synthetic dependency planning holdout 3/3 is **NOT** NAV semantic answer quality. Two independently original-source-reviewed new NAV questions on **pre-PR connected MCP** returned partial static evidence, zero verified semantic claims; do not misattribute to new branch.
+- Complete evidence and prior runs recorded in `docs/answer-quality-p0-p2-20261221.md`. Acceptance **PARTIAL / NOT ACCEPTED** until private original-source semantic gold, branch-matched authenticated staging, true CFG/data-flow/interprocedural proof, and untouched 9/10 semantic accuracy.
+- No NAV source bytes or proprietary snippets committed to public repo.
+
 ## 2026-12-21 — Answer Quality P0-P2 continuation: original-source candidate recovery focused CI PASS
 - Draft PR #61 remains unmerged. Source-first generic candidate ranking added, implicit-entity source/symbol discovery added, fallback expands verified BPR report sections when initial 8 contextual sections contain no source pointers; all source reads budgeted and their semantic proof status remains false.
 - Independent scoring contract prevents self-reported `verified_claim_ids` from being counted as independently semantic accepted without separately SHA-pinned review of exact answer and cited source provenance.

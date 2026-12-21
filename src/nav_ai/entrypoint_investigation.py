@@ -16,6 +16,8 @@ from .reasoning_evidence import split_identifiers
 from .semantic_concepts import concepts, _GENERIC_WORDS, _OPERATION_WORDS
 from .universal_retrieval import _DECL, _OBJECT
 from .source_fact_extractor import _unquoted_code
+from .causal_procedure_trace import _if_conditions
+from .semantic_concepts import matched_concepts
 
 _BARE_CALL = re.compile(r"^\s*([A-Za-z_]\w*)\s*;\s*$", re.I)
 _CALL = re.compile(r'(?<![.\w"])' + r'([A-Za-z_]\w*)\s*\(', re.I)
@@ -179,14 +181,32 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
                                            default=upper))
                 end = min(upper, start + max_lines)
                 lines = source[start:end]
+                guards = _if_conditions(lines, start + 1)
                 effects = []
                 callees = []
                 for relative, text in enumerate(lines):
                     ln = start + relative + 1
                     stripped = _unquoted_code(text)
                     if re.search(r'\b(ERROR|FIELDERROR|TESTFIELD)\s*\(', stripped, re.I):
-                        effects.append({"line": ln, "source": text.strip(),
-                                        "citation": f"datascrip.zip!/{path}:{ln}"})
+                        # Multiline ERROR(...) and FIELDERROR(...) statements
+                        # need complete original expressions for semantic review.
+                        effect_rows = [text.strip()]
+                        if ");" not in text:
+                            for following in lines[relative+1:relative+12]:
+                                effect_rows.append(following.strip())
+                                if ");" in following:
+                                    break
+                        nearby_guards = [
+                            guard for guard in guards
+                            if guard["line_end"] < ln <= guard["line_end"] + 2
+                        ]
+                        nearest = nearby_guards[-1] if nearby_guards else None
+                        effects.append({
+                            "line": ln, "source": " ".join(effect_rows),
+                            "citation": f"datascrip.zip!/{path}:{ln}-{ln+len(effect_rows)-1}",
+                            "immediate_condition": nearest,
+                            "conditional_static_only": nearest is not None,
+                        })
                     calls = [m.group(1) for m in _CALL.finditer(stripped)]
                     # C/AL permits a parameterless local CALL written Code;
                     # or Verify; without parentheses. Resolve by symbol table,
@@ -281,10 +301,19 @@ def summarize_entrypoint_evidence(result: dict) -> dict:
     refs = [primary["citation"]]
     # Distinguish field/required-data checks from unconditional error effects.
     for item in primary.get("effects", [])[:16]:
-        statements.append(
-            f"Validasi atau penolakan tercantum pada source: {item['source']} "
-            f"({item['citation']})."
-        )
+        condition = item.get("immediate_condition")
+        if condition:
+            statements.append(
+                f"Source memuat IF {condition['predicate']} THEN "
+                f"(datascrip.zip!/{best['path']}:{condition['line_start']}-"
+                f"{condition['line_end']}) lalu {item['source']} "
+                f"({item['citation']}); kondisi dan efek ini bersifat statis."
+            )
+        else:
+            statements.append(
+                f"Validasi atau penolakan tercantum pada source: {item['source']} "
+                f"({item['citation']})."
+            )
         refs.append(item["citation"])
     for edge in primary.get("callees", [])[:18]:
         statements.append(
@@ -300,11 +329,32 @@ def summarize_entrypoint_evidence(result: dict) -> dict:
             f"({node['citation']})."
         )
         refs.append(node["citation"])
-        for effect in node.get("effects", [])[:12]:
-            statements.append(
-                f"Validasi/penolakan di {node['symbol']}: {effect['source']} "
-                f"({effect['citation']})."
-            )
+        ranked_effects = sorted(
+            node.get("effects", []),
+            key=lambda effect: (
+                -len(matched_concepts(
+                    best["object_name"] + " " +
+                    " ".join(result.get("searched_concepts", [])),
+                    effect["source"] + " " +
+                    (effect.get("immediate_condition") or {}).get("predicate", "")
+                )["matched"]),
+                effect["line"],
+            ),
+        )
+        for effect in ranked_effects[:12]:
+            condition = effect.get("immediate_condition")
+            if condition:
+                statements.append(
+                    f"Di {node['symbol']}, IF {condition['predicate']} THEN "
+                    f"(datascrip.zip!/{best['path']}:{condition['line_start']}-"
+                    f"{condition['line_end']}) diikuti {effect['source']} "
+                    f"({effect['citation']})."
+                )
+            else:
+                statements.append(
+                    f"Validasi/penolakan di {node['symbol']}: {effect['source']} "
+                    f"({effect['citation']})."
+                )
             refs.append(effect["citation"])
     statements.append(
         "Bukti ini berasal dari source statis; kondisi kontrol lengkap, "

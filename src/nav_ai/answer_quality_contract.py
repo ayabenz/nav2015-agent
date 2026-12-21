@@ -67,6 +67,9 @@ def build_answer_contract(question: str, plan: Mapping,
                           source_generation: str | None = None,
                           conditional_findings: Mapping | None = None) -> dict:
     """Stable client-facing proof envelope independent of LLM vendor/style."""
+    from .answer_quality_conditional_findings import render_provisional_source_explanation
+    provisional = render_provisional_source_explanation(
+        conditional_findings or {}, max_items=5)
     claims = list(verification.get("claims", []))
     verified = [x for x in claims if x.get("status") == "Verified"]
     conditional = [x for x in claims if x.get("status") == "Conditional"]
@@ -98,6 +101,9 @@ def build_answer_contract(question: str, plan: Mapping,
             "runtime_verified": False,
         },
         "answer": None,
+        "provisional_source_explanation": provisional,
+        "provisional_explanation_status": (
+            "audited_static_evidence_only" if provisional else "not_available"),
         "answer_status": "requires_independent_semantic_verification",
         "answer_semantically_verified": False,
     }

@@ -326,3 +326,81 @@ def test_absolute_source_line_without_object_origin_does_not_get_misused():
              "object_name": "Return Audit Profile",
              "name": "Audit Reason", "line": 1264}]}}})
     assert result["candidates"][0]["object_line_start"] is None
+
+
+def test_call_frontier_discovers_procedure_from_independent_indexed_edge():
+    from nav_ai.answer_quality_dependency_executor import expand_indexed_procedure_frontier
+    payload = {"status": "answered", "result": {
+        "status": "answered", "target": "Table 87412",
+        "evidence": [
+            {"node": "Table 87412.ValidateKey", "kind": "CALL", "count": 2},
+            {"node": "Table 87412.TestRemove", "kind": "CALL", "count": 1},
+            {"node": "unresolved", "kind": "CALL", "count": 9}]}}
+    result = expand_indexed_procedure_frontier("Table 87412", payload,
+                                               max_procedures=1)
+    assert result["status"] == "resolved_candidates"
+    assert result["procedures"][0]["target"] == "Table 87412.ValidateKey"
+    assert result["procedures"][0]["execution_verified"] is False
+    assert result["semantic_verified"] is False
+    assert expand_indexed_procedure_frontier(
+        "Table 87413", payload)["status"] == "unresolved"
+    assert expand_indexed_procedure_frontier(
+        "Table 87412", {"status": "error"})["procedures"] == []
+
+
+def test_orchestrator_adapts_from_object_to_procedure_conditions(monkeypatch):
+    from nav_ai import agent_contract, business_process_orchestrator, bpr_native_evidence
+    calls = []
+
+    def fake_call(tool, args):
+        calls.append((tool, args))
+        if tool == "search_symbols":
+            return {"status": "answered", "result": {"evidence": [
+                {"kind": "object", "object_type": "Table", "object_id": 81234,
+                 "name": "Batch Approval Matrix",
+                 "object_name": "Batch Approval Matrix", "line": 1}]}}
+        if tool == "find_callees":
+            return {"status": "answered", "result": {
+                "status": "answered", "target": args["target"],
+                "evidence": [{"node": "Table 81234.ValidateOwner",
+                              "kind": "CALL", "count": 1}]}}
+        return {"status": "unresolved", "result": {}}
+
+    monkeypatch.setattr(agent_contract, "call_tool", fake_call)
+    monkeypatch.setattr(business_process_orchestrator, "retrieve_business_evidence",
+                        lambda *a, **k: {"status": "unresolved", "evidence": [],
+                        "ambiguous": False, "related_paths": []})
+    monkeypatch.setattr(bpr_native_evidence, "correlate",
+                        lambda *a, **k: {"status": "unavailable"})
+    result = business_process_orchestrator.orchestrate_business_process(
+        "Mengapa Batch Approval Matrix menolak perubahan?",
+        max_steps=5, max_source_reads=1)
+    assert ("find_callees", {"company": "datascrip",
+            "target": "Table 81234", "data_dir": "data"}) in calls
+    assert ("explain_condition", {"company": "datascrip",
+            "target": "Table 81234.ValidateOwner", "data_dir": "data"}) in calls
+    assert result["reasoning_frontier"]["semantic_verified"] is False
+    assert result["answer_gate"]["ready"] is False
+
+
+def test_low_budget_does_not_expand_unbounded_call_graph(monkeypatch):
+    from nav_ai import agent_contract, business_process_orchestrator, bpr_native_evidence
+    calls = []
+    def fake_call(tool, args):
+        calls.append(tool)
+        if tool == "search_symbols":
+            return {"status": "answered", "result": {"evidence": [
+                {"kind": "object", "object_type": "Table", "object_id": 81234,
+                 "name": "Batch Approval Matrix", "object_name": "Batch Approval Matrix"}]}}
+        return {"status": "unresolved", "result": {}}
+    monkeypatch.setattr(agent_contract, "call_tool", fake_call)
+    monkeypatch.setattr(business_process_orchestrator, "retrieve_business_evidence",
+                        lambda *a, **k: {"status": "unresolved", "evidence": [],
+                        "ambiguous": False, "related_paths": []})
+    monkeypatch.setattr(bpr_native_evidence, "correlate",
+                        lambda *a, **k: {"status": "unavailable"})
+    result = business_process_orchestrator.orchestrate_business_process(
+        "Mengapa Batch Approval Matrix menolak perubahan?",
+        max_steps=1, max_source_reads=0)
+    assert "find_callees" not in calls
+    assert result["answer_ready"] is False

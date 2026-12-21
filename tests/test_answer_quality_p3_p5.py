@@ -149,6 +149,9 @@ def test_end_to_end_orchestrator_exposes_source_bound_cfg_without_claims(monkeyp
     assert output["hybrid_evidence"]["cfg_effects"][0]["event"][
         "path_predicates"][0]["condition"] == "CreditBlocked"
     assert output["answer_ready"] is False
+    assert output["reasoning_plan"]["observed"]["source_spans"] == "verified"
+    assert output["reasoning_plan"]["observed"]["path_conditions"] == "conditional"
+    assert output["reasoning_plan"]["complete"] is False
     assert output["hybrid_evidence"]["semantic_answer_verified"] is False
 
 

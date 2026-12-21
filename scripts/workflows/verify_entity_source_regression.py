@@ -78,6 +78,13 @@ def main() -> None:
         assert proof["source_citation"].startswith(
             "datascrip.zip!/codeunit/Codeunit90.txt:"
         )
+        # An indexed procedure name is not sufficient. Preserve both the
+        # filter predicate and the return statement in original-source spans.
+        observed_statements = [row["statement"] for row in proof["context"]]
+        assert any('CekPurchLine.SETFILTER("Location Code"' in line
+                   for line in observed_statements), "FILTER_WITNESS_MISSING"
+        assert any("EXIT(CekPurchLine.FINDFIRST)" in line
+                   for line in observed_statements), "RETURN_WITNESS_MISSING"
         verified_lines.append(proof["line"])
     result = {
         "compound_procedure_retrieved": True,

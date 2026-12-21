@@ -638,6 +638,50 @@ def review_new_questions_round2(token):
     return cases
 
 
+def review_new_questions_round3(token):
+    """New questions fixed before evaluation; diagnostics have no answer IDs."""
+    questions = [
+        "Saat posting Warehouse Shipment, validasi mana yang menghentikan posting sebelum shipment dibuat, dan bagaimana pemanggilan antarprocedure?",
+        "Pada posting Sales Return Order, kapan lokasi memerlukan warehouse receive atau put-away, dan bagaimana kondisi itu dapat menolak posting?",
+    ]
+    cases = []
+    for i, question in enumerate(questions):
+        default = _source_tool(token, "orchestrate_business_process", {
+            "query": question, "company": "datascrip",
+            "max_steps": 8, "max_source_reads": 2,
+        }, 3800 + 2 * i)
+        inv = _source_tool(token, "investigate_nav_question", {
+            "question": question, "max_inspections": 8,
+        }, 3801 + 2 * i)
+        draft = default.get("causal_answer_draft") or {}
+        state = inv.get("investigation") or {}
+        entry = state.get("entrypoint_discovery") or {}
+        cases.append({
+            "question": question,
+            "default_answer": (default.get("answer") or {}).get("text", "")[:12500],
+            "default_causal_summary": draft.get("business_summary", "")[:9000],
+            "default_selected_path": draft.get("selected_source_path"),
+            "default_selected_procedure": draft.get("selected_procedure"),
+            "default_complete_answer_ready": (default.get("answer_contract") or {}).get("complete_answer_ready"),
+            "adaptive_answer": (inv.get("answer") or {}).get("text", "")[:13000],
+            "adaptive_status": (inv.get("answer") or {}).get("status"),
+            "adaptive_selected_source_path": (inv.get("answer") or {}).get("selected_source_path"),
+            "source_read_count": state.get("verified_source_reads"),
+            "entrypoint_candidates": [
+                {"name": p.get("object_name"), "path": p.get("path"),
+                 "substantial_hits": p.get("matched_distinctive_concepts"),
+                 "nodes": [{"symbol": n.get("symbol"),
+                            "callees": [e.get("callee") for e in n.get("callees", [])[:8]],
+                            "effects": n.get("effects", [])[:6]}
+                           for n in p.get("investigated", [])[:4]]}
+                for p in entry.get("paths", [])[:5]
+            ],
+            "unresolved": state.get("remaining_evidence_gaps", []),
+            "scope": "first_use_unseen_predeclared_before_source_review",
+        })
+    return cases
+
+
 def main():
     secret = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
     if len(secret) < 24:
@@ -662,12 +706,14 @@ def main():
     transfer_review = review_new_transfer_shipment_question(secret)
     receipt_review = review_new_receipt_question(secret)
     new_round = review_new_questions_round2(secret)
+    round3 = review_new_questions_round3(secret)
     summary = {
         "model_directed_source": model_directed,
         "purchase_return_diagnostic": purchase_review,
         "new_transfer_shipment_diagnostic": transfer_review,
         "new_receipt_first_use": receipt_review,
         "new_unseen_round2": new_round,
+        "new_unseen_round3": round3,
         "source_first_orchestrator": source_first,
         "anonymous_status": anonymous, "authorized_status": authorized,
         "question_count": len(cases), "source_sha256": EXPECTED_SOURCE,
@@ -701,6 +747,7 @@ def main():
     print("AQ_NEW_TRANSFER_SHIPMENT_DIAGNOSTIC", json.dumps(transfer_review, sort_keys=True), flush=True)
     print("AQ_NEW_RECEIPT_FIRST_USE", json.dumps(receipt_review, sort_keys=True), flush=True)
     print("AQ_NEW_UNSEEN_ROUND2", json.dumps(new_round, sort_keys=True), flush=True)
+    print("AQ_NEW_UNSEEN_ROUND3", json.dumps(round3, sort_keys=True), flush=True)
     print("AQ_MODEL_DIRECTED_SOURCE", model_directed["status"],
           [key for key, value in model_directed["checks"].items() if not value])
     if model_directed["status"] != "pass":

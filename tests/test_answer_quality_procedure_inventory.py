@@ -101,3 +101,37 @@ def test_orchestrator_uses_audited_procedures_when_call_frontier_empty(monkeypat
     assert findings and findings[0]["condition"] == "(BudgetBlocked)"
     assert findings[0]["source_citation"]
     assert response["answer_contract"]["answer_semantically_verified"] is False
+
+
+def test_missing_native_cfg_does_not_consume_procedure_read_budget(monkeypatch):
+    from nav_ai import agent_contract, business_process_orchestrator, bpr_native_evidence
+    calls = []
+    def fake_call(tool, args):
+        calls.append(tool)
+        if tool == "search_symbols":
+            return {"status": "answered", "result": {"evidence": [{
+                "kind": "procedure", "object_type": "Codeunit", "object_id": 92111,
+                "name": "CheckBudgetLimit", "object_name": "Finance Voucher Matrix",
+                "source_file": "codeunit/Codeunit92111.txt",
+                "source_sha256": "a" * 64}]}}
+        if tool == "explain_condition":
+            return {"status": "unresolved", "result": None}
+        if tool == "get_object_source":
+            return {"status": "success", "result": {
+                "source_file": "datascrip.zip!/codeunit/Codeunit92111.txt",
+                "source_sha256": "a" * 64}}
+        return {"status": "unresolved", "result": {}}
+    monkeypatch.setattr(agent_contract, "call_tool", fake_call)
+    monkeypatch.setattr(business_process_orchestrator, "retrieve_business_evidence",
+                        lambda *a, **k: {"status": "unresolved", "evidence": [],
+                        "ambiguous": False, "related_paths": []})
+    monkeypatch.setattr(bpr_native_evidence, "correlate",
+                        lambda *a, **k: {"status": "unavailable"})
+    result = business_process_orchestrator.orchestrate_business_process(
+        "Mengapa Finance Voucher Matrix gagal?", max_steps=6,
+        max_source_reads=2)
+    assert "explain_condition" in calls
+    assert "get_procedure_source" not in calls
+    assert result["procedure_source_reads"] == []
+    assert result["cfg_reasoning"][0]["status"] == "unresolved"
+    assert result["answer_contract"]["answer_semantically_verified"] is False

@@ -213,3 +213,58 @@ def test_missing_or_truncated_index_does_not_claim_complete_coverage(tmp_path):
         data_dir=str(tmp_path), max_objects=2)
     assert limited["full_scan_complete"] is False
     assert not limited["source_verified"]
+
+
+
+def test_index_candidate_budget_does_not_hide_later_exact_table(tmp_path):
+    """Selection cap must not become an early-stop in object discovery."""
+    import sqlite3
+    from nav_ai.answer_quality_p0 import scan_original_symbol_index
+    root = tmp_path / "search" / "datascrip"
+    root.mkdir(parents=True)
+    with sqlite3.connect(root / "search.db") as db:
+        db.execute("CREATE TABLE symbols (kind TEXT,name TEXT,num INT,"
+                   "object_type TEXT,object_id INT,object_name TEXT,"
+                   "detail TEXT,source_file TEXT,line INT,line_end INT)")
+        for i in range(90):
+            db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                ("object", f"Repair Schedule Page {i}", None, "Page", 80000+i,
+                 f"Repair Schedule Page {i}", None,
+                 f"page/Page{80000+i}.txt", 1, 30))
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+            ("object", "Repair Schedule", None, "Table", 81234,
+             "Repair Schedule", None, "table/Table81234.txt", 1, 50))
+    result = scan_original_symbol_index(
+        "Ketika Repair Schedule diubah, apa dampaknya?",
+        data_dir=str(tmp_path), max_candidates=3)
+    assert result["scanned"] == 91
+    assert result["matched"] == 91
+    assert result["candidate_results_truncated"] is True
+    assert result["full_scan_complete"] is True
+    assert len(result["evidence"]) == 3
+    assert result["evidence"][0]["object_type"] == "Table"
+    assert result["evidence"][0]["object_id"] == 81234
+    assert result["source_verified"] is False
+
+
+def test_index_object_scan_budget_independent_of_candidate_limit(tmp_path):
+    import sqlite3
+    from nav_ai.answer_quality_p0 import scan_original_symbol_index
+    root = tmp_path / "search" / "datascrip"
+    root.mkdir(parents=True)
+    with sqlite3.connect(root / "search.db") as db:
+        db.execute("CREATE TABLE symbols (kind TEXT,name TEXT,num INT,"
+                   "object_type TEXT,object_id INT,object_name TEXT,"
+                   "detail TEXT,source_file TEXT,line INT,line_end INT)")
+        for i in range(5):
+            db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                ("object", f"Quality Review Page {i}", None, "Page", 70000+i,
+                 f"Quality Review Page {i}", None,
+                 f"page/Page{70000+i}.txt", 1, 30))
+    result = scan_original_symbol_index(
+        "Periksa Quality Review", data_dir=str(tmp_path),
+        max_objects=2, max_candidates=1)
+    assert result["scanned"] == 2
+    assert result["full_scan_complete"] is False
+    assert result["candidate_results_truncated"] is True
+    assert result["source_verified"] is False

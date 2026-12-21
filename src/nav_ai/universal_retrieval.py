@@ -291,7 +291,7 @@ def _semantic_procedure_rows(db: sqlite3.Connection, query: str, limit: int) -> 
             break
     terms = list(dict.fromkeys(terms))[:10]
     if not terms:
-        return []
+        return joint
     filters = " OR ".join("LOWER(p.name) LIKE ?" for _ in terms)
     args = [f"%{term.lower()}%" for term in terms]
     partial = db.execute(

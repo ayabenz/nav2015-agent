@@ -227,14 +227,30 @@ def rank_entity_hits(question: str, batches: list[Mapping],
         -item["rank_score"], item["provider_result_rank"], item["target"]))
     eligible = [item for item in ordered
                 if item["eligible_for_target_inspection"]]
-    ambiguous = (len(eligible) >= 2 and
-                 eligible[0]["target"] != eligible[1]["target"] and
-                 abs(eligible[0]["rank_score"] - eligible[1]["rank_score"]) < 5)
+    # Equal scores alone do not make a multi-entity question ambiguous.
+    # Ambiguity is competing original objects for the SAME grounded mention;
+    # two distinct source titles explicitly named in the question represent
+    # separate entities to investigate, not alternative identities.
+    def _anchor(item: Mapping) -> str:
+        if not item.get("strong_entity_anchor"):
+            return ""
+        return normalize(item.get("entity_phrase") or "")
+    ambiguous = bool(
+        len(eligible) >= 2 and
+        eligible[0]["target"] != eligible[1]["target"] and
+        abs(eligible[0]["rank_score"] - eligible[1]["rank_score"]) < 5 and
+        _anchor(eligible[0]) == _anchor(eligible[1])
+    )
+    distinct_anchors = sorted({
+        _anchor(item) for item in eligible if _anchor(item)
+    })
     return {
         "status": "candidates_found" if eligible else "insufficient_entity_evidence",
         "candidates": eligible[:limit],
         "weak_candidates": ordered[:limit], "eligible_count": len(eligible),
         "total_ranked": len(ordered), "ambiguous_object_identity": ambiguous,
+        "distinct_grounded_entity_count": len(distinct_anchors),
+        "multi_entity_question": len(distinct_anchors) >= 2,
         "entity_mentions": mentions,
         "required_trigger_names": requested_triggers(question),
         "verified_claims": 0, "semantic_answer_verified": False,

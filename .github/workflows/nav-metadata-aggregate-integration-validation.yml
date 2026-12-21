@@ -1,32 +1,6 @@
 name: NAV Metadata-Driven Aggregate - Datascrip Integration Validation
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [integrate-metadata-aggregate-datascrip-20261219]
-    paths:
-      - '.github/workflows/nav-metadata-aggregate-integration-validation.yml'
-      - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
-      - 'scripts/workflows/restore_aggregate_snapshot.py'
-      - 'scripts/workflows/plan_candidate_matrix.py'
-      - 'scripts/workflows/apply_candidate_testing_optimizations.py'
-      - '.github/workflows/nav-native-candidate-catalog.yml'
-      - '.github/workflows/nav-native-candidate-catalog-resumable.yml'
-      - '.github/workflows/nav-native-candidate-parity.yml'
-      - '.github/workflows/nav-knowledge-index.yml'
-      - 'scripts/workflows/validate_reusable_manifests.py'
-      - 'scripts/workflows/build_candidate_inventory_summary.py'
-      - 'scripts/workflows/native_candidate_sqlite.py'
-      - 'scripts/workflows/project_worker_candidate_mcp.py'
-      - 'scripts/workflows/project_worker_candidate_internal.py'
-      - 'scripts/run_candidate_inventory_shard.py'
-      - 'tests/test_plan_candidate_matrix.py'
-      - 'tests/test_worker_mcp_projection.py'
-      - 'tests/test_candidate_inventory_summary.py'
-      - 'tests/test_verified_aggregate_snapshot.py'
-      - 'src/nav_ai/mcp_server.py'
-      - 'src/nav_ai/candidate_knowledge.py'
-      - 'src/nav_ai/native_candidate_catalog.py'
-      - 'tests/test_metadata_aggregate_snapshot_integration.py'
-      - '.github/metadata-aggregate-validation-request.txt'
   workflow_dispatch:
 permissions:
   contents: read

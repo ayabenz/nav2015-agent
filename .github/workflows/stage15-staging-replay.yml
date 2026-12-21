@@ -1,8 +1,7 @@
 name: Stage 15 Immutable Knowledge Staging Replay
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths: ['.github/stage15-staging-replay-request.json', '.github/workflows/stage15-staging-replay.yml']
+  workflow_dispatch:
 permissions:
   actions: read
   contents: read

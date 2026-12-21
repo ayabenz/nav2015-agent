@@ -1,8 +1,7 @@
 name: Hardened 785 Immutable Worker Recovery and Baseline Aggregate
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths: ['.github/hardened-785-baseline-recovery-request.txt']
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read

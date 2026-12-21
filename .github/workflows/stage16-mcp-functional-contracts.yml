@@ -1,8 +1,7 @@
 name: Stage 16 MCP Functional Contracts
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths: ['.github/stage16-functional-contracts-request.json']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

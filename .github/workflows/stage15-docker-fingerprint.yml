@@ -1,8 +1,7 @@
 name: Stage 15 Docker Fingerprint Equivalence
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths: ['.github/workflows/stage15-docker-fingerprint.yml', 'scripts/verify_inventory_fingerprint.py', 'Dockerfile', 'Dockerfile.generation']
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read

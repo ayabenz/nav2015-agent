@@ -1,12 +1,7 @@
 name: NAV Selective Report Regeneration
 
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths:
-      - "data/input/datascrip/datascrip.zip"
-      - ".github/workflows/nav-selective-report-regeneration.yml"
-      - "scripts/selective_report_regeneration.py"
   workflow_dispatch:
 
 permissions:

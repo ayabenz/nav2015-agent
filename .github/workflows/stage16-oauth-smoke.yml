@@ -1,8 +1,6 @@
 name: Stage 16 OAuth staging smoke
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [stage16-oauth]
-    paths: ['.github/workflows/stage16-oauth-smoke.yml']
   workflow_dispatch:
 permissions:
   contents: read

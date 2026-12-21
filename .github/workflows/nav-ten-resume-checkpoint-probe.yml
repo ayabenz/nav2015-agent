@@ -1,8 +1,7 @@
 name: NAV Ten Object Depth Resume Checkpoint Probe
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [integrate-metadata-aggregate-datascrip-20261219]
-    paths: ['.github/ten-resume-checkpoint-probe-request.txt']
+  workflow_dispatch:
 permissions:
   actions: read
   contents: read

@@ -1,15 +1,7 @@
 name: NAV Hardened Recovery Chain
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths: ['.github/hardened-chain-request.txt']
-  workflow_run:
-    workflows:
-      - NAV Datascrip Source Object Cache
-      - NAV Incremental Source Analysis
-      - NAV Extended Entry-point Runtime Validation
-      - NAV Datascrip Global Business Process Analysis
-    types: [completed]
+  workflow_dispatch:
 permissions:
   actions: write
   contents: read
@@ -19,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Verify upstream and dispatch next dependency
+        if: ${{ false }} # Manual-only: dispatch downstream separately
         uses: actions/github-script@v9
         with:
           script: |

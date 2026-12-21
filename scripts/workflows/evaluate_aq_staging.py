@@ -318,8 +318,41 @@ def model_directed_source_gate(token):
     relevant = "\n".join(
         entry.get("statement", "") for entry in (proof or {}).get("context", [])
     )
+    compact = _source_tool(token, "inspect_nav_question", {
+        "query": query, "limit": 12, "evidence_per_procedure": 16,
+    }, 1107)
+    compact_match = next((
+        row for row in compact.get("procedures", [])
+        if row.get("procedure") == "CheckGudangWMS"
+    ), None)
+    compact_statements = [
+        item.get("text", "") for item in
+        (compact_match or {}).get("source_statements", [])
+    ]
+    combined = (
+        _source_tool(token, "explore_nav_source", {
+            "path": compact_match["path"], "mode": "find_context",
+            "query": 'CekPurchLine.SETFILTER("Location Code"',
+            "context_before": 2, "context_after": 12, "limit": 2,
+            "expected_sha256": compact_match["source_member_sha256"],
+        }, 1108) if compact_match else {}
+    )
+    combined_statements = [
+        item.get("text", "") for item in combined.get("results", [])
+    ]
     checks = {
         "custom_discovery": matching is not None,
+        "single_call_source_discovery": compact_match is not None,
+        "single_call_filter": any('SETFILTER("Location Code"' in line
+                                  for line in compact_statements),
+        "single_call_return": any("EXIT(CekPurchLine.FINDFIRST)" in line
+                                  for line in compact_statements),
+        "combined_find_context": combined.get("status") == "success"
+                                 and any('SETFILTER("Location Code"' in line
+                                         for line in combined_statements)
+                                 and any("EXIT(CekPurchLine.FINDFIRST)" in line
+                                         for line in combined_statements),
+
         "entity_discovery": table is not None,
         "reverse_relation_candidates": related.get("status") == "success"
                                        and related.get("total_candidates", 0) > 0,

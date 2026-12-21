@@ -115,3 +115,48 @@ def rank_source_candidates(question: str, observations: Mapping,
         "semantic_answer_verified": False,
         "runtime_verified": False,
     }
+
+
+# Grammar/segmentation cues are domain-independent, not business answer maps.
+_QUESTION_CUES = frozenset({
+    "mengapa", "kenapa", "bagaimana", "apakah", "kenapa", "why", "how",
+    "when", "what", "which", "siapa", "apa", "kapan", "dimana",
+    "jelaskan", "tunjukkan", "temukan", "cari", "daftar", "list",
+})
+
+
+def query_variants(question: str, *, max_variants: int = 2) -> list[str]:
+    """Prepare bounded follow-up lookup keys without assuming business IDs.
+
+    Prefer quoted expressions and contiguous title-case names from the
+    question; if absent, use significant trailing terms as retrieval hints.
+    No candidate is ever promoted to a verified symbol by this function.
+    """
+    if type(max_variants) is not int or not 0 <= max_variants <= 8:
+        raise ValueError("invalid retrieval expansion budget")
+    variants = []
+    for item in re.findall(r'["“]([^"”]{3,90})["”]', question):
+        phrase = " ".join(item.split())
+        if phrase:
+            variants.append(phrase)
+    # Capitalized multi-token identifiers often denote an object, field or
+    # business concept; this heuristic does not assume any NAV ID.
+    for match in re.finditer(r"\b(?:[A-Z][A-Za-z0-9.-]*\s+){1,5}[A-Z][A-Za-z0-9.-]*\b",
+                             question):
+        value = match.group().strip()
+        if value.split()[0].casefold() not in _QUESTION_CUES:
+            variants.append(value)
+    tokens = [word for word in _TOKEN.findall(question)
+              if word.casefold() not in _STOP and
+              word.casefold() not in _QUESTION_CUES]
+    if len(tokens) >= 2:
+        variants.append(" ".join(tokens[-min(4, len(tokens)):]))
+    seen, output = set(), []
+    for item in variants:
+        key = item.casefold()
+        if key not in seen and key != question.casefold().strip():
+            seen.add(key)
+            output.append(item)
+        if len(output) >= max_variants:
+            break
+    return output

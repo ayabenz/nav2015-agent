@@ -1,7 +1,14 @@
 name: Answer Quality P0-P2 Focused
-# Manual-only: the selected ref pins github.sha for this run.
+# Explicit opt-in: only a deliberate commit to the dedicated trigger file on
+# this AQ branch, or workflow_dispatch, may start focused verification.
+# Ordinary source/doc commits do NOT match this push filter.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - .github/manual-triggers/aq-p0-focused.trigger
 permissions:
   contents: read
 jobs:
@@ -10,6 +17,12 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Identify exact requested commit
+        run: |
+          echo "P0 focused validation sha=${GITHUB_SHA} event=${GITHUB_EVENT_NAME}"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'

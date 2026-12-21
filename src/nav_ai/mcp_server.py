@@ -35,7 +35,7 @@ def create_server() -> MCPServer:
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_datascrip_context() -> dict[str, Any]:
-        """Start here: discover PT DATASCRIP NAV 2015 dataset, indexed evidence, candidate domains, and how to query its objects."""
+        """Describe the available Datascrip dataset, evidence indexes, candidate domains and provenance. Optional orientation tool; the AI may directly select any other appropriate MCP tool. Dataset readiness does not establish a business answer."""
         from .datascrip_context import get_datascrip_context as discover
         if snapshot:
             return discover(data_dir=str(snapshot.path('data')),
@@ -44,7 +44,7 @@ def create_server() -> MCPServer:
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_symbols(company: str, query: str, data_dir: str = "data") -> dict[str, Any]:
-        """Search indexed NAV symbols and source locations; use to find canonical object/procedure identities before tracing."""
+        """Look up indexed NAV object, field, variable and procedure symbols and source locations. Suitable for entity discovery; returned names are candidate identities, not verified causal or runtime effects. Continue with original source tools when evidence is insufficient."""
         return invoke("search_symbols", {"company": company, "query": query, "data_dir": data_dir})
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
@@ -55,7 +55,7 @@ def create_server() -> MCPServer:
         limit: int = 8,
         max_chars: int = 2400,
     ) -> dict[str, Any]:
-        """Find digest-verified report sections, line numbers, and bounded evidence for posting-order details before tracing."""
+        """Search bounded, digest-verified sections of an existing canonical reconstruction. Useful for locating historical process evidence; source snippets or report presence do not prove runtime behavior or answer completeness."""
         from .reconstruction_search import search_reconstruction_sections as search
         return search(query, artifact_id, results_dir, limit, max_chars)
 
@@ -65,7 +65,7 @@ def create_server() -> MCPServer:
         results_dir: str = "reports/datascrip/business_process",
         limit: int = 8,
     ) -> dict[str, Any]:
-        """FIRST for Datascrip posting-order or business-flow questions: find verified canonical reconstructions before tracing. Follow with get_reconstruction_artifact."""
+        """Search available canonical process reconstructions by topic; optionally inspect matches with get_reconstruction_artifact. This is one retrieval option, not a mandatory first step; missing or partial reports should not prevent original-source investigation."""
         from .reconstruction_search import search_reconstructions
         return search_reconstructions(query, results_dir, limit)
 
@@ -76,7 +76,7 @@ def create_server() -> MCPServer:
         limit: int = 3,
         max_chars: int = 2400,
     ) -> dict[str, Any]:
-        """For Datascrip business questions, return canonical checksum-verified evidence, provenance, source pointers and unresolved gaps BEFORE source inspection or tracing. Does not execute tracing."""
+        """Retrieve bounded, checksum-verified canonical business evidence, source pointers and unresolved gaps, without tracing. This is optional supporting evidence; inspect original source or graph when the claim requires it."""
         from .reconstruction_retrieval import retrieve_business_evidence as retrieve
         return retrieve(query, results_dir, limit, max_chars)
 
@@ -90,7 +90,7 @@ def create_server() -> MCPServer:
         max_steps: int = 8,
         max_source_reads: int = 2,
     ) -> dict[str, Any]:
-        """FIRST for NAV/Datascrip business-process questions, including custom NAV aliases: resolve canonical process and checksum-verified RBP, then correlate dependency graph and cited C/AL source spans. Enforce answer_gate.ready only as a legacy mandatory-evidence presence check; use answer_contract.answer_semantically_verified and completeness for semantic readiness. Never turn conditional_source_findings or provisional_source_explanation into verified runtime or complete business answers. Read structured_evidence, evidence_source_status, claim_coverage_by_kind, claim_citations and evidence_fusion before answering; preserve artifact IDs, line citations, source provenance, continuation/partial flags and unresolved gaps; report missing/stale/conflicting evidence and distinguish excerpt-token correlation from semantic or runtime proof. Never infer ledger effects or executed branches from tokens alone. Recursive tracing is bounded and only for remaining relevant evidence gaps, never the default starting point."""
+        """Optional bounded composite investigation helper for NAV/Datascrip business questions. It combines available report, index, graph and C/AL source evidence but is NOT a mandatory entry point and does NOT control an AI client's subsequent tool selection. Inspect answer_contract.answer_semantically_verified and completeness: answer_gate.ready indicates only legacy mandatory evidence presence, not verified semantic correctness. Conditional findings, lexical matches, citations, CALL edges and provisional explanations do not prove execution, causal behavior or complete answers. When partial or unresolved, the AI may independently use search, source, CFG, data-flow and caller/callee tools; preserve source hashes, limits and unresolved gaps."""
         from .business_process_orchestrator import orchestrate_business_process as orchestrate
         result = orchestrate(query, results_dir, company, data_dir, inspect_source,
                              max_steps, max_source_reads)
@@ -203,7 +203,7 @@ def create_server() -> MCPServer:
         results_dir: str = "reports/datascrip/business_process",
         max_chars: int = 24000,
     ) -> dict[str, Any]:
-        """Read verified, persisted source-backed business process reconstruction FIRST for posting-order questions. Returns explicit unavailable/invalid status rather than silently tracing. Static evidence is not runtime proof."""
+        """Read an existing verified, persisted business-process reconstruction when a matching process exists. Optional static report evidence, not a required first step, full process coverage, or proof of runtime execution. An unavailable report is not evidence the behavior is absent."""
         from .reconstruction_registry import get_reconstruction_artifact as fetch
         from .process_reconstruction_reader import KNOWN_PROCESSES
         if process not in KNOWN_PROCESSES:
@@ -213,7 +213,7 @@ def create_server() -> MCPServer:
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def discover_business_process(company: str, query: str, data_dir: str = "data",
                                   candidate_results_dir: str | None = None) -> dict[str, Any]:
-        """Start here for WMS, posting, sales, inventory or unknown custom NAV business questions. Return ranked source-backed entrypoints, graph evidence and limitations before tracing."""
+        """Discover ranked possible NAV business-process entrypoints, graph references and source limitations from a natural-language query. Useful for unknown entities, but not a compulsory starting point; inspect original source to confirm relevance."""
         return invoke("discover_business_process", {"company": company, "query": query, "data_dir": data_dir,
                                                     **({"candidate_results_dir": candidate_results_dir} if candidate_results_dir else {})})
 
@@ -221,14 +221,14 @@ def create_server() -> MCPServer:
     def analyze_business_process(company: str, query: str, data_dir: str = "data",
                                  max_depth: int = 3, max_nodes: int = 100,
                                  limit: int = 5) -> dict[str, Any]:
-        """Analyze bounded static CALL flow and table usage for source-backed business entrypoints. For business-process explanations prefer orchestrate_business_process, which combines reports, graph and source. Never claim runtime execution."""
+        """Analyze bounded static CALL flow and Table usage for candidate business entrypoints. The AI may use this directly or alongside independent source tools; no orchestrator is required. Graph edges are potential paths, not observed runtime execution."""
         return invoke("analyze_business_process", {"company": company, "query": query,
                                                    "data_dir": data_dir, "max_depth": max_depth,
                                                    "max_nodes": max_nodes, "limit": limit})
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_object_details(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
-        """Get NAV object metadata by canonical identity or source-indexed name; use discover_business_process first if object is unknown. Ambiguous names require clarification."""
+        """Inspect indexed NAV object identity and metadata by canonical target or indexed name. For unknown names, use any suitable symbol/source discovery tool; ambiguous names require source-backed disambiguation before causal claims."""
         return invoke("get_object_details", {"company": company, "target": target, "data_dir": data_dir})
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
@@ -296,7 +296,7 @@ def create_server() -> MCPServer:
                                 resolve_object_dispatch: bool = True,
                                 reuse_checkpoint: bool = True, max_chars: int = 16000,
                                 timeout_seconds: int = 60) -> dict[str, Any]:
-        """Trace source-backed NAV CALL edges with depth/node/time budgets and checkpoint reuse. Use discover_business_process first for unknown business names; static evidence is not runtime execution."""
+        """Trace source-backed static CALL edges with bounded depth, nodes and time, and compatible checkpoint reuse. Requires a grounded object/procedure target; discover it using any suitable tool if unknown. Static reachability is not proof of executed branches or runtime behavior."""
         return invoke("trace_process_recursive", {
             "company": company, "target": target, "data_dir": data_dir,
             "max_depth": max_depth, "max_nodes": max_nodes,

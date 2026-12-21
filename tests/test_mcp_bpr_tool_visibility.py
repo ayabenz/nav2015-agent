@@ -16,11 +16,11 @@ HIDDEN_BPR = {
     "get_reconstruction_artifact",
     "get_analysis_coverage",
     "get_business_process_reconstruction",
+    "orchestrate_business_process",
 }
 ANALYSIS = {
     "discover_business_process",
     "analyze_business_process",
-    "orchestrate_business_process",
 }
 
 
@@ -51,10 +51,10 @@ def _registry():
 def test_hidden_bpr_retrieval_remains_defined_but_not_registered():
     source, create, visible, hidden = _registry()
     assert hidden == HIDDEN_BPR
-    assert len(visible) == 32
+    assert len(visible) == 31
     assert len(visible | hidden) == 39
     assert ANALYSIS.issubset(visible)
-    assert "HIDDEN_BPR_RETRIEVAL_TOOLS = frozenset" in source
+    assert "HIDDEN_BPR_DEPENDENT_TOOLS = frozenset" in source
 
 
 def test_hidden_only_disables_model_exposure_not_backend_implementation():

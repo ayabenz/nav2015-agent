@@ -10,8 +10,8 @@ from collections.abc import Mapping
 
 _OBJECT = re.compile(r"(?i)^(codeunit|page|table|report|xmlport|query)\s*(\d+)$")
 _TARGET_TOOLS = frozenset({
-    "find_callers", "find_callees", "explain_condition", "get_table_usage",
-    "analyze_impact", "get_object_details", "get_procedure_details",
+    "find_nav_direct_callers", "find_nav_direct_callees", "analyze_nav_procedure_conditions", "find_nav_table_references",
+    "trace_nav_transitive_callers", "lookup_nav_object_metadata", "lookup_nav_procedure_metadata",
 })
 
 
@@ -66,13 +66,13 @@ def bind_dependency_tasks(plan: Mapping, ranked: Mapping, *, max_tasks: int = 4)
     for tool in requested:
         emitted = False
         for obj, proc, evidence in identities:
-            if tool == "explain_condition" and proc is None:
+            if tool == "analyze_nav_procedure_conditions" and proc is None:
                 continue
-            if tool == "get_procedure_details" and proc is None:
+            if tool == "lookup_nav_procedure_metadata" and proc is None:
                 continue
-            if tool == "get_table_usage" and not obj.casefold().startswith("table "):
+            if tool == "find_nav_table_references" and not obj.casefold().startswith("table "):
                 continue
-            target = proc if tool in ("explain_condition", "get_procedure_details") else obj
+            target = proc if tool in ("analyze_nav_procedure_conditions", "lookup_nav_procedure_metadata") else obj
             key = (tool, target)
             if key in seen:
                 continue
@@ -95,9 +95,9 @@ def bind_dependency_tasks(plan: Mapping, ranked: Mapping, *, max_tasks: int = 4)
             blocked.append({"tool": tool, "reason":
                             "budget_exhausted" if len(commands) >= max_tasks
                             else "procedure_identity_unresolved"
-                            if tool in ("explain_condition", "get_procedure_details")
+                            if tool in ("analyze_nav_procedure_conditions", "lookup_nav_procedure_metadata")
                             else "table_identity_unresolved"
-                            if tool == "get_table_usage"
+                            if tool == "find_nav_table_references"
                             else "object_identity_unresolved"})
     return {"status": "planned" if commands else "unresolved",
             "tasks": commands, "blocked": blocked,

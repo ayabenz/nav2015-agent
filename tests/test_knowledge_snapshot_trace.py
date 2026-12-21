@@ -29,18 +29,18 @@ def _snapshot(tmp_path):
 def test_knowledge_bound_callback_reports_original_top_level_evidence(tmp_path):
     snapshot = _snapshot(tmp_path)
 
-    def search_symbols(company: str, query: str, data_dir: str = "data") -> dict:
+    def search_nav_source_symbols(company: str, query: str, data_dir: str = "data") -> dict:
         return {"status": "success", "evidence": [{"kind": "object"}]}
 
-    tool = snapshot.tool(search_symbols)
-    assert inspect.signature(tool) == inspect.signature(search_symbols)
+    tool = snapshot.tool(search_nav_source_symbols)
+    assert inspect.signature(tool) == inspect.signature(search_nav_source_symbols)
     result = tool(company="datascrip", query="private original question",
                   data_dir="data")
     assert result["status"] == "success"
     assert result["knowledge_generation"] == snapshot.generation
     assert result["knowledge_snapshot"] == snapshot.snapshot
     trace = result["investigation_trace"]
-    assert trace["tool"] == "search_symbols"
+    assert trace["tool"] == "search_nav_source_symbols"
     assert trace["observed_result"]["knowledge_generation"] == snapshot.generation
     assert trace["observed_result"]["evidence_returned"] == 1
     assert trace["observed_parameters"]["redacted_argument_names"] == [

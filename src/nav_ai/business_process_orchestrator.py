@@ -143,17 +143,17 @@ def orchestrate_business_process(
         # Execute only tasks whose required inputs are available. Tasks
         # needing a resolved target/condition remain unmet; do not invent IDs.
         requested_tools = set(reasoning_plan["tasks"])
-        needs_process_roots = "discover_business_process" in requested_tools
-        needs_graph = "analyze_business_process" in requested_tools
+        needs_process_roots = "discover_nav_entrypoint_candidates" in requested_tools
+        needs_graph = "analyze_nav_entrypoint_call_graph" in requested_tools
         requested = (
             (needs_process_roots or (intent == "business_process" and
                                      "entity_discovery" not in reasoning_plan["understanding"]["intents"]),
-             "discover_business_process", {"company": company, "query": query,
+             "discover_nav_entrypoint_candidates", {"company": company, "query": query,
                                            "data_dir": data_dir}),
-            (needs_graph, "analyze_business_process",
+            (needs_graph, "analyze_nav_entrypoint_call_graph",
              {"company": company, "query": query, "data_dir": data_dir,
               "max_depth": 2, "max_nodes": 40, "limit": 3}),
-            ("search_symbols" in requested_tools, "search_symbols",
+            ("search_nav_source_symbols" in requested_tools, "search_nav_source_symbols",
              {"company": company, "query": p0_first_query, "data_dir": data_dir}),
         )
         tool_requests = tuple((name, arguments) for enabled, name, arguments
@@ -175,14 +175,14 @@ def orchestrate_business_process(
                 "result": result,
                 "semantic_verified": False,
             }
-            if tool_name == "discover_business_process":
+            if tool_name == "discover_nav_entrypoint_candidates":
                 source_discovery = result
-            elif tool_name == "analyze_business_process":
+            elif tool_name == "analyze_nav_entrypoint_call_graph":
                 graph_analysis = result
     # P0: only source-indexed, entity-aligned identities can be forwarded as
     # graph/CFG targets. A provider-only hit is a hint, not permission to trace.
     retrieval_expansion = []
-    symbol_response = (planner_tool_results.get("search_symbols", {})
+    symbol_response = (planner_tool_results.get("search_nav_source_symbols", {})
                        .get("result") or {})
     def _indexed_symbol_rows(response):
         if not isinstance(response, dict):
@@ -196,7 +196,7 @@ def orchestrate_business_process(
 
     p0_batches = ([{"query": p0_first_query,
                     "evidence": _indexed_symbol_rows(symbol_response)}]
-                  if "search_symbols" in planner_tool_results else [])
+                  if "search_nav_source_symbols" in planner_tool_results else [])
     # The public MCP symbol search is bounded and may omit a later source
     # Table after many Page hits. Scan the existing original-source symbol
     # SQLite index read-only to recover exact object titles without inferring
@@ -204,7 +204,7 @@ def orchestrate_business_process(
     p0_index = {"status": "not_requested", "scanned": 0,
                 "full_scan_complete": False, "evidence": []}
     if (inspect_source and max_steps >= 3 and
-            ("search_symbols" in requested_tools or
+            ("search_nav_source_symbols" in requested_tools or
              reasoning_plan["understanding"]["explicit_objects"])):
         p0_index = scan_original_symbol_index(
             query, company=company, data_dir=data_dir)
@@ -212,7 +212,7 @@ def orchestrate_business_process(
             p0_batches.insert(0, {"query": "source_index_object_titles",
                                   "evidence": p0_index["evidence"]})
     ranked_source = rank_entity_hits(query, p0_batches, limit=6)
-    if inspect_source and "search_symbols" in requested_tools and max_steps >= 3:
+    if inspect_source and "search_nav_source_symbols" in requested_tools and max_steps >= 3:
         # Bounded recovery searches are prioritized by anchored entities
         # across all clauses, not by the question's trailing words.
         # Stop once the named object is grounded unless another named
@@ -231,13 +231,13 @@ def orchestrate_business_process(
                     hint["query"].casefold() in grounded_phrases):
                 continue
             result, elapsed = _retrieve_independent_tool(
-                "search_symbols", {"company": company, "query": hint["query"],
+                "search_nav_source_symbols", {"company": company, "query": hint["query"],
                                    "data_dir": data_dir})
             p0_batches.append({"query": hint["query"],
                                "evidence": _indexed_symbol_rows(result)})
             ranked_source = rank_entity_hits(query, p0_batches, limit=6)
             retrieval_expansion.append({
-                "query": hint["query"], "tool": "search_symbols",
+                "query": hint["query"], "tool": "search_nav_source_symbols",
                 "status": result.get("status", "unknown")
                           if isinstance(result, dict) else "invalid",
                 "candidate_count": len(p0_batches[-1]["evidence"]),
@@ -254,7 +254,7 @@ def orchestrate_business_process(
                      "evidence": [], "full_scan_complete": False}
     if (inspect_source and max_steps >= 3 and
             not ranked_source["candidates"] and
-            "search_symbols" in requested_tools):
+            "search_nav_source_symbols" in requested_tools):
         p0_structural = scan_structural_symbol_index(
             query, company=company, data_dir=data_dir)
         if p0_structural["evidence"]:
@@ -275,7 +275,7 @@ def orchestrate_business_process(
             not ranked_source.get("ambiguous_object_identity")):
         lead = ranked_source["candidates"][0]
         audit_response, elapsed = _retrieve_independent_tool(
-            "audit_object", {"company": company, "target": lead["target"],
+            "inspect_nav_object_structure", {"company": company, "target": lead["target"],
                              "data_dir": data_dir})
         source_timings_ms["p0_audit_original_object"] = elapsed
         p0_audit_reads = 1
@@ -308,28 +308,28 @@ def orchestrate_business_process(
                           "tool_observations": [], "semantic_verified": False,
                           "runtime_verified": False}
     blocked_condition = any(
-        item["tool"] == "explain_condition"
+        item["tool"] == "analyze_nav_procedure_conditions"
         for item in bound_dependency["blocked"])
     remaining_task_slots = max_steps - len(bound_dependency["tasks"])
     if (inspect_source and blocked_condition and remaining_task_slots >= 2
             and reasoning_candidates["candidates"]):
         object_target = reasoning_candidates["candidates"][0]["target"]
         calls, elapsed = _retrieve_independent_tool(
-            "find_callees", {"company": company, "target": object_target,
+            "find_nav_direct_callees", {"company": company, "target": object_target,
                              "data_dir": data_dir})
         source_timings_ms["frontier_find_callees"] = elapsed
         frontier_payload = expand_indexed_procedure_frontier(
             object_target, calls, max_procedures=1)
         reasoning_frontier.update(frontier_payload)
         reasoning_frontier["tool_observations"].append({
-            "tool": "find_callees", "target": object_target,
+            "tool": "find_nav_direct_callees", "target": object_target,
             "status": calls.get("status") if isinstance(calls, dict) else "invalid",
             "semantic_verified": False})
         if not frontier_payload["procedures"]:
             # CALL edges are not an inventory of an object's procedures.
             # Consult its original source declaration index generically.
             audit, elapsed = _retrieve_independent_tool(
-                "audit_object", {"company": company, "target": object_target,
+                "inspect_nav_object_structure", {"company": company, "target": object_target,
                                  "data_dir": data_dir})
             source_timings_ms["frontier_audit_object"] = elapsed
             inventory = rank_audited_procedures(
@@ -343,7 +343,7 @@ def orchestrate_business_process(
             if inventory["procedures"]:
                 reasoning_frontier["status"] = "audited_procedure_candidates"
             reasoning_frontier["tool_observations"].append({
-                "tool": "audit_object", "target": object_target,
+                "tool": "inspect_nav_object_structure", "target": object_target,
                 "status": audit.get("status", "unknown")
                           if isinstance(audit, dict) else "invalid",
                 "semantic_verified": False, "runtime_verified": False})
@@ -353,14 +353,14 @@ def orchestrate_business_process(
                 :min(3, remaining_task_slots - 1)]:
             procedure_target = procedure["target"]
             condition_result, elapsed = _retrieve_independent_tool(
-                "explain_condition",
+                "analyze_nav_procedure_conditions",
                 {"company": company, "target": procedure_target,
                  "data_dir": data_dir})
             source_timings_ms[
                 "frontier_explain_condition_" +
                 str(len(reasoning_frontier["tool_observations"]))] = elapsed
             reasoning_frontier["tool_observations"].append({
-                "tool": "explain_condition", "target": procedure_target,
+                "tool": "analyze_nav_procedure_conditions", "target": procedure_target,
                 "status": condition_result.get("status", "unknown")
                           if isinstance(condition_result, dict) else "invalid",
                 "result": condition_result,
@@ -399,7 +399,7 @@ def orchestrate_business_process(
                           type(object_origin) is int and
                           candidate_line >= object_origin else 1)
             reader_result, elapsed = _retrieve_independent_tool(
-                "get_object_source",
+                "read_nav_object_cal_source",
                 {"company": company, "target": target,
                  "data_dir": data_dir, "start_line": start_line,
                  "max_chars": 4000})
@@ -419,7 +419,7 @@ def orchestrate_business_process(
     procedure_source_reads = []
     for observed in [*dependency_evidence["executed"],
                      *reasoning_frontier["tool_observations"]]:
-        if observed["tool"] != "explain_condition":
+        if observed["tool"] != "analyze_nav_procedure_conditions":
             continue
         target = observed["target"]
         identity = resolve_cfg_source_identity(
@@ -461,7 +461,7 @@ def orchestrate_business_process(
             continue
         target = cfg_source_identities[index]["target"]
         procedure_result, elapsed = _retrieve_independent_tool(
-            "get_procedure_source",
+            "read_nav_procedure_cal_source",
             {"company": company, "target": target, "data_dir": data_dir,
              "max_chars": 12000})
         source_timings_ms["procedure_source_" + str(
@@ -511,7 +511,7 @@ def orchestrate_business_process(
             target = f"{explicit_object.group(1).capitalize()} {int(explicit_object.group(2))}"
             source_reads += 1
             try:
-                direct_source = call_tool("get_object_source", {
+                direct_source = call_tool("read_nav_object_cal_source", {
                     "company": company, "target": target, "data_dir": data_dir,
                     "start_line": 1, "max_chars": 4000})
             except (ToolContractError, ValueError, OSError) as exc:
@@ -623,7 +623,7 @@ def orchestrate_business_process(
                     inspected.add(target)
                     source_reads += 1
                     try:
-                        source = call_tool("get_object_source", {
+                        source = call_tool("read_nav_object_cal_source", {
                             "company": company, "target": target, "data_dir": data_dir,
                             "start_line": 1, "max_chars": 4000})
                         step["source_inspection"].append({
@@ -671,7 +671,7 @@ def orchestrate_business_process(
             inspected.add(target)
             source_reads += 1
             source, source_ms = _retrieve_independent_tool(
-                "get_object_source", {"company": company, "target": target,
+                "read_nav_object_cal_source", {"company": company, "target": target,
                                       "data_dir": data_dir, "start_line": 1,
                                       "max_chars": 4000})
             source_timings_ms["unresolved_pointer_source"] = source_ms
@@ -960,7 +960,7 @@ def orchestrate_business_process(
                         response = cached
                         trace_plan["checkpoint_hits"] = trace_plan.get("checkpoint_hits", 0) + 1
                     else:
-                        response = call_tool("trace_process_recursive", {
+                        response = call_tool("trace_nav_recursive_call_graph", {
                             "company": company, "target": targets[0], "data_dir": data_dir,
                             "max_depth": 2, "max_nodes": 40, "timeout_seconds": 10,
                             "max_chars": 4000})
@@ -1112,7 +1112,7 @@ def orchestrate_business_process(
 
     direct_reader_verified = bool(
         direct_reader_retrieved
-        and direct_reader.get("tool_name") == "get_object_source"
+        and direct_reader.get("tool_name") == "read_nav_object_cal_source"
         and isinstance(direct_payload.get("source"), str)
         and _numbered_excerpt_matches_span(direct_payload)
         and isinstance(direct_payload.get("source_sha256"), str)
@@ -1183,7 +1183,7 @@ def orchestrate_business_process(
     # Legacy readers without the contract envelope remain unconsumed, not failed.
     if (isinstance(direct_reader, dict)
             and direct_reader_status in ("success", "ok")
-            and direct_reader.get("tool_name") == "get_object_source"
+            and direct_reader.get("tool_name") == "read_nav_object_cal_source"
             and not direct_reader_verified):
         source_verification_failed = True
     for name, item in evidence_sources.items():

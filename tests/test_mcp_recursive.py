@@ -8,19 +8,19 @@ from nav_ai.agent_contract import ToolContractError, _validate, call_tool, list_
 
 def test_recursive_mcp_contract_tools_registered():
     names = {tool["name"] for tool in list_tools()}
-    assert {"trace_process", "trace_process_recursive", "search_object_source",
-            "get_trace_status", "get_object_source", "audit_object"} <= names
+    assert {"trace_nav_bounded_call_paths", "trace_nav_recursive_call_graph", "search_nav_object_source_previews",
+            "inspect_nav_call_graph_checkpoint", "read_nav_object_cal_source", "inspect_nav_object_structure"} <= names
 
 
 @pytest.mark.parametrize("name,args", [
-    ("trace_process_recursive", {"company": "datascrip", "target": "Codeunit 90", "max_depth": True}),
-    ("trace_process_recursive", {"company": "datascrip", "target": "Codeunit 90", "max_nodes": 0}),
-    ("trace_process_recursive", {"company": "datascrip", "target": "Codeunit 90", "max_depth": 21}),
-    ("trace_process_recursive", {"company": "datascrip", "target": "Codeunit 90", "include_source": "true"}),
-    ("trace_process_recursive", {"company": "datascrip", "target": "Codeunit 90", "unknown": 1}),
-    ("get_trace_status", {"company": "../other", "target": "Codeunit 90"}),
-    ("search_object_source", {"company": "datascrip", "query": "Codeunit 90.Run"}),
-    ("search_object_source", {"company": "datascrip", "query": "Codeunit 90", "limit": 51}),
+    ("trace_nav_recursive_call_graph", {"company": "datascrip", "target": "Codeunit 90", "max_depth": True}),
+    ("trace_nav_recursive_call_graph", {"company": "datascrip", "target": "Codeunit 90", "max_nodes": 0}),
+    ("trace_nav_recursive_call_graph", {"company": "datascrip", "target": "Codeunit 90", "max_depth": 21}),
+    ("trace_nav_recursive_call_graph", {"company": "datascrip", "target": "Codeunit 90", "include_source": "true"}),
+    ("trace_nav_recursive_call_graph", {"company": "datascrip", "target": "Codeunit 90", "unknown": 1}),
+    ("inspect_nav_call_graph_checkpoint", {"company": "../other", "target": "Codeunit 90"}),
+    ("search_nav_object_source_previews", {"company": "datascrip", "query": "Codeunit 90.Run"}),
+    ("search_nav_object_source_previews", {"company": "datascrip", "query": "Codeunit 90", "limit": 51}),
 ])
 def test_recursive_mcp_rejects_invalid_arguments(name, args):
     with pytest.raises(ToolContractError):
@@ -28,9 +28,9 @@ def test_recursive_mcp_rejects_invalid_arguments(name, args):
 
 
 def test_recursive_mcp_defaults_preserve_legacy_trace():
-    assert _validate("trace_process", {"company": "datascrip", "target": "Codeunit 90"}) == {
+    assert _validate("trace_nav_bounded_call_paths", {"company": "datascrip", "target": "Codeunit 90"}) == {
         "company": "datascrip", "target": "Codeunit 90", "data_dir": "data"}
-    args = _validate("trace_process_recursive", {"company": "datascrip", "target": "Codeunit 90"})
+    args = _validate("trace_nav_recursive_call_graph", {"company": "datascrip", "target": "Codeunit 90"})
     assert args["max_depth"] == 5
     assert args["max_nodes"] == 5000
     assert args["reuse_checkpoint"] is True
@@ -40,8 +40,8 @@ def test_recursive_contract_dispatches_without_transport_specific_logic(monkeypa
     from nav_ai import mcp_recursive
     def fake(company, target, data_dir, **options):
         return {"target": target, "runtime_executed": False, "depth": options["max_depth"]}
-    monkeypatch.setattr(mcp_recursive, "trace_process_recursive", fake)
-    result = call_tool("trace_process_recursive", {
+    monkeypatch.setattr(mcp_recursive, "trace_nav_recursive_call_graph", fake)
+    result = call_tool("trace_nav_recursive_call_graph", {
         "company": "datascrip", "target": "Codeunit 90", "max_depth": 3})
     assert result["status"] == "success"
     assert result["result"]["depth"] == 3
@@ -73,28 +73,28 @@ def test_recursive_mcp_real_fixture_source_and_checkpoint_status(tmp_path):
     source.write_text(
         "OBJECT Codeunit 80 Demo\n{\n CODE\n {\n PROCEDURE PostItemJnlLine();\n BEGIN\n END;\n }\n}\n",
         encoding="utf-8")
-    lookup = call_tool("search_object_source", {
+    lookup = call_tool("search_nav_object_source_previews", {
         "company": "demo", "query": "Codeunit 80", "data_dir": str(data_dir)})
     assert lookup["status"] == "success"
     assert lookup["result"]["matches"][0]["source_sha256"]
-    status = call_tool("get_trace_status", {
+    status = call_tool("inspect_nav_call_graph_checkpoint", {
         "company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir)})
     assert status["status"] == "success"
     assert status["result"]["available"] is False
     assert status["result"]["runtime_executed"] is False
-    trace = call_tool("trace_process_recursive", {
+    trace = call_tool("trace_nav_recursive_call_graph", {
         "company": "demo", "target": "Codeunit 80.PostItemJnlLine",
         "data_dir": str(data_dir), "max_depth": 1, "max_nodes": 5})
     assert trace["status"] == "success", trace["error"]
     assert trace["result"]["runtime_executed"] is False
     assert trace["result"]["visited_count"] >= 1
-    repeated = call_tool("trace_process_recursive", {
+    repeated = call_tool("trace_nav_recursive_call_graph", {
         "company": "demo", "target": "Codeunit 80.PostItemJnlLine",
         "data_dir": str(data_dir), "max_depth": 1, "max_nodes": 5})
     assert repeated["status"] == "success", repeated["error"]
     assert repeated["result"]["recursive_checkpoint_reused"]
     assert repeated["result"]["recursive_traversal_zero_work"]
-    checkpoint_status = call_tool("get_trace_status", {
+    checkpoint_status = call_tool("inspect_nav_call_graph_checkpoint", {
         "company": "demo", "target": "Codeunit 80.PostItemJnlLine",
         "data_dir": str(data_dir)})
     assert checkpoint_status["status"] == "success", checkpoint_status["error"]
@@ -113,19 +113,19 @@ def test_stage5_recursive_trace_entrypoint_provenance_and_reuse(tmp_path):
     params = {"company": "demo", "target": "Codeunit 80.PostItemJnlLine",
               "data_dir": str(data_dir), "max_depth": 1, "max_nodes": 5,
               "include_source": True}
-    first = call_tool("trace_process_recursive", params)
+    first = call_tool("trace_nav_recursive_call_graph", params)
     assert first["status"] == "success", first["error"]
     evidence = first["result"]["entrypoint_source"]
     assert evidence["source_sha256"]
     assert evidence["line_start"] <= evidence["line_end"]
     assert "OBJECT Codeunit 80 Demo" in evidence["snippet"]
     assert evidence["runtime_executed"] is False
-    repeated = call_tool("trace_process_recursive", params)
+    repeated = call_tool("trace_nav_recursive_call_graph", params)
     assert repeated["status"] == "success", repeated["error"]
     assert repeated["result"]["recursive_checkpoint_reused"]
     assert repeated["result"]["recursive_traversal_zero_work"]
     assert repeated["result"]["entrypoint_source"]["source_sha256"] == evidence["source_sha256"]
-    status = call_tool("get_trace_status", {"company": "demo",
+    status = call_tool("inspect_nav_call_graph_checkpoint", {"company": "demo",
         "target": params["target"], "data_dir": str(data_dir)})
     assert status["status"] == "success"
     assert status["result"]["available"]
@@ -137,11 +137,11 @@ def test_stage5_trace_timeout_is_bounded_and_restores_signal(monkeypatch, tmp_pa
     from nav_ai import mcp_recursive
     if not hasattr(signal, "setitimer"):
         pytest.skip("POSIX timer unavailable")
-    assert _validate("trace_process_recursive", {
+    assert _validate("trace_nav_recursive_call_graph", {
         "company": "demo", "target": "Codeunit 80", "timeout_seconds": 1
     })["timeout_seconds"] == 1
     with pytest.raises(ToolContractError):
-        _validate("trace_process_recursive", {
+        _validate("trace_nav_recursive_call_graph", {
             "company": "demo", "target": "Codeunit 80", "timeout_seconds": 0
         })
     before = signal.getsignal(signal.SIGALRM)
@@ -199,7 +199,7 @@ def test_recursive_timeout_returns_verified_prior_checkpoint_and_continuation(tm
         lambda *a, **kw: (_ for _ in ()).throw(TimeoutError("deadline")))
     monkeypatch.setattr(mcp_recursive, "load_recursive_checkpoint",
         lambda *a: checkpoint)
-    response = mcp_recursive.trace_process_recursive(
+    response = mcp_recursive.trace_nav_recursive_call_graph(
         "demo", target, tmp_path, timeout_seconds=3)
     assert response["status"] == "partial_timeout"
     assert response["checkpoint_available"] is True
@@ -220,7 +220,7 @@ def test_recursive_timeout_without_checkpoint_does_not_invent_evidence(tmp_path,
     monkeypatch.setattr(mcp_recursive, "trace_recursive_persistent",
         lambda *a, **kw: (_ for _ in ()).throw(TimeoutError("deadline")))
     monkeypatch.setattr(mcp_recursive, "load_recursive_checkpoint", lambda *a: None)
-    response = mcp_recursive.trace_process_recursive(
+    response = mcp_recursive.trace_nav_recursive_call_graph(
         "demo", "Codeunit 80", tmp_path, timeout_seconds=3)
     assert response["status"] == "partial_timeout"
     assert response["checkpoint_available"] is False
@@ -242,7 +242,7 @@ def test_preview_timeout_is_not_swallowed(tmp_path, monkeypatch):
         lambda *a: (_ for _ in ()).throw(TimeoutError("preview deadline")))
     monkeypatch.setattr(mcp_recursive, "load_recursive_checkpoint",
         lambda *a: {"visited_count": 99, "depth_by_node": {"root": 0}})
-    result = mcp_recursive.trace_process_recursive(
+    result = mcp_recursive.trace_nav_recursive_call_graph(
         "demo", "Codeunit 80", tmp_path, include_source=True, max_nodes=1)
     assert result["status"] == "partial_timeout"
     assert result["timed_out_phase"] == "source_preview_and_response"

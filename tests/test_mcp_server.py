@@ -55,30 +55,30 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert len(names) == 31
                 assert names.isdisjoint(HIDDEN_BPR_DEPENDENT_TOOLS)
                 assert {
-                    "search_symbols", "discover_business_process",
-                    "analyze_business_process",
-                    "get_object_source", "get_procedure_source",
-                    "find_callers", "find_callees", "explain_condition",
-                    "search_candidate_knowledge", "get_native_candidate_evidence",
+                    "search_nav_source_symbols", "discover_nav_entrypoint_candidates",
+                    "analyze_nav_entrypoint_call_graph",
+                    "read_nav_object_cal_source", "read_nav_procedure_cal_source",
+                    "find_nav_direct_callers", "find_nav_direct_callees", "analyze_nav_procedure_conditions",
+                    "search_indexed_candidate_evidence", "read_native_candidate_evidence_by_ordinal",
                 }.issubset(names)
                 # BPR retrieval remains tested by its own direct backend
                 # contracts; do not expose its tools in client discovery.
-                search = next(tool for tool in listed.tools if tool.name == "search_symbols")
+                search = next(tool for tool in listed.tools if tool.name == "search_nav_source_symbols")
                 assert set(search.input_schema["required"]) == {"company", "query"}
                 assert "company" in search.input_schema["properties"]
                 result = await session.call_tool(
-                    "search_symbols",
+                    "search_nav_source_symbols",
                     {"company": "demo", "query": "PostItemJnlLine", "data_dir": str(data_dir)},
                 )
                 assert not result.is_error
                 payload = result.structured_content
                 assert payload["contract_version"] == "1.1.0"
-                assert payload["tool_name"] == "search_symbols"
+                assert payload["tool_name"] == "search_nav_source_symbols"
                 assert payload["result"]["intent"] == "symbol_search"
                 assert payload["result"]["runtime_executed"] is False
 
                 source_result = await session.call_tool(
-                    "get_object_source",
+                    "read_nav_object_cal_source",
                     {"company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir)},
                 )
                 assert not source_result.is_error
@@ -88,14 +88,14 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert source_payload["source_sha256"]
 
                 procedure_result = await session.call_tool(
-                    "get_procedure_source",
+                    "read_nav_procedure_cal_source",
                     {"company": "demo", "target": "Codeunit 80.PostItemJnlLine", "data_dir": str(data_dir)},
                 )
                 assert not procedure_result.is_error
                 assert "MESSAGE('posting')" in procedure_result.structured_content["result"]["source"]
 
                 audit_result = await session.call_tool(
-                    "audit_object",
+                    "inspect_nav_object_structure",
                     {"company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir)},
                 )
                 assert not audit_result.is_error
@@ -103,7 +103,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
 
                 # Stage 9: real stdio protocol round-trip for recursive tools.
                 source_search = await session.call_tool(
-                    "search_object_source",
+                    "search_nav_object_source_previews",
                     {"company": "demo", "query": "Codeunit 80", "data_dir": str(data_dir)},
                 )
                 assert not source_search.is_error
@@ -111,14 +111,14 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 trace_args = {"company": "demo", "target": "Codeunit 80.PostItemJnlLine",
                               "data_dir": str(data_dir), "max_depth": 1,
                               "max_nodes": 5, "include_source": True, "max_chars": 1000}
-                first_trace = await session.call_tool("trace_process_recursive", trace_args)
+                first_trace = await session.call_tool("trace_nav_recursive_call_graph", trace_args)
                 assert not first_trace.is_error
                 assert first_trace.structured_content["result"]["runtime_executed"] is False
-                second_trace = await session.call_tool("trace_process_recursive", trace_args)
+                second_trace = await session.call_tool("trace_nav_recursive_call_graph", trace_args)
                 assert not second_trace.is_error
                 assert second_trace.structured_content["result"]["recursive_checkpoint_reused"]
                 assert second_trace.structured_content["result"]["recursive_traversal_zero_work"]
-                trace_status = await session.call_tool("get_trace_status", {
+                trace_status = await session.call_tool("inspect_nav_call_graph_checkpoint", {
                     "company": "demo", "target": "Codeunit 80.PostItemJnlLine",
                     "data_dir": str(data_dir)})
                 assert not trace_status.is_error
@@ -132,15 +132,15 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                         "INSERT INTO symbols(kind,name,num,object_type,object_id,object_name,detail,source_file,line,line_end) "
                         "VALUES ('object','Sales-Post',80,'Codeunit',80,'Sales-Post','','AllObjects.txt',1,1)"
                     )
-                named_source = await session.call_tool("get_object_source", {
+                named_source = await session.call_tool("read_nav_object_cal_source", {
                     "company": "demo", "target": "Sales Post", "data_dir": str(data_dir)})
                 assert not named_source.is_error
                 assert named_source.structured_content["result"] == source_payload
-                named_status = await session.call_tool("get_trace_status", {
+                named_status = await session.call_tool("inspect_nav_call_graph_checkpoint", {
                     "company": "demo", "target": "Sales Post", "data_dir": str(data_dir)})
                 assert not named_status.is_error
                 assert named_status.structured_content["result"]["runtime_executed"] is False
-                named_search = await session.call_tool("search_object_source", {
+                named_search = await session.call_tool("search_nav_object_source_previews", {
                     "company": "demo", "query": "Sales Post", "data_dir": str(data_dir)})
                 assert not named_search.is_error
                 assert named_search.structured_content["result"]["matches"][0]["source_sha256"]
@@ -158,7 +158,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                         "VALUES ('object','Sales-Post',60020,'Page',60020,'Sales-Post','','AllObjects.txt',1,1)"
                     )
                 ambiguous_result = await session.call_tool(
-                    "get_object_details",
+                    "lookup_nav_object_metadata",
                     {"company": "demo", "target": "Sales Post", "data_dir": str(data_dir)},
                 )
                 assert not ambiguous_result.is_error
@@ -166,12 +166,12 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert ambiguous_result.structured_content["error"]["code"] == "AMBIGUOUS_NAV_TARGET"
                 assert len(ambiguous_result.structured_content["error"]["candidates"]) == 2
                 invalid_result = await session.call_tool(
-                    "get_object_details",
+                    "lookup_nav_object_metadata",
                     {"company": "demo", "target": "not a real object", "data_dir": str(data_dir)},
                 )
                 assert invalid_result.is_error
 
-                registry = await session.call_tool("list_specialized_agents", {})
+                registry = await session.call_tool("list_nav_specialist_capabilities", {})
                 assert not registry.is_error
                 registered = registry.structured_content["agents"]
                 assert [item["agent_id"] for item in registered] == [
@@ -179,7 +179,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 ]
 
                 specialist = await session.call_tool(
-                    "run_code_intelligence",
+                    "delegate_nav_source_analysis",
                     {
                         "company": "demo",
                         "intent": "symbol_search",
@@ -189,12 +189,12 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 )
                 assert not specialist.is_error
                 specialist_payload = specialist.structured_content
-                assert specialist_payload["tool_name"] == "run_code_intelligence"
+                assert specialist_payload["tool_name"] == "delegate_nav_source_analysis"
                 assert specialist_payload["result"]["agent"]["agent_id"] == "code_intelligence"
                 assert specialist_payload["result"]["runtime_executed"] is False
 
                 debugging = await session.call_tool(
-                    "investigate_nav_issue",
+                    "delegate_nav_issue_diagnosis",
                     {
                         "company": "demo",
                         "issue": "Unexpected posting result",
@@ -204,7 +204,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 )
                 assert not debugging.is_error
                 debugging_payload = debugging.structured_content
-                assert debugging_payload["tool_name"] == "investigate_nav_issue"
+                assert debugging_payload["tool_name"] == "delegate_nav_issue_diagnosis"
                 assert debugging_payload["result"]["agent"]["agent_id"] == "debugging"
                 assert debugging_payload["result"]["agent"]["metadata"]["root_cause_confirmed"] is False
 

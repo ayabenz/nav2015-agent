@@ -20,7 +20,7 @@ CODE_INTENTS = (
 
 _AGENT_TOOLS = [
     {
-        "name": "run_code_intelligence",
+        "name": "delegate_nav_source_analysis",
         "description": (
             "Delegate a NAV source-code question to Agent 1 — Code Intelligence. "
             "Use this for symbol search, object/procedure details, callers, callees, "
@@ -40,7 +40,7 @@ _AGENT_TOOLS = [
         },
     },
     {
-        "name": "investigate_nav_issue",
+        "name": "delegate_nav_issue_diagnosis",
         "description": (
             "Delegate a reported NAV defect or unexpected behavior to Agent 3 — "
             "Debugging Agent. Requires a canonical object or procedure target. "
@@ -102,15 +102,15 @@ def _validate_agent_arguments(name: str, arguments: Any) -> dict[str, str]:
         from .agent_contract import AmbiguousTargetError, _resolve_named_target
         intent = normalized.get("intent")
         contract_tool = {
-            "object_details": "get_object_details",
-            "procedure_details": "get_procedure_details",
-            "callers": "find_callers",
-            "callees": "find_callees",
-            "impact": "analyze_impact",
-            "table_usage": "get_table_usage",
-            "condition_explanation": "explain_condition",
-            "process_trace": "trace_process",
-        }.get(intent, "find_callers" if name == "investigate_nav_issue" else "")
+            "object_details": "lookup_nav_object_metadata",
+            "procedure_details": "lookup_nav_procedure_metadata",
+            "callers": "find_nav_direct_callers",
+            "callees": "find_nav_direct_callees",
+            "impact": "trace_nav_transitive_callers",
+            "table_usage": "find_nav_table_references",
+            "condition_explanation": "analyze_nav_procedure_conditions",
+            "process_trace": "trace_nav_bounded_call_paths",
+        }.get(intent, "find_nav_direct_callers" if name == "delegate_nav_issue_diagnosis" else "")
         if contract_tool:
             try:
                 normalized = _resolve_named_target(contract_tool, normalized)
@@ -118,7 +118,7 @@ def _validate_agent_arguments(name: str, arguments: Any) -> dict[str, str]:
                 raise ValueError(str(exc)) from exc
             except ValueError as exc:
                 raise ValueError(str(exc)) from exc
-    if name == "run_code_intelligence":
+    if name == "delegate_nav_source_analysis":
         intent = normalized["intent"]
         if intent not in CODE_INTENTS:
             raise ValueError("Unsupported Code Intelligence intent.")
@@ -144,7 +144,7 @@ def _validate_agent_arguments(name: str, arguments: Any) -> dict[str, str]:
     return normalized
 
 
-def list_specialized_agents() -> dict[str, Any]:
+def list_nav_specialist_capabilities() -> dict[str, Any]:
     """Return the registered specialist IDs and declared capabilities."""
     registry = build_default_orchestrator().registry
     return {"agents": registry.describe()}
@@ -153,7 +153,7 @@ def list_specialized_agents() -> dict[str, Any]:
 def execute_agent_tool(name: str, arguments: Any) -> dict[str, Any]:
     """Validate, route and execute one registered specialist task."""
     args = _validate_agent_arguments(name, arguments)
-    if name == "run_code_intelligence":
+    if name == "delegate_nav_source_analysis":
         task = AgentTask(
             task_type="code_intelligence",
             request=f"Run {args['intent']} for {args.get('target') or args.get('query')}.",

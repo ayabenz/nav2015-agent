@@ -9,18 +9,18 @@
 
 ## Failure classes and changes
 
-1. **Contradictory precedence** — multiple descriptions said `FIRST`, `Start here`, `BEFORE`, `prefer orchestrate_business_process` or `use discover_business_process first`. This made fresh clients likely to follow different paths or stop after one composite response.
+1. **Contradictory precedence** — multiple descriptions said `FIRST`, `Start here`, `BEFORE`, `prefer orchestrate_business_process` or `use discover_nav_entrypoint_candidates first`. This made fresh clients likely to follow different paths or stop after one composite response.
 2. **Legacy answer gate overclaim** — the composite's legacy `answer_gate.ready` checks mandatory evidence presence, NOT independently verified semantic correctness. Descriptions now explicitly distinguish `answer_contract.answer_semantically_verified`, source findings, lexical links and runtime evidence.
 3. **Discovery not a verified cause** — discovery descriptions now distinguish candidate identities, report metadata, static graph paths and audited original-source claims. Unavailable reports must not block source inspection.
 
 Changed exactly 11 tool descriptions without changing signatures, result formats, implementation paths, OAuth, source artifacts, source generation or any automatic workflow configuration:
-`get_datascrip_context`, `search_symbols`, `search_reconstruction_sections`,
+`describe_datascrip_source_inventory`, `search_nav_source_symbols`, `search_reconstruction_sections`,
 `search_business_knowledge`, `retrieve_business_evidence`,
 `orchestrate_business_process`, `get_business_process_reconstruction`,
-`discover_business_process`, `analyze_business_process`,
-`get_object_details`, `trace_process_recursive`.
+`discover_nav_entrypoint_candidates`, `analyze_nav_entrypoint_call_graph`,
+`lookup_nav_object_metadata`, `trace_nav_recursive_call_graph`.
 
-Remaining 28 tool descriptions were audited for compulsory routing instructions and retained without behavior changes. Direct tools such as `get_procedure_source`, `audit_object`, `find_callers`, `find_callees` and `explain_condition` stay available without calling a composite helper.
+Remaining 28 tool descriptions were audited for compulsory routing instructions and retained without behavior changes. Direct tools such as `read_nav_procedure_cal_source`, `inspect_nav_object_structure`, `find_nav_direct_callers`, `find_nav_direct_callees` and `analyze_nav_procedure_conditions` stay available without calling a composite helper.
 
 ## Verification
 

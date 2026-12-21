@@ -6,7 +6,7 @@ import sqlite3
 from pathlib import Path
 
 
-def get_datascrip_context(data_dir: str = "data", results_dir: str = "reports/datascrip/business_process") -> dict:
+def describe_datascrip_source_inventory(data_dir: str = "data", results_dir: str = "reports/datascrip/business_process") -> dict:
     base = Path(data_dir)
     reports = Path(results_dir)
     source = base / "input" / "datascrip" / "datascrip.zip"

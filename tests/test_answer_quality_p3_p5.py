@@ -91,7 +91,7 @@ def test_hybrid_fusion_requires_sha_match_between_symbol_and_reader():
 def test_fusion_deduplicates_cfg_events_but_does_not_claim_causal_execution():
     cfg = analyze_static_cfg(_cfg(), source_sha256="c" * 64)
     output = fuse_evidence(ranked={"candidates": []}, source_reads=[],
-                           dependency={"blocked": [{"tool": "explain_condition",
+                           dependency={"blocked": [{"tool": "analyze_nav_procedure_conditions",
                                "reason": "procedure_identity_unresolved"}]},
                            cfg=[cfg, cfg])
     assert len(output["cfg_effects"]) == 3
@@ -112,7 +112,7 @@ def test_end_to_end_orchestrator_exposes_source_bound_cfg_without_claims(monkeyp
     calls = []
     def fake_call(tool, args):
         calls.append((tool, args))
-        if tool == "search_symbols":
+        if tool == "search_nav_source_symbols":
             return {"status": "answered", "result": {"evidence": [
                 {"kind": "procedure", "name": "CheckStatus",
                  "object_type": "Codeunit", "object_id": 99177,
@@ -120,12 +120,12 @@ def test_end_to_end_orchestrator_exposes_source_bound_cfg_without_claims(monkeyp
                  "object_line_start": 1,
                  "source_file": "codeunit/Codeunit99177.txt",
                  "source_sha256": "f" * 64}]}}
-        if tool == "get_object_source":
+        if tool == "read_nav_object_cal_source":
             return {"status": "success", "result": {
                 "source": "130: IF CreditBlocked THEN ERROR(Text000);",
                 "source_file": "codeunit/Codeunit99177.txt",
                 "source_sha256": "f" * 64}}
-        if tool == "explain_condition":
+        if tool == "analyze_nav_procedure_conditions":
             return {"status": "answered", "result": {
                 "target": args["target"], "evidence": {
                     "source_file": "codeunit/Codeunit99177.txt"},
@@ -143,7 +143,7 @@ def test_end_to_end_orchestrator_exposes_source_bound_cfg_without_claims(monkeyp
     output = business_process_orchestrator.orchestrate_business_process(
         "Mengapa Vendor Credit Profile gagal?",
         max_steps=6, max_source_reads=1)
-    assert any(name == "explain_condition" for name, _ in calls)
+    assert any(name == "analyze_nav_procedure_conditions" for name, _ in calls)
     assert output["cfg_reasoning"][0]["events"][0]["operation"] == "ERROR"
     assert output["hybrid_evidence"]["original_source_provenance_checked"] == 1
     assert output["hybrid_evidence"]["cfg_effects"][0]["event"][

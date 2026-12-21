@@ -19,9 +19,9 @@ def test_unseen_reverse_causality_from_discovered_procedure():
          "symbol_kind": "object"},
     ]}
     tasks = bind_dependency_tasks(plan, ranked, max_tasks=3)
-    assert tasks["tasks"][0]["tool"] == "find_callers"
+    assert tasks["tasks"][0]["tool"] == "find_nav_direct_callers"
     assert tasks["tasks"][0]["target"] == "Codeunit 62047"
-    assert ("explain_condition", "Codeunit 62047.ConfirmCancellation") in {
+    assert ("analyze_nav_procedure_conditions", "Codeunit 62047.ConfirmCancellation") in {
         (task["tool"], task["target"]) for task in tasks["tasks"]}
     summarized = summarize_dependency_results(tasks, [
         {"result": {"status": "success", "result": {"edges": []}}}
@@ -36,7 +36,7 @@ def test_unseen_composite_impact_without_procedure_avoids_guessing():
         plan, {"candidates": []}, max_tasks=2)
     assert any(task["target"] == "Table 82043"
                for task in tasks["tasks"])
-    assert all(task["tool"] != "explain_condition"
+    assert all(task["tool"] != "analyze_nav_procedure_conditions"
                for task in tasks["tasks"])
     assert all(task["origin"] == "user_explicit_object"
                for task in tasks["tasks"])
@@ -46,7 +46,7 @@ def test_unseen_composite_impact_without_procedure_avoids_guessing():
 
 
 def test_unseen_table_usage_requires_table_type_not_spelling():
-    plan = {"tasks": ["get_table_usage"], "understanding": {
+    plan = {"tasks": ["find_nav_table_references"], "understanding": {
         "explicit_objects": []}}
     candidate = {"candidates": [
         {"target": "Report 90117", "symbol_kind": "object",

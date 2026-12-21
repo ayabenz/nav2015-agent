@@ -139,7 +139,7 @@ def _trace_timeout(seconds: int):
             signal.setitimer(signal.ITIMER_REAL, *previous_timer)
 
 
-def trace_process_recursive(company: str, target: str, data_dir: Path, *,
+def trace_nav_recursive_call_graph(company: str, target: str, data_dir: Path, *,
                             max_depth=5, max_nodes=5000, analyze_conditions=False,
                             include_source=False, resolve_object_dispatch=True,
                             reuse_checkpoint=True, max_chars=16000, timeout_seconds=60):
@@ -231,7 +231,7 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
             "completed_depth": saved["completed_depth"] if saved else -1,
             "frontier_count": len(saved["frontier"]) if saved else 0,
             "continuation": {
-                "tool": "trace_process_recursive", "target": target,
+                "tool": "trace_nav_recursive_call_graph", "target": target,
                 "reuse_checkpoint": True, "max_depth": max_depth,
                 "max_nodes": max_nodes,
             } if saved is not None else None,
@@ -241,7 +241,7 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
         }
 
 
-def get_trace_status(company: str, target: str, data_dir: Path, *,
+def inspect_nav_call_graph_checkpoint(company: str, target: str, data_dir: Path, *,
                      analyze_conditions=False, resolve_object_dispatch=True):
     if not resolve_object_dispatch:
         return {"target": target, "available": False, "runtime_executed": False}
@@ -260,7 +260,7 @@ def get_trace_status(company: str, target: str, data_dir: Path, *,
     }
 
 
-def search_object_source(company: str, query: str, data_dir: Path, *,
+def search_nav_object_source_previews(company: str, query: str, data_dir: Path, *,
                          limit=10, offset=0, max_chars=16000):
     """Bounded source lookup by canonical NAV identity; no broad unbounded ZIP scans."""
     if not _TARGET.fullmatch(query) or "." in query:

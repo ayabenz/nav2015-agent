@@ -12,10 +12,10 @@ def test_tool_catalog_is_versioned_and_has_strict_schemas():
     assert agent_contract.CONTRACT_VERSION == "1.1.0"
     assert len(tools) == 19
     assert {tool["name"] for tool in tools} == {
-        "search_symbols", "discover_business_process", "analyze_business_process", "get_object_details", "get_procedure_details",
-        "get_object_source", "get_procedure_source", "audit_object",
-        "find_callers", "find_callees", "analyze_impact", "get_table_usage",
-        "explain_condition", "trace_process", "trace_process_recursive", "search_object_source", "get_trace_status", "list_candidate_results", "get_candidate_result",
+        "search_nav_source_symbols", "discover_nav_entrypoint_candidates", "analyze_nav_entrypoint_call_graph", "lookup_nav_object_metadata", "lookup_nav_procedure_metadata",
+        "read_nav_object_cal_source", "read_nav_procedure_cal_source", "inspect_nav_object_structure",
+        "find_nav_direct_callers", "find_nav_direct_callees", "trace_nav_transitive_callers", "find_nav_table_references",
+        "analyze_nav_procedure_conditions", "trace_nav_bounded_call_paths", "trace_nav_recursive_call_graph", "search_nav_object_source_previews", "inspect_nav_call_graph_checkpoint", "list_candidate_analysis_reports", "read_candidate_analysis_report",
     }
     assert all(tool["input_schema"]["additionalProperties"] is False for tool in tools)
 
@@ -23,20 +23,20 @@ def test_tool_catalog_is_versioned_and_has_strict_schemas():
 @pytest.mark.parametrize(
     ("name", "arguments", "intent"),
     [
-        ("search_symbols", {"company": "demo", "query": "PostItemJnlLine"}, "symbol_search"),
-        ("get_object_details", {"company": "demo", "target": "Codeunit 80"}, "object_detail"),
-        ("get_procedure_details", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "procedure_detail"),
-        ("find_callers", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "direct_callers"),
-        ("find_callees", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "direct_callees"),
-        ("analyze_impact", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "transitive_impact"),
-        ("get_table_usage", {"company": "demo", "target": "Table 36"}, "table_usage"),
-        ("explain_condition", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "condition_explanation"),
-        ("trace_process", {"company": "demo", "target": "Codeunit 80"}, "process_trace"),
+        ("search_nav_source_symbols", {"company": "demo", "query": "PostItemJnlLine"}, "symbol_search"),
+        ("lookup_nav_object_metadata", {"company": "demo", "target": "Codeunit 80"}, "object_detail"),
+        ("lookup_nav_procedure_metadata", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "procedure_detail"),
+        ("find_nav_direct_callers", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "direct_callers"),
+        ("find_nav_direct_callees", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "direct_callees"),
+        ("trace_nav_transitive_callers", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "transitive_impact"),
+        ("find_nav_table_references", {"company": "demo", "target": "Table 36"}, "table_usage"),
+        ("analyze_nav_procedure_conditions", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "condition_explanation"),
+        ("trace_nav_bounded_call_paths", {"company": "demo", "target": "Codeunit 80"}, "process_trace"),
     ],
 )
 def test_tool_dispatch_routes_to_expected_deterministic_intent(tmp_path, name, arguments, intent):
     data_dir = _indexes(tmp_path)
-    if name == "explain_condition":
+    if name == "analyze_nav_procedure_conditions":
         source = """OBJECT Codeunit 80 Sales-Post
 {
   OBJECT-PROPERTIES
@@ -75,13 +75,13 @@ def test_tool_dispatch_routes_to_expected_deterministic_intent(tmp_path, name, a
     ("name", "arguments", "message"),
     [
         ("unknown_tool", {"company": "demo"}, "Unknown NAV Agent tool"),
-        ("search_symbols", {"company": "demo"}, "Missing required"),
-        ("search_symbols", {"company": "demo", "query": "x", "extra": "y"}, "Unknown argument"),
-        ("search_symbols", {"company": "../outside", "query": "x"}, "company"),
-        ("get_object_details", {"company": "demo", "target": "not canonical"}, "canonical NAV identity"),
-        ("get_table_usage", {"company": "demo", "target": "Codeunit 80"}, "requires a Table"),
-        ("get_object_details", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "without a procedure"),
-        ("get_procedure_details", {"company": "demo", "target": "Codeunit 80"}, "requires an object.procedure"),
+        ("search_nav_source_symbols", {"company": "demo"}, "Missing required"),
+        ("search_nav_source_symbols", {"company": "demo", "query": "x", "extra": "y"}, "Unknown argument"),
+        ("search_nav_source_symbols", {"company": "../outside", "query": "x"}, "company"),
+        ("lookup_nav_object_metadata", {"company": "demo", "target": "not canonical"}, "canonical NAV identity"),
+        ("find_nav_table_references", {"company": "demo", "target": "Codeunit 80"}, "requires a Table"),
+        ("lookup_nav_object_metadata", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine"}, "without a procedure"),
+        ("lookup_nav_procedure_metadata", {"company": "demo", "target": "Codeunit 80"}, "requires an object.procedure"),
     ],
 )
 def test_contract_rejects_invalid_arguments(name, arguments, message):
@@ -92,20 +92,20 @@ def test_contract_rejects_invalid_arguments(name, arguments, message):
 
 def test_explain_condition_uses_condition_specific_prompt():
     assert agent_contract._question(
-        "explain_condition",
+        "analyze_nav_procedure_conditions",
         {"target": "Codeunit 80.PostItemJnlLine"},
     ) == "Jelaskan kondisi Codeunit 80.PostItemJnlLine"
 
 
 def test_procedure_tools_require_canonical_procedure_identity():
-    for tool_name in ("get_procedure_details", "explain_condition"):
+    for tool_name in ("lookup_nav_procedure_metadata", "analyze_nav_procedure_conditions"):
         with pytest.raises(agent_contract.ToolContractError, match="requires an object.procedure"):
             agent_contract.call_tool(tool_name, {"company": "demo", "target": "Codeunit 80"})
 
 
 def test_execution_errors_have_stable_error_envelope():
     result = agent_contract.call_tool(
-        "get_object_details",
+        "lookup_nav_object_metadata",
         {"company": "missing_company", "target": "Codeunit 80", "data_dir": "/not/a/nav/index"},
     )
     assert result["status"] == "error"
@@ -117,7 +117,7 @@ def test_execution_errors_have_stable_error_envelope():
 def test_routing_mismatch_fails_closed(monkeypatch):
     monkeypatch.setattr(agent_contract, "answer_question", lambda *args: {"intent": "object_detail"})
     result = agent_contract.call_tool(
-        "find_callers",
+        "find_nav_direct_callers",
         {"company": "demo", "target": "Codeunit 80"},
     )
     assert result["status"] == "error"
@@ -128,20 +128,20 @@ def test_source_tools_dispatch_and_validate_ranges(tmp_path):
     from .test_source_audit import _data
     data_dir = _data(tmp_path)
     object_result = agent_contract.call_tool(
-        "get_object_source", {"company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir),
+        "read_nav_object_cal_source", {"company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir),
                               "start_line": 13, "end_line": 18})
     assert object_result["status"] == "success"
     assert object_result["result"]["line_start"] == 13
     procedure_result = agent_contract.call_tool(
-        "get_procedure_source", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine",
+        "read_nav_procedure_cal_source", {"company": "demo", "target": "Codeunit 80.PostItemJnlLine",
                                   "data_dir": str(data_dir)})
     assert procedure_result["status"] == "success"
     audit_result = agent_contract.call_tool(
-        "audit_object", {"company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir)})
+        "inspect_nav_object_structure", {"company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir)})
     assert audit_result["status"] == "success"
     assert audit_result["result"]["counts"]["procedures"] == 1
     with pytest.raises(agent_contract.ToolContractError, match="end_line"):
-        agent_contract.call_tool("get_object_source", {
+        agent_contract.call_tool("read_nav_object_cal_source", {
             "company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir),
             "start_line": 13, "end_line": 5,
         })
@@ -149,8 +149,8 @@ def test_source_tools_dispatch_and_validate_ranges(tmp_path):
 
 def test_mcp_contract_discovery_tool(tmp_path):
     from nav_ai.agent_contract import call_tool, list_tools
-    assert "discover_business_process" in {item["name"] for item in list_tools()}
-    result = call_tool("discover_business_process", {
+    assert "discover_nav_entrypoint_candidates" in {item["name"] for item in list_tools()}
+    result = call_tool("discover_nav_entrypoint_candidates", {
         "company": "datascrip", "query": "unknown", "data_dir": str(tmp_path),
     })
     assert result["status"] == "success"
@@ -168,10 +168,10 @@ def _add_named_object_symbol(data_dir):
 def test_named_object_routes_through_existing_agent(tmp_path):
     data_dir = _indexes(tmp_path)
     _add_named_object_symbol(data_dir)
-    canonical = agent_contract.call_tool("get_object_details", {
+    canonical = agent_contract.call_tool("lookup_nav_object_metadata", {
         "company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir),
     })
-    named = agent_contract.call_tool("get_object_details", {
+    named = agent_contract.call_tool("lookup_nav_object_metadata", {
         "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
     })
     assert named["status"] == canonical["status"]
@@ -185,7 +185,7 @@ def test_named_target_ambiguity_is_fail_closed(tmp_path):
     with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
         db.execute("INSERT INTO symbols(kind,name,num,object_type,object_id,object_name,detail,source_file,line,line_end) "
                    "VALUES ('object','Sales-Post',60020,'Page',60020,'Sales-Post','','Page_60020.txt',1,1)")
-    result = agent_contract.call_tool("get_object_details", {
+    result = agent_contract.call_tool("lookup_nav_object_metadata", {
         "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
     })
     assert result["status"] == "error"
@@ -197,8 +197,8 @@ def test_named_recursive_target_resolves_before_dispatch(tmp_path, monkeypatch):
     data_dir = _indexes(tmp_path)
     _add_named_object_symbol(data_dir)
     from nav_ai import mcp_recursive
-    monkeypatch.setattr(mcp_recursive, "get_trace_status", lambda **kwargs: kwargs)
-    result = agent_contract.call_tool("get_trace_status", {
+    monkeypatch.setattr(mcp_recursive, "inspect_nav_call_graph_checkpoint", lambda **kwargs: kwargs)
+    result = agent_contract.call_tool("inspect_nav_call_graph_checkpoint", {
         "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
     })
     assert result["status"] == "success"
@@ -208,23 +208,23 @@ def test_named_recursive_target_resolves_before_dispatch(tmp_path, monkeypatch):
 def test_master_stage1_sales_post_regression_and_error_envelopes(tmp_path):
     """Reproduce historical name rejection vs canonical path, then verify indexed repair."""
     data_dir = _indexes(tmp_path)
-    canonical = agent_contract.call_tool("get_object_details", {
+    canonical = agent_contract.call_tool("lookup_nav_object_metadata", {
         "company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir),
     })
     assert canonical["status"] == "answered"
     # Before a matching symbol is indexed, name-only lookup must fail closed.
     with pytest.raises(agent_contract.ToolContractError, match="not found in indexed source"):
-        agent_contract.call_tool("get_object_details", {
+        agent_contract.call_tool("lookup_nav_object_metadata", {
             "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
         })
     _add_named_object_symbol(data_dir)
-    repaired = agent_contract.call_tool("get_object_details", {
+    repaired = agent_contract.call_tool("lookup_nav_object_metadata", {
         "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
     })
     assert repaired["status"] == canonical["status"]
     assert repaired["result"] == canonical["result"]
     with pytest.raises(agent_contract.ToolContractError, match="not found"):
-        agent_contract.call_tool("get_object_details", {
+        agent_contract.call_tool("lookup_nav_object_metadata", {
             "company": "demo", "target": "Unknown Datascrip Object",
             "data_dir": str(data_dir),
         })
@@ -234,7 +234,7 @@ def test_master_stage1_sales_post_regression_and_error_envelopes(tmp_path):
             "INSERT INTO symbols(kind,name,num,object_type,object_id,object_name,detail,source_file,line,line_end) "
             "VALUES ('object','Sales-Post',60020,'Page',60020,'Sales-Post','','Page_60020.txt',1,1)"
         )
-    ambiguous = agent_contract.call_tool("get_object_details", {
+    ambiguous = agent_contract.call_tool("lookup_nav_object_metadata", {
         "company": "demo", "target": "Sales Post", "data_dir": str(data_dir),
     })
     assert ambiguous["status"] == "error"
@@ -267,14 +267,14 @@ def test_master_stage1_inventory_baseline_read_only():
 
 
 @pytest.mark.parametrize(("tool", "canonical", "named"), [
-    ("get_object_details", "Codeunit 80", "Sales Post"),
-    ("find_callers", "Codeunit 80", "Sales Post"),
-    ("find_callees", "Codeunit 80", "Sales Post"),
-    ("analyze_impact", "Codeunit 80", "Sales Post"),
-    ("trace_process", "Codeunit 80", "Sales Post"),
-    ("get_procedure_details", "Codeunit 80.PostItemJnlLine", "PostItemJnlLine"),
-    ("explain_condition", "Codeunit 80.PostItemJnlLine", "PostItemJnlLine"),
-    ("get_table_usage", "Table 36", "Sales Header"),
+    ("lookup_nav_object_metadata", "Codeunit 80", "Sales Post"),
+    ("find_nav_direct_callers", "Codeunit 80", "Sales Post"),
+    ("find_nav_direct_callees", "Codeunit 80", "Sales Post"),
+    ("trace_nav_transitive_callers", "Codeunit 80", "Sales Post"),
+    ("trace_nav_bounded_call_paths", "Codeunit 80", "Sales Post"),
+    ("lookup_nav_procedure_metadata", "Codeunit 80.PostItemJnlLine", "PostItemJnlLine"),
+    ("analyze_nav_procedure_conditions", "Codeunit 80.PostItemJnlLine", "PostItemJnlLine"),
+    ("find_nav_table_references", "Table 36", "Sales Header"),
 ])
 def test_stage3_indexed_name_parity_across_agent_tools(tmp_path, tool, canonical, named):
     import sqlite3
@@ -292,9 +292,9 @@ def test_stage3_indexed_name_parity_across_agent_tools(tmp_path, tool, canonical
 
 
 @pytest.mark.parametrize("tool", [
-    "get_object_details", "get_object_source", "audit_object", "find_callers",
-    "find_callees", "analyze_impact", "trace_process", "trace_process_recursive",
-    "get_trace_status", "search_object_source",
+    "lookup_nav_object_metadata", "read_nav_object_cal_source", "inspect_nav_object_structure", "find_nav_direct_callers",
+    "find_nav_direct_callees", "trace_nav_transitive_callers", "trace_nav_bounded_call_paths", "trace_nav_recursive_call_graph",
+    "inspect_nav_call_graph_checkpoint", "search_nav_object_source_previews",
 ])
 def test_stage3_ambiguity_consistent_across_object_tools(tmp_path, tool):
     import sqlite3
@@ -305,7 +305,7 @@ def test_stage3_ambiguity_consistent_across_object_tools(tmp_path, tool):
                    ("object", "Sales-Post", 60020, "Page", 60020, "Sales-Post", "",
                     "Page_60020.txt", 1, 1))
     args = {"company": "demo", "data_dir": str(data_dir)}
-    args["query" if tool == "search_object_source" else "target"] = "Sales Post"
+    args["query" if tool == "search_nav_object_source_previews" else "target"] = "Sales Post"
     result = agent_contract.call_tool(tool, args)
     assert result["status"] == "error"
     assert result["error"]["code"] == "AMBIGUOUS_NAV_TARGET"
@@ -317,10 +317,10 @@ def test_stage3_search_object_source_name_resolves_before_dispatch(tmp_path, mon
     from nav_ai import mcp_recursive
     data_dir = _indexes(tmp_path)
     _add_named_object_symbol(data_dir)
-    monkeypatch.setattr(mcp_recursive, "search_object_source", lambda **kwargs: kwargs)
-    named = agent_contract.call_tool("search_object_source", {
+    monkeypatch.setattr(mcp_recursive, "search_nav_object_source_previews", lambda **kwargs: kwargs)
+    named = agent_contract.call_tool("search_nav_object_source_previews", {
         "company": "demo", "query": "Sales Post", "data_dir": str(data_dir)})
-    canonical = agent_contract.call_tool("search_object_source", {
+    canonical = agent_contract.call_tool("search_nav_object_source_previews", {
         "company": "demo", "query": "Codeunit 80", "data_dir": str(data_dir)})
     assert named == canonical
     assert named["result"]["query"] == "Codeunit 80"
@@ -334,9 +334,9 @@ def test_stage3_named_recursive_trace_and_checkpoint_reuse(tmp_path, monkeypatch
     def fake(**kwargs):
         captured.append(kwargs)
         return {"target": kwargs["target"], "runtime_executed": False}
-    monkeypatch.setattr(mcp_recursive, "trace_process_recursive", fake)
+    monkeypatch.setattr(mcp_recursive, "trace_nav_recursive_call_graph", fake)
     for target in ("Sales Post", "Codeunit 80"):
-        result = agent_contract.call_tool("trace_process_recursive", {
+        result = agent_contract.call_tool("trace_nav_recursive_call_graph", {
             "company": "demo", "target": target, "data_dir": str(data_dir),
             "reuse_checkpoint": True, "max_depth": 2})
         assert result["status"] == "success"
@@ -354,9 +354,9 @@ def test_stage3_named_procedure_source_and_object_audit_parity(tmp_path):
                    ("object", "Sales-Post", 80, "Codeunit", 80, "Sales-Post", "",
                     "Codeunit_80.txt", 1, 200))
     for tool, named, canonical in (
-        ("get_object_source", "Sales Post", "Codeunit 80"),
-        ("audit_object", "Sales Post", "Codeunit 80"),
-        ("get_procedure_source", "PostItemJnlLine", "Codeunit 80.PostItemJnlLine"),
+        ("read_nav_object_cal_source", "Sales Post", "Codeunit 80"),
+        ("inspect_nav_object_structure", "Sales Post", "Codeunit 80"),
+        ("read_nav_procedure_cal_source", "PostItemJnlLine", "Codeunit 80.PostItemJnlLine"),
     ):
         args = {"company": "demo", "data_dir": str(data_dir)}
         actual = agent_contract.call_tool(tool, {**args, "target": named})
@@ -366,14 +366,14 @@ def test_stage3_named_procedure_source_and_object_audit_parity(tmp_path):
 
 def test_stage6_missing_index_preserves_legacy_invalid_params(tmp_path):
     with pytest.raises(agent_contract.ToolContractError, match="canonical NAV identity"):
-        agent_contract.call_tool("get_object_details", {
+        agent_contract.call_tool("lookup_nav_object_metadata", {
             "company": "demo", "target": "Sales Post", "data_dir": str(tmp_path)})
 
 
 def test_stage6_missing_name_preserves_legacy_error(tmp_path):
     data_dir = _indexes(tmp_path)
     with pytest.raises(agent_contract.ToolContractError, match="not found"):
-        agent_contract.call_tool("trace_process_recursive", {
+        agent_contract.call_tool("trace_nav_recursive_call_graph", {
             "company": "demo", "target": "zzunknown_target_001", "data_dir": str(data_dir)})
 
 
@@ -385,7 +385,7 @@ def test_stage6_ambiguity_has_explicit_clarification(tmp_path):
         db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
                    ("object", "Sales-Post", 60020, "Page", 60020, "Sales-Post", "",
                     "Page_60020.txt", 1, 1))
-    result = agent_contract.call_tool("get_object_details", {
+    result = agent_contract.call_tool("lookup_nav_object_metadata", {
         "company": "demo", "target": "Sales Post", "data_dir": str(data_dir)})
     assert result["error"]["type"] == "AMBIGUOUS_TARGET"
     assert result["error"]["requires_clarification"] is True
@@ -400,7 +400,7 @@ def test_stage6_missing_name_error_is_typed_with_source_backed_nearest(tmp_path)
                    ("object", "Sales-Post", 80, "Codeunit", 80, "Sales-Post", "",
                     "Codeunit_80.txt", 1, 10))
     with pytest.raises(agent_contract.MissingTargetError) as captured:
-        agent_contract.call_tool("get_object_details", {
+        agent_contract.call_tool("lookup_nav_object_metadata", {
             "company": "demo", "target": "Sales Unknown", "data_dir": str(data_dir)})
     error = captured.value.as_error()
     assert error["code"] == "NOT_FOUND"
@@ -412,14 +412,14 @@ def test_stage6_missing_name_error_is_typed_with_source_backed_nearest(tmp_path)
 
 def test_stage6_schema_guides_discovery_first():
     tools = {t["name"]: t for t in agent_contract.list_tools()}
-    assert "business questions" in tools["discover_business_process"]["description"]
-    assert "discover_business_process" in tools["get_object_details"]["input_schema"]["properties"]["target"]["description"]
-    assert "search_symbols" in tools["get_procedure_details"]["input_schema"]["properties"]["target"]["description"]
+    assert "business questions" in tools["discover_nav_entrypoint_candidates"]["description"]
+    assert "discover_nav_entrypoint_candidates" in tools["lookup_nav_object_metadata"]["input_schema"]["properties"]["target"]["description"]
+    assert "search_nav_source_symbols" in tools["lookup_nav_procedure_metadata"]["input_schema"]["properties"]["target"]["description"]
 
 
 def test_stage6_missing_index_has_typed_remediation_and_legacy_error(tmp_path):
     with pytest.raises(agent_contract.IndexUnavailableError, match="canonical NAV identity") as caught:
-        agent_contract.call_tool("get_object_details", {
+        agent_contract.call_tool("lookup_nav_object_metadata", {
             "company": "demo", "target": "Sales Post", "data_dir": str(tmp_path)})
     err = caught.value.as_error()
     assert err["code"] == "INDEX_UNAVAILABLE"
@@ -431,7 +431,7 @@ def test_stage7_all_target_tools_fail_closed_on_unindexed_names(tmp_path, tool):
     """M7.2/M7.3: every target-taking adapter must refuse fabricated identities."""
     data_dir = _indexes(tmp_path)
     args = {"company": "demo", "data_dir": str(data_dir)}
-    args["query" if tool == "search_object_source" else "target"] = "Totally Unknown Custom Object"
+    args["query" if tool == "search_nav_object_source_previews" else "target"] = "Totally Unknown Custom Object"
     with pytest.raises(agent_contract.MissingTargetError) as captured:
         agent_contract.call_tool(tool, args)
     error = captured.value.as_error()
@@ -445,7 +445,7 @@ def test_stage7_all_target_tools_reject_malformed_names(tmp_path, tool):
     """M7.3: malformed input is never accepted as a name or source identity."""
     data_dir = _indexes(tmp_path)
     args = {"company": "demo", "data_dir": str(data_dir)}
-    args["query" if tool == "search_object_source" else "target"] = "Sales Post; DROP TABLE symbols"
+    args["query" if tool == "search_nav_object_source_previews" else "target"] = "Sales Post; DROP TABLE symbols"
     with pytest.raises(agent_contract.ToolContractError, match="Invalid target"):
         agent_contract.call_tool(tool, args)
 
@@ -454,10 +454,10 @@ def test_business_analysis_contract_bounded_validation(tmp_path):
     from .test_agent import _indexes
     data_dir = _indexes(tmp_path)
     base = {"company": "demo", "query": "sales posting", "data_dir": str(data_dir)}
-    result = agent_contract.call_tool("analyze_business_process", base)
+    result = agent_contract.call_tool("analyze_nav_entrypoint_call_graph", base)
     assert result["status"] == "success"
     assert result["result"]["runtime_executed"] is False
     assert result["result"]["evidence_policy"] == "indexed_source_only"
     for bad in ({"max_depth": 11}, {"max_nodes": 0}, {"limit": 21}, {"max_depth": True}):
         with pytest.raises(ToolContractError):
-            agent_contract.call_tool("analyze_business_process", {**base, **bad})
+            agent_contract.call_tool("analyze_nav_entrypoint_call_graph", {**base, **bad})

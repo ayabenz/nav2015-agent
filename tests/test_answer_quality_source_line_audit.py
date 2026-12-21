@@ -94,23 +94,23 @@ def test_orchestration_synthesizes_guarded_source_findings_from_real_reader_shap
 
     def fake_call(tool, args):
         calls.append(tool)
-        if tool == "search_symbols":
+        if tool == "search_nav_source_symbols":
             return {"status": "answered", "result": {"evidence": [{
                 "kind": "procedure", "object_type": "Table", "object_id": 91504,
                 "object_name": "Audit Matrix", "name": "EnsureValid",
                 "source_file": "table/Table91504.txt",
                 "source_sha256": "f" * 64, "line": 41}]}}
-        if tool == "get_object_source":
+        if tool == "read_nav_object_cal_source":
             return {"status": "success", "result": {
                 "target": "Table 91504",
                 "source_file": "dataset.zip!/table/Table91504.txt",
                 "source_sha256": "f" * 64,
                 "source": '41: PROCEDURE EnsureValid;'}}
-        if tool == "explain_condition":
+        if tool == "analyze_nav_procedure_conditions":
             original = _native()["result"]
             return {"status": "answered", "result": {
                 **original, "target": args["target"]}}
-        if tool == "get_procedure_source":
+        if tool == "read_nav_procedure_cal_source":
             return _reader()
         return {"status": "unresolved", "result": {}}
 
@@ -123,7 +123,7 @@ def test_orchestration_synthesizes_guarded_source_findings_from_real_reader_shap
     response = business_process_orchestrator.orchestrate_business_process(
         "Mengapa Audit Matrix menolak perubahan?",
         max_steps=8, max_source_reads=2)
-    assert "get_procedure_source" in calls
+    assert "read_nav_procedure_cal_source" in calls
     assert response["status"] == "partial_source_evidence"
     assert response["evidence_completeness"] == "partial"
     assert response["source_reads"] == 2

@@ -46,24 +46,24 @@ def test_orchestrator_uses_audited_procedures_when_call_frontier_empty(monkeypat
 
     def fake_call(tool, args):
         calls.append((tool, args))
-        if tool == "search_symbols":
+        if tool == "search_nav_source_symbols":
             return {"status": "answered", "result": {"evidence": [{
                 "kind": "object", "object_type": "Codeunit", "object_id": 92111,
                 "name": "Finance Voucher Matrix",
                 "object_name": "Finance Voucher Matrix",
                 "source_file": "codeunit/Codeunit92111.txt",
                 "source_sha256": "a" * 64, "line": 1}]}}
-        if tool == "find_callees":
+        if tool == "find_nav_direct_callees":
             return {"status": "answered", "result": {
                 "status": "answered", "target": args["target"], "evidence": []}}
-        if tool == "audit_object":
+        if tool == "inspect_nav_object_structure":
             return _audit()
-        if tool == "get_object_source":
+        if tool == "read_nav_object_cal_source":
             return {"status": "success", "result": {
                 "target": args["target"],
                 "source_file": "datascrip.zip!/codeunit/Codeunit92111.txt",
                 "source_sha256": "a" * 64, "source": "1: Codeunit sample"}}
-        if tool == "explain_condition":
+        if tool == "analyze_nav_procedure_conditions":
             return {"status": "answered", "result": {
                 "status": "answered", "target": args["target"],
                 "evidence": {
@@ -74,7 +74,7 @@ def test_orchestrator_uses_audited_procedures_when_call_frontier_empty(monkeypat
                                          "true_branch": {"type": "statement",
                                              "line_start": 44,
                                              "source": "ERROR(Text004);"}}]}}}}
-        if tool == "get_procedure_source":
+        if tool == "read_nav_procedure_cal_source":
             return {"status": "success", "result": {
                 "target": args["target"],
                 "source_file": "datascrip.zip!/codeunit/Codeunit92111.txt",
@@ -91,9 +91,9 @@ def test_orchestrator_uses_audited_procedures_when_call_frontier_empty(monkeypat
     response = business_process_orchestrator.orchestrate_business_process(
         "Mengapa Finance Voucher Matrix menolak validasi?",
         max_steps=8, max_source_reads=2)
-    assert ("audit_object", {"company": "datascrip",
+    assert ("inspect_nav_object_structure", {"company": "datascrip",
         "target": "Codeunit 92111", "data_dir": "data"}) in calls
-    assert ("explain_condition", {"company": "datascrip",
+    assert ("analyze_nav_procedure_conditions", {"company": "datascrip",
         "target": "Codeunit 92111.CheckBudgetLimit", "data_dir": "data"}) in calls
     assert response["reasoning_frontier"]["status"] == "audited_procedure_candidates"
     assert response["procedure_source_reads"][0]["source_lines_verified"] == 1
@@ -108,15 +108,15 @@ def test_missing_native_cfg_does_not_consume_procedure_read_budget(monkeypatch):
     calls = []
     def fake_call(tool, args):
         calls.append(tool)
-        if tool == "search_symbols":
+        if tool == "search_nav_source_symbols":
             return {"status": "answered", "result": {"evidence": [{
                 "kind": "procedure", "object_type": "Codeunit", "object_id": 92111,
                 "name": "CheckBudgetLimit", "object_name": "Finance Voucher Matrix",
                 "source_file": "codeunit/Codeunit92111.txt",
                 "source_sha256": "a" * 64}]}}
-        if tool == "explain_condition":
+        if tool == "analyze_nav_procedure_conditions":
             return {"status": "unresolved", "result": None}
-        if tool == "get_object_source":
+        if tool == "read_nav_object_cal_source":
             return {"status": "success", "result": {
                 "source_file": "datascrip.zip!/codeunit/Codeunit92111.txt",
                 "source_sha256": "a" * 64}}
@@ -130,8 +130,8 @@ def test_missing_native_cfg_does_not_consume_procedure_read_budget(monkeypatch):
     result = business_process_orchestrator.orchestrate_business_process(
         "Mengapa Finance Voucher Matrix gagal?", max_steps=6,
         max_source_reads=2)
-    assert "explain_condition" in calls
-    assert "get_procedure_source" not in calls
+    assert "analyze_nav_procedure_conditions" in calls
+    assert "read_nav_procedure_cal_source" not in calls
     assert result["procedure_source_reads"] == []
     assert result["cfg_reasoning"][0]["status"] == "unresolved"
     assert result["answer_contract"]["answer_semantically_verified"] is False

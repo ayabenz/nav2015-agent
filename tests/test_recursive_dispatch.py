@@ -443,13 +443,13 @@ def test_recursive_checkpoint_rejects_valid_digest_but_invalid_dependency(tmp_pa
 def test_real_datascrip_recursive_source_and_checkpoint(target, tmp_path):
     """Stage 8: exercise committed NAV source ZIP and graph, not synthetic fixtures."""
     from pathlib import Path
-    from nav_ai.mcp_recursive import search_object_source, trace_process_recursive, get_trace_status
+    from nav_ai.mcp_recursive import search_nav_object_source_previews, trace_nav_recursive_call_graph, inspect_nav_call_graph_checkpoint
     data_dir = Path(__file__).resolve().parents[1] / "data"
     source_zip = data_dir / "input" / "datascrip" / "datascrip.zip"
     graph = data_dir / "depgraph" / "datascrip" / "depgraph.db"
     if not source_zip.is_file() or not graph.is_file():
         pytest.skip("Committed Datascrip source ZIP or graph unavailable")
-    source = search_object_source("datascrip", target, data_dir)
+    source = search_nav_object_source_previews("datascrip", target, data_dir)
     assert source["total"] == 1
     match = source["matches"][0]
     assert len(match["source_sha256"]) == 64
@@ -462,7 +462,7 @@ def test_real_datascrip_recursive_source_and_checkpoint(target, tmp_path):
     (isolated / "input" / "datascrip" / "datascrip.zip").symlink_to(source_zip)
     (isolated / "depgraph" / "datascrip" / "depgraph.db").symlink_to(graph)
     def run(depth, nodes):
-        return trace_process_recursive("datascrip", target, isolated,
+        return trace_nav_recursive_call_graph("datascrip", target, isolated,
             max_depth=depth, max_nodes=nodes, include_source=True)
     with sqlite3.connect(graph) as conn:
         root_count = conn.execute("SELECT COUNT(*) FROM procedures WHERE object_node=? COLLATE NOCASE", (target,)).fetchone()[0]
@@ -482,7 +482,7 @@ def test_real_datascrip_recursive_source_and_checkpoint(target, tmp_path):
     assert repeated["recursive_traversal_zero_work"] is True
     assert repeated["recursive_newly_expanded_nodes"] == 0
     assert repeated["visited_count"] == extended["visited_count"]
-    status = get_trace_status("datascrip", target, isolated)
+    status = inspect_nav_call_graph_checkpoint("datascrip", target, isolated)
     assert status["available"] is True
     assert status["visited_count"] == extended["visited_count"]
 

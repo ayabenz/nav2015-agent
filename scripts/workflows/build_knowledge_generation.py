@@ -56,11 +56,11 @@ def verify_local_generation(folder):
             # requiring them through tools/call would violate tools/list policy.
             evidence=[]
             public_calls = [
-                ('get_datascrip_context', {}),
-                ('search_symbols', {'company': 'datascrip', 'query': 'Sales Header'}),
-                ('discover_business_process', {
+                ('describe_datascrip_source_inventory', {}),
+                ('search_nav_source_symbols', {'company': 'datascrip', 'query': 'Sales Header'}),
+                ('discover_nav_entrypoint_candidates', {
                     'company': 'datascrip', 'query': 'sales order posting'}),
-                ('analyze_business_process', {
+                ('analyze_nav_entrypoint_call_graph', {
                     'company': 'datascrip', 'query': 'sales order posting',
                     'max_depth': 1, 'max_nodes': 15, 'limit': 2}),
             ]
@@ -75,9 +75,9 @@ def verify_local_generation(folder):
                         + ' status=' + str(item.get('status'))
                         + ' isError=' + str(value.get('isError'))
                         + ' keys=' + repr(sorted(item.keys())))
-                if name == 'get_datascrip_context' and not item['readiness']['discovery']:
+                if name == 'describe_datascrip_source_inventory' and not item['readiness']['discovery']:
                     raise ValueError('MCP index not available')
-                if name in ('discover_business_process', 'analyze_business_process'):
+                if name in ('discover_nav_entrypoint_candidates', 'analyze_nav_entrypoint_call_graph'):
                     # Public static search/graph tools may legitimately report
                     # partial or insufficient source evidence; error envelopes
                     # are a contract failure, not proof of process absence.

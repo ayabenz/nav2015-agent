@@ -59,7 +59,7 @@ content remain separate; no new business-answer shortcuts were introduced.
 - E2E: `scripts/workflows/aq_isolated_authenticated_smoke.py` verifies the
   trace through an authenticated MCP `tools/call` boundary and asserts the
   returned knowledge generation. It independently calls
-  `get_datascrip_context` and `search_symbols` without the orchestrator,
+  `describe_datascrip_source_inventory` and `search_nav_source_symbols` without the orchestrator,
   then five diagnostic composite probes. All seven event IDs must be unique
   and correlated client-side without exposing raw questions.
 - Staging/production/plugin release is **not** updated. Hosted ChatGPT

@@ -12,7 +12,7 @@ The old orchestrator searched natural-language questions or their trailing token
 - Generic record lifecycle operation recognition (Delete/Insert/Modify/Rename/Validate) with Indonesian/English inflections; this is NAV task grammar, not business-object hardcoding.
 - Rank exact source object names above incidental variable/procedure matches. For lifecycle mutations, prefer actual source Table over Page (including indexed table Header/Line variants). Reject provider-only results from target-bound graph/source reads.
 - When multiple equally grounded original identities exist, mark **ambiguous** and block downstream target-bound reasoning rather than arbitrarily selecting one.
-- Verify the selected object's canonical identity, source-file path, SHA-256, and any declared trigger via bounded `audit_object`. Report trigger declaration independently from effect/condition or runtime proof.
+- Verify the selected object's canonical identity, source-file path, SHA-256, and any declared trigger via bounded `inspect_nav_object_structure`. Report trigger declaration independently from effect/condition or runtime proof.
 - Preserve existing P1+ modules untouched. P0 only changes which source targets can be sent to them. Existing manual focused workflow gains P0 coverage; no workflow created or run.
 
 ## Verification and limitations
@@ -24,9 +24,9 @@ The old orchestrator searched natural-language questions or their trailing token
 
 ## Additional systemic retrieval gap: bounded MCP symbol search
 
-The native `search_symbols` endpoint returns only a bounded first page of mixed object/symbol rows. On genuine Datascrip evidence, a named service entity returned many Page objects while its actual source Table was absent from the first 20 rows; the Table was independently confirmed in the original NAV ZIP. This is **not** a ranking problem: the Table was missing from the candidate pool.
+The native `search_nav_source_symbols` endpoint returns only a bounded first page of mixed object/symbol rows. On genuine Datascrip evidence, a named service entity returned many Page objects while its actual source Table was absent from the first 20 rows; the Table was independently confirmed in the original NAV ZIP. This is **not** a ranking problem: the Table was missing from the candidate pool.
 
-P0 now uses the **existing original-source SQLite symbol index** read-only, scanning object identities for contiguous source-title matches across the entire question plus exact/prefix anchored entity names. This is generic, bounded by a maximum scanned-object budget, and explicitly reports incomplete scans. No question-specific object mappings or NAV constants are added. All selections remain unverified until independent `audit_object` target+file+SHA validation. If the index is unavailable, MCP retains its existing search results with explicit lower confidence.
+P0 now uses the **existing original-source SQLite symbol index** read-only, scanning object identities for contiguous source-title matches across the entire question plus exact/prefix anchored entity names. This is generic, bounded by a maximum scanned-object budget, and explicitly reports incomplete scans. No question-specific object mappings or NAV constants are added. All selections remain unverified until independent `inspect_nav_object_structure` target+file+SHA validation. If the index is unavailable, MCP retains its existing search results with explicit lower confidence.
 
 Development test: an original-index fixture with 35 earlier Page rows and one later Table checks that P0 finds the Table despite the provider top-N cap. This is regression testing, not independent 9/10 semantic acceptance. **P0 remains NOT ACCEPTED**; integrated branch E2E and untouched multilingual/ambiguous questions must still pass independently.
 

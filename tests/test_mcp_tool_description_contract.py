@@ -43,7 +43,7 @@ def test_no_competing_start_first_or_required_orchestrator_directives():
         r"\bSTART\s+here\b",
         r"\bBEFORE\s+(?:source|trac)",
         r"\bprefer\s+orchestrate_business_process\b",
-        r"\buse\s+discover_business_process\s+first\b",
+        r"\buse\s+discover_nav_entrypoint_candidates\s+first\b",
         r"\bmust\s+(?:first|always)\s+(?:call|use)\b",
     )
     for name, (description, _) in advertised_tools().items():
@@ -61,19 +61,19 @@ def test_composite_helper_is_optional_and_semantic_gate_is_not_legacy_gate():
     assert "answer_gate.ready" in orchestration
     assert "not verified semantic correctness" in orchestration
     assert "caller/callee" in orchestration
-    for name in ("search_symbols", "discover_business_process",
-                 "get_object_details", "trace_process_recursive"):
+    for name in ("search_nav_source_symbols", "discover_nav_entrypoint_candidates",
+                 "lookup_nav_object_metadata", "trace_nav_recursive_call_graph"):
         description = tools[name][0].casefold()
         assert "source" in description or "evidence" in description
 
 
 def test_original_source_and_graph_tools_remain_independently_available():
     tools = advertised_tools()
-    for name in ("search_symbols", "search_object_source", "audit_object",
-                 "get_object_source", "get_procedure_source",
-                 "find_callers", "find_callees", "trace_process",
-                 "trace_process_recursive", "explain_condition",
-                 "get_table_usage", "analyze_impact", "get_procedure_details"):
+    for name in ("search_nav_source_symbols", "search_nav_object_source_previews", "inspect_nav_object_structure",
+                 "read_nav_object_cal_source", "read_nav_procedure_cal_source",
+                 "find_nav_direct_callers", "find_nav_direct_callees", "trace_nav_bounded_call_paths",
+                 "trace_nav_recursive_call_graph", "analyze_nav_procedure_conditions",
+                 "find_nav_table_references", "trace_nav_transitive_callers", "lookup_nav_procedure_metadata"):
         assert name in tools
         assert "orchestrate_business_process" not in tools[name][0], name
 

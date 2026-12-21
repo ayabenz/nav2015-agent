@@ -61,7 +61,7 @@ def verify(store, generation, *, endpoint, token, opener=urllib.request.urlopen)
         raise ValueError('remote MCP initialize failed')
     # A health banner alone is not proof that MCP tools consume the staged generation.
     call = {'jsonrpc': '2.0', 'id': 2, 'method': 'tools/call',
-            'params': {'name': 'get_datascrip_context', 'arguments': {}}}
+            'params': {'name': 'describe_datascrip_source_inventory', 'arguments': {}}}
     tool_request = urllib.request.Request(endpoint, data=json.dumps(call).encode(),
                                           headers={**headers, 'Content-Type': 'application/json',
                                                    'Accept': 'application/json, text/event-stream'},

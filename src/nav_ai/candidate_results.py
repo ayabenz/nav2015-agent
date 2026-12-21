@@ -84,7 +84,7 @@ def _matches(record: dict[str, Any], key: str, expected: str | None) -> bool:
     return str(record.get(key) or "not_specified").casefold() == expected.casefold()
 
 
-def list_candidate_results(
+def list_candidate_analysis_reports(
     results_dir: str | Path = DEFAULT_RESULTS_DIR,
     *,
     limit: int = MAX_PAGE_SIZE,
@@ -170,7 +170,7 @@ def list_candidate_results(
     }
 
 
-def get_candidate_result(
+def read_candidate_analysis_report(
     candidate_id: str, results_dir: str | Path = DEFAULT_RESULTS_DIR
 ) -> dict[str, Any]:
     """Return one candidate's manifest record and its persisted Markdown report."""

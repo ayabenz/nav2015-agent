@@ -48,7 +48,7 @@ def main() -> None:
         }
         assert not advertised_names.intersection(hidden_bpr), (
             "BPR-dependent tools leaked into model-visible tools/list")
-        assert {"discover_business_process", "analyze_business_process"}.issubset(advertised_names)
+        assert {"discover_nav_entrypoint_candidates", "analyze_nav_entrypoint_call_graph"}.issubset(advertised_names)
         for item in advertised:
             description = item.get("description") or ""
             assert not re.search(
@@ -63,8 +63,8 @@ def main() -> None:
                             "Returns:", "Evidence boundary:"):
                 assert section in description, ("incomplete tool guidance", name, section)
         for metadata, source in (
-            ("get_object_details", "get_object_source"),
-            ("get_procedure_details", "get_procedure_source"),
+            ("lookup_nav_object_metadata", "read_nav_object_cal_source"),
+            ("lookup_nav_procedure_metadata", "read_nav_procedure_cal_source"),
         ):
             assert source in descriptions[metadata]
             assert metadata in descriptions[source]
@@ -84,12 +84,12 @@ def main() -> None:
         # the AI/client without a server-owned investigation controller.
         cross_tool_events = []
         for seq, tool_name, args in (
-            (101, "get_datascrip_context", {}),
-            (102, "search_symbols", {
+            (101, "describe_datascrip_source_inventory", {}),
+            (102, "search_nav_source_symbols", {
                 "company": "datascrip", "query": "Production Order"}),
-            (103, "discover_business_process", {
+            (103, "discover_nav_entrypoint_candidates", {
                 "company": "datascrip", "query": "sales order posting"}),
-            (104, "analyze_business_process", {
+            (104, "analyze_nav_entrypoint_call_graph", {
                 "company": "datascrip", "query": "sales order posting",
                 "max_depth": 1, "max_nodes": 15, "limit": 2}),
         ):
@@ -102,7 +102,7 @@ def main() -> None:
             item = envelope.get("structuredContent") or json.loads(
                 envelope["content"][0]["text"])
             assert item.get("knowledge_generation") == generation
-            if tool_name == "get_datascrip_context":
+            if tool_name == "describe_datascrip_source_inventory":
                 vocabulary = item.get("terminology", {})
                 assert "analysis_candidate" in vocabulary
                 assert "not a NAV object type" in vocabulary["analysis_candidate"].lower() or (
@@ -123,7 +123,7 @@ def main() -> None:
         def source_by_target(target: str, seq: int) -> dict:
             response = client.post("/", headers=headers, json={
                 "jsonrpc": "2.0", "id": seq, "method": "tools/call",
-                "params": {"name": "get_object_source",
+                "params": {"name": "read_nav_object_cal_source",
                            "arguments": {"company": "datascrip",
                                          "target": target,
                                          "max_chars": 16000}}})
@@ -251,7 +251,7 @@ def main() -> None:
                 "frontier_condition_statuses": [
                     p.get("status") for p in payload.get(
                         "reasoning_frontier", {}).get("tool_observations", [])
-                    if p.get("tool") == "explain_condition"][:6],
+                    if p.get("tool") == "analyze_nav_procedure_conditions"][:6],
                 "frontier_status": payload.get("reasoning_frontier", {}).get("status"),
                 "dependency_blocked": len(payload.get(
                     "dependency_task_execution", {}).get("blocked", [])),

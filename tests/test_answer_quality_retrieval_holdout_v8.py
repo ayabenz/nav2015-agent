@@ -19,7 +19,7 @@ def test_unseen_multiclause_query_probes_early_and_late_entities():
 
 
 def test_unseen_cross_language_compound_symbol_is_not_silently_discarded():
-    evidence = {"search_symbols": {"result": {"evidence": [
+    evidence = {"search_nav_source_symbols": {"result": {"evidence": [
         {"kind": "object", "object_type": "Codeunit", "object_id": 91171,
          "name": "DimensionLedgerVerifier",
          "object_name": "DimensionLedgerVerifier",
@@ -38,7 +38,7 @@ def test_unseen_cross_language_compound_symbol_is_not_silently_discarded():
 
 def test_provider_discovery_without_shared_tokens_remains_unverified():
     result = rank_source_candidates("Kenapa pembatalan terlambat?", {
-        "search_symbols": {"result": {"evidence": [
+        "search_nav_source_symbols": {"result": {"evidence": [
             {"kind": "object", "object_type": "Report", "object_id": 93170,
              "name": "Unexpected Business Event", "source_file": "report/Report93170.txt"}
         ]}}
@@ -53,13 +53,13 @@ def test_provider_discovery_without_shared_tokens_remains_unverified():
 
 def test_combined_query_variants_preserve_low_confidence_status():
     first = rank_source_candidates("Alur persetujuan dokumen", {
-        "search_symbols": {"result": {"evidence": [
+        "search_nav_source_symbols": {"result": {"evidence": [
             {"kind": "object", "object_type": "Codeunit", "object_id": 91172,
              "name": "DocumentWorkflow", "source_file": "codeunit/Codeunit91172.txt"}
         ]}}
     })
     second = rank_source_candidates("Alur persetujuan dokumen", {
-        "search_symbols": {"result": {"evidence": [
+        "search_nav_source_symbols": {"result": {"evidence": [
             {"kind": "object", "object_type": "Codeunit", "object_id": 91172,
              "name": "DocumentWorkflow", "source_file": "codeunit/Codeunit91172.txt"}
         ]}}

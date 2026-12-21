@@ -45,31 +45,31 @@ _OBLIGATIONS = {
 }
 # Capability-to-tool hints stay domain independent and never imply a tool succeeded.
 _CAPABILITY_TO_TASK = {
-    "entity_candidates": "search_symbols",
-    "membership_predicate": "get_object_source",
+    "entity_candidates": "search_nav_source_symbols",
+    "membership_predicate": "read_nav_object_cal_source",
     "search_coverage": "get_analysis_coverage",
-    "observed_effect": "get_object_source",
-    "backward_dependencies": "find_callers",
-    "path_conditions": "explain_condition",
-    "change_origin": "get_object_source",
-    "forward_dependencies": "find_callees",
-    "side_effects": "get_table_usage",
-    "dependency_graph": "analyze_business_process",
-    "affected_entities": "analyze_impact",
-    "source_spans": "get_object_source",
-    "symbol_resolution": "search_symbols",
-    "assignment_origins": "get_object_source",
-    "field_lineage": "get_object_source",
-    "branch_conditions": "explain_condition",
-    "validation_paths": "get_object_source",
-    "comparison_operands": "search_symbols",
+    "observed_effect": "read_nav_object_cal_source",
+    "backward_dependencies": "find_nav_direct_callers",
+    "path_conditions": "analyze_nav_procedure_conditions",
+    "change_origin": "read_nav_object_cal_source",
+    "forward_dependencies": "find_nav_direct_callees",
+    "side_effects": "find_nav_table_references",
+    "dependency_graph": "analyze_nav_entrypoint_call_graph",
+    "affected_entities": "trace_nav_transitive_callers",
+    "source_spans": "read_nav_object_cal_source",
+    "symbol_resolution": "search_nav_source_symbols",
+    "assignment_origins": "read_nav_object_cal_source",
+    "field_lineage": "read_nav_object_cal_source",
+    "branch_conditions": "analyze_nav_procedure_conditions",
+    "validation_paths": "read_nav_object_cal_source",
+    "comparison_operands": "search_nav_source_symbols",
     "comparable_evidence": "retrieve_business_evidence",
-    "differences": "get_procedure_details",
-    "process_roots": "discover_business_process",
-    "reachable_calls": "analyze_business_process",
-    "process_effects": "get_table_usage",
-    "object_identity": "get_object_details",
-    "identity_resolution": "search_symbols",
+    "differences": "lookup_nav_procedure_metadata",
+    "process_roots": "discover_nav_entrypoint_candidates",
+    "reachable_calls": "analyze_nav_entrypoint_call_graph",
+    "process_effects": "find_nav_table_references",
+    "object_identity": "lookup_nav_object_metadata",
+    "identity_resolution": "search_nav_source_symbols",
 }
 
 
@@ -132,12 +132,12 @@ def make_plan(question: str, *, inspect_source: bool = True,
     # target-bound causal tasks. A reasoning intent never identifies its object.
     if (inspect_source and not understanding["explicit_objects"] and remaining
             and understanding["intents"] != ["business_process"]):
-        tasks.append("search_symbols")
+        tasks.append("search_nav_source_symbols")
     for requirement in remaining:
         tool = _CAPABILITY_TO_TASK[requirement]
         if not inspect_source and tool not in ("retrieve_business_evidence",):
             continue
-        if tool == "get_object_source" and max_source_reads < 1:
+        if tool == "read_nav_object_cal_source" and max_source_reads < 1:
             continue
         if tool not in tasks:
             tasks.append(tool)
@@ -174,12 +174,12 @@ def replan_from_evidence(plan: Mapping, evidence: Mapping) -> dict:
     tasks = []
     if (plan.get("inspect_source", True) and not understanding["explicit_objects"]
             and remaining and understanding["intents"] != ["business_process"]):
-        tasks.append("search_symbols")
+        tasks.append("search_nav_source_symbols")
     for requirement in remaining:
         tool = _CAPABILITY_TO_TASK[requirement]
         if not plan.get("inspect_source", True) and tool != "retrieve_business_evidence":
             continue
-        if tool == "get_object_source" and not plan["task_budget"]["max_source_reads"]:
+        if tool == "read_nav_object_cal_source" and not plan["task_budget"]["max_source_reads"]:
             continue
         if tool not in tasks:
             tasks.append(tool)

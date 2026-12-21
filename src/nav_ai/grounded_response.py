@@ -84,7 +84,7 @@ def _collect_references(evidence: Any) -> list[dict[str, Any]]:
 
 def _candidate_response(result: Mapping[str, Any]) -> dict[str, Any]:
     tool_name = result.get("tool_name")
-    if tool_name == "list_candidate_results":
+    if tool_name == "list_candidate_analysis_reports":
         candidates = result.get("candidates")
         candidates = candidates if isinstance(candidates, list) else []
         references = [{
@@ -238,7 +238,7 @@ def build_grounded_response(tool_envelope: Mapping[str, Any] | Sequence[Mapping[
         }
 
     tool_name = tool_envelope.get("tool_name")
-    if tool_name in {"list_candidate_results", "get_candidate_result"}:
+    if tool_name in {"list_candidate_analysis_reports", "read_candidate_analysis_report"}:
         return _candidate_response({**result, "tool_name": tool_name})
 
     result_status = result.get("status")

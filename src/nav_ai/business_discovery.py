@@ -198,7 +198,7 @@ def _candidate_inventory(company: str, results_dir: str | None) -> tuple[dict, d
     }
 
 
-def discover_business_process(company: str, query: str, data_dir: str = "data",
+def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str = "data",
                               limit: int = 10, object_type: str | None = None,
                               candidate_results_dir: str | None = None) -> dict:
     """Discover source-backed entrypoints and their graph relationships.

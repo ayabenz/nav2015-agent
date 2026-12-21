@@ -16,7 +16,7 @@ already achieves correct autonomous investigation.
    explains `Use when`, `Contrast` (distinction from similar tools),
    `Inputs` (where identifiers come from), `Returns` and
    `Evidence boundary`. These are served via MCP `tools/list`.
-2. **Source-analysis vocabulary**: `get_datascrip_context` exposes optional
+2. **Source-analysis vocabulary**: `describe_datascrip_source_inventory` exposes optional
    `terminology`. All candidate-named tools self-define `candidate` as a
    persisted *internal analysis unit*, never an NAV business record or object
    type. Entrypoint ranking hypotheses and persisted analysis candidates are
@@ -66,7 +66,7 @@ Each line represents one completed external session with:
   "generation": "actual-verified-generation",
   "expected_evidence_kinds": ["source_statements", "branch_conditions"],
   "tool_calls": [
-    {"name": "get_procedure_source", "status": "success", "event_id": "from-MCP-response"}
+    {"name": "read_nav_procedure_cal_source", "status": "success", "event_id": "from-MCP-response"}
   ],
   "semantic_score": 0.0,
   "unsupported_claims": 0,

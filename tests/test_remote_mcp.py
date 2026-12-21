@@ -20,54 +20,54 @@ TOKEN = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
 OUTPUT = Path(os.environ.get("MCP_REPORT_PATH", "hasil_curl.txt"))
 
 TOOLS = [
-    ("get_datascrip_context", {}),
-    ("search_symbols", {"company": "datascrip", "query": "Gen. Jnl.-Post Line"}),
-    ("discover_business_process", {"company": "datascrip", "query": "Gen. Jnl.-Post Line"}),
-    ("analyze_business_process", {"company": "datascrip", "query": "Sales-Post", "max_depth": 1, "max_nodes": 100, "limit": 2}),
-    ("get_object_details", {"company": "datascrip", "target": "Gen. Jnl.-Post Line"}),
-    ("get_procedure_details", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
-    ("get_object_source", {"company": "datascrip", "target": "Codeunit 12", "start_line": 1, "end_line": 35, "max_chars": 1000}),
-    ("get_procedure_source", {"company": "datascrip", "target": "Codeunit 12.Code"}),
-    ("audit_object", {"company": "datascrip", "target": "Codeunit 12"}),
-    ("find_callers", {"company": "datascrip", "target": "Codeunit 12"}),
-    ("find_callees", {"company": "datascrip", "target": "Codeunit 12"}),
-    ("analyze_impact", {"company": "datascrip", "target": "Codeunit 12"}),
-    ("get_table_usage", {"company": "datascrip", "target": "Table 17"}),
-    ("explain_condition", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
-    ("trace_process", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
-    ("search_object_source", {"company": "datascrip", "query": "Codeunit 12", "limit": 1}),
-    ("get_trace_status", {"company": "datascrip", "target": "Codeunit 12"}),
-    ("trace_process_recursive", {"company": "datascrip", "target": "Codeunit 12.ABSMax", "max_depth": 1, "max_nodes": 50}),
-    ("list_specialized_agents", {}),
-    ("run_code_intelligence", {"company": "datascrip", "intent": "symbol_search", "query": "Gen. Jnl.-Post Line"}),
-    ("investigate_nav_issue", {"company": "datascrip", "issue": "Analyze the posting process and its dependencies", "target": "Codeunit 12.ABSMax"}),
-    ("list_candidate_results", {"limit": 5, "offset": 0}),
-    ("get_candidate_result", {"candidate_id": "Codeunit 12"}),
+    ("describe_datascrip_source_inventory", {}),
+    ("search_nav_source_symbols", {"company": "datascrip", "query": "Gen. Jnl.-Post Line"}),
+    ("discover_nav_entrypoint_candidates", {"company": "datascrip", "query": "Gen. Jnl.-Post Line"}),
+    ("analyze_nav_entrypoint_call_graph", {"company": "datascrip", "query": "Sales-Post", "max_depth": 1, "max_nodes": 100, "limit": 2}),
+    ("lookup_nav_object_metadata", {"company": "datascrip", "target": "Gen. Jnl.-Post Line"}),
+    ("lookup_nav_procedure_metadata", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
+    ("read_nav_object_cal_source", {"company": "datascrip", "target": "Codeunit 12", "start_line": 1, "end_line": 35, "max_chars": 1000}),
+    ("read_nav_procedure_cal_source", {"company": "datascrip", "target": "Codeunit 12.Code"}),
+    ("inspect_nav_object_structure", {"company": "datascrip", "target": "Codeunit 12"}),
+    ("find_nav_direct_callers", {"company": "datascrip", "target": "Codeunit 12"}),
+    ("find_nav_direct_callees", {"company": "datascrip", "target": "Codeunit 12"}),
+    ("trace_nav_transitive_callers", {"company": "datascrip", "target": "Codeunit 12"}),
+    ("find_nav_table_references", {"company": "datascrip", "target": "Table 17"}),
+    ("analyze_nav_procedure_conditions", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
+    ("trace_nav_bounded_call_paths", {"company": "datascrip", "target": "Codeunit 12.ABSMax"}),
+    ("search_nav_object_source_previews", {"company": "datascrip", "query": "Codeunit 12", "limit": 1}),
+    ("inspect_nav_call_graph_checkpoint", {"company": "datascrip", "target": "Codeunit 12"}),
+    ("trace_nav_recursive_call_graph", {"company": "datascrip", "target": "Codeunit 12.ABSMax", "max_depth": 1, "max_nodes": 50}),
+    ("list_nav_specialist_capabilities", {}),
+    ("delegate_nav_source_analysis", {"company": "datascrip", "intent": "symbol_search", "query": "Gen. Jnl.-Post Line"}),
+    ("delegate_nav_issue_diagnosis", {"company": "datascrip", "issue": "Analyze the posting process and its dependencies", "target": "Codeunit 12.ABSMax"}),
+    ("list_candidate_analysis_reports", {"limit": 5, "offset": 0}),
+    ("read_candidate_analysis_report", {"candidate_id": "Codeunit 12"}),
 ]
 
 TOOL_SCOPE = os.environ.get("MCP_TOOL_SCOPE", "all").strip().lower()
 if TOOL_SCOPE == "critical":
-    SELECTED_TOOLS = [item for item in TOOLS if item[0] in {"get_datascrip_context", "search_symbols", "trace_process_recursive"}]
+    SELECTED_TOOLS = [item for item in TOOLS if item[0] in {"describe_datascrip_source_inventory", "search_nav_source_symbols", "trace_nav_recursive_call_graph"}]
 elif TOOL_SCOPE == "stage7":
     SELECTED_TOOLS = [
-        ("analyze_business_process", {"company": "datascrip", "query": "Sales-Post",
+        ("analyze_nav_entrypoint_call_graph", {"company": "datascrip", "query": "Sales-Post",
                                       "max_depth": 1, "max_nodes": 100, "limit": 2}),
-        ("analyze_business_process", {"company": "datascrip", "query": "Whse.-Post Shipment",
+        ("analyze_nav_entrypoint_call_graph", {"company": "datascrip", "query": "Whse.-Post Shipment",
                                       "max_depth": 1, "max_nodes": 100, "limit": 2}),
     ]
 elif TOOL_SCOPE == "stage9":
     SELECTED_TOOLS = [
-        ("discover_business_process", {"company": "datascrip", "query": "Sales-Post"}),
-        ("get_object_details", {"company": "datascrip", "target": "Sales-Post"}),
-        ("get_object_source", {"company": "datascrip", "target": "Sales-Post", "start_line": 1, "end_line": 35, "max_chars": 1600}),
-        ("find_callees", {"company": "datascrip", "target": "Sales-Post"}),
-        ("trace_process_recursive", {"company": "datascrip", "target": "Sales-Post", "max_depth": 0, "max_nodes": 5000, "timeout_seconds": 60, "reuse_checkpoint": True}),
-        ("trace_process_recursive", {"company": "datascrip", "target": "Sales-Post", "max_depth": 0, "max_nodes": 5000, "timeout_seconds": 60, "reuse_checkpoint": True}),
-        ("discover_business_process", {"company": "datascrip", "query": "warehouse posting"}),
-        ("get_object_source", {"company": "datascrip", "target": "Whse.-Post Shipment", "start_line": 1, "end_line": 110, "max_chars": 12000}),
-        ("get_object_source", {"company": "datascrip", "target": "Whse.-Post Receipt", "start_line": 1, "end_line": 110, "max_chars": 12000}),
-        ("find_callees", {"company": "datascrip", "target": "Whse.-Post Shipment"}),
-        ("discover_business_process", {"company": "datascrip", "query": "posting order gudang WMS"}),
+        ("discover_nav_entrypoint_candidates", {"company": "datascrip", "query": "Sales-Post"}),
+        ("lookup_nav_object_metadata", {"company": "datascrip", "target": "Sales-Post"}),
+        ("read_nav_object_cal_source", {"company": "datascrip", "target": "Sales-Post", "start_line": 1, "end_line": 35, "max_chars": 1600}),
+        ("find_nav_direct_callees", {"company": "datascrip", "target": "Sales-Post"}),
+        ("trace_nav_recursive_call_graph", {"company": "datascrip", "target": "Sales-Post", "max_depth": 0, "max_nodes": 5000, "timeout_seconds": 60, "reuse_checkpoint": True}),
+        ("trace_nav_recursive_call_graph", {"company": "datascrip", "target": "Sales-Post", "max_depth": 0, "max_nodes": 5000, "timeout_seconds": 60, "reuse_checkpoint": True}),
+        ("discover_nav_entrypoint_candidates", {"company": "datascrip", "query": "warehouse posting"}),
+        ("read_nav_object_cal_source", {"company": "datascrip", "target": "Whse.-Post Shipment", "start_line": 1, "end_line": 110, "max_chars": 12000}),
+        ("read_nav_object_cal_source", {"company": "datascrip", "target": "Whse.-Post Receipt", "start_line": 1, "end_line": 110, "max_chars": 12000}),
+        ("find_nav_direct_callees", {"company": "datascrip", "target": "Whse.-Post Shipment"}),
+        ("discover_nav_entrypoint_candidates", {"company": "datascrip", "query": "posting order gudang WMS"}),
     ]
 elif TOOL_SCOPE == "all":
     SELECTED_TOOLS = TOOLS
@@ -276,28 +276,28 @@ def main() -> int:
             if isinstance(structured, dict) and structured.get("status") == "error":
                 error_reason = "Tool returned error envelope: " + json.dumps(structured.get("error"), ensure_ascii=False)
 
-        if not error_reason and name in {"get_object_source", "get_procedure_source", "audit_object"}:
+        if not error_reason and name in {"read_nav_object_cal_source", "read_nav_procedure_cal_source", "inspect_nav_object_structure"}:
             envelope = parsed["result"].get("structuredContent", {})
             evidence = envelope.get("result", {}) if isinstance(envelope, dict) else {}
             if envelope.get("status") != "success":
                 error_reason = "Source audit tool did not return a success envelope"
-            elif name == "get_object_source" and (
+            elif name == "read_nav_object_cal_source" and (
                 not evidence.get("source_sha256") or not evidence.get("source_citation")
                 or not evidence.get("source")
             ):
                 error_reason = "Object source is missing source hash, citation or source text"
-            elif name == "get_procedure_source" and (
+            elif name == "read_nav_procedure_cal_source" and (
                 not evidence.get("procedure", {}).get("signature")
                 or not evidence.get("source_citation") or not evidence.get("source")
             ):
                 error_reason = "Procedure source is missing signature, citation or source text"
-            elif name == "audit_object" and (
+            elif name == "inspect_nav_object_structure" and (
                 not evidence.get("source", {}).get("sha256")
                 or not evidence.get("counts", {}).get("procedures")
             ):
                 error_reason = "Object audit is missing source provenance or procedure inventory"
 
-        if not error_reason and name == "analyze_business_process":
+        if not error_reason and name == "analyze_nav_entrypoint_call_graph":
             envelope = parsed["result"].get("structuredContent", {})
             evidence = envelope.get("result", {}) if isinstance(envelope, dict) else {}
             processes = evidence.get("processes", []) if isinstance(evidence, dict) else []
@@ -316,7 +316,7 @@ def main() -> int:
             ):
                 error_reason = "Business process analysis lacks source provenance or bounded traversal"
 
-        if not error_reason and name == "discover_business_process":
+        if not error_reason and name == "discover_nav_entrypoint_candidates":
             envelope = parsed["result"].get("structuredContent", {})
             evidence = envelope.get("result", {}) if isinstance(envelope, dict) else {}
             candidates = evidence.get("candidates", []) if isinstance(evidence, dict) else []

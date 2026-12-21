@@ -45,13 +45,13 @@ def test_noncanonical_names_never_invent_identity(malformed):
 
 @pytest.mark.parametrize("name", sorted(_RESOLVABLE_TARGET_TOOLS))
 def test_every_nav_target_tool_uses_shared_normalizer_without_index(name):
-    if name in {"get_procedure_source", "get_procedure_details", "explain_condition"}:
+    if name in {"read_nav_procedure_cal_source", "lookup_nav_procedure_metadata", "analyze_nav_procedure_conditions"}:
         submitted, canonical = "Codeunit80.Post", "Codeunit 80.Post"
-    elif name == "get_table_usage":
+    elif name == "find_nav_table_references":
         submitted, canonical = "Table291", "Table 291"
     else:
         submitted, canonical = "Codeunit80", "Codeunit 80"
-    field = "query" if name == "search_object_source" else "target"
+    field = "query" if name == "search_nav_object_source_previews" else "target"
     original = {"company": "demo", field: submitted, "data_dir": "/nonexistent/nav"}
     resolved = _resolve_named_target(name, original)
     assert resolved[field] == canonical, name
@@ -64,9 +64,9 @@ def test_shared_source_reader_returns_identical_provenance_for_compact_spelling(
     from .test_source_audit import _data
     data_dir = _data(tmp_path)
     for name, compact, spaced in (
-        ("get_object_source", "Codeunit80", "Codeunit 80"),
-        ("audit_object", "Codeunit80", "Codeunit 80"),
-        ("get_procedure_source", "Codeunit80.PostItemJnlLine", "Codeunit 80.PostItemJnlLine"),
+        ("read_nav_object_cal_source", "Codeunit80", "Codeunit 80"),
+        ("inspect_nav_object_structure", "Codeunit80", "Codeunit 80"),
+        ("read_nav_procedure_cal_source", "Codeunit80.PostItemJnlLine", "Codeunit 80.PostItemJnlLine"),
     ):
         common = {"company": "demo", "data_dir": str(data_dir)}
         actual = call_tool(name, {**common, "target": compact})
@@ -78,7 +78,7 @@ def test_shared_source_reader_returns_identical_provenance_for_compact_spelling(
 def test_ordinary_business_name_still_requires_source_backed_resolution(tmp_path):
     # No search.db: unknown semantic identity must fail closed.
     with pytest.raises(ToolContractError):
-        _resolve_named_target("get_object_source", {
+        _resolve_named_target("read_nav_object_cal_source", {
             "company": "demo", "target": "Shipment Header",
             "data_dir": str(tmp_path),
         })
@@ -86,8 +86,8 @@ def test_ordinary_business_name_still_requires_source_backed_resolution(tmp_path
 
 def test_object_procedure_kind_guards_still_apply():
     with pytest.raises(ToolContractError, match="without a procedure"):
-        _validate("get_object_source", {"company": "demo", "target": "Codeunit80.Post"})
+        _validate("read_nav_object_cal_source", {"company": "demo", "target": "Codeunit80.Post"})
     with pytest.raises(ToolContractError, match="requires an object.procedure"):
-        _validate("get_procedure_source", {"company": "demo", "target": "Codeunit80"})
+        _validate("read_nav_procedure_cal_source", {"company": "demo", "target": "Codeunit80"})
     with pytest.raises(ToolContractError, match="requires a Table"):
-        _validate("get_table_usage", {"company": "demo", "target": "Codeunit80"})
+        _validate("find_nav_table_references", {"company": "demo", "target": "Codeunit80"})

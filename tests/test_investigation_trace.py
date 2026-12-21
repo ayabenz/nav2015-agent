@@ -8,16 +8,16 @@ from nav_ai.investigation_trace import trace_tool
 
 
 def test_trace_preserves_signature_and_redacts_sensitive_inputs():
-    def search_symbols(company: str, query: str, data_dir: str = "data",
+    def search_nav_source_symbols(company: str, query: str, data_dir: str = "data",
                        limit: int = 10):
         return {"status": "success", "evidence": [{"kind": "object"}],
                 "knowledge_generation": "a" * 64}
-    wrapped = trace_tool(search_symbols)
-    assert inspect.signature(wrapped) == inspect.signature(search_symbols)
+    wrapped = trace_tool(search_nav_source_symbols)
+    assert inspect.signature(wrapped) == inspect.signature(search_nav_source_symbols)
     result = wrapped(company="datascrip", query="secret customer search",
                      data_dir="/private/nav", limit=4)
     event = result["investigation_trace"]
-    assert event["tool"] == "search_symbols"
+    assert event["tool"] == "search_nav_source_symbols"
     assert event["schema_version"] == "nav-mcp-tool-trace-v1"
     assert event["observed_parameters"]["limit"] == 4
     assert event["observed_parameters"]["company"] == "datascrip"
@@ -31,9 +31,9 @@ def test_trace_preserves_signature_and_redacts_sensitive_inputs():
 
 
 def test_independent_calls_have_distinct_client_correlatable_events():
-    def get_procedure_source(target: str):
+    def read_nav_procedure_cal_source(target: str):
         return {"status": "success", "sha256": "b" * 64}
-    wrapped = trace_tool(get_procedure_source)
+    wrapped = trace_tool(read_nav_procedure_cal_source)
     a = wrapped("Codeunit80.Post")["investigation_trace"]
     b = wrapped("Codeunit80.Post")["investigation_trace"]
     assert a["event_id"] != b["event_id"]

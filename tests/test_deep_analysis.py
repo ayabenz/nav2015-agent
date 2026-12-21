@@ -4,7 +4,7 @@ import zipfile
 import pytest
 
 from nav_ai.deep_analysis import analyze_procedure_source
-from nav_ai.source_audit import get_procedure_source
+from nav_ai.source_audit import read_nav_procedure_cal_source
 
 SOURCE = """OBJECT Codeunit 80 Sales-Post
 {
@@ -37,7 +37,7 @@ def test_source_backed_analysis_without_indexes(tmp_path: Path, zipped: bool):
         (folder / "Codeunit80.txt").write_text(SOURCE)
     target = "Codeunit 80.PostLine"
     result = analyze_procedure_source("demo", target, tmp_path)
-    source = get_procedure_source("demo", target, tmp_path)
+    source = read_nav_procedure_cal_source("demo", target, tmp_path)
     assert result["source"]["sha256"] == source["source_sha256"]
     assert result["source"]["citation"] == source["source_citation"]
     assert result["control_flow"]["nodes"]
@@ -50,13 +50,13 @@ def test_source_backed_analysis_without_indexes(tmp_path: Path, zipped: bool):
 
 
 def test_object_source_pagination(tmp_path):
-    from nav_ai.source_audit import get_object_source
+    from nav_ai.source_audit import read_nav_object_cal_source
     root = tmp_path / "input" / "demo"
     root.mkdir(parents=True)
     prefix = "OBJECT Codeunit 79 Other\n{\n}\n"
     (root / "AllObjects.txt").write_text(prefix + SOURCE)
-    full = get_object_source("demo", "Codeunit 80", tmp_path)
-    page = get_object_source("demo", "Codeunit 80", tmp_path, max_chars=100)
+    full = read_nav_object_cal_source("demo", "Codeunit 80", tmp_path)
+    page = read_nav_object_cal_source("demo", "Codeunit 80", tmp_path, max_chars=100)
     assert page["truncated"]
     assert len(page["source"]) <= 100
     assert page["line_start"] == 4
@@ -64,7 +64,7 @@ def test_object_source_pagination(tmp_path):
     while page["truncated"]:
         next_relative = page["next_line"] - page["object_line_start"] + 1
         assert next_relative > page["object_relative_line_start"]
-        page = get_object_source("demo", "Codeunit 80", tmp_path,
+        page = read_nav_object_cal_source("demo", "Codeunit 80", tmp_path,
                                  start_line=next_relative, max_chars=100)
         assert page["source_sha256"] == full["source_sha256"]
         pages.append(page["source"])

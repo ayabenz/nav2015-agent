@@ -41,13 +41,13 @@ def test_every_mcp_tool_explains_when_contrast_inputs_outputs_and_proof_limits()
 
 def test_source_vs_metadata_paired_tools_have_explicit_bidirectional_distinction():
     descriptions = {n: x[0] for n, x in _descriptions().items()}
-    for a, b in (("get_procedure_details", "get_procedure_source"),
-                 ("get_object_details", "get_object_source"),
-                 ("find_callers", "find_callees")):
+    for a, b in (("lookup_nav_procedure_metadata", "read_nav_procedure_cal_source"),
+                 ("lookup_nav_object_metadata", "read_nav_object_cal_source"),
+                 ("find_nav_direct_callers", "find_nav_direct_callees")):
         assert b in descriptions[a]
         assert a in descriptions[b]
-    assert "exact executable body" in descriptions["get_procedure_details"]
-    assert "original C/AL" in descriptions["get_procedure_source"]
+    assert "exact executable body" in descriptions["lookup_nav_procedure_metadata"]
+    assert "original C/AL" in descriptions["read_nav_procedure_cal_source"]
 
 
 def test_internal_candidate_term_not_misrepresented_as_nav_entity():
@@ -60,7 +60,7 @@ def test_internal_candidate_term_not_misrepresented_as_nav_entity():
         desc = descriptions[name][0].lower()
         assert "terminology: candidate means an internal persisted nav source-analysis unit" in desc, name
         assert "never a built-in nav business object" in desc, name
-    assert "ranked entrypoint candidate" in descriptions["discover_business_process"][0]
+    assert "ranked entrypoint candidate" in descriptions["discover_nav_entrypoint_candidates"][0]
 
 
 def test_internal_backend_paths_are_optional_not_business_values():
@@ -122,7 +122,7 @@ def test_evaluator_covers_all_registered_tools_without_business_question_mapping
         "split": "holdout",
         "generation": "synthetic-generation",
         "expected_evidence_kinds": ["source_statements", "branch_conditions"],
-        "tool_calls": [{"name": "get_procedure_source", "status": "success",
+        "tool_calls": [{"name": "read_nav_procedure_cal_source", "status": "success",
                         "event_id": "opaque"}],
         "semantic_score": 0.75,
         "unsupported_claims": 0,

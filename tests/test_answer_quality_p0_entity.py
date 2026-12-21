@@ -105,12 +105,12 @@ def test_orchestrator_p0_audits_original_target_without_answer_promotion(monkeyp
     calls = []
     def fake_call(tool, args):
         calls.append((tool, args))
-        if tool == "search_symbols":
+        if tool == "search_nav_source_symbols":
             return {"status":"answered","result":{"evidence":[
                 hit("object","Page",91252,"Allocation Reconcile Matrix"),
                 hit("object","Table",91251,"Allocation Reconcile Matrix"),
                 hit("variable","Codeunit",92102,"Text003","Inventory Journal")]}}
-        if tool == "audit_object":
+        if tool == "inspect_nav_object_structure":
             return {"status":"success","result":{
                 "target": args["target"],
                 "source":{"file":"archive.zip!/table/Table91251.txt",
@@ -126,9 +126,9 @@ def test_orchestrator_p0_audits_original_target_without_answer_promotion(monkeyp
     answer = business_process_orchestrator.orchestrate_business_process(
         "Ketika Allocation Reconcile Matrix diubah, bagaimana efeknya?",
         max_steps=6, max_source_reads=2)
-    assert ("search_symbols", {"company":"datascrip",
+    assert ("search_nav_source_symbols", {"company":"datascrip",
         "query":"Allocation Reconcile Matrix","data_dir":"data"}) in calls
-    assert ("audit_object", {"company":"datascrip",
+    assert ("inspect_nav_object_structure", {"company":"datascrip",
         "target":"Table 91251","data_dir":"data"}) in calls
     selected = answer["p0_entity_resolution"]
     assert selected["target"] == "Table 91251"

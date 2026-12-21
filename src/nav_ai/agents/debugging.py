@@ -27,22 +27,22 @@ class DebuggingAgent:
 
         object_target = task.target.split(".", 1)[0]
         requests = [
-            {"tool": "audit_object", "arguments": {"company": context.company,
+            {"tool": "inspect_nav_object_structure", "arguments": {"company": context.company,
              "target": object_target, "data_dir": str(context.data_dir)}},
-            {"tool": "get_object_details", "arguments": {"company": context.company,
+            {"tool": "lookup_nav_object_metadata", "arguments": {"company": context.company,
              "target": object_target, "data_dir": str(context.data_dir)}},
-            {"tool": "analyze_impact", "arguments": {"company": context.company,
+            {"tool": "trace_nav_transitive_callers", "arguments": {"company": context.company,
              "target": task.target, "data_dir": str(context.data_dir)}},
-            {"tool": "trace_process", "arguments": {"company": context.company,
+            {"tool": "trace_nav_bounded_call_paths", "arguments": {"company": context.company,
              "target": task.target, "data_dir": str(context.data_dir)}},
         ]
         if "." in task.target:
             requests.extend([
-                {"tool": "get_procedure_source", "arguments": {"company": context.company,
+                {"tool": "read_nav_procedure_cal_source", "arguments": {"company": context.company,
                  "target": task.target, "data_dir": str(context.data_dir)}},
-                {"tool": "get_procedure_details", "arguments": {"company": context.company,
+                {"tool": "lookup_nav_procedure_metadata", "arguments": {"company": context.company,
                  "target": task.target, "data_dir": str(context.data_dir)}},
-                {"tool": "explain_condition", "arguments": {"company": context.company,
+                {"tool": "analyze_nav_procedure_conditions", "arguments": {"company": context.company,
                  "target": task.target, "data_dir": str(context.data_dir)}},
             ])
         tools = [item["tool"] for item in requests]

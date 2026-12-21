@@ -1,4 +1,4 @@
-"""Generic static CFG/effect interpretation over NAV explain_condition evidence.
+"""Generic static CFG/effect interpretation over NAV analyze_nav_procedure_conditions evidence.
 
 Only source-backed syntactic relationships are emitted. No runtime state,
 path feasibility, transitive VAR effects or business claim is inferred.
@@ -48,7 +48,7 @@ def symbolic_dependencies(expression: str) -> list[str]:
 
 
 def _payload(envelope: object) -> Mapping:
-    """Normalize native explain_condition's nested evidence CFG contract."""
+    """Normalize native analyze_nav_procedure_conditions's nested evidence CFG contract."""
     if not isinstance(envelope, Mapping):
         return {}
     result = envelope.get("result", envelope)

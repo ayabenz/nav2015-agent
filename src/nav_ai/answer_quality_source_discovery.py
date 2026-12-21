@@ -43,14 +43,14 @@ def rank_source_candidates(question: str, observations: Mapping,
     query_terms = _tokens(question)
     items = {}
     failures = []
-    for tool_name in ("search_symbols", "search_object_source"):
+    for tool_name in ("search_nav_source_symbols", "search_nav_object_source_previews"):
         envelope = observations.get(tool_name, {})
         envelope = envelope.get("result", envelope) if isinstance(envelope, Mapping) else {}
         record = _inner(envelope)
         if not record:
             failures.append(tool_name)
             continue
-        candidates = record.get("evidence") if tool_name == "search_symbols" else record.get("matches")
+        candidates = record.get("evidence") if tool_name == "search_nav_source_symbols" else record.get("matches")
         if not isinstance(candidates, list):
             failures.append(tool_name)
             continue

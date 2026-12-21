@@ -157,7 +157,7 @@ def verify_remote(url: str, proof: dict, expected_run: int) -> None:
         member = records.get("records", [None])[0]
         if not member or not member.get("evidence_sha256"):
             raise ValueError("No native evidence: "+cid)
-        detail = tool("get_native_candidate_evidence", {
+        detail = tool("read_native_candidate_evidence_by_ordinal", {
             "candidate_id":cid,"section":field["section"],
             "ordinal":member["ordinal"],"max_chars":500,
             "expected_sha256":member["evidence_sha256"]})

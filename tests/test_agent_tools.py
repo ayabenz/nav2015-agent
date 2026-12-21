@@ -5,7 +5,7 @@ import pytest
 from nav_ai.agent_tools import (
     execute_agent_tool,
     list_agent_tools,
-    list_specialized_agents,
+    list_nav_specialist_capabilities,
 )
 from nav_ai.grounded_response import build_grounded_response
 
@@ -14,14 +14,14 @@ from .test_agent import _indexes
 
 def test_provider_catalog_exposes_only_two_specialists_and_candidate_read_tools():
     names = [item["name"] for item in list_agent_tools()]
-    assert names == ["run_code_intelligence", "investigate_nav_issue"]
-    assert "search_symbols" not in names
+    assert names == ["delegate_nav_source_analysis", "delegate_nav_issue_diagnosis"]
+    assert "search_nav_source_symbols" not in names
     assert "run_shell" not in names
 
 
 def test_code_intelligence_specialist_runs_existing_contract_and_returns_evidence(tmp_path):
     data_dir = _indexes(tmp_path)
-    envelope = execute_agent_tool("run_code_intelligence", {
+    envelope = execute_agent_tool("delegate_nav_source_analysis", {
         "company": "demo",
         "intent": "symbol_search",
         "query": "PostItemJnlLine",
@@ -38,7 +38,7 @@ def test_code_intelligence_specialist_runs_existing_contract_and_returns_evidenc
 
 def test_debugging_specialist_delegates_to_code_intelligence_and_never_confirms_runtime_root_cause(tmp_path):
     data_dir = _indexes(tmp_path)
-    envelope = execute_agent_tool("investigate_nav_issue", {
+    envelope = execute_agent_tool("delegate_nav_issue_diagnosis", {
         "company": "demo",
         "issue": "Unexpected posting result",
         "target": "Codeunit 80",
@@ -50,7 +50,7 @@ def test_debugging_specialist_delegates_to_code_intelligence_and_never_confirms_
     assert agent["agent_id"] == "debugging"
     assert agent["metadata"]["root_cause_confirmed"] is False
     assert agent["metadata"]["investigation_tools"] == [
-        "audit_object", "get_object_details", "analyze_impact", "trace_process"
+        "inspect_nav_object_structure", "lookup_nav_object_metadata", "trace_nav_transitive_callers", "trace_nav_bounded_call_paths"
     ]
     assert any("runtime" in item.casefold() for item in agent["limitations"])
 
@@ -58,11 +58,11 @@ def test_debugging_specialist_delegates_to_code_intelligence_and_never_confirms_
 @pytest.mark.parametrize(
     ("name", "arguments", "message"),
     [
-        ("run_code_intelligence", {"company": "demo", "intent": "unknown", "query": "x"}, "Unsupported"),
-        ("run_code_intelligence", {"company": "demo", "intent": "symbol_search"}, "requires 'query'"),
-        ("run_code_intelligence", {"company": "demo", "intent": "impact", "target": "../../etc/passwd"}, "canonical"),
-        ("investigate_nav_issue", {"company": "demo", "issue": "broken", "target": "Codeunit 80; DROP"}, "canonical"),
-        ("investigate_nav_issue", {"company": "demo", "target": "Codeunit 80"}, "Missing required"),
+        ("delegate_nav_source_analysis", {"company": "demo", "intent": "unknown", "query": "x"}, "Unsupported"),
+        ("delegate_nav_source_analysis", {"company": "demo", "intent": "symbol_search"}, "requires 'query'"),
+        ("delegate_nav_source_analysis", {"company": "demo", "intent": "impact", "target": "../../etc/passwd"}, "canonical"),
+        ("delegate_nav_issue_diagnosis", {"company": "demo", "issue": "broken", "target": "Codeunit 80; DROP"}, "canonical"),
+        ("delegate_nav_issue_diagnosis", {"company": "demo", "target": "Codeunit 80"}, "Missing required"),
     ],
 )
 def test_specialist_dispatch_rejects_invalid_requests(name, arguments, message):
@@ -73,24 +73,24 @@ def test_specialist_dispatch_rejects_invalid_requests(name, arguments, message):
 def test_specialist_catalog_is_defensively_copied():
     tools = list_agent_tools()
     tools[0]["name"] = "run_shell"
-    assert list_agent_tools()[0]["name"] == "run_code_intelligence"
+    assert list_agent_tools()[0]["name"] == "delegate_nav_source_analysis"
 
 
 
 def test_registry_discovery_returns_exactly_the_two_enabled_specialists():
-    agents = list_specialized_agents()["agents"]
+    agents = list_nav_specialist_capabilities()["agents"]
     assert [item["agent_id"] for item in agents] == ["code_intelligence", "debugging"]
     assert "symbol_search" in agents[0]["capabilities"]
     assert "root_cause_investigation" in agents[1]["capabilities"]
 
 
 @pytest.mark.parametrize(("tool", "intent"), [
-    ("run_code_intelligence", "object_details"),
-    ("run_code_intelligence", "callers"),
-    ("run_code_intelligence", "callees"),
-    ("run_code_intelligence", "impact"),
-    ("run_code_intelligence", "process_trace"),
-    ("investigate_nav_issue", None),
+    ("delegate_nav_source_analysis", "object_details"),
+    ("delegate_nav_source_analysis", "callers"),
+    ("delegate_nav_source_analysis", "callees"),
+    ("delegate_nav_source_analysis", "impact"),
+    ("delegate_nav_source_analysis", "process_trace"),
+    ("delegate_nav_issue_diagnosis", None),
 ])
 def test_stage3_specialists_resolve_source_backed_names(tmp_path, tool, intent):
     import sqlite3
@@ -119,14 +119,14 @@ def test_stage3_specialist_ambiguous_name_fails_closed(tmp_path):
                        ("object", "Sales-Post", num, typ, num, "Sales-Post", "",
                         f"{typ}_{num}.txt", 1, 200))
     with pytest.raises(ValueError, match="Ambiguous NAV target"):
-        execute_agent_tool("investigate_nav_issue", {
+        execute_agent_tool("delegate_nav_issue_diagnosis", {
             "company": "demo", "issue": "posting issue", "target": "Sales Post",
             "data_dir": str(data_dir)})
 
 
 def test_stage3_debugging_agent_resolves_named_procedure(tmp_path):
     data_dir = _indexes(tmp_path)
-    result = execute_agent_tool("investigate_nav_issue", {
+    result = execute_agent_tool("delegate_nav_issue_diagnosis", {
         "company": "demo", "issue": "Posting procedure investigation",
         "target": "PostItemJnlLine", "data_dir": str(data_dir)})
     assert result["status"] == "success"

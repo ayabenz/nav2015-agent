@@ -17,37 +17,37 @@
 
 | # | MCP tool | Supporting workflow and scope |
 |---:|---|---|
-| 1 | `get_datascrip_context` | 49462419606 — bounded authenticated contract call |
-| 2 | `list_specialized_agents` | 49462419606 — bounded authenticated contract call |
+| 1 | `describe_datascrip_source_inventory` | 49462419606 — bounded authenticated contract call |
+| 2 | `list_nav_specialist_capabilities` | 49462419606 — bounded authenticated contract call |
 | 3 | `list_reconstruction_artifacts` | 49462419606 — bounded authenticated contract call |
-| 4 | `list_candidate_results` | 49462419606 — bounded authenticated contract call |
+| 4 | `list_candidate_analysis_reports` | 49462419606 — bounded authenticated contract call |
 | 5 | `search_business_knowledge` | 49462419606 — bounded authenticated contract call |
 | 6 | `get_analysis_coverage` | 49463478635 — 119/119 citation spans |
 | 7 | `get_business_process_reconstruction` | 49463478635 — canonical BPR reader |
-| 8 | `search_symbols` | 49462719093 — symbol search |
-| 9 | `get_object_details` | 49462419606 — bounded authenticated contract call |
+| 8 | `search_nav_source_symbols` | 49462719093 — symbol search |
+| 9 | `lookup_nav_object_metadata` | 49462419606 — bounded authenticated contract call |
 | 10 | `search_reconstruction_sections` | 49463478635; 49463579273 — sections/cache |
 | 11 | `retrieve_business_evidence` | 49463478635 — artifact lineage |
 | 12 | `orchestrate_business_process` | 49462419606 — bounded authenticated contract call |
 | 13 | `get_reconstruction_artifact` | 49463478635 — digest/source SHA |
-| 14 | `discover_business_process` | 49462419606 — bounded authenticated contract call |
-| 15 | `analyze_business_process` | 49462419606 — bounded authenticated contract call |
-| 16 | `get_procedure_details` | 49461525174; 49462977032 — procedure evidence |
-| 17 | `get_object_source` | 49461525174; 49462977032 — source SHA |
-| 18 | `get_procedure_source` | 49461525174; 49462977032 — source span |
-| 19 | `audit_object` | 49462419606 — bounded authenticated contract call |
-| 20 | `find_callers` | 49463305964 — 12 callers |
-| 21 | `find_callees` | 49463305964 — 131 callees |
-| 22 | `analyze_impact` | 49462419606 — bounded authenticated contract call |
-| 23 | `get_table_usage` | 49463305964 — 723 usage records |
-| 24 | `explain_condition` | 49461525174 — procedure condition |
-| 25 | `trace_process` | 49461795991; 49462977032 — bounded static trace |
-| 26 | `trace_process_recursive` | 49463305964; 49463579273 — checkpoint |
-| 27 | `search_object_source` | 49462719093; 49462977032 — source SHA |
-| 28 | `get_trace_status` | 49462419606 — bounded authenticated contract call |
-| 29 | `run_code_intelligence` | 49461525174 — supported object_details intent |
-| 30 | `investigate_nav_issue` | 49461795991 — source-backed investigation |
-| 31 | `get_candidate_result` | 49462815287 — Codeunit 103 |
+| 14 | `discover_nav_entrypoint_candidates` | 49462419606 — bounded authenticated contract call |
+| 15 | `analyze_nav_entrypoint_call_graph` | 49462419606 — bounded authenticated contract call |
+| 16 | `lookup_nav_procedure_metadata` | 49461525174; 49462977032 — procedure evidence |
+| 17 | `read_nav_object_cal_source` | 49461525174; 49462977032 — source SHA |
+| 18 | `read_nav_procedure_cal_source` | 49461525174; 49462977032 — source span |
+| 19 | `inspect_nav_object_structure` | 49462419606 — bounded authenticated contract call |
+| 20 | `find_nav_direct_callers` | 49463305964 — 12 callers |
+| 21 | `find_nav_direct_callees` | 49463305964 — 131 callees |
+| 22 | `trace_nav_transitive_callers` | 49462419606 — bounded authenticated contract call |
+| 23 | `find_nav_table_references` | 49463305964 — 723 usage records |
+| 24 | `analyze_nav_procedure_conditions` | 49461525174 — procedure condition |
+| 25 | `trace_nav_bounded_call_paths` | 49461795991; 49462977032 — bounded static trace |
+| 26 | `trace_nav_recursive_call_graph` | 49463305964; 49463579273 — checkpoint |
+| 27 | `search_nav_object_source_previews` | 49462719093; 49462977032 — source SHA |
+| 28 | `inspect_nav_call_graph_checkpoint` | 49462419606 — bounded authenticated contract call |
+| 29 | `delegate_nav_source_analysis` | 49461525174 — supported object_details intent |
+| 30 | `delegate_nav_issue_diagnosis` | 49461795991 — source-backed investigation |
+| 31 | `read_candidate_analysis_report` | 49462815287 — Codeunit 103 |
 
 ## Source and graph correctness — 16.3 ACCEPTED
 
@@ -74,7 +74,7 @@
 
 ## ChatGPT MCP E2E — 16.7 BLOCKED
 
-- Authenticated MCP initialize, tools/list and tools/call verified independently in GitHub Actions. The NAV2015 MCP server is not exposed as a connected ChatGPT client tool in this conversation. Plugin discovery did not surface a matching NAV2015 integration. **No native ChatGPT-client end-to-end success is claimed.** Requires supported custom MCP connector registration and explicit user/admin authorization, then invoke `get_datascrip_context`, `get_object_source` and `retrieve_business_evidence` through that client, checking source identity and generation.
+- Authenticated MCP initialize, tools/list and tools/call verified independently in GitHub Actions. The NAV2015 MCP server is not exposed as a connected ChatGPT client tool in this conversation. Plugin discovery did not surface a matching NAV2015 integration. **No native ChatGPT-client end-to-end success is claimed.** Requires supported custom MCP connector registration and explicit user/admin authorization, then invoke `describe_datascrip_source_inventory`, `read_nav_object_cal_source` and `retrieve_business_evidence` through that client, checking source identity and generation.
 
 ## Stage 16.8 final gate
 
@@ -82,7 +82,7 @@
 
 
 ## 2026-12-15 — Stage16 native ChatGPT OAuth staging evidence
-- Native connector exposes 31 tools; get_datascrip_context, get_object_source (Codeunit 80 lines 1–15), retrieve_business_evidence (sales order, limit=3, max_chars=2400) succeeded directly in ChatGPT after user OAuth authorization. 4696 indexed objects, 785/785 completed candidates. Initial retrieval limit=1/max_chars=500 returned invalid_limit; corrected request succeeded.
+- Native connector exposes 31 tools; describe_datascrip_source_inventory, read_nav_object_cal_source (Codeunit 80 lines 1–15), retrieve_business_evidence (sales order, limit=3, max_chars=2400) succeeded directly in ChatGPT after user OAuth authorization. 4696 indexed objects, 785/785 completed candidates. Initial retrieval limit=1/max_chars=500 returned invalid_limit; corrected request succeeded.
 - Railway staging deployment 9e541e24-bc19-4f76-af64-96c352a7c8c8 SUCCESS, branch stage16-oauth commit b5089499de4d3b4debab0231419d6ad3a33e9c80. OAuth discovery/negative smoke run 49471271820 passed on earlier staging deployment. Auth0 callback and user-delegated API grant corrected; staging audience and exact client ID corrected. No secrets recorded.
 - Native generation 692bedd3e96df7655c8ce1346005382f3437708bf62b65eb28d0a45a05a1f7e5 consistent across three tools; prior generation 383f95c0a428c9693a5e31bef9a93117565fea09570b9125bd66e2ff8588993a differs. Codeunit80 SHA256 5b84b4169f16b0fb84f55e46cb6f0c317b199efd3f4e4ae6b42b03addd4bf198 and sales_order artifact SHA256 cc87edaf41f9ca5800159db57a7d2806ee9f6f41302183933b68bed125808fd4 match baseline. ZIP SHA256 d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86 matches. Lifecycle compatibility explicitly unproved; no full equivalence claim.
 - 16.7 native staging client functional criterion PASS; 7/8 accepted in scoped staging integration. 16.8 OPEN: verify legacy bearer on latest staging deployment, review OAuth implementation and generation identity, reconcile final matrix; production OAuth not deployed or authorized. Preserve Stage15 strict gate and automatic production rebuild OFF. No Hardened/full regression.

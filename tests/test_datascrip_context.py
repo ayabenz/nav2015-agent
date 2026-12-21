@@ -1,6 +1,6 @@
 import json
 
-from nav_ai.datascrip_context import get_datascrip_context
+from nav_ai.datascrip_context import describe_datascrip_source_inventory
 from nav_ai.mcp_server import create_server
 
 
@@ -15,7 +15,7 @@ def test_datascrip_context_reports_real_availability(tmp_path):
         "total_candidate_count": 785,
         "domain_hint_counts": {"sales": 205},
     }))
-    result = get_datascrip_context(str(base), str(reports))
+    result = describe_datascrip_source_inventory(str(base), str(reports))
     assert result["company_parameter"] == "datascrip"
     assert result["availability"]["source_archive"] is True
     assert result["availability"]["symbol_index"] is False
@@ -36,10 +36,10 @@ def test_stage6_context_readiness_uses_actual_source_index(tmp_path):
     with sqlite3.connect(index) as db:
         db.execute("CREATE TABLE symbols(kind TEXT)")
         db.executemany("INSERT INTO symbols VALUES (?)", [("object",), ("object",), ("procedure",)])
-    result = get_datascrip_context(str(base), str(tmp_path / "missing"))
+    result = describe_datascrip_source_inventory(str(base), str(tmp_path / "missing"))
     assert result["readiness"]["discovery"] is True
     assert result["readiness"]["indexed_objects"] == 2
     assert result["readiness"]["recursive_tracing"] is False
     assert result["availability"]["source_archive"] is False
     assert result["limitations"]
-    assert any("discover_business_process" in x for x in result["guidance"])
+    assert any("discover_nav_entrypoint_candidates" in x for x in result["guidance"])

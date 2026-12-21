@@ -19,8 +19,8 @@ HIDDEN_BPR = {
     "orchestrate_business_process",
 }
 ANALYSIS = {
-    "discover_business_process",
-    "analyze_business_process",
+    "discover_nav_entrypoint_candidates",
+    "analyze_nav_entrypoint_call_graph",
 }
 
 
@@ -79,12 +79,12 @@ def test_discovery_graph_analysis_and_composite_are_distinct_capabilities():
     d = discovery.read_text(encoding="utf-8")
     g = graph.read_text(encoding="utf-8")
     c = composite.read_text(encoding="utf-8")
-    assert "def discover_business_process(" in d
+    assert "def discover_nav_entrypoint_candidates(" in d
     assert "def analyze_indexed_roots(" in g
-    assert "discovery = discover_business_process(company, query" in g
+    assert "discovery = discover_nav_entrypoint_candidates(company, query" in g
     assert "retrieve_business_evidence(query, results_dir" in c
-    assert '"discover_business_process"' in c
-    assert '"analyze_business_process"' in c
+    assert '"discover_nav_entrypoint_candidates"' in c
+    assert '"analyze_nav_entrypoint_call_graph"' in c
 
 
 def test_no_external_tool_or_client_is_required_to_read_hidden_bpr():
@@ -106,8 +106,8 @@ def test_generation_build_verifies_public_source_tools_without_hidden_bpr_calls(
     verify_source = ast.get_source_segment(source, function)
     for name in HIDDEN_BPR:
         assert "('" + name + "'," not in verify_source, name
-    for name in ("get_datascrip_context", "search_symbols",
-                 "discover_business_process", "analyze_business_process"):
+    for name in ("describe_datascrip_source_inventory", "search_nav_source_symbols",
+                 "discover_nav_entrypoint_candidates", "analyze_nav_entrypoint_call_graph"):
         assert "('" + name + "'," in verify_source, name
     assert "MCP generation mismatch" in verify_source
     assert "mixed MCP response generation" in verify_source

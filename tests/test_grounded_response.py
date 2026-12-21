@@ -5,7 +5,7 @@ from nav_ai.grounded_response import build_grounded_response
 
 def test_grounded_response_cites_exact_source_file_and_line_range():
     result = build_grounded_response({
-        "tool_name": "get_procedure_details",
+        "tool_name": "lookup_nav_procedure_metadata",
         "status": "answered",
         "result": {
             "status": "answered",
@@ -41,7 +41,7 @@ def test_grounded_response_cites_exact_source_file_and_line_range():
 
 def test_grounded_response_cites_static_graph_nodes_without_inventing_source_lines():
     result = build_grounded_response({
-        "tool_name": "find_callers",
+        "tool_name": "find_nav_direct_callers",
         "status": "answered",
         "result": {
             "status": "answered",
@@ -61,7 +61,7 @@ def test_grounded_response_cites_static_graph_nodes_without_inventing_source_lin
 
 def test_grounded_response_fails_closed_when_evidence_is_empty():
     result = build_grounded_response({
-        "tool_name": "find_callers",
+        "tool_name": "find_nav_direct_callers",
         "status": "answered",
         "result": {
             "status": "answered",
@@ -78,7 +78,7 @@ def test_grounded_response_fails_closed_when_evidence_is_empty():
 
 def test_grounded_response_preserves_clarification_state():
     result = build_grounded_response({
-        "tool_name": "search_symbols",
+        "tool_name": "search_nav_source_symbols",
         "status": "needs_clarification",
         "result": {
             "status": "needs_clarification",
@@ -94,7 +94,7 @@ def test_grounded_response_preserves_clarification_state():
 
 def test_grounded_response_normalizes_tool_errors_without_claims():
     result = build_grounded_response({
-        "tool_name": "get_object_details",
+        "tool_name": "lookup_nav_object_metadata",
         "status": "error",
         "error": {"code": "NAV_ANALYSIS_ERROR", "message": "Index missing."},
         "result": None,
@@ -107,7 +107,7 @@ def test_grounded_response_normalizes_tool_errors_without_claims():
 
 def test_candidate_report_response_cites_persisted_report_and_fingerprint():
     result = build_grounded_response({
-        "tool_name": "get_candidate_result",
+        "tool_name": "read_candidate_analysis_report",
         "status": "success",
         "result": {
             "candidate_id": "Codeunit 80",
@@ -133,7 +133,7 @@ def test_candidate_report_response_cites_persisted_report_and_fingerprint():
 
 def test_incomplete_candidate_result_is_not_presented_as_complete():
     result = build_grounded_response({
-        "tool_name": "get_candidate_result",
+        "tool_name": "read_candidate_analysis_report",
         "status": "success",
         "result": {
             "candidate_id": "Codeunit 80",
@@ -153,7 +153,7 @@ def test_incomplete_candidate_result_is_not_presented_as_complete():
 
 def test_candidate_manifest_response_reports_remaining_candidates():
     result = build_grounded_response({
-        "tool_name": "list_candidate_results",
+        "tool_name": "list_candidate_analysis_reports",
         "status": "success",
         "result": {
             "candidate_count_in_manifest": 2,
@@ -173,7 +173,7 @@ def test_candidate_manifest_response_reports_remaining_candidates():
 
 def test_nested_evidence_is_deduplicated():
     result = build_grounded_response({
-        "tool_name": "search_symbols",
+        "tool_name": "search_nav_source_symbols",
         "status": "answered",
         "result": {
             "status": "answered",

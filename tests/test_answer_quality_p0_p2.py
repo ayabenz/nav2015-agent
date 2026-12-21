@@ -48,7 +48,7 @@ def test_plan_is_dynamic_and_never_confuses_retrieved_with_verified():
 
 def test_reader_budget_does_not_invent_provenance():
     plan = make_plan("Codeunit 90401", max_source_reads=0)
-    assert "get_object_source" not in plan["tasks"]
+    assert "read_nav_object_cal_source" not in plan["tasks"]
     assert not plan["semantic_answer_verified"]
 
 
@@ -110,20 +110,20 @@ def test_orchestrator_uses_dynamic_discovery_for_unseen_question(monkeypatch):
         inspect_source=True, max_steps=2, max_source_reads=1,
     )
     executed = {tool for tool, _ in calls}
-    assert "search_symbols" in executed
-    assert "search_object_source" not in executed
+    assert "search_nav_source_symbols" in executed
+    assert "search_nav_object_source_previews" not in executed
     # The source-search contract requires an actual canonical target; a
     # free-form question cannot be passed as its query parameter.
     assert result["reasoning_plan"]["complete"] is False
     assert result["answer_ready"] is False
-    assert result["planner_tool_results"]["search_symbols"]["semantic_verified"] is False
+    assert result["planner_tool_results"]["search_nav_source_symbols"]["semantic_verified"] is False
 
 
 def test_source_ranking_prefers_queried_identity_without_claim_promotion():
     from nav_ai.answer_quality_source_discovery import rank_source_candidates
     question = "Mengapa penghapusan Invoice Queue Profile gagal?"
     payload = {
-        "search_symbols": {
+        "search_nav_source_symbols": {
             "status": "answered",
             "result": {"evidence": [
                 {"kind": "object", "object_type": "Table", "object_id": 45678,
@@ -148,7 +148,7 @@ def test_source_ranking_prefers_queried_identity_without_claim_promotion():
 def test_source_ranking_rejects_unspecified_object_identity():
     from nav_ai.answer_quality_source_discovery import rank_source_candidates
     result = rank_source_candidates("Why is the posting disabled?", {
-        "search_symbols": {"result": {"evidence": [
+        "search_nav_source_symbols": {"result": {"evidence": [
             {"kind": "variable", "name": "Posting", "source_file": "a.txt"},
         ]}}
     })
@@ -162,7 +162,7 @@ def test_orchestrator_reads_ranked_source_candidate_for_unseen_entity(monkeypatc
 
     def fake_call(tool, args):
         calls.append((tool, args))
-        if tool == "search_symbols":
+        if tool == "search_nav_source_symbols":
             return {"status": "answered", "result": {"evidence": [
                 {"kind": "object", "object_type": "Table", "object_id": 45678,
                  "name": "Invoice Queue Profile", "object_name": "Invoice Queue Profile",
@@ -170,7 +170,7 @@ def test_orchestrator_reads_ranked_source_candidate_for_unseen_entity(monkeypatc
                  "source_file": "table/Table45678.txt",
                  "source_sha256": "a" * 64},
             ]}}
-        if tool == "get_object_source":
+        if tool == "read_nav_object_cal_source":
             return {"status": "success", "result": {"source": "static source",
                     "line_start": args["start_line"]}}
         return {"status": "unresolved", "result": {}}
@@ -185,7 +185,7 @@ def test_orchestrator_reads_ranked_source_candidate_for_unseen_entity(monkeypatc
     result = business_process_orchestrator.orchestrate_business_process(
         "Mengapa penghapusan Invoice Queue Profile gagal?",
         max_steps=2, max_source_reads=1)
-    assert ("get_object_source", {"company": "datascrip",
+    assert ("read_nav_object_cal_source", {"company": "datascrip",
              "target": "Table 45678", "data_dir": "data",
              "start_line": 47, "max_chars": 4000}) in calls
     assert result["ranked_source_candidates"]["candidates"][0]["target"] == "Table 45678"
@@ -244,7 +244,7 @@ def test_independent_review_requires_pinned_answer_and_source_provenance():
 
 def test_dependency_binding_uses_observed_symbol_identity_only():
     from nav_ai.answer_quality_dependency_executor import bind_dependency_tasks
-    plan = {"tasks": ["find_callers", "explain_condition", "get_table_usage"],
+    plan = {"tasks": ["find_nav_direct_callers", "analyze_nav_procedure_conditions", "find_nav_table_references"],
             "understanding": {"explicit_objects": []}}
     ranked = {"candidates": [
         {"target": "Table 80123", "symbol": "ValidateHeader",
@@ -253,9 +253,9 @@ def test_dependency_binding_uses_observed_symbol_identity_only():
     ]}
     bound = bind_dependency_tasks(plan, ranked, max_tasks=3)
     assert [(t["tool"], t["target"]) for t in bound["tasks"]] == [
-        ("find_callers", "Table 80123"),
-        ("explain_condition", "Table 80123.ValidateHeader"),
-        ("get_table_usage", "Table 80123"),
+        ("find_nav_direct_callers", "Table 80123"),
+        ("analyze_nav_procedure_conditions", "Table 80123.ValidateHeader"),
+        ("find_nav_table_references", "Table 80123"),
     ]
     assert all(t["semantic_verified"] is False for t in bound["tasks"])
     assert bound["blocked"] == []
@@ -263,7 +263,7 @@ def test_dependency_binding_uses_observed_symbol_identity_only():
 
 def test_dependency_binding_abstains_without_procedure_identity():
     from nav_ai.answer_quality_dependency_executor import bind_dependency_tasks
-    plan = {"tasks": ["explain_condition", "find_callers", "get_table_usage"],
+    plan = {"tasks": ["analyze_nav_procedure_conditions", "find_nav_direct_callers", "find_nav_table_references"],
             "understanding": {"explicit_objects": []}}
     ranked = {"candidates": [
         {"target": "Codeunit 87000", "symbol": "Audit Engine",
@@ -271,15 +271,15 @@ def test_dependency_binding_abstains_without_procedure_identity():
     ]}
     bound = bind_dependency_tasks(plan, ranked, max_tasks=2)
     assert [(t["tool"], t["target"]) for t in bound["tasks"]] == [
-        ("find_callers", "Codeunit 87000")]
+        ("find_nav_direct_callers", "Codeunit 87000")]
     assert {b["tool"] for b in bound["blocked"]} == {
-        "explain_condition", "get_table_usage"}
+        "analyze_nav_procedure_conditions", "find_nav_table_references"}
 
 
 def test_dependency_binding_invalid_budget_and_source_identifiers():
     from nav_ai.answer_quality_dependency_executor import (
         bind_dependency_tasks, summarize_dependency_results)
-    plan = {"tasks": ["find_callers"], "understanding": {"explicit_objects": []}}
+    plan = {"tasks": ["find_nav_direct_callers"], "understanding": {"explicit_objects": []}}
     ranked = {"candidates": [{"target": "DROP TABLE", "symbol_kind": "procedure"}]}
     assert bind_dependency_tasks(plan, ranked)["tasks"] == []
     with pytest.raises(ValueError):
@@ -298,7 +298,7 @@ def test_orchestrator_executes_bound_caller_without_inferring_claim(monkeypatch)
     calls = []
     def fake_call(tool, args):
         calls.append((tool, args))
-        if tool == "search_symbols":
+        if tool == "search_nav_source_symbols":
             return {"status": "answered", "result": {"evidence": [
                 {"kind": "object", "object_type": "Table", "object_id": 87001,
                  "name": "Document Verification Matrix",
@@ -315,7 +315,7 @@ def test_orchestrator_executes_bound_caller_without_inferring_claim(monkeypatch)
     result = business_process_orchestrator.orchestrate_business_process(
         "Kenapa Document Verification Matrix gagal?", max_steps=4,
         max_source_reads=1)
-    assert ("find_callers", {"company": "datascrip", "target": "Table 87001",
+    assert ("find_nav_direct_callers", {"company": "datascrip", "target": "Table 87001",
                              "data_dir": "data"}) in calls
     assert result["dependency_task_execution"]["executed"][0]["semantic_verified"] is False
     assert result["answer_ready"] is False
@@ -324,7 +324,7 @@ def test_orchestrator_executes_bound_caller_without_inferring_claim(monkeypatch)
 def test_absolute_source_line_without_object_origin_does_not_get_misused():
     from nav_ai.answer_quality_source_discovery import rank_source_candidates
     result = rank_source_candidates("Why does Return Audit Profile fail?", {
-        "search_symbols": {"result": {"evidence": [
+        "search_nav_source_symbols": {"result": {"evidence": [
             {"kind": "field", "object_type": "Table", "object_id": 90321,
              "object_name": "Return Audit Profile",
              "name": "Audit Reason", "line": 1264}]}}})
@@ -359,12 +359,12 @@ def test_orchestrator_adapts_from_object_to_procedure_conditions(monkeypatch):
 
     def fake_call(tool, args):
         calls.append((tool, args))
-        if tool == "search_symbols":
+        if tool == "search_nav_source_symbols":
             return {"status": "answered", "result": {"evidence": [
                 {"kind": "object", "object_type": "Table", "object_id": 81234,
                  "name": "Batch Approval Matrix",
                  "object_name": "Batch Approval Matrix", "line": 1}]}}
-        if tool == "find_callees":
+        if tool == "find_nav_direct_callees":
             return {"status": "answered", "result": {
                 "status": "answered", "target": args["target"],
                 "evidence": [{"node": "Table 81234.ValidateOwner",
@@ -380,9 +380,9 @@ def test_orchestrator_adapts_from_object_to_procedure_conditions(monkeypatch):
     result = business_process_orchestrator.orchestrate_business_process(
         "Mengapa Batch Approval Matrix menolak perubahan?",
         max_steps=5, max_source_reads=1)
-    assert ("find_callees", {"company": "datascrip",
+    assert ("find_nav_direct_callees", {"company": "datascrip",
             "target": "Table 81234", "data_dir": "data"}) in calls
-    assert ("explain_condition", {"company": "datascrip",
+    assert ("analyze_nav_procedure_conditions", {"company": "datascrip",
             "target": "Table 81234.ValidateOwner", "data_dir": "data"}) in calls
     assert result["reasoning_frontier"]["semantic_verified"] is False
     assert result["answer_gate"]["ready"] is False
@@ -393,7 +393,7 @@ def test_low_budget_does_not_expand_unbounded_call_graph(monkeypatch):
     calls = []
     def fake_call(tool, args):
         calls.append(tool)
-        if tool == "search_symbols":
+        if tool == "search_nav_source_symbols":
             return {"status": "answered", "result": {"evidence": [
                 {"kind": "object", "object_type": "Table", "object_id": 81234,
                  "name": "Batch Approval Matrix", "object_name": "Batch Approval Matrix"}]}}
@@ -407,7 +407,7 @@ def test_low_budget_does_not_expand_unbounded_call_graph(monkeypatch):
     result = business_process_orchestrator.orchestrate_business_process(
         "Mengapa Batch Approval Matrix menolak perubahan?",
         max_steps=1, max_source_reads=0)
-    assert "find_callees" not in calls
+    assert "find_nav_direct_callees" not in calls
     assert result["answer_ready"] is False
 
 
@@ -419,5 +419,5 @@ def test_low_budget_does_not_expand_unbounded_call_graph(monkeypatch):
 def test_all_forward_impact_and_lineage_obligations_include_cfg_proof(question):
     result = make_plan(question)
     assert "path_conditions" in result["requirements"]
-    assert "explain_condition" in result["tasks"]
+    assert "analyze_nav_procedure_conditions" in result["tasks"]
     assert result["complete"] is False

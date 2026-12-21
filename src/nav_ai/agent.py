@@ -200,7 +200,7 @@ def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
     source_start = resolved["object_line_start"] + int(procedure["line_start"]) - 1
     source_end = resolved["object_line_start"] + int(procedure["line_end"]) - 1
     flow = analyze_control_flow(
-        "\\n".join(raw_lines[begin:]),
+        "\n".join(raw_lines[begin:]),
         object_identity["type"], object_identity["id"],
         object_identity["name"], procedure["name"], source_file,
         line_offset=source_start + begin - 1,

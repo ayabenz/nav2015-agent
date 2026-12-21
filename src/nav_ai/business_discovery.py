@@ -380,6 +380,20 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
             "undo", "reverse", "cancel", "correct", "reopen", "return"
         } and first_word[0] not in normalize(query).split():
             relevance -= 15
+        process_intent = bool(operation_terms & {
+            "post", "posting", "validate", "validation",
+            "insert", "modify", "delete", "write"
+        })
+        # An executable procedure/codeunit is stronger entrypoint evidence
+        # than a UI page that merely displays an already-posted document.
+        # This is a general source role prior, not a domain or ID mapping.
+        object_type = str(item.get("object_identity") or "").split(" ", 1)[0].casefold()
+        if process_intent:
+            relevance += {
+                "codeunit": 19, "table": 3, "report": -6, "page": -12,
+            }.get(object_type, 0)
+            if item.get("kind") == "procedure":
+                relevance += 5
         if item.get("kind") == "object":
             relevance += 5
         return relevance + min(int(item.get("score", 0)), 100) // 10

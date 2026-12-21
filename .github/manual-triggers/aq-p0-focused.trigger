@@ -1,5 +1,5 @@
-request: aq-tool-rename
-scope: rename 28 original public MCP functions, caller/callee references, tests, docs and code; eight workflow callers already migrated directly
-purpose: verify and commit source changes without workflows permission, no aliases and no datascrip modifications
+request: aq-p0-focused
+scope: targeted dispatch, source, recursive graph, candidate analysis, agent caller/callee regression after 28-tool public rename; keep E2E proof #50883370160
+purpose: verify no stale Python symbol references among source and analysis tools without full NAV tests
 requested-at: 2026-12-22
-request-sequence: 22
+request-sequence: 25

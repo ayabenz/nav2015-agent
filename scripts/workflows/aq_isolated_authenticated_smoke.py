@@ -91,7 +91,7 @@ def main() -> None:
             "Ketika Payment Terms dihapus, apa yang dilakukan trigger OnDelete terhadap data terjemahannya, filter apa yang digunakan, dan apakah trigger itu memeriksa pemakaian oleh customer?",
         )
         diagnostics = []
-        observed_event_ids = set()
+        observed_event_ids = set(cross_tool_events)
         for index, question in enumerate(questions, 2):
             response = client.post("/", headers=headers, json={
                 "jsonrpc": "2.0", "id": index, "method": "tools/call",
@@ -216,6 +216,12 @@ def main() -> None:
         "scope": "isolated_branch_matched_authenticated_original_source",
         "generation_sha256": generation,
         "probes": diagnostics,
+        "investigation_trace_diagnostic": {
+            "independent_tool_calls": len(cross_tool_events),
+            "total_distinct_tool_events": len(observed_event_ids),
+            "client_managed_correlation": True,
+            "trace_persisted": False,
+        },
         "source_coverage_diagnostic": coverage,
         "semantic_answer_accuracy": "not_scored",
         "staging_deployed": False,

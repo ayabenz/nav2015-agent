@@ -46,3 +46,53 @@ def get_investigation_contract() -> dict:
         "provider_independent": True,
         "no_question_specific_mapping": True,
     }
+
+
+def guidance_for_evidence(query: str, result: dict) -> dict:
+    """Derive source-backed next actions for any partial orchestration result.
+
+    This does not certify causal correctness. A navigation hint is taken from a
+    returned source rule, never guessed from a question or hardcoded object.
+    """
+    if not isinstance(query, str) or not isinstance(result, dict):
+        return {"status": "invalid_request", "next_actions": []}
+    gate = result.get("answer_gate") or {}
+    is_complete = bool(result.get("complete_answer_ready") and
+                       isinstance(gate, dict) and gate.get("ready") is True)
+    if is_complete:
+        return {"status": "supported", "next_actions": [],
+                "evidence_gap_reasons": [], "complete_answer_ready": True}
+    reasons = (gate.get("unresolved_reasons") or
+               ["semantic_or_causal_claims_unverified"]) if isinstance(gate, dict) else [
+                   "semantic_or_causal_claims_unverified"]
+    actions = [{"tool": "investigate_nav_question",
+                "arguments": {"question": query, "max_inspections": 3},
+                "reason": "expand_original_source_beyond_initial_retrieval"}]
+    seen = set()
+    for rule in (result.get("source_rules") or [])[:8]:
+        if not isinstance(rule, dict):
+            continue
+        path, line, sha = (rule.get("source_path"), rule.get("source_line"),
+                           rule.get("source_sha256"))
+        if not isinstance(path, str) or not isinstance(line, int) or line < 1:
+            continue
+        if path in seen:
+            continue
+        seen.add(path)
+        args = {"path": path, "mode": "read",
+                "start_line": max(1, line - 8), "limit": 60}
+        if isinstance(sha, str) and len(sha) == 64:
+            args["expected_sha256"] = sha
+        actions.append({"tool": "explore_nav_source",
+                        "arguments": args,
+                        "reason": "inspect_full_guard_and_effect_context"})
+        if len(actions) >= 3:
+            break
+    return {
+        "status": "continue_investigation",
+        "contract_version": PROTOCOL_VERSION,
+        "evidence_gap_reasons": list(dict.fromkeys(reasons)),
+        "next_actions": actions,
+        "complete_answer_ready": False,
+        "evidence_kind": "static_source_not_runtime_execution",
+    }

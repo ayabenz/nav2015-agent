@@ -293,7 +293,12 @@ def scan_original_symbol_index(question: str, *, data_dir: str = "data",
                 "full_scan_complete": False, "source_verified": False}
     query = normalize(question)
     anchors = [m["normalized"] for m in entity_mentions(question)]
-    evidence, scanned, truncated = [], 0, False
+    # Selection is bounded, but the object scan must continue after the first
+    # max_candidates matches. Otherwise provider ordering still hides later
+    # exact identities (typically after numerous similarly named Pages).
+    import heapq
+    selected, scanned, matched, scan_truncated = [], 0, 0, False
+    lifecycle = bool(requested_triggers(question))
     uri = "file:" + path.resolve().as_posix() + "?mode=ro"
     try:
         with sqlite3.connect(uri, uri=True) as db:
@@ -304,34 +309,48 @@ def scan_original_symbol_index(question: str, *, data_dir: str = "data",
                 "WHERE kind='object' ORDER BY object_type,object_id")
             for (kind, name, obj_type, object_id, obj_name,
                  source_file, line, line_end) in cursor:
-                scanned += 1
-                if scanned > max_objects:
-                    truncated = True
+                if scanned >= max_objects:
+                    scan_truncated = True
                     break
+                scanned += 1
                 title = normalize(obj_name or name or "")
                 if not title:
                     continue
                 full = len(title.split()) >= 2 and (
                     f" {title} " in f" {query} ")
-                anchored = any(
-                    title == anchor or title.startswith(anchor + " ")
-                    or title.endswith(" " + anchor) for anchor in anchors)
-                if not full and not anchored:
+                exact_anchor = any(title == anchor for anchor in anchors)
+                partial_anchor = any(
+                    title.startswith(anchor + " ") or
+                    title.endswith(" " + anchor) for anchor in anchors)
+                if not (full or exact_anchor or partial_anchor):
                     continue
-                evidence.append({
-                    "kind": kind, "name": name,
-                    "object_type": obj_type, "object_id": object_id,
-                    "object_name": obj_name, "source_file": source_file,
-                    "line": line, "line_end": line_end})
-                if len(evidence) >= max_candidates:
-                    truncated = True
-                    break
+                matched += 1
+                # Grounded exact identity dominates expanded title matches;
+                # Table is only a tie-breaker for requested record lifecycle.
+                rank = (int(exact_anchor), int(full),
+                        int(lifecycle and str(obj_type).casefold() == "table"),
+                        -abs(len(title.split()) - min(
+                            (len(a.split()) for a in anchors),
+                            default=len(title.split()))))
+                row = {"kind": kind, "name": name,
+                       "object_type": obj_type, "object_id": object_id,
+                       "object_name": obj_name, "source_file": source_file,
+                       "line": line, "line_end": line_end}
+                # Monotonic index makes equal-priority output deterministic.
+                priority = (rank, -scanned)
+                item = (priority, row)
+                if len(selected) < max_candidates:
+                    heapq.heappush(selected, item)
+                elif priority > selected[0][0]:
+                    heapq.heapreplace(selected, item)
     except sqlite3.Error:
         return {"status": "index_error", "evidence": [],
                 "scanned": scanned, "full_scan_complete": False,
                 "source_verified": False}
+    evidence = [row for _, row in sorted(selected, reverse=True)]
     return {
         "status": "found" if evidence else "no_object_title_match",
         "evidence": evidence, "scanned": scanned,
-        "full_scan_complete": not truncated,
+        "matched": matched, "candidate_results_truncated": matched > max_candidates,
+        "full_scan_complete": not scan_truncated,
         "source_verified": False, "semantic_verified": False}

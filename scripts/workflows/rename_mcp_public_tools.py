@@ -81,6 +81,11 @@ def targets() -> list[Path]:
 def migrate() -> dict[str, int]:
     counts: dict[str, int] = {}
     for path in targets():
+        # GitHub Actions checkout token cannot push workflow-file modifications.
+        # Update those through the authorized GitHub connector instead.
+        # verify() still scans workflow files for stale callers.
+        if str(path).startswith(".github/workflows/"):
+            continue
         before = path.read_text(encoding="utf-8")
         after, count = PATTERN.subn(lambda match: RENAMES[match.group()], before)
         if count:

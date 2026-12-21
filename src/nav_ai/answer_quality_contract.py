@@ -21,8 +21,16 @@ def evaluate_completeness(plan: Mapping, verification: Mapping,
     claims = verification.get("claims", [])
     unsupported = [x.get("claim_id") for x in claims
                    if x.get("status") in ("Unknown", "Contradicted")]
+    unresolved_claim_statuses = [x.get("claim_id") for x in claims
+                                 if x.get("status") != "Verified"]
     runtime_claims = [x.get("claim_id") for x in claims
                       if x.get("scope") == "runtime_effect"]
+    cfg_incomplete = bool(verification.get("unresolved_cfg_targets"))
+    verification_complete = (
+        verification.get("status") == "assessed"
+        and isinstance(claims, list) and len(claims) > 0
+        and not unresolved_claim_statuses and not cfg_incomplete
+        and verification.get("truncated") is False)
     intents = plan.get("understanding", {}).get("intents", [])
     # Enumeration can never be complete merely because some candidates were
     # retrieved. It needs a measured exhaustive search with a source-defined
@@ -35,13 +43,16 @@ def evaluate_completeness(plan: Mapping, verification: Mapping,
             and enumeration_coverage.get("source_generation_pinned") is True)
     complete = (bool(obligations) and not outstanding
                 and not unsupported and not runtime_claims and enumeration_ok
-                and verification.get("truncated") is False)
+                and verification_complete)
     return {
         "status": "complete_static_contract" if complete else "partial",
         "static_requirements_verified": static_verified,
         "conditional_requirements": conditional,
         "unmet_requirements": outstanding,
         "unsupported_claim_ids": unsupported,
+        "conditional_or_unresolved_claim_ids": unresolved_claim_statuses,
+        "cfg_incomplete": cfg_incomplete,
+        "claim_verification_complete": verification_complete,
         "runtime_claim_ids_unverified": runtime_claims,
         "enumeration_coverage_verified": enumeration_ok,
         "static_contract_complete": complete,

@@ -167,3 +167,23 @@ def test_symbolic_field_lineage_is_path_scoped_not_transitive_proof():
     assert lineage["path_predicates"][0]["condition"] == "NOT Entry.ISEMPTY"
     assert not lineage["scope_and_field_resolution_verified"]
     assert not lineage["interprocedural_VAR_verified"]
+
+
+def test_indexed_call_to_cfg_join_never_overstates_reachability():
+    from nav_ai.answer_quality_interprocedural import compose_static_call_effects
+    parsed = analyze_static_cfg(_cfg(), source_sha256="b" * 64)
+    frontier = {"procedures": [
+        {"target": "Table 81231.CheckRecord", "execution_verified": False},
+        {"target": "Table 81231.OtherProcedure", "execution_verified": False},
+    ]}
+    joined = compose_static_call_effects(frontier, [parsed])
+    assert joined["status"] == "static_candidates"
+    assert {e["operation"] for e in joined["joined_effects"]} == {
+        "ERROR", "EXIT"}
+    assert all(e["status"] == "possible_static" for e in joined["joined_effects"])
+    assert all(not e["caller_reachability_verified"] for e in joined["joined_effects"])
+    assert all(not e["VAR_value_lineage_verified"] for e in joined["joined_effects"])
+    assert joined["unresolved"] == [{"target": "Table 81231.OtherProcedure",
+                                     "reason": "callee_CFG_not_available"}]
+    assert compose_static_call_effects({"procedures": []}, [parsed])[
+        "joined_effects"] == []

@@ -1654,7 +1654,7 @@
         "evidence": []
       }
     ],
-    "next_action": "Pin independently reviewed original-source gold and stable source generation; verify P0-P2 with live branch-backed staging, then unseen semantic questions. Do not treat connected pre-PR MCP responses as branch acceptance.",
+    "next_action": "Run source-backed, independently reviewed NAV semantic holdout against exact P0-P2 branch in authenticated staging, then expand generic CFG/dataflow proof. Do not count source/tool/citation presence as semantic correctness; production remains off.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "p0_p2_20261221": {
@@ -1667,7 +1667,7 @@
         "evidence_gap_planner",
         "bounded_discovery_dispatch"
       ],
-      "latest_focused_ci": 50727980364,
+      "latest_focused_ci": 50731530790,
       "latest_ci_conclusion": "success",
       "latest_first_run_unseen_intent": {
         "total": 20,
@@ -1676,14 +1676,14 @@
         "metric": "intent_only_not_semantic_accuracy"
       },
       "blocking_gates": [
-        "independent_original_source_gold_portfolio",
-        "matched_generation_staging_deployment",
-        "untouched_semantic_end_to_end_evaluation",
-        "CFG_data_flow_claim_verification"
+        "independent_original_source_expected_answers_in_private_test_environment",
+        "matched_generation_authenticated_staging",
+        "original_source_cfg_dataflow_interprocedural_verification",
+        "untouched_semantic_accuracy_9_of_10"
       ],
       "production_deployed": false,
       "hardened_rebuilt": false,
-      "focused_test_summary": "21 AQ contracts + 3 legacy orchestration compatibility passed",
+      "focused_test_summary": "32 AQ contracts + 3 legacy orchestration tests passed",
       "semantic_gold_baseline": {
         "first_seen_questions": 2,
         "status": "partial_source_evidence",
@@ -1695,7 +1695,34 @@
         "target_free_symbol_discovery",
         "bounded_source_recovery_beyond_first_BPR_sections",
         "separate_review_digest_gate"
-      ]
+      ],
+      "planner_extension": {
+        "source": "indexed_symbol_identities_and_CALL_edges",
+        "target_bound_tools": [
+          "find_callers",
+          "find_callees",
+          "explain_condition",
+          "get_table_usage",
+          "analyze_impact",
+          "get_object_details",
+          "get_procedure_details"
+        ],
+        "observability": "no_semantic_claim_promotion",
+        "budget": "bounded",
+        "accepted": false
+      },
+      "first_run_dependency_holdout": {
+        "questions": 3,
+        "passed": 3,
+        "metric": "synthetic_dependency_task_contract_not_NAV_semantic_correctness"
+      },
+      "new_unseen_mcp_baseline": {
+        "questions": 2,
+        "status": "partial_source_evidence",
+        "independently_verified_claims": 0,
+        "runtime": "connected_pre_PR_MCP",
+        "note": "Finance and item master-data semantic baseline source-checked independently; not branch validation."
+      }
     }
   },
   "merge_2648826": {

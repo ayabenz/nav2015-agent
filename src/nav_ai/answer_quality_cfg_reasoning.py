@@ -13,6 +13,27 @@ _EFFECT = re.compile(r"(?i)\b(ERROR|FIELDERROR|TESTFIELD|VALIDATE|INSERT|MODIFY|
 _ASSIGN = re.compile(r"(?s)^\s*(?P<lhs>(?:[A-Za-z_][\w]*\.)?(?:\"[^\"]+\"|[A-Za-z_][\w]*))\s*:=\s*(?P<rhs>.+?)\s*;?\s*$")
 _SOURCE = re.compile(r"(?m)^\s*(\d+)\s*:")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
+_NAMED_REF = re.compile(r'(?:[A-Za-z_][\\w]*\\.)?"[^"]+"')
+_WORD_REF = re.compile(r"\\b[A-Za-z_][\\w]*(?:\\.[A-Za-z_][\\w]*)?\\b")
+_LITERAL = re.compile(r"'(?:''|[^'])*'")
+_RESERVED = frozenset({"TRUE", "FALSE", "NOT", "AND", "OR", "DIV", "MOD",
+                       "IN", "IF", "THEN", "ELSE", "BEGIN", "END"})
+
+
+def symbolic_dependencies(expression: str) -> list[str]:
+    """List candidate RHS symbol references without assuming their bindings."""
+    scrubbed = _LITERAL.sub(" ", expression)
+    named = list(_NAMED_REF.finditer(scrubbed))
+    symbols = [m.group() for m in named]
+    mutable = list(scrubbed)
+    for match in named:
+        mutable[match.start():match.end()] = " " * (match.end() - match.start())
+    for match in _WORD_REF.finditer("".join(mutable)):
+        if match.group().upper() not in _RESERVED:
+            symbols.append(match.group())
+    return list(dict.fromkeys(symbols))
+
+
 
 
 def _payload(envelope: object) -> Mapping:
@@ -124,11 +145,29 @@ def analyze_static_cfg(envelope: object, *, expected_target: str | None = None,
             events.append(event)
         if truncated:
             break
+    lineage = []
+    for event in events:
+        if event["operation"] != "ASSIGN":
+            continue
+        assignment = event["assignment"]
+        lineage.append({
+            "target": assignment["target"],
+            "symbolic_origin_expression": assignment["expression"],
+            "candidate_source_symbols": symbolic_dependencies(
+                assignment["expression"]),
+            "path_predicates": event["path_predicates"],
+            "line": event["line"],
+            "source_sha256": source_sha256,
+            "scope_and_field_resolution_verified": False,
+            "interprocedural_VAR_verified": False,
+            "execution_verified": False,
+        })
     flow = body.get("assignment_flow_analysis") or {}
     limitations = flow.get("limitations", []) if isinstance(flow, Mapping) else []
     return {"status": "static_observations" if events else "no_supported_events",
             "target": target,
-            "events": events, "truncated": truncated,
+            "events": events, "symbolic_lineage": lineage,
+            "truncated": truncated,
             "diagnostics": control.get("diagnostics", []),
             "path_analysis": {"kind": flow.get("analysis") if isinstance(flow, Mapping) else None,
                               "final_path_count": flow.get("final_path_count")

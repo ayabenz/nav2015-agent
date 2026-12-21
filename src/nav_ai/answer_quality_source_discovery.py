@@ -160,3 +160,28 @@ def query_variants(question: str, *, max_variants: int = 2) -> list[str]:
         if len(output) >= max_variants:
             break
     return output
+
+
+def merge_ranked_sources(primary: Mapping, additions: list[Mapping],
+                         *, limit: int = 4) -> dict:
+    """Deduplicate grounded source identities across independent retrievals."""
+    if type(limit) is not int or not 1 <= limit <= 20:
+        raise ValueError("invalid merge limit")
+    chosen = {}
+    for batch in [primary, *additions]:
+        for item in batch.get("candidates", []):
+            if not isinstance(item, Mapping):
+                continue
+            target = item.get("target")
+            if not isinstance(target, str):
+                continue
+            key = (target, item.get("symbol"), item.get("line_start"))
+            if key not in chosen or item.get("rank_score", 0) > chosen[key].get("rank_score", 0):
+                chosen[key] = dict(item)
+    ordered = sorted(chosen.values(), key=lambda x: (-x.get("rank_score", 0),
+                      x["target"], str(x.get("symbol", ""))))
+    return {"status": "candidates_found" if ordered else "unresolved",
+            "candidates": ordered[:limit], "total_ranked": len(ordered),
+            "retrieval_batches": 1 + len(additions),
+            "full_search_coverage_verified": False,
+            "semantic_answer_verified": False, "runtime_verified": False}

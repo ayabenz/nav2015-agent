@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from .reconstruction_retrieval import retrieve_business_evidence
 from .reconstruction_index import indexed_sections
 from .answer_quality_planner import make_plan, replan_from_evidence
+from .answer_quality_source_discovery import rank_source_candidates
 
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
 _BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
@@ -164,9 +165,41 @@ def orchestrate_business_process(
                 source_discovery = result
             elif tool_name == "analyze_business_process":
                 graph_analysis = result
+    # Source-first lexical grounding is independent of canonical BPR selection.
+    # Candidate ranks are navigation hints, not semantically verified claims.
+    ranked_source = rank_source_candidates(query, planner_tool_results)
+    candidate_source_reads = []
+    if inspect_source and max_source_reads > 0 and ranked_source["candidates"]:
+        # Read only the highest-ranked distinct source identities. Preserve exact
+        # source SHA for later independent validation and never infer runtime.
+        seen_candidate_targets = set()
+        for candidate in ranked_source["candidates"]:
+            target = candidate["target"]
+            if target in seen_candidate_targets or len(candidate_source_reads) >= max_source_reads:
+                continue
+            seen_candidate_targets.add(target)
+            # A field/trigger citation may be hundreds of lines below the object
+            # header; read near the indexed line rather than a fixed 1..N slice.
+            candidate_line = candidate.get("line_start")
+            start_line = max(1, candidate_line - 4) if type(candidate_line) is int else 1
+            reader_result, elapsed = _retrieve_independent_tool(
+                "get_object_source",
+                {"company": company, "target": target,
+                 "data_dir": data_dir, "start_line": start_line,
+                 "max_chars": 4000})
+            source_timings_ms["candidate_source_" + str(len(candidate_source_reads))] = elapsed
+            candidate_source_reads.append({
+                "candidate": candidate,
+                "status": reader_result.get("status", "unknown") if isinstance(reader_result, dict) else "invalid",
+                "reader": reader_result,
+                "source_statement_verified": False,
+                "semantic_claim_verified": False,
+                "runtime_verified": False,
+            })
     direct_source = None
     explicit_impact = intent == "impact" and bool(re.search(r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\b", query))
-    if intent in ("object_or_source", "impact") and inspect_source and max_source_reads > 0:
+    if (intent in ("object_or_source", "impact") and inspect_source and
+            max_source_reads > len(candidate_source_reads)):
         explicit_object = re.search(
             r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*(\d{1,8})\b",
             query)
@@ -184,7 +217,9 @@ def orchestrate_business_process(
                 "verification_scope": "source_reader_unverified",
                 "runtime_verified": False,
             }
+    source_reads += len(candidate_source_reads)
     inspected = {direct_source["target"]} if direct_source else set()
+    inspected.update(x["candidate"]["target"] for x in candidate_source_reads)
     citation_checks = {}
     consumed_citations = []
     process_budget = max(1, max_steps // max(1, len(discovery.get("evidence", []))))
@@ -1099,6 +1134,8 @@ def orchestrate_business_process(
     return {"status": response_status,
             "reasoning_plan": reasoning_plan,
             "planner_tool_results": planner_tool_results,
+            "ranked_source_candidates": ranked_source,
+            "candidate_source_reads": candidate_source_reads,
             "evidence_completeness": evidence_completeness,
             "answer_ready": answer_ready, "answer_gate": answer_gate,
             "query": query, "steps": steps, "source_reads": source_reads,

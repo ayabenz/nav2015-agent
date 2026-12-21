@@ -127,3 +127,56 @@ def test_answer_assembler_refuses_unrelated_static_error_observation():
         }])
     assert result["status"] == "insufficient_causal_evidence"
     assert not result["complete_answer_ready"]
+
+
+def test_caller_scope_excludes_preceding_unrelated_sibling(tmp_path):
+    _archive(tmp_path)
+    text = """OBJECT Codeunit 73519 ShippingValidation
+{
+ CODE
+ {
+   PROCEDURE ProcessEvents@1()
+   BEGIN
+     IF Preliminary THEN BEGIN
+       ValidateEvent;
+     END;
+     IF Reversal THEN BEGIN
+       Ledger.SETFILTER("Reversal Count",'<>0');
+       ValidateEvent;
+     END;
+   END;
+   LOCAL PROCEDURE ValidateEvent@2()
+   VAR
+     ShowError : Boolean;
+   BEGIN
+     CASE Rec."Document Type" OF
+       Rec."Document Type"::"Reversal":
+         IF Rec.Quantity >= 0 THEN
+           ShowError := TRUE;
+     END;
+     IF ShowError THEN
+       ERROR('Rejected');
+   END;
+ }
+}
+"""
+    archive = tmp_path / "input" / "datascrip" / "datascrip.zip"
+    with ZipFile(archive, "a") as z:
+        z.writestr("codeunit/Codeunit73519.txt", text)
+    line = next(i for i, row in enumerate(text.splitlines(), 1)
+                if "PROCEDURE ValidateEvent" in row)
+    witness = trace_procedure_witnesses(
+        "Why is reversal rejected?",
+        path="codeunit/Codeunit73519.txt", declaration_line=line,
+        data_dir=str(tmp_path))
+    calls = witness["same_object_callers"]
+    assert len(calls) == 2
+    assert "IF Preliminary" in calls[0]["caller_scope_source"][0]["text"]
+    assert "IF Reversal" in calls[1]["caller_scope_source"][0]["text"]
+    result = synthesize_causal_source_answer(
+        "Why is reversal rejected?", [witness])
+    assert result["status"] == "conditional_source_explanation"
+    assert "Prasyarat pemanggilan: IF Reversal THEN" not in result["text"] or (
+        "Caller context: Ledger.SETFILTER" in result["text"])
+    assert "Ledger.SETFILTER" in result["text"]
+    assert "IF Preliminary" not in result["text"]

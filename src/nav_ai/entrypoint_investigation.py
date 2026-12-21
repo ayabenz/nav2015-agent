@@ -17,7 +17,7 @@ from .semantic_concepts import concepts, _GENERIC_WORDS, _OPERATION_WORDS
 from .universal_retrieval import _DECL, _OBJECT
 from .source_fact_extractor import _unquoted_code
 
-_BARE_CALL = re.compile(r"^\\s*([A-Za-z_]\\w*)\\s*;\\s*$", re.I)
+_BARE_CALL = re.compile(r"^\s*([A-Za-z_]\w*)\s*;\s*$", re.I)
 _CALL = re.compile(r'(?<![.\w"])' + r'([A-Za-z_]\w*)\s*\(', re.I)
 _TRIGGER = re.compile(r'\b(OnRun|OnValidate|OnInsert|OnModify|OnDelete|OnAction|OnLookup|OnQueryClosePage)\s*=', re.I)
 _STOP = {"if", "error", "testfield", "setrange", "setfilter", "findfirst", "findset",
@@ -29,10 +29,10 @@ _STOP = {"if", "error", "testfield", "setrange", "setfilter", "findfirst", "find
 def _process_head_concepts(question: str) -> list[str]:
     """Find noun phrase adjacent to generic operation verb, before qualifiers."""
     text = question.casefold()
-    match = re.search(r"\\b(?:posting|diposting|post|posted)\\s+([^,?]+)", text)
+    match = re.search(r"\b(?:posting|diposting|post|posted)\s+([^,?]+)", text)
     if not match:
         return []
-    phrase = re.split(r"\\b(?:ketika|kapan|bagaimana|mengapa|kenapa|apakah|apa|dalam|yang|jika|dan|sebelum|setelah)\\b",
+    phrase = re.split(r"\b(?:ketika|kapan|bagaimana|mengapa|kenapa|apakah|apa|dalam|yang|jika|dan|sebelum|setelah)\b",
                       match.group(1), maxsplit=1)[0]
     from .universal_retrieval import _words
     return list(dict.fromkeys(_words(phrase)))[:5]

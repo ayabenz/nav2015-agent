@@ -40,3 +40,24 @@ def test_var_mapping_never_promotes_expression_actual_to_verified_alias():
         call_edge_resolved=True)
     assert result["bindings"][0]["status"] == "unresolved_expression_actual"
     assert not result["bindings"][0]["record_type_verified"]
+
+
+def test_interprocedural_var_candidates_require_exact_graph_provenance():
+    from nav_ai.answer_quality_interprocedural import compose_static_call_effects
+    frontier = {"procedures": [
+        {"target": "Codeunit 91327.UpdateTotals", "execution_verified": False}]}
+    call = {"callee_target": "Codeunit 91327.UpdateTotals",
+            "declaration": "PROCEDURE UpdateTotals@9(VAR Total@1000 : Decimal);",
+            "call_statement": "UpdateTotals(CurrentTotal);",
+            "source_identity": {"call_graph_sha256": "d" * 64}}
+    bound = compose_static_call_effects(
+        frontier, [], callsite_evidence=[call])
+    mapping = bound["source_bound_VAR_candidates"][0]["resolution"]
+    assert mapping["status"] == "possible_VAR_bindings"
+    assert mapping["bindings"][0]["actual"] == "CurrentTotal"
+    assert mapping["transitive_VAR_verified"] is False
+    failed = compose_static_call_effects(
+        frontier, [], callsite_evidence=[
+            {**call, "source_identity": {"call_graph_sha256": "not-a-digest"}}])
+    assert failed["source_bound_VAR_candidates"][0]["resolution"][
+        "reason"] == "call_target_not_resolved"

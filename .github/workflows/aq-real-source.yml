@@ -7,6 +7,7 @@ on:
       - 'scripts/workflows/verify_entity_source_regression.py'
       - 'src/nav_ai/entity_relation_discovery.py'
       - 'src/nav_ai/source_explorer.py'
+      - 'src/nav_ai/original_source_text_search.py'
       - 'src/nav_ai/universal_retrieval.py'
       - 'src/nav_ai/universal_orchestrator.py'
       - 'src/nav_ai/source_graph_walk.py'
@@ -43,6 +44,15 @@ jobs:
         run: |
           set -euo pipefail
           PYTHONPATH=src python scripts/workflows/verify_entity_source_regression.py
+      - name: Diagnose exact source identifier against immutable original archive (regression only)
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python -m nav_ai.original_source_text_search CheckLocationWMS --limit 80 > aq-source-identifier-scan.json
+          PYTHONPATH=src python - <<'PY'
+          import json
+          report=json.load(open('aq-source-identifier-scan.json'))
+          print('SOURCE_IDENTIFIER_SCAN',report['status'],report['matches'])
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -50,5 +60,6 @@ jobs:
           path: |
             aq-real-source-receipt.json
             aq-entity-source-receipt.json
+            aq-source-identifier-scan.json
           retention-days: 30
           if-no-files-found: warn

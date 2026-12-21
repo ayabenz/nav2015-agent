@@ -366,3 +366,27 @@ def test_bounded_structural_recursive_tracing_preserves_frontier_and_recovery(
         }
         assert len(expanded["traversal_checkpoint"]["structural_call_edges"]) == 2
         assert all(not edge["runtime_executed"] for edge in expanded["call_edges"])
+
+
+@pytest.mark.parametrize(
+    ("workflow", "distractor", "later_action"),
+    [
+        ("Material Reclass. Journal", "Asset Reclass. Journal Transfer", "transfer"),
+        ("Bank Reconciliation Worksheet", "Reconciliation Worksheet Payment", "payment"),
+        ("Production Output Journal", "Output Journal Consumption", "consumption"),
+    ],
+)
+def test_discovery_does_not_create_false_phrases_across_query_clauses(
+    tmp_path, workflow, distractor, later_action
+):
+    _indexes(tmp_path, "sample", [
+        ("object", workflow, "Page", 880, workflow, "", "page/Page880.txt", 1),
+        ("object", distractor, "Codeunit", 881, distractor, "", "codeunit/Codeunit881.txt", 1),
+    ])
+    query = (
+        "When " + workflow.replace("Reclass.", "Reclassification") +
+        " is posted, how does it handle " + later_action + " and validation?"
+    )
+    result = discover_nav_entrypoint_candidates("sample", query, str(tmp_path))
+    assert result["status"] == "found"
+    assert result["candidates"][0]["identity"] == "Page 880"

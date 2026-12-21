@@ -151,9 +151,25 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
                 "FROM symbols WHERE kind IN ('object','procedure','trigger') "
                 "ORDER BY object_type,object_id,kind,name LIMIT 50000"
             ).fetchall()
+            # Filter candidate CALL edges before applying the result budget.
+            # ORDER BY/LIMIT on unfiltered graph rows systematically excluded
+            # later object IDs and biased discovery toward early G/L objects.
+            search_terms = {
+                token[:max(4, len(token) - 3)]
+                for token in (terms | focus_terms)
+                if len(token) >= 4
+            }
+            predicates = " OR ".join(
+                "(instr(lower(src), ?) > 0 OR instr(lower(dst), ?) > 0)"
+                for _ in search_terms
+            )
+            params = [
+                item for token in sorted(search_terms) for item in (token, token)
+            ]
             edges = graph.execute(
-                "SELECT src,dst FROM edges WHERE kind='CALL' "
-                "ORDER BY src,dst LIMIT 10000"
+                "SELECT src,dst FROM edges WHERE kind='CALL' AND ("
+                + predicates + ") ORDER BY src,dst LIMIT 100000",
+                params,
             ).fetchall()
     except sqlite3.DatabaseError:
         return []
@@ -173,9 +189,21 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
     if action:
         try:
             with sqlite3.connect(uri(graph_path), uri=True) as graph:
+                operation_aliases = {
+                    "validation": "VALIDATE", "validate": "VALIDATE",
+                    "delete": "DELETE", "rename": "RENAME",
+                    "insert": "INSERT", "modify": "MODIFY",
+                    "read": "READ", "write": "WRITE",
+                }
+                accepted = {operation_aliases[word] for word in action}
+                if "write" in action:
+                    accepted.update({"INSERT", "MODIFY"})
+                placeholders = ",".join("?" for _ in accepted)
                 operations = graph.execute(
                     "SELECT src,src_object,table_node,usage,count FROM table_usage "
-                    "ORDER BY src,table_node,usage LIMIT 10000"
+                    "WHERE upper(usage) IN (" + placeholders + ") "
+                    "ORDER BY src,table_node,usage LIMIT 50000",
+                    sorted(accepted),
                 ).fetchall()
         except sqlite3.DatabaseError:
             operations = []

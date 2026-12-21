@@ -466,8 +466,11 @@ def trace_recursive_structural(graph, start, company, data_dir, *,
         frontier.extend(node for node, depth in sorted(depth_by_node.items())
                         if depth < max_depth and node not in expanded)
     truncated = False
-    edges = []
-    unresolved = []
+    # Checkpoints store cumulative source evidence, not only the newly
+    # expanded frontier. Otherwise resume silently drops earlier CALLs.
+    edges = list(checkpoint.get("structural_call_edges", [])) if checkpoint else []
+    unresolved = list(checkpoint.get("structural_unresolved", [])) if checkpoint else []
+    dispatch_evidence = list(checkpoint.get("structural_dispatch_evidence", [])) if checkpoint else []
     boundary = deque()
     while frontier:
         node = frontier.popleft()
@@ -508,6 +511,17 @@ def trace_recursive_structural(graph, start, company, data_dir, *,
         if truncated:
             break
         expanded.add(node)
+    # Cumulative edge and diagnostic evidence survive continuation and are
+    # deduplicated when a node was partially expanded at a node-budget stop.
+    def unique_records(items):
+        by_identity = {}
+        for item in items:
+            key = json.dumps(item, sort_keys=True, separators=(",", ":"))
+            by_identity.setdefault(key, item)
+        return list(by_identity.values())
+    edges = unique_records(edges)
+    unresolved = unique_records(unresolved + provider.unresolved)
+    dispatch_evidence = unique_records(dispatch_evidence + provider.evidence)
     # Distinguish depth boundary from an incomplete node budget.
     frontier = deque(dict.fromkeys([*boundary, *frontier]))
     completed_depth = -1
@@ -528,13 +542,16 @@ def trace_recursive_structural(graph, start, company, data_dir, *,
         "visited_count": len(depth_by_node), "truncated": truncated,
         "requested_max_depth": max_depth, "node_budget": max_nodes,
         "partial_reason": reason,
+        "structural_call_edges": edges,
+        "structural_unresolved": unresolved,
+        "structural_dispatch_evidence": dispatch_evidence,
     }
     # Graph CALLs and source-backed dispatch are distinguished in the result.
     return {
         "start": start, "traversal_checkpoint": checkpoint_result,
         "truncated": truncated, "call_edges": edges,
-        "dispatch_evidence": provider.evidence,
-        "dispatch_unresolved": provider.unresolved + unresolved,
+        "dispatch_evidence": dispatch_evidence,
+        "dispatch_unresolved": unresolved,
         "recursive_runtime_executed": False,
         "analysis_mode": "structural_source_backed",
         "structural_only": True,
@@ -666,7 +683,7 @@ def trace_recursive_persistent(graph, start, source_roots, company, data_dir, *,
     structural_only = not analysis_options.get("analyze_conditions", False)
     checkpoint_options = {"company": company, **analysis_options}
     if structural_only:
-        checkpoint_options["analysis_mode"] = "structural_source_backed_v1"
+        checkpoint_options["analysis_mode"] = "structural_source_backed_v2"
     identity = recursive_checkpoint_identity(source_fingerprint, candidate_fingerprint,
         graph_digest, checkpoint_options)
     import fcntl

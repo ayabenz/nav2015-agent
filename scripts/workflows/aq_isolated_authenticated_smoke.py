@@ -65,6 +65,7 @@ def main() -> None:
             "Ketika Payment Terms dihapus, apa yang dilakukan trigger OnDelete terhadap data terjemahannya, filter apa yang digunakan, dan apakah trigger itu memeriksa pemakaian oleh customer?",
         )
         diagnostics = []
+        observed_event_ids = set()
         for index, question in enumerate(questions, 2):
             response = client.post("/", headers=headers, json={
                 "jsonrpc": "2.0", "id": index, "method": "tools/call",
@@ -81,6 +82,20 @@ def main() -> None:
                 envelope["content"][0]["text"])
             assert payload.get("knowledge_generation") == generation, (
                 "MCP response is not bound to authenticated source generation")
+            trace = payload.get("investigation_trace", {})
+            assert trace.get("schema_version") == "nav-mcp-tool-trace-v1"
+            assert trace.get("tool") == "orchestrate_business_process"
+            assert re.fullmatch(r"[0-9a-f]{32}", trace.get("event_id", ""))
+            assert trace.get("observed_result", {}).get(
+                "knowledge_generation") == generation
+            assert trace.get("model_decision_rationale") == "not_observed_by_mcp"
+            assert trace.get("session_correlation") == "client_managed"
+            assert trace.get("trace_persisted") is False
+            assert "query" in trace.get("observed_parameters", {}).get(
+                "redacted_argument_names", [])
+            assert question not in json.dumps(trace)
+            assert trace["event_id"] not in observed_event_ids
+            observed_event_ids.add(trace["event_id"])
             answer_contract = payload.get("answer_contract", {})
             assert answer_contract.get("schema_version") == "aq-proof-v1", (
                 "AQ proof contract was lost at MCP server response boundary")

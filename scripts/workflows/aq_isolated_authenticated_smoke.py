@@ -37,18 +37,18 @@ def main() -> None:
             "jsonrpc": "2.0", "id": 100, "method": "tools/list", "params": {}})
         listed.raise_for_status()
         advertised = listed.json().get("result", {}).get("tools", [])
-        assert len(advertised) == 32, "visible MCP tool inventory changed"
+        assert len(advertised) == 31, "visible MCP tool inventory changed"
         advertised_names = {item["name"] for item in advertised}
         hidden_bpr = {
             "search_reconstruction_sections", "search_business_knowledge",
             "retrieve_business_evidence", "list_reconstruction_artifacts",
             "get_reconstruction_artifact", "get_analysis_coverage",
             "get_business_process_reconstruction",
+            "orchestrate_business_process",
         }
         assert not advertised_names.intersection(hidden_bpr), (
-            "BPR retrieval leaked into model-visible tools/list")
-        assert {"discover_business_process", "analyze_business_process",
-                "orchestrate_business_process"}.issubset(advertised_names)
+            "BPR-dependent tools leaked into model-visible tools/list")
+        assert {"discover_business_process", "analyze_business_process"}.issubset(advertised_names)
         for item in advertised:
             description = item.get("description") or ""
             assert not re.search(
@@ -77,13 +77,8 @@ def main() -> None:
                 assert "data_dir is an optional server-side source/index root" in (
                     descriptions[item["name"]])
 
-        composite = next(item for item in advertised if
-                         item.get("name") == "orchestrate_business_process")
-        assert "Optional bounded composite investigation" in (
-            composite.get("description") or ""), (
-                "server did not advertise AI-controlled optional composite tool")
-        assert {"name", "inputSchema"}.issubset(composite), (
-            "MCP tool calling schema lost during description normalization")
+        # Composite remains usable only as an internal Python backend helper.
+        assert "orchestrate_business_process" not in advertised_names
 
         # P1: prove two independent tools can be selected and correlated by
         # the AI/client without a server-owned investigation controller.
@@ -92,6 +87,11 @@ def main() -> None:
             (101, "get_datascrip_context", {}),
             (102, "search_symbols", {
                 "company": "datascrip", "query": "Production Order"}),
+            (103, "discover_business_process", {
+                "company": "datascrip", "query": "sales order posting"}),
+            (104, "analyze_business_process", {
+                "company": "datascrip", "query": "sales order posting",
+                "max_depth": 1, "max_nodes": 15, "limit": 2}),
         ):
             sample = client.post("/", headers=headers, json={
                 "jsonrpc": "2.0", "id": seq, "method": "tools/call",
@@ -129,20 +129,19 @@ def main() -> None:
         )
         diagnostics = []
         observed_event_ids = set(cross_tool_events)
+        # Preserve prior original-source diagnostic coverage by calling the
+        # private composite BACKEND directly through its immutable snapshot;
+        # this is not an MCP tools/call invocation or model-visible capability.
+        from nav_ai.knowledge_snapshot import KnowledgeSnapshot
+        from nav_ai.business_process_orchestrator import (
+            orchestrate_business_process as private_composite)
+        snapshot = KnowledgeSnapshot.configured()
+        assert snapshot is not None and snapshot.generation == generation
+        internal_composite = snapshot.tool(private_composite)
         for index, question in enumerate(questions, 2):
-            response = client.post("/", headers=headers, json={
-                "jsonrpc": "2.0", "id": index, "method": "tools/call",
-                "params": {"name": "orchestrate_business_process",
-                           "arguments": {"company": "datascrip",
-                                         "query": question,
-                                         "inspect_source": True,
-                                         "max_steps": 8,
-                                         "max_source_reads": 2}}})
-            response.raise_for_status()
-            envelope = response.json().get("result", {})
-            assert not envelope.get("isError"), "MCP tool error"
-            payload = envelope.get("structuredContent") or json.loads(
-                envelope["content"][0]["text"])
+            payload = internal_composite(
+                company="datascrip", query=question,
+                inspect_source=True, max_steps=8, max_source_reads=2)
             assert payload.get("knowledge_generation") == generation, (
                 "MCP response is not bound to authenticated source generation")
             trace = payload.get("investigation_trace", {})
@@ -233,6 +232,8 @@ def main() -> None:
                     "dependency_task_execution", {}).get("blocked", [])),
                 "contract": "aq-proof-v1",
             })
+    # E2E attests authenticated visible-tool calls and independent private-backend
+    # diagnostics; private composite calls are NOT authenticated MCP tool calls.
     # E2E success only attests auth, source generation and response contracts.
     # Source coverage is diagnostic, not a semantic answer-quality score.
     coverage = {
@@ -255,6 +256,7 @@ def main() -> None:
         "probes": diagnostics,
         "investigation_trace_diagnostic": {
             "independent_tool_calls": len(cross_tool_events),
+            "private_backend_composite_calls": len(diagnostics),
             "total_distinct_tool_events": len(observed_event_ids),
             "client_managed_correlation": True,
             "trace_persisted": False,

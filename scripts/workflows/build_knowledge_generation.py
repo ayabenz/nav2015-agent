@@ -62,7 +62,12 @@ def verify_local_generation(folder):
                 r.raise_for_status();value=r.json().get('result',{})
                 if value.get('isError') or not value:raise ValueError('MCP evidence call failed: '+name)
                 item=value.get('structuredContent') or json.loads(value['content'][0]['text'])
-                if item.get('knowledge_generation')!=folder.name:raise ValueError('mixed MCP response generation')
+                if item.get('knowledge_generation')!=folder.name:
+                    # Never dump private source or tool payload to CI logs.
+                    raise ValueError('mixed MCP response generation tool=' + name
+                        + ' status=' + str(item.get('status'))
+                        + ' isError=' + str(value.get('isError'))
+                        + ' keys=' + repr(sorted(item.keys())))
                 if name=='get_reconstruction_artifact' and (item.get('status')!='success' or not item.get('content')):
                     raise ValueError('MCP report not consumed')
                 if name=='get_datascrip_context' and not item['readiness']['discovery']:

@@ -1345,12 +1345,20 @@ def orchestrate_business_process(
     # without a matching RBP artifact. Do not imply verified business claims.
     direct_source_available = bool(
         intent in ("object_or_source", "impact") and direct_reader_retrieved)
-    response_status = "success" if steps or direct_source_available else "unresolved"
+    # Canonical report absence is not source-evidence absence. A NAV question
+    # may have independently attested procedure lines but no matching BPR.
+    source_statement_available = any(
+        event.get("source_line_verified") is True
+        for cfg in cfg_observations for event in cfg.get("events", []))
+    response_status = (
+        "success" if steps or direct_source_available
+        else "partial_source_evidence" if source_statement_available
+        else "unresolved")
     # A successful tool response must not be mistaken for complete mandatory
     # evidence. Consumers can fail closed without parsing narrative warnings.
     evidence_completeness = (
         "complete" if evidence_requirements["mandatory_satisfied"]
-        else "partial" if response_status == "success"
+        else "partial" if response_status in ("success", "partial_source_evidence")
         else "unresolved")
     # Transport success means a tool returned usable material, not that an
     # answer may assert a complete process or impact analysis.
@@ -1364,7 +1372,8 @@ def orchestrate_business_process(
         "ready": answer_ready,
         "status": ("ready" if answer_ready else
                    "ambiguous_canonical_process" if ambiguous_process
-                   else "mandatory_evidence_unmet" if response_status == "success"
+                   else "mandatory_evidence_unmet" if response_status in (
+                       "success", "partial_source_evidence")
                    else "no_usable_evidence"),
         "intent": intent,
         "mandatory_unmet": evidence_requirements["mandatory_unmet"],

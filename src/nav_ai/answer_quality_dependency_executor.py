@@ -117,3 +117,52 @@ def summarize_dependency_results(bound: Mapping, outcomes: list[Mapping]) -> dic
         "semantic_verified": False,
         "runtime_verified": False,
     }
+
+
+
+def expand_indexed_procedure_frontier(parent_target: str, response: Mapping,
+                                      *, max_procedures: int = 2) -> dict:
+    """Resolve declared CALL nodes from an indexed result, never runtime paths.
+
+    The source tool may contain unresolved or malformed nodes; those cannot
+    be converted into procedure tool arguments. We do not infer CALL order.
+    """
+    if type(max_procedures) is not int or not 0 <= max_procedures <= 10:
+        raise ValueError("invalid expansion budget")
+    if not isinstance(parent_target, str) or not _OBJECT.fullmatch(parent_target):
+        return {"status": "unresolved", "procedures": [],
+                "reason": "unverified_parent_identity"}
+    payload = response.get("result", response) if isinstance(response, Mapping) else {}
+    if not isinstance(payload, Mapping) or payload.get("status") not in ("answered", "success"):
+        return {"status": "unresolved", "procedures": [],
+                "reason": "call_result_not_available"}
+    if payload.get("target") != parent_target:
+        return {"status": "unresolved", "procedures": [],
+                "reason": "target_mismatch"}
+    evidence = payload.get("evidence")
+    if not isinstance(evidence, list):
+        return {"status": "unresolved", "procedures": [],
+                "reason": "missing_call_evidence"}
+    procedures, seen = [], set()
+    # A CALL graph edge is a candidate, not proof that this procedure ran.
+    for item in evidence:
+        if not isinstance(item, Mapping) or item.get("kind") != "CALL":
+            continue
+        node = item.get("node")
+        if not isinstance(node, str) or "." not in node:
+            continue
+        obj, proc = node.split(".", 1)
+        if not _OBJECT.fullmatch(obj) or not re.fullmatch(r"[\w '\-]+", proc):
+            continue
+        if not proc.strip() or node in seen:
+            continue
+        seen.add(node)
+        procedures.append({"target": node, "origin": "indexed_CALL_evidence",
+                           "call_count": item.get("count"),
+                           "execution_verified": False,
+                           "branch_feasibility_verified": False})
+        if len(procedures) >= max_procedures:
+            break
+    return {"status": "resolved_candidates" if procedures else "unresolved",
+            "procedures": procedures,
+            "semantic_verified": False, "runtime_verified": False}

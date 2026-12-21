@@ -384,25 +384,27 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
         # Independent term coverage outweighs a coincidence on one very
         # frequent noun. Multiword source labels provide stronger identity.
         relevance += 10 * max(0, len(hits) - 1)
-        ordered = [
-            token for token in focus_order
-            if token in hits
-        ]
+        # Contiguous source names count only when the same contiguous phrase
+        # appears in the ORIGINAL query. Filtering out intermediate words
+        # manufactured false phrases (e.g. two separate workflow clauses).
         source_tokens = normalize(label).split()
-        for left, right in zip(ordered, ordered[1:]):
-            positions = [
-                index for index, part in enumerate(source_tokens)
-                if part == left or (len(left) >= 6 and len(part) >= 6
-                                    and part[:6] == left[:6])
-            ]
-            if any(
-                index + 1 < len(source_tokens)
-                and (source_tokens[index + 1] == right
-                     or (len(right) >= 6 and len(source_tokens[index + 1]) >= 6
-                         and source_tokens[index + 1][:6] == right[:6]))
-                for index in positions
-            ):
-                relevance += 12
+        query_tokens = normalize(query).split()
+        def same_token(left: str, right: str) -> bool:
+            return left == right or (
+                len(left) >= 6 and len(right) >= 6
+                and left[:6] == right[:6]
+            )
+        longest = 0
+        for qpos in range(len(query_tokens)):
+            for spos in range(len(source_tokens)):
+                length = 0
+                while (qpos + length < len(query_tokens)
+                       and spos + length < len(source_tokens)
+                       and same_token(query_tokens[qpos + length],
+                                      source_tokens[spos + length])):
+                    length += 1
+                longest = max(longest, length)
+        relevance += 18 * max(0, longest - 1) ** 2
         # Reversing/cancelling is a distinct action; do not confuse it
         # with the positive workflow merely because both mention receipt.
         first_word = normalize(str(item.get("object_name") or "")).split()

@@ -100,6 +100,7 @@ def test_human_docs_match_every_live_tool_description():
             "retrieve_business_evidence", "list_reconstruction_artifacts",
             "get_reconstruction_artifact", "get_analysis_coverage",
             "get_business_process_reconstruction",
+            "orchestrate_business_process",
         } else "Exposed"
         assert match.group(1).startswith(expected_visibility), name
     assert "### Apakah `data_dir` diperlukan?" in docs
@@ -110,8 +111,8 @@ def test_evaluator_covers_all_registered_tools_without_business_question_mapping
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.ALL_TOOLS == set(_descriptions())
-    assert len(module.VISIBLE_TOOLS) == 32
-    assert len(module.HIDDEN_TOOLS) == 7
+    assert len(module.VISIBLE_TOOLS) == 31
+    assert len(module.HIDDEN_TOOLS) == 8
     assert module.VISIBLE_TOOLS.isdisjoint(module.HIDDEN_TOOLS)
     record = {
         "case_id": "unseen-external-case",

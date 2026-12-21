@@ -1717,7 +1717,7 @@
         ]
       }
     ],
-    "next_action": "Build or obtain exact feature branch staging image without publishing proprietary NAV source, verify bound source generation and OAuth, then run privately authored independent original-source untouched 10-question 8-domain semantic holdout. Generalize failure classes; no question mapping.",
+    "next_action": "Inspect isolated authenticated E2E outcome; resolve generic failure classes without Hardened rebuild. Then privately evaluate >=10 independent 8-domain untouched NAV questions against same code and source generation; no production or staging promotion until verified.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "p0_p2_20261221": {
@@ -1860,7 +1860,22 @@
         "actual_source_testing": "original datascrip.zip two distinct NAV object categories verified in focused CI",
         "staging_branch_matched": false,
         "private_nav_semantic_holdout_measured": false
-      }
+      },
+      "latest_contract_ci": 50774018979,
+      "latest_contract_ci_conclusion": "success",
+      "original_source_smoke": "2 NAV source object categories + 82 AQ and 3 legacy tests passed",
+      "isolated_authenticated_e2e": {
+        "workflow_run_id": 50774676520,
+        "status": "in_progress_last_checked",
+        "mode": "exact PR branch local Docker image with original source and ephemeral bearer auth",
+        "image_published": false,
+        "railway_changed": false,
+        "hardened_rebuilt": false,
+        "first_failure_run_id": 50774471055,
+        "first_failure_cause": "source search index absent in runner; selective Docker initialization permitted"
+      },
+      "private_untouched_semantic_accuracy": "not_measured",
+      "staging_deployed": false
     }
   },
   "merge_2648826": {

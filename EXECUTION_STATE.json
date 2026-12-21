@@ -1717,7 +1717,7 @@
         ]
       }
     ],
-    "next_action": "Review isolated authenticated E2E #50780890371 for new forward/impact CFG proof; next untouched cross-domain questions and independent source gold evaluation. Keep draft PR #61 and no staging/production promotion until acceptance.",
+    "next_action": "Independently review newly discovered static findings for causal relevance, improve generic entity/evidence ranking and fill original-source gold for >=10 never-before-seen NAV questions across >=8 domains. No staging/production promotion or Hardened until acceptance.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "p0_p2_20261221": {
@@ -1937,13 +1937,37 @@
         "data_lineage": "path_conditions required"
       },
       "new_auth_e2e_run": 50780890371,
-      "new_auth_e2e_status": "in_progress_last_checked",
+      "new_auth_e2e_status": "success",
       "not_accepted_reasons": [
         "real untouched 10-question eight-domain independently reviewed NAV semantic accuracy not measured",
         "semantic and causal correctness >=90% not demonstrated",
         "no branch-matched Railway staging production deployment",
         "full NAV transitive VAR and CFG path feasibility incomplete"
-      ]
+      ],
+      "new_auth_generation": "4673c74b2d531a81939d915956034d9129fbd551095755b60805776abbc960f3",
+      "new_auth_cross_domain": {
+        "diagnostic_cases": 4,
+        "source_audited_lines": [
+          1,
+          1,
+          4,
+          27
+        ],
+        "source_attested_guarded_findings": [
+          1,
+          0,
+          0,
+          14
+        ],
+        "recovery": "manufacturing forward/impact CFG now examined; previously none",
+        "limits": "all findings static, independently semantic quality not scored"
+      },
+      "last_focus_test": {
+        "run_id": 50780890322,
+        "conclusion": "success",
+        "aq_tests": 94,
+        "legacy_tests": 3
+      }
     }
   },
   "merge_2648826": {

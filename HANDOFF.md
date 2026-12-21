@@ -1,3 +1,11 @@
+## 2026-12-21 — AQ P0 retrieval/generalization checkpoint (NOT ACCEPTED)
+
+- Branch-only changes: source-index retrieval now scans independently of candidate-result cap, retains the strongest object-title matches, reports scan coverage vs output truncation separately, and filters generic Indonesian/English imperative prefixes from entity titles.
+- Regression fixtures added for later exact Table after many Page matches, independent scan/candidate budgets, and imperative-contaminated entity names. These are development tests, **not untouched holdouts**.
+- P0 validation: **UNVERIFIED** on latest commit; workflow_dispatch cannot be invoked with current connected GitHub actions, and container cannot reach GitHub. Do not mistake old GitHub runs or a successful commit for test results.
+- Next: manual focused workflow on exact AQ commit; inspect failures before any additional patch; authenticated exact-generation source E2E; >=10 independent untouched questions across >=8 domains with claim-level correctness scoring.
+- Never modify datascrip; no auto workflows, Hardened rebuild, OAuth mutation, source publication or staging/production deployment.
+
 ## 2026-12-21 — Latest verified AQ E2E after cross-domain CFG obligations
 
 - [Authenticated original-source E2E #50780890371](https://github.com/ayabenz/nav2015-agent/actions/runs/50780890371) **SUCCESS**, branch-local Docker build, ephemeral bearer auth, pinned knowledge generation `4673c74b2d531a81939d915956034d9129fbd551095755b60805776abbc960f3`. No image registry publishing or Railway mutation.

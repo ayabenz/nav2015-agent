@@ -111,3 +111,38 @@ def synthesize_conditional_findings(cfg_results: list[Mapping],
         "semantic_answer_verified": False,
         "runtime_verified": False,
     }
+
+
+def render_provisional_source_explanation(
+        findings: Mapping, *, max_items: int = 5) -> str | None:
+    """Readable, explicitly provisional static source account (Indonesian).
+
+    Operation names and original statements are preserved; we do not invent
+    business values, active configurations or unobserved downstream effects.
+    """
+    if type(max_items) is not int or not 0 <= max_items <= 20:
+        raise ValueError("invalid provisional answer budget")
+    lines = []
+    for item in findings.get("findings", [])[:max_items]:
+        if not isinstance(item, Mapping) or not item.get("source_citation"):
+            continue
+        condition = item.get("condition")
+        prefix = (f"Pada source {item.get('target')}, jika {condition}, "
+                  if condition else f"Pada source {item.get('target')}, ")
+        lines.append(
+            prefix + f"terdapat perintah {item.get('operation')} "
+            f"({item.get('statement')}). "
+            f"Bukti: {item.get('source_citation')}.")
+        filters = item.get("related_record_filters", [])
+        for source_filter in filters[-3:]:
+            lines.append(
+                f"Filter sebelumnya pada record {source_filter.get('record')}: "
+                f"{source_filter.get('statement')} "
+                f"({source_filter.get('source_citation')}); keterkaitan "
+                "data flow belum diverifikasi.")
+    if not lines:
+        return None
+    lines.append(
+        "Penjelasan ini hanya berdasarkan source statis; ketersampaian "
+        "jalur, nilai konfigurasi aktif, dan eksekusi runtime belum terbukti.")
+    return "\n".join(lines)

@@ -255,7 +255,11 @@ def test_operation_role_outranks_document_converter_with_more_noun_matches(tmp_p
         "Saat posting parcel order dispatch, apa yang menyebabkan penolakan?",
         data_dir=str(tmp_path), max_objects=3)
     assert result["status"] == "success"
-    assert result["paths"][0]["path"] == "codeunit/Codeunit88902.txt"
+    assert result["paths"][0]["path"] == "codeunit/Codeunit88902.txt", [
+        (p["path"], p["process_role_score"], p["matched_distinctive_concepts"],
+         p["matched_total_concepts"], p["entity_anchor"])
+        for p in result["paths"]
+    ]
     assert result["paths"][0]["investigated"][0]["symbol"] == "OnRun"
     assert any("TESTFIELD" in effect["source"]
                for effect in result["paths"][0]["investigated"][0]["effects"])

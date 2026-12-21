@@ -59,7 +59,9 @@ def test_unconditional_structural_source_statement_is_narrowly_verified():
 
 
 def test_completeness_requires_all_obligations_and_enumeration_coverage():
-    verification = {"claims": [], "truncated": False}
+    verification = {"status": "assessed", "claims": [
+        {"claim_id": "member-predicate", "status": "Verified",
+         "scope": "source_statement"}], "truncated": False}
     plan = {"requirements": ["source_spans", "search_coverage"],
             "observed": {"source_spans": "verified", "search_coverage": "verified"},
             "understanding": {"intents": ["enumeration"]}}
@@ -176,3 +178,27 @@ def test_p5_backward_slice_budget_and_unknown_cfg_are_fail_closed():
         pass
     else:
         assert False, "negative data-flow depth should be rejected"
+
+
+def test_empty_or_conditional_claims_never_count_as_complete_proof():
+    plan = {"requirements": ["source_spans"],
+            "observed": {"source_spans": "verified"},
+            "understanding": {"intents": ["object_or_source"]}}
+    empty = evaluate_completeness(
+        plan, {"status": "assessed", "claims": [], "truncated": False})
+    assert empty["static_contract_complete"] is False
+    guarded = evaluate_completeness(
+        plan, {"status": "assessed",
+               "claims": [{"claim_id": "conditional",
+                           "scope": "branch_effect",
+                           "status": "Conditional"}],
+               "truncated": False})
+    assert not guarded["static_contract_complete"]
+    assert guarded["conditional_or_unresolved_claim_ids"] == ["conditional"]
+    partial = evaluate_completeness(
+        plan, {"status": "partial",
+               "claims": [{"claim_id": "static", "status": "Verified"}],
+               "unresolved_cfg_targets": ["Codeunit 90019"],
+               "truncated": False})
+    assert partial["cfg_incomplete"] is True
+    assert partial["static_contract_complete"] is False

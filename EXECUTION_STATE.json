@@ -1717,7 +1717,7 @@
         ]
       }
     ],
-    "next_action": "Inspect isolated authenticated E2E outcome; resolve generic failure classes without Hardened rebuild. Then privately evaluate >=10 independent 8-domain untouched NAV questions against same code and source generation; no production or staging promotion until verified.",
+    "next_action": "Check isolated authenticated E2E #50780341336 with new transfer/manufacturing questions; inspect true retrieval relevance and source-attested conditional proofs. Resolve generic evidence-discovery failure classes. Original-source private independent >=10 untouched eight-domain semantic gold and branch-matched Railway staging still pending; NOT ACCEPTED.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "p0_p2_20261221": {
@@ -1827,7 +1827,7 @@
       ],
       "latest_ci_run": 50741331061,
       "latest_ci_conclusion": "success",
-      "focused_tests": "82 AQ tests + 3 selected legacy orchestration tests",
+      "focused_tests": "91 Answer Quality contracts plus 3 selected legacy tests passed",
       "synthetic_holdout": "11 first-run synthetic proof/independent-source contract cases; not real NAV semantic accuracy",
       "real_semantic_accuracy": "not_measured",
       "blocked_gates": [
@@ -1849,7 +1849,7 @@
       "latest_ci_candidate": 50767439439,
       "semantic_holdout_measured": false,
       "staging_matches_branch": false,
-      "latest_focused_ci": 50774018979,
+      "latest_focused_ci": 50779963693,
       "branch_matched_staging": false,
       "real_nav_semantic_accuracy": "not_measured",
       "source_line_audit_extension_20261221": {
@@ -1875,7 +1875,36 @@
         "first_failure_cause": "source search index absent in runner; selective Docker initialization permitted"
       },
       "private_untouched_semantic_accuracy": "not_measured",
-      "staging_deployed": false
+      "staging_deployed": false,
+      "last_authenticated_e2e": {
+        "run_id": 50779593763,
+        "status": "success",
+        "scope": "local isolated authenticated Docker build from exact feature branch; NOT Railway staging",
+        "knowledge_generation_sha256": "003ac7071284edf85b49d768ac273698328e15016fe88491e446489a56751476",
+        "observed_source_candidates": [
+          6,
+          13
+        ],
+        "observed_original_source_line_audits": [
+          1,
+          1
+        ],
+        "semantic_answer_accuracy": "not_scored"
+      },
+      "next_authenticated_e2e_run_id": 50780341336,
+      "next_authenticated_e2e_status": "queued_last_checked",
+      "recent_systemic_fixes": [
+        "MCP server no longer overrides aq-proof-v1",
+        "canonical-only source search no longer receives freeform question",
+        "cross-language indexed symbols retained as weak candidates",
+        "CALL graph emptiness recovers procedures from original object audit",
+        "canonical procedure identity retains object-ID whitespace",
+        "procedure source reads prioritized after bounded CFG inspection",
+        "original-source evidence yields partial_source_evidence without requiring canonical BPR",
+        "generic intent-driven procedure verb ranking",
+        "isolated E2E reruns for reasoning source changes"
+      ],
+      "semantic_accuracy_90pct_verified": false
     }
   },
   "merge_2648826": {

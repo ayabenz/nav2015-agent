@@ -1,0 +1,172 @@
+"""Generic original-source entrypoint discovery and bounded local CALL expansion.
+
+NAV object OnRun/trigger bodies can have procedure_id=0 in the text index.
+Search object *identity*, inspect actual source, and follow local procedure
+symbols. This is discovery only: calls are potential static edges, not runtime.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+from pathlib import Path
+from zipfile import ZipFile
+
+from .source_header_catalog import find_source_header_objects
+from .reasoning_evidence import split_identifiers
+from .semantic_concepts import concepts, _GENERIC_WORDS, _OPERATION_WORDS
+from .universal_retrieval import _DECL, _OBJECT
+from .source_fact_extractor import _unquoted_code
+
+_CALL = re.compile(r'(?<![.\w"])' + r'([A-Za-z_]\w*)\s*\(', re.I)
+_TRIGGER = re.compile(r'\b(OnRun|OnValidate|OnInsert|OnModify|OnDelete|OnAction|OnLookup|OnQueryClosePage)\s*=', re.I)
+_STOP = {"if", "error", "testfield", "setrange", "setfilter", "findfirst", "findset",
+         "get", "insert", "modify", "delete", "validate", "repeat", "until",
+         "case", "copy", "exit", "commit", "fieldcaption", "strsubstno", "calcfields",
+         "setcurrentkey", "message", "begin", "end", "with", "while", "evaluate"}
+
+
+def _identity_score(question: str, object_name: str) -> tuple[int, int]:
+    name_tokens = split_identifiers(object_name)
+    groups = concepts(question)
+    substantive = [group for group in groups
+                   if group["concept"] not in _GENERIC_WORDS | _OPERATION_WORDS]
+    substantial_hits = sum(bool(set(group["alternatives"]) & name_tokens)
+                           for group in substantive)
+    all_hits = sum(bool(set(group["alternatives"]) & name_tokens)
+                   for group in groups)
+    return substantial_hits, all_hits
+
+
+def _read_object(zipfile: ZipFile, path: str) -> tuple[list[str], str] | None:
+    if not _OBJECT.fullmatch(path):
+        return None
+    try:
+        info = zipfile.getinfo(path)
+    except KeyError:
+        return None
+    if info.file_size > 15 * 1024 * 1024:
+        return None
+    raw = zipfile.read(info)
+    return raw.decode("utf-8-sig", "replace").splitlines(), hashlib.sha256(raw).hexdigest()
+
+
+def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
+                              max_objects: int = 6, max_hops: int = 2,
+                              max_lines: int = 180) -> dict:
+    """Rank matching original-source objects; inspect OnRun and local callees.
+
+    Source identity and local symbols are discovered dynamically, not encoded
+    as business object/procedure special cases. The immutable archive must be
+    present. No CFG feasibility or runtime claim is made.
+    """
+    if (not isinstance(question, str) or not question.strip() or len(question) > 2000
+            or type(max_objects) is not int or not 1 <= max_objects <= 12
+            or type(max_hops) is not int or not 0 <= max_hops <= 3
+            or type(max_lines) is not int or not 40 <= max_lines <= 300):
+        return {"status": "invalid_request", "paths": []}
+    archive = Path(data_dir) / "input/datascrip/datascrip.zip"
+    if not archive.is_file():
+        return {"status": "source_unavailable", "paths": []}
+
+    # Object headers are independent of the procedure FTS index: this recovers
+    # OnRun and unnamed event/trigger flows that procedure_id > 0 omits.
+    raw = find_source_header_objects(question, data_dir=data_dir,
+                                     limit=30)
+    ranked = []
+    for row in raw:
+        distinctive, total = _identity_score(question, row["object_name"])
+        if not distinctive:
+            continue
+        type_bonus = 1 if row["object_type"].casefold() == "codeunit" else 0
+        ranked.append((distinctive, total, type_bonus, row))
+    ranked.sort(key=lambda entry: (-entry[0], -entry[1], -entry[2],
+                                   entry[3]["path"]))
+    investigated = []
+    with ZipFile(archive) as zipfile:
+        for distinct, total, _, candidate in ranked[:max_objects]:
+            path = candidate["path"]
+            loaded = _read_object(zipfile, path)
+            if loaded is None:
+                continue
+            source, sha = loaded
+            symbols = {}
+            for idx, line in enumerate(source):
+                m = _DECL.search(line)
+                if m:
+                    symbols[m.group(1).casefold()] = idx
+            trigger_locations = [
+                (idx, found.group(1))
+                for idx, line in enumerate(source)
+                if (found := _TRIGGER.search(line)) and not line.lstrip().startswith("//")
+            ]
+            if not trigger_locations:
+                continue
+            inspected = []
+            todo = [(idx, name, 0, None) for idx, name in trigger_locations[:4]]
+            seen = set()
+            while todo and len(inspected) < 16:
+                start, symbol, depth, caller = todo.pop(0)
+                if (start, symbol) in seen:
+                    continue
+                seen.add((start, symbol))
+                upper = len(source)
+                if start in symbols.values():
+                    upper = min((v for v in symbols.values() if v > start),
+                                default=upper)
+                # A trigger can end before the first declared procedure; a
+                # smaller source window prevents jumping to unrelated bodies.
+                if depth == 0:
+                    upper = min(upper, min((v for v in symbols.values() if v > start),
+                                           default=upper))
+                end = min(upper, start + max_lines)
+                lines = source[start:end]
+                effects = []
+                callees = []
+                for relative, text in enumerate(lines):
+                    ln = start + relative + 1
+                    stripped = _unquoted_code(text)
+                    if re.search(r'\b(ERROR|FIELDERROR|TESTFIELD)\s*\(', stripped, re.I):
+                        effects.append({"line": ln, "source": text.strip(),
+                                        "citation": f"datascrip.zip!/{path}:{ln}"})
+                    for match in _CALL.finditer(stripped):
+                        name = match.group(1)
+                        target = symbols.get(name.casefold())
+                        if name.casefold() in _STOP or target is None:
+                            continue
+                        edge = {
+                            "caller": symbol, "callee": name, "line": ln,
+                            "citation": f"datascrip.zip!/{path}:{ln}",
+                            "resolved_local": True,
+                        }
+                        if edge not in callees:
+                            callees.append(edge)
+                        if depth < max_hops and (target, name) not in seen:
+                            todo.append((target, name, depth + 1, edge))
+                inspected.append({
+                    "symbol": symbol, "kind": "trigger" if depth == 0 else "procedure",
+                    "depth": depth, "start_line": start + 1, "end_line": end,
+                    "citation": f"datascrip.zip!/{path}:{start+1}-{end}",
+                    "caller_edge": caller, "callees": callees[:24],
+                    "effects": effects[:16],
+                    "source_snippet": [
+                        {"line": start + k + 1, "text": line,
+                         "citation": f"datascrip.zip!/{path}:{start+k+1}"}
+                        for k, line in enumerate(lines[:min(65, len(lines))])
+                    ],
+                    "truncated": end < upper,
+                })
+            investigated.append({
+                "path": path, "object_name": candidate["object_name"],
+                "object_type": candidate["object_type"], "source_sha256": sha,
+                "matched_distinctive_concepts": distinct,
+                "matched_total_concepts": total,
+                "investigated": inspected,
+                "verified_original_source": True,
+            })
+    return {
+        "status": "success" if investigated else "no_entrypoint_match",
+        "paths": investigated, "candidates_considered": len(ranked),
+        "proof_scope": "original_source_entrypoint_and_bounded_static_local_calls",
+        "runtime_verified": False, "complete_cfg_verified": False,
+        "no_question_object_mapping": True,
+    }

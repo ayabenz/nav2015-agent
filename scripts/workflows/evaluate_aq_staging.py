@@ -402,6 +402,58 @@ def model_directed_source_gate(token):
     }
 
 
+
+def review_known_purchase_return_question(token):
+    """Diagnostic only: reused example is a development regression, never holdout."""
+    question = ("Pada posting Purchase Return Order, dalam kondisi apa warehouse "
+                "handling wajib dan apa yang membuat posting ditolak?")
+    first = _source_tool(token, "investigate_nav_question", {
+        "question": question, "max_inspections": 8,
+    }, 2101)
+    state = first.get("investigation") or {}
+    procedures = state.get("inspected_procedures") or []
+    paths = [p.get("path") for p in procedures]
+    witnesses = [
+        {"path": p.get("path"), "procedure": p.get("procedure"),
+         "kinds": p.get("witness_kinds", []),
+         "lines": [w.get("line") for w in p.get("witnesses", [])]}
+        for p in procedures
+    ]
+    continuation = state.get("continuation") or {}
+    second = {}
+    if continuation.get("next_offset") is not None:
+        second = _source_tool(token, "investigate_nav_question", {
+            "question": question, "max_inspections": 8,
+            "offset": continuation["next_offset"],
+            "expected_source_sha256": continuation["source_archive_sha256"],
+        }, 2102)
+    followup = second.get("investigation") or {}
+    more_procedures = followup.get("inspected_procedures") or []
+    all_paths = paths + [p.get("path") for p in more_procedures]
+    result = {
+        "question": question,
+        "scope": "known_development_regression_not_untouched_holdout",
+        "initial_status": first.get("status"),
+        "second_status": second.get("status") if second else "not_needed",
+        "initial_source_reads": state.get("verified_source_reads"),
+        "second_source_reads": followup.get("verified_source_reads", 0),
+        "initial_graph_candidates": len(state.get("structural_graph_candidates") or []),
+        "first_page": witnesses,
+        "second_page": [
+            {"path": p.get("path"), "procedure": p.get("procedure"),
+             "kinds": p.get("witness_kinds", [])}
+            for p in more_procedures
+        ],
+        "source_paths": all_paths,
+        "includes_purchase_posting_source": "codeunit/Codeunit90.txt" in all_paths,
+        "answer_ready": first.get("answer_ready"),
+        "evidence_gaps": state.get("remaining_evidence_gaps", []),
+        "continuation": continuation,
+        "semantic_answer_accuracy": "not_measured_by_this_probe",
+    }
+    return result
+
+
 def main():
     secret = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
     if len(secret) < 24:
@@ -422,8 +474,10 @@ def main():
              for number, (intent, question) in enumerate(QUESTIONS)]
     source_first = source_first_orchestrator_gate(secret)
     model_directed = model_directed_source_gate(secret)
+    purchase_review = review_known_purchase_return_question(secret)
     summary = {
         "model_directed_source": model_directed,
+        "purchase_return_diagnostic": purchase_review,
         "source_first_orchestrator": source_first,
         "anonymous_status": anonymous, "authorized_status": authorized,
         "question_count": len(cases), "source_sha256": EXPECTED_SOURCE,
@@ -453,6 +507,7 @@ def main():
         raise SystemExit("AQ_STAGING_SOURCE_EVIDENCE_GATE_FAILURE")
     if source_first["status"] != "pass":
         raise SystemExit("AQ_SOURCE_FIRST_GENERALIZATION_SMOKE_FAILURE")
+    print("AQ_PURCHASE_RETURN_DIAGNOSTIC", json.dumps(purchase_review, sort_keys=True), flush=True)
     print("AQ_MODEL_DIRECTED_SOURCE", model_directed["status"],
           [key for key, value in model_directed["checks"].items() if not value])
     if model_directed["status"] != "pass":

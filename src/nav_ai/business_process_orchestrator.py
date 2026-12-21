@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from .reconstruction_retrieval import retrieve_business_evidence
 from .reconstruction_index import indexed_sections
+from .answer_quality_planner import make_plan, replan_from_evidence
 
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
 _BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
@@ -88,6 +89,10 @@ def orchestrate_business_process(
         return {"status": "unresolved", "reason": "canonical_company_mismatch",
                 "steps": [], "trace_executed": False, "runtime_verified": False}
     intent = _classify_query_intent(query)
+    # Composite, question-driven proof obligations are independent of the
+    # legacy primary route and of the evidence returned by a search.
+    reasoning_plan = make_plan(query, inspect_source=inspect_source,
+                               max_steps=max_steps, max_source_reads=max_source_reads)
     orchestration_started = time.perf_counter()
     source_timings_ms = {}
     discovery_started = time.perf_counter()
@@ -116,13 +121,22 @@ def orchestrate_business_process(
                 result = {"status": "unavailable", "reason": type(exc).__name__}
             return result, round((time.perf_counter() - started) * 1000, 3)
 
-        tool_requests = (
-            ("discover_business_process",
-             {"company": company, "query": query, "data_dir": data_dir}),
-            ("analyze_business_process",
-             {"company": company, "query": query, "data_dir": data_dir,
-              "max_depth": 2, "max_nodes": 40, "limit": 3}),
-        ) if intent != "object_or_source" else ()
+        # Plan source reads from requested proof obligations. The legacy
+        # business-process route is retained for backwards-compatible reports.
+        requested_tools = set(reasoning_plan["tasks"])
+        needs_process_roots = "discover_business_process" in requested_tools
+        needs_graph = "analyze_business_process" in requested_tools
+        tool_requests = tuple(
+            request for enabled, request in (
+                (needs_process_roots or (intent == "business_process" and
+                                         "entity_discovery" not in reasoning_plan["understanding"]["intents"]),
+                 ("discover_business_process",
+                  {"company": company, "query": query, "data_dir": data_dir})),
+                (needs_graph,
+                 ("analyze_business_process",
+                  {"company": company, "query": query, "data_dir": data_dir,
+                   "max_depth": 2, "max_nodes": 40, "limit": 3})),
+            ) if enabled)
         if len(tool_requests) == 2:
             # Both tools are read-only and have independent inputs. Do not share
             # a database connection across workers; call_tool owns each call.
@@ -1050,7 +1064,29 @@ def orchestrate_business_process(
                                       if isinstance(item, dict) and item.get("reason")})[:24],
         "claims_semantically_verified": 0,
     }
+    # P0-P2: report evidence gaps without promoting source presence to
+    # semantic correctness. Remaining tasks can be resumed by a higher-level
+    # controller; no bounded tool calls are repeated automatically.
+    proof_observation = {}
+    if evidence_requirements["assessment"]["dependency_graph"] == "consumed":
+        proof_observation["dependency_graph"] = "verified"
+    if evidence_requirements["assessment"]["source_objects"] == "consumed":
+        proof_observation["source_spans"] = "verified"
+    if source_discovery and source_discovery.get("status") == "success":
+        # Discovery is never proof of complete process coverage.
+        proof_observation["process_roots"] = "unknown"
+    reasoning_plan = replan_from_evidence(reasoning_plan, proof_observation)
+    # A legacy 'ready' response does not establish composite claim sufficiency.
+    if len(reasoning_plan["understanding"]["intents"]) > 1 or any(
+        x in reasoning_plan["understanding"]["intents"]
+        for x in ("enumeration", "reverse_reasoning", "forward_reasoning",
+                  "data_lineage", "conditional", "comparison", "entity_discovery")
+    ):
+        answer_ready = False
+        answer_gate["ready"] = False
+        answer_gate["status"] = "proof_requirements_unmet"
     return {"status": response_status,
+            "reasoning_plan": reasoning_plan,
             "evidence_completeness": evidence_completeness,
             "answer_ready": answer_ready, "answer_gate": answer_gate,
             "query": query, "steps": steps, "source_reads": source_reads,

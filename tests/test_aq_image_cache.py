@@ -67,7 +67,8 @@ def test_encrypted_cache_round_trip_and_authenticated_rejection(tmp_path, monkey
     tampered[len(tampered) // 2] ^= 1
     sealed.write_bytes(tampered)
     restored.unlink()
-    with pytest.raises(ValueError, match=""):
+    from cryptography.exceptions import InvalidTag
+    with pytest.raises(InvalidTag):
         decrypt_file(sealed, restored)
     assert not restored.exists()
 

@@ -150,3 +150,20 @@ def test_end_to_end_orchestrator_exposes_source_bound_cfg_without_claims(monkeyp
         "path_predicates"][0]["condition"] == "CreditBlocked"
     assert output["answer_ready"] is False
     assert output["hybrid_evidence"]["semantic_answer_verified"] is False
+
+
+def test_symbolic_field_lineage_is_path_scoped_not_transitive_proof():
+    from nav_ai.answer_quality_cfg_reasoning import symbolic_dependencies
+    refs = symbolic_dependencies('Entry."Remaining Quantity" + Rate * 2')
+    assert refs == ['Entry."Remaining Quantity"', "Rate"]
+    assert symbolic_dependencies("'not an object field' + Rec.Amount") == ["Rec.Amount"]
+    fixture = _cfg()
+    fixture["result"]["control_flow"]["nodes"][0]["children"][1]["true_branch"][
+        "children"][1]["source"] = 'Adjusted := Entry."Remaining Quantity" + Rate;'
+    result = analyze_static_cfg(fixture)
+    lineage = result["symbolic_lineage"][0]
+    assert lineage["candidate_source_symbols"] == [
+        'Entry."Remaining Quantity"', "Rate"]
+    assert lineage["path_predicates"][0]["condition"] == "NOT Entry.ISEMPTY"
+    assert not lineage["scope_and_field_resolution_verified"]
+    assert not lineage["interprocedural_VAR_verified"]

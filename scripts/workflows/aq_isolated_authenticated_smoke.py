@@ -37,7 +37,18 @@ def main() -> None:
             "jsonrpc": "2.0", "id": 100, "method": "tools/list", "params": {}})
         listed.raise_for_status()
         advertised = listed.json().get("result", {}).get("tools", [])
-        assert len(advertised) == 39, "registered MCP tool inventory changed"
+        assert len(advertised) == 32, "visible MCP tool inventory changed"
+        advertised_names = {item["name"] for item in advertised}
+        hidden_bpr = {
+            "search_reconstruction_sections", "search_business_knowledge",
+            "retrieve_business_evidence", "list_reconstruction_artifacts",
+            "get_reconstruction_artifact", "get_analysis_coverage",
+            "get_business_process_reconstruction",
+        }
+        assert not advertised_names.intersection(hidden_bpr), (
+            "BPR retrieval leaked into model-visible tools/list")
+        assert {"discover_business_process", "analyze_business_process",
+                "orchestrate_business_process"}.issubset(advertised_names)
         for item in advertised:
             description = item.get("description") or ""
             assert not re.search(

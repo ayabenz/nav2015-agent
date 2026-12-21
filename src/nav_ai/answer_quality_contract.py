@@ -68,9 +68,15 @@ def build_answer_contract(question: str, plan: Mapping,
         "discovered_entities": list((evidence or {}).get("objects", [])),
         "reasoning_paths": list((evidence or {}).get("cfg_effects", [])),
         "verified_static_claims": verified,
+        "verified_claims": verified,
         "conditional_claims": conditional,
         "possible_claims": possible,
+        "contradicted_claims": [x for x in unresolved
+                                if x.get("status") == "Contradicted"],
         "unresolved_claims": unresolved,
+        "unresolved_questions": [
+            {"proof_requirement": key, "reason": "not_independently_verified"}
+            for key in completeness.get("unmet_requirements", [])],
         "evidence": dict(evidence or {}),
         "completeness": dict(completeness),
         "provenance": {

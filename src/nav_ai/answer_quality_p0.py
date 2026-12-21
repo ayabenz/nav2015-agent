@@ -130,6 +130,14 @@ def _rank_hit(question: str, hit: Mapping, mentions: list[dict],
     object_name = str(hit.get("object_name") or name)
     obj, symbol = normalize(object_name), normalize(name)
     strength, classification, phrase = 0.0, "provider_only_unverified", None
+    # An original source object title embedded as a complete phrase is a
+    # grounded identity even when the user writes it in lowercase. A single
+    # common token is insufficient; token boundaries prevent partial matches.
+    normalized_question = normalize(question)
+    if (hit.get("kind") == "object" and len(obj.split()) >= 2 and
+            f" {obj} " in f" {normalized_question} "):
+        strength, classification, phrase = (
+            108 + len(obj.split()), "source_title_in_question", object_name)
     for mention in mentions:
         key = mention["normalized"]
         if key == obj:

@@ -64,7 +64,8 @@ def evaluate_completeness(plan: Mapping, verification: Mapping,
 def build_answer_contract(question: str, plan: Mapping,
                           verification: Mapping, completeness: Mapping,
                           *, evidence: Mapping | None = None,
-                          source_generation: str | None = None) -> dict:
+                          source_generation: str | None = None,
+                          conditional_findings: Mapping | None = None) -> dict:
     """Stable client-facing proof envelope independent of LLM vendor/style."""
     claims = list(verification.get("claims", []))
     verified = [x for x in claims if x.get("status") == "Verified"]
@@ -78,6 +79,7 @@ def build_answer_contract(question: str, plan: Mapping,
         "proof_requirements": list(plan.get("requirements", [])),
         "discovered_entities": list((evidence or {}).get("objects", [])),
         "reasoning_paths": list((evidence or {}).get("cfg_effects", [])),
+        "conditional_source_findings": dict(conditional_findings or {}),
         "verified_static_claims": verified,
         "verified_claims": verified,
         "conditional_claims": conditional,

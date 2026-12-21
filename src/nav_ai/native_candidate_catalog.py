@@ -15,6 +15,79 @@ from pathlib import Path
 MAX_RESULTS=50
 
 
+def storage_diagnostics() -> dict:
+    """Read-only, bounded status of known native catalog storage locations.
+
+    Does not activate an unverified catalog or traverse arbitrary paths.
+    Exposes existence/aggregate counts, not private directory contents.
+    """
+    configured = os.environ.get("NAV_CANDIDATE_CATALOG_DIR")
+    mount = os.environ.get("RAILWAY_VOLUME_MOUNT_PATH")
+    candidates = []
+    if configured:
+        candidates.append(("configured", Path(configured)))
+    if mount:
+        volume_root = Path(mount)
+        candidates.extend([
+            ("volume_root", volume_root),
+            ("volume_native", volume_root / "native-candidates"),
+            ("volume_knowledge_native", volume_root / "knowledge" / "native-candidates"),
+        ])
+    candidates.extend([
+        ("image_native", Path("/app/native-candidates")),
+        ("image_knowledge_native", Path("/app/knowledge/native-candidates")),
+    ])
+    seen = set()
+    inspected = []
+    for label, path in candidates:
+        normalized = str(path)
+        if normalized in seen:
+            continue
+        seen.add(normalized)
+        root_exists = path.is_dir()
+        catalog = path / "catalog.sqlite"
+        receipt = path / "receipt.json"
+        entry = {
+            "location": label,
+            "directory_exists": root_exists,
+            "catalog_exists": catalog.is_file(),
+            "receipt_exists": receipt.is_file(),
+            "candidate_dir_exists": (path / "candidates").is_dir(),
+        }
+        if catalog.is_file():
+            entry["catalog_bytes"] = catalog.stat().st_size
+            try:
+                with _open(catalog) as db:
+                    table_names = {
+                        row[0] for row in db.execute(
+                            "SELECT name FROM sqlite_master WHERE type='table'"
+                        )
+                    }
+                    required = {"candidates", "symbols", "fields", "symbols_fts"}
+                    entry["schema_valid"] = required.issubset(table_names)
+                    if entry["schema_valid"]:
+                        entry["candidate_count"] = db.execute(
+                            "SELECT count(*) FROM candidates"
+                        ).fetchone()[0]
+            except (sqlite3.DatabaseError, OSError) as exc:
+                entry["catalog_error"] = type(exc).__name__
+        if receipt.is_file():
+            try:
+                payload = json.loads(receipt.read_text(encoding="utf-8"))
+                entry["receipt_candidate_count"] = payload.get("candidate_count")
+                entry["receipt_producer_run_id"] = payload.get("producer_run_id")
+                entry["receipt_projection_version"] = payload.get("mcp_projection_version")
+            except (OSError, ValueError):
+                entry["receipt_invalid"] = True
+        inspected.append(entry)
+    return {
+        "configured": bool(configured),
+        "volume_mounted": bool(mount and Path(mount).is_dir()),
+        "locations": inspected,
+        "read_only": True,
+    }
+
+
 def _root():
     value=os.environ.get("NAV_CANDIDATE_CATALOG_DIR")
     if not value:
@@ -74,7 +147,7 @@ def _decode(db,payload):
 def search(query, *, candidate_id=None, section=None,limit=20):
     root=_root()
     if root is None:
-        return {"status":"unavailable","reason":"NAV_CANDIDATE_CATALOG_DIR not configured","results":[]}
+        return {"status":"unavailable","reason":"Native catalog not activated or unavailable","results":[],"storage_diagnostics":storage_diagnostics()}
     words=re.findall(r"\w+",str(query)[:512])[:16]
     if not words:
         return {"status":"invalid_query","results":[]}

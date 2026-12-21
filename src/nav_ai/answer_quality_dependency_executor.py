@@ -129,6 +129,10 @@ def expand_indexed_procedure_frontier(parent_target: str, response: Mapping,
     """
     if type(max_procedures) is not int or not 0 <= max_procedures <= 10:
         raise ValueError("invalid expansion budget")
+    if max_procedures == 0:
+        return {"status": "budget_exhausted", "procedures": [],
+                "reason": "no_expansion_budget",
+                "semantic_verified": False, "runtime_verified": False}
     if not isinstance(parent_target, str) or not _OBJECT.fullmatch(parent_target):
         return {"status": "unresolved", "procedures": [],
                 "reason": "unverified_parent_identity"}

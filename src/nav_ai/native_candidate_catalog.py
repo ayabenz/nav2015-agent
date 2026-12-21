@@ -80,10 +80,50 @@ def storage_diagnostics() -> dict:
             except (OSError, ValueError):
                 entry["receipt_invalid"] = True
         inspected.append(entry)
+    volume_inventory = None
+    if mount and Path(mount).is_dir():
+        # Inspect the mounted volume only. Bound depth and inode count, never
+        # follow symlinks or disclose arbitrary file contents.
+        pending = [(Path(mount), 0)]
+        seen_entries = 0
+        checked_dirs = 0
+        sqlite_files = 0
+        archive_files = 0
+        discovered_catalogs = []
+        while pending and seen_entries < 2000 and checked_dirs < 120:
+            directory, depth = pending.pop(0)
+            checked_dirs += 1
+            try:
+                entries = sorted(directory.iterdir(), key=lambda p: p.name)
+            except OSError:
+                continue
+            for entry in entries:
+                seen_entries += 1
+                if seen_entries > 2000 or entry.is_symlink():
+                    break
+                if entry.is_file():
+                    suffix = entry.suffix.casefold()
+                    sqlite_files += suffix in {".sqlite", ".db"}
+                    archive_files += suffix in {".zip", ".gz", ".tar"}
+                    if entry.name == "catalog.sqlite":
+                        discovered_catalogs.append(
+                            entry.parent.relative_to(Path(mount)).as_posix()
+                        )
+                elif entry.is_dir() and depth < 3:
+                    pending.append((entry, depth + 1))
+        volume_inventory = {
+            "checked_directories": checked_dirs,
+            "seen_entries": min(seen_entries, 2000),
+            "sqlite_files": sqlite_files,
+            "archive_files": archive_files,
+            "catalog_directories": discovered_catalogs[:10],
+            "scan_truncated": bool(pending or seen_entries >= 2000),
+        }
     return {
         "configured": bool(configured),
         "volume_mounted": bool(mount and Path(mount).is_dir()),
         "locations": inspected,
+        "volume_inventory": volume_inventory,
         "read_only": True,
     }
 

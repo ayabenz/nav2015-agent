@@ -114,3 +114,76 @@ def test_orchestrator_uses_dynamic_discovery_for_unseen_question(monkeypatch):
     assert result["reasoning_plan"]["complete"] is False
     assert result["answer_ready"] is False
     assert result["planner_tool_results"]["search_symbols"]["semantic_verified"] is False
+
+
+def test_source_ranking_prefers_queried_identity_without_claim_promotion():
+    from nav_ai.answer_quality_source_discovery import rank_source_candidates
+    question = "Mengapa penghapusan Invoice Queue Profile gagal?"
+    payload = {
+        "search_symbols": {
+            "status": "answered",
+            "result": {"evidence": [
+                {"kind": "object", "object_type": "Table", "object_id": 45678,
+                 "name": "Invoice Queue Profile", "object_name": "Invoice Queue Profile",
+                 "source_file": "table/Table45678.txt",
+                 "source_sha256": "a" * 64, "line": 1},
+                {"kind": "object", "object_type": "Report", "object_id": 12345,
+                 "name": "Invoice", "object_name": "Invoice",
+                 "source_file": "report/Report12345.txt",
+                 "source_sha256": "b" * 64, "line": 1},
+            ]},
+        },
+    }
+    output = rank_source_candidates(question, payload)
+    assert output["status"] == "candidates_found"
+    assert output["candidates"][0]["target"] == "Table 45678"
+    assert output["candidates"][0]["source_sha256"] == "a" * 64
+    assert output["verified_claims"] == 0
+    assert not output["semantic_answer_verified"]
+
+
+def test_source_ranking_rejects_unspecified_object_identity():
+    from nav_ai.answer_quality_source_discovery import rank_source_candidates
+    result = rank_source_candidates("Why is the posting disabled?", {
+        "search_symbols": {"result": {"evidence": [
+            {"kind": "variable", "name": "Posting", "source_file": "a.txt"},
+        ]}}
+    })
+    assert result["candidates"] == []
+    assert result["status"] == "unresolved"
+
+
+def test_orchestrator_reads_ranked_source_candidate_for_unseen_entity(monkeypatch):
+    from nav_ai import agent_contract, business_process_orchestrator, bpr_native_evidence
+    calls = []
+
+    def fake_call(tool, args):
+        calls.append((tool, args))
+        if tool == "search_symbols":
+            return {"status": "answered", "result": {"evidence": [
+                {"kind": "object", "object_type": "Table", "object_id": 45678,
+                 "name": "Invoice Queue Profile", "object_name": "Invoice Queue Profile",
+                 "line": 51, "source_file": "table/Table45678.txt",
+                 "source_sha256": "a" * 64},
+            ]}}
+        if tool == "get_object_source":
+            return {"status": "success", "result": {"source": "static source",
+                    "line_start": args["start_line"]}}
+        return {"status": "unresolved", "result": {}}
+
+    monkeypatch.setattr(agent_contract, "call_tool", fake_call)
+    monkeypatch.setattr(
+        business_process_orchestrator, "retrieve_business_evidence",
+        lambda *args, **kwargs: {"status": "unresolved", "evidence": [],
+                                "ambiguous": False, "related_paths": []})
+    monkeypatch.setattr(bpr_native_evidence, "correlate",
+                        lambda *args, **kwargs: {"status": "unavailable"})
+    result = business_process_orchestrator.orchestrate_business_process(
+        "Mengapa penghapusan Invoice Queue Profile gagal?",
+        max_steps=2, max_source_reads=1)
+    assert ("get_object_source", {"company": "datascrip",
+             "target": "Table 45678", "data_dir": "data",
+             "start_line": 47, "max_chars": 4000}) in calls
+    assert result["ranked_source_candidates"]["candidates"][0]["target"] == "Table 45678"
+    assert result["candidate_source_reads"][0]["semantic_claim_verified"] is False
+    assert result["answer_ready"] is False

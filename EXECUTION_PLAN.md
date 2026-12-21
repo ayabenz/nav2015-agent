@@ -1,3 +1,10 @@
+## 2026-12-21 — Answer Quality P0-P2 completion path (branch-only, source-first)
+1. **Completed scoped implementation:** independent split evaluator with SHA-pinned external reviews; multi-intent proof obligations; discovered symbol/object retrieval; bounded target-dependent CALL/caller/callee/condition/impact task execution and one-level indexed procedure frontier.
+2. **Verified focused CI:** #50731530790 SUCCESS 32 AQ contracts + 3 legacy, #50731651646 SUCCESS post-documentation; earlier synthetic unseen dependency planning 3/3. All semantic evidence output remains unverified until independently proved.
+3. **Next source-backed evaluation:** prepare independent expected answers from original private NAV source, bind exact source/analysis generation SHA, and run first-run untouched cross-domain questions on matching PR staging service; do not publish proprietary source to this public repo.
+4. **Next reasoning implementation:** advance generic CFG, assignment/field lineage, transitive CALL/VAR propagation, proof completeness and bounded recovery. Never equate CALL graph indexing or citations to executed business behavior.
+5. **Acceptance gate:** real untouched semantic accuracy >=90%, independent expected answers, zero critical unsupported claims, focused and original-source integration, authenticated staging E2E, maintained provenance and OAuth. Until then **PARTIAL / NOT ACCEPTED**, staging/production migration not authorized; Hardened auto rebuild OFF.
+
 ## 2026-12-18 — Final focused validation of Hardened Worker-metrics path
 - Last implementation commit before focused trigger: b86391390920188d00a245156a0d415de2910dce; optimized workflow/producer library at 9e6bbda9d3f9fac04b953eda085a5cef9bf313df and e0a2ebc7d240a832152801ae235106608a8440f6.
 - CI #50282363438 SUCCESS at 1bcd69145653e1f322bf555ee1b2559e71d4fd22: 52 focused tests PASSED, syntax/import checks passed, including synthetic canonical SQLite -> Worker metrics -> SHA-authenticated candidate-manifest -> Aggregate metrics parity without downloading SQLite.

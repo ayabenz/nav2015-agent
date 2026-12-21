@@ -217,3 +217,27 @@ def test_discovery_limits_duplicate_procedures_from_one_object(tmp_path):
     candidates = result["candidates"]
     assert "Codeunit 502" in {item["identity"] for item in candidates}
     assert sum(item["object_identity"] == "Codeunit 501" for item in candidates) <= 3
+
+
+def test_recursive_coverage_refuses_completion_on_depth_or_dispatch_gaps():
+    from nav_ai.mcp_recursive import _bounded_trace
+    result = _bounded_trace(
+        {
+            "start": "Codeunit 880.Run",
+            "truncated": False,
+            "traversal_checkpoint": {
+                "partial_reason": "depth_budget",
+                "visited_count": 3,
+                "completed_depth": 1,
+                "frontier": ["Codeunit 881.Run"],
+            },
+            "dispatch_unresolved": [{"reason": "dynamic target"}],
+            "call_edges": [],
+        },
+        include_source=False,
+        max_chars=3000,
+    )
+    assert result["coverage_complete"] is False
+    assert result["recovery_required"] is True
+    assert set(result["incomplete_reasons"]) == {"depth_budget", "unresolved_dispatch"}
+    assert result["semantic_answer_verified"] is False

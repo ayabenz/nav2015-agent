@@ -67,6 +67,7 @@ HIDDEN_TOOLS = {
     "retrieve_business_evidence", "list_reconstruction_artifacts",
     "get_reconstruction_artifact", "get_analysis_coverage",
     "get_business_process_reconstruction",
+    "orchestrate_business_process",
 }
 VISIBLE_TOOLS = ALL_TOOLS - HIDDEN_TOOLS
 

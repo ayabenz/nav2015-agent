@@ -133,6 +133,7 @@ def make_plan(question: str, *, inspect_source: bool = True,
         "unmet_requirements": remaining,
         "tasks": tasks,
         "task_budget": {"max_steps": max_steps, "max_source_reads": max_source_reads},
+        "inspect_source": inspect_source,
         "status": "insufficient_question" if understanding["status"] != "planned"
                   else "unresolved" if remaining and not tasks
                   else "complete" if not remaining else "pending_evidence",
@@ -143,16 +144,36 @@ def make_plan(question: str, *, inspect_source: bool = True,
 
 
 def replan_from_evidence(plan: Mapping, evidence: Mapping) -> dict:
-    """Replan without promoting retrieved, cited or attempted to verified."""
-    current = plan["understanding"]
+    """Update obligations from independently assessed evidence, not query text.
+
+    Never upgrade a retrieved citation or a tool 'success' to verified.
+    """
+    understanding = plan["understanding"]
+    requirements = list(understanding["proof_requirements"])
     observed = {key: value for key, value in evidence.items()
-                if key in current["proof_requirements"]
+                if key in requirements
                 and value in ("verified", "missing", "failed", "contradicted",
                               "conditional", "unknown")}
-    return make_plan(" ".join(current.get("intents", [])),
-                     inspect_source=True,
-                     max_steps=plan["task_budget"]["max_steps"],
-                     max_source_reads=plan["task_budget"]["max_source_reads"],
-                     observed=observed) | {"understanding": current,
-                                         "requirements": current["proof_requirements"],
-                                         "observed": observed}
+    remaining = [key for key in requirements if observed.get(key) != "verified"]
+    tasks = []
+    for requirement in remaining:
+        tool = _CAPABILITY_TO_TASK[requirement]
+        if not plan.get("inspect_source", True) and tool != "retrieve_business_evidence":
+            continue
+        if tool == "get_object_source" and not plan["task_budget"]["max_source_reads"]:
+            continue
+        if tool not in tasks:
+            tasks.append(tool)
+    return {
+        **dict(plan),
+        "observed": observed,
+        "verified_requirements": [r for r in requirements if observed.get(r) == "verified"],
+        "unmet_requirements": remaining,
+        "tasks": tasks,
+        "complete": bool(requirements) and not remaining,
+        "status": ("complete" if requirements and not remaining
+                   else "pending_evidence" if tasks
+                   else "unresolved"),
+        "runtime_verified": False,
+        "semantic_answer_verified": False,
+    }

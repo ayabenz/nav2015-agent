@@ -340,8 +340,30 @@ def model_directed_source_gate(token):
     combined_statements = [
         item.get("text", "") for item in combined.get("results", [])
     ]
+    protocol = _source_tool(token, "get_investigation_contract", {}, 1109)
+    adaptive = _source_tool(token, "investigate_nav_question", {
+        "question": "How does a purchase return document interact with warehouse validation?",
+        "max_inspections": 2,
+    }, 1110)
+    investigation = adaptive.get("investigation") or {}
+    verified_reads = investigation.get("inspected_procedures") or []
+    attempts = investigation.get("attempts") or []
     checks = {
         "custom_discovery": matching is not None,
+        "provider_neutral_contract": protocol.get("provider_independent") is True
+                                     and protocol.get("no_question_specific_mapping") is True,
+        "adaptive_source_first": adaptive.get("status") == "partial_source_evidence"
+                                 and adaptive.get("source_archive_sha256") == EXPECTED_SOURCE,
+        "adaptive_actual_source_reads": bool(verified_reads)
+                                         and any(row.get("action") == "read_original_source"
+                                                 and row.get("status") == "success"
+                                                 for row in attempts),
+        "adaptive_graph_step": any(row.get("action") == "expand_original_source_graph"
+                                   for row in attempts),
+        "adaptive_no_false_complete": adaptive.get("answer_ready") is False
+                                      and adaptive.get("complete_answer_ready") is False
+                                      and bool(investigation.get("remaining_evidence_gaps")),
+
         "single_call_source_discovery": compact_match is not None,
         "single_call_filter": any('SETFILTER("Location Code"' in line
                                   for line in compact_statements),

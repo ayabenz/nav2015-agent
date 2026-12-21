@@ -1,3 +1,12 @@
+## 2026-12-21 — AQ focused failures: generic reasoning planner root-cause recovery
+- First untouched intent batches failed at 7/12, 10/16, and 16/20 because of missing Indonesian grammatical normalization and ambiguous task semantics; corrected general intent grammar, not NAV object/question mapping. Once opened, holdouts became regression; next untouched intent batch 20/20 is intent only, not semantic answer quality.
+- AQ source-first regression initially failed because reverse/conditional questions with implicit objects skipped symbol discovery; fixed generic implicit-entity discovery.
+- Legacy source read assertion failed because first eight BPR context sections had **zero source pointers**; extended bounded retrieval across remaining indexed report sections and object references rather than adding a domain-specific fallback. Follow-up CI #50728107018 SUCCESS.
+- Detected original NAV reader contract uses object-relative `start_line`, while symbol index lines may be absolute; fixed translation only when origin line is explicitly available. No guessed offsets.
+- Indexed CALL frontier is not runtime reachability; constructed only from exact indexed CALL targets, bounded by task slots, with zero-budget guard. Latest CI #50731530790 SUCCESS: 32 AQ + 3 legacy. No semantic 9/10 claim.
+- New real unseen original-source-reviewed questions in Finance and Item master returned `partial_source_evidence` and zero semantic claims on **connected pre-PR MCP**. The PR branch has not been deployed against a matching authenticated knowledge generation; this is a blocker, not proof of its semantic performance.
+- No Hardened rebuild, OAuth modification, public source leak or production promotion.
+
 ## 2026-12-19 — TEN-object scoped depth7 / node-budget2000 checkpoint-only extension VERIFIED
 - User requested depth7 and 2000 call-edge/node limit only for 10 objects previously simulated, incremental continuation from previous depth5 (no tracing from scratch). Repo interface exposes max_nodes (cumulative procedure-node budget), NOT a distinct max_call_edges knob; do not misrepresent max_nodes=2000 as literal 2000 call edges.
 - Preflight actual immutable #50503376438 consolidated records inspected in probe #50504320769 SUCCESS: 9/10 native v1 SQLite CALL checkpoints with semantic fingerprint, depth5/max_nodes1000 and verified previous artifact ID; Codeunit103 has structural evidence and no CALL graph frontier/checkpoint, therefore must be reused, never retraced.

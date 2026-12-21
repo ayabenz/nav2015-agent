@@ -60,6 +60,16 @@ CAPABILITY_TOOLS = {
 }
 ALL_TOOLS = set().union(*CAPABILITY_TOOLS.values())
 
+# Internal backend BPR retrieval remains implemented but is intentionally
+# unavailable to fresh AI clients. Count attempted hidden calls as unavailable.
+HIDDEN_TOOLS = {
+    "search_reconstruction_sections", "search_business_knowledge",
+    "retrieve_business_evidence", "list_reconstruction_artifacts",
+    "get_reconstruction_artifact", "get_analysis_coverage",
+    "get_business_process_reconstruction",
+}
+VISIBLE_TOOLS = ALL_TOOLS - HIDDEN_TOOLS
+
 
 def evaluate(records: list[dict]) -> dict:
     """Score *observed* tool use versus independent capability objectives."""
@@ -81,9 +91,10 @@ def evaluate(records: list[dict]) -> dict:
         if not isinstance(calls, list):
             raise ValueError("tool_calls must be a list")
         names = [call.get("name") for call in calls]
-        unknown = [name for name in names if name not in ALL_TOOLS]
+        unknown = [name for name in names if name not in VISIBLE_TOOLS]
         observed = {kind for kind, choices in CAPABILITY_TOOLS.items()
-                    if any(call.get("name") in choices and call.get("status") == "success"
+                    if any(call.get("name") in choices and call.get("name") in VISIBLE_TOOLS
+                           and call.get("status") == "success"
                            for call in calls)}
         matched = expected & observed
         score = record["semantic_score"]

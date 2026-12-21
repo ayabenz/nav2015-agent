@@ -80,6 +80,10 @@ def test_source_error_never_promoted_to_verified_business_causality(monkeypatch)
     monkeypatch.setattr(inv, "inspect_nav_question", lambda *a, **kw: _brief(offset=2))
     monkeypatch.setattr(inv, "explore_source_member", lambda *a, **kw: {
         "status": "source_sha_mismatch"})
+    # Isolate the source-read failure: the real workspace entrypoint catalog
+    # must not silently supply independent evidence in this negative test.
+    monkeypatch.setattr(inv, "discover_entrypoint_paths", lambda *a, **kw: {
+        "status": "no_entrypoint_match", "paths": []})
     out = inv.investigate_nav_question("Does the order always reject?", offset=2)
     assert out["status"] == "insufficient_evidence"
     assert out["investigation"]["verified_source_reads"] == 0

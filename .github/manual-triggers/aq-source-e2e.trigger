@@ -1,5 +1,5 @@
 request: aq-source-e2e
 scope: scripts/workflows/aq_isolated_authenticated_smoke.py only
-purpose: verify encrypted image-cache conditional reuse, original NAV source and authenticated proof contract
+purpose: retry encrypted image-cache reuse verification on same image fingerprint
 requested-at: 2026-12-21
-request-sequence: 3
+request-sequence: 4

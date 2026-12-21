@@ -194,8 +194,8 @@ def trace_procedure_witnesses(
         call_indent = len(text) - len(text.lstrip())
         possible_blocks = [
             n for n in range(max(0, idx - 56), idx - 1)
-            if re.match(r"^\\s*IF\\b", _unquoted_code(lines[n]), re.I)
-            and re.search(r"\\bTHEN\\s+BEGIN\\b", _unquoted_code(lines[n]), re.I)
+            if re.match(r"^\s*IF\b", _unquoted_code(lines[n]), re.I)
+            and re.search(r"\bTHEN\s+BEGIN\b", _unquoted_code(lines[n]), re.I)
             and len(lines[n]) - len(lines[n].lstrip()) < call_indent
         ]
         scoped_start = possible_blocks[-1] + 1 if possible_blocks else max(1, idx - 18)

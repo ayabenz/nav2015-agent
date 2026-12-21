@@ -84,6 +84,19 @@ def main() -> None:
                     "procedure_slot_reserved", False),
                 "cfg_statuses": [item.get("status") for item in
                                  payload.get("cfg_reasoning", [])][:6],
+                "cfg_reasons": [item.get("reason") for item in
+                                payload.get("cfg_reasoning", [])][:6],
+                "source_reader_statuses": [item.get("status") for item in
+                    payload.get("procedure_source_reads", [])][:6],
+                "source_audited_lines": [item.get("source_lines_verified") for item in
+                    payload.get("procedure_source_reads", [])][:6],
+                "selected_procedures": [
+                    p.get("target") for p in
+                    payload.get("reasoning_frontier", {}).get("procedures", [])[:3]],
+                "frontier_condition_statuses": [
+                    p.get("status") for p in payload.get(
+                        "reasoning_frontier", {}).get("tool_observations", [])
+                    if p.get("tool") == "explain_condition"][:6],
                 "frontier_status": payload.get("reasoning_frontier", {}).get("status"),
                 "dependency_blocked": len(payload.get(
                     "dependency_task_execution", {}).get("blocked", [])),

@@ -1,0 +1,37 @@
+name: AQ Fresh Question Staging Probe
+on:
+  push:
+    branches: [stage-trial-public-mcp-20261220]
+    paths:
+      - 'scripts/workflows/evaluate_aq_staging.py'
+      - '.github/workflows/aq-fresh-question-staging.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: aq-fresh-question-staging-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+jobs:
+  fresh-questions:
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile focused staging evaluation
+        run: python -m py_compile scripts/workflows/evaluate_aq_staging.py
+      - name: Authenticated first-use question diagnosis (only fresh cases)
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+          NAV_AQ_PROBE_SCOPE: fresh
+        run: python scripts/workflows/evaluate_aq_staging.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aq-fresh-first-use-${{ github.run_id }}
+          path: aq-staging-e2e-metadata.json
+          retention-days: 30
+          if-no-files-found: warn

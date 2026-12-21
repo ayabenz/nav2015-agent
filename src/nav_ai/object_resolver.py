@@ -16,10 +16,29 @@ ABBREVIATIONS = {
     "rcpt": "receipt", "shpt": "shipment",
     "appln": "application", "mgt": "management", "doc": "document",
 }
+# Shared syntax contract for NAV object/procedure tool targets.
 CANONICAL = re.compile(
-    r"^(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\s+(\d+)(?:\.([A-Za-z_][A-Za-z0-9_]*))?$",
+    r"^(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\\s*"
+    r"(\\d+)(?:\\s*\\.\\s*([A-Za-z_][A-Za-z0-9_]*))?$",
     re.I,
 )
+NAV_OBJECT_TYPES = {
+    kind.casefold(): kind for kind in
+    ("Table", "Page", "Codeunit", "Report", "Query", "XMLport",
+     "MenuSuite", "Form", "Dataport")
+}
+
+
+def canonical_nav_identity(value: str) -> str | None:
+    """Normalize identity syntax only; never infer NAV object from a name."""
+    if not isinstance(value, str):
+        return None
+    match = CANONICAL.fullmatch(value.strip())
+    if match is None:
+        return None
+    kind, number, procedure = match.groups()
+    identity = f"{NAV_OBJECT_TYPES[kind.casefold()]} {int(number)}"
+    return f"{identity}.{procedure}" if procedure is not None else identity
 
 
 def normalize(value: str) -> str:
@@ -158,6 +177,9 @@ def discover(company: str, query: str, data_dir: str = "data", limit: int = 20,
     if kind is not None and kind not in {"object", "procedure", "trigger"}:
         raise ValueError("Invalid symbol kind")
     limit = max(1, min(int(limit), 50))
+    canonical_query = canonical_nav_identity(query)
+    if canonical_query is not None:
+        query = canonical_query
     match = CANONICAL.fullmatch(query.strip())
     # A qualified canonical procedure must not be silently resolved to its
     # parent object. Its symbol is an independent indexed identity.

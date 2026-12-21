@@ -269,17 +269,28 @@ def _semantic_procedure_rows(db: sqlite3.Connection, query: str, limit: int) -> 
     # Function words cannot be required to occur in an identifier: a full
     # natural-language question contains words such as "what", "which", or
     # "yang" that no C/AL procedure name will encode.
-    original = [term for term in _words(query) if term not in _STOP]
+    original = list(dict.fromkeys(
+        term for term in _words(query) if term not in _STOP and len(term) >= 3
+    ))[:8]
     joint = []
     if len(original) >= 2:
-        conditions = " AND ".join("LOWER(p.name) LIKE ?" for _ in original)
+        # A question often has extra intent words ("rules", "determine",
+        # "explain"). Require ANY TWO substantive concepts in one procedure
+        # rather than every query word. Rank greater lexical coverage first.
+        # This protects an obscure late-declared custom procedure from
+        # being buried under broad single-term matches.
+        hits = " + ".join(
+            "(CASE WHEN LOWER(p.name) LIKE ? THEN 1 ELSE 0 END)"
+            for _ in original
+        )
         parameters = [f"%{term}%" for term in original]
         joint = db.execute(
             "SELECT o.path,p.line,p.name,-10000.0 FROM procedures p "
             "JOIN source_objects o ON o.id=p.object_id "
-            "WHERE " + conditions + " ORDER BY p.name COLLATE NOCASE,o.path "
+            "WHERE (" + hits + ") >= 2 "
+            "ORDER BY (" + hits + ") DESC,p.name COLLATE NOCASE,o.path "
             "LIMIT ?",
-            (*parameters, limit),
+            (*parameters, *parameters, limit),
         ).fetchall()
     ranked_groups = sorted(
         groups,

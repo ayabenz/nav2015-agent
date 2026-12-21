@@ -555,6 +555,45 @@ def review_new_transfer_shipment_question(token):
     }
 
 
+def review_new_receipt_question(token):
+    """First-use cross-domain probe, not a training or tuning mapping."""
+    question = ("Pada proses posting Transfer Receipt, validasi apa saja yang "
+                "bisa menghentikan proses sebelum receipt dibuat, dan bagaimana "
+                "pemeriksaan stok dilakukan?")
+    answer = _source_tool(token, "orchestrate_business_process", {
+        "query": question, "company": "datascrip", "max_steps": 8,
+        "max_source_reads": 2,
+    }, 3101)
+    investigation = _source_tool(token, "investigate_nav_question", {
+        "question": question, "max_inspections": 8,
+    }, 3102)
+    entrypoints = (investigation.get("investigation") or {}).get("entrypoint_discovery") or {}
+    return {
+        "question": question,
+        "scope": "first_use_new_question_no_expected_object_mapping",
+        "default_answer": (answer.get("answer") or {}).get("text", "")[:9500],
+        "default_causal": answer.get("causal_answer_draft"),
+        "default_ready": (answer.get("answer_contract") or {}).get("complete_answer_ready"),
+        "entrypoint_status": entrypoints.get("status"),
+        "entrypoint_paths": [
+            {"path": x.get("path"), "object_name": x.get("object_name"),
+             "matching_concepts": x.get("matched_distinctive_concepts"),
+             "chain": [
+                 {"symbol": n.get("symbol"), "kind": n.get("kind"),
+                  "callees": [v.get("callee") for v in n.get("callees", [])[:12]],
+                  "effects": n.get("effects", [])[:8],
+                  "citation": n.get("citation")}
+                 for n in x.get("investigated", [])[:12]
+             ]}
+            for x in entrypoints.get("paths", [])[:5]
+        ],
+        "adaptive_causal_draft": (investigation.get("answer") or {}).get("business_summary", "")[:7000],
+        "adaptive_causal_path": (investigation.get("answer") or {}).get("selected_source_path"),
+        "source_reads": (investigation.get("investigation") or {}).get("verified_source_reads"),
+        "semantic_score": "pending_independent_original_source_review",
+    }
+
+
 def main():
     secret = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
     if len(secret) < 24:
@@ -577,10 +616,12 @@ def main():
     model_directed = model_directed_source_gate(secret)
     purchase_review = review_known_purchase_return_question(secret)
     transfer_review = review_new_transfer_shipment_question(secret)
+    receipt_review = review_new_receipt_question(secret)
     summary = {
         "model_directed_source": model_directed,
         "purchase_return_diagnostic": purchase_review,
         "new_transfer_shipment_diagnostic": transfer_review,
+        "new_receipt_first_use": receipt_review,
         "source_first_orchestrator": source_first,
         "anonymous_status": anonymous, "authorized_status": authorized,
         "question_count": len(cases), "source_sha256": EXPECTED_SOURCE,
@@ -612,6 +653,7 @@ def main():
         raise SystemExit("AQ_SOURCE_FIRST_GENERALIZATION_SMOKE_FAILURE")
     print("AQ_PURCHASE_RETURN_DIAGNOSTIC", json.dumps(purchase_review, sort_keys=True), flush=True)
     print("AQ_NEW_TRANSFER_SHIPMENT_DIAGNOSTIC", json.dumps(transfer_review, sort_keys=True), flush=True)
+    print("AQ_NEW_RECEIPT_FIRST_USE", json.dumps(receipt_review, sort_keys=True), flush=True)
     print("AQ_MODEL_DIRECTED_SOURCE", model_directed["status"],
           [key for key, value in model_directed["checks"].items() if not value])
     if model_directed["status"] != "pass":

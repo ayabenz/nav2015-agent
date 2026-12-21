@@ -215,12 +215,14 @@ def summarize_entrypoint_evidence(result: dict) -> dict:
     if result.get("status") != "success" or not result.get("paths"):
         return {"status": "insufficient_evidence", "text": "",
                 "source_verified": False, "complete_answer_ready": False}
-    candidates = sorted(result["paths"], key=lambda p: (
-        -p.get("matched_distinctive_concepts", 0),
-        -int(p.get("object_type", "").casefold() == "codeunit"),
-        -p.get("matched_total_concepts", 0),
-        p["path"]))
-    best = candidates[0]
+    # Preserve structural/process-head ranking from discovery. A later sort
+    # by raw lexical matches would undo the evidence-role selection.
+    best = next(
+        (p for p in result["paths"]
+         if any(n.get("effects") or n.get("callees")
+                for n in p.get("investigated", []))),
+        result["paths"][0],
+    )
     paths = best.get("investigated") or []
     if not paths:
         return {"status": "insufficient_evidence", "text": "",

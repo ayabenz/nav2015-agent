@@ -187,13 +187,33 @@ def trace_procedure_witnesses(
             continue
         if not invoke.search(_unquoted_code(text)):
             continue
-        preceding = lines[max(0, idx - 34):idx]
-        relevant_guards = _if_conditions(preceding, max(1, idx - 33))
+        preceding = lines[max(0, idx - 55):idx]
+        # Infer the closest enclosing IF ... THEN BEGIN block by indentation
+        # and source order. Comparing the *local* caller scope prevents a
+        # preceding sibling branch from contaminating semantic call ranking.
+        call_indent = len(text) - len(text.lstrip())
+        possible_blocks = [
+            n for n in range(max(0, idx - 56), idx - 1)
+            if re.match(r"^\\s*IF\\b", _unquoted_code(lines[n]), re.I)
+            and re.search(r"\\bTHEN\\s+BEGIN\\b", _unquoted_code(lines[n]), re.I)
+            and len(lines[n]) - len(lines[n].lstrip()) < call_indent
+        ]
+        scoped_start = possible_blocks[-1] + 1 if possible_blocks else max(1, idx - 18)
+        scoped_rows = [
+            {"line": ln, "text": lines[ln - 1],
+             "citation": _citation(path, ln)}
+            for ln in range(scoped_start, idx + 1)
+        ]
+        relevant_guards = _if_conditions(
+            [row["text"] for row in scoped_rows], scoped_start
+        )
         callers.append({
             "caller_procedure": current_name,
             "call_line": idx,
             "call_statement": text.strip(),
             "citation": _citation(path, idx),
+            "caller_scope_start": scoped_start,
+            "caller_scope_source": scoped_rows[:80],
             "preceding_conditions": [
                 guard for guard in relevant_guards if guard["line_end"] <= idx
             ][-8:],

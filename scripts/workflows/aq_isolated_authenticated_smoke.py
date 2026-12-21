@@ -54,6 +54,32 @@ def main() -> None:
         assert {"name", "inputSchema"}.issubset(composite), (
             "MCP tool calling schema lost during description normalization")
 
+        # P1: prove two independent tools can be selected and correlated by
+        # the AI/client without a server-owned investigation controller.
+        cross_tool_events = []
+        for seq, tool_name, args in (
+            (101, "get_datascrip_context", {}),
+            (102, "search_symbols", {
+                "company": "datascrip", "query": "Production Order"}),
+        ):
+            sample = client.post("/", headers=headers, json={
+                "jsonrpc": "2.0", "id": seq, "method": "tools/call",
+                "params": {"name": tool_name, "arguments": args}})
+            sample.raise_for_status()
+            envelope = sample.json().get("result", {})
+            assert not envelope.get("isError"), ("MCP tool error", tool_name)
+            item = envelope.get("structuredContent") or json.loads(
+                envelope["content"][0]["text"])
+            assert item.get("knowledge_generation") == generation
+            trace = item.get("investigation_trace", {})
+            assert trace.get("tool") == tool_name
+            assert trace.get("observed_result", {}).get(
+                "knowledge_generation") == generation
+            assert re.fullmatch(r"[0-9a-f]{32}", trace.get("event_id", ""))
+            assert "Production Order" not in json.dumps(trace)
+            cross_tool_events.append(trace["event_id"])
+        assert len(set(cross_tool_events)) == len(cross_tool_events)
+
         # New cross-domain probes are diagnostic, not expected-answer mappings.
         questions = (
             "Mengapa penyesuaian nilai persediaan dapat ditolak setelah perubahan dimensi?",

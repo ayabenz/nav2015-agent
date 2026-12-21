@@ -110,6 +110,9 @@ def test_evaluator_covers_all_registered_tools_without_business_question_mapping
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.ALL_TOOLS == set(_descriptions())
+    assert len(module.VISIBLE_TOOLS) == 32
+    assert len(module.HIDDEN_TOOLS) == 7
+    assert module.VISIBLE_TOOLS.isdisjoint(module.HIDDEN_TOOLS)
     record = {
         "case_id": "unseen-external-case",
         "model": "fresh-model",
@@ -128,6 +131,15 @@ def test_evaluator_covers_all_registered_tools_without_business_question_mapping
     assert result["complete_answer_rate"] == 0
     assert result["comparable_with_single_generation"]
     assert "question" not in inspect_module_source(module)
+
+    # Hidden backend readers cannot be used as successful AI tool-selection
+    # evidence, even when their internal implementations still exist.
+    hidden = dict(record)
+    hidden["expected_evidence_kinds"] = ["reconstruction"]
+    hidden["tool_calls"] = [{"name": "search_business_knowledge", "status": "success"}]
+    hidden_result = module.evaluate([hidden])["groups"][0]
+    assert hidden_result["tool_family_coverage"] == 0
+    assert hidden_result["unknown_tool_calls"] == 1
 
 
 def inspect_module_source(module):

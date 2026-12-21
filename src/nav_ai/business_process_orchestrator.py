@@ -23,6 +23,7 @@ from .answer_quality_claim_verifier import verify_static_claims
 from .answer_quality_contract import evaluate_completeness, build_answer_contract
 from .answer_quality_data_flow import trace_symbolic_origins
 from .answer_quality_source_line_audit import match_original_source_lines
+from .answer_quality_conditional_findings import synthesize_conditional_findings
 
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
 _BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
@@ -1354,6 +1355,7 @@ def orchestrate_business_process(
         answer_gate["status"] = "proof_requirements_unmet"
     # P6-P8: construct claims only from observed native CFG lines. This is
     # structural verification, not independent semantic answer correctness.
+    conditional_findings = synthesize_conditional_findings(cfg_observations)
     static_claim_requests = []
     for cfg_entry in cfg_observations:
         for event in cfg_entry.get("events", []):
@@ -1392,6 +1394,7 @@ def orchestrate_business_process(
             "interprocedural_static_evidence": interprocedural_evidence,
             "symbolic_data_flow": symbolic_data_flow,
             "static_claim_verification": static_claim_verification,
+            "conditional_source_findings": conditional_findings,
             "answer_completeness": answer_completeness,
             "answer_contract": answer_contract,
             "candidate_source_reads": candidate_source_reads,

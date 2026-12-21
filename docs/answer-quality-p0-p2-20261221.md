@@ -75,3 +75,13 @@ Next: independently source-verify expected answers, pin evaluation generation an
 - [#50738060115](https://github.com/ayabenz/nav2015-agent/actions/runs/50738060115): **44 AQ + 3 legacy PASS**, all focused checks.
 
 **Limits and acceptance:** This is static evidence interpretation and planning, not an independently validated semantic NAV answer engine. Original NAV source was consulted through the authenticated MCP in preceding baseline probes but private original-source gold and exact branch-matched staging E2E are not yet available. No confidence of 9/10 or complete recursive VAR/data-flow/CFG should be implied. **PARTIAL / NOT ACCEPTED**. Hardened, OAuth and production unchanged.
+
+## 2026-12-21 — P5 Completion attempt, P6–P9 focused implementation
+
+- Repaired actual native MCP `explain_condition` envelope (`result.evidence.control_flow`), added CASE `arms/labels/default` parsing, and incomplete-loop markers. Added bounded backward symbolic assignment slices with source order, branch compatibility and unknown VAR/scope tracking. This is not complete CFG/transitive VAR proof.
+- Added `answer_quality_claim_verifier.py`: exact source event matching, Verified for unconditional static statements only, Conditional for guarded effects, Possible for runtime effects, Unknown otherwise. `Contradicted` requires independent contradictory evidence, not inferred from a missing match.
+- Added `answer_quality_contract.py`: P7 static proof completeness, enumeration coverage gate and P8 model-agnostic `aq-proof-v1` with null business answer while semantic verification is insufficient.
+- Added `answer_quality_private_source_audit.py`, tightened `answer_quality_evaluation.py`: reviewer-provided citations/SHA alone cannot certify acceptance. Original byte SHA-256, line spans and expected statement must match private immutable source. Proprietary original source and expected business answers are not published here.
+- CI #50740823431 SUCCESS 63 AQ + 3 legacy; #50740926996 SUCCESS nested native CFG. CI #50741249485 failed 1/69 due incorrect loop regex escaping; fixed generically in ef50385. CI [#50741331061](https://github.com/ayabenz/nav2015-agent/actions/runs/50741331061) SUCCESS: 69 focused AQ + 3 selected legacy.
+- First-run synthetic P6–P9 proof/attestation holdout: 11 generic cases passed. This does **NOT** measure NAV semantic answer correctness.
+- No branch-matched authenticated staging test; no untouched original-source NAV answer accuracy measured; full CFG, transitive VAR, scope resolution and P8 business synthesis not accepted. Overall **PARTIAL / NOT ACCEPTED**. No Hardened rebuild, production deployment or OAuth change.

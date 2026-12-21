@@ -1,0 +1,148 @@
+"""Generalized retrieval and source consistency regressions.
+
+These fixtures use synthetic unseen NAV objects, not production IDs or
+question-to-object mappings. They test capability behavior across domains.
+"""
+from __future__ import annotations
+
+import sqlite3
+
+import pytest
+
+from nav_ai.business_discovery import discover_nav_entrypoint_candidates
+from nav_ai.mcp_recursive import search_nav_object_source_previews
+from nav_ai.agent import _condition_evidence
+from nav_ai.object_resolver import discover
+
+
+def _indexes(root, company, objects, edges=()):
+    folder = root / "search" / company
+    folder.mkdir(parents=True)
+    with sqlite3.connect(folder / "search.db") as db:
+        db.execute(
+            "CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,"
+            "object_id INTEGER,object_name TEXT,detail TEXT,"
+            "source_file TEXT,line INTEGER)"
+        )
+        db.executemany(
+            "INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?)", objects
+        )
+    folder = root / "depgraph" / company
+    folder.mkdir(parents=True)
+    with sqlite3.connect(folder / "depgraph.db") as db:
+        db.execute(
+            "CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INTEGER)"
+        )
+        db.execute(
+            "CREATE TABLE table_usage(src TEXT,src_object TEXT,"
+            "table_node TEXT,usage TEXT,count INTEGER)"
+        )
+        db.executemany(
+            "INSERT INTO edges VALUES (?,?,?,1)", [(s, t, "CALL") for s, t in edges]
+        )
+
+
+@pytest.mark.parametrize(
+    ("domain", "procedure", "other"),
+    [
+        ("Purchase", "ReceiveOrder", "CalculateGL"),
+        ("Transfer", "PostTransferReceipt", "PostFinance"),
+        ("Manufacturing", "ReleaseProduction", "PostSales"),
+    ],
+)
+def test_business_intent_ranks_domain_source_over_generic_call(
+    tmp_path, domain, procedure, other
+):
+    source = [
+        ("procedure", other, "Codeunit", 101, "General Ledger",
+         other, "codeunit/Codeunit101.txt", 3),
+        ("procedure", procedure, "Codeunit", 880, domain + " Processing",
+         procedure, "codeunit/Codeunit880.txt", 6),
+    ]
+    _indexes(tmp_path, "sample", source, [
+        (f"Codeunit 101.{other}", "Codeunit 100.GenericPost"),
+        (f"Codeunit 880.{procedure}", "Codeunit 880.PostDocument"),
+    ])
+    result = discover_nav_entrypoint_candidates(
+        "sample", f"How does {domain} posting call the {procedure} action?",
+        str(tmp_path)
+    )
+    assert result["status"] == "found"
+    assert result["candidates"][0]["identity"] == f"Codeunit 880.{procedure}"
+    assert result["candidates"][0]["runtime_executed"] is False if (
+        "runtime_executed" in result["candidates"][0]
+    ) else result["candidates"][0]["confidence_basis"]["runtime_executed"] is False
+
+
+def test_natural_language_source_search_lists_multiple_source_backed_objects(tmp_path):
+    company = "sample"
+    root = tmp_path / "input" / company
+    root.mkdir(parents=True)
+    source = """OBJECT Codeunit 880 Process Quantity
+{
+  CODE
+  {
+    PROCEDURE ReceiveQuantity()
+    BEGIN
+      IF Quantity > 0 THEN
+        MESSAGE('yes');
+    END;
+  }
+}
+"""
+    (root / "Codeunit880.txt").write_text(source, encoding="utf-8")
+    _indexes(tmp_path, company, [
+        ("procedure", "ReceiveQuantity", "Codeunit", 880,
+         "Process Quantity", "ReceiveQuantity", "Codeunit880.txt", 5),
+    ])
+    result = search_nav_object_source_previews(
+        company, "receive quantity", tmp_path, limit=5
+    )
+    assert result["status"] == "found"
+    assert result["matches"][0]["object"] == "Codeunit 880"
+    assert "IF Quantity > 0" in result["matches"][0]["preview"]
+    assert result["matches"][0]["source_sha256"]
+
+
+def test_condition_source_does_not_depend_on_top_n_symbol_search(tmp_path):
+    company = "sample"
+    root = tmp_path / "input" / company
+    root.mkdir(parents=True)
+    (root / "Codeunit880.txt").write_text(
+        """OBJECT Codeunit 880 Conditional Handler
+{
+  CODE
+  {
+    PROCEDURE ValidateQuantity()
+    BEGIN
+      IF Quantity > 0 THEN
+        MESSAGE('yes');
+    END;
+  }
+}
+""",
+        encoding="utf-8",
+    )
+    with sqlite3.connect(":memory:") as symbols:
+        evidence = _condition_evidence(
+            symbols, tmp_path, company, "Codeunit 880.ValidateQuantity"
+        )
+    assert evidence["source_resolution"] == "original_source"
+    assert evidence["source_sha256"]
+    assert evidence["control_flow"]["nodes"]
+    assert evidence["runtime_evaluated"] is False
+
+
+def test_partial_natural_language_object_discovery_not_exact_phrase_bound(tmp_path):
+    _indexes(tmp_path, "sample", [
+        ("object", "Purchase Pipeline", "Codeunit", 880,
+         "Purchase Pipeline", "", "Codeunit880.txt", 1),
+        ("object", "Finance General", "Codeunit", 101,
+         "Finance General", "", "Codeunit101.txt", 1),
+    ])
+    result = discover(
+        "sample", "Why does purchase pipeline posting validate remaining quantity?",
+        data_dir=str(tmp_path)
+    )
+    assert result["status"] == "found"
+    assert result["candidates"][0]["identity"] == "Codeunit 880"

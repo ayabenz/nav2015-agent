@@ -52,7 +52,7 @@ def _identity(company, target, data_dir, *, analyze_conditions, resolve_object_d
     candidate_fingerprint = hashlib.sha256(target.casefold().encode()).hexdigest()
     options = {"company": company, "analyze_conditions": analyze_conditions}
     if resolve_object_dispatch and not analyze_conditions:
-        options["analysis_mode"] = "structural_source_backed_v1"
+        options["analysis_mode"] = "structural_source_backed_v2"
     identity = recursive_checkpoint_identity(source_fingerprint, candidate_fingerprint,
                                               graph_digest, options)
     return root, graph_path, source_fingerprint, graph_digest, candidate_fingerprint, identity

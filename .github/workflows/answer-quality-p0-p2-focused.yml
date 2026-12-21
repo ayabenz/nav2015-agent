@@ -1,5 +1,8 @@
 name: Answer Quality P0-P2 Focused
 on:
+  push:
+    branches:
+      - 'aq-universal-p0-p2-*'
   workflow_dispatch:
   pull_request:
     paths:

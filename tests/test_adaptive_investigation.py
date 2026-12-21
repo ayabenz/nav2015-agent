@@ -47,8 +47,16 @@ def test_investigation_reads_source_and_returns_actionable_gap(monkeypatch):
         }
     monkeypatch.setattr(inv, "inspect_nav_question", retrieve)
     monkeypatch.setattr(inv, "explore_source_member", read)
+    monkeypatch.setattr(inv, "walk_original_source_graph", lambda *a, **kw: {
+        "status": "success", "truncated": False,
+        "edges": [{"source_path": "codeunit/Codeunit77123.txt",
+                   "source_line": 25, "target_path": "codeunit/Codeunit99110.txt",
+                   "citation": "datascrip.zip!/codeunit/Codeunit77123.txt:25"}],
+    })
     out = inv.investigate_nav_question("Why does a custom transaction fail?")
     assert [c[0] for c in calls] == ["retrieve", "read"]
+    assert out["investigation"]["attempts"][-1]["action"] == "expand_original_source_graph"
+    assert out["investigation"]["structural_graph_candidates"][0]["target_path"] == "codeunit/Codeunit99110.txt"
     assert out["answer_ready"] is False
     assert out["investigation"]["verified_source_reads"] == 1
     assert "control_flow_feasibility_unverified" in out["investigation"]["remaining_evidence_gaps"]

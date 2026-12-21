@@ -1,0 +1,142 @@
+"""Generic static CFG/effect interpretation over NAV explain_condition evidence.
+
+Only source-backed syntactic relationships are emitted. No runtime state,
+path feasibility, transitive VAR effects or business claim is inferred.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+from collections.abc import Mapping
+
+_EFFECT = re.compile(r"(?i)\b(ERROR|FIELDERROR|TESTFIELD|VALIDATE|INSERT|MODIFY|DELETE|DELETEALL|COMMIT|EXIT)\s*\(")
+_ASSIGN = re.compile(r"(?s)^\s*(?P<lhs>(?:[A-Za-z_][\w]*\.)?(?:\"[^\"]+\"|[A-Za-z_][\w]*))\s*:=\s*(?P<rhs>.+?)\s*;?\s*$")
+_SOURCE = re.compile(r"(?m)^\s*(\d+)\s*:")
+_SHA = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _payload(envelope: object) -> Mapping:
+    if not isinstance(envelope, Mapping):
+        return {}
+    result = envelope.get("result")
+    if isinstance(result, Mapping) and "control_flow" in result:
+        return result
+    return envelope if "control_flow" in envelope else {}
+
+
+def _branches(node: Mapping):
+    """Traverse source order, preserving only explicitly visible branch guards."""
+    kind = node.get("type")
+    if kind == "block":
+        for child in node.get("children", []):
+            if isinstance(child, Mapping):
+                yield from _branches(child)
+    elif kind == "if":
+        guard = str(node.get("condition") or "").strip()
+        true_node = node.get("true_branch")
+        false_node = node.get("false_branch")
+        if isinstance(true_node, Mapping):
+            for path, leaf in _branches(true_node):
+                yield ((guard, True),) + path, leaf
+        if isinstance(false_node, Mapping):
+            for path, leaf in _branches(false_node):
+                yield ((guard, False),) + path, leaf
+    elif kind == "case":
+        # CASE schema varies across analyzers. Never invent conditions.
+        for key in ("branches", "cases"):
+            for arm in node.get(key, []):
+                if not isinstance(arm, Mapping):
+                    continue
+                arm_node = arm.get("body") or arm.get("statement")
+                if isinstance(arm_node, Mapping):
+                    for path, leaf in _branches(arm_node):
+                        yield ((str(arm.get("condition", "CASE arm unresolved")), True),) + path, leaf
+    elif kind == "statement":
+        yield (), node
+
+
+def analyze_static_cfg(envelope: object, *, expected_target: str | None = None,
+                       source_sha256: str | None = None,
+                       max_events: int = 40) -> dict:
+    """Preserve branch/effect co-location and symbolic assignments.
+
+    Unresolved/unsupported constructs are explicitly represented; absence of
+    events is NOT evidence that an effect cannot occur.
+    """
+    if type(max_events) is not int or not 0 <= max_events <= 200:
+        raise ValueError("invalid CFG event budget")
+    body = _payload(envelope)
+    target = body.get("target")
+    control = body.get("control_flow")
+    evidence = body.get("evidence")
+    if (not isinstance(target, str)
+            or expected_target is not None and target.replace(" ", "").casefold()
+               != expected_target.replace(" ", "").casefold()
+            or not isinstance(control, Mapping)):
+        return {"status": "unresolved", "reason": "missing_or_mismatched_cfg",
+                "events": [], "semantic_verified": False, "runtime_verified": False}
+    if control.get("runtime_evaluated") is True:
+        # A static consumer may not safely relabel simulated runtime values.
+        return {"status": "unresolved", "reason": "unexpected_runtime_claim",
+                "events": [], "semantic_verified": False, "runtime_verified": False}
+    if source_sha256 is not None and not _SHA.fullmatch(source_sha256):
+        return {"status": "unresolved", "reason": "invalid_source_hash",
+                "events": [], "semantic_verified": False, "runtime_verified": False}
+    if not isinstance(evidence, Mapping) or not isinstance(evidence.get("source_file"), str):
+        return {"status": "unresolved", "reason": "missing_original_source_identity",
+                "events": [], "semantic_verified": False, "runtime_verified": False}
+    nodes = control.get("nodes")
+    if not isinstance(nodes, list):
+        return {"status": "unresolved", "reason": "missing_cfg_nodes",
+                "events": [], "semantic_verified": False, "runtime_verified": False}
+    events = []
+    truncated = False
+    for node in nodes:
+        if not isinstance(node, Mapping):
+            continue
+        for guards, leaf in _branches(node):
+            if len(events) >= max_events:
+                truncated = True
+                break
+            statement = str(leaf.get("source") or "").strip()
+            effect = _EFFECT.search(statement)
+            assign = _ASSIGN.match(statement)
+            if not effect and not assign:
+                continue
+            line = leaf.get("line_start")
+            if type(line) is not int or line < 1:
+                continue
+            event = {"kind": "effect" if effect else "assignment",
+                     "operation": effect.group(1).upper() if effect else "ASSIGN",
+                     "line": line,
+                     "statement": statement[:500],
+                     "path_predicates": [{"condition": expr, "required_branch": branch}
+                                         for expr, branch in guards],
+                     "source_file": evidence["source_file"],
+                     "source_sha256": source_sha256,
+                     "control_flow_structure_verified": True,
+                     "branch_feasibility_verified": False,
+                     "execution_verified": False,
+                     "semantic_claim_verified": False}
+            if assign:
+                event["assignment"] = {"target": assign.group("lhs"),
+                                       "expression": assign.group("rhs").rstrip(";")}
+            events.append(event)
+        if truncated:
+            break
+    flow = body.get("assignment_flow_analysis") or {}
+    limitations = flow.get("limitations", []) if isinstance(flow, Mapping) else []
+    return {"status": "static_observations" if events else "no_supported_events",
+            "target": target,
+            "events": events, "truncated": truncated,
+            "diagnostics": control.get("diagnostics", []),
+            "path_analysis": {"kind": flow.get("analysis") if isinstance(flow, Mapping) else None,
+                              "final_path_count": flow.get("final_path_count")
+                                   if isinstance(flow, Mapping) else None,
+                              "limitations": limitations},
+            "source_file": evidence["source_file"],
+            "source_sha256": source_sha256,
+            "static_structure_verified": True,
+            "branch_feasibility_verified": False,
+            "transitive_VAR_verified": False,
+            "semantic_verified": False, "runtime_verified": False}

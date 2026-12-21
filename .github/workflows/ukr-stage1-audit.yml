@@ -1,6 +1,8 @@
 name: UKR Stage 1 Audit
-# Manual-only: the selected ref pins github.sha for this run.
 on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/workflows/ukr-stage1-audit.yml']
   workflow_dispatch:
 permissions:
   contents: read

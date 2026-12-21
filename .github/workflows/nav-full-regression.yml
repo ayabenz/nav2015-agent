@@ -1,8 +1,10 @@
 name: NAV Full Regression
 
-# Manual-only: the selected ref pins github.sha for this run.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * 0'
+
 permissions:
   contents: read
 

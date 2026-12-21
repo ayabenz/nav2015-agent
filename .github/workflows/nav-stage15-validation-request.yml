@@ -1,8 +1,10 @@
 name: Stage 15 Explicit Validation Continuation
 
-# Manual-only: the selected ref pins github.sha for this run.
 on:
-  workflow_dispatch:
+  push:
+    branches: [datascrip]
+    paths: ['.github/stage15-validation-request.json']
+
 permissions:
   actions: write
   contents: read
@@ -13,7 +15,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Verify successful pinned NAV Tests and dispatch Source Object Cache
-        if: ${{ false }} # Manual-only: dispatch downstream separately
         uses: actions/github-script@v9
         with:
           script: |

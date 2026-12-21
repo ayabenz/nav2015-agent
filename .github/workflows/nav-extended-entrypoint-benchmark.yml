@@ -1,7 +1,9 @@
 name: NAV Extended Entry-point Isolated Benchmark
 
-# Manual-only: the selected ref pins github.sha for this run.
 on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/extended-benchmark-request.txt']
   workflow_dispatch:
     inputs:
       incremental_run_id:

@@ -1,7 +1,8 @@
 name: NAV Full Cold Native 785 Candidate Artifact Coverage Acceptance
-# Manual-only: the selected ref pins github.sha for this run.
 on:
-  workflow_dispatch:
+  push:
+    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    paths: ['.github/full-cold-native-coverage-request.txt']
 permissions:
   contents: read
   actions: read

@@ -1,7 +1,9 @@
 name: Full Datascrip Graph P1-P7 Parity Benchmark
-# Manual-only: the selected ref pins github.sha for this run.
 on:
-  workflow_dispatch:
+  push:
+    branches: [depgraph-six-worker-validation-20261218]
+    paths: ['.github/nav-incremental-p1-p7-real-request.txt']
+
 permissions:
   contents: read
   actions: read

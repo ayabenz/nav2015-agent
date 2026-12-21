@@ -1,7 +1,8 @@
 name: Recover Hardened Aggregate from Verified Worker Artifacts
-# Manual-only: the selected ref pins github.sha for this run.
 on:
-  workflow_dispatch:
+  push:
+    branches: [fix-hardened-aggregate-memory-20261218]
+    paths: ['.github/hardened-aggregate-recovery-request.txt']
 permissions:
   contents: read
   actions: read

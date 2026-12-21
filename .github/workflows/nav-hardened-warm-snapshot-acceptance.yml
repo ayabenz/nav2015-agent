@@ -1,6 +1,8 @@
 name: NAV Hardened Warm Snapshot Zero-Download Acceptance
-# Manual-only: the selected ref pins github.sha for this run.
 on:
+  push:
+    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    paths: ['.github/warm-snapshot-validation-request.txt']
   workflow_dispatch:
 permissions:
   contents: read

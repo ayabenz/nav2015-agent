@@ -1,8 +1,16 @@
 name: NAV Persist Extended Validation Artifact
 
-# Manual-only: the selected ref pins github.sha for this run.
 on:
-  workflow_dispatch:
+  push:
+    branches: [datascrip]
+    paths:
+      - "reports/datascrip/runtime_validation/EXTENDED_ENTRYPOINT_STATIC_VALIDATION.md"
+  workflow_run:
+    workflows:
+      - NAV Extended Entry-point Runtime Validation
+    types: [completed]
+    branches: [datascrip]
+
 permissions:
   actions: read
   contents: write

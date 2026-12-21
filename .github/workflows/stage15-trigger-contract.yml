@@ -1,7 +1,8 @@
 name: Stage 15 Trigger Contract
-# Manual-only: the selected ref pins github.sha for this run.
 on:
-  workflow_dispatch:
+  push:
+    branches: [datascrip]
+    paths: ['.github/workflows/stage15-trigger-contract.yml', 'scripts/workflows/knowledge_trigger.py', 'tests/test_knowledge_trigger.py']
 permissions:
   contents: read
 jobs:

@@ -1,7 +1,8 @@
 name: NAV Split Native SQLite Independent Real Artifact Acceptance
-# Manual-only: the selected ref pins github.sha for this run.
 on:
-  workflow_dispatch:
+  push:
+    branches: [integrate-metadata-aggregate-datascrip-20261219]
+    paths: ['.github/split-native-artifact-acceptance-request.txt']
 permissions:
   contents: read
   actions: read

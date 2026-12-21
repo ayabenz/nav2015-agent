@@ -1,8 +1,10 @@
 name: Dispatch NAV Global Analysis Only
 # An explicit operator request starts one pinned Global Analysis run only.
-# Manual-only: the selected ref pins github.sha for this run.
 on:
-  workflow_dispatch:
+  push:
+    branches: [datascrip]
+    paths: ['.github/nav-global-analysis-only-request.json']
+
 permissions:
   contents: read
   actions: write
@@ -12,7 +14,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Dispatch verified Global Analysis without Hardened
-        if: ${{ false }} # Manual-only: dispatch downstream separately
         uses: actions/github-script@v9
         with:
           script: |

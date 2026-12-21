@@ -1,7 +1,9 @@
 name: Focused Incremental P1-P7 Optimization Validation
-# Manual-only: the selected ref pins github.sha for this run.
 on:
-  workflow_dispatch:
+  push:
+    branches: [optimize-incremental-p1-p7-20261218]
+    paths: ['.github/nav-incremental-p1-p7-request.txt']
+
 permissions:
   contents: read
 

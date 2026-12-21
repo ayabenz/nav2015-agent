@@ -388,7 +388,7 @@ jobs:
           compression-level: 1
 
       - name: Dispatch Global Analysis with validation attestation
-        if: ${{ false }} # Manual-only: dispatch downstream separately
+        if: success()
         uses: actions/github-script@v9
         env:
           EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}

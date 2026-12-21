@@ -1,7 +1,8 @@
 name: Stage 15 Explicit Production Deployment
-# Manual-only: the selected ref pins github.sha for this run.
 on:
-  workflow_dispatch:
+  push:
+    branches: [datascrip]
+    paths: ['.github/stage15-production-deploy-request.json']
 permissions:
   contents: read
   actions: read

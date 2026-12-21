@@ -1,6 +1,8 @@
 name: Static Coverage Closure Validation
-# Manual-only: the selected ref pins github.sha for this run.
 on:
+  push:
+    branches: [datascrip]
+    paths: ['ci/static-closure-batch.json']
   workflow_dispatch:
 permissions:
   contents: read

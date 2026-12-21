@@ -1,7 +1,10 @@
 name: RBP Stage 12 Feedback Source Probe
 
-# Manual-only: the selected ref pins github.sha for this run.
 on:
+  push:
+    branches: [datascrip]
+    paths:
+      - 'ci/rbp-stage12-feedback-probe.json'
   workflow_dispatch:
 
 permissions:

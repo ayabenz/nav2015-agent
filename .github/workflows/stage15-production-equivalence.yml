@@ -1,6 +1,8 @@
 name: Stage 15 Production Artifact Validation
-# Manual-only: the selected ref pins github.sha for this run.
 on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/workflows/stage15-production-equivalence.yml']
   workflow_dispatch:
     inputs:
       bpr_run_id:

@@ -1,6 +1,8 @@
 name: Stage 15 Remote Generation Attestation
-# Manual-only: the selected ref pins github.sha for this run.
 on:
+  push:
+    branches: [datascrip]
+    paths: ['.github/stage15-remote-attestation-request.json']
   workflow_dispatch:
     inputs:
       generation_artifact_run_id:

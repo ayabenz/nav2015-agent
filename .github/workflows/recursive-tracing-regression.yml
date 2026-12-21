@@ -1,7 +1,21 @@
 name: Recursive Tracing Regression
-# Manual-only: the selected ref pins github.sha for this run.
 on:
   workflow_dispatch:
+  push:
+    branches: [datascrip]
+    paths:
+      - "src/nav_ai/recursive_dispatch.py"
+      - "tests/test_recursive_dispatch.py"
+      - "src/nav_ai/cross_candidate_evidence.py"
+      - "tests/test_cross_candidate_evidence.py"
+      - "tests/test_mcp_recursive.py"
+      - "tests/test_mcp_http.py"
+      - "tests/test_mcp_server.py"
+      - "src/nav_ai/mcp_recursive.py"
+      - "src/nav_ai/agent_contract.py"
+      - "src/nav_ai/mcp_server.py"
+      - "scripts/workflows/merge_candidate_results.py"
+      - ".github/workflows/recursive-tracing-regression.yml"
 permissions:
   contents: read
 concurrency:

@@ -1,6 +1,10 @@
 name: MCP Knowledge & Staging
-# Manual-only: the selected ref pins github.sha for this run.
 on:
+  push:
+    branches: [datascrip, integrate-metadata-aggregate-datascrip-20261219]
+    paths:
+      - '.github/workflows/mcp-knowledge-staging.yml'
+      - 'scripts/workflows/verify_mcp_staging_catalog.py'
   workflow_dispatch:
     inputs:
       hardened_run_id:

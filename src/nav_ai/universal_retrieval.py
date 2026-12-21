@@ -266,7 +266,10 @@ def _semantic_procedure_rows(db: sqlite3.Connection, query: str, limit: int) -> 
     # Search the entire procedure symbol table for joint coverage before
     # spending the bounded budget on single-term semantic alternatives.
     # This is syntax-only ranking, not a domain-specific object mapping.
-    original = _words(query)
+    # Function words cannot be required to occur in an identifier: a full
+    # natural-language question contains words such as "what", "which", or
+    # "yang" that no C/AL procedure name will encode.
+    original = [term for term in _words(query) if term not in _STOP]
     joint = []
     if len(original) >= 2:
         conditions = " AND ".join("LOWER(p.name) LIKE ?" for _ in original)

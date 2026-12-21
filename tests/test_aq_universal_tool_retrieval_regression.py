@@ -360,5 +360,9 @@ def test_bounded_structural_recursive_tracing_preserves_frontier_and_recovery(
         )
         assert expanded["traversal_checkpoint"]["visited_count"] == 3
         assert expanded["traversal_checkpoint"]["partial_reason"] is None
-        assert len(expanded["call_edges"]) >= 1
+        assert {(edge["src"], edge["dst"]) for edge in expanded["call_edges"]} == {
+            ("Codeunit 880.Start", "Codeunit 880.Next"),
+            ("Codeunit 880.Next", "Codeunit 881.Final"),
+        }
+        assert len(expanded["traversal_checkpoint"]["structural_call_edges"]) == 2
         assert all(not edge["runtime_executed"] for edge in expanded["call_edges"])

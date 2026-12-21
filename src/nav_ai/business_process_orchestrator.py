@@ -13,6 +13,7 @@ from .reconstruction_retrieval import retrieve_business_evidence
 from .reconstruction_index import indexed_sections
 from .answer_quality_planner import make_plan, replan_from_evidence
 from .answer_quality_source_discovery import rank_source_candidates
+from .answer_quality_dependency_executor import bind_dependency_tasks, summarize_dependency_results
 
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
 _BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
@@ -168,6 +169,20 @@ def orchestrate_business_process(
     # Source-first lexical grounding is independent of canonical BPR selection.
     # Candidate ranks are navigation hints, not semantically verified claims.
     ranked_source = rank_source_candidates(query, planner_tool_results)
+    # Second-stage dependency binding uses actual discovered identities,
+    # never guesses procedure targets from question keywords.
+    bound_dependency = bind_dependency_tasks(
+        reasoning_plan, ranked_source, max_tasks=min(4, max_steps))
+    dependency_tool_outcomes = []
+    if inspect_source:
+        for task in bound_dependency["tasks"]:
+            result, elapsed = _retrieve_independent_tool(
+                task["tool"], {"company": company,
+                               "target": task["target"], "data_dir": data_dir})
+            dependency_tool_outcomes.append({"result": result})
+            source_timings_ms["dependency_" + task["tool"]] = elapsed
+    dependency_evidence = summarize_dependency_results(
+        bound_dependency, dependency_tool_outcomes)
     candidate_source_reads = []
     if inspect_source and max_source_reads > 0 and ranked_source["candidates"]:
         # Read only the highest-ranked distinct source identities. Preserve exact
@@ -1183,6 +1198,7 @@ def orchestrate_business_process(
             "reasoning_plan": reasoning_plan,
             "planner_tool_results": planner_tool_results,
             "ranked_source_candidates": ranked_source,
+            "dependency_task_execution": dependency_evidence,
             "candidate_source_reads": candidate_source_reads,
             "evidence_completeness": evidence_completeness,
             "answer_ready": answer_ready, "answer_gate": answer_gate,

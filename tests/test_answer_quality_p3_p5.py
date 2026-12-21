@@ -105,3 +105,48 @@ def test_cfg_budget_cap_does_not_assert_absence_of_effects():
     assert result["events"] == []
     assert result["truncated"] is True
     assert not result["semantic_verified"]
+
+
+def test_end_to_end_orchestrator_exposes_source_bound_cfg_without_claims(monkeypatch):
+    from nav_ai import agent_contract, business_process_orchestrator, bpr_native_evidence
+    calls = []
+    def fake_call(tool, args):
+        calls.append((tool, args))
+        if tool == "search_symbols":
+            return {"status": "answered", "result": {"evidence": [
+                {"kind": "procedure", "name": "CheckStatus",
+                 "object_type": "Codeunit", "object_id": 99177,
+                 "object_name": "Vendor Credit Profile", "line": 130,
+                 "object_line_start": 1,
+                 "source_file": "codeunit/Codeunit99177.txt",
+                 "source_sha256": "f" * 64}]}}
+        if tool == "get_object_source":
+            return {"status": "success", "result": {
+                "source": "130: IF CreditBlocked THEN ERROR(Text000);",
+                "source_file": "codeunit/Codeunit99177.txt",
+                "source_sha256": "f" * 64}}
+        if tool == "explain_condition":
+            return {"status": "answered", "result": {
+                "target": args["target"], "evidence": {
+                    "source_file": "codeunit/Codeunit99177.txt"},
+                "control_flow": {"runtime_evaluated": False, "nodes": [
+                    {"type": "if", "condition": "CreditBlocked",
+                     "true_branch": {"type": "statement", "line_start": 130,
+                                     "source": "ERROR(Text000);"}}]}}}
+        return {"status": "unresolved", "result": {}}
+    monkeypatch.setattr(agent_contract, "call_tool", fake_call)
+    monkeypatch.setattr(business_process_orchestrator, "retrieve_business_evidence",
+                        lambda *a, **k: {"status": "unresolved", "evidence": [],
+                         "ambiguous": False, "related_paths": []})
+    monkeypatch.setattr(bpr_native_evidence, "correlate",
+                        lambda *a, **k: {"status": "unavailable"})
+    output = business_process_orchestrator.orchestrate_business_process(
+        "Mengapa Vendor Credit Profile gagal?",
+        max_steps=6, max_source_reads=1)
+    assert any(name == "explain_condition" for name, _ in calls)
+    assert output["cfg_reasoning"][0]["events"][0]["operation"] == "ERROR"
+    assert output["hybrid_evidence"]["original_source_provenance_checked"] == 1
+    assert output["hybrid_evidence"]["cfg_effects"][0]["event"][
+        "path_predicates"][0]["condition"] == "CreditBlocked"
+    assert output["answer_ready"] is False
+    assert output["hybrid_evidence"]["semantic_answer_verified"] is False

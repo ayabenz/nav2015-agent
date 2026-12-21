@@ -131,10 +131,12 @@ def create_server() -> MCPServer:
         path: str, data_dir: str = "data", mode: str = "outline",
         start_line: int = 1, limit: int = 80, query: str = "",
         expected_sha256: str | None = None,
+        context_before: int = 3, context_after: int = 5,
     ) -> dict[str, Any]:
         """Read original custom or standard NAV object source progressively.
         Choose the object from discovery results; use outline for procedure/section
-        locations, find to locate statements, and read for exact cited lines.
+        locations, find_context to get surrounding source with matches in one
+        call, and read for exact cited lines.
         Continue with next_start_line. You decide which objects and procedures to
         follow. This tool never synthesizes business answers or asserts runtime execution.
         """
@@ -142,6 +144,7 @@ def create_server() -> MCPServer:
         return explore_source_member(
             path, data_dir=data_dir, mode=mode, start_line=start_line,
             limit=limit, query=query, expected_sha256=expected_sha256,
+            context_before=context_before, context_after=context_after,
         )
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))

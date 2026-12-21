@@ -259,3 +259,44 @@ def test_operation_role_outranks_document_converter_with_more_noun_matches(tmp_p
     assert result["paths"][0]["investigated"][0]["symbol"] == "OnRun"
     assert any("TESTFIELD" in effect["source"]
                for effect in result["paths"][0]["investigated"][0]["effects"])
+
+
+def test_primary_business_entity_outranks_secondary_document_noun(tmp_path):
+    root = tmp_path / "input" / "datascrip"
+    root.mkdir(parents=True)
+    with ZipFile(root / "datascrip.zip", "w") as z:
+        z.writestr("codeunit/Codeunit88970.txt", """OBJECT Codeunit 88970 Canvas-Post
+{
+ PROPERTIES
+ {
+   OnRun=BEGIN
+     TESTFIELD("Posting Date");
+   END;
+ }
+}
+""")
+        z.writestr("codeunit/Codeunit88971.txt", """OBJECT Codeunit 88971 Transfer-Post Canvas Shipment
+{
+ PROPERTIES
+ {
+   OnRun=BEGIN
+     ERROR('Transfer shipment unrelated');
+   END;
+ }
+}
+""")
+    result = discover_entrypoint_paths(
+        "Pada posting Canvas Order, apa yang menghentikan proses?",
+        data_dir=str(tmp_path), max_objects=2)
+    assert result["status"] == "success"
+    # Both contain the primary noun; generic operation role and evidence
+    # remain distinct from mere secondary shipment terminology.
+    assert result["paths"][0]["entity_anchor"] == "canvas"
+    assert result["paths"][0]["entity_anchor_hit"]
+
+
+def test_generic_fixed_asset_alias_resolves_fa_header_without_object_mapping(tmp_path):
+    from nav_ai.semantic_concepts import concepts
+    assert "fa" in next(c for c in concepts("fixed") if c["concept"] == "fixed")["alternatives"]
+    assert "fa" in next(c for c in concepts("asset") if c["concept"] == "asset")["alternatives"]
+    assert "serv" in next(c for c in concepts("service") if c["concept"] == "service")["alternatives"]

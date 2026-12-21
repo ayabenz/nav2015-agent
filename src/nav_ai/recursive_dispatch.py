@@ -95,17 +95,48 @@ def recursive_checkpoint_identity(source_fingerprint: str, candidate_fingerprint
 
 
 def explicit_run_targets(body: str, graph: sqlite3.Connection) -> list[dict[str, Any]]:
-    """Recognize literal Codeunit.RUN IDs, without guessing variable targets."""
-    # Preserve newlines and offsets while masking strings and comments.
+    """Resolve source-literal Codeunit.RUN IDs and uniquely named references.
+
+    C/AL permits both CODEUNIT.RUN(90, Rec) and
+    CODEUNIT.RUN(CODEUNIT::"Purch.-Post", Rec). Both are static object
+    references. Dynamic variables and ambiguous object names fail closed.
+    """
     masked = re.sub(r"'(?:[^']|'')*'|//[^\n]*|\{[^{}]*\}",
                     lambda m: re.sub(r"[^\n]", " ", m.group()), body)
+    pattern = re.compile(
+        r'(?<![\w.])CODEUNIT\s*\.\s*RUN\s*\(\s*'
+        r'(?:(?:CODEUNIT\s*::\s*(?P<symbol>"[^"]+"|[A-Za-z_][A-Za-z0-9_]*|\d+))'
+        r'|(?P<numeric>\d+))\s*(?=[,)])', re.I
+    )
     results = []
-    for match in re.finditer(r"(?<![\w.])CODEUNIT\s*\.\s*RUN\s*\(\s*(\d+)\s*(?=[,)])", masked, re.I):
-        target = f"Codeunit {int(match.group(1))}"
-        if graph.execute("SELECT 1 FROM objects WHERE node=? COLLATE NOCASE", (target,)).fetchone():
-            results.append({"target": target, "line": masked.count("\n", 0, match.start()) + 1,
-                            "expression": body[match.start():match.end()],
-                            "kind": "literal_codeunit_run"})
+    for match in pattern.finditer(masked):
+        symbol = match.group("symbol")
+        number = match.group("numeric")
+        if number is not None or (symbol is not None and symbol.isdigit()):
+            target = f"Codeunit {int(number if number is not None else symbol)}"
+            if not graph.execute(
+                "SELECT 1 FROM objects WHERE node=? COLLATE NOCASE", (target,)
+            ).fetchone():
+                continue
+            kind = "literal_codeunit_run"
+        else:
+            name = symbol.strip('"')
+            rows = graph.execute(
+                "SELECT node FROM objects WHERE type='Codeunit' COLLATE NOCASE "
+                "AND name=? COLLATE NOCASE ORDER BY node LIMIT 2",
+                (name,),
+            ).fetchall()
+            if len(rows) != 1:
+                continue
+            target = rows[0][0]
+            kind = "named_codeunit_run"
+        results.append({
+            "target": target,
+            "line": masked.count("\n", 0, match.start()) + 1,
+            "span_start": match.start(),
+            "expression": body[match.start():match.end()],
+            "kind": kind,
+        })
     return results
 
 
@@ -308,10 +339,14 @@ class LazyDispatchIndex:
             calls = explicit_run_targets(body, self.graph) + (scoped_calls if node in self.procedures else [])
             masked = re.sub(r"'(?:[^']|'')*'|//[^\n]*|\{[^{}]*\}",
                             lambda m: re.sub(r"[^\n]", " ", m.group()), body)
+            proven_static_runs = {
+                call["span_start"] for call in calls
+                if call.get("span_start") is not None
+            }
             for match in re.finditer(r"(?<![\w.])CODEUNIT\s*\.\s*RUN\s*\(", masked, re.I):
-                line = masked.count("\n", 0, match.start()) + 1
-                if not re.match(r"\s*\d+\s*(?=[,)])", masked[match.end():]):
-                    self.unresolved.append({"src": node, "reason": "dynamic Codeunit.RUN",
+                if match.start() not in proven_static_runs:
+                    line = masked.count("\n", 0, match.start()) + 1
+                    self.unresolved.append({"src": node, "reason": "unresolved Codeunit.RUN target",
                         "source_file": source["source_file"], "line_start": start + line - 1})
             # A variable-style RUN without a provable local Codeunit binding
             # is diagnostic-only. Never promote it to an executable edge.

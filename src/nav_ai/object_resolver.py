@@ -51,7 +51,17 @@ def normalize(value: str) -> str:
     """
     separated = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", value)
     tokens = re.findall(r"[a-z0-9]+", separated.casefold())
-    return " ".join(ABBREVIATIONS.get(token, token) for token in tokens)
+    # Generic Indonesian action vocabulary, not process/object mappings.
+    # This permits an Indonesian passive question to match English C/AL
+    # operation names without changing the source identifier or evidence.
+    action_words = {
+        "diposting": "posting", "memposting": "posting",
+        "divalidasi": "validation", "memvalidasi": "validation",
+        "diperiksa": "check", "memeriksa": "check",
+        "dicek": "check", "mengecek": "check",
+    }
+    return " ".join(ABBREVIATIONS.get(action_words.get(token, token),
+                                      action_words.get(token, token)) for token in tokens)
 
 
 # Business synonyms are query-side hints only. They cannot manufacture an object.

@@ -111,7 +111,7 @@ def discover_entrypoint_paths(question: str, *, data_dir: str = "data",
         )
         process_role = int(
             query_asks_posting and type_bonus and
-            bool(object_tokens & {"post", "posting", "posted"})
+            bool(object_tokens & {"post", "posting"})
         )
         # Operation role > noisy document-word count. A conversion, matching
         # or statistics object sharing business nouns is not necessarily

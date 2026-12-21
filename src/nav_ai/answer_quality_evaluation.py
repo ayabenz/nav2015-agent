@@ -58,7 +58,9 @@ def validate_cases(cases: list[dict]) -> str:
 
 
 def evaluate(cases: list[dict], observations: list[dict], *, split: str,
-             source_sha: str, gold_sha256: str | None = None) -> dict:
+             source_sha: str, gold_sha256: str | None = None,
+             independent_reviews: list[dict] | None = None,
+             review_sha256: str | None = None) -> dict:
     actual_gold_hash = validate_cases(cases)
     if split not in SPLITS:
         raise ValueError("unknown split")
@@ -101,6 +103,57 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
             "abstention_correct": abstained == case["expected_abstain"],
             "unsupported_claims": len(asserted - verified),
         })
+    # A model returning "verified_claim_ids" cannot independently certify
+    # semantic truth. Only a separately pinned reviewer assessment of the
+    # exact answer payload can generate an independent semantic score.
+    independent_details = []
+    independent_accuracy = None
+    if independent_reviews is not None:
+        canonical_reviews = json.dumps(
+            sorted(independent_reviews, key=lambda row: row.get("case_id", "")),
+            ensure_ascii=False, sort_keys=True)
+        actual_review_hash = hashlib.sha256(canonical_reviews.encode("utf-8")).hexdigest()
+        if actual_review_hash != review_sha256:
+            raise ValueError("independent review digest mismatch")
+        review_by_id = {}
+        for review in independent_reviews:
+            case_id = review.get("case_id")
+            if case_id in review_by_id:
+                raise ValueError("duplicate independent review")
+            review_by_id[case_id] = review
+        for case in selected:
+            candidate = observed.get(case["case_id"])
+            review = review_by_id.get(case["case_id"])
+            if candidate is None or review is None:
+                independent_details.append({"case_id": case["case_id"],
+                                            "correct": False, "status": "not_reviewed"})
+                continue
+            answer_digest = hashlib.sha256(json.dumps(
+                candidate, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+            if review.get("observation_sha256") != answer_digest:
+                raise ValueError("review does not match immutable observation")
+            source_proofs = review.get("source_proofs")
+            evidence_attested = (isinstance(source_proofs, list)
+                and bool(source_proofs) and all(
+                    isinstance(proof, dict)
+                    and isinstance(proof.get("source_sha256"), str)
+                    and re.fullmatch(r"[0-9a-f]{64}", proof["source_sha256"])
+                    and isinstance(proof.get("source_citation"), str)
+                    and proof["source_citation"]
+                    and proof.get("status") == "independently_reviewed"
+                    for proof in source_proofs))
+            verified = set(review.get("verified_claim_ids", []))
+            expected = set(case["expected_claims"])
+            asserted = set(candidate.get("asserted_claim_ids", []))
+            correct = bool(evidence_attested and verified == expected
+                           and not (asserted - verified)
+                           and review.get("abstention_correct") is True
+                           and review.get("semantic_alignment_verified") is True)
+            independent_details.append({
+                "case_id": case["case_id"], "correct": correct,
+                "status": "independently_attested" if evidence_attested else "insufficient_review",
+            })
+        independent_accuracy = sum(x["correct"] for x in independent_details) / len(selected)
     n = len(details)
     return {
         "split": split, "source_sha": source_sha, "gold_sha256": actual_gold_hash,
@@ -109,7 +162,12 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
         "semantic_accuracy": sum(x["semantic_correct"] for x in details) / n,
         "abstention_accuracy": sum(x["abstention_correct"] for x in details) / n,
         "unsupported_claim_count": sum(x["unsupported_claims"] for x in details),
-        "accepted": all(x["semantic_correct"] for x in details),
+        "self_reported_semantic_proxy_only": True,
+        "independent_semantic_accuracy": independent_accuracy,
+        "independent_review_status": ("not_provided" if independent_reviews is None
+                                      else "attested_not_runtime_verified"),
+        "independent_details": independent_details,
+        "accepted": independent_accuracy is not None and independent_accuracy == 1.0,
         "details": details,
     }
 
@@ -121,11 +179,16 @@ def main() -> None:
     parser.add_argument("--split", choices=SPLITS, required=True)
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--gold-sha256", default=None)
+    parser.add_argument("--independent-reviews", default=None)
+    parser.add_argument("--review-sha256", default=None)
     parser.add_argument("--output", default=None)
     args = parser.parse_args()
     report = evaluate(_load_jsonl(args.gold), _load_jsonl(args.observed),
                       split=args.split, source_sha=args.source_sha,
-                      gold_sha256=args.gold_sha256)
+                      gold_sha256=args.gold_sha256,
+                      independent_reviews=(_load_jsonl(args.independent_reviews)
+                                           if args.independent_reviews else None),
+                      review_sha256=args.review_sha256)
     payload = json.dumps(report, ensure_ascii=False, indent=2)
     if args.output:
         Path(args.output).write_text(payload + "\n", encoding="utf-8")

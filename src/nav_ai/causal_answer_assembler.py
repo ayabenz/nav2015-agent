@@ -291,7 +291,7 @@ def synthesize_causal_source_answer(question: str, witnesses: list[dict]) -> dic
     lines.append(qualification)
     return {
         "status": "conditional_source_explanation",
-        "business_summary": "\\n".join(executive),
+        "business_summary": "\n".join(executive),
         "text": "\n".join(executive) + "\n\nEvidence source:\n" + "\n".join(lines),
         "selected_procedure": witness["procedure"],
         "selected_source_path": path,

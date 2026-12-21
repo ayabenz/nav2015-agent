@@ -268,3 +268,20 @@ def test_index_object_scan_budget_independent_of_candidate_limit(tmp_path):
     assert result["full_scan_complete"] is False
     assert result["candidate_results_truncated"] is True
     assert result["source_verified"] is False
+
+
+def test_generic_imperatives_are_not_treated_as_source_entity_names():
+    """Business object identity must not include an instruction verb."""
+    for question in (
+        "Periksa Quality Review",
+        "Telusuri Quality Review",
+        "Inspect Quality Review",
+        "Analyze Quality Review",
+    ):
+        names = [entry["normalized"] for entry in entity_mentions(question)]
+        assert names and names[0] == "quality review"
+    ranked = rank_entity_hits("Periksa Quality Review",
+        [{"query": "Quality Review", "evidence": [
+            hit("object", "Table", 70011, "Quality Review")]}])
+    assert ranked["candidates"][0]["target"] == "Table 70011"
+    assert ranked["candidates"][0]["strong_entity_anchor"]

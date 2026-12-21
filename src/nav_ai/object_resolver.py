@@ -15,6 +15,7 @@ ABBREVIATIONS = {
     "qty": "quantity", "no": "number", "inv": "invoice",
     "rcpt": "receipt", "shpt": "shipment",
     "appln": "application", "mgt": "management", "doc": "document",
+    "prod": "production",
 }
 # Shared syntax contract for NAV object/procedure tool targets.
 CANONICAL = re.compile(
@@ -203,7 +204,9 @@ def discover(company: str, query: str, data_dir: str = "data", limit: int = 20,
         raise ValueError("Invalid object type")
     if kind is not None and kind not in {"object", "procedure", "trigger"}:
         raise ValueError("Invalid symbol kind")
-    limit = max(1, min(int(limit), 50))
+    # Callers may request a larger bounded pool for cross-object reranking.
+    # The public discovery output remains independently paged and capped.
+    limit = max(1, min(int(limit), 250))
     canonical_query = canonical_nav_identity(query)
     if canonical_query is not None:
         query = canonical_query

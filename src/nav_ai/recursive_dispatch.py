@@ -432,6 +432,115 @@ class _TraversalAdjacency(dict):
             yield src, [dst for dst in targets if not dst.endswith(".@OnRun")]
 
 
+def trace_recursive_structural(graph, start, company, data_dir, *,
+                               max_depth=5, max_nodes=5000, checkpoint=None,
+                               checkpoint_identity=None, **_unused):
+    """Budgeted CALL traversal without expensive global source/effect analysis.
+
+    Inspect source on demand through LazyDispatchIndex. Graph edges remain
+    possible static calls, never observed runtime executions. The returned
+    checkpoint is separate from rich interprocedural analysis checkpoints.
+    """
+    from collections import deque
+    if max_depth < 0 or max_nodes < 1:
+        raise ValueError("Invalid recursive traversal budget")
+    provider = LazyDispatchIndex(graph, company, data_dir)
+    proc = graph.execute("SELECT node FROM procedures WHERE node=? COLLATE NOCASE", (start,)).fetchone()
+    obj = graph.execute("SELECT node FROM objects WHERE node=? COLLATE NOCASE", (start,)).fetchone()
+    if not proc and not obj:
+        raise ValueError(f"Target not present in source-indexed call graph: {start}")
+    start = proc[0] if proc else obj[0]
+    # Do not flood tiny budgets with all procedures of a whole object.
+    # The object is an entrypoint whose indexed CALLs are explored on demand.
+    if checkpoint is not None:
+        if checkpoint.get("identity") != checkpoint_identity or checkpoint.get("start") != start:
+            raise ValueError("Incompatible structural CALL checkpoint")
+        if (len(checkpoint.get("depth_by_node", {})) > max_nodes
+                or max(checkpoint.get("depth_by_node", {}).values(), default=0) > max_depth):
+            checkpoint = None
+    depth_by_node = dict(checkpoint.get("depth_by_node", {})) if checkpoint else {start: 0}
+    parent_by_node = dict(checkpoint.get("parent_by_node", {})) if checkpoint else {}
+    expanded = set(checkpoint.get("expanded_nodes", [])) if checkpoint else set()
+    frontier = deque(checkpoint.get("frontier", [])) if checkpoint else deque([start])
+    if checkpoint and not frontier and max_depth > checkpoint.get("requested_max_depth", 0):
+        frontier.extend(node for node, depth in sorted(depth_by_node.items())
+                        if depth < max_depth and node not in expanded)
+    truncated = False
+    edges = []
+    unresolved = []
+    boundary = deque()
+    while frontier:
+        node = frontier.popleft()
+        depth = depth_by_node[node]
+        if depth >= max_depth:
+            boundary.append(node)
+            continue
+        if node in expanded:
+            continue
+        try:
+            neighbors = provider.neighbors(node) if node in provider.procedures or node.endswith(".@OnRun") else (
+                _TraversalAdjacency(provider).get(node, [])
+            )
+        except (OSError, ValueError, sqlite3.DatabaseError) as exc:
+            unresolved.append({"src": node, "reason": type(exc).__name__})
+            expanded.add(node)
+            continue
+        for dst in neighbors:
+            # Dynamic and non-procedure CALL dispatches are diagnostics, not
+            # automatically traversable executable procedures.
+            if dst not in provider.procedures and not (
+                dst.endswith(".@OnRun") and dst[:-7] in provider.objects
+            ):
+                unresolved.append({"src": node, "dst": dst,
+                                   "reason": "unresolved indexed CALL target"})
+                continue
+            edges.append({"src": node, "dst": dst, "depth": depth + 1,
+                          "kind": "indexed_static_call", "runtime_executed": False})
+            if dst in depth_by_node:
+                continue
+            if len(depth_by_node) >= max_nodes:
+                truncated = True
+                frontier.appendleft(node)
+                break
+            depth_by_node[dst] = depth + 1
+            parent_by_node[dst] = node
+            frontier.append(dst)
+        if truncated:
+            break
+        expanded.add(node)
+    # Distinguish depth boundary from an incomplete node budget.
+    frontier = deque(dict.fromkeys([*boundary, *frontier]))
+    completed_depth = -1
+    for level in range(max_depth + 1):
+        nodes = {node for node, depth in depth_by_node.items() if depth == level}
+        if not nodes:
+            break
+        if not nodes.issubset(expanded):
+            break
+        completed_depth = level
+    reason = "node_budget" if truncated else ("depth_budget" if frontier else None)
+    checkpoint_result = {
+        "schema_version": 1, "identity": checkpoint_identity,
+        "start": start, "completed_depth": completed_depth,
+        "depth_by_node": dict(sorted(depth_by_node.items())),
+        "parent_by_node": dict(sorted(parent_by_node.items())),
+        "expanded_nodes": sorted(expanded), "frontier": list(frontier),
+        "visited_count": len(depth_by_node), "truncated": truncated,
+        "requested_max_depth": max_depth, "node_budget": max_nodes,
+        "partial_reason": reason,
+    }
+    # Graph CALLs and source-backed dispatch are distinguished in the result.
+    return {
+        "start": start, "traversal_checkpoint": checkpoint_result,
+        "truncated": truncated, "call_edges": edges,
+        "dispatch_evidence": provider.evidence,
+        "dispatch_unresolved": provider.unresolved + unresolved,
+        "recursive_runtime_executed": False,
+        "analysis_mode": "structural_source_backed",
+        "structural_only": True,
+    }
+
+
 def trace_recursive(graph, start, source_roots, company, data_dir, *,
                     max_depth=5, max_nodes=5000, checkpoint=None,
                     checkpoint_identity=None, **analysis_options):
@@ -554,8 +663,12 @@ def trace_recursive_persistent(graph, start, source_roots, company, data_dir, *,
                                checkpoint_dir, source_fingerprint, candidate_fingerprint,
                                graph_digest, max_depth=5, max_nodes=5000,
                                reuse_checkpoint=True, **analysis_options):
+    structural_only = not analysis_options.get("analyze_conditions", False)
+    checkpoint_options = {"company": company, **analysis_options}
+    if structural_only:
+        checkpoint_options["analysis_mode"] = "structural_source_backed_v1"
     identity = recursive_checkpoint_identity(source_fingerprint, candidate_fingerprint,
-        graph_digest, {"company": company, **analysis_options})
+        graph_digest, checkpoint_options)
     import fcntl
     path = recursive_checkpoint_path(checkpoint_dir, identity, start)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -578,9 +691,15 @@ def trace_recursive_persistent(graph, start, source_roots, company, data_dir, *,
             except (OSError, ValueError, KeyError, TypeError):
                 pass
         if result is None:
-            result = trace_recursive(graph, start, source_roots, company, data_dir,
-                max_depth=max_depth, max_nodes=max_nodes, checkpoint=checkpoint,
-                checkpoint_identity=identity, **analysis_options)
+            tracer = trace_recursive_structural if structural_only else trace_recursive
+            if structural_only:
+                result = tracer(graph, start, company, data_dir,
+                    max_depth=max_depth, max_nodes=max_nodes, checkpoint=checkpoint,
+                    checkpoint_identity=identity)
+            else:
+                result = tracer(graph, start, source_roots, company, data_dir,
+                    max_depth=max_depth, max_nodes=max_nodes, checkpoint=checkpoint,
+                    checkpoint_identity=identity, **analysis_options)
             current = result["traversal_checkpoint"]
             if previous is None or (max_depth >= previous.get("requested_max_depth", 0)
                                     and max_nodes >= previous.get("node_budget", 0)):

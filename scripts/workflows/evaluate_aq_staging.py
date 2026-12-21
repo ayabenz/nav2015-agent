@@ -407,6 +407,10 @@ def review_known_purchase_return_question(token):
     """Diagnostic only: reused example is a development regression, never holdout."""
     question = ("Pada posting Purchase Return Order, dalam kondisi apa warehouse "
                 "handling wajib dan apa yang membuat posting ditolak?")
+    direct_default = _source_tool(token, "orchestrate_business_process", {
+        "query": question, "company": "datascrip",
+        "max_steps": 6, "max_source_reads": 2,
+    }, 2100)
     first = _source_tool(token, "investigate_nav_question", {
         "question": question, "max_inspections": 8,
     }, 2101)
@@ -456,6 +460,16 @@ def review_known_purchase_return_question(token):
         } for item in target_witnesses
     ]
     result = {
+        "default_orchestrator_causal": {
+            "status": (direct_default.get("causal_answer_draft") or {}).get("status"),
+            "selected_procedure": (direct_default.get("causal_answer_draft") or {}).get("selected_procedure"),
+            "selected_case_branch": (direct_default.get("causal_answer_draft") or {}).get("selected_case_branch"),
+            "business_summary": (direct_default.get("causal_answer_draft") or {}).get("business_summary", "")[:6000],
+            "answer_excerpt": (direct_default.get("answer") or {}).get("text", "")[:6500]
+                              if isinstance(direct_default.get("answer"), dict) else "",
+            "answer_ready": direct_default.get("answer_ready"),
+            "complete_answer_ready": direct_default.get("complete_answer_ready"),
+        },
         "joint_ranked_first_page": [
             {"path": x.get("path"), "procedure": x.get("procedure"),
              "concepts": x.get("matched_concepts"), "score": x.get("discovery_score")}

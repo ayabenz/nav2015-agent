@@ -26,7 +26,12 @@ def create_server() -> MCPServer:
             evidence_tool = snapshot.tool(function) if snapshot else function
             # Trace only observed tool execution, never AI decisions. Wrap
             # after snapshot binding so the event includes actual generation.
-            return server.tool(**options)(trace_tool(evidence_tool, tool_name=function.__name__))
+            # MCP SDK v2 can otherwise wrap dynamically traced mapping results
+            # as {"result": ...}. Every NAV tool contract already returns a
+            # mapping: register it explicitly as structured output so source
+            # and knowledge-generation fields remain top-level.
+            return server.tool(**{**options, "structured_output": True})(
+                trace_tool(evidence_tool, tool_name=function.__name__))
         return register
 
     def invoke(name: str, arguments: dict[str, Any]) -> dict[str, Any]:

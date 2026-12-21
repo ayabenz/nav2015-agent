@@ -9,6 +9,7 @@ from zipfile import ZipFile
 
 from nav_ai.joint_procedure_discovery import discover_joint_procedures
 from nav_ai.causal_procedure_trace import trace_procedure_witnesses
+from nav_ai.causal_answer_assembler import synthesize_causal_source_answer
 
 
 def _archive(tmp_path):
@@ -94,3 +95,35 @@ def test_causal_trace_connects_case_condition_assignment_error_and_caller(tmp_pa
                for g in chain["possible_branch_guards"])
     assert any("ERROR" in c["effect"]["statement"] for c in out["causal_chains"])
     assert all(c["cfg_path_verified"] is False for c in out["causal_chains"])
+
+
+def test_answer_assembler_selects_relevant_case_and_cites_actual_caller(tmp_path):
+    text = _archive(tmp_path)
+    line = next(i for i, s in enumerate(text.splitlines(), 1)
+                if "PROCEDURE VerifyDelivery" in s)
+    witness = trace_procedure_witnesses(
+        "When is reversal delivery rejected during processing?",
+        path="codeunit/Codeunit73517.txt", declaration_line=line,
+        data_dir=str(tmp_path))
+    result = synthesize_causal_source_answer(
+        "When is reversal delivery rejected during processing?", [witness])
+    assert result["status"] == "conditional_source_explanation"
+    assert result["selected_case_branch"]["label"].endswith('::"Reversal"')
+    assert "Require Verification" in result["text"]
+    assert "ShowError := TRUE" in result["text"]
+    assert "ProcessReversal" in result["text"]
+    assert "ERROR" in result["text"]
+    assert result["complete_answer_ready"] is False
+    assert all(ref.startswith("datascrip.zip!/") for ref in result["citations"])
+
+
+def test_answer_assembler_refuses_unrelated_static_error_observation():
+    result = synthesize_causal_source_answer(
+        "unseen mutation", [{
+            "path": "codeunit/Codeunit73517.txt", "procedure": "NoCausality",
+            "causal_chains": [{"effect": {"statement": "ERROR('x')"},
+                               "possible_assignments": [],
+                               "guard_variables": []}],
+        }])
+    assert result["status"] == "insufficient_causal_evidence"
+    assert not result["complete_answer_ready"]

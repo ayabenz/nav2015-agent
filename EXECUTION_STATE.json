@@ -1560,38 +1560,62 @@
       {
         "id": "17.3",
         "title": "Hybrid Knowledge Retrieval",
-        "status": "pending",
+        "status": "focused_implementation_verified_semantic_pending",
         "acceptance": "Combine existing exact symbols, canonical reports, candidates, graph and source; semantic index only if justified.",
-        "attempts": 0,
+        "attempts": 1,
         "dependencies": [
           "17.2"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50737355958,
+          50737556971,
+          50737590592,
+          50737823719,
+          50738060115
+        ],
+        "evidence": [
+          "2026-12-21 P3 query reformulation, symbol/source candidate fusion, SHA-identity checks and bounded retrieval expansion; CI #50738060115 SUCCESS. Does not prove retrieval recall or original-source semantic accuracy."
+        ]
       },
       {
         "id": "17.4",
         "title": "Evidence Fusion & Graph Correlation",
-        "status": "pending",
+        "status": "focused_implementation_verified_graph_correlation_pending",
         "acceptance": "Normalize object identities and correlate actual reachable callsites; distinguish unrequested graph from failed correlation.",
-        "attempts": 0,
+        "attempts": 1,
         "dependencies": [
           "17.3"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50737355958,
+          50737556971,
+          50737590592,
+          50737823719,
+          50738060115
+        ],
+        "evidence": [
+          "2026-12-21 P4 indexed CALL target binding, bounded source-recovery and proof obligation gap feedback, source/CFG/CALL fusion with missing and contradiction diagnostics; exact E2E graph reachability not independently verified."
+        ]
       },
       {
         "id": "17.5",
         "title": "Adaptive Recursive Reasoning",
-        "status": "pending",
+        "status": "focused_partial_cfg_not_accepted",
         "acceptance": "Bound targeted tracing by relevance, time and node budget; preserve partial diagnostics.",
-        "attempts": 0,
+        "attempts": 1,
         "dependencies": [
           "17.4"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50737355958,
+          50737556971,
+          50737590592,
+          50737823719,
+          50738060115
+        ],
+        "evidence": [
+          "2026-12-21 P5 consumer of existing native static CFG; path-qualified IF effects, symbolic assignment lineage and indexed CALL→CFG joins. Unsupported loops are marked partial; branch feasibility, scope resolution, VAR transitive propagation and runtime effects remain unverified."
+        ]
       },
       {
         "id": "17.6",
@@ -1654,7 +1678,7 @@
         "evidence": []
       }
     ],
-    "next_action": "Run source-backed, independently reviewed NAV semantic holdout against exact P0-P2 branch in authenticated staging, then expand generic CFG/dataflow proof. Do not count source/tool/citation presence as semantic correctness; production remains off.",
+    "next_action": "Evaluate new P3-P5 branch against private original source on matched authenticated staging with independent gold; deepen CFG/VAR and recovery based on unseen failure classes. No production promotion or Hardened rebuild.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "p0_p2_20261221": {
@@ -1723,6 +1747,32 @@
         "runtime": "connected_pre_PR_MCP",
         "note": "Finance and item master-data semantic baseline source-checked independently; not branch validation."
       }
+    },
+    "p3_p5_20261221": {
+      "branch": "aq-universal-p0-p2-20261221",
+      "status": "partial_not_accepted",
+      "latest_focused_ci": 50738060115,
+      "latest_ci_conclusion": "success",
+      "focused_tests": "44 AQ contracts + 3 selected legacy tests",
+      "first_run_synthetic_p3_p5_holdout": "3/3 contract tests, not semantic NAV answers",
+      "implementations": [
+        "hybrid query reformulation",
+        "provenance fusion",
+        "CALL frontier and gap feedback",
+        "native CFG guarded effects",
+        "symbolic lineage",
+        "static interprocedural CALL→CFG joins",
+        "unknown path/VAR handling"
+      ],
+      "not_accepted": [
+        "original_source NAV untouched semantic accuracy",
+        "complete CFG loops CASE feasibility",
+        "transitive VAR and field lineage",
+        "matching authenticated staging deployment",
+        "full source-integrated validation"
+      ],
+      "production_deployed": false,
+      "hardened_rebuilt": false
     }
   },
   "merge_2648826": {

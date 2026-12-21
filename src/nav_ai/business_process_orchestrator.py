@@ -15,7 +15,8 @@ from .answer_quality_planner import make_plan, replan_from_evidence
 from .answer_quality_source_discovery import (rank_source_candidates, query_variants,
                                               merge_ranked_sources)
 from .answer_quality_p0 import (lookup_queries, rank_entity_hits,
-                                confirm_indexed_target, scan_original_symbol_index)
+                                confirm_indexed_target, scan_original_symbol_index,
+                                scan_structural_symbol_index)
 from .answer_quality_dependency_executor import (bind_dependency_tasks, summarize_dependency_results,
                                                 expand_indexed_procedure_frontier)
 from .answer_quality_cfg_reasoning import analyze_static_cfg
@@ -246,6 +247,21 @@ def orchestrate_business_process(
             if len(p0_batches) >= min(6, max_steps - 1):
                 break
 
+    # Recover only when exact source-title/entity anchoring failed. Two
+    # independent query concepts (across an object's title and a declaration)
+    # are required; one provider keyword hit never authorizes causal tracing.
+    p0_structural = {"status": "not_requested", "scanned": 0,
+                     "evidence": [], "full_scan_complete": False}
+    if (inspect_source and max_steps >= 3 and
+            not ranked_source["candidates"] and
+            "search_symbols" in requested_tools):
+        p0_structural = scan_structural_symbol_index(
+            query, company=company, data_dir=data_dir)
+        if p0_structural["evidence"]:
+            p0_batches.append({"query": "structural_object_member_evidence",
+                               "evidence": p0_structural["evidence"]})
+            ranked_source = rank_entity_hits(query, p0_batches, limit=6)
+
     # P0 target audit: inspect only an aligned, indexed object or a user-
     # supplied explicit identity. Verify the exact original-source identity
     # and any declared trigger. No effect or runtime claims are made.
@@ -255,7 +271,8 @@ def orchestrate_business_process(
                    "semantic_verified": False, "runtime_verified": False}
     p0_audit_reads = 0
     if (inspect_source and max_steps >= 3 and max_source_reads >= 2 and
-            ranked_source["candidates"]):
+            ranked_source["candidates"] and
+            not ranked_source.get("ambiguous_object_identity")):
         lead = ranked_source["candidates"][0]
         audit_response, elapsed = _retrieve_independent_tool(
             "audit_object", {"company": company, "target": lead["target"],
@@ -1540,6 +1557,16 @@ def orchestrate_business_process(
                 "candidate_results_truncated": p0_index.get(
                     "candidate_results_truncated", False),
                 "full_scan_complete": p0_index["full_scan_complete"],
+                "source_verified": False, "semantic_verified": False,
+            },
+            "p0_structural_discovery": {
+                "status": p0_structural["status"],
+                "scanned": p0_structural["scanned"],
+                "candidate_count": len(p0_structural["evidence"]),
+                "matched_objects": p0_structural.get("matched_objects", 0),
+                "candidate_results_truncated": p0_structural.get(
+                    "candidate_results_truncated", False),
+                "full_scan_complete": p0_structural["full_scan_complete"],
                 "source_verified": False, "semantic_verified": False,
             },
             "retrieval_expansion": retrieval_expansion,

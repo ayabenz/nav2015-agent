@@ -83,6 +83,7 @@ def synthesize_causal_source_answer(question: str, witnesses: list[dict]) -> dic
                 + (18 if witness.get("same_object_callers") else 0)
                 + (15 if any(_caller_guards(c) for c in witness.get("same_object_callers") or []) else 0)
                 + min(len(assignments), 5) * 2
+                + (80 if witness.get('source_reachable_from_entrypoint') else 0)
             )
             candidates.append((score, witness, chain, branch, assignments))
     if not candidates:
@@ -240,6 +241,12 @@ def synthesize_causal_source_answer(question: str, witnesses: list[dict]) -> dic
                 f"IF {guard['predicate']} THEN, melalui "
                 f"{chosen_call['call_statement']} ({chosen_call['citation']})."
             )
+    if witness.get("source_reachable_from_entrypoint"):
+        edge = witness.get("entrypoint_call_edge") or {}
+        executive.append(f"Jalur ditemukan dari entrypoint melalui CALL "
+                         f"{edge.get('caller', 'unknown')} → "
+                         f"{edge.get('callee', witness['procedure'])} "
+                         f"({edge.get('citation', witness['procedure_citation'])}).")
     if branch:
         executive.append(
             f"Untuk CASE {branch['label']} "

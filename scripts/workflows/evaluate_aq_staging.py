@@ -430,7 +430,40 @@ def review_known_purchase_return_question(token):
     followup = second.get("investigation") or {}
     more_procedures = followup.get("inspected_procedures") or []
     all_paths = paths + [p.get("path") for p in more_procedures]
+    first_joint = (state.get("joint_discovery") or {}).get("procedure_candidates") or []
+    second_joint = (followup.get("joint_discovery") or {}).get("procedure_candidates") or []
+    first_causal = state.get("causal_source_witnesses") or []
+    second_causal = followup.get("causal_source_witnesses") or []
+    causal = first_causal + second_causal
+    target_witnesses = [
+        item for item in causal
+        if item.get("path") == "codeunit/Codeunit90.txt"
+    ]
+    target_summary = [
+        {
+            "procedure": item.get("procedure"),
+            "case_labels": [x.get("label") for x in item.get("case_labels", [])],
+            "caller_procedures": [x.get("caller_procedure")
+                                  for x in item.get("same_object_callers", [])],
+            "causal_chains": [
+                {"effect_line": x.get("effect", {}).get("line"),
+                 "guard_variables": x.get("guard_variables"),
+                 "branches": [v.get("label") for v in x.get("case_branches", [])],
+                 "conditions": [v.get("predicate") for v in x.get("possible_branch_guards", [])],
+                 "assignments": [v.get("line") for v in x.get("possible_assignments", [])]}
+                for x in item.get("causal_chains", [])
+            ],
+        } for item in target_witnesses
+    ]
     result = {
+        "joint_ranked_first_page": [
+            {"path": x.get("path"), "procedure": x.get("procedure"),
+             "concepts": x.get("matched_concepts"), "score": x.get("discovery_score")}
+            for x in first_joint[:18]
+        ],
+        "causal_source_paths": [x.get("path") for x in causal],
+        "purchase_posting_causal": target_summary,
+        "causal_witness_count": len(causal),
         "question": question,
         "scope": "known_development_regression_not_untouched_holdout",
         "initial_status": first.get("status"),

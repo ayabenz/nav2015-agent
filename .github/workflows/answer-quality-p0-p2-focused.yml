@@ -30,6 +30,10 @@ jobs:
         run: python -m py_compile src/nav_ai/answer_quality_p0.py src/nav_ai/business_process_orchestrator.py tests/test_answer_quality_p0_entity.py
       - name: Install isolated test runtime
         run: python -m pip install pytest cryptography
+      - name: Verify immutable knowledge snapshot trace and output shape
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_knowledge_snapshot_trace.py
       - name: Validate read-only investigation trace without MCP services
         env:
           PYTHONPATH: src

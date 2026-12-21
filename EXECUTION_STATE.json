@@ -1717,7 +1717,7 @@
         ]
       }
     ],
-    "next_action": "Check isolated authenticated E2E #50780341336 with new transfer/manufacturing questions; inspect true retrieval relevance and source-attested conditional proofs. Resolve generic evidence-discovery failure classes. Original-source private independent >=10 untouched eight-domain semantic gold and branch-matched Railway staging still pending; NOT ACCEPTED.",
+    "next_action": "Review isolated authenticated E2E #50780890371 for new forward/impact CFG proof; next untouched cross-domain questions and independent source gold evaluation. Keep draft PR #61 and no staging/production promotion until acceptance.",
     "production_promotion_authorized": false,
     "hardened_rebuild_requested": false,
     "p0_p2_20261221": {
@@ -1827,7 +1827,7 @@
       ],
       "latest_ci_run": 50741331061,
       "latest_ci_conclusion": "success",
-      "focused_tests": "91 Answer Quality contracts plus 3 selected legacy tests passed",
+      "focused_tests": "94 AQ contracts + 3 legacy selected tests passed",
       "synthetic_holdout": "11 first-run synthetic proof/independent-source contract cases; not real NAV semantic accuracy",
       "real_semantic_accuracy": "not_measured",
       "blocked_gates": [
@@ -1849,7 +1849,7 @@
       "latest_ci_candidate": 50767439439,
       "semantic_holdout_measured": false,
       "staging_matches_branch": false,
-      "latest_focused_ci": 50779963693,
+      "latest_focused_ci": 50780890322,
       "branch_matched_staging": false,
       "real_nav_semantic_accuracy": "not_measured",
       "source_line_audit_extension_20261221": {
@@ -1904,7 +1904,46 @@
         "generic intent-driven procedure verb ranking",
         "isolated E2E reruns for reasoning source changes"
       ],
-      "semantic_accuracy_90pct_verified": false
+      "semantic_accuracy_90pct_verified": false,
+      "latest_focused_ci_conclusion": "success",
+      "cross_domain_auth_e2e": {
+        "run": 50780341336,
+        "conclusion": "success",
+        "scope": "branch-bound isolated Docker original-source authenticated MCP; not Railway deployment",
+        "generation": "adff8797a012f689e21266f113542dc040e884750aa268612e39475477e7f214",
+        "cases": 4,
+        "source_candidates": [
+          6,
+          13,
+          19,
+          23
+        ],
+        "source_audited_lines": [
+          1,
+          1,
+          4,
+          0
+        ],
+        "semantic_accuracy": "not_scored",
+        "observed_gaps": [
+          "relevance of static retrieved evidence to business question unresolved",
+          "manufacturing impact path missing CFG prior to planner fix",
+          "full CFG/VAR and independent expected-answer correctness unverified"
+        ]
+      },
+      "new_reasoning_proofs": {
+        "forward_reasoning": "path_conditions required",
+        "impact": "path_conditions required",
+        "data_lineage": "path_conditions required"
+      },
+      "new_auth_e2e_run": 50780890371,
+      "new_auth_e2e_status": "in_progress_last_checked",
+      "not_accepted_reasons": [
+        "real untouched 10-question eight-domain independently reviewed NAV semantic accuracy not measured",
+        "semantic and causal correctness >=90% not demonstrated",
+        "no branch-matched Railway staging production deployment",
+        "full NAV transitive VAR and CFG path feasibility incomplete"
+      ]
     }
   },
   "merge_2648826": {

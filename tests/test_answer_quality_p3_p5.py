@@ -262,3 +262,18 @@ def test_native_case_arms_and_default_preserve_branch_guards():
         "CASE Status OF Status::Closed",
         "CASE Status ELSE"]
     assert not result["branch_feasibility_verified"]
+
+
+def test_native_loop_encoded_as_statement_is_not_silently_complete():
+    cfg = {"result": {"target": "Codeunit 98131.Consume",
+                      "evidence": {"source_file": "codeunit/Codeunit98131.txt"},
+                      "control_flow": {"runtime_evaluated": False, "nodes": [
+                          {"type": "block", "children": [
+                              {"type": "statement", "line_start": 54,
+                               "source": "FOR Index := 1 TO Count DO BEGIN"},
+                              {"type": "statement", "line_start": 55,
+                               "source": "Journal.MODIFY;"}]}]}}}
+    result = analyze_static_cfg(cfg)
+    assert "native_loop_statement_not_expanded" in result["unparsed_node_types"]
+    assert result["static_completeness"] == "partial"
+    assert result["status"] == "partial_unparsed"

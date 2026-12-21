@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: authenticated original NAV source, MCP v2 structured response, and P1 multi-tool trace
-purpose: verify top-level generation restoration and per-tool privacy-safe evidence events
+scope: authenticated original NAV source and P1 snapshot-bound multi-tool trace
+purpose: verify SDK-compatible top-level provenance and client-correlatable trace IDs
 requested-at: 2026-12-21
-request-sequence: 13
+request-sequence: 14

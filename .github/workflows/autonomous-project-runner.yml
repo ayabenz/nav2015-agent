@@ -29,6 +29,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Advance the verified pipeline
+        if: ${{ false }} # Manual-only: dispatch downstream separately
         uses: actions/github-script@v9
         with:
           script: |

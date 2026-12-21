@@ -1,8 +1,7 @@
 name: Stage 15 Staging Authenticated MCP Probe
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths: ['.github/stage15-staging-probe-request.json']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

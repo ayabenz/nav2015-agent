@@ -1,8 +1,6 @@
 name: NAV Hardened Exact-Evidence Recovery
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths: ['.github/hardened-recovery-request.txt']
   workflow_dispatch:
 permissions:
   actions: write
@@ -14,6 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Identify exact fingerprint and recover validated upstream
+        if: ${{ false }} # Manual-only: dispatch downstream separately
         uses: actions/github-script@v9
         with:
           script: |

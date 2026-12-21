@@ -1,8 +1,7 @@
 name: NAV Hardened Selective 780+5 Aggregate Recovery Validation
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [integrate-metadata-aggregate-datascrip-20261219]
-    paths: ['.github/selective-aggregate-recovery-request.txt']
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read

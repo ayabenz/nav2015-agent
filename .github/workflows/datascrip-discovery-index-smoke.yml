@@ -1,10 +1,7 @@
 name: Datascrip Discovery Index Smoke
+# Manual-only: the selected ref pins github.sha for this run.
 on:
   workflow_dispatch:
-  push:
-    branches: [datascrip]
-    paths:
-      - .github/workflows/datascrip-discovery-index-smoke.yml
 permissions:
   contents: read
 jobs:

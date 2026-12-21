@@ -1,18 +1,7 @@
 name: Datascrip Business Process Reconstruction
 
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip, integrate-metadata-aggregate-datascrip-20261219]
-    paths:
-      - '.github/workflows/datascrip-business-process-reconstruction.yml'
-      - 'scripts/workflows/reconstruct_business_process.py'
-      - 'scripts/workflows/bpr_source_reconstruction.py'
-      - 'tests/test_bpr_reconstruction_workflow.py'
-      - 'tests/test_bpr_mcp_answer_quality.py'
-      - 'src/nav_ai/bpr_native_evidence.py'
-      - 'src/nav_ai/business_process_orchestrator.py'
-      - 'src/nav_ai/reconstruction_search.py'
-      - 'src/nav_ai/reconstruction_retrieval.py'
   workflow_dispatch:
     inputs:
       aggregate_run_id:
@@ -173,7 +162,7 @@ jobs:
           path: downstream-receipt.json
           if-no-files-found: error
       - name: Dispatch production-scale equivalence acceptance
-        if: github.ref_name == 'datascrip'
+        if: ${{ false }} # Manual-only: dispatch downstream separately
         uses: actions/github-script@v9
         with:
           script: |
@@ -421,7 +410,7 @@ jobs:
             bpr-validation/input/**/reconstructed/*.md
           if-no-files-found: warn
       - name: Dispatch MCP Knowledge & Staging after verified BPR publication
-        if: (github.ref_name == 'datascrip' || github.ref_name == 'integrate-metadata-aggregate-datascrip-20261219') && github.event_name == 'workflow_dispatch' && inputs.aggregate_run_id != ''
+        if: ${{ false }} # Manual-only: dispatch downstream separately
         uses: actions/github-script@v7
         with:
           script: |

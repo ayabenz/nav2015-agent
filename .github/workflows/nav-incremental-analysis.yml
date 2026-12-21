@@ -657,7 +657,7 @@ jobs:
           retention-days: 30
           compression-level: 1
       - name: Dispatch Extended Validation after successful Incremental Analysis
-        if: success() && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing' || github.ref == 'refs/heads/integrate-metadata-aggregate-datascrip-20261219')
+        if: ${{ false }} # Manual-only: dispatch downstream separately
         uses: actions/github-script@v9
         env:
           EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}

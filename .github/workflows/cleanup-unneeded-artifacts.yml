@@ -1,5 +1,6 @@
 name: NAV Artifact Cleanup
 
+# Manual-only: the selected ref pins github.sha for this run.
 on:
   workflow_dispatch:
     inputs:
@@ -13,9 +14,6 @@ on:
         required: true
         type: number
         default: 14
-  schedule:
-    - cron: "23 19 * * 0"
-
 permissions:
   actions: write
   contents: read

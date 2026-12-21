@@ -156,7 +156,34 @@ def _score(name: str, object_name: str, variants: list[str]) -> tuple[int, str] 
         elif query in norm_object:
             score, reason = 55, "object_name_phrase"
         else:
-            continue
+            # Natural-language questions contain several process and condition
+            # terms that will never all occur in one NAV symbol. Rank partial
+            # evidence instead of incorrectly concluding that no entity exists.
+            # A lexical hit remains a hypothesis, never proof of behavior.
+            significant = [
+                token for token in words
+                if len(token) >= 4 and token not in {
+                    "what", "when", "which", "where", "how", "does", "before",
+                    "after", "dalam", "proses", "bagaimana", "kapan", "yang",
+                    "dengan", "sebelum", "setelah", "untuk", "terhadap",
+                    "dibuat", "menentukan", "apakah", "dari", "pada",
+                }
+            ]
+            def overlap(haystack: str) -> int:
+                compact = haystack.replace(" ", "")
+                return sum(
+                    1 for token in significant
+                    if token in compact or token[:max(4, len(token) - 3)] in compact
+                )
+            name_matches = overlap(norm_name)
+            object_matches = overlap(norm_object)
+            coverage = max(name_matches, object_matches)
+            if not coverage:
+                continue
+            # Partial matches rank beneath exact/all-token matches and
+            # reward independent terms rather than one generic posting verb.
+            score = min(54, 24 + coverage * 10 + (5 if name_matches >= 2 else 0))
+            reason = "partial_query_token_coverage"
         if index:
             score -= 10
             reason = "business_alias:" + reason

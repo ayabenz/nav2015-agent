@@ -22,6 +22,7 @@ from .answer_quality_interprocedural import compose_static_call_effects
 from .answer_quality_claim_verifier import verify_static_claims
 from .answer_quality_contract import evaluate_completeness, build_answer_contract
 from .answer_quality_data_flow import trace_symbolic_origins
+from .answer_quality_source_line_audit import match_original_source_lines
 
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
 _BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
@@ -290,17 +291,52 @@ def orchestrate_business_process(
     # Never evaluate guards or infer that syntactically possible paths ran.
     cfg_observations = []
     cfg_source_identities = []
+    procedure_source_reads = []
     for observed in [*dependency_evidence["executed"],
                      *reasoning_frontier["tool_observations"]]:
         if observed["tool"] != "explain_condition":
             continue
+        target = observed["target"]
         identity = resolve_cfg_source_identity(
-            observed["target"], observed["result"], candidate_source_reads)
-        cfg_source_identities.append({"target": observed["target"], **identity})
-        cfg_observations.append(analyze_static_cfg(
-            observed["result"], expected_target=observed["target"],
+            target, observed["result"], candidate_source_reads)
+        cfg = analyze_static_cfg(
+            observed["result"], expected_target=target,
             source_sha256=identity["source_sha256"],
-            max_events=min(40, max_steps * 4)))
+            max_events=min(40, max_steps * 4))
+        # Inspect the exact procedure if source-read budget remains. A source
+        # reader's numbered line must equal the native CFG statement before
+        # a structural event is considered independently source-attested.
+        if inspect_source and (
+                len(candidate_source_reads) + len(procedure_source_reads)
+                < max_source_reads):
+            procedure_result, elapsed = _retrieve_independent_tool(
+                "get_procedure_source",
+                {"company": company, "target": target, "data_dir": data_dir,
+                 "max_chars": 12000})
+            source_timings_ms["procedure_source_" + str(
+                len(procedure_source_reads))] = elapsed
+            audited = match_original_source_lines(
+                cfg, procedure_result, expected_target=target)
+            if audited["status"] == "source_reader_matched":
+                cfg = audited["cfg"]
+                if audited["audited_events"]:
+                    identity = {
+                        "status": "procedure_source_lines_matched",
+                        "source_sha256": cfg["source_sha256"],
+                        "source_file": cfg["source_file"],
+                        "claim_line_verified": True,
+                        "runtime_verified": False,
+                    }
+            procedure_source_reads.append({
+                "target": target,
+                "status": audited["status"],
+                "source_lines_verified": audited.get("audited_events", 0),
+                "source_file": cfg.get("source_file"),
+                "source_sha256": cfg.get("source_sha256"),
+                "runtime_verified": False,
+            })
+        cfg_source_identities.append({"target": target, **identity})
+        cfg_observations.append(cfg)
     symbolic_data_flow = [
         trace_symbolic_origins(item, max_hops=4,
                                max_nodes=min(64, max_steps * 8))
@@ -317,7 +353,7 @@ def orchestrate_business_process(
     direct_source = None
     explicit_impact = intent == "impact" and bool(re.search(r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\b", query))
     if (intent in ("object_or_source", "impact") and inspect_source and
-            max_source_reads > len(candidate_source_reads)):
+            max_source_reads > len(candidate_source_reads) + len(procedure_source_reads)):
         explicit_object = re.search(
             r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*(\d{1,8})\b",
             query)
@@ -335,7 +371,7 @@ def orchestrate_business_process(
                 "verification_scope": "source_reader_unverified",
                 "runtime_verified": False,
             }
-    source_reads += len(candidate_source_reads)
+    source_reads += len(candidate_source_reads) + len(procedure_source_reads)
     inspected = {direct_source["target"]} if direct_source else set()
     inspected.update(x["candidate"]["target"] for x in candidate_source_reads)
     citation_checks = {}
@@ -1351,6 +1387,7 @@ def orchestrate_business_process(
             "reasoning_frontier": reasoning_frontier,
             "cfg_reasoning": cfg_observations,
             "cfg_source_identities": cfg_source_identities,
+            "procedure_source_reads": procedure_source_reads,
             "hybrid_evidence": hybrid_evidence,
             "interprocedural_static_evidence": interprocedural_evidence,
             "symbolic_data_flow": symbolic_data_flow,

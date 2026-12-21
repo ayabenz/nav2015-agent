@@ -117,6 +117,31 @@ def main() -> None:
             cross_tool_events.append(trace["event_id"])
         assert len(set(cross_tool_events)) == len(cross_tool_events)
 
+        # End-to-end equivalence of canonical NAV target spellings, not a
+        # business-answer fixture. The original source and source digest must
+        # agree for both spellings; the resolver must not require fuzzy search.
+        def source_by_target(target: str, seq: int) -> dict:
+            response = client.post("/", headers=headers, json={
+                "jsonrpc": "2.0", "id": seq, "method": "tools/call",
+                "params": {"name": "get_object_source",
+                           "arguments": {"company": "datascrip",
+                                         "target": target,
+                                         "max_chars": 16000}}})
+            response.raise_for_status()
+            envelope = response.json().get("result", {})
+            assert not envelope.get("isError"), ("source lookup failed", target)
+            payload = envelope.get("structuredContent") or json.loads(
+                envelope["content"][0]["text"])
+            assert payload.get("status") == "success", (target, payload.get("error"))
+            assert payload.get("knowledge_generation") == generation
+            return payload["result"]
+
+        compact_source = source_by_target("Table291", 105)
+        spaced_source = source_by_target("Table 291", 106)
+        assert compact_source == spaced_source, "NAV identifier variants diverged"
+        assert compact_source["source_sha256"]
+        assert compact_source["source_citation"]
+
         # New cross-domain probes are diagnostic, not expected-answer mappings.
         questions = (
             "Mengapa penyesuaian nilai persediaan dapat ditolak setelah perubahan dimensi?",

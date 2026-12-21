@@ -1,0 +1,43 @@
+name: AQ Isolated Authenticated Original-Source E2E
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - .github/workflows/answer-quality-isolated-e2e.yml
+      - scripts/workflows/aq_isolated_authenticated_smoke.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aq-isolated-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require original NAV source and existing knowledge files
+        run: |
+          test -s data/input/datascrip/datascrip.zip
+          test -s data/search/datascrip/search.db
+      - uses: docker/setup-buildx-action@v3
+      - name: Build immutable original-source image locally (never publish)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          load: true
+          push: false
+          tags: nav2015-aq-isolated:${{ github.sha }}
+      - name: Verify authenticated MCP E2E and AQ proof contract
+        env:
+          IMAGE: nav2015-aq-isolated:${{ github.sha }}
+        run: |
+          TOKEN=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
+          docker run --rm -e NAV_MCP_BEARER_TOKEN="$TOKEN" "$IMAGE" python scripts/workflows/aq_isolated_authenticated_smoke.py

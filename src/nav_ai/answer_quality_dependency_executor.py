@@ -28,14 +28,19 @@ def _resolved_identity(candidate: Mapping) -> tuple[str, str | None]:
     clean = symbol.strip()
     if not clean or not re.fullmatch(r"[\w .'\-]+", clean):
         return target, None
-    prefix = target.replace(" ", "")
-    if clean.casefold().startswith(prefix.casefold() + "."):
-        return target, clean
-    if clean.casefold().startswith(target.casefold() + "."):
-        return target, clean
+    canonical = target.strip()
+    compact = canonical.replace(" ", "")
+    # Normalize both historical compact indexed nodes and already-canonical
+    # procedure identities. Internal NAV tool validation needs the space.
+    if clean.casefold().startswith(compact.casefold() + "."):
+        clean = clean[len(compact) + 1:]
+    elif clean.casefold().startswith(canonical.casefold() + "."):
+        clean = clean[len(canonical) + 1:]
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", clean):
+        return target, None
     # A procedure name tied to the symbol-index hit can be scoped to that
-    # source object, unlike a name inferred from a question.
-    return target, prefix + "." + clean
+    # source object; never infer it from freeform user text.
+    return target, canonical + "." + clean
 
 
 def bind_dependency_tasks(plan: Mapping, ranked: Mapping, *, max_tasks: int = 4) -> dict:

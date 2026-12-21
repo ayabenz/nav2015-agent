@@ -60,13 +60,13 @@ jobs:
           from subprocess import check_output
           import hashlib
           server_source=Path('src/nav_ai/mcp_server.py').read_bytes()
-          start=server_source.index(b'    @tool(annotations=', server_source.index(b'    def get_candidate_result('))
+          start=server_source.index(b'    @tool(annotations=', server_source.index(b'    def read_candidate_analysis_report('))
           end=server_source.index(b'    return server',start)
           original=server_source[:start]+server_source[end:]
           original_blob=hashlib.sha1(b'blob '+str(len(original)).encode()+bytes([0])+original).hexdigest()
           assert original_blob == '40a4181376f484b40014916a3a6094cf11099564', 'Original MCP/OAuth tool registration altered'
           assert server_source.count(b'    def search_native_candidate_catalog(')==1
-          assert server_source.count(b'    def get_native_candidate_evidence(')==1
+          assert server_source.count(b'    def read_native_candidate_evidence_by_ordinal(')==1
           assert check_output(['git','hash-object','.github/workflows/stage15-strict-migration-acceptance.yml'], text=True).strip() == 'af14af62d1eb5a4c5619fcc1e6fcf665f4fd0fb8', 'Stage15 strict gate changed'
           assert workflow['permissions']['contents'] == 'write', 'Preserve original authenticated publication contract'
           assert workflow['on']['workflow_dispatch']['inputs']['stage_knowledge_generation']['default'] == 'false'

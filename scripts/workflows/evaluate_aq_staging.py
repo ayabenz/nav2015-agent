@@ -728,6 +728,51 @@ def review_new_questions_round4(token):
     return results
 
 
+def review_new_questions_round5(token):
+    """New first-use independent questions; no IDs/procedure hints sent to MCP."""
+    questions = [
+        "Pada posting Sales Invoice, validasi apa yang dapat membatalkan posting sebelum invoice terbentuk, dan bagaimana jalur pemanggilannya?",
+        "Saat posting Item Journal, kondisi apa yang membuat baris jurnal ditolak karena tanggal posting atau jumlah kuantitas, dan procedure apa yang memeriksanya?",
+    ]
+    results = []
+    for i, question in enumerate(questions):
+        main = _source_tool(token, "orchestrate_business_process", {
+            "query": question, "company": "datascrip",
+            "max_steps": 8, "max_source_reads": 2,
+        }, 5100 + i * 2)
+        detail = _source_tool(token, "investigate_nav_question", {
+            "question": question, "max_inspections": 8,
+        }, 5101 + i * 2)
+        draft = main.get("causal_answer_draft") or {}
+        state = detail.get("investigation") or {}
+        paths = (state.get("entrypoint_discovery") or {}).get("paths") or []
+        results.append({
+            "question": question,
+            "scope": "first_use_predeclared_prior_to_review_and_tuning",
+            "default_status": main.get("status"),
+            "default_answer": (main.get("answer") or {}).get("text", "")[:14500],
+            "default_causal": draft,
+            "default_complete_answer_ready": (main.get("answer_contract") or {}).get("complete_answer_ready"),
+            "adaptive_answer": (detail.get("answer") or {}).get("text", "")[:10000],
+            "adaptive_source": (detail.get("answer") or {}).get("selected_source_path"),
+            "adaptive_status": (detail.get("answer") or {}).get("status"),
+            "source_paths": [
+                {"path": p.get("path"), "name": p.get("object_name"),
+                 "role_score": p.get("process_role_score"),
+                 "nodes": [
+                     {"symbol": n.get("symbol"),
+                      "calls": [e.get("callee") for e in n.get("callees", [])[:12]],
+                      "effects": n.get("effects", [])[:12]}
+                     for n in p.get("investigated", [])[:8]
+                 ]}
+                for p in paths[:6]
+            ],
+            "gaps": state.get("remaining_evidence_gaps", []),
+            "independent_expected": "not_passed_to_MCP_or_used_for_routing",
+        })
+    return results
+
+
 def main():
     secret = os.environ.get("NAV_MCP_BEARER_TOKEN", "")
     if len(secret) < 24:
@@ -754,6 +799,7 @@ def main():
     new_round = review_new_questions_round2(secret)
     round3 = review_new_questions_round3(secret)
     round4 = review_new_questions_round4(secret)
+    round5 = review_new_questions_round5(secret)
     summary = {
         "model_directed_source": model_directed,
         "purchase_return_diagnostic": purchase_review,
@@ -762,6 +808,7 @@ def main():
         "new_unseen_round2": new_round,
         "new_unseen_round3": round3,
         "new_unseen_round4": round4,
+        "new_unseen_round5": round5,
         "source_first_orchestrator": source_first,
         "anonymous_status": anonymous, "authorized_status": authorized,
         "question_count": len(cases), "source_sha256": EXPECTED_SOURCE,
@@ -797,6 +844,7 @@ def main():
     print("AQ_NEW_UNSEEN_ROUND2", json.dumps(new_round, sort_keys=True), flush=True)
     print("AQ_NEW_UNSEEN_ROUND3", json.dumps(round3, sort_keys=True), flush=True)
     print("AQ_NEW_UNSEEN_ROUND4", json.dumps(round4, sort_keys=True), flush=True)
+    print("AQ_NEW_UNSEEN_ROUND5", json.dumps(round5, sort_keys=True), flush=True)
     print("AQ_MODEL_DIRECTED_SOURCE", model_directed["status"],
           [key for key, value in model_directed["checks"].items() if not value])
     if model_directed["status"] != "pass":

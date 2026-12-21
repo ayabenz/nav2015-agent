@@ -128,3 +128,47 @@ def test_adaptive_engine_prefers_entrypoint_reachable_error_procedure(tmp_path, 
     assert "ERROR" in selected["text"]
     assert "OnRun" in selected["business_summary"]
     assert selected["complete_answer_ready"] is False
+
+
+def test_posting_intent_prefers_codeunit_onrun_over_similar_page_action(tmp_path):
+    """Syntactic code-execution prior must not be an object ID exception."""
+    root = tmp_path / "input" / "datascrip"
+    root.mkdir(parents=True)
+    with ZipFile(root / "datascrip.zip", "w") as z:
+        z.writestr("page/Page87712.txt", """OBJECT Page 87712 Pallet Adjustment Posting
+{
+ PROPERTIES
+ {
+   OnAction=BEGIN
+     MESSAGE('UI action');
+   END;
+ }
+}
+""")
+        z.writestr("codeunit/Codeunit87713.txt", """OBJECT Codeunit 87713 Pallet-Post Adjustment
+{
+ PROPERTIES
+ {
+   OnRun=BEGIN
+     IF Rec.Quantity = 0 THEN
+       ERROR('No quantity');
+   END;
+ }
+}
+""")
+    result = discover_entrypoint_paths(
+        "Pada posting pallet adjustment, kapan gagal?",
+        data_dir=str(tmp_path), max_objects=2)
+    assert result["status"] == "success"
+    assert result["paths"][0]["object_type"] == "Codeunit"
+    assert result["paths"][0]["investigated"][0]["symbol"] == "OnRun"
+
+
+def test_english_and_nav_abbreviations_expand_symmetrically():
+    from nav_ai.semantic_concepts import concepts
+    warehouse = next(c for c in concepts("warehouse") if c["concept"] == "warehouse")
+    assert "whse" in warehouse["alternatives"]
+    receipt = next(c for c in concepts("receipt") if c["concept"] == "receipt")
+    assert "rcpt" in receipt["alternatives"]
+    production = next(c for c in concepts("production") if c["concept"] == "production")
+    assert "prod" in production["alternatives"]

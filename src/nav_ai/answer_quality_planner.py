@@ -11,12 +11,12 @@ from typing import Mapping
 
 _OBJECT = re.compile(r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*(\d{1,8})\b")
 _CUES = {
-    "enumeration": (r"\b(?:daftar|list|semua|seluruh|mana saja|apa saja|which|all|enumerate|berapa banyak)\b",),
-    "reverse_reasoning": (r"\b(?:mengapa|kenapa|penyebab|sebab|why|cause|root cause|gagal|error|failed|tertolak)\b",),
-    "forward_reasoning": (r"\b(?:apa yang terjadi|bagaimana jika|what happens|jika diubah|when changed|efek perubahan)\b",),
+    "enumeration": (r"\b(?:daftar|list|semua|seluruh|setiap|masing.masing|mana saja|apa saja|which|all|each|every|enumerate|berapa banyak)\b",),
+    "reverse_reasoning": (r"\b(?:mengapa|kenapa|penyebab|sebab|menyebab\w*|disebabkan|karena|why|cause|root cause|gagal|error|failed|tertolak)\b",),
+    "forward_reasoning": (r"\b(?:apa yang terjadi|apa akibat\w*|apa konsekuensi\w*|bagaimana jika|what happens|what if|jika diubah|when changed|efek perubahan|memicu|berdampak pada)\b",),
     "impact": (r"\b(?:impact|dependency|dependensi|dampak|dipakai|references|terpengaruh|berpengaruh)\b",),
-    "data_lineage": (r"\b(?:asal nilai|dari mana|darimana|lineage|data flow|alur data|assignment|diisi dari|sumber nilai)\b",),
-    "conditional": (r"\b(?:syarat|kapan|when|condition|kondisi|validasi|validation|aturan|rule|hanya jika|unless)\b",),
+    "data_lineage": (r"\b(?:asal nilai|dari mana|darimana|berasal|bersumber|diperoleh dari|diturunkan dari|lineage|data flow|alur data|assignment|diisi dari|sumber nilai)\b",),
+    "conditional": (r"\b(?:syarat|kapan|when|condition|kondisi|validasi|validation|aturan|rule|jika|bila|apabila|ketika|asalkan|seandainya|hanya jika|unless|provided that)\b",),
     "comparison": (r"\b(?:beda|perbedaan|bandingkan|compare|versus|vs\.?|difference|lebih dari)\b",),
     "business_process": (r"\b(?:alur|proses|workflow|business process|process flow|end.to.end|posting flow|how does|posting|post)\b",),
     "object_or_source": (r"\b(?:source|kode|code|procedure|fungsi|function|object|objek|implementasi)\b",),

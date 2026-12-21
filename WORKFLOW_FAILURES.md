@@ -1,3 +1,12 @@
+## 2026-12-21 — AQ P5 completion attempt + P6–P9 focused implementation (NOT ACCEPTED)
+- Reused draft PR #61 branch `aq-universal-p0-p2-20261221` without Hardened rebuild, OAuth change, source-publication, datascrip merge, or production deploy.
+- P5: fixed actual MCP `explain_condition` output nesting (`result.evidence.control_flow`), added native CASE arms/labels/default parsing, explicit unmodeled loop detection (also when represented as a statement), bounded branch-aware backward symbolic assignment slicing. Transitive interprocedural VAR, full loops and runtime path feasibility remain unresolved.
+- P6: exact source-file/SHA/line/operation/guard matching for narrowly scoped static claims; states Verified (static only), Conditional, Possible, Unknown. Contradiction requires independent evidence; no runtime claim promotion.
+- P7: completeness gate for outstanding proof requirements, unsupported claims, and exhaustive enumeration. P8: `aq-proof-v1` model-neutral contract, no fabricated answer; semantically unverified until original evidence and independent review.
+- P9: improved independent evaluation by requiring **actual private original source bytes**, SHA-256, exact numbered source spans and expected statement; reviewer assertions alone CANNOT make an evaluation accepted. Private source is not committed. One new synthetic holdout contains 11 operation/provenance contract cases; not actual NAV answer accuracy.
+- CI #50740823431 SUCCESS (63 AQ + 3 legacy), #50740926996 SUCCESS nested real MCP envelope. CI #50741249485 failed 1/69 on escaped loop regex; repaired generic bug at ef50385, final **#50741331061 SUCCESS: 69 AQ + 3 legacy**. No full test suite.
+- Stage remains **PARTIAL / NOT ACCEPTED**: native data-flow/VAR/CFG coverage incomplete and no independently reviewed NAV semantic holdout on matched branch staging; no measured 9/10 real answer quality. Next: original-source-backed private gold and authenticated matched-branch staging, then untouched cross-domain semantic evaluation with general failure recovery.
+
 ## 2026-12-21 — P3-P5 scoped Answer Quality implementation (PARTIAL / NOT ACCEPTED)
 - Reused draft PR #61 branch `aq-universal-p0-p2-20261221` without a Hardened rebuild, production deployment, OAuth modification, or publishing proprietary source.
 - **P3 hybrid retrieval:** bounded source-query reformulations when initial identity rank is weak; deduplicated cross-query candidates; original source read and SHA-256 identity agreement; mismatches explicit, source presence never semantic proof.

@@ -277,3 +277,22 @@ def test_native_loop_encoded_as_statement_is_not_silently_complete():
     assert "native_loop_statement_not_expanded" in result["unparsed_node_types"]
     assert result["static_completeness"] == "partial"
     assert result["status"] == "partial_unparsed"
+
+
+def test_unseen_nav_method_syntax_without_parentheses_is_recognized():
+    """NAV C/AL generally spells record mutations as Rec.MODIFY;."""
+    cfg = {"result": {"target": "Codeunit 91337.Apply",
+        "evidence": {"source_file": "codeunit/Codeunit91337.txt"},
+        "control_flow": {"runtime_evaluated": False, "nodes": [
+            {"type": "block", "children": [
+                {"type": "statement", "source": "Header.MODIFY;", "line_start": 19},
+                {"type": "statement", "source": "Ledger.INSERT;", "line_start": 20},
+                {"type": "statement", "source": "COMMIT;", "line_start": 21},
+                {"type": "statement", "source": "ERROR('MODIFY; does not execute');",
+                 "line_start": 22},
+                {"type": "statement", "source": "Message := 'DELETE;';", "line_start": 23},
+            ]}]}}}
+    result = analyze_static_cfg(cfg)
+    assert [e["operation"] for e in result["events"]] == [
+        "MODIFY", "INSERT", "COMMIT", "ERROR", "ASSIGN"]
+    assert not result["runtime_verified"]

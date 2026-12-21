@@ -1,3 +1,10 @@
+## 2026-12-21 — Answer Quality P0-P2 scoped implementation and unseen intent evaluation (NOT ACCEPTED)
+- Draft PR #61 on `aq-universal-p0-p2-20261221` (no merge/deploy), no Hardened rebuild, no production OAuth changes.
+- P0 independent split scorer + fail-closed SHA256 holdout contract; P1 multi-intent semantic proof obligations; P2 bounded evidence task planning, dynamic symbol/source discovery invocation, explicit unmet proof gaps. Code/docs `docs/answer-quality-p0-p2-20261221.md`.
+- Focused CI #50726329084 SUCCESS (16 tests). First-run novel **intent-only** batches: 7/12, 10/16, 16/20, then 20/20; earlier used tests are regression and not generalization proof. No question-specific NAV business rules added. See intermediate CI #50725884208, #50726026209, #50726191308, #50726282805.
+- Native source-backed expected answers and original-source semantic holdout NOT executed or scored; staging deployment of new native catalog not accepted. Connected MCP baseline two new questions returned partial_source_evidence, zero independently semantically verified claims; not a test of the undeployed P0-P2 branch.
+- Stage status **PARTIAL / NOT ACCEPTED**. Next: independent original-source expected answers, pinned source generation, untouched semantic holdout, full graph/CFG/lineage proof and authenticated staging verification. No production promotion.
+
 ## 2026-12-20 — MCP GHCR deployment implementation + privacy gate (external credentials required)
 - User authorized replacing failed 330,531,477-byte Railway CLI upload (HTTP 413) with GitHub Actions Docker build, **private GHCR image**, digest-pinned staging deployment, authenticated BPR/native verification; no production changes.
 - Implemented `.github/workflows/mcp-knowledge-staging.yml` on `datascrip` through commits **55aa062** (initial privacy gate + Docker build), **0994758** (early privacy gate), **c305172** (new private package + PAT), **8ca294c** (valid metadata-only Dockerfile + JSON receipt), **3fddd20** (staging scoped digest-image deployment and remote verification). Documentation: `docs/mcp-private-ghcr-staging.md` commit **f8e263e**.

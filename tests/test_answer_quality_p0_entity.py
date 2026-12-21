@@ -343,3 +343,84 @@ def test_identity_collision_still_blocks_competing_sources_for_one_entity():
     assert result["multi_entity_question"] is False
     assert result["ambiguous_object_identity"] is True
     assert not result["semantic_answer_verified"]
+
+
+def test_structural_source_discovery_joins_object_and_member_concepts(tmp_path):
+    """Unseen question can correlate an object's title and its field lineage."""
+    import sqlite3
+    from nav_ai.answer_quality_p0 import scan_structural_symbol_index
+    root = tmp_path / "search" / "datascrip"
+    root.mkdir(parents=True)
+    with sqlite3.connect(root / "search.db") as db:
+        db.execute("CREATE TABLE symbols (kind TEXT,name TEXT,num INT,"
+                   "object_type TEXT,object_id INT,object_name TEXT,"
+                   "detail TEXT,source_file TEXT,line INT,line_end INT)")
+        for kind, name, typ, ident, title, line in (
+            ("object", "Batch Manifest", "Table", 81201, "Batch Manifest", 1),
+            ("field", "Serial Reference", "Table", 81201, "Batch Manifest", 31),
+            ("object", "Batch Posting", "Codeunit", 81202, "Batch Posting", 1),
+            ("field", "Document Number", "Codeunit", 81202, "Batch Posting", 52),
+            ("object", "Serial Reference", "Page", 81203, "Serial Reference", 1),
+        ):
+            db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                (kind, name, None, typ, ident, title, None,
+                 f"{typ.casefold()}/{typ}{ident}.txt", line, line+2))
+    q = "Mengapa batch ditolak ketika serial tidak sesuai?"
+    result = scan_structural_symbol_index(q, data_dir=str(tmp_path))
+    assert result["status"] == "hypotheses_found"
+    assert result["full_scan_complete"]
+    assert len(result["evidence"]) == 1
+    row = result["evidence"][0]
+    assert row["object_id"] == 81201
+    assert row["structural_query_terms"] == ["batch", "serial"]
+    assert row["structural_title_terms"] == ["batch"]
+    assert row["structural_source_symbols"][0]["name"] == "Serial Reference"
+    ranked = rank_entity_hits(q, [{"query": "structural", "evidence": result["evidence"]}])
+    assert ranked["candidates"][0]["target"] == "Table 81201"
+    assert ranked["candidates"][0]["structural_source_hypothesis"] is True
+    assert not ranked["candidates"][0]["strong_entity_anchor"]
+    assert not ranked["semantic_answer_verified"]
+
+
+def test_structural_discovery_rejects_one_concept_without_member_support(tmp_path):
+    import sqlite3
+    from nav_ai.answer_quality_p0 import scan_structural_symbol_index
+    root = tmp_path / "search" / "datascrip"
+    root.mkdir(parents=True)
+    with sqlite3.connect(root / "search.db") as db:
+        db.execute("CREATE TABLE symbols (kind TEXT,name TEXT,num INT,"
+                   "object_type TEXT,object_id INT,object_name TEXT,"
+                   "detail TEXT,source_file TEXT,line INT,line_end INT)")
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+            ("object", "Queue Transaction", None, "Table", 81204,
+             "Queue Transaction", None, "table/Table81204.txt", 1, 25))
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+            ("field", "Internal Number", None, "Table", 81204,
+             "Queue Transaction", None, "table/Table81204.txt", 15, 15))
+    result = scan_structural_symbol_index(
+        "Mengapa queue gagal jika serial tidak sesuai?", data_dir=str(tmp_path))
+    assert result["status"] == "no_structural_match"
+    assert result["evidence"] == []
+    assert not result["semantic_verified"]
+
+
+def test_structural_discovery_marks_incomplete_index_scan(tmp_path):
+    import sqlite3
+    from nav_ai.answer_quality_p0 import scan_structural_symbol_index
+    root = tmp_path / "search" / "datascrip"
+    root.mkdir(parents=True)
+    with sqlite3.connect(root / "search.db") as db:
+        db.execute("CREATE TABLE symbols (kind TEXT,name TEXT,num INT,"
+                   "object_type TEXT,object_id INT,object_name TEXT,"
+                   "detail TEXT,source_file TEXT,line INT,line_end INT)")
+        for i in range(5):
+            db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?,?,?)",
+                ("object", f"Sequence Register {i}", None, "Table",
+                 81300+i, f"Sequence Register {i}", None,
+                 f"table/Table{81300+i}.txt", 1, 20))
+    result = scan_structural_symbol_index(
+        "Apakah sequence memiliki serial?", data_dir=str(tmp_path),
+        max_symbols=2)
+    assert result["scanned"] == 2
+    assert result["full_scan_complete"] is False
+    assert result["source_verified"] is False

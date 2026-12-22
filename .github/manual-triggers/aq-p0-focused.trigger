@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: expanded 9-module dispatch/source/candidate/recursive graph agent caller regression plus original focused contract
-purpose: rerun after removing mandatory discovery test assumption and installing pinned MCP SDK in isolated CI runtime
+scope: six explicit P0 P1 test files (evidence sufficiency, description, discoverability, public names, hidden BPR, MCP stdio)
+purpose: verify independent original-source attestation and optional AI investigation guidance at branch HEAD; no full suite
 requested-at: 2026-12-22
-request-sequence: 26
+request-sequence: 27

@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: authenticated source-first spent inventory/manufacturing/warehouse diagnostics and original source-body retrieval with non-causal proof limits
-purpose: measure unseen-at-first-execution source-body recall without tuning logic or hardcoding production answers
+scope: verify Docker-baked complete original C/AL full procedure/trigger FTS index, immutable digest and authenticated source reread
+purpose: validate independent body index rather than symbol prefilter with original source, no business-specific mappings
 requested-at: 2026-12-22
-request-sequence: 36
+request-sequence: 37

@@ -250,7 +250,7 @@ def test_ftsv2_proximity_prefers_local_condition_effect_over_scattered_terms(
         matched = db.execute(
             "SELECT u.object_id FROM body_fts JOIN units u "
             "ON u.id=body_fts.rowid WHERE body_fts MATCH "
-            "'body_terms:NEAR(\"reconcil\" \"signal\", 24)'"
+            "'body_terms:NEAR(\"reconcili\" \"signal\", 24)'"
         ).fetchall()
     assert [row[0] for row in matched] == [62012]
     result = retrieve_nav_source_body_evidence(

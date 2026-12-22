@@ -489,12 +489,38 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
         for item in matches["candidates"]:
             node = item["identity"]
             obj = item["object_identity"]
+            # Candidate identity similarity is not evidence that the candidate
+            # explains the question's condition or effect. Expose lexical
+            # coverage independently of name/graph confidence; never promote
+            # an index hit to a verified causal answer.
+            label_hits = matched_tokens(source_label(item))
+            behavior_label = str((item.get("behavior_evidence") or {}).get("destination") or "")
+            behavior_hits = matched_tokens(behavior_label)
+            covered_terms = sorted(label_hits | behavior_hits)
+            unmatched_terms = sorted(query_focus - set(covered_terms))
+            coverage_fraction = (
+                round(len(covered_terms) / len(query_focus), 4)
+                if query_focus else None
+            )
             record = {
                 **item,
                 "source_evidence": {"file": item["source_file"], "line": item["line"]},
                 "entrypoint": item["kind"] in {"procedure", "trigger"},
                 "callers": [], "callees": [], "table_usage": [], "related_objects": [],
                 "graph_status": "available" if graph else ("unavailable" if graph_available else "missing"),
+                "question_relevance": {
+                    "scope": "indexed_identity_and_adjacent_graph_only",
+                    "matched_query_terms": covered_terms,
+                    "unmatched_query_terms": unmatched_terms,
+                    "query_term_coverage": coverage_fraction,
+                    "causal_answer_verified": False,
+                    "complete_question_answer_verified": False,
+                    "next_investigation": (
+                        "expand_source_and_resolve_unmatched_question_terms"
+                        if unmatched_terms else
+                        "inspect_original_source_cfg_dataflow_and_business_effect"
+                    ),
+                },
             }
             if graph:
                 for direction, key in (("dst", "callers"), ("src", "callees")):
@@ -548,6 +574,8 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
                 "source_indexed": True,
                 "graph_evidence": has_graph_evidence,
                 "runtime_executed": False,
+                "causal_relevance_verified": False,
+                "query_term_coverage": coverage_fraction,
             }
             candidate = inventory.get(obj)
             if candidate and candidate.get("status") in {"completed", "completed_with_gaps"}:
@@ -568,6 +596,8 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
         "candidates": candidates[:limit], "total_ranked": total_ranked,
         "graph_status": "available" if graph else ("unavailable" if graph_available else "missing"),
         "evidence_policy": "indexed_source_only",
+        "question_answer_verified": False,
+        "next_investigation": "select_and_audit_original_source_and_causal_path",
         "candidate_inventory": inventory_status,
         "discovery_index": index_identity,
         "limitations": "Static references only; graph edges do not prove runtime execution.",

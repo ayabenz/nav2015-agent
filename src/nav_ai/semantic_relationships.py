@@ -262,7 +262,8 @@ def analyze_nav_semantic_claims(company: str, target: str, claims: list[dict] | 
         caller_file=caller["source_file"] if caller else None,
         caller_sha256=caller["source_sha256"] if caller else None,
         procedure_name=source["procedure"]["name"])
-    if caller and caller.get("truncated"):\n        relations["status"] = "partial"
+    if caller and caller.get("truncated"):
+        relations["status"] = "partial"
         relations["caller_scan_complete"] = False
     elif caller:\n        relations["caller_scan_complete"] = True
     relations.update({"target": target, "source_citation": source["source_citation"],

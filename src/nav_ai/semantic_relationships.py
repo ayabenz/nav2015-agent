@@ -244,20 +244,27 @@ def analyze_nav_semantic_claims(company: str, target: str, claims: list[dict] | 
                                 caller_target: str | None = None,
                                 data_dir: str = "data") -> dict:
     from .source_audit import read_nav_procedure_cal_source, read_nav_object_cal_source
+    from .object_resolver import canonical_nav_identity
+    canonical_target = canonical_nav_identity(target)
+    canonical_caller = canonical_nav_identity(caller_target) if caller_target else None
+    if canonical_target is None or "." not in canonical_target:
+        raise ValueError("canonical NAV procedure target required")
+    if caller_target and canonical_caller is None:
+        raise ValueError("canonical NAV caller object/procedure required")
     root = Path(data_dir)
-    source = read_nav_procedure_cal_source(company, target, root, max_chars=16000)
+    source = read_nav_procedure_cal_source(company, canonical_target, root, max_chars=16000)
     caller = None
     if caller_target:
         # A named procedure is a bounded exact source read. An OnRun or object
         # caller requires pagination; do not infer absence from one excerpt.
-        if "." in caller_target.split(" ", 1)[-1]:
-            caller = read_nav_procedure_cal_source(company, caller_target, root,
+        if "." in canonical_caller.split(" ", 1)[-1]:
+            caller = read_nav_procedure_cal_source(company, canonical_caller, root,
                                                    max_chars=16000)
         else:
             chunks, start, complete = [], 1, False
             for _ in range(48):
                 page = read_nav_object_cal_source(
-                    company, caller_target, root, start_line=start, max_chars=16000)
+                    company, canonical_caller, root, start_line=start, max_chars=16000)
                 chunks.append(page["source"])
                 next_line = page.get("next_line")
                 if not next_line or next_line <= start:

@@ -24,10 +24,10 @@ def lexical_root(token: str) -> str:
         return token
     if token.endswith("ies") and len(token) >= 7:
         return token[:-3] + "y"
-    for suffix in ("ingly", "ation", "ments", "ment", "ing", "ers", "er", "ied", "ed", "es", "s"):
+    for suffix in ("ingly", "ation", "ments", "ment", "ing", "ied", "ed", "es", "s"):
         if token.endswith(suffix) and len(token) - len(suffix) >= 4:
             stem = token[:-len(suffix)]
-            if suffix in ("ing", "ed", "er") and len(stem) >= 5 and stem[-1] == stem[-2]:
+            if suffix in ("ing", "ed") and len(stem) >= 5 and stem[-1] == stem[-2]:
                 stem = stem[:-1]
             return stem
     if token.endswith("e") and len(token) >= 6:

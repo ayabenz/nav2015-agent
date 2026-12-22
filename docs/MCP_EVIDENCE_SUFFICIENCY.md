@@ -1,5 +1,48 @@
 # P0 Evidence Sufficiency + P1 Model-Led Investigation (2026-12-22)
 
+## Automatic per-tool Evidence Metadata Contract (2026-12-22)
+
+Every public MCP tool result now includes a bounded top-level
+`evidence_metadata` object even if the AI never calls
+`assess_nav_evidence_sufficiency`. The wrapper preserves the existing input
+schema, output payload, knowledge generation, transport, and optional manual
+audit API. Hidden BPR endpoints remain unregistered.
+
+The metadata reports **only observed facts about this one tool response**:
+`evidence_kind`, `source_reference_present`, `observed_gaps`,
+`next_investigation`, `stop_decision=model_owned`. Explicit
+`truncated`, `has_more`, `partial`, `next_line`, `next_offset`,
+unresolved targets, and error statuses are recognized where present.
+No tool-level result is automatically considered enough to answer the user's
+whole question. `answer_semantically_verified=false`,
+`source_line_independently_attested=false`, and
+`coverage_complete_for_user_question=not_assessed` deliberately fail closed.
+
+A clean source read with no reported gaps does **not** imply that all caller,
+CFG, data-flow or active configuration questions have been checked. The model
+can investigate them separately when relevant. `assess_nav_evidence_sufficiency`
+remains an optional independent re-read of the references the client supplies,
+not a mandatory prerequisite.
+
+### Example metadata (illustrative, not a tested business answer)
+
+```json
+{
+  "schema_version": "nav-tool-evidence-metadata-v1",
+  "scope": "single_tool_result",
+  "evidence_kind": "original_source",
+  "source_reference_present": true,
+  "source_line_independently_attested": false,
+  "answer_semantically_verified": false,
+  "coverage_complete_for_user_question": "not_assessed",
+  "observed_gaps": [],
+  "next_investigation": "model_assesses_question_requirements",
+  "optional_audit_tool": "assess_nav_evidence_sufficiency",
+  "stop_decision": "model_owned"
+}
+```
+
+
 This is an OPTIONAL capability. It does not select a first tool, force a
 business-process orchestrator, claim that a citation proves business semantics,
 or decide when the AI stops.

@@ -30,7 +30,7 @@ def _descriptions():
 
 def test_every_mcp_tool_explains_when_contrast_inputs_outputs_and_proof_limits():
     tools = _descriptions()
-    assert len(tools) == 40, sorted(tools)
+    assert len(tools) == 41, sorted(tools)
     for name, (description, _) in tools.items():
         assert all(x in description for x in (
             "Use when:", "Contrast:", "Inputs:", "Returns:", "Evidence boundary:"
@@ -113,7 +113,7 @@ def test_evaluator_covers_all_registered_tools_without_business_question_mapping
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.ALL_TOOLS == set(_descriptions())
-    assert len(module.VISIBLE_TOOLS) == 32
+    assert len(module.VISIBLE_TOOLS) == 33
     assert len(module.HIDDEN_TOOLS) == 8
     assert module.VISIBLE_TOOLS.isdisjoint(module.HIDDEN_TOOLS)
     record = {

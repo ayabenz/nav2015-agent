@@ -127,3 +127,28 @@ def test_reader_and_caller_pagination_are_generic(monkeypatch):
     assert result["caller_scan_complete"] is True
     assert result["caller_relations"][0]["required_boolean"] is True
     assert result["claim_verification"]["claims"][0]["status"] == "Verified"
+
+
+def test_repeated_filters_are_not_assumed_unique_or_classification():
+    source = (
+        "1: SalesLine.SETFILTER(\"Location Code\",'A|B');\n"
+        "2: SalesLine.SETFILTER(\"Location Code\",'<>A');\n"
+        "3: EXIT(SalesLine.FINDFIRST);\n"
+    )
+    result = analyze_predicate_source(source, "src", "a"*64)
+    ambiguous = verify_relationship_claims(result, [
+        {"kind": "selected_by_filter", "field": "Location Code", "value": "A"}])
+    assert ambiguous["claims"][0]["status"] == "Unknown"
+    assert "multiple_matching_field_predicates_require_line_or_record" in ambiguous["claims"][0]["reasons"]
+    scoped = verify_relationship_claims(result, [
+        {"kind": "excluded_by_filter", "field": "Location Code", "value": "A", "line": 2}])
+    assert scoped["claims"][0]["status"] == "Verified"
+
+
+def test_comment_and_multiple_setrange_bounds_cannot_be_source_proof():
+    result = analyze_predicate_source(
+        "1: // SalesLine.SETFILTER(\"Location Code\",'<>A');\n"
+        "2: SalesLine.SETRANGE(\"Location Code\",'A','Z');\n",
+        "src", "b"*64)
+    assert not result["predicates"] or all(
+        row["predicate"]["status"] == "Unknown" for row in result["predicates"])

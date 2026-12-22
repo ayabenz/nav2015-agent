@@ -178,6 +178,7 @@ def _trigger_bodies(parsed: dict, object_source: str) -> tuple[list[dict], bool]
 def retrieve_nav_source_body_evidence(
     company: str, query: str, data_dir: str = "data",
     max_objects: int = 24, limit: int = 10,
+    search_terms: list[str] | None = None,
 ) -> dict:
     """Read indexed candidate object bodies and return exact matching source spans."""
     if not isinstance(company, str) or not re.fullmatch(
@@ -189,6 +190,13 @@ def retrieve_nav_source_body_evidence(
         raise ValueError("max_objects outside bounded budget")
     if type(limit) is not int or not 1 <= limit <= _MAX_MATCHES:
         raise ValueError("limit outside bounded budget")
+    from .source_body_index import search_source_body_index
+    indexed = search_source_body_index(
+        company, query, data_dir, limit=limit, search_terms=search_terms)
+    if indexed is not None:
+        return indexed
+    # Explicitly degraded legacy path for local fixture directories without
+    # a prebuilt original-source body index. Never label it full-source search.
     candidates, index = _indexed_objects(company, query, data_dir, max_objects)
     tokens, _ = _query_roots(query)
     if index["status"] != "candidate_pool_ready":

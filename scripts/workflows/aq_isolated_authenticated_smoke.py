@@ -146,6 +146,46 @@ def main() -> None:
         assert compact_source["source_sha256"]
         assert compact_source["source_citation"]
 
+        # P0: independently verify a real original C/AL source line via the
+        # newly advertised optional MCP audit. This is NOT semantic proof.
+        assert "assess_nav_evidence_sufficiency" in advertised_names
+        first_line = compact_source["source"].splitlines()[0]
+        line_number, exact_statement = first_line.split(": ", 1)
+        def audit_reference(sha: str, seq: int) -> dict:
+            request = client.post("/", headers=headers, json={
+                "jsonrpc": "2.0", "id": seq, "method": "tools/call",
+                "params": {"name": "assess_nav_evidence_sufficiency",
+                           "arguments": {
+                               "company": "datascrip",
+                               "requirements": [
+                                   {"id": "source", "evidence_kind": "source_statement"},
+                                   {"id": "graph", "evidence_kind": "call_relation"}],
+                               "observations": [{
+                                   "requirement_id": "source",
+                                   "target": "Table291",
+                                   "line": int(line_number),
+                                   "source_sha256": sha,
+                                   "statement": exact_statement[:150]}],
+                               "unresolved": [{
+                                   "requirement_id": "graph",
+                                   "reason": "no caller graph was supplied"}]}}})
+            request.raise_for_status()
+            payload = request.json().get("result", {})
+            assert not payload.get("isError"), ("P0 audit MCP error", payload)
+            audit = payload.get("structuredContent") or json.loads(
+                payload["content"][0]["text"])
+            assert audit.get("knowledge_generation") == generation
+            return audit
+        actual_audit = audit_reference(compact_source["source_sha256"], 107)
+        assert actual_audit["source_reference_coverage"] == 0.5
+        assert actual_audit["observations"][0]["status"] == "source_location_attested"
+        assert actual_audit["status"] == "partial"
+        assert actual_audit["independent_semantic_answer_verified"] is False
+        assert actual_audit["stop_decision"] == "model_owned"
+        tampered_audit = audit_reference("0" * 64, 108)
+        assert tampered_audit["source_reference_coverage"] == 0
+        assert tampered_audit["observations"][0]["status"] == "not_attested"
+
         # New cross-domain probes are diagnostic, not expected-answer mappings.
         questions = (
             "Mengapa penyesuaian nilai persediaan dapat ditolak setelah perubahan dimensi?",

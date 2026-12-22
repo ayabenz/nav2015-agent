@@ -423,6 +423,50 @@ def main() -> None:
             "semantic_answer_quality_scored": False,
         }, sort_keys=True), flush=True)
 
+        # Independent source-first verification for the new proximity stage:
+        # exact procedure targets read from original C/AL before query design.
+        # These diagnostic questions are spent after the first run.
+        proximity_source_first = [
+            ("inventory_posting_date",
+             "Kalau batas tanggal posting item journal kosong, dari mana batas diambil dan kapan tanggal posting ditolak?",
+             "item journal allowed posting date user setup general ledger setup field error",
+             "Codeunit 21.CheckAllowedPostingDate"),
+            ("job_usage_links",
+             "Mengapa job planning line tidak dapat dihapus jika masih ada usage link untuk nomor job dan task?",
+             "job usage link job no task no line no is empty error",
+             "Table 1003.CheckUsageLinkRelations"),
+            ("journal_date_validation",
+             "Bagaimana tanggal posting yang tidak diperbolehkan diperiksa dan kapan tanggal posting maksimum diperbarui?",
+             "posting date not allowed max posting date error",
+             "Codeunit 226.CheckPostingDate"),
+        ]
+        proximity_results = []
+        for i, (domain, question, english_terms, target) in enumerate(
+                proximity_source_first):
+            row = {"domain": domain}
+            for j, (label, extra) in enumerate((
+                ("original_indonesian", None),
+                ("model_source_language", [english_terms]),
+            )):
+                arguments = {"company": "datascrip", "query": question,
+                             "limit": 20}
+                if extra:
+                    arguments["search_terms"] = extra
+                response = semantic_call(
+                    "retrieve_nav_source_body_evidence", arguments, 190+i*2+j)
+                assert response["index_coverage"]["status"] == "source_body_fts_ready"
+                assert response["index_coverage"]["source_proximity_is_causal_proof"] is False
+                assert response["question_answer_verified"] is False
+                identities = [item["identity"] for item in response["matches"]]
+                row[label + "_rank_at_20"] = (
+                    identities.index(target) + 1 if target in identities else 0)
+            proximity_results.append(row)
+        print(json.dumps({
+            "independent_first_run_source_proximity_evaluation": proximity_results,
+            "expected_source_fixed_before_search": True,
+            "semantic_answer_accuracy_scored": False,
+        }, sort_keys=True), flush=True)
+
         original = semantic_call("read_nav_procedure_cal_source", {
             "company": "datascrip", "target": "Codeunit90.CheckGudangWMS"}, 109)
         original_semantics = original["result"]["semantic_relationships"]

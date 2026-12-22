@@ -1,5 +1,27 @@
 # P0 Evidence Sufficiency + P1 Model-Led Investigation (2026-12-22)
 
+## Source-indexed signature retrieval (2026-12-22)
+
+The optional discovery recovery reads the existing immutable source symbol
+SQLite index's `name`, `object_name`, and (when present) `detail`
+**procedure signature** fields. It uses bounded query/source inflection
+matching and emits `recovery_evidence.signature_match` and source file/line
+provenance. This does **not** require a full source or Hardened rebuild.
+
+Signature matches are *retrieval hypotheses*, not parsed CFG, observed record
+mutation, complete business answer, or active runtime configuration. Explicit
+`signature_source_line_independently_attested=false` means that index
+signatures are not independently re-read from the original archive by this
+recovery tool. Any causal or classification claim still requires original
+C/AL inspection and an appropriate claim audit.
+
+Do not confuse a retrieved procedure whose parameter happens to mention a
+field with a proven explanation of a user's question. Whole-source
+conditions/effects and caller relationships remain separate verification
+obligations. Query-specific examples consumed in development are regression
+data, never fresh semantic acceptance holdouts.
+
+
 ## Discovery relevance and source scanner boundaries (2026-12-22)
 
 `discover_nav_entrypoint_candidates` now returns candidate-level

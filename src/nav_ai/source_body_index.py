@@ -226,20 +226,43 @@ def search_source_body_index(
             if not isinstance(extra, list) or len(extra) > 12 or any(
                     not isinstance(t, str) or len(t) > 80 for t in extra):
                 raise ValueError("search_terms must be up to 12 short strings")
-            terms = set(normalize(query).split())
-            terms.update(normalize(" ".join(extra)).split())
-            terms = {t for t in terms if len(t) >= 4 and t not in _STOP}
-            roots = sorted({lexical_root(t) for t in terms if len(lexical_root(t)) >= 3},
-                           key=lambda x: (-len(x), x))[:_MAX_QUERY_TOKENS]
-            if not roots:
+            question_terms = {
+                t for t in normalize(query).split() if len(t) >= 4 and t not in _STOP}
+            expansion_terms = {
+                t for t in normalize(" ".join(extra)).split()
+                if len(t) >= 4 and t not in _STOP}
+            terms = question_terms | expansion_terms
+            all_roots = {
+                lexical_root(t) for t in terms if len(lexical_root(t)) >= 3}
+            if not all_roots:
                 return {"status": "insufficient_query_terms", "matches": [],
                         "question_answer_verified": False, "runtime_verified": False}
-            frequencies = {}
-            for term in roots:
+            all_frequencies = {}
+            for term in sorted(all_roots):
                 row = db.execute("SELECT doc FROM body_vocab WHERE term=?", (term,)).fetchone()
                 if row and int(row[0]) > 0:
-                    frequencies[term] = int(row[0])
-            missing_terms = sorted(set(roots) - set(frequencies))
+                    all_frequencies[term] = int(row[0])
+            # Select query roots using source corpus statistics rather than
+            # character length. Reserve slots for both the user's wording and
+            # model-generated cross-language expansions; never require a
+            # question-, object-, or business-specific translation map.
+            qroots = {lexical_root(t) for t in question_terms} & all_frequencies.keys()
+            eroots = {lexical_root(t) for t in expansion_terms} & all_frequencies.keys()
+            sort_by_source_rarity = lambda v: (all_frequencies[v], v)
+            if eroots and qroots:
+                per_group = max(1, _MAX_QUERY_TOKENS // 2)
+                selected = (
+                    sorted(qroots, key=sort_by_source_rarity)[:per_group]
+                    + sorted(eroots - qroots, key=sort_by_source_rarity)[:per_group])
+            else:
+                selected = []
+            selected_set = set(selected)
+            roots = (selected + [
+                root for root in sorted(all_frequencies, key=sort_by_source_rarity)
+                if root not in selected_set])[:_MAX_QUERY_TOKENS]
+            frequencies = {root: all_frequencies[root] for root in roots}
+            missing_terms = sorted(all_roots - all_frequencies.keys())
+            omitted_matched_terms = sorted(all_frequencies.keys() - frequencies.keys())
             # Independent per-term posting lists prevent one frequent term
             # from consuming a global OR-query result cap before rarer terms
             # can contribute candidates. Every list remains bounded.
@@ -355,6 +378,8 @@ def search_source_body_index(
             "indexed_units": int(metadata["unit_count"]),
             "index_row_limit_reached": budget,
             "query_terms_not_in_index": missing_terms,
+            "indexed_query_terms_omitted_by_budget": omitted_matched_terms,
+            "term_selection": "corpus_rarity_with_balanced_original_and_expansion",
             "term_posting_selection": "independent_bounded_lists_with_source_idf",
             "full_original_source_index_built": True,
             "cross_language_semantic_equivalence_verified": False,

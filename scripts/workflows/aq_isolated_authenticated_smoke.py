@@ -196,6 +196,52 @@ def main() -> None:
         assert tampered_audit["source_reference_coverage"] == 0
         assert tampered_audit["observations"][0]["status"] == "not_attested"
 
+        # Semantic-source regression is not an untouched holdout or business gold.
+        # Query the *deployed MCP* with original source and verify polarity, not
+        # that the excluded codes have any particular business classification.
+        def semantic_call(tool_name, arguments, seq):
+            reply = client.post("/", headers=headers, json={
+                "jsonrpc": "2.0", "id": seq, "method": "tools/call",
+                "params": {"name": tool_name, "arguments": arguments}})
+            reply.raise_for_status()
+            envelope = reply.json().get("result", {})
+            assert not envelope.get("isError"), (tool_name, envelope)
+            payload = envelope.get("structuredContent") or json.loads(envelope["content"][0]["text"])
+            assert payload.get("knowledge_generation") == generation
+            return payload
+        original = semantic_call("read_nav_procedure_cal_source", {
+            "company": "datascrip", "target": "Codeunit90.CheckGudangWMS"}, 109)
+        original_semantics = original["result"]["semantic_relationships"]
+        location_filters = [
+            p for p in original_semantics["predicates"]
+            if p["field"] == "Location Code"
+        ]
+        assert location_filters and location_filters[0]["predicate"]["status"] == "Verified"
+        conditions = location_filters[0]["predicate"]["alternatives"]
+        assert len(conditions) == 1 and all(
+            atom["operator"] == "not_equal" for atom in conditions[0])
+        first_excluded_value = conditions[0][0]["value"]
+        checked_claims = semantic_call("analyze_nav_semantic_claims", {
+            "company": "datascrip", "target": "Codeunit90.CheckGudangWMS",
+            "caller_target": "Codeunit90",
+            "claims": [
+                {"claim_id": "excluded", "kind": "excluded_by_filter",
+                 "field": "Location Code", "value": first_excluded_value},
+                {"claim_id": "selected", "kind": "selected_by_filter",
+                 "field": "Location Code", "value": first_excluded_value},
+                {"claim_id": "business_category", "kind": "entity_classification",
+                 "field": "Location Code", "value": first_excluded_value}
+            ]}, 110)
+        results = checked_claims["claim_verification"]["claims"]
+        assert [row["status"] for row in results] == [
+            "Verified", "Contradicted", "Unknown"]
+        assert checked_claims["caller_relations"]
+        assert checked_claims["runtime_verified"] is False
+        # No special-case output: business classification must remain Unknown.
+        cfg = semantic_call("analyze_nav_procedure_conditions", {
+            "company": "datascrip", "target": "Codeunit90.CheckGudangWMS"}, 111)
+        assert cfg["result"]["semantic_relationships"]["predicates"]
+
         # New cross-domain probes are diagnostic, not expected-answer mappings.
         questions = (
             "Mengapa penyesuaian nilai persediaan dapat ditolak setelah perubahan dimensi?",

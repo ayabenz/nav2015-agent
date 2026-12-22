@@ -7,6 +7,7 @@ from the canonical original NAV source, and hashes are checked.
 from __future__ import annotations
 
 from functools import lru_cache
+from math import log
 from pathlib import Path
 import argparse
 import hashlib
@@ -49,7 +50,7 @@ from .hybrid_retrieval_recovery import lexical_root, matched_query_tokens
 from .object_resolver import normalize
 from .semantic_relationships import _sanitized_lines
 
-_SCHEMA_VERSION = "nav-source-body-fts-v1"
+_SCHEMA_VERSION = "nav-source-body-fts-v2"
 _MAX_FTS_HITS = 800
 _MAX_EVIDENCE_ROWS = 8
 _MAX_QUERY_TOKENS = 18
@@ -135,6 +136,7 @@ def build_source_body_index(source: Path, dest: Path) -> dict:
                 CREATE VIRTUAL TABLE body_fts USING fts5(
                     name_terms, body_terms, tokenize='unicode61'
                 );
+                CREATE VIRTUAL TABLE body_vocab USING fts5vocab(body_fts,'row');
                 CREATE INDEX ix_units_obj ON units(object_type,object_id);
             """)
             db.executemany("INSERT INTO metadata VALUES (?,?)", [
@@ -227,33 +229,58 @@ def search_source_body_index(
             terms = set(normalize(query).split())
             terms.update(normalize(" ".join(extra)).split())
             terms = {t for t in terms if len(t) >= 4 and t not in _STOP}
-            roots = sorted({lexical_root(t) for t in terms if len(lexical_root(t)) >= 4},
+            roots = sorted({lexical_root(t) for t in terms if len(lexical_root(t)) >= 3},
                            key=lambda x: (-len(x), x))[:_MAX_QUERY_TOKENS]
             if not roots:
                 return {"status": "insufficient_query_terms", "matches": [],
                         "question_answer_verified": False, "runtime_verified": False}
-            expression = " OR ".join(f'"{root}"' for root in roots)
-            rows = db.execute("""
-                SELECT u.object_type,u.object_id,u.procedure,u.unit_kind,
-                       u.original_member,u.object_source_start,u.procedure_start,
-                       u.object_sha256,bm25(body_fts,5.0,1.0) AS rank
-                FROM body_fts JOIN units u ON u.id=body_fts.rowid
-                WHERE body_fts MATCH ? ORDER BY rank LIMIT ?
-                """, (expression, _MAX_FTS_HITS + 1)).fetchall()
+            frequencies = {}
+            for term in roots:
+                row = db.execute("SELECT doc FROM body_vocab WHERE term=?", (term,)).fetchone()
+                if row and int(row[0]) > 0:
+                    frequencies[term] = int(row[0])
+            missing_terms = sorted(set(roots) - set(frequencies))
+            # Independent per-term posting lists prevent one frequent term
+            # from consuming a global OR-query result cap before rarer terms
+            # can contribute candidates. Every list remains bounded.
+            per_term_limit = max(40, _MAX_FTS_HITS // max(1, len(frequencies)))
+            records = {}
+            source_units = max(1, int(metadata["unit_count"]))
+            for term in sorted(frequencies, key=lambda x: (frequencies[x], x)):
+                postings = db.execute("""
+                    SELECT u.object_type,u.object_id,u.procedure,u.unit_kind,
+                           u.original_member,u.object_source_start,u.procedure_start,
+                           u.object_sha256,bm25(body_fts,5.0,1.0) AS rank
+                    FROM body_fts JOIN units u ON u.id=body_fts.rowid
+                    WHERE body_fts MATCH ? ORDER BY rank LIMIT ?
+                """, (f'"{term}"', per_term_limit)).fetchall()
+                for posting in postings:
+                    key = posting[:8]
+                    entry = records.setdefault(key, {
+                        "posting": posting, "matched": set(), "best_bm25": 0.0})
+                    entry["matched"].add(term)
+                    entry["best_bm25"] = min(entry["best_bm25"], float(posting[8]))
+            # Query-independent source IDF. A candidate matching several rare
+            # C/AL terms outranks one matching a single generic noun.
+            ordered = sorted(records.values(), key=lambda entry: (
+                -sum(log((source_units + 1) / (frequencies[t] + 1)) + 1
+                     for t in entry["matched"]),
+                -len(entry["matched"]),
+                entry["best_bm25"],
+                entry["posting"][:4]))
+            budget = len(ordered) > _MAX_FTS_HITS
+            ordered = ordered[:_MAX_FTS_HITS]
+            # Retain the existing bounded original-source attestation path.
+            # These scores are retrieval scores, not semantic claim scores.
+            shortlisted = []
+            for entry in ordered:
+                posting = entry["posting"]
+                idf = sum(log((source_units + 1) / (frequencies[t] + 1)) + 1
+                          for t in entry["matched"])
+                shortlisted.append((*posting[:8], -round(10 * idf + 4 * len(entry["matched"]), 3)))
     except (sqlite3.DatabaseError, OSError):
         return {"status": "body_index_unavailable", "matches": [],
                 "question_answer_verified": False, "runtime_verified": False}
-    budget = len(rows) > _MAX_FTS_HITS
-    if budget:
-        rows = rows[:_MAX_FTS_HITS]
-    # Query-time candidate pool depends on body statements, not the symbol
-    # table's row order, so a symbol-only false-negative cannot hide a body.
-    shortlisted = []
-    for typ, oid, name, kind, member, obj_line, proc_line, objhash, rank in rows:
-        # Use the index only to identify candidate source; final evidence must
-        # be independently obtained from the original immutable source.
-        shortlisted.append((typ, oid, name, kind, member, obj_line, proc_line,
-                            objhash, rank))
     results, failed = [], []
     scanned = 0
     resolved_objects = {}
@@ -327,6 +354,8 @@ def search_source_body_index(
             "index_source_sha256_verified": True,
             "indexed_units": int(metadata["unit_count"]),
             "index_row_limit_reached": budget,
+            "query_terms_not_in_index": missing_terms,
+            "term_posting_selection": "independent_bounded_lists_with_source_idf",
             "full_original_source_index_built": True,
             "cross_language_semantic_equivalence_verified": False,
         },

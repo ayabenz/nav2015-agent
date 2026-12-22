@@ -61,7 +61,7 @@ def _predicate(expression: str) -> dict:
         clauses = []
         for part in alternative.split("&"):
             m = _ATOM.fullmatch(part.strip())
-            if not m or not m.group("value") or any(c in m.group("value") for c in "*?@()"):
+            if not m or not m.group("value") or any(c in m.group("value") for c in "*?@()%"):
                 return {"status": "Unknown", "reason": "unsupported_filter_pattern",
                         "source_expression": expression}
             op, value = m.group("op") or "=", m.group("value").strip()
@@ -253,7 +253,7 @@ def analyze_nav_semantic_claims(company: str, target: str, claims: list[dict] | 
                     complete = not page.get("truncated", False)
                     break
                 start = next_line
-            caller = {**page, "source": "\\n".join(chunks),
+            caller = {**page, "source": "\n".join(chunks),
                       "truncated": not complete}
     relations = analyze_predicate_source(
         source["source"], source["source_file"], source["source_sha256"],

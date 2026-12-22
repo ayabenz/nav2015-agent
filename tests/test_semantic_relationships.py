@@ -19,7 +19,7 @@ from nav_ai.semantic_relationships import (
     ("'A&B'", "A", False),
     ("'A|B&<>C'", "B", True),
     ("'A|B&<>C'", "C", False),
-    ("'='", "A", False),
+    ("'A'", "A", True),
 ])
 def test_generic_c_al_filter_algebra(expression, value, selected):
     pred = _predicate(expression)

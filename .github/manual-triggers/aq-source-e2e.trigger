@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: verify Docker-baked complete original C/AL full procedure/trigger FTS index, immutable digest and authenticated source reread
-purpose: validate independent body index rather than symbol prefilter with original source, no business-specific mappings
+scope: immutable snapshot must include full original NAV source-body FTS database with matching SHA and original source spans
+purpose: manual authenticated transport source-body FTS verification after fixing snapshot omission
 requested-at: 2026-12-22
-request-sequence: 37
+request-sequence: 38

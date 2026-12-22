@@ -130,6 +130,11 @@ def main() -> None:
                     assert relevance["causal_answer_verified"] is False
                     assert relevance["complete_question_answer_verified"] is False
                     assert candidate["confidence_basis"]["causal_relevance_verified"] is False
+                    recovery_proof = candidate.get("recovery_evidence")
+                    if recovery_proof:
+                        assert isinstance(recovery_proof.get("signature_match"), list)
+                        assert recovery_proof["causal_claim_verified"] is False
+                        assert recovery_proof["signature_source_line_independently_attested"] is False
             if tool_name == "describe_datascrip_source_inventory":
                 vocabulary = item.get("terminology", {})
                 assert "analysis_candidate" in vocabulary

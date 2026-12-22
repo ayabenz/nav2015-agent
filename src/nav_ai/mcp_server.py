@@ -54,6 +54,20 @@ def create_server() -> MCPServer:
     def invoke(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         try:
             result = call_tool(name, arguments)
+            if (name in {"read_nav_procedure_cal_source", "read_nav_object_cal_source"}
+                    and result.get("status") == "success"
+                    and isinstance(result.get("result"), dict)):
+                body = result["result"]
+                source = body.get("source", "")
+                if (isinstance(source, str) and
+                        any(op in source.upper() for op in (
+                            "SETFILTER", "SETRANGE", "FINDFIRST", "FINDSET",
+                            "FINDLAST", "ISEMPTY"))):
+                    from .semantic_relationships import analyze_predicate_source
+                    result = {**result, "result": {**body, "semantic_relationships":
+                        analyze_predicate_source(
+                            source, body["source_file"], body["source_sha256"],
+                            truncated=body.get("truncated", False))}}
             return {**result, "evidence_metadata": build_evidence_metadata(result)}
         except ToolContractError as exc:
             # Preserve MCP isError semantics for invalid parameters while giving
@@ -298,7 +312,7 @@ def create_server() -> MCPServer:
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def read_nav_procedure_cal_source(company: str, target: str, data_dir: str = "data",
                              max_chars: int = 16000) -> dict[str, Any]:
-        """Read exact NAV procedure source, signature, line citation and source hash. Use when: Read the exact original C/AL implementation of one NAV procedure. Contrast: Unlike lookup_nav_procedure_metadata it exposes IF/CASE, assignment, ERROR, VALIDATE and CALL statements for verification. Inputs: Pass company and canonical procedure target obtained via symbol/discovery tools. Returns: Procedure signature/body, original-source lines and provenance. Evidence boundary: Source code establishes possible logic, not a specific runtime branch being executed. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. NAV identity syntax: compact/spaced type-number identifiers are equivalent (e.g. Table291 = Table 291; Codeunit80.Post = Codeunit 80.Post). Unresolved business names still require source-index discovery; candidate_id is a separate storage key."""
+        """Read exact NAV procedure source, signature, line citation and source hash. Use when: Read the exact original C/AL implementation of one NAV procedure. Contrast: Unlike lookup_nav_procedure_metadata it exposes IF/CASE, assignment, ERROR, VALIDATE and CALL statements for verification. Inputs: Pass company and canonical procedure target obtained via symbol/discovery tools. Returns: Procedure signature/body, original-source lines, provenance, and when present source-backed predicate/record-operation semantics. Evidence boundary: Source code establishes possible logic, not a specific runtime branch being executed. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. NAV identity syntax: compact/spaced type-number identifiers are equivalent (e.g. Table291 = Table 291; Codeunit80.Post = Codeunit 80.Post). Unresolved business names still require source-index discovery; candidate_id is a separate storage key."""
         return invoke("read_nav_procedure_cal_source", {"company": company, "target": target,
                                                 "data_dir": data_dir, "max_chars": max_chars})
 

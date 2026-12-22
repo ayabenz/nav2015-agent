@@ -178,7 +178,13 @@ def analyze_predicate_source(source: str, source_file: str, source_sha256: str,
     events, filters, observations = [], {}, []
     sanitized = _sanitized_lines(source)
     filter_calls, scan_gaps = _filter_calls(sanitized)
-    for line, m in filter_calls:
+    calls_by_line = {}
+    for line, match in filter_calls:
+        calls_by_line.setdefault(line, []).append(match)
+    for line, text in sanitized:
+        # Process each statement at its original source position. A filter
+        # occurring *after* FINDFIRST must not be attributed to that FIND.
+        for m in calls_by_line.get(line, []):
             record, op, field, expr = m.group("record", "operation", "field", "expr")
             predicate = _predicate(expr) if op.upper() == "SETFILTER" else _range_predicate(expr)
             if op.upper() == "SETRANGE" and "," in expr and not expr.strip().startswith("'"):
@@ -192,7 +198,6 @@ def analyze_predicate_source(source: str, source_file: str, source_sha256: str,
                      "relation": "filters_records_not_entity_classification"}
             events.append(event)
             filters.setdefault(record.casefold(), []).append(event)
-    for line, text in sanitized:
         match_exit = _EXIT_FIND.search(text)
         if match_exit:
             record, op = match_exit.group("record", "operation")

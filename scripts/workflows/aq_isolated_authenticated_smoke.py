@@ -37,7 +37,7 @@ def main() -> None:
             "jsonrpc": "2.0", "id": 100, "method": "tools/list", "params": {}})
         listed.raise_for_status()
         advertised = listed.json().get("result", {}).get("tools", [])
-        assert len(advertised) == 32, "visible MCP tool inventory changed"
+        assert len(advertised) == 33, "visible MCP tool inventory changed"
         advertised_names = {item["name"] for item in advertised}
         hidden_bpr = {
             "search_reconstruction_sections", "search_business_knowledge",
@@ -158,6 +158,7 @@ def main() -> None:
         # P0: independently verify a real original C/AL source line via the
         # newly advertised optional MCP audit. This is NOT semantic proof.
         assert "assess_nav_evidence_sufficiency" in advertised_names
+        assert "analyze_nav_semantic_claims" in advertised_names
         first_line = compact_source["source"].splitlines()[0]
         line_number, exact_statement = first_line.split(": ", 1)
         def audit_reference(sha: str, seq: int) -> dict:

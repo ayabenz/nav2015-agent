@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: exact source_body_retrieval, hybrid retrieval, semantic analysis, MCP catalog, tool description and stdio tests
-purpose: manual rerun after registering new retrieval tool with independent capability evaluator
+scope: source-body procedure+trigger original C/AL condition/effect retrieval, independent synthetic tests and MCP contracts
+purpose: verify generic OnRun/OnValidate trigger extraction and fail-closed incomplete block handling
 requested-at: 2026-12-22
-request-sequence: 42
+request-sequence: 43

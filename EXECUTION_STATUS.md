@@ -1,3 +1,9 @@
+## 2026-12-22 — Staging deployment result for semantic claim verification
+
+- Railway staging deployment `06d444e4-d25b-4874-8aeb-1ce6b139ed9b` from exact tested source commit `f66f6f4d9b875d335c9a0558210283eab913e514` finished **SUCCESS** (status updated 2026-12-22T02:26:49Z).
+- Staging `nav2015-agent`: **Online**, 1/1 replicas running, zero crashed, zero warnings/criticals, zero recent failures; pendingWork empty. Existing OAuth/Bearer settings retained, production untouched. This is a staging deployment health verification, NOT an independent Claude or ChatGPT semantic accuracy test.
+- The documented status/plan/handoff commits after `f66f6f4d` contain only documentation, while Railway one-off deployment remains pinned to `f66f6f4d`; no implicit source update was applied.
+
 ## 2026-12-22 — Semantic Claim Verification P0–P3 (IMPLEMENTED / CONTRACT VERIFIED, AQ NOT ACCEPTED)
 
 - **Failure class:** Correct source filter literal was misrepresented as a business classification. Example: selecting Purchase Line values outside a code set to control a PB receipt-number branch does NOT establish that excluded locations are non-WMS. Do not hardcode the known seven locations or any NAV object/procedure in the engine. Prior evidence metadata only reported reference presence and tool gaps, not semantic entailment or filter polarity.

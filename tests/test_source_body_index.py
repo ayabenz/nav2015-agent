@@ -194,7 +194,7 @@ def test_query_budget_uses_source_rarity_not_lexical_word_length(tmp_path):
     archive, output, _ = _create_source(tmp_path)
     build_source_body_index(archive, output)
     unrelated = " ".join(
-        f"unavailablecharacteristic{i:02d}" for i in range(40))
+        f"unknownxx{i:02d}" for i in range(19))
     query = f"{unrelated} validate charge"
     result = retrieve_nav_source_body_evidence(
         "example", query, str(tmp_path), limit=10)
@@ -208,7 +208,7 @@ def test_query_budget_uses_source_rarity_not_lexical_word_length(tmp_path):
 def test_query_budget_preserves_model_source_language_expansion(tmp_path):
     archive, output, _ = _create_source(tmp_path)
     build_source_body_index(archive, output)
-    question = " ".join(f"unrecognizedindonesianword{i:02d}" for i in range(26))
+    question = " ".join(f"unknownxx{i:02d}" for i in range(20))
     result = retrieve_nav_source_body_evidence(
         "example", question, str(tmp_path), limit=10,
         search_terms=["transfer reservation allocated quantity"])

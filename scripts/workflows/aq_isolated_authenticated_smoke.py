@@ -37,7 +37,7 @@ def main() -> None:
             "jsonrpc": "2.0", "id": 100, "method": "tools/list", "params": {}})
         listed.raise_for_status()
         advertised = listed.json().get("result", {}).get("tools", [])
-        assert len(advertised) == 31, "visible MCP tool inventory changed"
+        assert len(advertised) == 32, "visible MCP tool inventory changed"
         advertised_names = {item["name"] for item in advertised}
         hidden_bpr = {
             "search_reconstruction_sections", "search_business_knowledge",

@@ -375,6 +375,54 @@ def main() -> None:
             "gold_defined_before_retrieval": True,
         }, sort_keys=True), flush=True)
 
+        # Separate source-first cross-domain questions, gold fixed by an
+        # original C/AL reader before this first evaluation (not from FTS).
+        # These are spent immediately after running; never optimize on them
+        # while calling them untouched in a later run.
+        new_source_first = [
+            ("warehouse_tracking",
+             "Jika kode item tracking gudang tidak membutuhkan serial atau lot, kapan terjadi error?",
+             "warehouse item tracking setup serial lot required show error",
+             "Codeunit 6500.CheckWhseItemTrkgSetup"),
+            ("service_warranty",
+             "Bagaimana tanggal garansi parts dan labor memengaruhi validasi service line yang belum diinvoiced?",
+             "service warranty parts labor dates invoiced line validation",
+             "Table 5901.CheckWarranty"),
+            ("inventory_adjustment",
+             "Kapan pemeriksaan cost adjustment menghentikan proses karena masih ada valuation entry yang belum adjusted?",
+             "inventory cost is adjusted false valuation date error",
+             "Codeunit 5820.CheckCostIsAdjusted"),
+        ]
+        new_source_first_results = []
+        for i, (domain, question, translation, gold) in enumerate(new_source_first):
+            row = {"domain": domain}
+            for j, (mode, additions) in enumerate((
+                ("indonesian", None),
+                ("model_english_terms", [translation]),
+            )):
+                args = {"company": "datascrip", "query": question, "limit": 20}
+                if additions:
+                    args["search_terms"] = additions
+                response = semantic_call("retrieve_nav_source_body_evidence",
+                                         args, 170 + i * 2 + j)
+                assert response["index_coverage"]["status"] == "source_body_fts_ready"
+                assert response["question_answer_verified"] is False
+                assert response["runtime_verified"] is False
+                candidates = response["matches"]
+                rank = next((n + 1 for n, item in enumerate(candidates)
+                             if item["identity"] == gold), 0)
+                row[mode + "_rank_at_20"] = rank
+                row[mode + "_partial"] = response["status"] == "partial"
+                row[mode + "_missing_index_terms"] = len(
+                    response["index_coverage"].get("query_terms_not_in_index", []))
+            new_source_first_results.append(row)
+        print(json.dumps({
+            "new_source_first_v2_term_selection": new_source_first_results,
+            "new_cases": len(new_source_first_results),
+            "source_gold_defined_before_query": True,
+            "semantic_answer_quality_scored": False,
+        }, sort_keys=True), flush=True)
+
         original = semantic_call("read_nav_procedure_cal_source", {
             "company": "datascrip", "target": "Codeunit90.CheckGudangWMS"}, 109)
         original_semantics = original["result"]["semantic_relationships"]

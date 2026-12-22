@@ -252,6 +252,9 @@ def main() -> None:
                 "source_status": body_retrieval["status"],
                 "objects_scanned": scan.get("objects_scanned", 0),
                 "source_matches": len(body_retrieval["matches"]),
+                "failed_objects": scan.get("failed_objects", [])[:8],
+                "indexed_units": body_retrieval["index_coverage"].get("indexed_units"),
+                "retrieval_candidate_limit_reached": scan.get("retrieval_candidate_limit_reached"),
                 "budget_exhausted": (
                     body_retrieval["index_coverage"]["status"] == "index_budget_exceeded"),
                 "question_answer_verified": body_retrieval["question_answer_verified"],

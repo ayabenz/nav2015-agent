@@ -328,7 +328,10 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
     # It can rescue a useful procedure whose inflected name was omitted by
     # the primary resolver, without overriding exact indexed identities.
     for item in recovered:
-        if item["identity"] not in known:
+        if item["identity"] in known:
+            existing = next(row for row in merged if row["identity"] == item["identity"])
+            existing.setdefault("recovery_evidence", item["recovery_evidence"])
+        else:
             merged.append(item)
             known.add(item["identity"])
     # Filter generic graph-only matches by domain-bearing terms. A posting CALL
@@ -372,13 +375,16 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
     # Inverse document frequency is calculated only from source-indexed
     # candidates for this request. Broad terms (Item, Code, Location) are
     # weaker than a specific multi-term business process label.
+    def signature_hits(item: dict) -> set[str]:
+        return set((item.get("recovery_evidence") or {}).get("signature_match", ())) & query_focus
     frequency = Counter(
-        token for item in merged for token in matched_tokens(source_label(item))
+        token for item in merged
+        for token in (matched_tokens(source_label(item)) | signature_hits(item))
     )
     population = max(1, len(merged))
     def contextual(item: dict) -> int:
         label = source_label(item)
-        hits = matched_tokens(label)
+        hits = matched_tokens(label) | signature_hits(item)
         evidence = item.get("behavior_evidence") or {}
         destination_hits = matched_tokens(str(evidence.get("destination") or "")) - hits
         relevance = sum(
@@ -501,7 +507,8 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
             label_hits = matched_tokens(source_label(item))
             behavior_label = str((item.get("behavior_evidence") or {}).get("destination") or "")
             behavior_hits = matched_tokens(behavior_label)
-            covered_terms = sorted(label_hits | behavior_hits)
+            indexed_signature_hits = signature_hits(item)
+            covered_terms = sorted(label_hits | behavior_hits | indexed_signature_hits)
             unmatched_terms = sorted(query_focus - set(covered_terms))
             coverage_fraction = (
                 round(len(covered_terms) / len(query_focus), 4)
@@ -514,7 +521,7 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
                 "callers": [], "callees": [], "table_usage": [], "related_objects": [],
                 "graph_status": "available" if graph else ("unavailable" if graph_available else "missing"),
                 "question_relevance": {
-                    "scope": "indexed_identity_and_adjacent_graph_only",
+                    "scope": "indexed_identity_signature_and_adjacent_graph_only",
                     "matched_query_terms": covered_terms,
                     "unmatched_query_terms": unmatched_terms,
                     "query_term_coverage": coverage_fraction,

@@ -2367,5 +2367,24 @@
     "last_e2e_result": "blocked_by_missing_matching_global_analysis_fingerprint_before_workers",
     "expected_global_analysis_fingerprint": "17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b",
     "next_action": "Find or produce independently verified exact Global Analysis baseline, then perform E2E and parity before any promotion"
+  },
+  "aq_source_body_retrieval_20261222": {
+    "branch": "aq-universal-p0-p2-20261221",
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "implementation": ["src/nav_ai/source_body_retrieval.py", "src/nav_ai/mcp_server.py"],
+    "scope": "original_C_AL_procedure_and_trigger_statement_evidence_retrieval",
+    "focused_runs": {"50978403227": "99_passed", "50980478012": "101_passed"},
+    "authenticated_e2e": {"50978760605": "SUCCESS", "50979790922": "SUCCESS", "50980759469": "SUCCESS"},
+    "latest_original_source_proof": {
+      "generation_sha256": "6946ef92ee12a2a12dd2c031bb5555b541f89a6e30916ab0df94c10a59ac3e8b",
+      "objects_scanned": 4,
+      "source_matches": 3,
+      "coverage": "partial",
+      "semantic_answer_verified": false
+    },
+    "staging_deployment_id": "43377bc7-6cd6-47aa-adb8-98ae89584046",
+    "untouched_semantic_acceptance": "NOT_MEASURED",
+    "production_deployment": false,
+    "datascrip_branch_changed": false
   }
 }

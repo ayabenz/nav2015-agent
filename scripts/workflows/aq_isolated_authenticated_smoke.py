@@ -126,7 +126,7 @@ def main() -> None:
                 }
                 for candidate in discovery.get("candidates", []):
                     relevance = candidate["question_relevance"]
-                    assert relevance["scope"] == "indexed_identity_and_adjacent_graph_only"
+                    assert relevance["scope"] == "indexed_identity_signature_and_adjacent_graph_only"
                     assert relevance["causal_answer_verified"] is False
                     assert relevance["complete_question_answer_verified"] is False
                     assert candidate["confidence_basis"]["causal_relevance_verified"] is False

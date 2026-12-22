@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: authenticate 31 newly named public tools and eight hidden BPR backend functions; original-source digest and call graph; native candidate contract
-purpose: revalidate no-alias rename after distinguishing transient entrypoint hypotheses from stored candidate evidence in E2E assertions
+scope: authenticated source-backed P0 sufficiency audit exact source line and tampered SHA; existing MCP source smoke
+purpose: verify exposed tool on same source generation with bearer auth, no deployment
 requested-at: 2026-12-22
-request-sequence: 24
+request-sequence: 25

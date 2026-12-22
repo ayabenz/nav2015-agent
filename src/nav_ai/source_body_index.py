@@ -283,11 +283,35 @@ def search_source_body_index(
                         "posting": posting, "matched": set(), "best_bm25": 0.0})
                     entry["matched"].add(term)
                     entry["best_bm25"] = min(entry["best_bm25"], float(posting[8]))
-            # Query-independent source IDF. A candidate matching several rare
-            # C/AL terms outranks one matching a single generic noun.
+            # Independently search short original-source token neighborhoods.
+            # A full procedure matching two concepts on unrelated branches
+            # is weaker than a procedure matching them near the same statement.
+            # FTS proximity remains a retrieval hypothesis, never CFG proof.
+            from itertools import combinations
+            rare_roots = sorted(frequencies, key=lambda t: (frequencies[t], t))[:10]
+            candidate_pairs = list(combinations(rare_roots, 2))[:32]
+            for left, right in candidate_pairs:
+                phrase = f'body_terms:NEAR("{left}" "{right}", 24)'
+                near_rows = db.execute("""
+                    SELECT u.object_type,u.object_id,u.procedure,u.unit_kind,
+                           u.original_member,u.object_source_start,u.procedure_start,
+                           u.object_sha256,bm25(body_fts,5.0,1.0) AS rank
+                    FROM body_fts JOIN units u ON u.id=body_fts.rowid
+                    WHERE body_fts MATCH ? ORDER BY rank LIMIT ?
+                """, (phrase, 40)).fetchall()
+                for posting in near_rows:
+                    key = posting[:8]
+                    entry = records.setdefault(key, {
+                        "posting": posting, "matched": set(), "best_bm25": 0.0})
+                    entry["matched"].update((left, right))
+                    entry.setdefault("near_pairs", set()).add((left, right))
+                    entry["best_bm25"] = min(entry["best_bm25"], float(posting[8]))
+            # Query-independent source IDF plus local-source proximity.
+            # Near-matched source terms are stronger *retrieval* evidence.
             ordered = sorted(records.values(), key=lambda entry: (
                 -sum(log((source_units + 1) / (frequencies[t] + 1)) + 1
-                     for t in entry["matched"]),
+                     for t in entry["matched"])
+                - 1.5 * len(entry.get("near_pairs", ())),
                 -len(entry["matched"]),
                 entry["best_bm25"],
                 entry["posting"][:4]))
@@ -300,7 +324,9 @@ def search_source_body_index(
                 posting = entry["posting"]
                 idf = sum(log((source_units + 1) / (frequencies[t] + 1)) + 1
                           for t in entry["matched"])
-                shortlisted.append((*posting[:8], -round(10 * idf + 4 * len(entry["matched"]), 3)))
+                shortlisted.append((
+                    *posting[:8], -round(10 * idf + 4 * len(entry["matched"])
+                                         + 15 * len(entry.get("near_pairs", ())), 3)))
     except (sqlite3.DatabaseError, OSError):
         return {"status": "body_index_unavailable", "matches": [],
                 "question_answer_verified": False, "runtime_verified": False}
@@ -381,6 +407,9 @@ def search_source_body_index(
             "indexed_query_terms_omitted_by_budget": omitted_matched_terms,
             "term_selection": "corpus_rarity_with_balanced_original_and_expansion",
             "term_posting_selection": "independent_bounded_lists_with_source_idf",
+            "source_proximity_search": "bounded_fts24_token_NEAR_pair_candidates",
+            "source_proximity_pairs": len(candidate_pairs),
+            "source_proximity_is_causal_proof": False,
             "full_original_source_index_built": True,
             "cross_language_semantic_equivalence_verified": False,
         },

@@ -1,5 +1,32 @@
 # P0 Evidence Sufficiency + P1 Model-Led Investigation (2026-12-22)
 
+## Discovery relevance and source scanner boundaries (2026-12-22)
+
+`discover_nav_entrypoint_candidates` now returns candidate-level
+`question_relevance` with `matched_query_terms`, `unmatched_query_terms`,
+`query_term_coverage`, and explicit `causal_answer_verified=false`,
+`complete_question_answer_verified=false`. These are **lexical coverage
+diagnostics**, not a semantic similarity score or a ground-truth answer.
+An indexed procedure with matching name and CALL edges must not be presented
+as the business cause without original-source, CFG/data-flow and caller checks.
+The response also explicitly says `question_answer_verified=false`.
+
+`analyze_predicate_source` now recognizes bounded multiline C/AL
+`SETFILTER/SETRANGE` calls and strips single-line comments, plus brace
+comments when the excerpt is an isolated procedure. It preserves source line
+numbers and filter-to-record-operation order. Unclosed or unsupported calls
+return `predicate_scan_gaps` and `status=partial`, not a fabricated
+predicate. Whole-object structural braces are not treated as comments
+without a verified procedure boundary. No source-only result proves active
+business configuration, runtime path, entity category or final answer.
+
+The previous WMS case and the three new Transfer/Sales/Finance discovery
+diagnostics are **development/regression observations**, not untouched
+holdout evidence. Independently derived original-source expected answers must
+be fixed before a fresh holdout is evaluated. A new test cannot be counted
+again as untouched after use in debugging.
+
+
 ## Automatic per-tool Evidence Metadata Contract (2026-12-22)
 
 With an immutable knowledge generation configured, every public MCP tool

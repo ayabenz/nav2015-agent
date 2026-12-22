@@ -2,9 +2,11 @@
 
 ## Automatic per-tool Evidence Metadata Contract (2026-12-22)
 
-Every public MCP tool result now includes a bounded top-level
-`evidence_metadata` object even if the AI never calls
-`assess_nav_evidence_sufficiency`. The wrapper preserves the existing input
+With an immutable knowledge generation configured, every public MCP tool
+result includes a bounded top-level `evidence_metadata` object even if the AI
+never calls `assess_nav_evidence_sufficiency`. Without a knowledge snapshot,
+contract-envelope tools still include metadata through MCP dispatch, while
+some direct-return local tools do not yet emit it. The wrapper preserves the existing input
 schema, output payload, knowledge generation, transport, and optional manual
 audit API. Hidden BPR endpoints remain unregistered.
 

@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: exact tests/test_source_body_index.py, test_source_body_retrieval.py, semantic and MCP contracts
-purpose: verify immutable full original C/AL source-body FTS without symbol prefilter, source digest, models language hints
+scope: original C/AL source body FTS independent parser and indexed source tests with existing MCP contracts
+purpose: verify source parser no optional pandas import and exact original-source provenance
 requested-at: 2026-12-22
-request-sequence: 44
+request-sequence: 45

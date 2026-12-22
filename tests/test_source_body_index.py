@@ -117,3 +117,35 @@ def test_language_hints_are_model_owned_and_not_object_mapping(tmp_path):
 def test_missing_fts_index_keeps_legacy_explicitly_degraded(tmp_path):
     assert retrieve_nav_source_body_evidence(
         "example", "change transfer quantity", str(tmp_path))["status"] == "index_missing"
+
+
+
+def test_crlf_and_cp1252_original_source_have_identical_attested_identity(tmp_path):
+    folder = tmp_path / "input" / "example"
+    folder.mkdir(parents=True)
+    text = (
+        "OBJECT Codeunit 62088 Credit Procedure\n"
+        "{\n"
+        "  CODE\n  {\n"
+        "    PROCEDURE ValidateSettlement()\n"
+        "    BEGIN\n"
+        "      IF Entry.\"Settlement Status\" <> '' THEN\n"
+        "        ERROR('Crédit requires settlement');\n"
+        "    END;\n"
+        "  }\n}\n"
+    )
+    archive = folder / "example.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("codeunit/Codeunit62088.txt",
+                    text.replace("\n", "\r\n").encode("cp1252"))
+    index = tmp_path / "search" / "example" / "source_body.db"
+    out = build_source_body_index(archive, index)
+    assert out["unit_count"] == 1
+    result = retrieve_nav_source_body_evidence(
+        "example", "when is settlement status validated", str(tmp_path), limit=10)
+    assert result["index_coverage"]["status"] == "source_body_fts_ready"
+    assert any(v["identity"] == "Codeunit 62088.ValidateSettlement"
+               for v in result["matches"])
+    assert not result["source_scan"]["failed_objects"]
+    assert all(v["source_line_independently_attested"] is True
+               for v in result["matches"])

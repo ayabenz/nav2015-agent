@@ -31,7 +31,7 @@ def create_server() -> MCPServer:
     """Create the MCP server and register the NAV tools."""
     from .knowledge_snapshot import KnowledgeSnapshot
     snapshot = KnowledgeSnapshot.configured()
-    from .evidence_metadata import with_evidence_metadata
+    from .evidence_metadata import build_evidence_metadata
     server = MCPServer(SERVER_NAME)
     # Resolve once at server construction: deployment promotion replaces the server,
     # never individual paths inside a running evidence request.
@@ -44,9 +44,8 @@ def create_server() -> MCPServer:
                 if function.__name__ not in HIDDEN_BPR_DEPENDENT_TOOLS:
                     raise ValueError("only approved BPR retrieval can be hidden")
                 return function
-            # Metadata is a scope-limited annotation on any public result.
-            # The original callback signature, auth and provenance wrappers remain intact.
-            function = with_evidence_metadata(function)
+            # Preserve SDK return-shape detection. Do not add a callback layer
+            # between the SDK and its declared tool implementation.
             # Preserve SDK's existing callback and structured result shape.
             # KnowledgeSnapshot.tool instruments provenanced calls internally.
             return server.tool(**options)(snapshot.tool(function) if snapshot else function)
@@ -54,7 +53,8 @@ def create_server() -> MCPServer:
 
     def invoke(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         try:
-            return call_tool(name, arguments)
+            result = call_tool(name, arguments)
+            return {**result, "evidence_metadata": build_evidence_metadata(result)}
         except ToolContractError as exc:
             # Preserve MCP isError semantics for invalid parameters while giving
             # clients a machine-readable code and source-backed suggestions.

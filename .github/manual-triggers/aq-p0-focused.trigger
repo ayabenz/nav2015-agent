@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: explicit semantic_relationships plus targeted evidence metadata/contract/visibility/stdio regression files
-purpose: validate generic placeholder fail-closed parsing, paginated caller source and tool discoverability
+scope: exact semantic relationships, evidence metadata, evidence sufficiency, MCP docs/discoverability/visibility, single stdio test
+purpose: validate source-reader auto enrichment and fail-closed predicate fixes
 requested-at: 2026-12-22
-request-sequence: 34
+request-sequence: 35

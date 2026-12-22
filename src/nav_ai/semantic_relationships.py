@@ -80,6 +80,9 @@ def _predicate(expression: str) -> dict:
 
 def _range_predicate(expression: str) -> dict:
     lit = _literal(expression)
+    if "," in expression:
+        return {"status": "Unknown", "reason": "setrange_multiple_bounds_not_interpreted",
+                "source_expression": expression}
     if lit is None:
         return {"status": "Unknown", "reason": "dynamic_setrange_value",
                 "source_expression": expression}
@@ -104,6 +107,8 @@ def analyze_predicate_source(source: str, source_file: str, source_sha256: str,
     """Source-bound relationships, with no claim of runtime or category truth."""
     events, filters, observations = [], {}, []
     for line, text in _lines(source):
+        if text.lstrip().startswith("//"):
+            continue
         for m in _CALL.finditer(text):
             record, op, field, expr = m.group("record", "operation", "field", "expr")
             predicate = _predicate(expr) if op.upper() == "SETFILTER" else _range_predicate(expr)
@@ -197,9 +202,12 @@ def verify_relationship_claims(analysis: Mapping, claims: list[dict]) -> dict:
             raise ValueError("invalid claim")
         kind, field, value = c.get("kind"), c.get("field"), c.get("value")
         at_line = c.get("line")
-        match = next((p for p in analysis.get("predicates", [])
-                      if p["field"].casefold() == str(field).casefold()
-                      and (at_line is None or p["line"] == at_line)), None)
+        matching = [p for p in analysis.get("predicates", [])
+                    if p["field"].casefold() == str(field).casefold()
+                    and (at_line is None or p["line"] == at_line)
+                    and (c.get("record") is None or
+                         p["record"].casefold() == str(c["record"]).casefold())]
+        match = matching[0] if len(matching) == 1 else None
         reasons, status = [], "Unknown"
         if kind not in ("selected_by_filter", "excluded_by_filter",
                         "entity_classification", "caller_effect"):
@@ -208,6 +216,8 @@ def verify_relationship_claims(analysis: Mapping, claims: list[dict]) -> dict:
             reasons.append("record_selection_filter_is_not_entity_classification")
         elif kind == "caller_effect":
             reasons.append("syntactic_caller_statement_does_not_prove_runtime_effect")
+        elif len(matching) > 1:
+            reasons.append("multiple_matching_field_predicates_require_line_or_record")
         elif match is None:
             reasons.append("matching_field_predicate_not_observed")
         elif not isinstance(value, str):
@@ -223,6 +233,7 @@ def verify_relationship_claims(analysis: Mapping, claims: list[dict]) -> dict:
         results.append({"claim_id": c.get("claim_id"), "status": status,
                         "kind": kind, "reasons": reasons,
                         "matched_predicate_line": match["line"] if match else None,
+                        "predicate_source_sha256": match["source_sha256"] if match else None,
                         "semantic_entity_classification_verified": False,
                         "runtime_verified": False})
     return {"status": "assessed", "claims": results,

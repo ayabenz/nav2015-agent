@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: authenticated source-backed P0 sufficiency audit exact source line and tampered SHA; existing MCP source smoke
-purpose: verify exposed tool on same source generation with bearer auth, no deployment
+scope: authenticated source-backed automatic evidence metadata on independent tools, optional audit tool, SHA tamper refusal and original source
+purpose: verify MCP HTTP response schema and source provenance with model-agnostic metadata; no production deployment
 requested-at: 2026-12-22
-request-sequence: 25
+request-sequence: 26

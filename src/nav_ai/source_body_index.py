@@ -241,10 +241,13 @@ def search_source_body_index(
                             objhash, rank))
     results, failed = [], []
     scanned = 0
+    resolved_objects = {}
     for typ, oid, name, kind, member, obj_line, proc_line, objhash, rank in shortlisted[:min(120,len(shortlisted))]:
         identity = f"{typ} {oid}"
         try:
-            resolved = _resolve_object(Path(data_dir), company, identity)
+            if identity not in resolved_objects:
+                resolved_objects[identity] = _resolve_object(Path(data_dir), company, identity)
+            resolved = resolved_objects[identity]
             # Match the exact body in the verified source, not a cached label.
             if hashlib.sha256(resolved["object_text"].strip().encode("utf-8")).hexdigest() != objhash:
                 failed.append({"identity": identity, "reason": "object_digest_mismatch"})

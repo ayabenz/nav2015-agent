@@ -111,6 +111,17 @@ def main() -> None:
             assert evidence_meta.get("stop_decision") == "model_owned"
             assert evidence_meta.get("answer_semantically_verified") is False
             assert evidence_meta.get("coverage_complete_for_user_question") == "not_assessed"
+            if tool_name == "discover_nav_entrypoint_candidates":
+                discovery = item.get("result", {})
+                assert discovery.get("question_answer_verified") is False
+                assert discovery.get("next_investigation") == (
+                    "select_and_audit_original_source_and_causal_path")
+                for candidate in discovery.get("candidates", []):
+                    relevance = candidate["question_relevance"]
+                    assert relevance["scope"] == "indexed_identity_and_adjacent_graph_only"
+                    assert relevance["causal_answer_verified"] is False
+                    assert relevance["complete_question_answer_verified"] is False
+                    assert candidate["confidence_basis"]["causal_relevance_verified"] is False
             if tool_name == "describe_datascrip_source_inventory":
                 vocabulary = item.get("terminology", {})
                 assert "analysis_candidate" in vocabulary

@@ -9,6 +9,7 @@ from .candidate_results import CandidateResultError, _load_manifest
 
 
 from .object_resolver import discover, normalize
+from .hybrid_retrieval_recovery import recover_indexed_symbols, matched_query_tokens
 
 
 
@@ -302,7 +303,13 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
     inventory, inventory_status = _candidate_inventory(company, candidate_results_dir)
     matches = discover(company, query, data_dir=data_dir, limit=200, object_type=object_type)
     behavior = _behavior_candidates(company, query, data_dir, object_type, 50)
-    if matches["status"] != "found" and not behavior:
+    recovery = recover_indexed_symbols(
+        company, query, data_dir=data_dir,
+        ignored_terms=_DISCOVERY_STOPWORDS | _GENERIC_BEHAVIOR_TERMS,
+        object_type=object_type, limit=120,
+    )
+    recovered = recovery["candidates"]
+    if matches["status"] != "found" and not behavior and not recovered:
         return {"status": matches["status"], "query": query, "candidates": [],
                 "evidence_policy": "indexed_source_only",
                 "discovery_index": index_identity}
@@ -316,6 +323,14 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
             existing.setdefault("behavior_evidence", item["behavior_evidence"])
         else:
             merged.append(item)
+            known.add(item["identity"])
+    # Source-backed alternate retrieval is not tied to candidate answer values.
+    # It can rescue a useful procedure whose inflected name was omitted by
+    # the primary resolver, without overriding exact indexed identities.
+    for item in recovered:
+        if item["identity"] not in known:
+            merged.append(item)
+            known.add(item["identity"])
     # Filter generic graph-only matches by domain-bearing terms. A posting CALL
     # is insufficient evidence of a named domain, regardless of which domain.
     query_focus = _semantic_terms(query)
@@ -351,17 +366,7 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
     from collections import Counter
     from math import log1p
     def matched_tokens(label: str) -> set[str]:
-        source_tokens = normalize(label).split()
-        compact = "".join(source_tokens)
-        return {
-            token for token in query_focus
-            if any(
-                token == part
-                or (len(token) >= 6 and len(part) >= 6
-                    and token[:6] == part[:6])
-                for part in source_tokens
-            ) or (len(token) >= 6 and token in compact)
-        }
+        return matched_query_tokens(label, query_focus)
     def source_label(item: dict) -> str:
         return str(item.get("name") or "") + " " + str(item.get("object_name") or "")
     # Inverse document frequency is calculated only from source-indexed
@@ -598,6 +603,15 @@ def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str =
         "evidence_policy": "indexed_source_only",
         "question_answer_verified": False,
         "next_investigation": "select_and_audit_original_source_and_causal_path",
+        "alternate_retrieval": {
+            "method": recovery["method"],
+            "status": recovery["status"],
+            "truncated": recovery["truncated"],
+            "introduced_candidates": sum(
+                1 for candidate in candidates[:limit]
+                if candidate.get("match_reason") == "indexed_morphology_recovery"),
+            "causal_answer_verified": False,
+        },
         "candidate_inventory": inventory_status,
         "discovery_index": index_identity,
         "limitations": "Static references only; graph edges do not prove runtime execution.",

@@ -235,15 +235,33 @@ def analyze_nav_semantic_claims(company: str, target: str, claims: list[dict] | 
     from .source_audit import read_nav_procedure_cal_source, read_nav_object_cal_source
     root = Path(data_dir)
     source = read_nav_procedure_cal_source(company, target, root, max_chars=16000)
-    caller = (read_nav_object_cal_source(company, caller_target, root, max_chars=16000)
-              if caller_target else None)
+    caller = None
+    if caller_target:
+        # A named procedure is a bounded exact source read. An OnRun or object
+        # caller requires pagination; do not infer absence from one excerpt.
+        if "." in caller_target.split(" ", 1)[-1]:
+            caller = read_nav_procedure_cal_source(company, caller_target, root,
+                                                   max_chars=16000)
+        else:
+            chunks, start, complete = [], 1, False
+            for _ in range(48):
+                page = read_nav_object_cal_source(
+                    company, caller_target, root, start_line=start, max_chars=16000)
+                chunks.append(page["source"])
+                next_line = page.get("next_line")
+                if not next_line or next_line <= start:
+                    complete = not page.get("truncated", False)
+                    break
+                start = next_line
+            caller = {**page, "source": "\\n".join(chunks),
+                      "truncated": not complete}
     relations = analyze_predicate_source(
         source["source"], source["source_file"], source["source_sha256"],
         truncated=source.get("truncated", False),
         caller_source=caller["source"] if caller else None,
         caller_file=caller["source_file"] if caller else None,
         caller_sha256=caller["source_sha256"] if caller else None,
-        procedure_name=source["procedure"]["name"])
+        procedure_name=source["procedure"]["name"])\n    if caller and caller.get("truncated"):\n        relations["status"] = "partial"\n        relations["caller_scan_complete"] = False\n    elif caller:\n        relations["caller_scan_complete"] = True
     relations.update({"target": target, "source_citation": source["source_citation"],
                       "claim_verification": verify_relationship_claims(relations, claims or [])})
     return relations

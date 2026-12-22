@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: named tests/test_discovery_relevance_calibration.py tests/test_semantic_relationships.py and existing MCP evidence/stdio contract tests only
-purpose: generic C/AL multiline and comment-safe predicate parsing, source order and retrieval coverage boundary
+scope: explicit tests/test_hybrid_retrieval_recovery.py tests/test_discovery_relevance_calibration.py tests/test_semantic_relationships.py and existing named MCP evidence contracts
+purpose: validate bounded source-index morphology recovery across unrelated domains; no WMS mapping
 requested-at: 2026-12-22
-request-sequence: 38
+request-sequence: 39

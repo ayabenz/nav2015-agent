@@ -86,6 +86,27 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert source_payload["object"]["name"] == "Sales-Post"
                 assert "PROCEDURE PostItemJnlLine" in source_payload["source"]
                 assert source_payload["source_sha256"]
+                sufficiency = next(tool for tool in listed.tools
+                                   if tool.name == "assess_nav_evidence_sufficiency")
+                assert {"company", "requirements", "observations"}.issubset(
+                    sufficiency.input_schema["required"])
+                source_line = next(
+                    int(line.split(":", 1)[0]) for line in source_payload["source"].splitlines()
+                    if "MESSAGE('posting');" in line)
+                coverage = await session.call_tool("assess_nav_evidence_sufficiency", {
+                    "company": "demo", "data_dir": str(data_dir),
+                    "requirements": [{"id": "posted_line", "evidence_kind": "source_statement"}],
+                    "observations": [{
+                        "requirement_id": "posted_line", "target": "Codeunit80",
+                        "line": source_line, "source_sha256": source_payload["source_sha256"],
+                        "statement": "MESSAGE('posting');",
+                    }],
+                })
+                assert not coverage.is_error
+                checked = coverage.structured_content
+                assert checked["source_reference_coverage"] == 1
+                assert checked["independent_semantic_answer_verified"] is False
+                assert checked["stop_decision"] == "model_owned"
 
                 procedure_result = await session.call_tool(
                     "read_nav_procedure_cal_source",

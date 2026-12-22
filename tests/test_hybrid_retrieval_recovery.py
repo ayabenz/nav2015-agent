@@ -99,3 +99,60 @@ def test_source_label_inflections_are_not_classification_proof():
     tokens = {"removing", "matched", "entries"}
     assert matched_query_tokens("RemoveMatch", tokens) == {"removing", "matched"}
     assert lexical_root("vendor") == "vendor"
+
+
+
+@pytest.mark.parametrize("query,signature", [
+    ("closing validated ledger entries",
+     "LOCAL PROCEDURE QX(VAR LedgerEntries: Record 17; Validated: Boolean; Closed: Boolean)"),
+    ("receiving transferred quantities",
+     "PROCEDURE QX(VAR TransferQuantity: Decimal; ReceiveQuantity: Decimal)"),
+    ("matching pending invoice payments",
+     "PROCEDURE QX(VAR MatchedInvoice: Record 112; PendingPayment: Boolean)"),
+])
+def test_indexed_signature_recovers_opaque_procedure_without_business_mapping(
+        tmp_path, query, signature):
+    folder = tmp_path / "search" / "demo"
+    folder.mkdir(parents=True)
+    with sqlite3.connect(folder / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,"
+                   "object_id INT,object_name TEXT,source_file TEXT,line INT,"
+                   "detail TEXT)")
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?)", (
+            "procedure", "QX", "Codeunit", 65000, "Opaque Handler",
+            "codeunit/Codeunit65000.txt", 140, signature))
+    assert not discover("demo", query, str(tmp_path))["candidates"]
+    recovered = recover_indexed_symbols(
+        "demo", query, data_dir=str(tmp_path))
+    assert recovered["status"] == "found"
+    row = recovered["candidates"][0]
+    assert row["identity"] == "Codeunit 65000.QX"
+    assert len(row["recovery_evidence"]["signature_match"]) >= 2
+    assert row["recovery_evidence"]["signature_source_line_independently_attested"] is False
+    assert row["recovery_evidence"]["causal_claim_verified"] is False
+    assert row["provenance"]["alias_origin"] == "source_signature_inflection"
+    integrated = discover_nav_entrypoint_candidates(
+        "demo", query, str(tmp_path), limit=10)
+    assert integrated["status"] == "found"
+    assert integrated["candidates"][0]["identity"] == "Codeunit 65000.QX"
+    assert integrated["candidates"][0]["question_relevance"]["query_term_coverage"] > 0
+    assert integrated["candidates"][0]["question_relevance"]["causal_answer_verified"] is False
+
+
+def test_signature_coverage_is_not_behavioral_proof(tmp_path):
+    folder = tmp_path / "search" / "demo"
+    folder.mkdir(parents=True)
+    with sqlite3.connect(folder / "search.db") as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,"
+                   "object_id INT,object_name TEXT,source_file TEXT,line INT,"
+                   "detail TEXT)")
+        db.execute("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?)", (
+            "procedure", "A9", "Report", 60002, "Opaque",
+            "report/Report60002.txt", 14,
+            "PROCEDURE A9(VAR PostedInvoice: Record 112; ValidatedLine: Boolean)"))
+    response = discover_nav_entrypoint_candidates(
+        "demo", "posted validated invoice lines", str(tmp_path))
+    assert response["question_answer_verified"] is False
+    assert response["candidates"]
+    assert response["candidates"][0]["recovery_evidence"]["signature_indexed"]
+    assert response["candidates"][0]["question_relevance"]["complete_question_answer_verified"] is False

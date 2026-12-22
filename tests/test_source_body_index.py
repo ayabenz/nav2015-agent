@@ -216,3 +216,47 @@ def test_query_budget_preserves_model_source_language_expansion(tmp_path):
     assert any(row["identity"] == "Codeunit 62002.HandleReservation"
                for row in result["matches"])
     assert result["question_answer_verified"] is False
+
+
+
+def test_ftsv2_proximity_prefers_local_condition_effect_over_scattered_terms(
+        tmp_path):
+    """C/AL words separated by unrelated statements are weaker evidence."""
+    root = tmp_path / "input" / "example"
+    root.mkdir(parents=True)
+    unrelated = "".join(
+        f'      Temp."Unrelated Sequence {i:02d}" := {i};\n'
+        for i in range(35))
+    def unit(oid, source):
+        return (
+            f"OBJECT Codeunit {oid} Opaque Logic\n"
+            "{\n  CODE\n  {\n"
+            "    PROCEDURE ProcessData()\n    BEGIN\n"
+            f"{source}"
+            "    END;\n  }\n}\n")
+    far = unit(62011, (
+        '      IF Ledger."Reconciliation Token" <> 0 THEN\n'
+        + unrelated +
+        '        Ledger.VALIDATE("Conditional Signal",TRUE);\n'))
+    near = unit(62012, (
+        '      IF Ledger."Reconciliation Token" <> 0 THEN\n'
+        '        Ledger.VALIDATE("Conditional Signal",TRUE);\n'))
+    archive = root / "example.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("AllObjects.txt", far + near)
+    dest = tmp_path / "search" / "example" / "source_body.db"
+    build_source_body_index(archive, dest)
+    with sqlite3.connect(dest) as db:
+        matched = db.execute(
+            "SELECT u.object_id FROM body_fts JOIN units u "
+            "ON u.id=body_fts.rowid WHERE body_fts MATCH "
+            "'body_terms:NEAR(\"reconcil\" \"signal\", 24)'"
+        ).fetchall()
+    assert [row[0] for row in matched] == [62012]
+    result = retrieve_nav_source_body_evidence(
+        "example", "reconciliation conditional signal",
+        str(tmp_path), limit=10)
+    assert result["index_coverage"]["source_proximity_pairs"] > 0
+    assert result["index_coverage"]["source_proximity_is_causal_proof"] is False
+    assert result["matches"][0]["identity"] == "Codeunit 62012.ProcessData"
+    assert result["matches"][0]["causal_answer_verified"] is False

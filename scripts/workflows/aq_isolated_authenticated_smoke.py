@@ -242,9 +242,9 @@ def main() -> None:
             "max_objects": 4, "limit": 3}, 112)
         assert body_retrieval["question_answer_verified"] is False
         assert body_retrieval["runtime_verified"] is False
-        assert body_retrieval["index_coverage"]["status"] in {
-            "candidate_pool_ready", "index_budget_exceeded",
-            "insufficient_terms", "index_missing", "index_unavailable"}
+        assert body_retrieval["index_coverage"]["status"] == "source_body_fts_ready"
+        assert body_retrieval["index_coverage"]["index_source_sha256_verified"] is True
+        assert body_retrieval["index_coverage"]["indexed_units"] > 0
         scan = body_retrieval["source_scan"]
         print(json.dumps({
             "source_body_retrieval_diagnostic": {
@@ -259,9 +259,8 @@ def main() -> None:
         }, sort_keys=True), flush=True)
         assert scan.get("objects_scanned", 0) > 0, (
             "original NAV source body must be read; discovery-only response is not E2E")
-        assert scan.get("objects_scanned", 0) <= 4
-        assert scan.get("complete_corpus_coverage", False) is not True or (
-            body_retrieval["index_coverage"].get("truncated") is False)
+        assert scan.get("objects_scanned", 0) <= 120
+        assert body_retrieval["matches"], "full-body FTS must yield attested original source spans"
         for finding in body_retrieval["matches"]:
             assert finding["source_sha256"]
             assert finding["source_citation"]
@@ -310,6 +309,8 @@ def main() -> None:
                 "source_index_budget_exceeded": (
                     result["index_coverage"]["status"] == "index_budget_exceeded"),
             })
+            assert result["index_coverage"]["status"] == "source_body_fts_ready"
+            assert result["index_coverage"]["index_source_sha256_verified"] is True
             assert result["question_answer_verified"] is False
             assert result["runtime_verified"] is False
             for candidate in hits:

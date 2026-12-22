@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: original NAV CRLF and CP1252 parity, immutable body FTS snapshot, authenticated full-source verification
-purpose: manually verify real Datascrip source body digest matches and attested source statements after canonical decoding correction
+scope: full original C/AL body FTS v2, IDF postings, authenticated source digest and one-time independent Finance/Purchase/Manufacturing source-first evaluation
+purpose: verify generalized retrieval including Indonesian question vs model-owned English search terms, no production business mapping
 requested-at: 2026-12-22
-request-sequence: 39
+request-sequence: 40

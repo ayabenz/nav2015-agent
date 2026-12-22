@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: authenticated original NAV source body retrieval must inspect at least one original object; log bounded scan coverage
-purpose: detect false-green E2E where source retrieval returns only exhausted index budget
+scope: authenticated source-backed procedure plus OnRun/OnValidate trigger original C/AL retrieval, bounded source coverage
+purpose: manual staging-compatible E2E for generic balanced trigger body parser and original-source proof
 requested-at: 2026-12-22
-request-sequence: 34
+request-sequence: 35

@@ -327,6 +327,54 @@ def main() -> None:
             "semantic_answer_quality_scored": False,
         }, sort_keys=True), flush=True)
 
+        # Independent source-first questions: expected procedures were fixed
+        # from original C/AL before any FTS/ranking evaluation. These become
+        # spent evaluation data after this single run and cannot be re-used as
+        # untouched holdout to tune the engine.
+        independent_cases = [
+            ("finance", "Saat mengaplikasikan pembayaran pelanggan, kapan toleransi diskon pembayaran diterima dan entry diubah?",
+             "when customer payment discount tolerance accepted and ledger entry modified",
+             "Codeunit 426.CheckCustPaymentAmountsForAppliesToDoc"),
+            ("purchase_return", "Ketika memproses pengiriman retur pembelian, atribut header apa yang harus cocok dengan dokumen tujuan?",
+             "purchase return shipment header vendor posting group currency code validation",
+             "Codeunit 6620.CheckFromPurchaseReturnShptHeader"),
+            ("manufacturing_cost", "Bagaimana biaya kapasitas aktual dialokasikan ke adjustment inventory, termasuk biaya subcontracting?",
+             "actual capacity costs inventory adjustment subcontracting allocation",
+             "Codeunit 5896.CalcActualCapacityCosts"),
+        ]
+        independent_results = []
+        for i, (domain, question, translation, expected) in enumerate(independent_cases):
+            observed = {"domain": domain}
+            for j, (suffix, hints) in enumerate((
+                ("indonesian", None),
+                ("source_language_expansion", [translation]),
+            )):
+                args = {"company": "datascrip", "query": question,
+                        "limit": 20}
+                if hints:
+                    args["search_terms"] = hints
+                answer = semantic_call(
+                    "retrieve_nav_source_body_evidence", args, 150 + i * 2 + j)
+                assert answer["index_coverage"]["status"] == "source_body_fts_ready"
+                assert answer["question_answer_verified"] is False
+                assert answer["runtime_verified"] is False
+                identities = [item["identity"] for item in answer["matches"]]
+                observed[suffix + "_rank_at_20"] = (
+                    identities.index(expected) + 1 if expected in identities else 0)
+                observed[suffix + "_matched_count"] = len(identities)
+                observed[suffix + "_unmapped_terms"] = len(
+                    answer["index_coverage"]["query_terms_not_in_index"])
+                for item in answer["matches"]:
+                    assert item["source_line_independently_attested"] is True
+                    assert item["causal_answer_verified"] is False
+            independent_results.append(observed)
+        print(json.dumps({
+            "first_run_independent_source_body_evaluation": independent_results,
+            "new_question_count": len(independent_results),
+            "semantic_answer_correctness_not_evaluated": True,
+            "gold_defined_before_retrieval": True,
+        }, sort_keys=True), flush=True)
+
         original = semantic_call("read_nav_procedure_cal_source", {
             "company": "datascrip", "target": "Codeunit90.CheckGudangWMS"}, 109)
         original_semantics = original["result"]["semantic_relationships"]

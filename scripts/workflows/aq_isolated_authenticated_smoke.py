@@ -106,6 +106,11 @@ def main() -> None:
             item = envelope.get("structuredContent") or json.loads(
                 envelope["content"][0]["text"])
             assert item.get("knowledge_generation") == generation
+            evidence_meta = item.get("evidence_metadata", {})
+            assert evidence_meta.get("schema_version") == "nav-tool-evidence-metadata-v1"
+            assert evidence_meta.get("stop_decision") == "model_owned"
+            assert evidence_meta.get("answer_semantically_verified") is False
+            assert evidence_meta.get("coverage_complete_for_user_question") == "not_assessed"
             if tool_name == "describe_datascrip_source_inventory":
                 vocabulary = item.get("terminology", {})
                 assert "analysis_candidate" in vocabulary
@@ -138,6 +143,10 @@ def main() -> None:
                 envelope["content"][0]["text"])
             assert payload.get("status") == "success", (target, payload.get("error"))
             assert payload.get("knowledge_generation") == generation
+            evidence_meta = payload.get("evidence_metadata", {})
+            assert evidence_meta.get("evidence_kind") == "original_source"
+            assert evidence_meta.get("source_reference_present") is True
+            assert evidence_meta.get("source_line_independently_attested") is False
             return payload["result"]
 
         compact_source = source_by_target("Table291", 105)

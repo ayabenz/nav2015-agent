@@ -234,6 +234,31 @@ def main() -> None:
             payload = envelope.get("structuredContent") or json.loads(envelope["content"][0]["text"])
             assert payload.get("knowledge_generation") == generation
             return payload
+        # The source-body retriever is optional. Do not assert an answer
+        # identity or treat lexical statement hits as causal proof.
+        body_retrieval = semantic_call("retrieve_nav_source_body_evidence", {
+            "company": "datascrip",
+            "query": "production consumption journal",
+            "max_objects": 4, "limit": 3}, 112)
+        assert body_retrieval["question_answer_verified"] is False
+        assert body_retrieval["runtime_verified"] is False
+        assert body_retrieval["index_coverage"]["status"] in {
+            "candidate_pool_ready", "index_budget_exceeded",
+            "insufficient_terms", "index_missing", "index_unavailable"}
+        scan = body_retrieval["source_scan"]
+        assert scan.get("objects_scanned", 0) <= 4
+        assert scan.get("complete_corpus_coverage", False) is not True or (
+            body_retrieval["index_coverage"].get("truncated") is False)
+        for finding in body_retrieval["matches"]:
+            assert finding["source_sha256"]
+            assert finding["source_citation"]
+            assert finding["source_line_independently_attested"] is True
+            assert finding["causal_answer_verified"] is False
+            assert finding["cfg_path_verified"] is False
+            for statement in finding["body_evidence"]:
+                assert statement["source_citation"]
+                assert statement["matched_query_terms"]
+
         original = semantic_call("read_nav_procedure_cal_source", {
             "company": "datascrip", "target": "Codeunit90.CheckGudangWMS"}, 109)
         original_semantics = original["result"]["semantic_relationships"]

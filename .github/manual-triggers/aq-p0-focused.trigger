@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: source-body procedure+trigger original C/AL condition/effect retrieval, independent synthetic tests and MCP contracts
-purpose: verify generic OnRun/OnValidate trigger extraction and fail-closed incomplete block handling
+scope: exact tests/test_source_body_index.py, test_source_body_retrieval.py, semantic and MCP contracts
+purpose: verify immutable full original C/AL source-body FTS without symbol prefilter, source digest, models language hints
 requested-at: 2026-12-22
-request-sequence: 43
+request-sequence: 44

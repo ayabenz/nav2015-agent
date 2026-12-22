@@ -127,6 +127,54 @@ def _indexed_objects(company: str, query: str, data_dir: str,
     }
 
 
+def _trigger_bodies(parsed: dict, object_source: str) -> tuple[list[dict], bool]:
+    """Bounded lexical extraction of C/AL On* triggers.
+
+    A trigger is only emitted when a BEGIN/CASE/END block closes within the
+    original object and scan budget. This avoids treating object declarations
+    or comments as executable trigger statements.
+    """
+    lines = object_source.splitlines()
+    triggers, incomplete = [], False
+    for trigger in parsed.get("triggers", [])[:128]:
+        start = int(trigger["line"]) - 1
+        if start < 0 or start >= len(lines):
+            incomplete = True
+            continue
+        depth, started, end = 0, False, None
+        boundary = min(len(lines), start + _MAX_PROCEDURE_LINES)
+        for idx in range(start, boundary):
+            raw = lines[idx]
+            # Strip C/AL literals and single-line comments before balancing.
+            unquoted = re.sub(r"'(?:[^']|'')*'", "''", raw)
+            unquoted = unquoted.split("//", 1)[0]
+            for token in re.findall(r"\b(?:BEGIN|CASE|END)\b", unquoted, re.I):
+                token = token.upper()
+                if token in ("BEGIN", "CASE"):
+                    started = True
+                    depth += 1
+                elif started:
+                    depth -= 1
+                    if depth == 0:
+                        end = idx + 1
+                        break
+            if end is not None:
+                break
+            if started and depth < 0:
+                break
+        if not started or end is None:
+            incomplete = True
+            continue
+        triggers.append({
+            "name": trigger["name"], "kind": "trigger",
+            "line_start": start + 1, "line_end": end,
+            "raw": "\n".join(lines[start:end]),
+        })
+    if len(parsed.get("triggers", [])) > 128:
+        incomplete = True
+    return triggers, incomplete
+
+
 def retrieve_nav_source_body_evidence(
     company: str, query: str, data_dir: str = "data",
     max_objects: int = 24, limit: int = 10,
@@ -152,6 +200,7 @@ def retrieve_nav_source_body_evidence(
     scanned = 0
     procedure_budget_hit = False
     truncated_source = False
+    trigger_scan_incomplete = False
     for candidate in candidates:
         identity = candidate["object_identity"]
         try:
@@ -160,7 +209,13 @@ def retrieve_nav_source_body_evidence(
             failures.append({"identity": identity, "reason": type(exc).__name__})
             continue
         scanned += 1
-        procedures = src["parsed"].get("procedures", [])
+        trigger_bodies, incomplete_triggers = _trigger_bodies(
+            src["parsed"], src["object_text"])
+        trigger_scan_incomplete = trigger_scan_incomplete or incomplete_triggers
+        procedures = [
+            {**proc, "kind": "procedure"}
+            for proc in src["parsed"].get("procedures", [])
+        ] + trigger_bodies
         if len(procedures) > _MAX_PROCEDURES_PER_OBJECT:
             procedure_budget_hit = True
         for proc in procedures[:_MAX_PROCEDURES_PER_OBJECT]:
@@ -201,6 +256,7 @@ def retrieve_nav_source_body_evidence(
                 "identity": identity + "." + proc["name"],
                 "object_identity": identity,
                 "procedure_name": proc["name"],
+                "source_unit_kind": proc.get("kind", "procedure"),
                 "source_file": src["source_file"],
                 "source_sha256": src["source_sha256"],
                 "source_citation": (
@@ -222,7 +278,8 @@ def retrieve_nav_source_body_evidence(
         -item["retrieval_score"], -len(item["observed_body_terms"]),
         item["identity"]))
     scan_partial = (index["truncated"] or bool(failures) or
-                    procedure_budget_hit or truncated_source)
+                    procedure_budget_hit or truncated_source or
+                    trigger_scan_incomplete)
     return {
         "status": ("partial" if scan_partial else
                    "found" if matches else "no_statement_overlap"),
@@ -233,6 +290,7 @@ def retrieve_nav_source_body_evidence(
             "objects_scanned": scanned, "failed_objects": failures[:16],
             "procedure_budget_exceeded": procedure_budget_hit,
             "long_procedures_truncated": truncated_source,
+            "trigger_scan_incomplete": trigger_scan_incomplete,
             "returned_matches": min(len(matches), limit),
             "total_observed_matches": len(matches),
             "matches_truncated": len(matches) > limit,

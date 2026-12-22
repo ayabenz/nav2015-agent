@@ -9,6 +9,9 @@ COPY pyproject.toml ./
 COPY src/ ./src/
 RUN python -m pip install --no-cache-dir -e ".[mcp]" uvicorn httpx
 COPY data/ ./data/
+# Build an immutable per-company full procedure/trigger body FTS index from
+# original NAV archives. No query/object/business mapping and no Hardened rebuild.
+RUN python -c "from pathlib import Path; from nav_ai.source_body_index import build_source_body_index; root=Path('data/input'); archives=[p for p in sorted(root.glob('*/*.zip')) if p.stem==p.parent.name]; assert archives, 'original NAV source archives required'; [print(build_source_body_index(p,Path('data/search')/p.parent.name/'source_body.db')) for p in archives]"
 COPY reports/ ./reports/
 # A committed graph is not automatically source-bound. Validate an existing
 # manifest, and explicitly retain legacy graphs as unbound evidence.

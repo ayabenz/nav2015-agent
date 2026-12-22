@@ -302,7 +302,7 @@ def search_source_body_index(
             "next_investigation": "inspect_full_procedure_cfg_dataflow_and_callers",
         })
     results.sort(key=lambda r: (-r["retrieval_score"], -len(r["observed_body_terms"]), r["identity"]))
-    partial = budget or len(shortlisted) > 120 or bool(failed)
+    partial = budget or len(shortlisted) > 120 or bool(failed) or len(results) > limit
     return {
         "status": "partial" if partial else ("found" if results else "no_statement_overlap"),
         "query": query, "matches": results[:limit],
@@ -312,13 +312,16 @@ def search_source_body_index(
             "index_source_sha256_verified": True,
             "indexed_units": int(metadata["unit_count"]),
             "index_row_limit_reached": budget,
+            "full_original_source_index_built": True,
+            "cross_language_semantic_equivalence_verified": False,
         },
         "source_scan": {
             "objects_scanned": scanned, "failed_objects": failed[:16],
             "total_observed_matches": len(results),
             "matches_truncated": len(results) > limit,
             "retrieval_candidate_limit_reached": len(shortlisted) > 120,
-            "complete_corpus_coverage": not partial,
+            "complete_corpus_coverage": False,
+            "reason": "only query-matching indexed units are verified against source",
         },
         "question_answer_verified": False, "runtime_verified": False,
         "limitations": [

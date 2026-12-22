@@ -95,6 +95,16 @@ def create_server() -> MCPServer:
                       data_dir=data_dir)
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def retrieve_nav_source_body_evidence(
+        company: str, query: str, data_dir: str = "data",
+        max_objects: int = 24, limit: int = 10,
+    ) -> dict[str, Any]:
+        """Retrieve source-backed C/AL procedure-body condition/effect statements using a bounded, question-derived symbol/field/variable/signature candidate pool. Use when: Entry-point name discovery misses causal source or a business question asks for conditions, assignments, validation, errors, return values or data changes without naming a procedure. Contrast: Unlike discover_nav_entrypoint_candidates this reads original C/AL procedure bodies and retains exact SHA-256/line citations; unlike analyze_nav_procedure_conditions it retrieves possible procedure identities, it does not verify CFG or variable propagation. Inputs: Company and natural-language question; optional data_dir server-side immutable source root and budgets max_objects (1..32), limit (1..20). Returns: Bounded ranked original-source statement matches, condition/effect observations, indexed object pool diagnostics, skipped/partial coverage and next investigation. Evidence boundary: A source statement overlapping the question is only a candidate; not proof of branch execution, business classification, complete corpus coverage or causal answer. Original-source scan limits are explicit; AI may perform further tool calls freely."""
+        from .source_body_retrieval import retrieve_nav_source_body_evidence as retrieve
+        return retrieve(company, query, data_dir=data_dir,
+                        max_objects=max_objects, limit=limit)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def analyze_nav_semantic_claims(
         company: str, target: str, claims: list[dict] | None = None,
         caller_target: str | None = None, data_dir: str = "data",

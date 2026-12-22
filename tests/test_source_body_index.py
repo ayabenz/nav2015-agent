@@ -186,3 +186,33 @@ def test_rare_source_terms_survive_large_common_term_posting_lists(tmp_path):
     assert result["matches"][0]["identity"] == "Codeunit 64179.OpaqueCheck"
     assert result["matches"][0]["causal_answer_verified"] is False
     assert result["source_scan"]["complete_corpus_coverage"] is False
+
+
+
+def test_query_budget_uses_source_rarity_not_lexical_word_length(tmp_path):
+    """Long irrelevant query tokens cannot displace short source evidence."""
+    archive, output, _ = _create_source(tmp_path)
+    build_source_body_index(archive, output)
+    unrelated = " ".join(
+        f"unavailablecharacteristic{i:02d}" for i in range(40))
+    query = f"{unrelated} validate charge"
+    result = retrieve_nav_source_body_evidence(
+        "example", query, str(tmp_path), limit=10)
+    assert result["index_coverage"]["status"] == "source_body_fts_ready"
+    assert result["index_coverage"]["term_selection"] == (
+        "corpus_rarity_with_balanced_original_and_expansion")
+    assert any(row["identity"] == "Codeunit 62001.EvaluateCharge"
+               for row in result["matches"])
+
+
+def test_query_budget_preserves_model_source_language_expansion(tmp_path):
+    archive, output, _ = _create_source(tmp_path)
+    build_source_body_index(archive, output)
+    question = " ".join(f"unrecognizedindonesianword{i:02d}" for i in range(26))
+    result = retrieve_nav_source_body_evidence(
+        "example", question, str(tmp_path), limit=10,
+        search_terms=["transfer reservation allocated quantity"])
+    assert result["index_coverage"]["status"] == "source_body_fts_ready"
+    assert any(row["identity"] == "Codeunit 62002.HandleReservation"
+               for row in result["matches"])
+    assert result["question_answer_verified"] is False

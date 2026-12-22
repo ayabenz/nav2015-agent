@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: authenticated source-backed procedure plus OnRun/OnValidate trigger original C/AL retrieval, bounded source coverage
-purpose: manual staging-compatible E2E for generic balanced trigger body parser and original-source proof
+scope: authenticated source-first spent inventory/manufacturing/warehouse diagnostics and original source-body retrieval with non-causal proof limits
+purpose: measure unseen-at-first-execution source-body recall without tuning logic or hardcoding production answers
 requested-at: 2026-12-22
-request-sequence: 35
+request-sequence: 36

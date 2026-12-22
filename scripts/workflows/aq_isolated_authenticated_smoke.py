@@ -246,6 +246,19 @@ def main() -> None:
             "candidate_pool_ready", "index_budget_exceeded",
             "insufficient_terms", "index_missing", "index_unavailable"}
         scan = body_retrieval["source_scan"]
+        print(json.dumps({
+            "source_body_retrieval_diagnostic": {
+                "index_status": body_retrieval["index_coverage"]["status"],
+                "source_status": body_retrieval["status"],
+                "objects_scanned": scan.get("objects_scanned", 0),
+                "source_matches": len(body_retrieval["matches"]),
+                "budget_exhausted": (
+                    body_retrieval["index_coverage"]["status"] == "index_budget_exceeded"),
+                "question_answer_verified": body_retrieval["question_answer_verified"],
+            }
+        }, sort_keys=True), flush=True)
+        assert scan.get("objects_scanned", 0) > 0, (
+            "original NAV source body must be read; discovery-only response is not E2E")
         assert scan.get("objects_scanned", 0) <= 4
         assert scan.get("complete_corpus_coverage", False) is not True or (
             body_retrieval["index_coverage"].get("truncated") is False)

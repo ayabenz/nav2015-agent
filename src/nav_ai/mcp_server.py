@@ -81,6 +81,16 @@ def create_server() -> MCPServer:
                       data_dir=data_dir)
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def analyze_nav_semantic_claims(
+        company: str, target: str, claims: list[dict] | None = None,
+        caller_target: str | None = None, data_dir: str = "data",
+    ) -> dict[str, Any]:
+        """Analyze original C/AL record filter predicates, FIND/EXIT relationships, optional caller effects and narrow semantic claims without inferring entity classification from process selection. Use when: A NAV answer depends on SETFILTER, SETRANGE, record selection, boolean return, caller or classification claims. Contrast: Unlike analyze_nav_procedure_conditions this returns normalized filter polarity and claim assessment, not general CFG; unlike assess_nav_evidence_sufficiency it examines semantic relations rather than citation coverage. Inputs: Company, canonical procedure target, optional structured claims (kind, field, value, line), optional canonical caller object target; data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field. Returns: Source-backed predicates, record operations, caller relations, claim status Verified/Contradicted/Unknown and limitations. Evidence boundary: Predicate selection does not establish business category, which branch ran, exhaustive configuration or runtime effects."""
+        from .semantic_relationships import analyze_nav_semantic_claims as analyze
+        return analyze(company, target, claims=claims, caller_target=caller_target,
+                       data_dir=data_dir)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_nav_source_symbols(company: str, query: str, data_dir: str = "data") -> dict[str, Any]:
         """Look up indexed NAV object, field, variable and procedure symbols and source locations. Suitable for entity discovery; returned names are candidate identities, not verified causal or runtime effects. Continue with original source tools when evidence is insufficient. Use when: Find NAV object/field/procedure names and canonical identity from text. Contrast: Unlike read_nav_procedure_cal_source, an index hit does not include the exact implementation. Inputs: Pass company and a descriptive query; data_dir is optional backend storage root. Returns: Indexed symbol candidates and source locations. Evidence boundary: Verify the relevant original C/AL before causal claims. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides."""
         return invoke("search_nav_source_symbols", {"company": company, "query": query, "data_dir": data_dir})
@@ -320,7 +330,17 @@ def create_server() -> MCPServer:
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def analyze_nav_procedure_conditions(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Statically explain IF/ELSE/CASE structure for one procedure. Use when: Inspect static IF/ELSE/CASE paths of an identified NAV procedure. Contrast: Unlike read_nav_procedure_cal_source it provides interpreted control structure rather than the raw exact body. Inputs: Pass canonical procedure target; obtain it from source/symbol discovery. Returns: Condition branches and static control-flow observations. Evidence boundary: The tool cannot know live values or which branch executed. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. NAV identity syntax: compact/spaced type-number identifiers are equivalent (e.g. Table291 = Table 291; Codeunit80.Post = Codeunit 80.Post). Unresolved business names still require source-index discovery; candidate_id is a separate storage key."""
-        return invoke("analyze_nav_procedure_conditions", {"company": company, "target": target, "data_dir": data_dir})
+        response = invoke("analyze_nav_procedure_conditions", {"company": company, "target": target, "data_dir": data_dir})
+        if response.get("status") != "error":
+            from .semantic_relationships import analyze_nav_semantic_claims as semantic
+            try:
+                relationship = semantic(company, target, data_dir=data_dir)
+                response["result"] = {**response["result"], "semantic_relationships": relationship}
+            except (ValueError, OSError, KeyError):
+                response["result"] = {**response["result"], "semantic_relationships": {
+                    "status": "unavailable", "reason": "source_semantic_analysis_unavailable",
+                    "semantic_answer_verified": False}}
+        return response
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def trace_nav_bounded_call_paths(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:

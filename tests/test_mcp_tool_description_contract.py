@@ -29,8 +29,8 @@ def advertised_tools():
 
 def test_all_registered_tools_have_independent_descriptions():
     tools = advertised_tools()
-    # 31 previously exposed plus 8 native candidate-knowledge tools.
-    assert len(tools) == 39, sorted(tools)
+    # 32 now exposed plus 8 internal hidden tools.
+    assert len(tools) == 40, sorted(tools)
     for name, (description, node) in tools.items():
         assert description and len(description) >= 45, name
         assert all(param.arg != "investigation_id" for param in node.args.args), (

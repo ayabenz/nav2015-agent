@@ -2386,5 +2386,26 @@
     "untouched_semantic_acceptance": "NOT_MEASURED",
     "production_deployment": false,
     "datascrip_branch_changed": false
+  },
+  "aq_source_local_fts_proximity_20261222": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "tested_commit_sha": "1f7af81207b98dcdd3cf38e622284541fa5e61eb",
+    "implementation": ["src/nav_ai/source_body_index.py", "tests/test_source_body_index.py"],
+    "retrieval": "immutable_original_C_AL_FTS5_near_proximity_bilingual_query_budget",
+    "focused_test_workflow": {"run_id": 51021832764, "passed": 113},
+    "authenticated_e2e_workflow": {"run_id": 51022284480, "status": "SUCCESS", "generation_sha256": "1906d8552ef915358fcd73e14e98bd34988c7f14ac1a40f29234bd72fad862f4"},
+    "first_run_independent_source_gold": {
+      "domains": ["inventory_posting_date", "job_usage_links", "journal_date_validation"],
+      "total": 3,
+      "indonesian_recall_at_20": 0,
+      "english_expansion_recall_at_20": 3,
+      "semantic_answer_correctness_measured": false,
+      "questions_now_spent": true
+    },
+    "staging_deployment": {"id": "377efeac-c8f6-48c7-b67a-eda88a0081e8", "status": "SUCCESS", "replicas_running": 1, "crashes": 0},
+    "production_deployed": false,
+    "datascrip_branch_changed": false,
+    "untouched_semantic_acceptance": "NOT_MEASURED"
   }
 }

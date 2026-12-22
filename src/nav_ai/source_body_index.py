@@ -23,7 +23,7 @@ def iter_objects(path: Path):
     path = Path(path)
     if path.is_dir():
         for item in sorted(path.rglob("*.txt")):
-            yield from _objects_in_member(item.name, item.read_text(encoding="utf-8-sig", errors="replace"))
+            yield from _objects_in_member(item.name, _decode_nav_member(item.read_bytes()))
         for archive in sorted(path.rglob("*.zip")):
             yield from iter_objects(archive)
     elif path.suffix.casefold() == ".zip":
@@ -31,10 +31,10 @@ def iter_objects(path: Path):
             for member in sorted(zf.namelist()):
                 if member.casefold().endswith(".txt"):
                     yield from _objects_in_member(
-                        member, zf.read(member).decode("utf-8-sig", errors="replace"))
+                        member, _decode_nav_member(zf.read(member)))
     else:
         yield from _objects_in_member(
-            path.name, path.read_text(encoding="utf-8-sig", errors="replace"))
+            path.name, _decode_nav_member(path.read_bytes()))
 
 
 def _objects_in_member(member: str, text: str):
@@ -43,7 +43,7 @@ def _objects_in_member(member: str, text: str):
     for match, body in split_objects(text):
         line += text.count("\n", prev, match.start())
         prev = match.start()
-        yield member, line, body.strip()
+        yield member, line, _canonical_object_text(body)
 
 from .hybrid_retrieval_recovery import lexical_root, matched_query_tokens
 from .object_resolver import normalize
@@ -79,6 +79,21 @@ def _sha(path: Path) -> str:
 @lru_cache(maxsize=8)
 def _file_sha(path: str, size: int, mtime: int) -> str:
     return _sha(Path(path))
+
+
+def _canonical_object_text(text: str) -> str:
+    """Normalize only transport line endings for cross-reader identity checks."""
+    return text.replace("\r\n", "\n").replace("\r", "\n").strip()
+
+
+def _decode_nav_member(payload: bytes) -> str:
+    """Use the same per-line encoding fallback as original-source auditing."""
+    from .source_audit import _decode_line
+    lines, encoding = [], None
+    for number, raw in enumerate(payload.splitlines(keepends=True), 1):
+        decoded, encoding = _decode_line(raw, number, encoding)
+        lines.append(decoded)
+    return "".join(lines)
 
 
 def _roots(value: str) -> str:
@@ -249,7 +264,7 @@ def search_source_body_index(
                 resolved_objects[identity] = _resolve_object(Path(data_dir), company, identity)
             resolved = resolved_objects[identity]
             # Match the exact body in the verified source, not a cached label.
-            if hashlib.sha256(resolved["object_text"].strip().encode("utf-8")).hexdigest() != objhash:
+            if hashlib.sha256(_canonical_object_text(resolved["object_text"]).encode("utf-8")).hexdigest() != objhash:
                 failed.append({"identity": identity, "reason": "object_digest_mismatch"})
                 continue
             if kind == "procedure":

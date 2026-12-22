@@ -127,3 +127,64 @@ def test_budgets_reject_bad_arguments(tmp_path):
         retrieve_nav_source_body_evidence("..", "valid invoice", str(tmp_path))
     with pytest.raises(ValueError):
         retrieve_nav_source_body_evidence("demo", "", str(tmp_path))
+
+
+
+def test_original_onrun_trigger_is_candidate_evidence_without_runtime_proof(tmp_path):
+    root = tmp_path / "input" / "demo"
+    root.mkdir(parents=True)
+    code = (
+        "OBJECT Codeunit 60042 Transfer Controller\n"
+        "{\n"
+        "  OBJECT-PROPERTIES\n  {\n  }\n"
+        "  PROPERTIES\n  {\n"
+        "    OnRun=BEGIN\n"
+        "      IF TransferLine.\"Shipment Status\" <> 'Released' THEN\n"
+        "        ERROR('Shipment not released');\n"
+        "    END;\n"
+        "  }\n"
+        "  CODE\n  {\n  }\n"
+        "}\n"
+    )
+    (root / "AllObjects.txt").write_text(code)
+    index = tmp_path / "search" / "demo" / "search.db"
+    index.parent.mkdir(parents=True)
+    with sqlite3.connect(index) as db:
+        db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,"
+                   "object_id INT,object_name TEXT,detail TEXT,source_file TEXT,line INT)")
+        db.executemany("INSERT INTO symbols VALUES (?,?,?,?,?,?,?,?)", [
+            ("field", "Shipment Status", "Codeunit", 60042,
+             "Transfer Controller", "", "AllObjects.txt", 8),
+            ("trigger", "OnRun", "Codeunit", 60042,
+             "Transfer Controller", "", "AllObjects.txt", 8),
+        ])
+    result = retrieve_nav_source_body_evidence(
+        "demo", "when is transfer shipment status rejected", str(tmp_path),
+        max_objects=3)
+    assert result["matches"]
+    first = result["matches"][0]
+    assert first["source_unit_kind"] == "trigger"
+    assert first["identity"] == "Codeunit 60042.OnRun"
+    assert first["source_sha256"] == hashlib.sha256(code.encode()).hexdigest()
+    assert any("Shipment Status" in row["statement"]
+               for row in first["body_evidence"])
+    assert first["cfg_path_verified"] is False
+    assert first["causal_answer_verified"] is False
+    assert result["source_scan"]["trigger_scan_incomplete"] is False
+
+
+def test_unclosed_trigger_is_never_reported_as_attested_source_body():
+    from nav_ai.source_body_retrieval import _trigger_bodies
+
+    object_source = (
+        "OBJECT Codeunit 99 Other\n"
+        "  PROPERTIES\n  {\n"
+        "    OnRun=BEGIN\n"
+        "      IF A THEN BEGIN\n"
+        "        B := TRUE;\n"
+        "  }\n"
+    )
+    parsed = {"triggers": [{"name": "OnRun", "line": 4}]}
+    bodies, incomplete = _trigger_bodies(parsed, object_source)
+    assert bodies == []
+    assert incomplete is True

@@ -21,7 +21,7 @@ _MAX_GAPS = 8
 
 def _observed_result(payload: Mapping) -> Mapping:
     # Adapter tools use a transport envelope; direct tool results do not.
-    if payload.get("contract_version") and isinstance(payload.get("result"), Mapping):
+    if isinstance(payload.get("result"), Mapping) and "status" in payload:
         return payload["result"]
     return payload
 

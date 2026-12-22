@@ -63,21 +63,28 @@ def recover_indexed_symbols(company: str, query: str, *, data_dir: str,
     if not path.is_file():
         return {"status": "index_missing", "candidates": [], "truncated": False,
                 "method": "indexed_morphology_v1"}
-    where = ["kind IN ('object','procedure','trigger')", "source_file IS NOT NULL"]
-    args: list[str] = []
-    if object_type:
-        where.append("object_type=? COLLATE NOCASE")
-        args.append(object_type)
-    where.append("(" + " OR ".join(
-        "(instr(lower(name), ?) > 0 OR instr(lower(object_name), ?) > 0)"
-        for _ in roots) + ")")
-    for root in roots:
-        args.extend((root, root))
     try:
         with sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True) as db:
+            columns = {row[1] for row in db.execute("PRAGMA table_info(symbols)")}
+            has_signature = "detail" in columns
+            where = ["kind IN ('object','procedure','trigger')", "source_file IS NOT NULL"]
+            args: list[str] = []
+            if object_type:
+                where.append("object_type=? COLLATE NOCASE")
+                args.append(object_type)
+            searchable = ("name", "object_name", "detail") if has_signature else (
+                "name", "object_name")
+            where.append("(" + " OR ".join(
+                "(" + " OR ".join(
+                    f"instr(lower({field}), ?) > 0" for field in searchable
+                ) + ")"
+                for _ in roots) + ")")
+            for root in roots:
+                args.extend(root for _ in searchable)
+            signature_column = "detail" if has_signature else "''"
             rows = db.execute(
-                "SELECT kind,name,object_type,object_id,object_name,source_file,line "
-                "FROM symbols WHERE " + " AND ".join(where) +
+                "SELECT kind,name,object_type,object_id,object_name,source_file,line,"
+                + signature_column + " FROM symbols WHERE " + " AND ".join(where) +
                 " ORDER BY object_type,object_id,kind,name LIMIT ?",
                 [*args, _MAX_ROWS + 1],
             ).fetchall()
@@ -90,15 +97,17 @@ def recover_indexed_symbols(company: str, query: str, *, data_dir: str,
         return {"status": "budget_exhausted", "candidates": [],
                 "truncated": True, "method": "indexed_morphology_v1"}
     candidates = {}
-    for kind, name, typ, oid, object_name, source_file, line in rows:
+    for kind, name, typ, oid, object_name, source_file, line, signature in rows:
         label_hits = matched_query_tokens(name, focus)
         object_hits = matched_query_tokens(object_name or "", focus)
-        covered = label_hits | object_hits
+        signature_hits = matched_query_tokens((signature or "")[:4096], focus)
+        covered = label_hits | object_hits | signature_hits
         if len({lexical_root(t) for t in covered}) < 2:
             continue
         identity = f"{typ} {oid}" + (f".{name}" if kind == "procedure" else "")
         score = min(64, 24 + 6 * len({lexical_root(t) for t in label_hits})
-                    + 3 * len({lexical_root(t) for t in object_hits}))
+                    + 3 * len({lexical_root(t) for t in object_hits})
+                    + 2 * len({lexical_root(t) for t in signature_hits}))
         item = {
             "identity": identity, "object_identity": f"{typ} {oid}",
             "name": name, "object_name": object_name, "kind": kind,
@@ -108,17 +117,23 @@ def recover_indexed_symbols(company: str, query: str, *, data_dir: str,
                 "matched_terms": sorted(covered),
                 "source_name_match": sorted(label_hits),
                 "object_name_match": sorted(object_hits),
+                "signature_match": sorted(signature_hits),
+                "signature_indexed": bool(signature),
+                "signature_source_line_independently_attested": False,
                 "causal_claim_verified": False,
             },
             "provenance": {
                 "origin": "indexed_source", "scope": company, "version": "1",
                 "validated": True, "source_file": source_file, "line": line,
-                "alias_origin": "source_name_inflection",
+                "alias_origin": (
+                    "source_signature_inflection" if signature_hits else
+                    "source_name_inflection"),
             },
         }
         candidates.setdefault(identity, item)
     ranked = sorted(candidates.values(), key=lambda c: (
         -len(c["recovery_evidence"]["source_name_match"]),
+        -len(c["recovery_evidence"]["signature_match"]),
         -len(c["recovery_evidence"]["matched_terms"]),
         -c["score"], c["identity"]))
     return {"status": "found" if ranked else "no_morphology_match",
@@ -126,4 +141,4 @@ def recover_indexed_symbols(company: str, query: str, *, data_dir: str,
             "truncated": len(ranked) > max(1, min(limit, _MAX_OUTPUT)),
             "method": "indexed_morphology_v1",
             "total_ranked": len(ranked),
-            "limitations": "name-level morphology only, no semantic or causal proof"}
+            "limitations": "indexed names and procedure signatures only, no source-body or causal proof"}

@@ -72,7 +72,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 )
                 assert not result.is_error
                 payload = result.structured_content
-                assert payload["contract_version"] == "1.1.0"
+                assert payload.get("contract_version") == "1.1.0", {"keys": list(payload), "payload": repr(payload)[:1600]}
                 assert payload["tool_name"] == "search_nav_source_symbols"
                 assert payload["result"]["intent"] == "symbol_search"
                 assert payload["result"]["runtime_executed"] is False

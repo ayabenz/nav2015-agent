@@ -1,3 +1,12 @@
+## 2026-12-22 — AQ source FTS term-budget and proximity tests (resolved; AQ remains NOT ACCEPTED)
+
+- Manual focused [#51019426245](https://github.com/ayabenz/nav2015-agent/actions/runs/51019426245): **110 passed / 2 failed** because new test queries violated existing MCP input max 256 characters. Corrected fixture lengths; do not expand public input budget.
+- Manual focused [#51019659111](https://github.com/ayabenz/nav2015-agent/actions/runs/51019659111): **112 passed**.
+- Manual focused [#51021603902](https://github.com/ayabenz/nav2015-agent/actions/runs/51021603902): **112 passed / 1 failed** because new FTS proximity test used an incorrect literal lexical root. Corrected fixture to the index's normalized stemming without modifying the business engine.
+- Manual focused [#51021832764](https://github.com/ayabenz/nav2015-agent/actions/runs/51021832764): **113 passed**. Authenticated source E2E [#51022284480](https://github.com/ayabenz/nav2015-agent/actions/runs/51022284480) **SUCCESS**, but independent Indonesian-only unseen source-procedure recall remained **0/3**; English source-language terms retrieved **3/3** at ranks 19,14,2. These examples are spent after the run and never count as untouched follow-up.
+- Staging-only deployment `377efeac-c8f6-48c7-b67a-eda88a0081e8` **SUCCESS**; online with one healthy replica. No production, OAuth or `datascrip` changes.
+- **Unresolved AQ failure:** source retrieval proof and accepted semantic business answers are not equivalent; no model-led untouched holdout correctness gate met. Status **PARTIAL / NOT ACCEPTED**.
+
 ## 2026-12-22 — AQ source-body tool inventory omission (resolved)
 
 - Focused manual #50978162345: **98 passed / 1 failed**; root cause: new `retrieve_nav_source_body_evidence` was exposed on MCP but not registered in independent `evaluate_mcp_cold_start.py` CAPABILITY_TOOLS. Source scan/parser tests did not fail.

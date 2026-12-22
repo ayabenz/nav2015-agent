@@ -272,6 +272,57 @@ def main() -> None:
                 assert statement["source_citation"]
                 assert statement["matched_query_terms"]
 
+        # One-time source-first diagnostic questions. These are spent after
+        # execution and must never be counted as untouched holdout again.
+        source_first_cases = [
+            {
+                "domain": "inventory_tracking",
+                "question": "Pada item tracking kapan tanggal kedaluwarsa wajib diisi untuk barang masuk atau transfer?",
+                "expected": "Codeunit 22.CheckExpirationDate",
+            },
+            {
+                "domain": "manufacturing",
+                "question": "Ketika membuat jurnal output produksi, dalam kondisi apa warehouse diperiksa sebelum output quantity dimasukkan?",
+                "expected": "Codeunit 5406.InsertOutputJnlLine",
+            },
+            {
+                "domain": "warehouse",
+                "question": "Dalam proses gudang kapan informasi lot atau nomor serial yang diblokir divalidasi?",
+                "expected": "Codeunit 7307.CheckItemTrackingInfoBlocked",
+            },
+        ]
+        source_first_scores = []
+        for i, case in enumerate(source_first_cases):
+            result = semantic_call("retrieve_nav_source_body_evidence", {
+                "company": "datascrip", "query": case["question"],
+                "max_objects": 32, "limit": 20}, 120 + i)
+            hits = result["matches"]
+            identities = [candidate["identity"] for candidate in hits]
+            rank = identities.index(case["expected"]) + 1 if case["expected"] in identities else 0
+            source_first_scores.append({
+                "domain": case["domain"], "rank": rank,
+                "status": result["status"],
+                "index_status": result["index_coverage"]["status"],
+                "index_pool_size": result["index_coverage"].get("candidate_objects"),
+                "selected_objects": result["index_coverage"].get("selected_objects"),
+                "objects_scanned": result["source_scan"].get("objects_scanned", 0),
+                "matches": len(hits),
+                "source_index_budget_exceeded": (
+                    result["index_coverage"]["status"] == "index_budget_exceeded"),
+            })
+            assert result["question_answer_verified"] is False
+            assert result["runtime_verified"] is False
+            for candidate in hits:
+                assert candidate["source_sha256"]
+                assert candidate["source_line_independently_attested"] is True
+                assert candidate["causal_answer_verified"] is False
+        print(json.dumps({
+            "source_first_spent_diagnostics": source_first_scores,
+            "source_body_recall_at_20": sum(row["rank"] > 0 for row in source_first_scores),
+            "source_body_cases": len(source_first_scores),
+            "semantic_answer_quality_scored": False,
+        }, sort_keys=True), flush=True)
+
         original = semantic_call("read_nav_procedure_cal_source", {
             "company": "datascrip", "target": "Codeunit90.CheckGudangWMS"}, 109)
         original_semantics = original["result"]["semantic_relationships"]

@@ -76,6 +76,9 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert payload["tool_name"] == "search_nav_source_symbols"
                 assert payload["result"]["intent"] == "symbol_search"
                 assert payload["result"]["runtime_executed"] is False
+                assert payload["evidence_metadata"]["scope"] == "single_tool_result"
+                assert payload["evidence_metadata"]["answer_semantically_verified"] is False
+                assert payload["evidence_metadata"]["stop_decision"] == "model_owned"
 
                 source_result = await session.call_tool(
                     "read_nav_object_cal_source",
@@ -86,6 +89,11 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert source_payload["object"]["name"] == "Sales-Post"
                 assert "PROCEDURE PostItemJnlLine" in source_payload["source"]
                 assert source_payload["source_sha256"]
+                source_metadata = source_result.structured_content["evidence_metadata"]
+                assert source_metadata["evidence_kind"] == "original_source"
+                assert source_metadata["source_reference_present"] is True
+                assert source_metadata["source_line_independently_attested"] is False
+                assert source_metadata["coverage_complete_for_user_question"] == "not_assessed"
                 sufficiency = next(tool for tool in listed.tools
                                    if tool.name == "assess_nav_evidence_sufficiency")
                 assert {"company", "requirements", "observations"}.issubset(

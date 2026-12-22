@@ -58,12 +58,23 @@ def create_server() -> MCPServer:
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def describe_datascrip_source_inventory() -> dict[str, Any]:
-        """Describe the available Datascrip dataset, evidence indexes, candidate domains and provenance. Optional orientation tool; the AI may directly select any other appropriate MCP tool. Dataset readiness does not establish a business answer. Use when: Need dataset readiness, source availability or definitions of internal terms before selecting evidence tools. Contrast: Unlike a source reader, this returns orientation, not a procedure implementation. Inputs: No arguments. Returns: Dataset availability, source/index summary, terminology and optional capability hints. Evidence boundary: Never treat availability as proof of business behavior."""
+        """Describe the available Datascrip dataset, evidence indexes, candidate domains and provenance. Optional orientation tool; the AI may directly select any other appropriate MCP tool. For multi-part questions, continue investigating unresolved caller/callee, branches, lineage, enumeration and active configuration as relevant; assess_nav_evidence_sufficiency optionally audits original-source references but does not decide when the model stops. Dataset readiness does not establish a business answer. Use when: Need dataset readiness, source availability or definitions of internal terms before selecting evidence tools. Contrast: Unlike a source reader, this returns orientation, not a procedure implementation. Inputs: No arguments. Returns: Dataset availability, source/index summary, terminology and optional capability hints. Evidence boundary: Never treat availability as proof of business behavior."""
         from .datascrip_context import describe_datascrip_source_inventory as discover
         if snapshot:
             return discover(data_dir=str(snapshot.path('data')),
                             results_dir=str(snapshot.path('reports/datascrip/business_process')))
         return discover()
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def assess_nav_evidence_sufficiency(
+        company: str, requirements: list[dict], observations: list[dict],
+        unresolved: list[dict] | None = None, data_dir: str = "data",
+    ) -> dict[str, Any]:
+        """Audit independently re-read original NAV C/AL source locations against client-supplied proof requirements and identify remaining evidence gaps. Optional verification aid; the AI remains investigation controller and chooses its own tool order and stop decision. Use when: Check whether claims or question subparts have grounded source references and what still needs investigation. Contrast: Unlike read_nav_object_cal_source it audits a set of references; unlike analyze_nav_procedure_conditions it does not establish CFG or causal execution. Inputs: Provide company, unique requirements with evidence_kind, observations with requirement_id/canonical object target/absolute line/source_sha256/exact statement, optional unresolved gaps; data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Returns: Independently source-attested citation coverage, unresolved requirements, and optional next-tool suggestions. Evidence boundary: An attested line is not a semantically verified claim, complete enumeration, runtime execution or active configuration; NEVER treat coverage as approval to stop."""
+        from .evidence_sufficiency import assess_nav_evidence_sufficiency as assess
+        return assess(company=company, requirements=requirements,
+                      observations=observations, unresolved=unresolved,
+                      data_dir=data_dir)
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_nav_source_symbols(company: str, query: str, data_dir: str = "data") -> dict[str, Any]:

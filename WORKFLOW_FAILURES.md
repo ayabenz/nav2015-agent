@@ -1,3 +1,10 @@
+## 2026-12-22 — AQ source-body tool inventory omission (resolved)
+
+- Focused manual #50978162345: **98 passed / 1 failed**; root cause: new `retrieve_nav_source_body_evidence` was exposed on MCP but not registered in independent `evaluate_mcp_cold_start.py` CAPABILITY_TOOLS. Source scan/parser tests did not fail.
+- Generic fix: maintain evaluator capability parity with every optional model-visible tool, rather than special-casing the business question. Corrected independent evaluator inventory and focused rerun #50978403227 **99 passed**.
+- Later source trigger extension focused #50980478012 **101 passed**, authenticated original-source #50980759469 **SUCCESS** (4 objects read / 3 matches, coverage partial).
+- AQ **PARTIAL / NOT ACCEPTED**: structural/source retrieval is not semantic answer correctness. No untouched holdout score claimed. No datascrip branch mutation, no production deployment, no Hardened rebuild.
+
 ## 2026-12-21 — AQ Generalization continuing: CALL/CFG source proof, cross-domain E2E
 
 - Implemented source-first conditional findings with exact original NAV procedure line citations; `aq-proof-v1` preserved across MCP HTTP, separately from legacy. Fixed source-tool misuse (canonical-only `search_object_source`), cross-language indexed-symbol discovery, and legacy BPR-only status gating.

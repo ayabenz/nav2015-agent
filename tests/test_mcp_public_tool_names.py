@@ -12,7 +12,7 @@ RENAMES = MIGRATION["RENAMES"]
 UNCHANGED = MIGRATION["UNCHANGED"]
 
 
-def test_all_31_model_visible_tools_use_only_descriptive_names():
+def test_all_model_visible_tools_use_only_descriptive_names():
     tree = ast.parse((ROOT / "src/nav_ai/mcp_server.py").read_text())
     creator = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
                    and node.name == "create_server")
@@ -30,10 +30,10 @@ def test_all_31_model_visible_tools_use_only_descriptive_names():
                         and kw.value.value is False
                         for kw in tool_dec[0].keywords)
         (hidden if is_hidden else advertised).append(node.name)
-    assert len(advertised) == 31
+    assert len(advertised) == 32
     assert len(hidden) == 8
-    assert len(set(advertised)) == 31
-    assert set(advertised) == set(RENAMES.values()) | UNCHANGED
+    assert len(set(advertised)) == 32
+    assert set(advertised) == set(RENAMES.values()) | UNCHANGED | {'assess_nav_evidence_sufficiency'}
     assert not set(RENAMES).intersection(advertised)
     assert "orchestrate_business_process" in hidden
 

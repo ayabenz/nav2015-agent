@@ -149,3 +149,40 @@ def test_crlf_and_cp1252_original_source_have_identical_attested_identity(tmp_pa
     assert not result["source_scan"]["failed_objects"]
     assert all(v["source_line_independently_attested"] is True
                for v in result["matches"])
+
+
+
+def test_rare_source_terms_survive_large_common_term_posting_lists(tmp_path):
+    root = tmp_path / "input" / "example"
+    root.mkdir(parents=True)
+    snippets = []
+    for i in range(180):
+        token = (
+            'IF Entry."Reconciliation Tolerance" <> 0 THEN'
+            if i == 179 else 'IF Entry."Invoice Amount" <> 0 THEN'
+        )
+        operation = (
+            'Entry.VALIDATE("Reconciliation Tolerance",0);'
+            if i == 179 else 'Entry.MODIFY;'
+        )
+        snippets.append(
+            f"OBJECT Codeunit {64000+i} Ledger Handler\n"
+            "{\n  CODE\n  {\n"
+            "    PROCEDURE OpaqueCheck()\n    BEGIN\n"
+            f"      {token}\n        {operation}\n"
+            "    END;\n  }\n}\n"
+        )
+    archive = root / "example.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("AllObjects.txt", "".join(snippets))
+    output = tmp_path / "search" / "example" / "source_body.db"
+    built = build_source_body_index(archive, output)
+    assert built["unit_count"] == 180
+    result = retrieve_nav_source_body_evidence(
+        "example", "invoice reconciliation tolerance", str(tmp_path), limit=10)
+    assert result["index_coverage"]["term_posting_selection"] == (
+        "independent_bounded_lists_with_source_idf")
+    assert result["matches"]
+    assert result["matches"][0]["identity"] == "Codeunit 64179.OpaqueCheck"
+    assert result["matches"][0]["causal_answer_verified"] is False
+    assert result["source_scan"]["complete_corpus_coverage"] is False

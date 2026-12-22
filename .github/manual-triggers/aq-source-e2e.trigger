@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: original C/AL source, normalized semantic procedure and caller identities, filter-polarity vs classification claim, authenticated tools
-purpose: manually rerun source-backed semantic E2E after canonical resolution fix
+scope: authenticated source-backed MCP independent tools and discovery confidence-vs-causality boundary
+purpose: manual E2E of generic query-term coverage and model-owned source verification, no WMS tuning
 requested-at: 2026-12-22
-request-sequence: 28
+request-sequence: 29

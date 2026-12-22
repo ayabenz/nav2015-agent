@@ -1,0 +1,119 @@
+"""Full original NAV body index tests across unrelated business functions.
+
+Gold is defined by synthetic source *before* query, never from retrieved
+candidates; these are development contract tests, not untouched holdout.
+"""
+from __future__ import annotations
+
+import hashlib
+import sqlite3
+import zipfile
+
+import pytest
+
+from nav_ai.source_body_index import build_source_body_index
+from nav_ai.source_body_retrieval import retrieve_nav_source_body_evidence
+
+
+def _create_source(tmp_path, company="example"):
+    root = tmp_path / "input" / company
+    root.mkdir(parents=True)
+    blocks = [
+        ("Codeunit", 62001, "Contract Billing", "EvaluateCharge",
+         'IF InvoiceLine."Outstanding Charge" <> 0 THEN',
+         'InvoiceLine.VALIDATE("Charge Amount",InvoiceLine."Outstanding Charge");'),
+        ("Codeunit", 62002, "Inventory Transfer", "HandleReservation",
+         'IF Reservation."Transfer Quantity" > 0 THEN',
+         'Reservation."Allocated Quantity" := Reservation."Transfer Quantity";'),
+        ("Codeunit", 62003, "Resource Cost", "ApplyAdjustment",
+         'IF ResourceLine."Cost Adjustment" <> 0 THEN',
+         'ResourceLine.MODIFY;'),
+    ]
+    source = []
+    for typ, oid, objname, proc, condition, effect in blocks:
+        source.extend([
+            f"OBJECT {typ} {oid} {objname}",
+            "{", "  OBJECT-PROPERTIES", "  {", "  }",
+            "  PROPERTIES", "  {", "  }", "  CODE", "  {",
+            f"    PROCEDURE {proc}()", "    BEGIN", f"      {condition}",
+            f"        {effect}", "    END;", "  }", "}",
+        ])
+    data = "\n".join(source) + "\n"
+    archive = root / f"{company}.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("AllObjects.txt", data)
+    db_path = tmp_path / "search" / company / "source_body.db"
+    return archive, db_path, blocks
+
+
+@pytest.mark.parametrize("query,expected", [
+    ("when is outstanding invoice charge validated", "Codeunit 62001.EvaluateCharge"),
+    ("how does transfer reservation allocated quantity change",
+     "Codeunit 62002.HandleReservation"),
+    ("when is resource cost adjustment modified", "Codeunit 62003.ApplyAdjustment"),
+])
+def test_full_body_fts_recovers_independent_procedure_without_symbol_index(
+        tmp_path, query, expected):
+    archive, destination, blocks = _create_source(tmp_path)
+    manifest = build_source_body_index(archive, destination)
+    assert manifest["unit_count"] == len(blocks)
+    assert manifest["source_sha256"] == hashlib.sha256(archive.read_bytes()).hexdigest()
+    assert not (tmp_path / "search" / "example" / "search.db").exists()
+    result = retrieve_nav_source_body_evidence(
+        "example", query, str(tmp_path), max_objects=1, limit=10)
+    assert result["status"] in {"found", "partial"}
+    assert result["index_coverage"]["status"] == "source_body_fts_ready"
+    assert result["index_coverage"]["index_source_sha256_verified"] is True
+    identities = [r["identity"] for r in result["matches"]]
+    assert expected in identities, identities
+    row = next(r for r in result["matches"] if r["identity"] == expected)
+    assert row["source_sha256"] and row["source_line_independently_attested"] is True
+    assert row["body_evidence"]
+    assert all(c["source_citation"].startswith("example.zip!/AllObjects.txt:")
+               for c in row["body_evidence"])
+    assert row["cfg_path_verified"] is False
+    assert row["causal_answer_verified"] is False
+    assert result["question_answer_verified"] is False
+
+
+def test_fts_uses_body_statement_when_procedure_identity_is_opaque(tmp_path):
+    archive, dest, blocks = _create_source(tmp_path)
+    build_source_body_index(archive, dest)
+    with sqlite3.connect(dest) as db:
+        rows = db.execute("SELECT name_terms,body_terms FROM body_fts").fetchall()
+        assert len(rows) == 3
+        assert "allocat" in rows[1][1] or "allocate" in rows[1][1]
+    out = retrieve_nav_source_body_evidence(
+        "example", "validate outstanding charge", str(tmp_path), limit=10)
+    assert out["matches"] and out["matches"][0]["body_evidence"]
+
+
+def test_stale_index_rejects_changed_source_without_fallback(tmp_path):
+    archive, dest, _ = _create_source(tmp_path)
+    build_source_body_index(archive, dest)
+    with zipfile.ZipFile(archive, "a") as zf:
+        zf.writestr("tamper.txt", "ALTERED")
+    result = retrieve_nav_source_body_evidence(
+        "example", "outstanding charge", str(tmp_path))
+    assert result["status"] == "stale_or_unverified_body_index"
+    assert result["matches"] == []
+    assert result["question_answer_verified"] is False
+
+
+def test_language_hints_are_model_owned_and_not_object_mapping(tmp_path):
+    archive, dest, _ = _create_source(tmp_path)
+    build_source_body_index(archive, dest)
+    result = retrieve_nav_source_body_evidence(
+        "example", "bagaimana jumlah yang dialokasikan berubah?",
+        str(tmp_path), search_terms=["transfer reservation allocated quantity"])
+    assert result["index_coverage"]["status"] == "source_body_fts_ready"
+    assert any(x["identity"] == "Codeunit 62002.HandleReservation"
+               for x in result["matches"])
+    with pytest.raises(ValueError):
+        retrieve_nav_source_body_evidence(
+            "example", "amount", str(tmp_path), search_terms=["x"] * 13)
+
+
+def test_missing_fts_index_keeps_legacy_explicitly_degraded(tmp_path):
+    assert retrieve_nav_source_body_evidence(
+        "example", "change transfer quantity", str(tmp_path))["status"] == "index_missing"

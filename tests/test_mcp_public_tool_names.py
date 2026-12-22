@@ -30,10 +30,10 @@ def test_all_model_visible_tools_use_only_descriptive_names():
                         and kw.value.value is False
                         for kw in tool_dec[0].keywords)
         (hidden if is_hidden else advertised).append(node.name)
-    assert len(advertised) == 33
+    assert len(advertised) == 34
     assert len(hidden) == 8
-    assert len(set(advertised)) == 33
-    assert set(advertised) == set(RENAMES.values()) | UNCHANGED | {'assess_nav_evidence_sufficiency', 'analyze_nav_semantic_claims'}
+    assert len(set(advertised)) == 34
+    assert set(advertised) == set(RENAMES.values()) | UNCHANGED | {'assess_nav_evidence_sufficiency', 'analyze_nav_semantic_claims', 'retrieve_nav_source_body_evidence'}
     assert not set(RENAMES).intersection(advertised)
     assert "orchestrate_business_process" in hidden
 

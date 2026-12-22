@@ -14,8 +14,37 @@ import os
 import re
 import sqlite3
 
-from .analysis.parser import parse_nav_text
-from .analysis.search import iter_objects
+from .analysis.parser import parse_nav_text, split_objects
+import zipfile
+
+
+def iter_objects(path: Path):
+    """Yield original NAV source blocks without importing pandas/analysis CLI."""
+    path = Path(path)
+    if path.is_dir():
+        for item in sorted(path.rglob("*.txt")):
+            yield from _objects_in_member(item.name, item.read_text(encoding="utf-8-sig", errors="replace"))
+        for archive in sorted(path.rglob("*.zip")):
+            yield from iter_objects(archive)
+    elif path.suffix.casefold() == ".zip":
+        with zipfile.ZipFile(path) as zf:
+            for member in sorted(zf.namelist()):
+                if member.casefold().endswith(".txt"):
+                    yield from _objects_in_member(
+                        member, zf.read(member).decode("utf-8-sig", errors="replace"))
+    else:
+        yield from _objects_in_member(
+            path.name, path.read_text(encoding="utf-8-sig", errors="replace"))
+
+
+def _objects_in_member(member: str, text: str):
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    prev, line = 0, 1
+    for match, body in split_objects(text):
+        line += text.count("\n", prev, match.start())
+        prev = match.start()
+        yield member, line, body.strip()
+
 from .hybrid_retrieval_recovery import lexical_root, matched_query_tokens
 from .object_resolver import normalize
 from .semantic_relationships import _sanitized_lines

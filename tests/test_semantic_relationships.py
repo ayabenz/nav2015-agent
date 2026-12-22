@@ -108,8 +108,10 @@ def test_reader_and_caller_pagination_are_generic(monkeypatch):
     }
     observed_pages = []
     def read_proc(company, target, root, max_chars=16000):
+        assert target == "Codeunit 80.InspectLine"
         return proc
     def read_obj(company, target, root, start_line=1, max_chars=16000):
+        assert target == "Codeunit 80"
         observed_pages.append(start_line)
         if start_line == 1:
             return {**proc, "source": "1: unrelated\n", "next_line": 2, "truncated": True}

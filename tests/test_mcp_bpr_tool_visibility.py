@@ -51,8 +51,8 @@ def _registry():
 def test_hidden_bpr_retrieval_remains_defined_but_not_registered():
     source, create, visible, hidden = _registry()
     assert hidden == HIDDEN_BPR
-    assert len(visible) == 33
-    assert len(visible | hidden) == 41
+    assert len(visible) == 34
+    assert len(visible | hidden) == 42
     assert ANALYSIS.issubset(visible)
     assert "HIDDEN_BPR_DEPENDENT_TOOLS = frozenset" in source
 

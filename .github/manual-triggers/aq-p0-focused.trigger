@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: six explicit P0 P1 test files (evidence sufficiency, description, discoverability, public names, hidden BPR, MCP stdio)
-purpose: verify independent original-source attestation and optional AI investigation guidance at branch HEAD; no full suite
+scope: five explicit full P0/P1 contract test files plus one exact stdio integration test function
+purpose: rerun relevant tests only; prior run 50942114161 had 34 pass and one unrelated BPR source citation failure
 requested-at: 2026-12-22
-request-sequence: 27
+request-sequence: 28

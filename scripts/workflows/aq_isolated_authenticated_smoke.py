@@ -116,6 +116,14 @@ def main() -> None:
                 assert discovery.get("question_answer_verified") is False
                 assert discovery.get("next_investigation") == (
                     "select_and_audit_original_source_and_causal_path")
+                recovery = discovery.get("alternate_retrieval", {})
+                assert recovery.get("method") == "indexed_morphology_v1"
+                assert recovery.get("causal_answer_verified") is False
+                assert isinstance(recovery.get("introduced_candidates"), int)
+                assert recovery.get("status") in {
+                    "found", "no_morphology_match", "budget_exhausted",
+                    "not_applicable", "index_missing", "index_unavailable"
+                }
                 for candidate in discovery.get("candidates", []):
                     relevance = candidate["question_relevance"]
                     assert relevance["scope"] == "indexed_identity_and_adjacent_graph_only"

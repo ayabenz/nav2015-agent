@@ -265,7 +265,8 @@ def analyze_nav_semantic_claims(company: str, target: str, claims: list[dict] | 
     if caller and caller.get("truncated"):
         relations["status"] = "partial"
         relations["caller_scan_complete"] = False
-    elif caller:\n        relations["caller_scan_complete"] = True
+    elif caller:
+        relations["caller_scan_complete"] = True
     relations.update({"target": target, "source_citation": source["source_citation"],
                       "claim_verification": verify_relationship_claims(relations, claims or [])})
     return relations

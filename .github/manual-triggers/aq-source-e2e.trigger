@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: authenticated MCP original source automatic predicate semantics, conditional caller and semantic claim verification; regression only, no untouched scoring
-purpose: verify source-backed semantic relationships and exclusion-versus-classification discrimination on branch code
+scope: original C/AL source, normalized semantic procedure and caller identities, filter-polarity vs classification claim, authenticated tools
+purpose: manually rerun source-backed semantic E2E after canonical resolution fix
 requested-at: 2026-12-22
-request-sequence: 27
+request-sequence: 28

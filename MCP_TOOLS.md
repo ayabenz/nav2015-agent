@@ -2,7 +2,7 @@
 
 **Sumber:** `src/nav_ai/mcp_server.py` pada branch `aq-universal-p0-p2-20261221`, Git blob `86663fded5a08f59b0570256f774325fab50ec0d`. **Tanggal:** 21 Desember 2026.
 
-**Cakupan:** **41 tool** terdaftar pada server branch AQ. Koneksi plugin ChatGPT yang pernah diperiksa hanya menampilkan **31 tool**; dokumentasi ini adalah inventaris server source, **bukan** klaim bahwa 39 tool sudah terpasang/di-deploy.
+**Cakupan:** **42 tool** terdaftar pada server branch AQ. Koneksi plugin ChatGPT yang pernah diperiksa hanya menampilkan **31 tool**; dokumentasi ini adalah inventaris server source, **bukan** klaim bahwa 39 tool sudah terpasang/di-deploy.
 
 ## Prinsip desain
 
@@ -165,7 +165,23 @@ assess_nav_evidence_sufficiency(company: str, requirements: list[dict], observat
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `assess_nav_evidence_sufficiency`.
 
-### 3. `analyze_nav_semantic_claims`
+### 3. `retrieve_nav_source_body_evidence`
+
+**Visibilitas MCP:** Exposed via `tools/list`.
+
+**Deskripsi resmi dari docstring:** Retrieve source-backed C/AL procedure-body condition/effect statements using a bounded, question-derived symbol/field/variable/signature candidate pool. Use when: Entry-point name discovery misses causal source or a business question asks for conditions, assignments, validation, errors, return values or data changes without naming a procedure. Contrast: Unlike discover_nav_entrypoint_candidates this reads original C/AL procedure bodies and retains exact SHA-256/line citations; unlike analyze_nav_procedure_conditions it retrieves possible procedure identities, it does not verify CFG or variable propagation. Inputs: Company and natural-language question; data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Optional budgets max_objects (1..32), limit (1..20). Returns: Bounded ranked original-source statement matches, condition/effect observations, indexed object pool diagnostics, skipped/partial coverage and next investigation. Evidence boundary: A source statement overlapping the question is only a candidate; not proof of branch execution, business classification, complete corpus coverage or causal answer. Original-source scan limits are explicit; AI may perform further tool calls freely.
+
+**Signature:**
+
+```python
+retrieve_nav_source_body_evidence(company: str, query: str, data_dir: str = "data", max_objects: int = 24, limit: int = 10) -> dict[str, Any]
+```
+
+**Output:** Bounded original-source procedure conditions and effects with absolute C/AL line references, SHA-256, indexed pool coverage, extraction gaps and explicit `question_answer_verified=false`. Does not claim complete CFG, runtime execution or semantic answer proof.
+
+**Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `retrieve_nav_source_body_evidence`.
+
+### 4. `analyze_nav_semantic_claims`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -193,7 +209,7 @@ analyze_nav_semantic_claims(company: str, target: str, claims: list[dict] | None
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `analyze_nav_semantic_claims`.
 
-### 4. `search_nav_source_symbols`
+### 5. `search_nav_source_symbols`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -219,7 +235,7 @@ search_nav_source_symbols(company: str, query: str, data_dir: str = "data") -> d
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `search_nav_source_symbols`.
 
-### 5. `discover_nav_entrypoint_candidates`
+### 6. `discover_nav_entrypoint_candidates`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -246,7 +262,7 @@ discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str = "da
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `discover_nav_entrypoint_candidates`.
 
-### 6. `search_nav_object_source_previews`
+### 7. `search_nav_object_source_previews`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -278,7 +294,7 @@ search_nav_object_source_previews(company: str, query: str, data_dir: str = "dat
 
 ## Original source & object inspection
 
-### 7. `lookup_nav_object_metadata`
+### 8. `lookup_nav_object_metadata`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -304,7 +320,7 @@ lookup_nav_object_metadata(company: str, target: str, data_dir: str = "data") ->
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `lookup_nav_object_metadata`.
 
-### 8. `lookup_nav_procedure_metadata`
+### 9. `lookup_nav_procedure_metadata`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -330,7 +346,7 @@ lookup_nav_procedure_metadata(company: str, target: str, data_dir: str = "data")
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `lookup_nav_procedure_metadata`.
 
-### 9. `read_nav_object_cal_source`
+### 10. `read_nav_object_cal_source`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -359,7 +375,7 @@ read_nav_object_cal_source(company: str, target: str, data_dir: str = "data", st
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `read_nav_object_cal_source`.
 
-### 10. `read_nav_procedure_cal_source`
+### 11. `read_nav_procedure_cal_source`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -386,7 +402,7 @@ read_nav_procedure_cal_source(company: str, target: str, data_dir: str = "data",
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `read_nav_procedure_cal_source`.
 
-### 11. `inspect_nav_object_structure`
+### 12. `inspect_nav_object_structure`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -415,7 +431,7 @@ inspect_nav_object_structure(company: str, target: str, data_dir: str = "data") 
 
 ## CALL, CFG & impact
 
-### 12. `find_nav_direct_callers`
+### 13. `find_nav_direct_callers`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -441,7 +457,7 @@ find_nav_direct_callers(company: str, target: str, data_dir: str = "data") -> di
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `find_nav_direct_callers`.
 
-### 13. `find_nav_direct_callees`
+### 14. `find_nav_direct_callees`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -467,7 +483,7 @@ find_nav_direct_callees(company: str, target: str, data_dir: str = "data") -> di
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `find_nav_direct_callees`.
 
-### 14. `trace_nav_transitive_callers`
+### 15. `trace_nav_transitive_callers`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -493,7 +509,7 @@ trace_nav_transitive_callers(company: str, target: str, data_dir: str = "data") 
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `trace_nav_transitive_callers`.
 
-### 15. `find_nav_table_references`
+### 16. `find_nav_table_references`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -519,7 +535,7 @@ find_nav_table_references(company: str, target: str, data_dir: str = "data") -> 
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `find_nav_table_references`.
 
-### 16. `analyze_nav_procedure_conditions`
+### 17. `analyze_nav_procedure_conditions`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -545,7 +561,7 @@ analyze_nav_procedure_conditions(company: str, target: str, data_dir: str = "dat
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `analyze_nav_procedure_conditions`.
 
-### 17. `trace_nav_bounded_call_paths`
+### 18. `trace_nav_bounded_call_paths`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -571,7 +587,7 @@ trace_nav_bounded_call_paths(company: str, target: str, data_dir: str = "data") 
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `trace_nav_bounded_call_paths`.
 
-### 18. `trace_nav_recursive_call_graph`
+### 19. `trace_nav_recursive_call_graph`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -605,7 +621,7 @@ trace_nav_recursive_call_graph(company: str, target: str, data_dir: str = "data"
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `trace_nav_recursive_call_graph`.
 
-### 19. `inspect_nav_call_graph_checkpoint`
+### 20. `inspect_nav_call_graph_checkpoint`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -633,7 +649,7 @@ inspect_nav_call_graph_checkpoint(company: str, target: str, data_dir: str = "da
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `inspect_nav_call_graph_checkpoint`.
 
-### 20. `analyze_nav_entrypoint_call_graph`
+### 21. `analyze_nav_entrypoint_call_graph`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -665,7 +681,7 @@ analyze_nav_entrypoint_call_graph(company: str, query: str, data_dir: str = "dat
 
 ## Business reconstruction & composite evidence
 
-### 21. `search_reconstruction_sections`
+### 22. `search_reconstruction_sections`
 
 **Visibilitas MCP:** Hidden from `tools/list` (retained internally).
 
@@ -693,7 +709,7 @@ search_reconstruction_sections(query: str, artifact_id: str = "datascrip:bpr:sal
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `search_reconstruction_sections`.
 
-### 22. `search_business_knowledge`
+### 23. `search_business_knowledge`
 
 **Visibilitas MCP:** Hidden from `tools/list` (retained internally).
 
@@ -719,7 +735,7 @@ search_business_knowledge(query: str, results_dir: str = "reports/datascrip/busi
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `search_business_knowledge`.
 
-### 23. `retrieve_business_evidence`
+### 24. `retrieve_business_evidence`
 
 **Visibilitas MCP:** Hidden from `tools/list` (retained internally).
 
@@ -746,7 +762,7 @@ retrieve_business_evidence(query: str, results_dir: str = "reports/datascrip/bus
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `retrieve_business_evidence`.
 
-### 24. `orchestrate_business_process`
+### 25. `orchestrate_business_process`
 
 **Visibilitas MCP:** Hidden from `tools/list` (retained internally).
 
@@ -776,7 +792,7 @@ orchestrate_business_process(query: str, results_dir: str = "reports/datascrip/b
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `orchestrate_business_process`.
 
-### 25. `list_reconstruction_artifacts`
+### 26. `list_reconstruction_artifacts`
 
 **Visibilitas MCP:** Hidden from `tools/list` (retained internally).
 
@@ -800,7 +816,7 @@ list_reconstruction_artifacts(results_dir: str = "reports/datascrip/business_pro
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `list_reconstruction_artifacts`.
 
-### 26. `get_reconstruction_artifact`
+### 27. `get_reconstruction_artifact`
 
 **Visibilitas MCP:** Hidden from `tools/list` (retained internally).
 
@@ -827,7 +843,7 @@ get_reconstruction_artifact(artifact_id: str, results_dir: str = "reports/datasc
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `get_reconstruction_artifact`.
 
-### 27. `get_analysis_coverage`
+### 28. `get_analysis_coverage`
 
 **Visibilitas MCP:** Hidden from `tools/list` (retained internally).
 
@@ -853,7 +869,7 @@ get_analysis_coverage(process: str = "sales_order", results_dir: str = "reports/
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `get_analysis_coverage`.
 
-### 28. `get_business_process_reconstruction`
+### 29. `get_business_process_reconstruction`
 
 **Visibilitas MCP:** Hidden from `tools/list` (retained internally).
 
@@ -882,7 +898,7 @@ get_business_process_reconstruction(process: str = "sales_order", results_dir: s
 
 ## Specialist agents
 
-### 29. `list_nav_specialist_capabilities`
+### 30. `list_nav_specialist_capabilities`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -904,7 +920,7 @@ Tidak ada parameter.
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `list_nav_specialist_capabilities`.
 
-### 30. `delegate_nav_source_analysis`
+### 31. `delegate_nav_source_analysis`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -932,7 +948,7 @@ delegate_nav_source_analysis(company: str, intent: str, query: str | None = None
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `delegate_nav_source_analysis`.
 
-### 31. `delegate_nav_issue_diagnosis`
+### 32. `delegate_nav_issue_diagnosis`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -962,7 +978,7 @@ delegate_nav_issue_diagnosis(company: str, issue: str, target: str, data_dir: st
 
 ## Persisted candidate & knowledge
 
-### 32. `list_candidate_analysis_reports`
+### 33. `list_candidate_analysis_reports`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -993,7 +1009,7 @@ list_candidate_analysis_reports(results_dir: str = "reports/datascrip/business_p
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `list_candidate_analysis_reports`.
 
-### 33. `read_candidate_analysis_report`
+### 34. `read_candidate_analysis_report`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -1018,7 +1034,7 @@ read_candidate_analysis_report(candidate_id: str, results_dir: str = "reports/da
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `read_candidate_analysis_report`.
 
-### 34. `search_indexed_candidate_evidence`
+### 35. `search_indexed_candidate_evidence`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -1045,7 +1061,7 @@ search_indexed_candidate_evidence(query: str, candidate_id: str | None = None, s
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `search_indexed_candidate_evidence`.
 
-### 35. `list_indexed_candidate_sections`
+### 36. `list_indexed_candidate_sections`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -1070,7 +1086,7 @@ list_indexed_candidate_sections(candidate_id: str, limit: int = 100) -> dict[str
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `list_indexed_candidate_sections`.
 
-### 36. `read_indexed_candidate_evidence_by_digest`
+### 37. `read_indexed_candidate_evidence_by_digest`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -1096,7 +1112,7 @@ read_indexed_candidate_evidence_by_digest(candidate_id: str, evidence_sha256: st
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `read_indexed_candidate_evidence_by_digest`.
 
-### 37. `list_indexed_candidate_records`
+### 38. `list_indexed_candidate_records`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -1126,7 +1142,7 @@ list_indexed_candidate_records(candidate_id: str, section: str, offset: int = 0,
 
 ## Native candidate SQLite
 
-### 38. `search_native_candidate_catalog`
+### 39. `search_native_candidate_catalog`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -1153,7 +1169,7 @@ search_native_candidate_catalog(query: str, candidate_id: str | None = None, sec
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `search_native_candidate_catalog`.
 
-### 39. `list_native_candidate_sections`
+### 40. `list_native_candidate_sections`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -1177,7 +1193,7 @@ list_native_candidate_sections(candidate_id: str) -> dict[str, Any]
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `list_native_candidate_sections`.
 
-### 40. `list_native_candidate_records`
+### 41. `list_native_candidate_records`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 
@@ -1204,7 +1220,7 @@ list_native_candidate_records(candidate_id: str, section: str, offset: int = 0, 
 
 **Source:** [`mcp_server.py`](src/nav_ai/mcp_server.py) — `list_native_candidate_records`.
 
-### 41. `read_native_candidate_evidence_by_ordinal`
+### 42. `read_native_candidate_evidence_by_ordinal`
 
 **Visibilitas MCP:** Exposed via `tools/list`.
 

@@ -154,3 +154,74 @@ def test_comment_and_multiple_setrange_bounds_cannot_be_source_proof():
         "src", "b"*64)
     assert not result["predicates"] or all(
         row["predicate"]["status"] == "Unknown" for row in result["predicates"])
+
+
+
+def test_multiline_filter_with_source_line_provenance_across_domains():
+    for record, field in (
+        ("GenJnlLine", "Posting Group"),
+        ("TransferLine", "Source Code"),
+        ("ProdLine", "Status"),
+    ):
+        source = (
+            "1: PROCEDURE Inspect()\n"
+            "2: BEGIN\n"
+            f"3:   {record}.SETFILTER(\n"
+            f"4:     \"{field}\",\n"
+            "5:     '<>A&<>B');\n"
+            f"6:   EXIT({record}.FINDFIRST);\n"
+            "7: END;\n"
+        )
+        result = analyze_predicate_source(source, "original_source", "a" * 64)
+        assert result["status"] == "analyzed"
+        assert result["predicate_scan_gaps"] == []
+        assert result["predicates"][0]["line"] == 3
+        assert result["record_operations"][0]["record_predicate_lines"] == [3]
+        assert result["predicates"][0]["predicate"]["alternatives"][0][0] == {
+            "operator": "not_equal", "value": "A"
+        }
+
+
+def test_commented_filters_do_not_create_verification_evidence():
+    source = (
+        "1: PROCEDURE CheckLine()\n"
+        "2: BEGIN\n"
+        "3: // Line.SETFILTER(\"Code\",'FAIL');\n"
+        "4: {\n"
+        "5:   Line.SETFILTER(\"Code\",'ALSO_FAIL');\n"
+        "6: }\n"
+        "7: Line.SETFILTER(\"Code\",'PASS'); // ignored Line.SETFILTER(\"Code\",'FAIL');\n"
+        "8: EXIT(Line.FINDFIRST);\n"
+        "9: END;\n"
+    )
+    result = analyze_predicate_source(source, "source", "b" * 64)
+    assert len(result["predicates"]) == 1
+    assert result["predicates"][0]["line"] == 7
+    assert result["record_operations"][0]["record_predicate_lines"] == [7]
+
+
+def test_unclosed_multiline_filter_reports_gap_without_inventing_predicate():
+    source = (
+        "1: PROCEDURE Analyze()\n"
+        "2: BEGIN\n"
+        "3: InvoiceLine.SETFILTER(\n"
+        "4:   \"Vendor Code\",'<A'\n"
+        "5: END;\n"
+    )
+    result = analyze_predicate_source(source, "source", "c" * 64)
+    assert not result["predicates"]
+    assert result["status"] == "partial"
+    assert result["predicate_scan_gaps"][0]["line"] == 3
+
+
+def test_later_filter_does_not_change_earlier_find_predicates():
+    source = (
+        "1: PROCEDURE Analyze()\n"
+        "2: BEGIN\n"
+        "3: EXIT(SalesLine.FINDFIRST);\n"
+        "4: SalesLine.SETFILTER(\"Status\",'<>Closed');\n"
+        "5: END;\n"
+    )
+    result = analyze_predicate_source(source, "source", "d" * 64)
+    assert result["record_operations"][0]["record_predicate_lines"] == []
+    assert len(result["predicates"]) == 1

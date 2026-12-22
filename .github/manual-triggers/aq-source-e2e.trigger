@@ -1,5 +1,5 @@
 request: aq-source-e2e
-scope: authenticated original-source NAV MCP, optional bounded procedure-body condition/effect retrieval, source SHA/citation, no causal overclaim
-purpose: manually verify general source body retrieval with immutable Datascrip generation
+scope: authenticated original NAV source body retrieval must inspect at least one original object; log bounded scan coverage
+purpose: detect false-green E2E where source retrieval returns only exhausted index budget
 requested-at: 2026-12-22
-request-sequence: 33
+request-sequence: 34

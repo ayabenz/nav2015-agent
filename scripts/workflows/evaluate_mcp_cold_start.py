@@ -27,6 +27,7 @@ from pathlib import Path
 CAPABILITY_TOOLS = {
     "dataset_orientation": {"describe_datascrip_source_inventory"},
     "evidence_sufficiency": {"assess_nav_evidence_sufficiency"},
+    "semantic_claims": {"analyze_nav_semantic_claims"},
     "identity_discovery": {"search_nav_source_symbols", "search_nav_object_source_previews",
                            "discover_nav_entrypoint_candidates", "search_native_candidate_catalog"},
     "indexed_metadata": {"lookup_nav_object_metadata", "lookup_nav_procedure_metadata",

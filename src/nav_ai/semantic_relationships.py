@@ -43,6 +43,76 @@ def _lines(source: str):
             yield int(m.group(1)), m.group(2)
 
 
+def _sanitized_lines(source: str):
+    """Preserve source line IDs while removing C/AL single-line comments.
+
+    In procedure source (not whole OBJECT exports), standalone braces are
+    C/AL block comments. Whole object exports use braces as structural
+    delimiters, so never guess their meaning from an isolated brace.
+    """
+    original = list(_lines(source))
+    procedure_scope = any(
+        re.search(r"\b(?:LOCAL\s+)?PROCEDURE\b", text, re.IGNORECASE)
+        for _, text in original[:4]
+    ) and not any(text.lstrip().startswith("OBJECT ") for _, text in original[:4])
+    block_depth = 0
+    output = []
+    for line, text in original:
+        result, index, in_string = [], 0, False
+        while index < len(text):
+            ch = text[index]
+            if block_depth:
+                if ch == "{" and procedure_scope:
+                    block_depth += 1
+                elif ch == "}" and procedure_scope:
+                    block_depth -= 1
+                index += 1
+                continue
+            if ch == "'":
+                if in_string and index + 1 < len(text) and text[index + 1] == "'":
+                    result.extend(("'", "'"))
+                    index += 2
+                    continue
+                in_string = not in_string
+            if not in_string and text[index:index + 2] == "//":
+                break
+            if not in_string and procedure_scope and ch == "{":
+                block_depth += 1
+                index += 1
+                continue
+            result.append(ch)
+            index += 1
+        output.append((line, "".join(result)))
+    return output
+
+
+def _filter_calls(lines: list[tuple[int, str]]):
+    """Recognize a call spanning several physical source lines.
+
+    Only calls closed within the bounded scan are emitted as verified
+    predicates; malformed/unreadable forms return an explicit gap.
+    """
+    entry = re.compile(
+        r"\b[A-Za-z_]\w*\.(?:SETFILTER|SETRANGE)\s*\(",
+        re.IGNORECASE,
+    )
+    calls, gaps = [], []
+    for index, (line, text) in enumerate(lines):
+        for match in entry.finditer(text):
+            window = "\n".join(
+                item[1] for item in lines[index:index + 12]
+            )
+            text_from_call = window[match.start():]
+            parsed = _CALL.match(text_from_call)
+            if parsed is None:
+                gaps.append({
+                    "line": line, "reason": "unparsed_or_incomplete_filter_call"
+                })
+            else:
+                calls.append((line, parsed))
+    return calls, gaps
+
+
 def _literal(expression: str) -> str | None:
     expression = expression.strip()
     if len(expression) >= 2 and expression[0] == expression[-1] == "'":
@@ -106,10 +176,9 @@ def analyze_predicate_source(source: str, source_file: str, source_sha256: str,
                              procedure_name: str | None = None) -> dict:
     """Source-bound relationships, with no claim of runtime or category truth."""
     events, filters, observations = [], {}, []
-    for line, text in _lines(source):
-        if text.lstrip().startswith("//"):
-            continue
-        for m in _CALL.finditer(text):
+    sanitized = _sanitized_lines(source)
+    filter_calls, scan_gaps = _filter_calls(sanitized)
+    for line, m in filter_calls:
             record, op, field, expr = m.group("record", "operation", "field", "expr")
             predicate = _predicate(expr) if op.upper() == "SETFILTER" else _range_predicate(expr)
             if op.upper() == "SETRANGE" and "," in expr and not expr.strip().startswith("'"):
@@ -123,6 +192,7 @@ def analyze_predicate_source(source: str, source_file: str, source_sha256: str,
                      "relation": "filters_records_not_entity_classification"}
             events.append(event)
             filters.setdefault(record.casefold(), []).append(event)
+    for line, text in sanitized:
         match_exit = _EXIT_FIND.search(text)
         if match_exit:
             record, op = match_exit.group("record", "operation")
@@ -148,7 +218,7 @@ def analyze_predicate_source(source: str, source_file: str, source_sha256: str,
             break
     caller_relations = []
     if caller_source:
-        lines = list(_lines(caller_source))
+        lines = _sanitized_lines(caller_source)
         for i, (line, text) in enumerate(lines):
             m = _IF_CALL.search(text)
             if not m or (procedure_name and m.group("call").split(".")[-1].casefold()
@@ -176,7 +246,8 @@ def analyze_predicate_source(source: str, source_file: str, source_sha256: str,
                 break
     return {
         "schema_version": "nav-semantic-relations-v1",
-        "status": "partial" if truncated else "analyzed",
+        "status": "partial" if truncated or scan_gaps else "analyzed",
+        "predicate_scan_gaps": scan_gaps,
         "source": {"file": source_file, "sha256": source_sha256},
         "predicates": events,
         "record_operations": observations,

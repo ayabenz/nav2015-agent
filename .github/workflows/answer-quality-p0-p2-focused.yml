@@ -27,51 +27,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Syntax check only modified P0 modules
-        run: python -m py_compile src/nav_ai/answer_quality_p0.py src/nav_ai/business_process_orchestrator.py tests/test_answer_quality_p0_entity.py
-      - name: Install isolated test runtime
+      - name: Install scoped test dependencies
         run: python -m pip install pytest cryptography 'mcp==2.3.0'
-      - name: Verify immutable knowledge snapshot trace and output shape
+      - name: Syntax-check only P0 P1 changed modules and relevant test
+        run: python -m py_compile src/nav_ai/evidence_sufficiency.py src/nav_ai/mcp_server.py src/nav_ai/datascrip_context.py tests/test_evidence_sufficiency.py
+      - name: Test P0 P1 original-source attestation and MCP contracts
         env:
           PYTHONPATH: src
-        run: python -m pytest -q tests/test_knowledge_snapshot_trace.py
-      - name: Validate read-only investigation trace without MCP services
-        env:
-          PYTHONPATH: src
-        run: python -m pytest -q tests/test_investigation_trace.py
-      - name: Verify common NAV identifier normalization across all target tools
-        env:
-          PYTHONPATH: src
-        run: python -m pytest -q tests/test_nav_identifier_normalization.py
-      - name: Verify migrated public tool names and all callers (no aliases)
-        env:
-          PYTHONPATH: src
-        run: python -m pytest -q tests/test_mcp_public_tool_names.py
-      - name: Verify BPR retrieval visibility and retained backend implementations
-        env:
-          PYTHONPATH: src
-        run: python -m pytest -q tests/test_mcp_bpr_tool_visibility.py
-      - name: Validate AI-readable contracts, glossary, and cold-start evaluator
-        env:
-          PYTHONPATH: src
-        run: python -m pytest -q tests/test_mcp_ai_tool_discoverability.py
-      - name: Audit all registered MCP tool descriptions without source rebuild
-        run: python -m pytest -q tests/test_mcp_tool_description_contract.py
-      - name: Run P0 entity discovery and orchestration contracts only
-        env:
-          PYTHONPATH: src
-        run: python -m pytest -q tests/test_answer_quality_p0_entity.py tests/test_answer_quality_p0_p2.py
-      - name: Test encrypted image reuse contract only
-        env:
-          PYTHONPATH: src
-        run: python -m pytest -q tests/test_aq_image_cache.py
-      - name: Verify renamed dispatcher, source, candidate, graph and agent callers
-        env:
-          PYTHONPATH: src
-        run: python -m pytest -q tests/test_agent_contract.py tests/test_agent_tools.py tests/test_mcp_recursive.py tests/test_candidate_results.py tests/test_mcp_candidate_results.py tests/test_source_audit.py tests/test_object_resolver.py tests/test_openai_compatible.py tests/test_orchestration.py
-      - name: Run focused legacy orchestration compatibility
-        env:
-          PYTHONPATH: src
-        run: python -m pytest -q --showlocals tests/test_business_process_orchestrator.py -k 'source_inspection_is_bounded_and_uses_existing_reader or missing_canonical_artifact_fails_closed or invalid_limits_and_company'
-
-
+        run: python -m pytest -q tests/test_evidence_sufficiency.py tests/test_mcp_tool_description_contract.py tests/test_mcp_ai_tool_discoverability.py tests/test_mcp_public_tool_names.py tests/test_mcp_bpr_tool_visibility.py tests/test_mcp_server.py

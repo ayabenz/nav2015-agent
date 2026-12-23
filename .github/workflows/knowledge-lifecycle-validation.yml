@@ -1,45 +1,7 @@
 name: Knowledge Lifecycle Validation
 # Stage 15 final focused regression request: validate lifecycle contracts without rebuilding production candidates.
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths:
-      - 'scripts/workflows/knowledge_lifecycle.py'
-      - 'scripts/workflows/knowledge_generation.py'
-      - 'scripts/workflows/knowledge_reconciliation.py'
-      - 'scripts/workflows/knowledge_trigger.py'
-      - 'scripts/workflows/regression_receipt.py'
-      - 'scripts/workflows/regression_scope.py'
-      - 'tests/test_regression_scope.py'
-      - 'scripts/workflows/plan_knowledge_run.py'
-      - 'scripts/workflows/discover_knowledge_runs.py'
-      - 'scripts/workflows/build_knowledge_generation.py'
-      - 'scripts/workflows/restore_generation_graph.py'
-      - 'src/nav_ai/knowledge_snapshot.py'
-      - 'src/nav_ai/mcp_server.py'
-      - 'src/nav_ai/mcp_http.py'
-      - 'src/nav_ai/reconstruction_registry.py'
-      - 'scripts/workflows/plan_candidate_matrix.py'
-      - 'scripts/workflows/validate_reusable_manifests.py'
-      - 'scripts/workflows/download_current_run_candidate_zips.py'
-      - 'tests/test_download_current_run_candidate_zips.py'
-      - 'tests/test_incremental_full_equivalence.py'
-      - 'scripts/workflows/compare_hardened_discovery.py'
-      - 'scripts/workflows/summarize_hardened_timings.py'
-      - 'tests/test_summarize_hardened_timings.py'
-      - 'tests/test_compare_hardened_discovery.py'
-      - 'tests/test_candidate_fingerprint_contract.py'
-      - 'tests/test_plan_candidate_matrix.py'
-      - 'tests/test_incremental_source_tracing.py'
-      - 'tests/test_knowledge_*.py'
-      - 'tests/test_verify_remote_generation.py'
-      - 'scripts/workflows/verify_remote_generation.py'
-      - 'tests/test_inventory_fingerprint_contract.py'
-      - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
-      - '.github/workflows/knowledge-lifecycle-validation.yml'
-      - '.github/stage15-full-regression-request.json'
-  schedule:
-    - cron: '17 19 * * *' # 02:17 Asia/Jakarta (UTC+7), daily
   workflow_dispatch:
     inputs:
       full_regression:

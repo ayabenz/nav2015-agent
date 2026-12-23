@@ -1,10 +1,7 @@
 name: Stage 15 Deployment Contract
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths:
-      - '.github/workflows/stage15-production-deploy.yml'
-      - '.github/workflows/stage15-deployment-contract.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

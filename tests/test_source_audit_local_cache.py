@@ -7,7 +7,7 @@ import pytest
 from pathlib import Path
 
 
-from nav_ai.source_audit import get_object_source
+from nav_ai.source_audit import read_nav_object_cal_source
 
 
 OBJECT_TEXT = """OBJECT Codeunit 90 Cache Test
@@ -57,7 +57,7 @@ def _write_cache(data_dir: Path, *, corrupt: bool = False) -> Path:
 def test_get_object_source_reads_manifest_backed_local_cache(tmp_path: Path):
     _write_cache(tmp_path)
 
-    result = get_object_source(
+    result = read_nav_object_cal_source(
         company="datascrip",
         target="Codeunit 90",
         data_dir=tmp_path,
@@ -75,7 +75,7 @@ def test_local_cache_checksum_mismatch_is_rejected(tmp_path: Path):
     _write_cache(tmp_path, corrupt=True)
 
     with pytest.raises(ValueError, match="Cached source size mismatch"):
-        get_object_source(
+        read_nav_object_cal_source(
             company="datascrip",
             target="Codeunit 90",
             data_dir=tmp_path,
@@ -117,7 +117,7 @@ def test_generated_cache_matches_raw_source_for_small_archive(tmp_path: Path):
         check=True, cwd=repository_root, capture_output=True, text=True,
     )
 
-    cached_result = get_object_source(
+    cached_result = read_nav_object_cal_source(
         company="datascrip", target="Codeunit 90", data_dir=tmp_path,
     )
 
@@ -125,7 +125,7 @@ def test_generated_cache_matches_raw_source_for_small_archive(tmp_path: Path):
     raw_company_dir = raw_dir / "input" / "datascrip"
     raw_company_dir.mkdir(parents=True)
     (raw_company_dir / "datascrip.zip").write_bytes(source_archive.read_bytes())
-    raw_result = get_object_source(
+    raw_result = read_nav_object_cal_source(
         company="datascrip", target="Codeunit 90", data_dir=raw_dir,
     )
 

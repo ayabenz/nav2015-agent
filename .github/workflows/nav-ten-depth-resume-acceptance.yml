@@ -1,8 +1,7 @@
 name: NAV Ten Object Native Depth 7 Checkpoint Resume Acceptance
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [integrate-metadata-aggregate-datascrip-20261219]
-    paths: ['.github/ten-native-resume-acceptance-request.txt']
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read

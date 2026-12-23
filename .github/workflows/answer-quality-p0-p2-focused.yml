@@ -1,0 +1,37 @@
+name: Answer Quality P0-P2 Focused
+# Opt-in trigger-file commit or explicit workflow_dispatch; no ordinary push/PR/schedule.
+# Opt-in execution: only a deliberate commit to this dedicated trigger file.
+# Ordinary source pushes, PRs, and schedules do not run this workflow.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - '.github/manual-triggers/aq-p0-focused.trigger'
+
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Identify exact requested commit
+        run: |
+          echo "P0 focused validation sha=${GITHUB_SHA} event=${GITHUB_EVENT_NAME}"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install scoped test dependencies
+        run: python -m pip install pytest cryptography 'mcp==2.3.0'
+      - name: Syntax-check only P0 P1 changed modules and relevant test
+        run: python -m py_compile src/nav_ai/source_body_index.py tests/test_source_body_index.py src/nav_ai/source_body_retrieval.py tests/test_source_body_retrieval.py src/nav_ai/hybrid_retrieval_recovery.py tests/test_hybrid_retrieval_recovery.py src/nav_ai/business_discovery.py tests/test_discovery_relevance_calibration.py src/nav_ai/semantic_relationships.py src/nav_ai/evidence_metadata.py src/nav_ai/evidence_sufficiency.py src/nav_ai/mcp_server.py src/nav_ai/datascrip_context.py tests/test_semantic_relationships.py tests/test_evidence_metadata.py tests/test_knowledge_snapshot_trace.py tests/test_evidence_sufficiency.py
+      - name: Test P0 P1 original-source attestation and MCP contracts
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_source_body_index.py tests/test_source_body_retrieval.py tests/test_hybrid_retrieval_recovery.py tests/test_discovery_relevance_calibration.py tests/test_semantic_relationships.py tests/test_evidence_metadata.py tests/test_evidence_sufficiency.py tests/test_mcp_tool_description_contract.py tests/test_mcp_ai_tool_discoverability.py tests/test_mcp_public_tool_names.py tests/test_mcp_bpr_tool_visibility.py tests/test_mcp_server.py::test_mcp_stdio_discovers_and_invokes_nav_tools

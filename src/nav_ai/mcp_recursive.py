@@ -51,6 +51,8 @@ def _identity(company, target, data_dir, *, analyze_conditions, resolve_object_d
     root, graph_path, source_fingerprint, graph_digest = _provenance(company, data_dir)
     candidate_fingerprint = hashlib.sha256(target.casefold().encode()).hexdigest()
     options = {"company": company, "analyze_conditions": analyze_conditions}
+    if resolve_object_dispatch and not analyze_conditions:
+        options["analysis_mode"] = "structural_source_backed_v2"
     identity = recursive_checkpoint_identity(source_fingerprint, candidate_fingerprint,
                                               graph_digest, options)
     return root, graph_path, source_fingerprint, graph_digest, candidate_fingerprint, identity
@@ -58,8 +60,21 @@ def _identity(company, target, data_dir, *, analyze_conditions, resolve_object_d
 
 def _bounded_trace(trace, *, include_source, max_chars):
     checkpoint = trace.get("traversal_checkpoint", {})
+    incomplete = []
+    if checkpoint.get("partial_reason"):
+        incomplete.append(str(checkpoint["partial_reason"]))
+    if trace.get("truncated") and "truncated" not in incomplete:
+        incomplete.append("truncated")
+    if trace.get("dispatch_unresolved"):
+        incomplete.append("unresolved_dispatch")
+    if trace.get("entrypoint_source_unavailable"):
+        incomplete.append("entrypoint_source_unavailable")
     result = {
         "target": trace.get("start"), "runtime_executed": False,
+        "semantic_answer_verified": False,
+        "coverage_complete": not incomplete,
+        "recovery_required": bool(incomplete),
+        "incomplete_reasons": incomplete,
         "budget_provenance": trace.get("recursive_budget_provenance"),
         "partial_reason": checkpoint.get("partial_reason"),
         "recursive_checkpoint_identity": trace.get("recursive_checkpoint_identity"),
@@ -139,7 +154,7 @@ def _trace_timeout(seconds: int):
             signal.setitimer(signal.ITIMER_REAL, *previous_timer)
 
 
-def trace_process_recursive(company: str, target: str, data_dir: Path, *,
+def trace_nav_recursive_call_graph(company: str, target: str, data_dir: Path, *,
                             max_depth=5, max_nodes=5000, analyze_conditions=False,
                             include_source=False, resolve_object_dispatch=True,
                             reuse_checkpoint=True, max_chars=16000, timeout_seconds=60):
@@ -231,7 +246,7 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
             "completed_depth": saved["completed_depth"] if saved else -1,
             "frontier_count": len(saved["frontier"]) if saved else 0,
             "continuation": {
-                "tool": "trace_process_recursive", "target": target,
+                "tool": "trace_nav_recursive_call_graph", "target": target,
                 "reuse_checkpoint": True, "max_depth": max_depth,
                 "max_nodes": max_nodes,
             } if saved is not None else None,
@@ -241,7 +256,7 @@ def trace_process_recursive(company: str, target: str, data_dir: Path, *,
         }
 
 
-def get_trace_status(company: str, target: str, data_dir: Path, *,
+def inspect_nav_call_graph_checkpoint(company: str, target: str, data_dir: Path, *,
                      analyze_conditions=False, resolve_object_dispatch=True):
     if not resolve_object_dispatch:
         return {"target": target, "available": False, "runtime_executed": False}
@@ -260,20 +275,101 @@ def get_trace_status(company: str, target: str, data_dir: Path, *,
     }
 
 
-def search_object_source(company: str, query: str, data_dir: Path, *,
+def search_nav_object_source_previews(company: str, query: str, data_dir: Path, *,
                          limit=10, offset=0, max_chars=16000):
-    """Bounded source lookup by canonical NAV identity; no broad unbounded ZIP scans."""
-    if not _TARGET.fullmatch(query) or "." in query:
-        raise ValueError("Source lookup requires canonical object identity, e.g. Codeunit 90")
-    source = _resolve_object(data_dir, company, query)
-    text = source["object_text"]
-    preview = text[:min(2000, max_chars // 2)]
-    matches = [{
-        "object": query, "source_file": source["source_file"],
-        "source_sha256": source["source_sha256"],
-        "object_line_start": source["object_line_start"],
-        "object_line_end": source["object_line_end"],
-        "preview": preview,
-    }]
-    return {"query": query, "total": 1, "offset": offset, "limit": limit,
-            "matches": matches[offset:offset + limit], "runtime_executed": False}
+    """Search a bounded source index, then inspect original NAV source.
+
+    A query is not an identity. Multiple candidates are normal evidence for
+    discovery; only exact source reads require a single canonical target.
+    """
+    if _TARGET.fullmatch(query):
+        if "." in query:
+            raise ValueError("Source search requires an object identity")
+        source = _resolve_object(data_dir, company, query)
+        preview = source["object_text"][:min(2000, max_chars // 2)]
+        matches = [{
+            "object": query, "source_file": source["source_file"],
+            "source_sha256": source["source_sha256"],
+            "object_line_start": source["object_line_start"],
+            "object_line_end": source["object_line_end"],
+            "preview": preview, "match_reason": "canonical_identity",
+        }]
+        return {"query": query, "total": 1, "offset": offset, "limit": limit,
+                "matches": matches[offset:offset + limit], "runtime_executed": False}
+
+    # Only the existing immutable symbol index determines possible objects.
+    # Never scan the entire source archive or infer object numbers from text.
+    raw_terms = [
+        word for word in re.findall(r"[a-z0-9]+", query.casefold())
+        if len(word) >= 3 and word not in {
+            "the", "and", "for", "from", "with", "dari", "yang",
+            "untuk", "dalam", "proses", "apa", "bagaimana", "kapan",
+        }
+    ]
+    terms = list(dict.fromkeys(raw_terms))[:10]
+    if not terms:
+        return {"query": query, "total": 0, "offset": offset, "limit": limit,
+                "matches": [], "status": "insufficient_query", "runtime_executed": False}
+    index = data_dir / "search" / company / "search.db"
+    if not index.is_file():
+        return {"query": query, "total": 0, "offset": offset, "limit": limit,
+                "matches": [], "status": "index_unavailable", "runtime_executed": False}
+    sql_text = "lower(coalesce(name,'') || ' ' || coalesce(object_name,'') || ' ' || coalesce(detail,''))"
+    predicates = " OR ".join(sql_text + " LIKE ?" for _ in terms)
+    with sqlite3.connect(f"file:{index.resolve().as_posix()}?mode=ro", uri=True) as db:
+        rows = db.execute(
+            "SELECT kind,name,object_type,object_id,object_name,detail,source_file,line "
+            "FROM symbols WHERE source_file IS NOT NULL AND (" + predicates + ") "
+            "ORDER BY object_type,object_id,line LIMIT 4000",
+            tuple("%" + token + "%" for token in terms),
+        ).fetchall()
+    ranked = {}
+    for kind, name, typ, oid, object_name, detail, filename, line in rows:
+        if not typ or oid is None:
+            continue
+        content = " ".join(str(part or "") for part in (name, object_name, detail)).casefold()
+        hits = sum(1 for term in terms if term in content)
+        if not hits:
+            continue
+        identity = f"{typ} {oid}"
+        score = hits * 10 + (3 if kind == "procedure" else 0)
+        current = ranked.get(identity)
+        if current is None or score > current["score"]:
+            ranked[identity] = {
+                "object": identity, "score": score, "source_symbol": name,
+                "source_file_index": filename, "source_symbol_line": line,
+                "source_symbol_kind": kind,
+            }
+    ordered = sorted(ranked.values(), key=lambda row: (-row["score"], row["object"]))
+    matches = []
+    failed = 0
+    for row in ordered[offset:offset + limit]:
+        try:
+            source = _resolve_object(data_dir, company, row["object"])
+        except (FileNotFoundError, ValueError, OSError):
+            failed += 1
+            continue
+        text_lines = source["object_text"].splitlines()
+        absolute_line = row.get("source_symbol_line") or source["object_line_start"]
+        relative_line = max(0, int(absolute_line) - int(source["object_line_start"]))
+        lo = max(0, relative_line - 3)
+        hi = min(len(text_lines), relative_line + 12)
+        preview = "\n".join(
+            f"{source['object_line_start'] + pos}: {text_lines[pos]}"
+            for pos in range(lo, hi)
+        )[:min(2000, max_chars // 2)]
+        matches.append({
+            **row, "source_file": source["source_file"],
+            "source_sha256": source["source_sha256"],
+            "object_line_start": source["object_line_start"],
+            "object_line_end": source["object_line_end"],
+            "preview": preview, "match_reason": "indexed_source_content",
+        })
+    return {
+        "query": query, "total": len(ordered), "offset": offset,
+        "limit": limit, "matches": matches,
+        "status": "found" if matches else "not_found",
+        "source_resolution_failures": failed,
+        "index_scan_truncated": len(rows) == 4000,
+        "runtime_executed": False,
+    }

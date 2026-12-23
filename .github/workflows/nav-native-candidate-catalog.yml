@@ -166,13 +166,13 @@ jobs:
                   async with ClientSession(r,w) as session:
                       await session.initialize()
                       names={x.name for x in (await session.list_tools()).tools}
-                      required={'search_native_candidate_catalog','list_native_candidate_sections','list_native_candidate_records','get_native_candidate_evidence'}
+                      required={'search_native_candidate_catalog','list_native_candidate_sections','list_native_candidate_records','read_native_candidate_evidence_by_ordinal'}
                       assert required<=names,names
                       cid=rows[0][0]
                       response=await session.call_tool('list_native_candidate_sections',{'candidate_id':cid})
                       assert not response.is_error and response.structured_content['status']=='ok',response
                       if symbol is not None:
-                          found=await session.call_tool('search_candidate_knowledge',{'query':token,'candidate_id':symbol[0]})
+                          found=await session.call_tool('search_indexed_candidate_evidence',{'query':token,'candidate_id':symbol[0]})
                           assert not found.is_error and found.structured_content['status']=='ok'
                           assert found.structured_content['results'],found
                       fields=response.structured_content['sections']
@@ -180,7 +180,7 @@ jobs:
                       browse=await session.call_tool('list_native_candidate_records',{'candidate_id':cid,'section':selected['section'],'limit':1})
                       assert not browse.is_error and browse.structured_content['status']=='ok',browse
                       rec=browse.structured_content['records'][0]
-                      detail=await session.call_tool('get_native_candidate_evidence',{
+                      detail=await session.call_tool('read_native_candidate_evidence_by_ordinal',{
                           'candidate_id':cid,'section':selected['section'],'ordinal':rec['ordinal'],
                           'max_chars':128,'expected_sha256':rec['evidence_sha256']})
                       assert not detail.is_error and detail.structured_content['status']=='ok',detail

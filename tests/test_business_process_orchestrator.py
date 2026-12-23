@@ -61,7 +61,7 @@ def test_source_inspection_is_bounded_and_uses_existing_reader(monkeypatch):
     assert result["status"] == "success", result
     assert result["source_reads"] == 1
     assert [name for name, _ in calls] == [
-        "discover_business_process", "analyze_business_process", "get_object_source"]
+        "discover_nav_entrypoint_candidates", "analyze_nav_entrypoint_call_graph", "read_nav_object_cal_source"]
     assert calls[1][1]["max_nodes"] == 40
     assert calls[2][1]["max_chars"] == 4000
     assert result["source_discovery"]["status"] == "success"
@@ -106,7 +106,7 @@ def test_default_orchestration_consumes_real_cited_source():
 def test_graph_contract_payload_is_correlated_not_transport_success(monkeypatch, tmp_path):
     from nav_ai import agent_contract
     def fake_call(name, arguments):
-        if name == "analyze_business_process":
+        if name == "analyze_nav_entrypoint_call_graph":
             return {"status": "success", "result": {"status": "found", "processes": [
                 {"root": "Codeunit 80", "steps": [{"node": "Codeunit 80.Post", "depth": 0}],
                  "truncated": False}]}}
@@ -306,7 +306,7 @@ def test_unbound_graph_never_triggers_recursive_trace(monkeypatch):
     result = orchestrate_business_process("posting order", ROOT)
     if not result["evidence_consumption"]["dependency_graph"]["provenance"]["graph_source_verified"]:
         assert result["targeted_trace"]["status"] == "graph_identity_unverified"
-        assert "trace_process_recursive" not in calls
+        assert "trace_nav_recursive_call_graph" not in calls
         assert result["trace_executed"] is False
 
 
@@ -346,7 +346,7 @@ def test_targeted_trace_payload_consumption(monkeypatch, tmp_path):
     calls = []
     def invoke(name, args):
         calls.append(name)
-        if name == "trace_process_recursive":
+        if name == "trace_nav_recursive_call_graph":
             assert args["max_nodes"] == 40
             return {"status": "success", "result": {"target": target,
                     "visited_count": 2, "call_edges": [{"src": target, "dst": "Codeunit 12.Run", "src_depth": 0, "dst_depth": 1},
@@ -355,7 +355,7 @@ def test_targeted_trace_payload_consumption(monkeypatch, tmp_path):
     monkeypatch.setattr(agent_contract, "call_tool", invoke)
     result = orchestrate_business_process("posting order", ROOT, data_dir=str(tmp_path), max_steps=20)
     assert any("procedure_correlation_missing" in s["evidence_coverage"]["gaps"] for s in result["steps"])
-    assert calls.count("trace_process_recursive") == 1
+    assert calls.count("trace_nav_recursive_call_graph") == 1
     assert result["trace_executed"]
     assert any(s.get("trace_evidence", {}).get("status") == "consumed" for s in result["steps"])
     edges = [e for s in result["steps"] for e in s.get("trace_evidence", {}).get("call_edges", [])]
@@ -365,7 +365,7 @@ def test_targeted_trace_payload_consumption(monkeypatch, tmp_path):
 
 def test_real_recursive_engine_returns_root_connected_edges(tmp_path, monkeypatch):
     import sqlite3
-    from nav_ai.mcp_recursive import trace_process_recursive
+    from nav_ai.mcp_recursive import trace_nav_recursive_call_graph
     root = Path(ROOT).parents[2].resolve()
     source = tmp_path / "input/datascrip/datascrip.zip"
     graph = tmp_path / "depgraph/datascrip/depgraph.db"
@@ -379,7 +379,7 @@ def test_real_recursive_engine_returns_root_connected_edges(tmp_path, monkeypatc
                          "WHERE p.object_node='Codeunit 80' "
                          "GROUP BY p.node ORDER BY COUNT(*) ASC, p.node LIMIT 1").fetchone()
     assert row is not None
-    result = trace_process_recursive("datascrip", row[0], tmp_path,
+    result = trace_nav_recursive_call_graph("datascrip", row[0], tmp_path,
                                      max_depth=2, max_nodes=40,
                                      timeout_seconds=10, max_chars=4000)
     assert result.get("status") != "partial_timeout", result
@@ -410,13 +410,13 @@ def test_real_recursive_engine_returns_root_connected_edges(tmp_path, monkeypatc
     calls = []
     def invoke(name, args):
         calls.append(name)
-        if name == "trace_process_recursive":
+        if name == "trace_nav_recursive_call_graph":
             return original_call(name, args)
         return {"status": "success", "result": {"processes": []}}
     monkeypatch.setattr(agent_contract, "call_tool", invoke)
     package = orchestrate_business_process("posting order", ROOT,
                                            data_dir=str(tmp_path), max_steps=20)
-    assert calls.count("trace_process_recursive") == 1, package["targeted_trace"]
+    assert calls.count("trace_nav_recursive_call_graph") == 1, package["targeted_trace"]
     assert package["trace_executed"], package["targeted_trace"]
     assert package["targeted_trace"]["policy"]["eligible_phase_count"] >= 1
     assert package["targeted_trace"]["policy"]["attempt_count"] == 1
@@ -691,9 +691,9 @@ def test_source_only_query_skips_irrelevant_graph_tool(monkeypatch):
     monkeypatch.setattr(agent_contract, "call_tool", tracked)
     result = orchestrate_business_process("lihat source Codeunit 80", ROOT)
     assert result["evidence_requirements"]["intent"] == "object_or_source"
-    assert "discover_business_process" not in called
-    assert "analyze_business_process" not in called
-    assert "trace_process_recursive" not in called
+    assert "discover_nav_entrypoint_candidates" not in called
+    assert "analyze_nav_entrypoint_call_graph" not in called
+    assert "trace_nav_recursive_call_graph" not in called
     assert result["targeted_trace"]["status"] == "source_only_no_recursive_trace"
     assert result["runtime_verified"] is False
 
@@ -714,9 +714,9 @@ def test_source_only_explicit_object_reads_directly_with_bounded_budget(monkeypa
     assert result["direct_source"]["target"] == "Codeunit 80"
     assert result["direct_source"]["runtime_verified"] is False
     assert result["source_reads"] <= 1
-    assert any(name == "get_object_source" and args["target"] == "Codeunit 80"
+    assert any(name == "read_nav_object_cal_source" and args["target"] == "Codeunit 80"
                for name, args in calls)
-    assert not any(name in ("analyze_business_process", "trace_process_recursive")
+    assert not any(name in ("analyze_nav_entrypoint_call_graph", "trace_nav_recursive_call_graph")
                    for name, _ in calls)
 
 
@@ -734,7 +734,7 @@ def test_source_only_zero_source_budget_skips_direct_read(monkeypatch):
         "lihat source Codeunit 80", ROOT, max_source_reads=0)
     assert result["direct_source"] is None
     assert result["source_reads"] == 0
-    assert "get_object_source" not in called
+    assert "read_nav_object_cal_source" not in called
 
 
 
@@ -743,7 +743,7 @@ def test_failed_direct_reader_does_not_count_as_retrieved_source(monkeypatch):
     original = agent_contract.call_tool
 
     def failed_reader(name, arguments):
-        if name == "get_object_source":
+        if name == "read_nav_object_cal_source":
             return {"status": "unavailable", "reason": "fixture"}
         return original(name, arguments)
 
@@ -763,7 +763,7 @@ def test_source_only_success_does_not_claim_mandatory_evidence_complete(monkeypa
     original = agent_contract.call_tool
 
     def reader(name, arguments):
-        if name == "get_object_source":
+        if name == "read_nav_object_cal_source":
             return {"status": "success", "source": "OBJECT Codeunit 80"}
         return original(name, arguments)
 
@@ -790,7 +790,7 @@ def test_unresolved_source_only_has_unresolved_evidence_completeness(monkeypatch
     original = agent_contract.call_tool
 
     def unavailable(name, arguments):
-        if name == "get_object_source":
+        if name == "read_nav_object_cal_source":
             return {"status": "unavailable"}
         return original(name, arguments)
 
@@ -823,7 +823,7 @@ def test_direct_source_empty_success_does_not_satisfy_retrieval(monkeypatch):
     original = agent_contract.call_tool
 
     def empty_reader(name, arguments):
-        if name == "get_object_source":
+        if name == "read_nav_object_cal_source":
             return {"status": "success"}
         return original(name, arguments)
 
@@ -843,7 +843,7 @@ def test_bare_nav_object_identity_routes_to_source_without_graph(monkeypatch):
 
     def tracked(name, arguments):
         called.append(name)
-        if name == "get_object_source":
+        if name == "read_nav_object_cal_source":
             return {"status": "success", "source": "OBJECT Codeunit 80"}
         return original(name, arguments)
 
@@ -852,9 +852,9 @@ def test_bare_nav_object_identity_routes_to_source_without_graph(monkeypatch):
     assert result["evidence_requirements"]["intent"] == "object_or_source"
     assert result["direct_source"]["target"] == "Codeunit 80"
     assert result["status"] == "success"
-    assert "analyze_business_process" not in called
-    assert "discover_business_process" not in called
-    assert "trace_process_recursive" not in called
+    assert "analyze_nav_entrypoint_call_graph" not in called
+    assert "discover_nav_entrypoint_candidates" not in called
+    assert "trace_nav_recursive_call_graph" not in called
 
 
 
@@ -863,7 +863,7 @@ def test_retrieved_unconsumed_source_is_not_simultaneously_missing(monkeypatch):
     original = agent_contract.call_tool
 
     def source_reader(name, arguments):
-        if name == "get_object_source":
+        if name == "read_nav_object_cal_source":
             return {"status": "success", "source": "OBJECT Codeunit 80"}
         return original(name, arguments)
 
@@ -883,9 +883,9 @@ def test_direct_reader_provenance_can_satisfy_source_only_mandatory_evidence(mon
     original = agent_contract.call_tool
 
     def verified_reader(name, arguments):
-        if name == "get_object_source":
+        if name == "read_nav_object_cal_source":
             return {
-                "status": "success", "tool_name": "get_object_source",
+                "status": "success", "tool_name": "read_nav_object_cal_source",
                 "result": {
                     "target": "Codeunit 80", "source": "1: OBJECT Codeunit 80",
                     "source_file": "codeunit/Codeunit80.txt",
@@ -911,9 +911,9 @@ def test_direct_reader_rejects_mismatched_source_line_numbers(monkeypatch):
     original = agent_contract.call_tool
 
     def mismatched_reader(name, arguments):
-        if name == "get_object_source":
+        if name == "read_nav_object_cal_source":
             return {
-                "status": "success", "tool_name": "get_object_source",
+                "status": "success", "tool_name": "read_nav_object_cal_source",
                 "result": {
                     "target": "Codeunit 80", "source": "2: OBJECT Codeunit 80",
                     "source_file": "codeunit/Codeunit80.txt",
@@ -938,8 +938,8 @@ def test_direct_source_provenance_does_not_claim_independent_hash_verification(m
     original = agent_contract.call_tool
 
     def attested_reader(name, arguments):
-        if name == "get_object_source":
-            return {"status": "success", "tool_name": "get_object_source",
+        if name == "read_nav_object_cal_source":
+            return {"status": "success", "tool_name": "read_nav_object_cal_source",
                     "result": {"target": "Codeunit 80",
                                "source": "1: OBJECT Codeunit 80",
                                "source_file": "codeunit/Codeunit80.txt",
@@ -963,8 +963,8 @@ def test_direct_reader_rejects_citation_from_different_nav_object(monkeypatch):
     original = agent_contract.call_tool
 
     def mismatched_object(name, arguments):
-        if name == "get_object_source":
-            return {"status": "success", "tool_name": "get_object_source",
+        if name == "read_nav_object_cal_source":
+            return {"status": "success", "tool_name": "read_nav_object_cal_source",
                     "result": {"target": "Codeunit 80",
                                "source": "1: OBJECT Codeunit 80",
                                "source_file": "codeunit/Codeunit90.txt",
@@ -987,8 +987,8 @@ def test_invalid_attested_reader_is_verification_failure(monkeypatch):
     original = agent_contract.call_tool
 
     def invalid_attestation(name, arguments):
-        if name == "get_object_source":
-            return {"status": "success", "tool_name": "get_object_source",
+        if name == "read_nav_object_cal_source":
+            return {"status": "success", "tool_name": "read_nav_object_cal_source",
                     "result": {"target": "Codeunit 80",
                                "source": "1: OBJECT Codeunit 80",
                                "source_file": "codeunit/Codeunit90.txt",
@@ -1013,7 +1013,7 @@ def test_source_only_unverified_payload_cannot_pass_answer_gate(monkeypatch):
     original = agent_contract.call_tool
 
     def legacy_reader(name, arguments):
-        if name == "get_object_source":
+        if name == "read_nav_object_cal_source":
             return {"status": "success", "source": "OBJECT Codeunit 80"}
         return original(name, arguments)
 
@@ -1030,8 +1030,8 @@ def test_verified_source_only_payload_passes_answer_gate(monkeypatch):
     original = agent_contract.call_tool
 
     def attested_reader(name, arguments):
-        if name == "get_object_source":
-            return {"status": "success", "tool_name": "get_object_source",
+        if name == "read_nav_object_cal_source":
+            return {"status": "success", "tool_name": "read_nav_object_cal_source",
                     "result": {"target": "Codeunit 80",
                                "source": "1: OBJECT Codeunit 80",
                                "source_file": "codeunit/Codeunit80.txt",
@@ -1055,8 +1055,8 @@ def test_empty_successful_attested_source_reader_fails_closed(monkeypatch):
     original = agent_contract.call_tool
 
     def empty_reader(name, arguments):
-        if name == "get_object_source":
-            return {"status": "success", "tool_name": "get_object_source",
+        if name == "read_nav_object_cal_source":
+            return {"status": "success", "tool_name": "read_nav_object_cal_source",
                     "result": {"target": "Codeunit 80", "source": ""}}
         return original(name, arguments)
 
@@ -1129,7 +1129,7 @@ def test_targeted_trace_policy_never_traces_source_only_or_report_only(monkeypat
 
     def observed_call(name, arguments):
         calls.append(name)
-        if name == "trace_process_recursive":
+        if name == "trace_nav_recursive_call_graph":
             raise AssertionError("recursive tracing must not run")
         return original(name, arguments)
 
@@ -1140,7 +1140,7 @@ def test_targeted_trace_policy_never_traces_source_only_or_report_only(monkeypat
     report = orchestrate_business_process("posting order", ROOT, inspect_source=False)
     assert report["targeted_trace"]["status"] == "report_only"
     assert report["targeted_trace"]["policy"]["attempt_count"] == 0
-    assert "trace_process_recursive" not in calls
+    assert "trace_nav_recursive_call_graph" not in calls
 
 
 
@@ -1235,7 +1235,7 @@ def test_independent_discovery_and_graph_reads_execute_concurrently(monkeypatch)
     observed = []
 
     def concurrent_read(name, arguments):
-        if name in ("discover_business_process", "analyze_business_process"):
+        if name in ("discover_nav_entrypoint_candidates", "analyze_nav_entrypoint_call_graph"):
             observed.append(name)
             barrier.wait()
             return {"status": "unresolved", "result": {"processes": []}}
@@ -1246,9 +1246,9 @@ def test_independent_discovery_and_graph_reads_execute_concurrently(monkeypatch)
                         lambda *a, **kw: {"status": "unresolved", "evidence": []})
     result = module.orchestrate_business_process("posting sales order",
                                                   inspect_source=True, max_steps=1)
-    assert set(observed) == {"discover_business_process", "analyze_business_process"}
-    assert result["retrieval_performance"]["source_timings_ms"]["discover_business_process"] >= 0
-    assert result["retrieval_performance"]["source_timings_ms"]["analyze_business_process"] >= 0
+    assert set(observed) == {"discover_nav_entrypoint_candidates", "analyze_nav_entrypoint_call_graph"}
+    assert result["retrieval_performance"]["source_timings_ms"]["discover_nav_entrypoint_candidates"] >= 0
+    assert result["retrieval_performance"]["source_timings_ms"]["analyze_nav_entrypoint_call_graph"] >= 0
 
 
 
@@ -1331,7 +1331,7 @@ def test_index_qualified_procedure_references_are_explicit_and_bounded(tmp_path,
 
 
 def test_stage10_12_graph_roots_are_stable_and_span_verification_is_not_direct_read():
-    """Separate verified report spans from get_object_source calls and pin current roots."""
+    """Separate verified report spans from read_nav_object_cal_source calls and pin current roots."""
     query = "posting Sales Order di Datascrip"
     results = [
         orchestrate_business_process(query, ROOT, company="datascrip",

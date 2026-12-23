@@ -1,32 +1,6 @@
 name: NAV Metadata-Driven Aggregate - Datascrip Integration Validation
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [integrate-metadata-aggregate-datascrip-20261219]
-    paths:
-      - '.github/workflows/nav-metadata-aggregate-integration-validation.yml'
-      - '.github/workflows/datascrip-candidate-inventory-hardened.yml'
-      - 'scripts/workflows/restore_aggregate_snapshot.py'
-      - 'scripts/workflows/plan_candidate_matrix.py'
-      - 'scripts/workflows/apply_candidate_testing_optimizations.py'
-      - '.github/workflows/nav-native-candidate-catalog.yml'
-      - '.github/workflows/nav-native-candidate-catalog-resumable.yml'
-      - '.github/workflows/nav-native-candidate-parity.yml'
-      - '.github/workflows/nav-knowledge-index.yml'
-      - 'scripts/workflows/validate_reusable_manifests.py'
-      - 'scripts/workflows/build_candidate_inventory_summary.py'
-      - 'scripts/workflows/native_candidate_sqlite.py'
-      - 'scripts/workflows/project_worker_candidate_mcp.py'
-      - 'scripts/workflows/project_worker_candidate_internal.py'
-      - 'scripts/run_candidate_inventory_shard.py'
-      - 'tests/test_plan_candidate_matrix.py'
-      - 'tests/test_worker_mcp_projection.py'
-      - 'tests/test_candidate_inventory_summary.py'
-      - 'tests/test_verified_aggregate_snapshot.py'
-      - 'src/nav_ai/mcp_server.py'
-      - 'src/nav_ai/candidate_knowledge.py'
-      - 'src/nav_ai/native_candidate_catalog.py'
-      - 'tests/test_metadata_aggregate_snapshot_integration.py'
-      - '.github/metadata-aggregate-validation-request.txt'
   workflow_dispatch:
 permissions:
   contents: read
@@ -86,13 +60,13 @@ jobs:
           from subprocess import check_output
           import hashlib
           server_source=Path('src/nav_ai/mcp_server.py').read_bytes()
-          start=server_source.index(b'    @tool(annotations=', server_source.index(b'    def get_candidate_result('))
+          start=server_source.index(b'    @tool(annotations=', server_source.index(b'    def read_candidate_analysis_report('))
           end=server_source.index(b'    return server',start)
           original=server_source[:start]+server_source[end:]
           original_blob=hashlib.sha1(b'blob '+str(len(original)).encode()+bytes([0])+original).hexdigest()
           assert original_blob == '40a4181376f484b40014916a3a6094cf11099564', 'Original MCP/OAuth tool registration altered'
           assert server_source.count(b'    def search_native_candidate_catalog(')==1
-          assert server_source.count(b'    def get_native_candidate_evidence(')==1
+          assert server_source.count(b'    def read_native_candidate_evidence_by_ordinal(')==1
           assert check_output(['git','hash-object','.github/workflows/stage15-strict-migration-acceptance.yml'], text=True).strip() == 'af14af62d1eb5a4c5619fcc1e6fcf665f4fd0fb8', 'Stage15 strict gate changed'
           assert workflow['permissions']['contents'] == 'write', 'Preserve original authenticated publication contract'
           assert workflow['on']['workflow_dispatch']['inputs']['stage_knowledge_generation']['default'] == 'false'

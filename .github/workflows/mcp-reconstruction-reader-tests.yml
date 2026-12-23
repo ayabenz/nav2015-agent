@@ -1,10 +1,7 @@
 name: MCP Reconstruction Reader Tests
 
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths:
-      - 'ci/mcp-reader-test-batch.json'
   workflow_dispatch:
 
 permissions:

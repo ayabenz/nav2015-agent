@@ -1,8 +1,7 @@
 name: Stage 15 Staging Authenticated MCP Probe
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths: ['.github/stage15-staging-probe-request.json']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -44,14 +43,14 @@ jobs:
           assert isinstance(generation,str) and len(generation)==64 and isinstance(snapshot,dict) and snapshot.get('source_zip_sha256'), 'Invalid remote generation metadata'
           init=request('POST',{'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2025-03-26','capabilities':{},'clientInfo':{'name':'stage15-staging-probe','version':'1'}}})
           assert isinstance(init.get('result'),dict),init
-          tool=request('POST',{'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'get_datascrip_context','arguments':{}}})
+          tool=request('POST',{'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'describe_datascrip_source_inventory','arguments':{}}})
           result=tool['result']
           assert not result.get('isError'),result
           content=result.get('structuredContent') or json.loads(result['content'][0]['text'])
           assert content['knowledge_generation']==generation,'MCP tool generation mismatch'
           receipt={'status':'passed','phase':req['phase'],'deployment_id':req['deployment_id'],
                    'generation':generation,'snapshot':snapshot,'authenticated_mcp':True,
-                   'tool':'get_datascrip_context','tool_sha256':hashlib.sha256(json.dumps(content,sort_keys=True).encode()).hexdigest(),
+                   'tool':'describe_datascrip_source_inventory','tool_sha256':hashlib.sha256(json.dumps(content,sort_keys=True).encode()).hexdigest(),
                    'scope':'staging_authenticated_remote_mcp'}
           pathlib.Path('staging-mcp-probe.json').write_text(json.dumps(receipt,indent=2)+'\n')
           print(json.dumps(receipt))

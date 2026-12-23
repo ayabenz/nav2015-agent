@@ -5,7 +5,7 @@ import json
 import zipfile
 from pathlib import Path
 
-from nav_ai.source_audit import get_object_source, get_procedure_source
+from nav_ai.source_audit import read_nav_object_cal_source, read_nav_procedure_cal_source
 
 _SOURCE = """OBJECT Codeunit 80 Sales-Post
 {
@@ -62,7 +62,7 @@ def test_source_reader_uses_indexed_object_bundle_and_keeps_original_line_citati
             }],
         }))
 
-    result = get_object_source("demo", "Codeunit 80", tmp_path)
+    result = read_nav_object_cal_source("demo", "Codeunit 80", tmp_path)
     assert result["object"]["name"] == "Sales-Post"
     assert result["line_start"] == 3
     assert result["source_file"] == "nav2015-source-bundle.zip!/codeunit/Codeunit80.txt"
@@ -92,7 +92,7 @@ def test_procedure_reader_uses_indexed_object_bundle(tmp_path):
             }],
         }))
 
-    result = get_procedure_source("demo", "Codeunit 80.PostItemJnlLine", tmp_path)
+    result = read_nav_procedure_cal_source("demo", "Codeunit 80.PostItemJnlLine", tmp_path)
     assert result["procedure"]["name"] == "PostItemJnlLine"
     assert "MESSAGE('posting')" in result["source"]
     assert result["source_citation"].startswith("nav2015-source-bundle.zip!/codeunit/Codeunit80.txt:")

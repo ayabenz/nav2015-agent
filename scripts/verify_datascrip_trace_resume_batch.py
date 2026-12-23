@@ -10,7 +10,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from nav_ai.mcp_recursive import trace_process_recursive
+from nav_ai.mcp_recursive import trace_nav_recursive_call_graph
 
 SOURCE = Path("data/input/datascrip/datascrip.zip").resolve()
 GRAPH = Path("artifacts/datascrip-graph-validation/depgraph.db").resolve()
@@ -58,7 +58,7 @@ def main() -> None:
         measurements = {}
         def run(name: str, data: Path, depth: int) -> dict:
             started = time.monotonic()
-            result = trace_process_recursive(
+            result = trace_nav_recursive_call_graph(
                 "datascrip", target, data,
                 max_depth=depth, max_nodes=150,
                 timeout_seconds=90, max_chars=12000)

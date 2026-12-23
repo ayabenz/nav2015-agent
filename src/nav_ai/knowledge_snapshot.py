@@ -7,6 +7,11 @@ import inspect
 import json
 import os
 from pathlib import Path
+from time import monotonic
+from uuid import uuid4
+
+from .investigation_trace import make_trace_event
+from .evidence_metadata import build_evidence_metadata
 
 
 class KnowledgeSnapshot:
@@ -65,20 +70,34 @@ class KnowledgeSnapshot:
 
         @wraps(function)
         def wrapped(*args, **kwargs):
-            arguments = signature.bind(*args, **kwargs)
-            arguments.apply_defaults()
-            if arguments.arguments.get('company', 'datascrip') != 'datascrip':
-                raise ValueError('generation is bound to datascrip')
-            for key, relative in path_parameters.items():
-                if key not in signature.parameters: continue
-                requested = arguments.arguments.get(key)
-                expected = str(self.path(relative))
-                if requested not in (None, relative, expected):
-                    raise ValueError('path override would mix knowledge generations')
-                arguments.arguments[key] = expected
-            result = function(*arguments.args, **arguments.kwargs)
+            event_id = uuid4().hex
+            started = monotonic()
+            try:
+                arguments = signature.bind(*args, **kwargs)
+                arguments.apply_defaults()
+                if arguments.arguments.get('company', 'datascrip') != 'datascrip':
+                    raise ValueError('generation is bound to datascrip')
+                for key, relative in path_parameters.items():
+                    if key not in signature.parameters: continue
+                    requested = arguments.arguments.get(key)
+                    expected = str(self.path(relative))
+                    if requested not in (None, relative, expected):
+                        raise ValueError('path override would mix knowledge generations')
+                    arguments.arguments[key] = expected
+                result = function(*arguments.args, **arguments.kwargs)
+            except Exception as exc:
+                if hasattr(exc, 'add_note'):
+                    exc.add_note('NAV_MCP_TRACE_ID=' + event_id)
+                raise
             if isinstance(result, dict):
-                result = {**result, 'knowledge_generation':self.generation,
-                          'knowledge_snapshot':self.snapshot}
+                if 'evidence_metadata' not in result:
+                    result = {**result, 'evidence_metadata': build_evidence_metadata(result)}
+                result = {**result, 'knowledge_generation': self.generation,
+                          'knowledge_snapshot': self.snapshot}
+                # Instrument within the established knowledge-bound callback,
+                # not by nesting an extra MCP SDK return-schema wrapper.
+                result['investigation_trace'] = make_trace_event(
+                    function.__name__, signature, args, kwargs,
+                    result, started, event_id)
             return result
         return wrapped

@@ -1,9 +1,7 @@
 name: Stage 15 Cross Generation Rollback Evidence
+# Manual-only: the selected ref pins github.sha for this run.
 on:
   workflow_dispatch:
-  push:
-    branches: [datascrip]
-    paths: ['.github/workflows/stage15-cross-generation-evidence.yml']
 permissions:
   contents: read
   actions: read
@@ -47,7 +45,7 @@ jobs:
               assert receipt['status']=='passed' and receipt['phase']==phase
               assert receipt['deployment_id']==deployment and receipt['generation']==generation
               assert receipt['scope']=='staging_authenticated_remote_mcp'
-              assert receipt['authenticated_mcp'] is True and receipt['tool']=='get_datascrip_context'
+              assert receipt['authenticated_mcp'] is True and receipt['tool']=='describe_datascrip_source_inventory'
               assert isinstance(receipt.get('tool_sha256'),str) and len(receipt['tool_sha256'])==64
               assert isinstance(receipt.get('snapshot'),dict) and receipt['snapshot'].get('source_zip_sha256')
               evidence.append({'phase':phase,'run_id':run_id,'artifact_id':artifact_id,'artifact_digest':digest,'deployment_id':deployment,'generation':generation})

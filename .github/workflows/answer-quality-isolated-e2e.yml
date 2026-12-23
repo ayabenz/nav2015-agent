@@ -1,0 +1,114 @@
+name: AQ Isolated Authenticated Original-Source E2E
+
+# Opt-in dedicated trigger-file commit or explicit workflow_dispatch.
+# Opt-in execution: only a deliberate commit to this dedicated trigger file.
+# Ordinary source pushes, PRs, and schedules do not run this workflow.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - '.github/manual-triggers/aq-source-e2e.trigger'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aq-isolated-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AQ_CACHE_AVAILABLE: ${{ secrets.AQ_IMAGE_CACHE_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Verify exact commit and original NAV source
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -s data/input/datascrip/datascrip.zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fingerprint immutable image inputs
+        id: fingerprint
+        run: |
+          KEY=$(python scripts/workflows/aq_image_cache.py fingerprint)
+          echo "key=$KEY" >> "$GITHUB_OUTPUT"
+          echo "Content-addressed image fingerprint: $KEY"
+      - name: Restore encrypted original-source image
+        id: cache
+        if: ${{ env.AQ_CACHE_AVAILABLE == 'true' }}
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/aq-secure-image
+          key: aq-image-v1-${{ steps.fingerprint.outputs.key }}
+      - name: Unseal and load cached image without rebuilding
+        id: reuse
+        if: ${{ steps.cache.outputs.cache-hit == 'true' }}
+        env:
+          AQ_IMAGE_CACHE_KEY: ${{ secrets.AQ_IMAGE_CACHE_KEY }}
+          IMAGE: nav2015-aq-isolated:${{ steps.fingerprint.outputs.key }}
+          FINGERPRINT: ${{ steps.fingerprint.outputs.key }}
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check cryptography
+          python scripts/workflows/aq_image_cache.py decrypt "/tmp/aq-secure-image/$FINGERPRINT.enc" /tmp/aq-restored-image.tar
+          docker load -i /tmp/aq-restored-image.tar
+          rm -f /tmp/aq-restored-image.tar
+          docker image inspect "$IMAGE" >/dev/null
+          echo "reused=true" >> "$GITHUB_OUTPUT"
+          echo "Image restored from authenticated encrypted cache; docker build skipped."
+      - uses: docker/setup-buildx-action@v3
+        if: ${{ steps.reuse.outputs.reused != 'true' }}
+      - name: Build image locally only on cache miss (never publish)
+        if: ${{ steps.reuse.outputs.reused != 'true' }}
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          load: true
+          push: false
+          tags: nav2015-aq-isolated:${{ steps.fingerprint.outputs.key }}
+      - name: Seal image in encrypted cache on miss
+        if: ${{ steps.reuse.outputs.reused != 'true' && env.AQ_CACHE_AVAILABLE == 'true' }}
+        env:
+          AQ_IMAGE_CACHE_KEY: ${{ secrets.AQ_IMAGE_CACHE_KEY }}
+          IMAGE: nav2015-aq-isolated:${{ steps.fingerprint.outputs.key }}
+          FINGERPRINT: ${{ steps.fingerprint.outputs.key }}
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check cryptography
+          mkdir -p /tmp/aq-secure-image
+          docker save -o /tmp/aq-original-image.tar "$IMAGE"
+          python scripts/workflows/aq_image_cache.py encrypt /tmp/aq-original-image.tar "/tmp/aq-secure-image/$FINGERPRINT.enc"
+          rm -f /tmp/aq-original-image.tar
+      - name: Save encrypted image cache
+        if: ${{ steps.reuse.outputs.reused != 'true' && env.AQ_CACHE_AVAILABLE == 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/aq-secure-image
+          key: aq-image-v1-${{ steps.fingerprint.outputs.key }}
+      - name: Verify authenticated MCP E2E with current test script
+        env:
+          IMAGE: nav2015-aq-isolated:${{ steps.fingerprint.outputs.key }}
+        run: |
+          set -euo pipefail
+          TOKEN=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
+          docker run --rm -e NAV_MCP_BEARER_TOKEN="$TOKEN" \
+            -v "$PWD/scripts/workflows/aq_isolated_authenticated_smoke.py:/app/scripts/workflows/aq_isolated_authenticated_smoke.py:ro" \
+            "$IMAGE" python scripts/workflows/aq_isolated_authenticated_smoke.py
+      - name: Report image reuse decision
+        if: always()
+        env:
+          REUSED: ${{ steps.reuse.outputs.reused }}
+          FINGERPRINT: ${{ steps.fingerprint.outputs.key }}
+        run: |
+          echo "image_fingerprint=$FINGERPRINT"
+          echo "image_reused=${REUSED:-false}"
+          echo "image_cache_secret_present=$AQ_CACHE_AVAILABLE"

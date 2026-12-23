@@ -1,11 +1,8 @@
 name: NAV Hardened Aggregate Publication Recovery
 
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths:
-      - '.github/hardened-aggregate-recovery-request.txt'
-
+  workflow_dispatch:
 permissions:
   actions: read
   contents: write

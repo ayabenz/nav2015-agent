@@ -1,8 +1,7 @@
 name: NAV Native Internal SQLite Real Worker Acceptance
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [integrate-metadata-aggregate-datascrip-20261219]
-    paths: ['.github/native-internal-worker-acceptance-request.txt']
+  workflow_dispatch:
 permissions:
   actions: write
   contents: read
@@ -12,6 +11,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Dispatch exactly one bounded real Worker; prohibit full rebuild and promotion
+        if: ${{ false }} # Manual-only: dispatch downstream separately
         uses: actions/github-script@v9
         with:
           script: |

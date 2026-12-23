@@ -1,8 +1,6 @@
 name: UKR Stage 1 Audit
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths: ['.github/workflows/ukr-stage1-audit.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -48,8 +46,8 @@ jobs:
               for i in (1,2):
                   result=call(i,"search_business_knowledge",{"query":"jelaskan alur posting order di datascrip"})
                   assert result.get("status") == "success", result
-              call(3,"trace_process_recursive",{"company":"datascrip","target":"Codeunit 80","max_depth":1,"max_nodes":10,"timeout_seconds":10})
-              details=call(4,"get_procedure_details",{"company":"datascrip","target":"Codeunit 80.PostItemJnlLine"})
+              call(3,"trace_nav_recursive_call_graph",{"company":"datascrip","target":"Codeunit 80","max_depth":1,"max_nodes":10,"timeout_seconds":10})
+              details=call(4,"lookup_nav_procedure_metadata",{"company":"datascrip","target":"Codeunit 80.PostItemJnlLine"})
               assert details.get("status") == "answered", details.get("error")
               evidence = details["result"]["evidence"]
               assert evidence["node"] == "Codeunit 80.PostItemJnlLine"
@@ -57,5 +55,5 @@ jobs:
               assert evidence["source_citation"] and evidence["source_snippet"]
               assert evidence["callers"] and evidence["callees"]
               for i in (5,6):
-                  call(i,"trace_process_recursive",{"company":"datascrip","target":"Codeunit 80.PostItemJnlLine","max_depth":1,"max_nodes":20,"timeout_seconds":10})
+                  call(i,"trace_nav_recursive_call_graph",{"company":"datascrip","target":"Codeunit 80.PostItemJnlLine","max_depth":1,"max_nodes":20,"timeout_seconds":10})
           PY

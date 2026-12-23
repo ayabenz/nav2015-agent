@@ -473,7 +473,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Dispatch Candidate Inventory after Global Analysis
-        if: success() && inputs.dispatch_candidate_inventory != false
+        if: ${{ false }} # Manual-only: dispatch downstream separately
         uses: actions/github-script@v9
         with:
           script: |

@@ -354,11 +354,11 @@ def _bounded_lines(text: str, start: int, end: int, max_chars: int) -> dict[str,
     }
 
 
-def get_object_source(company: str, target: str, data_dir: Path,
+def read_nav_object_cal_source(company: str, target: str, data_dir: Path,
                       start_line: int = 1, end_line: int | None = None,
                       max_chars: int = _MAX_SOURCE_CHARS) -> dict[str, Any]:
     if _identity(target)[2] is not None:
-        raise ValueError("get_object_source requires an object identity without a procedure.")
+        raise ValueError("read_nav_object_cal_source requires an object identity without a procedure.")
     resolved = _resolve_object(data_dir, company, target)
     object_start = resolved["object_line_start"]
     object_end = resolved["object_line_end"]
@@ -385,11 +385,11 @@ def get_object_source(company: str, target: str, data_dir: Path,
     return result
 
 
-def get_procedure_source(company: str, target: str, data_dir: Path,
+def read_nav_procedure_cal_source(company: str, target: str, data_dir: Path,
                          max_chars: int = _MAX_SOURCE_CHARS) -> dict[str, Any]:
     _, _, procedure_name = _identity(target)
     if not procedure_name:
-        raise ValueError("get_procedure_source requires an object.procedure target.")
+        raise ValueError("read_nav_procedure_cal_source requires an object.procedure target.")
     resolved = _resolve_object(data_dir, company, target)
     procedures = [item for item in resolved["parsed"].get("procedures", [])
                   if item["name"].casefold() == procedure_name]
@@ -411,9 +411,9 @@ def get_procedure_source(company: str, target: str, data_dir: Path,
     return result
 
 
-def audit_object(company: str, target: str, data_dir: Path) -> dict[str, Any]:
+def inspect_nav_object_structure(company: str, target: str, data_dir: Path) -> dict[str, Any]:
     if _identity(target)[2] is not None:
-        raise ValueError("audit_object requires an object identity without a procedure.")
+        raise ValueError("inspect_nav_object_structure requires an object identity without a procedure.")
     resolved = _resolve_object(data_dir, company, target)
     parsed = resolved["parsed"]
     obj = parsed["object"]

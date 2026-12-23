@@ -2,11 +2,8 @@ name: NAV Agent Tests
 # Focused NAV validation gates explicit pipeline requests and pull requests.
 # Full regression has its own scheduled/manual workflow; optional manual full_suite is retained for compatibility.
 
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip, integrate-metadata-aggregate-datascrip-20261219]
-    paths:
-      - '.github/nav-pipeline-request.txt'
   workflow_dispatch:
     inputs:
       expected_commit_sha:
@@ -25,34 +22,6 @@ on:
         description: Comma-separated test scopes (empty uses latest batch)
         type: string
         default: ''
-  pull_request:
-    branches: [datascrip]
-    paths:
-      - "src/**"
-      - "!src/nav_ai/process_reconstruction_reader.py"
-      - "!src/nav_ai/reconstruction_registry.py"
-      - "!src/nav_ai/reconstruction_search.py"
-      - "!src/nav_ai/reconstruction_index.py"
-      - "!src/nav_ai/reconstruction_retrieval.py"
-      - "!src/nav_ai/datascrip_context.py"
-      - "tests/**"
-      - "!tests/test_process_reconstruction_reader.py"
-      - "!tests/test_reconstruction_registry.py"
-      - "!tests/test_reconstruction_search.py"
-      - "!tests/test_reconstruction_retrieval.py"
-      - "!tests/test_bpr_reconstruction_workflow.py"
-      - "scripts/**"
-      - "!scripts/workflows/reconstruct_business_process.py"
-      - "!scripts/workflows/bpr_source_reconstruction.py"
-      - "pyproject.toml"
-      - "requirements.txt"
-      - "requirements-mcp.txt"
-      - ".github/workflows/**"
-      - "!.github/workflows/mcp-reconstruction-reader-tests.yml"
-      - "!.github/workflows/ukr-stage1-audit.yml"
-      - "!.github/workflows/datascrip-business-process-reconstruction.yml"
-      - ".github/actions/**"
-
 permissions:
   actions: write
   contents: read
@@ -287,7 +256,7 @@ jobs:
             echo "- Per-step authoritative elapsed time: GitHub Actions job steps/log timestamps"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Advance NAV analysis pipeline only for analysis-impacting changes
-        if: success() && steps.scope.outputs.mode != 'skip' && steps.scope.outputs.mode != 'ci' && ((github.event_name == 'push' && !contains(github.event.head_commit.message, '[nav-test-only]')) || (github.event_name == 'workflow_dispatch' && inputs.advance_analysis)) && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing' || github.ref == 'refs/heads/integrate-metadata-aggregate-datascrip-20261219')
+        if: ${{ false }} # Manual-only: dispatch downstream separately
         uses: actions/github-script@v9
         with:
           script: |

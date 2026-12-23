@@ -14,27 +14,28 @@ from typing import Any
 from .agent import answer_question
 from .candidate_results import (
     CandidateResultError,
-    get_candidate_result,
-    list_candidate_results,
+    read_candidate_analysis_report,
+    list_candidate_analysis_reports,
 )
 
 CONTRACT_VERSION = "1.1.0"
 _TOOL_INTENTS = {
-    "search_symbols": "symbol_search",
-    "get_object_details": "object_detail",
-    "get_procedure_details": "procedure_detail",
-    "find_callers": "direct_callers",
-    "find_callees": "direct_callees",
-    "analyze_impact": "transitive_impact",
-    "get_table_usage": "table_usage",
-    "explain_condition": "condition_explanation",
-    "trace_process": "process_trace",
+    "search_nav_source_symbols": "symbol_search",
+    "lookup_nav_object_metadata": "object_detail",
+    "lookup_nav_procedure_metadata": "procedure_detail",
+    "find_nav_direct_callers": "direct_callers",
+    "find_nav_direct_callees": "direct_callees",
+    "trace_nav_transitive_callers": "transitive_impact",
+    "find_nav_table_references": "table_usage",
+    "analyze_nav_procedure_conditions": "condition_explanation",
+    "trace_nav_bounded_call_paths": "process_trace",
 }
-_CANONICAL_TARGET = re.compile(
-    r"^(?:Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport) "
-    r"\d+(?:\.[A-Za-z_][A-Za-z0-9_]*)?$",
-    re.IGNORECASE,
-)
+# A single syntax normalizer serves tool validation, source reads, graph
+# traversal and evidence-backed index resolution. Do not route a canonical
+# type+number spelling through fuzzy name discovery.
+from .object_resolver import CANONICAL as _CANONICAL_TARGET
+from .object_resolver import canonical_nav_identity
+
 _COMPANY = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 
 
@@ -52,12 +53,12 @@ def _string(description: str) -> dict[str, str]:
 
 
 _COMMON = {
-    "company": _string("Indexed NAV company identifier."),
+    "company": _string("Indexed NAV dataset/company key, e.g. datascrip. This identifies which source corpus to query, not a NAV Company record filter."),
     "data_dir": {
         "type": "string",
         "minLength": 1,
         "default": "data",
-        "description": "Root directory containing search and depgraph indexes.",
+        "description": "Advanced local backend setting, not an NAV business field. Optional root of source/search/depgraph indexes; default 'data' for normal calls. An immutable snapshot resolves and restricts this path, so clients should normally omit it. Keep only for compatible local/test deployments.",
     },
 }
 _QUERY = _schema(
@@ -77,11 +78,11 @@ _BUSINESS_ANALYSIS = _schema(
     ["company", "query"],
 )
 _TARGET = _schema(
-    {**_COMMON, "target": _string("Canonical NAV identity (Codeunit 80) or indexed object name (Sales-Post); ambiguous names return ranked source-backed choices. For business questions call discover_business_process first.")},
+    {**_COMMON, "target": _string("Canonical NAV object identity (e.g. Codeunit80) or indexed object name (e.g. Sales-Post). Ambiguous names return ranked source-backed choices; choose a verified identity before inspection. For unknown identity, use any suitable source-backed discovery tool; the AI chooses its own tool order.")},
     ["company", "target"],
 )
 _PROCEDURE = _schema(
-    {**_COMMON, "target": _string("Canonical procedure identity (Codeunit 80.PostItemJnlLine) or indexed procedure name; use search_symbols if unknown.")},
+    {**_COMMON, "target": _string("Canonical NAV procedure identity (e.g. Codeunit80.PostItemJnlLine) or indexed procedure name. Obtain and disambiguate using symbol/source search; procedure metadata does not prove conditions or execution.")},
     ["company", "target"],
 )
 _SOURCE_OBJECT = _schema(
@@ -103,23 +104,23 @@ def _tool(name: str, description: str, schema: dict[str, Any]) -> dict[str, Any]
 
 
 TOOL_DEFINITIONS = [
-    _tool("search_symbols", "Search indexed NAV symbols and return source locations.", _QUERY),
-    _tool("discover_business_process", "Start here for business questions without an object ID (posting, WMS, sales, inventory); returns ranked source-backed objects, procedures, evidence and uncertainty. Never infer runtime execution.", _DISCOVERY),
-    _tool("analyze_business_process", "Analyze bounded static CALL flow and table usage for source-backed business entrypoints; not runtime execution.", _BUSINESS_ANALYSIS),
-    _tool("get_object_details", "Get indexed metadata and dependencies for one NAV object.", _TARGET),
-    _tool("get_procedure_details", "Get indexed details and source evidence for one procedure.", _PROCEDURE),
-    _tool("get_object_source", "Read original NAV object source with line numbers, source hash and bounded pagination. start_line/end_line are 1-based within the object.", _SOURCE_OBJECT),
-    _tool("get_procedure_source", "Read exact source body and signature for one NAV procedure with absolute line citations.", _SOURCE_PROCEDURE),
-    _tool("audit_object", "Audit one NAV object from original source: identity, sections, fields, keys, triggers, variables, procedure signatures, dependencies, counts and source hash. Static evidence only.", _TARGET),
-    _tool("find_callers", "Find direct CALL edges into an object or procedure.", _TARGET),
-    _tool("find_callees", "Find direct CALL edges from an object or procedure.", _TARGET),
-    _tool("analyze_impact", "Find transitive callers affected by an object or procedure.", _TARGET),
-    _tool("get_table_usage", "Find indexed READ/WRITE usage for a NAV Table.", _schema(
+    _tool("search_nav_source_symbols", "Find canonical NAV symbols and source locations (identity discovery). For exact IF/CASE/ERROR/assignment statements, read original source rather than treating an index hit as proof.", _QUERY),
+    _tool("discover_nav_entrypoint_candidates", "Discover potential NAV source-backed entrypoints for business questions without an object ID. Returns ranked object/procedure hypotheses, evidence and uncertainty. This is an optional discovery capability, not a mandatory first tool or proof of runtime execution.", _DISCOVERY),
+    _tool("analyze_nav_entrypoint_call_graph", "Analyze bounded static CALL flow and table usage for source-backed business entrypoints; not runtime execution.", _BUSINESS_ANALYSIS),
+    _tool("lookup_nav_object_metadata", "Inspect indexed NAV object identity/metadata and dependencies. Unlike read_nav_object_cal_source, does not return the full original C/AL implementation.", _TARGET),
+    _tool("lookup_nav_procedure_metadata", "Inspect indexed NAV procedure metadata and source pointers. Unlike read_nav_procedure_cal_source, does not establish exact executable IF/CASE/ERROR/assignment statements.", _PROCEDURE),
+    _tool("read_nav_object_cal_source", "Read original NAV object source with line numbers, source hash and bounded pagination. start_line/end_line are 1-based within the object.", _SOURCE_OBJECT),
+    _tool("read_nav_procedure_cal_source", "Read exact source body and signature for one NAV procedure with absolute line citations.", _SOURCE_PROCEDURE),
+    _tool("inspect_nav_object_structure", "Audit one NAV object from original source: identity, sections, fields, keys, triggers, variables, procedure signatures, dependencies, counts and source hash. Static evidence only.", _TARGET),
+    _tool("find_nav_direct_callers", "Find direct CALL edges into an object or procedure.", _TARGET),
+    _tool("find_nav_direct_callees", "Find direct CALL edges from an object or procedure.", _TARGET),
+    _tool("trace_nav_transitive_callers", "Find transitive callers affected by an object or procedure.", _TARGET),
+    _tool("find_nav_table_references", "Find indexed READ/WRITE usage for a NAV Table.", _schema(
         {**_COMMON, "target": _string("Canonical Table identity, e.g. Table 36.")},
         ["company", "target"],
     )),
-    _tool("explain_condition", "Statically explain IF/ELSE/CASE structure for one procedure.", _PROCEDURE),
-    _tool("trace_process", "Trace bounded static CALL paths from a canonical or indexed object/procedure; discover_business_process first when identity is unknown.", _TARGET),
+    _tool("analyze_nav_procedure_conditions", "Statically explain IF/ELSE/CASE structure for one procedure.", _PROCEDURE),
+    _tool("trace_nav_bounded_call_paths", "Trace bounded static CALL paths from an identified NAV object/procedure. For unknown identity, obtain and disambiguate a target using any relevant source/symbol discovery method; no fixed sequence is required.", _TARGET),
 ]
 _RECURSIVE_PROPERTIES = {
     **_COMMON,
@@ -134,13 +135,13 @@ _RECURSIVE_PROPERTIES = {
     "reuse_checkpoint": {"type": "boolean", "default": True},
 }
 TOOL_DEFINITIONS.extend([
-    _tool("trace_process_recursive", "Bounded incremental static recursive tracing with source dispatch.", _schema(_RECURSIVE_PROPERTIES, ["company", "target"])),
-    _tool("get_trace_status", "Inspect compatible persisted recursive traversal checkpoint.", _schema({
+    _tool("trace_nav_recursive_call_graph", "Bounded incremental static recursive tracing with source dispatch.", _schema(_RECURSIVE_PROPERTIES, ["company", "target"])),
+    _tool("inspect_nav_call_graph_checkpoint", "Inspect compatible persisted recursive traversal checkpoint.", _schema({
         **_COMMON, "target": _string("Canonical NAV target."),
         "analyze_conditions": {"type": "boolean", "default": False},
         "resolve_object_dispatch": {"type": "boolean", "default": True},
     }, ["company", "target"])),
-    _tool("search_object_source", "Find original NAV object source by canonical identity with bounded preview.", _schema({
+    _tool("search_nav_object_source_previews", "Find original NAV object source by canonical identity with bounded preview.", _schema({
         **_COMMON, "query": _string("Canonical NAV object identity."),
         "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10},
         "offset": {"type": "integer", "minimum": 0, "default": 0},
@@ -167,12 +168,12 @@ _CANDIDATE_LIST_PROPERTIES = {
 }
 TOOL_DEFINITIONS.extend([
     _tool(
-        "list_candidate_results",
+        "list_candidate_analysis_reports",
         "List persisted Candidate Results with pagination and evidence-aware filters.",
         _schema(_CANDIDATE_LIST_PROPERTIES, []),
     ),
     _tool(
-        "get_candidate_result",
+        "read_candidate_analysis_report",
         "Read one persisted Candidate Result and its Markdown evidence report.",
         _schema({
             **_RESULTS_DIR,
@@ -202,12 +203,12 @@ class IndexUnavailableError(ToolContractError):
 
 class MissingTargetError(ToolContractError):
     code = "NOT_FOUND"
-    remediation = "Select a source-backed candidate or use discover_business_process."
+    remediation = "Select a source-backed candidate or use discover_nav_entrypoint_candidates."
 
     def __init__(self, target: str, candidates: list[dict[str, Any]]):
         self.candidates = tuple(candidates[:5])
         super().__init__(f"NAV target {target!r} not found in indexed source. "
-                         "Use search_symbols or discover_business_process.")
+                         "Use search_nav_source_symbols or discover_nav_entrypoint_candidates.")
 
 
 def list_tools() -> list[dict[str, Any]]:
@@ -240,8 +241,15 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
     if missing:
         raise ToolContractError("Missing required argument(s): " + ", ".join(sorted(missing)))
 
+    # Calls through the common adapter and calls through individual tool
+    # callbacks must receive identical canonical NAV identities.
+    identity_field = "query" if name == "search_nav_object_source_previews" else "target"
+    if identity_field in arguments:
+        canonical = canonical_nav_identity(arguments[identity_field])
+        if canonical is not None:
+            arguments = {**arguments, identity_field: canonical}
     normalized: dict[str, Any] = {}
-    recursive_tools = {"trace_process_recursive", "get_trace_status", "search_object_source"}
+    recursive_tools = {"trace_nav_recursive_call_graph", "inspect_nav_call_graph_checkpoint", "search_nav_object_source_previews"}
     if name in recursive_tools:
         defaults = {"data_dir": "data", "max_depth": 5, "max_nodes": 5000,
                     "max_chars": 16000, "analyze_conditions": False,
@@ -262,16 +270,22 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
         if not _COMPANY.fullmatch(normalized["company"]):
             raise ToolContractError("Invalid company identifier.")
         identity = normalized.get("target", normalized.get("query"))
-        if not _CANONICAL_TARGET.fullmatch(identity):
+        if name == "search_nav_object_source_previews":
+            # Search is discovery, not a known-target source read. Accept a
+            # bounded natural-language query; the search index supplies the
+            # canonical identities before any original source is opened.
+            if len(identity) > 256 or any(c in identity for c in (";", "\\x00", "\\n", "\\r")):
+                raise ToolContractError("Invalid bounded NAV source search query.")
+            if _CANONICAL_TARGET.fullmatch(identity) and "." in identity:
+                raise ToolContractError("Object source search requires an object, not procedure.")
+        elif not _CANONICAL_TARGET.fullmatch(identity):
             raise ToolContractError("Canonical NAV identity required.")
-        if name == "search_object_source" and "." in identity:
-            raise ToolContractError("Object source search requires an object, not procedure.")
         for key in schema["properties"]:
             if key not in normalized and key in defaults:
                 normalized[key] = defaults[key]
         return normalized
-    candidate_tools = {"list_candidate_results", "get_candidate_result"}
-    source_tools = {"get_object_source", "get_procedure_source", "audit_object"}
+    candidate_tools = {"list_candidate_analysis_reports", "read_candidate_analysis_report"}
+    source_tools = {"read_nav_object_cal_source", "read_nav_procedure_cal_source", "inspect_nav_object_structure"}
     for key, value in arguments.items():
         if key in {"start_line", "end_line", "max_chars"}:
             if key == "end_line" and value is None:
@@ -283,7 +297,7 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
                 raise ToolContractError(f"Argument '{key}' must be between {lower} and {upper}.")
             normalized[key] = value
             continue
-        if name == "analyze_business_process" and key in {"max_depth", "max_nodes", "limit"}:
+        if name == "analyze_nav_entrypoint_call_graph" and key in {"max_depth", "max_nodes", "limit"}:
             if type(value) is not int:
                 raise ToolContractError(f"Argument '{key}' must be an integer.")
             lower, upper = {"max_depth": (0, 10), "max_nodes": (1, 1000), "limit": (1, 20)}[key]
@@ -291,7 +305,7 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
                 raise ToolContractError(f"Argument '{key}' must be between {lower} and {upper}.")
             normalized[key] = value
             continue
-        if name == "list_candidate_results" and key in {"limit", "offset"}:
+        if name == "list_candidate_analysis_reports" and key in {"limit", "offset"}:
             if not isinstance(value, int) or isinstance(value, bool):
                 raise ToolContractError(f"Argument '{key}' must be an integer.")
             lower, upper = (1, 1000) if key == "limit" else (0, 2**31 - 1)
@@ -310,13 +324,13 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
         target = normalized["target"]
         if not _CANONICAL_TARGET.fullmatch(target):
             raise ToolContractError("Argument 'target' must use a canonical NAV identity, e.g. 'Codeunit 90'.")
-        if name in {"get_object_source", "audit_object"} and "." in target:
+        if name in {"read_nav_object_cal_source", "inspect_nav_object_structure"} and "." in target:
             raise ToolContractError(f"{name} requires an object identity without a procedure.")
-        if name == "get_procedure_source" and "." not in target:
-            raise ToolContractError("get_procedure_source requires an object.procedure target.")
+        if name == "read_nav_procedure_cal_source" and "." not in target:
+            raise ToolContractError("read_nav_procedure_cal_source requires an object.procedure target.")
         normalized.setdefault("data_dir", "data")
         normalized.setdefault("max_chars", 16000)
-        if name == "get_object_source":
+        if name == "read_nav_object_cal_source":
             normalized.setdefault("start_line", 1)
             if normalized.get("end_line") is not None and normalized["end_line"] < normalized["start_line"]:
                 raise ToolContractError("Argument 'end_line' must be >= 'start_line'.")
@@ -324,7 +338,7 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
 
     if name in candidate_tools:
         normalized.setdefault("results_dir", "reports/datascrip/business_process")
-        if name == "list_candidate_results":
+        if name == "list_candidate_analysis_reports":
             normalized.setdefault("limit", 1000)
             normalized.setdefault("offset", 0)
         if "candidate_id" in normalized and len(normalized["candidate_id"]) > 256:
@@ -343,28 +357,28 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
                 "Argument 'target' must use a canonical NAV identity, e.g. "
                 "'Codeunit 80' or 'Codeunit 80.PostItemJnlLine'."
             )
-        if name == "get_object_details" and "." in target:
-            raise ToolContractError("get_object_details requires an object identity without a procedure.")
-        if name == "get_table_usage" and not target.casefold().startswith("table "):
-            raise ToolContractError("get_table_usage requires a Table target.")
-        if name in {"get_procedure_details", "explain_condition"} and "." not in target:
+        if name == "lookup_nav_object_metadata" and "." in target:
+            raise ToolContractError("lookup_nav_object_metadata requires an object identity without a procedure.")
+        if name == "find_nav_table_references" and not target.casefold().startswith("table "):
+            raise ToolContractError("find_nav_table_references requires a Table target.")
+        if name in {"lookup_nav_procedure_metadata", "analyze_nav_procedure_conditions"} and "." not in target:
             raise ToolContractError(f"{name} requires an object.procedure target.")
     return normalized
 
 
 def _question(name: str, arguments: dict[str, str]) -> str:
-    if name == "search_symbols":
+    if name == "search_nav_source_symbols":
         return f"Cari {arguments['query']}"
     target = arguments["target"]
     prompts = {
-        "get_object_details": f"Tampilkan {target}",
-        "get_procedure_details": f"Jelaskan {target}",
-        "find_callers": f"Siapa yang memanggil {target}?",
-        "find_callees": f"Apa yang dipanggil {target}?",
-        "analyze_impact": f"Apa dampak {target}?",
-        "get_table_usage": f"Di mana {target} digunakan?",
-        "explain_condition": f"Jelaskan kondisi {target}",
-        "trace_process": f"Telusuri alur proses {target}",
+        "lookup_nav_object_metadata": f"Tampilkan {target}",
+        "lookup_nav_procedure_metadata": f"Jelaskan {target}",
+        "find_nav_direct_callers": f"Siapa yang memanggil {target}?",
+        "find_nav_direct_callees": f"Apa yang dipanggil {target}?",
+        "trace_nav_transitive_callers": f"Apa dampak {target}?",
+        "find_nav_table_references": f"Di mana {target} digunakan?",
+        "analyze_nav_procedure_conditions": f"Jelaskan kondisi {target}",
+        "trace_nav_bounded_call_paths": f"Telusuri alur proses {target}",
     }
     return prompts[name]
 
@@ -383,10 +397,10 @@ class AmbiguousTargetError(ToolContractError):
 
 
 _RESOLVABLE_TARGET_TOOLS = {
-    "get_object_details", "get_procedure_details", "get_object_source",
-    "get_procedure_source", "audit_object", "find_callers", "find_callees",
-    "analyze_impact", "get_table_usage", "explain_condition", "trace_process",
-    "trace_process_recursive", "get_trace_status", "search_object_source",
+    "lookup_nav_object_metadata", "lookup_nav_procedure_metadata", "read_nav_object_cal_source",
+    "read_nav_procedure_cal_source", "inspect_nav_object_structure", "find_nav_direct_callers", "find_nav_direct_callees",
+    "trace_nav_transitive_callers", "find_nav_table_references", "analyze_nav_procedure_conditions", "trace_nav_bounded_call_paths",
+    "trace_nav_recursive_call_graph", "inspect_nav_call_graph_checkpoint", "search_nav_object_source_previews",
 }
 
 
@@ -394,11 +408,20 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
     """Resolve noncanonical names only with indexed evidence; retain strict legacy validation."""
     if name not in _RESOLVABLE_TARGET_TOOLS or not isinstance(arguments, dict):
         return arguments
-    field = "query" if name == "search_object_source" else "target"
+    if name == "search_nav_object_source_previews":
+        # This is a discovery tool. Ambiguity is an expected search result,
+        # not a target-resolution error that stops investigation.
+        return arguments
+    field = "query" if name == "search_nav_object_source_previews" else "target"
     target = arguments.get(field)
     company = arguments.get("company")
-    if not isinstance(target, str) or _CANONICAL_TARGET.fullmatch(target.strip()):
+    if not isinstance(target, str):
         return arguments
+    canonical = canonical_nav_identity(target)
+    if canonical is not None:
+        # This is a format-only normalization, not a claim that the indexed
+        # object exists. The downstream source/index layer remains authoritative.
+        return {**arguments, field: canonical}
     if not isinstance(company, str) or not _COMPANY.fullmatch(company) or company in {".", ".."}:
         return arguments
     from .object_resolver import discover
@@ -413,10 +436,10 @@ def _resolve_named_target(name: str, arguments: Any) -> Any:
     index = Path(data_dir) / "search" / company / "search.db"
     if not index.is_file():
         raise IndexUnavailableError("Argument target must use a canonical NAV identity; symbol index unavailable for name resolution.")
-    kind = ("procedure" if name in {"get_procedure_details", "get_procedure_source", "explain_condition"}
-            else "object" if name in {"get_object_details", "get_object_source", "audit_object", "get_table_usage", "search_object_source"}
+    kind = ("procedure" if name in {"lookup_nav_procedure_metadata", "read_nav_procedure_cal_source", "analyze_nav_procedure_conditions"}
+            else "object" if name in {"lookup_nav_object_metadata", "read_nav_object_cal_source", "inspect_nav_object_structure", "find_nav_table_references", "search_nav_object_source_previews"}
             else None)
-    object_type = "Table" if name == "get_table_usage" else None
+    object_type = "Table" if name == "find_nav_table_references" else None
     result = discover(company, target, data_dir=data_dir, limit=50,
                       kind=kind, object_type=object_type)
     candidates = result.get("candidates", [])
@@ -464,11 +487,11 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
                           "retryable": False, "type": "AMBIGUOUS_TARGET",
                           "remediation": "Select one canonical identity from the ranked candidates.",
                           "requires_clarification": True, "candidates": exc.candidates}}
-    if name == "analyze_business_process":
+    if name == "analyze_nav_entrypoint_call_graph":
         args = _validate(name, arguments)
-        from .business_process_analysis import analyze_business_process
+        from .business_process_analysis import analyze_nav_entrypoint_call_graph
         try:
-            result = analyze_business_process(args["company"], args["query"], args["data_dir"],
+            result = analyze_nav_entrypoint_call_graph(args["company"], args["query"], args["data_dir"],
                                               max_depth=args.get("max_depth", 3),
                                               max_nodes=args.get("max_nodes", 100),
                                               limit=args.get("limit", 5))
@@ -478,11 +501,11 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
             return {"contract_version": CONTRACT_VERSION, "tool_name": name,
                     "status": "error", "result": None,
                     "error": {"code": "BUSINESS_ANALYSIS_UNAVAILABLE", "message": str(exc), "retryable": False}}
-    if name == "discover_business_process":
+    if name == "discover_nav_entrypoint_candidates":
         args = _validate(name, arguments)
-        from .business_discovery import discover_business_process
+        from .business_discovery import discover_nav_entrypoint_candidates
         try:
-            result = discover_business_process(args["company"], args["query"], args["data_dir"],
+            result = discover_nav_entrypoint_candidates(args["company"], args["query"], args["data_dir"],
                                                candidate_results_dir=args.get("candidate_results_dir"))
             return {"contract_version": CONTRACT_VERSION, "tool_name": name,
                     "status": "success", "result": result, "error": None}
@@ -491,7 +514,7 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
                     "status": "error", "result": None,
                     "error": {"code": "DISCOVERY_UNAVAILABLE", "message": str(exc), "retryable": False}}
     args = _validate(name, arguments)
-    if name in {"trace_process_recursive", "get_trace_status", "search_object_source"}:
+    if name in {"trace_nav_recursive_call_graph", "inspect_nav_call_graph_checkpoint", "search_nav_object_source_previews"}:
         from . import mcp_recursive
         try:
             params = dict(args)
@@ -505,17 +528,17 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
                     "error": {"code": "RECURSIVE_TRACE_UNAVAILABLE", "message": str(exc),
                               "retryable": False}}
 
-    if name in {"list_candidate_results", "get_candidate_result"}:
+    if name in {"list_candidate_analysis_reports", "read_candidate_analysis_report"}:
         try:
             result = (
-                list_candidate_results(
+                list_candidate_analysis_reports(
                     args["results_dir"], limit=args["limit"], offset=args["offset"],
                     candidate_type=args.get("candidate_type"), status=args.get("status"),
                     analysis_kind=args.get("analysis_kind"), evidence_class=args.get("evidence_class"),
                     domain=args.get("domain"),
                 )
-                if name == "list_candidate_results"
-                else get_candidate_result(args["candidate_id"], args["results_dir"])
+                if name == "list_candidate_analysis_reports"
+                else read_candidate_analysis_report(args["candidate_id"], args["results_dir"])
             )
             return {
                 "contract_version": CONTRACT_VERSION,
@@ -537,22 +560,22 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
                 },
             }
 
-    if name in {"get_object_source", "get_procedure_source", "audit_object"}:
-        from .source_audit import audit_object, get_object_source, get_procedure_source
+    if name in {"read_nav_object_cal_source", "read_nav_procedure_cal_source", "inspect_nav_object_structure"}:
+        from .source_audit import inspect_nav_object_structure, read_nav_object_cal_source, read_nav_procedure_cal_source
         try:
-            if name == "get_object_source":
-                result = get_object_source(
+            if name == "read_nav_object_cal_source":
+                result = read_nav_object_cal_source(
                     args["company"], args["target"], Path(args["data_dir"]),
                     start_line=args["start_line"], end_line=args.get("end_line"),
                     max_chars=args["max_chars"],
                 )
-            elif name == "get_procedure_source":
-                result = get_procedure_source(
+            elif name == "read_nav_procedure_cal_source":
+                result = read_nav_procedure_cal_source(
                     args["company"], args["target"], Path(args["data_dir"]),
                     max_chars=args["max_chars"],
                 )
             else:
-                result = audit_object(args["company"], args["target"], Path(args["data_dir"]))
+                result = inspect_nav_object_structure(args["company"], args["target"], Path(args["data_dir"]))
             return {"contract_version": CONTRACT_VERSION, "tool_name": name,
                     "status": "success", "result": result, "error": None}
         except (FileNotFoundError, ValueError, OSError, sqlite3.Error) as exc:

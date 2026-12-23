@@ -270,6 +270,24 @@ def stage_repository(store, repository):
         if index_info['source_zip_sha256'] != source_digest or index_info['index_sha256'] != digest((repository/search).read_bytes()):
             raise ValueError('mixed search/source generation')
         paths.update((search,search_manifest));dependencies[search]=[source,search_manifest];dependencies[search_manifest]=[source]
+    # The complete source-body index belongs to this exact immutable NAV
+    # generation, not to a mutable Docker filesystem sibling. Without this
+    # dependency a generation-bound MCP tool silently misses the new index.
+    source_body_index = 'data/search/datascrip/source_body.db'
+    if (repository / source_body_index).is_file():
+        import sqlite3
+        from nav_ai.source_body_index import _SCHEMA_VERSION
+        db_path = (repository / source_body_index).resolve()
+        with sqlite3.connect(f'file:{db_path.as_posix()}?mode=ro', uri=True) as body_db:
+            metadata = dict(body_db.execute('SELECT key,value FROM metadata'))
+            if (metadata.get('schema') != _SCHEMA_VERSION
+                    or metadata.get('source_sha256') != source_digest
+                    or int(metadata.get('unit_count', '0')) <= 0):
+                raise ValueError('source-body index mismatched immutable NAV source')
+            if body_db.execute('PRAGMA quick_check').fetchone()[0] != 'ok':
+                raise ValueError('corrupted source-body index')
+        paths.add(source_body_index)
+        dependencies[source_body_index] = [source]
     files = {p:digest((repository/p).read_bytes()) for p in sorted(paths)}
     bound = {p:{dep:files[dep] for dep in dependencies[p]} for p in sorted(paths)}
     snapshot = {'source_zip_sha256':source_digest,'historical_analysis_fingerprint':state['analysis_fingerprint'],

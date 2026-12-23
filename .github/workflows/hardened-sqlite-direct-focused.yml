@@ -1,8 +1,7 @@
 name: Hardened Direct SQLite Aggregate Focused Proof
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths: ['.github/sqlite-direct-summary-request.txt']
+  workflow_dispatch:
 permissions:
   contents: read
   actions: read

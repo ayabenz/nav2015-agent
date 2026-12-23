@@ -222,7 +222,7 @@ jobs:
                   async with ClientSession(r,w) as session:
                       await session.initialize()
                       registered={x.name for x in (await session.list_tools()).tools}
-                      assert {'search_native_candidate_catalog','list_native_candidate_sections','list_native_candidate_records','get_native_candidate_evidence'}<=registered
+                      assert {'search_native_candidate_catalog','list_native_candidate_sections','list_native_candidate_records','read_native_candidate_evidence_by_ordinal'}<=registered
                       result=await session.call_tool('list_native_candidate_sections',{'candidate_id':'Codeunit 80'})
                       assert not result.is_error and result.structured_content['status']=='ok'
                       assert 'traversal_checkpoint' not in {x['section'] for x in result.structured_content['sections']}

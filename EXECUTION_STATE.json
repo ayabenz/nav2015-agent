@@ -1524,98 +1524,166 @@
         "acceptance": "Record reproducible native MCP baseline, source/generation identities and scored representative questions.",
         "attempts": 0,
         "dependencies": [],
-        "workflow_run_ids": [],
+        "workflow_run_ids": [
+          50725623426,
+          50725769200,
+          50726329084
+        ],
         "evidence": [
           "Native MCP six-call baseline; partial process coverage; graph not requested; source retrieval successful.",
-          "Native MCP default-budget A/B: process query with source keyword routes object_or_source and graph missing; without keyword business_process and graph consumed. Direct Codeunit80 source ready; impact Codeunit80 mandatory evidence missing/stale. All four semantic verification counts zero."
+          "Native MCP default-budget A/B: process query with source keyword routes object_or_source and graph missing; without keyword business_process and graph consumed. Direct Codeunit80 source ready; impact Codeunit80 mandatory evidence missing/stale. All four semantic verification counts zero.",
+          "2026-12-21 P0 independent evaluator implemented: split leakage guard, source SHA required, holdout gold SHA256 required, semantic claims not inferred from citations; independently source-verified NAV gold portfolio still NOT AVAILABLE, acceptance remains IN_PROGRESS."
         ]
       },
       {
         "id": "17.2",
         "title": "Intelligent Query Planning",
-        "status": "implementation_pending_integration",
+        "status": "focused_implementation_verified_runtime_acceptance_pending",
         "acceptance": "Route object, process, mutation, error, impact and comparison intents to appropriate evidence.",
         "attempts": 1,
         "dependencies": [
           "17.1"
         ],
-        "workflow_run_ids": [],
+        "workflow_run_ids": [
+          50725884208,
+          50726026209,
+          50726191308,
+          50726282805,
+          50726329084
+        ],
         "evidence": [
           "76f83a592b8967335e23f9ca8de8efc522135685 on stage17-answer-quality; draft PR 55; eight classifier regression cases added; CI pending.",
-          "76f83a5 CI success 49476535141/49476535056; 3a4ecac CI success 49477432359/49477432373; selector 3134c96 focused batch verified 49478090499 and incremental 49478090594; impact graph 74defd4 pending CI."
+          "76f83a5 CI success 49476535141/49476535056; 3a4ecac CI success 49477432359/49477432373; selector 3134c96 focused batch verified 49478090499 and incremental 49478090594; impact graph 74defd4 pending CI.",
+          "2026-12-21 P1/P2 compositional query intents + evidence obligation planner with source-tool dispatch and unknown claim gating. Focused CI 50726329084 SUCCESS, 16 focused tests PASS. First-run unseen intent batches: 7/12, 10/16, 16/20, 20/20; previously observed batches now regression. No independent NAV semantic answer score; no source-grounded holdout acceptance."
         ]
       },
       {
         "id": "17.3",
         "title": "Hybrid Knowledge Retrieval",
-        "status": "pending",
+        "status": "focused_implementation_verified_semantic_pending",
         "acceptance": "Combine existing exact symbols, canonical reports, candidates, graph and source; semantic index only if justified.",
-        "attempts": 0,
+        "attempts": 1,
         "dependencies": [
           "17.2"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50737355958,
+          50737556971,
+          50737590592,
+          50737823719,
+          50738060115,
+          50738255426
+        ],
+        "evidence": [
+          "2026-12-21 P3 query reformulation, symbol/source candidate fusion, SHA-identity checks and bounded retrieval expansion; CI #50738060115 SUCCESS. Does not prove retrieval recall or original-source semantic accuracy.",
+          "2026-12-21 CI #50738255426 SUCCESS: 44 focused AQ tests + 3 legacy. SHA identity agreement cannot be promoted to verified claim-specific source span; status remains conditional."
+        ]
       },
       {
         "id": "17.4",
         "title": "Evidence Fusion & Graph Correlation",
-        "status": "pending",
+        "status": "focused_implementation_verified_graph_correlation_pending",
         "acceptance": "Normalize object identities and correlate actual reachable callsites; distinguish unrequested graph from failed correlation.",
-        "attempts": 0,
+        "attempts": 1,
         "dependencies": [
           "17.3"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50737355958,
+          50737556971,
+          50737590592,
+          50737823719,
+          50738060115,
+          50738255426
+        ],
+        "evidence": [
+          "2026-12-21 P4 indexed CALL target binding, bounded source-recovery and proof obligation gap feedback, source/CFG/CALL fusion with missing and contradiction diagnostics; exact E2E graph reachability not independently verified.",
+          "2026-12-21 CI #50738255426 SUCCESS: 44 focused AQ tests + 3 legacy. SHA identity agreement cannot be promoted to verified claim-specific source span; status remains conditional."
+        ]
       },
       {
         "id": "17.5",
         "title": "Adaptive Recursive Reasoning",
-        "status": "pending",
+        "status": "focused_static_cfg_expanded_full_var_pending",
         "acceptance": "Bound targeted tracing by relevance, time and node budget; preserve partial diagnostics.",
-        "attempts": 0,
+        "attempts": 1,
         "dependencies": [
           "17.4"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50737355958,
+          50737556971,
+          50737590592,
+          50737823719,
+          50738060115,
+          50738255426,
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
+        ],
+        "evidence": [
+          "2026-12-21 P5 consumer of existing native static CFG; path-qualified IF effects, symbolic assignment lineage and indexed CALL→CFG joins. Unsupported loops are marked partial; branch feasibility, scope resolution, VAR transitive propagation and runtime effects remain unverified.",
+          "2026-12-21 CI #50738255426 SUCCESS: 44 focused AQ tests + 3 legacy. SHA identity agreement cannot be promoted to verified claim-specific source span; status remains conditional.",
+          "2026-12-21 P5 expanded native nested evidence CFG adapter; real CASE arms/default; loop syntax incomplete guard; path-compatible symbolic backward slice; transitive VAR/true branch feasibility unverified. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
+        ]
       },
       {
         "id": "17.6",
         "title": "Automatic Gap Resolution",
-        "status": "pending",
+        "status": "focused_bounded_gap_recovery_partial",
         "acceptance": "Resolve mandatory unanswered claims with bounded follow-up retrieval; never equate ready with complete.",
         "attempts": 0,
         "dependencies": [
           "17.5"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
+        ],
+        "evidence": [
+          "2026-12-21 Generic source/CFG gap recording and bounded recovery implemented; unresolved source and call/frontier failures still require independent expansion. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
+        ]
       },
       {
         "id": "17.7",
         "title": "Claim-Level Semantic Verification",
-        "status": "pending",
+        "status": "focused_structural_claim_verifier_semantic_pending",
         "acceptance": "Verify claim-specific source spans, branches and mutations; distinguish static from runtime.",
         "attempts": 0,
         "dependencies": [
           "17.6"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
+        ],
+        "evidence": [
+          "2026-12-21 P6 exact source event claim statuses Verified(static only), Conditional, Possible, Unknown; no automatic contradiction classification without independent evidence; semantic runtime proof unverified. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
+        ]
       },
       {
         "id": "17.8",
         "title": "Context-Aware Answer Generation",
-        "status": "pending",
+        "status": "focused_model_agnostic_contract_partial",
         "acceptance": "Produce concise relevant answers with citations and explicit unresolved claims.",
         "attempts": 0,
         "dependencies": [
           "17.7"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
+        ],
+        "evidence": [
+          "2026-12-21 P7 proof completeness gate and P8 aq-proof-v1 contract integrated; answer remains null until independently verified semantics; no complete business synthesis. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
+        ]
       },
       {
         "id": "17.9",
@@ -1632,19 +1700,275 @@
       {
         "id": "17.10",
         "title": "Real-World NAV Question Acceptance",
-        "status": "pending",
+        "status": "independent_harness_implemented_real_holdout_pending",
         "acceptance": "Score representative NAV questions >=90/100 with zero critical unsupported claims; focused CI and native staging E2E.",
         "attempts": 0,
         "dependencies": [
           "17.9"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
+        ],
+        "evidence": [
+          "2026-12-21 P9 independent source SHA/line audit and sealed holdout framework with private source bytes; first-run synthetic holdout passes, real matched staging NAV semantic accuracy NOT MEASURED. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
+        ]
       }
     ],
-    "next_action": "Verify 74defd4 focused CI and explicit impact graph correlation/response consistency; complete staging integration and scored baseline.",
+    "next_action": "Independently review newly discovered static findings for causal relevance, improve generic entity/evidence ranking and fill original-source gold for >=10 never-before-seen NAV questions across >=8 domains. No staging/production promotion or Hardened until acceptance.",
     "production_promotion_authorized": false,
-    "hardened_rebuild_requested": false
+    "hardened_rebuild_requested": false,
+    "p0_p2_20261221": {
+      "branch": "aq-universal-p0-p2-20261221",
+      "pr": 61,
+      "status": "partial_not_accepted",
+      "scope": [
+        "independent_evaluation_contract",
+        "compositional_intent",
+        "evidence_gap_planner",
+        "bounded_discovery_dispatch"
+      ],
+      "latest_focused_ci": 50731530790,
+      "latest_ci_conclusion": "success",
+      "latest_first_run_unseen_intent": {
+        "total": 20,
+        "correct": 20,
+        "accuracy": 1,
+        "metric": "intent_only_not_semantic_accuracy"
+      },
+      "blocking_gates": [
+        "independent_original_source_expected_answers_in_private_test_environment",
+        "matched_generation_authenticated_staging",
+        "original_source_cfg_dataflow_interprocedural_verification",
+        "untouched_semantic_accuracy_9_of_10"
+      ],
+      "production_deployed": false,
+      "hardened_rebuilt": false,
+      "focused_test_summary": "32 AQ contracts + 3 legacy orchestration tests passed",
+      "semantic_gold_baseline": {
+        "first_seen_questions": 2,
+        "status": "partial_source_evidence",
+        "independently_verified_claims": 0,
+        "note": "Both were answered by pre-PR connected MCP; not evidence of new branch behavior."
+      },
+      "new_capabilities": [
+        "source_candidate_ranking",
+        "target_free_symbol_discovery",
+        "bounded_source_recovery_beyond_first_BPR_sections",
+        "separate_review_digest_gate"
+      ],
+      "planner_extension": {
+        "source": "indexed_symbol_identities_and_CALL_edges",
+        "target_bound_tools": [
+          "find_callers",
+          "find_callees",
+          "explain_condition",
+          "get_table_usage",
+          "analyze_impact",
+          "get_object_details",
+          "get_procedure_details"
+        ],
+        "observability": "no_semantic_claim_promotion",
+        "budget": "bounded",
+        "accepted": false
+      },
+      "first_run_dependency_holdout": {
+        "questions": 3,
+        "passed": 3,
+        "metric": "synthetic_dependency_task_contract_not_NAV_semantic_correctness"
+      },
+      "new_unseen_mcp_baseline": {
+        "questions": 2,
+        "status": "partial_source_evidence",
+        "independently_verified_claims": 0,
+        "runtime": "connected_pre_PR_MCP",
+        "note": "Finance and item master-data semantic baseline source-checked independently; not branch validation."
+      }
+    },
+    "p3_p5_20261221": {
+      "branch": "aq-universal-p0-p2-20261221",
+      "status": "partial_not_accepted",
+      "latest_focused_ci": 50738255426,
+      "latest_ci_conclusion": "success",
+      "focused_tests": "44 AQ tests and 3 selected legacy tests passed after source-span proof downgrading",
+      "first_run_synthetic_p3_p5_holdout": "3/3 contract tests, not semantic NAV answers",
+      "implementations": [
+        "hybrid query reformulation",
+        "provenance fusion",
+        "CALL frontier and gap feedback",
+        "native CFG guarded effects",
+        "symbolic lineage",
+        "static interprocedural CALL→CFG joins",
+        "unknown path/VAR handling"
+      ],
+      "not_accepted": [
+        "original_source NAV untouched semantic accuracy",
+        "complete CFG loops CASE feasibility",
+        "transitive VAR and field lineage",
+        "matching authenticated staging deployment",
+        "full source-integrated validation"
+      ],
+      "production_deployed": false,
+      "hardened_rebuilt": false,
+      "source_span_proof": "SHA metadata consistency is object-identity support only; line-specific claim evidence remains conditional"
+    },
+    "p5_p9_20261221": {
+      "branch": "aq-universal-p0-p2-20261221",
+      "pr": 61,
+      "status": "partial_not_accepted",
+      "focus": [
+        "P5 CFG native envelope and CASE support plus bounded backward data flow",
+        "P6 structural static claim verifier",
+        "P7 proof completeness gate",
+        "P8 model-neutral AQ proof schema",
+        "P9 private original-source bytes and lines audited gold contract"
+      ],
+      "latest_ci_run": 50741331061,
+      "latest_ci_conclusion": "success",
+      "focused_tests": "94 AQ contracts + 3 legacy selected tests passed",
+      "synthetic_holdout": "11 first-run synthetic proof/independent-source contract cases; not real NAV semantic accuracy",
+      "real_semantic_accuracy": "not_measured",
+      "blocked_gates": [
+        "source-backed independent expected answers across NAV domains",
+        "branch-matched authenticated staging E2E",
+        "interprocedural VAR and full CFG feasibility",
+        "native source generation provenance and actual 90% semantic holdout"
+      ],
+      "production_deployed": false,
+      "hardened_rebuilt": false,
+      "merged": false,
+      "scope_extension_20261221": {
+        "generic_p5": "NAV bare record mutations recognized; source-bound CALL VAR formal-to-actual candidate mapping with unresolved runtime/record alias; CFG source identity from matching original source hash and filename",
+        "generic_p6": "Native CFG events resolve to Conditional when original source identities agree; still no verified runtime cause",
+        "generic_p7": "Empty/conditional/partial CFG claim sets fail completeness",
+        "generic_p8": "Model neutral static proof contract remains answer=null until semantic alignment",
+        "generic_p9": "Require >=10 first-run holdout questions across >=8 domains; independent semantic/causal/completeness >=90%; no unsupported claims; exact original source audit and pinned commit/generation"
+      },
+      "latest_ci_candidate": 50767439439,
+      "semantic_holdout_measured": false,
+      "staging_matches_branch": false,
+      "latest_focused_ci": 50780890322,
+      "branch_matched_staging": false,
+      "real_nav_semantic_accuracy": "not_measured",
+      "source_line_audit_extension_20261221": {
+        "feature_branch": "aq-universal-p0-p2-20261221",
+        "provenance": "get_procedure_source exact source line and SHA verified independently from native CFG",
+        "causal_evidence": "source-grounded conditional ERROR/TESTFIELD/effects with preceding SETRANGE/SETFILTER context, no assumed data-flow or runtime",
+        "answer_contract": "provisional_source_explanation separate from independently verified answer",
+        "actual_source_testing": "original datascrip.zip two distinct NAV object categories verified in focused CI",
+        "staging_branch_matched": false,
+        "private_nav_semantic_holdout_measured": false
+      },
+      "latest_contract_ci": 50774018979,
+      "latest_contract_ci_conclusion": "success",
+      "original_source_smoke": "2 NAV source object categories + 82 AQ and 3 legacy tests passed",
+      "isolated_authenticated_e2e": {
+        "workflow_run_id": 50774676520,
+        "status": "in_progress_last_checked",
+        "mode": "exact PR branch local Docker image with original source and ephemeral bearer auth",
+        "image_published": false,
+        "railway_changed": false,
+        "hardened_rebuilt": false,
+        "first_failure_run_id": 50774471055,
+        "first_failure_cause": "source search index absent in runner; selective Docker initialization permitted"
+      },
+      "private_untouched_semantic_accuracy": "not_measured",
+      "staging_deployed": false,
+      "last_authenticated_e2e": {
+        "run_id": 50779593763,
+        "status": "success",
+        "scope": "local isolated authenticated Docker build from exact feature branch; NOT Railway staging",
+        "knowledge_generation_sha256": "003ac7071284edf85b49d768ac273698328e15016fe88491e446489a56751476",
+        "observed_source_candidates": [
+          6,
+          13
+        ],
+        "observed_original_source_line_audits": [
+          1,
+          1
+        ],
+        "semantic_answer_accuracy": "not_scored"
+      },
+      "next_authenticated_e2e_run_id": 50780341336,
+      "next_authenticated_e2e_status": "queued_last_checked",
+      "recent_systemic_fixes": [
+        "MCP server no longer overrides aq-proof-v1",
+        "canonical-only source search no longer receives freeform question",
+        "cross-language indexed symbols retained as weak candidates",
+        "CALL graph emptiness recovers procedures from original object audit",
+        "canonical procedure identity retains object-ID whitespace",
+        "procedure source reads prioritized after bounded CFG inspection",
+        "original-source evidence yields partial_source_evidence without requiring canonical BPR",
+        "generic intent-driven procedure verb ranking",
+        "isolated E2E reruns for reasoning source changes"
+      ],
+      "semantic_accuracy_90pct_verified": false,
+      "latest_focused_ci_conclusion": "success",
+      "cross_domain_auth_e2e": {
+        "run": 50780341336,
+        "conclusion": "success",
+        "scope": "branch-bound isolated Docker original-source authenticated MCP; not Railway deployment",
+        "generation": "adff8797a012f689e21266f113542dc040e884750aa268612e39475477e7f214",
+        "cases": 4,
+        "source_candidates": [
+          6,
+          13,
+          19,
+          23
+        ],
+        "source_audited_lines": [
+          1,
+          1,
+          4,
+          0
+        ],
+        "semantic_accuracy": "not_scored",
+        "observed_gaps": [
+          "relevance of static retrieved evidence to business question unresolved",
+          "manufacturing impact path missing CFG prior to planner fix",
+          "full CFG/VAR and independent expected-answer correctness unverified"
+        ]
+      },
+      "new_reasoning_proofs": {
+        "forward_reasoning": "path_conditions required",
+        "impact": "path_conditions required",
+        "data_lineage": "path_conditions required"
+      },
+      "new_auth_e2e_run": 50780890371,
+      "new_auth_e2e_status": "success",
+      "not_accepted_reasons": [
+        "real untouched 10-question eight-domain independently reviewed NAV semantic accuracy not measured",
+        "semantic and causal correctness >=90% not demonstrated",
+        "no branch-matched Railway staging production deployment",
+        "full NAV transitive VAR and CFG path feasibility incomplete"
+      ],
+      "new_auth_generation": "4673c74b2d531a81939d915956034d9129fbd551095755b60805776abbc960f3",
+      "new_auth_cross_domain": {
+        "diagnostic_cases": 4,
+        "source_audited_lines": [
+          1,
+          1,
+          4,
+          27
+        ],
+        "source_attested_guarded_findings": [
+          1,
+          0,
+          0,
+          14
+        ],
+        "recovery": "manufacturing forward/impact CFG now examined; previously none",
+        "limits": "all findings static, independently semantic quality not scored"
+      },
+      "last_focus_test": {
+        "run_id": 50780890322,
+        "conclusion": "success",
+        "aq_tests": 94,
+        "legacy_tests": 3
+      }
+    }
   },
   "merge_2648826": {
     "source_sha": "26488264b4aec4ef88694b16e5c1a63cdb7acc18",
@@ -2043,5 +2367,45 @@
     "last_e2e_result": "blocked_by_missing_matching_global_analysis_fingerprint_before_workers",
     "expected_global_analysis_fingerprint": "17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b",
     "next_action": "Find or produce independently verified exact Global Analysis baseline, then perform E2E and parity before any promotion"
+  },
+  "aq_source_body_retrieval_20261222": {
+    "branch": "aq-universal-p0-p2-20261221",
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "implementation": ["src/nav_ai/source_body_retrieval.py", "src/nav_ai/mcp_server.py"],
+    "scope": "original_C_AL_procedure_and_trigger_statement_evidence_retrieval",
+    "focused_runs": {"50978403227": "99_passed", "50980478012": "101_passed"},
+    "authenticated_e2e": {"50978760605": "SUCCESS", "50979790922": "SUCCESS", "50980759469": "SUCCESS"},
+    "latest_original_source_proof": {
+      "generation_sha256": "6946ef92ee12a2a12dd2c031bb5555b541f89a6e30916ab0df94c10a59ac3e8b",
+      "objects_scanned": 4,
+      "source_matches": 3,
+      "coverage": "partial",
+      "semantic_answer_verified": false
+    },
+    "staging_deployment_id": "43377bc7-6cd6-47aa-adb8-98ae89584046",
+    "untouched_semantic_acceptance": "NOT_MEASURED",
+    "production_deployment": false,
+    "datascrip_branch_changed": false
+  },
+  "aq_source_local_fts_proximity_20261222": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "tested_commit_sha": "1f7af81207b98dcdd3cf38e622284541fa5e61eb",
+    "implementation": ["src/nav_ai/source_body_index.py", "tests/test_source_body_index.py"],
+    "retrieval": "immutable_original_C_AL_FTS5_near_proximity_bilingual_query_budget",
+    "focused_test_workflow": {"run_id": 51021832764, "passed": 113},
+    "authenticated_e2e_workflow": {"run_id": 51022284480, "status": "SUCCESS", "generation_sha256": "1906d8552ef915358fcd73e14e98bd34988c7f14ac1a40f29234bd72fad862f4"},
+    "first_run_independent_source_gold": {
+      "domains": ["inventory_posting_date", "job_usage_links", "journal_date_validation"],
+      "total": 3,
+      "indonesian_recall_at_20": 0,
+      "english_expansion_recall_at_20": 3,
+      "semantic_answer_correctness_measured": false,
+      "questions_now_spent": true
+    },
+    "staging_deployment": {"id": "377efeac-c8f6-48c7-b67a-eda88a0081e8", "status": "SUCCESS", "replicas_running": 1, "crashes": 0},
+    "production_deployed": false,
+    "datascrip_branch_changed": false,
+    "untouched_semantic_acceptance": "NOT_MEASURED"
   }
 }

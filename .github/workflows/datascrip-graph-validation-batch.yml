@@ -1,9 +1,6 @@
 name: Datascrip Graph Validation Batch
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths:
-      - ci/graph-test-batch.json
   workflow_dispatch:
 
 permissions:

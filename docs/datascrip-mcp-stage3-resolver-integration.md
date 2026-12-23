@@ -6,17 +6,17 @@ Branch: `datascrip`. Resolution is deterministic, read-only and based on indexed
 
 | MCP tool | Field | Allowed identity |
 | --- | --- | --- |
-| get_object_details, get_object_source, audit_object | target | Object only |
-| get_procedure_details, get_procedure_source, explain_condition | target | Procedure only |
-| find_callers, find_callees, analyze_impact | target | Object or procedure |
-| trace_process, trace_process_recursive, get_trace_status | target | Object or procedure |
-| get_table_usage | target | Table only |
-| search_object_source | query | Object only; named queries become canonical before source search |
-| search_symbols, discover_business_process | query | Free-text discovery, not a single target |
-| list_candidate_results, get_candidate_result | filter / candidate_id | Persisted candidate registry, not a target-taking source tool |
-| get_datascrip_context, list_specialized_agents | none | Discovery / capabilities |
-| run_code_intelligence | target (except symbol_search query) | Indexed name resolution with intent-specific kind constraints |
-| investigate_nav_issue | target | Indexed object or procedure name |
+| lookup_nav_object_metadata, read_nav_object_cal_source, inspect_nav_object_structure | target | Object only |
+| lookup_nav_procedure_metadata, read_nav_procedure_cal_source, analyze_nav_procedure_conditions | target | Procedure only |
+| find_nav_direct_callers, find_nav_direct_callees, trace_nav_transitive_callers | target | Object or procedure |
+| trace_nav_bounded_call_paths, trace_nav_recursive_call_graph, inspect_nav_call_graph_checkpoint | target | Object or procedure |
+| find_nav_table_references | target | Table only |
+| search_nav_object_source_previews | query | Object only; named queries become canonical before source search |
+| search_nav_source_symbols, discover_nav_entrypoint_candidates | query | Free-text discovery, not a single target |
+| list_candidate_analysis_reports, read_candidate_analysis_report | filter / candidate_id | Persisted candidate registry, not a target-taking source tool |
+| describe_datascrip_source_inventory, list_nav_specialist_capabilities | none | Discovery / capabilities |
+| delegate_nav_source_analysis | target (except symbol_search query) | Indexed name resolution with intent-specific kind constraints |
+| delegate_nav_issue_diagnosis | target | Indexed object or procedure name |
 
 ## Shared resolution and failure behavior
 

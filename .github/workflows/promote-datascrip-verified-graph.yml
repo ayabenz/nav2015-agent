@@ -1,9 +1,6 @@
 name: Promote Verified Datascrip Graph to Deployment
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches: [datascrip]
-    paths:
-      - ci/graph-promotion-batch.json
   workflow_dispatch:
     inputs:
       graph_validation_run_id:

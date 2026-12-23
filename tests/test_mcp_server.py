@@ -49,69 +49,39 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 await session.initialize()
                 listed = await session.list_tools()
                 names = {tool.name for tool in listed.tools}
-                assert names == {
-                    "search_symbols", "discover_business_process", "analyze_business_process", "get_object_details", "get_procedure_details",
-                    "get_object_source", "get_procedure_source", "audit_object",
-                    "find_callers", "find_callees", "analyze_impact", "get_table_usage",
-                    "explain_condition", "trace_process", "trace_process_recursive", "search_object_source", "get_trace_status", "list_candidate_results", "get_candidate_result",
-                    "run_code_intelligence", "investigate_nav_issue", "list_specialized_agents",
-                    "get_datascrip_context", "get_business_process_reconstruction",
-                    "list_reconstruction_artifacts", "get_reconstruction_artifact", "get_analysis_coverage",
-                    "search_business_knowledge", "search_reconstruction_sections",
-                    "retrieve_business_evidence", "orchestrate_business_process",
-                }
-                natural_query = await session.call_tool(
-                    "search_business_knowledge",
-                    {"query": "jelaskan alur posting order di datascrip"})
-                assert not natural_query.is_error
-                assert natural_query.structured_content["status"] == "success"
-                assert natural_query.structured_content["results"][0]["artifact_id"] == "datascrip:bpr:sales_order"
-                assert natural_query.structured_content["trace_required"] is False
-                coverage_tool = next(tool for tool in listed.tools if tool.name == "get_analysis_coverage")
-                assert coverage_tool.input_schema["properties"]["max_citations"]
-                invalid_coverage = await session.call_tool(
-                    "get_analysis_coverage", {"process": "not_a_process"})
-                assert not invalid_coverage.is_error
-                assert invalid_coverage.structured_content["status"] == "invalid_process"
-                limited_coverage = await session.call_tool(
-                    "get_analysis_coverage", {"max_citations": 0})
-                assert not limited_coverage.is_error
-                assert limited_coverage.structured_content["status"] == "invalid_limit"
-                reconstruction = await session.call_tool(
-                    "get_business_process_reconstruction",
-                    {"process": "sales_order", "max_chars": 1200},
-                )
-                assert not reconstruction.is_error
-                artifact = reconstruction.structured_content
-                assert artifact["status"] == "success", artifact
-                assert artifact["content"].startswith("# Stage 1 — Sales Order to Cash: source-backed evidence register")
-                assert artifact["evidence_class"] == "canonical_source_evidence"
-                assert artifact["uri"] == "sales_order_stage1_evidence.md"
-                assert artifact["runtime_verified"] is False
-                assert artifact["truncated"] is True
-                assert artifact["artifact_sha256"]
-                missing = await session.call_tool(
-                    "get_business_process_reconstruction",
-                    {"process": "sales_order", "results_dir": str(tmp_path / "missing")},
-                )
-                assert not missing.is_error
-                assert missing.structured_content["status"] == "artifact_unavailable"
-                search = next(tool for tool in listed.tools if tool.name == "search_symbols")
+                # Read-only BPR helpers remain in backend code, but their
+                # public model-facing tools/list registration is disabled.
+                from nav_ai.mcp_server import HIDDEN_BPR_DEPENDENT_TOOLS
+                assert len(names) == 34
+                assert names.isdisjoint(HIDDEN_BPR_DEPENDENT_TOOLS)
+                assert {
+                    "search_nav_source_symbols", "discover_nav_entrypoint_candidates",
+                    "analyze_nav_entrypoint_call_graph",
+                    "read_nav_object_cal_source", "read_nav_procedure_cal_source",
+                    "find_nav_direct_callers", "find_nav_direct_callees", "analyze_nav_procedure_conditions",
+                    "search_indexed_candidate_evidence", "read_native_candidate_evidence_by_ordinal",
+                }.issubset(names)
+                # BPR retrieval remains tested by its own direct backend
+                # contracts; do not expose its tools in client discovery.
+                search = next(tool for tool in listed.tools if tool.name == "search_nav_source_symbols")
                 assert set(search.input_schema["required"]) == {"company", "query"}
                 assert "company" in search.input_schema["properties"]
                 result = await session.call_tool(
-                    "search_symbols",
+                    "search_nav_source_symbols",
                     {"company": "demo", "query": "PostItemJnlLine", "data_dir": str(data_dir)},
                 )
                 assert not result.is_error
                 payload = result.structured_content
-                assert payload["contract_version"] == "1.1.0"
-                assert payload["tool_name"] == "search_symbols"
+                assert payload.get("contract_version") == "1.1.0", {"keys": list(payload), "payload": repr(payload)[:1600]}
+                assert payload["tool_name"] == "search_nav_source_symbols"
                 assert payload["result"]["intent"] == "symbol_search"
                 assert payload["result"]["runtime_executed"] is False
+                assert payload["evidence_metadata"]["scope"] == "single_tool_result"
+                assert payload["evidence_metadata"]["answer_semantically_verified"] is False
+                assert payload["evidence_metadata"]["stop_decision"] == "model_owned"
 
                 source_result = await session.call_tool(
-                    "get_object_source",
+                    "read_nav_object_cal_source",
                     {"company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir)},
                 )
                 assert not source_result.is_error
@@ -119,16 +89,42 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert source_payload["object"]["name"] == "Sales-Post"
                 assert "PROCEDURE PostItemJnlLine" in source_payload["source"]
                 assert source_payload["source_sha256"]
+                source_metadata = source_result.structured_content["evidence_metadata"]
+                assert source_metadata["evidence_kind"] == "original_source"
+                assert source_metadata["source_reference_present"] is True
+                assert source_metadata["source_line_independently_attested"] is False
+                assert source_metadata["coverage_complete_for_user_question"] == "not_assessed"
+                sufficiency = next(tool for tool in listed.tools
+                                   if tool.name == "assess_nav_evidence_sufficiency")
+                assert {"company", "requirements", "observations"}.issubset(
+                    sufficiency.input_schema["required"])
+                source_line = next(
+                    int(line.split(":", 1)[0]) for line in source_payload["source"].splitlines()
+                    if "MESSAGE('posting');" in line)
+                coverage = await session.call_tool("assess_nav_evidence_sufficiency", {
+                    "company": "demo", "data_dir": str(data_dir),
+                    "requirements": [{"id": "posted_line", "evidence_kind": "source_statement"}],
+                    "observations": [{
+                        "requirement_id": "posted_line", "target": "Codeunit80",
+                        "line": source_line, "source_sha256": source_payload["source_sha256"],
+                        "statement": "MESSAGE('posting');",
+                    }],
+                })
+                assert not coverage.is_error
+                checked = coverage.structured_content
+                assert checked["source_reference_coverage"] == 1
+                assert checked["independent_semantic_answer_verified"] is False
+                assert checked["stop_decision"] == "model_owned"
 
                 procedure_result = await session.call_tool(
-                    "get_procedure_source",
+                    "read_nav_procedure_cal_source",
                     {"company": "demo", "target": "Codeunit 80.PostItemJnlLine", "data_dir": str(data_dir)},
                 )
                 assert not procedure_result.is_error
                 assert "MESSAGE('posting')" in procedure_result.structured_content["result"]["source"]
 
                 audit_result = await session.call_tool(
-                    "audit_object",
+                    "inspect_nav_object_structure",
                     {"company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir)},
                 )
                 assert not audit_result.is_error
@@ -136,7 +132,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
 
                 # Stage 9: real stdio protocol round-trip for recursive tools.
                 source_search = await session.call_tool(
-                    "search_object_source",
+                    "search_nav_object_source_previews",
                     {"company": "demo", "query": "Codeunit 80", "data_dir": str(data_dir)},
                 )
                 assert not source_search.is_error
@@ -144,14 +140,14 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 trace_args = {"company": "demo", "target": "Codeunit 80.PostItemJnlLine",
                               "data_dir": str(data_dir), "max_depth": 1,
                               "max_nodes": 5, "include_source": True, "max_chars": 1000}
-                first_trace = await session.call_tool("trace_process_recursive", trace_args)
+                first_trace = await session.call_tool("trace_nav_recursive_call_graph", trace_args)
                 assert not first_trace.is_error
                 assert first_trace.structured_content["result"]["runtime_executed"] is False
-                second_trace = await session.call_tool("trace_process_recursive", trace_args)
+                second_trace = await session.call_tool("trace_nav_recursive_call_graph", trace_args)
                 assert not second_trace.is_error
                 assert second_trace.structured_content["result"]["recursive_checkpoint_reused"]
                 assert second_trace.structured_content["result"]["recursive_traversal_zero_work"]
-                trace_status = await session.call_tool("get_trace_status", {
+                trace_status = await session.call_tool("inspect_nav_call_graph_checkpoint", {
                     "company": "demo", "target": "Codeunit 80.PostItemJnlLine",
                     "data_dir": str(data_dir)})
                 assert not trace_status.is_error
@@ -165,15 +161,15 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                         "INSERT INTO symbols(kind,name,num,object_type,object_id,object_name,detail,source_file,line,line_end) "
                         "VALUES ('object','Sales-Post',80,'Codeunit',80,'Sales-Post','','AllObjects.txt',1,1)"
                     )
-                named_source = await session.call_tool("get_object_source", {
+                named_source = await session.call_tool("read_nav_object_cal_source", {
                     "company": "demo", "target": "Sales Post", "data_dir": str(data_dir)})
                 assert not named_source.is_error
                 assert named_source.structured_content["result"] == source_payload
-                named_status = await session.call_tool("get_trace_status", {
+                named_status = await session.call_tool("inspect_nav_call_graph_checkpoint", {
                     "company": "demo", "target": "Sales Post", "data_dir": str(data_dir)})
                 assert not named_status.is_error
                 assert named_status.structured_content["result"]["runtime_executed"] is False
-                named_search = await session.call_tool("search_object_source", {
+                named_search = await session.call_tool("search_nav_object_source_previews", {
                     "company": "demo", "query": "Sales Post", "data_dir": str(data_dir)})
                 assert not named_search.is_error
                 assert named_search.structured_content["result"]["matches"][0]["source_sha256"]
@@ -191,7 +187,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                         "VALUES ('object','Sales-Post',60020,'Page',60020,'Sales-Post','','AllObjects.txt',1,1)"
                     )
                 ambiguous_result = await session.call_tool(
-                    "get_object_details",
+                    "lookup_nav_object_metadata",
                     {"company": "demo", "target": "Sales Post", "data_dir": str(data_dir)},
                 )
                 assert not ambiguous_result.is_error
@@ -199,12 +195,12 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert ambiguous_result.structured_content["error"]["code"] == "AMBIGUOUS_NAV_TARGET"
                 assert len(ambiguous_result.structured_content["error"]["candidates"]) == 2
                 invalid_result = await session.call_tool(
-                    "get_object_details",
+                    "lookup_nav_object_metadata",
                     {"company": "demo", "target": "not a real object", "data_dir": str(data_dir)},
                 )
                 assert invalid_result.is_error
 
-                registry = await session.call_tool("list_specialized_agents", {})
+                registry = await session.call_tool("list_nav_specialist_capabilities", {})
                 assert not registry.is_error
                 registered = registry.structured_content["agents"]
                 assert [item["agent_id"] for item in registered] == [
@@ -212,7 +208,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 ]
 
                 specialist = await session.call_tool(
-                    "run_code_intelligence",
+                    "delegate_nav_source_analysis",
                     {
                         "company": "demo",
                         "intent": "symbol_search",
@@ -222,12 +218,12 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 )
                 assert not specialist.is_error
                 specialist_payload = specialist.structured_content
-                assert specialist_payload["tool_name"] == "run_code_intelligence"
+                assert specialist_payload["tool_name"] == "delegate_nav_source_analysis"
                 assert specialist_payload["result"]["agent"]["agent_id"] == "code_intelligence"
                 assert specialist_payload["result"]["runtime_executed"] is False
 
                 debugging = await session.call_tool(
-                    "investigate_nav_issue",
+                    "delegate_nav_issue_diagnosis",
                     {
                         "company": "demo",
                         "issue": "Unexpected posting result",
@@ -237,7 +233,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 )
                 assert not debugging.is_error
                 debugging_payload = debugging.structured_content
-                assert debugging_payload["tool_name"] == "investigate_nav_issue"
+                assert debugging_payload["tool_name"] == "delegate_nav_issue_diagnosis"
                 assert debugging_payload["result"]["agent"]["agent_id"] == "debugging"
                 assert debugging_payload["result"]["agent"]["metadata"]["root_cause_confirmed"] is False
 
@@ -245,51 +241,22 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
 
 
 
-def test_real_datascrip_stdio_orchestration_evidence_parity():
-    """STDIO and HTTP expose the same real canonical, graph and source evidence contract."""
-    import json
+def test_real_datascrip_hidden_orchestration_backend_retains_evidence_contract():
+    """Hidden MCP endpoint must not remove original backend source analysis."""
     repo_root = Path(__file__).resolve().parents[1]
     assert (repo_root / "data/depgraph/datascrip/depgraph_manifest.json").is_file()
-    env = os.environ.copy()
-    env["PYTHONPATH"] = str(repo_root / "src")
-    params = StdioServerParameters(
-        command=sys.executable, args=["-m", "nav_ai.mcp_server"], env=env)
-
-    async def exercise():
-        async with (
-            stdio_client(params) as (read_stream, write_stream),
-            ClientSession(read_stream, write_stream) as session,
-        ):
-            await session.initialize()
-            response = await session.call_tool("orchestrate_business_process", {
-                "query": "jelaskan alur posting order di datascrip",
-                "company": "datascrip", "inspect_source": True,
-                "max_steps": 5, "max_source_reads": 1})
-            assert not response.is_error, response
-            result = getattr(response, "structuredContent", None)
-            if not result:
-                result = json.loads(response.content[0].text)
-            assert next(iter(result)) == "answer_contract"
-            contract = result["answer_contract"]
-            assert contract["ready"] is result["answer_gate"]["ready"]
-            assert contract["presentation"] == (
-                "evidence_backed" if contract["ready"] else "partial_evidence_only")
-            assert contract["mandatory_unmet"] == result["answer_gate"]["mandatory_unmet"]
-            assert contract["trace_executed"] is result["trace_executed"]
-            assert contract["runtime_verified"] is False
-            assert contract["graph_correlation_diagnostics"] == result["graph_correlation_diagnostics"]
-            assert contract["readiness_scope"] == "mandatory_source_presence_not_full_semantic_or_runtime_proof"
-            assert contract["complete_process_coverage"] is False
-            assert contract["claims_semantically_verified"] == 0
-            assert contract["evidence_consumption"]["dependency_graph"]["status"]
-            consumed = result["evidence_consumption"]
-            assert consumed["canonical_catalog"]["artifact_ids"] == ["datascrip:bpr:sales_order"]
-            assert consumed["rbp"]["sections"]
-            assert consumed["dependency_graph"]["provenance"]["status"] == "verified"
-            assert consumed["source_objects"]["citations"]
-            assert result["trace_executed"] is False
-            assert result["runtime_verified"] is False
-            assert result["answer_ready"] is (result["answer_gate"]["ready"] is True)
-            assert result["server_evidence_policy"] in (
-                "mandatory_evidence_gate_passed", "incomplete_evidence_fail_closed")
-    asyncio.run(exercise())
+    from nav_ai.business_process_orchestrator import orchestrate_business_process
+    result = orchestrate_business_process(
+        query="jelaskan alur posting order di datascrip",
+        company="datascrip", inspect_source=True,
+        max_steps=5, max_source_reads=1)
+    contract = result["answer_contract"]
+    assert contract["schema_version"] == "aq-proof-v1"
+    assert contract["answer_semantically_verified"] is False
+    assert contract.get("answer") is None
+    assert result["trace_executed"] is False
+    assert result["runtime_verified"] is False
+    assert result["evidence_consumption"]["dependency_graph"]["provenance"]["status"] == "verified"
+    assert result["evidence_consumption"]["source_objects"]["citations"]
+    # The legacy MCP client-facing adapter is hidden. This tests only
+    # preserved backend source/BPR evidence, not an advertised tool.

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 
-from nav_ai.candidate_results import get_candidate_result, list_candidate_results
+from nav_ai.candidate_results import read_candidate_analysis_report, list_candidate_analysis_reports
 from nav_ai.agent_contract import call_tool, list_tools
 
 
@@ -48,7 +48,7 @@ def _candidate_store(tmp_path):
 
 def test_list_candidate_results_reads_manifest_without_reanalysis(tmp_path):
     root = _candidate_store(tmp_path)
-    result = list_candidate_results(root)
+    result = list_candidate_analysis_reports(root)
     assert result["candidate_count_in_manifest"] == 1
     assert result["completed_candidate_count"] == 1
     assert result["remaining_candidate_count"] == 1
@@ -61,7 +61,7 @@ def test_list_candidate_results_reads_manifest_without_reanalysis(tmp_path):
 
 def test_get_candidate_result_returns_persisted_report_and_provenance(tmp_path):
     root = _candidate_store(tmp_path)
-    result = get_candidate_result("codeunit 80", root)
+    result = read_candidate_analysis_report("codeunit 80", root)
     assert result["candidate_id"] == "Codeunit 80"
     assert result["report_status"] == "available"
     assert "# Candidate: Codeunit 80" in result["report_markdown"]
@@ -76,14 +76,14 @@ def test_get_candidate_result_returns_persisted_report_and_provenance(tmp_path):
 def test_candidate_result_contract_exposes_two_additive_tools(tmp_path):
     root = _candidate_store(tmp_path)
     tools = {item["name"] for item in list_tools()}
-    assert {"list_candidate_results", "get_candidate_result"} <= tools
+    assert {"list_candidate_analysis_reports", "read_candidate_analysis_report"} <= tools
 
-    listed = call_tool("list_candidate_results", {"results_dir": str(root)})
+    listed = call_tool("list_candidate_analysis_reports", {"results_dir": str(root)})
     assert listed["status"] == "success"
     assert listed["contract_version"] == "1.1.0"
     assert listed["result"]["candidate_count_in_manifest"] == 1
 
-    detail = call_tool("get_candidate_result", {
+    detail = call_tool("read_candidate_analysis_report", {
         "candidate_id": "Codeunit 80", "results_dir": str(root)
     })
     assert detail["status"] == "success"
@@ -91,7 +91,7 @@ def test_candidate_result_contract_exposes_two_additive_tools(tmp_path):
 
 
 def test_candidate_result_missing_manifest_has_stable_error(tmp_path):
-    result = call_tool("list_candidate_results", {"results_dir": str(tmp_path / "missing")})
+    result = call_tool("list_candidate_analysis_reports", {"results_dir": str(tmp_path / "missing")})
     assert result["status"] == "error"
     assert result["result"] is None
     assert result["error"]["code"] == "CANDIDATE_RESULT_UNAVAILABLE"
@@ -103,7 +103,7 @@ def test_candidate_report_path_traversal_is_not_read(tmp_path):
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     manifest["candidates"]["Codeunit 80"]["report"] = "../outside.md"
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-    result = get_candidate_result("Codeunit 80", root)
+    result = read_candidate_analysis_report("Codeunit 80", root)
     assert result["report_status"] == "missing"
     assert result["report_markdown"] is None
 
@@ -127,13 +127,13 @@ def test_candidate_list_supports_pagination_and_evidence_filters(tmp_path):
     manifest["completed_candidate_count"] = 5
     manifest["remaining_candidate_count"] = 1
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-    page = list_candidate_results(root, limit=2, offset=1, analysis_kind="call_graph")
+    page = list_candidate_analysis_reports(root, limit=2, offset=1, analysis_kind="call_graph")
     assert page["matched_candidate_count"] == 4
     assert page["returned_candidate_count"] == 2
     assert page["next_offset"] == 3
     assert page["has_more"] is True
     assert all(item["analysis_kind"] == "call_graph" for item in page["candidates"])
-    filtered = list_candidate_results(root, candidate_type="codeunit", domain="sales")
+    filtered = list_candidate_analysis_reports(root, candidate_type="codeunit", domain="sales")
     assert filtered["matched_candidate_count"] == 4
 
 
@@ -147,13 +147,13 @@ def test_candidate_manifest_rejects_inconsistent_coverage_and_fingerprints(tmp_p
     manifest["remaining_candidate_count"] = 2
     path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(CandidateResultError, match="completed count mismatch"):
-        list_candidate_results(root)
+        list_candidate_analysis_reports(root)
     manifest["completed_candidate_count"] = 1
     manifest["remaining_candidate_count"] = 1
     manifest["candidates"]["Codeunit 80"]["global_analysis_fingerprint"] = "wrong"
     path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(CandidateResultError, match="fingerprint mismatch"):
-        list_candidate_results(root)
+        list_candidate_analysis_reports(root)
 
 
 def test_candidate_list_rejects_invalid_pagination(tmp_path):
@@ -161,6 +161,6 @@ def test_candidate_list_rejects_invalid_pagination(tmp_path):
     from nav_ai.candidate_results import CandidateResultError
     root = _candidate_store(tmp_path)
     with pytest.raises(CandidateResultError, match="limit"):
-        list_candidate_results(root, limit=0)
+        list_candidate_analysis_reports(root, limit=0)
     with pytest.raises(CandidateResultError, match="offset"):
-        list_candidate_results(root, offset=-1)
+        list_candidate_analysis_reports(root, offset=-1)

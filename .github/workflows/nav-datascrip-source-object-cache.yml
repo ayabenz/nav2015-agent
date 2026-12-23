@@ -1,13 +1,7 @@
 name: NAV Datascrip Source Object Cache
 
+# Manual-only: the selected ref pins github.sha for this run.
 on:
-  push:
-    branches:
-      - datascrip
-    paths:
-      - data/input/datascrip/datascrip.zip
-      - data/input/original/original.zip
-      - .github/source-cache-rebuild-request.txt
   workflow_dispatch:
     inputs:
       nav_test_run_id:
@@ -75,7 +69,7 @@ jobs:
           retention-days: 90
 
       - name: Dispatch Incremental Analysis with exact Source Cache and NAV Test attestations
-        if: success() && (github.ref == 'refs/heads/datascrip' || github.ref == 'refs/heads/feature/incremental-source-depth-tracing' || github.ref == 'refs/heads/integrate-metadata-aggregate-datascrip-20261219')
+        if: ${{ false }} # Manual-only: dispatch downstream separately
         uses: actions/github-script@v9
         env:
           NAV_TEST_RUN_ID: ${{ inputs.nav_test_run_id }}

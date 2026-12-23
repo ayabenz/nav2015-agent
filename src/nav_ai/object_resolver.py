@@ -15,17 +15,53 @@ ABBREVIATIONS = {
     "qty": "quantity", "no": "number", "inv": "invoice",
     "rcpt": "receipt", "shpt": "shipment",
     "appln": "application", "mgt": "management", "doc": "document",
+    "prod": "production",
 }
+# Shared syntax contract for NAV object/procedure tool targets.
 CANONICAL = re.compile(
-    r"^(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\s+(\d+)(?:\.([A-Za-z_][A-Za-z0-9_]*))?$",
+    r"^(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\s*"
+    r"(\d+)(?:\s*\.\s*([A-Za-z_][A-Za-z0-9_]*))?$",
     re.I,
 )
+NAV_OBJECT_TYPES = {
+    kind.casefold(): kind for kind in
+    ("Table", "Page", "Codeunit", "Report", "Query", "XMLport",
+     "MenuSuite", "Form", "Dataport")
+}
+
+
+def canonical_nav_identity(value: str) -> str | None:
+    """Normalize identity syntax only; never infer NAV object from a name."""
+    if not isinstance(value, str):
+        return None
+    match = CANONICAL.fullmatch(value.strip())
+    if match is None:
+        return None
+    kind, number, procedure = match.groups()
+    identity = f"{NAV_OBJECT_TYPES[kind.casefold()]} {int(number)}"
+    return f"{identity}.{procedure}" if procedure is not None else identity
 
 
 def normalize(value: str) -> str:
-    """Normalize punctuation and NAV abbreviations without changing source names."""
-    tokens = re.findall(r"[a-z0-9]+", value.casefold())
-    return " ".join(ABBREVIATIONS.get(token, token) for token in tokens)
+    """Tokenize C/AL CamelCase, punctuation and standard NAV abbreviations.
+
+    The original source identifier is never modified. Splitting CamelCase
+    allows domain-independent retrieval of concatenated symbols such as
+    PostItemJnlLine without requiring per-procedure aliases.
+    """
+    separated = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ", value)
+    tokens = re.findall(r"[a-z0-9]+", separated.casefold())
+    # Generic Indonesian action vocabulary, not process/object mappings.
+    # This permits an Indonesian passive question to match English C/AL
+    # operation names without changing the source identifier or evidence.
+    action_words = {
+        "diposting": "posting", "memposting": "posting",
+        "divalidasi": "validation", "memvalidasi": "validation",
+        "diperiksa": "check", "memeriksa": "check",
+        "dicek": "check", "mengecek": "check",
+    }
+    return " ".join(ABBREVIATIONS.get(action_words.get(token, token),
+                                      action_words.get(token, token)) for token in tokens)
 
 
 # Business synonyms are query-side hints only. They cannot manufacture an object.
@@ -137,7 +173,38 @@ def _score(name: str, object_name: str, variants: list[str]) -> tuple[int, str] 
         elif query in norm_object:
             score, reason = 55, "object_name_phrase"
         else:
-            continue
+            # Natural-language questions contain several process and condition
+            # terms that will never all occur in one NAV symbol. Rank partial
+            # evidence instead of incorrectly concluding that no entity exists.
+            # A lexical hit remains a hypothesis, never proof of behavior.
+            significant = [
+                token for token in words
+                if len(token) >= 4 and token not in {
+                    "what", "when", "which", "where", "how", "does", "before",
+                    "after", "dalam", "proses", "bagaimana", "kapan", "yang",
+                    "dengan", "sebelum", "setelah", "untuk", "terhadap",
+                    "dibuat", "menentukan", "apakah", "dari", "pada",
+                }
+            ]
+            def overlap(haystack: str) -> int:
+                compact = haystack.replace(" ", "")
+                # Prefix comparison supports abbreviated source identifiers
+                # (Reclass vs Reclassification) without curated mappings.
+                # One generic word must not tie a three-term process name.
+                return sum(
+                    1 for token in significant
+                    if token in compact
+                    or token[:min(len(token), 6)] in compact
+                )
+            name_matches = overlap(norm_name)
+            object_matches = overlap(norm_object)
+            coverage = max(name_matches, object_matches)
+            if not coverage:
+                continue
+            # Partial matches rank beneath exact/all-token matches and
+            # reward independent terms rather than one generic posting verb.
+            score = min(74, 18 + coverage * 12 + (7 if name_matches >= 2 else 0))
+            reason = "partial_query_token_coverage"
         if index:
             score -= 10
             reason = "business_alias:" + reason
@@ -157,7 +224,12 @@ def discover(company: str, query: str, data_dir: str = "data", limit: int = 20,
         raise ValueError("Invalid object type")
     if kind is not None and kind not in {"object", "procedure", "trigger"}:
         raise ValueError("Invalid symbol kind")
-    limit = max(1, min(int(limit), 50))
+    # Callers may request a larger bounded pool for cross-object reranking.
+    # The public discovery output remains independently paged and capped.
+    limit = max(1, min(int(limit), 250))
+    canonical_query = canonical_nav_identity(query)
+    if canonical_query is not None:
+        query = canonical_query
     match = CANONICAL.fullmatch(query.strip())
     # A qualified canonical procedure must not be silently resolved to its
     # parent object. Its symbol is an independent indexed identity.

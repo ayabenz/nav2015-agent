@@ -9,6 +9,7 @@ from .candidate_results import CandidateResultError, _load_manifest
 
 
 from .object_resolver import discover, normalize
+from .hybrid_retrieval_recovery import recover_indexed_symbols, matched_query_tokens
 
 
 
@@ -70,10 +71,66 @@ def discovery_index_fingerprint(company: str, data_dir: str = "data") -> dict:
     }
 
 
+_DISCOVERY_STOPWORDS = frozenset({
+    "a", "an", "and", "apa", "apakah", "bagaimana", "before", "dalam",
+    "dan", "dari", "di", "does", "for", "how", "if", "ini", "is",
+    "kapan", "ke", "ketika", "mana", "mengapa", "of", "on", "or",
+    "pada", "proses", "process", "sebelum", "setelah", "the", "to",
+    "untuk", "what", "when", "which", "who", "why", "yang",
+})
+_GENERIC_BEHAVIOR_TERMS = frozenset({
+    "post", "posting", "check", "validate", "validation", "read",
+    "write", "insert", "modify", "delete", "rename", "call",
+    "code", "procedure", "function", "document", "data",
+})
+
+
+def _semantic_terms(query: str) -> set[str]:
+    """Extract domain-bearing query terms without mapping questions to objects."""
+    return {
+        token for token in normalize(query).split()
+        if len(token) >= 4 and token not in _DISCOVERY_STOPWORDS
+        and token not in _GENERIC_BEHAVIOR_TERMS
+    }
+
+
+def _behavior_relevance(query_terms: set[str], candidate: dict,
+                        operation_terms: set[str] | None = None) -> int:
+    """Rank independent domain and operation evidence without question mappings.
+
+    Domain-bearing terms are required for multi-intent queries. Posting,
+    validation, and similar generic verbs provide secondary intent evidence,
+    never sufficient evidence of which business process was selected.
+    """
+    evidence = candidate.get("behavior_evidence") or {}
+    names = normalize(" ".join(str(candidate.get(key) or "") for key in
+                               ("name", "object_name"))).replace(" ", "")
+    destination = normalize(str(evidence.get("destination") or "")).replace(" ", "")
+    relevance = 0
+    for token in query_terms:
+        stem = token[:max(4, len(token) - 2)]
+        if token in names or stem in names:
+            relevance += 3
+        elif token in destination or stem in destination:
+            relevance += 1
+    if query_terms and not relevance:
+        return 0
+    for token in operation_terms or ():
+        stem = token[:max(4, len(token) - 3)]
+        if token in names or stem in names:
+            relevance += 4
+        elif token in destination or stem in destination:
+            relevance += 1
+    return relevance
+
+
+
 def _behavior_candidates(company: str, query: str, data_dir: str,
                          object_type: str | None, limit: int) -> list[dict]:
     """Bounded, source-anchored read-only CALL fallback for opaque names."""
     words = set(normalize(query).split())
+    focus_terms = _semantic_terms(query)
+    operation_terms = words & _GENERIC_BEHAVIOR_TERMS
     terms = set()
     for word in words:
         terms.update(_BEHAVIOR.get(word, ()))
@@ -95,9 +152,25 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
                 "FROM symbols WHERE kind IN ('object','procedure','trigger') "
                 "ORDER BY object_type,object_id,kind,name LIMIT 50000"
             ).fetchall()
+            # Filter candidate CALL edges before applying the result budget.
+            # ORDER BY/LIMIT on unfiltered graph rows systematically excluded
+            # later object IDs and biased discovery toward early G/L objects.
+            search_terms = {
+                token[:max(4, len(token) - 3)]
+                for token in (terms | focus_terms)
+                if len(token) >= 4
+            }
+            predicates = " OR ".join(
+                "(instr(lower(src), ?) > 0 OR instr(lower(dst), ?) > 0)"
+                for _ in search_terms
+            )
+            params = [
+                item for token in sorted(search_terms) for item in (token, token)
+            ]
             edges = graph.execute(
-                "SELECT src,dst FROM edges WHERE kind='CALL' "
-                "ORDER BY src,dst LIMIT 10000"
+                "SELECT src,dst FROM edges WHERE kind='CALL' AND ("
+                + predicates + ") ORDER BY src,dst LIMIT 100000",
+                params,
             ).fetchall()
     except sqlite3.DatabaseError:
         return []
@@ -117,9 +190,21 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
     if action:
         try:
             with sqlite3.connect(uri(graph_path), uri=True) as graph:
+                operation_aliases = {
+                    "validation": "VALIDATE", "validate": "VALIDATE",
+                    "delete": "DELETE", "rename": "RENAME",
+                    "insert": "INSERT", "modify": "MODIFY",
+                    "read": "READ", "write": "WRITE",
+                }
+                accepted = {operation_aliases[word] for word in action}
+                if "write" in action:
+                    accepted.update({"INSERT", "MODIFY"})
+                placeholders = ",".join("?" for _ in accepted)
                 operations = graph.execute(
                     "SELECT src,src_object,table_node,usage,count FROM table_usage "
-                    "ORDER BY src,table_node,usage LIMIT 10000"
+                    "WHERE upper(usage) IN (" + placeholders + ") "
+                    "ORDER BY src,table_node,usage LIMIT 50000",
+                    sorted(accepted),
                 ).fetchall()
         except sqlite3.DatabaseError:
             operations = []
@@ -172,9 +257,16 @@ def _behavior_candidates(company: str, query: str, data_dir: str,
                            "source_file": source_file, "line": line,
                            "alias_origin": "indexed_call_behavior"},
         })
-        if len(results) >= limit:
-            break
-    return sorted(results.values(), key=lambda item: item["identity"])
+    scored = []
+    for candidate in results.values():
+        relevance = _behavior_relevance(focus_terms, candidate, operation_terms)
+        if focus_terms and relevance == 0:
+            continue
+        candidate["score"] += min(relevance * 5, 45)
+        candidate["semantic_match_score"] = relevance
+        scored.append(candidate)
+    scored.sort(key=lambda item: (-item["score"], item["identity"]))
+    return scored[:limit]
 
 
 
@@ -198,7 +290,7 @@ def _candidate_inventory(company: str, results_dir: str | None) -> tuple[dict, d
     }
 
 
-def discover_business_process(company: str, query: str, data_dir: str = "data",
+def discover_nav_entrypoint_candidates(company: str, query: str, data_dir: str = "data",
                               limit: int = 10, object_type: str | None = None,
                               candidate_results_dir: str | None = None) -> dict:
     """Discover source-backed entrypoints and their graph relationships.
@@ -209,9 +301,15 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
     limit = max(1, min(int(limit), 50))
     index_identity = discovery_index_fingerprint(company, data_dir)
     inventory, inventory_status = _candidate_inventory(company, candidate_results_dir)
-    matches = discover(company, query, data_dir=data_dir, limit=50, object_type=object_type)
+    matches = discover(company, query, data_dir=data_dir, limit=200, object_type=object_type)
     behavior = _behavior_candidates(company, query, data_dir, object_type, 50)
-    if matches["status"] != "found" and not behavior:
+    recovery = recover_indexed_symbols(
+        company, query, data_dir=data_dir,
+        ignored_terms=_DISCOVERY_STOPWORDS | _GENERIC_BEHAVIOR_TERMS,
+        object_type=object_type, limit=120,
+    )
+    recovered = recovery["candidates"]
+    if matches["status"] != "found" and not behavior and not recovered:
         return {"status": matches["status"], "query": query, "candidates": [],
                 "evidence_policy": "indexed_source_only",
                 "discovery_index": index_identity}
@@ -225,36 +323,148 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
             existing.setdefault("behavior_evidence", item["behavior_evidence"])
         else:
             merged.append(item)
-    # A multi-intent warehouse/WMS query must have warehouse-specific source
-    # evidence. Generic posting CALLs alone cannot establish a WMS workflow.
-    query_words = set(normalize(query).split())
-    if "wms" in query_words or "warehouse" in query_words or "gudang" in query_words:
-        def warehouse_evidence(item: dict) -> bool:
-            evidence = item.get("behavior_evidence", {})
-            text = " ".join(str(item.get(key, "")) for key in
-                            ("name", "object_name", "identity")) + " " + str(evidence.get("destination", ""))
-            normalized = normalize(text)
-            return any(term in normalized for term in ("wms", "warehouse", "whse", "gudang"))
-        merged = [item for item in merged if warehouse_evidence(item)]
-        if not merged:
-            return {"status": "insufficient_evidence", "query": query,
-                    "ambiguous": False, "candidates": [],
-                    "limitations": "Generic posting CALL edges do not identify a warehouse/WMS entrypoint; narrow the workflow or provide source evidence.",
-                    "evidence_policy": "indexed_source_only",
-                    "discovery_index": index_identity}
+            known.add(item["identity"])
+    # Source-backed alternate retrieval is not tied to candidate answer values.
+    # It can rescue a useful procedure whose inflected name was omitted by
+    # the primary resolver, without overriding exact indexed identities.
+    for item in recovered:
+        if item["identity"] in known:
+            existing = next(row for row in merged if row["identity"] == item["identity"])
+            existing.setdefault("recovery_evidence", item["recovery_evidence"])
+        else:
+            merged.append(item)
+            known.add(item["identity"])
+    # Filter generic graph-only matches by domain-bearing terms. A posting CALL
+    # is insufficient evidence of a named domain, regardless of which domain.
+    query_focus = _semantic_terms(query)
+    if query_focus:
+        merged = [
+            item for item in merged
+            if item.get("match_reason") != "indexed_call_behavior"
+            or _behavior_relevance(query_focus, item) > 0
+        ]
+    if not merged:
+        return {
+            "status": "insufficient_evidence", "query": query,
+            "ambiguous": False, "candidates": [],
+            "limitations": "Indexed edges do not supply domain-matched source evidence.",
+            "evidence_policy": "indexed_source_only",
+            "discovery_index": index_identity,
+        }
     # Explicit C/AL operation evidence is stronger than a generic graph edge
     # for action-only requests, even when procedure names are opaque.
-    action_only = bool(set(normalize(query).split()) & {
+    # Precise mutation edges take precedence only for operation-only queries.
+    # Mentioning a validation within a named business workflow does not make
+    # every unrelated VALIDATE operation more relevant than the workflow itself.
+    action_only = (not query_focus and bool(set(normalize(query).split()) & {
         "insert", "modify", "delete", "rename", "validate", "validation", "read", "write"
-    })
+    }))
+    # Rank actual source labels before interpreting graph-only relationships.
+    # A domain-bearing subject should outweigh a generic Post/Receipt edge.
+    # Query terms are derived from the input, never mapped to known object IDs.
+    focus_order = list(dict.fromkeys(
+        token for token in normalize(query).split() if token in query_focus
+    ))
+    operation_terms = set(normalize(query).split()) & _GENERIC_BEHAVIOR_TERMS
+    from collections import Counter
+    from math import log1p
+    def matched_tokens(label: str) -> set[str]:
+        return matched_query_tokens(label, query_focus)
+    def source_label(item: dict) -> str:
+        return str(item.get("name") or "") + " " + str(item.get("object_name") or "")
+    # Inverse document frequency is calculated only from source-indexed
+    # candidates for this request. Broad terms (Item, Code, Location) are
+    # weaker than a specific multi-term business process label.
+    def signature_hits(item: dict) -> set[str]:
+        return set((item.get("recovery_evidence") or {}).get("signature_match", ())) & query_focus
+    frequency = Counter(
+        token for item in merged
+        for token in (matched_tokens(source_label(item)) | signature_hits(item))
+    )
+    population = max(1, len(merged))
+    def contextual(item: dict) -> int:
+        label = source_label(item)
+        hits = matched_tokens(label) | signature_hits(item)
+        evidence = item.get("behavior_evidence") or {}
+        destination_hits = matched_tokens(str(evidence.get("destination") or "")) - hits
+        relevance = sum(
+            10 + min(25, round(10 * log1p(population / (1 + frequency[token]))))
+            for token in hits
+        )
+        relevance += 2 * len(destination_hits)
+        # Independent term coverage outweighs a coincidence on one very
+        # frequent noun. Multiword source labels provide stronger identity.
+        relevance += 10 * max(0, len(hits) - 1)
+        # Contiguous source names count only when the same contiguous phrase
+        # appears in the ORIGINAL query. Filtering out intermediate words
+        # manufactured false phrases (e.g. two separate workflow clauses).
+        source_tokens = normalize(label).split()
+        query_tokens = normalize(query).split()
+        def same_token(left: str, right: str) -> bool:
+            return left == right or (
+                len(left) >= 6 and len(right) >= 6
+                and left[:6] == right[:6]
+            )
+        longest = 0
+        for qpos in range(len(query_tokens)):
+            for spos in range(len(source_tokens)):
+                length = 0
+                while (qpos + length < len(query_tokens)
+                       and spos + length < len(source_tokens)
+                       and same_token(query_tokens[qpos + length],
+                                      source_tokens[spos + length])):
+                    length += 1
+                longest = max(longest, length)
+        relevance += 18 * max(0, longest - 1) ** 2
+        # Reversing/cancelling is a distinct action; do not confuse it
+        # with the positive workflow merely because both mention receipt.
+        first_word = normalize(str(item.get("object_name") or "")).split()
+        if first_word and first_word[0] in {
+            "undo", "reverse", "cancel", "correct", "reopen", "return"
+        } and first_word[0] not in normalize(query).split():
+            relevance -= 15
+        process_intent = bool(operation_terms & {
+            "post", "posting", "validate", "validation",
+            "insert", "modify", "delete", "write",
+        })
+        object_kind = str(item.get("object_identity") or "").split(" ", 1)[0].casefold()
+        # Prefer executable procedures for posting when source evidence is
+        # comparable, but never let a role prior replace strong lexical proof.
+        if process_intent:
+            relevance += {
+                "codeunit": 5, "table": 1, "report": 0, "page": 0,
+            }.get(object_kind, 0)
+            if item.get("kind") == "procedure":
+                relevance += 3
+        if item.get("kind") == "object":
+            relevance += 5
+        return relevance + min(int(item.get("score", 0)), 100) // 10
     def rank(item: dict) -> tuple:
         evidence = item.get("behavior_evidence", {})
         specificity = evidence.get("operation_specificity")
+        item["contextual_match_score"] = contextual(item)
         return (-int(action_only and specificity == "explicit"),
-                -item["score"], item["identity"])
+                -item["contextual_match_score"],
+                -int(item["score"]), item["identity"])
     merged.sort(key=rank)
-    matches = {"status": "found", "candidates": merged,
-               "ambiguous": len(merged) > 1 and merged[0]["score"] == merged[1]["score"]}
+    total_ranked = len(merged)
+    # Discovery should surface independent entrypoint hypotheses rather than
+    # filling the result budget with dozens of procedures from one object.
+    selected = []
+    per_object = {}
+    for item in merged:
+        key = item["object_identity"]
+        if per_object.get(key, 0) >= 3:
+            continue
+        selected.append(item)
+        per_object[key] = per_object.get(key, 0) + 1
+        if len(selected) >= max(50, limit * 4):
+            break
+    matches = {
+        "status": "found", "candidates": selected,
+        "ambiguous": len(selected) > 1
+        and selected[0]["contextual_match_score"] == selected[1]["contextual_match_score"],
+    }
     path = Path(data_dir) / "depgraph" / company / "depgraph.db"
     graph_available = path.is_file()
     graph = None
@@ -290,12 +500,39 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
         for item in matches["candidates"]:
             node = item["identity"]
             obj = item["object_identity"]
+            # Candidate identity similarity is not evidence that the candidate
+            # explains the question's condition or effect. Expose lexical
+            # coverage independently of name/graph confidence; never promote
+            # an index hit to a verified causal answer.
+            label_hits = matched_tokens(source_label(item))
+            behavior_label = str((item.get("behavior_evidence") or {}).get("destination") or "")
+            behavior_hits = matched_tokens(behavior_label)
+            indexed_signature_hits = signature_hits(item)
+            covered_terms = sorted(label_hits | behavior_hits | indexed_signature_hits)
+            unmatched_terms = sorted(query_focus - set(covered_terms))
+            coverage_fraction = (
+                round(len(covered_terms) / len(query_focus), 4)
+                if query_focus else None
+            )
             record = {
                 **item,
                 "source_evidence": {"file": item["source_file"], "line": item["line"]},
                 "entrypoint": item["kind"] in {"procedure", "trigger"},
                 "callers": [], "callees": [], "table_usage": [], "related_objects": [],
                 "graph_status": "available" if graph else ("unavailable" if graph_available else "missing"),
+                "question_relevance": {
+                    "scope": "indexed_identity_signature_and_adjacent_graph_only",
+                    "matched_query_terms": covered_terms,
+                    "unmatched_query_terms": unmatched_terms,
+                    "query_term_coverage": coverage_fraction,
+                    "causal_answer_verified": False,
+                    "complete_question_answer_verified": False,
+                    "next_investigation": (
+                        "expand_source_and_resolve_unmatched_question_terms"
+                        if unmatched_terms else
+                        "inspect_original_source_cfg_dataflow_and_business_effect"
+                    ),
+                },
             }
             if graph:
                 for direction, key in (("dst", "callers"), ("src", "callees")):
@@ -349,6 +586,8 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
                 "source_indexed": True,
                 "graph_evidence": has_graph_evidence,
                 "runtime_executed": False,
+                "causal_relevance_verified": False,
+                "query_term_coverage": coverage_fraction,
             }
             candidate = inventory.get(obj)
             if candidate and candidate.get("status") in {"completed", "completed_with_gaps"}:
@@ -366,9 +605,20 @@ def discover_business_process(company: str, query: str, data_dir: str = "data",
             graph.close()
     return {
         "status": "found", "query": query, "ambiguous": matches["ambiguous"],
-        "candidates": candidates[:limit], "total_ranked": len(matches["candidates"]),
+        "candidates": candidates[:limit], "total_ranked": total_ranked,
         "graph_status": "available" if graph else ("unavailable" if graph_available else "missing"),
         "evidence_policy": "indexed_source_only",
+        "question_answer_verified": False,
+        "next_investigation": "select_and_audit_original_source_and_causal_path",
+        "alternate_retrieval": {
+            "method": recovery["method"],
+            "status": recovery["status"],
+            "truncated": recovery["truncated"],
+            "introduced_candidates": sum(
+                1 for candidate in candidates[:limit]
+                if candidate.get("match_reason") == "indexed_morphology_recovery"),
+            "causal_answer_verified": False,
+        },
         "candidate_inventory": inventory_status,
         "discovery_index": index_identity,
         "limitations": "Static references only; graph edges do not prove runtime execution.",

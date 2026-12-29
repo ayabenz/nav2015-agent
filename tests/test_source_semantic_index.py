@@ -98,3 +98,17 @@ def test_unpinned_model_revision_rejected(tmp_path):
     with pytest.raises(ValueError, match="pinned"):
         build_semantic_index(body, body.with_name("source_semantic.db"),
                              encoder=DeterministicEncoder(), model_revision="main")
+
+def test_semantic_sidecar_rejects_rebuilt_lexical_index_even_same_archive(tmp_path, monkeypatch):
+    body = _index(tmp_path)
+    model = DeterministicEncoder()
+    built = build_semantic_index(body, body.with_name("source_semantic.db"),
+                                 encoder=model, model_revision=REVISION)
+    from nav_ai import source_semantic_index
+    monkeypatch.setattr(source_semantic_index, "_load_encoder", lambda revision: model)
+    with sqlite3.connect(body) as db:
+        db.execute("INSERT INTO metadata VALUES ('new_index_field', 'changed')")
+    response = semantic_candidates("example", "tagihan", str(tmp_path),
+                                    source_sha256=built["source_sha256"])
+    assert response["status"] == "stale_or_unverified"
+    assert response["candidates"] == []

@@ -138,7 +138,8 @@ def test_long_original_procedure_tail_is_a_semantic_candidate(tmp_path, monkeypa
 
     class TailEncoder:
         def encode(self, texts, **kwargs):
-            return [[1.0, 0.0] if "suffixsignal" in text.casefold()
+            return [[1.0, 0.0] if "suffixsignal" in "".join(
+                    ch for ch in text.casefold() if ch.isalnum())
                     else [0.0, 1.0] for text in texts]
 
     model = TailEncoder()

@@ -51,15 +51,15 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 names = {tool.name for tool in listed.tools}
                 # Read-only BPR helpers remain in backend code, but their
                 # public model-facing tools/list registration is disabled.
-                from nav_ai.mcp_server import HIDDEN_BPR_DEPENDENT_TOOLS
-                assert len(names) == 34
-                assert names.isdisjoint(HIDDEN_BPR_DEPENDENT_TOOLS)
+                from nav_ai.mcp_server import HIDDEN_BPR_DEPENDENT_TOOLS, HIDDEN_MODEL_INTERNAL_TOOLS
+                assert len(names) == 25
+                assert names.isdisjoint(HIDDEN_BPR_DEPENDENT_TOOLS | HIDDEN_MODEL_INTERNAL_TOOLS)
                 assert {
                     "search_nav_source_symbols", "discover_nav_entrypoint_candidates",
                     "analyze_nav_entrypoint_call_graph",
                     "read_nav_object_cal_source", "read_nav_procedure_cal_source",
                     "find_nav_direct_callers", "find_nav_direct_callees", "analyze_nav_procedure_conditions",
-                    "search_indexed_candidate_evidence", "read_native_candidate_evidence_by_ordinal",
+                    "read_native_candidate_evidence_by_ordinal",
                 }.issubset(names)
                 # BPR retrieval remains tested by its own direct backend
                 # contracts; do not expose its tools in client discovery.
@@ -147,12 +147,6 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert not second_trace.is_error
                 assert second_trace.structured_content["result"]["recursive_checkpoint_reused"]
                 assert second_trace.structured_content["result"]["recursive_traversal_zero_work"]
-                trace_status = await session.call_tool("inspect_nav_call_graph_checkpoint", {
-                    "company": "demo", "target": "Codeunit 80.PostItemJnlLine",
-                    "data_dir": str(data_dir)})
-                assert not trace_status.is_error
-                assert trace_status.structured_content["result"]["available"]
-
                 # Master Stage 3: name resolution is identical over real stdio
                 # for source reads, recursive checkpoints and source search.
                 import sqlite3
@@ -165,10 +159,6 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                     "company": "demo", "target": "Sales Post", "data_dir": str(data_dir)})
                 assert not named_source.is_error
                 assert named_source.structured_content["result"] == source_payload
-                named_status = await session.call_tool("inspect_nav_call_graph_checkpoint", {
-                    "company": "demo", "target": "Sales Post", "data_dir": str(data_dir)})
-                assert not named_status.is_error
-                assert named_status.structured_content["result"]["runtime_executed"] is False
                 named_search = await session.call_tool("search_nav_object_source_previews", {
                     "company": "demo", "query": "Sales Post", "data_dir": str(data_dir)})
                 assert not named_search.is_error
@@ -200,42 +190,11 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 )
                 assert invalid_result.is_error
 
-                registry = await session.call_tool("list_nav_specialist_capabilities", {})
-                assert not registry.is_error
-                registered = registry.structured_content["agents"]
-                assert [item["agent_id"] for item in registered] == [
-                    "code_intelligence", "debugging"
-                ]
-
-                specialist = await session.call_tool(
-                    "delegate_nav_source_analysis",
-                    {
-                        "company": "demo",
-                        "intent": "symbol_search",
-                        "query": "PostItemJnlLine",
-                        "data_dir": str(data_dir),
-                    },
-                )
-                assert not specialist.is_error
-                specialist_payload = specialist.structured_content
-                assert specialist_payload["tool_name"] == "delegate_nav_source_analysis"
-                assert specialist_payload["result"]["agent"]["agent_id"] == "code_intelligence"
-                assert specialist_payload["result"]["runtime_executed"] is False
-
-                debugging = await session.call_tool(
-                    "delegate_nav_issue_diagnosis",
-                    {
-                        "company": "demo",
-                        "issue": "Unexpected posting result",
-                        "target": "Codeunit 80",
-                        "data_dir": str(data_dir),
-                    },
-                )
-                assert not debugging.is_error
-                debugging_payload = debugging.structured_content
-                assert debugging_payload["tool_name"] == "delegate_nav_issue_diagnosis"
-                assert debugging_payload["result"]["agent"]["agent_id"] == "debugging"
-                assert debugging_payload["result"]["agent"]["metadata"]["root_cause_confirmed"] is False
+                # AI-facing MCP excludes internal agent delegation and
+                # unavailable monolithic knowledge-index tools. Their backend
+                # implementations retain separate direct-unit contracts.
+                assert "delegate_nav_source_analysis" not in names
+                assert "search_indexed_candidate_evidence" not in names
 
     asyncio.run(exercise())
 

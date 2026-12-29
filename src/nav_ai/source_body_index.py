@@ -593,13 +593,14 @@ def search_source_body_index(
                                   "effect" if _EFFECT.search(statement) else "operation"),
                          "matched_query_terms": sorted(observed),
                          "source_citation": f'{resolved["source_file"]}:{lineno}-{lineno}'})
-        if not hits:
-            continue
-        # Identity evidence is derived again from the SHA-attested original
-        # NAV export. Never present an FTS posting as source-proven content.
+        # Identity-only matches are useful entrypoints even when the body
+        # delegates all business work to a differently named procedure.
+        # Keep them explicitly separate from statement evidence.
         identity_coverage = matched_query_tokens(
             f'{resolved["parsed"]["object"]["name"]} {name} {unit.get("signature", "")}',
             terms)
+        if not hits and not identity_coverage:
+            continue
         locality = statement_locality(hits)
         guard_edges = direct_guarded_effects(
             text, source_file=resolved["source_file"],
@@ -614,11 +615,12 @@ def search_source_body_index(
             "source_sha256": resolved["source_sha256"],
             "source_citation": f'{resolved["source_file"]}:{start}-{start+len(unit["raw"].splitlines())-1}',
             "body_evidence": hits[:_MAX_EVIDENCE_ROWS],
+            "match_scope": "statement" if hits else "identity_only",
             "body_evidence_truncated": len(hits) > _MAX_EVIDENCE_ROWS,
             "observed_body_terms": sorted(coverage),
             "observed_identity_terms": sorted(identity_coverage),
             "identity_evidence_scope": "sha_attested_original_object_procedure_signature",
-            "unmatched_query_terms": sorted(terms-coverage),
+            "unmatched_query_terms": sorted(terms-coverage-identity_coverage),
             "retrieval_score": round(score, 3),
             "statement_locality": locality,
             "direct_guarded_effects": relevant_guards["edges"],
@@ -626,6 +628,7 @@ def search_source_body_index(
             "direct_guarded_effects_scope": "query_matching_direct_syntactic_guards_only",
             "direct_guarded_effects_are_runtime_proof": False,
             "source_line_independently_attested": True,
+            "statement_overlap_verified": bool(hits),
             "cfg_path_verified": False, "causal_answer_verified": False,
             "runtime_verified": False,
             "next_investigation": "inspect_full_procedure_cfg_dataflow_and_callers",
@@ -634,7 +637,8 @@ def search_source_body_index(
     partial = (budget or window_posting_budget_reached or identity_posting_budget_reached or candidate_limit_reached
                or concept_budget_reached or bool(failed) or len(results) > limit)
     return {
-        "status": "partial" if partial else ("found" if results else "no_statement_overlap"),
+        "status": "partial" if partial else ("found" if any(row["body_evidence"] for row in results) else
+                                      "identity_candidates_only" if results else "no_statement_overlap"),
         "query": query, "matches": results[:limit],
         "index_coverage": {
             "status": "source_body_fts_ready",

@@ -32,6 +32,10 @@ def main_eval() -> None:
     gold, observed, reviews = read_jsonl(gold_path), read_jsonl(observed_path), read_jsonl(reviews_path)
     gold_sha, review_sha = validate_cases(gold), canonical_digest(reviews)
     archive_sha = hashlib.sha256(archive.read_bytes()).hexdigest()
+    expected_archive_sha = (holdout / "source-archive.sha256").read_text().strip()
+    if archive_sha != expected_archive_sha:
+        raise ValueError(
+            f"original source archive SHA mismatch: {archive_sha} != {expected_archive_sha}")
     with tempfile.TemporaryDirectory(prefix="nav2015-aq-source-") as temp:
         source_root = Path(temp)
         safe_extract(archive, source_root)

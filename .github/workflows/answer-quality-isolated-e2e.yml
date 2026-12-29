@@ -5,6 +5,12 @@ name: AQ Isolated Authenticated Original-Source E2E
 # Ordinary source pushes, PRs, and schedules do not run this workflow.
 on:
   workflow_dispatch:
+    inputs:
+      acceptance_cohort:
+        description: "Fresh sealed YYYYMMDD-slug cohort; empty means source E2E only"
+        type: string
+        required: false
+        default: ''
   push:
     branches:
       - aq-universal-p0-p2-20261221
@@ -103,11 +109,16 @@ jobs:
           docker run --rm -e NAV_MCP_BEARER_TOKEN="$TOKEN" \
             -v "$PWD/scripts/workflows/aq_isolated_authenticated_smoke.py:/app/scripts/workflows/aq_isolated_authenticated_smoke.py:ro" \
             "$IMAGE" python scripts/workflows/aq_isolated_authenticated_smoke.py
-      - name: Evaluate blind AQ holdout against original source bytes
-        if: ${{ hashFiles('reports/datascrip/aq/holdout/observed-20261229.jsonl') != '' && hashFiles('reports/datascrip/aq/holdout/reviews-20261229.jsonl') != '' }}
+      - name: Evaluate fresh externally sealed AQ cohort (opt-in only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.acceptance_cohort != '' }}
         env:
           IMAGE: nav2015-aq-isolated:${{ steps.fingerprint.outputs.key }}
-        run: docker run --rm --entrypoint python "$IMAGE" scripts/workflows/run_aq_holdout_evaluation.py
+          AQ_HOLDOUT_COHORT: ${{ inputs.acceptance_cohort }}
+        run: |
+          set -euo pipefail
+          test -n "$AQ_HOLDOUT_COHORT"
+          docker run --rm --entrypoint python "$IMAGE" \
+            scripts/workflows/run_aq_holdout_evaluation.py --cohort "$AQ_HOLDOUT_COHORT"
       - name: Report image reuse decision
         if: always()
         env:

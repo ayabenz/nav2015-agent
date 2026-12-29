@@ -17,7 +17,7 @@ _ASSIGNMENT = re.compile(
 _CALL = re.compile(r'\b[A-Za-z_][A-Za-z0-9_@]*\s*\(', re.I)
 _TERMINATOR = re.compile(
     r"^\s*(?:EXIT|ERROR|FIELDERROR|[A-Za-z_]\w*\s*\.\s*FIELDERROR)"
-    r"\s*(?:\(|;)", re.I)
+    r"\s*(?:\(|;|$)", re.I)
 
 
 def _is_terminal_statement(source: str) -> bool:

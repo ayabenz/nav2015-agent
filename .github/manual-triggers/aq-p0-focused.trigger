@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: corrected workflow syntax and fresh blind holdout immutable seal regression
+scope: corrected independent reviewer seal fixture actual newline and immutable provenance
 requested-at: 2026-12-30
-request-sequence: 121
+request-sequence: 122

@@ -186,8 +186,15 @@ def create_server() -> MCPServer:
     ) -> dict[str, Any]:
         """Analyze original C/AL record filter predicates, FIND/EXIT relationships, optional caller effects and narrow semantic claims without inferring entity classification from process selection. Use when: A NAV answer depends on SETFILTER, SETRANGE, record selection, boolean return, caller or classification claims. Contrast: Unlike analyze_nav_procedure_conditions this returns normalized filter polarity and claim assessment, not general CFG; unlike assess_nav_evidence_sufficiency it examines semantic relations rather than citation coverage. Inputs: Company, canonical procedure target, optional structured claims (kind, field, value, line), optional canonical caller object target; data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Returns: Source-backed predicates, record operations, caller relations, claim status Verified/Contradicted/Unknown and limitations. Evidence boundary: Predicate selection does not establish business category, which branch ran, exhaustive configuration or runtime effects."""
         from .semantic_relationships import analyze_nav_semantic_claims as analyze
-        return analyze(company, target, claims=claims, caller_target=caller_target,
-                       data_dir=data_dir)
+        try:
+            return analyze(company, target, claims=claims, caller_target=caller_target,
+                           data_dir=data_dir)
+        except (ValueError, FileNotFoundError, OSError) as exc:
+            return {"status": "error", "error": {
+                "code": "NAV_SOURCE_UNAVAILABLE", "message": str(exc),
+                "retryable": False}, "runtime_verified": False,
+                "semantic_answer_verified": False}
+
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_nav_source_symbols(company: str, query: str, data_dir: str = "data", offset: int = 0, limit: int = 10) -> dict[str, Any]:

@@ -110,3 +110,14 @@ def test_export_header_index_reuses_scan_and_preserves_multi_object_provenance(t
     (root / "duplicate.txt").write_text(second.replace("Sales-Post-Second", "Conflicting"), encoding="utf-8")
     with pytest.raises(ValueError, match="ambiguous"):
         read_nav_object_cal_source("demo", "Codeunit 81", tmp_path)
+
+
+def test_get_onrun_entrypoint_source_returns_original_absolute_lines_and_hash(tmp_path):
+    result = read_nav_procedure_cal_source(
+        "demo", "Codeunit80.@OnRun", _data(tmp_path))
+    assert result["procedure"]["name"] == "@OnRun"
+    assert result["entrypoint"]["trigger"] == "OnRun"
+    assert "MESSAGE('run')" in result["source"]
+    assert result["source_sha256"]
+    assert result["source_citation"].startswith("AllObjects.txt:")
+    assert result["runtime_executed"] is False

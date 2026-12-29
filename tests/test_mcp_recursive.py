@@ -249,3 +249,10 @@ def test_preview_timeout_is_not_swallowed(tmp_path, monkeypatch):
     assert result["partial_reason"] == "time_budget"
     assert result["visited_count"] == 0
     assert not result["checkpoint_available"]
+
+
+def test_recursive_mcp_contract_accepts_codeunit_onrun_entrypoint_target():
+    from nav_ai.agent_contract import validate_tool_arguments
+    args = validate_tool_arguments("trace_nav_recursive_call_graph", {
+        "company": "datascrip", "target": "Codeunit80.@OnRun"})
+    assert args["target"] == "Codeunit 80.@OnRun"

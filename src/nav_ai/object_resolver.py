@@ -20,7 +20,7 @@ ABBREVIATIONS = {
 # Shared syntax contract for NAV object/procedure tool targets.
 CANONICAL = re.compile(
     r"^(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\s*"
-    r"(\d+)(?:\s*\.\s*([A-Za-z_][A-Za-z0-9_]*))?$",
+    r"(\d+)(?:\s*\.\s*(@?[A-Za-z_][A-Za-z0-9_]*))?$",
     re.I,
 )
 NAV_OBJECT_TYPES = {

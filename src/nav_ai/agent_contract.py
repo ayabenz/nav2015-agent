@@ -82,7 +82,7 @@ _TARGET = _schema(
     ["company", "target"],
 )
 _PROCEDURE = _schema(
-    {**_COMMON, "target": _string("Canonical NAV procedure identity (e.g. Codeunit80.PostItemJnlLine) or indexed procedure name. Obtain and disambiguate using symbol/source search; procedure metadata does not prove conditions or execution.")},
+    {**_COMMON, "target": _string("Canonical NAV procedure or source entrypoint identity (e.g. Codeunit80.PostItemJnlLine or Codeunit80.@OnRun). Use @OnRun for a Codeunit trigger; static trigger reachability is not runtime execution.")},
     ["company", "target"],
 )
 _SOURCE_OBJECT = _schema(

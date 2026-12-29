@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, BinaryIO
 
 from .analysis.parser import parse_nav_text
+from .analysis.entrypoint_bodies import discover_entrypoint_bodies
 
 _MAX_SOURCE_CHARS = 16000
 _OBJECT_HEADER = re.compile(r"^\s*OBJECT\s+([A-Za-z][A-Za-z0-9]*)\s+(\d+)\b", re.IGNORECASE)
@@ -391,6 +392,35 @@ def read_nav_procedure_cal_source(company: str, target: str, data_dir: Path,
     if not procedure_name:
         raise ValueError("read_nav_procedure_cal_source requires an object.procedure target.")
     resolved = _resolve_object(data_dir, company, target)
+    if procedure_name.startswith("@"):
+        entry_name = procedure_name[1:]
+        entries = discover_entrypoint_bodies(source_items=[(
+            resolved["source_file"], resolved["source_file"], resolved["object_text"]
+        )])["entries"]
+        matches = [item for item in entries
+                   if item.get("trigger", "").casefold() == entry_name.casefold()]
+        if len(matches) != 1:
+            raise ValueError(
+                f"Expected one source entrypoint for {target}; found {len(matches)}.")
+        entry = matches[0]
+        start_line = resolved["object_line_start"] + entry["line_start"] - 1
+        end_line = resolved["object_line_start"] + entry["line_end"] - 1
+        result = _bounded_lines(
+            entry["body"], start_line, end_line, min(max_chars, _MAX_SOURCE_CHARS))
+        result.update({
+            "target": target, "object": resolved["parsed"]["object"],
+            "procedure": {"name": "@" + entry_name, "signature": entry_name + " trigger",
+                          "local": False, "parameters": [], "return_type": None,
+                          "entry_kind": entry.get("entry_kind")},
+            "entrypoint": {key: entry.get(key) for key in
+                           ("entry_kind", "trigger", "action_id", "action_name")},
+            "source_file": resolved["source_file"],
+            "source_sha256": resolved["source_sha256"],
+            "source_encoding": resolved["source_encoding"],
+            "source_citation": f"{resolved['source_file']}:{result['line_start']}-{result['line_end']}",
+            "runtime_executed": False,
+        })
+        return result
     procedures = [item for item in resolved["parsed"].get("procedures", [])
                   if item["name"].casefold() == procedure_name]
     if len(procedures) != 1:

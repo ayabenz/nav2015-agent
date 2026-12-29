@@ -447,6 +447,14 @@ def trace_recursive_structural(graph, start, company, data_dir, *,
     provider = LazyDispatchIndex(graph, company, data_dir)
     proc = graph.execute("SELECT node FROM procedures WHERE node=? COLLATE NOCASE", (start,)).fetchone()
     obj = graph.execute("SELECT node FROM objects WHERE node=? COLLATE NOCASE", (start,)).fetchone()
+    if not proc and not obj and start.casefold().endswith(".@onrun"):
+        owner = start.rsplit(".", 1)[0]
+        owner_row = graph.execute(
+            "SELECT node FROM objects WHERE node=? COLLATE NOCASE", (owner,)
+        ).fetchone()
+        if owner_row:
+            start = owner_row[0] + ".@OnRun"
+            proc = (start,)
     if not proc and not obj:
         raise ValueError(f"Target not present in source-indexed call graph: {start}")
     start = proc[0] if proc else obj[0]

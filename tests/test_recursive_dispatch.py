@@ -573,3 +573,24 @@ def test_exact_result_cache_parity_and_corruption(tmp_path, monkeypatch):
     third = run()
     assert len(calls) == 2
     assert third == second
+
+
+def test_recursive_trace_accepts_synthetic_onrun_root_and_reaches_same_object_procedure(tmp_path):
+    from nav_ai.mcp_recursive import trace_nav_recursive_call_graph
+    from test_agent import _indexes
+    data_dir = _indexes(tmp_path)
+    source = data_dir / "input" / "demo" / "Codeunit_80.txt"
+    source.write_text(
+        "OBJECT Codeunit 80 Demo\\n{\\n PROPERTIES\\n {\\n"
+        "  OnRun=BEGIN\\n    Run();\\n  END;\\n }\\n"
+        " CODE\\n {\\n PROCEDURE Run();\\n BEGIN\\n END;\\n }\\n}\\n",
+        encoding="utf-8")
+    result = trace_nav_recursive_call_graph(
+        "demo", "Codeunit80.@OnRun", data_dir,
+        max_depth=2, max_nodes=10, reuse_checkpoint=False)
+    assert result["target"] == "Codeunit 80.@OnRun"
+    assert result["visited_count"] >= 2
+    assert any(edge["src"] == "Codeunit 80.@OnRun"
+               and edge["dst"] == "Codeunit 80.Run"
+               for edge in result["call_edges"])
+    assert result["runtime_executed"] is False

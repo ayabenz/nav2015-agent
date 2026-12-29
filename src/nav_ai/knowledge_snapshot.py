@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from .investigation_trace import make_trace_event
 from .evidence_metadata import build_evidence_metadata
+from .mcp_outcome import normalize_outcome
 
 
 class KnowledgeSnapshot:
@@ -90,6 +91,7 @@ class KnowledgeSnapshot:
                     exc.add_note('NAV_MCP_TRACE_ID=' + event_id)
                 raise
             if isinstance(result, dict):
+                result = normalize_outcome(result)
                 if 'evidence_metadata' not in result:
                     result = {**result, 'evidence_metadata': build_evidence_metadata(result)}
                 result = {**result, 'knowledge_generation': self.generation,

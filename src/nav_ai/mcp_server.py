@@ -27,6 +27,21 @@ HIDDEN_BPR_DEPENDENT_TOOLS = frozenset({
     "orchestrate_business_process",  # Unconditionally reads BPR internally.
 })
 
+# These remain internal read-only capabilities. AI investigates with direct
+# source/graph tools; historical knowledge-index endpoints must not appear as
+# operational when the monolithic index is not configured on the server.
+HIDDEN_MODEL_INTERNAL_TOOLS = frozenset({
+    "list_nav_specialist_capabilities",
+    "delegate_nav_source_analysis",
+    "delegate_nav_issue_diagnosis",
+    "trace_nav_bounded_call_paths",
+    "inspect_nav_call_graph_checkpoint",
+    "search_indexed_candidate_evidence",
+    "list_indexed_candidate_sections",
+    "read_indexed_candidate_evidence_by_digest",
+    "list_indexed_candidate_records"
+})
+
 def create_server() -> MCPServer:
     """Create the MCP server and register the NAV tools."""
     from .knowledge_snapshot import KnowledgeSnapshot
@@ -41,8 +56,8 @@ def create_server() -> MCPServer:
             # capabilities but are not registered in MCP tools/list or callable
             # as tools/call. No SDK schema, result shape or source logic changes.
             if not expose:
-                if function.__name__ not in HIDDEN_BPR_DEPENDENT_TOOLS:
-                    raise ValueError("only approved BPR retrieval can be hidden")
+                if function.__name__ not in HIDDEN_BPR_DEPENDENT_TOOLS | HIDDEN_MODEL_INTERNAL_TOOLS:
+                    raise ValueError("only approved internal MCP capabilities can be hidden")
                 return function
             # Preserve SDK return-shape detection. Do not add a callback layer
             # between the SDK and its declared tool implementation.
@@ -369,7 +384,7 @@ def create_server() -> MCPServer:
                     "semantic_answer_verified": False}}
         return response
 
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def trace_nav_bounded_call_paths(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
         """Trace bounded static CALL paths from an object or procedure. Use when: Inspect bounded static CALL paths from a known NAV target. Contrast: Unlike find_nav_direct_callees it expands call paths; unlike trace_nav_recursive_call_graph it has a simpler bounded traversal contract. Inputs: Provide canonical object/procedure target. Returns: Static paths and traversal limits. Evidence boundary: A path is possible, not an observed runtime trace. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. NAV identity syntax: compact/spaced type-number identifiers are equivalent (e.g. Table291 = Table 291; Codeunit80.Post = Codeunit 80.Post). Unresolved business names still require source-index discovery; candidate_id is a separate storage key."""
         return invoke("trace_nav_bounded_call_paths", {"company": company, "target": target, "data_dir": data_dir})
@@ -399,7 +414,7 @@ def create_server() -> MCPServer:
             "company": company, "query": query, "data_dir": data_dir,
             "limit": limit, "offset": offset, "max_chars": max_chars})
 
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def inspect_nav_call_graph_checkpoint(company: str, target: str, data_dir: str = "data",
                          analyze_conditions: bool = False,
                          resolve_object_dispatch: bool = True) -> dict[str, Any]:
@@ -409,12 +424,12 @@ def create_server() -> MCPServer:
             "analyze_conditions": analyze_conditions,
             "resolve_object_dispatch": resolve_object_dispatch})
 
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_nav_specialist_capabilities() -> dict[str, Any]:
         """List registered NAV specialist agents and their declared capabilities. Use when: Discover declared specialized NAV analysis agents. Contrast: Unlike delegate_nav_source_analysis/delegate_nav_issue_diagnosis it lists capabilities, not task results. Inputs: No parameters. Returns: Agent registry and supported task categories. Evidence boundary: An agent description is not evidence of source truth."""
         return get_specialized_agents()
 
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def delegate_nav_source_analysis(
         company: str, intent: str, query: str | None = None,
         target: str | None = None, data_dir: str = "data",
@@ -432,7 +447,7 @@ def create_server() -> MCPServer:
         except ValueError as exc:
             raise ValueError(str(exc)) from exc
 
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def delegate_nav_issue_diagnosis(
         company: str, issue: str, target: str, data_dir: str = "data",
     ) -> dict[str, Any]:
@@ -466,23 +481,23 @@ def create_server() -> MCPServer:
     def read_candidate_analysis_report(candidate_id: str, results_dir: str = "reports/datascrip/business_process") -> dict[str, Any]:
         """Read one persisted Candidate Result and its evidence report. Use when: Read a persisted result for one internal NAV analysis candidate. Contrast: Unlike lookup_nav_object_metadata it reads derived pipeline analysis, not native NAV metadata. Inputs: Obtain candidate_id from list_candidate_analysis_reports or candidate catalog/search. Returns: Persisted analysis report, evidence links and status. Evidence boundary: Candidate Result may be incomplete or stale; verify provenance and original source. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction. Storage configuration: results_dir points to server-side reports (default reports/datascrip/business_process), not a NAV business value."""
         return invoke("read_candidate_analysis_report", {"candidate_id": candidate_id, "results_dir": results_dir})
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_indexed_candidate_evidence(query: str, candidate_id: str | None = None, section: str | None = None, limit: int = 20) -> dict[str, Any]:
         """Retrieve bounded static analysis evidence from the configured read-only knowledge index; not runtime proof. Use when: Search stored static-analysis evidence attached to internal NAV analysis candidates. Contrast: Unlike search_nav_source_symbols it searches derived evidence, not directly the NAV source symbol index. Inputs: Use free-text query; candidate_id and section are optional filters obtained from search/list tools. Returns: Evidence hits with candidate_id, section, digest, preview and source fingerprints. Evidence boundary: A candidate is an internal analysis unit; FTS may omit relevant records, so browse sections when needed. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction."""
         from .candidate_knowledge import search_knowledge
         return search_knowledge(query, candidate_id=candidate_id, section=section, limit=limit)
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_indexed_candidate_sections(candidate_id: str, limit: int = 100) -> dict[str, Any]:
         """Enumerate ALL indexed evidence sections and record counts for a candidate; not limited to full-text matches. Use when: List stored evidence sections for one internal candidate from the knowledge index. Contrast: Unlike search_indexed_candidate_evidence it enumerates sections without keyword matching. Inputs: Get candidate_id from candidate search/result catalog; optional limit. Returns: Section names, record counts and provenance. Evidence boundary: A section is an analysis-storage category, not an NAV object section. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction."""
         from .candidate_knowledge import list_knowledge_sections
         return list_knowledge_sections(candidate_id, limit=limit)
 
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def read_indexed_candidate_evidence_by_digest(candidate_id: str, evidence_sha256: str, offset: int = 0, max_chars: int = 16000) -> dict[str, Any]:
         """Retrieve immutable candidate evidence by exact digest, page by page, with checksum and source provenance. Use when: Read an immutable stored analysis evidence payload by digest. Contrast: Unlike read_nav_procedure_cal_source it returns derived evidence, not necessarily raw C/AL. Inputs: Obtain candidate_id and evidence_sha256 from search_indexed_candidate_evidence or list_indexed_candidate_records; paginate via offset. Returns: Payload chunks, digest, source fingerprints and completion flags. Evidence boundary: Evidence SHA-256 identifies payload, not source or analysis fingerprint; verify before business claims. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction."""
         from .candidate_knowledge import get_knowledge_evidence
         return get_knowledge_evidence(candidate_id, evidence_sha256, offset=offset, max_chars=max_chars)
-    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def list_indexed_candidate_records(candidate_id: str, section: str, offset: int = 0, limit: int = 50) -> dict[str, Any]:
         """Browse every indexed evidence digest in a section, including content not included in full-text search. Use when: Enumerate indexed evidence digests in one candidate section. Contrast: Unlike FTS search it lists non-text-matching records; unlike read_indexed_candidate_evidence_by_digest it does not fetch the whole payload. Inputs: Obtain candidate_id and section through candidate searches/section listing. Returns: Record ordinals and evidence digests with pagination. Evidence boundary: Record ordinal is an index position, not an NAV object ID. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction."""
         from .candidate_knowledge import list_knowledge_records

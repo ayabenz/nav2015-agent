@@ -220,6 +220,56 @@ def build_source_body_index(source: Path, dest: Path) -> dict:
             "path": str(dest)}
 
 
+def select_diverse_source_candidates(ordered: list[dict],
+                                     frequencies: dict[str, int],
+                                     source_units: int, *, limit: int = 120) -> list[dict]:
+    """Reserve independent identity, local-statement and body evidence channels.
+
+    An overall high-scoring generic procedure cannot consume the entire
+    original-source attestation budget. Channel membership is source-derived;
+    no object/domain names or question templates influence the allocation.
+    """
+    if type(limit) is not int or limit < 3:
+        raise ValueError("candidate budget must be >= 3")
+    def idf(roots):
+        return sum(log((source_units + 1) / (frequencies[x] + 1)) + 1
+                   for x in roots if x in frequencies)
+    channels = [
+        sorted((e for e in ordered if e.get("name_matched")),
+               key=lambda e: (-idf(e["name_matched"]), -len(e["matched"]),
+                              e["posting"][:4])),
+        sorted((e for e in ordered if e.get("local_window_pairs")),
+               key=lambda e: (-len(e["local_window_pairs"]), -idf(e["matched"]),
+                              e["posting"][:4])),
+        sorted(ordered, key=lambda e: (-idf(e["matched"]),
+                                      -len(e.get("near_pairs", ())),
+                                      e["posting"][:4])),
+    ]
+    selected, seen = [], set()
+    quotas = [limit // len(channels)] * len(channels)
+    for idx in range(limit % len(channels)):
+        quotas[idx] += 1
+    for group, quota in zip(channels, quotas):
+        added = 0
+        for entry in group:
+            key = entry["posting"][:8]
+            if key in seen:
+                continue
+            seen.add(key)
+            selected.append(entry)
+            added += 1
+            if added == quota:
+                break
+    for entry in ordered:
+        if len(selected) >= limit:
+            break
+        key = entry["posting"][:8]
+        if key not in seen:
+            selected.append(entry)
+            seen.add(key)
+    return selected
+
+
 def search_source_body_index(
     company: str, query: str, data_dir: str, *,
     limit: int = 10, search_terms: list[str] | None = None,
@@ -408,11 +458,13 @@ def search_source_body_index(
                 entry["best_bm25"],
                 entry["posting"][:4]))
             budget = len(ordered) > _MAX_FTS_HITS
-            ordered = ordered[:_MAX_FTS_HITS]
+            audit_candidates = select_diverse_source_candidates(
+                ordered, frequencies, source_units, limit=120)
+            candidate_limit_reached = len(ordered) > len(audit_candidates)
             # Retain the existing bounded original-source attestation path.
             # These scores are retrieval scores, not semantic claim scores.
             shortlisted = []
-            for entry in ordered:
+            for entry in audit_candidates:
                 posting = entry["posting"]
                 idf = sum(log((source_units + 1) / (frequencies[t] + 1)) + 1
                           for t in entry["matched"])
@@ -428,7 +480,7 @@ def search_source_body_index(
     results, failed = [], []
     scanned = 0
     resolved_objects = {}
-    for typ, oid, name, kind, member, obj_line, proc_line, objhash, rank in shortlisted[:min(120,len(shortlisted))]:
+    for typ, oid, name, kind, member, obj_line, proc_line, objhash, rank in shortlisted:
         identity = f"{typ} {oid}"
         try:
             if identity not in resolved_objects:
@@ -506,7 +558,7 @@ def search_source_body_index(
             "next_investigation": "inspect_full_procedure_cfg_dataflow_and_callers",
         })
     results.sort(key=lambda r: (-r["retrieval_score"], -len(r["observed_body_terms"]), r["identity"]))
-    partial = (budget or window_posting_budget_reached or identity_posting_budget_reached or len(shortlisted) > 120
+    partial = (budget or window_posting_budget_reached or identity_posting_budget_reached or candidate_limit_reached
                or bool(failed) or len(results) > limit)
     return {
         "status": "partial" if partial else ("found" if results else "no_statement_overlap"),
@@ -541,7 +593,8 @@ def search_source_body_index(
             "objects_scanned": scanned, "failed_objects": failed[:16],
             "total_observed_matches": len(results),
             "matches_truncated": len(results) > limit,
-            "retrieval_candidate_limit_reached": len(shortlisted) > 120,
+            "retrieval_candidate_limit_reached": candidate_limit_reached,
+            "attestation_candidate_policy": "reserved_identity_local_body_channels",
             "complete_corpus_coverage": False,
             "reason": "only query-matching indexed units are verified against source",
         },

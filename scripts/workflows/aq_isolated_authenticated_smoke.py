@@ -37,7 +37,7 @@ def main() -> None:
             "jsonrpc": "2.0", "id": 100, "method": "tools/list", "params": {}})
         listed.raise_for_status()
         advertised = listed.json().get("result", {}).get("tools", [])
-        assert len(advertised) == 34, "visible MCP tool inventory changed"
+        assert len(advertised) == 25, "visible MCP tool inventory changed"
         advertised_names = {item["name"] for item in advertised}
         hidden_bpr = {
             "search_reconstruction_sections", "search_business_knowledge",
@@ -48,6 +48,17 @@ def main() -> None:
         }
         assert not advertised_names.intersection(hidden_bpr), (
             "BPR-dependent tools leaked into model-visible tools/list")
+        internal_only = {
+            "list_nav_specialist_capabilities", "delegate_nav_source_analysis",
+            "delegate_nav_issue_diagnosis", "trace_nav_bounded_call_paths",
+            "inspect_nav_call_graph_checkpoint",
+            "search_indexed_candidate_evidence", "list_indexed_candidate_sections",
+            "read_indexed_candidate_evidence_by_digest", "list_indexed_candidate_records",
+        }
+        assert advertised_names.isdisjoint(internal_only), (
+            "Internal/unavailable MCP tools leaked into model tool discovery")
+        assert {"read_nav_procedure_cal_source", "trace_nav_recursive_call_graph",
+                "find_nav_direct_callers", "find_nav_direct_callees"}.issubset(advertised_names)
         assert {"discover_nav_entrypoint_candidates", "analyze_nav_entrypoint_call_graph"}.issubset(advertised_names)
         for item in advertised:
             description = item.get("description") or ""

@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: rerun claim-level proof evaluator after Mapping import fix
+scope: rerun strict holdout threshold and source proof audit tests after updated blocker contract
 requested-at: 2026-12-29
-request-sequence: 79
+request-sequence: 80

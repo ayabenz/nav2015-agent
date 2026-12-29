@@ -77,7 +77,7 @@ def test_unseen_private_source_semantic_gate_rejects_attestation_without_bytes()
     assert verified["source_bytes_verified"]
     assert verified["accepted"] is False
     assert verified["holdout_portfolio_complete"] is False
-    assert "insufficient_untouched_cross_domain_holdout" in verified["acceptance_blockers"]
+    assert "holdout_requires_20_cases_8_domains_2_unanswerable_4_causal" in verified["acceptance_blockers"]
     assert verified["independent_review_status"] == "attested_not_runtime_verified"
     wrong = evaluate(cases, observed, **args,
         original_source_bytes={"private/codeunit/Codeunit93128.txt": b"tampered"})

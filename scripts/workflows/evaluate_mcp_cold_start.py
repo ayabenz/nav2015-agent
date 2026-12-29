@@ -71,6 +71,11 @@ HIDDEN_TOOLS = {
     "get_reconstruction_artifact", "get_analysis_coverage",
     "get_business_process_reconstruction",
     "orchestrate_business_process",
+    "list_nav_specialist_capabilities", "delegate_nav_source_analysis",
+    "delegate_nav_issue_diagnosis", "trace_nav_bounded_call_paths",
+    "inspect_nav_call_graph_checkpoint",
+    "search_indexed_candidate_evidence", "list_indexed_candidate_sections",
+    "read_indexed_candidate_evidence_by_digest", "list_indexed_candidate_records",
 }
 VISIBLE_TOOLS = ALL_TOOLS - HIDDEN_TOOLS
 

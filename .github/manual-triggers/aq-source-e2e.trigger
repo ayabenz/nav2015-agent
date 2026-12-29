@@ -1,4 +1,4 @@
 request: isolated-original-source-e2e
-scope: source-only authenticated MCP verified, optional Native Catalog correctly NOT_TESTED when absent; staging tests mounted native data separately
-requested-at: 2026-12-29
-request-sequence: 20261229-19
+scope: authenticated source and Native Catalog optional status with safe explicit-cohort holdout workflow gating
+requested-at: 2026-12-30
+request-sequence: 20261230-20

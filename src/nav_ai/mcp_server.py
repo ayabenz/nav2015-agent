@@ -120,9 +120,9 @@ def create_server() -> MCPServer:
                 offset = arguments.pop("offset", 0)
                 limit = arguments.pop("limit", 10)
                 if type(offset) is not int or not 0 <= offset <= 100000:
-                    raise ValueError("offset must be 0..100000")
+                    raise ToolContractError("offset must be 0..100000")
                 if type(limit) is not int or not 1 <= limit <= 50:
-                    raise ValueError("limit must be 1..50")
+                    raise ToolContractError("limit must be 1..50")
             result = call_tool(name, arguments)
             if name in pagination_tools:
                 result = _bounded_tool_response(name, result, offset=offset, limit=limit)

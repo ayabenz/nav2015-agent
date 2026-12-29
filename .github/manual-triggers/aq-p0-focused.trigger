@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: native candidate catalog generic FTS retrieval, explicit candidate/procedure tool references and integrity of sealed read-only SQLite
+scope: corrected FTS tokenizer and source target parser, native candidate cross-tool contracts, sealed SQLite integrity
 requested-at: 2026-12-29
-request-sequence: 109
+request-sequence: 110

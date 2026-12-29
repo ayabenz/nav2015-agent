@@ -439,3 +439,46 @@ def test_candidate_attestation_budget_rejects_invalid_configuration():
     import pytest
     with pytest.raises(ValueError):
         select_diverse_source_candidates([], {}, 10, limit=0)
+
+
+def test_candidate_pagination_expands_original_source_beyond_initial_audit(tmp_path):
+    root = tmp_path / "input" / "example"
+    root.mkdir(parents=True)
+    def unit(oid):
+        return (f"OBJECT Codeunit {oid} Generic Executor\n"
+                "{\n  CODE\n  {\n"
+                "    PROCEDURE Apply()\n    BEGIN\n"
+                '      IF Ledger."Common Tracking" <> 0 THEN\n'
+                '        Ledger.VALIDATE("Quantity",1);\n'
+                "    END;\n  }\n}\n")
+    archive = root / "example.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("AllObjects.txt", "".join(unit(62000+i) for i in range(145)))
+    destination = tmp_path / "search" / "example" / "source_body.db"
+    build_source_body_index(archive, destination)
+    first = retrieve_nav_source_body_evidence(
+        "example", "common tracking quantity", str(tmp_path), limit=10)
+    cursor = first["source_scan"]["next_candidate_offset"]
+    assert cursor == 120
+    assert first["source_scan"]["retrieval_candidate_limit_reached"] is True
+    second = retrieve_nav_source_body_evidence(
+        "example", "common tracking quantity", str(tmp_path),
+        limit=10, candidate_offset=cursor)
+    assert second["source_scan"]["candidate_offset"] == 120
+    assert second["source_scan"]["next_candidate_offset"] is None
+    assert second["matches"]
+    first_ids = {item["identity"] for item in first["matches"]}
+    assert not first_ids.intersection(item["identity"] for item in second["matches"])
+    assert all(item["source_line_independently_attested"] for item in second["matches"])
+    assert all(not item["causal_answer_verified"] for item in second["matches"])
+
+
+def test_candidate_pagination_rejects_unbounded_or_noninteger_offset(tmp_path):
+    import pytest
+    archive, destination, _ = _create_source(tmp_path)
+    build_source_body_index(archive, destination)
+    for invalid in (-1, 4097, 1.5, True):
+        with pytest.raises(ValueError):
+            retrieve_nav_source_body_evidence(
+                "example", "outstanding invoice charge validated",
+                str(tmp_path), candidate_offset=invalid)

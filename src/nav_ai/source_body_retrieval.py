@@ -191,6 +191,8 @@ def retrieve_nav_source_body_evidence(
         raise ValueError("max_objects outside bounded budget")
     if type(limit) is not int or not 1 <= limit <= _MAX_MATCHES:
         raise ValueError("limit outside bounded budget")
+    if type(candidate_offset) is not int or not 0 <= candidate_offset <= 4096:
+        raise ValueError("candidate_offset outside bounded budget")
     from .source_body_index import search_source_body_index
     indexed = search_source_body_index(
         company, query, data_dir, limit=limit, search_terms=search_terms,

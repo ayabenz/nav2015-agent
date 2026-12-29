@@ -1,4 +1,4 @@
 request: isolated-original-source-e2e
-scope: grouped multilingual source retrieval and identity-only delegated entrypoints on authenticated original NAV source
+scope: versioned compound-assignment FTS source body index and authenticated MCP source verification
 requested-at: 2026-12-29
-request-sequence: 20261229-12
+request-sequence: 20261229-13

@@ -1,8 +1,7 @@
 """Reusable MCP error guidance; does not invent NAV source facts."""
 import json
-import inspect
 import pytest
-from nav_ai.mcp_outcome import normalize_outcome, readable_tool
+from nav_ai.mcp_outcome import normalize_outcome, exception_diagnostic
 
 
 @pytest.mark.parametrize(("status", "expected"), [
@@ -47,15 +46,11 @@ def test_raw_unavailable_reports_action_without_discarding_payload():
     assert "remediation" in result["error_guidance"]
 
 
-def test_wrapper_preserves_signature_and_invalid_params_protocol_error():
-    def tool(company: str, target: str) -> dict:
-        raise ValueError('{"code":"INVALID_TARGET","message":"invalid target"}')
-    wrapped = readable_tool(tool)
-    assert inspect.signature(wrapped) == inspect.signature(tool)
-    with pytest.raises(ValueError) as err:
-        wrapped("datascrip", "no identity")
-    payload = json.loads(str(err.value))
+def test_exception_keeps_machine_readable_cause_and_remedy():
+    error = ValueError('{"code":"INVALID_TARGET","message":"invalid target"}')
+    payload = exception_diagnostic(error)
     assert payload["code"] == "INVALID_TARGET"
+    assert payload["message"] == "invalid target"
     assert payload["cause"]
     assert payload["remediation"]
 

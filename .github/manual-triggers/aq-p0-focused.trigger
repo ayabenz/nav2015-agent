@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: qualified source evidence tool contract and model-facing descriptions plus native archive cache
+scope: pinned multilingual original-source semantic smoke and current AQ contract; manual opt-in only
 requested-at: 2026-12-30
-request-sequence: 117
+request-sequence: 118

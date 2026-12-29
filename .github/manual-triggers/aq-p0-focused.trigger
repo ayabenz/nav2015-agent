@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: multiple semantic chunks per long NAV procedure and explicit coverage gaps
+scope: real pinned MiniLM validation of source attested chunked C/AL embedding index v2
 requested-at: 2026-12-29
-request-sequence: 97
+request-sequence: 98

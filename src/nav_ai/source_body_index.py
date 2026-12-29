@@ -235,6 +235,8 @@ def select_diverse_source_candidates(ordered: list[dict],
         return sum(log((source_units + 1) / (frequencies[x] + 1)) + 1
                    for x in roots if x in frequencies)
     channels = [
+        sorted((e for e in ordered if "semantic_similarity" in e),
+               key=lambda e: (-e["semantic_similarity"], e["posting"][:4])),
         sorted((e for e in ordered if e.get("name_matched")),
                key=lambda e: (-idf(e["name_matched"]), -len(e["matched"]),
                               e["posting"][:4])),
@@ -511,6 +513,28 @@ def search_source_body_index(
                     entry.setdefault("local_window_pairs", set()).add((left, right))
                     entry.setdefault("source_windows", set()).add(posting[8])
                     local_window_pairs += 1
+            # Independent multilingual candidate channel. A vector match is
+            # never executable source evidence: only the original-source
+            # attestation below can establish an identity or source statement.
+            from .source_semantic_index import semantic_candidates
+            semantic = semantic_candidates(
+                company, query, data_dir, source_sha256=actual_sha,
+                search_terms=extra, limit=80)
+            if semantic["status"] == "ready":
+                for semantic_hit in semantic["candidates"]:
+                    posting = db.execute("""
+                        SELECT u.object_type,u.object_id,u.procedure,u.unit_kind,
+                               u.original_member,u.object_source_start,u.procedure_start,
+                               u.object_sha256,0.0,body_fts.name_terms
+                        FROM units u JOIN body_fts ON body_fts.rowid=u.id
+                        WHERE u.id=?
+                    """, (semantic_hit["unit_id"],)).fetchone()
+                    if posting is None:
+                        continue
+                    entry = records.setdefault(posting[:8], {
+                        "posting": posting, "matched": set(),
+                        "best_bm25": 0.0})
+                    entry["semantic_similarity"] = semantic_hit["similarity"]
             # Query-independent source IDF plus local-source proximity.
             # Near-matched source terms are stronger *retrieval* evidence.
             ordered = sorted(records.values(), key=lambda entry: (
@@ -521,6 +545,7 @@ def search_source_body_index(
                 - 2.0 * sum(log((source_units + 1) / (frequencies[t] + 1)) + 1
                             for t in entry.get("name_matched", ())),
                 -len(entry["matched"]),
+                -entry.get("semantic_similarity", -1.0),
                 entry["best_bm25"],
                 entry["posting"][:4]))
             budget = len(ordered) > _MAX_FTS_HITS
@@ -546,14 +571,16 @@ def search_source_body_index(
                                          + 15 * len(entry.get("near_pairs", ()))
                                          + 25 * len(entry.get("local_window_pairs", ()))
                                          + 20 * sum(log((source_units + 1) / (frequencies[t] + 1)) + 1
-                                                    for t in entry.get("name_matched", ())), 3)))
+                                                    for t in entry.get("name_matched", ()))
+                                         + 30 * max(0.0, entry.get("semantic_similarity", 0.0)), 3),
+                    entry.get("semantic_similarity")))
     except (sqlite3.DatabaseError, OSError):
         return {"status": "body_index_unavailable", "matches": [],
                 "question_answer_verified": False, "runtime_verified": False}
     results, failed = [], []
     scanned = 0
     resolved_objects = {}
-    for typ, oid, name, kind, member, obj_line, proc_line, objhash, rank in shortlisted:
+    for typ, oid, name, kind, member, obj_line, proc_line, objhash, rank, semantic_similarity in shortlisted:
         identity = f"{typ} {oid}"
         try:
             if identity not in resolved_objects:
@@ -599,7 +626,7 @@ def search_source_body_index(
         identity_coverage = matched_query_tokens(
             f'{resolved["parsed"]["object"]["name"]} {name} {unit.get("signature", "")}',
             terms)
-        if not hits and not identity_coverage:
+        if not hits and not identity_coverage and semantic_similarity is None:
             continue
         locality = statement_locality(hits)
         guard_edges = direct_guarded_effects(
@@ -615,7 +642,10 @@ def search_source_body_index(
             "source_sha256": resolved["source_sha256"],
             "source_citation": f'{resolved["source_file"]}:{start}-{start+len(unit["raw"].splitlines())-1}',
             "body_evidence": hits[:_MAX_EVIDENCE_ROWS],
-            "match_scope": "statement" if hits else "identity_only",
+            "match_scope": ("statement" if hits else
+                            "identity_only" if identity_coverage else "semantic_candidate_only"),
+            "semantic_similarity": semantic_similarity,
+            "semantic_similarity_is_causal_proof": False,
             "body_evidence_truncated": len(hits) > _MAX_EVIDENCE_ROWS,
             "observed_body_terms": sorted(coverage),
             "observed_identity_terms": sorted(identity_coverage),
@@ -665,6 +695,9 @@ def search_source_body_index(
             "source_window_pair_hits": local_window_pairs,
             "source_window_posting_budget_reached": window_posting_budget_reached,
             "source_window_is_causal_proof": False,
+            "semantic_index_status": semantic["status"],
+            "semantic_candidates_returned": len(semantic["candidates"]),
+            "semantic_ranking_is_source_proof": False,
             "source_proximity_is_causal_proof": False,
             "statement_locality_scoring": "bounded_attested_source_lines_only",
             "full_original_source_index_built": True,

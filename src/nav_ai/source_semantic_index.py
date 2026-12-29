@@ -1,0 +1,186 @@
+"""Optional multilingual semantic *discovery*, never a NAV execution proof.
+
+Vectors belong to one immutable original-source FTS generation. Build them in a
+controlled offline job; runtime queries never download models or rebuild data.
+The ordinary lexical retrieval path remains functional when absent.
+"""
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+import hashlib
+import heapq
+import math
+import os
+import sqlite3
+import struct
+
+MODEL_ID = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+SCHEMA = "nav-source-semantic-v1"
+MAX_UNITS = 60000
+MAX_DIMENSION = 2048
+
+
+@lru_cache(maxsize=1)
+def _load_encoder():
+    """Use only an already-installed, locally cached model at serving time."""
+    from sentence_transformers import SentenceTransformer
+    return SentenceTransformer(MODEL_ID, local_files_only=True)
+
+
+def _vector(values):
+    numbers = tuple(float(x) for x in values)
+    if not 1 <= len(numbers) <= MAX_DIMENSION or not all(
+            math.isfinite(x) for x in numbers):
+        raise ValueError("invalid semantic vector")
+    norm = math.sqrt(sum(x*x for x in numbers))
+    if norm <= 1e-12:
+        raise ValueError("zero semantic vector")
+    return tuple(x / norm for x in numbers)
+
+
+def _encode(model, texts):
+    vectors = model.encode(texts, batch_size=32, show_progress_bar=False)
+    if len(vectors) != len(texts):
+        raise ValueError("embedding count mismatch")
+    return [_vector(v) for v in vectors]
+
+
+def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
+                         max_units: int = MAX_UNITS) -> dict:
+    """Create an atomic, source-bound vector index from existing FTS units.
+
+    A bounded all-or-nothing build prevents silent top-of-corpus coverage.
+    Rows are derived from indexed C/AL names and bodies, never query answers.
+    """
+    if type(max_units) is not int or not 1 <= max_units <= MAX_UNITS:
+        raise ValueError("invalid unit budget")
+    body_db, output = Path(body_db), Path(output)
+    with sqlite3.connect(f"file:{body_db.resolve().as_posix()}?mode=ro", uri=True) as src:
+        metadata = dict(src.execute("SELECT key,value FROM metadata"))
+        if metadata.get("schema") != "nav-source-body-fts-v4":
+            raise ValueError("source-body index schema mismatch")
+        if not metadata.get("source_sha256"):
+            raise ValueError("missing source identity")
+        rows = src.execute(
+            "SELECT u.id, f.name_terms, f.body_terms FROM units u "
+            "JOIN body_fts f ON f.rowid=u.id ORDER BY u.id LIMIT ?",
+            (max_units + 1,)).fetchall()
+        if len(rows) > max_units or len(rows) != int(metadata["unit_count"]):
+            raise ValueError("semantic index would have partial unit coverage")
+    if encoder is None:
+        encoder = _load_encoder()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    tmp = output.with_suffix(output.suffix + ".building")
+    tmp.unlink(missing_ok=True)
+    dimension = None
+    try:
+        with sqlite3.connect(tmp) as db:
+            db.execute("PRAGMA synchronous=FULL")
+            db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
+            db.execute("CREATE TABLE vectors(unit_id INTEGER PRIMARY KEY,embedding BLOB NOT NULL)")
+            for offset in range(0, len(rows), 32):
+                batch = rows[offset:offset+32]
+                # Procedure identity is prioritized; body is bounded to avoid
+                # truncating the distinctive identity in transformer inputs.
+                texts = [f"NAV C/AL {name} {body[:1100]}" for _, name, body in batch]
+                vectors = _encode(encoder, texts)
+                for (unit_id, _, _), vector in zip(batch, vectors):
+                    if dimension is None:
+                        dimension = len(vector)
+                    if len(vector) != dimension:
+                        raise ValueError("embedding dimension changed")
+                    db.execute("INSERT INTO vectors VALUES (?,?)",
+                               (unit_id, struct.pack(f"<{dimension}f", *vector)))
+            db.executemany("INSERT INTO metadata VALUES (?,?)", [
+                ("schema", SCHEMA), ("model", MODEL_ID),
+                ("source_sha256", metadata["source_sha256"]),
+                ("source_body_schema", metadata["schema"]),
+                ("unit_count", str(len(rows))),
+                ("dimension", str(dimension or 0)),
+            ])
+            db.commit()
+        os.replace(tmp, output)
+    finally:
+        tmp.unlink(missing_ok=True)
+    return {"schema": SCHEMA, "model": MODEL_ID,
+            "source_sha256": metadata["source_sha256"],
+            "indexed_units": len(rows), "dimension": dimension}
+
+
+def semantic_candidates(company: str, query: str, data_dir: str, *,
+                        source_sha256: str, search_terms=None, encoder=None,
+                        limit: int = 80) -> dict:
+    """Return bounded unit-ID hypotheses with explicit availability/coverage.
+
+    Every returned unit must still be joined to original source and SHA-audited
+    by the caller. Never interpret cosine similarity as a business fact.
+    """
+    if type(limit) is not int or not 1 <= limit <= 120:
+        raise ValueError("invalid semantic result budget")
+    db_path = Path(data_dir) / "search" / company / "source_semantic.db"
+    if not db_path.is_file():
+        return {"status": "not_built", "candidates": [], "semantic_proof": False}
+    try:
+        with sqlite3.connect(f"file:{db_path.resolve().as_posix()}?mode=ro", uri=True) as db:
+            meta = dict(db.execute("SELECT key,value FROM metadata"))
+            dimension = int(meta.get("dimension", "0"))
+            count = int(meta.get("unit_count", "0"))
+            if (meta.get("schema") != SCHEMA or meta.get("model") != MODEL_ID
+                    or meta.get("source_sha256") != source_sha256
+                    or meta.get("source_body_schema") != "nav-source-body-fts-v4"
+                    or not 1 <= dimension <= MAX_DIMENSION
+                    or not 1 <= count <= MAX_UNITS):
+                return {"status": "stale_or_unverified", "candidates": [],
+                        "semantic_proof": False}
+            actual_count = db.execute("SELECT count(*) FROM vectors").fetchone()[0]
+            if actual_count != count:
+                return {"status": "incomplete_index", "candidates": [],
+                        "semantic_proof": False}
+            if encoder is None:
+                try:
+                    encoder = _load_encoder()
+                except (ImportError, OSError, RuntimeError, ValueError):
+                    return {"status": "model_unavailable", "candidates": [],
+                            "semantic_proof": False}
+            expressions = [query]
+            if search_terms:
+                expressions.extend(search_terms)
+            vectors = _encode(encoder, expressions)
+            if any(len(v) != dimension for v in vectors):
+                return {"status": "model_dimension_mismatch", "candidates": [],
+                        "semantic_proof": False}
+            winners = []
+            for unit_id, blob in db.execute("SELECT unit_id,embedding FROM vectors ORDER BY unit_id"):
+                if len(blob) != 4*dimension:
+                    return {"status": "corrupt_vector", "candidates": [],
+                            "semantic_proof": False}
+                target = struct.unpack(f"<{dimension}f", blob)
+                score = max(sum(x*y for x, y in zip(v, target)) for v in vectors)
+                rank = (score, -unit_id)
+                if len(winners) < limit:
+                    heapq.heappush(winners, (rank, unit_id))
+                elif rank > winners[0][0]:
+                    heapq.heapreplace(winners, (rank, unit_id))
+            ordered = sorted(winners, reverse=True)
+            return {"status": "ready", "candidates": [
+                {"unit_id": unit_id, "similarity": round(rank[0], 6)}
+                for rank, unit_id in ordered],
+                "indexed_units": count, "model": MODEL_ID,
+                "semantic_proof": False, "source_sha256_verified": True}
+    except (sqlite3.Error, OSError, ValueError, TypeError):
+        return {"status": "index_unavailable", "candidates": [],
+                "semantic_proof": False}
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--body-index", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    print(build_semantic_index(args.body_index, args.output))
+
+
+if __name__ == "__main__":
+    main()

@@ -11,7 +11,9 @@ from typing import Any
 
 
 _ASSIGNMENT = re.compile(
-    r'^\s*(?P<target>(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_@]*(?:\s*\.\s*(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*))?))\s*(?P<operator>:=|\+=|-=|\*=|/=)\s*(?P<value>.*?)\s*;?\s*,
+    r'^\s*(?P<target>(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_@]*'
+    r'(?:\s*\.\s*(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*))?))'
+    r'\s*(?P<operator>:=|\+=|-=|\*=|/=)\s*(?P<value>.*?)\s*;?\s*$',
     re.S,
 )
 _CALL = re.compile(r'\b[A-Za-z_][A-Za-z0-9_@]*\s*\(', re.I)

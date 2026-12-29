@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: corrected FTS tokenizer and source target parser, native candidate cross-tool contracts, sealed SQLite integrity
+scope: real native candidate catalog term recovery, explicit identities, integrity and fast section listing
 requested-at: 2026-12-29
-request-sequence: 110
+request-sequence: 111

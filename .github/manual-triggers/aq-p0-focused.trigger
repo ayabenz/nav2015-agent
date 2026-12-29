@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: source candidate pagination, public MCP schema/docs parity, bounded source and CFG tests
+scope: corpus-attested 3-character source terms, diversified FTS candidate pagination and source SHA
 requested-at: 2026-12-29
-request-sequence: 75
+request-sequence: 76

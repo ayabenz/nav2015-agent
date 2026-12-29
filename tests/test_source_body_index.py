@@ -482,3 +482,28 @@ def test_candidate_pagination_rejects_unbounded_or_noninteger_offset(tmp_path):
             retrieve_nav_source_body_evidence(
                 "example", "outstanding invoice charge validated",
                 str(tmp_path), candidate_offset=invalid)
+
+
+def test_corpus_attested_three_letter_source_terms_are_not_discarded(tmp_path):
+    root = tmp_path / "input" / "example"
+    root.mkdir(parents=True)
+    source = (
+        "OBJECT Codeunit 62031 Generic Abbreviation\n"
+        "{\n  CODE\n  {\n"
+        "    PROCEDURE CheckValue()\n    BEGIN\n"
+        '      IF Rec.ABC <> 0 THEN\n'
+        '        Rec.VALIDATE("Quantity",2);\n'
+        "    END;\n  }\n}\n"
+    )
+    archive = root / "example.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("AllObjects.txt", source)
+    destination = tmp_path / "search" / "example" / "source_body.db"
+    build_source_body_index(archive, destination)
+    result = retrieve_nav_source_body_evidence(
+        "example", "abc quantity check", str(tmp_path), limit=5)
+    assert result["matches"]
+    assert "abc" in result["matches"][0]["observed_body_terms"]
+    assert "abc" not in result["index_coverage"]["query_terms_not_in_index"]
+    assert result["matches"][0]["source_line_independently_attested"] is True
+    assert result["question_answer_verified"] is False

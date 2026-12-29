@@ -5,7 +5,7 @@ name: Answer Quality P0-P2 Focused
 on:
   workflow_dispatch:
     inputs:
-  semantic_real_model:
+      semantic_real_model:
         description: "Opt-in real pinned multilingual model original-source smoke"
         type: boolean
         default: false

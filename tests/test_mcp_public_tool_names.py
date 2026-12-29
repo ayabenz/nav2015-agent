@@ -30,10 +30,16 @@ def test_all_model_visible_tools_use_only_descriptive_names():
                         and kw.value.value is False
                         for kw in tool_dec[0].keywords)
         (hidden if is_hidden else advertised).append(node.name)
-    assert len(advertised) == 34
-    assert len(hidden) == 8
-    assert len(set(advertised)) == 34
-    assert set(advertised) == set(RENAMES.values()) | UNCHANGED | {'assess_nav_evidence_sufficiency', 'analyze_nav_semantic_claims', 'retrieve_nav_source_body_evidence'}
+    assert len(advertised) == 25
+    assert len(hidden) == 17
+    assert len(set(advertised)) == 25
+    from nav_ai.mcp_server import HIDDEN_BPR_DEPENDENT_TOOLS, HIDDEN_MODEL_INTERNAL_TOOLS
+    all_names = set(RENAMES.values()) | UNCHANGED | {
+        'assess_nav_evidence_sufficiency', 'analyze_nav_semantic_claims',
+        'retrieve_nav_source_body_evidence',
+    }
+    assert set(hidden) == HIDDEN_BPR_DEPENDENT_TOOLS | HIDDEN_MODEL_INTERNAL_TOOLS
+    assert set(advertised) == all_names - set(hidden)
     assert not set(RENAMES).intersection(advertised)
     assert "orchestrate_business_process" in hidden
 

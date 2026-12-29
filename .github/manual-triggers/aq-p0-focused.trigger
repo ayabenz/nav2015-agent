@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: native cache integrity and original-source procedure-scoped attestation
+scope: qualified source evidence tool contract and model-facing descriptions plus native archive cache
 requested-at: 2026-12-30
-request-sequence: 116
+request-sequence: 117

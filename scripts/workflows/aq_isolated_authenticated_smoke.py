@@ -194,6 +194,25 @@ def main() -> None:
         assert compact_source["source_sha256"]
         assert compact_source["source_citation"]
 
+        # The model must be told why a bad target fails and how to recover;
+        # an error may never be interpreted as a NAV business fact.
+        missing_request = client.post("/", headers=headers, json={
+            "jsonrpc": "2.0", "id": 199, "method": "tools/call",
+            "params": {"name": "read_nav_object_cal_source",
+                       "arguments": {"company": "datascrip",
+                                     "target": "Codeunit 999999"}}})
+        missing_request.raise_for_status()
+        missing_envelope = missing_request.json().get("result", {})
+        assert not missing_envelope.get("isError"), missing_envelope
+        missing_payload = missing_envelope.get("structuredContent") or json.loads(
+            missing_envelope["content"][0]["text"])
+        assert missing_payload["status"] == "error"
+        assert missing_payload["tool_outcome"]["state"] == "error"
+        assert missing_payload["error"]["code"] == "NAV_SOURCE_UNAVAILABLE"
+        assert missing_payload["error"]["cause"]
+        assert missing_payload["error"]["remediation"]
+        assert missing_payload["tool_outcome"]["business_answer_verified"] is False
+
         # P0: independently verify a real original C/AL source line via the
         # newly advertised optional MCP audit. This is NOT semantic proof.
         assert "assess_nav_evidence_sufficiency" in advertised_names

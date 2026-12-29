@@ -300,7 +300,8 @@ def search_source_body_index(
                 postings = db.execute("""
                     SELECT u.object_type,u.object_id,u.procedure,u.unit_kind,
                            u.original_member,u.object_source_start,u.procedure_start,
-                           u.object_sha256,bm25(body_fts,5.0,1.0) AS rank
+                           u.object_sha256,bm25(body_fts,5.0,1.0) AS rank,
+                           body_fts.name_terms
                     FROM body_fts JOIN units u ON u.id=body_fts.rowid
                     WHERE body_fts MATCH ? ORDER BY rank LIMIT ?
                 """, (f'"{term}"', per_term_limit)).fetchall()
@@ -309,6 +310,8 @@ def search_source_body_index(
                     entry = records.setdefault(key, {
                         "posting": posting, "matched": set(), "best_bm25": 0.0})
                     entry["matched"].add(term)
+                    entry.setdefault("name_matched", set()).update(
+                        set(posting[9].split()) & frequencies.keys())
                     entry["best_bm25"] = min(entry["best_bm25"], float(posting[8]))
             # Independently search short original-source token neighborhoods.
             # A full procedure matching two concepts on unrelated branches
@@ -322,7 +325,8 @@ def search_source_body_index(
                 near_rows = db.execute("""
                     SELECT u.object_type,u.object_id,u.procedure,u.unit_kind,
                            u.original_member,u.object_source_start,u.procedure_start,
-                           u.object_sha256,bm25(body_fts,5.0,1.0) AS rank
+                           u.object_sha256,bm25(body_fts,5.0,1.0) AS rank,
+                           body_fts.name_terms
                     FROM body_fts JOIN units u ON u.id=body_fts.rowid
                     WHERE body_fts MATCH ? ORDER BY rank LIMIT ?
                 """, (phrase, 40)).fetchall()
@@ -331,6 +335,8 @@ def search_source_body_index(
                     entry = records.setdefault(key, {
                         "posting": posting, "matched": set(), "best_bm25": 0.0})
                     entry["matched"].update((left, right))
+                    entry.setdefault("name_matched", set()).update(
+                        set(posting[9].split()) & frequencies.keys())
                     entry.setdefault("near_pairs", set()).add((left, right))
                     entry["best_bm25"] = min(entry["best_bm25"], float(posting[8]))
             # Correlate rare source-language terms within physically local
@@ -344,10 +350,11 @@ def search_source_body_index(
                 window_rows = db.execute("""
                     SELECT u.object_type,u.object_id,u.procedure,u.unit_kind,
                            u.original_member,u.object_source_start,u.procedure_start,
-                           u.object_sha256,w.source_line
+                           u.object_sha256,w.source_line,body_fts.name_terms
                     FROM source_window_fts
                     JOIN source_windows w ON w.id=source_window_fts.rowid
                     JOIN units u ON u.id=w.unit_id
+                    JOIN body_fts ON body_fts.rowid=u.id
                     WHERE source_window_fts MATCH ?
                     ORDER BY bm25(source_window_fts) LIMIT ?
                 """, (phrase, 40)).fetchall()
@@ -355,9 +362,11 @@ def search_source_body_index(
                 for posting in window_rows:
                     key = posting[:8]
                     entry = records.setdefault(key, {
-                        "posting": (*posting[:8], 0.0),
+                        "posting": (*posting[:8], 0.0, posting[9]),
                         "matched": set(), "best_bm25": 0.0})
                     entry["matched"].update((left, right))
+                    entry.setdefault("name_matched", set()).update(
+                        set(posting[9].split()) & frequencies.keys())
                     entry.setdefault("local_window_pairs", set()).add((left, right))
                     entry.setdefault("source_windows", set()).add(posting[8])
                     local_window_pairs += 1
@@ -368,6 +377,8 @@ def search_source_body_index(
                      for t in entry["matched"])
                 - 1.5 * len(entry.get("near_pairs", ()))
                 - 2.5 * len(entry.get("local_window_pairs", ())),
+                - 2.0 * sum(log((source_units + 1) / (frequencies[t] + 1)) + 1
+                            for t in entry.get("name_matched", ())),
                 -len(entry["matched"]),
                 entry["best_bm25"],
                 entry["posting"][:4]))
@@ -383,7 +394,9 @@ def search_source_body_index(
                 shortlisted.append((
                     *posting[:8], -round(10 * idf + 4 * len(entry["matched"])
                                          + 15 * len(entry.get("near_pairs", ()))
-                                         + 25 * len(entry.get("local_window_pairs", ())), 3)))
+                                         + 25 * len(entry.get("local_window_pairs", ()))
+                                         + 20 * sum(log((source_units + 1) / (frequencies[t] + 1)) + 1
+                                                    for t in entry.get("name_matched", ())), 3)))
     except (sqlite3.DatabaseError, OSError):
         return {"status": "body_index_unavailable", "matches": [],
                 "question_answer_verified": False, "runtime_verified": False}
@@ -476,6 +489,7 @@ def search_source_body_index(
             "indexed_query_terms_omitted_by_budget": omitted_matched_terms,
             "term_selection": "corpus_rarity_with_balanced_original_and_expansion",
             "term_posting_selection": "independent_bounded_lists_with_source_idf",
+            "identity_relevance_signal": "source_indexed_object_procedure_signature_roots",
             "source_proximity_search": "bounded_fts24_token_NEAR_pair_candidates",
             "source_proximity_pairs": len(candidate_pairs),
             "source_window_index": "source_local_statement_neighbors_v3",

@@ -33,7 +33,7 @@ from .analysis.intelligence import (
 
 _NODE = re.compile(
     r"\b(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\s+"
-    r"(\d+)(?:\.([A-Za-z_][A-Za-z0-9_]*))?",
+    r"(\d+)(?:\s*\.\s*(@?[A-Za-z_][A-Za-z0-9_]*(?::[A-Za-z0-9_]+)?))?",
     re.IGNORECASE,
 )
 
@@ -245,16 +245,44 @@ def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
     object_part, procedure_name = target.split(".", 1)
     resolved = _resolve_object(base, company, target)
     parsed = resolved["parsed"]
-    procedures = [
-        item for item in parsed.get("procedures", [])
-        if item["name"].casefold() == procedure_name.casefold()
-    ]
-    if len(procedures) != 1:
-        raise ValueError(
-            f"Expected one original source procedure for {target}; found {len(procedures)}"
-        )
-    procedure = procedures[0]
-    raw_lines = procedure["raw"].splitlines()
+    if procedure_name.startswith("@"):
+        # Source entrypoints are not ordinary procedure rows in the dependency
+        # graph. Resolve through the same original-source entrypoint inventory
+        # that powers read_nav_procedure_cal_source, not a parallel name map.
+        from .analysis.entrypoint_bodies import discover_entrypoint_bodies
+        entries = discover_entrypoint_bodies(source_items=[(
+            resolved["source_file"], resolved["source_file"], resolved["object_text"]
+        )])["entries"]
+        selector = procedure_name[1:]
+        if selector.casefold().startswith("action:"):
+            key = selector.split(":", 1)[1]
+            matching = [item for item in entries if item.get("entry_kind") == "page_action_body"
+                        and str(item.get("action_id", "")).casefold() == key.casefold()]
+        else:
+            trigger, separator, field_selector = selector.partition(":")
+            matching = [item for item in entries
+                        if str(item.get("trigger", "")).casefold() == trigger.casefold()]
+            if separator:
+                matching = [item for item in matching
+                            if str(item.get("field_id", "")).casefold() == field_selector.casefold()
+                            or str(item.get("field_name", "")).casefold() == field_selector.casefold()]
+        if len(matching) != 1:
+            raise ValueError(f"Expected one original source entrypoint for {target}; found {len(matching)}")
+        entry = matching[0]
+        raw_lines = entry["body"].splitlines()
+        procedure = {"name": procedure_name, "line_start": entry["line_start"],
+                     "line_end": entry["line_end"]}
+    else:
+        procedures = [
+            item for item in parsed.get("procedures", [])
+            if item["name"].casefold() == procedure_name.casefold()
+        ]
+        if len(procedures) != 1:
+            raise ValueError(
+                f"Expected one original source procedure for {target}; found {len(procedures)}"
+            )
+        procedure = procedures[0]
+        raw_lines = procedure["raw"].splitlines()
     begin = next(
         (index for index, line in enumerate(raw_lines)
          if line.strip().upper() == "BEGIN"), None

@@ -260,3 +260,24 @@ def test_ftsv2_proximity_prefers_local_condition_effect_over_scattered_terms(
     assert result["index_coverage"]["source_proximity_is_causal_proof"] is False
     assert result["matches"][0]["identity"] == "Codeunit 62012.ProcessData"
     assert result["matches"][0]["causal_answer_verified"] is False
+
+def test_attested_source_body_exposes_only_direct_syntactic_guards(tmp_path):
+    archive, destination, blocks = _create_source(tmp_path)
+    build_source_body_index(archive, destination)
+    result = retrieve_nav_source_body_evidence(
+        "example", "outstanding invoice charge validated",
+        str(tmp_path), limit=10)
+    match = next(r for r in result["matches"]
+                 if r["identity"] == "Codeunit 62001.EvaluateCharge")
+    edges = match["direct_guarded_effects"]
+    assert edges
+    edge = next(e for e in edges if "Outstanding Charge" in e["condition"])
+    assert "VALIDATE" in edge["effect"]
+    assert edge["effect_line"] > edge["condition_line"]
+    assert edge["condition_citation"].startswith("example.zip!/AllObjects.txt:")
+    assert edge["source_sha256"] == match["source_sha256"]
+    assert edge["source_guard_verified"] is True
+    assert edge["enclosing_path_verified"] is False
+    assert edge["runtime_branch_verified"] is False
+    assert match["direct_guarded_effects_are_runtime_proof"] is False
+    assert match["causal_answer_verified"] is False

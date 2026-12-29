@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: syntax-check exact source archive SHA pin in holdout evaluator
+scope: verify source archive hash pin and holdout runner syntax
 requested-at: 2026-12-29
-request-sequence: 85
+request-sequence: 86

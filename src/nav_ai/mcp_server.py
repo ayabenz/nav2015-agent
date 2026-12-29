@@ -10,6 +10,7 @@ from mcp.types import ToolAnnotations
 from .agent_contract import ToolContractError, call_tool
 from .agent_tools import execute_agent_tool
 from .agent_tools import list_nav_specialist_capabilities as get_specialized_agents
+from .mcp_outcome import readable_tool
 
 SERVER_NAME = "nav2015-agent"
 
@@ -63,7 +64,7 @@ def create_server() -> MCPServer:
             # between the SDK and its declared tool implementation.
             # Preserve SDK's existing callback and structured result shape.
             # KnowledgeSnapshot.tool instruments provenanced calls internally.
-            return server.tool(**options)(snapshot.tool(function) if snapshot else function)
+            return server.tool(**options)(snapshot.tool(readable_tool(function)) if snapshot else readable_tool(function))
         return register
 
     def _bounded_tool_response(name: str, response: dict[str, Any], *,

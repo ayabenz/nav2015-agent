@@ -17,7 +17,7 @@ import struct
 import re
 
 MODEL_ID = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-SCHEMA = "nav-source-semantic-v2"
+SCHEMA = "nav-source-semantic-v3"
 MAX_CHUNKS_PER_UNIT = 6
 CHUNK_WORDS = 72
 MAX_UNITS = 60000
@@ -48,6 +48,28 @@ def _encode(model, texts):
     if len(vectors) != len(texts):
         raise ValueError("embedding count mismatch")
     return [_vector(v) for v in vectors]
+
+
+def _model_terms(value: str) -> str:
+    """Create source-derived readable terms, never a NAV business translation.
+
+    Avoid source line numbers, C/AL punctuation and CamelCase concatenation
+    polluting multilingual sentence embeddings. Source facts still come from
+    original SHA-attested C/AL, not from these lossy retrieval terms.
+    """
+    expanded = re.sub(
+        r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])",
+        " ", value)
+    # Record field names inside NAV quoted identifiers are retained.
+    expanded = re.sub(r"<>", " not equal ", expanded)
+    expanded = re.sub(r":=", " assigned ", expanded)
+    expanded = re.sub(r">=", " greater than or equal ", expanded)
+    expanded = re.sub(r"<=", " less than or equal ", expanded)
+    words = re.findall(r"[^\\W_]+", expanded, flags=re.UNICODE)
+    return " ".join(
+        word for word in words
+        if word.casefold() not in {"begin", "end", "procedure", "local"}
+    )
 
 
 def _original_unit_texts(body_db: Path, metadata: dict, indexed_rows: list) -> dict:
@@ -86,11 +108,13 @@ def _original_unit_texts(body_db: Path, metadata: dict, indexed_rows: list) -> d
             source_lines = "\n".join(
                 f'{unit["line_start"]+i}: {line}'
                 for i, line in enumerate(unit["raw"].splitlines()))
-            clean = " ".join(line for _, line in _sanitized_lines(source_lines))
+            clean = " ".join(
+                _model_terms(line) for _, line in _sanitized_lines(source_lines))
             # Model reads only a bounded number of tokens per embedding.
             # Index independent local slices instead of silently ignoring the
             # tail of long C/AL procedures. Bounded downsampling is disclosed.
-            prefix = f'NAV procedure {obj["name"]} {unit["name"]} {unit.get("signature", "")} '
+            prefix = _model_terms(
+                f'{obj["name"]} {unit["name"]} {unit.get("signature", "")}') + ". "
             words = clean.split()
             segments = [words[i:i + CHUNK_WORDS]
                         for i in range(0, len(words), CHUNK_WORDS)] or [[]]

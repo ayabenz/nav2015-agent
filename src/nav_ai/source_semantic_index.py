@@ -119,6 +119,7 @@ def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
         if len(rows) > max_units or len(rows) != int(metadata["unit_count"]):
             raise ValueError("semantic index would have partial unit coverage")
     original_texts = _original_unit_texts(body_db, metadata, rows)
+    body_index_digest = hashlib.sha256(body_db.read_bytes()).hexdigest()
     if encoder is None:
         encoder = _load_encoder(model_revision)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -148,6 +149,7 @@ def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
                 ("schema", SCHEMA), ("model", MODEL_ID),
                 ("model_revision", model_revision),
                 ("source_sha256", metadata["source_sha256"]),
+                ("body_index_sha256", body_index_digest),
                 ("source_body_schema", metadata["schema"]),
                 ("unit_count", str(len(rows))),
                 ("dimension", str(dimension or 0)),
@@ -158,6 +160,7 @@ def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
         tmp.unlink(missing_ok=True)
     return {"schema": SCHEMA, "model": MODEL_ID,
             "source_sha256": metadata["source_sha256"],
+            "body_index_sha256": body_index_digest,
             "model_revision": model_revision,
             "indexed_units": len(rows), "dimension": dimension}
 
@@ -184,6 +187,8 @@ def semantic_candidates(company: str, query: str, data_dir: str, *,
                     or not _SHA.fullmatch(meta.get("model_revision", ""))
                     or meta.get("source_sha256") != source_sha256
                     or meta.get("source_body_schema") != "nav-source-body-fts-v4"
+                    or meta.get("body_index_sha256") != hashlib.sha256(
+                        (Path(data_dir) / "search" / company / "source_body.db").read_bytes()).hexdigest()
                     or not 1 <= dimension <= MAX_DIMENSION
                     or not 1 <= count <= MAX_UNITS):
                 return {"status": "stale_or_unverified", "candidates": [],

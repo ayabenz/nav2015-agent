@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from .investigation_trace import make_trace_event
 from .evidence_metadata import build_evidence_metadata
-from .mcp_outcome import normalize_outcome
+from .mcp_outcome import normalize_outcome, exception_diagnostic
 
 
 class KnowledgeSnapshot:
@@ -87,9 +87,11 @@ class KnowledgeSnapshot:
                     arguments.arguments[key] = expected
                 result = function(*arguments.args, **arguments.kwargs)
             except Exception as exc:
-                if hasattr(exc, 'add_note'):
-                    exc.add_note('NAV_MCP_TRACE_ID=' + event_id)
-                raise
+                diagnostic = exception_diagnostic(exc)
+                diagnostic["trace_id"] = event_id
+                # Keep MCP isError, but make the reason and remediation
+                # machine-readable instead of losing context in an exception.
+                raise ValueError(json.dumps(diagnostic, ensure_ascii=False)) from exc
             if isinstance(result, dict):
                 result = normalize_outcome(result)
                 if 'evidence_metadata' not in result:

@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: unstemmed original NAV semantic indexing and verified semantic candidate join
+scope: immutable original source semantic model and FTS sidecar negative contracts
 requested-at: 2026-12-29
-request-sequence: 93
+request-sequence: 94

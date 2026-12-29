@@ -114,6 +114,17 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert source_metadata["source_reference_present"] is True
                 assert source_metadata["source_line_independently_attested"] is False
                 assert source_metadata["coverage_complete_for_user_question"] == "not_assessed"
+
+                # Invalid original-source targets are reported as actionable
+                # tool results rather than opaque MCP transport exceptions.
+                invalid_semantic = await session.call_tool(
+                    "analyze_nav_semantic_claims", {
+                        "company": "demo", "target": "Codeunit 80.@NonexistentTrigger",
+                        "data_dir": str(data_dir),
+                    })
+                assert not invalid_semantic.is_error
+                assert invalid_semantic.structured_content["status"] == "error"
+                assert invalid_semantic.structured_content["error"]["code"] == "NAV_SOURCE_UNAVAILABLE"
                 sufficiency = next(tool for tool in listed.tools
                                    if tool.name == "assess_nav_evidence_sufficiency")
                 assert {"company", "requirements", "observations"}.issubset(

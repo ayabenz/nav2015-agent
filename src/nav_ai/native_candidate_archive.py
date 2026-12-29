@@ -7,6 +7,7 @@ materialized per request, verified against the catalog, then deleted.
 from __future__ import annotations
 
 from contextlib import contextmanager
+from collections import OrderedDict
 import hashlib
 import json
 import os
@@ -20,6 +21,32 @@ import zipfile
 _LOCK = threading.Lock()
 _STORES = {}
 _ROOTS = {}
+# Verified read-only cache on ephemeral disk, scoped to each immutable catalog.
+_CACHE = OrderedDict()
+_CACHE_LOCK = threading.RLock()
+_CACHE_MAX_FILES = 8
+_CACHE_MAX_BYTES = 128 * 1024 * 1024
+_CACHE_MAX_MEMBER_BYTES = 32 * 1024 * 1024
+
+
+def _evict_locked():
+    total = sum(entry["size"] for entry in _CACHE.values())
+    for key, entry in list(_CACHE.items()):
+        if len(_CACHE) <= _CACHE_MAX_FILES and total <= _CACHE_MAX_BYTES:
+            break
+        if entry["active"]:
+            continue
+        _CACHE.pop(key)
+        total -= entry["size"]
+        shutil.rmtree(entry["directory"], ignore_errors=True)
+
+
+def cache_diagnostics() -> dict:
+    with _CACHE_LOCK:
+        return {"cached_files": len(_CACHE),
+                "cached_bytes": sum(entry["size"] for entry in _CACHE.values()),
+                "max_files": _CACHE_MAX_FILES, "max_bytes": _CACHE_MAX_BYTES}
+
 
 
 def _digest_file(path: Path) -> str:
@@ -174,9 +201,65 @@ def candidate_file(root: Path, relative: Path, expected_size: int, expected_sha:
             raise ValueError("Native candidate SHA-256 mismatch")
         yield path
         return
-    # The physical ZIP is retained read-only. Extract only this candidate into
-    # a private, short-lived file on the container filesystem, never the volume.
     member = store["prefix"] + relative.as_posix()
+    if expected_size <= _CACHE_MAX_MEMBER_BYTES:
+        key = (str(root.resolve()), relative.as_posix(), expected_size, expected_sha)
+        with _CACHE_LOCK:
+            cached = _CACHE.get(key)
+            if cached is not None:
+                file_path = Path(cached["path"])
+                # Rehash even on warm reads; reusing a corrupted file is forbidden.
+                if (not file_path.is_file() or file_path.stat().st_size != expected_size
+                        or _digest_file(file_path) != expected_sha):
+                    raise ValueError("Verified candidate cache SHA-256 mismatch")
+                cached["active"] += 1
+                _CACHE.move_to_end(key)
+        if cached is not None:
+            try:
+                yield Path(cached["path"])
+            finally:
+                with _CACHE_LOCK:
+                    cached["active"] -= 1
+                    _evict_locked()
+            return
+
+        # Concurrent independent misses are never serialized on unzip work.
+        directory = tempfile.mkdtemp(prefix="nav-mcp-verified-candidate-")
+        file_path = Path(directory) / "candidate.sqlite"
+        retained = False
+        try:
+            with zipfile.ZipFile(store["archive"]) as zf:
+                if member not in zf.namelist():
+                    raise ValueError("Native candidate missing from sealed archive")
+                _extract_member(zf, member, file_path, expected_size, expected_sha)
+            file_path.chmod(0o400)
+            with _CACHE_LOCK:
+                cached = _CACHE.get(key)
+                if cached is None:
+                    cached = {"directory": directory, "path": str(file_path),
+                              "size": expected_size, "active": 0}
+                    _CACHE[key] = cached
+                    retained = True
+                else:
+                    existing = Path(cached["path"])
+                    if (not existing.is_file() or existing.stat().st_size != expected_size
+                            or _digest_file(existing) != expected_sha):
+                        raise ValueError("Verified candidate cache SHA-256 mismatch")
+                cached["active"] += 1
+                _CACHE.move_to_end(key)
+                _evict_locked()
+            try:
+                yield Path(cached["path"])
+            finally:
+                with _CACHE_LOCK:
+                    cached["active"] -= 1
+                    _evict_locked()
+        finally:
+            if not retained:
+                shutil.rmtree(directory, ignore_errors=True)
+        return
+
+    # Very large candidate files remain ephemeral, one request at a time.
     with tempfile.TemporaryDirectory(prefix="nav-mcp-candidate-") as directory:
         target = Path(directory) / "candidate.sqlite"
         with zipfile.ZipFile(store["archive"]) as zf:

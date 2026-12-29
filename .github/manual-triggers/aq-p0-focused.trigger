@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: source-attested identity-only delegates and multilingual concept query guidance
+scope: semantic concept groups, SHA-attested identity-only entrypoints and synced MCP contract
 requested-at: 2026-12-29
-request-sequence: 91
+request-sequence: 92

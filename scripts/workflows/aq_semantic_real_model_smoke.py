@@ -27,16 +27,17 @@ def _bounded_original_subset(archive: Path, destination: Path) -> int:
     """Keep intact original object text; choose across types, not business names."""
     sample = []
     by_type: dict[str, int] = {}
+    per_type_limit, total_limit = 8, 32
     for member, first_line, block in iter_objects(archive):
         head = block.partition("\n")[0].split()
         if len(head) < 3 or head[0] != "OBJECT":
             continue
         kind = head[1]
-        if by_type.get(kind, 0) >= 4:
+        if by_type.get(kind, 0) >= per_type_limit:
             continue
         by_type[kind] = by_type.get(kind, 0) + 1
         sample.append((f"sample/{kind}-{head[2]}-{len(sample)}.txt", block + "\n"))
-        if len(sample) >= 16:
+        if len(sample) >= total_limit:
             break
     if len(sample) < 2:
         raise RuntimeError("insufficient original NAV source objects for smoke")

@@ -186,3 +186,91 @@ def test_else_path_stays_reachable_after_exit_on_true_branch():
     assert len(alternatives) == 1
     assert alternatives[0]["path"] == [{"if": "A", "outcome": False}]
     assert result["terminated_path_count"] == 1
+
+
+def test_compound_subtraction_preserves_previous_value_and_operand_sign():
+    nodes, result = run(
+        "Remaining := 20;\n"
+        "Remaining -= Discount;\n"
+        "IF Remaining > 0 THEN Post;"
+    )
+    current = nodes[-1]["assignment_context"]["alternatives"][0]["known_assignments"][0]
+    assert current["assignment_operator"] == "-="
+    assert current["expression"] == "(Remaining) - (Discount)"
+    assert current["value_change"]["operator"] == "-="
+    assert current["value_change"]["runtime_result_verified"] is False
+    assert current["previous_target_assignment"]["expression"] == "20"
+    assert any(x["state"] == "resolved_previous_value"
+               and x["assignment"]["expression"] == "20"
+               for x in current["dependency_chain"])
+    assert any(x["kind"] == "explicit_assignment"
+               and x.get("assignment_operator") == "-="
+               for x in result["events"])
+
+
+def test_compound_addition_to_quoted_nav_field_is_tracked():
+    nodes, result = run(
+        '"Remaining Amt. Incl. Discount" := 100;\n'
+        '"Remaining Amt. Incl. Discount" += AddedValue;\n'
+        'IF "Remaining Amt. Incl. Discount" > 0 THEN Post;'
+    )
+    update = next(x for x in result["events"]
+                  if x.get("assignment_operator") == "+=")
+    assert update["target"] == '"Remaining Amt. Incl. Discount"'
+    assert update["previous_target_assignment"]["expression"] == "100"
+    assert update["reads_previous_target"] is True
+    assert update["value_change"]["operand"] == "AddedValue"
+    assert update["value_change"]["runtime_result_verified"] is False
+
+
+def test_compound_update_without_prior_value_cannot_invent_numeric_origin():
+    nodes, result = run("Amount -= Difference;\nIF Amount <> 0 THEN Post;")
+    current = nodes[-1]["assignment_context"]["alternatives"][0]["known_assignments"][0]
+    assert current["previous_target_assignment"] is None
+    assert any(x["state"] == "unresolved_previous_value"
+               for x in current["dependency_chain"])
+
+
+def test_compound_arithmetic_changes_remain_separate_on_if_else_paths():
+    nodes, result = run(
+        "Amount := Base;\n"
+        "IF Credit THEN Amount -= Difference ELSE Amount += Difference;\n"
+        "IF Amount <> 0 THEN Post;"
+    )
+    alternatives = nodes[-1]["assignment_context"]["alternatives"]
+    assert len(alternatives) == 2
+    operators = {
+        next(a for a in case["known_assignments"] if a["target"] == "Amount")["assignment_operator"]
+        for case in alternatives
+    }
+    assert operators == {"-=", "+="}
+    assert all(
+        next(a for a in case["known_assignments"] if a["target"] == "Amount")
+        ["previous_target_assignment"]["expression"] == "Base"
+        for case in alternatives
+    )
+
+
+def test_unknown_call_in_compound_update_invalidates_old_values():
+    nodes, result = run(
+        "Amount := 100;\n"
+        "Amount -= ComputeDiscount();\n"
+        "IF Amount > 0 THEN Post;"
+    )
+    current = nodes[-1]["assignment_context"]["alternatives"][0]["known_assignments"][0]
+    assert current["previous_target_assignment"] is None
+    assert any(e["kind"] == "unknown_call_invalidation" for e in result["events"])
+
+
+def test_compound_multiply_divide_remain_symbolic_without_evaluating():
+    nodes, result = run(
+        "Quantity := 8;\n"
+        "Quantity *= Scale;\n"
+        "Quantity /= Divisor;\n"
+        "IF Quantity > 0 THEN Post;"
+    )
+    updates = [e for e in result["events"]
+               if e.get("assignment_operator") in {"*=", "/="}]
+    assert [e["assignment_operator"] for e in updates] == ["*=", "/="]
+    assert all(e["evaluated"] is False and
+               e["value_change"]["runtime_result_verified"] is False for e in updates)

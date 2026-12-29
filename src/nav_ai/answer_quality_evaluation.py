@@ -11,6 +11,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from collections.abc import Mapping
 
 SPLITS = ("development", "regression", "holdout")
 REQUIRED = {"case_id", "question", "split", "expected_intents",

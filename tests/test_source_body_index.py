@@ -401,4 +401,9 @@ def test_name_index_postings_not_evicted_by_generic_body_prefix(tmp_path):
         "independent_name_fts_postings_before_source_attestation")
     assert any(row["identity"] == "Codeunit 62999.RunProcess"
                for row in result["matches"])
+    selected = next(row for row in result["matches"]
+                    if row["identity"] == "Codeunit 62999.RunProcess")
+    assert "unique" in selected["observed_identity_terms"]
+    assert selected["identity_evidence_scope"] == (
+        "sha_attested_original_object_procedure_signature")
     assert all(not row["causal_answer_verified"] for row in result["matches"])

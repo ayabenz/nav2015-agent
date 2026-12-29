@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: validate simplified model-owned tool chain, canonical trigger identities, paginated source outputs, hidden internal tools
+scope: revalidate generic trigger conditions, source metadata, model-owned MCP surface and bounded output
 requested-at: 2026-12-29
-request-sequence: 104
+request-sequence: 105

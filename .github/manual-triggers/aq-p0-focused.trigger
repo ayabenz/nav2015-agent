@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: generic Page/Report/XMLport entrypoint dispatch and synthetic traversal nodes
+scope: execute synthetic Page Action -> Codeunit OnRun -> Report OnPreReport -> procedure call path regression
 requested-at: 2026-12-29
-request-sequence: 93
+request-sequence: 94

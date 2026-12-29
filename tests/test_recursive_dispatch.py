@@ -582,8 +582,8 @@ def test_recursive_trace_accepts_synthetic_onrun_root_and_reaches_same_object_pr
     source = data_dir / "input" / "demo" / "Codeunit_80.txt"
     source.write_text(
         "OBJECT Codeunit 80 Demo\\n{\\n PROPERTIES\\n {\\n"
-        "  OnRun=BEGIN\\n    Run();\\n  END;\\n }\\n"
-        " CODE\\n {\\n PROCEDURE Run();\\n BEGIN\\n END;\\n }\\n}\\n",
+        "  OnRun=BEGIN\\n    PostItemJnlLine();\\n  END;\\n }\\n"
+        " CODE\\n {\\n PROCEDURE PostItemJnlLine();\\n BEGIN\\n END;\\n }\\n}\\n",
         encoding="utf-8")
     result = trace_nav_recursive_call_graph(
         "demo", "Codeunit80.@OnRun", data_dir,
@@ -591,6 +591,41 @@ def test_recursive_trace_accepts_synthetic_onrun_root_and_reaches_same_object_pr
     assert result["target"] == "Codeunit 80.@OnRun"
     assert result["visited_count"] >= 2
     assert any(edge["src"] == "Codeunit 80.@OnRun"
-               and edge["dst"] == "Codeunit 80.Run"
+               and edge["dst"] == "Codeunit 80.PostItemJnlLine"
                for edge in result["call_edges"])
+    assert result["runtime_executed"] is False
+
+
+def test_page_action_to_report_run_traces_action_codeunit_and_report_triggers(tmp_path):
+    import sqlite3
+    from nav_ai.mcp_recursive import trace_nav_recursive_call_graph
+    from test_agent import _indexes
+    data_dir = _indexes(tmp_path)
+    graph_path = data_dir / "depgraph" / "demo" / "depgraph.db"
+    with sqlite3.connect(graph_path) as db:
+        db.execute("INSERT INTO objects VALUES(?,?,?,?,?,?,?,?,?,?)",
+                   ("Page 42", "Page", 42, "Demo Page", "CUSTOM", 1, 1, 0, 0, 0))
+        db.execute("INSERT INTO objects VALUES(?,?,?,?,?,?,?,?,?,?)",
+                   ("Report 50000", "Report", 50000, "Demo Report", "CUSTOM", 1, 1, 1, 0, 0))
+        db.execute("INSERT INTO procedures VALUES(?,?,?,?,?,?)",
+                   ("Report 50000.DoReport", "Report 50000", "DoReport", 20, 0, "CUSTOM"))
+    input_dir = data_dir / "input" / "demo"
+    (input_dir / "Codeunit_80.txt").write_text(
+        "OBJECT Codeunit 80 Sales-Post\n{ PROPERTIES { OnRun=BEGIN PostItemJnlLine(); END; }\n"
+        "CODE { PROCEDURE PostItemJnlLine(); BEGIN REPORT.RUN(50000); END; } }\n",
+        encoding="utf-8")
+    (input_dir / "Page_42.txt").write_text(
+        "OBJECT Page 42 Demo Page\n{ ACTIONS { { 7 ; ;Action; Name=RunReport; "
+        "OnAction=BEGIN CODEUNIT.RUN(80); END; } } }\n", encoding="utf-8")
+    (input_dir / "Report_50000.txt").write_text(
+        "OBJECT Report 50000 Demo Report\n{ CODE { OnPreReport() BEGIN DoReport(); END; "
+        "PROCEDURE DoReport(); BEGIN END; } }\n", encoding="utf-8")
+    result = trace_nav_recursive_call_graph(
+        "demo", "Page42.@Action:7", data_dir,
+        max_depth=5, max_nodes=30, reuse_checkpoint=False)
+    edges = {(edge["src"], edge["dst"]) for edge in result["call_edges"]}
+    assert ("Page 42.@Action:7", "Codeunit 80.@OnRun") in edges
+    assert ("Codeunit 80.@OnRun", "Codeunit 80.PostItemJnlLine") in edges
+    assert ("Codeunit 80.PostItemJnlLine", "Report 50000.@OnPreReport") in edges
+    assert ("Report 50000.@OnPreReport", "Report 50000.DoReport") in edges
     assert result["runtime_executed"] is False

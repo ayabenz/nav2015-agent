@@ -49,6 +49,13 @@ def cache_diagnostics() -> dict:
 
 
 
+class EvidenceIntegrityError(ValueError):
+    """An immutable native/source artifact failed integrity checks.
+
+    This is not an invalid model-supplied NAV identifier.
+    """
+
+
 def _digest_file(path: Path) -> str:
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
@@ -58,7 +65,7 @@ def _extract_member(zf: zipfile.ZipFile, member: str, destination: Path,
                     expected_size: int, expected_sha: str) -> None:
     info = zf.getinfo(member)
     if info.file_size != expected_size or not (0 <= info.file_size <= 1024 * 1024 * 1024):
-        raise ValueError("Sealed native SQLite size mismatch or unbounded member")
+        raise EvidenceIntegrityError("Sealed native SQLite size mismatch or unbounded member")
     digest = hashlib.sha256()
     with zf.open(info) as source, destination.open("wb") as output:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
@@ -66,7 +73,7 @@ def _extract_member(zf: zipfile.ZipFile, member: str, destination: Path,
             output.write(chunk)
     if digest.hexdigest() != expected_sha:
         destination.unlink(missing_ok=True)
-        raise ValueError("Sealed native SQLite SHA-256 mismatch")
+        raise EvidenceIntegrityError("Sealed native SQLite SHA-256 mismatch")
 
 
 def _candidate_archives():
@@ -109,7 +116,7 @@ def _validate_catalog(catalog: Path, receipt: dict, archive: zipfile.ZipFile,
             or receipt["candidate_count"] <= 0
             or receipt.get("indexed_candidates") != receipt["candidate_count"]
             or receipt.get("catalog_sha256") != _digest_file(catalog)):
-        raise ValueError("Sealed native receipt or catalog SHA-256 mismatch")
+        raise EvidenceIntegrityError("Sealed native receipt or catalog SHA-256 mismatch")
 
     # The deployed original NAV/BPR generation must agree with the sealed
     # artifact. Never activate a catalog from an unrelated producer/source.
@@ -119,7 +126,7 @@ def _validate_catalog(catalog: Path, receipt: dict, archive: zipfile.ZipFile,
     bpr = json.loads(bpr_file.read_text(encoding="utf-8"))
     if (receipt.get("producer_run_id") != bpr.get("producer_run_id")
             or receipt.get("source_sha") != bpr.get("source_sha")):
-        raise ValueError("Sealed native catalog source/provenance disagrees with deployed BPR")
+        raise EvidenceIntegrityError("Sealed native catalog source/provenance disagrees with deployed BPR")
     detail_prefix = prefix + "candidates/"
     files = [
         info for info in archive.infolist()
@@ -127,22 +134,22 @@ def _validate_catalog(catalog: Path, receipt: dict, archive: zipfile.ZipFile,
         and info.filename.endswith(".sqlite") and not info.is_dir()
     ]
     if len(files) != receipt["candidate_count"]:
-        raise ValueError("Sealed archive does not contain the complete candidate inventory")
+        raise EvidenceIntegrityError("Sealed archive does not contain the complete candidate inventory")
     with sqlite3.connect(catalog.resolve().as_uri() + "?mode=ro", uri=True) as db:
         db.execute("PRAGMA query_only=ON")
         if db.execute("PRAGMA integrity_check").fetchone() != ("ok",):
-            raise ValueError("Sealed native catalog SQLite integrity check failed")
+            raise EvidenceIntegrityError("Sealed native catalog SQLite integrity check failed")
         names = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         if not {"candidates", "symbols", "fields", "symbols_fts"} <= names:
-            raise ValueError("Sealed native catalog schema is incomplete")
+            raise EvidenceIntegrityError("Sealed native catalog schema is incomplete")
         if db.execute("SELECT count(*) FROM candidates").fetchone()[0] != receipt["candidate_count"]:
-            raise ValueError("Sealed native catalog candidate count mismatch")
+            raise EvidenceIntegrityError("Sealed native catalog candidate count mismatch")
         if db.execute(
             "SELECT count(*) FROM candidates WHERE source_sha IS NULL OR source_sha != ? "
             "OR analysis_fingerprint IS NULL OR analysis_fingerprint != ?",
             (bpr["source_sha"], bpr["analysis_fingerprint"]),
         ).fetchone()[0]:
-            raise ValueError("Sealed native catalog contains mixed source/analysis generations")
+            raise EvidenceIntegrityError("Sealed native catalog contains mixed source/analysis generations")
 
 
 def catalog_root() -> Path | None:
@@ -198,7 +205,7 @@ def candidate_file(root: Path, relative: Path, expected_size: int, expected_sha:
             raise ValueError("Missing immutable candidate file")
         stat = path.stat()
         if stat.st_size != expected_size or _digest_file(path) != expected_sha:
-            raise ValueError("Native candidate SHA-256 mismatch")
+            raise EvidenceIntegrityError("Native candidate SHA-256 mismatch")
         yield path
         return
     member = store["prefix"] + relative.as_posix()
@@ -211,7 +218,7 @@ def candidate_file(root: Path, relative: Path, expected_size: int, expected_sha:
                 # Rehash even on warm reads; reusing a corrupted file is forbidden.
                 if (not file_path.is_file() or file_path.stat().st_size != expected_size
                         or _digest_file(file_path) != expected_sha):
-                    raise ValueError("Verified candidate cache SHA-256 mismatch")
+                    raise EvidenceIntegrityError("Verified candidate cache SHA-256 mismatch")
                 cached["active"] += 1
                 _CACHE.move_to_end(key)
         if cached is not None:
@@ -244,7 +251,7 @@ def candidate_file(root: Path, relative: Path, expected_size: int, expected_sha:
                     existing = Path(cached["path"])
                     if (not existing.is_file() or existing.stat().st_size != expected_size
                             or _digest_file(existing) != expected_sha):
-                        raise ValueError("Verified candidate cache SHA-256 mismatch")
+                        raise EvidenceIntegrityError("Verified candidate cache SHA-256 mismatch")
                 cached["active"] += 1
                 _CACHE.move_to_end(key)
                 _evict_locked()

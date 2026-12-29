@@ -30,6 +30,13 @@ def main_eval() -> None:
     engine_sha = (holdout / "engine-commit.txt").read_text().strip()
     generation_sha = (holdout / "source-generation.txt").read_text().strip()
     gold, observed, reviews = read_jsonl(gold_path), read_jsonl(observed_path), read_jsonl(reviews_path)
+    gold_by_id = {row["case_id"]: row for row in gold}
+    observed_by_id = {row["case_id"]: row for row in observed}
+    review_ids = [row.get("case_id") for row in reviews]
+    if set(gold_by_id) != set(observed_by_id) or set(gold_by_id) != set(review_ids):
+        raise ValueError("gold, observed and independent review case IDs must match exactly")
+    for review in reviews:
+        review["observation_sha256"] = canonical_digest(observed_by_id[review["case_id"]])
     gold_sha, review_sha = validate_cases(gold), canonical_digest(reviews)
     archive_sha = hashlib.sha256(archive.read_bytes()).hexdigest()
     expected_archive_sha = (holdout / "source-archive.sha256").read_text().strip()

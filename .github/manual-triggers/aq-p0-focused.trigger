@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: verify source archive hash pin and holdout runner syntax
+scope: validate observation hash binding in source-byte holdout runner
 requested-at: 2026-12-29
-request-sequence: 86
+request-sequence: 87

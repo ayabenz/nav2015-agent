@@ -638,6 +638,28 @@ def search_source_body_index(
         results.append({
             "identity": f"{identity}.{name}", "object_identity": identity,
             "procedure_name": name, "source_unit_kind": kind,
+            # Source-backed object identity is always safe to follow.
+            # Procedure-level tools are offered only for a fully identified
+            # PROCEDURE, never a possibly ambiguous repeated On* trigger.
+            "next_tool_arguments": {
+                "inspect_nav_object_structure": {
+                    "company": company, "target": identity},
+                "read_nav_object_cal_source": {
+                    "company": company, "target": identity,
+                    "start_line": start - resolved["object_line_start"] + 1,
+                    "end_line": start - resolved["object_line_start"]
+                                + len(unit["raw"].splitlines())},
+                **({
+                    "read_nav_procedure_cal_source": {
+                        "company": company, "target": f"{identity}.{name}"},
+                    "analyze_nav_procedure_conditions": {
+                        "company": company, "target": f"{identity}.{name}"},
+                    "find_nav_direct_callers": {
+                        "company": company, "target": f"{identity}.{name}"},
+                    "find_nav_direct_callees": {
+                        "company": company, "target": f"{identity}.{name}"},
+                } if kind == "procedure" else {}),
+            },
             "source_file": resolved["source_file"],
             "source_sha256": resolved["source_sha256"],
             "source_citation": f'{resolved["source_file"]}:{start}-{start+len(unit["raw"].splitlines())-1}',

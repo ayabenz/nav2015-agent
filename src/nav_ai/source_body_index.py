@@ -420,6 +420,40 @@ def search_source_body_index(
                     entry.setdefault("name_matched", set()).update(matched_names)
                     entry["best_bm25"] = min(entry["best_bm25"], float(posting[8]))
                     identity_combined_hits += 1
+            # Preserve each model-generated concept expression as a distinct
+            # retrieval hypothesis. Flattened per-token lists can miss units
+            # where individually common terms co-occur, particularly when
+            # the question is in a different language from the source.
+            # All roots must exist in the source corpus; no translation or
+            # causal equivalence is inferred from this query.
+            concept_groups = set()
+            for expression in [query, *extra]:
+                group = frozenset(lexical_root(t) for t in normalize(expression).split()
+                                  if len(t) >= 3 and t not in _STOP)
+                group = group & frequencies.keys()
+                if 2 <= len(group) <= _MAX_QUERY_TOKENS:
+                    concept_groups.add(tuple(sorted(group)))
+            concept_hits = 0
+            concept_budget_reached = False
+            for group in sorted(concept_groups):
+                expression = " AND ".join(f'"{term}"' for term in group)
+                rows = db.execute("""
+                    SELECT u.object_type,u.object_id,u.procedure,u.unit_kind,
+                           u.original_member,u.object_source_start,u.procedure_start,
+                           u.object_sha256,bm25(body_fts,5.0,1.0) AS rank,
+                           body_fts.name_terms
+                    FROM body_fts JOIN units u ON u.id=body_fts.rowid
+                    WHERE body_fts MATCH ? ORDER BY rank,u.id LIMIT 41
+                """, (expression,)).fetchall()
+                concept_budget_reached |= len(rows) > 40
+                for posting in rows[:40]:
+                    entry = records.setdefault(posting[:8], {
+                        "posting": posting, "matched": set(), "best_bm25": 0.0})
+                    entry["matched"].update(group)
+                    entry.setdefault("name_matched", set()).update(
+                        set(posting[9].split()) & frequencies.keys())
+                    entry["best_bm25"] = min(entry["best_bm25"], float(posting[8]))
+                    concept_hits += 1
             # Independently search short original-source token neighborhoods.
             # A full procedure matching two concepts on unrelated branches
             # is weaker than a procedure matching them near the same statement.
@@ -598,7 +632,7 @@ def search_source_body_index(
         })
     results.sort(key=lambda r: (-r["retrieval_score"], -len(r["observed_body_terms"]), r["identity"]))
     partial = (budget or window_posting_budget_reached or identity_posting_budget_reached or candidate_limit_reached
-               or bool(failed) or len(results) > limit)
+               or concept_budget_reached or bool(failed) or len(results) > limit)
     return {
         "status": "partial" if partial else ("found" if results else "no_statement_overlap"),
         "query": query, "matches": results[:limit],
@@ -616,6 +650,9 @@ def search_source_body_index(
             "identity_candidate_selection": "independent_name_fts_postings_before_source_attestation",
             "identity_posting_hits": identity_hit_count,
             "identity_combined_posting_hits": identity_combined_hits,
+            "concept_group_count": len(concept_groups),
+            "concept_group_posting_hits": concept_hits,
+            "concept_group_posting_budget_reached": concept_budget_reached,
             "identity_posting_budget_reached": identity_posting_budget_reached,
             "source_proximity_search": "bounded_fts24_token_NEAR_pair_candidates",
             "source_proximity_pairs": len(candidate_pairs),

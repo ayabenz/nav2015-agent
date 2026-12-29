@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: real pinned MiniLM validation of source attested chunked C/AL embedding index v2
+scope: verify chunked real MiniLM semantic retrieval, vectorized scoring, lexical comparison, original-source attestation
 requested-at: 2026-12-29
-request-sequence: 98
+request-sequence: 99

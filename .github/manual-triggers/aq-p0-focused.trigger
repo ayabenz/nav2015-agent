@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: independent original-source semantic hypotheses vs lexical top-k and measured real MiniLM comparison
+scope: v3 original C/AL semantic representation and independent semantic hypotheses with 32-object real MiniLM validation
 requested-at: 2026-12-29
-request-sequence: 101
+request-sequence: 102

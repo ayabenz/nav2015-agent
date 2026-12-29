@@ -184,3 +184,21 @@ def test_independent_semantic_hypotheses_survive_lexical_top_one(tmp_path, monke
     assert result["semantic_hypotheses_are_causal_proof"] is False
     assert result["index_coverage"]["semantic_hypotheses_returned"] >= 1
     assert result["question_answer_verified"] is False
+
+
+def test_model_terms_split_compound_symbols_without_business_mappings():
+    from nav_ai.source_semantic_index import _model_terms
+    text = _model_terms(
+        'IF Ledger."PostingDate" <> 0 THEN Rec.VALIDATE("AmountToHandle");')
+    words = text.casefold()
+    assert "posting date" in words
+    assert "amount to handle" in words
+    assert "not equal" in words
+    assert "validate" in words
+    assert "receipt" not in words  # No injected process/business aliases.
+    assert "(" not in text and '"' not in text
+
+
+def test_multilingual_semantic_model_index_schema_version_is_explicit():
+    from nav_ai.source_semantic_index import SCHEMA
+    assert SCHEMA == "nav-source-semantic-v3"

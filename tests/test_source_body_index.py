@@ -306,7 +306,7 @@ def test_v3_source_window_index_distinguishes_distant_statement_terms(tmp_path):
     dest = tmp_path / "search" / "example" / "source_body.db"
     manifest = build_source_body_index(archive, dest)
     assert manifest["source_window_count"] > 0
-    assert manifest["schema"] == "nav-source-body-fts-v3"
+    assert manifest["schema"] == "nav-source-body-fts-v4"
     with sqlite3.connect(dest) as db:
         rows = db.execute(
             "SELECT DISTINCT u.object_id FROM source_window_fts "

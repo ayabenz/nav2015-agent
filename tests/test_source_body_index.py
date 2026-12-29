@@ -286,20 +286,20 @@ def test_v3_source_window_index_distinguishes_distant_statement_terms(tmp_path):
     root = tmp_path / "input" / "example"
     root.mkdir(parents=True)
     unrelated = "".join(
-        f'      Rec."Unrelated Field {i}" := {i};\\n'
+        f'      Rec."Unrelated Field {i}" := {i};\n'
         for i in range(25))
     def unit(oid, body):
-        return (f"OBJECT Codeunit {oid} Generic Source\\n"
-                "{\\n  CODE\\n  {\\n"
-                "    PROCEDURE ProcessData()\\n    BEGIN\\n"
-                + body + "    END;\\n  }\\n}\\n")
+        return (f"OBJECT Codeunit {oid} Generic Source\n"
+                "{\n  CODE\n  {\n"
+                "    PROCEDURE ProcessData()\n    BEGIN\n"
+                + body + "    END;\n  }\n}\n")
     far = unit(62021, (
-        '      IF Ledger."Reconciliation Token" <> 0 THEN\\n'
+        '      IF Ledger."Reconciliation Token" <> 0 THEN\n'
         + unrelated
-        + '        Ledger.VALIDATE("Conditional Signal",TRUE);\\n'))
+        + '        Ledger.VALIDATE("Conditional Signal",TRUE);\n'))
     near = unit(62022, (
-        '      IF Ledger."Reconciliation Token" <> 0 THEN\\n'
-        '        Ledger.VALIDATE("Conditional Signal",TRUE);\\n'))
+        '      IF Ledger."Reconciliation Token" <> 0 THEN\n'
+        '        Ledger.VALIDATE("Conditional Signal",TRUE);\n'))
     archive = root / "example.zip"
     with zipfile.ZipFile(archive, "w") as zf:
         zf.writestr("AllObjects.txt", far + near)

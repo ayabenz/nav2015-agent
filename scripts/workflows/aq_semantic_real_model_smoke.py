@@ -82,8 +82,19 @@ def main() -> None:
             encoder=encoder)
         if semantic["status"] != "ready" or not semantic["candidates"]:
             raise RuntimeError(f"real-model semantic candidate retrieval failed: {semantic['status']}")
+        # A source-matched lexical-only baseline, measured on identical source
+        # bytes; this comparison is discovery diagnostics, NOT semantic gold.
+        disabled = semantic_db.with_suffix(".db.disabled")
+        semantic_db.rename(disabled)
+        try:
+            lexical_only = retrieve_nav_source_body_evidence(
+                "smoke", probes[0], str(root), limit=10)
+        finally:
+            disabled.rename(semantic_db)
+        hybrid_started = time.monotonic()
         hybrid = retrieve_nav_source_body_evidence(
             "smoke", probes[0], str(root), limit=10)
+        hybrid_seconds = round(time.monotonic() - hybrid_started, 3)
         if hybrid.get("index_coverage", {}).get("semantic_index_status") != "ready":
             raise RuntimeError("hybrid retrieval did not use the real embedding index")
         if not hybrid["matches"] or not all(
@@ -101,6 +112,13 @@ def main() -> None:
             "model_revision": REVISION,
             "sampled_original_objects": sampled_objects,
             "indexed_original_units": body_manifest["unit_count"],
+            "indexed_semantic_vectors": semantic_manifest["indexed_vectors"],
+            "semantic_truncated_source_units": semantic_manifest["truncated_units"],
+            "lexical_only_attested_matches": len(lexical_only["matches"]),
+            "hybrid_semantic_only_matches": sum(
+                m["match_scope"] == "semantic_candidate_only"
+                for m in hybrid["matches"]),
+            "hybrid_query_seconds": hybrid_seconds,
             "embedding_dimension": 384,
             "semantic_candidate_count": len(semantic["candidates"]),
             "attested_hybrid_match_count": len(hybrid["matches"]),

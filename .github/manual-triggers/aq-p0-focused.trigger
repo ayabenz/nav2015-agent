@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: native FTS exact/partial retrieval and model tool description compatibility
+scope: verify generic Catalog FTS and candidate/source tool identity, SHA integrity, and exact AI terminology
 requested-at: 2026-12-29
-request-sequence: 112
+request-sequence: 113

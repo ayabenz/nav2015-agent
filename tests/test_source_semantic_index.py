@@ -112,3 +112,50 @@ def test_semantic_sidecar_rejects_rebuilt_lexical_index_even_same_archive(tmp_pa
                                     source_sha256=built["source_sha256"])
     assert response["status"] == "stale_or_unverified"
     assert response["candidates"] == []
+
+
+def test_long_original_procedure_tail_is_a_semantic_candidate(tmp_path, monkeypatch):
+    """Model-sized chunks expose late statements; truncated coverage is explicit."""
+    from nav_ai import source_semantic_index
+    body = _index(tmp_path)
+    archive = tmp_path / "input" / "example" / "example.zip"
+    filler = "".join(
+        f'      Temp."Neutral Field {i:03d}" := {i};\n'
+        for i in range(160))
+    long_source = (
+        "OBJECT Codeunit 62003 Generic Processor\n"
+        "{\n  CODE\n  {\n"
+        "    PROCEDURE Process()\n    BEGIN\n"
+        + filler
+        + '      IF Rec."SuffixSignal" <> 0 THEN\n'
+        + '        Rec.VALIDATE("SuffixSignal",1);\n'
+        + "    END;\n  }\n}\n"
+    )
+    with zipfile.ZipFile(archive, "a") as zf:
+        zf.writestr("source/long.txt", long_source)
+    build_source_body_index(archive, body)
+
+    class TailEncoder:
+        def encode(self, texts, **kwargs):
+            return [[1.0, 0.0] if "suffixsignal" in text.casefold()
+                    else [0.0, 1.0] for text in texts]
+
+    model = TailEncoder()
+    built = build_semantic_index(
+        body, body.with_name("source_semantic.db"),
+        encoder=model, model_revision=REVISION)
+    assert built["indexed_vectors"] > built["indexed_units"]
+    assert built["truncated_units"] >= 1
+    monkeypatch.setattr(source_semantic_index, "_load_encoder", lambda revision: model)
+    ranked = semantic_candidates("example", "suffixsignal", str(tmp_path),
+                                  source_sha256=built["source_sha256"])
+    assert ranked["status"] == "ready"
+    assert ranked["complete_text_coverage"] is False
+    with sqlite3.connect(body) as db:
+        unit = db.execute("SELECT id FROM units WHERE object_id=62003").fetchone()[0]
+    assert ranked["candidates"][0]["unit_id"] == unit
+    result = retrieve_nav_source_body_evidence(
+        "example", "suffixsignal", str(tmp_path), limit=10)
+    assert result["index_coverage"]["semantic_index_status"] == "ready"
+    assert any(row["source_line_independently_attested"]
+               for row in result["matches"])

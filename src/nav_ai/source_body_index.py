@@ -340,6 +340,7 @@ def search_source_body_index(
             # the original-source candidate pool before the 120-unit attestation
             # budget; every final match must still be SHA-reread from NAV source.
             local_window_pairs = 0
+            window_posting_budget_reached = False
             for left, right in candidate_pairs:
                 phrase = f'context_terms:"{left}" AND context_terms:"{right}"'
                 window_rows = db.execute("""
@@ -349,8 +350,10 @@ def search_source_body_index(
                     FROM source_window_fts
                     JOIN source_windows w ON w.id=source_window_fts.rowid
                     JOIN units u ON u.id=w.unit_id
-                    WHERE source_window_fts MATCH ? LIMIT ?
+                    WHERE source_window_fts MATCH ?
+                    ORDER BY bm25(source_window_fts) LIMIT ?
                 """, (phrase, 40)).fetchall()
+                window_posting_budget_reached |= len(window_rows) == 40
                 for posting in window_rows:
                     key = posting[:8]
                     entry = records.setdefault(key, {
@@ -477,6 +480,7 @@ def search_source_body_index(
             "source_window_index": "source_local_statement_neighbors_v3",
             "source_window_count": int(metadata["source_window_count"]),
             "source_window_pair_hits": local_window_pairs,
+            "source_window_posting_budget_reached": window_posting_budget_reached,
             "source_window_is_causal_proof": False,
             "source_proximity_is_causal_proof": False,
             "statement_locality_scoring": "bounded_attested_source_lines_only",

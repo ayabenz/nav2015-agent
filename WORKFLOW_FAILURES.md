@@ -1,3 +1,11 @@
+## 2026-12-29 — AQ blind-holdout integrity defect (FIXED; acceptance still blocked)
+
+- Failure class: the prior holdout runner overwrote `observation_sha256` with a hash of the current answer and recomputed gold digest from the then-current gold. This could silently nullify the independence/freeze requirement.
+- Fix: immutable pre-answer gold-commit ancestry/byte verification, answer absence at seal, pinned reviewer-file digest and immutable observation hash. Explicit negative and post-hoc gold mutation tests.
+- Scoped manual CI [#52505386012](https://github.com/ayabenz/nav2015-agent/actions/runs/52505386012) at `52a304e4232c8b71b12d5a927ce976621e80767a`: **213 passed**.
+- 26 known diagnostic questions are spent. Independent semantic/causal correctness remains **NOT_MEASURED**; status **PARTIAL / NOT ACCEPTED**.
+
+
 ## 2026-12-22 — AQ source FTS term-budget and proximity tests (resolved; AQ remains NOT ACCEPTED)
 
 - Manual focused [#51019426245](https://github.com/ayabenz/nav2015-agent/actions/runs/51019426245): **110 passed / 2 failed** because new test queries violated existing MCP input max 256 characters. Corrected fixture lengths; do not expand public input budget.

@@ -55,3 +55,15 @@ Kumpulan lama `holdout-20261229.jsonl` berisi 26 pertanyaan yang pernah digunaka
 4. Benchmark dan hasil pengujian jawaban yang diperlukan untuk ambang 90% belum tersedia.
 
 Dengan demikian **AQ belum diterima** sampai bukti tersebut benar-benar ada. Branch `datascrip`, OAuth, Hardened dan production tetap tidak diubah.
+
+
+## Hasil verifikasi lanjutan 30 Desember 2026
+
+- [CI acceptance terbaru #52635169899](https://github.com/ayabenz/nav2015-agent/actions/runs/52635169899): **SUCCESS, 21/21 pengujian**, termasuk penolakan pertanyaan yang cocok dengan catatan pengujian sebelumnya. Ini adalah pengujian protokol acceptance, **bukan** penilaian jawaban bisnis.
+- [CI handoff original source #52634543471](https://github.com/ayabenz/nav2015-agent/actions/runs/52634543471): **SUCCESS, 49/49 pengujian**. Hasil source-body retrieval kini memiliki `next_tool_arguments` untuk pembaca object, procedure, kondisi dan caller/callee ketika target procedure telah terverifikasi, tanpa menebak target trigger yang ambigu.
+- [Authenticated E2E #52633875356](https://github.com/ayabenz/nav2015-agent/actions/runs/52633875356): **SUCCESS**, sumber NAV asli dan kontrak autentikasi diperiksa. Container source-only tetap melaporkan Native Catalog **NOT_TESTED** karena arsipnya tidak dipasang.
+- **Railway staging:** deployment `ce3d9df5-3953-4a71-9c84-fff0d3dbef25` pada kode `271a3fea06d223c1faa7de7a629102f81db1996e` **SUCCESS**; verifier `744021e3-8608-4c8f-82c6-3ace5551efbd` **VERIFIED**. Dalam tiga kasus Purchase, Inventory, Manufacturing, argumen hasil pencarian dipakai langsung untuk membaca source asli dan analisis kondisi, dengan SHA-256 cocok. Pemulihan pencarian Catalog juga berhasil. **Skor jawaban independen tetap NOT_SCORED.**
+- **Pengujian bahasa Indonesia lintas domain (diagnostik, tidak sah sebagai holdout):** beberapa hasil top-k masih tidak relevan untuk maksud pertanyaan, terutama Warehouse dan Finance. Status indeks semantik staging masih `not_built`. Karena itu tidak ada dasar untuk mengklaim recall/akurasi 90%.
+- Kumpulan pertanyaan yang digunakan untuk pemeriksaan ini dan kumpulan sebelumnya diperlakukan sebagai data pengembangan/regresi. Validasi otomatis mendeteksi kecocokan pertanyaan historis; pemeriksaan independensi pertanyaan baru tetap diperlukan karena pertanyaan bisa diparafrasekan.
+
+**Keputusan penerimaan setelah pemeriksaan ini: PARTIAL / NOT ACCEPTED.** Kode dan penyimpanan bukti yang terverifikasi tidak menggantikan penilaian jawaban baru oleh evaluator terpisah, pembangunan indeks multibahasa penuh, dan pengujian ambang kualitas bisnis.

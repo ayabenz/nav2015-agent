@@ -55,6 +55,11 @@ _ERROR_HINTS = {
         "Pencarian kandidat entrypoint tidak dapat dijalankan.",
         "Coba pencarian simbol atau pembacaan source langsung; operator memeriksa indeks bila hilang.",
     ),
+    "EVIDENCE_INTEGRITY_FAILURE": (
+        "SHA-256, ukuran, atau asal generasi artefak analisis NAV tidak sesuai dengan bukti yang diverifikasi.",
+        "Jangan gunakan evidence dari kandidat/indeks tersebut. Operator harus memeriksa receipt, "
+        "SHA-256 dan generasi, lalu memulihkan artefak immutable yang benar sebelum mencoba kembali.",
+    ),
     "INVALID_TARGET": (
         "Parameter, identitas, atau format permintaan tidak sesuai kontrak tool.",
         "Periksa skema parameter, gunakan identitas NAV canonical dari hasil pencarian, "
@@ -138,7 +143,9 @@ def exception_diagnostic(exc: Exception) -> dict:
         parsed = {}
     if not isinstance(parsed, dict):
         parsed = {}
+    from .native_candidate_archive import EvidenceIntegrityError
     code = str(parsed.get("code") or (
+        "EVIDENCE_INTEGRITY_FAILURE" if isinstance(exc, EvidenceIntegrityError) else
         "NAV_SOURCE_UNAVAILABLE" if isinstance(exc, FileNotFoundError) else
         "INVALID_TARGET" if isinstance(exc, ValueError) else
         "TOOL_EXCEPTION"))

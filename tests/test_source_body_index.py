@@ -372,3 +372,33 @@ def test_identity_source_roots_distinguish_same_body_across_objects(tmp_path):
         "source_indexed_object_procedure_signature_roots")
     assert result["matches"][0]["identity"] == "Codeunit 65002.Reconcile"
     assert all(row["causal_answer_verified"] is False for row in result["matches"])
+
+
+def test_name_index_postings_not_evicted_by_generic_body_prefix(tmp_path):
+    root = tmp_path / "input" / "example"
+    root.mkdir(parents=True)
+    def unit(oid, title):
+        return (f"OBJECT Codeunit {oid} {title}\n"
+                "{\n  CODE\n  {\n"
+                "    PROCEDURE RunProcess()\n    BEGIN\n"
+                "      IF Ledger.\"Tracking Reference\" <> '' THEN\n"
+                "        Ledger.VALIDATE(\"Quantity\",1);\n"
+                "    END;\n  }\n}\n")
+    # Every source body repeats the same keywords. The unique object name
+    # is a source attested retrieval signal, not a business expected answer.
+    objects = "".join(unit(62000 + i, "Generic Processing") for i in range(80))
+    objects += unit(62999, "Unique Tracking Reference")
+    archive = root / "example.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("AllObjects.txt", objects)
+    destination = tmp_path / "search" / "example" / "source_body.db"
+    build_source_body_index(archive, destination)
+    result = retrieve_nav_source_body_evidence(
+        "example", "unique tracking reference quantity",
+        str(tmp_path), limit=10)
+    assert result["index_coverage"]["identity_posting_hits"] > 0
+    assert result["index_coverage"]["identity_candidate_selection"] == (
+        "independent_name_fts_postings_before_source_attestation")
+    assert any(row["identity"] == "Codeunit 62999.RunProcess"
+               for row in result["matches"])
+    assert all(not row["causal_answer_verified"] for row in result["matches"])

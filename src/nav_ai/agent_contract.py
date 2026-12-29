@@ -583,6 +583,43 @@ def call_tool(name: str, arguments: Any) -> dict[str, Any]:
                     "status": "error", "result": None,
                     "error": {"code": "NAV_SOURCE_UNAVAILABLE", "message": str(exc), "retryable": False}}
 
+    if name == "lookup_nav_procedure_metadata" and ".@" in args["target"]:
+        # Triggers/actions are original-source entrypoints, not necessarily
+        # stored as procedure rows in the older dependency graph. Serve their
+        # identity from the same verified source reader used by the AI.
+        from .source_audit import read_nav_procedure_cal_source
+        try:
+            original = read_nav_procedure_cal_source(
+                args["company"], args["target"], Path(args["data_dir"]), max_chars=1000)
+            evidence = {
+                "target": original["target"],
+                "procedure": original["procedure"],
+                "entrypoint": original.get("entrypoint"),
+                "object": original["object"],
+                "source_file": original["source_file"],
+                "source_sha256": original["source_sha256"],
+                "source_citation": original["source_citation"],
+                "line_start": original["line_start"],
+                "truncated": original["truncated"],
+                "runtime_executed": False,
+                "graph_procedure_row_verified": False,
+            }
+            result = {
+                "status": "answered", "intent": "procedure_detail",
+                "target": args["target"], "evidence": evidence,
+                "answer": "Original-source entrypoint metadata available.",
+                "runtime_executed": False,
+                "semantic_answer_verified": False,
+                "limitations": ["Trigger identity is verified from source, not an indexed procedure row."],
+            }
+            return {"contract_version": CONTRACT_VERSION, "tool_name": name,
+                    "status": "answered", "result": result, "error": None}
+        except (FileNotFoundError, ValueError, OSError, sqlite3.Error) as exc:
+            return {"contract_version": CONTRACT_VERSION, "tool_name": name,
+                    "status": "error", "result": None,
+                    "error": {"code": "NAV_SOURCE_UNAVAILABLE", "message": str(exc),
+                              "retryable": False}}
+
     expected_intent = _TOOL_INTENTS[name]
     try:
         result = answer_question(

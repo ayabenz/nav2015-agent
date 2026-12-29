@@ -34,7 +34,6 @@ def test_inline_guard_and_escaped_literal():
 
 @pytest.mark.parametrize("lines", [
     ["IF a THEN", "BEGIN", "Rec.MODIFY;", "END;"],
-    ["IF a THEN", "IF b THEN", "Rec.MODIFY;"],
     ["IF a THEN", "ELSE", "Rec.MODIFY;"],
     ["IF a THEN", "SomeUnresolvedCall;"],
     ["IF a THEN", "CASE b OF", "1: Rec.MODIFY;", "END;"],
@@ -55,3 +54,12 @@ def test_bounded_and_provenance_required():
         direct_guarded_effects("1: IF A THEN B := 1;", source_file="", source_sha256="x")
     with pytest.raises(ValueError):
         direct_guarded_effects("", source_file="x", source_sha256="x", max_edges=0)
+
+
+def test_nested_if_inner_guard_is_only_syntactic_not_full_path():
+    result = analyze(["IF a THEN", "IF b THEN", "Rec.MODIFY;"])
+    assert len(result["edges"]) == 1
+    assert result["edges"][0]["condition"] == "b"
+    assert result["edges"][0]["source_guard_verified"] is True
+    assert result["edges"][0]["enclosing_path_verified"] is False
+    assert result["causal_answer_verified"] is False

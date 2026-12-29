@@ -10,7 +10,7 @@ import re
 
 from .semantic_relationships import _sanitized_lines
 
-_GUARD = re.compile(r"^\s*IF\s+(.+?)\s+THEN(?:\s+(.*))?\s*$", re.I)
+_GUARD = re.compile(r"^\s*IF\s+(.+?)\bTHEN(?:\s+(.*))?\s*$", re.I)
 _OPERATION = re.compile(
     r"^(?:(?:[A-Za-z_]\w*|\"[^\"]+\")\.)?"
     r"(?:ERROR|FIELDERROR|TESTFIELD|VALIDATE|INSERT|MODIFY|DELETE|RENAME|EXIT)"

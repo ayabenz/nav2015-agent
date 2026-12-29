@@ -313,6 +313,31 @@ def search_source_body_index(
                     entry.setdefault("name_matched", set()).update(
                         set(posting[9].split()) & frequencies.keys())
                     entry["best_bm25"] = min(entry["best_bm25"], float(posting[8]))
+            # Independently reserve identity candidates from the exact indexed
+            # object/procedure/signature column. A long generic body must not
+            # evict a rare exact source identity before original-source audit.
+            # These are candidates only: no source fact or runtime assertion.
+            identity_hit_count = 0
+            identity_posting_budget_reached = False
+            for term in sorted(frequencies, key=lambda x: (frequencies[x], x)):
+                identity_rows = db.execute("""
+                    SELECT u.object_type,u.object_id,u.procedure,u.unit_kind,
+                           u.original_member,u.object_source_start,u.procedure_start,
+                           u.object_sha256,bm25(body_fts,10.0,0.0) AS rank,
+                           body_fts.name_terms
+                    FROM body_fts JOIN units u ON u.id=body_fts.rowid
+                    WHERE body_fts MATCH ? ORDER BY rank LIMIT ?
+                """, (f'name_terms:"{term}"', per_term_limit)).fetchall()
+                identity_posting_budget_reached |= len(identity_rows) == per_term_limit
+                for posting in identity_rows:
+                    key = posting[:8]
+                    entry = records.setdefault(key, {
+                        "posting": posting, "matched": set(), "best_bm25": 0.0})
+                    entry["matched"].add(term)
+                    entry.setdefault("name_matched", set()).update(
+                        set(posting[9].split()) & frequencies.keys())
+                    entry["best_bm25"] = min(entry["best_bm25"], float(posting[8]))
+                    identity_hit_count += 1
             # Independently search short original-source token neighborhoods.
             # A full procedure matching two concepts on unrelated branches
             # is weaker than a procedure matching them near the same statement.
@@ -474,7 +499,7 @@ def search_source_body_index(
             "next_investigation": "inspect_full_procedure_cfg_dataflow_and_callers",
         })
     results.sort(key=lambda r: (-r["retrieval_score"], -len(r["observed_body_terms"]), r["identity"]))
-    partial = (budget or window_posting_budget_reached or len(shortlisted) > 120
+    partial = (budget or window_posting_budget_reached or identity_posting_budget_reached or len(shortlisted) > 120
                or bool(failed) or len(results) > limit)
     return {
         "status": "partial" if partial else ("found" if results else "no_statement_overlap"),
@@ -490,6 +515,9 @@ def search_source_body_index(
             "term_selection": "corpus_rarity_with_balanced_original_and_expansion",
             "term_posting_selection": "independent_bounded_lists_with_source_idf",
             "identity_relevance_signal": "source_indexed_object_procedure_signature_roots",
+            "identity_candidate_selection": "independent_name_fts_postings_before_source_attestation",
+            "identity_posting_hits": identity_hit_count,
+            "identity_posting_budget_reached": identity_posting_budget_reached,
             "source_proximity_search": "bounded_fts24_token_NEAR_pair_candidates",
             "source_proximity_pairs": len(candidate_pairs),
             "source_window_index": "source_local_statement_neighbors_v3",

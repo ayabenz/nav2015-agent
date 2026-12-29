@@ -580,3 +580,36 @@ def test_compound_assignment_is_indexed_as_original_source_effect(tmp_path, oper
     assert match["source_line_independently_attested"] is True
     assert match["causal_answer_verified"] is False
     assert result["question_answer_verified"] is False
+
+def test_source_index_handoff_arguments_resolve_to_exact_original_source(tmp_path):
+    from nav_ai.source_audit import read_nav_procedure_cal_source, read_nav_object_cal_source
+
+    archive, index, _ = _create_source(tmp_path)
+    build_source_body_index(archive, index)
+    questions = [
+        "when is outstanding invoice charge validated",
+        "when is transfer reservation allocated",
+        "when is resource cost adjustment modified",
+    ]
+    for question in questions:
+        out = retrieve_nav_source_body_evidence("example", question, str(tmp_path), limit=10)
+        assert out["matches"]
+        for hit in out["matches"]:
+            args = hit["next_tool_arguments"]
+            assert args["inspect_nav_object_structure"] == {
+                "company": "example", "target": hit["object_identity"]}
+            assert args["read_nav_procedure_cal_source"] == {
+                "company": "example", "target": hit["identity"]}
+            assert args["analyze_nav_procedure_conditions"]["target"] == hit["identity"]
+            assert args["find_nav_direct_callers"]["target"] == hit["identity"]
+            assert args["find_nav_direct_callees"]["target"] == hit["identity"]
+            raw = read_nav_procedure_cal_source(
+                data_dir=tmp_path, **args["read_nav_procedure_cal_source"])
+            assert raw["source_sha256"] == hit["source_sha256"]
+            excerpt = read_nav_object_cal_source(
+                data_dir=tmp_path, **args["read_nav_object_cal_source"])
+            assert excerpt["source_sha256"] == hit["source_sha256"]
+            assert excerpt["line_start"] == raw["line_start"]
+            assert excerpt["line_end"] == raw["line_end"]
+            assert hit["causal_answer_verified"] is False
+

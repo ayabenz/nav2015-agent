@@ -137,20 +137,33 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
             if review.get("observation_sha256") != answer_digest:
                 raise ValueError("review does not match immutable observation")
             source_proofs = review.get("source_proofs")
-            evidence_attested = (isinstance(source_proofs, list)
-                and bool(source_proofs) and all(
-                    isinstance(proof, dict)
-                    and isinstance(proof.get("source_sha256"), str)
-                    and re.fullmatch(r"[0-9a-f]{64}", proof["source_sha256"])
-                    and isinstance(proof.get("source_citation"), str)
-                    and proof["source_citation"]
-                    and proof.get("status") == "independently_reviewed"
-                    for proof in source_proofs))
             verified = set(review.get("verified_claim_ids", []))
             expected = set(case["expected_claims"])
             asserted = set(candidate.get("asserted_claim_ids", []))
+            proof_ids = {p.get("claim_id") for p in source_proofs
+                         if isinstance(p, Mapping) and isinstance(p.get("claim_id"), str)}
+            positive_proofs_valid = (
+                isinstance(source_proofs, list)
+                and expected.issubset(proof_ids)
+                and not (proof_ids - expected)
+                and all(isinstance(proof, Mapping)
+                        and isinstance(proof.get("source_sha256"), str)
+                        and re.fullmatch(r"[0-9a-f]{64}", proof["source_sha256"])
+                        and isinstance(proof.get("source_file"), str)
+                        and bool(proof.get("source_file"))
+                        and isinstance(proof.get("source_citation"), str)
+                        and bool(proof.get("source_citation"))
+                        and proof.get("status") == "independently_reviewed"
+                        for proof in source_proofs))
+            negative_abstention_valid = (
+                not expected and isinstance(source_proofs, list) and not source_proofs
+                and isinstance(review.get("abstention_basis"), str)
+                and bool(review.get("abstention_basis", "").strip()))
+            evidence_attested = (positive_proofs_valid if expected
+                                 else negative_abstention_valid)
+            unsupported = asserted - verified
             correct = bool(evidence_attested and verified == expected
-                           and not (asserted - verified)
+                           and not unsupported
                            and review.get("abstention_correct") is True
                            and review.get("semantic_alignment_verified") is True)
             causal_required = bool(set(case.get("expected_intents", []))
@@ -165,6 +178,8 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
                 "causal_required": causal_required,
                 "causal_correct": correct and causal_correct,
                 "completeness_correct": correct and completeness_correct,
+                "unsupported_claim_count": len(unsupported),
+                "claim_level_source_proof_coverage": evidence_attested,
                 "status": "independently_attested" if evidence_attested else "insufficient_review",
             })
         independent_accuracy = sum(x["correct"] for x in independent_details) / len(selected)
@@ -181,7 +196,10 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
     if independent_reviews is not None and original_source_bytes is not None:
         from .answer_quality_private_source_audit import audit_original_source_proofs
         source_audit = audit_original_source_proofs(
-            independent_reviews, original_source_bytes)
+            independent_reviews, original_source_bytes,
+            expected_claim_ids_by_case={
+                case["case_id"]: set(case["expected_claims"]) for case in selected},
+            expected_cases={case["case_id"] for case in selected})
     source_bytes_verified = bool(
         source_audit and source_audit["all_source_proofs_verified"])
     n = len(details)
@@ -192,17 +210,27 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
         c.get("domain") for c in selected if isinstance(c.get("domain"), str)
         and c["domain"].strip()
     }
+    unanswerable_cases = sum(bool(c.get("expected_abstain")) for c in selected)
+    causal_case_count = sum(bool(set(c.get("expected_intents", []))
+        & {"reverse_reasoning", "forward_reasoning", "impact", "data_lineage"})
+        for c in selected)
     holdout_portfolio_complete = (
-        split == "holdout" and n >= 10 and len(holdout_domains) >= 8)
+        split == "holdout" and n >= 20 and len(holdout_domains) >= 8
+        and unanswerable_cases >= 2 and causal_case_count >= 4)
     acceptance_blockers = []
     if not holdout_portfolio_complete:
-        acceptance_blockers.append("insufficient_untouched_cross_domain_holdout")
+        acceptance_blockers.append(
+            "holdout_requires_20_cases_8_domains_2_unanswerable_4_causal")
     if not source_bytes_verified:
-        acceptance_blockers.append("original_source_bytes_not_verified")
+        acceptance_blockers.append(
+            "claim_level_original_source_bytes_or_abstention_scope_not_verified")
     if independent_accuracy is None or independent_accuracy < 0.90:
         acceptance_blockers.append("independent_semantic_accuracy_below_90_percent")
-    if any(row["unsupported_claims"] for row in details):
-        acceptance_blockers.append("unsupported_claims_present")
+    independently_unsupported = (
+        sum(row.get("unsupported_claim_count", 0) for row in independent_details)
+        if independent_reviews is not None else None)
+    if independently_unsupported is None or independently_unsupported > 0:
+        acceptance_blockers.append("independent_unsupported_claims_present_or_unreviewed")
     if (not isinstance(source_generation_sha256, str)
             or not re.fullmatch(r"[0-9a-f]{64}", source_generation_sha256)):
         acceptance_blockers.append("source_knowledge_generation_not_pinned")
@@ -229,6 +257,9 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
         "semantic_accuracy": sum(x["semantic_correct"] for x in details) / n,
         "abstention_accuracy": sum(x["abstention_correct"] for x in details) / n,
         "unsupported_claim_count": sum(x["unsupported_claims"] for x in details),
+        "independent_unsupported_claim_count": independently_unsupported,
+        "unanswerable_cases": unanswerable_cases,
+        "causal_cases": causal_case_count,
         "self_reported_semantic_proxy_only": True,
         "independent_semantic_accuracy": independent_accuracy,
         "independent_causal_accuracy": independent_causal_accuracy,

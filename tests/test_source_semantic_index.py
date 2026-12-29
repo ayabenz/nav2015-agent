@@ -64,6 +64,7 @@ def test_semantic_channel_is_source_attested_and_not_a_causal_claim(tmp_path, mo
     result = retrieve_nav_source_body_evidence(
         "example", "tagihan", str(tmp_path), limit=10)
     assert result["index_coverage"]["semantic_index_status"] == "ready"
+    assert result["status"] == "semantic_candidates_only"
     target = next(x for x in result["matches"]
                   if x["identity"] == "Codeunit 62001.CheckInvoice")
     assert target["source_line_independently_attested"] is True

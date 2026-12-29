@@ -65,7 +65,7 @@ def _model_terms(value: str) -> str:
     expanded = re.sub(r":=", " assigned ", expanded)
     expanded = re.sub(r">=", " greater than or equal ", expanded)
     expanded = re.sub(r"<=", " less than or equal ", expanded)
-    words = re.findall(r"[^\\W_]+", expanded, flags=re.UNICODE)
+    words = re.findall(r"[^\W_]+", expanded, flags=re.UNICODE)
     return " ".join(
         word for word in words
         if word.casefold() not in {"begin", "end", "procedure", "local"}

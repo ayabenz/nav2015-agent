@@ -222,7 +222,7 @@ def test_independent_review_requires_pinned_answer_and_source_provenance():
     reviews = [{"case_id": "new", "observation_sha256": digest,
                 "verified_claim_ids": ["fact"], "abstention_correct": True,
                 "semantic_alignment_verified": True,
-                "source_proofs": [{"source_sha256": "a" * 64,
+                "source_proofs": [{"claim_id": "fact", "source_file": "archive!/table/Table3.txt", "source_sha256": "a" * 64,
                                    "source_citation": "archive!/table/Table3.txt:1-4",
                                    "status": "independently_reviewed"}]}]
     review_hash = hashlib.sha256(json.dumps(

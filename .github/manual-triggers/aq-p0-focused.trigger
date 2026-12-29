@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: corpus-attested 3-character source terms, diversified FTS candidate pagination and source SHA
+scope: strict 20-case holdout gate and claim-level original-source proof audit regressions
 requested-at: 2026-12-29
-request-sequence: 76
+request-sequence: 78

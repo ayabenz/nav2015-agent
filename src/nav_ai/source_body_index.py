@@ -461,7 +461,8 @@ def search_source_body_index(
             "next_investigation": "inspect_full_procedure_cfg_dataflow_and_callers",
         })
     results.sort(key=lambda r: (-r["retrieval_score"], -len(r["observed_body_terms"]), r["identity"]))
-    partial = budget or len(shortlisted) > 120 or bool(failed) or len(results) > limit
+    partial = (budget or window_posting_budget_reached or len(shortlisted) > 120
+               or bool(failed) or len(results) > limit)
     return {
         "status": "partial" if partial else ("found" if results else "no_statement_overlap"),
         "query": query, "matches": results[:limit],

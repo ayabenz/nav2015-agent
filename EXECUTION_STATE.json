@@ -2504,5 +2504,29 @@
     "original_source_e2e_status": "success",
     "original_source_e2e_verified_code_sha": "66945aac66867fd3b520ddb26f83a448441877a7",
     "staging_status_at_last_check": "BUILDING"
+  },
+  "aq_native_catalog_search_chain_20261229": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "p0_generic_catalog_search": "VERIFIED_STAGING",
+    "p0_candidate_to_source_identity": "VERIFIED_STAGING",
+    "p1_section_listing_avoids_sqlite_extraction": "VERIFIED_STAGING",
+    "focused_ci_run_id": 52568781446,
+    "focused_tests_passed": 24,
+    "focused_ci_sha": "3e4236dddee7eee43b3c28ba3b8ead4456dc4834",
+    "source_only_e2e_run_id": 52569333997,
+    "source_only_e2e_status": "SUCCESS",
+    "isolated_native_catalog_integration": "NOT_TESTED_ARTIFACT_NOT_MOUNTED",
+    "staging_deployment_id": "8cc29584-59c6-4bfb-9f93-b5d49949257e",
+    "staging_code_sha": "f9adf8da04c215f9dbbe903da38e90fdc5e5597a",
+    "staging_deployment_status": "SUCCESS",
+    "staging_verifier_id": "389b27b3-a0a8-4bd9-add1-6b875627e0ec",
+    "staging_verifier_status": "VERIFIED",
+    "connected_chatgpt_mcp_chain": "SUCCESS",
+    "untouched_holdout_semantic_answer_accuracy": "NOT_MEASURED",
+    "performance_speedup_claim": "NOT_MEASURED",
+    "datascrip_modified": false,
+    "production_deployed": false,
+    "report_path": "docs/LAPORAN_P0_P1_PENCARIAN_DAN_PENELUSURAN_20261229.md"
   }
 }

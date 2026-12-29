@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: source-bound multilingual semantic retrieval plus opt-in dependency, exact current branch SHA
+scope: execute pinned multilingual real-model smoke on bounded original NAV source and focused regressions
 requested-at: 2026-12-29
-request-sequence: 95
+request-sequence: 96

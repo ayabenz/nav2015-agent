@@ -121,3 +121,25 @@ def test_get_onrun_entrypoint_source_returns_original_absolute_lines_and_hash(tm
     assert result["source_sha256"]
     assert result["source_citation"].startswith("AllObjects.txt:")
     assert result["runtime_executed"] is False
+
+
+def test_get_page_action_entrypoint_source_resolves_action_id(tmp_path):
+    data_dir = _data(tmp_path)
+    source = data_dir / "input" / "demo" / "AllObjects.txt"
+    with source.open("a", encoding="utf-8") as handle:
+        handle.write(
+            "\nOBJECT Page 42 Demo Page\n"
+            "  ACTIONS\n"
+            "    { 7 ; ;Action;\n"
+            "      Name=Release;\n"
+            "      OnAction=BEGIN\n"
+            "        CODEUNIT.RUN(80);\n"
+            "      END;\n"
+            "    }\n"
+        )
+    result = read_nav_procedure_cal_source("demo", "Page42.@Action:7", data_dir)
+    assert result["procedure"]["name"] == "@Action:7"
+    assert result["entrypoint"]["entry_kind"] == "page_action_body"
+    assert result["entrypoint"]["action_id"] == 7
+    assert "CODEUNIT.RUN(80)" in result["source"]
+    assert result["runtime_executed"] is False

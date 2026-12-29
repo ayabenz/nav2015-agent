@@ -233,3 +233,8 @@ def test_canonical_nav_identity_accepts_source_entrypoint_targets():
     from nav_ai.object_resolver import canonical_nav_identity
     assert canonical_nav_identity("Codeunit80.@OnRun") == "Codeunit 80.@OnRun"
     assert canonical_nav_identity("Page42.@OnOpenPage") == "Page 42.@OnOpenPage"
+
+
+def test_canonical_nav_identity_accepts_page_action_entrypoint_target():
+    from nav_ai.object_resolver import canonical_nav_identity
+    assert canonical_nav_identity("Page42.@Action:7") == "Page 42.@Action:7"

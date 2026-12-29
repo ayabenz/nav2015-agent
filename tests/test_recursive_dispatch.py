@@ -629,3 +629,23 @@ def test_page_action_to_report_run_traces_action_codeunit_and_report_triggers(tm
     assert ("Codeunit 80.PostItemJnlLine", "Report 50000.@OnPreReport") in edges
     assert ("Report 50000.@OnPreReport", "Report 50000.DoReport") in edges
     assert result["runtime_executed"] is False
+
+
+def test_explicit_run_targets_resolves_page_report_and_xmlport_targets(tmp_path):
+    import sqlite3
+    from nav_ai.recursive_dispatch import explicit_run_targets
+    graph_path = tmp_path / "depgraph.db"
+    with sqlite3.connect(graph_path) as db:
+        db.executescript("""
+            CREATE TABLE objects(node TEXT PRIMARY KEY,type TEXT,id INT,name TEXT,
+                origin TEXT,in_original INT,semantic_change INT,procedures INT,out_edges INT,in_edges INT);
+            INSERT INTO objects VALUES
+                ('Codeunit 80','Codeunit',80,'Sales-Post','CUSTOM',1,0,0,0,0),
+                ('Page 42','Page',42,'Demo Page','CUSTOM',1,0,0,0,0),
+                ('Report 50000','Report',50000,'Demo Report','CUSTOM',1,0,0,0,0),
+                ('XMLport 50001','XMLport',50001,'Demo XMLport','CUSTOM',1,0,0,0,0);
+        """)
+        result = explicit_run_targets(
+            "CODEUNIT.RUN(80); PAGE.RUN(42); REPORT.RUN(50000); XMLPORT.RUN(50001);", db)
+    assert {row["target"] for row in result} == {
+        "Codeunit 80", "Page 42", "Report 50000", "XMLport 50001"}

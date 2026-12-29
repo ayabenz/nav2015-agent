@@ -420,7 +420,7 @@ def read_nav_procedure_cal_source(company: str, target: str, data_dir: Path,
             entry["body"], start_line, end_line, min(max_chars, _MAX_SOURCE_CHARS))
         result.update({
             "target": target, "object": resolved["parsed"]["object"],
-            "procedure": {"name": "@" + (entry.get("trigger") or ("Action:" + str(entry.get("action_id")))), "signature": entry_name + " trigger",
+            "procedure": {"name": ("@Action:" + str(entry.get("action_id"))) if entry.get("entry_kind") == "page_action_body" else ("@" + (entry.get("trigger") or entry_name)), "signature": entry_name + " trigger",
                           "local": False, "parameters": [], "return_type": None,
                           "entry_kind": entry.get("entry_kind")},
             "entrypoint": {key: entry.get(key) for key in

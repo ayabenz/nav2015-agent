@@ -1,4 +1,4 @@
 request: isolated-original-source-e2e
-scope: independently diversified full source candidate selection, combined identity FTS, bounded source audit, authenticated MCP original-source tool contracts
+scope: exact post-pagination commit, authenticated MCP candidate_offset public schema, original source full index generation
 requested-at: 2026-12-29
-request-sequence: 20261229-06
+request-sequence: 20261229-07

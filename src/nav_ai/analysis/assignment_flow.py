@@ -97,6 +97,19 @@ def _dependency_chain(assignment: dict[str, Any], values: dict[str, dict[str, An
     seen.add(key)
     chain = []
     for reference in assignment.get("expression_references", []):
+        if (_key(reference) == key and assignment.get("reads_previous_target")):
+            prior = assignment.get("previous_target_assignment")
+            if prior is None:
+                chain.append({"state": "unresolved_previous_value",
+                              "reference": reference})
+            else:
+                chain.append({
+                    "state": "resolved_previous_value",
+                    "reference": reference,
+                    "assignment": prior,
+                    "upstream": assignment.get("previous_target_dependency_chain", []),
+                })
+            continue
         dependency = values.get(_key(reference))
         if dependency is None:
             chain.append({"state": "unresolved", "reference": reference})
@@ -281,7 +294,7 @@ def analyze_assignment_flow(
                             "path": list(state["path"]),
                         })
                     continue
-                assignment = explicit_assignment
+                assignment = dict(explicit_assignment) if explicit_assignment else None
                 if assignment:
                     if _CALL.search(assignment["expression"]):
                         invalidated = list(state["values"])
@@ -295,6 +308,22 @@ def analyze_assignment_flow(
                                 "path": list(state["path"]),
                                 "source_file": source_file,
                             })
+                    if assignment["reads_previous_target"]:
+                        previous = state["values"].get(assignment["target_key"])
+                        assignment["previous_target_assignment"] = (
+                            {k: v for k, v in previous.items()
+                             if k not in {"expression_references", "previous_target_assignment"}}
+                            if previous else None)
+                        assignment["previous_target_dependency_chain"] = (
+                            _dependency_chain(previous, state["values"])
+                            if previous else [])
+                        assignment["value_change"] = {
+                            "operator": assignment["assignment_operator"],
+                            "operand": assignment["rhs_expression"],
+                            "previous_value_required": True,
+                            "operand_value_known": False,
+                            "runtime_result_verified": False,
+                        }
                     state["values"][assignment["target_key"]] = assignment
                     events.append({**assignment, "path": list(state["path"])})
                 elif has_call:
@@ -382,7 +411,7 @@ def analyze_assignment_flow(
         "path_compaction_count": compaction_count,
         "compacted_path_count": compacted_path_count,
         "limitations": [
-            "Only simple explicit := statements in parsed statement nodes are tracked.",
+            "Simple explicit := and compound +=, -=, *=, /= assignments are tracked symbolically; no numeric result is inferred.",
             "Assignment expressions are preserved symbolically and are never evaluated.",
             "Unknown procedure calls invalidate all tracked values because VAR mutation cannot be ruled out; recognized calls restore only explicitly mapped VAR effects.",
             "Interprocedural parameter/return flow, WITH scope, implicit database changes and trigger side effects are not modeled.",

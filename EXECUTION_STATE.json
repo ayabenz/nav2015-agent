@@ -2500,6 +2500,9 @@
     "latest_declaration_identity_fix_staging_verified": false,
     "unseen_semantic_accuracy": "NOT_MEASURED",
     "production_deployed": false,
-    "datascrip_modified": false
+    "datascrip_modified": false,
+    "original_source_e2e_status": "success",
+    "original_source_e2e_verified_code_sha": "66945aac66867fd3b520ddb26f83a448441877a7",
+    "staging_status_at_last_check": "BUILDING"
   }
 }

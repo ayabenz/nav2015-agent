@@ -13,3 +13,10 @@
 1. Confirm completed E2E and staging outcome for source-call parsing.
 2. Validate the latest exact-declaration change in the same isolated staging environment before counting deployment acceptance.
 3. Continue reusable CFG and data-flow improvements and evaluate genuine unseen questions with independent correct answers; do not reuse spent examples for generalization claims.
+
+## Verified external source check
+
+- Isolated authenticated original-source E2E [#52520015360](https://github.com/ayabenz/nav2015-agent/actions/runs/52520015360): **SUCCESS**, checked earlier callsite revision at `6e1e2c66565973fbd82273076c7c57f6e8f3ad53`.
+- Focused tests on final procedure-identity implementation [#52520315245](https://github.com/ayabenz/nav2015-agent/actions/runs/52520315245): **SUCCESS, 240 passed** at `fc56b50ee2ea50cf19e6bfc220c1f36c064a12b4`.
+- Railway staging `34ed9467-1e89-464f-8815-36bbd88313a5` was **BUILDING** at final inspection; deployment is for earlier revision `66945aac...`, not the final identity check. Do not call the final revision staging-verified.
+- Semantic answer acceptance remains **NOT ACCEPTED**.

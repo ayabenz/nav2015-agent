@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: versioned compound assignment source-body index, source attestation and tool contracts
+scope: semantic multilingual index source join provenance and negative controls
 requested-at: 2026-12-29
-request-sequence: 94
+request-sequence: 92

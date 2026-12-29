@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: verify generic Catalog FTS and candidate/source tool identity, SHA integrity, and exact AI terminology
-requested-at: 2026-12-29
-request-sequence: 113
+scope: SHA-verified bounded candidate cache and native catalog/source contract; explicit files only
+requested-at: 2026-12-30
+request-sequence: 114

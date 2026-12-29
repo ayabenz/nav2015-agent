@@ -9,6 +9,7 @@ import pytest
 
 from scripts.workflows.run_aq_holdout_evaluation import (
     verify_sealed_blind_gold, verify_independent_review_receipt,
+    acceptance_cohort, verify_review_seal,
 )
 
 
@@ -79,3 +80,62 @@ def test_missing_review_or_receipt_fails_closed(tmp_path):
     with pytest.raises(ValueError, match="required"):
         verify_independent_review_receipt(tmp_path / "missing.jsonl",
                                           tmp_path / "missing.sha256")
+
+def test_untouched_cohort_requires_explicit_safe_identity(tmp_path):
+    assert acceptance_cohort(tmp_path, "20261230-fresh-independent").name == "20261230-fresh-independent"
+    for name in ("20261229", "../previous", "20261230-../../escape", "older-test", ""):
+        with pytest.raises(ValueError, match="Explicit"):
+            acceptance_cohort(tmp_path, name)
+
+
+def review_repo(tmp_path):
+    root, engine, gold_seal = setup_repo(tmp_path)
+    answer_seal = git(root, "rev-parse", "HEAD")
+    reviews = root / "reviews.jsonl"
+    reviews.write_text('{"case_id":"1","observation_sha256":"verified"}\\n')
+    (root / "reviews.sha256").write_text(
+        hashlib.sha256(reviews.read_bytes()).hexdigest() + "\\n")
+    git(root, "add", ".")
+    git(root, "commit", "-qm", "independent review seal")
+    review_commit = git(root, "rev-parse", "HEAD")
+    return root, gold_seal, answer_seal, review_commit
+
+
+def review_audit(root, gold, answer, review):
+    return verify_review_seal(
+        root, gold_commit=gold, answer_commit=answer,
+        review_commit=review, observed_path="observed.jsonl",
+        reviews_path="reviews.jsonl", digest_path="reviews.sha256")
+
+
+def test_sealed_independent_reviews_are_after_unchanged_answers(tmp_path):
+    root, gold, answers, review = review_repo(tmp_path)
+    result = review_audit(root, gold, answers, review)
+    assert result["observations_unchanged"]
+    assert result["reviews_unchanged"]
+
+
+def test_mutated_answers_and_reviews_are_never_scored(tmp_path):
+    root, gold, answers, review = review_repo(tmp_path)
+    (root / "observed.jsonl").write_text('{"case_id":"1","answer":"changed"}\\n')
+    with pytest.raises(ValueError, match="Observations"):
+        review_audit(root, gold, answers, review)
+    git(root, "checkout", "--", "observed.jsonl")
+    (root / "reviews.jsonl").write_text('{"case_id":"1","observation_sha256":"changed"}\\n')
+    with pytest.raises(ValueError, match="modified"):
+        review_audit(root, gold, answers, review)
+
+
+def test_review_seal_must_follow_answers_and_not_preexist(tmp_path):
+    root, gold, answers, review = review_repo(tmp_path)
+    with pytest.raises(ValueError, match="commit order"):
+        review_audit(root, gold, review, answers)
+    with pytest.raises(ValueError, match="commit order"):
+        review_audit(root, answers, gold, review)
+
+
+def test_review_digest_cannot_be_rewritten_after_seal(tmp_path):
+    root, gold, answers, review = review_repo(tmp_path)
+    (root / "reviews.sha256").write_text("0" * 64 + "\\n")
+    with pytest.raises(ValueError, match="modified"):
+        review_audit(root, gold, answers, review)

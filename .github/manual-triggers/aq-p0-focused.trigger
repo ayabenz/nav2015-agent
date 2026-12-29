@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: balanced source-identity, statement-local and body-attestation candidate selection; source original SHA; holdout gates
+scope: source identity OR FTS multi-term, independent candidate quotas, source SHA attestation, CFG terminal and holdout gate
 requested-at: 2026-12-29
-request-sequence: 71
+request-sequence: 72

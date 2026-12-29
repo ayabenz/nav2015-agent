@@ -397,6 +397,7 @@ def test_name_index_postings_not_evicted_by_generic_body_prefix(tmp_path):
         "example", "unique tracking reference quantity",
         str(tmp_path), limit=10)
     assert result["index_coverage"]["identity_posting_hits"] > 0
+    assert result["index_coverage"]["identity_combined_posting_hits"] > 0
     assert result["index_coverage"]["identity_candidate_selection"] == (
         "independent_name_fts_postings_before_source_attestation")
     assert any(row["identity"] == "Codeunit 62999.RunProcess"

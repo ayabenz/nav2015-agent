@@ -53,7 +53,11 @@ def test_zero_unsupported_and_full_independent_review_required():
     independent[3]["independent_adjudication"]["unsupported_claims"] = 1
     assert evaluate(independent)["status"] == "PARTIAL_NOT_ACCEPTED"
     independent[3]["independent_adjudication"]["unsupported_claims"] = 0
-    independent[4]["independent_adjudication"]["semantic_correct"] = False
+    # 18/20 is exactly the predeclared 90% semantic gate.
+    for i in (4, 5):
+        independent[i]["independent_adjudication"]["semantic_correct"] = False
+    assert evaluate(independent)["status"] == "ACCEPTED"
+    independent[6]["independent_adjudication"]["semantic_correct"] = False
     assert evaluate(independent)["status"] == "PARTIAL_NOT_ACCEPTED"
 
 

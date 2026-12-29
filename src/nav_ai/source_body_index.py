@@ -664,6 +664,17 @@ def search_source_body_index(
             "next_investigation": "inspect_full_procedure_cfg_dataflow_and_callers",
         })
     results.sort(key=lambda r: (-r["retrieval_score"], -len(r["observed_body_terms"]), r["identity"]))
+    # Keep a separately ranked, SHA-attested semantic investigation channel.
+    # A strong lexical match cannot silently evict all semantic-only options
+    # from the model's bounded response. These rows remain *hypotheses*:
+    # similarity ranks candidate identity, never verifies a business claim.
+    independent_semantic = sorted(
+        (row for row in results
+         if row["match_scope"] == "semantic_candidate_only"
+         and row["semantic_similarity"] is not None),
+        key=lambda row: (-row["semantic_similarity"], row["identity"]))
+    semantic_hypotheses = independent_semantic[:min(limit, 10)]
+
     partial = (budget or window_posting_budget_reached or identity_posting_budget_reached or candidate_limit_reached
                or concept_budget_reached or bool(failed) or len(results) > limit)
     return {
@@ -673,6 +684,9 @@ def search_source_body_index(
                        row["match_scope"] == "semantic_candidate_only" for row in results) else
                    "identity_candidates_only" if results else "no_statement_overlap"),
         "query": query, "matches": results[:limit],
+        "semantic_hypotheses": semantic_hypotheses,
+        "semantic_hypotheses_are_causal_proof": False,
+
         "index_coverage": {
             "status": "source_body_fts_ready",
             "selection": "full_original_procedure_trigger_body_index",
@@ -700,6 +714,10 @@ def search_source_body_index(
             "source_window_is_causal_proof": False,
             "semantic_index_status": semantic["status"],
             "semantic_candidates_returned": len(semantic["candidates"]),
+            "attested_semantic_only_candidates": len(independent_semantic),
+            "semantic_hypotheses_returned": len(semantic_hypotheses),
+            "semantic_hypotheses_truncated": len(independent_semantic) > len(semantic_hypotheses),
+
             "semantic_truncated_source_units": semantic.get("truncated_units"),
             "semantic_complete_text_coverage_verified": semantic.get("complete_text_coverage", False),
             "semantic_ranking_is_source_proof": False,
@@ -715,6 +733,8 @@ def search_source_body_index(
             "candidate_pool_count": len(audit_pool),
             "total_observed_matches": len(results),
             "matches_truncated": len(results) > limit,
+            "semantic_channel_attested_candidates": len(independent_semantic),
+
             "retrieval_candidate_limit_reached": candidate_limit_reached,
             "attestation_candidate_policy": "reserved_identity_local_body_channels",
             "complete_corpus_coverage": False,

@@ -92,9 +92,9 @@ def review_repo(tmp_path):
     root, engine, gold_seal = setup_repo(tmp_path)
     answer_seal = git(root, "rev-parse", "HEAD")
     reviews = root / "reviews.jsonl"
-    reviews.write_text('{"case_id":"1","observation_sha256":"verified"}\\n')
+    reviews.write_text('{"case_id":"1","observation_sha256":"verified"}\n')
     (root / "reviews.sha256").write_text(
-        hashlib.sha256(reviews.read_bytes()).hexdigest() + "\\n")
+        hashlib.sha256(reviews.read_bytes()).hexdigest() + "\n")
     git(root, "add", ".")
     git(root, "commit", "-qm", "independent review seal")
     review_commit = git(root, "rev-parse", "HEAD")
@@ -117,11 +117,11 @@ def test_sealed_independent_reviews_are_after_unchanged_answers(tmp_path):
 
 def test_mutated_answers_and_reviews_are_never_scored(tmp_path):
     root, gold, answers, review = review_repo(tmp_path)
-    (root / "observed.jsonl").write_text('{"case_id":"1","answer":"changed"}\\n')
+    (root / "observed.jsonl").write_text('{"case_id":"1","answer":"changed"}\n')
     with pytest.raises(ValueError, match="Observations"):
         review_audit(root, gold, answers, review)
     git(root, "checkout", "--", "observed.jsonl")
-    (root / "reviews.jsonl").write_text('{"case_id":"1","observation_sha256":"changed"}\\n')
+    (root / "reviews.jsonl").write_text('{"case_id":"1","observation_sha256":"changed"}\n')
     with pytest.raises(ValueError, match="modified"):
         review_audit(root, gold, answers, review)
 
@@ -136,6 +136,6 @@ def test_review_seal_must_follow_answers_and_not_preexist(tmp_path):
 
 def test_review_digest_cannot_be_rewritten_after_seal(tmp_path):
     root, gold, answers, review = review_repo(tmp_path)
-    (root / "reviews.sha256").write_text("0" * 64 + "\\n")
+    (root / "reviews.sha256").write_text("0" * 64 + "\n")
     with pytest.raises(ValueError, match="modified"):
         review_audit(root, gold, answers, review)

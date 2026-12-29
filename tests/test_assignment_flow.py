@@ -274,3 +274,58 @@ def test_compound_multiply_divide_remain_symbolic_without_evaluating():
     assert [e["assignment_operator"] for e in updates] == ["*=", "/="]
     assert all(e["evaluated"] is False and
                e["value_change"]["runtime_result_verified"] is False for e in updates)
+
+
+def test_builtin_round_does_not_erase_prior_compound_update_value():
+    nodes, result = run(
+        '"Remaining Amt. Incl. Discount" := "Remaining Amount";\n'
+        '"Remaining Amt. Incl. Discount" -= ROUND(Discount / Factor);\n'
+        'IF "Remaining Amt. Incl. Discount" > 0 THEN Post;'
+    )
+    update = next(event for event in result["events"]
+                  if event.get("assignment_operator") == "-=")
+    assert update["previous_target_assignment"]["expression"] == '"Remaining Amount"'
+    assert update["value_change"]["operand"] == "ROUND(Discount / Factor)"
+    assert update["value_change"]["runtime_result_verified"] is False
+    assert not any(event["kind"] == "unknown_call_invalidation"
+                   for event in result["events"] if event["line"] == 2)
+
+
+def test_nested_pure_numeric_functions_preserve_prior_assignment():
+    nodes, result = run(
+        "Amount := 100;\n"
+        "Amount -= ABS(ROUND(Discount));\n"
+        "IF Amount > 0 THEN Post;"
+    )
+    update = next(e for e in result["events"] if e.get("assignment_operator") == "-=")
+    assert update["previous_target_assignment"]["expression"] == "100"
+
+
+def test_unknown_nested_call_remains_conservative():
+    nodes, result = run(
+        "Amount := 100;\n"
+        "Amount -= ROUND(CustomDiscount());\n"
+        "IF Amount > 0 THEN Post;"
+    )
+    update = next(e for e in result["events"] if e.get("assignment_operator") == "-=")
+    assert update["previous_target_assignment"] is None
+    assert any(e["kind"] == "unknown_call_invalidation" for e in result["events"])
+
+
+def test_record_method_named_like_numeric_builtin_is_not_assumed_pure():
+    nodes, result = run(
+        "Amount := 100;\n"
+        "Amount -= Calculator.ROUND(Discount);\n"
+        "IF Amount > 0 THEN Post;"
+    )
+    update = next(e for e in result["events"] if e.get("assignment_operator") == "-=")
+    assert update["previous_target_assignment"] is None
+
+
+def test_function_like_characters_in_literal_are_not_calls():
+    nodes, result = run(
+        "Amount := 100;\n"
+        "Description := 'CustomDiscount()';\n"
+        "IF Amount > 0 THEN Post;"
+    )
+    assert not any(e["kind"] == "unknown_call_invalidation" for e in result["events"])

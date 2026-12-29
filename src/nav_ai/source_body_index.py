@@ -57,8 +57,8 @@ _MAX_FTS_HITS = 800
 _MAX_EVIDENCE_ROWS = 8
 _MAX_QUERY_TOKENS = 18
 _CONDITION = re.compile(r"\b(?:IF|CASE|TESTFIELD|FIELDERROR|SETFILTER|SETRANGE)\b", re.I)
-_EFFECT = re.compile(r":=|\b(?:ERROR|VALIDATE|INSERT|MODIFY|DELETE|RENAME|EXIT)\b", re.I)
-_STATEMENT = re.compile(r":=|\b(?:IF|CASE|TESTFIELD|FIELDERROR|SETFILTER|SETRANGE|ERROR|VALIDATE|INSERT|MODIFY|DELETE|RENAME|EXIT|FINDFIRST|FINDSET)\b", re.I)
+_EFFECT = re.compile(r":=|[+\\-*/]=|\b(?:ERROR|VALIDATE|INSERT|MODIFY|DELETE|RENAME|EXIT)\b", re.I)
+_STATEMENT = re.compile(r":=|[+\\-*/]=|\b(?:IF|CASE|TESTFIELD|FIELDERROR|SETFILTER|SETRANGE|ERROR|VALIDATE|INSERT|MODIFY|DELETE|RENAME|EXIT|FINDFIRST|FINDSET)\b", re.I)
 _STOP = frozenset({
     "what", "when", "where", "which", "how", "does", "will", "would", "should",
     "with", "without", "from", "after", "before", "then", "they", "these",

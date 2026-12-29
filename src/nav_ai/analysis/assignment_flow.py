@@ -17,6 +17,22 @@ _ASSIGNMENT = re.compile(
     re.S,
 )
 _CALL = re.compile(r'\b[A-Za-z_][A-Za-z0-9_@]*\s*\(', re.I)
+
+# C/AL numeric language functions, not business procedures. No user-defined
+# function is presumed safe and no numeric result is computed.
+_PURE_NUMERIC_FUNCTIONS = frozenset({"ROUND", "ABS", "POWER", "SQRT"})
+
+
+def _contains_possible_mutating_call(expression: str) -> bool:
+    """Preserve old values only for exclusively known numeric intrinsics."""
+    masked = re.sub(r"'(?:''|[^'])*'", "''", expression)
+    for call in _CALL.finditer(masked):
+        name = masked[call.start():call.end()].split("(", 1)[0].strip()
+        prefix = masked[:call.start()].rstrip()
+        if prefix.endswith(".") or name.upper() not in _PURE_NUMERIC_FUNCTIONS:
+            return True
+    return False
+
 _TERMINATOR = re.compile(
     r"^\s*(?:EXIT|ERROR|FIELDERROR|[A-Za-z_]\w*\s*\.\s*FIELDERROR)"
     r"\s*(?:\(|;|$)", re.I)
@@ -304,7 +320,7 @@ def analyze_assignment_flow(
                     continue
                 assignment = dict(explicit_assignment) if explicit_assignment else None
                 if assignment:
-                    if _CALL.search(assignment["expression"]):
+                    if _contains_possible_mutating_call(assignment["expression"]):
                         invalidated = list(state["values"])
                         state["values"].clear()
                         if invalidated:
@@ -422,6 +438,7 @@ def analyze_assignment_flow(
             "Simple explicit := and compound +=, -=, *=, /= assignments are tracked symbolically; no numeric result is inferred.",
             "Assignment expressions are preserved symbolically and are never evaluated.",
             "Unknown procedure calls invalidate all tracked values because VAR mutation cannot be ruled out; recognized calls restore only explicitly mapped VAR effects.",
+            "Only built-in numeric functions are treated as nonmutating inside assignments; user-defined or unresolved functions still invalidate tracked prior values.",
             "Interprocedural parameter/return flow, WITH scope, implicit database changes and trigger side effects are not modeled.",
             "A static path is a syntactic possibility, not proof that NAV executed it.",
             "Unconditional EXIT/ERROR/FIELDERROR terminate only their syntactically reached static path; runtime predicate values remain unknown.",

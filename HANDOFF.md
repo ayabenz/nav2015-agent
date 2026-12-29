@@ -2136,3 +2136,16 @@ No source changes, CI or deployment performed in this checkpoint. Stage 16 final
 - Contoh teknis: kandidat `Codeunit 22`, section `procedures`, ordinal `443` → identitas source eksplisit `Codeunit 5895.PostItemJnlLine`. Waktu satu contoh Railway: pencarian 662 ms dan listing section 92 ms; **belum benchmark statistik yang membuktikan percepatan umum**.
 - **Status penerimaan keseluruhan: PARTIAL / NOT ACCEPTED**. Belum ada penilaian independen untuk akurasi jawaban pada untouched holdout lintas domain; CI dan source SHA tidak membuktikan jawaban bisnis. Laporan: `docs/LAPORAN_P0_P1_PENCARIAN_DAN_PENELUSURAN_20261229.md`.
 - **Pembatas:** `datascrip`, production, OAuth, Hardened, artifact immutable dan CI manual-only tidak diubah.
+
+## 30 Desember 2026 — Lanjutan P0–P1: cache native dan audit source lintas domain
+
+- Pencarian Catalog generik dan hasil identitas `candidate_id`, `section`, `ordinal`, `procedure_target` serta `next_tool_arguments` tetap tersedia tanpa mapping pertanyaan. File besar tidak dipaksa masuk cache.
+- Cache Native SQLite sementara dibatasi **8 file / 128 MB total / 32 MB per file**, dengan verifikasi ulang SHA-256 pada pembacaan; integritas rusak menghasilkan error khusus `EVIDENCE_INTEGRITY_FAILURE` dengan penyebab dan instruksi pemulihan untuk AI.
+- Audit original source kini dapat menerima referensi `Object.Procedure` langsung, tanpa AI menebak object, dan menolak baris di luar procedure atau target yang tidak ditemukan. Tidak ada pengakuan kebenaran bisnis otomatis.
+- CI manual terfokus: [#52627431034](https://github.com/ayabenz/nav2015-agent/actions/runs/52627431034) **27/27**, [#52628110569](https://github.com/ayabenz/nav2015-agent/actions/runs/52628110569) **47/47**, [#52628930095](https://github.com/ayabenz/nav2015-agent/actions/runs/52628930095) **65/65**, [#52629596204](https://github.com/ayabenz/nav2015-agent/actions/runs/52629596204) **65/65**.
+- Railway staging cache deployment `2da5688c-025a-41d7-8c02-f9449880a7be` **SUCCESS**; verifier `654cfe65-0576-4a01-aa86-dc8352219c08` **VERIFIED**, 336 ms baca record pertama dan pembacaan evidence berulang 97–109 ms (satu contoh, bukan benchmark populasi).
+- Railway staging audit deployment `97857d1c-d232-4aa3-aace-8e1e25df5d64` **SUCCESS**; verifier `039f569f-0eb0-4ac8-8a9f-6418a7ef5e39` **VERIFIED**, delapan domain **8/8 lokasi source cocok** dan dua referensi salah ditolak.
+- Latest model-facing tool description SHA `d21378510ebfd9247fd30333eb6e77cda8c6947a` lulus 65 tes; deployment akhir staging `d56662c7-96f6-47d0-9efe-5a713c1130ef` dan verifier `b11a7454-89ad-48fb-b1bc-7a5a2160b293` perlu dilihat status aktualnya sebelum menyatakan selesai.
+- Diagnostik pertanyaan bahasa Indonesia lintas domain menunjukkan source-body semantic index masih `not_built`; ada kandidat yang tidak mendukung maksud pertanyaan sehingga penelusuran lanjutan/abstention wajib.
+- **Penerimaan AQ tetap PARTIAL / NOT ACCEPTED:** 26 pertanyaan lama terkontaminasi, 20+ gold baru yang disegel dan review jawaban independen tidak tersedia. Delapan SHA/source citation bukan delapan jawaban bisnis yang terbukti benar. Dokumen: `docs/LAPORAN_P0_P1_PENYELESAIAN_20261230.md`.
+- Tidak mengubah branch `datascrip`, production, OAuth, Hardened, dan artefak immutable.

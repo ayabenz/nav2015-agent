@@ -2465,14 +2465,23 @@
     "branch": "aq-universal-p0-p2-20261221",
     "feature": "NAV compound field updates and previous-value lineage",
     "functional_ci_sha": "4c425f2de259e4dd8c943686ddda3cae4323935c",
-    "focused_ci_id": 52507684927,
-    "focused_tests_passed": 219,
+    "focused_ci_id": 52508902590,
+    "focused_tests_passed": 224,
     "e2e_run_id": 52508035115,
     "e2e_status_at_checkpoint": "in_progress",
     "staging_deployment_id": "959bc25a-11ed-4a7d-b282-77754d26ffea",
     "staging_status_at_checkpoint": "BUILDING",
     "semantic_accuracy": "NOT_MEASURED",
     "no_production_deployment": true,
-    "datascrip_changed": false
+    "datascrip_changed": false,
+    "numeric_intrinsic_fix_commit": "5fa5bb70ca0805b6d075bcd5fe4a06f5a257b16d",
+    "previous_authenticated_e2e_id": 52508035115,
+    "previous_authenticated_e2e_status": "success",
+    "new_authenticated_e2e_id": 52509187162,
+    "new_authenticated_e2e_status_at_checkpoint": "in_progress",
+    "new_staging_deployment_id": "757d794a-251f-4341-824c-e6a6d1821e0b",
+    "new_staging_status_at_checkpoint": "BUILDING",
+    "acceptance": "PARTIAL_NOT_ACCEPTED",
+    "production_unchanged": true
   }
 }

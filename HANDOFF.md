@@ -1,3 +1,11 @@
+## 2026-12-29 — NAV numeric builtin source analysis (PARTIAL / NOT ACCEPTED)
+
+- General problem: a pure numeric C/AL expression `ROUND(...)`, `ABS(...)`, `POWER(...)`, or `SQRT(...)` was treated as an unknown possibly mutating procedure CALL, erasing the prior value of a compound NAV assignment, even when the expression was a standard C/AL built-in.
+- Reusable fix: recognize only these language-level numeric intrinsics and preserve previous assignment state in all source domains. Unknown nested custom functions, record methods, and other calls continue to invalidate stale facts. No amount, posting direction, runtime result, or business answer is inferred.
+- Manual focused CI [#52508902590](https://github.com/ayabenz/nav2015-agent/actions/runs/52508902590) **SUCCESS, 224 passed** at `5fa5bb70ca0805b6d075bcd5fe4a06f5a257b16d`.
+- Prior full original-source authenticated [#52508035115](https://github.com/ayabenz/nav2015-agent/actions/runs/52508035115) **SUCCESS** at `4e3aa322f2817bcd58af02e86a9075de32f1dea3`. Latest original-source E2E [#52509187162](https://github.com/ayabenz/nav2015-agent/actions/runs/52509187162) and staging deployment `757d794a-251f-4341-824c-e6a6d1821e0b` were still running at checkpoint.
+- Production, `datascrip`, OAuth, and Hardened artifacts unchanged. Unseen-question semantic quality not accepted and not independently proven.
+
 ## 2026-12-29 — NAV arithmetic analysis improvement (PARTIAL / NOT ACCEPTED)
 
 - Branch: `aq-universal-p0-p2-20261221`; no edits to `datascrip`, OAuth or production.

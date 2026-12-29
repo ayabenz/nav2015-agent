@@ -1,3 +1,11 @@
+## 2026-12-29 — Verified original-source NAV assignment improvement; stage AQ remains PARTIAL
+
+- Fixed universal NAV assignment parsing for `+=`, `-=`, `*=`, `/=` including bare quoted fields; preserved previous value per IF/ELSE path, without assuming a runtime numeric result.
+- Known nonmutating C/AL numeric intrinsics `ROUND`, `ABS`, `POWER`, `SQRT` now preserve prior assignment state. Unknown nested/business calls continue to invalidate it.
+- Manual focused CI [#52508902590](https://github.com/ayabenz/nav2015-agent/actions/runs/52508902590) **SUCCESS: 224 passed**, source SHA `5fa5bb70ca0805b6d075bcd5fe4a06f5a257b16d`; authenticated original-source E2E [#52509187162](https://github.com/ayabenz/nav2015-agent/actions/runs/52509187162) **SUCCESS**.
+- Railway staging deployment `757d794a-251f-4341-824c-e6a6d1821e0b` **SUCCESS**, exact code SHA `5fa5bb70ca0805b6d075bcd5fe4a06f5a257b16d`. Live original-source check of `Table1248.InsertFromCustomerLedgerEntry` at `datascrip.zip!/table/Table1248.txt:39-69`: `-=` at source lines 60 and 63 now recognizes the previous `"Remaining Amount"` assignment. Earlier staging failed to retain previous value on the `ROUND(...)` branch.
+- This is a verified source-analysis capability fix, **not proof of 90% answer correctness on unseen questions**. AQ remains **PARTIAL / NOT ACCEPTED**. No `datascrip`, OAuth, Hardened or production modifications.
+
 ## 2026-12-29 — NAV numeric builtin source analysis (PARTIAL / NOT ACCEPTED)
 
 - General problem: a pure numeric C/AL expression `ROUND(...)`, `ABS(...)`, `POWER(...)`, or `SQRT(...)` was treated as an unknown possibly mutating procedure CALL, erasing the prior value of a compound NAV assignment, even when the expression was a standard C/AL built-in.

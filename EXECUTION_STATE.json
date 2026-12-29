@@ -2482,6 +2482,9 @@
     "new_staging_deployment_id": "757d794a-251f-4341-824c-e6a6d1821e0b",
     "new_staging_status_at_checkpoint": "BUILDING",
     "acceptance": "PARTIAL_NOT_ACCEPTED",
-    "production_unchanged": true
+    "production_unchanged": true,
+    "new_authenticated_e2e_status": "success",
+    "new_staging_status": "SUCCESS",
+    "real_source_check": "Table1248.InsertFromCustomerLedgerEntry lines 60 and 63 both preserve prior Remaining Amount assignment"
   }
 }

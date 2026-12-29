@@ -1,0 +1,87 @@
+"""Independent untouched-holdout gate for NAV semantic answer acceptance.
+
+Receipts are supplied by an independent evaluator, not the answer generator.
+No questions, domains, identifiers, or expected business values are hardcoded.
+The gate fails closed when gold, model evidence, or evaluator provenance is absent.
+"""
+from __future__ import annotations
+
+from collections import Counter
+from hashlib import sha256
+
+
+def question_digest(question: str) -> str:
+    if not isinstance(question, str) or not question.strip():
+        raise ValueError("question is required")
+    return sha256(" ".join(question.casefold().split()).encode("utf-8")).hexdigest()
+
+
+def evaluate_untouched_holdout(
+    records: list[dict],
+    *,
+    spent_question_digests: set[str],
+    expected_generation: str,
+    minimum_semantic_accuracy: float = 0.9,
+) -> dict:
+    if not 0 < minimum_semantic_accuracy <= 1:
+        raise ValueError("invalid acceptance threshold")
+    failures = []
+    eligible = []
+    seen = set()
+    domains = Counter()
+    for i, record in enumerate(records):
+        digest = question_digest(record.get("question", ""))
+        if digest in seen or digest in spent_question_digests:
+            failures.append({"case": i, "reason": "duplicate_or_spent_question"})
+            continue
+        seen.add(digest)
+        if record.get("generation_sha256") != expected_generation:
+            failures.append({"case": i, "reason": "generation_mismatch"})
+            continue
+        # A generator cannot certify its own expected answer or grade.
+        gold = record.get("independent_gold")
+        judge = record.get("independent_adjudication")
+        if (not isinstance(gold, dict) or not gold.get("source_sha256")
+                or not gold.get("expected_facts")
+                or not isinstance(judge, dict)
+                or not judge.get("evaluator_id")
+                or judge.get("evaluator_id") == record.get("answer_generator_id")
+                or not record.get("answer_generator_id")
+                or not judge.get("evaluation_provenance")):
+            failures.append({"case": i, "reason": "independent_gold_or_judge_missing"})
+            continue
+        required = ("semantic_correct", "causal_correct", "complete",
+                    "evidence_sufficient", "abstention_correct")
+        if any(type(judge.get(k)) is not bool for k in required):
+            failures.append({"case": i, "reason": "missing_boolean_adjudication"})
+            continue
+        count = judge.get("unsupported_claims")
+        if type(count) is not int or count < 0:
+            failures.append({"case": i, "reason": "unsupported_claim_count_missing"})
+            continue
+        if not isinstance(record.get("domain"), str) or not record["domain"].strip():
+            failures.append({"case": i, "reason": "domain_missing"})
+            continue
+        domains[record["domain"]] += 1
+        eligible.append(judge)
+    size = len(eligible)
+    correct = sum(int(r["semantic_correct"]) for r in eligible)
+    unsupported = sum(r["unsupported_claims"] for r in eligible)
+    accuracy = correct / size if size else None
+    accepted = (not failures and size > 0
+                and accuracy >= minimum_semantic_accuracy
+                and unsupported == 0
+                and all(r["causal_correct"] and r["complete"]
+                        and r["evidence_sufficient"] and r["abstention_correct"]
+                        for r in eligible))
+    return {
+        "status": "ACCEPTED" if accepted else "PARTIAL_NOT_ACCEPTED",
+        "cases_scored": size, "cases_rejected": len(failures),
+        "semantic_correct": correct, "semantic_accuracy": accuracy,
+        "unsupported_claims": unsupported,
+        "independent_case_errors": failures,
+        "domain_counts": dict(sorted(domains.items())),
+        "gold_is_independently_adjudicated": bool(size) and not failures,
+        "minimum_semantic_accuracy": minimum_semantic_accuracy,
+        "note": "Adjudication fields must come from independently established original-source gold; code checks their presence, not the evaluator's actual independence.",
+    }

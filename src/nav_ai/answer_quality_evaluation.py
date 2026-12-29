@@ -243,6 +243,8 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
         if independent_reviews is not None else None)
     if independently_unsupported is None or independently_unsupported > 0:
         acceptance_blockers.append("independent_unsupported_claims_present_or_unreviewed")
+    if any(not row.get("reviewer_identity_valid") for row in independent_details):
+        acceptance_blockers.append("independent_reviewer_identity_missing_or_not_distinct")
     if (not isinstance(source_generation_sha256, str)
             or not re.fullmatch(r"[0-9a-f]{64}", source_generation_sha256)):
         acceptance_blockers.append("source_knowledge_generation_not_pinned")

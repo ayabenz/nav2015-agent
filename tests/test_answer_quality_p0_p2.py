@@ -423,3 +423,33 @@ def test_all_forward_impact_and_lineage_obligations_include_cfg_proof(question):
     assert "path_conditions" in result["requirements"]
     assert "analyze_nav_procedure_conditions" in result["tasks"]
     assert result["complete"] is False
+
+
+def test_same_model_cannot_self_attest_as_independent_reviewer():
+    import hashlib
+    import json
+    cases = [{
+        "case_id": "identity", "question": "Can the model review its own claim?",
+        "split": "regression", "expected_intents": ["conditional"],
+        "expected_claims": ["fact"], "expected_abstain": False,
+        "answer_generator_id": "same-model"}]
+    observed = [{"case_id": "identity", "intents": ["conditional"],
+                 "asserted_claim_ids": ["fact"], "verified_claim_ids": ["fact"],
+                 "abstained": False}]
+    digest = hashlib.sha256(json.dumps(
+        observed[0], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    reviews = [{
+        "case_id": "identity", "observation_sha256": digest,
+        "reviewer_id": "same-model",
+        "review_method": "independent_original_source_review",
+        "verified_claim_ids": ["fact"], "abstention_correct": True,
+        "semantic_alignment_verified": True,
+        "source_proofs": [{"claim_id": "fact", "source_file": "source.txt",
+            "source_sha256": "a" * 64, "source_citation": "source.txt:1-1",
+            "status": "independently_reviewed"}]}]
+    review_sha = hashlib.sha256(json.dumps(
+        reviews, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    result = evaluate(cases, observed, split="regression", source_sha="commit",
+        independent_reviews=reviews, review_sha256=review_sha)
+    assert result["independent_semantic_accuracy"] == 0
+    assert "independent_reviewer_identity_missing_or_not_distinct" in result["acceptance_blockers"]

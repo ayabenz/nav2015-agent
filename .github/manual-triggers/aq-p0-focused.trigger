@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: direct source IF-THEN literal masking and nested guard conservative semantics
-purpose: repeat focused CI after generic syntax fix
+scope: immutable original-source statement window FTS v3, direct guarded source evidence and independent holdout gates
+purpose: focused manual CI on index-schema change
 requested-at: 2026-12-29
-request-sequence: 57
+request-sequence: 58

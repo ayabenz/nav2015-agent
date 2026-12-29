@@ -281,3 +281,45 @@ def test_attested_source_body_exposes_only_direct_syntactic_guards(tmp_path):
     assert edge["runtime_branch_verified"] is False
     assert match["direct_guarded_effects_are_runtime_proof"] is False
     assert match["causal_answer_verified"] is False
+
+def test_v3_source_window_index_distinguishes_distant_statement_terms(tmp_path):
+    root = tmp_path / "input" / "example"
+    root.mkdir(parents=True)
+    unrelated = "".join(
+        f'      Rec."Unrelated Field {i}" := {i};\\n'
+        for i in range(25))
+    def unit(oid, body):
+        return (f"OBJECT Codeunit {oid} Generic Source\\n"
+                "{\\n  CODE\\n  {\\n"
+                "    PROCEDURE ProcessData()\\n    BEGIN\\n"
+                + body + "    END;\\n  }\\n}\\n")
+    far = unit(62021, (
+        '      IF Ledger."Reconciliation Token" <> 0 THEN\\n'
+        + unrelated
+        + '        Ledger.VALIDATE("Conditional Signal",TRUE);\\n'))
+    near = unit(62022, (
+        '      IF Ledger."Reconciliation Token" <> 0 THEN\\n'
+        '        Ledger.VALIDATE("Conditional Signal",TRUE);\\n'))
+    archive = root / "example.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("AllObjects.txt", far + near)
+    dest = tmp_path / "search" / "example" / "source_body.db"
+    manifest = build_source_body_index(archive, dest)
+    assert manifest["source_window_count"] > 0
+    assert manifest["schema"] == "nav-source-body-fts-v3"
+    with sqlite3.connect(dest) as db:
+        rows = db.execute(
+            "SELECT DISTINCT u.object_id FROM source_window_fts "
+            "JOIN source_windows w ON source_window_fts.rowid=w.id "
+            "JOIN units u ON u.id=w.unit_id "
+            "WHERE source_window_fts MATCH "
+            "'context_terms:\"reconcili\" AND context_terms:\"signal\"'"
+        ).fetchall()
+    assert [row[0] for row in rows] == [62022]
+    result = retrieve_nav_source_body_evidence(
+        "example", "reconciliation conditional signal",
+        str(tmp_path), limit=10)
+    assert result["index_coverage"]["source_window_count"] > 0
+    assert result["index_coverage"]["source_window_pair_hits"] > 0
+    assert result["index_coverage"]["source_window_is_causal_proof"] is False
+    assert result["question_answer_verified"] is False

@@ -103,6 +103,11 @@ jobs:
           docker run --rm -e NAV_MCP_BEARER_TOKEN="$TOKEN" \
             -v "$PWD/scripts/workflows/aq_isolated_authenticated_smoke.py:/app/scripts/workflows/aq_isolated_authenticated_smoke.py:ro" \
             "$IMAGE" python scripts/workflows/aq_isolated_authenticated_smoke.py
+      - name: Evaluate blind AQ holdout against original source bytes
+        if: ${{ hashFiles('reports/datascrip/aq/holdout/observed-20261229.jsonl') != '' && hashFiles('reports/datascrip/aq/holdout/reviews-20261229.jsonl') != '' }}
+        env:
+          IMAGE: nav2015-aq-isolated:${{ steps.fingerprint.outputs.key }}
+        run: docker run --rm --entrypoint python "$IMAGE" scripts/workflows/run_aq_holdout_evaluation.py
       - name: Report image reuse decision
         if: always()
         env:

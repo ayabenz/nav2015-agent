@@ -52,7 +52,7 @@ from .semantic_relationships import _sanitized_lines
 from .statement_locality import statement_locality
 from .direct_guarded_effects import direct_guarded_effects
 
-_SCHEMA_VERSION = "nav-source-body-fts-v2"
+_SCHEMA_VERSION = "nav-source-body-fts-v3"
 _MAX_FTS_HITS = 800
 _MAX_EVIDENCE_ROWS = 8
 _MAX_QUERY_TOKENS = 18
@@ -120,7 +120,7 @@ def build_source_body_index(source: Path, dest: Path) -> dict:
     archive_sha = _sha(source) if source.is_file() else None
     tmp = dest.with_name(dest.name + ".building")
     tmp.unlink(missing_ok=True)
-    object_count, unit_count, incomplete_triggers = 0, 0, 0
+    object_count, unit_count, incomplete_triggers, window_count = 0, 0, 0, 0
     try:
         with sqlite3.connect(tmp) as db:
             db.execute("PRAGMA journal_mode=DELETE")
@@ -140,6 +140,11 @@ def build_source_body_index(source: Path, dest: Path) -> dict:
                 );
                 CREATE VIRTUAL TABLE body_vocab USING fts5vocab(body_fts,'row');
                 CREATE INDEX ix_units_obj ON units(object_type,object_id);
+                CREATE TABLE source_windows(id INTEGER PRIMARY KEY, unit_id INTEGER NOT NULL,
+                    source_line INTEGER NOT NULL);
+                CREATE INDEX ix_source_windows_unit ON source_windows(unit_id);
+                CREATE VIRTUAL TABLE source_window_fts USING fts5(
+                    context_terms, tokenize='unicode61');
             """)
             db.executemany("INSERT INTO metadata VALUES (?,?)", [
                 ("schema", _SCHEMA_VERSION),
@@ -178,19 +183,41 @@ def build_source_body_index(source: Path, dest: Path) -> dict:
                     rid = db.execute("SELECT last_insert_rowid()").fetchone()[0]
                     db.execute("INSERT INTO body_fts(rowid,name_terms,body_terms) "
                                "VALUES(?,?,?)", (rid, name_terms, body_terms))
+                    # A local source-index row cannot join distant branches of
+                    # one large procedure: only an executable statement and
+                    # its immediately neighboring source lines are indexed.
+                    # Structural execution is not inferred from this proximity.
+                    source_lines = list(_sanitized_lines(prefixed))
+                    for j, (at_line, statement) in enumerate(source_lines):
+                        if not _STATEMENT.search(statement):
+                            continue
+                        context = " ".join(
+                            body for _, body in source_lines[max(0,j-1):j+2])
+                        context_roots = _roots(context)
+                        if not context_roots:
+                            continue
+                        db.execute("INSERT INTO source_windows(unit_id,source_line) VALUES(?,?)",
+                                   (rid, at_line))
+                        window_id = db.execute("SELECT last_insert_rowid()").fetchone()[0]
+                        db.execute("INSERT INTO source_window_fts(rowid,context_terms) VALUES(?,?)",
+                                   (window_id, context_roots))
+                        window_count += 1
                     unit_count += 1
             db.executemany("INSERT INTO metadata VALUES (?,?)", [
                 ("object_count", str(object_count)),
                 ("unit_count", str(unit_count)),
+                ("source_window_count", str(window_count)),
                 ("incomplete_trigger_objects", str(incomplete_triggers)),
             ])
             db.execute("INSERT INTO body_fts(body_fts) VALUES('optimize')")
+            db.execute("INSERT INTO source_window_fts(source_window_fts) VALUES('optimize')")
             db.commit()
         os.replace(tmp, dest)
     finally:
         tmp.unlink(missing_ok=True)
     return {"schema": _SCHEMA_VERSION, "object_count": object_count,
-            "unit_count": unit_count, "source_sha256": archive_sha,
+            "unit_count": unit_count, "source_window_count": window_count,
+            "source_sha256": archive_sha,
             "incomplete_trigger_objects": incomplete_triggers,
             "path": str(dest)}
 
@@ -308,12 +335,38 @@ def search_source_body_index(
                     entry["matched"].update((left, right))
                     entry.setdefault("near_pairs", set()).add((left, right))
                     entry["best_bm25"] = min(entry["best_bm25"], float(posting[8]))
+            # Correlate rare source-language terms within physically local
+            # statement windows, not across an entire procedure. This expands
+            # the original-source candidate pool before the 120-unit attestation
+            # budget; every final match must still be SHA-reread from NAV source.
+            local_window_pairs = 0
+            for left, right in candidate_pairs:
+                phrase = f'context_terms:"{left}" AND context_terms:"{right}"'
+                window_rows = db.execute("""
+                    SELECT u.object_type,u.object_id,u.procedure,u.unit_kind,
+                           u.original_member,u.object_source_start,u.procedure_start,
+                           u.object_sha256,w.source_line
+                    FROM source_window_fts
+                    JOIN source_windows w ON w.id=source_window_fts.rowid
+                    JOIN units u ON u.id=w.unit_id
+                    WHERE source_window_fts MATCH ? LIMIT ?
+                """, (phrase, 40)).fetchall()
+                for posting in window_rows:
+                    key = posting[:8]
+                    entry = records.setdefault(key, {
+                        "posting": (*posting[:8], 0.0),
+                        "matched": set(), "best_bm25": 0.0})
+                    entry["matched"].update((left, right))
+                    entry.setdefault("local_window_pairs", set()).add((left, right))
+                    entry.setdefault("source_windows", set()).add(posting[8])
+                    local_window_pairs += 1
             # Query-independent source IDF plus local-source proximity.
             # Near-matched source terms are stronger *retrieval* evidence.
             ordered = sorted(records.values(), key=lambda entry: (
                 -sum(log((source_units + 1) / (frequencies[t] + 1)) + 1
                      for t in entry["matched"])
-                - 1.5 * len(entry.get("near_pairs", ())),
+                - 1.5 * len(entry.get("near_pairs", ()))
+                - 2.5 * len(entry.get("local_window_pairs", ())),
                 -len(entry["matched"]),
                 entry["best_bm25"],
                 entry["posting"][:4]))
@@ -328,7 +381,8 @@ def search_source_body_index(
                           for t in entry["matched"])
                 shortlisted.append((
                     *posting[:8], -round(10 * idf + 4 * len(entry["matched"])
-                                         + 15 * len(entry.get("near_pairs", ())), 3)))
+                                         + 15 * len(entry.get("near_pairs", ()))
+                                         + 25 * len(entry.get("local_window_pairs", ())), 3)))
     except (sqlite3.DatabaseError, OSError):
         return {"status": "body_index_unavailable", "matches": [],
                 "question_answer_verified": False, "runtime_verified": False}
@@ -420,6 +474,10 @@ def search_source_body_index(
             "term_posting_selection": "independent_bounded_lists_with_source_idf",
             "source_proximity_search": "bounded_fts24_token_NEAR_pair_candidates",
             "source_proximity_pairs": len(candidate_pairs),
+            "source_window_index": "source_local_statement_neighbors_v3",
+            "source_window_count": int(metadata["source_window_count"]),
+            "source_window_pair_hits": local_window_pairs,
+            "source_window_is_causal_proof": False,
             "source_proximity_is_causal_proof": False,
             "statement_locality_scoring": "bounded_attested_source_lines_only",
             "full_original_source_index_built": True,

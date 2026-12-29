@@ -9,7 +9,7 @@ import pytest
 
 from scripts.workflows.run_aq_holdout_evaluation import (
     verify_sealed_blind_gold, verify_independent_review_receipt,
-    acceptance_cohort, verify_review_seal,
+    acceptance_cohort, verify_review_seal, verify_not_spent_questions,
 )
 
 
@@ -139,3 +139,25 @@ def test_review_digest_cannot_be_rewritten_after_seal(tmp_path):
     (root / "reviews.sha256").write_text("0" * 64 + "\n")
     with pytest.raises(ValueError, match="modified"):
         review_audit(root, gold, answers, review)
+
+def test_fresh_holdout_rejects_earlier_question_with_unicode_punctuation(tmp_path):
+    folder = tmp_path / "reports/datascrip/aq/holdout"
+    folder.mkdir(parents=True)
+    (folder / "previous-diagnostics.jsonl").write_text(
+        '{"question":"WHEN does a source value change?"}' + chr(10),
+        encoding="utf-8")
+    with pytest.raises(ValueError, match="already spent"):
+        verify_not_spent_questions(
+            tmp_path, [{"case_id":"new-1",
+                        "question":"When does a source value change"}])
+    outcome = verify_not_spent_questions(
+        tmp_path, [{"case_id":"new-2",
+                    "question":"Which independent branch prevents posting?"}])
+    assert outcome["reused_historical_questions"] == 0
+    assert outcome["spent_questions_count"] == 1
+
+
+def test_fresh_holdout_requires_historical_registry(tmp_path):
+    with pytest.raises(ValueError, match="unavailable"):
+        verify_not_spent_questions(
+            tmp_path, [{"case_id":"new", "question":"New unseen source case?"}])

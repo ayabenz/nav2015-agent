@@ -99,7 +99,7 @@ def verify_not_spent_questions(root: Path, gold: list[dict]) -> dict:
             entry = json.loads(line)
             if isinstance(entry, dict) and isinstance(entry.get("question"), str):
                 normalized = " ".join(
-                    re.findall(r"\\w+", entry["question"].casefold(), re.UNICODE))
+                    re.findall(r"\w+", entry["question"].casefold(), re.UNICODE))
                 if normalized:
                     observed.add(normalized)
     if not scanned:
@@ -109,7 +109,7 @@ def verify_not_spent_questions(root: Path, gold: list[dict]) -> dict:
         question = row.get("question")
         if not isinstance(question, str):
             raise ValueError("Gold question is missing")
-        normalized = " ".join(re.findall(r"\\w+", question.casefold(), re.UNICODE))
+        normalized = " ".join(re.findall(r"\w+", question.casefold(), re.UNICODE))
         if normalized in observed:
             repeated.append(row.get("case_id", "unknown"))
     if repeated:

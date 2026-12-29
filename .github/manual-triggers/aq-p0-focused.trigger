@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: source-window FTS v3, direct guarded-effect integration and holdout gate regression
-purpose: deliberate focused CI after correcting NAV fixture newlines
+scope: v3 statement-local FTS and source guard plus cross-domain unknown-case holdout gate
+purpose: deliberate focused CI for latest AQ code
 requested-at: 2026-12-29
-request-sequence: 59
+request-sequence: 60

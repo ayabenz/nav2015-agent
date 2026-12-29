@@ -48,6 +48,51 @@ def _encode(model, texts):
     return [_vector(v) for v in vectors]
 
 
+def _original_unit_texts(body_db: Path, metadata: dict, indexed_rows: list) -> dict:
+    """Recover original, unstemmed C/AL units using immutable source identity."""
+    from .analysis.parser import parse_nav_text
+    from .source_body_index import iter_objects, _trigger_units
+    from .semantic_relationships import _sanitized_lines
+
+    archive = (body_db.parent.parent.parent / "input" / body_db.parent.name
+               / metadata["source_name"])
+    if not archive.is_file() or hashlib.sha256(archive.read_bytes()).hexdigest() != metadata["source_sha256"]:
+        raise ValueError("original NAV archive missing or changed")
+    lookup = {}
+    for row in indexed_rows:
+        uid, typ, oid, member, obj_line, proc_line, proc, kind = row
+        key = (typ, oid, member, obj_line, proc_line, proc, kind)
+        if key in lookup:
+            raise ValueError("duplicate source unit identity")
+        lookup[key] = uid
+    texts = {}
+    for member, first_line, block in iter_objects(archive):
+        try:
+            parsed = parse_nav_text(block, member)
+        except ValueError:
+            continue
+        obj = parsed["object"]
+        triggers, _ = _trigger_units(parsed, block)
+        units = [{**p, "kind": "procedure"} for p in parsed["procedures"]] + triggers
+        for unit in units:
+            key = (obj["type"], obj["id"], member, first_line,
+                   unit["line_start"], unit["name"], unit["kind"])
+            uid = lookup.get(key)
+            if uid is None:
+                continue
+            source_lines = "\n".join(
+                f'{unit["line_start"]+i}: {line}'
+                for i, line in enumerate(unit["raw"].splitlines()))
+            clean = " ".join(line for _, line in _sanitized_lines(source_lines))
+            # Identity first: the transformer truncates long source bodies.
+            texts[uid] = (
+                f'NAV procedure {obj["name"]} {unit["name"]} '
+                f'{unit.get("signature", "")} {clean[:1800]}')
+    if len(texts) != len(indexed_rows):
+        raise ValueError("semantic corpus differs from indexed original-source units")
+    return texts
+
+
 def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
                          max_units: int = MAX_UNITS, model_revision: str | None = None) -> dict:
     """Create an atomic, source-bound vector index from existing FTS units.
@@ -67,11 +112,13 @@ def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
         if not metadata.get("source_sha256"):
             raise ValueError("missing source identity")
         rows = src.execute(
-            "SELECT u.id, f.name_terms, f.body_terms FROM units u "
-            "JOIN body_fts f ON f.rowid=u.id ORDER BY u.id LIMIT ?",
+            "SELECT u.id,u.object_type,u.object_id,u.original_member,"
+            "u.object_source_start,u.procedure_start,u.procedure,u.unit_kind "
+            "FROM units u ORDER BY u.id LIMIT ?",
             (max_units + 1,)).fetchall()
         if len(rows) > max_units or len(rows) != int(metadata["unit_count"]):
             raise ValueError("semantic index would have partial unit coverage")
+    original_texts = _original_unit_texts(body_db, metadata, rows)
     if encoder is None:
         encoder = _load_encoder(model_revision)
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -87,9 +134,10 @@ def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
                 batch = rows[offset:offset+32]
                 # Procedure identity is prioritized; body is bounded to avoid
                 # truncating the distinctive identity in transformer inputs.
-                texts = [f"NAV C/AL {name} {body[:1100]}" for _, name, body in batch]
+                texts = [original_texts[row[0]] for row in batch]
                 vectors = _encode(encoder, texts)
-                for (unit_id, _, _), vector in zip(batch, vectors):
+                for row, vector in zip(batch, vectors):
+                    unit_id = row[0]
                     if dimension is None:
                         dimension = len(vector)
                     if len(vector) != dimension:

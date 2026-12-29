@@ -233,34 +233,159 @@ def _decode(db,payload):
         return zlib.decompress(payload[1:]).decode("utf-8")
     raise ValueError("Unrecognized compressed candidate payload")
 
-def search(query, *, candidate_id=None, section=None,limit=20):
-    root=_root()
-    if root is None:
-        return {"status":"unavailable","reason":"Native catalog not activated or unavailable","results":[],"storage_diagnostics":storage_diagnostics()}
-    words=re.findall(r"\w+",str(query)[:512])[:16]
-    if not words:
-        return {"status":"invalid_query","results":[]}
-    if type(limit) is not int or limit<1:
-        return {"status":"invalid_limit","results":[]}
-    limit=min(limit,MAX_RESULTS)
-    expression=" AND ".join('"'+w+'"' for w in words)
-    sql="""SELECT s.candidate_id,s.section,s.ordinal,s.name,s.context,c.source_sha,
-                  c.analysis_fingerprint,c.zip_sha256
-           FROM symbols_fts JOIN symbols s ON s.id=symbols_fts.rowid
-           JOIN candidates c ON c.candidate_id=s.candidate_id WHERE symbols_fts MATCH ?"""
-    params=[expression]
+_NAV_SOURCE_TARGET = re.compile(
+    r"\\b(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)"
+    r"\\s*(\\d+)(?:\\s*\\.\\s*(@?[A-Za-z_][A-Za-z0-9_]*(?::[A-Za-z0-9_]+)?))?",
+    re.IGNORECASE,
+)
+
+
+def _indexed_source_targets(*labels: str) -> list[str]:
+    """Parse only explicit NAV identities present in indexed descriptors.
+
+    A candidate is an analysis inventory unit; it must never silently become
+    a guessed NAV procedure. Multiple referenced procedures remain ambiguous.
+    """
+    targets = []
+    for label in labels:
+        for match in _NAV_SOURCE_TARGET.finditer(label or ""):
+            value = f"{match.group(1).capitalize()} {match.group(2)}"
+            if match.group(3):
+                value += "." + match.group(3)
+            if value not in targets:
+                targets.append(value)
+    return targets[:12]
+
+
+def _catalog_search_rows(db, expression, candidate_id, section, budget):
+    sql = """SELECT s.id,s.candidate_id,s.section,s.ordinal,s.name,s.context,
+                    c.source_sha,c.analysis_fingerprint,c.zip_sha256,
+                    bm25(symbols_fts)
+             FROM symbols_fts JOIN symbols s ON s.id=symbols_fts.rowid
+             JOIN candidates c ON c.candidate_id=s.candidate_id
+             WHERE symbols_fts MATCH ?"""
+    args = [expression]
     if candidate_id is not None:
-        sql+=" AND s.candidate_id=?";params.append(candidate_id)
+        sql += " AND s.candidate_id=?"
+        args.append(candidate_id)
     if section is not None:
-        sql+=" AND s.section=?";params.append(section)
-    sql+=" ORDER BY bm25(symbols_fts),s.id LIMIT ?"
-    params.append(limit)
-    with _open(root/"catalog.sqlite") as db:
-        rows=db.execute(sql,params).fetchall()
-    results=[{"candidate_id":r[0],"section":r[1],"ordinal":r[2],"name":r[3],
-              "context":r[4],"source_sha":r[5],"analysis_fingerprint":r[6],
-              "candidate_zip_sha256":r[7]} for r in rows]
-    return {"status":"ok","results":results,"runtime_verified":False, "catalog_provenance":catalog_provenance(root)}
+        sql += " AND s.section=?"
+        args.append(section)
+    sql += " ORDER BY bm25(symbols_fts),s.id LIMIT ?"
+    args.append(budget)
+    return db.execute(sql, args).fetchall()
+
+
+def search(query, *, candidate_id=None, section=None, limit=20):
+    """Bounded exact-first FTS retrieval with generic partial-term recovery.
+
+    Read the small global catalog only. Open individual candidate SQLite files
+    later, after the model chooses an actual (candidate, section, ordinal).
+    """
+    root = _root()
+    if root is None:
+        return {"status": "unavailable", "reason": "Native catalog not activated or unavailable",
+                "results": [], "storage_diagnostics": storage_diagnostics()}
+    if not isinstance(query, str):
+        return {"status": "invalid_query", "results": []}
+    words = list(dict.fromkeys(w.casefold() for w in re.findall(r"\\w+", query[:512])))[:16]
+    if not words:
+        return {"status": "invalid_query", "results": []}
+    if type(limit) is not int or not 1 <= limit <= MAX_RESULTS:
+        return {"status": "invalid_limit", "results": [],
+                "reason": f"limit must be an integer between 1 and {MAX_RESULTS}"}
+    if candidate_id is not None and (not isinstance(candidate_id, str) or not candidate_id.strip()):
+        return {"status": "invalid_candidate_id", "results": []}
+    if section is not None and (not isinstance(section, str) or not section.strip()):
+        return {"status": "invalid_section", "results": []}
+
+    tokens = ['"' + w + '"' for w in words]
+    exact_expression = " AND ".join(tokens)
+    # The relaxed query remains fully parameterized. No synonym mapping,
+    # object-id ranking, or question-specific SQL is used.
+    relaxed_expression = " OR ".join(tokens)
+    budget = min(600, max(80, limit * 12))
+    with _open(root / "catalog.sqlite") as db:
+        exact = _catalog_search_rows(
+            db, exact_expression, candidate_id, section, budget
+        )
+        relaxed = []
+        if len(words) > 1 and len(exact) < limit:
+            relaxed = _catalog_search_rows(
+                db, relaxed_expression, candidate_id, section, budget
+            )
+
+    hits = {}
+    for match_kind, rows in (("all_terms", exact), ("partial_terms", relaxed)):
+        for row in rows:
+            # Stable FTS row ID prevents duplicate (candidate, section, ordinal)
+            # references across exact and broader retrieval.
+            if row[0] not in hits:
+                labels = (row[4], row[5])
+                indexed_words = set(
+                    w.casefold() for text in labels for w in re.findall(r"\\w+", text)
+                )
+                matched = [word for word in words if word in indexed_words]
+                if not matched:
+                    continue
+                targets = _indexed_source_targets(*labels)
+                procedures = [value for value in targets if "." in value]
+                source_target = procedures[0] if len(procedures) == 1 else None
+                candidate = row[1]
+                section_name, ordinal = row[2], row[3]
+                hits[row[0]] = {
+                    "candidate_id": candidate, "section": section_name,
+                    "ordinal": ordinal, "name": row[4], "context": row[5],
+                    "source_sha": row[6], "analysis_fingerprint": row[7],
+                    "candidate_zip_sha256": row[8],
+                    "matched_terms": matched, "match_kind": match_kind,
+                    "referenced_source_targets": targets,
+                    "procedure_target": source_target,
+                    "source_target_unambiguous": source_target is not None,
+                    "next_tool_arguments": {
+                        "list_native_candidate_sections": {"candidate_id": candidate},
+                        "list_native_candidate_records": {
+                            "candidate_id": candidate, "section": section_name,
+                            "offset": ordinal, "limit": 1,
+                        },
+                        "read_native_candidate_evidence_by_ordinal": {
+                            "candidate_id": candidate, "section": section_name,
+                            "ordinal": ordinal,
+                        },
+                        **({"read_nav_procedure_cal_source": {
+                            "company": "datascrip", "target": source_target,
+                        }} if source_target else {}),
+                    },
+                    "_score": row[9],
+                    "_id": row[0],
+                }
+    ranked = sorted(
+        hits.values(),
+        key=lambda item: (
+            0 if item["match_kind"] == "all_terms" else 1,
+            -len(item["matched_terms"]),
+            item["_score"],
+            item["_id"],
+        ),
+    )
+    results = []
+    for hit in ranked[:limit]:
+        results.append({key: value for key, value in hit.items()
+                        if key not in {"_score", "_id"}})
+    return {
+        "status": "ok", "results": results,
+        "search_strategy": "exact_then_partial_terms",
+        "query_terms": words,
+        "exact_match_count_in_budget": len(exact),
+        "partial_match_recovery_used": bool(relaxed),
+        "search_budget_per_pass": budget,
+        "search_truncated": len(exact) == budget or len(relaxed) == budget,
+        "search_limit": limit,
+        "evidence_scope": "catalog_symbol_descriptors_only",
+        "source_claims_verified": False,
+        "runtime_verified": False,
+        "catalog_provenance": catalog_provenance(root),
+    }
 
 
 def sections(candidate_id):

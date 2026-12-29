@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: bare EXIT, ERROR and FIELDERROR terminal CFG path propagation, branch-aware data flow
-purpose: explicit focused CI after generalized terminal detection correction
+scope: root source identity relevance, statement windows, guarded effects, terminal CFG and holdout gate
+purpose: manually validate general rank behavior
 requested-at: 2026-12-29
-request-sequence: 67
+request-sequence: 68

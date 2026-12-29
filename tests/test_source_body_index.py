@@ -347,3 +347,28 @@ def test_bounded_window_postings_disclose_partial_coverage(tmp_path):
     assert result["index_coverage"]["source_window_posting_budget_reached"] is True
     assert result["status"] == "partial"
     assert result["question_answer_verified"] is False
+
+
+def test_identity_source_roots_distinguish_same_body_across_objects(tmp_path):
+    root = tmp_path / "input" / "example"
+    root.mkdir(parents=True)
+    body = ('      IF Doc."Inventory Reference" <> \'\' THEN\n'
+            '        Doc.VALIDATE("Transfer Quantity",5);\n')
+    def unit(oid, title):
+        return (f"OBJECT Codeunit {oid} {title}\n"
+                "{\n  CODE\n  {\n"
+                "    PROCEDURE Reconcile()\n    BEGIN\n"
+                + body + "    END;\n  }\n}\n")
+    archive = root / "example.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("AllObjects.txt",
+                    unit(65001, "Opaque Logic") +
+                    unit(65002, "Inventory Transfer"))
+    output = tmp_path / "search" / "example" / "source_body.db"
+    build_source_body_index(archive, output)
+    result = retrieve_nav_source_body_evidence(
+        "example", "inventory transfer reconciliation", str(tmp_path), limit=10)
+    assert result["index_coverage"]["identity_relevance_signal"] == (
+        "source_indexed_object_procedure_signature_roots")
+    assert result["matches"][0]["identity"] == "Codeunit 65002.Reconcile"
+    assert all(row["causal_answer_verified"] is False for row in result["matches"])

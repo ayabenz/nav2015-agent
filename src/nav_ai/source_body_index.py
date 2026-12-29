@@ -307,11 +307,14 @@ def search_source_body_index(
                     not isinstance(t, str) or len(t) > 80 for t in extra):
                 raise ValueError("search_terms must be up to 12 short strings")
             question_terms = {
-                t for t in normalize(query).split() if len(t) >= 4 and t not in _STOP}
+                t for t in normalize(query).split() if len(t) >= 3 and t not in _STOP}
             expansion_terms = {
                 t for t in normalize(" ".join(extra)).split()
-                if len(t) >= 4 and t not in _STOP}
+                if len(t) >= 3 and t not in _STOP}
             terms = question_terms | expansion_terms
+            # Three-character source identifiers are meaningful in C/AL.
+            # Admit them only when present in the immutable source corpus;
+            # corpus document frequency then controls their candidate budget.
             all_roots = {
                 lexical_root(t) for t in terms if len(lexical_root(t)) >= 3}
             if not all_roots:

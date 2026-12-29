@@ -7,7 +7,8 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY pyproject.toml ./
 COPY src/ ./src/
-RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.6.0+cpu"\nRUN python -m pip install --no-cache-dir -e ".[mcp,semantic]" uvicorn httpx
+RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.6.0+cpu"
+RUN python -m pip install --no-cache-dir -e ".[mcp,semantic]" uvicorn httpx
 COPY data/ ./data/
 # Build an immutable per-company full procedure/trigger body FTS index from
 # original NAV archives. No query/object/business mapping and no Hardened rebuild.

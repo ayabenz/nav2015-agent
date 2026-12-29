@@ -507,3 +507,18 @@ def test_corpus_attested_three_letter_source_terms_are_not_discarded(tmp_path):
     assert "abc" not in result["index_coverage"]["query_terms_not_in_index"]
     assert result["matches"][0]["source_line_independently_attested"] is True
     assert result["question_answer_verified"] is False
+
+
+def test_model_concept_groups_preserve_joint_source_retrieval(tmp_path):
+    archive, output, _ = _create_source(tmp_path)
+    build_source_body_index(archive, output)
+    result = retrieve_nav_source_body_evidence(
+        "example", "bagaimana ketentuan tersebut", str(tmp_path), limit=10,
+        search_terms=["outstanding invoice charge", "transfer reservation quantity"])
+    coverage = result["index_coverage"]
+    assert coverage["concept_group_count"] == 2
+    assert coverage["concept_group_posting_hits"] >= 2
+    assert coverage["concept_group_posting_budget_reached"] is False
+    assert coverage["cross_language_semantic_equivalence_verified"] is False
+    assert all(row["source_line_independently_attested"] for row in result["matches"])
+    assert not result["question_answer_verified"]

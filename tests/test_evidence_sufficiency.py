@@ -91,3 +91,68 @@ def test_missing_or_unresolved_requirement_is_exposed():
 def test_invalid_contract_fails_closed(requirements, observations):
     with pytest.raises(ValueError):
         audit.assess_nav_evidence_sufficiency("datascrip", requirements, observations)
+
+
+@pytest.mark.parametrize("target,line,procedure_start,procedure_end,expected", [
+    ("Table 38.QtyToReceiveIsZero", 3105, 3100, 3107, True),
+    ("Codeunit 22.CheckItemTracking", 3931, 3925, 3937, True),
+    ("Codeunit 22.CheckItemTracking", 3940, 3925, 3937, False),
+    ("Table 38.DoesNotExist", 3105, 3100, 3107, False),
+])
+def test_qualified_procedure_references_attest_only_within_real_source_scope(
+    monkeypatch, target, line, procedure_start, procedure_end, expected,
+):
+    object_target, procedure = target.split(".", 1)
+
+    def structure(company, resolved, root):
+        assert resolved == object_target
+        return {
+            "source": {
+                "object_line_start": 1, "object_line_end": 5000,
+            },
+            "procedures": [{
+                "name": "CheckItemTracking" if "Codeunit" in object_target
+                        else "QtyToReceiveIsZero",
+                "line_start": procedure_start, "line_end": procedure_end,
+            }],
+        }
+
+    def reader(company, resolved, root, *, start_line, end_line, max_chars):
+        assert resolved == object_target
+        assert start_line == end_line == line
+        return {"source_sha256": SHA, "source": f"{line}: FIELDERROR(Quantity);",
+                "source_citation": f"original.zip!/{object_target}.txt:{line}-{line}"}
+
+    monkeypatch.setattr(audit, "inspect_nav_object_structure", structure)
+    monkeypatch.setattr(audit, "read_nav_object_cal_source", reader)
+    result = audit.assess_nav_evidence_sufficiency(
+        "datascrip", [{"id": "r", "evidence_kind": "source_statement"}],
+        [{"requirement_id": "r", "target": target, "line": line,
+          "source_sha256": SHA, "statement": "FIELDERROR(Quantity)"}])
+    assert result["source_reference_coverage"] == int(expected)
+    assert result["observations"][0]["status"] == (
+        "source_location_attested" if expected else "not_attested")
+    assert result["independent_semantic_answer_verified"] is False
+
+
+def test_qualified_trigger_uses_actual_original_entrypoint_bounds(monkeypatch):
+    def structure(company, target, root):
+        assert target == "Page 57"
+        return {"source": {"object_line_start": 1, "object_line_end": 200}}
+    def entry(company, target, root, max_chars):
+        assert target == "Page 57.@OnAction"
+        return {"line_start": 10, "line_end": 15, "source_sha256": SHA}
+    def reader(company, target, root, *, start_line, end_line, max_chars):
+        assert target == "Page 57"
+        return {"source_sha256": SHA, "source": f"{start_line}: ERROR('invalid');",
+                "source_citation": f"source.zip!/Page57.txt:{start_line}-{end_line}"}
+    monkeypatch.setattr(audit, "inspect_nav_object_structure", structure)
+    monkeypatch.setattr(audit, "read_nav_procedure_cal_source", entry)
+    monkeypatch.setattr(audit, "read_nav_object_cal_source", reader)
+    for line, expected in ((12, 1), (19, 0)):
+        result = audit.assess_nav_evidence_sufficiency(
+            "datascrip", [{"id": "r", "evidence_kind": "source_statement"}],
+            [{"requirement_id": "r", "target": "Page 57.@OnAction",
+              "line": line, "source_sha256": SHA,
+              "statement": "ERROR('invalid')"}])
+        assert result["source_reference_coverage"] == expected

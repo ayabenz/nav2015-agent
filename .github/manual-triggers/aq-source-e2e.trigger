@@ -1,4 +1,4 @@
 request: isolated-original-source-e2e
-scope: exact post-pagination commit, authenticated MCP candidate_offset public schema, original source full index generation
+scope: corpus attested three-letter roots, paginated original NAV source discovery, 34 visible OAuth-protected MCP tools and source integrity
 requested-at: 2026-12-29
-request-sequence: 20261229-07
+request-sequence: 20261229-08

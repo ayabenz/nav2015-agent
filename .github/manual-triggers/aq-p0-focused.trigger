@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: source-body original C/AL identity handoff to read/analyze/callers/callees and AI tool descriptions
+scope: seal provenance and prevent spent historic questions from entering new holdout cohort
 requested-at: 2026-12-30
-request-sequence: 123
+request-sequence: 124

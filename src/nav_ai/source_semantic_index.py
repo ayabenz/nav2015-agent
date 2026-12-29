@@ -14,18 +14,20 @@ import math
 import os
 import sqlite3
 import struct
+import re
 
 MODEL_ID = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 SCHEMA = "nav-source-semantic-v1"
 MAX_UNITS = 60000
 MAX_DIMENSION = 2048
+_SHA = re.compile(r"^[a-f0-9]{40}$")
 
 
 @lru_cache(maxsize=1)
-def _load_encoder():
+def _load_encoder(revision: str):
     """Use only an already-installed, locally cached model at serving time."""
     from sentence_transformers import SentenceTransformer
-    return SentenceTransformer(MODEL_ID, local_files_only=True)
+    return SentenceTransformer(MODEL_ID, revision=revision, local_files_only=True, trust_remote_code=False)
 
 
 def _vector(values):
@@ -47,12 +49,14 @@ def _encode(model, texts):
 
 
 def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
-                         max_units: int = MAX_UNITS) -> dict:
+                         max_units: int = MAX_UNITS, model_revision: str | None = None) -> dict:
     """Create an atomic, source-bound vector index from existing FTS units.
 
     A bounded all-or-nothing build prevents silent top-of-corpus coverage.
     Rows are derived from indexed C/AL names and bodies, never query answers.
     """
+    if not isinstance(model_revision, str) or not _SHA.fullmatch(model_revision):
+        raise ValueError("model revision must be a pinned commit SHA")
     if type(max_units) is not int or not 1 <= max_units <= MAX_UNITS:
         raise ValueError("invalid unit budget")
     body_db, output = Path(body_db), Path(output)
@@ -69,7 +73,7 @@ def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
         if len(rows) > max_units or len(rows) != int(metadata["unit_count"]):
             raise ValueError("semantic index would have partial unit coverage")
     if encoder is None:
-        encoder = _load_encoder()
+        encoder = _load_encoder(model_revision)
     output.parent.mkdir(parents=True, exist_ok=True)
     tmp = output.with_suffix(output.suffix + ".building")
     tmp.unlink(missing_ok=True)
@@ -94,6 +98,7 @@ def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
                                (unit_id, struct.pack(f"<{dimension}f", *vector)))
             db.executemany("INSERT INTO metadata VALUES (?,?)", [
                 ("schema", SCHEMA), ("model", MODEL_ID),
+                ("model_revision", model_revision),
                 ("source_sha256", metadata["source_sha256"]),
                 ("source_body_schema", metadata["schema"]),
                 ("unit_count", str(len(rows))),
@@ -105,6 +110,7 @@ def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
         tmp.unlink(missing_ok=True)
     return {"schema": SCHEMA, "model": MODEL_ID,
             "source_sha256": metadata["source_sha256"],
+            "model_revision": model_revision,
             "indexed_units": len(rows), "dimension": dimension}
 
 
@@ -127,6 +133,7 @@ def semantic_candidates(company: str, query: str, data_dir: str, *,
             dimension = int(meta.get("dimension", "0"))
             count = int(meta.get("unit_count", "0"))
             if (meta.get("schema") != SCHEMA or meta.get("model") != MODEL_ID
+                    or not _SHA.fullmatch(meta.get("model_revision", ""))
                     or meta.get("source_sha256") != source_sha256
                     or meta.get("source_body_schema") != "nav-source-body-fts-v4"
                     or not 1 <= dimension <= MAX_DIMENSION
@@ -139,7 +146,7 @@ def semantic_candidates(company: str, query: str, data_dir: str, *,
                         "semantic_proof": False}
             if encoder is None:
                 try:
-                    encoder = _load_encoder()
+                    encoder = _load_encoder(meta['model_revision'])
                 except (ImportError, OSError, RuntimeError, ValueError):
                     return {"status": "model_unavailable", "candidates": [],
                             "semantic_proof": False}
@@ -167,6 +174,7 @@ def semantic_candidates(company: str, query: str, data_dir: str, *,
                 {"unit_id": unit_id, "similarity": round(rank[0], 6)}
                 for rank, unit_id in ordered],
                 "indexed_units": count, "model": MODEL_ID,
+                "model_revision": meta["model_revision"],
                 "semantic_proof": False, "source_sha256_verified": True}
     except (sqlite3.Error, OSError, ValueError, TypeError):
         return {"status": "index_unavailable", "candidates": [],
@@ -178,8 +186,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--body-index", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--model-revision", required=True)
     args = parser.parse_args()
-    print(build_semantic_index(args.body_index, args.output))
+    print(build_semantic_index(args.body_index, args.output,
+                               model_revision=args.model_revision))
 
 
 if __name__ == "__main__":

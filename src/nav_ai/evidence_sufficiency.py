@@ -12,7 +12,8 @@ from pathlib import Path
 from collections.abc import Mapping
 
 from .object_resolver import canonical_nav_identity
-from .source_audit import inspect_nav_object_structure, read_nav_object_cal_source
+from .source_audit import (inspect_nav_object_structure, read_nav_object_cal_source,
+                           read_nav_procedure_cal_source)
 
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _KINDS = frozenset({
@@ -88,15 +89,41 @@ def assess_nav_evidence_sufficiency(
                 and _SHA.fullmatch(sha) and type(line) is int and line >= 1
                 and isinstance(statement, str) and 1 <= len(statement) <= 300):
             canonical = canonical_nav_identity(target)
-            if canonical and "." not in canonical:
+            if canonical:
+                object_target, separator, procedure_name = canonical.partition(".")
                 try:
-                    if canonical not in source_metadata:
-                        source_metadata[canonical] = inspect_nav_object_structure(company, canonical, root)["source"]
-                    meta = source_metadata[canonical]
+                    if object_target not in source_metadata:
+                        source_metadata[object_target] = inspect_nav_object_structure(
+                            company, object_target, root)
+                    structure = source_metadata[object_target]
+                    meta = structure["source"]
+                    scope_ok = True
+                    if separator:
+                        # A qualified procedure must really exist AND contain
+                        # the proposed line. Object-only matching would attest
+                        # a statement belonging to another procedure.
+                        if procedure_name.startswith("@"):
+                            # NAV trigger/action bodies require source-backed
+                            # entrypoint resolution, not guessed line ranges.
+                            entry = read_nav_procedure_cal_source(
+                                company, canonical, root, max_chars=32000)
+                            scope_ok = (entry["line_start"] <= line <= entry["line_end"]
+                                        and entry["source_sha256"] == sha)
+                        else:
+                            procedure_rows = [
+                                item for item in structure.get("procedures", [])
+                                if item["name"].casefold() == procedure_name.casefold()]
+                            scope_ok = (
+                                len(procedure_rows) == 1
+                                and procedure_rows[0]["line_start"] <= line
+                                <= procedure_rows[0]["line_end"]
+                            )
+                        if not scope_ok:
+                            reason = "line_outside_qualified_procedure_or_target_unresolved"
                     offset = line - meta["object_line_start"] + 1
-                    if 1 <= offset <= meta["object_line_end"] - meta["object_line_start"] + 1:
+                    if scope_ok and 1 <= offset <= meta["object_line_end"] - meta["object_line_start"] + 1:
                         excerpt = read_nav_object_cal_source(
-                            company, canonical, root, start_line=offset,
+                            company, object_target, root, start_line=offset,
                             end_line=offset, max_chars=1000)
                         body = excerpt["source"].partition(": ")[2]
                         if excerpt["source_sha256"] != sha:
@@ -106,12 +133,12 @@ def assess_nav_evidence_sufficiency(
                         else:
                             status, reason = "source_location_attested", "exact_original_source_line_and_hash"
                             citation = excerpt["source_citation"]
-                    else:
+                    elif scope_ok:
                         reason = "line_outside_object"
-                except (OSError, ValueError, KeyError, TypeError) as exc:
+                except (OSError, ValueError, KeyError, TypeError):
                     reason = "source_unavailable_or_unresolvable"
             else:
-                reason = "canonical_object_target_required"
+                reason = "canonical_object_or_procedure_target_required"
         records.append({"index": index, "requirement_id": key,
                         "status": status, "reason": reason, "source_citation": citation,
                         "runtime_verified": False, "claim_semantically_verified": False})

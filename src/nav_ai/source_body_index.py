@@ -49,6 +49,7 @@ def _objects_in_member(member: str, text: str):
 from .hybrid_retrieval_recovery import lexical_root, matched_query_tokens
 from .object_resolver import normalize
 from .semantic_relationships import _sanitized_lines
+from .statement_locality import statement_locality
 
 _SCHEMA_VERSION = "nav-source-body-fts-v2"
 _MAX_FTS_HITS = 800
@@ -375,7 +376,9 @@ def search_source_body_index(
                          "source_citation": f'{resolved["source_file"]}:{lineno}-{lineno}'})
         if not hits:
             continue
-        score = len(coverage) * 14 + len({h["kind"] for h in hits}) * 7 - float(rank)
+        locality = statement_locality(hits)
+        score = (len(coverage) * 14 + len({h["kind"] for h in hits}) * 7
+                 + locality["score"] - float(rank))
         results.append({
             "identity": f"{identity}.{name}", "object_identity": identity,
             "procedure_name": name, "source_unit_kind": kind,
@@ -387,6 +390,7 @@ def search_source_body_index(
             "observed_body_terms": sorted(coverage),
             "unmatched_query_terms": sorted(terms-coverage),
             "retrieval_score": round(score, 3),
+            "statement_locality": locality,
             "source_line_independently_attested": True,
             "cfg_path_verified": False, "causal_answer_verified": False,
             "runtime_verified": False,
@@ -410,6 +414,7 @@ def search_source_body_index(
             "source_proximity_search": "bounded_fts24_token_NEAR_pair_candidates",
             "source_proximity_pairs": len(candidate_pairs),
             "source_proximity_is_causal_proof": False,
+            "statement_locality_scoring": "bounded_attested_source_lines_only",
             "full_original_source_index_built": True,
             "cross_language_semantic_equivalence_verified": False,
         },

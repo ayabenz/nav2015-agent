@@ -2486,5 +2486,20 @@
     "new_authenticated_e2e_status": "success",
     "new_staging_status": "SUCCESS",
     "real_source_check": "Table1248.InsertFromCustomerLedgerEntry lines 60 and 63 both preserve prior Remaining Amount assignment"
+  },
+  "aq_var_callsite_20261229": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "verified_focused_test_sha": "fc56b50ee2ea50cf19e6bfc220c1f36c064a12b4",
+    "focused_ci_run_id": 52520315245,
+    "tests_passed": 240,
+    "original_source_e2e_run_id": 52520015360,
+    "original_source_e2e_status_at_checkpoint": "in_progress",
+    "staging_deployment_id": "34ed9467-1e89-464f-8815-36bbd88313a5",
+    "staging_code_sha": "66945aac66867fd3b520ddb26f83a448441877a7",
+    "latest_declaration_identity_fix_staging_verified": false,
+    "unseen_semantic_accuracy": "NOT_MEASURED",
+    "production_deployed": false,
+    "datascrip_modified": false
   }
 }

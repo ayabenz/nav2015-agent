@@ -66,9 +66,66 @@ def create_server() -> MCPServer:
             return server.tool(**options)(snapshot.tool(function) if snapshot else function)
         return register
 
+    def _bounded_tool_response(name: str, response: dict[str, Any], *,
+                               offset: int, limit: int) -> dict[str, Any]:
+        """Page source/index lists without reducing the underlying evidence index.
+
+        No business question routing or source claims occur here. AI can request
+        later pages explicitly; every omitted member is counted.
+        """
+        if response.get("status") not in {"success", "answered"}:
+            return response
+        inner = response.get("result")
+        if not isinstance(inner, dict):
+            return response
+        lists = []
+        details = inner.get("evidence")
+        if isinstance(details, list):
+            lists.append((inner, "evidence"))
+        elif name == "lookup_nav_object_metadata" and isinstance(details, dict):
+            lists.extend((details, key) for key, val in details.items() if isinstance(val, list))
+        elif name == "inspect_nav_object_structure":
+            lists.extend((inner, key) for key, val in inner.items()
+                         if key in {"fields", "keys", "triggers", "variables",
+                                    "procedures", "dependencies"} and isinstance(val, list))
+        if not lists:
+            return response
+        page_info = {}
+        for parent, key in lists:
+            members = parent[key]
+            page = []
+            for item in members[offset:offset + limit]:
+                if isinstance(item, dict) and isinstance(item.get("source_snippet"), str):
+                    snippet = item["source_snippet"]
+                    if len(snippet) > 800:
+                        item = {**item, "source_snippet": snippet[:800],
+                                "snippet_truncated": True}
+                page.append(item)
+            parent[key] = page
+            page_info[key] = {
+                "total": len(members), "offset": offset, "returned": len(page),
+                "next_offset": offset + len(page) if offset + len(page) < len(members) else None,
+            }
+        inner["pagination"] = page_info
+        return response
+
     def invoke(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         try:
+            pagination_tools = {
+                "search_nav_source_symbols", "find_nav_table_references",
+                "lookup_nav_object_metadata", "inspect_nav_object_structure",
+            }
+            if name in pagination_tools:
+                arguments = dict(arguments)
+                offset = arguments.pop("offset", 0)
+                limit = arguments.pop("limit", 10)
+                if type(offset) is not int or not 0 <= offset <= 100000:
+                    raise ValueError("offset must be 0..100000")
+                if type(limit) is not int or not 1 <= limit <= 50:
+                    raise ValueError("limit must be 1..50")
             result = call_tool(name, arguments)
+            if name in pagination_tools:
+                result = _bounded_tool_response(name, result, offset=offset, limit=limit)
             if (name in {"read_nav_procedure_cal_source", "read_nav_object_cal_source"}
                     and result.get("status") == "success"
                     and isinstance(result.get("result"), dict)):
@@ -133,9 +190,9 @@ def create_server() -> MCPServer:
                        data_dir=data_dir)
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
-    def search_nav_source_symbols(company: str, query: str, data_dir: str = "data") -> dict[str, Any]:
+    def search_nav_source_symbols(company: str, query: str, data_dir: str = "data", offset: int = 0, limit: int = 10) -> dict[str, Any]:
         """Look up indexed NAV object, field, variable and procedure symbols and source locations. Suitable for entity discovery; returned names are candidate identities, not verified causal or runtime effects. Continue with original source tools when evidence is insufficient. Use when: Find NAV object/field/procedure names and canonical identity from text. Contrast: Unlike read_nav_procedure_cal_source, an index hit does not include the exact implementation. Inputs: Pass company and a descriptive query; data_dir is optional backend storage root. Returns: Indexed symbol candidates and source locations. Evidence boundary: Verify the relevant original C/AL before causal claims. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides."""
-        return invoke("search_nav_source_symbols", {"company": company, "query": query, "data_dir": data_dir})
+        return invoke("search_nav_source_symbols", {"company": company, "query": query, "data_dir": data_dir, "offset": offset, "limit": limit})
 
     @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_reconstruction_sections(
@@ -317,9 +374,9 @@ def create_server() -> MCPServer:
                                                    "max_nodes": max_nodes, "limit": limit})
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
-    def lookup_nav_object_metadata(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
+    def lookup_nav_object_metadata(company: str, target: str, data_dir: str = "data", offset: int = 0, limit: int = 10) -> dict[str, Any]:
         """Inspect indexed NAV object identity and metadata by canonical target or indexed name. For unknown names, use any suitable symbol/source discovery tool; ambiguous names require source-backed disambiguation before causal claims. Use when: Identify a NAV object and inspect indexed metadata, dependencies and structure. Contrast: Unlike read_nav_object_cal_source it is a metadata lookup, not exact C/AL statements. Inputs: Get canonical object target from search_nav_source_symbols/discover_nav_entrypoint_candidates or known NAV object identity. Returns: Indexed object identity, available attributes and dependencies. Evidence boundary: Use read_nav_object_cal_source/inspect_nav_object_structure when exact declarations, assignments or triggers matter. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. NAV identity syntax: compact/spaced type-number identifiers are equivalent (e.g. Table291 = Table 291; Codeunit80.Post = Codeunit 80.Post). Unresolved business names still require source-index discovery; candidate_id is a separate storage key."""
-        return invoke("lookup_nav_object_metadata", {"company": company, "target": target, "data_dir": data_dir})
+        return invoke("lookup_nav_object_metadata", {"company": company, "target": target, "data_dir": data_dir, "offset": offset, "limit": limit})
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def lookup_nav_procedure_metadata(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
@@ -345,9 +402,9 @@ def create_server() -> MCPServer:
                                                 "data_dir": data_dir, "max_chars": max_chars})
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
-    def inspect_nav_object_structure(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
+    def inspect_nav_object_structure(company: str, target: str, data_dir: str = "data", offset: int = 0, limit: int = 10) -> dict[str, Any]:
         """Audit NAV source structure, fields, keys, triggers, variables, procedures, declarations and source provenance. Use when: Enumerate original-source declarations, fields, keys, triggers and procedures of one NAV object. Contrast: Unlike lookup_nav_object_metadata it audits the underlying C/AL structure; unlike read_nav_object_cal_source it organizes extracted members. Inputs: Provide verified NAV object target. Returns: Source-audited structure, signatures, counts and provenance. Evidence boundary: Extracted structure must not be mistaken for execution order. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. NAV identity syntax: compact/spaced type-number identifiers are equivalent (e.g. Table291 = Table 291; Codeunit80.Post = Codeunit 80.Post). Unresolved business names still require source-index discovery; candidate_id is a separate storage key."""
-        return invoke("inspect_nav_object_structure", {"company": company, "target": target, "data_dir": data_dir})
+        return invoke("inspect_nav_object_structure", {"company": company, "target": target, "data_dir": data_dir, "offset": offset, "limit": limit})
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def find_nav_direct_callers(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
@@ -365,9 +422,9 @@ def create_server() -> MCPServer:
         return invoke("trace_nav_transitive_callers", {"company": company, "target": target, "data_dir": data_dir})
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
-    def find_nav_table_references(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
+    def find_nav_table_references(company: str, target: str, data_dir: str = "data", offset: int = 0, limit: int = 10) -> dict[str, Any]:
         """Find indexed READ/WRITE usage for a NAV Table. Use when: Find source-indexed READ/WRITE references to a NAV Table. Contrast: Unlike lookup_nav_object_metadata it describes operations referencing the table, not its field schema. Inputs: Provide Table target (canonical NAV object identity) and company. Returns: Indexed READ/WRITE references and source locations. Evidence boundary: Indexed usage does not prove a committed database write. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. NAV identity syntax: compact/spaced type-number identifiers are equivalent (e.g. Table291 = Table 291; Codeunit80.Post = Codeunit 80.Post). Unresolved business names still require source-index discovery; candidate_id is a separate storage key."""
-        return invoke("find_nav_table_references", {"company": company, "target": target, "data_dir": data_dir})
+        return invoke("find_nav_table_references", {"company": company, "target": target, "data_dir": data_dir, "offset": offset, "limit": limit})
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def analyze_nav_procedure_conditions(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:

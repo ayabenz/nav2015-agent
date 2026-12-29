@@ -236,14 +236,41 @@ def semantic_candidates(company: str, query: str, data_dir: str, *,
                 return {"status": "model_dimension_mismatch", "candidates": [],
                         "semantic_proof": False}
             scores = {}
-            for unit_id, blob in db.execute(
-                    "SELECT unit_id,embedding FROM vectors ORDER BY unit_id,chunk_index"):
-                if len(blob) != 4*dimension:
-                    return {"status": "corrupt_vector", "candidates": [],
-                            "semantic_proof": False}
-                target = struct.unpack(f"<{dimension}f", blob)
-                score = max(sum(x*y for x, y in zip(v, target)) for v in vectors)
-                scores[unit_id] = max(score, scores.get(unit_id, float("-inf")))
+            try:
+                import numpy as np
+            except ImportError:
+                np = None  # Lightweight contract tests and FTS-only installs.
+            cursor = db.execute(
+                "SELECT unit_id,embedding FROM vectors ORDER BY unit_id,chunk_index")
+            if np is not None:
+                # Bounded matrix multiplication prevents Python-level 384D
+                # loops becoming a latency bottleneck on large NAV corpora.
+                query_matrix = np.asarray(vectors, dtype=np.float32)
+                while batch := cursor.fetchmany(256):
+                    if any(len(blob) != 4 * dimension for _, blob in batch):
+                        return {"status": "corrupt_vector", "candidates": [],
+                                "semantic_proof": False}
+                    matrix = np.frombuffer(
+                        b"".join(blob for _, blob in batch),
+                        dtype="<f4").reshape(len(batch), dimension)
+                    if not np.isfinite(matrix).all():
+                        return {"status": "corrupt_vector", "candidates": [],
+                                "semantic_proof": False}
+                    similarities = (matrix @ query_matrix.T).max(axis=1)
+                    for (unit_id, _), value in zip(batch, similarities):
+                        score = float(value)
+                        scores[unit_id] = max(score, scores.get(unit_id, float("-inf")))
+            else:
+                for unit_id, blob in cursor:
+                    if len(blob) != 4 * dimension:
+                        return {"status": "corrupt_vector", "candidates": [],
+                                "semantic_proof": False}
+                    target = struct.unpack(f"<{dimension}f", blob)
+                    if not all(math.isfinite(x) for x in target):
+                        return {"status": "corrupt_vector", "candidates": [],
+                                "semantic_proof": False}
+                    score = max(sum(x*y for x, y in zip(v, target)) for v in vectors)
+                    scores[unit_id] = max(score, scores.get(unit_id, float("-inf")))
             ordered = heapq.nlargest(
                 limit, ((score, -unit_id) for unit_id, score in scores.items()))
             return {"status": "ready", "candidates": [

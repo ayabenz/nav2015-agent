@@ -324,3 +324,26 @@ def test_v3_source_window_index_distinguishes_distant_statement_terms(tmp_path):
     assert result["index_coverage"]["source_window_is_causal_proof"] is False
     assert isinstance(result["index_coverage"]["source_window_posting_budget_reached"], bool)
     assert result["question_answer_verified"] is False
+
+def test_bounded_window_postings_disclose_partial_coverage(tmp_path):
+    root = tmp_path / "input" / "example"
+    root.mkdir(parents=True)
+    entries = []
+    for oid in range(63001, 63047):
+        entries.append(
+            f"OBJECT Codeunit {oid} Opaque Source\n"
+            "{\n  CODE\n  {\n"
+            "    PROCEDURE ProcessData()\n    BEGIN\n"
+            '      IF Ledger."Reconciliation Token" <> 0 THEN\n'
+            '        Ledger.VALIDATE("Conditional Signal",TRUE);\n'
+            "    END;\n  }\n}\n")
+    archive = root / "example.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("AllObjects.txt", "".join(entries))
+    destination = tmp_path / "search" / "example" / "source_body.db"
+    build_source_body_index(archive, destination)
+    result = retrieve_nav_source_body_evidence(
+        "example", "reconciliation conditional signal", str(tmp_path), limit=10)
+    assert result["index_coverage"]["source_window_posting_budget_reached"] is True
+    assert result["status"] == "partial"
+    assert result["question_answer_verified"] is False

@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: source-window FTS v3, BM25, sequential SQLite rowids, query-relevant source guards, cross-domain holdout
-purpose: focused manual CI at final implementation snapshot
+scope: statement FTS v3, root SHA, query-relevant guards, partial-budget and holdout acceptance
+purpose: final manual scoped CI with source coverage regression
 requested-at: 2026-12-29
-request-sequence: 63
+request-sequence: 64

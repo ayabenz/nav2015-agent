@@ -2563,5 +2563,28 @@
     "production_deployed": false,
     "datascrip_modified": false,
     "report_path": "docs/LAPORAN_P0_P1_PENYELESAIAN_20261230.md"
+  },
+  "aq_acceptance_cohort_runner_20261230": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "latest_confirmed_server_sha": "d21378510ebfd9247fd30333eb6e77cda8c6947a",
+    "old_holdout_cases_spent": 26,
+    "untouched_independent_gold_cases_verified": 0,
+    "independent_semantic_accuracy": "NOT_SCORED",
+    "source_semantic_index_staging": "NOT_BUILT",
+    "real_multilingual_model_smoke": "SUCCESS_SUBSET_ONLY",
+    "real_multilingual_model_smoke_run_id": 52632799486,
+    "real_semantic_units_sample": 282,
+    "real_semantic_vectors_sample": 516,
+    "acceptance_runner_explicit_cohort": "IMPLEMENTED",
+    "immutable_answer_review_order_verification": "TESTED",
+    "acceptance_runner_ci_run_id": 52633705736,
+    "acceptance_runner_ci_passed": 19,
+    "isolated_authenticated_e2e_run_id": 52633875356,
+    "isolated_authenticated_e2e_status": "RUNNING_AT_CHECKPOINT",
+    "manual_only_ci": true,
+    "production_deployed": false,
+    "datascrip_modified": false,
+    "report": "docs/PROTOKOL_ACCEPTANCE_AQ_20261230.md"
   }
 }

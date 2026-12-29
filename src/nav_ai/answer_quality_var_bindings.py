@@ -16,58 +16,111 @@ _PARAMETER = re.compile(
 _SYMBOL = re.compile(r'^(?:(?:[A-Za-z_]\w*\.)?(?:"[^"]+"|[A-Za-z_]\w*))$')
 
 
-def _split_top_level(text: str, sep: str) -> list[str]:
-    """Split NAV declarations/arguments without splitting inside parentheses."""
-    result, start, depth, string, double = [], 0, 0, False, False
+def _mask_non_code(source: str) -> str | None:
+    """Hide NAV strings, quoted identifiers and comments without moving offsets.
+
+    C/AL uses doubled quote escapes, // line comments and potentially nested
+    { ... } block comments. On unfinished syntax, do not guess a callsite.
+    """
+    output = list(source)
+    state = "code"
+    nesting = 0
     i = 0
-    while i < len(text):
-        ch = text[i]
-        if ch == "'" and not double:
-            if string and i + 1 < len(text) and text[i + 1] == "'":
-                i += 2
-                continue
-            string = not string
-        elif ch == '"' and not string:
-            double = not double
-        elif not string and not double:
-            if ch == "(":
-                depth += 1
-            elif ch == ")":
-                depth = max(0, depth - 1)
-            elif ch == sep and depth == 0:
-                result.append(text[start:i].strip())
-                start = i + 1
-        i += 1
+    while i < len(source):
+        char = source[i]
+        after = source[i + 1] if i + 1 < len(source) else ""
+        if state == "line_comment":
+            if char == "\n":
+                state = "code"
+            else:
+                output[i] = " "
+            i += 1
+            continue
+        if state == "block_comment":
+            output[i] = " "
+            if char == "{":
+                nesting += 1
+            elif char == "}":
+                nesting -= 1
+                if nesting == 0:
+                    state = "code"
+            i += 1
+            continue
+        if state in {"string", "identifier"}:
+            output[i] = " "
+            quote = "'" if state == "string" else '"'
+            if char == quote:
+                if after == quote:
+                    output[i + 1] = " "
+                    i += 2
+                    continue
+                state = "code"
+            i += 1
+            continue
+        if char == "/" and after == "/":
+            output[i] = output[i + 1] = " "
+            i += 2
+            state = "line_comment"
+        elif char == "{":
+            output[i] = " "
+            nesting = 1
+            state = "block_comment"
+            i += 1
+        elif char in {"'", '"'}:
+            output[i] = " "
+            state = "string" if char == "'" else "identifier"
+            i += 1
+        else:
+            i += 1
+    if state not in {"code", "line_comment"}:
+        return None
+    return "".join(output)
+
+
+def _split_top_level(text: str, sep: str) -> list[str] | None:
+    """Split NAV parameters only at actual top-level separators."""
+    masked = _mask_non_code(text)
+    if masked is None:
+        return None
+    result, start, stack = [], 0, []
+    closing = {")": "(", "]": "["}
+    for index, char in enumerate(masked):
+        if char in {"(", "["}:
+            stack.append(char)
+        elif char in closing:
+            if not stack or stack.pop() != closing[char]:
+                return None
+        elif char == sep and not stack:
+            result.append(text[start:index].strip())
+            start = index + 1
+    if stack:
+        return None
     result.append(text[start:].strip())
     return result
 
 
 def _argument_region(statement: str, procedure_name: str) -> str | None:
-    # Match a method invocation by actual syntactic name. A resolved CALL edge
-    # must also be supplied; a name match alone does not resolve a target.
-    match = re.search(r'(?i)(?<![\w])' + re.escape(procedure_name) + r'\s*\(', statement)
-    if match is None:
+    """Locate a unique executable call, excluding comments and text literals."""
+    masked = _mask_non_code(statement)
+    if masked is None:
         return None
-    start = match.end()
-    depth, quoted, double = 1, False, False
-    i = start
-    while i < len(statement):
-        ch = statement[i]
-        if ch == "'" and not double:
-            if quoted and i + 1 < len(statement) and statement[i + 1] == "'":
-                i += 2
-                continue
-            quoted = not quoted
-        elif ch == '"' and not quoted:
-            double = not double
-        elif not quoted and not double:
-            if ch == "(":
-                depth += 1
-            elif ch == ")":
-                depth -= 1
-                if depth == 0:
-                    return statement[start:i]
-        i += 1
+    pattern = re.compile(
+        r"(?i)(?<![\w@])" + re.escape(procedure_name) + r"(?![\w@])\s*\("
+    )
+    matches = list(pattern.finditer(masked))
+    # A graph edge alone cannot disambiguate multiple syntactic callsites
+    # represented by one observation. Refuse to pair the wrong arguments.
+    if len(matches) != 1:
+        return None
+    start = matches[0].end()
+    depth = 1
+    for index in range(start, len(masked)):
+        if masked[index] == "(":
+            depth += 1
+        elif masked[index] == ")":
+            depth -= 1
+            if depth == 0:
+                return statement[start:index]
     return None
 
 
@@ -88,11 +141,17 @@ def bind_var_actuals(*, callee_target: str, declaration: str,
         return {"status": "unresolved", "reason": "missing_procedure_signature",
                 "bindings": [], "runtime_verified": False}
     formals = _split_top_level(signature.group(1), ";")
+    if formals is None:
+        return {"status": "unresolved", "reason": "formal_declaration_unbalanced",
+                "bindings": [], "runtime_verified": False}
     arguments = _argument_region(call_statement, proc_name)
     if arguments is None:
         return {"status": "unresolved", "reason": "callsite_not_located",
                 "bindings": [], "runtime_verified": False}
     actuals = _split_top_level(arguments, ",") if arguments.strip() else []
+    if actuals is None:
+        return {"status": "unresolved", "reason": "call_arguments_unbalanced",
+                "bindings": [], "runtime_verified": False}
     if len(actuals) != len(formals):
         return {"status": "unresolved", "reason": "formal_actual_arity_mismatch",
                 "bindings": [], "runtime_verified": False}

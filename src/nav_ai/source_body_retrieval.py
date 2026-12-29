@@ -179,6 +179,7 @@ def retrieve_nav_source_body_evidence(
     company: str, query: str, data_dir: str = "data",
     max_objects: int = 24, limit: int = 10,
     search_terms: list[str] | None = None,
+    candidate_offset: int = 0,
 ) -> dict:
     """Read indexed candidate object bodies and return exact matching source spans."""
     if not isinstance(company, str) or not re.fullmatch(
@@ -192,9 +193,15 @@ def retrieve_nav_source_body_evidence(
         raise ValueError("limit outside bounded budget")
     from .source_body_index import search_source_body_index
     indexed = search_source_body_index(
-        company, query, data_dir, limit=limit, search_terms=search_terms)
+        company, query, data_dir, limit=limit, search_terms=search_terms,
+        candidate_offset=candidate_offset)
     if indexed is not None:
         return indexed
+    if candidate_offset:
+        return {"status": "legacy_index_pagination_unavailable", "matches": [],
+                "source_scan": {"candidate_offset": candidate_offset,
+                                "next_candidate_offset": None},
+                "question_answer_verified": False, "runtime_verified": False}
     # Explicitly degraded legacy path for local fixture directories without
     # a prebuilt original-source body index. Never label it full-source search.
     candidates, index = _indexed_objects(company, query, data_dir, max_objects)

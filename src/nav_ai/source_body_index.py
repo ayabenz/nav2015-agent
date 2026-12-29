@@ -273,12 +273,15 @@ def select_diverse_source_candidates(ordered: list[dict],
 def search_source_body_index(
     company: str, query: str, data_dir: str, *,
     limit: int = 10, search_terms: list[str] | None = None,
+    candidate_offset: int = 0,
 ) -> dict | None:
     """Search fully indexed source bodies, then attest bounded original spans.
 
     Return None only if the full-body index is absent, to preserve an explicit
     legacy fallback. A stale/broken present index always fails closed.
     """
+    if type(candidate_offset) is not int or not 0 <= candidate_offset <= 4096:
+        raise ValueError("candidate_offset must be an integer from 0 to 4096")
     from .source_audit import _resolve_object
 
     db_path = Path(data_dir) / "search" / company / "source_body.db"
@@ -486,7 +489,14 @@ def search_source_body_index(
             budget = len(ordered) > _MAX_FTS_HITS
             audit_candidates = select_diverse_source_candidates(
                 ordered, frequencies, source_units, limit=120)
-            candidate_limit_reached = len(ordered) > len(audit_candidates)
+            first_ids = {entry["posting"][:8] for entry in audit_candidates}
+            audit_pool = audit_candidates + [entry for entry in ordered
+                                              if entry["posting"][:8] not in first_ids]
+            audit_candidates = audit_pool[candidate_offset:candidate_offset + 120]
+            next_candidate_offset = (candidate_offset + len(audit_candidates)
+                                     if candidate_offset + len(audit_candidates) < len(audit_pool)
+                                     else None)
+            candidate_limit_reached = next_candidate_offset is not None
             # Retain the existing bounded original-source attestation path.
             # These scores are retrieval scores, not semantic claim scores.
             shortlisted = []
@@ -618,6 +628,9 @@ def search_source_body_index(
         },
         "source_scan": {
             "objects_scanned": scanned, "failed_objects": failed[:16],
+            "candidate_offset": candidate_offset,
+            "next_candidate_offset": next_candidate_offset,
+            "candidate_pool_count": len(audit_pool),
             "total_observed_matches": len(results),
             "matches_truncated": len(results) > limit,
             "retrieval_candidate_limit_reached": candidate_limit_reached,

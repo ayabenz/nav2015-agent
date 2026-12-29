@@ -5,10 +5,7 @@ reports execution, not NAV business truth or complete investigation.
 """
 from __future__ import annotations
 
-from functools import wraps
-import inspect
 import json
-import sqlite3
 from collections.abc import Mapping
 
 
@@ -106,7 +103,7 @@ def normalize_outcome(result: dict) -> dict:
     if failed:
         raw = raw_error if isinstance(raw_error, Mapping) else {
             "message": str(raw_error or observed.get("reason") or status),
-            "code": "INDEX_UNAVAILABLE" if status == "unavailable" else "TOOL_EXCEPTION",
+            "code": "INDEX_UNAVAILABLE" if "unavailable" in {status, inner_status} else "TOOL_EXCEPTION",
         }
         error = _error_detail(raw, status)
         return {**result, "tool_outcome": {
@@ -132,27 +129,18 @@ def normalize_outcome(result: dict) -> dict:
     }}
 
 
-def readable_tool(function):
-    """Keep original MCP signature; do not swallow invalid-parameters protocol errors."""
-    @wraps(function)
-    def wrapped(*args, **kwargs):
-        try:
-            return normalize_outcome(function(*args, **kwargs))
-        except (ValueError, FileNotFoundError, OSError, sqlite3.Error, KeyError,
-                TimeoutError) as exc:
-            raw = str(exc)
-            try:
-                parsed = json.loads(raw)
-            except (TypeError, ValueError):
-                parsed = {}
-            if not isinstance(parsed, dict):
-                parsed = {}
-            code = str(parsed.get("code") or (
-                "NAV_SOURCE_UNAVAILABLE" if isinstance(exc, FileNotFoundError) else
-                "INVALID_TARGET" if isinstance(exc, ValueError) else "TOOL_EXCEPTION"))
-            detail = _error_detail({**parsed, "code": code,
-                                    "message": parsed.get("message") or raw}, "error")
-            raise ValueError(json.dumps(detail, ensure_ascii=False)) from exc
-
-    wrapped.__signature__ = inspect.signature(function)
-    return wrapped
+def exception_diagnostic(exc: Exception) -> dict:
+    """Produce a useful SDK error without guessing missing source facts."""
+    raw = str(exc)
+    try:
+        parsed = json.loads(raw)
+    except (TypeError, ValueError):
+        parsed = {}
+    if not isinstance(parsed, dict):
+        parsed = {}
+    code = str(parsed.get("code") or (
+        "NAV_SOURCE_UNAVAILABLE" if isinstance(exc, FileNotFoundError) else
+        "INVALID_TARGET" if isinstance(exc, ValueError) else
+        "TOOL_EXCEPTION"))
+    return _error_detail({**parsed, "code": code,
+                          "message": parsed.get("message") or raw}, "error")

@@ -1,0 +1,25 @@
+# Optional multilingual original-source retrieval
+
+Status: experimental, **NOT ACCEPTED** for NAV Answer Quality. No production deployment.
+
+This implementation uses `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` as an **independent candidate discovery channel** alongside the existing full-text index. It does not prove any NAV execution path, active configuration, or business conclusion.
+
+## Controlled offline build
+
+The following commands are for an operator with sufficient memory/disk and a local copy of the exact original NAV source and FTS index. They are not part of the default Docker/Railway image.
+
+1. Install optional dependencies: `python -m pip install -e ".[semantic]"`.
+2. Pin the audited Hugging Face model commit, e.g. `e8f8c211226b894fcb81acc59f3b34ba3efd5f42` (check the model repository before choosing a different revision).
+3. Download the pinned model into the environment's local Hugging Face cache, e.g. `python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2',revision='e8f8c211226b894fcb81acc59f3b34ba3efd5f42',trust_remote_code=False)"`.
+4. From the same environment, after creating the exact `source_body.db` from the original archive, run `python -m nav_ai.source_semantic_index --body-index data/search/datascrip/source_body.db --output data/search/datascrip/source_semantic.db --model-revision e8f8c211226b894fcb81acc59f3b34ba3efd5f42`.
+5. For query-time semantic retrieval, the serving process must have the same pinned model already cached locally and the validated `source_semantic.db` next to its exact `source_body.db`. Without either prerequisite the tool reports degraded semantic availability and FTS remains operational.
+
+Do not copy a sidecar across independently rebuilt `source_body.db` files; even if source ZIP bytes match, index generation identity must match. Do not modify `datascrip` or production to enable it without explicit authorization.
+
+## Evidence and evaluation boundaries
+
+- The sidecar includes source archive identity, exact body-index digest, unit coverage, model ID and pinned model revision.
+- A nearest-neighbor hit is a hypothesis, not a verified NAV business answer. Final candidates must be reread from original source and then investigated with CFG, data-flow, CALL graph and claim verification tools.
+- Synthetic stub-encoder tests prove serialization, gating and source-attestation contracts only. They do **not** measure multilingual recall.
+- Before staging adoption, perform a measured real-model comparison of FTS-only versus hybrid on independently sealed **unseen** cross-domain NAV questions; record target recall@k, precision, answer correctness, abstention, unsupported-claim rate, resource usage, and exact model/source fingerprints.
+- The default Dockerfile intentionally does not download a model or build vector indexes. Hardened rebuild is unnecessary.

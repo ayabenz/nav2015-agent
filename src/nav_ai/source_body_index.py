@@ -470,13 +470,18 @@ def search_source_body_index(
                          "source_citation": f'{resolved["source_file"]}:{lineno}-{lineno}'})
         if not hits:
             continue
+        # Identity evidence is derived again from the SHA-attested original
+        # NAV export. Never present an FTS posting as source-proven content.
+        identity_coverage = matched_query_tokens(
+            f'{resolved["parsed"]["object"]["name"]} {name} {unit.get("signature", "")}',
+            terms)
         locality = statement_locality(hits)
         guard_edges = direct_guarded_effects(
             text, source_file=resolved["source_file"],
             source_sha256=resolved["source_sha256"])
         relevant_guards = select_relevant_direct_guards(guard_edges["edges"], terms)
         score = (len(coverage) * 14 + len({h["kind"] for h in hits}) * 7
-                 + locality["score"] - float(rank))
+                 + 18 * len(identity_coverage) + locality["score"] - float(rank))
         results.append({
             "identity": f"{identity}.{name}", "object_identity": identity,
             "procedure_name": name, "source_unit_kind": kind,
@@ -486,6 +491,8 @@ def search_source_body_index(
             "body_evidence": hits[:_MAX_EVIDENCE_ROWS],
             "body_evidence_truncated": len(hits) > _MAX_EVIDENCE_ROWS,
             "observed_body_terms": sorted(coverage),
+            "observed_identity_terms": sorted(identity_coverage),
+            "identity_evidence_scope": "sha_attested_original_object_procedure_signature",
             "unmatched_query_terms": sorted(terms-coverage),
             "retrieval_score": round(score, 3),
             "statement_locality": locality,

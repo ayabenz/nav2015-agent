@@ -32,7 +32,7 @@ from .analysis.intelligence import (
 
 
 _NODE = re.compile(
-    r"\b(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\s+"
+    r"\b(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\s*"
     r"(\d+)(?:\s*\.\s*(@?[A-Za-z_][A-Za-z0-9_]*(?::[A-Za-z0-9_]+)?))?",
     re.IGNORECASE,
 )

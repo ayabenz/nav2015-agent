@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: corrected blind acceptance cohort contract and immutable gold answer reviewer verification
+scope: corrected workflow syntax and fresh blind holdout immutable seal regression
 requested-at: 2026-12-30
-request-sequence: 120
+request-sequence: 121

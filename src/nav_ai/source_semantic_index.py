@@ -17,7 +17,9 @@ import struct
 import re
 
 MODEL_ID = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-SCHEMA = "nav-source-semantic-v1"
+SCHEMA = "nav-source-semantic-v2"
+MAX_CHUNKS_PER_UNIT = 6
+CHUNK_WORDS = 72
 MAX_UNITS = 60000
 MAX_DIMENSION = 2048
 _SHA = re.compile(r"^[a-f0-9]{40}$")
@@ -66,6 +68,7 @@ def _original_unit_texts(body_db: Path, metadata: dict, indexed_rows: list) -> d
             raise ValueError("duplicate source unit identity")
         lookup[key] = uid
     texts = {}
+    incomplete = 0
     for member, first_line, block in iter_objects(archive):
         try:
             parsed = parse_nav_text(block, member)
@@ -84,13 +87,24 @@ def _original_unit_texts(body_db: Path, metadata: dict, indexed_rows: list) -> d
                 f'{unit["line_start"]+i}: {line}'
                 for i, line in enumerate(unit["raw"].splitlines()))
             clean = " ".join(line for _, line in _sanitized_lines(source_lines))
-            # Identity first: the transformer truncates long source bodies.
-            texts[uid] = (
-                f'NAV procedure {obj["name"]} {unit["name"]} '
-                f'{unit.get("signature", "")} {clean[:1800]}')
+            # Model reads only a bounded number of tokens per embedding.
+            # Index independent local slices instead of silently ignoring the
+            # tail of long C/AL procedures. Bounded downsampling is disclosed.
+            prefix = f'NAV procedure {obj["name"]} {unit["name"]} {unit.get("signature", "")} '
+            words = clean.split()
+            segments = [words[i:i + CHUNK_WORDS]
+                        for i in range(0, len(words), CHUNK_WORDS)] or [[]]
+            if len(segments) > MAX_CHUNKS_PER_UNIT:
+                indices = sorted(set(round(i * (len(segments)-1) /
+                                        (MAX_CHUNKS_PER_UNIT-1))
+                                     for i in range(MAX_CHUNKS_PER_UNIT)))
+                incomplete += 1
+            else:
+                indices = list(range(len(segments)))
+            texts[uid] = [prefix + " ".join(segments[i]) for i in indices]
     if len(texts) != len(indexed_rows):
         raise ValueError("semantic corpus differs from indexed original-source units")
-    return texts
+    return texts, incomplete
 
 
 def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
@@ -118,7 +132,7 @@ def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
             (max_units + 1,)).fetchall()
         if len(rows) > max_units or len(rows) != int(metadata["unit_count"]):
             raise ValueError("semantic index would have partial unit coverage")
-    original_texts = _original_unit_texts(body_db, metadata, rows)
+    original_texts, truncated_units = _original_unit_texts(body_db, metadata, rows)
     body_index_digest = hashlib.sha256(body_db.read_bytes()).hexdigest()
     if encoder is None:
         encoder = _load_encoder(model_revision)
@@ -130,21 +144,24 @@ def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
         with sqlite3.connect(tmp) as db:
             db.execute("PRAGMA synchronous=FULL")
             db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
-            db.execute("CREATE TABLE vectors(unit_id INTEGER PRIMARY KEY,embedding BLOB NOT NULL)")
+            db.execute("CREATE TABLE vectors(unit_id INTEGER NOT NULL,chunk_index INTEGER NOT NULL,embedding BLOB NOT NULL,PRIMARY KEY(unit_id,chunk_index))")
+            vector_count = 0
             for offset in range(0, len(rows), 32):
-                batch = rows[offset:offset+32]
-                # Procedure identity is prioritized; body is bounded to avoid
-                # truncating the distinctive identity in transformer inputs.
-                texts = [original_texts[row[0]] for row in batch]
-                vectors = _encode(encoder, texts)
-                for row, vector in zip(batch, vectors):
-                    unit_id = row[0]
-                    if dimension is None:
-                        dimension = len(vector)
-                    if len(vector) != dimension:
-                        raise ValueError("embedding dimension changed")
-                    db.execute("INSERT INTO vectors VALUES (?,?)",
-                               (unit_id, struct.pack(f"<{dimension}f", *vector)))
+                batch = rows[offset:offset + 32]
+                expanded = [(row[0], j, value) for row in batch
+                            for j, value in enumerate(original_texts[row[0]])]
+                for start in range(0, len(expanded), 32):
+                    chunk_batch = expanded[start:start + 32]
+                    vectors = _encode(encoder, [v[2] for v in chunk_batch])
+                    for (unit_id, chunk_idx, _), vector in zip(chunk_batch, vectors):
+                        if dimension is None:
+                            dimension = len(vector)
+                        if len(vector) != dimension:
+                            raise ValueError("embedding dimension changed")
+                        db.execute("INSERT INTO vectors VALUES (?,?,?)",
+                                   (unit_id, chunk_idx,
+                                    struct.pack(f"<{dimension}f", *vector)))
+                        vector_count += 1
             db.executemany("INSERT INTO metadata VALUES (?,?)", [
                 ("schema", SCHEMA), ("model", MODEL_ID),
                 ("model_revision", model_revision),
@@ -152,6 +169,8 @@ def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
                 ("body_index_sha256", body_index_digest),
                 ("source_body_schema", metadata["schema"]),
                 ("unit_count", str(len(rows))),
+                ("vector_count", str(vector_count)),
+                ("truncated_units", str(truncated_units)),
                 ("dimension", str(dimension or 0)),
             ])
             db.commit()
@@ -162,7 +181,8 @@ def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
             "source_sha256": metadata["source_sha256"],
             "body_index_sha256": body_index_digest,
             "model_revision": model_revision,
-            "indexed_units": len(rows), "dimension": dimension}
+            "indexed_units": len(rows), "indexed_vectors": vector_count,
+            "truncated_units": truncated_units, "dimension": dimension}
 
 
 def semantic_candidates(company: str, query: str, data_dir: str, *,
@@ -183,6 +203,8 @@ def semantic_candidates(company: str, query: str, data_dir: str, *,
             meta = dict(db.execute("SELECT key,value FROM metadata"))
             dimension = int(meta.get("dimension", "0"))
             count = int(meta.get("unit_count", "0"))
+            expected_vectors = int(meta.get("vector_count", "0"))
+            truncated_units = int(meta.get("truncated_units", "-1"))
             if (meta.get("schema") != SCHEMA or meta.get("model") != MODEL_ID
                     or not _SHA.fullmatch(meta.get("model_revision", ""))
                     or meta.get("source_sha256") != source_sha256
@@ -190,11 +212,14 @@ def semantic_candidates(company: str, query: str, data_dir: str, *,
                     or meta.get("body_index_sha256") != hashlib.sha256(
                         (Path(data_dir) / "search" / company / "source_body.db").read_bytes()).hexdigest()
                     or not 1 <= dimension <= MAX_DIMENSION
-                    or not 1 <= count <= MAX_UNITS):
+                    or not 1 <= count <= MAX_UNITS
+                    or not count <= expected_vectors <= count * MAX_CHUNKS_PER_UNIT
+                    or not 0 <= truncated_units <= count):
                 return {"status": "stale_or_unverified", "candidates": [],
                         "semantic_proof": False}
-            actual_count = db.execute("SELECT count(*) FROM vectors").fetchone()[0]
-            if actual_count != count:
+            actual_count, units_count = db.execute(
+                "SELECT count(*),count(DISTINCT unit_id) FROM vectors").fetchone()
+            if actual_count != expected_vectors or units_count != count:
                 return {"status": "incomplete_index", "candidates": [],
                         "semantic_proof": False}
             if encoder is None:
@@ -210,23 +235,24 @@ def semantic_candidates(company: str, query: str, data_dir: str, *,
             if any(len(v) != dimension for v in vectors):
                 return {"status": "model_dimension_mismatch", "candidates": [],
                         "semantic_proof": False}
-            winners = []
-            for unit_id, blob in db.execute("SELECT unit_id,embedding FROM vectors ORDER BY unit_id"):
+            scores = {}
+            for unit_id, blob in db.execute(
+                    "SELECT unit_id,embedding FROM vectors ORDER BY unit_id,chunk_index"):
                 if len(blob) != 4*dimension:
                     return {"status": "corrupt_vector", "candidates": [],
                             "semantic_proof": False}
                 target = struct.unpack(f"<{dimension}f", blob)
                 score = max(sum(x*y for x, y in zip(v, target)) for v in vectors)
-                rank = (score, -unit_id)
-                if len(winners) < limit:
-                    heapq.heappush(winners, (rank, unit_id))
-                elif rank > winners[0][0]:
-                    heapq.heapreplace(winners, (rank, unit_id))
-            ordered = sorted(winners, reverse=True)
+                scores[unit_id] = max(score, scores.get(unit_id, float("-inf")))
+            ordered = heapq.nlargest(
+                limit, ((score, -unit_id) for unit_id, score in scores.items()))
             return {"status": "ready", "candidates": [
-                {"unit_id": unit_id, "similarity": round(rank[0], 6)}
-                for rank, unit_id in ordered],
-                "indexed_units": count, "model": MODEL_ID,
+                {"unit_id": -negative_id, "similarity": round(score, 6)}
+                for score, negative_id in ordered],
+                "indexed_units": count, "indexed_vectors": expected_vectors,
+                "truncated_units": truncated_units,
+                "complete_text_coverage": truncated_units == 0,
+                "model": MODEL_ID,
                 "model_revision": meta["model_revision"],
                 "semantic_proof": False, "source_sha256_verified": True}
     except (sqlite3.Error, OSError, ValueError, TypeError):

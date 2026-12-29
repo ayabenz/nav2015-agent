@@ -79,12 +79,64 @@ def verify_independent_review_receipt(
         raise ValueError("independent review receipt does not match pinned bytes")
     return actual
 
-def main_eval() -> None:
+def acceptance_cohort(root: Path, cohort: str) -> Path:
+    """Explicit non-spent cohort; never silently reuse historical questions."""
+    import re
+    if not isinstance(cohort, str) or not re.fullmatch(r"[0-9]{8}-[a-z0-9][a-z0-9-]{2,50}", cohort):
+        raise ValueError("Explicit --cohort YYYYMMDD-slug is required for fresh acceptance")
+    base = root / "reports/datascrip/aq/holdout"
+    selected = base / cohort
+    if selected.is_symlink() or not selected.resolve().is_relative_to(base.resolve()):
+        raise ValueError("Unsafe holdout cohort path")
+    return selected
+
+
+def verify_review_seal(root: Path, *, gold_commit: str, answer_commit: str,
+                       review_commit: str, observed_path: str, reviews_path: str,
+                       digest_path: str) -> dict:
+    """Verify immutable ordering and bytes, not substantive reviewer correctness."""
+    import re
+    if any(not re.fullmatch(r"[a-f0-9]{40}", value)
+           for value in (gold_commit, answer_commit, review_commit)):
+        raise ValueError("Invalid gold/answer/review commit SHA")
+    for first, second in ((gold_commit, answer_commit),
+                          (answer_commit, review_commit),
+                          (review_commit, "HEAD")):
+        if _git(root, "merge-base", "--is-ancestor", first, second,
+                check=False).returncode:
+            raise ValueError("Gold, answer, and review seals are not in commit order")
+    observed = _git(root, "show", f"{answer_commit}:{observed_path}", check=False)
+    if observed.returncode or observed.stdout != (root / observed_path).read_bytes():
+        raise ValueError("Observations missing or modified after answer seal")
+    for path in (reviews_path, digest_path):
+        if _git(root, "cat-file", "-e", f"{answer_commit}:{path}",
+                check=False).returncode == 0:
+            raise ValueError("Reviews were present before answers were sealed")
+    reviews = _git(root, "show", f"{review_commit}:{reviews_path}", check=False)
+    digest = _git(root, "show", f"{review_commit}:{digest_path}", check=False)
+    if reviews.returncode or digest.returncode:
+        raise ValueError("Independent reviews and receipt absent at review seal")
+    if (reviews.stdout != (root / reviews_path).read_bytes()
+            or digest.stdout != (root / digest_path).read_bytes()):
+        raise ValueError("Reviews or receipt were modified after sealing")
+    expected = digest.stdout.decode("ascii").strip()
+    actual = hashlib.sha256(reviews.stdout).hexdigest()
+    if not re.fullmatch(r"[a-f0-9]{64}", expected) or actual != expected:
+        raise ValueError("Independently sealed review digest mismatch")
+    return {"answer_seal_commit": answer_commit,
+            "review_seal_commit": review_commit,
+            "observations_unchanged": True, "reviews_unchanged": True,
+            "review_sha256": actual}
+
+
+def main_eval(cohort: str) -> None:
     root = Path(__file__).resolve().parents[2]
-    holdout = root / "reports/datascrip/aq/holdout"
-    gold_path = holdout / "holdout-20261229.jsonl"
-    observed_path = holdout / "observed-20261229.jsonl"
-    reviews_path = holdout / "reviews-20261229.jsonl"
+    holdout = acceptance_cohort(root, cohort)
+    if not holdout.is_dir():
+        raise ValueError("Requested untouched cohort is not available: " + cohort)
+    gold_path = holdout / "gold.jsonl"
+    observed_path = holdout / "observed.jsonl"
+    reviews_path = holdout / "reviews.jsonl"
     archive = root / "data/input/datascrip/datascrip.zip"
     engine_sha = (holdout / "engine-commit.txt").read_text().strip()
     generation_sha = (holdout / "source-generation.txt").read_text().strip()
@@ -99,6 +151,14 @@ def main_eval() -> None:
         engine_commit=engine_sha)
     pinned_review_digest = verify_independent_review_receipt(
         reviews_path, holdout / "sealed-reviews.sha256")
+    review_seal = verify_review_seal(
+        root,
+        gold_commit=sealed_commit_path.read_text(encoding="ascii").strip(),
+        answer_commit=(holdout / "sealed-answers-commit.txt").read_text(encoding="ascii").strip(),
+        review_commit=(holdout / "sealed-reviews-commit.txt").read_text(encoding="ascii").strip(),
+        observed_path=observed_path.relative_to(root).as_posix(),
+        reviews_path=reviews_path.relative_to(root).as_posix(),
+        digest_path=(holdout / "sealed-reviews.sha256").relative_to(root).as_posix())
     gold, observed, reviews = read_jsonl(gold_path), read_jsonl(observed_path), read_jsonl(reviews_path)
     gold_by_id = {row["case_id"]: row for row in gold}
     observed_by_id = {row["case_id"]: row for row in observed}
@@ -129,8 +189,12 @@ def main_eval() -> None:
             "independent_reviews":len(reviews),"gold_sha256":gold_sha,
             "review_sha256":review_sha,"source_archive_sha256":archive_sha,
             "engine_commit":engine_sha,"source_generation_sha256":generation_sha,
-            "sealed_gold":gold_seal,"pinned_review_bytes_sha256":pinned_review_digest},sort_keys=True))
+            "sealed_gold":gold_seal,"sealed_review":review_seal,
+            "pinned_review_bytes_sha256":pinned_review_digest,"cohort":cohort},sort_keys=True))
         main()
 
 if __name__ == "__main__":
-    main_eval()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cohort", required=True, help="YYYYMMDD-slug, sealed before answers")
+    main_eval(parser.parse_args().cohort)

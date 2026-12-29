@@ -389,27 +389,39 @@ def search(query, *, candidate_id=None, section=None, limit=20):
 
 
 def sections(candidate_id):
+    """List catalog-attested section metadata without opening large candidate SQLite.
+
+    This listing proves catalog membership only. Full candidate SHA-256 and
+    actual payload integrity remain mandatory in records()/evidence().
+    """
     root = _root()
     if root is None:
-        return {"status": "unavailable", "sections": [], "storage_diagnostics": storage_diagnostics()}
+        return {"status": "unavailable", "sections": [],
+                "storage_diagnostics": storage_diagnostics()}
     with _open(root / "catalog.sqlite") as db:
-        with _candidate(db, root, candidate_id) as candidate:
-            if candidate is None:
-                return {"status": "not_found", "sections": []}
-            rows = db.execute(
-                "SELECT section,kind,member_count FROM fields WHERE candidate_id=? ORDER BY section",
-                (candidate_id,),
-            ).fetchall()
-            return {
-                "status": "ok", "candidate_id": candidate_id,
-                "sections": [
-                    {"section": a, "kind": b, "member_count": c}
-                    for a, b, c in rows
-                ],
-                "detail_sha256": candidate["detail_sha256"],
-                "source_sha": candidate["source_sha"], "runtime_verified": False,
-                "catalog_provenance": catalog_provenance(root),
-            }
+        row = db.execute(
+            "SELECT detail_sha256,source_sha,analysis_fingerprint,zip_sha256 "
+            "FROM candidates WHERE candidate_id=?", (candidate_id,)
+        ).fetchone()
+        if row is None:
+            return {"status": "not_found", "sections": []}
+        rows = db.execute(
+            "SELECT section,kind,member_count FROM fields "
+            "WHERE candidate_id=? ORDER BY section", (candidate_id,)
+        ).fetchall()
+    return {
+        "status": "ok", "candidate_id": candidate_id,
+        "sections": [
+            {"section": name, "kind": kind, "member_count": count}
+            for name, kind, count in rows
+        ],
+        "detail_sha256": row[0], "source_sha": row[1],
+        "analysis_fingerprint": row[2], "candidate_zip_sha256": row[3],
+        "candidate_file_verified": False,
+        "evidence_scope": "verified_catalog_metadata_only",
+        "next_investigation": "read_native_candidate_evidence_by_ordinal",
+        "runtime_verified": False, "catalog_provenance": catalog_provenance(root),
+    }
 
 
 def records(candidate_id, section, *, offset=0, limit=50):

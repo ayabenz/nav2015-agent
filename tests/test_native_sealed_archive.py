@@ -83,6 +83,8 @@ def test_sealed_zip_supports_readonly_catalog_sections_records_and_exact_evidenc
 
     sections = catalog.sections("Codeunit 880")
     assert sections["status"] == "ok" and sections["detail_sha256"] == sha
+    assert sections["candidate_file_verified"] is False
+    assert sections["evidence_scope"] == "verified_catalog_metadata_only"
     assert sections["sections"][0]["section"] == "procedures"
     records = catalog.records("Codeunit 880", "procedures", limit=1)
     assert records["status"] == "ok" and len(records["records"]) == 1
@@ -101,8 +103,11 @@ def test_sealed_zip_supports_readonly_catalog_sections_records_and_exact_evidenc
 def test_sealed_zip_rejects_tampered_candidate_payload(tmp_path, monkeypatch):
     _fixture(tmp_path, monkeypatch, corrupt_detail=True)
     assert catalog.search("Check")["status"] == "ok"
+    # The index-only section listing never asserts candidate file integrity;
+    # the first actual evidence/record read must still reject tampered bytes.
+    assert catalog.sections("Codeunit 880")["candidate_file_verified"] is False
     with pytest.raises(ValueError, match="size mismatch|SHA-256 mismatch"):
-        catalog.sections("Codeunit 880")
+        catalog.records("Codeunit 880", "procedures")
 
 
 def test_sealed_zip_rejects_mismatched_bpr_generation(tmp_path, monkeypatch):
@@ -115,3 +120,15 @@ def test_explicit_directory_configuration_does_not_silently_use_sealed_archive(t
     _fixture(tmp_path, monkeypatch)
     monkeypatch.setenv("NAV_CANDIDATE_CATALOG_DIR", str(tmp_path / "missing"))
     assert catalog.search("Check")["status"] == "unavailable"
+
+def test_section_listing_avoids_opening_large_candidate_file(tmp_path, monkeypatch):
+    _fixture(tmp_path, monkeypatch)
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Native SQLite extraction is not needed for catalog sections")
+
+    monkeypatch.setattr(catalog, "candidate_file", forbidden)
+    result = catalog.sections("Codeunit 880")
+    assert result["status"] == "ok"
+    assert result["sections"][0]["section"] == "procedures"
+    assert result["candidate_file_verified"] is False

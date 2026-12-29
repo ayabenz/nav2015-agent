@@ -15,6 +15,17 @@ _ASSIGNMENT = re.compile(
     re.S,
 )
 _CALL = re.compile(r'\b[A-Za-z_][A-Za-z0-9_@]*\s*\(', re.I)
+_TERMINATOR = re.compile(
+    r"^\\s*(?:EXIT|ERROR|FIELDERROR|[A-Za-z_]\\w*\\s*\\.\\s*FIELDERROR)"
+    r"\\s*(?:\\(|;)", re.I)
+
+
+def _is_terminal_statement(source: str) -> bool:
+    """Only explicit whole-statement terminal operations stop static paths."""
+    # C/AL strings may contain terminal keywords but are never executable.
+    stripped = re.sub(r"'(?:''|[^'])*'", "''", source.strip())
+    return bool(_TERMINATOR.match(stripped))
+
 _IDENTIFIER = re.compile(r'(?<![.])\b[A-Za-z_][A-Za-z0-9_@]*(?:\s*\.\s*(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*))?', re.I)
 
 
@@ -139,6 +150,7 @@ def analyze_assignment_flow(
     if max_path_states < 1:
         raise ValueError("max_path_states must be at least 1")
     events: list[dict[str, Any]] = []
+    terminated_path_count = 0
     max_observed_states = 1
     compaction_count = 0
     compacted_path_count = 0
@@ -184,6 +196,7 @@ def analyze_assignment_flow(
         return {**state, "values": dict(state["values"]), "path": list(state["path"])}
 
     def walk(node: Any, states: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        nonlocal terminated_path_count
         if node is None:
             return states
         if isinstance(node, list):
@@ -199,6 +212,21 @@ def analyze_assignment_flow(
         if kind == "statement":
             statement_line = int(node.get("line_start", 1))
             statement_source = str(node.get("source", ""))
+            if _is_terminal_statement(statement_source):
+                terminated_path_count += sum(state.get("path_count", 1)
+                                             for state in states)
+                events.extend({
+                    "kind": "terminal_statement",
+                    "operation": "EXIT" if statement_source.lstrip().upper().startswith("EXIT")
+                                 else "ERROR_OR_FIELDERROR",
+                    "line": statement_line, "source_file": source_file,
+                    "path": list(state["path"]), "runtime_executed": False,
+                } for state in states)
+                # No successor can inherit assignment values on a path that
+                # unconditionally exits/errors. The IF false/ELSE path survives
+                # independently in the enclosing branch walker.
+                return []
+
             mapped_effects = (call_effects or {}).get(statement_line, [])
             has_call = bool(_CALL.search(statement_source))
             explicit_assignment = _assignment(statement_source, statement_line, source_file)
@@ -339,6 +367,7 @@ def analyze_assignment_flow(
         "runtime_evaluated": False,
         "events": events,
         "final_path_count": sum(state.get("path_count", 1) for state in final_states),
+        "terminated_path_count": terminated_path_count,
         "retained_path_state_count": len(final_states),
         "max_path_states": max_path_states,
         "max_observed_path_states": max_observed_states,
@@ -350,6 +379,7 @@ def analyze_assignment_flow(
             "Unknown procedure calls invalidate all tracked values because VAR mutation cannot be ruled out; recognized calls restore only explicitly mapped VAR effects.",
             "Interprocedural parameter/return flow, WITH scope, implicit database changes and trigger side effects are not modeled.",
             "A static path is a syntactic possibility, not proof that NAV executed it.",
+            "Unconditional EXIT/ERROR/FIELDERROR terminate only their syntactically reached static path; runtime predicate values remain unknown.",
             "When path counts exceed max_path_states, groups of paths are merged and only assignments common to every path in a group are retained.",
         ],
     }

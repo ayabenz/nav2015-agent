@@ -132,3 +132,57 @@ def test_sequential_branches_are_compacted_at_configured_path_limit():
     assert result["compacted_path_count"] > 0
     last_context = nodes[-1]["assignment_context"]
     assert len(last_context["alternatives"]) <= 128
+
+
+
+def test_early_exit_removes_true_path_from_later_condition():
+    nodes, result = run(
+        "IF Invalid THEN EXIT(0);\n"
+        "IF Later THEN Value := 1;"
+    )
+    alternatives = nodes[1]["assignment_context"]["alternatives"]
+    assert len(alternatives) == 1
+    assert alternatives[0]["path"] == [{"if": "Invalid", "outcome": False}]
+    assert result["terminated_path_count"] == 1
+    assert result["final_path_count"] == 2
+
+
+def test_nested_early_errors_prune_only_reached_paths():
+    nodes, result = run(
+        "IF Enabled THEN BEGIN\n"
+        "  IF Missing THEN ERROR('Missing data');\n"
+        "  Value := 1;\n"
+        "END;\n"
+        "IF Value = 1 THEN Process;"
+    )
+    alternatives = nodes[1]["assignment_context"]["alternatives"]
+    assert len(alternatives) == 2
+    assert result["terminated_path_count"] == 1
+    assert all(not ({"if": "Enabled", "outcome": True} in a["path"]
+                   and {"if": "Missing", "outcome": True} in a["path"])
+               for a in alternatives)
+
+
+def test_literal_and_nonterminal_method_do_not_prune_paths():
+    nodes, result = run(
+        "Description := 'EXIT; ERROR(''fake'')';\n"
+        "Rec.TESTFIELD(\"Some Field\");\n"
+        "IF Enabled THEN Value := 1;"
+    )
+    assert result["terminated_path_count"] == 0
+    assert len(nodes[2]["assignment_context"]["alternatives"]) == 1
+
+
+def test_inline_error_prevents_downstream_assignments():
+    nodes, result = run("ERROR('Stop now');\nAfter := 1;")
+    assert result["final_path_count"] == 0
+    assert result["terminated_path_count"] == 1
+    assert not any(e.get("target") == "After" for e in result["events"])
+
+
+def test_else_path_stays_reachable_after_exit_on_true_branch():
+    nodes, result = run("IF A THEN EXIT ELSE X := 2;\nIF X = 2 THEN DoSomething;")
+    alternatives = nodes[1]["assignment_context"]["alternatives"]
+    assert len(alternatives) == 1
+    assert alternatives[0]["path"] == [{"if": "A", "outcome": False}]
+    assert result["terminated_path_count"] == 1

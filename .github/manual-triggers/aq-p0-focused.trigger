@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: generalize source entrypoint resolution and recursive graph traversal across triggers and page actions
+scope: generic Page/Report/XMLport entrypoint dispatch and synthetic traversal nodes
 requested-at: 2026-12-29
-request-sequence: 92
+request-sequence: 93

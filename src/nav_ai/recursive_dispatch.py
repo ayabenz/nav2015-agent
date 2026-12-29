@@ -95,48 +95,42 @@ def recursive_checkpoint_identity(source_fingerprint: str, candidate_fingerprint
 
 
 def explicit_run_targets(body: str, graph: sqlite3.Connection) -> list[dict[str, Any]]:
-    """Resolve source-literal Codeunit.RUN IDs and uniquely named references.
-
-    C/AL permits both CODEUNIT.RUN(90, Rec) and
-    CODEUNIT.RUN(CODEUNIT::"Purch.-Post", Rec). Both are static object
-    references. Dynamic variables and ambiguous object names fail closed.
-    """
+    """Resolve literal object RUN calls; dynamic targets remain unresolved."""
     masked = re.sub(r"'(?:[^']|'')*'|//[^\n]*|\{[^{}]*\}",
                     lambda m: re.sub(r"[^\n]", " ", m.group()), body)
     pattern = re.compile(
-        r'(?<![\w.])CODEUNIT\s*\.\s*RUN\s*\(\s*'
-        r'(?:(?:CODEUNIT\s*::\s*(?P<symbol>"[^"]+"|[A-Za-z_][A-Za-z0-9_]*|\d+))'
-        r'|(?P<numeric>\d+))\s*(?=[,)])', re.I
+        r'(?<![\w.])(?P<kind>CODEUNIT|REPORT|PAGE|XMLPORT)\s*\.\s*RUN(?:MODAL)?\s*\(\s*'
+        r'(?:(?P<typed_kind>CODEUNIT|REPORT|PAGE|XMLPORT)\s*::\s*'
+        r'(?P<symbol>"[^"]+"|[A-Za-z_][A-Za-z0-9_]*|\d+)|(?P<numeric>\d+))\s*(?=[,)])',
+        re.I,
     )
+    type_names = {"CODEUNIT": "Codeunit", "REPORT": "Report",
+                  "PAGE": "Page", "XMLPORT": "XMLport"}
     results = []
     for match in pattern.finditer(masked):
-        symbol = match.group("symbol")
-        number = match.group("numeric")
-        if number is not None or (symbol is not None and symbol.isdigit()):
-            target = f"Codeunit {int(number if number is not None else symbol)}"
-            if not graph.execute(
-                "SELECT 1 FROM objects WHERE node=? COLLATE NOCASE", (target,)
-            ).fetchone():
+        kind_key = match.group("kind").upper()
+        if match.group("typed_kind") and match.group("typed_kind").upper() != kind_key:
+            continue
+        object_type = type_names[kind_key]
+        symbol, numeric = match.group("symbol"), match.group("numeric")
+        if numeric is not None or (symbol is not None and symbol.isdigit()):
+            target = f"{object_type} {int(numeric if numeric is not None else symbol)}"
+            if not graph.execute("SELECT 1 FROM objects WHERE node=? COLLATE NOCASE",
+                                 (target,)).fetchone():
                 continue
-            kind = "literal_codeunit_run"
         else:
             name = symbol.strip('"')
             rows = graph.execute(
-                "SELECT node FROM objects WHERE type='Codeunit' COLLATE NOCASE "
+                "SELECT node FROM objects WHERE type=? COLLATE NOCASE "
                 "AND name=? COLLATE NOCASE ORDER BY node LIMIT 2",
-                (name,),
-            ).fetchall()
+                (object_type, name)).fetchall()
             if len(rows) != 1:
                 continue
             target = rows[0][0]
-            kind = "named_codeunit_run"
-        results.append({
-            "target": target,
+        results.append({"target": target,
             "line": masked.count("\n", 0, match.start()) + 1,
-            "span_start": match.start(),
-            "expression": body[match.start():match.end()],
-            "kind": kind,
-        })
+            "span_start": match.start(), "expression": body[match.start():match.end()],
+            "kind": f"{'literal' if numeric is not None or (symbol and symbol.isdigit()) else 'named'}_{kind_key.casefold()}_run"})
     return results
 
 
@@ -390,19 +384,30 @@ class LazyDispatchIndex:
                 if line not in proven_lines:
                     self.unresolved.append({"src": node, "reason": "unresolved variable RUN",
                         "source_file": source["source_file"], "line_start": start + line - 1})
+            entrypoint_by_type = {"codeunit": "OnRun", "page": "OnOpenPage",
+                                  "report": "OnPreReport", "xmlport": "OnPreXMLport"}
             for call in calls:
+                row = self.graph.execute(
+                    "SELECT type FROM objects WHERE node=? COLLATE NOCASE",
+                    (call["target"],)).fetchone()
+                trigger = entrypoint_by_type.get(str(row[0]).casefold()) if row else None
+                if not trigger:
+                    self.unresolved.append({"src": node, "dst": call["target"],
+                        "reason": "RUN target has no supported source entrypoint"})
+                    continue
                 try:
-                    self.onrun(call["target"])
+                    self.entrypoint(call["target"], "@" + trigger)
                 except (ValueError, OSError) as exc:
                     self.unresolved.append({"src": node, "dst": call["target"],
                         "reason": str(exc), "source_file": source["source_file"],
                         "line_start": start + call["line"] - 1})
                     continue
-                hop = call["target"] + ".@OnRun"
+                hop = call["target"] + ".@" + trigger
                 targets.append(hop)
                 self.evidence.append({"src": node, "dst": hop, "kind": call.get("kind", "dispatch"),
                     "source_file": source["source_file"], "source_sha256": source["source_sha256"],
-                    "line_start": start + call["line"] - 1, "line_end": start + call["line"] - 1})
+                    "line_start": start + call["line"] - 1, "line_end": start + call["line"] - 1,
+                    "entrypoint": trigger})
         except (ValueError, OSError) as exc:
             self.unresolved.append({"src": node, "reason": str(exc)})
         targets[:] = sorted(set(targets))
@@ -416,8 +421,9 @@ class _TraversalNodes(set):
 
     def __contains__(self, node):
         return super().__contains__(node) or (
-            isinstance(node, str) and node.endswith(".@OnRun")
-            and node[:-7] in self.provider.objects
+            isinstance(node, str) and "." in node
+            and node.rsplit(".", 1)[-1].startswith("@")
+            and node.rsplit(".", 1)[0] in self.provider.objects
         )
 
 
@@ -429,26 +435,29 @@ class _TraversalAdjacency(dict):
 
     def get(self, node, default=None):
         if node not in self:
-            if node in self.provider.procedures or node.endswith(".@OnRun"):
+            if node in self.provider.procedures or (isinstance(node, str) and "." in node and node.rsplit(".", 1)[-1].startswith("@")):
                 self[node] = self.provider.neighbors(node)
-            elif node in self.provider.objects and node.casefold().startswith("codeunit "):
+            elif node in self.provider.objects:
                 self[node] = [row[0] for row in self.provider.graph.execute(
                     "SELECT dst FROM edges WHERE src=? AND kind='CALL' ORDER BY dst", (node,))]
-                try:
-                    source = self.provider.source(node)
+                type_row = self.provider.graph.execute(
+                    "SELECT type FROM objects WHERE node=? COLLATE NOCASE", (node,)).fetchone()
+                entrypoint_by_type = {"codeunit": "OnRun", "page": "OnOpenPage",
+                                      "report": "OnPreReport", "xmlport": "OnPreXMLport"}
+                trigger = entrypoint_by_type.get(str(type_row[0]).casefold()) if type_row else None
+                if trigger:
                     try:
-                        entry = self.provider.onrun(node)
-                    except ValueError:
-                        entry = None
-                    if entry is not None:
-                        hop = node + ".@OnRun"
+                        entry = self.provider.entrypoint(node, "@" + trigger)
+                        hop = node + ".@" + trigger
                         self[node].append(hop)
+                        source = self.provider.source(node)
                         self.provider.evidence.append({"src": node, "dst": hop, "kind": "root_entrypoint",
                             "source_file": source["source_file"], "source_sha256": source["source_sha256"],
                             "line_start": source["object_line_start"] + entry["line_start"] - 1,
-                            "line_end": source["object_line_start"] + entry["line_end"] - 1})
-                except (ValueError, OSError) as exc:
-                    self.provider.unresolved.append({"src": node, "reason": str(exc)})
+                            "line_end": source["object_line_start"] + entry["line_end"] - 1,
+                            "entrypoint": trigger})
+                    except (ValueError, OSError) as exc:
+                        self.provider.unresolved.append({"src": node, "reason": str(exc)})
             else:
                 self[node] = [row[0] for row in self.provider.graph.execute(
                     "SELECT dst FROM edges WHERE src=? AND kind='CALL' ORDER BY dst", (node,))]
@@ -456,9 +465,9 @@ class _TraversalAdjacency(dict):
 
     def items(self):
         for src, targets in super().items():
-            if src.endswith(".@OnRun"):
+            if "." in src and src.rsplit(".", 1)[-1].startswith("@"):
                 continue
-            yield src, [dst for dst in targets if not dst.endswith(".@OnRun")]
+            yield src, [dst for dst in targets if not ("." in dst and dst.rsplit(".", 1)[-1].startswith("@"))]
 
 
 def trace_recursive_structural(graph, start, company, data_dir, *,
@@ -482,7 +491,7 @@ def trace_recursive_structural(graph, start, company, data_dir, *,
             "SELECT node FROM objects WHERE node=? COLLATE NOCASE", (owner,)
         ).fetchone()
         if owner_row:
-            start = owner_row[0] + ".@OnRun"
+            start = owner_row[0] + "." + start.rsplit(".", 1)[-1]
             proc = (start,)
     if not proc and not obj:
         raise ValueError(f"Target not present in source-indexed call graph: {start}")
@@ -529,7 +538,9 @@ def trace_recursive_structural(graph, start, company, data_dir, *,
             # Dynamic and non-procedure CALL dispatches are diagnostics, not
             # automatically traversable executable procedures.
             if dst not in provider.procedures and not (
-                dst.endswith(".@OnRun") and dst[:-7] in provider.objects
+                isinstance(dst, str) and "." in dst
+                and dst.rsplit(".", 1)[-1].startswith("@")
+                and dst.rsplit(".", 1)[0] in provider.objects
             ):
                 unresolved.append({"src": node, "dst": dst,
                                    "reason": "unresolved indexed CALL target"})

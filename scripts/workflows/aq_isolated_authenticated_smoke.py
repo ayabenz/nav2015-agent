@@ -179,7 +179,9 @@ def main() -> None:
             assert payload.get("status") == "success", (target, payload.get("error"))
             assert payload.get("knowledge_generation") == generation
             outcome = payload.get("tool_outcome", {})
-            assert outcome.get("state") == "success", outcome
+            # A bounded original-source excerpt may be correctly partial.
+            expected_state = "partial" if payload["result"].get("truncated") else "success"
+            assert outcome.get("state") == expected_state, outcome
             assert outcome.get("business_answer_verified") is False
             assert outcome.get("next_action"), outcome
             evidence_meta = payload.get("evidence_metadata", {})

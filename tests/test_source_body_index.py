@@ -547,3 +547,36 @@ def test_identity_only_delegate_is_discoverable_without_invented_statement(tmp_p
     assert match["source_line_independently_attested"] is True
     assert match["causal_answer_verified"] is False
     assert not result["question_answer_verified"]
+
+
+@pytest.mark.parametrize("operator,kind", [
+    ("+=", "effect"), ("-=", "effect"),
+    ("*=", "effect"), ("/=", "effect"),
+])
+def test_compound_assignment_is_indexed_as_original_source_effect(tmp_path, operator, kind):
+    root = tmp_path / "input" / "example"
+    root.mkdir(parents=True)
+    source = (
+        "OBJECT Codeunit 62931 Source Math\n"
+        "{\n  CODE\n  {\n"
+        "    PROCEDURE ApplyMovement()\n"
+        "    BEGIN\n"
+        f'      Rec."Accumulated Balance" {operator} Rec."Movement Delta";\n'
+        "    END;\n  }\n}\n"
+    )
+    archive = root / "example.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("codeunit/Codeunit62931.txt", source)
+    index = tmp_path / "search" / "example" / "source_body.db"
+    metadata = build_source_body_index(archive, index)
+    assert metadata["source_window_count"] > 0
+    result = retrieve_nav_source_body_evidence(
+        "example", "accumulated balance movement delta", str(tmp_path))
+    match = next(r for r in result["matches"]
+                 if r["identity"] == "Codeunit 62931.ApplyMovement")
+    assert match["match_scope"] == "statement"
+    assert any(operator in h["statement"] and h["kind"] == kind
+               for h in match["body_evidence"])
+    assert match["source_line_independently_attested"] is True
+    assert match["causal_answer_verified"] is False
+    assert result["question_answer_verified"] is False

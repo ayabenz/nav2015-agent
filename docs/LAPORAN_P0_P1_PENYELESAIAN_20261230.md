@@ -56,3 +56,9 @@ Temuan referensi source **bukan** bukti bahwa pertanyaan bisnis dijawab lengkap.
 **Keputusan:** kemampuan pencarian Catalog, keterhubungan tools, integritas cache dan audit source sudah diperbaiki dan teruji; **penerimaan Answer Quality keseluruhan tetap PARTIAL / NOT ACCEPTED**. Jangan menafsirkan CI hijau, 8/8 source citation, atau SHA cocok sebagai skor kebenaran bisnis.
 
 **Pembatas perubahan:** branch `datascrip`, production, OAuth, Hardened dan artefak asli tidak diubah. Workflow dijalankan manual pada SHA terpilih.
+
+## Verifikasi deployment staging final
+
+- Deployment Railway `d56662c7-96f6-47d0-9efe-5a713c1130ef` **SUCCESS** pada code SHA `d21378510ebfd9247fd30333eb6e77cda8c6947a`.
+- Verifier `b11a7454-89ad-48fb-b1bc-7a5a2160b293` **VERIFIED** pada deployment tersebut: `tools/list` mengiklankan **25 tools**, deskripsi `assess_nav_evidence_sufficiency` memuat kontrak target procedure yang benar, pemulihan pencarian Catalog berhasil, SQLite terbaca dengan SHA-256 sesuai, dan baris original source dapat diaudit langsung menggunakan `Object.Procedure`.
+- **Tidak ada klaim** skor akurasi jawaban semantik dari verifier: hasil eksplisit `semantic_answer_score=NOT_SCORED`. Penerimaan AQ tetap **PARTIAL / NOT ACCEPTED** sampai audit jawaban independen pada pertanyaan baru selesai.

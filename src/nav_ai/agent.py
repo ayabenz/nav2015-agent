@@ -285,16 +285,21 @@ def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
         raw_lines = procedure["raw"].splitlines()
     begin = next(
         (index for index, line in enumerate(raw_lines)
-         if line.strip().upper() == "BEGIN"), None
+         if re.search(r"\\bBEGIN\\b", line, re.IGNORECASE)), None
     )
     if begin is None:
         raise ValueError(f"Procedure {target} has no BEGIN block")
+    # C/AL triggers may start with OnRun=BEGIN rather than a separate BEGIN
+    # line; retain the original absolute line number in the CFG result.
+    flow_lines = raw_lines[begin:]
+    flow_lines[0] = re.sub(r"^.*?\\bBEGIN\\b", "BEGIN", flow_lines[0],
+                           count=1, flags=re.IGNORECASE)
     source_file = resolved["source_file"]
     object_identity = parsed["object"]
     source_start = resolved["object_line_start"] + int(procedure["line_start"]) - 1
     source_end = resolved["object_line_start"] + int(procedure["line_end"]) - 1
     flow = analyze_control_flow(
-        "\n".join(raw_lines[begin:]),
+        "\n".join(flow_lines),
         object_identity["type"], object_identity["id"],
         object_identity["name"], procedure["name"], source_file,
         line_offset=source_start + begin - 1,

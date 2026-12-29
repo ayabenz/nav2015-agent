@@ -61,3 +61,110 @@ def test_interprocedural_var_candidates_require_exact_graph_provenance():
             {**call, "source_identity": {"call_graph_sha256": "not-a-digest"}}])
     assert failed["source_bound_VAR_candidates"][0]["resolution"][
         "reason"] == "call_target_not_resolved"
+
+
+
+def _bind(call, declaration=None):
+    return bind_var_actuals(
+        callee_target="Codeunit 92340.UpdateTotals",
+        declaration=declaration or (
+            "PROCEDURE UpdateTotals@1(VAR First@1 : Decimal; "
+            "VAR Second@2 : Decimal);"),
+        call_statement=call,
+        call_edge_resolved=True,
+        source_identity={"call_graph_sha256": "c" * 64},
+    )
+
+
+def test_var_mapping_ignores_call_names_inside_strings_and_comments():
+    result = _bind(
+        "MESSAGE('UpdateTotals(Wrong, Values)'); // UpdateTotals(Fake, Fake)\n"
+        "UpdateTotals(Balance, Available);"
+    )
+    assert result["status"] == "possible_VAR_bindings"
+    assert [x["actual"] for x in result["bindings"]] == ["Balance", "Available"]
+
+
+def test_var_mapping_ignores_nested_block_comments_with_false_calls():
+    result = _bind(
+        "{ explanation { UpdateTotals(Fake, Fake) } still a comment }\n"
+        "UpdateTotals(Actual, Other);"
+    )
+    assert [x["actual"] for x in result["bindings"]] == ["Actual", "Other"]
+
+
+def test_var_mapping_rejects_two_real_call_sites_as_ambiguous():
+    result = _bind("UpdateTotals(A, B); UpdateTotals(C, D);")
+    assert result["status"] == "unresolved"
+    assert result["reason"] == "callsite_not_located"
+    assert result["bindings"] == []
+
+
+def test_var_mapping_distinguishes_text_from_an_executable_call():
+    result = _bind(
+        "MESSAGE('UpdateTotals(Fake, Fake)');",
+    )
+    assert result["reason"] == "callsite_not_located"
+    assert result["bindings"] == []
+
+
+def test_var_mapping_splits_nested_array_subscripts_and_function_args():
+    result = _bind(
+        'UpdateTotals(Selections[1,2], ROUND(Amount, 0.01));'
+    )
+    assert result["status"] == "possible_VAR_bindings"
+    assert len(result["bindings"]) == 2
+    assert result["bindings"][0]["actual"] == "Selections[1,2]"
+    assert result["bindings"][0]["status"] == "unresolved_expression_actual"
+    assert result["bindings"][1]["actual"] == "ROUND(Amount, 0.01)"
+    assert result["bindings"][1]["status"] == "unresolved_expression_actual"
+
+
+def test_var_mapping_preserves_doubled_quotes_and_quoted_field_arguments():
+    result = _bind(
+        'UpdateTotals(Rec."Remaining Amount", Current);'
+    )
+    assert [x["actual"] for x in result["bindings"]] == [
+        'Rec."Remaining Amount"', "Current"
+    ]
+    assert all(x["assignable_syntax"] for x in result["bindings"])
+    result = _bind(
+        "MESSAGE('Shouldn''t call UpdateTotals(A,B)'); "
+        "UpdateTotals(Amount, Current);"
+    )
+    assert [x["actual"] for x in result["bindings"]] == ["Amount", "Current"]
+
+
+def test_var_mapping_refuses_unclosed_string_and_unbalanced_arguments():
+    for statement in (
+        "UpdateTotals('unterminated, Value);",
+        "UpdateTotals(Amount[1,2), Current);",
+        "UpdateTotals(Amount, Current;",
+    ):
+        result = _bind(statement)
+        assert result["status"] == "unresolved"
+        assert result["bindings"] == []
+
+
+def test_var_mapping_ignores_similarly_named_procedures():
+    result = _bind(
+        "ReUpdateTotals(Fake, Fake); UpdateTotals(Real, Value);"
+    )
+    assert [x["actual"] for x in result["bindings"]] == ["Real", "Value"]
+
+
+def test_resolved_call_graph_does_not_map_literals_into_var_arguments():
+    from nav_ai.answer_quality_interprocedural import compose_static_call_effects
+    target = "Codeunit 92340.UpdateTotals"
+    frontier = {"procedures": [{"target": target, "execution_verified": False}]}
+    call = {
+        "callee_target": target,
+        "declaration": ("PROCEDURE UpdateTotals@1("
+                        "VAR First@1 : Decimal; VAR Second@2 : Decimal);"),
+        "call_statement": "MESSAGE('UpdateTotals(Fake, Fake)');",
+        "source_identity": {"call_graph_sha256": "c" * 64},
+    }
+    response = compose_static_call_effects(frontier, [], callsite_evidence=[call])
+    resolution = response["source_bound_VAR_candidates"][0]["resolution"]
+    assert resolution["status"] == "unresolved"
+    assert resolution["bindings"] == []

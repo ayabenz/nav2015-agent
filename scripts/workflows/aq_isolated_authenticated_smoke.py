@@ -178,6 +178,10 @@ def main() -> None:
                 envelope["content"][0]["text"])
             assert payload.get("status") == "success", (target, payload.get("error"))
             assert payload.get("knowledge_generation") == generation
+            outcome = payload.get("tool_outcome", {})
+            assert outcome.get("state") == "success", outcome
+            assert outcome.get("business_answer_verified") is False
+            assert outcome.get("next_action"), outcome
             evidence_meta = payload.get("evidence_metadata", {})
             assert evidence_meta.get("evidence_kind") == "original_source"
             assert evidence_meta.get("source_reference_present") is True

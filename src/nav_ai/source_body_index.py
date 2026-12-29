@@ -388,6 +388,32 @@ def search_source_body_index(
                         set(posting[9].split()) & frequencies.keys())
                     entry["best_bm25"] = min(entry["best_bm25"], float(posting[8]))
                     identity_hit_count += 1
+            # Rank identity terms together as well as individually. An OR
+            # query over the source-derived name/signature column allows
+            # multi-term name matches to survive per-term posting saturation.
+            # FTS returns hypotheses; the original source is reread below.
+            identity_combined_hits = 0
+            if frequencies:
+                name_query = "name_terms:(" + " OR ".join(
+                    f'"{term}"' for term in sorted(frequencies)) + ")"
+                combined_rows = db.execute("""
+                    SELECT u.object_type,u.object_id,u.procedure,u.unit_kind,
+                           u.original_member,u.object_source_start,u.procedure_start,
+                           u.object_sha256,bm25(body_fts,10.0,0.0) AS rank,
+                           body_fts.name_terms
+                    FROM body_fts JOIN units u ON u.id=body_fts.rowid
+                    WHERE body_fts MATCH ? ORDER BY rank LIMIT 120
+                """, (name_query,)).fetchall()
+                for posting in combined_rows:
+                    matched_names = set(posting[9].split()) & frequencies.keys()
+                    if not matched_names:
+                        continue
+                    entry = records.setdefault(posting[:8], {
+                        "posting": posting, "matched": set(), "best_bm25": 0.0})
+                    entry["matched"].update(matched_names)
+                    entry.setdefault("name_matched", set()).update(matched_names)
+                    entry["best_bm25"] = min(entry["best_bm25"], float(posting[8]))
+                    identity_combined_hits += 1
             # Independently search short original-source token neighborhoods.
             # A full procedure matching two concepts on unrelated branches
             # is weaker than a procedure matching them near the same statement.
@@ -576,6 +602,7 @@ def search_source_body_index(
             "identity_relevance_signal": "source_indexed_object_procedure_signature_roots",
             "identity_candidate_selection": "independent_name_fts_postings_before_source_attestation",
             "identity_posting_hits": identity_hit_count,
+            "identity_combined_posting_hits": identity_combined_hits,
             "identity_posting_budget_reached": identity_posting_budget_reached,
             "source_proximity_search": "bounded_fts24_token_NEAR_pair_candidates",
             "source_proximity_pairs": len(candidate_pairs),

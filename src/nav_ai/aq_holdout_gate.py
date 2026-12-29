@@ -24,15 +24,19 @@ def evaluate_untouched_holdout(
     minimum_semantic_accuracy: float = 0.9,
     minimum_cases: int = 20,
     required_domains: frozenset[str] = frozenset(),
+    minimum_unanswerable_cases: int = 2,
 ) -> dict:
-    if not expected_generation or minimum_cases < 1:
-        raise ValueError("generation and predeclared holdout size required")
+    if not expected_generation or minimum_cases < 20 or minimum_unanswerable_cases < 1:
+        raise ValueError("generation and predeclared robust holdout size required")
+    if not isinstance(required_domains, frozenset) or len(required_domains) < 8:
+        raise ValueError("at least eight independently selected domains are required")
     if not 0 < minimum_semantic_accuracy <= 1:
         raise ValueError("invalid acceptance threshold")
     failures = []
     eligible = []
     seen = set()
     domains = Counter()
+    negative_cases = 0
     for i, record in enumerate(records):
         digest = question_digest(record.get("question", ""))
         if digest in seen or digest in spent_question_digests:
@@ -46,7 +50,11 @@ def evaluate_untouched_holdout(
         gold = record.get("independent_gold")
         judge = record.get("independent_adjudication")
         if (not isinstance(gold, dict) or not gold.get("source_sha256")
-                or not gold.get("expected_facts")
+                or type(gold.get("answerable")) is not bool
+                or not isinstance(gold.get("expected_facts"), list)
+                or (gold["answerable"] and not gold["expected_facts"])
+                or (not gold["answerable"] and
+                    (gold["expected_facts"] or not gold.get("unknown_reason")))
                 or not isinstance(judge, dict)
                 or not judge.get("evaluator_id")
                 or judge.get("evaluator_id") == record.get("answer_generator_id")
@@ -67,12 +75,14 @@ def evaluate_untouched_holdout(
             failures.append({"case": i, "reason": "domain_missing"})
             continue
         domains[record["domain"]] += 1
+        negative_cases += int(not gold["answerable"])
         eligible.append(judge)
     size = len(eligible)
     correct = sum(int(r["semantic_correct"]) for r in eligible)
     unsupported = sum(r["unsupported_claims"] for r in eligible)
     accuracy = correct / size if size else None
     accepted = (not failures and size >= minimum_cases
+                and negative_cases >= minimum_unanswerable_cases
                 and required_domains.issubset(domains)
                 and accuracy >= minimum_semantic_accuracy
                 and unsupported == 0
@@ -91,5 +101,7 @@ def evaluate_untouched_holdout(
         "minimum_cases": minimum_cases,
         "required_domains": sorted(required_domains),
         "required_domains_covered": required_domains.issubset(domains),
+        "unanswerable_cases": negative_cases,
+        "minimum_unanswerable_cases": minimum_unanswerable_cases,
         "note": "Adjudication fields must come from independently established original-source gold; code checks their presence, not the evaluator's actual independence.",
     }

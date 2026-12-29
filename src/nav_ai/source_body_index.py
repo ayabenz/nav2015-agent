@@ -697,6 +697,8 @@ def search_source_body_index(
             "source_window_is_causal_proof": False,
             "semantic_index_status": semantic["status"],
             "semantic_candidates_returned": len(semantic["candidates"]),
+            "semantic_truncated_source_units": semantic.get("truncated_units"),
+            "semantic_complete_text_coverage_verified": semantic.get("complete_text_coverage", False),
             "semantic_ranking_is_source_proof": False,
             "source_proximity_is_causal_proof": False,
             "statement_locality_scoring": "bounded_attested_source_lines_only",

@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: distinct reviewer identity acceptance blocker and self-attestation rejection regression
+scope: syntax validate sealed holdout evaluator and source-byte extraction script
 requested-at: 2026-12-29
-request-sequence: 82
+request-sequence: 83

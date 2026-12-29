@@ -80,6 +80,26 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 assert payload["evidence_metadata"]["answer_semantically_verified"] is False
                 assert payload["evidence_metadata"]["stop_decision"] == "model_owned"
 
+                # A small first page must remain source-backed, with a stable
+                # continuation cursor for the model to request more evidence.
+                assert payload["result"]["pagination"]["evidence"]["offset"] == 0
+                first_page = await session.call_tool(
+                    "search_nav_source_symbols",
+                    {"company": "demo", "query": "PostItemJnlLine",
+                     "data_dir": str(data_dir), "limit": 1, "offset": 0},
+                )
+                assert not first_page.is_error
+                assert len(first_page.structured_content["result"]["evidence"]) <= 1
+                assert first_page.structured_content["result"]["pagination"]["evidence"]["returned"] <= 1
+                structure_page = await session.call_tool(
+                    "inspect_nav_object_structure",
+                    {"company": "demo", "target": "Codeunit 80",
+                     "data_dir": str(data_dir), "limit": 1},
+                )
+                assert not structure_page.is_error
+                assert structure_page.structured_content["result"]["counts"]["procedures"] == 1
+                assert structure_page.structured_content["result"]["pagination"]["procedures"]["total"] == 1
+
                 source_result = await session.call_tool(
                     "read_nav_object_cal_source",
                     {"company": "demo", "target": "Codeunit 80", "data_dir": str(data_dir)},

@@ -52,7 +52,7 @@ from .semantic_relationships import _sanitized_lines
 from .statement_locality import statement_locality
 from .direct_guarded_effects import direct_guarded_effects, select_relevant_direct_guards
 
-_SCHEMA_VERSION = "nav-source-body-fts-v3"
+_SCHEMA_VERSION = "nav-source-body-fts-v4"
 _MAX_FTS_HITS = 800
 _MAX_EVIDENCE_ROWS = 8
 _MAX_QUERY_TOKENS = 18

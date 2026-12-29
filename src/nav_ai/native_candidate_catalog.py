@@ -234,8 +234,8 @@ def _decode(db,payload):
     raise ValueError("Unrecognized compressed candidate payload")
 
 _NAV_SOURCE_TARGET = re.compile(
-    r"\\b(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)"
-    r"\\s*(\\d+)(?:\\s*\\.\\s*(@?[A-Za-z_][A-Za-z0-9_]*(?::[A-Za-z0-9_]+)?))?",
+    r"\b(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)"
+    r"\s*(\d+)(?:\s*\.\s*(@?[A-Za-z_][A-Za-z0-9_]*(?::[A-Za-z0-9_]+)?))?",
     re.IGNORECASE,
 )
 
@@ -288,7 +288,7 @@ def search(query, *, candidate_id=None, section=None, limit=20):
                 "results": [], "storage_diagnostics": storage_diagnostics()}
     if not isinstance(query, str):
         return {"status": "invalid_query", "results": []}
-    words = list(dict.fromkeys(w.casefold() for w in re.findall(r"\\w+", query[:512])))[:16]
+    words = list(dict.fromkeys(w.casefold() for w in re.findall(r"\w+", query[:512])))[:16]
     if not words:
         return {"status": "invalid_query", "results": []}
     if type(limit) is not int or not 1 <= limit <= MAX_RESULTS:
@@ -323,7 +323,7 @@ def search(query, *, candidate_id=None, section=None, limit=20):
             if row[0] not in hits:
                 labels = (row[4], row[5])
                 indexed_words = set(
-                    w.casefold() for text in labels for w in re.findall(r"\\w+", text)
+                    w.casefold() for text in labels for w in re.findall(r"\w+", text)
                 )
                 matched = [word for word in words if word in indexed_words]
                 if not matched:

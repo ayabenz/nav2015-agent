@@ -1,5 +1,4 @@
-request: aq-source-e2e
-scope: full original C/AL FTS v2 with 24-token NEAR proximity and new source-first inventory posting/job usage/journal date questions
-purpose: manually verify authenticated original-source evidence and first-run cross-domain recall without business mapping
-requested-at: 2026-12-22
-request-sequence: 42
+request: isolated-original-source-e2e
+scope: authenticated MCP transport and original source integrity after statement-local ranking update
+requested-at: 2026-12-29
+request-sequence: 20261229-01

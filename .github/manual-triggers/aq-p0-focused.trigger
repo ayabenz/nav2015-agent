@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: generic OnRun entrypoint target normalization, source read and recursive CALL traversal regression
+scope: verify canonical OnRun trigger source resolution and recursive call graph root support
 requested-at: 2026-12-29
-request-sequence: 89
+request-sequence: 90

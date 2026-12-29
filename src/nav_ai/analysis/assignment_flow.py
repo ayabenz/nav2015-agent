@@ -11,7 +11,7 @@ from typing import Any
 
 
 _ASSIGNMENT = re.compile(
-    r'^\s*(?P<target>[A-Za-z_][A-Za-z0-9_@]*(?:\s*\.\s*(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*))?)\s*(?P<operator>:=|\+=|-=|\*=|/=)\s*(?P<value>.*?)\s*;?\s*,
+    r'^\s*(?P<target>(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_@]*(?:\s*\.\s*(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*))?))\s*(?P<operator>:=|\+=|-=|\*=|/=)\s*(?P<value>.*?)\s*;?\s*,
     re.S,
 )
 _CALL = re.compile(r'\b[A-Za-z_][A-Za-z0-9_@]*\s*\(', re.I)
@@ -141,6 +141,12 @@ def _assignment(source: str, line: int, source_file: str) -> dict[str, Any] | No
     # updating it. Preserve that dependency instead of treating the RHS as a
     # replacement assignment (and never infer a runtime numeric result).
     expanded = value if operator == ":=" else f"({target}) {operator[0]} ({value})"
+    references = _expression_references(expanded)
+    # Bare quoted NAV field names are valid assignment targets. They are
+    # intentionally masked in generic expression parsing, so add the source
+    # target explicitly for compound updates that read the previous value.
+    if operator != ":=" and _key(target) not in {_key(ref) for ref in references}:
+        references.insert(0, target)
     return {
         "target": target,
         "target_key": _key(target),
@@ -152,7 +158,7 @@ def _assignment(source: str, line: int, source_file: str) -> dict[str, Any] | No
         "source_file": source_file,
         "kind": "explicit_assignment",
         "evaluated": False,
-        "expression_references": _expression_references(expanded),
+        "expression_references": references,
     }
 
 

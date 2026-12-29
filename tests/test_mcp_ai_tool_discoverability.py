@@ -97,13 +97,10 @@ def test_human_docs_match_every_live_tool_description():
         match = needle.search(docs)
         assert match, name
         assert match.group(2) == doc, name
-        expected_visibility = "Hidden" if name in {
-            "search_reconstruction_sections", "search_business_knowledge",
-            "retrieve_business_evidence", "list_reconstruction_artifacts",
-            "get_reconstruction_artifact", "get_analysis_coverage",
-            "get_business_process_reconstruction",
-            "orchestrate_business_process",
-        } else "Exposed"
+        from nav_ai.mcp_server import HIDDEN_BPR_DEPENDENT_TOOLS, HIDDEN_MODEL_INTERNAL_TOOLS
+        expected_visibility = "Hidden" if name in (
+            HIDDEN_BPR_DEPENDENT_TOOLS | HIDDEN_MODEL_INTERNAL_TOOLS
+        ) else "Exposed"
         assert match.group(1).startswith(expected_visibility), name
     assert "### Apakah `data_dir` diperlukan?" in docs
 
@@ -113,8 +110,8 @@ def test_evaluator_covers_all_registered_tools_without_business_question_mapping
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.ALL_TOOLS == set(_descriptions())
-    assert len(module.VISIBLE_TOOLS) == 34
-    assert len(module.HIDDEN_TOOLS) == 8
+    assert len(module.VISIBLE_TOOLS) == 25
+    assert len(module.HIDDEN_TOOLS) == 17
     assert module.VISIBLE_TOOLS.isdisjoint(module.HIDDEN_TOOLS)
     record = {
         "case_id": "unseen-external-case",

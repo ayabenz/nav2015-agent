@@ -160,3 +160,27 @@ def test_long_original_procedure_tail_is_a_semantic_candidate(tmp_path, monkeypa
     assert result["index_coverage"]["semantic_index_status"] == "ready"
     assert any(row["source_line_independently_attested"]
                for row in result["matches"])
+
+
+def test_independent_semantic_hypotheses_survive_lexical_top_one(tmp_path, monkeypatch):
+    """Lexical top-k must not suppress SHA-attested multilingual-only leads."""
+    body = _index(tmp_path)
+    model = DeterministicEncoder()
+    build_semantic_index(body, body.with_name("source_semantic.db"),
+                         encoder=model, model_revision=REVISION)
+    from nav_ai import source_semantic_index
+    monkeypatch.setattr(source_semantic_index, "_load_encoder", lambda revision: model)
+    result = retrieve_nav_source_body_evidence(
+        "example", "transfer tagihan", str(tmp_path), limit=1)
+    assert len(result["matches"]) == 1
+    assert result["semantic_hypotheses"]
+    invoice = next(
+        row for row in result["semantic_hypotheses"]
+        if row["identity"] == "Codeunit 62001.CheckInvoice")
+    assert invoice["match_scope"] == "semantic_candidate_only"
+    assert invoice["source_line_independently_attested"] is True
+    assert invoice["body_evidence"] == []
+    assert invoice["causal_answer_verified"] is False
+    assert result["semantic_hypotheses_are_causal_proof"] is False
+    assert result["index_coverage"]["semantic_hypotheses_returned"] >= 1
+    assert result["question_answer_verified"] is False

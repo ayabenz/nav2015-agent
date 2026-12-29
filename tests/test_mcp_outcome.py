@@ -61,3 +61,13 @@ def test_bounded_partial_is_not_semantic_answer_verification():
         "source_file": "datascrip.zip!/codeunit/codeunit11.txt"}})
     assert result["tool_outcome"]["state"] == "partial"
     assert result["tool_outcome"]["business_answer_verified"] is False
+
+def test_corrupt_native_sqlite_reports_integrity_failure_not_invalid_target():
+    from nav_ai.native_candidate_archive import EvidenceIntegrityError
+    result = exception_diagnostic(
+        EvidenceIntegrityError("Native candidate SHA-256 mismatch"))
+    assert result["code"] == "EVIDENCE_INTEGRITY_FAILURE"
+    assert "SHA-256" in result["cause"]
+    assert "Jangan gunakan evidence" in result["remediation"]
+    assert result["retryable"] is False
+

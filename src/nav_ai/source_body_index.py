@@ -667,8 +667,11 @@ def search_source_body_index(
     partial = (budget or window_posting_budget_reached or identity_posting_budget_reached or candidate_limit_reached
                or concept_budget_reached or bool(failed) or len(results) > limit)
     return {
-        "status": "partial" if partial else ("found" if any(row["body_evidence"] for row in results) else
-                                      "identity_candidates_only" if results else "no_statement_overlap"),
+        "status": ("partial" if partial else
+                   "found" if any(row["body_evidence"] for row in results) else
+                   "semantic_candidates_only" if any(
+                       row["match_scope"] == "semantic_candidate_only" for row in results) else
+                   "identity_candidates_only" if results else "no_statement_overlap"),
         "query": query, "matches": results[:limit],
         "index_coverage": {
             "status": "source_body_fts_ready",

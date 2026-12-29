@@ -322,4 +322,5 @@ def test_v3_source_window_index_distinguishes_distant_statement_terms(tmp_path):
     assert result["index_coverage"]["source_window_count"] > 0
     assert result["index_coverage"]["source_window_pair_hits"] > 0
     assert result["index_coverage"]["source_window_is_causal_proof"] is False
+    assert isinstance(result["index_coverage"]["source_window_posting_budget_reached"], bool)
     assert result["question_answer_verified"] is False

@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: semantic 90 percent threshold and negative-case cross-domain acceptance
-purpose: focused CI after correcting threshold expectation
+scope: source-window BM25, source guard and 90-percent independent cross-domain gate
+purpose: focused manual CI after correcting arbitrary local-window prefix selection
 requested-at: 2026-12-29
-request-sequence: 61
+request-sequence: 62

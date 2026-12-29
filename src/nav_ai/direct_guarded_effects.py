@@ -122,3 +122,29 @@ def direct_guarded_effects(
     return {"edges": edges, "truncated": False,
             "unsupported_guard_count": unsupported,
             "causal_answer_verified": False}
+
+
+def select_relevant_direct_guards(
+    edges: list[dict], terms: set[str], *, limit: int = 8,
+) -> dict:
+    """Return only question-matching direct source guards, ranked by coverage.
+
+    The caller controls terms (including optional model language expansion);
+    source guard proof remains strictly syntactic and not runtime causality.
+    """
+    from .hybrid_retrieval_recovery import matched_query_tokens
+    if type(limit) is not int or not 1 <= limit <= 32:
+        raise ValueError("invalid bounded guard evidence limit")
+    ranked = []
+    for edge in edges:
+        matched = matched_query_tokens(
+            edge.get("condition", "") + " " + edge.get("effect", ""), terms)
+        if not matched:
+            continue
+        ranked.append({**edge, "matched_query_terms": sorted(matched)})
+    ranked.sort(key=lambda row: (
+        -len(row["matched_query_terms"]), row["condition_line"], row["effect_line"]))
+    return {"edges": ranked[:limit], "total_relevant": len(ranked),
+            "truncated": len(ranked) > limit,
+            "runtime_verified": False,
+            "causal_answer_verified": False}

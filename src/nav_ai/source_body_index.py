@@ -50,7 +50,7 @@ from .hybrid_retrieval_recovery import lexical_root, matched_query_tokens
 from .object_resolver import normalize
 from .semantic_relationships import _sanitized_lines
 from .statement_locality import statement_locality
-from .direct_guarded_effects import direct_guarded_effects
+from .direct_guarded_effects import direct_guarded_effects, select_relevant_direct_guards
 
 _SCHEMA_VERSION = "nav-source-body-fts-v3"
 _MAX_FTS_HITS = 800
@@ -438,6 +438,7 @@ def search_source_body_index(
         guard_edges = direct_guarded_effects(
             text, source_file=resolved["source_file"],
             source_sha256=resolved["source_sha256"])
+        relevant_guards = select_relevant_direct_guards(guard_edges["edges"], terms)
         score = (len(coverage) * 14 + len({h["kind"] for h in hits}) * 7
                  + locality["score"] - float(rank))
         results.append({
@@ -452,8 +453,9 @@ def search_source_body_index(
             "unmatched_query_terms": sorted(terms-coverage),
             "retrieval_score": round(score, 3),
             "statement_locality": locality,
-            "direct_guarded_effects": guard_edges["edges"][:_MAX_EVIDENCE_ROWS],
-            "direct_guarded_effects_truncated": guard_edges["truncated"] or len(guard_edges["edges"]) > _MAX_EVIDENCE_ROWS,
+            "direct_guarded_effects": relevant_guards["edges"],
+            "direct_guarded_effects_truncated": guard_edges["truncated"] or relevant_guards["truncated"],
+            "direct_guarded_effects_scope": "query_matching_direct_syntactic_guards_only",
             "direct_guarded_effects_are_runtime_proof": False,
             "source_line_independently_attested": True,
             "cfg_path_verified": False, "causal_answer_verified": False,

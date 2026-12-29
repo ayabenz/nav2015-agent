@@ -63,3 +63,19 @@ def test_nested_if_inner_guard_is_only_syntactic_not_full_path():
     assert result["edges"][0]["source_guard_verified"] is True
     assert result["edges"][0]["enclosing_path_verified"] is False
     assert result["causal_answer_verified"] is False
+
+
+def test_relevant_guards_exclude_unrelated_earlier_conditions():
+    from nav_ai.direct_guarded_effects import select_relevant_direct_guards
+    raw = analyze([
+        "IF Temp.Status = Temp.Status::Open THEN",
+        "  Temp.VALIDATE(Status);",
+        "IF Ledger.\"Posting Date\" < AllowedDate THEN",
+        "  Ledger.ERROR('Posting date too early');",
+    ])
+    selected = select_relevant_direct_guards(
+        raw["edges"], {"posting", "date"})
+    assert len(selected["edges"]) == 1
+    assert selected["edges"][0]["condition_line"] == 102
+    assert selected["edges"][0]["matched_query_terms"] == ["date", "posting"]
+    assert selected["causal_answer_verified"] is False

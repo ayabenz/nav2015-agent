@@ -2459,5 +2459,20 @@
     "acceptance": "NOT_ACCEPTED",
     "production_deployment": false,
     "datascrip_changed": false
+  },
+  "aq_arithmetic_20261229": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "feature": "NAV compound field updates and previous-value lineage",
+    "functional_ci_sha": "4c425f2de259e4dd8c943686ddda3cae4323935c",
+    "focused_ci_id": 52507684927,
+    "focused_tests_passed": 219,
+    "e2e_run_id": 52508035115,
+    "e2e_status_at_checkpoint": "in_progress",
+    "staging_deployment_id": "959bc25a-11ed-4a7d-b282-77754d26ffea",
+    "staging_status_at_checkpoint": "BUILDING",
+    "semantic_accuracy": "NOT_MEASURED",
+    "no_production_deployment": true,
+    "datascrip_changed": false
   }
 }

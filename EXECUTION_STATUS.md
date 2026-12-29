@@ -1,3 +1,13 @@
+## 2026-12-29 — NAV arithmetic analysis improvement (PARTIAL / NOT ACCEPTED)
+
+- Branch: `aq-universal-p0-p2-20261221`; no edits to `datascrip`, OAuth or production.
+- General bug: NAV source assignment analysis recognized only `:=`, so `+=`, `-=`, `*=`, `/=` and bare quoted field names could be silently missed. This affects Sales, Purchase, Finance and all other C/AL domains.
+- Fix: recognize compound updates, retain the previous value as an explicit dependency, keep IF/ELSE alternatives separate, and mark numeric results unknown unless values are independently proved. No question, object ID or business answer hardcoded.
+- Focused CI [#52507684927](https://github.com/ayabenz/nav2015-agent/actions/runs/52507684927) at SHA `4c425f2de259e4dd8c943686ddda3cae4323935c`: **SUCCESS, 219 passed**; six new source-neutral tests. Earlier runs [#52507156008](https://github.com/ayabenz/nav2015-agent/actions/runs/52507156008) and [#52507375694](https://github.com/ayabenz/nav2015-agent/actions/runs/52507375694) failed because of malformed/duplicated file edits; both errors corrected before the green CI.
+- Authentic original-source E2E [#52508035115](https://github.com/ayabenz/nav2015-agent/actions/runs/52508035115) and Railway staging deployment `959bc25a-11ed-4a7d-b282-77754d26ffea` for SHA `4e3aa322f2817bcd58af02e86a9075de32f1dea3` were building at checkpoint; verify outcomes before claiming E2E acceptance.
+- Live previous staging source check: Table1248.InsertFromCustomerLedgerEntry contains `"Remaining Amt. Incl. Discount" -= ...` but its old analyzer exposed no compound assignment events. Use the same original-source check on the new staging deployment; do not treat this previously seen case as unseen-question proof.
+- Generalization and semantic quality on independently reviewed new questions remain **NOT MEASURED**. Status **PARTIAL / NOT ACCEPTED**.
+
 ## 2026-12-29 — AQ generalization acceptance isolation (PARTIAL / NOT ACCEPTED)
 
 - Work branch `aq-universal-p0-p2-20261221`; `datascrip`, OAuth, production, Hardened and sealed generation unchanged.

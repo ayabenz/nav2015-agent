@@ -1,3 +1,10 @@
+## 2026-12-29 — AQ compound NAV arithmetic focused CI (FIXED)
+
+- Source analyzer regression at [#52507156008](https://github.com/ayabenz/nav2015-agent/actions/runs/52507156008): unterminated regex string at line 14. Corrected quoted field parser.
+- Next run [#52507375694](https://github.com/ayabenz/nav2015-agent/actions/runs/52507375694): duplicated stale trailing source caused unmatched ')'. Removed stale content.
+- [#52507684927](https://github.com/ayabenz/nav2015-agent/actions/runs/52507684927) **SUCCESS: 219 focused tests**; functional implementation verified in tests, staging original-source E2E still pending at checkpoint.
+- No full suite, Hardened rebuild, production change or `datascrip` branch modification.
+
 ## 2026-12-29 — AQ blind-holdout integrity defect (FIXED; acceptance still blocked)
 
 - Failure class: the prior holdout runner overwrote `observation_sha256` with a hash of the current answer and recomputed gold digest from the then-current gold. This could silently nullify the independence/freeze requirement.

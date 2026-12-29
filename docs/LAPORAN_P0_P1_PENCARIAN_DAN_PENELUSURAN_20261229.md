@@ -34,3 +34,15 @@
 Perubahan mekanisme pencarian terbukti melalui fixture generik dan pengujian kontrak. **Akurasi semantik pertanyaan baru** masih perlu diukur terpisah pada pertanyaan yang belum dipakai dalam pengembangan, dengan expected answer independen dan original source, lintas domain NAV. Lulusnya tools, SHA-256, dan CI tidak berarti jawaban bisnis sudah benar.
 
 **Perlindungan:** branch `datascrip`, production, OAuth, dan Hardened tidak diubah. Hanya Railway staging yang boleh memakai commit terverifikasi; tidak ada deployment production otomatis.
+
+## Hasil pemeriksaan akhir pada source dan Railway staging
+
+- **24/24 tes terfokus:** [#52568781446](https://github.com/ayabenz/nav2015-agent/actions/runs/52568781446) **SUCCESS**. Ini membuktikan kontrak pencarian, interoperabilitas argumen, instruksi AI, integrity fail-closed dan bagian optimasi section.
+- **Container original source tanpa arsip native:** [#52569333997](https://github.com/ayabenz/nav2015-agent/actions/runs/52569333997) **SUCCESS**. Bagian Native Catalog secara eksplisit dilaporkan **NOT_TESTED** karena arsip tidak terpasang; tidak diklaim lulus.
+- **Railway staging:** deployment `8cc29584-59c6-4bfb-9f93-b5d49949257e` **SUCCESS** pada commit `f9adf8da04c215f9dbbe903da38e90fdc5e5597a`. Tidak ada perubahan production, `datascrip`, OAuth, atau Hardened.
+- **Verifier Railway `389b27b3-a0a8-4bd9-add1-6b875627e0ec`: VERIFIED.** Pemeriksaan pada server staging yang benar-benar berjalan melakukan `search_native_candidate_catalog` dengan satu istilah tidak dikenal, `list_native_candidate_sections`, `list_native_candidate_records`, `read_native_candidate_evidence_by_ordinal`, dan `read_nav_procedure_cal_source` dengan parameter dari hasil pencarian. Semua berhasil, termasuk SHA-256 evidence dan referensi source NAV asli.
+- **Contoh terverifikasi:** hasil Catalog menyebut `candidate_id="Codeunit 22"`, `section="procedures"`, `ordinal=443`, dan target source `Codeunit 5895.PostItemJnlLine`. Identitas kandidat tidak diperlakukan sebagai object atau procedure target.
+- **Waktu diagnostik pada Railway:** 662 ms untuk pencarian dan 92 ms untuk daftar section pada satu contoh. Ini bukan nilai rata-rata maupun bukti persentase percepatan.
+- **Konektor ChatGPT setelah deployment:** secara langsung menghasilkan `search_strategy=exact_then_partial_terms`, `partial_match_recovery_used=true`, `match_kind=partial_terms`, `next_tool_arguments` yang dapat dipakai tanpa modifikasi, `candidate_file_verified=false` saat hanya melihat daftar section, dan hasil evidence dengan SHA yang cocok.
+
+**Keputusan:** P0 pencarian dan kesinambungan kontrak serta P1 optimasi pembacaan section **diimplementasikan dan diverifikasi pada staging**. Akurasi semantik untuk kumpulan pertanyaan belum pernah ditanyakan dan benchmark latensi skala besar **belum diterima**; penilaian itu memerlukan hasil independen pada pertanyaan baru lintas domain serta perbandingan waktu pada kondisi yang sama. Status AQ keseluruhan tetap **PARTIAL / NOT ACCEPTED**.

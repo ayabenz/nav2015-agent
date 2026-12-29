@@ -1,0 +1,100 @@
+"""Domain-neutral semantic retrieval contracts, not unseen-question acceptance."""
+from __future__ import annotations
+
+import sqlite3
+import zipfile
+
+import pytest
+
+from nav_ai.source_body_index import build_source_body_index
+from nav_ai.source_body_retrieval import retrieve_nav_source_body_evidence
+from nav_ai.source_semantic_index import build_semantic_index, semantic_candidates
+
+REVISION = "a" * 40
+
+
+class DeterministicEncoder:
+    """Fake encoder verifies index mechanics; not a multilingual quality test."""
+    def encode(self, texts, **kwargs):
+        vectors = []
+        for text in texts:
+            label = text.casefold()
+            vectors.append([1.0, 0.0] if "invoice" in label or "tagihan" in label
+                           else [0.0, 1.0])
+        return vectors
+
+
+def _index(tmp_path):
+    root = tmp_path / "input" / "example"
+    root.mkdir(parents=True)
+    source = []
+    for oid, title, proc, field in (
+        (62001, "Invoice Ledger", "CheckInvoice", "Invoice Amount"),
+        (62002, "Transfer Ledger", "CheckTransfer", "Transfer Quantity"),
+    ):
+        source.append(
+            f"OBJECT Codeunit {oid} {title}\n"
+            "{\n  CODE\n  {\n"
+            f"    PROCEDURE {proc}()\n    BEGIN\n"
+            f'      IF Rec."{field}" <> 0 THEN\n'
+            f'        Rec.VALIDATE("{field}",1);\n'
+            "    END;\n  }\n}\n"
+        )
+    archive = root / "example.zip"
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("AllObjects.txt", "".join(source))
+    body = tmp_path / "search" / "example" / "source_body.db"
+    build_source_body_index(archive, body)
+    return body
+
+
+def test_semantic_channel_is_source_attested_and_not_a_causal_claim(tmp_path, monkeypatch):
+    body = _index(tmp_path)
+    model = DeterministicEncoder()
+    semantic = body.with_name("source_semantic.db")
+    built = build_semantic_index(body, semantic, encoder=model,
+                                 model_revision=REVISION)
+    assert built["indexed_units"] == 2
+    from nav_ai import source_semantic_index
+    monkeypatch.setattr(source_semantic_index, "_load_encoder", lambda revision: model)
+    matches = semantic_candidates("example", "tagihan", str(tmp_path),
+                                   source_sha256=built["source_sha256"])
+    assert matches["status"] == "ready"
+    assert matches["candidates"][0]["similarity"] == 1.0
+    result = retrieve_nav_source_body_evidence(
+        "example", "tagihan", str(tmp_path), limit=10)
+    assert result["index_coverage"]["semantic_index_status"] == "ready"
+    target = next(x for x in result["matches"]
+                  if x["identity"] == "Codeunit 62001.CheckInvoice")
+    assert target["source_line_independently_attested"] is True
+    assert target["match_scope"] == "semantic_candidate_only"
+    assert target["body_evidence"] == []
+    assert target["semantic_similarity_is_causal_proof"] is False
+    assert target["causal_answer_verified"] is False
+
+
+def test_semantic_sidecar_missing_or_source_changed_fails_closed(tmp_path, monkeypatch):
+    body = _index(tmp_path)
+    model = DeterministicEncoder()
+    from nav_ai import source_semantic_index
+    monkeypatch.setattr(source_semantic_index, "_load_encoder", lambda revision: model)
+    missing = semantic_candidates("example", "tagihan", str(tmp_path),
+                                   source_sha256="b" * 64)
+    assert missing["status"] == "not_built"
+    built = build_semantic_index(body, body.with_name("source_semantic.db"),
+                                 encoder=model, model_revision=REVISION)
+    mismatch = semantic_candidates("example", "tagihan", str(tmp_path),
+                                    source_sha256="b" * 64)
+    assert mismatch["status"] == "stale_or_unverified"
+    with sqlite3.connect(body.with_name("source_semantic.db")) as db:
+        db.execute("UPDATE metadata SET value='main' WHERE key='model_revision'")
+    invalid = semantic_candidates("example", "tagihan", str(tmp_path),
+                                   source_sha256=built["source_sha256"])
+    assert invalid["status"] == "stale_or_unverified"
+
+
+def test_unpinned_model_revision_rejected(tmp_path):
+    body = _index(tmp_path)
+    with pytest.raises(ValueError, match="pinned"):
+        build_semantic_index(body, body.with_name("source_semantic.db"),
+                             encoder=DeterministicEncoder(), model_revision="main")

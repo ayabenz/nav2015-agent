@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: correct Unicode semantic model terms and broad source-backed real MiniLM smoke
+scope: validate simplified model-owned tool chain, canonical trigger identities, paginated source outputs, hidden internal tools
 requested-at: 2026-12-29
-request-sequence: 103
+request-sequence: 104

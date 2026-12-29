@@ -79,6 +79,47 @@ def verify_independent_review_receipt(
         raise ValueError("independent review receipt does not match pinned bytes")
     return actual
 
+def verify_not_spent_questions(root: Path, gold: list[dict]) -> dict:
+    """Reject questions previously used by development or earlier AQ diagnostics.
+
+    Only prior top-level historical AQ data is used; the current sealed cohort
+    lives in its own subdirectory. Not a business-question/answer mapping.
+    """
+    import re
+    historical = root / "reports" / "datascrip" / "aq" / "holdout"
+    observed = set()
+    scanned = []
+    for path in sorted(historical.glob("*.jsonl"))[:64]:
+        if path.stat().st_size > 8 * 1024 * 1024:
+            raise ValueError("Historical spent-question registry is oversized")
+        scanned.append(path.name)
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            entry = json.loads(line)
+            if isinstance(entry, dict) and isinstance(entry.get("question"), str):
+                normalized = " ".join(
+                    re.findall(r"\\w+", entry["question"].casefold(), re.UNICODE))
+                if normalized:
+                    observed.add(normalized)
+    if not scanned:
+        raise ValueError("Historical AQ spent-question registry unavailable")
+    repeated = []
+    for row in gold:
+        question = row.get("question")
+        if not isinstance(question, str):
+            raise ValueError("Gold question is missing")
+        normalized = " ".join(re.findall(r"\\w+", question.casefold(), re.UNICODE))
+        if normalized in observed:
+            repeated.append(row.get("case_id", "unknown"))
+    if repeated:
+        raise ValueError(
+            "Acceptance questions already spent in previous diagnostics: "
+            + ",".join(map(str, repeated[:12])))
+    return {"historical_registry_files": scanned, "spent_questions_count": len(observed),
+            "reused_historical_questions": 0}
+
+
 def acceptance_cohort(root: Path, cohort: str) -> Path:
     """Explicit non-spent cohort; never silently reuse historical questions."""
     import re
@@ -160,6 +201,7 @@ def main_eval(cohort: str) -> None:
         reviews_path=reviews_path.relative_to(root).as_posix(),
         digest_path=(holdout / "sealed-reviews.sha256").relative_to(root).as_posix())
     gold, observed, reviews = read_jsonl(gold_path), read_jsonl(observed_path), read_jsonl(reviews_path)
+    spent_check = verify_not_spent_questions(root, gold)
     gold_by_id = {row["case_id"]: row for row in gold}
     observed_by_id = {row["case_id"]: row for row in observed}
     review_ids = [row.get("case_id") for row in reviews]
@@ -190,6 +232,7 @@ def main_eval(cohort: str) -> None:
             "review_sha256":review_sha,"source_archive_sha256":archive_sha,
             "engine_commit":engine_sha,"source_generation_sha256":generation_sha,
             "sealed_gold":gold_seal,"sealed_review":review_seal,
+            "spent_question_check":spent_check,
             "pinned_review_bytes_sha256":pinned_review_digest,"cohort":cohort},sort_keys=True))
         main()
 

@@ -397,8 +397,19 @@ def read_nav_procedure_cal_source(company: str, target: str, data_dir: Path,
         entries = discover_entrypoint_bodies(source_items=[(
             resolved["source_file"], resolved["source_file"], resolved["object_text"]
         )])["entries"]
-        matches = [item for item in entries
-                   if item.get("trigger", "").casefold() == entry_name.casefold()]
+        if entry_name.casefold().startswith("action:"):
+            action_id = entry_name.split(":", 1)[1]
+            matches = [item for item in entries
+                       if item.get("entry_kind") == "page_action_body"
+                       and str(item.get("action_id")) == action_id]
+        else:
+            trigger_name, separator, selector = entry_name.partition(":")
+            matches = [item for item in entries
+                       if item.get("trigger", "").casefold() == trigger_name.casefold()]
+            if separator:
+                matches = [item for item in matches
+                           if str(item.get("field_id", "")).casefold() == selector.casefold()
+                           or str(item.get("field_name", "")).casefold() == selector.casefold()]
         if len(matches) != 1:
             raise ValueError(
                 f"Expected one source entrypoint for {target}; found {len(matches)}.")
@@ -409,7 +420,7 @@ def read_nav_procedure_cal_source(company: str, target: str, data_dir: Path,
             entry["body"], start_line, end_line, min(max_chars, _MAX_SOURCE_CHARS))
         result.update({
             "target": target, "object": resolved["parsed"]["object"],
-            "procedure": {"name": "@" + entry_name, "signature": entry_name + " trigger",
+            "procedure": {"name": "@" + (entry.get("trigger") or ("Action:" + str(entry.get("action_id")))), "signature": entry_name + " trigger",
                           "local": False, "parameters": [], "return_type": None,
                           "entry_kind": entry.get("entry_kind")},
             "entrypoint": {key: entry.get(key) for key in

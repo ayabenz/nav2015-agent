@@ -82,7 +82,7 @@ _TARGET = _schema(
     ["company", "target"],
 )
 _PROCEDURE = _schema(
-    {**_COMMON, "target": _string("Canonical NAV procedure or source entrypoint identity (e.g. Codeunit80.PostItemJnlLine or Codeunit80.@OnRun). Use @OnRun for a Codeunit trigger; static trigger reachability is not runtime execution.")},
+    {**_COMMON, "target": _string("Canonical NAV procedure or source entrypoint identity (e.g. Codeunit80.PostItemJnlLine or Codeunit80.@OnRun). Use @OnRun for a Codeunit trigger, @OnOpenPage/@OnPreReport for object triggers, and @Action:ID for Page actions; static trigger reachability is not runtime execution.")},
     ["company", "target"],
 )
 _SOURCE_OBJECT = _schema(

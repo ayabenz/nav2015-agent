@@ -300,6 +300,32 @@ class LazyDispatchIndex:
         self.onrun_entries[owner] = runs[0]
         return runs[0]
 
+    def entrypoint(self, owner, name):
+        if name.casefold() == "@onrun":
+            return self.onrun(owner)
+        source = self.source(owner)
+        if not source:
+            raise ValueError("Entrypoint source unavailable")
+        entries = discover_entrypoint_bodies(source_items=[
+            (source["source_file"], source["source_file"], source["object_text"])
+        ])["entries"]
+        key = name[1:]
+        if key.casefold().startswith("action:"):
+            action_id = key.split(":", 1)[1]
+            matches = [e for e in entries if e.get("entry_kind") == "page_action_body"
+                       and str(e.get("action_id")) == action_id]
+        else:
+            trigger_name, separator, selector = key.partition(":")
+            matches = [e for e in entries
+                       if e.get("trigger", "").casefold() == trigger_name.casefold()]
+            if separator:
+                matches = [e for e in matches
+                           if str(e.get("field_id", "")).casefold() == selector.casefold()
+                           or str(e.get("field_name", "")).casefold() == selector.casefold()]
+        if len(matches) != 1:
+            raise ValueError(f"Entrypoint {name} missing or ambiguous")
+        return matches[0]
+
     def neighbors(self, node):
         if node in self.expanded:
             return self.expanded[node]
@@ -313,16 +339,19 @@ class LazyDispatchIndex:
                     if dst in self.procedures)
             source = self.source(owner)
             offset = source["object_line_start"] - 1
-            if name == "@OnRun":
-                entry = self.onrun(owner)
+            if name.startswith("@"):
+                entry = self.entrypoint(owner, name)
                 mapped = map_entrypoint_calls(self.graph, {"entries": [entry]}, max_depth=0, max_nodes=1)["entries"][0]
                 body, start = entry["body"], offset + entry["line_start"]
+                scoped_calls = []
                 for call in mapped["direct_targets"]:
                     if call["target"] in self.procedures:
                         targets.append(call["target"])
                         self.evidence.append({"src": node, "dst": call["target"], "kind": "entrypoint_call",
                             "source_file": source["source_file"], "source_sha256": source["source_sha256"],
-                            "line_start": start, "line_end": offset + entry["line_end"]})
+                            "line_start": start, "line_end": offset + entry["line_end"],
+                            "entry_kind": entry.get("entry_kind"), "trigger": entry.get("trigger"),
+                            "action_id": entry.get("action_id")})
             elif node in self.procedures:
                 matches = [p for p in source["parsed"]["procedures"] if p["name"].casefold() == name.casefold()]
                 if len(matches) != 1:
@@ -447,7 +476,7 @@ def trace_recursive_structural(graph, start, company, data_dir, *,
     provider = LazyDispatchIndex(graph, company, data_dir)
     proc = graph.execute("SELECT node FROM procedures WHERE node=? COLLATE NOCASE", (start,)).fetchone()
     obj = graph.execute("SELECT node FROM objects WHERE node=? COLLATE NOCASE", (start,)).fetchone()
-    if not proc and not obj and start.casefold().endswith(".@onrun"):
+    if not proc and not obj and start.rsplit(".", 1)[-1].startswith("@"):
         owner = start.rsplit(".", 1)[0]
         owner_row = graph.execute(
             "SELECT node FROM objects WHERE node=? COLLATE NOCASE", (owner,)

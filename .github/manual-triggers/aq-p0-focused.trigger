@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: path terminal pruning for EXIT ERROR and FIELDERROR, original-source retrieval and holdout gate
-purpose: explicit focused CI on branch-sensitive data-flow fix
+scope: universal terminal CFG path pruning with corrected regex and cross-domain checks
+purpose: explicit focused unit integration CI
 requested-at: 2026-12-29
-request-sequence: 65
+request-sequence: 66

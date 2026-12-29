@@ -2617,5 +2617,31 @@
     "datascrip_modified": false,
     "production_deployed": false,
     "report_path": "docs/PROTOKOL_ACCEPTANCE_AQ_20261230.md"
+  },
+  "aq_full_datascrip_multilingual_index_20261230": {
+    "status": "BUILD_RUNNING_NOT_YET_VERIFIED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "original_source": "data/input/datascrip/datascrip.zip",
+    "full_original_source_index_units_baseline": 39788,
+    "semantic_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "semantic_model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "full_index_workflow_run_id": 52636543083,
+    "full_index_workflow_status": "IN_PROGRESS_AT_CHECKPOINT",
+    "full_index_workflow_commit": "ad366d97db5012bc1914fd0bf3490f55ed21c8bd",
+    "staging_semantic_dockerfile": "Dockerfile.semantic",
+    "staging_semantic_code_sha": "f3c7da9334a1d9c10fef73511d0d51353a0c7d53",
+    "staging_deployment_id": "6005ecc2-aa88-4f80-8962-b8b6af571508",
+    "staging_deployment_status": "BUILDING_AT_CHECKPOINT",
+    "staging_semantic_verifier_id": "25a85e88-5c70-4c42-b10e-f3cf7a4f0a7d",
+    "staging_semantic_verifier_status": "ACTIVE_NOT_VERIFIED",
+    "first_staging_failure": "Dockerfile RUN separator invalid; fixed",
+    "max_semantic_chunks_per_unit": 6,
+    "semantic_full_text_coverage": "NOT_CLAIMED_IF_TRUNCATED",
+    "source_byte_integrity_policy": "SHA256_MATCH_REQUIRED",
+    "production_modified": false,
+    "datascrip_branch_modified": false,
+    "hardened_rebuild": false,
+    "full_semantic_status": "NOT_ACCEPTED",
+    "report_path": "docs/LAPORAN_INDEX_SEMANTIK_DATASCRIP_20261230.md"
   }
 }

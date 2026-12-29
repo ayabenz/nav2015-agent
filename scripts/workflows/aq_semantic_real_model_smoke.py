@@ -95,6 +95,33 @@ def main() -> None:
         hybrid = retrieve_nav_source_body_evidence(
             "smoke", probes[0], str(root), limit=10)
         hybrid_seconds = round(time.monotonic() - hybrid_started, 3)
+        discovery_comparison = []
+        # Compare separate source-attested hypothesis sets, rather than
+        # declaring that a model's cosine scores are correct NAV answers.
+        for question in probes:
+            disabled = semantic_db.with_suffix(".db.disabled")
+            semantic_db.rename(disabled)
+            try:
+                baseline = retrieve_nav_source_body_evidence(
+                    "smoke", question, str(root), limit=10)
+            finally:
+                disabled.rename(semantic_db)
+            combined = retrieve_nav_source_body_evidence(
+                "smoke", question, str(root), limit=10)
+            baseline_ids = {row["identity"] for row in baseline["matches"]}
+            hybrid_ids = {row["identity"] for row in combined["matches"]}
+            semantic_ids = {row["identity"] for row in
+                            combined.get("semantic_hypotheses", [])}
+            discovery_comparison.append({
+                "query": question,
+                "baseline_source_attested_count": len(baseline_ids),
+                "hybrid_topk_source_attested_count": len(hybrid_ids),
+                "additional_topk_identities": sorted(hybrid_ids - baseline_ids),
+                "independent_semantic_source_attested_count": len(semantic_ids),
+                "semantic_identities_not_in_baseline": sorted(semantic_ids - baseline_ids),
+                "expected_business_answers_provided": False,
+                "retrieval_correctness_verified": False,
+            })
         if hybrid.get("index_coverage", {}).get("semantic_index_status") != "ready":
             raise RuntimeError("hybrid retrieval did not use the real embedding index")
         if not hybrid["matches"] or not all(
@@ -119,6 +146,7 @@ def main() -> None:
                 m["match_scope"] == "semantic_candidate_only"
                 for m in hybrid["matches"]),
             "hybrid_query_seconds": hybrid_seconds,
+            "development_discovery_comparison": discovery_comparison,
             "embedding_dimension": 384,
             "semantic_candidate_count": len(semantic["candidates"]),
             "attested_hybrid_match_count": len(hybrid["matches"]),

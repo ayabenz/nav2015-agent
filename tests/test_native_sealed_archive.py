@@ -132,3 +132,48 @@ def test_section_listing_avoids_opening_large_candidate_file(tmp_path, monkeypat
     assert result["status"] == "ok"
     assert result["sections"][0]["section"] == "procedures"
     assert result["candidate_file_verified"] is False
+
+
+def test_sealed_candidate_cache_reuses_verified_file_without_reextracting(tmp_path, monkeypatch):
+    _fixture(tmp_path, monkeypatch)
+    assert catalog.search("Check")["status"] == "ok"
+    original = sealed._extract_member
+    calls = []
+
+    def track(zf, member, target, size, digest):
+        if member.endswith("test.sqlite"):
+            calls.append(member)
+        return original(zf, member, target, size, digest)
+
+    monkeypatch.setattr(sealed, "_extract_member", track)
+    first = catalog.records("Codeunit 880", "procedures", limit=1)
+    item = first["records"][0]
+    second = catalog.evidence("Codeunit 880", "procedures", item["ordinal"],
+                              expected_sha256=item["evidence_sha256"])
+    assert second["status"] == "ok" and second["complete"] is True
+    assert calls == ["knowledge/native-candidates/candidates/test.sqlite"]
+    assert sealed.cache_diagnostics()["cached_files"] >= 1
+
+
+def test_sealed_cache_tampering_never_returns_evidence(tmp_path, monkeypatch):
+    _fixture(tmp_path, monkeypatch)
+    assert catalog.search("Check")["status"] == "ok"
+    assert catalog.records("Codeunit 880", "procedures")["status"] == "ok"
+    entries = [entry for key, entry in sealed._CACHE.items()
+               if key[1] == "candidates/test.sqlite"
+               and key[0] == str(catalog._root().resolve())]
+    assert len(entries) == 1
+    path = Path(entries[0]["path"])
+    path.chmod(0o600)
+    path.write_bytes(path.read_bytes() + b"tampered")
+    with pytest.raises(ValueError, match="cache SHA-256 mismatch"):
+        catalog.evidence("Codeunit 880", "procedures", 0)
+
+
+def test_large_sealed_member_never_enters_verified_cache(tmp_path, monkeypatch):
+    _fixture(tmp_path, monkeypatch)
+    assert catalog.search("Check")["status"] == "ok"
+    monkeypatch.setattr(sealed, "_CACHE_MAX_MEMBER_BYTES", 1)
+    before = sealed.cache_diagnostics()["cached_files"]
+    assert catalog.records("Codeunit 880", "procedures")["status"] == "ok"
+    assert sealed.cache_diagnostics()["cached_files"] == before

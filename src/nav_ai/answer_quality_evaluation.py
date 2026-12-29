@@ -141,10 +141,18 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
             verified = set(review.get("verified_claim_ids", []))
             expected = set(case["expected_claims"])
             asserted = set(candidate.get("asserted_claim_ids", []))
+            generator_id = case.get("answer_generator_id")
+            reviewer_id = review.get("reviewer_id")
+            reviewer_identity_valid = (
+                isinstance(generator_id, str) and bool(generator_id)
+                and isinstance(reviewer_id, str) and bool(reviewer_id)
+                and reviewer_id != generator_id
+                and review.get("review_method") == "independent_original_source_review")
             proof_ids = {p.get("claim_id") for p in source_proofs
                          if isinstance(p, Mapping) and isinstance(p.get("claim_id"), str)}
             positive_proofs_valid = (
                 isinstance(source_proofs, list)
+                and reviewer_identity_valid
                 and expected.issubset(proof_ids)
                 and not (proof_ids - expected)
                 and all(isinstance(proof, Mapping)
@@ -157,7 +165,8 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
                         and proof.get("status") == "independently_reviewed"
                         for proof in source_proofs))
             negative_abstention_valid = (
-                not expected and isinstance(source_proofs, list) and not source_proofs
+                reviewer_identity_valid
+                and not expected and isinstance(source_proofs, list) and not source_proofs
                 and isinstance(review.get("abstention_basis"), str)
                 and bool(review.get("abstention_basis", "").strip()))
             evidence_attested = (positive_proofs_valid if expected
@@ -181,6 +190,8 @@ def evaluate(cases: list[dict], observations: list[dict], *, split: str,
                 "completeness_correct": correct and completeness_correct,
                 "unsupported_claim_count": len(unsupported),
                 "claim_level_source_proof_coverage": evidence_attested,
+                "reviewer_identity_valid": reviewer_identity_valid,
+                "reviewer_id": reviewer_id,
                 "status": "independently_attested" if evidence_attested else "insufficient_review",
             })
         independent_accuracy = sum(x["correct"] for x in independent_details) / len(selected)

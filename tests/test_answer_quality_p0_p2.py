@@ -213,13 +213,15 @@ def test_independent_review_requires_pinned_answer_and_source_provenance():
     import json
     cases = [{"case_id": "new", "question": "Uji sumber lain",
               "split": "regression", "expected_intents": ["conditional"],
-              "expected_claims": ["fact"], "expected_abstain": False}]
+              "expected_claims": ["fact"], "expected_abstain": False, "answer_generator_id": "test-generator"}]
     answer = [{"case_id": "new", "intents": ["conditional"],
                "asserted_claim_ids": ["fact"], "verified_claim_ids": ["fact"],
                "abstained": False}]
     digest = hashlib.sha256(json.dumps(answer[0], sort_keys=True,
                                      ensure_ascii=False).encode("utf-8")).hexdigest()
     reviews = [{"case_id": "new", "observation_sha256": digest,
+                "reviewer_id": "test-independent-reviewer",
+                "review_method": "independent_original_source_review",
                 "verified_claim_ids": ["fact"], "abstention_correct": True,
                 "semantic_alignment_verified": True,
                 "source_proofs": [{"claim_id": "fact", "source_file": "archive!/table/Table3.txt", "source_sha256": "a" * 64,

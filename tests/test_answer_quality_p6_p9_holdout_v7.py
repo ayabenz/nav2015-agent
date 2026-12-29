@@ -46,13 +46,16 @@ def test_unseen_private_source_semantic_gate_rejects_attestation_without_bytes()
     sha = hashlib.sha256(raw).hexdigest()
     cases = [{"case_id": "unseen", "question": "Unexpected transaction rejection",
               "split": "holdout", "expected_intents": ["reverse_reasoning"],
-              "expected_claims": ["checked-line"], "expected_abstain": False}]
+              "expected_claims": ["checked-line"], "expected_abstain": False,
+              "answer_generator_id": "test-generator"}]
     observed = [{"case_id": "unseen", "intents": ["reverse_reasoning"],
                  "verified_claim_ids": ["checked-line"],
                  "asserted_claim_ids": ["checked-line"], "abstained": False}]
     observed_sha = hashlib.sha256(json.dumps(
         observed[0], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     reviews = [{"case_id": "unseen", "observation_sha256": observed_sha,
+                "reviewer_id": "test-independent-reviewer",
+                "review_method": "independent_original_source_review",
                 "verified_claim_ids": ["checked-line"],
                 "abstention_correct": True, "semantic_alignment_verified": True,
                 "source_proofs": [{
@@ -123,7 +126,8 @@ def test_holdout_requires_at_least_twenty_cases_even_with_eight_domains():
             "split": "holdout", "expected_intents": (
                 ["impact"] if i < 4 else ["entity_discovery"]),
             "expected_claims": ([] if i < 2 else [f"fact-{i}"]),
-            "expected_abstain": i < 2, "domain": f"domain-{i % 8}"})
+            "expected_abstain": i < 2, "domain": f"domain-{i % 8}",
+            "answer_generator_id": "test-generator"})
     digest = validate_cases(cases)
     observations, reviews = [], []
     for case in cases:
@@ -133,6 +137,8 @@ def test_holdout_requires_at_least_twenty_cases_even_with_eight_domains():
         observations.append(row)
         reviews.append({
             "case_id": case["case_id"],
+            "reviewer_id": "test-independent-reviewer",
+            "review_method": "independent_original_source_review",
             "observation_sha256": hashlib.sha256(json.dumps(
                 row, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
             "verified_claim_ids": case["expected_claims"],

@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: FTS dual body and identity candidate channels, independent source SHA attestation and relevance evidence
+scope: balanced source-identity, statement-local and body-attestation candidate selection; source original SHA; holdout gates
 requested-at: 2026-12-29
-request-sequence: 70
+request-sequence: 71

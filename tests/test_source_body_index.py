@@ -407,3 +407,34 @@ def test_name_index_postings_not_evicted_by_generic_body_prefix(tmp_path):
     assert selected["identity_evidence_scope"] == (
         "sha_attested_original_object_procedure_signature")
     assert all(not row["causal_answer_verified"] for row in result["matches"])
+
+
+def test_candidate_attestation_budget_reserves_independent_source_channels():
+    from nav_ai.source_body_index import select_diverse_source_candidates
+    def entry(index, *, identity=False, local=False):
+        return {
+            "posting": ("Codeunit", index, "Procedure", "procedure",
+                        "AllObjects.txt", 1, index, "hash", 0.0),
+            "matched": {"common", "signal"},
+            "name_matched": {"rare"} if identity else set(),
+            "local_window_pairs": {("rare", "signal")} if local else set(),
+        }
+    # The first 200 are high-frequency body matches that would previously
+    # fill the entire 120-unit attestation pool.
+    body = [entry(i) for i in range(200)]
+    identity = [entry(1000 + i, identity=True) for i in range(8)]
+    local = [entry(2000 + i, local=True) for i in range(8)]
+    records = select_diverse_source_candidates(
+        body + identity + local,
+        {"common": 100, "signal": 30, "rare": 2}, 220, limit=120)
+    ids = {row["posting"][1] for row in records}
+    assert len(records) == len(ids) == 120
+    assert {row["posting"][1] for row in identity}.issubset(ids)
+    assert {row["posting"][1] for row in local}.issubset(ids)
+
+
+def test_candidate_attestation_budget_rejects_invalid_configuration():
+    from nav_ai.source_body_index import select_diverse_source_candidates
+    import pytest
+    with pytest.raises(ValueError):
+        select_diverse_source_candidates([], {}, 10, limit=0)

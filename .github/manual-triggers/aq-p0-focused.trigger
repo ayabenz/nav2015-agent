@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: verify canonical OnRun trigger source resolution and recursive call graph root support
+scope: execute OnRun source audit, canonical target and recursive call graph regression tests
 requested-at: 2026-12-29
-request-sequence: 90
+request-sequence: 91

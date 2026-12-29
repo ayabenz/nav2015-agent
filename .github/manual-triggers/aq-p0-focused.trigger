@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: exact procedure declaration identity and executable CALL argument extraction, VAR mapping regression
+scope: grouped multilingual query source retrieval and source attestation regression
 requested-at: 2026-12-29
-request-sequence: 89
+request-sequence: 90

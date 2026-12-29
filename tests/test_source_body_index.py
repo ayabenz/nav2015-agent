@@ -522,3 +522,28 @@ def test_model_concept_groups_preserve_joint_source_retrieval(tmp_path):
     assert coverage["cross_language_semantic_equivalence_verified"] is False
     assert all(row["source_line_independently_attested"] for row in result["matches"])
     assert not result["question_answer_verified"]
+
+
+def test_identity_only_delegate_is_discoverable_without_invented_statement(tmp_path):
+    archive, output, _ = _create_source(tmp_path)
+    source = (
+        "OBJECT Codeunit 62091 Opaque Executor\n"
+        "{\n  CODE\n  {\n"
+        "    PROCEDURE ReconcileSettlement()\n    BEGIN\n"
+        "      ExecuteWork;\n"
+        "    END;\n  }\n}\n"
+    )
+    with zipfile.ZipFile(archive, "a") as zf:
+        zf.writestr("codeunit/Codeunit62091.txt", source)
+    build_source_body_index(archive, output)
+    result = retrieve_nav_source_body_evidence(
+        "example", "rekonsiliasi", str(tmp_path),
+        search_terms=["reconcile settlement"])
+    match = next(row for row in result["matches"]
+                 if row["identity"] == "Codeunit 62091.ReconcileSettlement")
+    assert match["match_scope"] == "identity_only"
+    assert match["body_evidence"] == []
+    assert match["statement_overlap_verified"] is False
+    assert match["source_line_independently_attested"] is True
+    assert match["causal_answer_verified"] is False
+    assert not result["question_answer_verified"]

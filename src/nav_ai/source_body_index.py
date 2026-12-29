@@ -142,7 +142,6 @@ def build_source_body_index(source: Path, dest: Path) -> dict:
                 CREATE INDEX ix_units_obj ON units(object_type,object_id);
                 CREATE TABLE source_windows(id INTEGER PRIMARY KEY, unit_id INTEGER NOT NULL,
                     source_line INTEGER NOT NULL);
-                CREATE INDEX ix_source_windows_unit ON source_windows(unit_id);
                 CREATE VIRTUAL TABLE source_window_fts USING fts5(
                     context_terms, tokenize='unicode61');
             """)
@@ -196,12 +195,11 @@ def build_source_body_index(source: Path, dest: Path) -> dict:
                         context_roots = _roots(context)
                         if not context_roots:
                             continue
-                        db.execute("INSERT INTO source_windows(unit_id,source_line) VALUES(?,?)",
-                                   (rid, at_line))
-                        window_id = db.execute("SELECT last_insert_rowid()").fetchone()[0]
-                        db.execute("INSERT INTO source_window_fts(rowid,context_terms) VALUES(?,?)",
-                                   (window_id, context_roots))
                         window_count += 1
+                        db.execute("INSERT INTO source_windows(id,unit_id,source_line) VALUES(?,?,?)",
+                                   (window_count, rid, at_line))
+                        db.execute("INSERT INTO source_window_fts(rowid,context_terms) VALUES(?,?)",
+                                   (window_count, context_roots))
                     unit_count += 1
             db.executemany("INSERT INTO metadata VALUES (?,?)", [
                 ("object_count", str(object_count)),

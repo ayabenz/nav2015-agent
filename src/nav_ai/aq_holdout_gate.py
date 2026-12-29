@@ -22,7 +22,11 @@ def evaluate_untouched_holdout(
     spent_question_digests: set[str],
     expected_generation: str,
     minimum_semantic_accuracy: float = 0.9,
+    minimum_cases: int = 20,
+    required_domains: frozenset[str] = frozenset(),
 ) -> dict:
+    if not expected_generation or minimum_cases < 1:
+        raise ValueError("generation and predeclared holdout size required")
     if not 0 < minimum_semantic_accuracy <= 1:
         raise ValueError("invalid acceptance threshold")
     failures = []
@@ -68,7 +72,8 @@ def evaluate_untouched_holdout(
     correct = sum(int(r["semantic_correct"]) for r in eligible)
     unsupported = sum(r["unsupported_claims"] for r in eligible)
     accuracy = correct / size if size else None
-    accepted = (not failures and size > 0
+    accepted = (not failures and size >= minimum_cases
+                and required_domains.issubset(domains)
                 and accuracy >= minimum_semantic_accuracy
                 and unsupported == 0
                 and all(r["causal_correct"] and r["complete"]
@@ -83,5 +88,8 @@ def evaluate_untouched_holdout(
         "domain_counts": dict(sorted(domains.items())),
         "gold_is_independently_adjudicated": bool(size) and not failures,
         "minimum_semantic_accuracy": minimum_semantic_accuracy,
+        "minimum_cases": minimum_cases,
+        "required_domains": sorted(required_domains),
+        "required_domains_covered": required_domains.issubset(domains),
         "note": "Adjudication fields must come from independently established original-source gold; code checks their presence, not the evaluator's actual independence.",
     }

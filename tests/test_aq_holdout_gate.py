@@ -22,7 +22,7 @@ def case(q="When does source event occur?", *, accurate=True, unsupported=0):
 def evaluate(records, spent=frozenset()):
     return evaluate_untouched_holdout(
         records, spent_question_digests=set(spent),
-        expected_generation="verified-generation")
+        expected_generation="verified-generation", minimum_cases=20)
 
 
 def test_spent_question_cannot_score_as_holdout():
@@ -33,7 +33,9 @@ def test_spent_question_cannot_score_as_holdout():
 
 
 def test_zero_unsupported_and_full_independent_review_required():
-    assert evaluate([case()])["status"] == "ACCEPTED"
+    assert evaluate([case()])["status"] == "PARTIAL_NOT_ACCEPTED"
+    independent = [case(q=f"Question {i}") for i in range(20)]
+    assert evaluate(independent)["status"] == "ACCEPTED"
     assert evaluate([case(unsupported=1)])["status"] == "PARTIAL_NOT_ACCEPTED"
     assert evaluate([case(accurate=False)])["status"] == "PARTIAL_NOT_ACCEPTED"
 

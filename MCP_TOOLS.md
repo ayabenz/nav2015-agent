@@ -1,8 +1,8 @@
 # NAV2015 MCP — Complete Tool Reference (`MCP_TOOLS.md`)
 
-**Sumber:** `src/nav_ai/mcp_server.py` pada branch `aq-universal-p0-p2-20261221`, Git blob `86663fded5a08f59b0570256f774325fab50ec0d`. **Tanggal:** 21 Desember 2026.
+**Sumber:** `src/nav_ai/mcp_server.py` pada branch `aq-universal-p0-p2-20261221`. **Diperbarui:** 29 Desember 2026.
 
-**Cakupan:** **42 tool** terdaftar pada server branch AQ. Koneksi plugin ChatGPT yang pernah diperiksa hanya menampilkan **31 tool**; dokumentasi ini adalah inventaris server source, **bukan** klaim bahwa 39 tool sudah terpasang/di-deploy.
+**Cakupan:** 42 implementasi tools: 25 terlihat oleh AI dan 17 hanya internal. Empat pembaca knowledge index monolitik tetap internal sampai dependensinya tersedia. Koneksi MCP yang sedang berjalan mungkin memakai versi deployment lebih lama; selalu verifikasi `tools/list` yang sesungguhnya.
 
 ## Prinsip desain
 
@@ -563,7 +563,7 @@ analyze_nav_procedure_conditions(company: str, target: str, data_dir: str = "dat
 
 ### 18. `trace_nav_bounded_call_paths`
 
-**Visibilitas MCP:** Exposed via `tools/list`.
+**Visibilitas MCP:** Hidden (internal backend only).
 
 **Deskripsi resmi dari docstring:** Trace bounded static CALL paths from an object or procedure. Use when: Inspect bounded static CALL paths from a known NAV target. Contrast: Unlike find_nav_direct_callees it expands call paths; unlike trace_nav_recursive_call_graph it has a simpler bounded traversal contract. Inputs: Provide canonical object/procedure target. Returns: Static paths and traversal limits. Evidence boundary: A path is possible, not an observed runtime trace. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. NAV identity syntax: compact/spaced type-number identifiers are equivalent (e.g. Table291 = Table 291; Codeunit80.Post = Codeunit 80.Post). Unresolved business names still require source-index discovery; candidate_id is a separate storage key.
 
@@ -623,7 +623,7 @@ trace_nav_recursive_call_graph(company: str, target: str, data_dir: str = "data"
 
 ### 20. `inspect_nav_call_graph_checkpoint`
 
-**Visibilitas MCP:** Exposed via `tools/list`.
+**Visibilitas MCP:** Hidden (internal backend only).
 
 **Deskripsi resmi dari docstring:** Inspect a compatible persistent recursive traversal checkpoint. Use when: Check whether a prior recursive CALL analysis checkpoint can be reused. Contrast: Unlike trace_nav_recursive_call_graph it reports checkpoint compatibility rather than starting graph traversal. Inputs: Provide target and matching analyze_conditions/resolve_object_dispatch settings. Returns: Checkpoint availability, identity and compatibility status. Evidence boundary: Checkpoint existence says nothing about answer correctness. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. NAV identity syntax: compact/spaced type-number identifiers are equivalent (e.g. Table291 = Table 291; Codeunit80.Post = Codeunit 80.Post). Unresolved business names still require source-index discovery; candidate_id is a separate storage key.
 
@@ -900,7 +900,7 @@ get_business_process_reconstruction(process: str = "sales_order", results_dir: s
 
 ### 30. `list_nav_specialist_capabilities`
 
-**Visibilitas MCP:** Exposed via `tools/list`.
+**Visibilitas MCP:** Hidden (internal backend only).
 
 **Deskripsi resmi dari docstring:** List registered NAV specialist agents and their declared capabilities. Use when: Discover declared specialized NAV analysis agents. Contrast: Unlike delegate_nav_source_analysis/delegate_nav_issue_diagnosis it lists capabilities, not task results. Inputs: No parameters. Returns: Agent registry and supported task categories. Evidence boundary: An agent description is not evidence of source truth.
 
@@ -922,7 +922,7 @@ Tidak ada parameter.
 
 ### 31. `delegate_nav_source_analysis`
 
-**Visibilitas MCP:** Exposed via `tools/list`.
+**Visibilitas MCP:** Hidden (internal backend only).
 
 **Deskripsi resmi dari docstring:** Delegate NAV source-code questions to Agent 1 — Code Intelligence. Use when: Delegate a source-analysis question to a specialized code intelligence agent. Contrast: Unlike direct source tools it returns an agent's interpreted result, not necessarily raw source. Inputs: Provide company and intent; supply query or target as appropriate. Returns: Specialist agent status, answer/evidence and error envelope. Evidence boundary: Verify causal claims with original-source citations; delegation is optional. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
@@ -950,7 +950,7 @@ delegate_nav_source_analysis(company: str, intent: str, query: str | None = None
 
 ### 32. `delegate_nav_issue_diagnosis`
 
-**Visibilitas MCP:** Exposed via `tools/list`.
+**Visibilitas MCP:** Hidden (internal backend only).
 
 **Deskripsi resmi dari docstring:** Delegate a reported NAV issue to Agent 3 — Debugging Agent. Use when: Delegate a reported NAV issue plus known target for debugging analysis. Contrast: Unlike analyze_nav_procedure_conditions it combines investigation hints; unlike direct source reads it may synthesize hypotheses. Inputs: Provide company, issue text and target; target should be source-backed. Returns: Agent diagnostic outcome and evidence references. Evidence boundary: Agent hypotheses and runtime causes need independent verification. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides.
 
@@ -1036,7 +1036,7 @@ read_candidate_analysis_report(candidate_id: str, results_dir: str = "reports/da
 
 ### 35. `search_indexed_candidate_evidence`
 
-**Visibilitas MCP:** Exposed via `tools/list`.
+**Visibilitas MCP:** Hidden (internal backend only).
 
 **Deskripsi resmi dari docstring:** Retrieve bounded static analysis evidence from the configured read-only knowledge index; not runtime proof. Use when: Search stored static-analysis evidence attached to internal NAV analysis candidates. Contrast: Unlike search_nav_source_symbols it searches derived evidence, not directly the NAV source symbol index. Inputs: Use free-text query; candidate_id and section are optional filters obtained from search/list tools. Returns: Evidence hits with candidate_id, section, digest, preview and source fingerprints. Evidence boundary: A candidate is an internal analysis unit; FTS may omit relevant records, so browse sections when needed. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction.
 
@@ -1063,7 +1063,7 @@ search_indexed_candidate_evidence(query: str, candidate_id: str | None = None, s
 
 ### 36. `list_indexed_candidate_sections`
 
-**Visibilitas MCP:** Exposed via `tools/list`.
+**Visibilitas MCP:** Hidden (internal backend only).
 
 **Deskripsi resmi dari docstring:** Enumerate ALL indexed evidence sections and record counts for a candidate; not limited to full-text matches. Use when: List stored evidence sections for one internal candidate from the knowledge index. Contrast: Unlike search_indexed_candidate_evidence it enumerates sections without keyword matching. Inputs: Get candidate_id from candidate search/result catalog; optional limit. Returns: Section names, record counts and provenance. Evidence boundary: A section is an analysis-storage category, not an NAV object section. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction.
 
@@ -1088,7 +1088,7 @@ list_indexed_candidate_sections(candidate_id: str, limit: int = 100) -> dict[str
 
 ### 37. `read_indexed_candidate_evidence_by_digest`
 
-**Visibilitas MCP:** Exposed via `tools/list`.
+**Visibilitas MCP:** Hidden (internal backend only).
 
 **Deskripsi resmi dari docstring:** Retrieve immutable candidate evidence by exact digest, page by page, with checksum and source provenance. Use when: Read an immutable stored analysis evidence payload by digest. Contrast: Unlike read_nav_procedure_cal_source it returns derived evidence, not necessarily raw C/AL. Inputs: Obtain candidate_id and evidence_sha256 from search_indexed_candidate_evidence or list_indexed_candidate_records; paginate via offset. Returns: Payload chunks, digest, source fingerprints and completion flags. Evidence boundary: Evidence SHA-256 identifies payload, not source or analysis fingerprint; verify before business claims. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction.
 
@@ -1114,7 +1114,7 @@ read_indexed_candidate_evidence_by_digest(candidate_id: str, evidence_sha256: st
 
 ### 38. `list_indexed_candidate_records`
 
-**Visibilitas MCP:** Exposed via `tools/list`.
+**Visibilitas MCP:** Hidden (internal backend only).
 
 **Deskripsi resmi dari docstring:** Browse every indexed evidence digest in a section, including content not included in full-text search. Use when: Enumerate indexed evidence digests in one candidate section. Contrast: Unlike FTS search it lists non-text-matching records; unlike read_indexed_candidate_evidence_by_digest it does not fetch the whole payload. Inputs: Obtain candidate_id and section through candidate searches/section listing. Returns: Record ordinals and evidence digests with pagination. Evidence boundary: Record ordinal is an index position, not an NAV object ID. Terminology: candidate means an internal persisted NAV source-analysis unit, never a built-in NAV business object, customer or transaction.
 

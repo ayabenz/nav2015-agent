@@ -275,64 +275,72 @@ def main() -> None:
         # no candidate ID, source procedure, or ordinal is guessed by the client.
         catalog_hits = semantic_call("search_native_candidate_catalog", {
             "query": "PostItemJnlLine", "limit": 12}, 350)
-        assert catalog_hits["status"] == "ok"
-        assert catalog_hits.get("results"), "Native catalog produced no candidates"
-        hit = next(item for item in catalog_hits["results"]
-                   if item.get("next_tool_arguments"))
-        next_tools = hit["next_tool_arguments"]
-        assert next_tools["list_native_candidate_sections"]["candidate_id"] == hit["candidate_id"]
-        assert next_tools["read_native_candidate_evidence_by_ordinal"] == {
-            "candidate_id": hit["candidate_id"], "section": hit["section"],
-            "ordinal": hit["ordinal"]}
-        native_sections = semantic_call("list_native_candidate_sections",
-                                        next_tools["list_native_candidate_sections"], 351)
-        assert native_sections["status"] == "ok"
-        assert any(row["section"] == hit["section"]
-                   for row in native_sections["sections"])
-        native_record_page = semantic_call("list_native_candidate_records",
-                                           next_tools["list_native_candidate_records"], 352)
-        assert native_record_page["status"] == "ok"
-        native_record = next(row for row in native_record_page["records"]
-                             if row["ordinal"] == hit["ordinal"])
-        detail_args = {
-            **next_tools["read_native_candidate_evidence_by_ordinal"],
-            "expected_sha256": native_record["evidence_sha256"],
-            "max_chars": 2048,
-        }
-        native_evidence = semantic_call("read_native_candidate_evidence_by_ordinal",
-                                        detail_args, 353)
-        assert native_evidence["status"] == "ok"
-        assert native_evidence["evidence_sha256"] == native_record["evidence_sha256"]
-        assert native_evidence["candidate_zip_sha256"] == hit["candidate_zip_sha256"]
-        assert native_evidence["source_sha"] == hit["source_sha"]
-        assert native_evidence["runtime_verified"] is False
-
-        # Generic relaxed search must recover a known term mixed with an
-        # unrelated token, not rely on a hardcoded business-question mapping.
-        recovered = semantic_call("search_native_candidate_catalog", {
-            "query": "PostItemJnlLine unrelatednonexistenttokenxyz", "limit": 5}, 354)
-        assert recovered["status"] == "ok" and recovered["results"]
-        assert recovered["partial_match_recovery_used"] is True
-        assert recovered["results"][0]["match_kind"] == "partial_terms"
-
-        # A source target is only emitted when a qualified identity was
-        # explicitly found in catalog metadata; it remains a hint until the
-        # original C/AL reader independently resolves it.
-        source_targets = [row["next_tool_arguments"]["read_nav_procedure_cal_source"]
-                          for row in catalog_hits["results"]
-                          if "read_nav_procedure_cal_source"
-                          in row["next_tool_arguments"]]
-        assert source_targets, "Index did not expose any explicit NAV procedure target"
-        source_resolved = False
-        for source_args in source_targets[:5]:
-            source_reply = semantic_call("read_nav_procedure_cal_source", {
-                **source_args, "max_chars": 1000}, 355)
-            if source_reply["status"] == "success":
-                source_result = source_reply["result"]
-                assert source_result["source_sha256"] and source_result["source_citation"]
-                source_resolved = True
-                break
-        assert source_resolved, "Indexed NAV identities could not resolve to original source"
+        if catalog_hits["status"] == "unavailable":
+            # Isolated source-only image has no mounted sealed candidate ZIP.
+            # This cannot count as a Native SQLite integration pass.
+            assert not catalog_hits.get("results")
+            print(json.dumps({"native_catalog_chain": "NOT_TESTED",
+                              "reason": "Native candidate artifact is not mounted in isolated image"}))
+        else:
+            assert catalog_hits["status"] == "ok"
+            assert catalog_hits.get("results"), "Native catalog produced no candidates"
+            hit = next(item for item in catalog_hits["results"]
+                       if item.get("next_tool_arguments"))
+            next_tools = hit["next_tool_arguments"]
+            assert next_tools["list_native_candidate_sections"]["candidate_id"] == hit["candidate_id"]
+            assert next_tools["read_native_candidate_evidence_by_ordinal"] == {
+                "candidate_id": hit["candidate_id"], "section": hit["section"],
+                "ordinal": hit["ordinal"]}
+            native_sections = semantic_call("list_native_candidate_sections",
+                                            next_tools["list_native_candidate_sections"], 351)
+            assert native_sections["status"] == "ok"
+            assert any(row["section"] == hit["section"]
+                       for row in native_sections["sections"])
+            native_record_page = semantic_call("list_native_candidate_records",
+                                               next_tools["list_native_candidate_records"], 352)
+            assert native_record_page["status"] == "ok"
+            native_record = next(row for row in native_record_page["records"]
+                                 if row["ordinal"] == hit["ordinal"])
+            detail_args = {
+                **next_tools["read_native_candidate_evidence_by_ordinal"],
+                "expected_sha256": native_record["evidence_sha256"],
+                "max_chars": 2048,
+            }
+            native_evidence = semantic_call("read_native_candidate_evidence_by_ordinal",
+                                            detail_args, 353)
+            assert native_evidence["status"] == "ok"
+            assert native_evidence["evidence_sha256"] == native_record["evidence_sha256"]
+            assert native_evidence["candidate_zip_sha256"] == hit["candidate_zip_sha256"]
+            assert native_evidence["source_sha"] == hit["source_sha"]
+            assert native_evidence["runtime_verified"] is False
+    
+            # Generic relaxed search must recover a known term mixed with an
+            # unrelated token, not rely on a hardcoded business-question mapping.
+            recovered = semantic_call("search_native_candidate_catalog", {
+                "query": "PostItemJnlLine unrelatednonexistenttokenxyz", "limit": 5}, 354)
+            assert recovered["status"] == "ok" and recovered["results"]
+            assert recovered["partial_match_recovery_used"] is True
+            assert recovered["results"][0]["match_kind"] == "partial_terms"
+    
+            # A source target is only emitted when a qualified identity was
+            # explicitly found in catalog metadata; it remains a hint until the
+            # original C/AL reader independently resolves it.
+            source_targets = [row["next_tool_arguments"]["read_nav_procedure_cal_source"]
+                              for row in catalog_hits["results"]
+                              if "read_nav_procedure_cal_source"
+                              in row["next_tool_arguments"]]
+            assert source_targets, "Index did not expose any explicit NAV procedure target"
+            source_resolved = False
+            for source_args in source_targets[:5]:
+                source_reply = semantic_call("read_nav_procedure_cal_source", {
+                    **source_args, "max_chars": 1000}, 355)
+                if source_reply["status"] == "success":
+                    source_result = source_reply["result"]
+                    assert source_result["source_sha256"] and source_result["source_citation"]
+                    source_resolved = True
+                    break
+            assert source_resolved, "Indexed NAV identities could not resolve to original source"
+    
 
         # The source-body retriever is optional. Do not assert an answer
         # identity or treat lexical statement hits as causal proof.

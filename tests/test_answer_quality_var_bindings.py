@@ -168,3 +168,35 @@ def test_resolved_call_graph_does_not_map_literals_into_var_arguments():
     resolution = response["source_bound_VAR_candidates"][0]["resolution"]
     assert resolution["status"] == "unresolved"
     assert resolution["bindings"] == []
+
+
+
+def test_declaration_must_name_the_resolved_callee():
+    result = _bind(
+        "UpdateTotals(Actual, Other);",
+        declaration=("PROCEDURE DifferentRoutine@1(VAR First@1 : Decimal; "
+                     "VAR Second@2 : Decimal);")
+    )
+    assert result["status"] == "unresolved"
+    assert result["reason"] == "declaration_target_mismatch"
+    assert result["bindings"] == []
+
+
+def test_multiple_procedure_declarations_are_not_silently_mixed():
+    result = _bind(
+        "UpdateTotals(Actual, Other);",
+        declaration=("PROCEDURE UpdateTotals@1(VAR First@1 : Decimal; "
+                     "VAR Second@2 : Decimal);\n"
+                     "PROCEDURE AnotherRoutine@2(VAR Wrong@1 : Decimal);")
+    )
+    assert result["status"] == "unresolved"
+    assert result["reason"] == "declaration_target_mismatch"
+
+
+def test_exact_procedure_declaration_handles_quoted_name_and_return_type():
+    result = _bind(
+        "UpdateTotals(Actual, Other);",
+        declaration=('PROCEDURE "UpdateTotals"@25(VAR First@1 : Decimal; '
+                     'VAR Second@2 : Decimal) : Boolean;')
+    )
+    assert [x["actual"] for x in result["bindings"]] == ["Actual", "Other"]

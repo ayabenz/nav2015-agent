@@ -184,6 +184,7 @@ def _bounded_original_dynamic_dispatch(
     """
     from .analysis.dynamic_dispatch import discover_dynamic_dispatch
     from .analysis.entrypoint_bodies import discover_entrypoint_bodies
+    from .analysis.record_trigger_lineage import _possible_trigger_body_effects
 
     node_re = re.compile(
         r"^(Table|Codeunit|Page|Report|XMLport|Query) (\d+)(?:\.(.+))?$", re.I)
@@ -242,6 +243,15 @@ def _bounded_original_dynamic_dispatch(
                     if len(onrun) == 1:
                         item["candidate_entrypoint"] = onrun[0]["entry_id"]
                         item["candidate_entrypoint_verified"] = True
+                        item["candidate_onrun_possible_effects"] = (
+                            _possible_trigger_body_effects(target, onrun[0])
+                        )
+                        item["next_source_investigation"] = {
+                            "read_nav_procedure_cal_source": {
+                                "company": company,
+                                "target": f"{candidate}.@OnRun",
+                            },
+                        }
                     else:
                         item["entrypoint_resolution"] = (
                             "no_unique_original_onrun_source")
@@ -253,6 +263,27 @@ def _bounded_original_dynamic_dispatch(
                     })
             else:
                 item["entrypoint_resolution"] = "indirect_target_not_statically_resolved"
+                origins = item.get("id_assignment_origin") or {}
+                possible = origins.get("possible_objects", [])
+                attested = []
+                for possibility in possible[:8]:
+                    try:
+                        source_candidate = _resolve_object(data_dir, company, possibility)
+                        attested.append({
+                            "object": possibility,
+                            "source_sha256": source_candidate["source_sha256"],
+                            "source_file": source_candidate["source_file"],
+                            "source_attested": True,
+                            "reaching_definition_verified": False,
+                            "runtime_invoked": False,
+                        })
+                    except (ValueError, KeyError, OSError, FileNotFoundError):
+                        attested.append({
+                            "object": possibility, "source_attested": False,
+                            "reaching_definition_verified": False,
+                            "runtime_invoked": False,
+                        })
+                item["possible_source_attested_assignment_targets"] = attested
                 unresolved.append({
                     "caller": node,
                     "reason": "indirect_target_expression_or_name_unresolved",

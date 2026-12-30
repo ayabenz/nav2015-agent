@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: gemini metadata connectivity diagnosis and synthetic function calling lightweight model
+scope: Gemini API 503 bounded backoff and synthetic client smoke
 requested-at: 2026-12-30
-sequence: 182
+sequence: 183

@@ -74,6 +74,14 @@ def test_p10_source_origin_and_conditional_effect_are_not_runtime_claims(monkeyp
     assert all(item["runtime_verified"] is False
                for item in r["variable_origin_candidates"])
     assert r["calls"]
+    verified_calls = [call for call in r["calls"] if call["source_bound"]]
+    assert len(verified_calls) == 1
+    assert verified_calls[0]["candidate_target"] == "Codeunit 62011.CheckAmount"
+    assert verified_calls[0]["binding"][0]["parameter"] == "Amount"
+    assert verified_calls[0]["binding"][0]["argument"] == "Amount"
+    assert verified_calls[0]["binding"][0]["by_reference"] is True
+    assert verified_calls[0]["caller_guards"]
+    assert verified_calls[0]["caller_guards"][0][0]["if"] == "Amount > 0"
 
 
 def test_p10_inbound_parameter_lineage_has_explicit_source_boundary(monkeypatch):
@@ -84,6 +92,9 @@ def test_p10_inbound_parameter_lineage_has_explicit_source_boundary(monkeypatch)
     assert r["inbound_parameter_lineage"]["runtime_verified"] is False
     assert r["formal_parameters"][0]["name"] == "Amount"
     assert r["formal_parameters"][0]["by_reference"] is True
+    assert r["inbound_parameter_lineage"]["status"] == "Possible"
+    assert len(r["inbound_parameter_lineage"]["sites"]) == 1
+    assert r["inbound_parameter_lineage"]["sites"][0]["arguments"][0]["argument"] == "Amount"
     assert r["possible_effects"]
     assert all(x["causal_runtime_verified"] is False
                for x in r["possible_effects"])

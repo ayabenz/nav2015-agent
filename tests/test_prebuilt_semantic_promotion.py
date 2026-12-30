@@ -137,3 +137,56 @@ def test_deploy_receipt_differentiates_image_build_from_source_producer_run():
     assert "v['producer_run']==int(os.environ['SOURCE_ARTIFACT_RUN'])" in workflow
     assert "v['producer_run']==int(os.environ['BUILD_RUN_ID'])" not in workflow
 
+
+
+def test_verified_semantic_files_are_pinned_and_readable_in_immutable_generation(tmp_path):
+    """The actual generation binder must transport every verified retrieval file."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/workflows"))
+    from knowledge_generation import GenerationStore, add_verified_semantic_evidence
+    from nav_ai.knowledge_snapshot import KnowledgeSnapshot
+
+    fixture(tmp_path)
+    source = "data/input/datascrip/datascrip.zip"
+    body = "data/search/datascrip/source_body.db"
+    semantic = "data/search/datascrip/source_semantic.db"
+    manifest = "data/search/datascrip/source_semantic_manifest.json"
+    paths = {source, body}
+    deps = {source: [], body: [source]}
+    add_verified_semantic_evidence(tmp_path, paths, deps, source, body)
+    assert paths == {source, body, semantic, manifest}
+    assert deps[semantic] == [source, body, manifest]
+    assert deps[manifest] == [source, body]
+
+    hashes = {p: digest(tmp_path / p) for p in paths}
+    bound = {p: {name: hashes[name] for name in deps[p]} for p in paths}
+    store = GenerationStore(tmp_path / "immutable")
+    generation = store.stage(tmp_path, snapshot={"purpose": "semantic-binding"},
+                             files=hashes, dependencies=bound)
+    snapshot = KnowledgeSnapshot(store.root / "generations" / generation)
+    assert snapshot.path(semantic).read_bytes() == (tmp_path / semantic).read_bytes()
+    assert snapshot.path(manifest).read_bytes() == (tmp_path / manifest).read_bytes()
+    (snapshot.path(semantic)).write_bytes(b"tampered")
+    with pytest.raises(ValueError, match="checksum"):
+        KnowledgeSnapshot(store.root / "generations" / generation)
+
+
+def test_semantic_snapshot_binder_rejects_partial_and_mixed_generation(tmp_path):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/workflows"))
+    from knowledge_generation import add_verified_semantic_evidence
+
+    _, _, semantic, manifest, _ = fixture(tmp_path)
+    source = "data/input/datascrip/datascrip.zip"
+    body = "data/search/datascrip/source_body.db"
+    paths = {source, body}
+    deps = {source: [], body: [source]}
+    manifest.unlink()
+    with pytest.raises(ValueError, match="incomplete"):
+        add_verified_semantic_evidence(tmp_path, paths, deps, source, body)
+
+    fixture(tmp_path)
+    semantic.write_bytes(semantic.read_bytes() + b"corrupt")
+    with pytest.raises(ValueError, match="mismatch"):
+        add_verified_semantic_evidence(tmp_path, paths, deps, source, body)
+    assert paths == {source, body}, "Rejected semantic index must not enter the active snapshot"

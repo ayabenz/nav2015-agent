@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: native catalog actual FTS indexed descriptor probe with integrity-safe candidate reads
+scope: validate private MCP subprocess env and executable stdio parameters contract; only focused CI
 requested-at: 2026-12-30
-sequence: 173
+sequence: 174

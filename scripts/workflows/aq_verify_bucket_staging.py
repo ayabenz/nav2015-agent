@@ -58,6 +58,13 @@ def main() -> None:
     assert cfg.get("status") == "answered" and structural.get("nodes"), (
         "MCP failed to use original-source CFG on a retrieved procedure"
     )
+    symbol_resolution = structural.get("record_symbol_resolution") or {}
+    lexical = symbol_resolution.get("record_scope") or {}
+    assert lexical.get("source_scope") == (
+        "NAV_global_prefix_and_exact_procedure_signature"
+    ), "Actual MCP condition handler did not use global/local Record scope resolution"
+    assert isinstance(lexical.get("global_records_resolved"), int)
+    assert lexical.get("runtime_values_verified") is False
     assert structural.get("runtime_evaluated") is False, (
         "Static CFG was incorrectly presented as runtime evidence"
     )
@@ -206,6 +213,7 @@ def main() -> None:
         "business_answer_quality": "NOT_SCORED",
         "source_context_proof_gaps": True,
         "source_resolved_cfg_traversal": True,
+        "source_record_global_scope_checked": True,
         "source_resolved_record_effects": True,
         "source_conditional_causal_chains": True,
         "original_table_trigger_lineage_checked": True,

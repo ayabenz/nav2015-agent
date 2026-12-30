@@ -70,6 +70,15 @@ jobs:
         run: python -m pytest -q tests/test_evidence_sufficiency.py tests/test_native_catalog_search_chain.py tests/test_native_sealed_archive.py tests/test_mcp_outcome.py tests/test_mcp_tool_description_contract.py tests/test_mcp_ai_tool_discoverability.py tests/test_mcp_server.py::test_mcp_stdio_discovers_and_invokes_nav_tools
 
 
+      - name: Compile exact private-image verifier, catalog and storage contracts
+        if: ${{ contains(github.event.head_commit.message, '[private-image]') }}
+        run: python -m py_compile scripts/workflows/verify_private_mcp_runtime.py scripts/workflows/verify_prebuilt_semantic.py src/nav_ai/native_candidate_catalog.py src/nav_ai/native_candidate_archive.py tests/test_verify_private_mcp_runtime_contract.py tests/test_native_catalog_search_chain.py tests/test_native_sealed_archive.py tests/test_prebuilt_semantic_promotion.py
+      - name: Test exact private-image MCP stdio, native SQLite and semantic provenance
+        if: ${{ contains(github.event.head_commit.message, '[private-image]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_verify_private_mcp_runtime_contract.py tests/test_native_catalog_search_chain.py tests/test_native_sealed_archive.py tests/test_prebuilt_semantic_promotion.py
+
       - name: Syntax-check untouched holdout seal and evaluator
         if: ${{ contains(github.event.head_commit.message, '[blind-holdout]') }}
         run: python -m py_compile scripts/workflows/run_aq_holdout_evaluation.py src/nav_ai/aq_holdout_gate.py src/nav_ai/answer_quality_evaluation.py tests/test_aq_sealed_runner.py tests/test_aq_holdout_gate.py

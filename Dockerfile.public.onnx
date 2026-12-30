@@ -10,7 +10,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
 COPY pyproject.toml ./
 COPY src/ ./src/
 RUN python -m pip install --no-cache-dir -e ".[mcp]" \
-    "onnxruntime==1.20.1" "transformers==4.49.0" uvicorn httpx
+    "onnxruntime==1.20.1" "tokenizers==0.23.3" uvicorn httpx
 COPY onnx_encoder/ /opt/nav-public-encoder/
 COPY scripts/workflows/start_public_mcp.py scripts/workflows/verify_prebuilt_semantic.py ./scripts/workflows/
 COPY public-context-manifest.json ./

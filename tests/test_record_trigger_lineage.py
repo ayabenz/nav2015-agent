@@ -55,6 +55,16 @@ def test_modify_true_links_original_table_onmodify_as_possible_source():
     assert linked["candidate"]["line_start"] > 0
     assert linked["candidate"]["runtime_invoked"] is False
     assert linked["trigger_code_execution_verified"] is False
+    trigger_body = linked["trigger_body_possible_effects"]
+    assert trigger_body["status"] == "source_attested_static_body"
+    assert trigger_body["source_line_attested"] is True
+    assert trigger_body["source_sha256"] == "f" * 64
+    assert trigger_body["possible_effect_count"] == 1
+    error = trigger_body["effects"][0]
+    assert error["possible_effect"]["kind"] == "terminal_statement"
+    assert error["cause"][0]["condition"] == "Status = 'Blocked'"
+    assert error["claim_status"] == "Conditional"
+    assert trigger_body["trigger_code_execution_verified"] is False
     assert report["source_attested_trigger_candidates"] == 1
 
 

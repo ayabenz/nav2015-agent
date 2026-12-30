@@ -17,12 +17,20 @@ import zipfile
 SCHEMA = "nav-private-evidence-bucket-v1"
 PREFIX = "nav2015/"
 MAX_ARCHIVE_BYTES = 700_000_000
-MAX_EXTRACTED_BYTES = 600_000_000
-ALLOWED_MEMBERS = ("data/", "reports/")
-EXCLUDE_FROM_SEALED = (
-    "data/search/datascrip/source_body.db",
-    "data/search/datascrip/source_semantic.db",
-    "data/search/datascrip/source_semantic_manifest.json",
+MAX_EXTRACTED_BYTES = 300_000_000
+# The complete sealed ZIP remains private in the bucket and is available for
+# lazy Native Candidate reads; only immediately-consumed runtime indexes are
+# extracted to fit Railway Free's ephemeral storage budget.
+RUNTIME_FILES = (
+    "data/input/datascrip/datascrip.zip",
+    "data/search/datascrip/search.db",
+    "data/search/datascrip/knowledge_index_manifest.json",
+    "data/depgraph/datascrip/depgraph.db",
+    "data/depgraph/datascrip/depgraph_manifest.json",
+    "reports/datascrip/business_process/verified_aggregate_bpr/verified-bpr-receipt.json",
+    "reports/datascrip/business_process/reconstruction_state.json",
+    "reports/datascrip/business_process/candidate_manifest.json",
+    "reports/datascrip/business_process/canonical_evidence_manifest.json",
 )
 REQUIRED = (
     "data/input/datascrip/datascrip.zip",
@@ -101,9 +109,7 @@ def _extract_sealed(archive: Path, root: Path):
                     or mode == 0o120000):
                 raise ValueError("Unsafe or duplicate private archive member")
             seen.add(name)
-            if name.startswith("knowledge/") or name in EXCLUDE_FROM_SEALED:
-                continue
-            if not name.startswith(ALLOWED_MEMBERS):
+            if name not in RUNTIME_FILES:
                 continue
             total += member.file_size
             if total > MAX_EXTRACTED_BYTES:

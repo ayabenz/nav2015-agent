@@ -142,6 +142,13 @@ def build_evidence_metadata(payload: Mapping) -> dict:
     continuations = _observed_continuations(body)
     if body.get("coverage_gaps"):
         gap("reported_coverage_gap", "coverage_gaps")
+    for section in ("source_bound_dynamic_dispatch", "source_bound_var_lineage"):
+        nested = body.get(section)
+        if isinstance(nested, Mapping):
+            if nested.get("coverage_gaps") or nested.get("unresolved") or nested.get("unresolved_edges"):
+                gap("reported_nested_analysis_gap", section)
+            if nested.get("candidates_omitted_response_budget") or nested.get("edges_omitted_response_budget"):
+                gap("reported_nested_evidence_omitted", section)
     for key in ("candidate_source_unavailable", "entrypoint_source_unavailable",
                 "source_evidence_omitted", "call_edges_omitted"):
         if body.get(key) is True:

@@ -2936,6 +2936,17 @@
     "p5_p8_focused_run_id": 52791676124,
     "p5_p8_focused_passed": 61,
     "p5_p8_focused_commit_sha": "9faae0d6d05ef15c4128f449ac81dedcfb7348e7",
-    "p5_p8_report": "reports/datascrip/aq/P5_P8_INTEROPERABILITY_20261230.md"
+    "p5_p8_report": "reports/datascrip/aq/P5_P8_INTEROPERABILITY_20261230.md",
+    "gemini_real_mcp_status": "STAGING_AUTHENTICATED_PROBE_AND_SOURCE_COVERAGE_VERIFIED",
+    "gemini_real_mcp_run_id": 52796272685,
+    "gemini_real_mcp_commit_sha": "ab176256e9d0c919e21e8c45fc2697e8f2f2036b",
+    "gemini_real_mcp_tests_passed": 10,
+    "gemini_real_mcp_tool_calls": 2,
+    "gemini_real_mcp_source_diagnostic_queries": 4,
+    "gemini_real_mcp_source_attested_hits": 12,
+    "gemini_real_mcp_cfg_procedures": 4,
+    "gemini_real_mcp_semantic_accuracy": "NOT_SCORED",
+    "original_source_sent_to_gemini": false,
+    "gemini_real_mcp_report": "reports/datascrip/aq/GEMINI_REAL_MCP_STAGING_20261230.md"
   }
 }

@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: prebuilt semantic artifact checksum, strict producer identity, private GHCR and no vectors built on Railway
+scope: Railway source-update auth separation and existing private GHCR image stage-only no-rebuild workflow
 requested-at: 2026-12-30
-request-sequence: 125
+request-sequence: 126

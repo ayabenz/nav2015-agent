@@ -70,19 +70,25 @@ def summarize_static_causal_evidence(
             "expression": event.get("expression"),
         }
         chain_line = int(event.get("line", 0))
+        event_source = str(event.get("source_file") or source_file)
+        source_matches = event_source == source_file
+        if not source_matches:
+            # A callee mutation may be mapped to a caller call-site line.
+            # Never attach the caller object SHA to an unverified callee line.
+            gaps.append("event_source_line_and_sha_not_attested")
         chains.append({
             "cause": guards,
             "possible_effect": effect,
-            "source_file": event.get("source_file", source_file),
-            "source_sha256": source_sha256,
-            "source_line": chain_line if chain_line > 0 else None,
+            "source_file": event_source,
+            "source_sha256": source_sha256 if source_matches else None,
+            "source_line": chain_line if chain_line > 0 and source_matches else None,
             "source_citation": (f"{source_file}:{chain_line}"
-                                if chain_line > 0 else None),
+                                if chain_line > 0 and source_matches else None),
             "claim_status": (
                 "Unknown" if gaps else
                 "Conditional" if guards else "Possible"
             ),
-            "source_path_syntactically_extracted": not diagnostics,
+            "source_path_syntactically_extracted": not diagnostics and source_matches,
             "causal_runtime_verified": False,
             "database_write_verified": False,
             "execution_verified": False,

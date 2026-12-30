@@ -79,6 +79,20 @@ jobs:
             exit 1
           fi
           echo "RAILWAY_STAGING_VOLUME_SSH_KEY_PRESENT"
+      - name: Validate SSH private key format and unattended key access
+        env:
+          RAILWAY_VOLUME_SSH_PRIVATE_KEY: ${{ secrets.RAILWAY_VOLUME_SSH_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          key_file="$(mktemp)"
+          trap 'rm -f "$key_file"' EXIT
+          chmod 600 "$key_file"
+          printf '%s\\n' "$RAILWAY_VOLUME_SSH_PRIVATE_KEY" > "$key_file"
+          if ! ssh-keygen -y -P '' -f "$key_file" > /dev/null 2>&1; then
+            echo "::error title=SSH key requires passphrase or has invalid format::GitHub Actions received RAILWAY_VOLUME_SSH_PRIVATE_KEY, but ssh-add cannot unlock it unattended. Use a dedicated unencrypted Ed25519 deployment key (ssh-keygen -t ed25519 -N \"\") and register its NEW public key in Railway, then replace this GitHub staging secret with the NEW private key. Never paste the private key into chat or repository."
+            exit 1
+          fi
+          echo "UNATTENDED_RAILWAY_SSH_KEY_VALIDATED"
       - uses: webfactory/ssh-agent@v0.9.1
         with:
           ssh-private-key: ${{ secrets.RAILWAY_VOLUME_SSH_PRIVATE_KEY }}

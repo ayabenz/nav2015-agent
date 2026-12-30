@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: P1 actual MCP condition handler source-resolved WITH and Record metadata plus cross-call VAR
+scope: rerun P1 actual MCP condition handler valid Table source fixture and cross-CALL effects
 requested-at: 2026-12-30
-sequence: 148
+sequence: 149

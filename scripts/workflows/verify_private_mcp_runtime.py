@@ -74,7 +74,7 @@ def source_probe() -> tuple[str, str]:
             "ORDER BY id LIMIT 1"
         ).fetchone()
     assert row, "Original-source FTS has no procedure units"
-    token = next((value for value in re.findall(r"\\w+", row[2]) if len(value)>2), None)
+    token = next((value for value in re.findall(r"\w+", row[2]) if len(value)>2), None)
     assert token, "Original-source FTS has no searchable procedure name"
     return f"{row[0]} {row[1]}", token
 

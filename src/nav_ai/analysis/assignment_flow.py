@@ -465,6 +465,12 @@ def analyze_assignment_flow(
         "max_observed_path_states": max_observed_states,
         "path_compaction_count": compaction_count,
         "compacted_path_count": compacted_path_count,
+        "loop_unknown_iteration_count": sum(
+            event.get("kind") == "loop_iteration_invalidation"
+            for event in events),
+        "loop_postcondition_verified": not any(
+            event.get("kind") == "loop_iteration_invalidation"
+            for event in events),
         "limitations": [
             "Simple explicit := and compound +=, -=, *=, /= assignments are tracked symbolically; no numeric result is inferred.",
             "Assignment expressions are preserved symbolically and are never evaluated.",
@@ -472,6 +478,7 @@ def analyze_assignment_flow(
             "Only built-in numeric functions are treated as nonmutating inside assignments; user-defined or unresolved functions still invalidate tracked prior values.",
             "Interprocedural parameter/return flow, WITH scope, implicit database changes and trigger side effects are not modeled.",
             "A static path is a syntactic possibility, not proof that NAV executed it.",
+            "REPEAT, WHILE and FOR loops are inspected for possible effects; unknown iteration counts invalidate post-loop assignments, never proving final values.",
             "Unconditional EXIT/ERROR/FIELDERROR terminate only their syntactically reached static path; runtime predicate values remain unknown.",
             "When path counts exceed max_path_states, groups of paths are merged and only assignments common to every path in a group are retained.",
         ],

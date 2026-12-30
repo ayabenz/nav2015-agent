@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: focused P0 semantic/source coherence P1 WITH CFG P2 verified-evidence gap regressions
+scope: P0 cross-domain source coherence P1 WITH/REPEAT/WHILE/FOR CFG and conservative dataflow P2 gaps
 requested-at: 2026-12-30
-sequence: 139
+sequence: 140

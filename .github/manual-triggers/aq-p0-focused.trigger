@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: source-free quantized ONNX exporter exact pinned revision and private volume tests
+scope: final slim source-free public ONNX app, private volume, no source leak, Free 512MiB
 requested-at: 2026-12-30
-sequence: 134
+sequence: 135

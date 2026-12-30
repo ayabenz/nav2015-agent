@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
 from gemini_mcp_synthetic_smoke import generate
+from nav_ai.investigation_policy import INVESTIGATION_EXPLANATION_POLICY
 
 _ALLOWED = frozenset({"describe_datascrip_source_inventory", "search_nav_source_symbols"})
 _DECLARATIONS = [
@@ -120,11 +121,10 @@ def run() -> dict:
     for step in range(5):
         response = generate(history, key, declarations=_DECLARATIONS,
                             system_instruction=(
-                                "You control tool selection and investigation. "
-                                "Responses from staging MCP have been privacy-sanitized "
-                                "into boolean statuses and counts. Do not infer "
-                                "NAV business meaning or runtime activity from counts. "
-                                "You may call tools iteratively or state uncertainty."))
+                                INVESTIGATION_EXPLANATION_POLICY + "\n"
+                                "This staging test exposes sanitized boolean statuses "
+                                "and counts only, not source content. Never infer NAV "
+                                "business semantics or runtime activity from counts."))
         candidates = response.get("candidates") or []
         if not candidates:
             raise RuntimeError("Gemini produced no candidate response")

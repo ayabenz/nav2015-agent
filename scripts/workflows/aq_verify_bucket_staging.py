@@ -61,6 +61,39 @@ def main() -> None:
     assert structural.get("runtime_evaluated") is False, (
         "Static CFG was incorrectly presented as runtime evidence"
     )
+    # P1 must expose possible Record writes on real, dynamically discovered
+    # source procedures. No object/procedure ID is embedded in this contract.
+    mutation_hits = query("retrieve_nav_source_body_evidence", {
+        "company": "datascrip", "query": "record MODIFY database update",
+        "search_terms": ["MODIFY"], "limit": 10, "max_objects": 12,
+    })
+    selected_record_effect = None
+    for candidate in (mutation_hits.get("matches") or [])[:6]:
+        arguments = (candidate.get("next_tool_arguments") or {}).get(
+            "analyze_nav_procedure_conditions")
+        if not arguments:
+            continue
+        analyzed = query("analyze_nav_procedure_conditions", arguments)
+        if analyzed.get("status") != "answered":
+            continue
+        flow = ((analyzed.get("result") or {}).get("evidence") or {}).get(
+            "assignment_flow_analysis") or {}
+        operations = [x for x in flow.get("events", [])
+                      if x.get("kind") == "record_mutation_candidate"]
+        if not operations:
+            continue
+        assert flow.get("record_mutation_candidate_count", 0) >= len(operations)
+        assert all(x.get("database_write_verified") is False
+                   and x.get("runtime_executed") is False
+                   and x.get("trigger_side_effects_verified") is False
+                   for x in operations), (
+            "Static NAV database operation was misrepresented as executed"
+        )
+        selected_record_effect = candidate["identity"]
+        break
+    assert selected_record_effect, (
+        "No actual original-source Record mutation was recognized by MCP"
+    )
     catalog = query("search_native_candidate_catalog", {"query": "posting", "limit": 5})
     assert catalog.get("status") == "ok" and catalog.get("results"), (
         "MCP Native SQLite catalog search failed"
@@ -113,6 +146,8 @@ def main() -> None:
         "business_answer_quality": "NOT_SCORED",
         "source_context_proof_gaps": True,
         "source_resolved_cfg_traversal": True,
+        "source_resolved_record_effects": True,
+        "dynamic_record_effect_target": selected_record_effect,
     }, sort_keys=True))
 
 

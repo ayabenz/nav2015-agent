@@ -2183,3 +2183,14 @@ Deployment `d56662c7-96f6-47d0-9efe-5a713c1130ef` pada commit `d21378510ebfd9247
 - [Promosi #52642168981](https://github.com/ayabenz/nav2015-agent/actions/runs/52642168981) gagal aman: package belum ada. [#52642456357](https://github.com/ayabenz/nav2015-agent/actions/runs/52642456357) dan [#52642897661](https://github.com/ayabenz/nav2015-agent/actions/runs/52642897661) gagal aman: respons GitHub package 404 JSON terbaca sebagai nilai visibilitas; parser diperbaiki agar hanya mengambil `visibility`.
 - [Promosi #52643209700](https://github.com/ayabenz/nav2015-agent/actions/runs/52643209700) telah melewati bootstrap dan pemeriksaan registry privat, verifikasi artefak, serta cache model offline; saat checkpoint **masih berada pada build/push image privat**. Jangan menyatakan staging `ready` sebelum workflow sukses dan verifikasi HTTP remote selesai.
 - **Acceptance saat checkpoint: NOT YET VERIFIED IN STAGING**. Production, `datascrip`, OAuth dan Hardened tidak diubah. Laporan bahasa Indonesia: `docs/LAPORAN_PROMOSI_INDEX_SEMANTIK_20261230.md`.
+
+
+## 30 Desember 2026 — Kegagalan deploy image semantik dan pemulihan (TERHAMBAT IZIN EKSTERNAL)
+
+- GitHub Actions [#52643209700](https://github.com/ayabenz/nav2015-agent/actions/runs/52643209700) job `private-image` **SUCCESS**, image privat GHCR digest `sha256:3304cb4c4f044c196e4de3521a7828f62720c781e51a69763d839d49988666e2`. Job `staging` **FAILED**: `Unauthorized` pada `railway service source connect`. `railway status --json` berhasil; jadi token project dapat membaca tetapi tidak mengubah source. Ini bukan bukti disk/RAM penuh.
+- Workflow promosi diperbaiki agar memisahkan `RAILWAY_STAGING_TOKEN` (read-only) dan `RAILWAY_API_TOKEN` (account/workspace source update), serta menghasilkan petunjuk error konkret.
+- Workflow manual baru `.github/workflows/aq-deploy-existing-semantic-image-staging.yml` menggunakan receipt image yang sudah jadi dari #52643209700. **Tidak membangun ulang indeks maupun image.** Target dibatasi environment staging, service dan project ID, dengan digest immutable.
+- [Focused CI #52648832663](https://github.com/ayabenz/nav2015-agent/actions/runs/52648832663): **SUCCESS, 8/8 tes**.
+- **Blocker yang tidak bisa diatasi dari kode:** pengguna/admin Railway harus menyediakan account/workspace token `RAILWAY_API_TOKEN` pada GitHub Actions environment staging dan mengatur GHCR private registry credentials (`read:packages`) di Railway staging service. Jangan membuat GHCR publik atau menyalin secret ke chat. Belum ada deploy-only yang dijalankan memakai kredensial baru.
+- Last known staging SUCCESS: `ce3d9df5-3953-4a71-9c84-fff0d3dbef25`; indeks semantik penuh **belum aktif/terverifikasi pada runtime Railway**. Production, branch `datascrip`, OAuth dan Hardened tidak berubah.
+- Laporan: `docs/LAPORAN_KEGAGALAN_DEPLOY_SEMANTIK_20261230.md`. Acceptance keseluruhan tetap **PARTIAL / NOT ACCEPTED**.

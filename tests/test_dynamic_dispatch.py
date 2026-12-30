@@ -113,3 +113,46 @@ def test_cross_procedure_dispatch_scan_does_not_infer_target_scope():
     got = scan(src, target_procedure="Second")
     assert [s["candidate_object"] for s in got["call_sites"]] == ["Codeunit 62002"]
     assert scan(src, target_procedure="Missing")["status"] == "unresolved_procedure_identity"
+
+
+def test_variable_target_has_source_assignment_candidates_not_verified_dispatch():
+    src = """OBJECT Codeunit 62000 Caller
+{
+  CODE
+  {
+    PROCEDURE First@2(ID@3 : Integer);
+    BEGIN
+      IF DoEarly THEN
+        ID := 62001
+      ELSE
+        ID := 62002;
+      CODEUNIT.RUN(ID);
+    END;
+  }
+}"""
+    # Assignment parsing is deliberately conservative: without top-level
+    # statement evidence there is no guarantee that both branches are found.
+    site = scan(src)["call_sites"][0]
+    assert site["candidate_object"] is None
+    assert site["id_assignment_origin"]["reaching_definition_verified"] is False
+    assert site["id_assignment_origin"]["branch_feasibility_verified"] is False
+
+
+def test_top_level_source_id_assignment_is_candidate_not_runtime_target():
+    src = """OBJECT Codeunit 62000 Caller
+{
+  CODE
+  {
+    PROCEDURE First@2(ID@3 : Integer);
+    BEGIN
+      ID := 62001;
+      CODEUNIT.RUN(ID);
+    END;
+  }
+}"""
+    site = scan(src)["call_sites"][0]
+    origin = site["id_assignment_origin"]
+    assert site["candidate_object"] is None
+    assert origin["possible_objects"] == ["Codeunit 62001"]
+    assert origin["reaching_definition_verified"] is False
+    assert origin["branch_feasibility_verified"] is False

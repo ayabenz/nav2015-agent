@@ -34,6 +34,15 @@ jobs:
           python-version: '3.11'
       - name: Install scoped test dependencies
         run: python -m pip install pytest cryptography 'mcp==2.3.0'
+      - name: Syntax-check exact P5-P8 interoperability and source verifier
+        if: ${{ contains(github.event.head_commit.message, '[p5-p8]') }}
+        run: python -m py_compile src/nav_ai/evidence_metadata.py src/nav_ai/evidence_sufficiency.py src/nav_ai/analysis/interprocedural.py tests/test_evidence_metadata.py tests/test_evidence_sufficiency.py tests/test_transitive_var_candidate_lineage.py
+      - name: Test exact P5-P8 source handoff CFG guards verification and recovery
+        if: ${{ contains(github.event.head_commit.message, '[p5-p8]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_evidence_metadata.py tests/test_evidence_sufficiency.py tests/test_transitive_var_candidate_lineage.py
+
       - name: Syntax-check only P1 symbol VAR record effects and CFG contracts
         if: ${{ contains(github.event.head_commit.message, '[p1-reasoning]') }}
         run: python -m py_compile src/nav_ai/mcp_recursive.py src/nav_ai/mcp_server.py src/nav_ai/agent_contract.py scripts/workflows/verify_private_mcp_runtime.py tests/test_verify_private_mcp_runtime_contract.py src/nav_ai/analysis/dynamic_dispatch.py src/nav_ai/analysis/interprocedural.py src/nav_ai/analysis/assignment_flow.py src/nav_ai/analysis/static_causal_evidence.py src/nav_ai/analysis/record_trigger_lineage.py src/nav_ai/analysis/var_mutation.py src/nav_ai/analysis/semantic_conditions.py src/nav_ai/agent.py tests/test_agent_condition_symbol_scope.py tests/test_verify_private_mcp_runtime_contract.py tests/test_dynamic_dispatch.py tests/test_transitive_var_candidate_lineage.py tests/test_mcp_recursive_var_lineage.py tests/test_static_causal_evidence.py tests/test_record_trigger_lineage.py tests/test_mcp_recursive.py tests/test_semantic_conditions.py tests/test_interprocedural.py tests/test_interprocedural_assignment_flow.py tests/test_interprocedural_conditional_effects.py tests/test_assignment_flow.py tests/test_var_mutation.py tests/test_control_flow.py

@@ -483,7 +483,7 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
                     # unconditional assignment. Never retain the earlier
                     # value as definitely surviving that callsite.
                     unresolved_targets.setdefault(line, set()).add(
-                        re.sub(r"\\s+", "", caller_target).casefold())
+                        re.sub(r"\s+", "", caller_target).casefold())
                     continue
                 result.setdefault(line, []).append({
                     "target": caller_target,

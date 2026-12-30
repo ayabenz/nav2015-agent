@@ -68,7 +68,7 @@ jobs:
         run: python -m py_compile src/nav_ai/source_body_index.py src/nav_ai/source_body_retrieval.py src/nav_ai/mcp_server.py tests/test_source_body_index.py tests/test_source_body_retrieval.py
       - name: Syntax-check exact prebuilt semantic promotion without embedding
         if: ${{ contains(github.event.head_commit.message, '[semantic-prebuilt]') }}
-        run: python -m py_compile scripts/workflows/verify_prebuilt_semantic.py scripts/workflows/aq_verify_remote_semantic.py tests/test_prebuilt_semantic_promotion.py
+        run: python -m py_compile scripts/workflows/knowledge_generation.py scripts/workflows/verify_private_mcp_runtime.py scripts/workflows/verify_prebuilt_semantic.py scripts/workflows/aq_verify_remote_semantic.py tests/test_prebuilt_semantic_promotion.py
       - name: Test immutable downloaded artifact provenance and private deployment contract
         if: ${{ contains(github.event.head_commit.message, '[semantic-prebuilt]') }}
         env:

@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: lean public ONNX encoder source-free packaging, 512MB gate, private volume security
+scope: source-free quantized ONNX exporter exact pinned revision and private volume tests
 requested-at: 2026-12-30
-sequence: 133
+sequence: 134

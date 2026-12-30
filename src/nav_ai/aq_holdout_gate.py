@@ -58,7 +58,8 @@ def evaluate_untouched_holdout(
         # A generator cannot certify its own expected answer or grade.
         gold = record.get("independent_gold")
         judge = record.get("independent_adjudication")
-        if (not isinstance(gold, dict) or not gold.get("source_sha256")
+        if (not isinstance(gold, dict) or not isinstance(gold.get("source_sha256"), str)
+                or re.fullmatch(r"[0-9a-fA-F]{64}", gold["source_sha256"]) is None
                 or type(gold.get("answerable")) is not bool
                 or not isinstance(gold.get("expected_facts"), list)
                 or (gold["answerable"] and not gold["expected_facts"])
@@ -87,13 +88,14 @@ def evaluate_untouched_holdout(
                 or not isinstance(timing, (int, float))
                 or type(timing) is bool or not isfinite(timing) or timing < 0
                 or any(not isinstance(item, dict)
-                       or not item.get("source_sha256")
+                       or not isinstance(item.get("source_sha256"), str)
+                       or re.fullmatch(r"[0-9a-fA-F]{64}",
+                                       item["source_sha256"]) is None
                        or not item.get("source_file")
                        or type(item.get("line")) is not int
                        or item["line"] < 1 for item in model_evidence)):
             failures.append({"case": i, "reason": "model_response_or_independent_provenance_missing"})
             continue
-        latencies.append(float(timing))
         required = ("semantic_correct", "causal_correct", "complete",
                     "evidence_sufficient", "abstention_correct")
         if any(type(judge.get(k)) is not bool for k in required):
@@ -109,6 +111,7 @@ def evaluate_untouched_holdout(
         domains[record["domain"]] += 1
         negative_cases += int(not gold["answerable"])
         eligible.append(judge)
+        latencies.append(float(timing))
     size = len(eligible)
     correct = sum(int(r["semantic_correct"]) for r in eligible)
     unsupported = sum(r["unsupported_claims"] for r in eligible)

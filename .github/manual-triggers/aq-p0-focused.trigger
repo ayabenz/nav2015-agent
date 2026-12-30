@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: bounded source-backed P1 recursive VAR lineage and canonical NAV entrypoint validator
+scope: P1 static caller IF loop guards plus source-derived transitive VAR across CALL graph and MCP recursive output
 requested-at: 2026-12-30
-sequence: 152
+sequence: 153

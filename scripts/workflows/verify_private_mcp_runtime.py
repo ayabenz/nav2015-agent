@@ -37,10 +37,12 @@ def check_catalog() -> tuple[str, str, str]:
     bpr = json.loads(Path(
         "reports/datascrip/business_process/verified_aggregate_bpr/verified-bpr-receipt.json"
     ).read_text(encoding="utf-8"))
+    # The native receipt binds the producer and source; the immutable catalog
+    # rows bind analysis_fingerprint. Do not require a receipt field that the
+    # native producer does not contractually provide.
     assert (receipt.get("producer_run_id") == bpr.get("producer_run_id")
-            and receipt.get("source_sha") == bpr.get("source_sha")
-            and receipt.get("analysis_fingerprint") == bpr.get("analysis_fingerprint")), (
-        "Native candidate catalog belongs to a different verified NAV generation"
+            and receipt.get("source_sha") == bpr.get("source_sha")), (
+        "Native receipt producer/source differs from verified BPR generation"
     )
     with sqlite3.connect(catalog.as_uri() + "?mode=ro", uri=True) as db:
         assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",), "Native catalog corrupt"

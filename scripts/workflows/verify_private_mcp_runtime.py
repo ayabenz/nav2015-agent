@@ -148,11 +148,23 @@ def payload(result):
     raise AssertionError("MCP returned no structured content")
 
 
+def mcp_child_environment(overrides: dict[str, str] | None = None) -> dict[str, str]:
+    """Preserve verified image configuration in stdio subprocesses.
+
+    MCP SDK defaults may intentionally sanitize inherited process variables;
+    native catalog activation depends on an explicit immutable storage path.
+    """
+    result = dict(os.environ)
+    if overrides:
+        result.update(overrides)
+    return result
+
+
 async def run() -> None:
     candidate_id, indexed_name, catalog_sha = check_catalog()
     source_target, source_term = source_probe()
     graph_target, expected_edges = graph_probe()
-    # MCP stdio defaults to a restricted environment; pass the immutable image\n    # catalog and knowledge settings explicitly to the child MCP process.\n    params = StdioServerParameters(\n        command="python", args=["-m", "nav_ai.mcp_server"], env=dict(os.environ),\n    )
+    # MCP stdio defaults to a restricted environment; pass the immutable image\n    # catalog and knowledge settings explicitly to the child MCP process.\n    params = StdioServerParameters(\n        command="python", args=["-m", "nav_ai.mcp_server"], env=mcp_child_environment(),\n    )
     async with stdio_client(params) as (reader, writer):
         async with ClientSession(reader, writer) as session:
             await session.initialize()
@@ -231,7 +243,7 @@ async def run() -> None:
     missing_root = str(Path(os.environ["NAV_CANDIDATE_CATALOG_DIR"]) / ".absent-probe")
     disabled = StdioServerParameters(
         command="python", args=["-m", "nav_ai.mcp_server"],
-        env={**os.environ, "NAV_CANDIDATE_CATALOG_DIR": missing_root},
+        env=mcp_child_environment({"NAV_CANDIDATE_CATALOG_DIR": missing_root}),
     )
     async with stdio_client(disabled) as (reader, writer):
         async with ClientSession(reader, writer) as session:

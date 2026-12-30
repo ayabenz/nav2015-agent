@@ -2915,7 +2915,7 @@
   "answer_quality_checkpoint": {
     "date": "2026-12-30",
     "branch": "aq-universal-p0-p2-20261221",
-    "stage": "P0-P4 source reasoning",
+    "stage": "P5-P8 interconnected evidence toolkit",
     "status": "PARTIAL_NOT_ACCEPTED",
     "latest_focused_test_run_id": 52784045498,
     "focused_baseline_run_id": 52783423335,
@@ -2931,6 +2931,11 @@
     "original_source_e2e_commit_sha": "56ad76c63927b2277bc9f6753d390e5242031dfd",
     "diagnostic_question_count": 5,
     "diagnostics_with_source_audited_lines": 2,
-    "semantic_answer_accuracy": "NOT_SCORED"
+    "semantic_answer_accuracy": "NOT_SCORED",
+    "p5_p8_technical_status": "SCOPED_VERIFIED",
+    "p5_p8_focused_run_id": 52791676124,
+    "p5_p8_focused_passed": 61,
+    "p5_p8_focused_commit_sha": "9faae0d6d05ef15c4128f449ac81dedcfb7348e7",
+    "p5_p8_report": "reports/datascrip/aq/P5_P8_INTEROPERABILITY_20261230.md"
   }
 }

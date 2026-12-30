@@ -129,6 +129,39 @@ def explain_nav_procedure_lineage(
                         item["callee_line_start"] = (
                             callee_source["object_line_start"] +
                             int(exact[0]["line_start"]) - 1)
+                        # Explain what the source-bound callee *may* do, not
+                        # merely its name. Reuse the same CFG/data-flow/causal
+                        # engine as the direct procedure analysis.
+                        callee_cfg = analyze_control_flow(
+                            exact[0]["raw"], procedure=callee,
+                            source_file=callee_source["source_file"],
+                            line_offset=item["callee_line_start"] - 1)
+                        callee_flow = analyze_assignment_flow(
+                            callee_cfg["nodes"],
+                            source_file=callee_source["source_file"],
+                            max_path_states=32)
+                        callee_effects = summarize_static_causal_evidence(
+                            callee_flow,
+                            source_file=callee_source["source_file"],
+                            source_sha256=callee_source["source_sha256"],
+                            cfg_diagnostics=callee_cfg["diagnostics"],
+                            max_chains=12)
+                        item["callee_possible_effects"] = callee_effects["chains"][:6]
+                        item["callee_effects_total"] = callee_effects[
+                            "total_effect_candidates"]
+                        item["callee_effects_truncated"] = (
+                            callee_effects["total_effect_candidates"] > 6)
+                        item["callee_formal_parameters"] = exact[0].get(
+                            "parameters", [])
+                        item["callee_cfg_diagnostics"] = callee_cfg["diagnostics"]
+                        item["related_tool_arguments"] = {
+                            "read_nav_procedure_cal_source": {
+                                "company": company, "target": item["candidate_target"]},
+                            "trace_nav_recursive_call_graph": {
+                                "company": company, "target": item["candidate_target"],
+                                "max_depth": 2, "max_nodes": 50,
+                                "include_var_effects": True},
+                        }
             except (ValueError, OSError, FileNotFoundError, KeyError):
                 pass
         if not item["source_bound"]:

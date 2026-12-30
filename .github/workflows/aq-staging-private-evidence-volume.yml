@@ -1,0 +1,125 @@
+name: AQ Stage Datascrip Evidence in Private Railway Volume (Manual)
+
+# Explicit manual trigger only. Never changes service source, production or OAuth.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - '.github/manual-triggers/aq-staging-volume.trigger'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: aq-staging-evidence-volume
+  cancel-in-progress: false
+
+env:
+  PROJECT_ID: aef54bff-13b8-4e79-a3f2-71d13557010c
+  ENVIRONMENT_ID: 8ed95478-c85a-4a7e-8665-2538d72eda3b
+  SERVICE_ID: 63f5fbb7-b0e0-4398-9e09-a98854a8ed21
+  VOLUME_ID: 66ff344a-9223-413b-b1c0-392fb7b44add
+  SOURCE_RUN_ID: '52636543083'
+  PRODUCER_SHA: ad366d97db5012bc1914fd0bf3490f55ed21c8bd
+
+jobs:
+  verify-and-upload:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Retrieve original-source semantic SQLite from exact successful build
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ env.SOURCE_RUN_ID }}
+          name: aq-datascrip-full-semantic-${{ env.PRODUCER_SHA }}
+          github-token: ${{ github.token }}
+          path: data/search/datascrip
+      - name: Check full source generation and immutable input checksums
+        run: |
+          set -euo pipefail
+          python scripts/workflows/verify_prebuilt_semantic.py --producer-commit "$PRODUCER_SHA"
+          python - <<'PY'
+          import hashlib, json, os, pathlib
+          folder = pathlib.Path('data/search/datascrip')
+          manifest = json.loads((folder/'source_semantic_manifest.json').read_text())
+          generation = hashlib.sha256((manifest['original_source_zip_sha256'] + manifest['semantic_index_sha256'] + manifest['model_revision']).encode()).hexdigest()
+          total = sum(pathlib.Path(path).stat().st_size for path in (
+            'data/input/datascrip/datascrip.zip',
+            'data/search/datascrip/source_body.db',
+            'data/search/datascrip/source_semantic.db',
+            'data/search/datascrip/source_semantic_manifest.json'))
+          if total > 350_000_000: raise ValueError('Unexpected evidence set larger than reserved staging volume budget')
+          with open(os.environ['GITHUB_ENV'], 'a') as stream:
+            stream.write('EVIDENCE_GENERATION=' + generation + '\n')
+            stream.write('EVIDENCE_TOTAL_BYTES=' + str(total) + '\n')
+          print('SOURCE_GENERATION_VERIFIED', generation, 'BYTES', total)
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Railway CLI for direct private volume transfer
+        run: npm install -g @railway/cli
+      - name: Verify staging environment and existing volume without changes
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN" || { echo "::error title=Missing Railway staging access::RAILWAY_STAGING_TOKEN unavailable"; exit 1; }
+          railway status --json > "$RUNNER_TEMP/railway-context.json"
+          python - <<'PY'
+          import json, os, pathlib
+          context = json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'railway-context.json').read_text())
+          if context.get('id') != os.environ['PROJECT_ID']:
+              raise ValueError('Railway project identity does not match staging')
+          print('EXACT_RAILWAY_PROJECT_VERIFIED')
+          PY
+          railway volume files --volume "$VOLUME_ID" list / --json > "$RUNNER_TEMP/staging-volume.json"
+          echo "STAGING_VOLUME_READ_ACCESS_VERIFIED"
+      - name: Upload only verified source and indexes to versioned staging volume path
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          prefix="/generations/$EVIDENCE_GENERATION/data"
+          # Explicit immutable filenames, never upload the repository or BPR.
+          # The SFTP uploader is bound to a volume ID in staging, not to a service source.
+          railway volume files --volume "$VOLUME_ID" upload \
+            data/input/datascrip/datascrip.zip "$prefix/input/datascrip/datascrip.zip"
+          railway volume files --volume "$VOLUME_ID" upload \
+            data/search/datascrip/source_body.db "$prefix/search/datascrip/source_body.db"
+          railway volume files --volume "$VOLUME_ID" upload \
+            data/search/datascrip/source_semantic.db "$prefix/search/datascrip/source_semantic.db"
+          railway volume files --volume "$VOLUME_ID" upload \
+            data/search/datascrip/source_semantic_manifest.json "$prefix/search/datascrip/source_semantic_manifest.json"
+          echo "FOUR_PROVENANCE_CHECKED_PRIVATE_VOLUME_FILES_UPLOADED"
+      - name: Re-read private volume bytes and verify SHA-256 before announcing readiness
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/verify-private/data/input/datascrip"
+          mkdir -p "$RUNNER_TEMP/verify-private/data/search/datascrip"
+          prefix="/generations/$EVIDENCE_GENERATION/data"
+          railway volume files --volume "$VOLUME_ID" download \
+            "$prefix/input/datascrip/datascrip.zip" "$RUNNER_TEMP/verify-private/data/input/datascrip/datascrip.zip"
+          railway volume files --volume "$VOLUME_ID" download \
+            "$prefix/search/datascrip/source_body.db" "$RUNNER_TEMP/verify-private/data/search/datascrip/source_body.db"
+          railway volume files --volume "$VOLUME_ID" download \
+            "$prefix/search/datascrip/source_semantic.db" "$RUNNER_TEMP/verify-private/data/search/datascrip/source_semantic.db"
+          railway volume files --volume "$VOLUME_ID" download \
+            "$prefix/search/datascrip/source_semantic_manifest.json" "$RUNNER_TEMP/verify-private/data/search/datascrip/source_semantic_manifest.json"
+          python scripts/workflows/verify_prebuilt_semantic.py \
+            --root "$RUNNER_TEMP/verify-private" --producer-commit "$PRODUCER_SHA"
+          echo "PRIVATE_VOLUME_SOURCE_CHECKSUMS_VERIFIED"
+          echo "NAV_PRIVATE_EVIDENCE_ROOT=/mnt/nav-knowledge-archive/generations/$EVIDENCE_GENERATION"
+          echo "STAGING_APP_NOT_DEPLOYED_BY_THIS_WORKFLOW"

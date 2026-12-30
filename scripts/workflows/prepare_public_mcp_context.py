@@ -42,6 +42,11 @@ def make_context(repository: Path, destination: Path) -> dict:
             raise ValueError("Application source symlink is not allowed")
         if not src.is_file():
             continue
+        # Python imports during the ONNX build create bytecode caches under
+        # source directories. They are not application source and must not be
+        # copied into a public image; all other unexpected files still fail.
+        if "__pycache__" in src.relative_to(srcroot).parts and src.suffix == ".pyc":
+            continue
         if src.suffix != ALLOWED_PYTHON_SUFFIX:
             raise ValueError("Application tree contains a non-Python file: "
                              + src.relative_to(repository).as_posix())

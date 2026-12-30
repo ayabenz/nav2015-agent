@@ -630,9 +630,75 @@ def discover_direct_call_bindings_from_graph(
                       if int(proc.get("line_start", 0)) <= int(site.get("line", -1))
                       <= int(proc.get("line_end", -1))]
         if call_sites:
+            # A graph edge is a candidate. Only attach VAR/Record effects
+            # when both sides' exact source and call argument binding exist.
+            # Preserve a bounded analysis budget and explicitly disclose
+            # missing work instead of implying every traversed edge was
+            # causally verified.
+            var_result = {"status": "budget_exhausted", "mapped_effects": {},
+                          "potential_record_operations": [],
+                          "runtime_evaluated": False}
+            if len(results) < 32:
+                from .var_mutation import analyze_var_parameter_mutations
+                try:
+                    mutation_summary = analyze_var_parameter_mutations(
+                        callee_source["raw_block"], callee_proc,
+                        callee_source.get("source_path", "<callee>"),
+                        _parsed=callee_parsed,
+                    )
+                    var_parameters = {
+                        item["parameter"].casefold(): item
+                        for item in mutation_summary["var_parameters"]
+                    }
+                    potential_operations = []
+                    for site in call_sites:
+                        site["var_parameter_effects"] = []
+                        if site.get("argument_count_valid") is False:
+                            continue
+                        for argument in site["arguments"]:
+                            if not argument.get("by_reference"):
+                                continue
+                            item = var_parameters.get(
+                                str(argument.get("parameter", "")).casefold())
+                            if item is None:
+                                continue
+                            site["var_parameter_effects"].append({
+                                "parameter": argument["parameter"],
+                                "caller_argument": argument.get("argument"),
+                                "mutation_state": item["mutation_state"],
+                                "mutations": item["mutations"],
+                                "propagation": "source_bound_symbolic",
+                            })
+                            if argument.get("type_match") is True:
+                                for operation in item.get("potential_record_operations", []):
+                                    potential_operations.append({
+                                        **operation,
+                                        "caller_argument": argument.get("argument"),
+                                        "caller": caller_node,
+                                        "callee": callee_node,
+                                        "source_bound_alias": True,
+                                        "runtime_executed": False,
+                                    })
+                    var_result = {
+                        "status": "static_candidates",
+                        "mapped_effects": build_caller_var_effect_map(
+                            {"call_sites": call_sites}),
+                        "potential_record_operations": potential_operations,
+                        "runtime_evaluated": False,
+                        "causal_claim_verified": False,
+                    }
+                except (ValueError, KeyError) as exc:
+                    var_result = {
+                        "status": "unresolved_callee_VAR_source",
+                        "error_kind": type(exc).__name__,
+                        "mapped_effects": {},
+                        "potential_record_operations": [],
+                        "runtime_evaluated": False,
+                    }
             results.append({
                 "graph_caller": caller_node, "graph_callee": callee_node,
                 "depth": depth, "call_sites": call_sites,
+                "source_bound_var_effects": var_result,
                 "evidence": "dependency_graph_CALL_plus_direct_source_call",
                 "runtime_evaluated": False,
             })
@@ -661,6 +727,8 @@ def discover_direct_call_bindings_from_graph(
         "start": start, "max_depth": max_depth, "max_nodes": max_nodes,
         "visited_node_count": len(visited), "call_edge_count": len(traversed),
         "resolved_call_edge_count": len(results), "unresolved_edge_count": len(unresolved),
+        "var_effect_analysis_limit": 32,
+        "var_effect_analysis_truncated": len(results) > 32,
         "call_edges": results, "unresolved_edges": unresolved,
         "filter_analysis": filter_analysis,
         "truncated": truncated, "runtime_evaluated": False,

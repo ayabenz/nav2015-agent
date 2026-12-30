@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: lexically scoped NAV VAR declarations and source-backed CODEUNIT.RUN indirect dispatch
+scope: scalar local shadowing vs Record CALL argument type and indirect RUN source resolution
 requested-at: 2026-12-30
-sequence: 164
+sequence: 165

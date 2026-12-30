@@ -8,6 +8,9 @@ from __future__ import annotations
 from collections.abc import Mapping
 from functools import wraps
 import inspect
+import re
+
+from .object_resolver import canonical_nav_identity
 
 # Explicit observations only: do not infer missing caller, untested business
 # branch, live configuration, or any other unchecked requirement.
@@ -24,6 +27,78 @@ def _observed_result(payload: Mapping) -> Mapping:
     if isinstance(payload.get("result"), Mapping) and "status" in payload:
         return payload["result"]
     return payload
+
+
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_MAX_HANDOFFS = 8
+
+
+def _source_handoffs(body: Mapping) -> list[dict]:
+    """Bounded, canonical cross-tool references; never leak source content/paths.
+
+    A target is an invitation to inspect source, not evidence that a matching
+    snippet proves a claim. Neither ranked hits nor graph nodes are promoted
+    to verified causal targets.
+    """
+    refs = []
+    candidates = [body]
+    for key in ("matches", "evidence", "entries", "candidates", "call_sites"):
+        rows = body.get(key)
+        if isinstance(rows, (list, tuple)):
+            candidates.extend(row for row in rows[:_MAX_HANDOFFS]
+                              if isinstance(row, Mapping))
+    for row in candidates[:_MAX_HANDOFFS * 5]:
+        raw = row.get("target") or row.get("object_identity") or row.get("object")
+        if not isinstance(raw, str):
+            continue
+        canonical = canonical_nav_identity(raw)
+        if not canonical:
+            continue
+        sha = row.get("source_sha256") or row.get("candidate_source_sha256")
+        line = row.get("line") or row.get("line_start") or row.get("callsite_line")
+        ref = {"target": canonical, "source_identity_verified": False,
+               "runtime_verified": False}
+        if isinstance(sha, str) and _SHA256.fullmatch(sha):
+            ref["source_sha256"] = sha
+            ref["source_identity_verified"] = bool(
+                row.get("candidate_original_object_verified") is True
+                or row.get("source_attested") is True
+                or "source" in row
+                or "source_citation" in row
+                or "source_line" in row
+            )
+        if type(line) is int and line > 0:
+            ref["line"] = line
+        if ref not in refs:
+            refs.append(ref)
+        if len(refs) >= _MAX_HANDOFFS:
+            break
+    return refs
+
+
+def _observed_continuations(body: Mapping) -> list[dict]:
+    """Return explicit bounded pagination/checkpoint pointers, not guessed plans."""
+    pointers = []
+    for field in ("next_offset", "next_candidate_offset", "next_line"):
+        value = body.get(field)
+        if type(value) is int and value >= 0:
+            pointers.append({"field": field, "value": value})
+    page = body.get("pagination")
+    if isinstance(page, Mapping):
+        for name, entry in list(page.items())[:_MAX_HANDOFFS]:
+            if isinstance(entry, Mapping) and type(entry.get("next_offset")) is int:
+                pointers.append({"field": "pagination." + str(name) + ".next_offset",
+                                 "value": entry["next_offset"]})
+    continuation = body.get("continuation")
+    if isinstance(continuation, Mapping):
+        tool = continuation.get("tool")
+        if isinstance(tool, str) and tool == "trace_nav_recursive_call_graph":
+            target = continuation.get("target")
+            identity = canonical_nav_identity(target) if isinstance(target, str) else None
+            if identity:
+                pointers.append({"tool": tool, "target": identity,
+                                 "checkpoint_only": True})
+    return pointers[:_MAX_HANDOFFS]
 
 
 def build_evidence_metadata(payload: Mapping) -> dict:
@@ -63,6 +138,14 @@ def build_evidence_metadata(payload: Mapping) -> dict:
         value = body.get(key)
         if isinstance(value, (list, tuple, Mapping)) and bool(value):
             gap("reported_unresolved", key)
+    handoffs = _source_handoffs(body)
+    continuations = _observed_continuations(body)
+    if body.get("coverage_gaps"):
+        gap("reported_coverage_gap", "coverage_gaps")
+    for key in ("candidate_source_unavailable", "entrypoint_source_unavailable",
+                "source_evidence_omitted", "call_edges_omitted"):
+        if body.get(key) is True:
+            gap("reported_" + key, key)
     evidence_kind = (
         "original_source" if source else
         "derived_analysis" if graph or claims else
@@ -81,6 +164,9 @@ def build_evidence_metadata(payload: Mapping) -> dict:
         "coverage_scope": "tool_result_only",
         "coverage_complete_for_user_question": "not_assessed",
         "observed_gaps": gaps,
+        "source_handoffs": handoffs,
+        "continuation_pointers": continuations,
+        "handoffs_are_source_claims": False,
         "next_investigation": (
             "inspect_observed_gaps_or_collect_additional_evidence"
             if gaps else "model_assesses_question_requirements"

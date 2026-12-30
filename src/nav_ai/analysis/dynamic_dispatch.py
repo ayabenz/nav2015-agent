@@ -91,9 +91,22 @@ def discover_dynamic_dispatch(
         raise ValueError("Invalid dynamic dispatch scan budget")
     parsed, block = _object(object_source, source_file)
     procedures = parsed.get("procedures", [])
+    active_entrypoints = []
+    if target_procedure and target_procedure.startswith("@"):
+        from .entrypoint_bodies import discover_entrypoint_bodies
+        discovered = discover_entrypoint_bodies(source_items=[(
+            source_file, source_file, object_source,
+        )])["entries"]
+        selected = target_procedure[1:]
+        active_entrypoints = [
+            e for e in discovered
+            if str(e.get("trigger", "")).casefold() == selected.casefold()
+        ]
     if target_procedure is not None:
         matching = [p for p in procedures
                     if p["name"].casefold() == target_procedure.casefold()]
+        if target_procedure.startswith("@"):
+            matching = active_entrypoints
         if len(matching) != 1:
             return {
                 "analysis": "original_source_indirect_run_dispatch",
@@ -104,20 +117,28 @@ def discover_dynamic_dispatch(
     sites = []
     for match, args in _calls(block):
         method = match.group("procedure").strip('"').casefold()
-        if method not in {"run", "runmodal"}:
+        if method not in {"run", "runmodal", "execute", "print", "saveas"}:
             continue
         receiver = match.group("receiver").strip('"')
         site_line = block.count("\n", 0, match.start()) + 1
         active = [p for p in procedures if
                   int(p["line_start"]) <= site_line <= int(p["line_end"])]
-        if target_procedure is not None and (
-                len(active) != 1 or
-                active[0]["name"].casefold() != target_procedure.casefold()):
-            continue
+        if target_procedure is not None:
+            if target_procedure.startswith("@"):
+                if not active_entrypoints or not (
+                    int(active_entrypoints[0]["line_start"]) <= site_line <=
+                    int(active_entrypoints[0]["line_end"])
+                ):
+                    continue
+            elif len(active) != 1 or (
+                    active[0]["name"].casefold() != target_procedure.casefold()):
+                continue
         types = _record_types(parsed, block, site_line)
         token_type = types.get(receiver.casefold())
         if receiver.casefold() in _DISPATCH_TYPES:
             kind = receiver.casefold()
+            if method in {"execute", "print", "saveas"} and kind != "report":
+                continue
             reference = (_object_reference(args[0], kind) if args else {
                 "resolution": "missing_object_argument",
                 "candidate": None, "runtime_target_verified": False,
@@ -144,6 +165,8 @@ def discover_dynamic_dispatch(
             "caller": (
                 f"{parsed['object']['type']} {parsed['object']['id']}."
                 f"{active[0]['name']}" if len(active) == 1 else
+                f"{parsed['object']['type']} {parsed['object']['id']}."
+                f"{target_procedure}" if target_procedure and target_procedure.startswith("@") else
                 f"{parsed['object']['type']} {parsed['object']['id']}"
             ),
             "callsite_line": site_line,

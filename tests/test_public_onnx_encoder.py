@@ -56,3 +56,10 @@ def test_onnx_export_uses_declared_immutable_revision():
     assert "PINNED = " in builder
     assert "revision=PINNED" in builder
     assert "revision=PINN," not in builder
+
+def test_onnx_auxiliary_inputs_have_defined_generic_values():
+    source = Path("src/nav_ai/onnx_encoder.py").read_text()
+    assert 'inputs["token_type_ids"] = np.zeros_like(inputs["input_ids"])' in source
+    assert 'inputs["position_ids"] = np.broadcast_to(' in source
+    assert '"Missing required ONNX transformer inputs: "' in source
+

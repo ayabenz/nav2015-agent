@@ -38,39 +38,92 @@ def _source_assigned_object_ids(
     source: str, procedure_start_line: int, call_line: int,
     variable: str, kind: str, *, max_alternatives: int = 8,
 ) -> dict[str, Any]:
-    """Collect bounded potential integer assignments, never a runtime value."""
+    """Find CFG-scoped literal assignment alternatives before a dispatch site.
+
+    An assignment on a branch is *possible*, never a proven reaching
+    definition: predicates, later writes and runtime values remain unknown.
+    """
     if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_@]*", variable):
         return {"possible_objects": [], "assignment_lines": [],
                 "status": "non_identifier_expression"}
-    from .interprocedural import _mask_non_code
+    from .control_flow import analyze_control_flow
+
     lines = source.splitlines()
-    before = "\n".join(lines[max(0, procedure_start_line - 1):max(0, call_line - 1)])
-    masked = _mask_non_code(before)
+    beginning = max(0, procedure_start_line - 1)
+    before = "\n".join(lines[beginning:max(0, call_line - 1)])
+    body = re.search(r"\bBEGIN\b", before, re.I)
+    if body is None:
+        return {"possible_objects": [], "assignment_lines": [],
+                "status": "procedure_body_unresolved",
+                "reaching_definition_verified": False,
+                "branch_feasibility_verified": False}
+    offset = procedure_start_line - 1 + before.count("\n", 0, body.start())
+    cfg = analyze_control_flow(before[body.start():], line_offset=offset)
     pattern = re.compile(
-        rf"(?m)^\s*{re.escape(variable)}\s*:=\s*(.*?)\s*;",
-        re.I,
-    )
-    identities, lines_found = [], []
-    incomplete = False
-    for match in pattern.finditer(masked):
-        value = match.group(1).strip()
-        line = procedure_start_line + masked.count("\n", 0, match.start())
-        lines_found.append(line)
-        if re.fullmatch(r"\d+", value):
-            candidate = f"{kind.title()} {int(value)}"
-            if candidate not in identities:
-                identities.append(candidate)
+        rf"^\s*{re.escape(variable)}\s*:=\s*(.+?)\s*;?\s*$", re.I | re.S)
+    found = []
+    nonliteral = False
+    unresolved = bool(cfg["diagnostics"])
+
+    def walk(node, guards):
+        nonlocal nonliteral, unresolved
+        if isinstance(node, list):
+            for item in node:
+                walk(item, guards)
+            return
+        if not isinstance(node, dict):
+            return
+        category = node.get("type")
+        if category == "statement":
+            line = int(node.get("line_start", 0))
+            if line >= call_line:
+                return
+            match = pattern.fullmatch(str(node.get("source", "")).strip())
+            if match:
+                expression = match.group(1).strip().rstrip(";").strip()
+                if re.fullmatch(r"\d+", expression):
+                    found.append({
+                        "candidate": f"{kind.title()} {int(expression)}",
+                        "line": line, "guards": list(guards),
+                        "runtime_value_known": False,
+                    })
+                else:
+                    nonliteral = True
+            return
+        if category == "if":
+            condition = str(node.get("condition", ""))
+            walk(node.get("true_branch"), [*guards, {"if": condition, "outcome": True}])
+            walk(node.get("false_branch"), [*guards, {"if": condition, "outcome": False}])
+        elif category == "case":
+            expression = str(node.get("expression", ""))
+            for arm in node.get("arms", []):
+                walk(arm.get("body"), [*guards, {
+                    "case": expression, "labels": arm.get("labels")}])
+            walk(node.get("default"), [*guards, {"case": expression, "labels": "ELSE"}])
+        elif category == "loop":
+            walk(node.get("body"), [*guards, {
+                "loop": node.get("loop_kind"), "iteration_count_verified": False}])
+        elif category == "block":
+            walk(node.get("children", []), guards)
+        elif category == "unresolved":
+            unresolved = True
         else:
-            incomplete = True
+            unresolved = True
+
+    walk(cfg["nodes"], [])
+    identities = list(dict.fromkeys(item["candidate"] for item in found))
     return {
         "possible_objects": identities[:max_alternatives],
-        "assignment_lines": lines_found[:max_alternatives],
+        "assignment_lines": [item["line"] for item in found[:max_alternatives]],
+        "assignment_paths": found[:max_alternatives],
         "status": (
-            "source_assignment_alternatives_unverified"
-            if identities else "no_literal_assignment_candidate"
+            "source_cfg_assignment_alternatives_unverified"
+            if found else "no_literal_assignment_candidate"
         ),
-        "truncated": len(identities) > max_alternatives,
-        "nonliteral_assignments_present": incomplete,
+        "truncated": len(found) > max_alternatives or len(identities) > max_alternatives,
+        "nonliteral_assignments_present": nonliteral,
+        "cfg_diagnostics": cfg["diagnostics"][:8],
+        "cfg_incomplete": unresolved,
         "reaching_definition_verified": False,
         "branch_feasibility_verified": False,
     }

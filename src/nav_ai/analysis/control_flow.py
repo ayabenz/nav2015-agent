@@ -89,7 +89,41 @@ class _Parser:
             return self.parse_if()
         if self.peek("CASE"):
             return self.parse_case()
+        if self.peek("WITH"):
+            return self.parse_with()
         return self.parse_opaque()
+
+    def parse_with(self) -> dict[str, Any]:
+        """Preserve the WITH receiver context while parsing nested IF/CASE.
+
+        WITH's implicit field receiver is *not* resolved to a Record type by
+        this parser. Keep the original expression so downstream symbol
+        resolution can establish bindings without inventing them.
+        """
+        start = self.i
+        self.take()  # WITH
+        receiver, expr_start, expr_end = self.expression_until({"DO"})
+        if not self.peek("DO") or not receiver:
+            self.diagnostics.append(
+                f"Unresolved WITH scope at line {self.tokens[start]['line']}")
+            # Do not claim nested branches when syntax is incomplete.
+            return {"type": "unresolved", "expression": receiver,
+                    **self.span(start, self.i)}
+        self.take()  # DO
+        body = self.parse_statement()
+        if body is None:
+            self.diagnostics.append(
+                f"WITH without body at line {self.tokens[start]['line']}")
+            return {"type": "unresolved", "expression": receiver,
+                    **self.span(start, self.i)}
+        # A block retains compatibility with downstream recursive CFG walkers;
+        # with_record is provenance for implicit field binding, not a claim
+        # that a particular Record or runtime value was resolved.
+        node = {"type": "block", "children": [body],
+                "with_record": receiver, "with_record_resolved": False,
+                "with_record_span": self.span(expr_start, expr_end)}
+        node.update(self.span(start, self.i))
+        return node
 
     def parse_block(self) -> dict[str, Any]:
         start = self.i

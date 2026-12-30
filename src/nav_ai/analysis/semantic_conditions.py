@@ -90,6 +90,10 @@ def parse_table_metadata(source: str, source_file: str = "<memory>") -> dict[str
                     break
         body = "\n".join(body_lines)
         options = re.search(r"\bOptionString\s*=\s*([^;\r\n]+)", body, re.I)
+        validation_line = next((
+            start + offset + 1 for offset, source_line in enumerate(body_lines)
+            if re.search(r"\bOnValidate\s*=", source_line, re.I)
+        ), None)
         field = {
             "id": int(field_match.group("id")),
             "name": field_match.group("name").strip(),
@@ -97,6 +101,8 @@ def parse_table_metadata(source: str, source_file: str = "<memory>") -> dict[str
             "option_values": [x.strip() for x in options.group(1).rstrip(" }\\t").split(",")] if options else [],
             "source_file": source_file,
             "line": start + 1,
+            "on_validate_declared": validation_line is not None,
+            "on_validate_line": validation_line,
         }
         fields[field["name"].casefold()] = field
     keys: list[dict[str, Any]] = []

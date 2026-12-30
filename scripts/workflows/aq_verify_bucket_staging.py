@@ -76,12 +76,25 @@ def main() -> None:
         analyzed = query("analyze_nav_procedure_conditions", arguments)
         if analyzed.get("status") != "answered":
             continue
-        flow = ((analyzed.get("result") or {}).get("evidence") or {}).get(
-            "assignment_flow_analysis") or {}
+        original_evidence = ((analyzed.get("result") or {}).get("evidence") or {})
+        flow = original_evidence.get("assignment_flow_analysis") or {}
         operations = [x for x in flow.get("events", [])
                       if x.get("kind") == "record_mutation_candidate"]
         if not operations:
             continue
+        causal = original_evidence.get("static_causal_evidence") or {}
+        assert causal.get("analysis") == (
+            "bounded_original_source_static_causal_hypotheses"
+        ), "MCP source condition-to-effect reasoning missing"
+        assert causal.get("source_sha256") == original_evidence.get("source_sha256")
+        assert causal.get("causal_answer_verified") is False
+        assert any(chain.get("possible_effect", {}).get("kind")
+                   == "record_mutation_candidate"
+                   and chain.get("database_write_verified") is False
+                   and chain.get("causal_runtime_verified") is False
+                   for chain in causal.get("chains", [])), (
+            "Source-attested Record mutation was not linked to static causal evidence"
+        )
         assert flow.get("record_mutation_candidate_count", 0) >= len(operations)
         assert all(x.get("database_write_verified") is False
                    and x.get("runtime_executed") is False
@@ -174,6 +187,7 @@ def main() -> None:
         "source_context_proof_gaps": True,
         "source_resolved_cfg_traversal": True,
         "source_resolved_record_effects": True,
+        "source_conditional_causal_chains": True,
         "dynamic_record_effect_target": selected_record_effect,
         "recursive_var_source_bound_edges": var_trace.get("resolved_edge_count", 0),
         "recursive_var_coverage_gaps": var_trace.get("coverage_gaps", []),

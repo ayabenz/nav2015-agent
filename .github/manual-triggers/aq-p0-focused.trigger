@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: original OnRun Codeunit dynamic RUN and Report EXECUTE source-bound dispatch with lexical scope
+scope: fail-closed untouched holdout actual answers independent original-source gold and p95 performance
 requested-at: 2026-12-30
-sequence: 167
+sequence: 168

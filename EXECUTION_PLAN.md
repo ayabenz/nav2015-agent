@@ -1,3 +1,11 @@
+## 2026-12-30 — AQ P0–P4 source-backed reasoning (TECHNICAL FOCUSED VERIFIED; AQ NOT ACCEPTED)
+
+- Branch only; no datascrip, production, OAuth, private evidence, GHCR, or Hardened changes.
+- P0 named-object resolution: unique original source header identity + SHA attestation; ambiguity/errors fail closed. P1 bounded original-source CFG assignment alternatives with guard provenance and explicit unknown runtime/reaching definitions. P2 exactly typed scalar VAR aliases added to existing bounded transitive Record VAR lineage, preserving rejection of field effects on scalars. P3 caller CFG guard → possible target OnRun source effect is reported as conditional static lineage, never as executed runtime.
+- P4 new regression in `tests/test_dynamic_dispatch.py` and `tests/test_transitive_var_candidate_lineage.py`: new source-name, IF/ELSE assignment, caller guard, positive and negative scalar VAR cases. Manual focused [#52783423335](https://github.com/ayabenz/nav2015-agent/actions/runs/52783423335) **194 passed, 0 failed** at `462c42b1`. Later fail-closed exception adjustment `4f433495` needs focused retest.
+- Original-source authenticated isolated E2E [#52783588326](https://github.com/ayabenz/nav2015-agent/actions/runs/52783588326) invoked on `56ad76c6`; inspect actual conclusion, not yet accepted at documentation checkpoint.
+- Evidence: `reports/datascrip/aq/P0_P4_SOURCE_REASONING_20261230.md`. Independent sealed untouched cohort, blind model observations, independent review, semantic/causal accuracy >=90%, complete CFG/VAR, actual runtime dynamic target and exact-SHA staging proof remain OPEN. **AQ = PARTIAL / NOT ACCEPTED**.
+
 ## 2026-12-30 — P0–P3 Dispatch Method/Type Verification — TECHNICAL COMPLETED / AQ NOT ACCEPTED
 
 - **P0 root cause:** method Execute/Print/SaveAs pada variabel Codeunit/Page/XMLport dapat menghasilkan false-positive native Report dispatch; fix generik pada `analysis/dynamic_dispatch.py` dengan kecocokan method + object type.

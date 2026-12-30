@@ -46,7 +46,7 @@ def build(output: Path) -> dict:
     if any(output.iterdir()):
         raise ValueError("Use an empty output directory for public model generation")
     snapshot = Path(snapshot_download(
-        repo_id=MODEL, revision=PINN,
+        repo_id=MODEL, revision=PINNED,
         allow_patterns=[
             "onnx/model.onnx", "config.json", "tokenizer.json",
             "tokenizer_config.json", "special_tokens_map.json",

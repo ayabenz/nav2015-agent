@@ -315,3 +315,66 @@ def test_p0_named_object_resolver_requires_unique_original_source(tmp_path):
     assert ambiguous["candidate"] is None
     missing = _resolve_named_object(tmp_path, "sample", "report", "Unique Runner")
     assert missing["status"] == "name_not_found"
+
+
+def test_p3_recursive_dispatch_links_caller_guard_to_target_source_without_execution(
+    monkeypatch, tmp_path,
+):
+    from nav_ai import mcp_recursive
+    from nav_ai.analysis import entrypoint_bodies, record_trigger_lineage
+
+    caller = """OBJECT Codeunit 62210 Dispatch
+{
+  CODE
+  {
+    PROCEDURE Start@1();
+    BEGIN
+      IF Enabled THEN
+        CODEUNIT.RUN(62211);
+    END;
+  }
+}"""
+    target = """OBJECT Codeunit 62211 Worker
+{
+  PROPERTIES
+  {
+    OnRun=BEGIN
+            ERROR('source');
+          END;
+  }
+  CODE
+  {
+  }
+}"""
+    def source(_data_dir, _company, identity):
+        assert identity in {"Codeunit 62210", "Codeunit 62211"}
+        is_target = identity.endswith("62211")
+        return {
+            "object_text": target if is_target else caller,
+            "source_file": "worker.txt" if is_target else "caller.txt",
+            "source_sha256": ("b" if is_target else "a") * 64,
+        }
+
+    monkeypatch.setattr(mcp_recursive, "_resolve_object", source)
+    monkeypatch.setattr(entrypoint_bodies, "discover_entrypoint_bodies",
+                        lambda **_kwargs: {"entries": [{
+                            "trigger": "OnRun",
+                            "entry_kind": "object_trigger_body",
+                            "entry_id": "Codeunit 62211.@OnRun",
+                        }]})
+    monkeypatch.setattr(record_trigger_lineage, "_possible_trigger_body_effects",
+                        lambda *_args: [{"operation": "ERROR", "status": "Possible"}])
+    found = mcp_recursive._bounded_original_dynamic_dispatch(
+        "sample", tmp_path, "Codeunit 62210.Start", [],
+    )
+    assert found["candidate_count"] == 1
+    result = found["candidates"][0]
+    lineage = result["conditional_dispatch_effect_lineage"]
+    assert lineage["caller_guard_paths"][0][0]["if"] == "Enabled"
+    assert lineage["caller_source_sha256"] == "a" * 64
+    assert lineage["target_source_sha256"] == "b" * 64
+    assert lineage["status"] == "Possible"
+    assert lineage["joint_path_feasibility_verified"] is False
+    assert lineage["effect_execution_verified"] is False
+    assert result["candidate_onrun_possible_effects"][0]["operation"] == "ERROR"
+    assert result["candidate_executed"] is False

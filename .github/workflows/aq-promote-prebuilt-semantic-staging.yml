@@ -58,7 +58,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$GH_TOKEN" || { echo "::error::Missing GHCR_PRIVATE_PUSH_TOKEN"; exit 1; }
-          visibility="$(gh api /user/packages/container/nav2015-agent-mcp-private --jq '.visibility' 2>/dev/null || true)"
+          visibility="$(gh api /user/packages/container/nav2015-agent-mcp-private 2>/dev/null | python -c 'import json,sys; x=json.load(sys.stdin); print(x.get("visibility",""))' 2>/dev/null || true)"
           if [ -z "$visibility" ]; then
             mkdir -p "$RUNNER_TEMP/empty-private-bootstrap"
             cat > "$RUNNER_TEMP/empty-private-bootstrap/Dockerfile" <<'EOF'
@@ -67,7 +67,7 @@ jobs:
           EOF
             docker buildx build --push --tag "$GHCR_IMAGE:bootstrap-${{ github.run_id }}" "$RUNNER_TEMP/empty-private-bootstrap"
           fi
-          visibility="$(gh api /user/packages/container/nav2015-agent-mcp-private --jq '.visibility' 2>/dev/null || true)"
+          visibility="$(gh api /user/packages/container/nav2015-agent-mcp-private 2>/dev/null | python -c 'import json,sys; x=json.load(sys.stdin); print(x.get("visibility",""))' 2>/dev/null || true)"
           echo "GHCR_PACKAGE_VISIBILITY=${visibility:-unavailable}"
           test "$visibility" = private || { echo "::error::GHCR package must be PRIVATE before any NAV source or model artifact is downloaded"; exit 1; }
           echo "PRIVATE_GHCR_PACKAGE_VERIFIED_BEFORE_SOURCE_TRANSFER"

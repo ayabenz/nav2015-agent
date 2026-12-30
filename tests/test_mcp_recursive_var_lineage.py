@@ -127,3 +127,82 @@ def test_bounded_response_preserves_var_proof_gap_when_details_omitted():
     assert lineage["edges_omitted_response_budget"] is True
     assert lineage["coverage_gaps"] == ["unresolved_transitive_record_alias"]
     assert "edges" not in lineage
+
+
+def test_source_bound_dynamic_dispatch_attests_numeric_target_not_runtime(monkeypatch):
+    source = """OBJECT Codeunit 90401 Caller
+{
+  CODE
+  {
+    PROCEDURE Start@1(Target@2 : Integer);
+    BEGIN
+      CODEUNIT.RUN(90402);
+      CODEUNIT.RUN(Target);
+    END;
+  }
+}"""
+    callee = """OBJECT Codeunit 90402 Target
+{
+  PROPERTIES
+  {
+    OnRun=BEGIN
+            MESSAGE('Source-attested only');
+          END;
+  }
+  CODE
+  {
+  }
+}"""
+    def read(_base, _company, name):
+        text = {"Codeunit 90401": source, "Codeunit 90402": callee}[name]
+        return {
+            "object_text": text, "source_file": f"original/{name}.txt",
+            "source_sha256": hashlib.sha256(text.encode()).hexdigest(),
+        }
+    monkeypatch.setattr(mcp_recursive, "_resolve_object", read)
+    result = mcp_recursive._bounded_original_dynamic_dispatch(
+        "demo", Path("."), "Codeunit 90401.Start", [])
+    assert result["source_objects_scanned"] == 1
+    assert result["candidate_count"] == 2
+    literal, expression = result["candidates"]
+    assert literal["candidate_object"] == "Codeunit 90402"
+    assert literal["candidate_original_object_verified"] is True
+    assert literal["candidate_source_sha256"]
+    assert literal["candidate_executed"] is False
+    assert expression["candidate_object"] is None
+    assert expression["resolution"] == "dynamic_expression_unresolved"
+    assert result["indirect_calls_executed_verified"] is False
+
+
+def test_dynamic_dispatch_missing_candidate_source_stays_unresolved(monkeypatch):
+    source = """OBJECT Codeunit 90401 Caller
+{
+  CODE
+  {
+    PROCEDURE Start@1();
+    BEGIN
+      CODEUNIT.RUN(90402);
+    END;
+  }
+}"""
+    def read(_base, _company, name):
+        if name != "Codeunit 90401":
+            raise FileNotFoundError("missing")
+        return {"object_text": source, "source_file": "original/caller.txt",
+                "source_sha256": "a" * 64}
+    monkeypatch.setattr(mcp_recursive, "_resolve_object", read)
+    result = mcp_recursive._bounded_original_dynamic_dispatch(
+        "demo", Path("."), "Codeunit 90401.Start", [])
+    assert result["candidates"][0]["candidate_original_object_verified"] is False
+    assert result["unresolved"][0]["reason"] == "candidate_original_object_unavailable"
+
+
+def test_recursive_public_schema_dynamic_dispatch_opt_in_is_backward_compatible():
+    from nav_ai.agent_contract import _validate, ToolContractError
+    payload = {"company": "demo", "target": "Codeunit 90401.Start"}
+    assert _validate("trace_nav_recursive_call_graph", payload)["include_dynamic_calls"] is False
+    assert _validate("trace_nav_recursive_call_graph",
+                     {**payload, "include_dynamic_calls": True})["include_dynamic_calls"] is True
+    with pytest.raises(ToolContractError):
+        _validate("trace_nav_recursive_call_graph",
+                  {**payload, "include_dynamic_calls": "TRUE"})

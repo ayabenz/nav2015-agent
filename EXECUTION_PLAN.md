@@ -1,3 +1,14 @@
+## 2026-12-30 — P5–P8 interoperability + source-backed static guard verification
+
+**Technical scoped status: VERIFIED (61/61)**. **Answer Quality: PARTIAL / NOT ACCEPTED.** No changes to protected datascrip branch, Railway production, OAuth, immutable evidence, GHCR or Hardened.
+
+- P5: shared `source_handoffs` canonical object/procedure IDs + attested SHA/line when available; no source body or private path in generic handoff. No assertion that ranked results prove business claims.
+- P6: bounded transitive VAR candidates now carry per-hop `guard_lineage` and distinct callsite paths; feasibility/runtime status remain unverified.
+- P7: optional guarded-call syntactic claim verification in `assess_nav_evidence_sufficiency`, independently checking original source location/hash, procedure scope, exact CALL identity and unique CFG IF guard; status Verified/Contradicted/Unknown is strictly structural, not business semantic proof.
+- P8: continuation pointers for pagination and source-trace checkpoint plus explicit nested dynamic/VAR gaps, with AI-owned tool sequence and stop decision.
+- [CI #52791445539](https://github.com/ayabenz/nav2015-agent/actions/runs/52791445539) 41 passed; [final scoped CI #52791676124](https://github.com/ayabenz/nav2015-agent/actions/runs/52791676124) 61 passed, zero fail. Final source+test commit under validation: `9faae0d6d05ef15c4128f449ac81dedcfb7348e7`.
+- Report: `reports/datascrip/aq/P5_P8_INTEROPERABILITY_20261230.md`. Remaining: original-source integration with representative held-out questions, independent expected answers, runtime grounding, broader CFG/VAR/reverse causal correctness. No semantic 90% acceptance claim.
+
 ## 2026-12-30 — AQ P0–P4 source-backed reasoning (TECHNICAL FOCUSED VERIFIED; AQ NOT ACCEPTED)
 
 - Branch only; no datascrip, production, OAuth, private evidence, GHCR, or Hardened changes.

@@ -90,3 +90,42 @@ def test_else_if_parser_accepts_more_than_20_nested_branches():
     assert branch_count == 130
     assert node["source"] == "Fallback();"
     assert result["diagnostics"] == []
+
+
+def test_with_record_scope_exposes_nested_if_and_effects_without_claiming_resolution():
+    source = '''WITH OrderHeader DO BEGIN
+  IF "Posting Date" = 0D THEN
+    FIELDERROR("Posting Date");
+  IF Status = Status::Released THEN BEGIN
+    Entry."Document No." := "No.";
+    Entry.INSERT;
+  END;
+END;'''
+    result = analyze_control_flow(source, line_offset=200)
+    scope = result["nodes"][0]
+    assert scope["type"] == "block"
+    assert scope["with_record"] == "OrderHeader"
+    assert scope["with_record_resolved"] is False
+    body = scope["children"][0]
+    assert [node["type"] for node in body["children"]] == ["if", "if"]
+    assert body["children"][0]["true_branch"]["source"].startswith("FIELDERROR")
+    assert body["children"][1]["true_branch"]["children"][1]["source"] == "Entry.INSERT;"
+    assert body["children"][0]["condition_span"]["line_start"] == 202
+    assert result["diagnostics"] == []
+
+
+def test_with_receiver_expression_ignores_do_keywords_inside_quoted_source():
+    source = '''WITH "A DO Field" DO
+  IF Flag THEN
+    ERROR('DO and IF in message');'''
+    result = analyze_control_flow(source)
+    scope = result["nodes"][0]
+    assert scope["with_record"] == '"A DO Field"'
+    assert scope["children"][0]["type"] == "if"
+    assert scope["children"][0]["true_branch"]["source"] == "ERROR('DO and IF in message');"
+
+
+def test_unclosed_with_is_explicitly_unresolved_not_false_cfg():
+    result = analyze_control_flow("WITH Header")
+    assert result["nodes"][0]["type"] == "unresolved"
+    assert "Unresolved WITH scope" in result["diagnostics"][0]

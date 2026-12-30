@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: seal provenance and prevent spent historic questions from entering new holdout cohort
+scope: prebuilt semantic artifact checksum, strict producer identity, private GHCR and no vectors built on Railway
 requested-at: 2026-12-30
-request-sequence: 124
+request-sequence: 125

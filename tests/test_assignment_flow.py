@@ -415,3 +415,55 @@ def test_strings_and_nested_calls_are_not_claimed_as_database_mutations():
         "IF Ready THEN Continue;"
     )
     assert flow["record_mutation_candidate_count"] == 0
+
+
+def test_record_trigger_request_respects_explicit_and_default_nav_flag():
+    cases = [
+        ("Journal.MODIFY;", "default_false", False, "OnModify"),
+        ("Journal.MODIFY(FALSE);", "explicit_false", False, "OnModify"),
+        ("Journal.MODIFY(TRUE);", "explicit_true", True, "OnModify"),
+        ("Journal.DELETE(TRUE);", "explicit_true", True, "OnDelete"),
+        ("Journal.INSERT;", "default_false", False, "OnInsert"),
+        ("Journal.DELETEALL(FALSE);", "explicit_false", False, "OnDelete"),
+        ("Journal.MODIFYALL(\"Status\",'Open');", "default_false", False, "OnModify"),
+        ("Journal.MODIFYALL(\"Status\",'Open',TRUE);", "explicit_true", True, "OnModify"),
+        ("Journal.MODIFY(ShouldRun);", "unresolved_boolean_expression", None, "OnModify"),
+        ("Journal.VALIDATE(\"Posting Date\",TODAY);", "field_validation", True, "OnValidate"),
+    ]
+    for source, request, may_run, trigger in cases:
+        _, flow = run(source)
+        events = [e for e in flow["events"]
+                  if e["kind"] == "record_mutation_candidate"]
+        assert len(events) == 1, source
+        event = events[0]
+        assert event["trigger_request"] == request, source
+        assert event["trigger_may_run"] is may_run, source
+        assert event["trigger"] == trigger, source
+        assert event["trigger_code_execution_verified"] is False
+        assert event["database_write_verified"] is False
+        assert event["runtime_executed"] is False
+
+
+def test_record_trigger_parser_handles_comma_inside_string_and_nested_calls():
+    _, flow = run('Journal.MODIFYALL("Comment",' +
+                  "'A,B' + Format(10,0,9),TRUE);")
+    event = next(e for e in flow["events"]
+                 if e["kind"] == "record_mutation_candidate")
+    assert event["trigger_request"] == "explicit_true"
+    assert event["trigger_may_run"] is True
+
+
+def test_record_mutation_with_malformed_trigger_args_remains_unresolved():
+    _, flow = run("Journal.MODIFY(TRUE,FALSE);")
+    event = next(e for e in flow["events"]
+                 if e["kind"] == "record_mutation_candidate")
+    assert event["trigger_request"] == "unresolved_arguments"
+    assert event["trigger_may_run"] is None
+
+
+def test_rename_has_no_invented_runtrigger_policy():
+    _, flow = run("Journal.RENAME('NewCode');")
+    event = next(e for e in flow["events"]
+                 if e["kind"] == "record_mutation_candidate")
+    assert event["trigger_request"] == "unresolved_operation"
+    assert event["trigger_may_run"] is None

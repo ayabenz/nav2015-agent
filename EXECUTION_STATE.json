@@ -2667,5 +2667,28 @@
     "datascrip_branch_changed": false,
     "hardened_rebuild": false,
     "report_path": "docs/LAPORAN_PROMOSI_INDEX_SEMANTIK_20261230.md"
+  },
+  "aq_semantic_private_image_deploy_auth_20261230": {
+    "status": "PARTIAL_BLOCKED_EXTERNAL_CREDENTIALS",
+    "branch": "aq-universal-p0-p2-20261221",
+    "image_build_workflow": 52643209700,
+    "image_build_status": "SUCCESS",
+    "staging_deploy_status": "FAILED_UNAUTHORIZED",
+    "failed_step": "railway service source connect",
+    "error": "Unauthorized",
+    "private_image_digest": "sha256:3304cb4c4f044c196e4de3521a7828f62720c781e51a69763d839d49988666e2",
+    "source_semantic_index_units": 39788,
+    "semantic_vectors": 63072,
+    "repair": "SEPARATE_RAILWAY_API_TOKEN_AND_DEPLOY_EXISTING_IMAGE",
+    "deploy_only_workflow": ".github/workflows/aq-deploy-existing-semantic-image-staging.yml",
+    "focused_ci_run": 52648832663,
+    "focused_ci": "SUCCESS",
+    "focused_tests_passed": 8,
+    "railway_api_token_configuration": "NOT_VERIFIED",
+    "ghcr_private_registry_pull_credentials": "NOT_VERIFIED",
+    "staging_semantic_ready": false,
+    "production_modified": false,
+    "datascrip_modified": false,
+    "report": "docs/LAPORAN_KEGAGALAN_DEPLOY_SEMANTIK_20261230.md"
   }
 }

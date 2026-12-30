@@ -622,6 +622,15 @@ def _compose_bounded_transitive_var_candidates(
                     "caller_guard_status": site.get(
                         "caller_cfg_guard_status", "unresolved"),
                     "caller_source_file": site.get("source_file"),
+                    "guard_lineage": [{
+                        "caller": parent["graph_caller"],
+                        "callee": parent["graph_callee"],
+                        "line": site.get("line"),
+                        "paths": site.get("caller_cfg_guards", []),
+                        "status": site.get("caller_cfg_guard_status", "unresolved"),
+                        "source_file": site.get("source_file"),
+                        "runtime_evaluated": False,
+                    }, *candidate.get("guard_lineage", [])],
                     "joint_path_feasibility_verified": False,
                     "status": "Possible",
                     "final_value_verified": False,
@@ -664,7 +673,7 @@ def _compose_bounded_transitive_var_candidates(
             key = (item["target"].casefold(), item.get("expression"),
                    tuple(item["path"]), item.get("source_line"),
                    item.get("caller_callsite_line"),
-                   repr(item.get("caller_guard_paths")))
+                   repr(item.get("guard_lineage")))
             distinct[key] = item
         edge["possible_transitive_var_effects"] = list(distinct.values())
     return {

@@ -15,6 +15,7 @@ ALLOWED_ROOT_FILES = ("pyproject.toml", "Dockerfile.public", "Dockerfile.public.
 ALLOWED_RUNTIME = (
     "scripts/workflows/start_public_mcp.py",
     "scripts/workflows/verify_prebuilt_semantic.py",
+    "scripts/workflows/load_bucket_evidence.py",
 )
 ALLOWED_PYTHON_SUFFIX = ".py"
 

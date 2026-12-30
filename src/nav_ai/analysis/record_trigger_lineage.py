@@ -6,6 +6,62 @@ from typing import Any
 from .entrypoint_bodies import discover_entrypoint_bodies
 
 
+def _possible_trigger_body_effects(
+    source: dict[str, str], entry: dict[str, Any],
+    *, max_effects: int = 6,
+) -> dict[str, Any]:
+    """Bounded CFG of an exact original Table trigger body, not executed code."""
+    from .assignment_flow import analyze_assignment_flow
+    from .control_flow import analyze_control_flow
+    from .static_causal_evidence import summarize_static_causal_evidence
+
+    body = str(entry.get("body", ""))
+    original = source["object_text"]
+    # Different declarations can have identical bodies. In that case no
+    # exact source-line claim is made from an ambiguous body substring.
+    unique = bool(body.strip()) and original.count(body) == 1
+    if not unique:
+        return {
+            "status": "body_source_offset_unresolved",
+            "source_line_attested": False,
+            "possible_effect_count": 0, "effects": [],
+            "runtime_evaluated": False,
+        }
+    start = original.index(body)
+    absolute_line = (int(source.get("object_line_start", 1))
+                     + original.count("\n", 0, start))
+    cfg = analyze_control_flow(
+        body, source_file=source["source_file"],
+        line_offset=absolute_line - 1,
+    )
+    flow = analyze_assignment_flow(cfg["nodes"], source["source_file"])
+    causal = summarize_static_causal_evidence(
+        flow, source_file=source["source_file"],
+        source_sha256=source["source_sha256"],
+        cfg_diagnostics=cfg.get("diagnostics", []),
+        max_chains=max_effects,
+    )
+    return {
+        "status": ("source_attested_static_body"
+                   if not cfg.get("diagnostics") else "partial_cfg_parse"),
+        "source_line_attested": True,
+        "source_file": source["source_file"],
+        "source_sha256": source["source_sha256"],
+        "source_body_start_line": absolute_line,
+        "possible_effect_count": causal["total_effect_candidates"],
+        "effects": [{
+            "line": item["source_line"],
+            "possible_effect": item["possible_effect"],
+            "cause": item["cause"],
+            "claim_status": item["claim_status"],
+            "evidence_gaps": item["evidence_gaps"],
+        } for item in causal["chains"]],
+        "truncated": causal["truncated"],
+        "runtime_evaluated": False,
+        "trigger_code_execution_verified": False,
+    }
+
+
 def attach_record_trigger_lineage(
     events: list[dict[str, Any]],
     declared_records: dict[str, int],
@@ -151,6 +207,9 @@ def attach_record_trigger_lineage(
             "runtime_invoked": False,
         }
         item["table_trigger_source_verified"] = True
+        item["trigger_body_possible_effects"] = _possible_trigger_body_effects(
+            source, found,
+        )
         item["status"] = ("source_attested_potential_trigger"
                           if event.get("trigger_may_run") is True else
                           "source_attested_conditional_on_runtrigger")

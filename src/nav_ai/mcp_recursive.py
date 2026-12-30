@@ -223,6 +223,25 @@ def _bounded_original_dynamic_dispatch(
                 coverage.add("dispatch_site_budget")
                 break
             candidate = item.get("candidate_object")
+            if (not candidate and item.get("resolution") == "source_named_object_reference"):
+                from .source_audit import _resolve_named_object
+                kind = str(item.get("receiver", "")).strip().casefold()
+                if kind in {"codeunit", "report", "page", "xmlport"}:
+                    named = _resolve_named_object(
+                        data_dir, company, kind,
+                        str(item.get("named_object_reference") or ""),
+                    )
+                    item["named_reference_resolution"] = named["status"]
+                    if named.get("candidate"):
+                        candidate = named["candidate"]
+                        item["candidate_object"] = candidate
+                        item["resolved_named_reference_source"] = {
+                            "source_file": named["source_file"],
+                            "source_sha256": named["source_sha256"],
+                            "identity_verified": True,
+                        }
+                else:
+                    item["named_reference_resolution"] = "invalid_dispatch_receiver"
             item["candidate_original_object_verified"] = False
             item["candidate_source_sha256"] = None
             item["candidate_entrypoint"] = None

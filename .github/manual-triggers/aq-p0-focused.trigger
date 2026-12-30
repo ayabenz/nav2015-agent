@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: generic source-attested Table field OnValidate plus RunTrigger and Record effect P1 focused
+scope: P1 source-attested Table trigger body CFG conditional ERROR and NAV field validation reasoning
 requested-at: 2026-12-30
-sequence: 158
+sequence: 159

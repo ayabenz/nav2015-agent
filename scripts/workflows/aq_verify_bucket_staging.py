@@ -35,6 +35,32 @@ def main() -> None:
     assert int(scope.get("semantic_candidates_returned", 0)) > 0, (
         "Semantic vectors missing from MCP retrieval evidence"
     )
+    # P0/P2 contract: source-attested retrieval must explain context ranking
+    # without treating text overlap as verified NAV business semantics.
+    matches = lexical.get("matches") or []
+    assert matches, "No original NAV source candidates for bounded retrieval"
+    assert all("context_coherence" in item and
+               item.get("claim_status") == "Unknown" and
+               item.get("evidence_gaps") and
+               item.get("causal_answer_verified") is False
+               for item in matches), "Source retrieval concealed unresolved claim gaps"
+
+    # P1 contract: dynamically follow an actual source-resolved procedure,
+    # never a business ID/procedure mapping selected by this test script.
+    candidate = next(
+        (item for item in matches
+         if (item.get("next_tool_arguments") or {}).get(
+             "analyze_nav_procedure_conditions")), None)
+    assert candidate is not None, "No source-resolved procedure for CFG validation"
+    cfg = query("analyze_nav_procedure_conditions",
+                candidate["next_tool_arguments"]["analyze_nav_procedure_conditions"])
+    structural = ((cfg.get("result") or {}).get("evidence") or {}).get("control_flow") or {}
+    assert cfg.get("status") == "answered" and structural.get("nodes"), (
+        "MCP failed to use original-source CFG on a retrieved procedure"
+    )
+    assert structural.get("runtime_evaluated") is False, (
+        "Static CFG was incorrectly presented as runtime evidence"
+    )
     catalog = query("search_native_candidate_catalog", {"query": "posting", "limit": 5})
     assert catalog.get("status") == "ok" and catalog.get("results"), (
         "MCP Native SQLite catalog search failed"
@@ -85,6 +111,8 @@ def main() -> None:
         "graph_tool_operational": True,
         "source_sha256_verified": True,
         "business_answer_quality": "NOT_SCORED",
+        "source_context_proof_gaps": True,
+        "source_resolved_cfg_traversal": True,
     }, sort_keys=True))
 
 

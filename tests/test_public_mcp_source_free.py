@@ -27,6 +27,7 @@ def test_public_build_context_includes_application_only(tmp_path):
     repo.mkdir()
     (repo / "pyproject.toml").write_text("[project]\nname='clean'\n")
     (repo / "Dockerfile.public").write_text("FROM scratch\n")
+    (repo / "Dockerfile.public.onnx").write_text("FROM scratch\n")
     src = repo / "src/nav_ai"
     src.mkdir(parents=True)
     (src / "mcp_http.py").write_text("value = 'public application'\n")

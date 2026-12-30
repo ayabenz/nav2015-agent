@@ -82,6 +82,13 @@ def test_p10_source_origin_and_conditional_effect_are_not_runtime_claims(monkeyp
     assert verified_calls[0]["binding"][0]["by_reference"] is True
     assert verified_calls[0]["caller_guards"]
     assert verified_calls[0]["caller_guards"][0][0]["if"] == "Amount > 0"
+    assert verified_calls[0]["callee_possible_effects"]
+    assert any(effect["possible_effect"]["kind"] == "terminal_statement"
+               for effect in verified_calls[0]["callee_possible_effects"])
+    assert all(effect["causal_runtime_verified"] is False
+               for effect in verified_calls[0]["callee_possible_effects"])
+    assert verified_calls[0]["related_tool_arguments"][
+        "read_nav_procedure_cal_source"]["target"] == "Codeunit 62011.CheckAmount"
 
 
 def test_p10_inbound_parameter_lineage_has_explicit_source_boundary(monkeypatch):

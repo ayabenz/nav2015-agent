@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: bounded multi-hop source-bound VAR lineage, cycle and arity ambiguity with existing P1 CFG tests
+scope: original-source optional recursive MCP multi-hop VAR evidence and proof gap focused regression
 requested-at: 2026-12-30
-sequence: 150
+sequence: 151

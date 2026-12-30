@@ -2911,5 +2911,19 @@
     "production_changed": false,
     "production_deployment": "bf7ee253-f3e4-4210-afe2-ffadd3f8dca7",
     "report": "reports/datascrip/aq/P0_P3_SOURCE_VERIFICATION_20261230.md"
+  },
+  "answer_quality_checkpoint": {
+    "date": "2026-12-30",
+    "branch": "aq-universal-p0-p2-20261221",
+    "stage": "P0-P4 source reasoning",
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "latest_focused_test_run_id": 52783819618,
+    "focused_baseline_run_id": 52783423335,
+    "focused_baseline_passed": 194,
+    "original_source_e2e_run_id": 52783588326,
+    "independent_untouched_semantic_accuracy": "NOT_MEASURED",
+    "independent_gold_sealed": false,
+    "production_promotion": false,
+    "notes": "No datascrip/OAuth/prod/Hardened change; see reports/datascrip/aq/P0_P4_SOURCE_REASONING_20261230.md"
   }
 }

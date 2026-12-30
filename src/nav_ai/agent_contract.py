@@ -368,6 +368,15 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
     return normalized
 
 
+def validate_tool_arguments(name: str, arguments: Any) -> dict[str, Any]:
+    """Public transport-neutral argument validation for NAV MCP tools.
+
+    Both recursive entrypoints and ordinary procedure identities share the
+    same canonical source-backed parser and schema validation.
+    """
+    return _validate(name, arguments)
+
+
 def _question(name: str, arguments: dict[str, str]) -> str:
     if name == "search_nav_source_symbols":
         return f"Cari {arguments['query']}"

@@ -53,3 +53,42 @@ def test_structured_result_is_consumed_before_text_fallback():
     )
     assert _module().payload(result)["count"] == 4
 
+
+
+def test_fts_probe_reads_actual_index_tokens_not_just_regex_substrings():
+    import sqlite3
+
+    db = sqlite3.connect(":memory:")
+    db.executescript("""
+    CREATE TABLE symbols(id INTEGER PRIMARY KEY,candidate_id TEXT,name TEXT,context TEXT);
+    CREATE TABLE fields(candidate_id TEXT,member_count INTEGER);
+    CREATE VIRTUAL TABLE symbols_fts USING fts5(name,context);
+    INSERT INTO symbols VALUES(1,'synthetic-candidate','Post_Operation','Posting Date');
+    INSERT INTO fields VALUES('synthetic-candidate',1);
+    INSERT INTO symbols_fts(rowid,name,context)
+      VALUES(1,'Post_Operation','Posting Date');
+    """)
+    candidate, term = _module().choose_real_fts_probe(db)
+    assert candidate == "synthetic-candidate"
+    assert term in {"Post_Operation", "Posting", "Date"}
+    # The selected term must really match the same indexed symbol row.
+    assert db.execute(
+        "SELECT 1 FROM symbols_fts WHERE symbols_fts MATCH ? AND rowid=1",
+        ('"' + term + '"',),
+    ).fetchone()
+
+
+def test_fts_probe_rejects_candidate_without_readable_native_records():
+    import sqlite3
+
+    db = sqlite3.connect(":memory:")
+    db.executescript("""
+    CREATE TABLE symbols(id INTEGER PRIMARY KEY,candidate_id TEXT,name TEXT,context TEXT);
+    CREATE TABLE fields(candidate_id TEXT,member_count INTEGER);
+    CREATE VIRTUAL TABLE symbols_fts USING fts5(name,context);
+    INSERT INTO symbols VALUES(1,'empty','Posting','');
+    INSERT INTO fields VALUES('empty',0);
+    INSERT INTO symbols_fts(rowid,name,context) VALUES(1,'Posting','');
+    """)
+    with pytest.raises(AssertionError, match="No FTS-consistent"):
+        _module().choose_real_fts_probe(db)

@@ -342,7 +342,8 @@ def test_unknown_repeat_iterations_do_not_export_an_assignment_as_proven_value()
     loop = nodes[1]
     assert loop["type"] == "loop"
     assert any(x["kind"] == "explicit_assignment" and
-               x["path"][-1]["iteration_count_verified"] is False
+               x.get("path") and
+               x["path"][-1].get("iteration_count_verified") is False
                for x in result["events"])
     context = nodes[2]["assignment_context"]
     assert context["alternatives"][0]["known_assignments"] == []

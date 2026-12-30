@@ -141,7 +141,7 @@ def build(output: Path) -> dict:
         "numerically_verified": True,
     }
     (output / "encoder-receipt.json").write_text(
-        json.dumps(manifest, sort_keys=True, indent=2) + "\\n")
+        json.dumps(manifest, sort_keys=True, indent=2) + "\n")
     print(json.dumps(manifest, sort_keys=True), flush=True)
     return manifest
 

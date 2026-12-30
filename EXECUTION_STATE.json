@@ -2818,13 +2818,18 @@
       "original_table_onmodify_ondelete_trigger_source_cfg_effects",
       "original_field_onvalidate_source_attestation",
       "global_record_local_shadowing_scope_resolution",
-      "incomplete_parameter_source_signature_recovery"
+      "incomplete_parameter_source_signature_recovery",
+      "lexical_call_scope_without_cross_procedure_variable_leakage",
+      "generic_source_attested_dynamic_RUN_dispatch",
+      "possible_ID_assignment_lineage_without_runtime_guess",
+      "original_TableNo_Record_field_dynamic_dispatch_origin",
+      "optional_recursive_MCP_dynamic_call_discovery",
+      "independent_holdout_gate_real_response_source_SHA_and_predeclared_p95"
     ],
     "focused_ci": {
-      "run_id": 52709044171,
-      "passed": 162,
-      "failed": 0,
-      "commit_sha": "952936e97463a367c1a2137db62b331e2f3b7a57"
+      "run_id": 52723015444,
+      "passed": 179,
+      "failed": 0
     },
     "staging_new_image_verified": true,
     "untouched_holdout_semantic_accuracy": null,
@@ -2842,16 +2847,16 @@
       "includes_new_mcp_scope_handler": false
     },
     "pending_image_build_run_id": 52698834053,
-    "staging_deployment": "2b659573-2c4b-4387-8a9a-f86f5852de98",
-    "staging_e2e_run_id": 52709867449,
-    "staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp-public:onnx-c8e4cf59642eee7373e36b17d8bf2f71ff51540c",
+    "staging_deployment": "6a2ecaf6-74eb-4cf7-b0b2-86097abaa37e",
+    "staging_e2e_run_id": 52723911859,
+    "staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp-public:onnx-e00282ec6264a6b2ce82a475251ad9962b840166",
     "original_source_with_scope_verified": {
       "record_table_id": 81,
       "field_id": 5,
       "source": "datascrip.zip!/table/Table81.txt",
       "runtime_verified": false
     },
-    "staging_image_digest": "sha256:e6f9fa3ebe030e70a2cfa2ef42e1373e704ee5405d233cd191a83e5e1182b718",
+    "staging_image_digest": "sha256:e2e58aafa1f5785444253cc68ff972181a651cc462a843afaa6b9dbe14ab9f08",
     "original_source_bound_recursive_edges_verified": 11,
     "original_source_bound_recursive_incomplete_reasons": [
       "bounded_graph_edge_selection",
@@ -2859,6 +2864,19 @@
     ],
     "staging_source_conditional_causal_chains_verified": true,
     "staging_record_trigger_lineage_verified": true,
-    "staging_global_record_scope_verified": true
+    "staging_global_record_scope_verified": true,
+    "holdout_gate_ci": {
+      "run_id": 52722343243,
+      "passed": 26,
+      "failed": 0
+    },
+    "source_dynamic_candidates_observed": 11,
+    "source_dynamic_runtime_record_field_origins_attested": 1,
+    "holdout_cohort_path": "reports/datascrip/aq/holdout/20261230-independent-p1/questions.jsonl",
+    "holdout_questions": 20,
+    "holdout_gold_status": "NOT_CREATED",
+    "holdout_answer_status": "NOT_GENERATED",
+    "independent_review_verified": false,
+    "independent_evaluator_blocker": "Railway agent usage limit reached"
   }
 }

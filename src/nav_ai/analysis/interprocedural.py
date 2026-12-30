@@ -449,7 +449,10 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
         }
         for effect_group in site.get("var_parameter_effects", []):
             actual = str(effect_group.get("caller_argument", "")).strip()
-            if not simple_name.fullmatch(actual):
+            # C/AL VAR arguments must denote writable variables, not
+            # Boolean literals or special values that happen to be identifiers.
+            if (not simple_name.fullmatch(actual)
+                    or actual.upper() in {"TRUE", "FALSE"}):
                 continue
             bound_arg = next((
                 arg for arg in site.get("arguments", [])

@@ -32,16 +32,111 @@ _RECORD_MUTATION = re.compile(
 _RECORD_PERSISTENCE = frozenset({"INSERT", "MODIFY", "DELETE", "MODIFYALL", "DELETEALL", "RENAME"})
 
 
+def _split_record_args(raw: str) -> list[str] | None:
+    """Split C/AL arguments without treating quoted commas as separators."""
+    if not raw.strip():
+        return []
+    args, current, depth, quote = [], [], 0, None
+    i = 0
+    while i < len(raw):
+        char = raw[i]
+        if quote is not None:
+            current.append(char)
+            if char == quote:
+                if i + 1 < len(raw) and raw[i + 1] == quote:
+                    current.append(raw[i + 1])
+                    i += 1
+                else:
+                    quote = None
+        elif char in {"'", '"'}:
+            quote = char
+            current.append(char)
+        elif char == "(":
+            depth += 1
+            current.append(char)
+        elif char == ")":
+            if depth == 0:
+                return None
+            depth -= 1
+            current.append(char)
+        elif char == "," and depth == 0:
+            args.append("".join(current).strip())
+            current = []
+        else:
+            current.append(char)
+        i += 1
+    if quote is not None or depth:
+        return None
+    args.append("".join(current).strip())
+    return args if all(args) else None
+
+
+# C/AL Record operations whose last optional parameter requests table triggers.
+# RENAME has distinct semantics and is intentionally left unresolved here.
+_RUN_TRIGGER_POS = {
+    "INSERT": (0, 0), "MODIFY": (0, 0), "DELETE": (0, 0),
+    "DELETEALL": (0, 0), "MODIFYALL": (2, 2),
+}
+
+
+def _record_trigger_policy(operation: str, raw_arguments: str) -> dict[str, Any]:
+    if operation == "VALIDATE":
+        return {
+            "trigger": "OnValidate", "trigger_request": "field_validation",
+            "trigger_may_run": True, "trigger_request_source": "CAL_VALIDATE",
+            "trigger_code_execution_verified": False,
+        }
+    if operation not in _RUN_TRIGGER_POS:
+        return {
+            "trigger": None, "trigger_request": "unresolved_operation",
+            "trigger_may_run": None, "trigger_request_source": "unknown",
+            "trigger_code_execution_verified": False,
+        }
+    first, position = _RUN_TRIGGER_POS[operation]
+    args = _split_record_args(raw_arguments)
+    if args is None or len(args) not in {first, position + 1}:
+        return {
+            "trigger": "On" + ("Modify" if operation == "MODIFYALL"
+                               else "Delete" if operation == "DELETEALL"
+                               else operation.title()),
+            "trigger_request": "unresolved_arguments",
+            "trigger_may_run": None, "trigger_request_source": "unknown",
+            "trigger_code_execution_verified": False,
+        }
+    run_trigger = (args[position] if len(args) > position else "FALSE")
+    known = run_trigger.upper()
+    trigger_name = "On" + ("Modify" if operation == "MODIFYALL"
+                           else "Delete" if operation == "DELETEALL"
+                           else operation.title())
+    return {
+        "trigger": trigger_name,
+        "trigger_request": (
+            "explicit_true" if known == "TRUE" else
+            "explicit_false" if len(args) > position and known == "FALSE" else
+            "default_false" if len(args) == first else
+            "unresolved_boolean_expression"
+        ),
+        "trigger_may_run": (True if known == "TRUE" else
+                            False if known == "FALSE" else None),
+        "trigger_request_source": (
+            "RunTrigger_parameter" if len(args) > position else "NAV_default_false"),
+        "trigger_code_execution_verified": False,
+    }
+
+
 def _record_mutation(source: str, line: int, source_file: str) -> dict[str, Any] | None:
     match = _RECORD_MUTATION.fullmatch(source)
     if match is None:
         return None
     operation = match.group("operation").upper()
+    arguments = (match.group("arguments") or "").strip()
+    trigger = _record_trigger_policy(operation, arguments)
     return {
+        **trigger,
         "kind": "record_mutation_candidate",
         "operation": operation,
         "receiver": match.group("receiver"),
-        "arguments": (match.group("arguments") or "").strip(),
+        "arguments": arguments,
         "line": line,
         "source_file": source_file,
         "scope": ("possible_persistent_record_operation"

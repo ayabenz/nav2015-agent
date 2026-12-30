@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: focused P0 P1 P2 retry with event-path guard corrected in loop test
+scope: P1 source-bound CALL arity Record VAR conflict conditional overwrite and CFG database effects
 requested-at: 2026-12-30
-sequence: 141
+sequence: 142

@@ -2721,5 +2721,36 @@
     "oauth_changed": false,
     "hardened_changed": false,
     "report_path": "docs/LAPORAN_GHCR_PUBLIC_DAN_EVIDENCE_PRIVAT_20261230.md"
+  },
+  "aq_railway_free_staging_public_image_20261230": {
+    "status": "PARTIAL_BLOCKED_EXTERNAL_ACCESS",
+    "branch": "aq-universal-p0-p2-20261221",
+    "public_app_only_image": "ghcr.io/ayabenz/nav2015-agent-mcp-public@sha256:81b4207d20d90f1b3a1c07103ca82a80dab912c15abd3bffb7752a8c9baefdd0",
+    "public_package_visibility": "PRIVATE_LAST_VERIFIED",
+    "image_source_leak_scan": "PASS",
+    "image_onnx_512mb_probe": "PASS",
+    "image_bytes": 619212851,
+    "semantic_source_units": 39788,
+    "semantic_vectors": 63072,
+    "staging_source": "GITHUB_PREVIOUS",
+    "staging_semantic_active": false,
+    "private_volume_id": "66ff344a-9223-413b-b1c0-392fb7b44add",
+    "private_volume_upload_run_id": 52662598041,
+    "private_volume_upload_status": "FAILED_NO_SSH_KEYS_FOUND_BEFORE_UPLOAD",
+    "validated_upload_bytes": 223003067,
+    "volume_source_files_uploaded": false,
+    "volume_workflow_ssh_key_preflight": "IMPLEMENTED",
+    "private_volume_focused_ci": 52663009815,
+    "private_volume_ci_tests": 3,
+    "production_service_source": "ayabenz/nav2015-agent datascrip",
+    "production_deployment_id": "bf7ee253-f3e4-4210-afe2-ffadd3f8dca7",
+    "production_deployment_status": "SUCCESS",
+    "production_changed": false,
+    "blockers": [
+      "GHCR app-only package visibility must be set to public in GitHub Packages UI",
+      "Railway registered SSH key and GitHub staging secret RAILWAY_VOLUME_SSH_PRIVATE_KEY required for private volume files transfer",
+      "Staging-only service source activation and runtime verification cannot proceed before both"
+    ],
+    "report": "docs/LAPORAN_DEPLOY_STAGING_GHCR_PUBLIC_20261230.md"
   }
 }

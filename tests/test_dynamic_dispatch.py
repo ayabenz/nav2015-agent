@@ -156,3 +156,51 @@ def test_top_level_source_id_assignment_is_candidate_not_runtime_target():
     assert origin["possible_objects"] == ["Codeunit 62001"]
     assert origin["reaching_definition_verified"] is False
     assert origin["branch_feasibility_verified"] is False
+
+
+def test_object_onrun_dynamic_codeunit_run_keeps_unresolved_data_origin():
+    src = """OBJECT Codeunit 62000 Job Runner
+{
+  PROPERTIES
+  {
+    TableNo=472;
+    OnRun=BEGIN
+            IF HasPermission THEN
+              CODEUNIT.RUN("Object ID to Run",Rec);
+          END;
+  }
+  CODE
+  {
+    PROCEDURE NotTheTrigger@1();
+    BEGIN
+      CODEUNIT.RUN(62002);
+    END;
+  }
+}"""
+    got = scan(src, target_procedure="@OnRun")
+    assert got["status"] == "static_candidates"
+    assert len(got["call_sites"]) == 1
+    site = got["call_sites"][0]
+    assert site["caller"] == "Codeunit 62000.@OnRun"
+    assert site["candidate_object"] is None
+    assert site["resolution"] == "dynamic_expression_unresolved"
+    assert site["runtime_evaluated"] is False
+
+
+def test_report_execute_and_print_are_indirect_report_dispatch_not_codeunit():
+    src = """OBJECT Codeunit 62000 Job Runner
+{
+  CODE
+  {
+    PROCEDURE PrintBatch@1(SelectedReport@2 : Integer);
+    BEGIN
+      REPORT.EXECUTE(SelectedReport);
+      REPORT.PRINT(62003);
+      CODEUNIT.PRINT(62004);
+    END;
+  }
+}"""
+    sites = scan(src, target_procedure="PrintBatch")["call_sites"]
+    assert len(sites) == 2
+    assert sites[0]["candidate_object"] is None
+    assert sites[1]["candidate_object"] == "Report 62003"

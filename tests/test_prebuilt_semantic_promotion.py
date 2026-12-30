@@ -103,18 +103,14 @@ def test_semantic_build_is_separate_from_deployment_dockerfile():
     assert "production" not in workflow.lower() or "production_deployed" in workflow.lower()
 
 
-def test_deploy_only_reuses_existing_private_digest_and_never_rebuilds():
+def test_legacy_private_image_deploy_workflow_remains_read_only():
     workflow = Path(".github/workflows/aq-deploy-existing-semantic-image-staging.yml").read_text()
     assert "52643209700" in workflow
     assert "actions/download-artifact@v4" in workflow
     assert "private_registry_verified" in workflow
     assert "aq-semantic-private-image-receipt-" in workflow
-    assert "source connect" in workflow and "--image" in workflow
-    assert 'env -u RAILWAY_TOKEN railway service source connect' in workflow
-    assert "--environment \"$RAILWAY_STAGING_ENVIRONMENT_ID\"" in workflow
-    assert "--service \"$RAILWAY_STAGING_SERVICE_ID\"" in workflow
-    assert "RAILWAY_API_TOKEN" in workflow and "secrets.RAILWAY_API_TOKEN" in workflow
-    assert "secrets.RAILWAY_STAGING_TOKEN" in workflow
+    assert "STAGING_SOURCE_MUTATION_DISABLED_IN_CI" in workflow
+    assert "railway service source connect" not in workflow
     assert "aq_verify_remote_semantic.py" in workflow
     for forbidden in (
         "docker/build-push-action",
@@ -126,14 +122,13 @@ def test_deploy_only_reuses_existing_private_digest_and_never_rebuilds():
         assert forbidden not in workflow
 
 
-def test_source_update_in_original_promotion_requires_separate_authorization():
+def test_legacy_promotion_cannot_mutate_production_or_staging_source():
     workflow = Path(".github/workflows/aq-promote-prebuilt-semantic-staging.yml").read_text()
-    marker = "      - name: Deploy only digest-pinned PRIVATE image to Railway staging"
-    update = workflow[workflow.index(marker):]
-    assert "RAILWAY_API_TOKEN" in update
-    assert "env -u RAILWAY_TOKEN railway service source connect" in update
-    assert "secrets.RAILWAY_STAGING_TOKEN" not in update.split("      - uses: actions/setup-python@v5")[0]
-    assert "PRIVATE image" in update or "PRIVATE_IMAGE" in update
+    assert "STAGING_SOURCE_MUTATION_DISABLED_IN_CI" in workflow
+    assert "railway service source connect" not in workflow
+    assert "RAILWAY_API_TOKEN" not in workflow
+    assert "aq_verify_remote_semantic.py" in workflow
+
 
 def test_deploy_receipt_differentiates_image_build_from_source_producer_run():
     workflow = Path(".github/workflows/aq-deploy-existing-semantic-image-staging.yml").read_text()

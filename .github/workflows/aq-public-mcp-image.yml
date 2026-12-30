@@ -106,7 +106,7 @@ jobs:
           assert visibility in ('private','public'), 'Unknown registry visibility'
           print('GHCR_SEPARATE_APPLICATION_PACKAGE_VISIBILITY',visibility,flush=True)
           if visibility != 'public':
-              print('ACTION_REQUIRED: GitHub Packages > nav2015-agent-mcp-public > Package settings > Change visibility > Public. Do NOT change nav2015-agent-mcp-private.',flush=True)
+              print('ACTION_REQUIRED: GitHub Packages > nav2015-agent-mcp-public > Package settings > Change visibility > Public. Do NOT change the existing proprietary image package.',flush=True)
           PY
       - name: Publish non-proprietary image receipt
         run: |

@@ -90,6 +90,8 @@ def _bounded_trace(trace, *, include_source, max_chars):
         "call_edges_count": len(trace.get("call_edges", [])),
         "call_edges": trace.get("call_edges", [])[:24],
         "entrypoint_source_unavailable": trace.get("entrypoint_source_unavailable", False),
+        **({"source_bound_var_lineage": trace["source_bound_var_lineage"]}
+           if "source_bound_var_lineage" in trace else {}),
         "timeout_enforced": trace.get("timeout_enforced", False),
         "timeout_mechanism": trace.get("timeout_mechanism"),
         "phase_seconds": trace.get("phase_seconds", {}),
@@ -107,6 +109,14 @@ def _bounded_trace(trace, *, include_source, max_chars):
     if len(json.dumps(result, ensure_ascii=False, default=str)) > max_chars:
         result.pop("call_edges", None)
         result["call_edges_omitted"] = True
+    if len(json.dumps(result, ensure_ascii=False, default=str)) > max_chars:
+        lineage = result.get("source_bound_var_lineage")
+        if isinstance(lineage, dict):
+            result["source_bound_var_lineage"] = {
+                **{key: value for key, value in lineage.items()
+                   if key not in {"edges", "unresolved_edges"}},
+                "edges_omitted_response_budget": True,
+            }
     if len(json.dumps(result, ensure_ascii=False, default=str)) > max_chars:
         # Optional profiling metadata must not displace checkpoint identity or evidence counts.
         result.pop("phase_seconds", None)
@@ -154,10 +164,104 @@ def _trace_timeout(seconds: int):
             signal.setitimer(signal.ITIMER_REAL, *previous_timer)
 
 
+def _bounded_original_var_lineage(
+    company: str, data_dir: Path, target: str, call_edges: list[dict],
+    *, max_depth: int = 3, max_edges: int = 12,
+) -> dict:
+    """Join bounded indexed CALL paths with exact original NAV source effects.
+
+    This exposes possible VAR mutations, not runtime or causal conclusions.
+    """
+    from .analysis.interprocedural import discover_direct_call_bindings_from_graph
+    accepted = re.compile(
+        r"^(Table|Codeunit|Page|Report|XMLport|Query) (\d+)\.[^.\s]+$", re.I)
+    selected = list(dict.fromkeys(
+        (str(e.get("src", "")), str(e.get("dst", "")))
+        for e in call_edges
+        if accepted.fullmatch(str(e.get("src", "")))
+        and accepted.fullmatch(str(e.get("dst", "")))
+    ))
+    omitted = max(0, len(selected) - max_edges)
+    selected = selected[:max_edges]
+    catalog = {}
+    unavailable = []
+    objects = dict.fromkeys(
+        node.split(".", 1)[0] for src, dst in selected for node in (src, dst))
+    for name in objects:
+        match = re.fullmatch(r"^(Table|Codeunit|Page|Report|XMLport|Query) (\d+)", name, re.I)
+        if not match:
+            continue
+        key = (match.group(1).casefold(), int(match.group(2)))
+        try:
+            source = _resolve_object(data_dir, company, name)
+            catalog[key] = [{
+                "raw_block": source["object_text"],
+                "source_path": source["source_file"],
+                "source_sha256": source["source_sha256"],
+            }]
+        except (FileNotFoundError, OSError, KeyError, ValueError):
+            unavailable.append(name)
+    with sqlite3.connect(":memory:") as graph:
+        graph.executescript(
+            "CREATE TABLE procedures(node TEXT, object_node TEXT);"
+            "CREATE TABLE edges(src TEXT, dst TEXT, kind TEXT);"
+        )
+        for node in set(n for edge in selected for n in edge):
+            graph.execute("INSERT INTO procedures VALUES (?, ?)",
+                          (node, node.split(".", 1)[0]))
+        graph.executemany("INSERT INTO edges VALUES (?, ?, 'CALL')", selected)
+        evidence = discover_direct_call_bindings_from_graph(
+            graph, catalog, target, max_depth=min(max_depth, 3),
+            max_nodes=max(2, max_edges * 2),
+        )
+    compact = []
+    for edge in evidence["call_edges"]:
+        direct = edge.get("source_bound_var_effects") or {}
+        direct_items = [
+            {key: item.get(key) for key in (
+                "target", "expression", "callee_line", "callee_source_file",
+                "runtime_evaluated")}
+            for values in direct.get("mapped_effects", {}).values()
+            for item in values
+        ]
+        transitive = edge.get("possible_transitive_var_effects", [])
+        compact.append({
+            "caller": edge["graph_caller"], "callee": edge["graph_callee"],
+            "direct_possible_effects": direct_items[:8],
+            "transitive_possible_effects": transitive[:8],
+            "direct_effect_count": len(direct_items),
+            "transitive_effect_count": len(transitive),
+            "source_bound": True, "runtime_evaluated": False,
+            "causal_claim_verified": False,
+        })
+    gaps = set(evidence["transitive_var_analysis"].get("coverage_gaps", []))
+    if omitted:
+        gaps.add("bounded_graph_edge_selection")
+    if unavailable:
+        gaps.add("unavailable_original_object_source")
+    if evidence["unresolved_edges"]:
+        gaps.add("unresolved_source_call_edges")
+    return {
+        "status": "partial" if gaps else "source_bound_static_candidates",
+        "analysis": "original_nav_source_transitive_VAR_candidate_lineage",
+        "selected_edges": len(selected),
+        "omitted_indexed_edges": omitted,
+        "source_unavailable_objects": unavailable,
+        "resolved_edge_count": len(compact),
+        "edges": compact,
+        "unresolved_edges": evidence["unresolved_edges"][:6],
+        "coverage_gaps": sorted(gaps),
+        "runtime_evaluated": False,
+        "causal_claim_verified": False,
+        "semantic_answer_verified": False,
+    }
+
+
 def trace_nav_recursive_call_graph(company: str, target: str, data_dir: Path, *,
                             max_depth=5, max_nodes=5000, analyze_conditions=False,
                             include_source=False, resolve_object_dispatch=True,
-                            reuse_checkpoint=True, max_chars=16000, timeout_seconds=60):
+                            reuse_checkpoint=True, max_chars=16000, timeout_seconds=60,
+                            include_var_effects=False):
     checkpoint_ref = None
     started = time.monotonic()
     phases = {}
@@ -194,6 +298,14 @@ def trace_nav_recursive_call_graph(company: str, target: str, data_dir: Path, *,
             phase_started = time.monotonic()
             current_phase = "source_preview_and_response"
             result["start"] = target
+            if include_var_effects:
+                phase_started = time.monotonic()
+                current_phase = "source_bound_var_lineage"
+                result["source_bound_var_lineage"] = _bounded_original_var_lineage(
+                    company, data_dir, target, result.get("call_edges", []),
+                    max_depth=max_depth,
+                )
+                phases[current_phase] = round(time.monotonic() - phase_started, 6)
             result["timeout_enforced"] = True
             result["timeout_mechanism"] = ("posix_signal" if threading.current_thread() is threading.main_thread() and hasattr(signal, "setitimer") else "python_trace")
             if include_source:

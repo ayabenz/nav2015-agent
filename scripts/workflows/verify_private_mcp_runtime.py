@@ -1,0 +1,110 @@
+"""Exercise real MCP stdio tools against the PRIVATE image evidence.
+
+Read-only, source-neutral smoke contract. Detects an image that merely contains
+native SQLite without actually exposing usable candidate evidence to MCP.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+REQUIRED_TOOLS = (
+    "search_native_candidate_catalog",
+    "list_native_candidate_sections",
+    "list_native_candidate_records",
+    "read_native_candidate_evidence_by_ordinal",
+)
+
+
+def check_catalog() -> tuple[str, str, str]:
+    directory = Path(os.environ["NAV_CANDIDATE_CATALOG_DIR"]).resolve()
+    catalog = directory / "catalog.sqlite"
+    receipt_path = directory / "receipt.json"
+    assert catalog.is_file() and receipt_path.is_file(), "Native catalog or receipt absent"
+    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    with catalog.open("rb") as stream:
+        actual = hashlib.file_digest(stream, "sha256").hexdigest()
+    assert actual == receipt["catalog_sha256"], "Native catalog hash mismatch"
+    assert receipt.get("mcp_projection_version") == 2, "Unsupported native catalog generation"
+    with sqlite3.connect(catalog.as_uri() + "?mode=ro", uri=True) as db:
+        assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",), "Native catalog corrupt"
+        count = db.execute("SELECT count(*) FROM candidates").fetchone()[0]
+        assert count == receipt["candidate_count"] and count > 0, "Candidate inventory incomplete"
+        row = db.execute(
+            """SELECT s.candidate_id,s.name,s.section,s.ordinal
+               FROM symbols s JOIN candidates c ON c.candidate_id=s.candidate_id
+               WHERE length(trim(s.name))>3 AND EXISTS
+                 (SELECT 1 FROM fields f WHERE f.candidate_id=s.candidate_id AND f.member_count>0)
+               ORDER BY s.id LIMIT 1"""
+        ).fetchone()
+    assert row is not None, "No indexed candidate records to exercise"
+    return row[0], row[1], receipt["catalog_sha256"]
+
+
+def payload(result):
+    if result.isError:
+        raise AssertionError("MCP returned isError=true: " + str(result.content)[:500])
+    for block in result.content:
+        if getattr(block, "type", "") == "text":
+            try:
+                obj = json.loads(block.text)
+                if isinstance(obj, dict):
+                    return obj
+            except ValueError:
+                continue
+    raise AssertionError("MCP returned no structured content")
+
+
+async def run() -> None:
+    candidate_id, indexed_name, catalog_sha = check_catalog()
+    params = StdioServerParameters(command="python", args=["-m", "nav_ai.mcp_server"])
+    async with stdio_client(params) as (reader, writer):
+        async with ClientSession(reader, writer) as session:
+            await session.initialize()
+            tools = {tool.name for tool in (await session.list_tools()).tools}
+            missing = sorted(set(REQUIRED_TOOLS) - tools)
+            assert not missing, "Native MCP tools missing: " + ", ".join(missing)
+
+            # A catalog search uses a real descriptor, never an example/business ID.
+            tokens = [x for x in re.findall(r"\w+", indexed_name) if len(x)>2]
+            assert tokens, "No usable indexed symbol token"
+            found = payload(await session.call_tool(
+                REQUIRED_TOOLS[0], {"query": tokens[0], "candidate_id": candidate_id, "limit": 5}))
+            assert found.get("status") == "ok" and found.get("results"), "Native search not usable"
+            section_data = payload(await session.call_tool(
+                REQUIRED_TOOLS[1], {"candidate_id": candidate_id}))
+            assert section_data.get("status") == "ok" and section_data.get("sections"), "Native sections missing"
+            chosen = next((x for x in section_data["sections"] if x.get("member_count", 0)>0), None)
+            assert chosen, "Candidate has no records"
+            records = payload(await session.call_tool(
+                REQUIRED_TOOLS[2], {"candidate_id": candidate_id, "section": chosen["section"], "limit": 1}))
+            assert records.get("status") == "ok" and records.get("records"), "Native records unreadable"
+            first = records["records"][0]
+            evidence = payload(await session.call_tool(REQUIRED_TOOLS[3], {
+                "candidate_id": candidate_id, "section": chosen["section"],
+                "ordinal": first["ordinal"], "max_chars": 16000,
+                "expected_sha256": first["evidence_sha256"],
+            }))
+            assert evidence.get("status") == "ok", "Native evidence unavailable"
+            assert evidence.get("evidence_sha256") == first["evidence_sha256"], "Evidence hash mismatch"
+            assert evidence.get("source_sha") and evidence.get("analysis_fingerprint"), "Evidence provenance missing"
+            assert evidence.get("payload_chunk") is not None, "No native evidence content"
+    print("PRIVATE_NATIVE_MCP_TOOLS_ACTUALLY_USED", json.dumps({
+        "verified_tool_count": len(REQUIRED_TOOLS),
+        "catalog_sha256": catalog_sha,
+        "tested_source_evidence": True,
+        "candidate_identity_from_index": True,
+        "source_and_analysis_provenance": True,
+    }, sort_keys=True))
+
+
+if __name__ == "__main__":
+    asyncio.run(run())

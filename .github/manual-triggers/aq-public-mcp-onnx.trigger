@@ -1,5 +1,5 @@
-request: build-quantized-onnx-source-free-public-image
+request: quantized-onnx-public-app-numeric-parity-strategies
 revision: e8f8c211226b894fcb81acc59f3b34ba3efd5f42
-scope: support standard ONNX auxiliary inputs, numerical parity, 512MiB RAM, no NAV source
+scope: compare QInt8 and QUInt8 tensor/channel/range variants against Torch; never weaken threshold
 requested-at: 2026-12-30
-sequence: 3
+sequence: 4

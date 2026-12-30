@@ -2807,13 +2807,17 @@
       "record_trigger_state_invalidation",
       "bounded_graph_source_VAR_and_record_effect_join",
       "mcp_condition_handler_original_source_with_record_resolution",
-      "bounded_original_nav_table_metadata_resolution"
+      "bounded_original_nav_table_metadata_resolution",
+      "source_bound_multi_hop_record_var_candidate_lineage",
+      "bounded_recursive_mcp_include_var_effects",
+      "source_bound_caller_cfg_if_case_loop_guards",
+      "cycle_and_depth_explicit_abstention"
     ],
     "focused_ci": {
-      "run_id": 52698717228,
-      "passed": 106,
+      "run_id": 52702168290,
+      "passed": 140,
       "failed": 0,
-      "commit_sha": "355eb99774e427f40aa59e86b219e7403643f9eb"
+      "commit_sha": "f6f847336a756ef59b8569042262834d98cb4ddc"
     },
     "staging_new_image_verified": true,
     "untouched_holdout_semantic_accuracy": null,
@@ -2831,14 +2835,20 @@
       "includes_new_mcp_scope_handler": false
     },
     "pending_image_build_run_id": 52698834053,
-    "staging_deployment": "125b7b09-a729-42b7-8ca4-baa3ca7d6c9e",
-    "staging_e2e_run_id": 52699508933,
-    "staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp-public:onnx-33394f6a2acf0a36d9bdb1d7756f53b780da37e6",
+    "staging_deployment": "78f24015-1eb1-440d-8c66-dc767813b090",
+    "staging_e2e_run_id": 52702994839,
+    "staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp-public:onnx-57932638a61b6fa66f901de27969caab6ee17f4d",
     "original_source_with_scope_verified": {
       "record_table_id": 81,
       "field_id": 5,
       "source": "datascrip.zip!/table/Table81.txt",
       "runtime_verified": false
-    }
+    },
+    "staging_image_digest": "sha256:04965dcc6890150c3268e5147c1848b06f1e73bd91b40ecbda08bda2e596129d",
+    "original_source_bound_recursive_edges_verified": 11,
+    "original_source_bound_recursive_incomplete_reasons": [
+      "bounded_graph_edge_selection",
+      "unresolved_source_call_edges"
+    ]
   }
 }

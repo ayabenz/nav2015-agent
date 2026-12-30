@@ -58,14 +58,73 @@ def build(output: Path) -> dict:
     if not source_model.is_file() or source_model.stat().st_size <= 100_000_000:
         raise ValueError("Missing pinned original ONNX model from public encoder")
     quantized = output / "model.int8.onnx"
-    quantize_dynamic(str(source_model), str(quantized),
-                     weight_type=QuantType.QInt8)
     for name in ("config.json", "tokenizer.json", "tokenizer_config.json",
                  "special_tokens_map.json"):
         path = snapshot / name
         if not path.is_file():
             raise ValueError("Missing pinned public tokenizer asset: " + name)
         shutil.copyfile(path, output / name)
+    original = SentenceTransformer(MODEL, revision=PINNED,
+                                   local_files_only=True,
+                                   trust_remote_code=False)
+    if original.max_seq_length != 128:
+        raise ValueError("Original model sequence length has changed")
+    gold = original.encode(EXAMPLES, batch_size=4)
+    gold_norm = gold / np.linalg.norm(gold, axis=1, keepdims=True)
+    reference_matrix = gold_norm @ gold_norm.T
+    np.fill_diagonal(reference_matrix, -1)
+    reference_winners = np.argmax(reference_matrix, axis=1)
+    # Quantization is selected on a generic, source-independent comparison,
+    # not on any previously asked NAV question. Never weaken parity gates.
+    strategies = (
+        ("qint8-tensor", QuantType.QInt8, False, False),
+        ("quint8-tensor", QuantType.QUInt8, False, False),
+        ("qint8-channel", QuantType.QInt8, True, False),
+        ("qint8-range", QuantType.QInt8, False, True),
+    )
+    best = None
+    best_path = output / ".verified-best.onnx"
+    diagnostics = []
+    for name, weight_type, per_channel, reduce_range in strategies:
+        quantize_dynamic(str(source_model), str(quantized),
+                         weight_type=weight_type,
+                         per_channel=per_channel,
+                         reduce_range=reduce_range)
+        candidate = {
+            "model": MODEL, "revision": PINNED, "dimension": 384,
+            "max_seq_length": 128, "pooling": "mean",
+            "onnx_sha256": sha(quantized),
+            "tokenizer_sha256": sha(output / "tokenizer.json"),
+        }
+        (output / "encoder-receipt.json").write_text(
+            json.dumps(candidate, sort_keys=True))
+        exported = PublicOnnxEncoder(PINNED, output)
+        converted = exported.encode(EXAMPLES, batch_size=4)
+        if converted.shape != gold.shape or converted.shape[1] != 384:
+            raise ValueError("Embedding dimension changed in ONNX conversion")
+        converted_norm = converted / np.linalg.norm(converted, axis=1, keepdims=True)
+        cosine = (gold_norm * converted_norm).sum(axis=1)
+        if not np.isfinite(cosine).all():
+            raise ValueError("Nonfinite quantized ONNX embeddings")
+        min_cosine = float(np.min(cosine))
+        converted_matrix = converted_norm @ converted_norm.T
+        np.fill_diagonal(converted_matrix, -1)
+        agreement = int(np.sum(reference_winners == np.argmax(converted_matrix, axis=1)))
+        diagnostics.append({"strategy": name, "min_cosine": round(min_cosine, 6),
+                            "nearest_neighbor_agreement": agreement,
+                            "bytes": quantized.stat().st_size})
+        print(json.dumps({"quantization_trial": diagnostics[-1]}), flush=True)
+        quality = (min_cosine, agreement)
+        if best is None or quality > best[0]:
+            best = (quality, name)
+            shutil.copyfile(quantized, best_path)
+    assert best is not None
+    min_cosine, agreement = best[0]
+    if min_cosine < 0.985 or agreement < len(EXAMPLES) - 2:
+        raise ValueError(
+            "All independent generic quantization strategies failed parity "
+            + json.dumps(diagnostics, sort_keys=True))
+    best_path.replace(quantized)
     manifest = {
         "model": MODEL, "revision": PINNED, "dimension": 384,
         "max_seq_length": 128, "pooling": "mean",
@@ -74,42 +133,15 @@ def build(output: Path) -> dict:
         "quantized_model_bytes": quantized.stat().st_size,
         "public_pretrained_model_only": True,
         "nav_original_source_included": False,
-    }
-    (output / "encoder-receipt.json").write_text(json.dumps(manifest, sort_keys=True))
-    exported = PublicOnnxEncoder(PINNED, output)
-    original = SentenceTransformer(MODEL, revision=PINNED,
-                                   local_files_only=True,
-                                   trust_remote_code=False)
-    if original.max_seq_length != 128:
-        raise ValueError("Original model sequence length has changed")
-    gold = original.encode(EXAMPLES, batch_size=4)
-    converted = exported.encode(EXAMPLES, batch_size=4)
-    if converted.shape != gold.shape or converted.shape[1] != 384:
-        raise ValueError("Embedding dimension changed in public ONNX conversion")
-    gold_norm = gold / np.linalg.norm(gold, axis=1, keepdims=True)
-    converted_norm = converted / np.linalg.norm(converted, axis=1, keepdims=True)
-    cosine = (gold_norm * converted_norm).sum(axis=1)
-    min_cosine = float(np.min(cosine))
-    # Precision gate is independent of user questions, source or object IDs.
-    if not np.isfinite(cosine).all() or min_cosine < 0.985:
-        raise ValueError(f"ONNX quantization semantic parity failed: {min_cosine:.6f}")
-    reference_matrix = gold_norm @ gold_norm.T
-    converted_matrix = converted_norm @ converted_norm.T
-    np.fill_diagonal(reference_matrix, -1)
-    np.fill_diagonal(converted_matrix, -1)
-    reference_winners = np.argmax(reference_matrix, axis=1)
-    exported_winners = np.argmax(converted_matrix, axis=1)
-    agreement = int(np.sum(reference_winners == exported_winners))
-    if agreement < len(EXAMPLES) - 2:
-        raise ValueError("ONNX conversion changes generic semantic nearest neighbor order")
-    manifest.update({
         "parity_cases": len(EXAMPLES),
         "min_cosine_to_original_torch": round(min_cosine, 6),
         "nearest_neighbor_agreement": agreement,
+        "quantization_strategy": best[1],
+        "quantization_trials": diagnostics,
         "numerically_verified": True,
-    })
+    }
     (output / "encoder-receipt.json").write_text(
-        json.dumps(manifest, sort_keys=True, indent=2) + "\n")
+        json.dumps(manifest, sort_keys=True, indent=2) + "\\n")
     print(json.dumps(manifest, sort_keys=True), flush=True)
     return manifest
 

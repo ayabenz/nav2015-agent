@@ -52,7 +52,7 @@ def publish(repository: Path, archive: Path, sealed_receipt: Path, credentials: 
     creds = json.loads(credentials.read_text(encoding="utf-8"))
     # Never print or artifact this file: it contains private bucket credentials.
     if (not creds.get("endpoint", "").startswith("https://")
-            or creds.get("urlStyle") != "virtual"):
+            or not str(creds.get("urlStyle", "")).startswith("virtual")):
         raise ValueError("Railway S3 endpoint requires HTTPS virtual host routing")
     bucket = creds["bucketName"]
     client = boto3.client("s3", endpoint_url=creds["endpoint"],

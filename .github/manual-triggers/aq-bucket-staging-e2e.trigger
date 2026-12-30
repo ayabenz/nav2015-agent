@@ -1,3 +1,3 @@
 request: authenticated-railway-bucket-mcp-e2e
-scope: source-discovered CODEUNIT.RUN and REPORT dispatch with original NAV OAuth staging provenance
-sequence: 10
+scope: original NAV runtime Record field ID source lineage of indirect RUN via OAuth staging
+sequence: 11

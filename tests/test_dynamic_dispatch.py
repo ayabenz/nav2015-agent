@@ -250,3 +250,68 @@ def test_typed_page_print_does_not_invent_report_dispatch():
     assert len(items) == 1
     assert items[0]["candidate_object"] == "Page 42"
     assert items[0]["dispatch_operation"] == "RUNMODAL"
+
+
+def test_p1_cfg_branch_assignment_alternatives_keep_runtime_unknown():
+    src = """OBJECT Codeunit 62200 Dispatch
+{
+  CODE
+  {
+    PROCEDURE Decide@1(Selected@2 : Integer);
+    BEGIN
+      IF Eligible THEN
+        Selected := 62201
+      ELSE
+        Selected := 62202;
+      CODEUNIT.RUN(Selected);
+    END;
+  }
+}"""
+    site = scan(src)["call_sites"][0]
+    origin = site["id_assignment_origin"]
+    assert set(origin["possible_objects"]) == {"Codeunit 62201", "Codeunit 62202"}
+    assert any(path["guards"] for path in origin["assignment_paths"])
+    assert origin["reaching_definition_verified"] is False
+    assert origin["branch_feasibility_verified"] is False
+    assert site["candidate_object"] is None
+
+
+def test_p3_caller_condition_provenance_is_not_runtime_execution():
+    src = """OBJECT Codeunit 62210 Dispatch
+{
+  CODE
+  {
+    PROCEDURE Start@1();
+    BEGIN
+      IF Enabled THEN BEGIN
+        CODEUNIT.RUN(62211);
+      END;
+    END;
+  }
+}"""
+    item = scan(src)["call_sites"][0]
+    assert item["caller_cfg_guard_status"] == "static_guard_paths"
+    assert item["caller_cfg_guards"][0][0]["if"] == "Enabled"
+    assert item["caller_cfg_guards"][0][0]["outcome"] is True
+    assert item["caller_execution_verified"] is False
+
+
+def test_p0_named_object_resolver_requires_unique_original_source(tmp_path):
+    from nav_ai.source_audit import _resolve_named_object
+    directory = tmp_path / "input" / "sample"
+    directory.mkdir(parents=True)
+    (directory / "original.txt").write_text(
+        "OBJECT Codeunit 62211 Unique Runner\n{\n}\n"
+        "OBJECT Codeunit 62212 Duplicate Runner\n{\n}\n"
+        "OBJECT Codeunit 62213 Duplicate Runner\n{\n}\n",
+        encoding="utf-8",
+    )
+    exact = _resolve_named_object(tmp_path, "sample", "codeunit", "Unique Runner")
+    assert exact["status"] == "unique_original_source_name"
+    assert exact["candidate"] == "Codeunit 62211"
+    assert len(exact["source_sha256"]) == 64
+    ambiguous = _resolve_named_object(tmp_path, "sample", "codeunit", "Duplicate Runner")
+    assert ambiguous["status"] == "ambiguous_name"
+    assert ambiguous["candidate"] is None
+    missing = _resolve_named_object(tmp_path, "sample", "report", "Unique Runner")
+    assert missing["status"] == "name_not_found"

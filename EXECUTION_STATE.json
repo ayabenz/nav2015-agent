@@ -2878,5 +2878,38 @@
     "holdout_answer_status": "NOT_GENERATED",
     "independent_review_verified": false,
     "independent_evaluator_blocker": "Railway agent usage limit reached"
+  },
+  "p0_p3_20261230": {
+    "status": "TECHNICAL_COMPLETED_AQ_NOT_ACCEPTED",
+    "scope": "generic object-type/method dispatch false-positive, cross-CALL and source evidence parity",
+    "branch": "aq-universal-p0-p2-20261221",
+    "code_changed": [
+      "src/nav_ai/analysis/dynamic_dispatch.py",
+      "tests/test_dynamic_dispatch.py"
+    ],
+    "root_cause": "typed non-Report object Execute/Print/SaveAs incorrectly treated as native Report dispatch",
+    "focused_ci": {
+      "run_id": 52731401907,
+      "passed": 181,
+      "failed": 0
+    },
+    "image_build_run_id": 52731651868,
+    "public_source_free_image": "ghcr.io/ayabenz/nav2015-agent-mcp-public:onnx-0e4aec837633d97ae3bfb348414a7b463b8766f1",
+    "image_digest": "sha256:d48eeb3454abd91ad422eff3a636f7e915abe161ca34061c1cc098b22febf50e",
+    "staging_deployment": "035d3a8a-b80a-473c-814b-a40b10067b92",
+    "authenticated_e2e_run_id": 52732338712,
+    "baseline_e2e_run_id": 52723911859,
+    "source_units": 39788,
+    "semantic_candidates": 80,
+    "source_bound_call_edges": 11,
+    "indirect_dispatch_candidates": 11,
+    "record_field_origins_attested": 1,
+    "native_sqlite_evidence_sha256": "0a00920f4907941a436fda82dad634971ef09c2652d8bb2c71a5bc5fe4992bf3",
+    "source_evidence_parity_verified": true,
+    "untouched_holdout_semantic_accuracy": null,
+    "independent_gold_verified": false,
+    "production_changed": false,
+    "production_deployment": "bf7ee253-f3e4-4210-afe2-ffadd3f8dca7",
+    "report": "reports/datascrip/aq/P0_P3_SOURCE_VERIFICATION_20261230.md"
   }
 }

@@ -68,6 +68,7 @@ jobs:
             docker buildx build --push --tag "$GHCR_IMAGE:bootstrap-${{ github.run_id }}" "$RUNNER_TEMP/empty-private-bootstrap"
           fi
           visibility="$(gh api /user/packages/container/nav2015-agent-mcp-private --jq '.visibility' 2>/dev/null || true)"
+          echo "GHCR_PACKAGE_VISIBILITY=${visibility:-unavailable}"
           test "$visibility" = private || { echo "::error::GHCR package must be PRIVATE before any NAV source or model artifact is downloaded"; exit 1; }
           echo "PRIVATE_GHCR_PACKAGE_VERIFIED_BEFORE_SOURCE_TRANSFER"
       - uses: actions/setup-python@v5

@@ -66,3 +66,19 @@ def test_unresolved_cfg_parse_prevents_stronger_causal_claim():
        cfg_diagnostics=["Unclosed BEGIN"])
     assert result["chains"][0]["claim_status"] == "Unknown"
     assert "incomplete_cfg_parse" in result["chains"][0]["evidence_gaps"]
+
+
+def test_interprocedural_callee_event_must_not_inherit_caller_sha_or_line_citation():
+    result = summarize_static_causal_evidence({
+        "events": [{"kind": "interprocedural_var_mutation", "line": 24,
+                    "source_file": "callee.txt",
+                    "target": "Header.Status",
+                    "expression": "Released", "path": []}],
+    }, source_file="caller.txt", source_sha256="d" * 64)
+    event = result["chains"][0]
+    assert event["source_file"] == "callee.txt"
+    assert event["source_sha256"] is None
+    assert event["source_citation"] is None
+    assert event["source_line"] is None
+    assert event["claim_status"] == "Unknown"
+    assert "event_source_line_and_sha_not_attested" in event["evidence_gaps"]

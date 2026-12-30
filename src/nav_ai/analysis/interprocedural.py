@@ -268,6 +268,9 @@ def analyze_direct_call_bindings(
             continue
         actuals = candidate["actuals"]
         formals = target.get("parameters", [])
+        # A syntactically found CALL is not an executable argument binding
+        # when its arity contradicts the callee declaration.
+        valid_arity = len(actuals) == len(formals)
         mapped = []
         for index, formal in enumerate(formals):
             if index >= len(actuals):
@@ -304,6 +307,7 @@ def analyze_direct_call_bindings(
             "receiver": receiver,
             "line": caller_block.count("\n", 0, candidate["start"]) + 1,
             "arguments": mapped,
+            "argument_count_valid": valid_arity,
             "source_file": caller_file,
             "evidence": candidate["evidence"],
             "runtime_evaluated": False,
@@ -433,7 +437,7 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
     simple_name = re.compile(r'^(?:"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)$')
     for site in binding.get("call_sites", []):
         line = int(site.get("line", 0))
-        if line <= 0:
+        if line <= 0 or site.get("argument_count_valid") is False:
             continue
         bool_args = {
             arg["parameter"]: arg["argument"].upper() == "TRUE"
@@ -445,6 +449,19 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
         for effect_group in site.get("var_parameter_effects", []):
             actual = str(effect_group.get("caller_argument", "")).strip()
             if not simple_name.fullmatch(actual):
+                continue
+            bound_arg = next((
+                arg for arg in site.get("arguments", [])
+                if str(arg.get("parameter", "")).casefold()
+                == str(effect_group.get("parameter", "")).casefold()), None)
+            # An explicitly mismatching Record type is not a valid VAR alias.
+            # Older callers without argument metadata keep their existing
+            # conservatively symbolic behavior; they are not runtime proof.
+            if bound_arg is not None and (
+                bound_arg.get("by_reference") is False
+                or (re.search(r"\\bRecord\\s+\\d+", str(bound_arg.get("formal_type", "")), re.I)
+                    and bound_arg.get("type_match") is not True)
+            ):
                 continue
             formal = str(effect_group.get("parameter", "")).strip()
             prefix = formal.casefold()
@@ -474,6 +491,26 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
                     "callee_path": path,
                     "runtime_evaluated": False,
                 })
+    # One callsite can carry multiple syntactically compatible candidate
+    # assignments to the same VAR target. Without complete callee ordering and
+    # path feasibility, last-write-wins here fabricates a definite outcome.
+    # Keep unambiguous duplicates only, and expose no certainty from conflicts.
+    for line, effects in list(result.items()):
+        by_target: dict[str, list[dict[str, Any]]] = {}
+        for item in effects:
+            by_target.setdefault(re.sub(r"\\s+", "", item["target"]).casefold(), []).append(item)
+        selected = []
+        for group in by_target.values():
+            expressions = {
+                re.sub(r"\\s+", "", str(item["expression"])).casefold()
+                for item in group
+            }
+            if len(expressions) == 1:
+                selected.append(group[0])
+        if selected:
+            result[line] = selected
+        else:
+            del result[line]
     return result
 
 def discover_direct_call_bindings_from_graph(

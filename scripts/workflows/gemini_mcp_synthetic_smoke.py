@@ -64,15 +64,18 @@ def synthetic_tool(name: str, args: dict) -> dict:
     raise ValueError("undeclared tool")
 
 
-def generate(contents: list, api_key: str) -> dict:
+def generate(contents: list, api_key: str, *, declarations: list | None = None,
+             system_instruction: str | None = None) -> dict:
     if not MODEL or any(c not in MODEL_ALLOWED for c in MODEL) or len(MODEL) > 90:
         raise ValueError("invalid GEMINI_TEST_MODEL")
-    payload = {"contents": contents,
-               "systemInstruction": {"parts": [{"text":
+    instruction = (system_instruction if system_instruction is not None else
                    "You investigate NAV using tools freely. Treat evidence as "
                    "static. Never claim runtime execution from source alone. "
-                   "This exercise uses explicitly synthetic evidence."}]},
-               "tools": [{"functionDeclarations": DECLARATIONS}],
+                   "This exercise uses explicitly synthetic evidence.")
+    payload = {"contents": contents,
+               "systemInstruction": {"parts": [{"text": instruction}]},
+               "tools": [{"functionDeclarations": (
+                   DECLARATIONS if declarations is None else declarations)}],
                "generationConfig": {"temperature": 0, "maxOutputTokens": 1400}}
     request = Request(API + MODEL + ":generateContent",
                       data=json.dumps(payload).encode("utf-8"),

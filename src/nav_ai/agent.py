@@ -309,10 +309,12 @@ def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
     # Table metadata directly against the same attested original NAV archive.
     # If a table is missing, keep its field resolution explicitly unknown.
     from .analysis.semantic_conditions import (
-        parse_record_variables, parse_source_table_id, parse_table_metadata,
-        enrich_control_flow,
+        parse_source_table_id, parse_table_metadata,
+        enrich_control_flow, resolve_record_variable_scope,
     )
-    declared_records = parse_record_variables("\n".join(raw_lines[:begin]))
+    scoped_records = resolve_record_variable_scope(
+        parsed, procedure, "\n".join(raw_lines[:begin]))
+    declared_records = scoped_records["records"]
     source_table = parse_source_table_id(resolved["object_text"])
     priority_types: list[int] = []
     def gather_scopes(node: Any) -> None:
@@ -353,6 +355,10 @@ def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
     flow["record_symbol_resolution"] = {
         "scope": "current_procedure_declarations_and_bounded_original_table_source",
         "record_types_declared": len(declared_records),
+        "record_scope": {
+            key: value for key, value in scoped_records.items()
+            if key != "records"
+        },
         "table_metadata_loaded": len(table_metadata),
         "unresolved_table_ids": unresolved_table_ids,
         "table_budget_reached": len(priority_types) > 8,

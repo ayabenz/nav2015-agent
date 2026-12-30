@@ -356,6 +356,13 @@ def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
         "table_budget_reached": len(priority_types) > 8,
         "runtime_value_verified": False,
     }
+    assignment = analyze_assignment_flow(flow["nodes"], source_file)
+    from .analysis.static_causal_evidence import summarize_static_causal_evidence
+    causal = summarize_static_causal_evidence(
+        assignment, source_file=source_file,
+        source_sha256=resolved["source_sha256"],
+        cfg_diagnostics=flow.get("diagnostics", []),
+    )
     evidence = {
         "kind": "procedure", "name": procedure["name"],
         "object_type": object_identity["type"],
@@ -366,7 +373,8 @@ def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
         "source_citation": f"{source_file}:{source_start}-{source_end}",
         "source_resolution": "original_source",
         "control_flow": flow,
-        "assignment_flow_analysis": analyze_assignment_flow(flow["nodes"], source_file),
+        "assignment_flow_analysis": assignment,
+        "static_causal_evidence": causal,
         "runtime_evaluated": False,
     }
     return evidence

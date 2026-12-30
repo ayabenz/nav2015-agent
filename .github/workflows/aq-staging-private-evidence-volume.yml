@@ -88,6 +88,21 @@ jobs:
           trap 'rm -f "$key_file"' EXIT
           chmod 600 "$key_file"
           printf '%s\n' "$RAILWAY_VOLUME_SSH_PRIVATE_KEY" > "$key_file"
+          python - <<'PY'
+          import os
+          value = os.environ['RAILWAY_VOLUME_SSH_PRIVATE_KEY'].strip()
+          if value.startswith(('ssh-ed25519 ', 'ssh-rsa ', 'ecdsa-sha2-')):
+              category = 'PUBLIC_KEY_IN_PRIVATE_SECRET'
+          elif value.startswith('-----BEGIN OPENSSH PRIVATE KEY-----'):
+              category = 'OPENSSH_PRIVATE_KEY'
+          elif value.startswith(('-----BEGIN RSA PRIVATE KEY-----', '-----BEGIN EC PRIVATE KEY-----', '-----BEGIN PRIVATE KEY-----')):
+              category = 'PEM_PRIVATE_KEY'
+          elif '\\n' in value and '\n' not in value:
+              category = 'ESCAPED_NEWLINES_IN_SECRET'
+          else:
+              category = 'UNRECOGNIZED_KEY_FORMAT'
+          print('SSH_SECRET_FORMAT_CATEGORY=' + category, flush=True)
+          PY
           if ! ssh-keygen -y -P '' -f "$key_file" > /dev/null 2>&1; then
             echo "::error title=SSH key requires passphrase or has invalid format::GitHub Actions received RAILWAY_VOLUME_SSH_PRIVATE_KEY, but ssh-add cannot unlock it unattended. Use a dedicated unencrypted Ed25519 deployment key (ssh-keygen -t ed25519 -N \"\") and register its NEW public key in Railway, then replace this GitHub staging secret with the NEW private key. Never paste the private key into chat or repository."
             exit 1

@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: exact P9 P10 P11 model investigation policy source lineage and independent evaluator regressions
+scope: P9-P11 strict source-resolved CALL VAR CFG guard proof and independent scorer
 requested-at: 2026-12-31
-sequence: 187
+sequence: 188

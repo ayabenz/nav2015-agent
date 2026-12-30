@@ -254,6 +254,37 @@ def analyze_assignment_flow(
         kind = node.get("type")
         if kind == "block":
             return walk(node.get("children", []), states)
+        if kind == "loop":
+            # A single static walk identifies *possible* assignments and errors
+            # inside the body. Do not promote that pass to a post-loop value:
+            # zero/multiple iterations, condition changes and VAR side effects
+            # cannot be established from syntax alone. Existing assignments
+            # are conservatively invalidated across this unknown boundary.
+            tagged = []
+            for state in states:
+                branch = fork(state)
+                branch["path"].append({
+                    "loop": node.get("loop_kind"),
+                    "condition": node.get("condition", ""),
+                    "iteration_count_verified": False,
+                })
+                tagged.append(branch)
+            walk(node.get("body"), compact(tagged))
+            for state in states:
+                invalidated = sorted(state["values"])
+                state["values"].clear()
+                events.append({
+                    "kind": "loop_iteration_invalidation",
+                    "line": node.get("line_start", 1),
+                    "source_file": source_file,
+                    "loop_kind": node.get("loop_kind"),
+                    "condition": node.get("condition", ""),
+                    "invalidated": invalidated,
+                    "path": list(state["path"]),
+                    "iteration_count_verified": False,
+                    "runtime_executed": False,
+                })
+            return states
         if kind == "statement":
             statement_line = int(node.get("line_start", 1))
             statement_source = str(node.get("source", ""))

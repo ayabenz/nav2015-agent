@@ -1,3 +1,3 @@
 request: manual-upload-private-nav-evidence
-scope: staging-only Railway private S3 source FTS semantic native catalog and graph
-sequence: 1
+scope: retry staging private Bucket upload with normalized Railway S3 virtual-host URL style
+sequence: 2

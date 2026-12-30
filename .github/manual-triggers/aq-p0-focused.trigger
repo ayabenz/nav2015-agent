@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: graph indexed source CAL VAR Record effect verification without special business mappings
+scope: P1 actual MCP condition handler source-resolved WITH and Record metadata plus cross-call VAR
 requested-at: 2026-12-30
-sequence: 147
+sequence: 148

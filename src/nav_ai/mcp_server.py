@@ -460,7 +460,8 @@ def create_server() -> MCPServer:
                                 resolve_object_dispatch: bool = True,
                                 reuse_checkpoint: bool = True, max_chars: int = 16000,
                                 timeout_seconds: int = 60,
-                                include_var_effects: bool = False) -> dict[str, Any]:
+                                include_var_effects: bool = False,
+                                include_dynamic_calls: bool = False) -> dict[str, Any]:
         """Trace source-backed static CALL edges with bounded depth, nodes and time, and compatible checkpoint reuse. Requires a grounded object/procedure target; discover it using any suitable tool if unknown. Static reachability is not proof of executed branches or runtime behavior. Use when: Expand deeper, source-backed CALL relationships with budget/checkpoint controls. Contrast: Unlike find_nav_direct_callees it expands through multiple CALL levels with dispatch resolution and optional condition/source analysis. Inputs: Get canonical target from source/symbol tools; max_depth, max_nodes, timeout_seconds limit work. Returns: Recursive graph, checkpoint/continuation indicators, provenance and partial status. Evidence boundary: Truncation or unresolved dispatch requires further investigation; static paths are not executed paths. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. NAV identity syntax: compact/spaced type-number identifiers are equivalent (e.g. Table291 = Table 291; Codeunit80.Post = Codeunit 80.Post). Unresolved business names still require source-index discovery; candidate_id is a separate storage key."""
         return invoke("trace_nav_recursive_call_graph", {
             "company": company, "target": target, "data_dir": data_dir,
@@ -469,7 +470,8 @@ def create_server() -> MCPServer:
             "resolve_object_dispatch": resolve_object_dispatch,
             "reuse_checkpoint": reuse_checkpoint, "max_chars": max_chars,
             "timeout_seconds": timeout_seconds,
-            "include_var_effects": include_var_effects})
+            "include_var_effects": include_var_effects,
+            "include_dynamic_calls": include_dynamic_calls})
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_nav_object_source_previews(company: str, query: str, data_dir: str = "data",

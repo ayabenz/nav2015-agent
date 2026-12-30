@@ -43,6 +43,7 @@ class _Parser:
         self.tokens = tokenize(source)
         self.i = 0
         self.diagnostics: list[str] = []
+        self.repeat_depth = 0
 
     def peek(self, value: str | None = None) -> bool:
         if self.i >= len(self.tokens):
@@ -91,6 +92,10 @@ class _Parser:
             return self.parse_case()
         if self.peek("WITH"):
             return self.parse_with()
+        if self.peek("REPEAT"):
+            return self.parse_repeat()
+        if self.peek("WHILE") or self.peek("FOR"):
+            return self.parse_conditional_loop()
         return self.parse_opaque()
 
     def parse_with(self) -> dict[str, Any]:
@@ -124,6 +129,68 @@ class _Parser:
                 "with_record_span": self.span(expr_start, expr_end)}
         node.update(self.span(start, self.i))
         return node
+
+    def parse_repeat(self) -> dict[str, Any]:
+        """Recognize repeated C/AL statements without assuming an iteration count."""
+        start = self.i
+        self.take()  # REPEAT
+        children = []
+        self.repeat_depth += 1
+        try:
+            while self.i < len(self.tokens) and not self.peek("UNTIL"):
+                before = self.i
+                item = self.parse_statement()
+                if item:
+                    children.append(item)
+                if self.i == before:
+                    self.i += 1
+        finally:
+            self.repeat_depth -= 1
+        if not self.peek("UNTIL"):
+            self.diagnostics.append(
+                f"REPEAT without UNTIL at line {self.tokens[start]['line']}")
+            return {"type": "unresolved", "expression": "REPEAT",
+                    "body": children, **self.span(start, self.i)}
+        self.take()
+        expression, expr_start, expr_end = self.expression_until({";"})
+        if self.peek(";"):
+            self.take()
+        elif not expression:
+            self.diagnostics.append(
+                f"UNTIL without condition at line {self.tokens[start]['line']}")
+        return {
+            "type": "loop", "loop_kind": "repeat_until",
+            "condition": expression,
+            "condition_span": self.span(expr_start, expr_end),
+            "body": {"type": "block", "children": children},
+            "iteration_count_verified": False, "runtime_evaluated": False,
+            **self.span(start, self.i),
+        }
+
+    def parse_conditional_loop(self) -> dict[str, Any]:
+        """Preserve WHILE/FOR conditions and body; loops may run zero times."""
+        start = self.i
+        kind = self.take()["upper"]
+        expression, expr_start, expr_end = self.expression_until({"DO"})
+        if not self.peek("DO") or not expression:
+            self.diagnostics.append(
+                f"{kind} without DO at line {self.tokens[start]['line']}")
+            return {"type": "unresolved", "expression": expression,
+                    **self.span(start, self.i)}
+        self.take()
+        body = self.parse_statement()
+        if body is None:
+            self.diagnostics.append(
+                f"{kind} without body at line {self.tokens[start]['line']}")
+            return {"type": "unresolved", "expression": expression,
+                    **self.span(start, self.i)}
+        return {
+            "type": "loop", "loop_kind": kind.casefold() + "_do",
+            "condition": expression,
+            "condition_span": self.span(expr_start, expr_end),
+            "body": body, "iteration_count_verified": False,
+            "runtime_evaluated": False, **self.span(start, self.i),
+        }
 
     def parse_block(self) -> dict[str, Any]:
         start = self.i
@@ -210,7 +277,8 @@ class _Parser:
         depth = 0
         while self.i < len(self.tokens):
             value = self.tokens[self.i]["upper"]
-            if depth == 0 and value in {"ELSE", "END"}:
+            if depth == 0 and (value in {"ELSE", "END"} or
+                               (value == "UNTIL" and self.repeat_depth > 0)):
                 break
             if value in {"(", "["}:
                 depth += 1

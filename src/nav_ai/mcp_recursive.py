@@ -265,6 +265,23 @@ def _bounded_original_dynamic_dispatch(
                         item["candidate_onrun_possible_effects"] = (
                             _possible_trigger_body_effects(target, onrun[0])
                         )
+                        # The caller guard and OnRun source effects are two
+                        # independently attested observations, NOT a proven
+                        # executable path across a dynamic dispatch.
+                        item["conditional_dispatch_effect_lineage"] = {
+                            "caller_source_file": item["source_file"],
+                            "caller_source_sha256": item["source_sha256"],
+                            "caller_callsite_line": item["callsite_line"],
+                            "caller_guard_paths": item["caller_cfg_guards"],
+                            "caller_guard_status": item["caller_cfg_guard_status"],
+                            "target_source_file": target["source_file"],
+                            "target_source_sha256": target["source_sha256"],
+                            "target_entrypoint": onrun[0]["entry_id"],
+                            "runtime_target_verified": False,
+                            "joint_path_feasibility_verified": False,
+                            "effect_execution_verified": False,
+                            "status": "Possible",
+                        }
                         item["next_source_investigation"] = {
                             "read_nav_procedure_cal_source": {
                                 "company": company,

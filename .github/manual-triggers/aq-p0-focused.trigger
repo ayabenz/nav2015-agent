@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: p5-p8 selected evidence interop, CFG VAR guarding, original-source verifier, recovery pointers
+scope: final p5-p8 targeted interoperability source claim guard lineage and recursive adapter tests
 requested-at: 2026-12-30
-sequence: 179
+sequence: 180

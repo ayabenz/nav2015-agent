@@ -63,3 +63,16 @@ def test_onnx_auxiliary_inputs_have_defined_generic_values():
     assert 'inputs["position_ids"] = np.broadcast_to(' in source
     assert '"Missing required ONNX transformer inputs: "' in source
 
+
+def test_onnx_runtime_uses_direct_tokenizer_and_bounded_memory_session():
+    backend = Path("src/nav_ai/onnx_encoder.py").read_text()
+    assert "from tokenizers import Tokenizer" in backend
+    assert "AutoTokenizer" not in backend
+    assert "options.enable_cpu_mem_arena = False" in backend
+    assert "options.enable_mem_pattern = False" in backend
+    assert "enable_truncation(max_length=self._length)" in backend
+    assert "enable_padding(" in backend
+    docker = Path("Dockerfile.public.onnx").read_text()
+    assert "tokenizers==0.23.3" in docker
+    assert "transformers==" not in docker
+

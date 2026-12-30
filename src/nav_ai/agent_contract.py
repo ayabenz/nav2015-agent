@@ -132,6 +132,7 @@ _RECURSIVE_PROPERTIES = {
     "analyze_conditions": {"type": "boolean", "default": False},
     "include_source": {"type": "boolean", "default": False},
     "include_var_effects": {"type": "boolean", "default": False},
+    "include_dynamic_calls": {"type": "boolean", "default": False},
     "resolve_object_dispatch": {"type": "boolean", "default": True},
     "reuse_checkpoint": {"type": "boolean", "default": True},
 }
@@ -255,6 +256,7 @@ def _validate(name: str, arguments: Any) -> dict[str, Any]:
         defaults = {"data_dir": "data", "max_depth": 5, "max_nodes": 5000,
                     "max_chars": 16000, "analyze_conditions": False,
                     "include_source": False, "include_var_effects": False,
+                    "include_dynamic_calls": False,
                     "resolve_object_dispatch": True,
                     "reuse_checkpoint": True, "limit": 10, "offset": 0}
         normalized = {}

@@ -329,3 +329,35 @@ def test_function_like_characters_in_literal_are_not_calls():
         "IF Amount > 0 THEN Post;"
     )
     assert not any(e["kind"] == "unknown_call_invalidation" for e in result["events"])
+
+
+def test_unknown_repeat_iterations_do_not_export_an_assignment_as_proven_value():
+    nodes, result = run(
+        "Remaining := 100;\n"
+        "REPEAT\n"
+        "  Remaining -= UsedQuantity;\n"
+        "UNTIL Line.NEXT = 0;\n"
+        "IF Remaining > 0 THEN Post;"
+    )
+    loop = nodes[1]
+    assert loop["type"] == "loop"
+    assert any(x["kind"] == "explicit_assignment" and
+               x["path"][-1]["iteration_count_verified"] is False
+               for x in result["events"])
+    context = nodes[2]["assignment_context"]
+    assert context["alternatives"][0]["known_assignments"] == []
+    assert any(x["kind"] == "loop_iteration_invalidation" and
+               x["invalidated"] == ["remaining"]
+               for x in result["events"])
+
+
+def test_zero_or_more_while_loop_must_not_preserve_stale_assignment_claim():
+    nodes, result = run(
+        "Price := Base;\n"
+        "WHILE More DO Price += Delta;\n"
+        "IF Price > 0 THEN Post;"
+    )
+    assert nodes[1]["loop_kind"] == "while_do"
+    assert nodes[2]["assignment_context"]["alternatives"][0]["known_assignments"] == []
+    assert any(x["kind"] == "loop_iteration_invalidation" and
+               x["iteration_count_verified"] is False for x in result["events"])

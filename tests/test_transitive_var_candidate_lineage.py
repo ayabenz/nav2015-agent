@@ -79,3 +79,37 @@ def test_non_static_child_is_not_silently_treated_as_evidence():
     out = _compose_bounded_transitive_var_candidates([first, second])
     assert "callee_effects_budget_exhausted" in out["coverage_gaps"]
     assert first["possible_transitive_var_effects"] == []
+
+
+def test_callsite_cfg_guards_preserve_if_and_loop_without_claiming_execution():
+    from nav_ai.analysis.interprocedural import _annotate_callsite_cfg_guards
+    body = """PROCEDURE Apply@1(VAR Header@2 : Record 81);
+BEGIN
+  IF AllowPosting THEN BEGIN
+    WHILE HasMore DO
+      Engine.Execute(Header);
+  END;
+END;"""
+    lines = body.splitlines()
+    line = next(i for i, value in enumerate(lines, 1)
+                if "Engine.Execute" in value)
+    sites = [{"line": line}]
+    _annotate_callsite_cfg_guards({"raw": body, "line_start": 1}, sites)
+    site = sites[0]
+    assert site["caller_cfg_guard_status"] == "static_guard_paths"
+    assert site["caller_execution_verified"] is False
+    paths = site["caller_cfg_guards"]
+    assert len(paths) == 1
+    assert paths[0][0]["if"] == "AllowPosting"
+    assert paths[0][0]["outcome"] is True
+    assert paths[0][1]["loop"] == "while_do"
+    assert paths[0][1]["iteration_count_verified"] is False
+
+
+def test_callsite_missing_cfg_does_not_invent_guard_path():
+    from nav_ai.analysis.interprocedural import _annotate_callsite_cfg_guards
+    sites = [{"line": 40}]
+    _annotate_callsite_cfg_guards(
+        {"raw": "PROCEDURE Broken();", "line_start": 39}, sites)
+    assert sites[0]["caller_cfg_guards"] == []
+    assert sites[0]["caller_cfg_guard_status"] == "unresolved_no_BEGIN"

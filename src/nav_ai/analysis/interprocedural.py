@@ -434,6 +434,7 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
     unknown predicates remain unpropagated; incompatible paths are discarded.
     """
     result: dict[int, list[dict[str, Any]]] = {}
+    unresolved_targets: dict[int, set[str]] = {}
     simple_name = re.compile(r'^(?:"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)$')
     for site in binding.get("call_sites", []):
         line = int(site.get("line", 0))
@@ -470,14 +471,19 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
                 path_state = _resolve_boolean_path(path, bool_args)
                 if path_state == "impossible":
                     continue
-                if path_state != "compatible":
-                    continue
                 target = str(mutation.get("target", "")).strip()
                 if target.casefold() == prefix:
                     caller_target, mapping = actual, "var_scalar_argument"
                 elif target.casefold().startswith(prefix + "."):
                     caller_target, mapping = actual + target[len(formal):], "var_record_field_argument"
                 else:
+                    continue
+                if path_state != "compatible":
+                    # An unresolved callee path can overwrite an otherwise
+                    # unconditional assignment. Never retain the earlier
+                    # value as definitely surviving that callsite.
+                    unresolved_targets.setdefault(line, set()).add(
+                        re.sub(r"\\s+", "", caller_target).casefold())
                     continue
                 result.setdefault(line, []).append({
                     "target": caller_target,
@@ -500,7 +506,9 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
         for item in effects:
             by_target.setdefault(re.sub(r"\s+", "", item["target"]).casefold(), []).append(item)
         selected = []
-        for group in by_target.values():
+        for target_key, group in by_target.items():
+            if target_key in unresolved_targets.get(line, set()):
+                continue
             expressions = {
                 re.sub(r"\s+", "", str(item["expression"])).casefold()
                 for item in group

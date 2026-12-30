@@ -1,3 +1,7 @@
+## 2026-12-30 — Gemini API pengganti Claude untuk AQ exploratory testing
+
+**Provider synthetic smoke VERIFIED; real NAV MCP Answer Quality PARTIAL / NOT ACCEPTED.** Secret `GEMINI_API_KEY` berhasil dipakai GitHub Actions. Opt-in manual focused [#52795263800](https://github.com/ayabenz/nav2015-agent/actions/runs/52795263800): 3 scoped tests passed, Google model metadata reachable, 2 fungsi sintetis dipanggil Gemini dan jawaban sintetis memenuhi pemeriksaan dasar. Artifact [hasil](https://github.com/ayabenz/nav2015-agent/actions/runs/52795263800/artifacts/18257849895). Tidak mengirim source Datascrip/SQLite dan belum memanggil MCP NAV real; semantic answer accuracy belum diukur. Run awal [#52794725519](https://github.com/ayabenz/nav2015-agent/actions/runs/52794725519) timeout, run [#52795093540](https://github.com/ayabenz/nav2015-agent/actions/runs/52795093540) HTTP 503, run akhir berhasil dengan bounded retry. Rincian di `reports/datascrip/aq/GEMINI_SYNTHETIC_SMOKE_20261230.md`. Branch datascrip, production, OAuth, GHCR dan Hardened tidak diubah.
+
 ## 2026-12-30 — P5–P8 interoperability + source-backed static guard verification
 
 **Technical scoped status: VERIFIED (61/61)**. **Answer Quality: PARTIAL / NOT ACCEPTED.** No changes to protected datascrip branch, Railway production, OAuth, immutable evidence, GHCR or Hardened.

@@ -91,3 +91,86 @@ def test_missing_table_source_abstains_on_field_details(monkeypatch):
     assert guarded["condition_resolution"]["field_references"] == []
     assert result["control_flow"]["record_symbol_resolution"]["unresolved_table_ids"] == [90301]
     assert result["runtime_evaluated"] is False
+
+
+def test_actual_condition_handler_uses_global_record_when_local_scope_absent(monkeypatch):
+    from nav_ai.analysis.parser import parse_nav_text
+    from nav_ai import source_audit
+    code = """OBJECT Codeunit 90201 Global Record Source
+{
+  CODE
+  {
+    VAR
+      Journal@1 : Record 90301;
+    PROCEDURE Run@2();
+    BEGIN
+      WITH Journal DO
+        IF "Status" = "Status"::Released THEN
+          Journal.MODIFY(FALSE);
+    END;
+  }
+}"""
+    parsed = parse_nav_text(code)
+    assert any(v["name"] == "Journal" for v in parsed["variables"])
+    source = {
+        "parsed": parsed, "object_text": code,
+        "source_file": "global-source.txt",
+        "source_sha256": "a" * 64,
+        "object_line_start": 1,
+    }
+    table = """OBJECT Table 90301 Synthetic Journal
+{
+  FIELDS
+  {
+    { 1 ; ; Status ; Option ; OptionString=Open,Released }
+  }
+}"""
+    def resolve(_base, _company, target):
+        if target == "Codeunit 90201.Run":
+            return source
+        if target == "Table 90301":
+            return {"object_text": table, "source_file": "table90301.txt",
+                    "source_sha256": "b" * 64, "object_line_start": 1}
+        raise ValueError("not found")
+    monkeypatch.setattr(source_audit, "_resolve_object", resolve)
+    evidence = _condition_evidence(None, Path("."), "demo", "Codeunit 90201.Run")
+    scope = evidence["control_flow"]["nodes"][0]["children"][0]
+    assert scope["with_record_resolution"]["table_id"] == 90301
+    metadata = evidence["control_flow"]["record_symbol_resolution"]
+    assert metadata["record_scope"]["global_records_resolved"] == 1
+    assert metadata["record_types_declared"] == 1
+
+
+def test_actual_condition_handler_does_not_misbind_shadowed_global_record(monkeypatch):
+    from nav_ai.analysis.parser import parse_nav_text
+    from nav_ai import source_audit
+    code = """OBJECT Codeunit 90202 Shadowed Record
+{
+  CODE
+  {
+    VAR
+      Journal@1 : Record 90301;
+    PROCEDURE Run@2();
+    VAR
+      Journal@3 : Boolean;
+    BEGIN
+      WITH Journal DO
+        IF "Status" = "Status"::Released THEN
+          Journal.MODIFY;
+    END;
+  }
+}"""
+    parsed = parse_nav_text(code)
+    source = {
+        "parsed": parsed, "object_text": code,
+        "source_file": "shadowed-source.txt",
+        "source_sha256": "a" * 64,
+        "object_line_start": 1,
+    }
+    monkeypatch.setattr(source_audit, "_resolve_object",
+                        lambda _base, _company, _target: source)
+    evidence = _condition_evidence(None, Path("."), "demo", "Codeunit 90202.Run")
+    scope = evidence["control_flow"]["nodes"][0]["children"][0]
+    assert scope["with_record_resolution"]["status"] == "unresolved"
+    assert evidence["control_flow"]["record_symbol_resolution"][
+        "record_scope"]["shadowed_record_globals"] == ["journal"]

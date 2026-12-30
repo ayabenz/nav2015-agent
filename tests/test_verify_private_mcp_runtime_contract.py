@@ -92,3 +92,24 @@ def test_fts_probe_rejects_candidate_without_readable_native_records():
     """)
     with pytest.raises(AssertionError, match="No FTS-consistent"):
         _module().choose_real_fts_probe(db)
+
+
+def test_mcp_child_inherits_native_catalog_and_generation_environment(monkeypatch):
+    """A private image subprocess must see the same immutable evidence paths."""
+    monkeypatch.setenv("NAV_CANDIDATE_CATALOG_DIR", "/app/knowledge/native-candidates")
+    monkeypatch.setenv("NAV_KB_GENERATION_RECEIPT", "/app/generation-receipt.json")
+    env = _module().mcp_child_environment()
+    assert env["NAV_CANDIDATE_CATALOG_DIR"] == "/app/knowledge/native-candidates"
+    assert env["NAV_KB_GENERATION_RECEIPT"] == "/app/generation-receipt.json"
+
+
+def test_negative_native_storage_probe_overrides_only_catalog(monkeypatch):
+    """Negative control must not erase unrelated model/source settings."""
+    monkeypatch.setenv("NAV_CANDIDATE_CATALOG_DIR", "/app/knowledge/native-candidates")
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    env = _module().mcp_child_environment(
+        {"NAV_CANDIDATE_CATALOG_DIR": "/tmp/not-present"}
+    )
+    assert env["NAV_CANDIDATE_CATALOG_DIR"] == "/tmp/not-present"
+    assert env["HF_HUB_OFFLINE"] == "1"
+    assert _module().mcp_child_environment()["NAV_CANDIDATE_CATALOG_DIR"] == "/app/knowledge/native-candidates"

@@ -218,7 +218,20 @@ def discover_dynamic_dispatch(
                     block, int(active[0]["line_start"]), site_line,
                     args[0].strip(), kind,
                 )
+        guard_site = {"line": site_line}
+        if len(active) == 1:
+            from .interprocedural import _annotate_callsite_cfg_guards
+            _annotate_callsite_cfg_guards(active[0], [guard_site])
+        else:
+            guard_site.update({
+                "caller_cfg_guards": [],
+                "caller_cfg_guard_status": "unresolved_trigger_cfg_scope",
+                "caller_execution_verified": False,
+            })
         sites.append({
+            "caller_cfg_guards": guard_site["caller_cfg_guards"],
+            "caller_cfg_guard_status": guard_site["caller_cfg_guard_status"],
+            "caller_execution_verified": False,
             "id_assignment_origin": assignment_origin,
             "caller": (
                 f"{parsed['object']['type']} {parsed['object']['id']}."

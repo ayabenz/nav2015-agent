@@ -141,6 +141,14 @@ jobs:
             echo "VOLUME_DIRECTORY=$path"
             railway volume files --volume "$VOLUME_ID" list "$path" --json || echo "VOLUME_DIRECTORY_UNAVAILABLE=$path"
           done
+          railway volume files --volume "$VOLUME_ID" list /transfers --json
+          railway volume files --volume "$VOLUME_ID" download /sealed-active.json "$RUNNER_TEMP/sealed-active.json"
+          python - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"sealed-active.json"
+          data=json.loads(p.read_text())
+          print("SEALED_ACTIVE_METADATA",json.dumps(data,sort_keys=True))
+          PY
           echo "VOLUME_READ_ONLY_INSPECTION_COMPLETE"
       - name: Upload only verified source and indexes to versioned staging volume path
         if: ${{ false }} # Read-only diagnostic run; re-enable after checking volume inventory.

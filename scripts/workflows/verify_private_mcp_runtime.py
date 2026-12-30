@@ -79,6 +79,27 @@ def source_probe() -> tuple[str, str]:
     return f"{row[0]} {row[1]}", token
 
 
+def graph_probe() -> tuple[str, list[dict]]:
+    """Select a real CALL edge; compare MCP with the original graph rows."""
+    path = Path("data/depgraph/datascrip/depgraph.db").resolve()
+    assert path.is_file(), "Dependency graph database missing"
+    with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True) as db:
+        db.row_factory = sqlite3.Row
+        assert db.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        target = db.execute(
+            "SELECT src FROM edges WHERE kind='CALL' "
+            "AND (src IN (SELECT node FROM objects) OR "
+            "src IN (SELECT node FROM procedures)) ORDER BY src LIMIT 1"
+        ).fetchone()
+        assert target is not None, "No valid indexed CALL edges"
+        edges = [dict(x) for x in db.execute(
+            "SELECT dst AS node, kind, count, new_vs_original FROM edges "
+            "WHERE src=? AND kind='CALL' ORDER BY kind,dst", (target["src"],)
+        )]
+    assert edges, "Graph probe lacks actual CALL evidence"
+    return target["src"], edges
+
+
 def payload(result):
     if result.isError:
         raise AssertionError("MCP returned isError=true: " + str(result.content)[:500])
@@ -96,6 +117,7 @@ def payload(result):
 async def run() -> None:
     candidate_id, indexed_name, catalog_sha = check_catalog()
     source_target, source_term = source_probe()
+    graph_target, expected_edges = graph_probe()
     params = StdioServerParameters(command="python", args=["-m", "nav_ai.mcp_server"])
     async with stdio_client(params) as (reader, writer):
         async with ClientSession(reader, writer) as session:
@@ -127,6 +149,15 @@ async def run() -> None:
             )
             assert coverage.get("semantic_candidates_returned", 0) > 0, (
                 "Semantic SQLite was marked ready but produced no indexed candidates"
+            )
+            graph = payload(await session.call_tool(
+                "find_nav_direct_callees", {
+                    "company": "datascrip", "target": graph_target,
+                }))
+            assert graph.get("status") == "answered", "MCP CALL graph reader unavailable"
+            actual_edges = (graph.get("result") or {}).get("evidence")
+            assert actual_edges == expected_edges, (
+                "MCP graph evidence differs from canonical SQLite CALL edges"
             )
             missing = sorted(set(REQUIRED_TOOLS) - tools)
             assert not missing, "Native MCP tools missing: " + ", ".join(missing)
@@ -182,6 +213,7 @@ async def run() -> None:
         "original_nav_source_tool_used": True,
         "source_fts_and_semantic_index_tool_used": True,
         "native_catalog_negative_control_verified": True,
+        "dependency_call_graph_sqlite_parity": True,
     }, sort_keys=True))
 
 

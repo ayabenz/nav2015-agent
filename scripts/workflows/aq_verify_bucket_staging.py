@@ -94,6 +94,33 @@ def main() -> None:
     assert selected_record_effect, (
         "No actual original-source Record mutation was recognized by MCP"
     )
+    # Existing, source-backed regression probe (NOT an untouched holdout):
+    # exercise the public multi-hop VAR option on an actual NAV procedure.
+    recursive = query("trace_nav_recursive_call_graph", {
+        "company": "datascrip", "target": "Codeunit 11.RunCheck",
+        "max_depth": 2, "max_nodes": 16, "max_chars": 16000,
+        "timeout_seconds": 45, "include_var_effects": True,
+        "reuse_checkpoint": True,
+    })
+    assert recursive.get("status") == "success", (
+        "Authenticated NAV recursive source VAR trace is unavailable"
+    )
+    bound_trace = recursive.get("result") or {}
+    var_trace = bound_trace.get("source_bound_var_lineage") or {}
+    assert var_trace.get("analysis") == (
+        "original_nav_source_transitive_VAR_candidate_lineage"
+    ), "MCP failed to expose original-source VAR graph analysis"
+    assert var_trace.get("selected_edges", 0) > 0, (
+        "No real NAV source CALL edges selected for VAR analysis"
+    )
+    assert var_trace.get("resolved_edge_count", 0) > 0, (
+        "No source-verified CALL edges in optional VAR evidence"
+    )
+    assert var_trace.get("causal_claim_verified") is False
+    assert var_trace.get("runtime_evaluated") is False
+    assert all(edge.get("runtime_evaluated") is False
+               and edge.get("causal_claim_verified") is False
+               for edge in var_trace.get("edges", []))
     catalog = query("search_native_candidate_catalog", {"query": "posting", "limit": 5})
     assert catalog.get("status") == "ok" and catalog.get("results"), (
         "MCP Native SQLite catalog search failed"
@@ -148,6 +175,9 @@ def main() -> None:
         "source_resolved_cfg_traversal": True,
         "source_resolved_record_effects": True,
         "dynamic_record_effect_target": selected_record_effect,
+        "recursive_var_source_bound_edges": var_trace.get("resolved_edge_count", 0),
+        "recursive_var_coverage_gaps": var_trace.get("coverage_gaps", []),
+        "recursive_var_business_accuracy": "NOT_SCORED",
     }, sort_keys=True))
 
 

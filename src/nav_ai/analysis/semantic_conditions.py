@@ -150,7 +150,7 @@ def resolve_record_variable_scope(
     Local variables and parameters shadow globals even when their types are
     not Record; unresolved symbols must never inherit a different scope.
     """
-    from .parser import VAR_RE
+    from .parser import VAR_RE, _parse_parameters
 
     procedures = parsed_object.get("procedures", [])
     first_proc_line = min(
@@ -165,7 +165,15 @@ def resolve_record_variable_scope(
             globals_found[str(item["name"]).casefold()] = int(match.group(1))
 
     local_types: dict[str, str] = {}
-    for parameter in procedure.get("parameters", []):
+    source_signature = next((
+        line.strip() for line in declaration_source.splitlines()
+        if re.match(r"^\s*(?:LOCAL\s+)?PROCEDURE\b", line, re.I)
+    ), "")
+    signature_parameters = _parse_parameters(source_signature)
+    # Preserve source-syntax parameter scopes even when an older parser or a
+    # partially resolved index did not populate parsed procedure parameters.
+    parameters = procedure.get("parameters") or signature_parameters
+    for parameter in parameters:
         name = str(parameter.get("name", "")).strip().casefold()
         if name:
             local_types[name] = str(parameter.get("data_type", ""))

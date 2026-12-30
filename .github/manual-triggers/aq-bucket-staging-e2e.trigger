@@ -1,3 +1,3 @@
 request: authenticated-railway-bucket-mcp-e2e
-scope: authenticated P1 RunTrigger Table source OnValidate and trigger body CFG causal static provenance
-sequence: 8
+scope: final staging OAuth source original global Record shadowing plus Table field trigger causal evidence
+sequence: 9

@@ -231,6 +231,13 @@ def _bounded_original_var_lineage(
             "transitive_possible_effects": transitive[:8],
             "direct_effect_count": len(direct_items),
             "transitive_effect_count": len(transitive),
+            "caller_guard_paths": [
+                {"line": site.get("line"),
+                 "status": site.get("caller_cfg_guard_status"),
+                 "paths": site.get("caller_cfg_guards", [])[:4],
+                 "execution_verified": False}
+                for site in edge.get("call_sites", [])[:4]
+            ],
             "source_bound": True, "runtime_evaluated": False,
             "causal_claim_verified": False,
         })

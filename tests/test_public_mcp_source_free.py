@@ -56,6 +56,7 @@ def test_public_context_rejects_extra_application_binary(tmp_path):
     repo.mkdir()
     (repo / "pyproject.toml").write_text("ok")
     (repo / "Dockerfile.public").write_text("FROM scratch")
+    (repo / "Dockerfile.public.onnx").write_text("FROM scratch")
     scr = repo / "scripts/workflows"
     scr.mkdir(parents=True)
     for name in ("start_public_mcp.py", "verify_prebuilt_semantic.py"):

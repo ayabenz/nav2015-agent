@@ -284,6 +284,39 @@ def _bounded_original_dynamic_dispatch(
                             "runtime_invoked": False,
                         })
                 item["possible_source_attested_assignment_targets"] = attested
+                expression = str(item.get("unresolved_target_expression") or "").strip()
+                # A quoted unqualified value may be a field on the object's
+                # statically declared TableNo Rec. Verify both table and field
+                # against original C/AL before reporting lineage.
+                if re.fullmatch(r'"[^"]+"', expression):
+                    table_id = re.search(
+                        r"\bTableNo\s*=\s*(\d+)", original["object_text"], re.I)
+                    if table_id:
+                        from .analysis.semantic_conditions import parse_table_metadata
+                        try:
+                            source_table = _resolve_object(
+                                data_dir, company, f"Table {int(table_id.group(1))}")
+                            meta = parse_table_metadata(
+                                source_table["object_text"], source_table["source_file"])
+                            field = meta["fields"].get(expression.strip('"').casefold())
+                            if field is not None:
+                                item["runtime_record_field_origin"] = {
+                                    "source": "TableNo_Rec_field_candidate",
+                                    "table_id": meta["table_id"],
+                                    "field_id": field["id"],
+                                    "field_name": field["name"],
+                                    "field_data_type": field["data_type"],
+                                    "source_file": source_table["source_file"],
+                                    "source_sha256": source_table["source_sha256"],
+                                    "source_line": int(
+                                        source_table.get("object_line_start", 1)) +
+                                        field["line"] - 1,
+                                    "runtime_value_known": False,
+                                    "runtime_dispatch_verified": False,
+                                    "lexical_WITH_scope_verified": False,
+                                }
+                        except (ValueError, KeyError, OSError, FileNotFoundError):
+                            pass
                 unresolved.append({
                     "caller": node,
                     "reason": "indirect_target_expression_or_name_unresolved",

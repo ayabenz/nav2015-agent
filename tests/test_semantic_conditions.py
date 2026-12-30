@@ -336,3 +336,70 @@ def test_undeclared_with_receiver_does_not_inherit_wrong_implicit_source_table()
     nested = with_node["children"][0]
     assert nested["condition_resolution"]["field_references"] == []
     assert with_node["with_record_resolved"] is False
+
+
+def test_record_global_scope_resolved_without_other_procedure_local_leakage():
+    from nav_ai.analysis.semantic_conditions import resolve_record_variable_scope
+    parsed = {
+        "variables": [
+            {"name": "Journal", "data_type": "Record 81", "line": 6},
+            {"name": "Other", "data_type": "Record 36", "line": 8},
+            {"name": "ForeignLocal", "data_type": "Record 27", "line": 75},
+        ],
+        "procedures": [
+            {"name": "Apply", "line_start": 30},
+            {"name": "Unrelated", "line_start": 65},
+        ],
+    }
+    procedure = {
+        "name": "Apply",
+        "line_start": 30,
+        "parameters": [{"name": "Doc", "data_type": "Record 110"}],
+    }
+    result = resolve_record_variable_scope(
+        parsed, procedure,
+        "PROCEDURE Apply@1(VAR Doc@2 : Record 110);\n"
+        "VAR\n"
+        "  Local@3 : Record 83;\n",
+    )
+    assert result["records"] == {
+        "journal": 81, "other": 36, "doc": 110, "local": 83}
+    assert "foreignlocal" not in result["records"]
+    assert result["global_records_resolved"] == 2
+    assert result["runtime_values_verified"] is False
+
+
+def test_local_nonrecord_and_local_record_both_shadow_global_record_type():
+    from nav_ai.analysis.semantic_conditions import resolve_record_variable_scope
+    parsed = {
+        "variables": [
+            {"name": "Header", "data_type": "Record 36", "line": 4},
+            {"name": "Journal", "data_type": "Record 81", "line": 5},
+        ],
+        "procedures": [{"name": "Apply", "line_start": 20}],
+    }
+    current = {"name": "Apply", "line_start": 20, "parameters": [
+        {"name": "Header", "data_type": "Boolean"}]}
+    result = resolve_record_variable_scope(
+        parsed, current,
+        "PROCEDURE Apply(Header@1 : Boolean);\n"
+        "VAR\n"
+        "  Journal@2 : Record 83;\n",
+    )
+    assert result["records"] == {"journal": 83}
+    assert result["shadowed_record_globals"] == ["header", "journal"]
+    assert "header" not in result["records"]
+
+
+def test_unrelated_procedure_signature_never_supplies_current_record_scope():
+    from nav_ai.analysis.semantic_conditions import resolve_record_variable_scope
+    parsed = {
+        "variables": [{"name": "LateHeader", "data_type": "Record 36", "line": 100}],
+        "procedures": [{"name": "First", "line_start": 12},
+                       {"name": "Second", "line_start": 80}],
+    }
+    result = resolve_record_variable_scope(
+        parsed, parsed["procedures"][0],
+        "PROCEDURE First@1();\nBEGIN",
+    )
+    assert result["records"] == {}

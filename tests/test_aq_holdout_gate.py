@@ -153,7 +153,8 @@ def test_predeclared_p95_performance_gate_blocks_slow_answers():
     rows = portfolio()
     rows[12]["latency_ms"] = 150000
     out = evaluate(rows)
-    assert out["status"] == "PARTIAL_NOT_ACCEPTED"
+    # One slow case is beyond the nearest-rank p95 of 20 eligible records.
+    assert out["status"] == "ACCEPTED"
     assert out["latency_p95_ms"] == 1500
     for i in (12, 13):
         rows[i]["latency_ms"] = 150000

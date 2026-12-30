@@ -693,6 +693,19 @@ def search_source_body_index(
             "cfg_path_verified": False, "causal_answer_verified": False,
             "runtime_verified": False,
             "next_investigation": "inspect_full_procedure_cfg_dataflow_and_callers",
+            # Explicitly communicate missing proof to any AI model. Discovery,
+            # SHA-attestation and keyword overlap are not a causal answer.
+            "evidence_gaps": (
+                (["executable_statement_not_established"] if not hits else [])
+                + ["branch_path_not_verified", "data_origin_not_verified",
+                   "interprocedural_effects_not_verified",
+                   "business_claim_not_verified", "runtime_state_unknown"]
+            ),
+            "claim_status": "Unknown",
+            "reason_to_continue": (
+                "source_identity_hypothesis_only" if not hits else
+                "source_statement_relevance_not_causal_proof"
+            ),
         })
     results.sort(key=lambda r: (-r["retrieval_score"], -len(r["observed_body_terms"]), r["identity"]))
     # Keep a separately ranked, SHA-attested semantic investigation channel.

@@ -185,8 +185,10 @@ def test_semantic_snapshot_binder_rejects_partial_and_mixed_generation(tmp_path)
     with pytest.raises(ValueError, match="incomplete"):
         add_verified_semantic_evidence(tmp_path, paths, deps, source, body)
 
-    fixture(tmp_path)
+    renewed = tmp_path / "renewed"
+    renewed.mkdir()
+    _, _, semantic, _, _ = fixture(renewed)
     semantic.write_bytes(semantic.read_bytes() + b"corrupt")
     with pytest.raises(ValueError, match="mismatch"):
-        add_verified_semantic_evidence(tmp_path, paths, deps, source, body)
+        add_verified_semantic_evidence(renewed, paths, deps, source, body)
     assert paths == {source, body}, "Rejected semantic index must not enter the active snapshot"

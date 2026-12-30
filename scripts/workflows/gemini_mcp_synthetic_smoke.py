@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -78,14 +79,20 @@ def generate(contents: list, api_key: str) -> dict:
                       headers={"Content-Type": "application/json",
                                "x-goog-api-key": api_key},
                       method="POST")
-    try:
-        with urlopen(request, timeout=22) as response:
-            return json.load(response)
-    except HTTPError as error:
-        # Do not print external API error bodies: they can include request data.
-        raise RuntimeError(f"Gemini API request rejected (HTTP {error.code})") from None
-    except (URLError, TimeoutError) as error:
-        raise RuntimeError("Gemini API connectivity failed") from None
+    for attempt in range(3):
+        try:
+            with urlopen(request, timeout=22) as response:
+                return json.load(response)
+        except HTTPError as error:
+            # Do not print response bodies: they can include request data.
+            # Google recommends bounded backoff for transient 503/429.
+            if error.code in (429, 503) and attempt < 2:
+                time.sleep(1.5 * (2 ** attempt))
+                continue
+            raise RuntimeError(f"Gemini API request rejected (HTTP {error.code})") from None
+        except (URLError, TimeoutError):
+            raise RuntimeError("Gemini API connectivity failed") from None
+    raise RuntimeError("Gemini generation unavailable after bounded retries")
 
 
 def run() -> dict:

@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: P1 exact semantic WITH receiver tests plus var branch and Record effects regressions
+scope: graph indexed source CAL VAR Record effect verification without special business mappings
 requested-at: 2026-12-30
-sequence: 146
+sequence: 147

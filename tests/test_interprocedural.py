@@ -431,3 +431,63 @@ def test_exact_record_var_signature_preserves_binding_not_runtime_certainty():
     assert sites[0]["argument_count_valid"] is True
     assert sites[0]["arguments"][0]["type_match"] is True
     assert sites[0]["runtime_evaluated"] is False
+
+
+def test_graph_join_exposes_source_bound_var_lineage_and_possible_record_writes():
+    import sqlite3
+    from nav_ai.analysis.interprocedural import discover_direct_call_bindings_from_graph
+
+    caller = """OBJECT Codeunit 52020 Caller
+{
+  CODE
+  {
+    VAR
+      Worker@1 : Codeunit 52021;
+      Journal@2 : Record 81;
+    PROCEDURE Invoke@3();
+    BEGIN
+      Worker.Apply(Journal);
+    END;
+  }
+}"""
+    callee = """OBJECT Codeunit 52021 Worker
+{
+  CODE
+  {
+    PROCEDURE Apply@1(VAR Journal@2 : Record 81);
+    BEGIN
+      Journal."Document No." := 'Next';
+      Journal.MODIFY;
+    END;
+  }
+}"""
+    graph = sqlite3.connect(":memory:")
+    graph.executescript("""
+        CREATE TABLE procedures(node TEXT,object_node TEXT);
+        CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT);
+        INSERT INTO procedures VALUES
+          ('Codeunit 52020.Invoke','Codeunit 52020'),
+          ('Codeunit 52021.Apply','Codeunit 52021');
+        INSERT INTO edges VALUES
+          ('Codeunit 52020.Invoke','Codeunit 52021.Apply','CALL');
+    """)
+    catalog = {
+        ("codeunit", 52020): [{"raw_block": caller, "source_path": "caller.txt"}],
+        ("codeunit", 52021): [{"raw_block": callee, "source_path": "callee.txt"}],
+    }
+    answer = discover_direct_call_bindings_from_graph(
+        graph, catalog, "Codeunit 52020.Invoke", max_depth=1)
+    assert answer["resolved_call_edge_count"] == 1
+    joined = answer["call_edges"][0]["source_bound_var_effects"]
+    assert joined["status"] == "static_candidates"
+    assert joined["causal_claim_verified"] is False
+    candidates = [v for values in joined["mapped_effects"].values() for v in values]
+    assert len(candidates) == 1
+    assert candidates[0]["target"] == 'Journal."Document No."'
+    assert candidates[0]["runtime_evaluated"] is False
+    writes = joined["potential_record_operations"]
+    assert len(writes) == 1
+    assert writes[0]["operation"] == "MODIFY"
+    assert writes[0]["caller_argument"] == "Journal"
+    assert writes[0]["database_write_verified"] is False
+    assert writes[0]["runtime_executed"] is False

@@ -204,3 +204,49 @@ def test_report_execute_and_print_are_indirect_report_dispatch_not_codeunit():
     assert len(sites) == 2
     assert sites[0]["candidate_object"] is None
     assert sites[1]["candidate_object"] == "Report 62003"
+
+
+def test_typed_codeunit_execute_is_not_misclassified_as_native_report_dispatch():
+    src = """OBJECT Codeunit 62000 Client
+{
+  CODE
+  {
+    VAR
+      Worker@1 : Codeunit 62001;
+      Document@2 : Record 81;
+    PROCEDURE Start@3();
+    BEGIN
+      Worker.Execute(Document);
+      Worker.Run;
+      REPORT.EXECUTE(62002);
+    END;
+  }
+}"""
+    items = scan(src, target_procedure="Start")["call_sites"]
+    assert len(items) == 2
+    assert {(site["dispatch_operation"], site["candidate_object"])
+            for site in items} == {
+        ("RUN", "Codeunit 62001"),
+        ("EXECUTE", "Report 62002"),
+    }
+    assert all(x["runtime_evaluated"] is False for x in items)
+
+
+def test_typed_page_print_does_not_invent_report_dispatch():
+    src = """OBJECT Codeunit 62000 Client
+{
+  CODE
+  {
+    VAR
+      Screen@1 : Page 42;
+    PROCEDURE Start@2();
+    BEGIN
+      Screen.Print;
+      Screen.RunModal;
+    END;
+  }
+}"""
+    items = scan(src, target_procedure="Start")["call_sites"]
+    assert len(items) == 1
+    assert items[0]["candidate_object"] == "Page 42"
+    assert items[0]["dispatch_operation"] == "RUNMODAL"

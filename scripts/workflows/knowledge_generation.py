@@ -288,6 +288,23 @@ def stage_repository(store, repository):
                 raise ValueError('corrupted source-body index')
         paths.add(source_body_index)
         dependencies[source_body_index] = [source]
+    # The multilingual semantic index is used by the same source-body retrieval
+    # tool that the immutable snapshot binds. Include the exact model/index
+    # generation, or explicitly reject a partial source/semantic pair.
+    semantic_index = 'data/search/datascrip/source_semantic.db'
+    semantic_manifest = 'data/search/datascrip/source_semantic_manifest.json'
+    if (repository / semantic_index).exists() or (repository / semantic_manifest).exists():
+        if source_body_index not in paths:
+            raise ValueError('semantic index requires complete original source-body index')
+        if not (repository / semantic_index).is_file() or not (repository / semantic_manifest).is_file():
+            raise ValueError('incomplete multilingual semantic evidence generation')
+        from verify_prebuilt_semantic import verify as verify_semantic
+        semantic_receipt = verify_semantic(repository)
+        if semantic_receipt['status'] != 'VERIFIED_PREBUILT_DATASCRIP_SOURCE_INDEX':
+            raise ValueError('unverified multilingual semantic evidence generation')
+        paths.update((semantic_index, semantic_manifest))
+        dependencies[semantic_manifest] = [source, source_body_index]
+        dependencies[semantic_index] = [source, source_body_index, semantic_manifest]
     files = {p:digest((repository/p).read_bytes()) for p in sorted(paths)}
     bound = {p:{dep:files[dep] for dep in dependencies[p]} for p in sorted(paths)}
     snapshot = {'source_zip_sha256':source_digest,'historical_analysis_fingerprint':state['analysis_fingerprint'],

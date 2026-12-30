@@ -77,8 +77,20 @@ class PublicOnnxEncoder:
                 key: np.asarray(value, dtype=np.int64)
                 for key, value in encoded.items() if key in self._input_names
             }
-            if set(inputs) != self._input_names:
-                raise ValueError("Missing required ONNX transformer inputs")
+            # Some exported transformer graphs require standard auxiliary
+            # inputs that single-text tokenizers legitimately omit.
+            missing = self._input_names.difference(inputs)
+            if "token_type_ids" in missing and "input_ids" in inputs:
+                inputs["token_type_ids"] = np.zeros_like(inputs["input_ids"])
+            if "position_ids" in missing and "input_ids" in inputs:
+                shape = inputs["input_ids"].shape
+                inputs["position_ids"] = np.broadcast_to(
+                    np.arange(shape[1], dtype=np.int64), shape).copy()
+            missing = self._input_names.difference(inputs)
+            if missing:
+                raise ValueError(
+                    "Missing required ONNX transformer inputs: "
+                    + ", ".join(sorted(missing)))
             hidden = self._session.run(None, inputs)[0]
             pooled = _mean_pool(hidden, encoded["attention_mask"])
             if pooled.shape != (len(texts[i:i+batch]), 384):

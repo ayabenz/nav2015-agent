@@ -161,6 +161,59 @@ def main() -> None:
     assert all(edge.get("runtime_evaluated") is False
                and edge.get("causal_claim_verified") is False
                for edge in var_trace.get("edges", []))
+    # Source-discovered indirect RUN sites (not hardcoded object IDs).
+    # This is an existing integration regression, not independent answer gold.
+    import re
+    dispatch_hits = query("retrieve_nav_source_body_evidence", {
+        "company": "datascrip",
+        "query": "C/AL indirect CODEUNIT.RUN or REPORT.EXECUTE dispatch",
+        "search_terms": ["CODEUNIT.RUN", "REPORT.EXECUTE"],
+        "limit": 12, "max_objects": 18,
+    })
+    inspected_dispatch_targets = set()
+    selected_dispatch = None
+    for hit in (dispatch_hits.get("matches") or [])[:9]:
+        identity = str(hit.get("identity", ""))
+        object_name = identity.split(".", 1)[0]
+        if not re.fullmatch(r"(?:Table|Codeunit|Report|Page|XMLport|Query) \d+",
+                            object_name, re.I):
+            continue
+        if object_name in inspected_dispatch_targets:
+            continue
+        inspected_dispatch_targets.add(object_name)
+        observed = query("trace_nav_recursive_call_graph", {
+            "company": "datascrip", "target": object_name,
+            "max_depth": 1, "max_nodes": 16, "max_chars": 16000,
+            "timeout_seconds": 45, "include_dynamic_calls": True,
+            "reuse_checkpoint": True,
+        })
+        if observed.get("status") != "success":
+            continue
+        dispatch = (observed.get("result") or {}).get(
+            "source_bound_dynamic_dispatch") or {}
+        if dispatch.get("candidate_count", 0) < 1:
+            continue
+        assert dispatch.get("analysis") == (
+            "bounded_original_source_dynamic_dispatch_candidates"
+        )
+        assert dispatch.get("runtime_evaluated") is False
+        assert dispatch.get("indirect_calls_executed_verified") is False
+        assert all(
+            entry.get("source_file") and entry.get("source_sha256")
+            and entry.get("candidate_executed") is False
+            and entry.get("target_invocation_verified") is False
+            for entry in dispatch.get("candidates", [])
+        ), "Indirect dynamic RUN was promoted beyond source-only status"
+        selected_dispatch = {
+            "object": object_name,
+            "source_bound_candidates": dispatch["candidate_count"],
+            "unresolved_candidates": len(dispatch.get("unresolved", [])),
+            "coverage_gaps": dispatch.get("coverage_gaps", []),
+        }
+        break
+    assert selected_dispatch is not None, (
+        "MCP did not expose any original-source dynamic RUN candidate"
+    )
     catalog = query("search_native_candidate_catalog", {"query": "posting", "limit": 5})
     assert catalog.get("status") == "ok" and catalog.get("results"), (
         "MCP Native SQLite catalog search failed"
@@ -221,6 +274,8 @@ def main() -> None:
         "recursive_var_source_bound_edges": var_trace.get("resolved_edge_count", 0),
         "recursive_var_coverage_gaps": var_trace.get("coverage_gaps", []),
         "recursive_var_business_accuracy": "NOT_SCORED",
+        "source_bound_indirect_dispatch": selected_dispatch,
+        "indirect_dispatch_business_accuracy": "NOT_SCORED",
     }, sort_keys=True))
 
 

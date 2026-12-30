@@ -19,7 +19,7 @@ def case(q="When does source event occur?", *, domain="domain-0",
         "latency_ms": 1500,
         "independent_gold": {
             "gold_author_id": "independent-source-reviewer",
-            "source_sha256": "verified-original-source",
+            "source_sha256": "b" * 64,
             "answerable": answerable,
             "expected_facts": (["independently-established-fact"]
                                if answerable else []),

@@ -148,6 +148,11 @@ def discover_dynamic_dispatch(
             if not typed or typed.group(1).casefold() not in _DISPATCH_TYPES:
                 continue
             kind = typed.group(1).casefold()
+            # EXECUTE/PRINT/SAVEAS are Report-specific dispatch operations.
+            # A Codeunit/Page/XMLport variable may expose a user procedure
+            # with the same name, which is not a native indirect RUN edge.
+            if method in {"execute", "print", "saveas"} and kind != "report":
+                continue
             reference = {
                 "resolution": "lexical_typed_object_variable",
                 "candidate": f"{kind.title()} {int(typed.group(2))}",

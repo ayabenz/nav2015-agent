@@ -92,6 +92,8 @@ def _bounded_trace(trace, *, include_source, max_chars):
         "entrypoint_source_unavailable": trace.get("entrypoint_source_unavailable", False),
         **({"source_bound_var_lineage": trace["source_bound_var_lineage"]}
            if "source_bound_var_lineage" in trace else {}),
+        **({"source_bound_dynamic_dispatch": trace["source_bound_dynamic_dispatch"]}
+           if "source_bound_dynamic_dispatch" in trace else {}),
         "timeout_enforced": trace.get("timeout_enforced", False),
         "timeout_mechanism": trace.get("timeout_mechanism"),
         "phase_seconds": trace.get("phase_seconds", {}),
@@ -110,6 +112,13 @@ def _bounded_trace(trace, *, include_source, max_chars):
         result.pop("call_edges", None)
         result["call_edges_omitted"] = True
     if len(json.dumps(result, ensure_ascii=False, default=str)) > max_chars:
+        dynamic = result.get("source_bound_dynamic_dispatch")
+        if isinstance(dynamic, dict) and dynamic.get("candidates"):
+            result["source_bound_dynamic_dispatch"] = {
+                **{key: value for key, value in dynamic.items()
+                   if key not in {"candidates", "unresolved"}},
+                "candidates_omitted_response_budget": True,
+            }
         lineage = result.get("source_bound_var_lineage")
         if isinstance(lineage, dict):
             result["source_bound_var_lineage"] = {
@@ -162,6 +171,107 @@ def _trace_timeout(seconds: int):
         signal.signal(signal.SIGALRM, previous)
         if previous_timer[0] > 0:
             signal.setitimer(signal.ITIMER_REAL, *previous_timer)
+
+
+def _bounded_original_dynamic_dispatch(
+    company: str, data_dir: Path, start: str, call_edges: list[dict],
+    *, max_objects: int = 12, max_sites: int = 40,
+) -> dict:
+    """Find indirect RUN candidates in original C/AL of bounded graph callers.
+
+    Only source-attested candidate objects and source entrypoints may be
+    offered for follow-up. Never imply an indirect CALL actually ran.
+    """
+    from .analysis.dynamic_dispatch import discover_dynamic_dispatch
+    from .analysis.entrypoint_bodies import discover_entrypoint_bodies
+
+    node_re = re.compile(
+        r"^(Table|Codeunit|Page|Report|XMLport|Query) (\d+)(?:\.(.+))?$", re.I)
+    requested = [start]
+    requested.extend(str(edge.get("src", "")) for edge in call_edges)
+    targets = list(dict.fromkeys(node for node in requested if node_re.fullmatch(node)))
+    selected = targets[:max_objects]
+    coverage = set()
+    if len(targets) > len(selected):
+        coverage.add("caller_object_budget")
+    candidates, unresolved = [], []
+    scanned = 0
+    for node in selected:
+        m = node_re.fullmatch(node)
+        object_name = f"{m.group(1).title()} {int(m.group(2))}"
+        try:
+            original = _resolve_object(data_dir, company, object_name)
+        except (ValueError, KeyError, OSError, FileNotFoundError):
+            unresolved.append({"caller": node, "reason": "original_caller_source_unavailable"})
+            continue
+        scanned += 1
+        finding = discover_dynamic_dispatch(
+            original["object_text"],
+            source_file=original["source_file"],
+            source_sha256=original["source_sha256"],
+            target_procedure=m.group(3),
+            max_sites=max_sites,
+        )
+        if finding["status"] == "unresolved_procedure_identity":
+            unresolved.append({"caller": node, "reason": "procedure_scope_unresolved"})
+            continue
+        if finding["truncated"]:
+            coverage.add("dispatch_site_budget")
+        for item in finding["call_sites"]:
+            if len(candidates) >= max_sites:
+                coverage.add("dispatch_site_budget")
+                break
+            candidate = item.get("candidate_object")
+            item["candidate_original_object_verified"] = False
+            item["candidate_source_sha256"] = None
+            item["candidate_entrypoint"] = None
+            item["candidate_entrypoint_verified"] = False
+            if candidate:
+                try:
+                    target = _resolve_object(data_dir, company, candidate)
+                    item["candidate_original_object_verified"] = True
+                    item["candidate_source_sha256"] = target["source_sha256"]
+                    item["candidate_source_file"] = target["source_file"]
+                    entrypoints = discover_entrypoint_bodies(source_items=[(
+                        target["source_file"], target["source_file"],
+                        target["object_text"],
+                    )])["entries"]
+                    onrun = [entry for entry in entrypoints
+                             if str(entry.get("trigger", "")).casefold() == "onrun"
+                             and entry.get("entry_kind") == "object_trigger_body"]
+                    if len(onrun) == 1:
+                        item["candidate_entrypoint"] = onrun[0]["entry_id"]
+                        item["candidate_entrypoint_verified"] = True
+                    else:
+                        item["entrypoint_resolution"] = (
+                            "no_unique_original_onrun_source")
+                except (ValueError, KeyError, OSError, FileNotFoundError):
+                    item["entrypoint_resolution"] = "candidate_original_object_unavailable"
+                    unresolved.append({
+                        "caller": node, "candidate": candidate,
+                        "reason": "candidate_original_object_unavailable",
+                    })
+            else:
+                item["entrypoint_resolution"] = "indirect_target_not_statically_resolved"
+                unresolved.append({
+                    "caller": node,
+                    "reason": "indirect_target_expression_or_name_unresolved",
+                })
+            item["runtime_evaluated"] = False
+            item["candidate_executed"] = False
+            candidates.append(item)
+
+    return {
+        "analysis": "bounded_original_source_dynamic_dispatch_candidates",
+        "source_objects_scanned": scanned,
+        "candidate_count": len(candidates),
+        "candidates": candidates,
+        "unresolved": unresolved[:max_sites],
+        "coverage_gaps": sorted(coverage),
+        "runtime_evaluated": False,
+        "indirect_calls_executed_verified": False,
+        "semantic_answer_verified": False,
+    }
 
 
 def _bounded_original_var_lineage(
@@ -268,7 +378,7 @@ def trace_nav_recursive_call_graph(company: str, target: str, data_dir: Path, *,
                             max_depth=5, max_nodes=5000, analyze_conditions=False,
                             include_source=False, resolve_object_dispatch=True,
                             reuse_checkpoint=True, max_chars=16000, timeout_seconds=60,
-                            include_var_effects=False):
+                            include_var_effects=False, include_dynamic_calls=False):
     checkpoint_ref = None
     started = time.monotonic()
     phases = {}
@@ -305,6 +415,12 @@ def trace_nav_recursive_call_graph(company: str, target: str, data_dir: Path, *,
             phase_started = time.monotonic()
             current_phase = "source_preview_and_response"
             result["start"] = target
+            if include_dynamic_calls:
+                current_phase = "source_bound_dynamic_dispatch"
+                dynamic_started = time.monotonic()
+                result["source_bound_dynamic_dispatch"] = _bounded_original_dynamic_dispatch(
+                    company, data_dir, target, result.get("call_edges", []))
+                phases[current_phase] = round(time.monotonic() - dynamic_started, 6)
             if include_var_effects:
                 phase_started = time.monotonic()
                 current_phase = "source_bound_var_lineage"

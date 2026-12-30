@@ -1,3 +1,18 @@
+## 2026-12-30 — P1 lexical CALL scoping and independent holdout quota
+
+**RESOLVED — source symbol scope / generic dispatch regressions**
+- [#52720086816](https://github.com/ayabenz/nav2015-agent/actions/runs/52720086816): scoped tests gagal karena sumber parameter/VAR antar-procedure tercampur dan deklarasi VAR multiline tidak dibaca dengan benar. Root cause: indexing scope per object alih-alih lexical procedure dan `VAR_RE` tidak multiline. Perbaikan menggunakan active procedure/trigger line dan membaca declaration per baris; regresi lintas tipe Codeunit/Record/Boolean.
+- [#52720363313](https://github.com/ayabenz/nav2015-agent/actions/runs/52720363313): satu assertion menunjukkan Boolean lokal salah diklasifikasi sebagai Record, dibetulkan dengan membedakan `argument_declared_type` dari `argument_record_type`. Bukan special-case object bisnis.
+- [#52723015444](https://github.com/ayabenz/nav2015-agent/actions/runs/52723015444): **179 focused tests passed, zero failures**. [#52723911859](https://github.com/ayabenz/nav2015-agent/actions/runs/52723911859): authenticated original-source staging E2E SUCCESS, tetapi 11 dynamic dispatch adalah kandidat, bukan 11 target runtime yang terselesaikan.
+
+**RESOLVED — acceptance gate metric test**
+- [#52722076230](https://github.com/ayabenz/nav2015-agent/actions/runs/52722076230): test p95 salah mengharapkan satu outlier dari 20 item menjatuhkan nearest-rank p95; koreksi expected value mengikuti definisi percentile. [#52722343243](https://github.com/ayabenz/nav2015-agent/actions/runs/52722343243): **26 holdout gate tests passed**. Gate kini membutuhkan model answer, independent gold author, original-source SHA evidence dan predeclared measured p95; tetap tidak dapat memverifikasi independensi reviewer hanya dari sebuah string.
+
+**UNRESOLVED — independent model/evaluator capacity**
+- Railway independent Claude Sonnet 5.6 generator run `6677dfe9-183c-400a-ae37-d94f955ef30a` gagal: `Agent usage limit reached. Update your limit in usage settings.`. Jangan diam-diam mengulang run berbayar atau menggunakan ChatGPT yang sama untuk self-grade.
+- Cohort pertanyaan baru `reports/datascrip/aq/holdout/20261230-independent-p1/questions.jsonl` hanya berisi 20 pertanyaan dan belum memiliki sealed original-source gold, actual blind model observations, independent reviews, ataupun skor. Cohort 2026-12-29 sudah spent.
+- Acceptance **PARTIAL / NOT ACCEPTED** sampai tersedianya independen kapasitas evaluasi dan seluruh tahapan gold seal → blind answer → independent source review → semantic/causal/performance scoring terbukti. Jangan mengubah production/`datascrip`/OAuth/Bucket.
+
 ## 2026-12-30 — Global Record lexical scope source signature missing metadata (RESOLVED)
 
 - [#52708542208](https://github.com/ayabenz/nav2015-agent/actions/runs/52708542208): **158 passed, 2 failed**. Kegagalan test actual MCP `_condition_evidence` menemukan source fixture `PROCEDURE Run(VAR Header : Record ...)` dengan metadata parser parsial (tanpa `parameters`). `resolve_record_variable_scope` hanya mengambil parameter dari metadata, menyebabkan `WITH Header DO` tidak terikat ke Table yang sudah tertulis di signature original C/AL. Kelas kegagalan: parser/index incomplete parameter declaration, bukan WMS atau object khusus.

@@ -134,3 +134,11 @@ def test_source_update_in_original_promotion_requires_separate_authorization():
     assert "env -u RAILWAY_TOKEN railway service source connect" in update
     assert "secrets.RAILWAY_STAGING_TOKEN" not in update.split("      - uses: actions/setup-python@v5")[0]
     assert "PRIVATE image" in update or "PRIVATE_IMAGE" in update
+
+def test_deploy_receipt_differentiates_image_build_from_source_producer_run():
+    workflow = Path(".github/workflows/aq-deploy-existing-semantic-image-staging.yml").read_text()
+    assert "BUILD_RUN_ID: '52643209700'" in workflow
+    assert "SOURCE_ARTIFACT_RUN: '52636543083'" in workflow
+    assert "v['producer_run']==int(os.environ['SOURCE_ARTIFACT_RUN'])" in workflow
+    assert "v['producer_run']==int(os.environ['BUILD_RUN_ID'])" not in workflow
+

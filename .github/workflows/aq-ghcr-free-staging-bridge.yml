@@ -1,0 +1,162 @@
+name: AQ GHCR Private to Railway Free Staging Bridge
+
+# Manual-only. Never connect a global service source or change production.
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_staging:
+        description: "Deploy preflight-verified private GHCR image via environment-scoped Railway up"
+        required: true
+        type: boolean
+        default: false
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - '.github/manual-triggers/aq-ghcr-free-bridge.trigger'
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: aq-ghcr-free-staging-bridge
+  cancel-in-progress: false
+
+env:
+  PRIVATE_IMAGE: ghcr.io/ayabenz/nav2015-agent-mcp-private@sha256:3304cb4c4f044c196e4de3521a7828f62720c781e51a69763d839d49988666e2
+  PRODUCER_SHA: ad366d97db5012bc1914fd0bf3490f55ed21c8bd
+  PROJECT_ID: aef54bff-13b8-4e79-a3f2-71d13557010c
+  STAGING_ENVIRONMENT_ID: 8ed95478-c85a-4a7e-8665-2538d72eda3b
+  SERVICE_ID: 63f5fbb7-b0e0-4398-9e09-a98854a8ed21
+
+jobs:
+  bridge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 95
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Require exact work branch and immutable image digest
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = aq-universal-p0-p2-20261221
+          [[ "$PRIVATE_IMAGE" =~ ^ghcr.io/ayabenz/nav2015-agent-mcp-private@sha256:[a-f0-9]{64}$ ]]
+          echo "PROD_SOURCE_MUTATION_PROHIBITED"
+      - name: Pull PRIVATE GHCR image only inside the authorized GitHub runner
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$GHCR_TOKEN" || { echo "::error title=GHCR credential unavailable::Need GHCR_PRIVATE_PUSH_TOKEN read:packages"; exit 1; }
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u ayabenz --password-stdin
+          docker pull "$PRIVATE_IMAGE"
+          docker image inspect "$PRIVATE_IMAGE" --format '{{.RepoDigests}}' | grep -F 'sha256:3304cb4c4f044c196e4de3521a7828f62720c781e51a69763d839d49988666e2'
+          test "$(docker image inspect "$PRIVATE_IMAGE" --format '{{.Os}}/{{.Architecture}}')" = linux/amd64
+          docker logout ghcr.io
+      - name: Verify bundled original Datascrip ZIP and all 39,788 vector-covered units
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --entrypoint /usr/local/bin/python "$PRIVATE_IMAGE" \
+            /app/scripts/workflows/verify_prebuilt_semantic.py --root /app --producer-commit "$PRODUCER_SHA"
+      - name: Export flattened immutable image to a PRIVATE ephemeral staging context
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ghcr-free-staging"
+          cid="$(docker create "$PRIVATE_IMAGE")"
+          trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
+          docker export "$cid" | gzip -1 > "$RUNNER_TEMP/ghcr-free-staging/rootfs.tar.gz"
+          test -s "$RUNNER_TEMP/ghcr-free-staging/rootfs.tar.gz"
+          python - <<'PY'
+          import json, os, pathlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"ghcr-free-staging"
+          size=(root/"rootfs.tar.gz").stat().st_size
+          print("PRIVATE_GHCR_ROOTFS_COMPRESSED_BYTES",size,flush=True)
+          # Fail safely rather than submitting a gigantic unexpected upload
+          # to a Free-plan staging service. It does not weaken SHA verification.
+          if size>3_000_000_000:
+              raise SystemExit("Compressed private image is too large for Free-plan bundle path")
+          PY
+          cat > "$RUNNER_TEMP/ghcr-free-staging/Dockerfile" <<'EOF'
+          # No public NAV image, no pip install and no embedding computation.
+          # This rootfs was exported from a SHA-pinned PRIVATE GHCR image in CI.
+          FROM scratch
+          ADD rootfs.tar.gz /
+          WORKDIR /app
+          ENV PATH=/usr/local/bin:/usr/bin:/bin \
+              PYTHONPATH=/app/src \
+              HF_HOME=/root/.cache/huggingface \
+              HF_HUB_OFFLINE=1 \
+              TRANSFORMERS_OFFLINE=1 \
+              HF_HUB_DISABLE_TELEMETRY=1 \
+              TOKENIZERS_PARALLELISM=false \
+              PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+          CMD ["/bin/sh", "-c", "exec /usr/local/bin/uvicorn nav_ai.mcp_http:create_http_app --factory --host 0.0.0.0 --port ${PORT:-8000}"]
+          EOF
+          cat > "$RUNNER_TEMP/ghcr-free-staging/railway.json" <<'EOF'
+          {
+            "$schema": "https://railway.com/railway.schema.json",
+            "build": {
+              "builder": "DOCKERFILE",
+              "dockerfilePath": "Dockerfile"
+            },
+            "deploy": {
+              "startCommand": "sh -c 'exec uvicorn nav_ai.mcp_http:create_http_app --factory --host 0.0.0.0 --port ${PORT:-8000}'"
+            }
+          }
+          EOF
+          printf "rootfs.tar.gz\n" > "$RUNNER_TEMP/ghcr-free-staging/.railwayignore"
+          sha256sum "$RUNNER_TEMP/ghcr-free-staging/rootfs.tar.gz" | cut -d' ' -f1 > "$RUNNER_TEMP/private-rootfs-sha256.txt"
+          echo "BUNDLE_READY_FROM_VERIFIED_PRIVATE_GHCR"
+      - name: Upload size and SHA diagnostic only (never upload NAV bundle as public artifact)
+        run: |
+          set -euo pipefail
+          echo "BUNDLE_ARCHIVE_BYTES=$(stat -c %s "$RUNNER_TEMP/ghcr-free-staging/rootfs.tar.gz")"
+          echo "BUNDLE_SHA256=$(cat "$RUNNER_TEMP/private-rootfs-sha256.txt")"
+          echo "NO_NAV_DATA_UPLOADED_TO_GITHUB_ARTIFACTS"
+      - uses: actions/setup-node@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_staging }}
+        with:
+          node-version: '22'
+      - name: Install Railway CLI (deploy via upload, NEVER source connect)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_staging }}
+        run: npm install -g @railway/cli
+      - name: Authorize strictly environment-scoped staging upload
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_staging }}
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN" || { echo "::error::Staging project token missing"; exit 1; }
+          railway status --json > "$RUNNER_TEMP/railway-context.json"
+          python - <<'PY'
+          import json,os,pathlib
+          v=json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/"railway-context.json").read_text())
+          assert v["id"]==os.environ["PROJECT_ID"], "wrong project"
+          print("PROJECT_ID_VERIFIED",v["id"])
+          PY
+      - name: Upload source bundle ONLY to staging service via railway up
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_staging }}
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "TARGET_ENVIRONMENT=staging"
+          echo "SOURCE_MUTATION_CLI=FORBIDDEN"
+          railway up "$RUNNER_TEMP/ghcr-free-staging" \
+            --path-as-root --no-gitignore \
+            --project "$PROJECT_ID" \
+            --environment "$STAGING_ENVIRONMENT_ID" \
+            --service "$SERVICE_ID" --ci
+      - name: Verify authenticated source-backed multilingual retrieval
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_staging }}
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/aq_verify_remote_semantic.py \
+            --url https://nav2015-agent-staging.up.railway.app/ \
+            --expected-units 39788 --retries 15

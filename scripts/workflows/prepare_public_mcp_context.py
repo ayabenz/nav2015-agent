@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import shutil
 
-ALLOWED_ROOT_FILES = ("pyproject.toml", "Dockerfile.public")
+ALLOWED_ROOT_FILES = ("pyproject.toml", "Dockerfile.public", "Dockerfile.public.onnx")
 ALLOWED_RUNTIME = (
     "scripts/workflows/start_public_mcp.py",
     "scripts/workflows/verify_prebuilt_semantic.py",

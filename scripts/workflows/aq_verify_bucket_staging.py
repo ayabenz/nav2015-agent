@@ -204,7 +204,23 @@ def main() -> None:
             and entry.get("target_invocation_verified") is False
             for entry in dispatch.get("candidates", [])
         ), "Indirect dynamic RUN was promoted beyond source-only status"
+        record_id_origins = [
+            item["runtime_record_field_origin"]
+            for item in dispatch.get("candidates", [])
+            if isinstance(item.get("runtime_record_field_origin"), dict)
+        ]
+        if not record_id_origins:
+            continue
+        assert all(origin.get("source_sha256")
+                   and origin.get("source_file")
+                   and isinstance(origin.get("field_id"), int)
+                   and origin.get("runtime_value_known") is False
+                   and origin.get("runtime_dispatch_verified") is False
+                   for origin in record_id_origins), (
+            "Dynamic RUN runtime field origin lacks independent Table evidence"
+        )
         selected_dispatch = {
+            "record_field_origins_attested": len(record_id_origins),
             "object": object_name,
             "source_bound_candidates": dispatch["candidate_count"],
             "unresolved_candidates": len(dispatch.get("unresolved", [])),
@@ -276,6 +292,7 @@ def main() -> None:
         "recursive_var_business_accuracy": "NOT_SCORED",
         "source_bound_indirect_dispatch": selected_dispatch,
         "indirect_dispatch_business_accuracy": "NOT_SCORED",
+        "source_indirect_runtime_record_field_verified": True,
     }, sort_keys=True))
 
 

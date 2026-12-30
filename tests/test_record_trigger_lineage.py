@@ -89,7 +89,7 @@ def test_field_validate_does_not_invent_table_level_onvalidate_source():
     linked, report = _link('Journal.VALIDATE("Status",CodeValue);')
     assert linked["trigger"] == "OnValidate"
     assert linked["candidate"] is None
-    assert linked["status"] == "trigger_declaration_not_attested"
+    assert linked["status"] == "field_onvalidate_declaration_not_attested"
     assert report["unresolved_trigger_candidates"] == 1
 
 
@@ -103,3 +103,40 @@ def test_source_trigger_attestation_budget_is_disclosed():
     assert report["source_attested_trigger_candidates"] == 1
     assert any(e.get("record_trigger_lineage", {}).get("status") ==
                "trigger_attestation_budget_exhausted" for e in events)
+
+
+def test_field_validate_attests_exact_original_table_field_trigger_line():
+    source = SOURCE.replace(
+        "{ 1 ; ; Status ; Code20 }",
+        "{ 1 ; ; Status ; Code20 ;OnValidate=BEGIN\n"
+        "      ERROR('Invalid status');\n"
+        "    END; }",
+    )
+    originals = {90301: {
+        "source_file": "table90301.txt",
+        "source_sha256": "e" * 64,
+        "object_text": source,
+        "object_line_start": 200,
+    }}
+    events = _events('Journal.VALIDATE("Status",CodeValue);')
+    report = attach_record_trigger_lineage(
+        events, {"journal": 90301}, originals)
+    event = next(e for e in events if e["kind"] == "record_mutation_candidate")
+    linked = event["record_trigger_lineage"]
+    assert linked["status"] == "source_attested_potential_field_validation"
+    assert linked["table_trigger_source_verified"] is True
+    assert linked["field"]["id"] == 1
+    assert linked["candidate"]["entry_id"] == "Table 90301.Field[1].OnValidate"
+    assert linked["candidate"]["source_sha256"] == "e" * 64
+    assert linked["candidate"]["line_start"] >= 200
+    assert linked["candidate"]["body_extracted"] is False
+    assert linked["trigger_code_execution_verified"] is False
+    assert report["source_attested_trigger_candidates"] == 1
+
+
+def test_missing_field_onvalidate_declaration_is_not_a_claim_of_no_validation():
+    linked, report = _link('Journal.VALIDATE("Status",CodeValue);')
+    assert linked["status"] == "field_onvalidate_declaration_not_attested"
+    assert linked["field"]["id"] == 1
+    assert linked["table_trigger_source_verified"] is False
+    assert report["unresolved_trigger_candidates"] == 1

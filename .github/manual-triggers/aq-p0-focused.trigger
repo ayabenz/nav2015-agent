@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: generic indirect RUN dispatch source evidence and procedure lexical VAR binding
+scope: lexically scoped NAV VAR declarations and source-backed CODEUNIT.RUN indirect dispatch
 requested-at: 2026-12-30
-sequence: 163
+sequence: 164

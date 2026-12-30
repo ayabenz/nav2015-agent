@@ -2926,6 +2926,11 @@
     "production_promotion": false,
     "notes": "No datascrip/OAuth/prod/Hardened change; see reports/datascrip/aq/P0_P4_SOURCE_REASONING_20261230.md",
     "latest_focused_passed": 195,
-    "latest_focused_commit_sha": "9a9e3ddd44fe0e7a690afabf9708199a243c3441"
+    "latest_focused_commit_sha": "9a9e3ddd44fe0e7a690afabf9708199a243c3441",
+    "original_source_e2e_status": "SUCCESS_ISOLATED_AUTHENTICATED_NOT_STAGING",
+    "original_source_e2e_commit_sha": "56ad76c63927b2277bc9f6753d390e5242031dfd",
+    "diagnostic_question_count": 5,
+    "diagnostics_with_source_audited_lines": 2,
+    "semantic_answer_accuracy": "NOT_SCORED"
   }
 }

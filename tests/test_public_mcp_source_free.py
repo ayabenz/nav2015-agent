@@ -134,3 +134,30 @@ def test_public_image_does_not_mutate_production_or_private_ghcr():
     assert "github.event.head_commit" not in workflow
     assert "SOURCE_FREE_CONTEXT_VERIFIED" in workflow
     assert "Dockerfile.public" in workflow
+
+def test_public_context_ignores_only_generated_python_bytecode(tmp_path):
+    context = _import_script("prepare_public_mcp_context")
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "pyproject.toml").write_text("ok")
+    (repo / "Dockerfile.public").write_text("FROM scratch")
+    (repo / "Dockerfile.public.onnx").write_text("FROM scratch")
+    scripts = repo / "scripts/workflows"
+    scripts.mkdir(parents=True)
+    for name in ("start_public_mcp.py", "verify_prebuilt_semantic.py"):
+        (scripts / name).write_text("pass")
+    app = repo / "src/nav_ai"
+    app.mkdir(parents=True)
+    (app / "mcp_http.py").write_text("value = 1")
+    bytecode = app / "__pycache__"
+    bytecode.mkdir()
+    (bytecode / "mcp_http.cpython-311.pyc").write_bytes(b"generated")
+    prepared = tmp_path / "app-only"
+    result = context.make_context(repo, prepared)
+    assert result["source_archive_included"] is False
+    assert not (prepared / "src/nav_ai/__pycache__").exists()
+    # An unknown file under __pycache__ is NOT granted a free pass.
+    (bytecode / "secret.sqlite").write_bytes(b"private data")
+    with pytest.raises(ValueError, match="non-Python"):
+        context.make_context(repo, tmp_path / "second-context")
+

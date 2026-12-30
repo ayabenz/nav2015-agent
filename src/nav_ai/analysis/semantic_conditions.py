@@ -139,6 +139,62 @@ def parse_record_variables(source: str) -> dict[str, int]:
     return result
 
 
+def resolve_record_variable_scope(
+    parsed_object: dict[str, Any],
+    procedure: dict[str, Any],
+    declaration_source: str,
+) -> dict[str, Any]:
+    """Resolve Record globals plus procedure locals without scope leakage.
+
+    Object-global symbols precede the first procedure declaration in NAV C/AL.
+    Local variables and parameters shadow globals even when their types are
+    not Record; unresolved symbols must never inherit a different scope.
+    """
+    from .parser import VAR_RE
+
+    procedures = parsed_object.get("procedures", [])
+    first_proc_line = min(
+        (int(p["line_start"]) for p in procedures), default=2**31 - 1)
+    globals_found: dict[str, int] = {}
+    for item in parsed_object.get("variables", []):
+        if int(item.get("line", 2**31 - 1)) >= first_proc_line:
+            continue
+        match = re.fullmatch(
+            r"Record\s+(\d+)", str(item.get("data_type", "")).strip(), re.I)
+        if match:
+            globals_found[str(item["name"]).casefold()] = int(match.group(1))
+
+    local_types: dict[str, str] = {}
+    for parameter in procedure.get("parameters", []):
+        name = str(parameter.get("name", "")).strip().casefold()
+        if name:
+            local_types[name] = str(parameter.get("data_type", ""))
+    for line in declaration_source.splitlines():
+        match = VAR_RE.match(line)
+        if match:
+            name = (match.group(1) or match.group(2) or "").strip().casefold()
+            if name:
+                local_types[name] = match.group(4).strip()
+
+    shadowed = sorted(set(globals_found) & set(local_types))
+    resolved = {
+        name: table_id for name, table_id in globals_found.items()
+        if name not in local_types
+    }
+    for name, value_type in local_types.items():
+        match = re.fullmatch(r"Record\s+(\d+)", value_type.strip(), re.I)
+        if match:
+            resolved[name] = int(match.group(1))
+    return {
+        "records": resolved,
+        "global_records_resolved": len(globals_found),
+        "local_symbols_declared": len(local_types),
+        "shadowed_record_globals": shadowed,
+        "runtime_values_verified": False,
+        "source_scope": "NAV_global_prefix_and_exact_procedure_signature",
+    }
+
+
 def resolve_condition(
     expression: str,
     variables: dict[str, int],

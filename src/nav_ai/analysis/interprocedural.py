@@ -305,7 +305,9 @@ def analyze_direct_call_bindings(
                 })
                 continue
             actual = actuals[index]
-            record_type = receiver_types.get(actual.strip('"').casefold())
+            declared_type = receiver_types.get(actual.strip('"').casefold())
+            record_type = (declared_type if declared_type and
+                           declared_type.startswith("Table ") else None)
             literal = actual.upper() in {"TRUE", "FALSE"}
             formal_record = re.search(r"\bRecord\s+(\d+)", formal["data_type"], re.I)
             mapped.append({
@@ -314,9 +316,10 @@ def analyze_direct_call_bindings(
                 "by_reference": formal["by_reference"],
                 "argument": actual,
                 "argument_record_type": record_type,
+                "argument_declared_type": declared_type,
                 "type_match": (
-                    record_type == f"Table {formal_record.group(1)}"
-                    if record_type and formal_record
+                    declared_type == f"Table {formal_record.group(1)}"
+                    if formal_record and declared_type
                     else ("compatible_literal" if literal and formal["data_type"].casefold() == "boolean"
                           else "unresolved")
                 ),

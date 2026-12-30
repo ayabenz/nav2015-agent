@@ -27,7 +27,20 @@ _SHA = re.compile(r"^[a-f0-9]{40}$")
 
 @lru_cache(maxsize=1)
 def _load_encoder(revision: str):
-    """Use only an already-installed, locally cached model at serving time."""
+    """Use a source-independent pinned encoder without network or NAV data.
+
+    The lightweight ONNX backend is opt-in and numerically compared against
+    the original SentenceTransformer embeddings before activation.
+    """
+    backend = os.environ.get("NAV_SEMANTIC_ENCODER_BACKEND", "torch").lower()
+    if backend == "onnx":
+        from .onnx_encoder import PublicOnnxEncoder
+        root = os.environ.get("NAV_SEMANTIC_ENCODER_DIR", "")
+        if not root:
+            raise ValueError("NAV_SEMANTIC_ENCODER_DIR is required for ONNX")
+        return PublicOnnxEncoder(revision, root)
+    if backend != "torch":
+        raise ValueError("Unknown multilingual encoder backend")
     from sentence_transformers import SentenceTransformer
     return SentenceTransformer(MODEL_ID, revision=revision, local_files_only=True, trust_remote_code=False)
 

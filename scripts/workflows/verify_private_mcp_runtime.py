@@ -34,9 +34,23 @@ def check_catalog() -> tuple[str, str, str]:
         actual = hashlib.file_digest(stream, "sha256").hexdigest()
     assert actual == receipt["catalog_sha256"], "Native catalog hash mismatch"
     assert receipt.get("mcp_projection_version") == 2, "Unsupported native catalog generation"
+    bpr = json.loads(Path(
+        "reports/datascrip/business_process/verified_aggregate_bpr/verified-bpr-receipt.json"
+    ).read_text(encoding="utf-8"))
+    assert (receipt.get("producer_run_id") == bpr.get("producer_run_id")
+            and receipt.get("source_sha") == bpr.get("source_sha")
+            and receipt.get("analysis_fingerprint") == bpr.get("analysis_fingerprint")), (
+        "Native candidate catalog belongs to a different verified NAV generation"
+    )
     with sqlite3.connect(catalog.as_uri() + "?mode=ro", uri=True) as db:
         assert db.execute("PRAGMA integrity_check").fetchone() == ("ok",), "Native catalog corrupt"
         count = db.execute("SELECT count(*) FROM candidates").fetchone()[0]
+        mixed = db.execute(
+            "SELECT count(*) FROM candidates WHERE source_sha IS NULL OR source_sha != ? "
+            "OR analysis_fingerprint IS NULL OR analysis_fingerprint != ?",
+            (bpr["source_sha"], bpr["analysis_fingerprint"]),
+        ).fetchone()[0]
+        assert mixed == 0, "Mixed native candidate source/analysis generations"
         assert count == receipt["candidate_count"] and count > 0, "Candidate inventory incomplete"
         row = db.execute(
             """SELECT s.candidate_id,s.name,s.section,s.ordinal
@@ -92,8 +106,12 @@ async def run() -> None:
                     "company": "datascrip", "target": source_target,
                     "start_line": 1, "max_chars": 2500,
                 }))
-            assert source_result.get("status") not in ("error", "unavailable", "not_found"), (
+            assert source_result.get("status") == "success", (
                 "Original-source MCP reader could not read a source-indexed NAV object"
+            )
+            source = source_result.get("result") or {}
+            assert source.get("source_sha256") and source.get("source"), (
+                "MCP source reader did not return original NAV source with its digest"
             )
             lexical = payload(await session.call_tool(
                 "retrieve_nav_source_body_evidence", {
@@ -106,6 +124,9 @@ async def run() -> None:
             )
             assert coverage.get("semantic_index_status") == "ready", (
                 "Multilingual semantic SQLite was packaged but not used by retrieval"
+            )
+            assert coverage.get("semantic_candidates_returned", 0) > 0, (
+                "Semantic SQLite was marked ready but produced no indexed candidates"
             )
             missing = sorted(set(REQUIRED_TOOLS) - tools)
             assert not missing, "Native MCP tools missing: " + ", ".join(missing)

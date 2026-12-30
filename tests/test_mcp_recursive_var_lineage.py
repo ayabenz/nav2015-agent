@@ -206,3 +206,44 @@ def test_recursive_public_schema_dynamic_dispatch_opt_in_is_backward_compatible(
     with pytest.raises(ToolContractError):
         _validate("trace_nav_recursive_call_graph",
                   {**payload, "include_dynamic_calls": "TRUE"})
+
+
+def test_source_assigned_run_candidate_is_attested_but_not_proven_reaching(monkeypatch):
+    caller = """OBJECT Codeunit 90401 Caller
+{
+  CODE
+  {
+    PROCEDURE Start@1(ID@2 : Integer);
+    BEGIN
+      ID := 90402;
+      CODEUNIT.RUN(ID);
+    END;
+  }
+}"""
+    callee = """OBJECT Codeunit 90402 Indirect
+{
+  PROPERTIES
+  {
+    OnRun=BEGIN
+            ERROR('Conditional failure');
+          END;
+  }
+  CODE
+  {
+  }
+}"""
+    def read(_base, _company, name):
+        source = {"Codeunit 90401": caller, "Codeunit 90402": callee}[name]
+        return {"object_text": source, "source_file": name + ".txt",
+                "source_sha256": hashlib.sha256(source.encode()).hexdigest()}
+    monkeypatch.setattr(mcp_recursive, "_resolve_object", read)
+    result = mcp_recursive._bounded_original_dynamic_dispatch(
+        "demo", Path("."), "Codeunit 90401.Start", [])
+    site = result["candidates"][0]
+    assert site["candidate_object"] is None
+    potential = site["possible_source_attested_assignment_targets"]
+    assert potential[0]["object"] == "Codeunit 90402"
+    assert potential[0]["source_attested"] is True
+    assert potential[0]["reaching_definition_verified"] is False
+    assert potential[0]["runtime_invoked"] is False
+    assert result["indirect_calls_executed_verified"] is False

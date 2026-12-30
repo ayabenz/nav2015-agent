@@ -72,6 +72,14 @@ def test_real_condition_tool_binds_with_receiver_to_procedure_record(monkeypatch
     assert fields[0]["field_id"] == 1
     assert result["runtime_evaluated"] is False
     assert result["assignment_flow_analysis"]["record_mutation_candidate_count"] == 1
+    chain = result["static_causal_evidence"]
+    assert chain["analysis"] == "bounded_original_source_static_causal_hypotheses"
+    assert any(item["possible_effect"]["operation"] == "MODIFY"
+               and item["claim_status"] == "Conditional"
+               and item["cause"][0]["condition"].startswith('"Status"')
+               and item["causal_runtime_verified"] is False
+               for item in chain["chains"])
+    assert chain["source_sha256"] == "c" * 64
 
 
 def test_missing_table_source_abstains_on_field_details(monkeypatch):

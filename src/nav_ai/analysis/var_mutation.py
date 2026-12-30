@@ -77,7 +77,25 @@ def analyze_var_parameter_mutations(
                     "callee_parameter": event.get("callee_parameter"),
                     "mapping": event.get("mapping"),
                 })
+        record_operations = [
+            {
+                "operation": event["operation"],
+                "receiver": event["receiver"],
+                "arguments": event["arguments"],
+                "line": event["line"],
+                "path": event["path"],
+                "source_file": event["source_file"],
+                "database_write_verified": False,
+                "trigger_side_effects_verified": False,
+                "runtime_executed": False,
+            }
+            for event in flow.get("events", [])
+            if event.get("kind") == "record_mutation_candidate"
+            and re.sub(r"\\s+", "", str(event.get("receiver", ""))).casefold() == key
+        ]
         summaries.append({
+            "potential_record_operations": record_operations,
+            "record_operation_count": len(record_operations),
             "parameter": name,
             "formal_type": parameter["data_type"],
             "mutations": effects,
@@ -93,5 +111,6 @@ def analyze_var_parameter_mutations(
             "Nested procedure calls are included only when the caller supplies a validated call_effects map; triggers, database writes and implicit side effects are not propagated.",
             "No expression is evaluated; assigned values remain symbolic.",
             "No mutation found means no supported explicit assignment was detected, not proof of immutability.",
+            "Record INSERT/MODIFY/DELETE/VALIDATE calls on VAR formals are possible static effects; their trigger, database and runtime behavior is not verified.",
         ],
     }

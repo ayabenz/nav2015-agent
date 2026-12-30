@@ -613,3 +613,34 @@ def test_source_index_handoff_arguments_resolve_to_exact_original_source(tmp_pat
             assert excerpt["line_end"] == raw["line_end"]
             assert hit["causal_answer_verified"] is False
 
+
+
+def test_retrieval_handoff_exposes_unverified_causal_gaps_across_domains(tmp_path):
+    archive, dest, examples = _create_source(tmp_path)
+    build_source_body_index(archive, dest)
+    for _typ, _oid, object_name, procedure, _condition, _effect in examples:
+        query = f"{object_name} {procedure}"
+        out = retrieve_nav_source_body_evidence("example", query, str(tmp_path), limit=10)
+        assert out["matches"]
+        matched = next(row for row in out["matches"]
+                       if row["procedure_name"] == procedure)
+        assert matched["source_line_independently_attested"] is True
+        assert matched["context_coherence"]["causal_claim_verified"] is False
+        assert matched["claim_status"] == "Unknown"
+        assert "interprocedural_effects_not_verified" in matched["evidence_gaps"]
+        assert "data_origin_not_verified" in matched["evidence_gaps"]
+        assert not matched["causal_answer_verified"]
+        assert not out["question_answer_verified"]
+
+
+def test_identity_only_match_must_request_executable_statement_proof(tmp_path):
+    archive, dest, _ = _create_source(tmp_path)
+    build_source_body_index(archive, dest)
+    out = retrieve_nav_source_body_evidence(
+        "example", "EvaluateCharge", str(tmp_path), limit=10)
+    matches = [row for row in out["matches"] if row["procedure_name"] == "EvaluateCharge"]
+    assert matches
+    for row in matches:
+        assert row["claim_status"] == "Unknown"
+        if row["match_scope"] == "identity_only":
+            assert "executable_statement_not_established" in row["evidence_gaps"]

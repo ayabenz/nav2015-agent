@@ -38,7 +38,6 @@ def test_install_and_activate_only_verified_private_nav_generation(tmp_path):
     assert (volume / "active").is_symlink()
     assert (volume / "active/data/search/datascrip/source_semantic.db").is_file()
     assert (volume / "active/private-evidence-files.json").is_file()
-    assert not (pathlib.Path("data") / "input" / "datascrip" / "datascrip.zip").is_file() or True
 
 
 def test_mismatched_producer_never_activates_evidence(tmp_path):

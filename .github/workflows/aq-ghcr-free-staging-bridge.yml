@@ -61,6 +61,12 @@ jobs:
           set -euo pipefail
           docker run --rm --network none --entrypoint /usr/local/bin/python "$PRIVATE_IMAGE" \
             /app/scripts/workflows/verify_prebuilt_semantic.py --root /app --producer-commit "$PRODUCER_SHA"
+      - name: Verify actual semantic query fits Railway Free 512 MB memory
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --memory 512m --memory-swap 512m \
+            --cpus 1 --entrypoint /usr/local/bin/python "$PRIVATE_IMAGE" \
+            -c "import json; from pathlib import Path; from nav_ai.source_semantic_index import semantic_candidates; m=json.loads(Path('/app/data/search/datascrip/source_semantic_manifest.json').read_text()); v=semantic_candidates('datascrip','kapan posting jurnal dicek', '/app/data', source_sha256=m['original_source_zip_sha256'], limit=3); assert v['status']=='ready' and v['candidates'],v; print('FREE_PLAN_SEMANTIC_MEMORY_PROBE_PASS',len(v['candidates']))"
       - name: Export flattened immutable image to a PRIVATE ephemeral staging context
         shell: bash
         run: |
@@ -108,7 +114,6 @@ jobs:
             }
           }
           EOF
-          printf "rootfs.tar.gz\n" > "$RUNNER_TEMP/ghcr-free-staging/.railwayignore"
           sha256sum "$RUNNER_TEMP/ghcr-free-staging/rootfs.tar.gz" | cut -d' ' -f1 > "$RUNNER_TEMP/private-rootfs-sha256.txt"
           echo "BUNDLE_READY_FROM_VERIFIED_PRIVATE_GHCR"
       - name: Upload size and SHA diagnostic only (never upload NAV bundle as public artifact)

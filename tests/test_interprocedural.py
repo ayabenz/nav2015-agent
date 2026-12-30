@@ -491,3 +491,103 @@ def test_graph_join_exposes_source_bound_var_lineage_and_possible_record_writes(
     assert writes[0]["caller_argument"] == "Journal"
     assert writes[0]["database_write_verified"] is False
     assert writes[0]["runtime_executed"] is False
+
+
+def test_call_binding_uses_active_procedure_codeunit_scope_not_other_local():
+    caller = """OBJECT Codeunit 61000 Caller
+{
+  CODE
+  {
+    VAR
+      Worker@1 : Codeunit 61001;
+      Header@2 : Record 81;
+    PROCEDURE First@3();
+    BEGIN
+      Worker.Apply(Header);
+    END;
+    PROCEDURE Second@4();
+    VAR
+      Worker@5 : Codeunit 61002;
+    BEGIN
+      Worker.Apply(Header);
+    END;
+  }
+}"""
+    callee = """OBJECT Codeunit 61001 Worker
+{
+  CODE
+  {
+    PROCEDURE Apply@1(VAR Header@2 : Record 81);
+    BEGIN
+      Header."Posting Date" := TODAY;
+    END;
+  }
+}"""
+    result = analyze_direct_call_bindings(caller, callee, "Apply")
+    assert len(result["call_sites"]) == 1
+    assert result["call_sites"][0]["arguments"][0]["type_match"] is True
+
+
+def test_call_binding_never_borrows_formal_record_type_from_other_procedure():
+    caller = """OBJECT Codeunit 61000 Caller
+{
+  CODE
+  {
+    VAR
+      Worker@1 : Codeunit 61001;
+    PROCEDURE First@2(Header@3 : Record 81);
+    BEGIN
+      Worker.Apply(Header);
+    END;
+    PROCEDURE Second@4(Header@5 : Record 36);
+    BEGIN
+      Worker.Apply(Header);
+    END;
+  }
+}"""
+    callee = """OBJECT Codeunit 61001 Worker
+{
+  CODE
+  {
+    PROCEDURE Apply@1(VAR Journal@2 : Record 81);
+    BEGIN
+      Journal."Posting Date" := TODAY;
+    END;
+  }
+}"""
+    result = analyze_direct_call_bindings(caller, callee, "Apply")
+    assert len(result["call_sites"]) == 2
+    sites = sorted(result["call_sites"], key=lambda site: site["line"])
+    assert sites[0]["arguments"][0]["type_match"] is True
+    assert sites[1]["arguments"][0]["argument_record_type"] == "Table 36"
+    assert sites[1]["arguments"][0]["type_match"] is False
+
+
+def test_nonrecord_local_shadows_global_record_in_call_arguments():
+    caller = """OBJECT Codeunit 61000 Caller
+{
+  CODE
+  {
+    VAR
+      Worker@1 : Codeunit 61001;
+      Header@2 : Record 81;
+    PROCEDURE First@3();
+    VAR
+      Header@4 : Boolean;
+    BEGIN
+      Worker.Apply(Header);
+    END;
+  }
+}"""
+    callee = """OBJECT Codeunit 61001 Worker
+{
+  CODE
+  {
+    PROCEDURE Apply@1(VAR Journal@2 : Record 81);
+    BEGIN
+    END;
+  }
+}"""
+    site = analyze_direct_call_bindings(caller, callee, "Apply")["call_sites"][0]
+    assert site["arguments"][0]["argument_record_type"] is None
+    assert site["arguments"][0]["type_match"] != True

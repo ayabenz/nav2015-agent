@@ -1,5 +1,5 @@
-request: build-slim-public-onnx-mcp-source-free
+request: lightweight-multilingual-onnx-for-railway-free
 model-revision: e8f8c211226b894fcb81acc59f3b34ba3efd5f42
-scope: verified best quantization parity, safe python bytecode exclusion, 512MB RAM and no NAV data
+scope: remove Transformers runtime, direct tokenizer, ONNX low-memory settings, numeric parity and 512MiB gate
 requested-at: 2026-12-30
-sequence: 5
+sequence: 6

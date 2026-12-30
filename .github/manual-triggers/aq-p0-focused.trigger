@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: P1 source-bound CALL arity Record VAR conflict conditional overwrite and CFG database effects
+scope: P1 corrected Record operation syntax and exact interprocedural effect tests
 requested-at: 2026-12-30
-sequence: 142
+sequence: 143

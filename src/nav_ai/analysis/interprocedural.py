@@ -610,10 +610,19 @@ def _compose_bounded_transitive_var_candidates(
                         or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_@]*', actual)):
                     gaps.add("unresolved_transitive_var_alias")
                     continue
+                # Keep callsite-specific provenance when the same edge has
+                # multiple call sites. Guards are static path hypotheses; they
+                # cannot certify runtime feasibility or a definite VAR write.
                 matches.append({
                     **candidate,
                     "target": actual + target[len(formal):],
                     "path": [parent["graph_caller"], *candidate["path"]],
+                    "caller_callsite_line": site.get("line"),
+                    "caller_guard_paths": site.get("caller_cfg_guards", []),
+                    "caller_guard_status": site.get(
+                        "caller_cfg_guard_status", "unresolved"),
+                    "caller_source_file": site.get("source_file"),
+                    "joint_path_feasibility_verified": False,
                     "status": "Possible",
                     "final_value_verified": False,
                     "runtime_evaluated": False,
@@ -653,7 +662,9 @@ def _compose_bounded_transitive_var_candidates(
         distinct = {}
         for item in chain:
             key = (item["target"].casefold(), item.get("expression"),
-                   tuple(item["path"]), item.get("source_line"))
+                   tuple(item["path"]), item.get("source_line"),
+                   item.get("caller_callsite_line"),
+                   repr(item.get("caller_guard_paths")))
             distinct[key] = item
         edge["possible_transitive_var_effects"] = list(distinct.values())
     return {

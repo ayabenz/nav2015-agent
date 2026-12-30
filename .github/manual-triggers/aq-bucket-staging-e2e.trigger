@@ -1,3 +1,3 @@
 request: authenticated-railway-bucket-mcp-e2e
-scope: OAuth staging E2E multi-hop VAR original-source recursive graph guard paths semantic native SQLite
-sequence: 6
+scope: P1 source-attested conditional causal proof with 145 tests multi-hop VAR native semantic graph authenticated staging
+sequence: 7

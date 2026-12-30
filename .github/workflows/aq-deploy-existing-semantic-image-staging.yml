@@ -1,0 +1,121 @@
+name: AQ Deploy EXISTING Private Semantic Image to Railway Staging
+
+# No model install, no SQLite rebuild, no Docker build or image push.
+# Source changes must be explicitly authorized; only staging is targeted.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - '.github/manual-triggers/aq-semantic-deploy-only.trigger'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: aq-semantic-deploy-existing-staging
+  cancel-in-progress: false
+
+env:
+  BUILD_RUN_ID: '52643209700'
+  SOURCE_PRODUCER_COMMIT: ad366d97db5012bc1914fd0bf3490f55ed21c8bd
+  EXPECTED_IMAGE_REPOSITORY: ghcr.io/ayabenz/nav2015-agent-mcp-private
+  RAILWAY_PROJECT_ID: aef54bff-13b8-4e79-a3f2-71d13557010c
+  RAILWAY_STAGING_ENVIRONMENT_ID: 8ed95478-c85a-4a7e-8665-2538d72eda3b
+  RAILWAY_STAGING_SERVICE_ID: 63f5fbb7-b0e0-4398-9e09-a98854a8ed21
+
+jobs:
+  deploy-existing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download existing immutable private image receipt only
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ env.BUILD_RUN_ID }}
+          name: aq-semantic-private-image-receipt-${{ env.BUILD_RUN_ID }}
+          github-token: ${{ github.token }}
+          path: .stage-receipt
+      - name: Verify image digest, model, original source generation and private registry
+        id: receipt
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, pathlib, re
+          p=pathlib.Path('.stage-receipt/semantic-private-image-receipt.json')
+          v=json.loads(p.read_text(encoding='utf-8'))
+          image=v.get('image','')
+          repo=os.environ['EXPECTED_IMAGE_REPOSITORY']
+          assert v['status']=='PRIVATE_IMAGE_BUILT'
+          assert v['private_registry_verified'] is True
+          assert v['production_deployed'] is False
+          assert v['producer_run']==int(os.environ['BUILD_RUN_ID'])
+          assert v['producer_commit']==os.environ['SOURCE_PRODUCER_COMMIT']
+          assert v['units']==39788 and v['vectors']==63072
+          assert re.fullmatch(re.escape(repo)+r'@sha256:[0-9a-f]{64}',image)
+          digest=image.split('@',1)[1]
+          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as stream:
+              stream.write('image='+image+'\n')
+              stream.write('digest='+digest+'\n')
+          print('PREBUILT_PRIVATE_IMAGE_RECEIPT_VERIFIED',digest)
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Railway CLI only (not Docker)
+        run: npm install -g @railway/cli
+      - name: Verify read-only staging context
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN" || { echo "::error title=Railway staging token missing::Configure RAILWAY_STAGING_TOKEN for read-only project context."; exit 1; }
+          railway status --json > "$RUNNER_TEMP/railway-context.json"
+          python - <<'PY'
+          import json,os,pathlib
+          ctx=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'railway-context.json').read_text())
+          assert ctx.get('id')==os.environ['RAILWAY_PROJECT_ID'], 'Wrong Railway project'
+          print('STAGING_PROJECT_VERIFIED')
+          PY
+      - name: Require authorized Railway source-update token before changing any deployment
+        env:
+          RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_API_TOKEN" || { echo "::error title=Railway authorization required::Previous project RAILWAY_STAGING_TOKEN returned Unauthorized on source connect. Set GitHub environment staging secret RAILWAY_API_TOKEN with source-update permission, or connect the private image manually in Railway staging. Never publish the NAV image."; exit 1; }
+          echo "AUTHORIZED_SOURCE_CHANGE_TOKEN_AVAILABLE"
+      - name: Connect only existing private digest to staging
+        env:
+          RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+          EXACT_IMAGE: ${{ steps.receipt.outputs.image }}
+        run: |
+          set -euo pipefail
+          test -n "$EXACT_IMAGE"
+          # Project-scoped RAILWAY_TOKEN is intentionally UNSET here: it could
+          # read staging status but cannot authorize the serviceConnect mutation.
+          if ! env -u RAILWAY_TOKEN railway service source connect \
+              --image "$EXACT_IMAGE" \
+              --project "$RAILWAY_PROJECT_ID" \
+              --environment "$RAILWAY_STAGING_ENVIRONMENT_ID" \
+              --service "$RAILWAY_STAGING_SERVICE_ID" --json; then
+            echo "::error title=Railway private image deployment blocked::Confirm RAILWAY_API_TOKEN has workspace permission to change this staging service. Set Railway staging service Settings > Source > Private Registry Credentials for ghcr.io with read:packages; do not expose the NAV image publicly."
+            exit 1
+          fi
+          echo "STAGING_PRIVATE_IMAGE_SOURCE_UPDATE_REQUESTED"
+      - name: Verify original NAV source and full semantic index through authenticated MCP
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/aq_verify_remote_semantic.py \
+              --url https://nav2015-agent-staging.up.railway.app/ \
+              --expected-units 39788 --retries 15

@@ -155,6 +155,24 @@ async def run() -> None:
             assert evidence.get("evidence_sha256") == first["evidence_sha256"], "Evidence hash mismatch"
             assert evidence.get("source_sha") and evidence.get("analysis_fingerprint"), "Evidence provenance missing"
             assert evidence.get("payload_chunk") is not None, "No native evidence content"
+    # Counterfactual: turn off just the private catalog configuration and show
+    # that the real MCP native search cannot answer. This proves that native
+    # evidence is consumed, not merely present somewhere in the Docker layer.
+    missing_root = str(Path(os.environ["NAV_CANDIDATE_CATALOG_DIR"]) / ".absent-probe")
+    disabled = StdioServerParameters(
+        command="python", args=["-m", "nav_ai.mcp_server"],
+        env={**os.environ, "NAV_CANDIDATE_CATALOG_DIR": missing_root},
+    )
+    async with stdio_client(disabled) as (reader, writer):
+        async with ClientSession(reader, writer) as session:
+            await session.initialize()
+            absent = payload(await session.call_tool(
+                "search_native_candidate_catalog",
+                {"query": tokens[0], "candidate_id": candidate_id, "limit": 5},
+            ))
+            assert absent.get("status") == "unavailable", (
+                "Native search unexpectedly bypassed missing candidate catalog"
+            )
     print("PRIVATE_NATIVE_MCP_TOOLS_ACTUALLY_USED", json.dumps({
         "verified_tool_count": len(REQUIRED_TOOLS),
         "catalog_sha256": catalog_sha,
@@ -163,6 +181,7 @@ async def run() -> None:
         "source_and_analysis_provenance": True,
         "original_nav_source_tool_used": True,
         "source_fts_and_semantic_index_tool_used": True,
+        "native_catalog_negative_control_verified": True,
     }, sort_keys=True))
 
 

@@ -118,7 +118,13 @@ def run() -> dict:
     call_receipts = []
     answer = ""
     for step in range(5):
-        response = generate(history, key)
+        response = generate(history, key, declarations=_DECLARATIONS,
+                            system_instruction=(
+                                "You control tool selection and investigation. "
+                                "Responses from staging MCP have been privacy-sanitized "
+                                "into boolean statuses and counts. Do not infer "
+                                "NAV business meaning or runtime activity from counts. "
+                                "You may call tools iteratively or state uncertainty."))
         candidates = response.get("candidates") or []
         if not candidates:
             raise RuntimeError("Gemini produced no candidate response")

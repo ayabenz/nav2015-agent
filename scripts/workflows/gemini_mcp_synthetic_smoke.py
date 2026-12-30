@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 API = "https://generativelanguage.googleapis.com/v1beta/models/"
-MODEL = os.environ.get("GEMINI_TEST_MODEL", "gemini-3.8-flash")
+MODEL = os.environ.get("GEMINI_TEST_MODEL", "gemini-3.5-flash-lite")
 MODEL_ALLOWED = set("abcdefghijklmnopqrstuvwxyz0123456789-_.")
 QUESTION = (
     "Pada source NAV sintetis, apa kondisi yang menyebabkan CheckDocument "
@@ -78,7 +79,7 @@ def generate(contents: list, api_key: str) -> dict:
                                "x-goog-api-key": api_key},
                       method="POST")
     try:
-        with urlopen(request, timeout=50) as response:
+        with urlopen(request, timeout=22) as response:
             return json.load(response)
     except HTTPError as error:
         # Do not print external API error bodies: they can include request data.
@@ -141,6 +142,26 @@ def run() -> dict:
             "independent_nav_semantic_accuracy_scored": False}
 
 
+def diagnose() -> None:
+    """Small authenticated model metadata probe; never print credentials."""
+    key = os.environ.get("GEMINI_API_KEY", "")
+    if not key:
+        raise ValueError("GEMINI_API_KEY GitHub secret is missing or empty")
+    request = Request(API + MODEL, headers={"x-goog-api-key": key})
+    try:
+        with urlopen(request, timeout=12) as response:
+            payload = json.load(response)
+    except HTTPError as error:
+        raise RuntimeError(f"Gemini model metadata request HTTP {error.code}") from None
+    except (URLError, TimeoutError) as error:
+        raise RuntimeError("Gemini model metadata endpoint connectivity failed") from None
+    supported = payload.get("supportedGenerationMethods") or []
+    print(f"Gemini model metadata reachable: model={MODEL} "
+          f"generateContent_supported={'generateContent' in supported}")
+    if "generateContent" not in supported:
+        raise RuntimeError("Requested Gemini model does not advertise generateContent")
+
+
 def main() -> None:
     output = Path(os.environ.get("GEMINI_SMOKE_REPORT", "gemini-smoke-report.json"))
     result = run()
@@ -154,4 +175,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--diagnose"]:
+        diagnose()
+    else:
+        main()

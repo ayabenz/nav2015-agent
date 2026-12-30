@@ -91,7 +91,7 @@ def analyze_var_parameter_mutations(
             }
             for event in flow.get("events", [])
             if event.get("kind") == "record_mutation_candidate"
-            and re.sub(r"\\s+", "", str(event.get("receiver", ""))).casefold() == key
+            and re.sub(r"\s+", "", str(event.get("receiver", ""))).casefold() == key
         ]
         summaries.append({
             "potential_record_operations": record_operations,

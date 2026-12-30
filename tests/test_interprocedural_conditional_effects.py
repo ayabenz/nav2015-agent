@@ -110,3 +110,29 @@ def test_invalid_argument_arity_must_not_propagate_record_effects():
     binding = _binding("TRUE", [])
     binding["call_sites"][0]["argument_count_valid"] = False
     assert build_caller_var_effect_map(binding) == {}
+
+
+def test_possible_conditional_overwrite_blocks_unconditional_var_propagation():
+    binding = _binding("TRUE", [])
+    binding["call_sites"][0]["var_parameter_effects"][0]["mutations"] = [
+        {"target": "Header.Status", "expression": "Status::Open",
+         "line": 10, "source_file": "callee.txt", "path": []},
+        {"target": "Header.Status", "expression": "Status::Released",
+         "line": 13, "source_file": "callee.txt",
+         "path": [{"if": "UnknownPredicate", "outcome": True}]},
+    ]
+    assert build_caller_var_effect_map(binding) == {}
+
+
+def test_impossible_conditional_overwrite_does_not_block_known_literal_path():
+    binding = _binding("FALSE", [])
+    binding["call_sites"][0]["var_parameter_effects"][0]["mutations"] = [
+        {"target": "Header.Status", "expression": "Status::Open",
+         "line": 10, "source_file": "callee.txt", "path": []},
+        {"target": "Header.Status", "expression": "Status::Released",
+         "line": 13, "source_file": "callee.txt",
+         "path": [{"if": "DoUpdate", "outcome": True}]},
+    ]
+    mapped = build_caller_var_effect_map(binding)
+    assert len(mapped[42]) == 1
+    assert mapped[42][0]["expression"] == "Status::Open"

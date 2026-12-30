@@ -70,6 +70,11 @@ def test_p10_source_origin_and_conditional_effect_are_not_runtime_claims(monkeyp
     first = r["variable_origin_candidates"][0]
     assert first["target"] == "Amount"
     assert first["expression"] == "Input"
+    assert first["source_category"] == "formal_parameter"
+    assert first["runtime_value_verified"] is False
+    assert exp._origin_category("'Ready'", []) == "literal"
+    assert exp._origin_category("Header.Quantity", []) == "record_field_or_qualified_symbol"
+    assert exp._origin_category("Input * Factor", []) == "symbolic_expression_or_call"
     assert "Input" in first["expression_references"]
     assert all(item["runtime_verified"] is False
                for item in r["variable_origin_candidates"])

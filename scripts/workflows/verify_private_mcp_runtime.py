@@ -152,7 +152,7 @@ async def run() -> None:
     candidate_id, indexed_name, catalog_sha = check_catalog()
     source_target, source_term = source_probe()
     graph_target, expected_edges = graph_probe()
-    params = StdioServerParameters(command="python", args=["-m", "nav_ai.mcp_server"])
+    # MCP stdio defaults to a restricted environment; pass the immutable image\n    # catalog and knowledge settings explicitly to the child MCP process.\n    params = StdioServerParameters(\n        command="python", args=["-m", "nav_ai.mcp_server"], env=dict(os.environ),\n    )
     async with stdio_client(params) as (reader, writer):
         async with ClientSession(reader, writer) as session:
             await session.initialize()

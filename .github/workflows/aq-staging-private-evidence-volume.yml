@@ -132,7 +132,18 @@ jobs:
             exit 1
           fi
           echo "STAGING_VOLUME_READ_ACCESS_VERIFIED"
+      - name: Read-only inventory of staging volume before any upload
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          for path in / /generations "/generations/$EVIDENCE_GENERATION" "/generations/$EVIDENCE_GENERATION/data" "/generations/$EVIDENCE_GENERATION/data/input/datascrip" "/generations/$EVIDENCE_GENERATION/data/search/datascrip"; do
+            echo "VOLUME_DIRECTORY=$path"
+            railway volume files --volume "$VOLUME_ID" list "$path" --json || echo "VOLUME_DIRECTORY_UNAVAILABLE=$path"
+          done
+          echo "VOLUME_READ_ONLY_INSPECTION_COMPLETE"
       - name: Upload only verified source and indexes to versioned staging volume path
+        if: ${{ false }} # Read-only diagnostic run; re-enable after checking volume inventory.
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
         run: |
@@ -150,6 +161,7 @@ jobs:
             data/search/datascrip/source_semantic_manifest.json "$prefix/search/datascrip/source_semantic_manifest.json"
           echo "FOUR_PROVENANCE_CHECKED_PRIVATE_VOLUME_FILES_UPLOADED"
       - name: Re-read private volume bytes and verify SHA-256 before announcing readiness
+        if: ${{ false }} # Read-only diagnostic run.
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
         run: |

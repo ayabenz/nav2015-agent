@@ -227,10 +227,14 @@ def _bounded_original_dynamic_dispatch(
                 from .source_audit import _resolve_named_object
                 kind = str(item.get("receiver", "")).strip().casefold()
                 if kind in {"codeunit", "report", "page", "xmlport"}:
-                    named = _resolve_named_object(
-                        data_dir, company, kind,
-                        str(item.get("named_object_reference") or ""),
-                    )
+                    try:
+                        named = _resolve_named_object(
+                            data_dir, company, kind,
+                            str(item.get("named_object_reference") or ""),
+                        )
+                    except (ValueError, KeyError, OSError, FileNotFoundError):
+                        named = {"status": "original_named_source_unavailable",
+                                 "candidate": None}
                     item["named_reference_resolution"] = named["status"]
                     if named.get("candidate"):
                         candidate = named["candidate"]

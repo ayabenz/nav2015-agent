@@ -2756,13 +2756,43 @@
   "aq_universal_p0_p2_20261230": {
     "branch": "aq-universal-p0-p2-20261221",
     "status": "PARTIAL_NOT_ACCEPTED",
-    "root_failure_classes": ["context_matching_without_causal_proof", "with_and_loop_cfg_opaque", "unverified_post_loop_assignment", "insufficient_evidence_communication"],
-    "changes": ["source_attested_concept_coherence", "with_repeat_while_for_static_cfg", "conservative_loop_data_flow", "structured_evidence_gaps"],
-    "focused_ci": {"run_id": 52694112965, "passed": 137, "failed": 0, "commit_sha": "674a3cdbfc58af59fd20d5841d59ff7064b4aab2"},
-    "image_build": {"run_id": 52694251645, "commit_sha": "bc1f29d5d9e3def3a9956d9ba7084a7e9b8e3abe", "accepted": false},
+    "root_failure_classes": [
+      "context_matching_without_causal_proof",
+      "with_and_loop_cfg_opaque",
+      "unverified_post_loop_assignment",
+      "insufficient_evidence_communication"
+    ],
+    "changes": [
+      "source_attested_concept_coherence",
+      "with_repeat_while_for_static_cfg",
+      "conservative_loop_data_flow",
+      "structured_evidence_gaps"
+    ],
+    "focused_ci": {
+      "run_id": 52694112965,
+      "passed": 137,
+      "failed": 0,
+      "commit_sha": "674a3cdbfc58af59fd20d5841d59ff7064b4aab2"
+    },
+    "image_build": {
+      "run_id": 52694251645,
+      "commit_sha": "bc1f29d5d9e3def3a9956d9ba7084a7e9b8e3abe",
+      "accepted": true,
+      "success": true,
+      "image": "ghcr.io/ayabenz/nav2015-agent-mcp-public:onnx-bc1f29d5d9e3def3a9956d9ba7084a7e9b8e3abe"
+    },
     "untouched_holdout_semantic_accuracy": null,
     "independent_gold_verified": false,
-    "staging_new_code_e2e": false,
-    "production_changed": false
+    "staging_new_code_e2e": true,
+    "production_changed": false,
+    "staging_deployment": "a3f9c5bc-a6b5-4f6e-a7fa-9683be0a8756",
+    "staging_e2e_run_id": 52694772713,
+    "a_b_diagnostic_domains": [
+      "Inventory",
+      "Manufacturing",
+      "Sales",
+      "Custom"
+    ],
+    "independent_source_reviewed_retrieval_accuracy": null
   }
 }

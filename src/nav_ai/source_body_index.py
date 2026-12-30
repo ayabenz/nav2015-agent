@@ -46,7 +46,7 @@ def _objects_in_member(member: str, text: str):
         prev = match.start()
         yield member, line, _canonical_object_text(body)
 
-from .hybrid_retrieval_recovery import lexical_root, matched_query_tokens
+from .hybrid_retrieval_recovery import lexical_root, matched_query_tokens, source_concept_coherence
 from .object_resolver import normalize
 from .semantic_relationships import _sanitized_lines
 from .statement_locality import statement_locality
@@ -633,8 +633,15 @@ def search_source_body_index(
             text, source_file=resolved["source_file"],
             source_sha256=resolved["source_sha256"])
         relevant_guards = select_relevant_direct_guards(guard_edges["edges"], terms)
+        # Context coherence requires multiple related source terms within an
+        # original question or model-proposed concept group. A single generic
+        # word match must not gain an artificial "business process" bonus.
+        coherence = source_concept_coherence(
+            [query, *extra], identity_terms=identity_coverage,
+            statement_terms=coverage)
         score = (len(coverage) * 14 + len({h["kind"] for h in hits}) * 7
-                 + 18 * len(identity_coverage) + locality["score"] - float(rank))
+                 + 18 * len(identity_coverage) + locality["score"] - float(rank)
+                 + coherence["score"])
         results.append({
             "identity": f"{identity}.{name}", "object_identity": identity,
             "procedure_name": name, "source_unit_kind": kind,
@@ -674,6 +681,8 @@ def search_source_body_index(
             "identity_evidence_scope": "sha_attested_original_object_procedure_signature",
             "unmatched_query_terms": sorted(terms-coverage-identity_coverage),
             "retrieval_score": round(score, 3),
+            "context_coherence": coherence,
+            "context_coherence_is_business_classification": False,
             "statement_locality": locality,
             "direct_guarded_effects": relevant_guards["edges"],
             "direct_guarded_effects_truncated": guard_edges["truncated"] or relevant_guards["truncated"],

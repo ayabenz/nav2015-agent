@@ -247,3 +247,46 @@ def test_source_assigned_run_candidate_is_attested_but_not_proven_reaching(monke
     assert potential[0]["reaching_definition_verified"] is False
     assert potential[0]["runtime_invoked"] is False
     assert result["indirect_calls_executed_verified"] is False
+
+
+def test_indirect_run_source_attests_runtime_record_id_field_without_guessing_value(monkeypatch):
+    codeunit = """OBJECT Codeunit 90401 Job Dispatcher
+{
+  PROPERTIES
+  {
+    TableNo=63000;
+    OnRun=BEGIN
+            CODEUNIT.RUN("Object ID to Run",Rec);
+          END;
+  }
+  CODE
+  {
+  }
+}"""
+    table = """OBJECT Table 63000 Queue Entry
+{
+  FIELDS
+  {
+    { 5 ; ;Object ID to Run ;Integer }
+  }
+}"""
+    def read(_root, _company, target):
+        text = {"Codeunit 90401": codeunit, "Table 63000": table}[target]
+        return {
+            "object_text": text, "object_line_start": 1,
+            "source_file": f"original/{target}.txt",
+            "source_sha256": hashlib.sha256(text.encode()).hexdigest(),
+        }
+    monkeypatch.setattr(mcp_recursive, "_resolve_object", read)
+    result = mcp_recursive._bounded_original_dynamic_dispatch(
+        "demo", Path("."), "Codeunit 90401", [])
+    assert result["candidate_count"] == 1
+    site = result["candidates"][0]
+    assert site["candidate_object"] is None
+    field = site["runtime_record_field_origin"]
+    assert field["table_id"] == 63000
+    assert field["field_id"] == 5
+    assert field["source_sha256"]
+    assert field["runtime_value_known"] is False
+    assert field["runtime_dispatch_verified"] is False
+    assert site["candidate_executed"] is False

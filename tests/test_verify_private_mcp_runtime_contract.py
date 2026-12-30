@@ -113,3 +113,19 @@ def test_negative_native_storage_probe_overrides_only_catalog(monkeypatch):
     assert env["NAV_CANDIDATE_CATALOG_DIR"] == "/tmp/not-present"
     assert env["HF_HUB_OFFLINE"] == "1"
     assert _module().mcp_child_environment()["NAV_CANDIDATE_CATALOG_DIR"] == "/app/knowledge/native-candidates"
+
+
+def test_runtime_stdio_parameter_is_executable_assignment():
+    """Catch malformed comments swallowing subprocess setup before Docker build."""
+    import ast
+    import inspect
+
+    tree = ast.parse(inspect.getsource(_module().run))
+    assignments = [node for node in ast.walk(tree) if isinstance(node, ast.Assign)]
+    assert any(
+        any(isinstance(target, ast.Name) and target.id == "params" for target in node.targets)
+        and isinstance(node.value, ast.Call)
+        and isinstance(node.value.func, ast.Name)
+        and node.value.func.id == "StdioServerParameters"
+        for node in assignments
+    ), "Runtime verifier must instantiate MCP stdio params before using them"

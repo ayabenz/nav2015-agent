@@ -1,3 +1,3 @@
 request: authenticated-railway-bucket-mcp-e2e
-scope: latest P1 source-declared WITH and static Record provenance plus semantic Native SQLite graph authenticated staging E2E
-sequence: 5
+scope: OAuth staging E2E multi-hop VAR original-source recursive graph guard paths semantic native SQLite
+sequence: 6

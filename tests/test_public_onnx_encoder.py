@@ -50,3 +50,9 @@ def test_public_onnx_workflow_requires_independent_parity_and_free_plan_limits()
     assert "docker push" in content
     assert "nav2015-agent-mcp-private" not in content
     assert "railway service source connect" not in content
+
+def test_onnx_export_uses_declared_immutable_revision():
+    builder = Path("scripts/workflows/build_public_onnx_encoder.py").read_text()
+    assert "PINNED = " in builder
+    assert "revision=PINNED" in builder
+    assert "revision=PINN," not in builder

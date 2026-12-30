@@ -1,0 +1,85 @@
+name: AQ Package Private NAV Evidence for Volume (No Public Registry)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - '.github/manual-triggers/aq-private-evidence.trigger'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: aq-nav-private-evidence-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PRODUCER_RUN: '52636543083'
+  PRODUCER_SHA: ad366d97db5012bc1914fd0bf3490f55ed21c8bd
+
+jobs:
+  private-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Require PRIVATE repository (not just a hidden artifact name)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/ayabenz/nav2015-agent --jq '.private')" = true || {
+            echo "::error::Refusing to store Datascrip evidence in a public repository artifact."
+            exit 1
+          }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch exact original-source semantic index generation
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ env.PRODUCER_RUN }}
+          name: aq-datascrip-full-semantic-${{ env.PRODUCER_SHA }}
+          github-token: ${{ github.token }}
+          path: data/search/datascrip
+      - name: Verify source ZIP, both SQLite databases and generation receipt
+        run: |
+          set -euo pipefail
+          python scripts/workflows/verify_prebuilt_semantic.py --producer-commit "$PRODUCER_SHA"
+          test -f data/input/datascrip/datascrip.zip
+      - name: Assemble separate PRIVATE artifact for the Railway volume
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/private-evidence"
+          paths=(
+            data/input/datascrip/datascrip.zip
+            data/search/datascrip/source_body.db
+            data/search/datascrip/source_semantic.db
+            data/search/datascrip/source_semantic_manifest.json
+          )
+          for path in \
+            data/depgraph/datascrip/depgraph.db \
+            data/depgraph/datascrip/depgraph_manifest.json \
+            data/search/datascrip/search.db \
+            reports/datascrip/business_process/verified_aggregate_bpr/verified-bpr-receipt.json; do
+            if test -f "$path"; then paths+=("$path"); fi
+          done
+          tar --create --gzip --file "$RUNNER_TEMP/private-evidence/nav-evidence.tar.gz" "${paths[@]}"
+          sha256sum "$RUNNER_TEMP/private-evidence/nav-evidence.tar.gz" > "$RUNNER_TEMP/private-evidence/nav-evidence.tar.gz.sha256"
+          echo "PRIVATE_SOURCE_BUNDLE_BYTES=$(stat -c %s "$RUNNER_TEMP/private-evidence/nav-evidence.tar.gz")"
+          echo "PRIVATE_SOURCE_BUNDLE_SHA256=$(cut -d' ' -f1 "$RUNNER_TEMP/private-evidence/nav-evidence.tar.gz.sha256")"
+          echo "NO_PUBLIC_IMAGE_OR_PUBLIC_PACKAGE_UPLOAD"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aq-private-datascrip-evidence-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/private-evidence/nav-evidence.tar.gz
+            ${{ runner.temp }}/private-evidence/nav-evidence.tar.gz.sha256
+          compression-level: 0
+          retention-days: 90
+          if-no-files-found: error

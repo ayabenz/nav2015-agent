@@ -1,0 +1,117 @@
+name: AQ Build Source-Free MCP Image for GHCR Public
+
+# Explicit opt-in: normal commits must not trigger image publishing.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - '.github/manual-triggers/aq-public-mcp.trigger'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: aq-public-source-free-mcp-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PUBLIC_IMAGE: ghcr.io/ayabenz/nav2015-agent-mcp-public
+
+jobs:
+  public-app:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 85
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test exact source-free public image and private evidence contracts
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check pytest
+          python -m pytest -q tests/test_public_mcp_source_free.py
+      - name: Construct isolated allowlisted Docker context (no NAV data)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/nav-public-mcp"
+          python scripts/workflows/prepare_public_mcp_context.py --repo "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/nav-public-mcp"
+          python - <<'PY'
+          import json,os,pathlib
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'nav-public-mcp'
+          manifest=json.loads((root/'public-context-manifest.json').read_text())
+          assert manifest['status']=='SOURCE_FREE_CONTEXT_VERIFIED'
+          assert all(p=='pyproject.toml' or p=='Dockerfile.public' or p.startswith('src/') or p.startswith('scripts/workflows/') for p in manifest['paths'])
+          assert not any(x.exists() for x in (root/'data',root/'reports',root/'knowledge',root/'native-candidates'))
+          print('SOURCE_FREE_CONTEXT_VERIFIED',len(manifest['paths']),flush=True)
+          PY
+      - uses: docker/setup-buildx-action@v3
+      - name: Build app-only image with generic pretrained multilingual model
+        run: |
+          set -euo pipefail
+          docker build --file "$RUNNER_TEMP/nav-public-mcp/Dockerfile.public" \
+            --tag "$PUBLIC_IMAGE:$GITHUB_SHA" \
+            "$RUNNER_TEMP/nav-public-mcp"
+      - name: Inspect final image and refuse proprietary source or evidence
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint /bin/sh "$PUBLIC_IMAGE:$GITHUB_SHA" -c '
+            set -eu
+            test ! -e /app/data
+            test ! -e /app/reports
+            test ! -e /app/knowledge
+            test ! -e /app/native-candidates
+            test ! -e /app/.env
+            test ! -e /app/.git
+            test ! -e /app/data/input/datascrip/datascrip.zip
+            if find /app -type f \( -name "*.db" -o -name "*.sqlite" -o -name "*.zip" -o -name "*.bak" \) | grep .; then
+              echo "PROPRIETARY_DATA_DETECTED" >&2
+              exit 1
+            fi
+            /usr/local/bin/python -c "import json; p=json.load(open(\"/app/public-context-manifest.json\")); assert p[\"source_archive_included\"] is False and p[\"sqlite_included\"] is False"
+            echo SOURCE_FREE_IMAGE_SCAN_PASSED
+          '
+          set +e
+          docker run --rm "$PUBLIC_IMAGE:$GITHUB_SHA" > "$RUNNER_TEMP/no-private-evidence.log" 2>&1
+          status=$?
+          set -e
+          test "$status" -eq 78 || { echo "::error::Public MCP did not fail closed without private volume"; exit 1; }
+          grep -F 'PRIVATE_EVIDENCE_NOT_READY' "$RUNNER_TEMP/no-private-evidence.log"
+          echo "PRIVATE_EVIDENCE_REQUIRED_BEFORE_SERVING"
+      - name: Upload only source-free image to a NEW separate GHCR package
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$GHCR_TOKEN" || { echo "::error::GHCR token with write:packages is required"; exit 1; }
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u ayabenz --password-stdin
+          docker push "$PUBLIC_IMAGE:$GITHUB_SHA"
+          docker logout ghcr.io
+      - name: Inspect new GHCR package visibility without modifying private NAV image
+        env:
+          GH_TOKEN: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh api /user/packages/container/nav2015-agent-mcp-public > "$RUNNER_TEMP/public-package.json"
+          python - <<'PY'
+          import json,os,pathlib
+          package=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'public-package.json').read_text())
+          assert package['name']=='nav2015-agent-mcp-public'
+          visibility=package.get('visibility')
+          assert visibility in ('private','public'), 'Unknown registry visibility'
+          print('GHCR_SEPARATE_APPLICATION_PACKAGE_VISIBILITY',visibility,flush=True)
+          if visibility != 'public':
+              print('ACTION_REQUIRED: GitHub Packages > nav2015-agent-mcp-public > Package settings > Change visibility > Public. Do NOT change nav2015-agent-mcp-private.',flush=True)
+          PY
+      - name: Publish non-proprietary image receipt
+        run: |
+          set -euo pipefail
+          docker image inspect "$PUBLIC_IMAGE:$GITHUB_SHA" --format '{{.Id}} {{.Size}}' > "$RUNNER_TEMP/public-image-summary.txt"
+          echo "APP_ONLY_IMAGE_BUILT=$PUBLIC_IMAGE:$GITHUB_SHA"
+          cat "$RUNNER_TEMP/public-image-summary.txt"
+          echo "STAGING_DEPLOYMENT_NOT_REQUESTED_WITHOUT_PRIVATE_EVIDENCE"

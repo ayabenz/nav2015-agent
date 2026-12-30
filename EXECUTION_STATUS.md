@@ -1,3 +1,12 @@
+## 2026-12-30 — P0–P3 Dispatch Method/Type Verification — TECHNICAL COMPLETED / AQ NOT ACCEPTED
+
+- **P0 root cause:** method Execute/Print/SaveAs pada variabel Codeunit/Page/XMLport dapat menghasilkan false-positive native Report dispatch; fix generik pada `analysis/dynamic_dispatch.py` dengan kecocokan method + object type.
+- **P1:** mempertahankan source-backed indirect RUN, Record/VAR/CFG, dynamic field origin, explicit unknown runtime values; no hardcode business questions.
+- **P2:** manual scoped CI [#52731401907](https://github.com/ayabenz/nav2015-agent/actions/runs/52731401907) **181 passed / 0 failed**, termasuk regresi negative dispatch dan lintas object.
+- **P3:** source-free GHCR build [#52731651868](https://github.com/ayabenz/nav2015-agent/actions/runs/52731651868) SUCCESS; Railway staging deployment `035d3a8a-b80a-473c-814b-a40b10067b92` SUCCESS; authenticated original NAV E2E [#52732338712](https://github.com/ayabenz/nav2015-agent/actions/runs/52732338712) SUCCESS. Semantic 39,788 units/80 candidates; 11 source-bound CALL edges; Native SQLite SHA unchanged; 11 indirect candidates, 1 original Record field origin. Baseline source/evidence parity verified.
+- Detail audit dan evidence: `reports/datascrip/aq/P0_P3_SOURCE_VERIFICATION_20261230.md`. Production, `datascrip`, OAuth dan private Bucket tidak berubah.
+- **Gate AQ dan P1 penuh tetap PARTIAL / NOT ACCEPTED**: no independent untouched holdout semantic accuracy, runtime data-derived dynamic target, full transitive CFG/trigger causal verification.
+
 ## 2026-12-30 — P1 indirect dispatch & AQ independent acceptance (PARTIAL / NOT ACCEPTED)
 
 **Root cause P1 generik:** CALL-argument binding mengambil Record dan Codeunit declarations lintas procedure sehingga local shadowing dapat salah menghubungkan callee/Record. Indexed CALL graph tidak memodelkan `CODEUNIT.RUN(ID)` / `REPORT.EXECUTE(ID)` dan source runtime field origin, sedangkan statis tidak mengetahui nilai Record saat eksekusi.

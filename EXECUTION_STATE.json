@@ -2643,5 +2643,29 @@
     "hardened_rebuild": false,
     "full_semantic_status": "NOT_ACCEPTED",
     "report_path": "docs/LAPORAN_INDEX_SEMANTIK_DATASCRIP_20261230.md"
+  },
+  "aq_semantic_prebuilt_promotion_20261230": {
+    "status": "PRIVATE_IMAGE_BUILD_IN_PROGRESS_NOT_DEPLOYED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "producer_run_id": 52636543083,
+    "producer_artifact_id": 18194252805,
+    "producer_commit": "ad366d97db5012bc1914fd0bf3490f55ed21c8bd",
+    "units": 39788,
+    "vectors": 63072,
+    "prebuilt_validation": "VERIFIED_GITHUB_CI",
+    "focused_ci_run_id": 52641974762,
+    "focused_tests_passed": 6,
+    "source_reindexed_in_railway": false,
+    "repository_default_dockerfile_changed": false,
+    "secure_registry": "ghcr.io/ayabenz/nav2015-agent-mcp-private",
+    "registry_privacy_preflight": "PASSED",
+    "promotion_workflow_run_id": 52643209700,
+    "promotion_workflow_status": "IN_PROGRESS_AT_CHECKPOINT",
+    "staging_deployment_verified": false,
+    "semantic_staging_ready": false,
+    "production_changed": false,
+    "datascrip_branch_changed": false,
+    "hardened_rebuild": false,
+    "report_path": "docs/LAPORAN_PROMOSI_INDEX_SEMANTIK_20261230.md"
   }
 }

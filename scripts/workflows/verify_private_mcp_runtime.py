@@ -103,8 +103,13 @@ def graph_probe() -> tuple[str, list[dict]]:
 
 
 def payload(result):
-    if result.isError:
+    # MCP SDK 2.3 exposes the Python attribute is_error (wire alias isError).
+    # Test the actual model contract; do not rely on JSON wire field names.
+    if result.is_error:
         raise AssertionError("MCP returned isError=true: " + str(result.content)[:500])
+    structured = getattr(result, "structured_content", None)
+    if isinstance(structured, dict):
+        return structured
     for block in result.content:
         if getattr(block, "type", "") == "text":
             try:

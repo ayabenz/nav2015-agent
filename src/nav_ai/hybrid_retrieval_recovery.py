@@ -142,3 +142,50 @@ def recover_indexed_symbols(company: str, query: str, *, data_dir: str,
             "method": "indexed_morphology_v1",
             "total_ranked": len(ranked),
             "limitations": "indexed names and procedure signatures only, no source-body or causal proof"}
+
+
+def source_concept_coherence(groups: list[str], *, identity_terms: set[str],
+                             statement_terms: set[str]) -> dict:
+    """Rank candidate *context*, never assert a causal/business fact.
+
+    Keep each caller-supplied concept expression distinct: unrelated individual
+    term matches spread across one procedure must not outweigh a coherent
+    source identity plus executable statements. No NAV object, domain or
+    business vocabulary is hardcoded.
+    """
+    if len(groups) > 13:
+        raise ValueError("Too many source concept groups")
+    identity = {lexical_root(t) for t in identity_terms}
+    statements = {lexical_root(t) for t in statement_terms}
+    observed = identity | statements
+    components = []
+    best = 0.0
+    for expression in groups:
+        if not isinstance(expression, str) or len(expression) > 256:
+            raise ValueError("Invalid concept expression")
+        roots = {lexical_root(t) for t in normalize(expression).split()
+                 if len(t) >= 3}
+        if len(roots) < 2:
+            continue
+        matched = roots & observed
+        if len(matched) < 2:
+            continue
+        coverage = len(matched) / len(roots)
+        # Rank a full concept expression ahead of a weak partial overlap,
+        # but keep the score bounded regardless of query length.
+        strength = coverage * min(1.0, len(matched) / 3)
+        best = max(best, strength)
+        components.append({
+            "group_term_count": len(roots),
+            "matched_count": len(matched),
+            "matched_identity_terms": sorted(roots & identity),
+            "matched_statement_terms": sorted(roots & statements),
+            "coverage": round(coverage, 4),
+        })
+    return {
+        "score": round(best * 24, 4),
+        "matched_groups": components,
+        "source_scope": "source_attested_identity_and_executable_statement_tokens",
+        "causal_claim_verified": False,
+        "process_context_verified": False,
+    }

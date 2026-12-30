@@ -33,8 +33,13 @@ def _fake_source(*, with_table=True):
     }
     table = {
         "object_text": (
-            "OBJECT Table 90301 Journal Header { FIELDS { "
-            "{ 1 ; ; Status ; Option ; OptionString=Open,Released } } }"
+            "OBJECT Table 90301 Journal Header\n"
+            "{\n"
+            "  FIELDS\n"
+            "  {\n"
+            "    { 1 ; ; Status ; Option ; OptionString=Open,Released }\n"
+            "  }\n"
+            "}\n"
         ),
         "source_file": "original-table.txt",
     }

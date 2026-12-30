@@ -66,6 +66,52 @@ def attach_record_trigger_lineage(
             continue
 
         source = table_sources[table_id]
+        if trigger == "OnValidate":
+            from .assignment_flow import _split_record_args
+            from .semantic_conditions import parse_table_metadata
+            args = _split_record_args(str(event.get("arguments", "")))
+            if not args:
+                item["status"] = "validation_field_unresolved"
+                unresolved += 1
+                continue
+            field_name = args[0].strip().strip('"')
+            try:
+                metadata = parse_table_metadata(
+                    source["object_text"], source["source_file"])
+            except (KeyError, ValueError):
+                item["status"] = "validation_table_metadata_unresolved"
+                unresolved += 1
+                continue
+            field = metadata["fields"].get(field_name.casefold())
+            if field is None:
+                item["status"] = "validation_field_not_in_original_table"
+                unresolved += 1
+                continue
+            item["field"] = {
+                "id": field["id"], "name": field["name"],
+                "type": field["data_type"],
+                "source_file": source["source_file"],
+            }
+            if not field["on_validate_declared"]:
+                item["status"] = "field_onvalidate_declaration_not_attested"
+                unresolved += 1
+                continue
+            line = int(source.get("object_line_start", 1)) + int(
+                field["on_validate_line"]) - 1
+            item["candidate"] = {
+                "object": f"Table {table_id}",
+                "entry_id": f"Table {table_id}.Field[{field['id']}].OnValidate",
+                "source_file": source["source_file"],
+                "source_sha256": source["source_sha256"],
+                "line_start": line,
+                "line_end": None,
+                "body_extracted": False,
+                "runtime_invoked": False,
+            }
+            item["table_trigger_source_verified"] = True
+            item["status"] = "source_attested_potential_field_validation"
+            attested += 1
+            continue
         if table_id not in cache:
             try:
                 found = discover_entrypoint_bodies(source_items=[(

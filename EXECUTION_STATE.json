@@ -2805,13 +2805,15 @@
       "unresolved_conditional_overwrite_abstention",
       "source_static_record_write_and_validate_candidates",
       "record_trigger_state_invalidation",
-      "bounded_graph_source_VAR_and_record_effect_join"
+      "bounded_graph_source_VAR_and_record_effect_join",
+      "mcp_condition_handler_original_source_with_record_resolution",
+      "bounded_original_nav_table_metadata_resolution"
     ],
     "focused_ci": {
-      "run_id": 52697470470,
-      "passed": 104,
+      "run_id": 52698717228,
+      "passed": 106,
       "failed": 0,
-      "commit_sha": "422fa18d5f4558c61ce5a588379dd01182622f40"
+      "commit_sha": "355eb99774e427f40aa59e86b219e7403643f9eb"
     },
     "staging_new_image_verified": false,
     "untouched_holdout_semantic_accuracy": null,
@@ -2822,6 +2824,12 @@
       "runtime_trigger_effects",
       "independent_unseen_source_answer_review"
     ],
-    "production_changed": false
+    "production_changed": false,
+    "authenticated_staging_record_effects_e2e": {
+      "run_id": 52698236832,
+      "success": true,
+      "includes_new_mcp_scope_handler": false
+    },
+    "pending_image_build_run_id": 52698834053
   }
 }

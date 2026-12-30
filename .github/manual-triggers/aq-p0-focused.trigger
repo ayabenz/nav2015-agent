@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: generic runtime Record field ID lineage in original NAV indirect RUN source
+scope: P0 native dispatch false-positive root cause plus P1 cross-CALL VAR CFG and Report tests
 requested-at: 2026-12-30
-sequence: 170
+sequence: 171

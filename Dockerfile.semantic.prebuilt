@@ -20,6 +20,20 @@ ARG SEMANTIC_PRODUCER_COMMIT
 RUN python scripts/workflows/verify_prebuilt_semantic.py \
       --root /app --producer-commit "$SEMANTIC_PRODUCER_COMMIT"
 COPY reports/ ./reports/
+# Preserve the sealed candidate-level Native SQLite, global catalog and other
+# private knowledge artifacts from the verified historical evidence generation.
+COPY knowledge/ ./knowledge/
+RUN python - <<'PY'
+from pathlib import Path
+import sqlite3
+folder=Path('/app/knowledge/native-candidates/candidates')
+files=sorted(folder.glob('*.sqlite'))
+assert files, 'Private MCP image must include Native Candidate SQLite'
+for db in files:
+    with sqlite3.connect(f'file:{db.as_posix()}?mode=ro', uri=True) as con:
+        assert con.execute('PRAGMA quick_check').fetchone()[0]=='ok', db.name
+print('PRIVATE_NATIVE_SQLITE_PACKAGED', len(files))
+PY
 RUN python -c "import hashlib,json,pathlib; g=pathlib.Path('data/depgraph/datascrip/depgraph.db'); s=pathlib.Path('data/input/datascrip/datascrip.zip'); m=g.with_name('depgraph_manifest.json'); d=lambda p: hashlib.sha256(p.read_bytes()).hexdigest(); v=json.loads(m.read_text()) if m.is_file() else None; assert v is None or (v.get('schema_version')==1 and v.get('graph_sha256')==d(g) and v.get('source_zip_sha256')==d(s)), 'stale graph provenance in Docker build'; print('Docker graph provenance: verified' if v else 'Docker graph provenance: legacy unbound')"
 COPY .github/workflows/ ./.github/workflows/
 RUN NAV_FINGERPRINT_BUILD_TREE=1 python scripts/workflows/build_knowledge_generation.py \

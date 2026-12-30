@@ -34,6 +34,48 @@ def _object_reference(
             "runtime_target_verified": False}
 
 
+def _source_assigned_object_ids(
+    source: str, procedure_start_line: int, call_line: int,
+    variable: str, kind: str, *, max_alternatives: int = 8,
+) -> dict[str, Any]:
+    """Collect bounded potential integer assignments, never a runtime value."""
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_@]*", variable):
+        return {"possible_objects": [], "assignment_lines": [],
+                "status": "non_identifier_expression"}
+    from .interprocedural import _mask_non_code
+    lines = source.splitlines()
+    before = "\n".join(lines[max(0, procedure_start_line - 1):max(0, call_line - 1)])
+    masked = _mask_non_code(before)
+    pattern = re.compile(
+        rf"(?m)^\s*{re.escape(variable)}\s*:=\s*(.*?)\s*;",
+        re.I,
+    )
+    identities, lines_found = [], []
+    incomplete = False
+    for match in pattern.finditer(masked):
+        value = match.group(1).strip()
+        line = procedure_start_line + masked.count("\n", 0, match.start())
+        lines_found.append(line)
+        if re.fullmatch(r"\d+", value):
+            candidate = f"{kind.title()} {int(value)}"
+            if candidate not in identities:
+                identities.append(candidate)
+        else:
+            incomplete = True
+    return {
+        "possible_objects": identities[:max_alternatives],
+        "assignment_lines": lines_found[:max_alternatives],
+        "status": (
+            "source_assignment_alternatives_unverified"
+            if identities else "no_literal_assignment_candidate"
+        ),
+        "truncated": len(identities) > max_alternatives,
+        "nonliteral_assignments_present": incomplete,
+        "reaching_definition_verified": False,
+        "branch_feasibility_verified": False,
+    }
+
+
 def discover_dynamic_dispatch(
     object_source: str, *,
     source_file: str, source_sha256: str,
@@ -90,7 +132,15 @@ def discover_dynamic_dispatch(
                 "candidate": f"{kind.title()} {int(typed.group(2))}",
                 "runtime_target_verified": False,
             }
+        assignment_origin = None
+        if reference["resolution"] == "dynamic_expression_unresolved" and args:
+            if len(active) == 1 and receiver.casefold() in _DISPATCH_TYPES:
+                assignment_origin = _source_assigned_object_ids(
+                    block, int(active[0]["line_start"]), site_line,
+                    args[0].strip(), kind,
+                )
         sites.append({
+            "id_assignment_origin": assignment_origin,
             "caller": (
                 f"{parsed['object']['type']} {parsed['object']['id']}."
                 f"{active[0]['name']}" if len(active) == 1 else

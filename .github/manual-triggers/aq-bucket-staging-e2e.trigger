@@ -1,3 +1,3 @@
 request: authenticated-railway-bucket-mcp-e2e
-scope: authenticated P1 original C/AL source graph semantic Native SQLite and Record effects on staging latest image
-sequence: 4
+scope: latest P1 source-declared WITH and static Record provenance plus semantic Native SQLite graph authenticated staging E2E
+sequence: 5

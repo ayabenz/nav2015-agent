@@ -1,3 +1,3 @@
 request: authenticated-railway-bucket-mcp-e2e
-scope: original C/AL FTS semantic SQLite Native Candidate SQLite graph read via staging HTTP
-sequence: 1
+scope: authenticated evidence E2E with Railway staging forced to Free 500 MB RAM and 1 vCPU
+sequence: 2

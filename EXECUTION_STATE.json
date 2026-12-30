@@ -2813,13 +2813,18 @@
       "source_bound_caller_cfg_if_case_loop_guards",
       "cycle_and_depth_explicit_abstention",
       "original_source_static_causal_guard_to_effect_hypotheses",
-      "cross_callee_source_sha_provenance_rejection"
+      "cross_callee_source_sha_provenance_rejection",
+      "nav_RunTrigger_default_literal_dynamic_contract",
+      "original_table_onmodify_ondelete_trigger_source_cfg_effects",
+      "original_field_onvalidate_source_attestation",
+      "global_record_local_shadowing_scope_resolution",
+      "incomplete_parameter_source_signature_recovery"
     ],
     "focused_ci": {
-      "run_id": 52704070335,
-      "passed": 145,
+      "run_id": 52709044171,
+      "passed": 162,
       "failed": 0,
-      "commit_sha": "9aa0476f5cc61a64ab73e10d0268d1757951aa10"
+      "commit_sha": "952936e97463a367c1a2137db62b331e2f3b7a57"
     },
     "staging_new_image_verified": true,
     "untouched_holdout_semantic_accuracy": null,
@@ -2837,21 +2842,23 @@
       "includes_new_mcp_scope_handler": false
     },
     "pending_image_build_run_id": 52698834053,
-    "staging_deployment": "c22d3987-c913-41b5-85bd-bd0b4f2d806f",
-    "staging_e2e_run_id": 52704689630,
-    "staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp-public:onnx-6b2ce677252fddd5eb411fb9b21a46b11d92a64f",
+    "staging_deployment": "2b659573-2c4b-4387-8a9a-f86f5852de98",
+    "staging_e2e_run_id": 52709867449,
+    "staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp-public:onnx-c8e4cf59642eee7373e36b17d8bf2f71ff51540c",
     "original_source_with_scope_verified": {
       "record_table_id": 81,
       "field_id": 5,
       "source": "datascrip.zip!/table/Table81.txt",
       "runtime_verified": false
     },
-    "staging_image_digest": "sha256:a4030f9bd242bec57c4b8438f07d48871723d968f2a2cb350b05b9cbc4ac17b0",
+    "staging_image_digest": "sha256:e6f9fa3ebe030e70a2cfa2ef42e1373e704ee5405d233cd191a83e5e1182b718",
     "original_source_bound_recursive_edges_verified": 11,
     "original_source_bound_recursive_incomplete_reasons": [
       "bounded_graph_edge_selection",
       "unresolved_source_call_edges"
     ],
-    "staging_source_conditional_causal_chains_verified": true
+    "staging_source_conditional_causal_chains_verified": true,
+    "staging_record_trigger_lineage_verified": true,
+    "staging_global_record_scope_verified": true
   }
 }

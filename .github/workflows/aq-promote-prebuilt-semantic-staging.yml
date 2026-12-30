@@ -165,29 +165,11 @@ jobs:
           assert value.get("id")=="aef54bff-13b8-4e79-a3f2-71d13557010c", "Wrong Railway project"
           print("STAGING_SCOPED_PROJECT_VERIFIED")
           PY
-      - name: Require an account-authorized source-change token for staging only
-        env:
-          RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+      - name: Explain manual staging-only private image activation
         run: |
           set -euo pipefail
-          test -n "$RAILWAY_TOKEN" || { echo "::error title=Railway read credential missing::Configure existing RAILWAY_STAGING_TOKEN to check the staging project."; exit 1; }
-          test -n "$RAILWAY_API_TOKEN" || { echo "::error title=Railway source-update credential missing::RAILWAY_STAGING_TOKEN can read status but was Unauthorized for 'service source connect'. Supply a Railway account/workspace API token as the GitHub staging secret RAILWAY_API_TOKEN with permission to change this service, or configure the image source through the Railway staging dashboard. Private GHCR image was already built and remains private."; exit 1; }
-          echo "RAILWAY_SOURCE_UPDATE_TOKEN_PRESENT"
-      - name: Deploy only digest-pinned PRIVATE image to Railway staging
-        env:
-          RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
-          DIGEST: ${{ needs.private-image.outputs.digest }}
-        run: |
-          set -euo pipefail
-          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
-          # Never use the read-only project token for source mutations. Source
-          # changes require account/workspace authorization and staging scope.
-          if ! env -u RAILWAY_TOKEN railway service source connect --image "$GHCR_IMAGE@$DIGEST" --service nav2015-agent --environment staging --json; then
-            echo "::error title=Railway rejected private-image source update::Check RAILWAY_API_TOKEN source-update access and Railway Settings > Source > Private Registry Credentials (GHCR token with read:packages). Do NOT make the NAV image public."
-            exit 1
-          fi
-          echo "PRIVATE_IMAGE_STAGING_DEPLOYMENT_REQUESTED"
+          echo "::notice title=Manual staging-only configuration::The Railway CLI source-connect mutation previously changed PRODUCTION. It is disabled. To activate this private image, configure Railway staging service Settings > Source with the digest built above, and registry GHCR credentials with read:packages. Apply staging changes only; this workflow does not mutate service sources."
+          echo "STAGING_SOURCE_MUTATION_DISABLED_IN_CI"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'

@@ -116,7 +116,7 @@ def _extract_sealed(archive: Path, root: Path):
                 shutil.copyfileobj(reader, writer, length=1024 * 1024)
         if not any(x.endswith("native-candidates/catalog.sqlite") for x in seen):
             raise ValueError("Sealed private archive lacks global Native SQLite catalog")
-        if not any(x.startswith("native-candidates/candidates/") and x.endswith(".sqlite") for x in seen):
+        if not any("native-candidates/candidates/" in x and x.endswith(".sqlite") for x in seen):
             raise ValueError("Sealed private archive lacks Native Candidate SQLite")
     for relative in REQUIRED:
         if not (root / relative).is_file():

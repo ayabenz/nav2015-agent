@@ -1,4 +1,4 @@
-name: AQ Promote Verified Full Semantic Index to Staging
+name: AQ Build Verified Private MCP Evidence Image (Manual)
 
 # Entirely manual. Only the explicit dedicated trigger can start a push event.
 # This does not rebuild vectors or publish NAV source to a public registry.
@@ -171,6 +171,10 @@ jobs:
           retention-days: 90
 
   staging:
+    # Until staging is explicitly switched from repository source to this GHCR
+    # digest, live endpoint verification would test the OLD deployment. Keep
+    # the build proof separate from the deployment acceptance gate.
+    if: ${{ false }}
     needs: private-image
     runs-on: ubuntu-24.04
     timeout-minutes: 30

@@ -321,7 +321,8 @@ def analyze_direct_call_bindings(
                     declared_type == f"Table {formal_record.group(1)}"
                     if formal_record and declared_type
                     else ("compatible_literal" if literal and formal["data_type"].casefold() == "boolean"
-                          else "unresolved")
+                          else (declared_type == formal["data_type"].strip().title()
+                                if declared_type else "unresolved"))
                 ),
                 "binding_kind": "record_variable" if record_type else (
                     "boolean_literal" if literal else "symbolic_expression"
@@ -598,13 +599,16 @@ def _compose_bounded_transitive_var_candidates(
                 if not formal or not (target.casefold() == formal.casefold()
                                       or target.casefold().startswith(formal.casefold() + ".")):
                     continue
-                # Only a writable Record alias with an exact type agreement
-                # may carry a multi-hop Record field effect.
+                # Record fields require an exact Record VAR alias; scalar
+                # assignments may cross hops only through an exact typed VAR.
+                is_record = bool(re.search(
+                    r"\bRecord\s+\d+\b", str(arg.get("formal_type", "")), re.I))
+                is_field = target.casefold() != formal.casefold()
                 if (arg.get("by_reference") is not True
                         or arg.get("type_match") is not True
-                        or not re.search(r"\bRecord\s+\d+\b", str(arg.get("formal_type", "")), re.I)
+                        or (is_field and not is_record)
                         or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_@]*', actual)):
-                    gaps.add("unresolved_transitive_record_alias")
+                    gaps.add("unresolved_transitive_var_alias")
                     continue
                 matches.append({
                     **candidate,

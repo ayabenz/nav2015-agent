@@ -1,3 +1,9 @@
+## 2026-12-30 — P1 recursive VAR MCP contract test import (RESOLVED)
+
+- [#52701408637](https://github.com/ayabenz/nav2015-agent/actions/runs/52701408637) 136 passed, 2 failed. Dua tes recursive entrypoint mengimpor kontrak publik `validate_tool_arguments` yang tidak diekspor oleh `agent_contract.py`. Root cause: ketidakselarasan antarmuka validasi NAV identity antartest/adapter, bukan aturan business object.
+- Diperbaiki dengan satu adapter publik tipis yang memanggil validator canonical `_validate`, tanpa mapping objek atau fallback khusus; tetap memakai schema dan identitas source yang sama.
+- [#52701680341](https://github.com/ayabenz/nav2015-agent/actions/runs/52701680341) 138 passed; [#52702168290](https://github.com/ayabenz/nav2015-agent/actions/runs/52702168290) 140 passed. Staging [#52702994839](https://github.com/ayabenz/nav2015-agent/actions/runs/52702994839) authenticated original-source E2E lulus. Ini belum membuktikan untouched semantic accuracy; AQ tetap PARTIAL / NOT ACCEPTED.
+
 ## 2026-12-30 — P0/P1/P2 loop CFG CI test assertion (RESOLVED)
 
 - [#52693990062](https://github.com/ayabenz/nav2015-agent/actions/runs/52693990062): 136 passed, 1 failure pada test `test_unknown_repeat_iterations_do_not_export_an_assignment_as_proven_value`. Assertion mencoba `path[-1]` pada event assignment sebelum loop, yang sah memiliki path kosong. Ini kesalahan instrumentasi regression, bukan bukti salahnya semantik loop.

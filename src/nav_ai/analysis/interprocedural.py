@@ -459,7 +459,7 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
             # conservatively symbolic behavior; they are not runtime proof.
             if bound_arg is not None and (
                 bound_arg.get("by_reference") is False
-                or (re.search(r"\\bRecord\\s+\\d+", str(bound_arg.get("formal_type", "")), re.I)
+                or (re.search(r"\bRecord\s+\d+", str(bound_arg.get("formal_type", "")), re.I)
                     and bound_arg.get("type_match") is not True)
             ):
                 continue
@@ -498,11 +498,11 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
     for line, effects in list(result.items()):
         by_target: dict[str, list[dict[str, Any]]] = {}
         for item in effects:
-            by_target.setdefault(re.sub(r"\\s+", "", item["target"]).casefold(), []).append(item)
+            by_target.setdefault(re.sub(r"\s+", "", item["target"]).casefold(), []).append(item)
         selected = []
         for group in by_target.values():
             expressions = {
-                re.sub(r"\\s+", "", str(item["expression"])).casefold()
+                re.sub(r"\s+", "", str(item["expression"])).casefold()
                 for item in group
             }
             if len(expressions) == 1:

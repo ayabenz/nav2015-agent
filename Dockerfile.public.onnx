@@ -1,0 +1,20 @@
+# Railway Free: source-free MCP with only a quantized public multilingual encoder.
+# Docker context is an explicit allowlist; no NAV source, candidate ZIP, or SQLite.
+FROM python:3.11-slim
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+    HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false \
+    NAV_SEMANTIC_ENCODER_BACKEND=onnx \
+    NAV_SEMANTIC_ENCODER_DIR=/opt/nav-public-encoder
+COPY pyproject.toml ./
+COPY src/ ./src/
+RUN python -m pip install --no-cache-dir -e ".[mcp]" \
+    "onnxruntime==1.20.1" "transformers==4.49.0" uvicorn httpx
+COPY onnx_encoder/ /opt/nav-public-encoder/
+COPY scripts/workflows/start_public_mcp.py scripts/workflows/verify_prebuilt_semantic.py ./scripts/workflows/
+COPY public-context-manifest.json ./
+LABEL org.opencontainers.image.title="NAV2015 MCP - Public App Only, ONNX"
+LABEL org.opencontainers.image.description="No Datascrip source or SQLite. Requires SHA-verified private volume evidence."
+LABEL org.opencontainers.image.source="https://github.com/ayabenz/nav2015-agent"
+CMD ["python", "/app/scripts/workflows/start_public_mcp.py"]

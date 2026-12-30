@@ -336,12 +336,14 @@ def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
         if table_id not in priority_types:
             priority_types.append(table_id)
     table_metadata = {}
+    table_original_sources = {}
     unresolved_table_ids = []
     for table_id in priority_types[:8]:
         try:
             original_table = _resolve_object(base, company, f"Table {table_id}")
             table_metadata[table_id] = parse_table_metadata(
                 original_table["object_text"], original_table["source_file"])
+            table_original_sources[table_id] = original_table
         except (OSError, ValueError, KeyError, FileNotFoundError):
             unresolved_table_ids.append(table_id)
     enrich_control_flow(
@@ -357,6 +359,11 @@ def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
         "runtime_value_verified": False,
     }
     assignment = analyze_assignment_flow(flow["nodes"], source_file)
+    from .analysis.record_trigger_lineage import attach_record_trigger_lineage
+    trigger_lineage = attach_record_trigger_lineage(
+        assignment["events"], declared_records, table_original_sources,
+        source_table_id=source_table,
+    )
     from .analysis.static_causal_evidence import summarize_static_causal_evidence
     causal = summarize_static_causal_evidence(
         assignment, source_file=source_file,
@@ -374,6 +381,7 @@ def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
         "source_resolution": "original_source",
         "control_flow": flow,
         "assignment_flow_analysis": assignment,
+        "record_trigger_source_lineage": trigger_lineage,
         "static_causal_evidence": causal,
         "runtime_evaluated": False,
     }

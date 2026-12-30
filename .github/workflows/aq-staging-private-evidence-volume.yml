@@ -149,6 +149,21 @@ jobs:
           data=json.loads(p.read_text())
           print("SEALED_ACTIVE_METADATA",json.dumps(data,sort_keys=True))
           PY
+          railway volume files --volume "$VOLUME_ID" download /sealed-active.zip "$RUNNER_TEMP/sealed-active.zip"
+          python - <<'PY'
+          import hashlib,json,os,pathlib,zipfile
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          meta=json.loads((root/'sealed-active.json').read_text())
+          archive=root/'sealed-active.zip'
+          with archive.open('rb') as fh:
+              sha=hashlib.file_digest(fh,'sha256').hexdigest()
+          assert archive.stat().st_size==meta['bytes'] and sha==meta['sha256'], 'Stored sealed archive failed SHA-256'
+          with zipfile.ZipFile(archive) as z:
+              members=z.infolist()
+              if z.testzip() is not None: raise RuntimeError('Stored sealed archive CRC mismatch')
+              sample=[{'path':i.filename,'bytes':i.file_size} for i in members[:18]]
+              print('SEALED_ARCHIVE_VERIFIED',json.dumps({'file_count':len(members),'uncompressed_bytes':sum(i.file_size for i in members),'producer_run_id':meta['producer_run_id'],'sample':sample},sort_keys=True))
+          PY
           echo "VOLUME_READ_ONLY_INSPECTION_COMPLETE"
       - name: Upload only verified source and indexes to versioned staging volume path
         if: ${{ false }} # Read-only diagnostic run; re-enable after checking volume inventory.

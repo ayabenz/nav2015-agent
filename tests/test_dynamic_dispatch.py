@@ -1,0 +1,115 @@
+"""C/AL native RUN dispatch test contracts; source evidence is not execution."""
+from nav_ai.analysis.dynamic_dispatch import discover_dynamic_dispatch
+
+
+def scan(src, **opts):
+    return discover_dynamic_dispatch(
+        src, source_file="original/nav.txt", source_sha256="a" * 64,
+        **opts)
+
+
+def test_direct_literal_run_and_dynamic_expression_remain_distinct():
+    src = """OBJECT Codeunit 62000 Caller
+{
+  CODE
+  {
+    PROCEDURE Dispatch@1(SelectedID@2 : Integer);
+    BEGIN
+      CODEUNIT.RUN(62001);
+      CODEUNIT.RUN(SelectedID);
+      REPORT.RUN(62002);
+    END;
+  }
+}"""
+    got = scan(src, target_procedure="Dispatch")
+    assert got["total_call_sites"] == 3
+    literal, dynamic, report = got["call_sites"]
+    assert literal["candidate_object"] == "Codeunit 62001"
+    assert literal["resolution"] == "literal_object_id"
+    assert dynamic["resolution"] == "dynamic_expression_unresolved"
+    assert dynamic["candidate_object"] is None
+    assert report["candidate_object"] == "Report 62002"
+    assert all(x["runtime_evaluated"] is False and
+               x["target_invocation_verified"] is False
+               for x in got["call_sites"])
+
+
+def test_lexically_typed_codeunit_run_never_uses_different_procedure_local():
+    src = """OBJECT Codeunit 62000 Caller
+{
+  CODE
+  {
+    VAR
+      Worker@1 : Codeunit 62001;
+    PROCEDURE First@2();
+    BEGIN
+      Worker.RUN;
+    END;
+    PROCEDURE Second@3();
+    VAR
+      Worker@4 : Codeunit 62002;
+    BEGIN
+      Worker.RUN;
+    END;
+  }
+}"""
+    first = scan(src, target_procedure="First")["call_sites"]
+    second = scan(src, target_procedure="Second")["call_sites"]
+    assert len(first) == len(second) == 1
+    assert first[0]["candidate_object"] == "Codeunit 62001"
+    assert second[0]["candidate_object"] == "Codeunit 62002"
+
+
+def test_comment_and_string_do_not_create_dynamic_dispatch():
+    src = """OBJECT Codeunit 62000 Caller
+{
+  CODE
+  {
+    PROCEDURE First@2();
+    BEGIN
+      // CODEUNIT.RUN(62001);
+      Message('CODEUNIT.RUN(62001)');
+      CODEUNIT.RUN(62002);
+    END;
+  }
+}"""
+    found = scan(src)["call_sites"]
+    assert len(found) == 1
+    assert found[0]["candidate_object"] == "Codeunit 62002"
+
+
+def test_name_reference_is_not_guessed_to_id():
+    src = """OBJECT Codeunit 62000 Caller
+{
+  CODE
+  {
+    PROCEDURE First@2();
+    BEGIN
+      CODEUNIT.RUN(CODEUNIT::"Unknown Server Routine");
+    END;
+  }
+}"""
+    item = scan(src)["call_sites"][0]
+    assert item["candidate_object"] is None
+    assert item["named_object_reference"] == "Unknown Server Routine"
+    assert item["resolution"] == "source_named_object_reference"
+
+
+def test_cross_procedure_dispatch_scan_does_not_infer_target_scope():
+    src = """OBJECT Codeunit 62000 Caller
+{
+  CODE
+  {
+    PROCEDURE First@2();
+    BEGIN
+      CODEUNIT.RUN(62001);
+    END;
+    PROCEDURE Second@3();
+    BEGIN
+      CODEUNIT.RUN(62002);
+    END;
+  }
+}"""
+    got = scan(src, target_procedure="Second")
+    assert [s["candidate_object"] for s in got["call_sites"]] == ["Codeunit 62002"]
+    assert scan(src, target_procedure="Missing")["status"] == "unresolved_procedure_identity"

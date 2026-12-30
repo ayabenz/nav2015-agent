@@ -63,9 +63,6 @@ def _source_handoffs(body: Mapping) -> list[dict]:
             ref["source_identity_verified"] = bool(
                 row.get("candidate_original_object_verified") is True
                 or row.get("source_attested") is True
-                or "source" in row
-                or "source_citation" in row
-                or "source_line" in row
             )
         if type(line) is int and line > 0:
             ref["line"] = line

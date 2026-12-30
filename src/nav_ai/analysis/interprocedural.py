@@ -635,6 +635,78 @@ def _compose_bounded_transitive_var_candidates(
     }
 
 
+def _annotate_callsite_cfg_guards(caller_proc: dict[str, Any],
+                                  sites: list[dict[str, Any]]) -> None:
+    """Attach syntactic IF/CASE/loop guards to source-identified CALL sites.
+
+    The guard is a path hypothesis, not evidence of runtime reachability.
+    Incomplete C/AL syntax stays unresolved instead of inventing a path.
+    """
+    from .control_flow import analyze_control_flow
+    raw = str(caller_proc.get("raw", ""))
+    lines = raw.splitlines()
+    begin = next((i for i, line in enumerate(lines)
+                  if re.search(r"\bBEGIN\b", line, re.I)), None)
+    if begin is None:
+        for site in sites:
+            site["caller_cfg_guards"] = []
+            site["caller_cfg_guard_status"] = "unresolved_no_BEGIN"
+        return
+    analyzed = analyze_control_flow(
+        "\n".join(lines[begin:]),
+        line_offset=int(caller_proc.get("line_start", 1)) + begin - 1,
+    )
+
+    def paths(node: Any, line: int, guards: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
+        if isinstance(node, list):
+            out = []
+            for item in node:
+                out.extend(paths(item, line, guards))
+            return out
+        if not isinstance(node, dict):
+            return []
+        kind = node.get("type")
+        if kind == "statement":
+            if int(node.get("line_start", -1)) <= line <= int(node.get("line_end", -1)):
+                return [list(guards)]
+            return []
+        if kind == "block":
+            return paths(node.get("children", []), line, guards)
+        if kind == "if":
+            guard = {"if": node.get("condition", ""),
+                     "condition_line": node.get("line_start"),
+                     "source_static": True}
+            return (paths(node.get("true_branch"), line,
+                          [*guards, {**guard, "outcome": True}])
+                    + paths(node.get("false_branch"), line,
+                            [*guards, {**guard, "outcome": False}]))
+        if kind == "case":
+            out = []
+            for arm in node.get("arms", []):
+                out.extend(paths(arm.get("body"), line, [
+                    *guards, {"case": node.get("expression", ""),
+                              "labels": arm.get("labels"), "source_static": True}]))
+            out.extend(paths(node.get("default"), line, [
+                *guards, {"case": node.get("expression", ""),
+                          "labels": "ELSE", "source_static": True}]))
+            return out
+        if kind == "loop":
+            return paths(node.get("body"), line, [
+                *guards, {"loop": node.get("loop_kind"),
+                          "condition": node.get("condition"),
+                          "iteration_count_verified": False}])
+        return []
+    for site in sites:
+        observed = paths(analyzed["nodes"], int(site["line"]), [])
+        site["caller_cfg_guards"] = observed[:8]
+        site["caller_cfg_guard_status"] = (
+            "static_guard_paths" if observed and not analyzed["diagnostics"]
+            else "unresolved_cfg_scope"
+        )
+        site["caller_execution_verified"] = False
+        site["caller_guard_paths_truncated"] = len(observed) > 8
+
+
 def discover_direct_call_bindings_from_graph(
     graph: sqlite3.Connection,
     source_catalog: dict[tuple[str, int], list[dict[str, Any]]],
@@ -741,6 +813,7 @@ def discover_direct_call_bindings_from_graph(
                       if int(proc.get("line_start", 0)) <= int(site.get("line", -1))
                       <= int(proc.get("line_end", -1))]
         if call_sites:
+            _annotate_callsite_cfg_guards(proc, call_sites)
             # A graph edge is a candidate. Only attach VAR/Record effects
             # when both sides' exact source and call argument binding exist.
             # Preserve a bounded analysis budget and explicitly disclose

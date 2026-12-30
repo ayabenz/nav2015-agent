@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: final p5-p8 targeted interoperability source claim guard lineage and recursive adapter tests
+scope: gemini synthetic function-calling integration and exact scoped adapter tests only
 requested-at: 2026-12-30
-sequence: 180
+sequence: 181

@@ -18,7 +18,41 @@ on:
 permissions:
   contents: read
 jobs:
+  gemini-live:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[gemini-live]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check exact Gemini real staging probe source
+        run: python -m py_compile scripts/workflows/gemini_mcp_synthetic_smoke.py scripts/workflows/gemini_real_mcp_sanitized_probe.py tests/test_gemini_real_mcp_sanitized_probe.py
+      - name: Test outbound privacy boundary and bounded live MCP adapter
+        run: |
+          python -m pip install pytest
+          python -m pytest -q tests/test_gemini_real_mcp_sanitized_probe.py tests/test_gemini_mcp_synthetic_smoke.py
+      - name: Gemini read-only investigation through actual staging MCP (sanitized metadata only)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+          GEMINI_TEST_MODEL: gemini-3.5-flash-lite
+          GEMINI_REAL_MCP_REPORT: gemini-real-mcp-probe.json
+        run: python scripts/workflows/gemini_real_mcp_sanitized_probe.py
+      - name: Archive only sanitized investigation receipts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-live-mcp-sanitized-${{ github.run_id }}
+          path: gemini-real-mcp-probe.json
+          if-no-files-found: warn
+          retention-days: 14
   focused:
+    if: ${{ !contains(github.event.head_commit.message, '[gemini-live]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -362,3 +362,56 @@ def test_zero_or_more_while_loop_must_not_preserve_stale_assignment_claim():
     assert nodes[2]["assignment_context"]["alternatives"][0]["known_assignments"] == []
     assert any(x["kind"] == "loop_iteration_invalidation" and
                x["iteration_count_verified"] is False for x in result["events"])
+
+
+def test_record_writes_keep_static_operation_and_guard_without_claiming_execution():
+    for operation in ("INSERT", "MODIFY", "DELETE", "RENAME", "DELETEALL", "MODIFYALL"):
+        nodes, flow = run(
+            "IF Allowed THEN BEGIN\n"
+            f"  Document.{operation};\n"
+            "END;"
+        )
+        candidates = [e for e in flow["events"]
+                      if e["kind"] == "record_mutation_candidate"]
+        assert len(candidates) == 1
+        candidate = candidates[0]
+        assert candidate["operation"] == operation
+        assert candidate["path"] == [{"if": "Allowed", "outcome": True}]
+        assert candidate["scope"] == "possible_persistent_record_operation"
+        assert candidate["database_write_verified"] is False
+        assert candidate["trigger_side_effects_verified"] is False
+        assert candidate["runtime_executed"] is False
+        assert flow["record_mutation_candidate_count"] == 1
+
+
+def test_validate_and_transferfields_keep_non_persistent_scope():
+    nodes, flow = run(
+        'Header.VALIDATE("Posting Date",DateValue);\n'
+        'Invoice.TRANSFERFIELDS(Header);'
+    )
+    operations = [e for e in flow["events"]
+                  if e["kind"] == "record_mutation_candidate"]
+    assert [e["operation"] for e in operations] == ["VALIDATE", "TRANSFERFIELDS"]
+    assert all(e["scope"] == "possible_record_field_or_buffer_mutation"
+               and e["database_write_verified"] is False for e in operations)
+
+
+def test_record_trigger_boundary_invalidates_previous_scalar_assignment():
+    nodes, flow = run(
+        "PostingNumber := 'OLD';\n"
+        'Header.VALIDATE("Posting No.",PostingNumber);\n'
+        "IF PostingNumber <> '' THEN Process;"
+    )
+    context = nodes[-1]["assignment_context"]["alternatives"][0]
+    assert context["known_assignments"] == []
+    assert any(e["kind"] == "record_trigger_invalidation"
+               and e["invalidated"] == ["postingnumber"] for e in flow["events"])
+
+
+def test_strings_and_nested_calls_are_not_claimed_as_database_mutations():
+    nodes, flow = run(
+        "Description := 'Header.MODIFY;';\n"
+        "Process(Header.DELETE);\n"
+        "IF Ready THEN Continue;"
+    )
+    assert flow["record_mutation_candidate_count"] == 0

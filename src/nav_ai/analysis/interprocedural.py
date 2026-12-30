@@ -128,22 +128,50 @@ def _object(source: str, source_file: str) -> tuple[dict[str, Any], str]:
     return parse_nav_text(block, source_file), block
 
 
-def _record_types(parsed: dict[str, Any], block: str) -> dict[str, str]:
-    result = {}
-    for variable in parsed.get("variables", []):
-        match = re.search(r"\bRecord\s+(\d+)\b", variable.get("data_type", ""), re.I)
-        if match:
-            result[variable["name"].casefold()] = f"Table {match.group(1)}"
-    for procedure in parsed.get("procedures", []):
-        for parameter in procedure.get("parameters", []):
-            match = re.search(r"\bRecord\s+(\d+)\b", parameter.get("data_type", ""), re.I)
-            if match:
-                result[parameter["name"].casefold()] = f"Table {match.group(1)}"
-    props = re.search(r"\bTableNo\s*=\s*(\d+)", block, re.I)
-    if props:
-        result["rec"] = f"Table {props.group(1)}"
-    return result
+def _record_types(parsed: dict[str, Any], block: str,
+                  line: int | None = None) -> dict[str, str]:
+    """Resolve global and active local C/AL types without procedure leakage."""
+    from .parser import VAR_RE, _parse_parameters
+    procedures = parsed.get("procedures", [])
+    first_proc = min((int(p["line_start"]) for p in procedures), default=2**31 - 1)
+    types: dict[str, str] = {}
 
+    def normalize(value: str) -> str:
+        m = re.fullmatch(r"\s*Record\s+(\d+)\s*", value, re.I)
+        return f"Table {m.group(1)}" if m else value.strip().title()
+
+    for item in parsed.get("variables", []):
+        if int(item.get("line", 2**31 - 1)) < first_proc:
+            types[str(item["name"]).casefold()] = normalize(str(item.get("data_type", "")))
+
+    current = [p for p in procedures if line is not None
+               and int(p["line_start"]) <= line <= int(p["line_end"])]
+    if len(current) == 1:
+        proc = current[0]
+        signature = next((s for s in proc["raw"].splitlines()
+                          if re.match(r"^\s*(?:LOCAL\s+)?PROCEDURE\b", s, re.I)), "")
+        for item in proc.get("parameters") or _parse_parameters(signature):
+            types[str(item["name"]).casefold()] = normalize(str(item.get("data_type", "")))
+        for m in VAR_RE.finditer(proc["raw"].split("BEGIN", 1)[0]):
+            name = (m.group(1) or m.group(2) or "").strip()
+            if name:
+                types[name.casefold()] = normalize(m.group(4))
+    elif line is not None:
+        prefix = "\n".join(block.splitlines()[:line])
+        triggers = list(re.finditer(r"\bOn[A-Za-z0-9]+\s*=", prefix, re.I))
+        if triggers:
+            region = prefix[triggers[-1].start():].split("BEGIN", 1)[0]
+            for m in VAR_RE.finditer(region):
+                name = (m.group(1) or m.group(2) or "").strip()
+                if name:
+                    types[name.casefold()] = normalize(m.group(4))
+
+    table_no = re.search(r"\bTableNo\s*=\s*(\d+)", block, re.I)
+    if table_no:
+        types.setdefault("rec", f"Table {table_no.group(1)}")
+    if parsed.get("object", {}).get("type", "").casefold() == "table":
+        types.setdefault("rec", f"Table {parsed['object']['id']}")
+    return types
 
 @lru_cache(maxsize=16)
 def _cached_mask(source: str) -> str:
@@ -221,15 +249,6 @@ def analyze_direct_call_bindings(
     if len(targets) != 1:
         raise ValueError(f"Expected one callee procedure {callee_procedure!r}; found {len(targets)}")
     target = targets[0]
-    receiver_types = _record_types(caller, caller_block)
-    for variable in _VAR.finditer(caller_block):
-        name = (variable.group("quoted") or variable.group("name") or "").strip()
-        data_type = variable.group("type")
-        if name:
-            record_match = re.search(r"\bRecord\s+(\d+)\b", data_type, re.I)
-            receiver_types[name.casefold()] = (
-                f"Table {record_match.group(1)}" if record_match else data_type.title()
-            )
     target_object = f"{callee['object']['type']} {callee['object']['id']}"
     bindings = []
     calls_cache = _calls_cache if _calls_cache is not None else {}
@@ -259,6 +278,8 @@ def analyze_direct_call_bindings(
     for candidate in call_candidates:
         if candidate["procedure"].casefold() != callee_procedure.casefold():
             continue
+        site_line = caller_block.count("\n", 0, candidate["start"]) + 1
+        receiver_types = _record_types(caller, caller_block, site_line)
         receiver = candidate.get("receiver")
         if receiver:
             receiver_type = receiver_types.get(receiver.casefold())
@@ -305,7 +326,7 @@ def analyze_direct_call_bindings(
             "caller_object_name": caller["object"]["name"],
             "callee_procedure": target["name"],
             "receiver": receiver,
-            "line": caller_block.count("\n", 0, candidate["start"]) + 1,
+            "line": site_line,
             "arguments": mapped,
             "argument_count_valid": valid_arity,
             "source_file": caller_file,

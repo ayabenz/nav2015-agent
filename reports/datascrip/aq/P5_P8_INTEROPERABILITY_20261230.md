@@ -17,7 +17,7 @@
 
 ## Pengujian
 - Initial scoped [#52791445539](https://github.com/ayabenz/nav2015-agent/actions/runs/52791445539), commit `36267c11a073863cbbcdcc33648f932193fd557d`: **41 passed, 0 failed**.
-- Final expanded scoped [#52791676124](https://github.com/ayabenz/nav2015-agent/actions/runs/52791676124), commit `9faae0d6d05ef15c4128f449ac81dedcfb7348e7`: periksa hasil aktual di GitHub Actions sebelum menyatakan lulus.
+- Final expanded scoped [#52791676124](https://github.com/ayabenz/nav2015-agent/actions/runs/52791676124), commit `9faae0d6d05ef15c4128f449ac81dedcfb7348e7`: **SUCCESS — 61 passed, 0 failed** (per log job GitHub Actions).
 - Exact tests: `tests/test_evidence_metadata.py`, `tests/test_evidence_sufficiency.py`, `tests/test_transitive_var_candidate_lineage.py`, `tests/test_mcp_recursive_var_lineage.py`, `tests/test_mcp_model_owned_tool_contract.py`, `tests/test_mcp_tool_description_contract.py`.
 - Yang diuji: identitas kanonik dan kerahasiaan path; pagination nested; CFG guard dari dua CALL yang berbeda dan multi-hop VAR; guarded-call source relation Verified/Contradicted/Unknown; ketidakpastian runtime; kontrak model-owned.
 

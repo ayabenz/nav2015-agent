@@ -2956,8 +2956,16 @@
     "p9_p11_tests_passed": 86,
     "p9_p11_source_archive_kinds_tested": 2,
     "p9_p11_actual_mcp_stdio_tested": true,
-    "p9_p11_report": "reports/datascrip/aq/P9_P11_SOURCE_EXPLANATION_20261231.md",
+    "p9_p11_report": "reports/datascrip/aq/P9_P11_GEMINI_REAL_MCP_EXPLANATION_20261231.md",
     "p9_p11_semantic_accuracy": "NOT_MEASURED",
-    "p9_p11_gold_independently_scored": false
+    "p9_p11_gold_independently_scored": false,
+    "p9_p11_gemini_real_mcp_explanation_run_id": 52800501698,
+    "p9_p11_gemini_real_mcp_test_commit": "e623ad9928da96a69ddddab213f8099381020a34",
+    "p9_p11_gemini_real_mcp_tool_calls": 3,
+    "p9_p11_gemini_real_mcp_distinct_procedures": 2,
+    "p9_p11_gemini_real_mcp_regressions_passed": 4,
+    "p9_p11_gemini_real_mcp_status": "SYNTHETIC_SOURCE_EXPLANATION_VERIFIED",
+    "p9_p11_gemini_real_mcp_artifact_id": 18260688711,
+    "p9_p11_independent_semantic_answer_accuracy": "NOT_MEASURED"
   }
 }

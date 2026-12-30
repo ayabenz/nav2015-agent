@@ -32,6 +32,76 @@ _RECOVERY = {
 }
 
 
+def _verify_static_guarded_call(company: str, target: str, line: int,
+                                sha: str, claim: Mapping, root: Path) -> dict:
+    """Verify a lexical IF guard on one exact qualified CALL statement.
+
+    This is deliberately narrower than proving an executable causal effect.
+    Unknown scope, multiple paths or source mismatch fail closed.
+    """
+    from .source_audit import _resolve_object
+    from .analysis.interprocedural import _calls, _annotate_callsite_cfg_guards
+
+    unknown = {"status": "Unknown", "runtime_verified": False,
+               "joint_path_feasibility_verified": False}
+    if (claim.get("kind") != "guarded_call"
+            or type(claim.get("outcome")) is not bool
+            or not all(isinstance(claim.get(key), str) and claim[key].strip()
+                       for key in ("condition", "receiver", "procedure"))):
+        return {**unknown, "reason": "unsupported_or_incomplete_relation"}
+    canonical = canonical_nav_identity(target)
+    if not canonical or "." not in canonical:
+        return {**unknown, "reason": "qualified_procedure_required"}
+    identity, procedure = canonical.split(".", 1)
+    if procedure.startswith("@"):
+        return {**unknown, "reason": "trigger_body_not_resolved"}
+    try:
+        source = _resolve_object(root, company, identity)
+        if source["source_sha256"] != sha:
+            return {**unknown, "reason": "source_sha_mismatch"}
+        candidates = [row for row in source["parsed"]["procedures"]
+                      if row["name"].casefold() == procedure.casefold()]
+        if len(candidates) != 1:
+            return {**unknown, "reason": "procedure_scope_ambiguous"}
+        proc = candidates[0]
+        relative_line = line - int(source["object_line_start"]) + 1
+        if not int(proc["line_start"]) <= relative_line <= int(proc["line_end"]):
+            return {**unknown, "reason": "line_outside_procedure"}
+        calls = []
+        for match, _args in _calls(proc["raw"]):
+            current = int(proc["line_start"]) + proc["raw"].count(
+                "\n", 0, match.start())
+            if (current == relative_line
+                    and match.group("receiver").strip('"').casefold()
+                    == claim["receiver"].strip('"').casefold()
+                    and match.group("procedure").strip('"').casefold()
+                    == claim["procedure"].strip('"').casefold()):
+                calls.append({"line": current})
+        if len(calls) != 1:
+            return {**unknown, "reason": "callsite_not_unique_or_absent"}
+        _annotate_callsite_cfg_guards(proc, calls)
+        site = calls[0]
+        if site.get("caller_cfg_guard_status") != "static_guard_paths":
+            return {**unknown, "reason": "cfg_scope_unresolved"}
+        paths = site.get("caller_cfg_guards") or []
+        if len(paths) != 1 or site.get("caller_guard_paths_truncated"):
+            return {**unknown, "reason": "guard_paths_ambiguous"}
+        norm = lambda x: re.sub(r"\s+", "", str(x)).casefold()
+        condition = norm(claim["condition"])
+        guards = [guard for guard in paths[0]
+                  if "if" in guard and norm(guard["if"]) == condition]
+        if len(guards) != 1:
+            return {**unknown, "reason": "requested_guard_not_established"}
+        observed = guards[0]["outcome"]
+        return {"status": "Verified" if observed is claim["outcome"] else "Contradicted",
+                "reason": "source_cfg_guard_at_exact_callsite",
+                "source_sha256": sha, "target": canonical, "line": line,
+                "runtime_verified": False, "joint_path_feasibility_verified": False,
+                "verification_scope": "static_lexical_guard_only"}
+    except (ValueError, KeyError, OSError, FileNotFoundError, TypeError):
+        return {**unknown, "reason": "original_source_or_cfg_unavailable"}
+
+
 def assess_nav_evidence_sufficiency(
     company: str,
     requirements: list[dict],
@@ -139,9 +209,20 @@ def assess_nav_evidence_sufficiency(
                     reason = "source_unavailable_or_unresolvable"
             else:
                 reason = "canonical_object_or_procedure_target_required"
+        structural = None
+        if row.get("structural_claim") is not None:
+            structural = (
+                _verify_static_guarded_call(company, target, line, sha,
+                                            row["structural_claim"], root)
+                if status == "source_location_attested"
+                   and isinstance(row["structural_claim"], Mapping)
+                else {"status": "Unknown", "reason": "source_not_attested_or_invalid_claim",
+                      "runtime_verified": False}
+            )
         records.append({"index": index, "requirement_id": key,
                         "status": status, "reason": reason, "source_citation": citation,
-                        "runtime_verified": False, "claim_semantically_verified": False})
+                        "runtime_verified": False, "claim_semantically_verified": False,
+                        **({"structural_relation": structural} if structural else {})})
         reqs[key]["observation_indexes"].append(index)
         if status == "source_location_attested":
             reqs[key]["source_attested"] = True

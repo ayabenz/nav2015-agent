@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: P0 native dispatch false-positive root cause plus P1 cross-CALL VAR CFG and Report tests
+scope: private-image verified MCP SDK2 Python CallToolResult is_error and structured_content contract
 requested-at: 2026-12-30
-sequence: 171
+sequence: 172

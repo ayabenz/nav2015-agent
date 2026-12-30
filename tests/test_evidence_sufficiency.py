@@ -156,3 +156,66 @@ def test_qualified_trigger_uses_actual_original_entrypoint_bounds(monkeypatch):
               "line": line, "source_sha256": SHA,
               "statement": "ERROR('invalid')"}])
         assert result["source_reference_coverage"] == expected
+
+
+def test_p7_guarded_call_claim_attests_static_relation_not_runtime(monkeypatch):
+    from nav_ai import source_audit
+    from nav_ai.analysis.interprocedural import _object
+
+    source = """OBJECT Codeunit 62450 Operator
+{
+  CODE
+  {
+    PROCEDURE Process@1();
+    BEGIN
+      IF Allowed THEN BEGIN
+        Worker.Execute(Rec);
+      END;
+    END;
+  }
+}"""
+    parsed, normalized = _object(source, "fixture.txt")
+    line = next(i for i, value in enumerate(normalized.splitlines(), 1)
+                if "Worker.Execute" in value)
+
+    monkeypatch.setattr(source_audit, "_resolve_object", lambda *_: {
+        "source_sha256": SHA, "object_line_start": 1, "parsed": parsed,
+        "object_text": normalized,
+    })
+    monkeypatch.setattr(audit, "inspect_nav_object_structure", lambda *_: {
+        "source": {"object_line_start": 1, "object_line_end": len(normalized.splitlines())},
+        "procedures": [{
+            "name": "Process", "line_start": parsed["procedures"][0]["line_start"],
+            "line_end": parsed["procedures"][0]["line_end"],
+        }],
+    })
+    monkeypatch.setattr(audit, "read_nav_object_cal_source",
+                        lambda *_a, **_kw: {
+                            "source_sha256": SHA,
+                            "source": f"{line}: Worker.Execute(Rec);",
+                            "source_citation": f"fixture:{line}-{line}",
+                        })
+    claim = {"kind": "guarded_call", "condition": "Allowed",
+             "outcome": True, "receiver": "Worker", "procedure": "Execute"}
+    row = {"requirement_id": "r", "target": "Codeunit62450.Process",
+           "line": line, "source_sha256": SHA,
+           "statement": "Worker.Execute(Rec)", "structural_claim": claim}
+
+    result = audit.assess_nav_evidence_sufficiency(
+        "example", [{"id": "r", "evidence_kind": "call_relation"}], [row])
+    relation = result["observations"][0]["structural_relation"]
+    assert relation["status"] == "Verified"
+    assert relation["verification_scope"] == "static_lexical_guard_only"
+    assert relation["runtime_verified"] is False
+    assert result["independent_semantic_answer_verified"] is False
+    assert result["requirements"][0]["semantic_verified"] is False
+
+    row["structural_claim"] = {**claim, "outcome": False}
+    opposite = audit.assess_nav_evidence_sufficiency(
+        "example", [{"id": "r", "evidence_kind": "call_relation"}], [row])
+    assert opposite["observations"][0]["structural_relation"]["status"] == "Contradicted"
+
+    row["structural_claim"] = {**claim, "condition": "UnknownCondition"}
+    unknown = audit.assess_nav_evidence_sufficiency(
+        "example", [{"id": "r", "evidence_kind": "call_relation"}], [row])
+    assert unknown["observations"][0]["structural_relation"]["status"] == "Unknown"

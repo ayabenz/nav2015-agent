@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: source-free GHCR public image packaging and fail-closed private evidence mount
+scope: source-free public MCP context, no NAV in image, immutable evidence mount
 requested-at: 2026-12-30
-sequence: 128
+sequence: 129

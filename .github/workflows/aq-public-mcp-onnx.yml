@@ -1,0 +1,114 @@
+name: AQ Build Lean Source-Free MCP ONNX Image for Railway Free
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - '.github/manual-triggers/aq-public-mcp-onnx.trigger'
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: aq-public-onnx-free-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PUBLIC_IMAGE: ghcr.io/ayabenz/nav2015-agent-mcp-public
+
+jobs:
+  public-onnx:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Build fixed public multilingual ONNX weights (no NAV data)
+        env:
+          PYTHONPATH: src
+          TOKENIZERS_PARALLELISM: 'false'
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu 'torch==2.6.0+cpu'
+          python -m pip install --disable-pip-version-check 'onnxruntime==1.20.1' 'onnx==1.17.0' 'sentence-transformers==5.7.0'
+          python scripts/workflows/build_public_onnx_encoder.py --out "$RUNNER_TEMP/onnx_encoder"
+      - name: Create sealed minimal application context
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/nav-public-mcp"
+          python scripts/workflows/prepare_public_mcp_context.py --out "$RUNNER_TEMP/nav-public-mcp" --repo "$GITHUB_WORKSPACE"
+          test ! -e "$RUNNER_TEMP/nav-public-mcp/data"
+          test ! -e "$RUNNER_TEMP/nav-public-mcp/reports"
+          cp -a "$RUNNER_TEMP/onnx_encoder" "$RUNNER_TEMP/nav-public-mcp/onnx_encoder"
+          python - <<'PY'
+          import json,os,pathlib
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'nav-public-mcp'
+          info=json.loads((root/'onnx_encoder/encoder-receipt.json').read_text())
+          assert info['public_pretrained_model_only'] is True
+          assert info['numerically_verified'] is True
+          assert info['nav_original_source_included'] is False
+          assert info['revision']=='e8f8c211226b894fcb81acc59f3b34ba3efd5f42'
+          assert info['min_cosine_to_original_torch']>=0.985
+          assert info['quantized_model_bytes']<250_000_000
+          print('SOURCE_FREE_ONNX_PARITY_CHECKED',info['min_cosine_to_original_torch'])
+          PY
+      - name: Build source-free ONNX MCP image without PyTorch
+        run: |
+          set -euo pipefail
+          docker build -f "$RUNNER_TEMP/nav-public-mcp/Dockerfile.public.onnx" \
+            -t "$PUBLIC_IMAGE:onnx-$GITHUB_SHA" "$RUNNER_TEMP/nav-public-mcp"
+      - name: Verify no proprietary data, image size and 512MiB runtime
+        run: |
+          set -euo pipefail
+          bytes="$(docker image inspect "$PUBLIC_IMAGE:onnx-$GITHUB_SHA" --format '{{.Size}}')"
+          echo "ONNX_PUBLIC_APP_UNCOMPRESSED_BYTES=$bytes"
+          test "$bytes" -lt 4000000000 || { echo "::error::Image exceeds Railway Free 4GB limit"; exit 1; }
+          docker run --rm --entrypoint /bin/sh "$PUBLIC_IMAGE:onnx-$GITHUB_SHA" -c '
+            set -eu
+            test ! -e /app/data
+            test ! -e /app/reports
+            test ! -e /app/knowledge
+            test ! -e /app/native-candidates
+            test ! -e /app/.git
+            if find /app /opt/nav-public-encoder -type f \( -name "*.sqlite" -o -name "*.db" -o -name "*.zip" -o -name "*.bak" \) | grep .; then exit 1; fi
+            python -c "import json; p=json.load(open(\"/app/public-context-manifest.json\")); assert p[\"source_archive_included\"] is False and p[\"sqlite_included\"] is False"
+            echo PUBLIC_ONNX_NO_NAV_SOURCE_OR_SQLITE_VERIFIED
+          '
+          docker run --rm --memory 512m --memory-swap 512m --cpus 1 \
+            --entrypoint /usr/local/bin/python "$PUBLIC_IMAGE:onnx-$GITHUB_SHA" \
+            -c "from nav_ai.source_semantic_index import _load_encoder; x=_load_encoder('e8f8c211226b894fcb81acc59f3b34ba3efd5f42').encode(['Bagaimana jumlah persediaan diperiksa?'],batch_size=1); assert x.shape==(1,384),x.shape; print('RAILWAY_FREE_512MB_ONNX_READY',x.shape)"
+          set +e
+          docker run --rm "$PUBLIC_IMAGE:onnx-$GITHUB_SHA" > "$RUNNER_TEMP/no-private-data.log" 2>&1
+          code=$?
+          set -e
+          test "$code" -eq 78
+          grep -F PRIVATE_EVIDENCE_NOT_READY "$RUNNER_TEMP/no-private-data.log"
+      - name: Publish only verified application to NEW non-proprietary GHCR package
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$GHCR_TOKEN"
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u ayabenz --password-stdin
+          docker push "$PUBLIC_IMAGE:onnx-$GITHUB_SHA"
+          docker logout ghcr.io
+      - name: Report exact immutable digest and package visibility
+        env:
+          GH_TOKEN: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          docker image inspect "$PUBLIC_IMAGE:onnx-$GITHUB_SHA" --format 'APP_ONLY_IMAGE_BYTES={{.Size}}'
+          gh api /user/packages/container/nav2015-agent-mcp-public --jq '.visibility' > "$RUNNER_TEMP/visibility.txt"
+          visibility="$(cat "$RUNNER_TEMP/visibility.txt")"
+          echo "APP_ONLY_GHCR_VISIBILITY=$visibility"
+          if test "$visibility" != public; then
+            echo "::notice title=Make only the new safe package public::GHCR defaults to private. Change visibility of nav2015-agent-mcp-public in its GitHub Packages settings after this leak scan. Do not change the proprietary image package."
+          fi
+          echo "RAILWAY_STAGING_NOT_CHANGED_UNTIL_PRIVATE_NAV_EVIDENCE_READY"

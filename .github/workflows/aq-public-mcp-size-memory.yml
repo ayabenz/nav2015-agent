@@ -1,0 +1,45 @@
+name: AQ Diagnose App-only GHCR Size and Railway Free Memory
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - '.github/manual-triggers/aq-public-mcp-size.trigger'
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  diagnostics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      IMAGE: ghcr.io/ayabenz/nav2015-agent-mcp-public@sha256:e626fda96e9fb731ff0fad4a3035e5b587adab9132bd163e38a7396341e05fb3
+    steps:
+      - name: Authenticate to separate APP-only package (never proprietary image)
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u ayabenz --password-stdin
+          docker pull "$IMAGE"
+          docker logout ghcr.io
+      - name: Report exact uncompressed image bytes and largest generic dependencies
+        run: |
+          set -euo pipefail
+          docker image inspect "$IMAGE" --format 'IMAGE_UNCOMPRESSED_BYTES={{.Size}}'
+          docker run --rm --entrypoint /bin/sh "$IMAGE" -c '
+            echo TOP_APPLICATION_DEPENDENCY_SIZES
+            du -sh /usr/local/lib/python3.11/site-packages/* 2>/dev/null | sort -h | tail -n 16
+            echo PRETRAINED_PUBLIC_MODEL_CACHE_SIZE
+            du -sh /root/.cache/huggingface 2>/dev/null || true
+          '
+      - name: Test multilingual query encoder within Railway Free 512MiB RAM
+        run: |
+          set -euo pipefail
+          docker run --rm --memory 512m --memory-swap 512m --cpus 1 \
+            --entrypoint /usr/local/bin/python "$IMAGE" -c \
+            "from nav_ai.source_semantic_index import _load_encoder; e=_load_encoder('e8f8c211226b894fcb81acc59f3b34ba3efd5f42'); v=e.encode(['Bagaimana nomor seri barang divalidasi?']); print('ENCODER_READY_512MB',v.shape)"

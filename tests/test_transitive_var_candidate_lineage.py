@@ -138,3 +138,28 @@ def test_p2_scalar_var_must_not_inherit_a_record_field():
     report = _compose_bounded_transitive_var_candidates([first, second])
     assert first["possible_transitive_var_effects"] == []
     assert "unresolved_transitive_var_alias" in report["coverage_gaps"]
+
+
+def test_p6_var_paths_keep_distinct_callsite_guards_without_inventing_reachability():
+    parent = _edge("A", "B", formal="Header", actual="First")
+    first = parent["call_sites"][0]
+    first["line"] = 9
+    first["source_file"] = "A.txt"
+    first["caller_cfg_guards"] = [[{"if": "Allowed", "outcome": True}]]
+    first["caller_cfg_guard_status"] = "static_guard_paths"
+    second = {
+        **first, "line": 20,
+        "arguments": [{**first["arguments"][0], "argument": "Second"}],
+        "caller_cfg_guards": [[{"if": "Allowed", "outcome": False}]],
+    }
+    parent["call_sites"].append(second)
+    child = _edge("B", "C", effects=[{
+        "target": "Header.Status", "expression": "Release",
+        "callee_source_file": "C.txt", "callee_line": 4,
+    }])
+    _compose_bounded_transitive_var_candidates([parent, child])
+    results = parent["possible_transitive_var_effects"]
+    assert {(r["caller_callsite_line"], r["target"]) for r in results} == {
+        (9, "First.Status"), (20, "Second.Status")}
+    assert all(r["joint_path_feasibility_verified"] is False for r in results)
+    assert results[0]["caller_guard_paths"] != results[1]["caller_guard_paths"]

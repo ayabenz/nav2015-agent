@@ -14,6 +14,9 @@ from verify_prebuilt_semantic import verify
 
 
 def prepare_private_evidence(app: Path = Path("/app")) -> dict:
+    if os.environ.get("NAV_EVIDENCE_BUCKET_NAME"):
+        from load_bucket_evidence import install as install_bucket
+        install_bucket()
     mount = os.environ.get("NAV_PRIVATE_EVIDENCE_ROOT", "")
     if not mount:
         raise RuntimeError(
@@ -59,7 +62,7 @@ def prepare_private_evidence(app: Path = Path("/app")) -> dict:
         "vectors": receipt["vector_count"],
         "source_sha256": receipt["source_sha256"],
         "model_revision": receipt["model_revision"],
-        "evidence_root": "private_volume",
+        "evidence_root": "private_bucket" if os.environ.get("NAV_EVIDENCE_BUCKET_NAME") else "private_volume",
     }
 
 

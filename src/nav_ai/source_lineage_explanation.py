@@ -24,6 +24,23 @@ _DECL = re.compile(r"^[A-Za-z_][A-Za-z_0-9@]*(?:\s*\.\s*(?:\w+|\"[^\"]+\"))?$")
 _LIMIT = 12
 
 
+def _origin_category(expression: str, parameters: list[dict]) -> str:
+    """Conservative, domain-neutral syntactic source category."""
+    expr = expression.strip()
+    if (re.fullmatch(r"'(?:''|[^'])*'", expr) or
+        re.fullmatch(r"-?\d+(?:\.\d+)?", expr) or
+        expr.upper() in {"TRUE", "FALSE"}):
+        return "literal"
+    if re.fullmatch(r'(?i)[A-Za-z_]\w*\s*\.\s*(?:"[^"]+"|[A-Za-z_]\w*)', expr):
+        return "record_field_or_qualified_symbol"
+    if re.fullmatch(r'[A-Za-z_]\w*', expr):
+        if any(expr.casefold() == str(p.get("name", "")).casefold()
+               for p in parameters):
+            return "formal_parameter"
+        return "unresolved_local_or_global_symbol"
+    return "symbolic_expression_or_call"
+
+
 def explain_nav_procedure_lineage(
     company: str, target: str, data_dir: str | Path = "data", *,
     focus_symbol: str | None = None, caller_target: str | None = None,
@@ -65,6 +82,9 @@ def explain_nav_procedure_lineage(
     events = [
         {"kind": event.get("kind"), "target": event.get("target"),
          "expression": event.get("expression"),
+         "source_category": _origin_category(
+             str(event.get("expression") or ""), proc.get("parameters", [])),
+         "runtime_value_verified": False,
          "line": event.get("line"), "path": event.get("path", []),
          "expression_references": event.get("expression_references", []),
          "dependency_chain": event.get("dependency_chain", []),

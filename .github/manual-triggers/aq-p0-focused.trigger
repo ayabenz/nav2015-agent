@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: P1 source-attested Table trigger body CFG conditional ERROR and NAV field validation reasoning
+scope: P1 real NAV global Record scope type shadowing and source-backed trigger propagation
 requested-at: 2026-12-30
-sequence: 159
+sequence: 160

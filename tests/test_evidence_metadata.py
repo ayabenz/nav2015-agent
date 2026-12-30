@@ -73,3 +73,44 @@ def test_unresolved_obligations_only_if_reported():
         "unmet_requirements": ["lineage"], "truncated": False}, "contract_version": "1.1"})
     assert result["observed_gaps"] == [{"code": "reported_unresolved",
                                          "observed_field": "unmet_requirements"}]
+
+
+def test_p5_canonical_handoff_avoids_private_paths_and_does_not_certify_source():
+    result = build_evidence_metadata({
+        "status": "success",
+        "result": {
+            "matches": [
+                {"target": "Codeunit80.Post", "source_sha256": "a" * 64,
+                 "source_file": "private/secret.txt", "line_start": 10},
+                {"target": "unknown name", "source_sha256": "b" * 64,
+                 "source_file": "private/more.txt"},
+            ],
+        },
+    })
+    assert result["source_handoffs"] == [{
+        "target": "Codeunit 80.Post",
+        "source_identity_verified": False,
+        "runtime_verified": False,
+        "source_sha256": "a" * 64, "line": 10,
+    }]
+    assert "private" not in repr(result)
+    assert result["handoffs_are_source_claims"] is False
+    assert result["stop_decision"] == "model_owned"
+
+
+def test_p8_pagination_and_nested_analysis_gaps_are_observed_without_plan():
+    result = build_evidence_metadata({
+        "status": "success",
+        "result": {
+            "pagination": {"fields": {"next_offset": 25}, "procedures": {"next_offset": None}},
+            "next_candidate_offset": 12,
+            "source_bound_var_lineage": {"coverage_gaps": ["unresolved_alias"]},
+            "source_bound_dynamic_dispatch": {"candidates_omitted_response_budget": True},
+        },
+    })
+    assert {"field": "pagination.fields.next_offset", "value": 25} in result["continuation_pointers"]
+    assert {"field": "next_candidate_offset", "value": 12} in result["continuation_pointers"]
+    assert {"reported_nested_analysis_gap", "reported_nested_evidence_omitted"}.issubset({
+        row["code"] for row in result["observed_gaps"]
+    })
+    assert result["coverage_complete_for_user_question"] == "not_assessed"

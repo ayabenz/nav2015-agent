@@ -10,11 +10,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
 COPY pyproject.toml ./
 COPY src/ ./src/
 RUN python -m pip install --no-cache-dir -e ".[mcp]" \
-    "onnxruntime==1.20.1" "tokenizers==0.23.3" uvicorn httpx
+    "onnxruntime==1.20.1" "tokenizers==0.23.3" "boto3==1.35.99" uvicorn httpx
 COPY onnx_encoder/ /opt/nav-public-encoder/
-COPY scripts/workflows/start_public_mcp.py scripts/workflows/verify_prebuilt_semantic.py ./scripts/workflows/
+COPY scripts/workflows/start_public_mcp.py scripts/workflows/verify_prebuilt_semantic.py scripts/workflows/load_bucket_evidence.py ./scripts/workflows/
 COPY public-context-manifest.json ./
 LABEL org.opencontainers.image.title="NAV2015 MCP - Public App Only, ONNX"
-LABEL org.opencontainers.image.description="No Datascrip source or SQLite. Requires SHA-verified private volume evidence."
+LABEL org.opencontainers.image.description="No Datascrip source or SQLite. Requires SHA-verified private volume or authenticated S3 bucket evidence."
 LABEL org.opencontainers.image.source="https://github.com/ayabenz/nav2015-agent"
 CMD ["python", "/app/scripts/workflows/start_public_mcp.py"]

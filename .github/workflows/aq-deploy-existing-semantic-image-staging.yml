@@ -20,6 +20,7 @@ concurrency:
 
 env:
   BUILD_RUN_ID: '52643209700'
+  SOURCE_ARTIFACT_RUN: '52636543083'
   SOURCE_PRODUCER_COMMIT: ad366d97db5012bc1914fd0bf3490f55ed21c8bd
   EXPECTED_IMAGE_REPOSITORY: ghcr.io/ayabenz/nav2015-agent-mcp-private
   RAILWAY_PROJECT_ID: aef54bff-13b8-4e79-a3f2-71d13557010c
@@ -58,7 +59,7 @@ jobs:
           assert v['status']=='PRIVATE_IMAGE_BUILT'
           assert v['private_registry_verified'] is True
           assert v['production_deployed'] is False
-          assert v['producer_run']==int(os.environ['BUILD_RUN_ID'])
+          assert v['producer_run']==int(os.environ['SOURCE_ARTIFACT_RUN']), 'Source index producer run differs from sealed receipt'
           assert v['producer_commit']==os.environ['SOURCE_PRODUCER_COMMIT']
           assert v['units']==39788 and v['vectors']==63072
           assert re.fullmatch(re.escape(repo)+r'@sha256:[0-9a-f]{64}',image)

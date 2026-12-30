@@ -31,8 +31,8 @@ def _mean_pool(last_hidden_state, attention_mask):
 
 class PublicOnnxEncoder:
     def __init__(self, revision: str, directory: str | os.PathLike):
-        from onnxruntime import InferenceSession, SessionOptions
-        from transformers import AutoTokenizer
+        from onnxruntime import InferenceSession, SessionOptions, ExecutionMode, GraphOptimizationLevel
+        from tokenizers import Tokenizer
 
         root = Path(directory).resolve(strict=True)
         meta = json.loads((root / "encoder-receipt.json").read_text(encoding="utf-8"))
@@ -52,13 +52,32 @@ class PublicOnnxEncoder:
         options = SessionOptions()
         options.intra_op_num_threads = 1
         options.inter_op_num_threads = 1
+        options.enable_cpu_mem_arena = False
+        options.enable_mem_pattern = False
+        options.execution_mode = ExecutionMode.ORT_SEQUENTIAL
+        options.graph_optimization_level = GraphOptimizationLevel.ORT_ENABLE_BASIC
         self._session = InferenceSession(str(model), sess_options=options,
                                          providers=["CPUExecutionProvider"])
-        self._tokenizer = AutoTokenizer.from_pretrained(
-            str(root), local_files_only=True, trust_remote_code=False,
-            use_fast=True)
-        self._input_names = {item.name for item in self._session.get_inputs()}
+        # Direct Rust-backed tokenizer avoids importing the hundreds of MB
+        # transformer training/inference framework in a 512 MiB service.
+        self._tokenizer = Tokenizer.from_file(str(tokenizer_file))
+        special_file = root / "special_tokens_map.json"
+        if not special_file.is_file():
+            raise ValueError("Original pinned tokenizer special-tokens metadata missing")
+        special = json.loads(special_file.read_text(encoding="utf-8"))
+        padding = special.get("pad_token")
+        if isinstance(padding, dict):
+            padding = padding.get("content")
+        if not isinstance(padding, str):
+            raise ValueError("Pinned tokenizer has no declared padding token")
+        pad_id = self._tokenizer.token_to_id(padding)
+        if pad_id is None:
+            raise ValueError("Pinned padding token is missing in tokenizer vocabulary")
         self._length = 128
+        self._tokenizer.enable_truncation(max_length=self._length)
+        self._tokenizer.enable_padding(pad_id=pad_id, pad_token=padding,
+                                       pad_type_id=0, direction="right")
+        self._input_names = {item.name for item in self._session.get_inputs()}
 
     def encode(self, texts, batch_size=32, show_progress_bar=False):
         import numpy as np
@@ -70,15 +89,20 @@ class PublicOnnxEncoder:
         # Tight batch cap avoids exceeding 512 MiB service RAM.
         batch = max(1, min(int(batch_size), 4))
         for i in range(0, len(texts), batch):
-            encoded = self._tokenizer(
-                texts[i:i+batch], padding=True, truncation=True,
-                max_length=self._length, return_tensors="np")
-            inputs = {
-                key: np.asarray(value, dtype=np.int64)
-                for key, value in encoded.items() if key in self._input_names
+            encoded = self._tokenizer.encode_batch(
+                list(texts[i:i+batch]), add_special_tokens=True)
+            encoded_columns = {
+                "input_ids": np.asarray([item.ids for item in encoded],
+                                        dtype=np.int64),
+                "attention_mask": np.asarray(
+                    [item.attention_mask for item in encoded], dtype=np.int64),
+                "token_type_ids": np.asarray(
+                    [item.type_ids for item in encoded], dtype=np.int64),
             }
-            # Some exported transformer graphs require standard auxiliary
-            # inputs that single-text tokenizers legitimately omit.
+            inputs = {
+                key: value for key, value in encoded_columns.items()
+                if key in self._input_names
+            }
             missing = self._input_names.difference(inputs)
             if "token_type_ids" in missing and "input_ids" in inputs:
                 inputs["token_type_ids"] = np.zeros_like(inputs["input_ids"])
@@ -92,7 +116,7 @@ class PublicOnnxEncoder:
                     "Missing required ONNX transformer inputs: "
                     + ", ".join(sorted(missing)))
             hidden = self._session.run(None, inputs)[0]
-            pooled = _mean_pool(hidden, encoded["attention_mask"])
+            pooled = _mean_pool(hidden, encoded_columns["attention_mask"])
             if pooled.shape != (len(texts[i:i+batch]), 384):
                 raise ValueError("ONNX embedding dimension mismatch")
             output.extend(pooled)

@@ -1,6 +1,6 @@
 request: lightweight-multilingual-onnx-for-railway-free
 model-revision: e8f8c211226b894fcb81acc59f3b34ba3efd5f42
-scope: source-free P1 original NAV indirect dynamic dispatch CODEUNIT OnRun and Report source lineage
+scope: final source-free NAV indirect RUN runtime Record field original source evidence and P1 reasoning
 requested-at: 2026-12-30
-sequence: 20
+sequence: 21
 producer: verified branch commit; no staging source mutation

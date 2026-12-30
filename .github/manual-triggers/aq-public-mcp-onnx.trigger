@@ -1,5 +1,5 @@
-request: build-int8-onnx-source-free-public-app
+request: build-quantized-onnx-source-free-public-image
 revision: e8f8c211226b894fcb81acc59f3b34ba3efd5f42
-scope: numerical semantic parity vs original, image under 4GB, encoder 512MB, no Datascrip source nor SQLite
+scope: torch reference parity and 512MiB Free memory before push
 requested-at: 2026-12-30
-sequence: 1
+sequence: 2

@@ -95,6 +95,26 @@ def main() -> None:
                    for chain in causal.get("chains", [])), (
             "Source-attested Record mutation was not linked to static causal evidence"
         )
+        trigger_report = original_evidence.get("record_trigger_source_lineage") or {}
+        assert trigger_report.get("analysis") == (
+            "bounded_original_table_trigger_source_lineage"
+        ), "Actual MCP handler did not consume original Table trigger evidence"
+        assert trigger_report.get("record_operations") == len(operations)
+        assert trigger_report.get("trigger_effects_semantically_verified") is False
+        assert all(
+            isinstance(op.get("record_trigger_lineage"), dict)
+            and op["record_trigger_lineage"]["trigger_code_execution_verified"] is False
+            and op["record_trigger_lineage"]["database_write_verified"] is False
+            and op["record_trigger_lineage"]["status"] not in {"unresolved", None}
+            for op in operations
+        ), "RunTrigger/OnValidate semantics absent or incorrectly claimed"
+        for op in operations:
+            lineage = op["record_trigger_lineage"]
+            candidate_trigger = lineage.get("candidate")
+            if candidate_trigger:
+                assert candidate_trigger.get("source_sha256")
+                assert candidate_trigger.get("source_file")
+                assert candidate_trigger.get("runtime_invoked") is False
         assert flow.get("record_mutation_candidate_count", 0) >= len(operations)
         assert all(x.get("database_write_verified") is False
                    and x.get("runtime_executed") is False
@@ -188,6 +208,7 @@ def main() -> None:
         "source_resolved_cfg_traversal": True,
         "source_resolved_record_effects": True,
         "source_conditional_causal_chains": True,
+        "original_table_trigger_lineage_checked": True,
         "dynamic_record_effect_target": selected_record_effect,
         "recursive_var_source_bound_edges": var_trace.get("resolved_edge_count", 0),
         "recursive_var_coverage_gaps": var_trace.get("coverage_gaps", []),

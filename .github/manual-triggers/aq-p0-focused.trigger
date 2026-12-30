@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: P1 causal source line SHA cross procedure provenance safety and recursive VAR tests
+scope: P1 original NAV Record RunTrigger default literal dynamic semantics and source effect tests
 requested-at: 2026-12-30
-sequence: 155
+sequence: 156

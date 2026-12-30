@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from collections import Counter
 from hashlib import sha256
+from math import ceil, isfinite
+import re
 
 
 def question_digest(question: str) -> str:
@@ -25,6 +27,7 @@ def evaluate_untouched_holdout(
     minimum_cases: int = 20,
     required_domains: frozenset[str] = frozenset(),
     minimum_unanswerable_cases: int = 2,
+    maximum_p95_latency_ms: float | None = None,
 ) -> dict:
     if not expected_generation or minimum_cases < 20 or minimum_unanswerable_cases < 1:
         raise ValueError("generation and predeclared robust holdout size required")
@@ -32,8 +35,14 @@ def evaluate_untouched_holdout(
         raise ValueError("at least eight independently selected domains are required")
     if not 0 < minimum_semantic_accuracy <= 1:
         raise ValueError("invalid acceptance threshold")
+    if maximum_p95_latency_ms is not None and (
+            not isinstance(maximum_p95_latency_ms, (int, float))
+            or not isfinite(maximum_p95_latency_ms)
+            or maximum_p95_latency_ms <= 0):
+        raise ValueError("invalid predeclared performance threshold")
     failures = []
     eligible = []
+    latencies = []
     seen = set()
     domains = Counter()
     negative_cases = 0
@@ -62,6 +71,29 @@ def evaluate_untouched_holdout(
                 or not judge.get("evaluation_provenance")):
             failures.append({"case": i, "reason": "independent_gold_or_judge_missing"})
             continue
+        # A boolean-only evaluator receipt with no actual model response
+        # cannot certify semantic correctness, even if all flags say True.
+        response = record.get("model_response")
+        provenance = record.get("answer_generation_provenance")
+        model_evidence = record.get("model_evidence")
+        gold_author = gold.get("gold_author_id")
+        timing = record.get("latency_ms")
+        if (not isinstance(response, str) or not response.strip()
+                or not isinstance(provenance, str) or not provenance.strip()
+                or not isinstance(model_evidence, list)
+                or (gold["answerable"] and not model_evidence)
+                or not isinstance(gold_author, str) or not gold_author.strip()
+                or gold_author == record.get("answer_generator_id")
+                or not isinstance(timing, (int, float))
+                or type(timing) is bool or not isfinite(timing) or timing < 0
+                or any(not isinstance(item, dict)
+                       or not item.get("source_sha256")
+                       or not item.get("source_file")
+                       or type(item.get("line")) is not int
+                       or item["line"] < 1 for item in model_evidence)):
+            failures.append({"case": i, "reason": "model_response_or_independent_provenance_missing"})
+            continue
+        latencies.append(float(timing))
         required = ("semantic_correct", "causal_correct", "complete",
                     "evidence_sufficient", "abstention_correct")
         if any(type(judge.get(k)) is not bool for k in required):
@@ -81,7 +113,17 @@ def evaluate_untouched_holdout(
     correct = sum(int(r["semantic_correct"]) for r in eligible)
     unsupported = sum(r["unsupported_claims"] for r in eligible)
     accuracy = correct / size if size else None
-    accepted = (not failures and size >= minimum_cases
+    sorted_latency = sorted(latencies)
+    p95_latency = (
+        sorted_latency[ceil(0.95 * len(sorted_latency)) - 1]
+        if sorted_latency else None
+    )
+    performance_measured = p95_latency is not None
+    performance_pass = (
+        maximum_p95_latency_ms is not None and performance_measured
+        and p95_latency <= maximum_p95_latency_ms
+    )
+    accepted = (not failures and performance_pass and size >= minimum_cases
                 and negative_cases >= minimum_unanswerable_cases
                 and required_domains.issubset(domains)
                 and accuracy >= minimum_semantic_accuracy
@@ -93,6 +135,10 @@ def evaluate_untouched_holdout(
         "status": "ACCEPTED" if accepted else "PARTIAL_NOT_ACCEPTED",
         "cases_scored": size, "cases_rejected": len(failures),
         "semantic_correct": correct, "semantic_accuracy": accuracy,
+        "latency_p95_ms": p95_latency,
+        "maximum_p95_latency_ms": maximum_p95_latency_ms,
+        "performance_measured": performance_measured,
+        "performance_gate_passed": performance_pass,
         "unsupported_claims": unsupported,
         "independent_case_errors": failures,
         "domain_counts": dict(sorted(domains.items())),

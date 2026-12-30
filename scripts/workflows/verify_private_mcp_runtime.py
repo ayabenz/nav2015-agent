@@ -24,6 +24,40 @@ REQUIRED_TOOLS = (
 )
 
 
+def choose_real_fts_probe(db: sqlite3.Connection) -> tuple[str, str]:
+    """Select a real catalog FTS token, not an arbitrary descriptor substring.
+
+    A symbol name can contain punctuation that SQLite FTS5 tokenizes
+    differently from Python regexes. Verify the token against the actual
+    immutable FTS row before using it to test the real MCP catalog tool.
+    """
+    rows = db.execute(
+        """SELECT s.id,s.candidate_id,s.name,s.context
+           FROM symbols s
+           WHERE EXISTS (
+             SELECT 1 FROM fields f
+             WHERE f.candidate_id=s.candidate_id AND f.member_count>0
+           )
+           ORDER BY s.id LIMIT 1024"""
+    )
+    for row_id, candidate_id, name, context in rows:
+        words = list(dict.fromkeys(
+            word for word in re.findall(r"\w+", f"{name or ''} {context or ''}")
+            if len(word) > 2
+        ))
+        for token in words[:12]:
+            expression = '"' + token.replace('"', '""') + '"'
+            if db.execute(
+                """SELECT 1 FROM symbols_fts
+                   WHERE symbols_fts MATCH ? AND rowid=? LIMIT 1""",
+                (expression, row_id),
+            ).fetchone():
+                return candidate_id, token
+    raise AssertionError(
+        "No FTS-consistent native catalog symbol with readable candidate records"
+    )
+
+
 def check_catalog() -> tuple[str, str, str]:
     directory = Path(os.environ["NAV_CANDIDATE_CATALOG_DIR"]).resolve()
     catalog = directory / "catalog.sqlite"
@@ -54,15 +88,8 @@ def check_catalog() -> tuple[str, str, str]:
         ).fetchone()[0]
         assert mixed == 0, "Mixed native candidate source/analysis generations"
         assert count == receipt["candidate_count"] and count > 0, "Candidate inventory incomplete"
-        row = db.execute(
-            """SELECT s.candidate_id,s.name,s.section,s.ordinal
-               FROM symbols s JOIN candidates c ON c.candidate_id=s.candidate_id
-               WHERE length(trim(s.name))>3 AND s.name GLOB '*[A-Za-z]*' AND EXISTS
-                 (SELECT 1 FROM fields f WHERE f.candidate_id=s.candidate_id AND f.member_count>0)
-               ORDER BY s.id LIMIT 1"""
-        ).fetchone()
-    assert row is not None, "No indexed candidate records to exercise"
-    return row[0], row[1], receipt["catalog_sha256"]
+        candidate_id, fts_token = choose_real_fts_probe(db)
+    return candidate_id, fts_token, receipt["catalog_sha256"]
 
 
 def source_probe() -> tuple[str, str]:
@@ -174,7 +201,12 @@ async def run() -> None:
             assert tokens, "No usable indexed symbol token"
             found = payload(await session.call_tool(
                 REQUIRED_TOOLS[0], {"query": tokens[0], "candidate_id": candidate_id, "limit": 5}))
-            assert found.get("status") == "ok" and found.get("results"), "Native search not usable"
+            assert found.get("status") == "ok" and found.get("results"), (
+                "Native search not usable: status="
+                + str(found.get("status"))
+                + ", results=" + str(len(found.get("results") or []))
+                + ", outcome=" + str((found.get("tool_outcome") or {}).get("code"))
+            )
             section_data = payload(await session.call_tool(
                 REQUIRED_TOOLS[1], {"candidate_id": candidate_id}))
             assert section_data.get("status") == "ok" and section_data.get("sections"), "Native sections missing"

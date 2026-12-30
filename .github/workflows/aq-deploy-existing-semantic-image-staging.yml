@@ -1,4 +1,4 @@
-name: AQ Deploy EXISTING Private Semantic Image to Railway Staging
+name: AQ Verify Manually Staged Private Semantic Image (Read Only)
 
 # No model install, no SQLite rebuild, no Docker build or image push.
 # Source changes must be explicitly authorized; only staging is targeted.
@@ -87,31 +87,11 @@ jobs:
           assert ctx.get('id')==os.environ['RAILWAY_PROJECT_ID'], 'Wrong Railway project'
           print('STAGING_PROJECT_VERIFIED')
           PY
-      - name: Require authorized Railway source-update token before changing any deployment
-        env:
-          RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
+      - name: Confirm manual private GHCR staging configuration (read-only)
         run: |
           set -euo pipefail
-          test -n "$RAILWAY_API_TOKEN" || { echo "::error title=Railway authorization required::Previous project RAILWAY_STAGING_TOKEN returned Unauthorized on source connect. Set GitHub environment staging secret RAILWAY_API_TOKEN with source-update permission, or connect the private image manually in Railway staging. Never publish the NAV image."; exit 1; }
-          echo "AUTHORIZED_SOURCE_CHANGE_TOKEN_AVAILABLE"
-      - name: Connect only existing private digest to staging
-        env:
-          RAILWAY_API_TOKEN: ${{ secrets.RAILWAY_API_TOKEN }}
-          EXACT_IMAGE: ${{ steps.receipt.outputs.image }}
-        run: |
-          set -euo pipefail
-          test -n "$EXACT_IMAGE"
-          # Project-scoped RAILWAY_TOKEN is intentionally UNSET here: it could
-          # read staging status but cannot authorize the serviceConnect mutation.
-          if ! env -u RAILWAY_TOKEN railway service source connect \
-              --image "$EXACT_IMAGE" \
-              --project "$RAILWAY_PROJECT_ID" \
-              --environment "$RAILWAY_STAGING_ENVIRONMENT_ID" \
-              --service "$RAILWAY_STAGING_SERVICE_ID" --json; then
-            echo "::error title=Railway private image deployment blocked::Confirm RAILWAY_API_TOKEN has workspace permission to change this staging service. Set Railway staging service Settings > Source > Private Registry Credentials for ghcr.io with read:packages; do not expose the NAV image publicly."
-            exit 1
-          fi
-          echo "STAGING_PRIVATE_IMAGE_SOURCE_UPDATE_REQUESTED"
+          echo "::notice title=Staging-only manual source switch::Railway CLI 'service source connect' previously changed PRODUCTION although '--environment staging' was specified. It is disabled. In Railway staging service Settings > Source, set the prebuilt private GHCR image digest and registry credentials with read:packages. Confirm environment staging before applying. This workflow only checks MCP after the manual change."
+          echo "STAGING_SOURCE_MUTATION_DISABLED_IN_CI"
       - name: Verify original NAV source and full semantic index through authenticated MCP
         env:
           NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}

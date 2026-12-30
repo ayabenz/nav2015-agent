@@ -113,3 +113,28 @@ def test_callsite_missing_cfg_does_not_invent_guard_path():
         {"raw": "PROCEDURE Broken();", "line_start": 39}, sites)
     assert sites[0]["caller_cfg_guards"] == []
     assert sites[0]["caller_cfg_guard_status"] == "unresolved_no_BEGIN"
+
+
+def test_p2_transitive_scalar_var_remains_possible_not_runtime_value():
+    first = _edge("A", "B", formal="Count", actual="Total")
+    first["call_sites"][0]["arguments"][0]["formal_type"] = "Integer"
+    second = _edge("B", "C", effects=[{
+        "target": "Count", "expression": "Count + 1",
+        "callee_line": 13, "callee_source_file": "nested.txt",
+    }])
+    report = _compose_bounded_transitive_var_candidates([first, second])
+    assert first["possible_transitive_var_effects"][0]["target"] == "Total"
+    assert first["possible_transitive_var_effects"][0]["status"] == "Possible"
+    assert first["possible_transitive_var_effects"][0]["final_value_verified"] is False
+    assert report["causal_claim_verified"] is False
+
+
+def test_p2_scalar_var_must_not_inherit_a_record_field():
+    first = _edge("A", "B", formal="Count", actual="Total")
+    first["call_sites"][0]["arguments"][0]["formal_type"] = "Integer"
+    second = _edge("B", "C", effects=[{
+        "target": "Count.Status", "expression": "Released",
+    }])
+    report = _compose_bounded_transitive_var_candidates([first, second])
+    assert first["possible_transitive_var_effects"] == []
+    assert "unresolved_transitive_var_alias" in report["coverage_gaps"]

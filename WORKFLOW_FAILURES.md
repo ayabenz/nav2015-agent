@@ -1,3 +1,9 @@
+## 2026-12-30 — Global Record lexical scope source signature missing metadata (RESOLVED)
+
+- [#52708542208](https://github.com/ayabenz/nav2015-agent/actions/runs/52708542208): **158 passed, 2 failed**. Kegagalan test actual MCP `_condition_evidence` menemukan source fixture `PROCEDURE Run(VAR Header : Record ...)` dengan metadata parser parsial (tanpa `parameters`). `resolve_record_variable_scope` hanya mengambil parameter dari metadata, menyebabkan `WITH Header DO` tidak terikat ke Table yang sudah tertulis di signature original C/AL. Kelas kegagalan: parser/index incomplete parameter declaration, bukan WMS atau object khusus.
+- Perbaikan reusable: `resolve_record_variable_scope` memakai `_parse_parameters` pada signature C/AL asli ketika metadata formal tidak tersedia, lalu tetap menghormati local/non-Record shadowing. Tambahan test verifikasi global Record yang terikat ke Table, lokal Boolean menimpa nama global, dan variabel procedure lain tidak ikut.
+- [#52708857311](https://github.com/ayabenz/nav2015-agent/actions/runs/52708857311) **160 passed**; [#52709044171](https://github.com/ayabenz/nav2015-agent/actions/runs/52709044171) **162 passed**. Original-source staging [#52709867449](https://github.com/ayabenz/nav2015-agent/actions/runs/52709867449) **SUCCESS** termasuk aktifnya lexically-scoped Record dan trigger lineage. Semantic acceptance untouched holdout belum diukur; tetap PARTIAL / NOT ACCEPTED.
+
 ## 2026-12-30 — P1 recursive VAR MCP contract test import (RESOLVED)
 
 - [#52701408637](https://github.com/ayabenz/nav2015-agent/actions/runs/52701408637) 136 passed, 2 failed. Dua tes recursive entrypoint mengimpor kontrak publik `validate_tool_arguments` yang tidak diekspor oleh `agent_contract.py`. Root cause: ketidakselarasan antarmuka validasi NAV identity antartest/adapter, bukan aturan business object.

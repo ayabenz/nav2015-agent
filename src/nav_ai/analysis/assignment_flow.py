@@ -22,13 +22,36 @@ _CALL = re.compile(r'\b[A-Za-z_][A-Za-z0-9_@]*\s*\(', re.I)
 # function is presumed safe and no numeric result is computed.
 _PURE_NUMERIC_FUNCTIONS = frozenset({"ROUND", "ABS", "POWER", "SQRT"})
 
-# Recognize only whole C/AL Record-method statements. A textual mention inside
-# an argument or string is not a database effect; type/receiver resolution is
-# still required before any persistence claim can be verified.
+# Recognize a complete statement only. This is a static effect candidate;
+# neither receiver type, trigger execution nor a committed write is proven.
 _RECORD_MUTATION = re.compile(
     r'^\s*(?P<receiver>"(?:""|[^"])*"|[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*'
     r'(?P<operation>INSERT|MODIFY|DELETE|MODIFYALL|DELETEALL|RENAME|VALIDATE|TRANSFERFIELDS)'
-    r'\s*(?:\((?P<arguments>[\s\S]*)\))?\s*;\s*
+    r'\s*(?:\((?P<arguments>[\s\S]*)\))?\s*;\s*$', re.I,
+)
+_RECORD_PERSISTENCE = frozenset({"INSERT", "MODIFY", "DELETE", "MODIFYALL", "DELETEALL", "RENAME"})
+
+
+def _record_mutation(source: str, line: int, source_file: str) -> dict[str, Any] | None:
+    match = _RECORD_MUTATION.fullmatch(source)
+    if match is None:
+        return None
+    operation = match.group("operation").upper()
+    return {
+        "kind": "record_mutation_candidate",
+        "operation": operation,
+        "receiver": match.group("receiver"),
+        "arguments": (match.group("arguments") or "").strip(),
+        "line": line,
+        "source_file": source_file,
+        "scope": ("possible_persistent_record_operation"
+                  if operation in _RECORD_PERSISTENCE else
+                  "possible_record_field_or_buffer_mutation"),
+        "receiver_record_type_verified": False,
+        "database_write_verified": False,
+        "trigger_side_effects_verified": False,
+        "runtime_executed": False,
+    }
 
 def _contains_possible_mutating_call(expression: str) -> bool:
     """Preserve old values only for exclusively known numeric intrinsics."""

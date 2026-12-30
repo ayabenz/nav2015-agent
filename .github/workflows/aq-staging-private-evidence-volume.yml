@@ -69,6 +69,19 @@ jobs:
           node-version: '22'
       - name: Install Railway CLI for direct private volume transfer
         run: npm install -g @railway/cli
+      - name: Require registered Railway volume SSH identity
+        env:
+          RAILWAY_VOLUME_SSH_PRIVATE_KEY: ${{ secrets.RAILWAY_VOLUME_SSH_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if test -z "$RAILWAY_VOLUME_SSH_PRIVATE_KEY"; then
+            echo "::error title=Railway SSH identity missing::Railway volume file transfers require a registered SSH key. Register a dedicated Ed25519 public key in Railway Account Settings > SSH and save its matching private key as the GitHub staging secret RAILWAY_VOLUME_SSH_PRIVATE_KEY. The staging project token alone cannot register SSH keys."
+            exit 1
+          fi
+          echo "RAILWAY_STAGING_VOLUME_SSH_KEY_PRESENT"
+      - uses: webfactory/ssh-agent@v0.9.1
+        with:
+          ssh-private-key: ${{ secrets.RAILWAY_VOLUME_SSH_PRIVATE_KEY }}
       - name: Verify staging environment and existing volume without changes
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
@@ -83,7 +96,12 @@ jobs:
               raise ValueError('Railway project identity does not match staging')
           print('EXACT_RAILWAY_PROJECT_VERIFIED')
           PY
-          railway volume files --volume "$VOLUME_ID" list / --json > "$RUNNER_TEMP/staging-volume.json"
+          # Project authentication selects staging; the SSH key grants SFTP
+          # access after manual one-time registration with Railway.
+          if ! railway volume files --volume "$VOLUME_ID" list / --json > "$RUNNER_TEMP/staging-volume.json"; then
+            echo "::error title=Railway private volume inaccessible::Check RAILWAY_VOLUME_SSH_PRIVATE_KEY is registered to a Railway account/workspace with access to the staging volume. Never upload NAV data to GHCR Public."
+            exit 1
+          fi
           echo "STAGING_VOLUME_READ_ACCESS_VERIFIED"
       - name: Upload only verified source and indexes to versioned staging volume path
         env:

@@ -55,7 +55,7 @@ def check_catalog() -> tuple[str, str, str]:
         row = db.execute(
             """SELECT s.candidate_id,s.name,s.section,s.ordinal
                FROM symbols s JOIN candidates c ON c.candidate_id=s.candidate_id
-               WHERE length(trim(s.name))>3 AND EXISTS
+               WHERE length(trim(s.name))>3 AND s.name GLOB '*[A-Za-z]*' AND EXISTS
                  (SELECT 1 FROM fields f WHERE f.candidate_id=s.candidate_id AND f.member_count>0)
                ORDER BY s.id LIMIT 1"""
         ).fetchone()
@@ -70,7 +70,7 @@ def source_probe() -> tuple[str, str]:
     with sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True) as db:
         row = db.execute(
             "SELECT object_type,object_id,procedure FROM units "
-            "WHERE procedure IS NOT NULL AND length(procedure)>3 "
+            "WHERE procedure IS NOT NULL AND length(procedure)>3 AND procedure GLOB '*[A-Za-z]*' "
             "ORDER BY id LIMIT 1"
         ).fetchone()
     assert row, "Original-source FTS has no procedure units"

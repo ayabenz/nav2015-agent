@@ -1,0 +1,125 @@
+"""Source-backed discovery of indirect C/AL object RUN dispatch candidates.
+
+No runtime target is inferred from a nonconstant expression or an indexed
+CALL edge. Direct numeric literals are syntactic targets, but only attested
+original object exports confirm that such objects/entrypoints exist.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from .interprocedural import _calls, _object, _record_types
+
+_DISPATCH_TYPES = frozenset({"codeunit", "report", "page", "xmlport"})
+_TYPE = re.compile(r"^(Codeunit|Report|Page|XMLport) (\d+)$", re.I)
+_NAME = re.compile(r'^(Codeunit|Report|Page|XMLport)\s*::\s*(?:"([^"]+)"|([A-Za-z_][\w]*))$', re.I)
+
+
+def _object_reference(
+    expression: str, kind: str,
+) -> dict[str, Any]:
+    token = expression.strip()
+    if re.fullmatch(r"\d+", token):
+        return {"resolution": "literal_object_id",
+                "candidate": f"{kind.title()} {int(token)}",
+                "runtime_target_verified": False}
+    match = _NAME.fullmatch(token)
+    if match and match.group(1).casefold() == kind:
+        return {"resolution": "source_named_object_reference",
+                "name": match.group(2) or match.group(3),
+                "candidate": None, "runtime_target_verified": False}
+    return {"resolution": "dynamic_expression_unresolved",
+            "expression": token, "candidate": None,
+            "runtime_target_verified": False}
+
+
+def discover_dynamic_dispatch(
+    object_source: str, *,
+    source_file: str, source_sha256: str,
+    target_procedure: str | None = None,
+    max_sites: int = 32,
+) -> dict[str, Any]:
+    """Discover native RUN methods without turning possible dispatch into CALL.
+
+    The input is one original NAV object. Results are bound to individual
+    procedure scopes and exact call sites. No business-specific object IDs.
+    """
+    if not 1 <= max_sites <= 128:
+        raise ValueError("Invalid dynamic dispatch scan budget")
+    parsed, block = _object(object_source, source_file)
+    procedures = parsed.get("procedures", [])
+    if target_procedure is not None:
+        matching = [p for p in procedures
+                    if p["name"].casefold() == target_procedure.casefold()]
+        if len(matching) != 1:
+            return {
+                "analysis": "original_source_indirect_run_dispatch",
+                "status": "unresolved_procedure_identity",
+                "call_sites": [], "total_call_sites": 0, "truncated": False,
+                "runtime_evaluated": False,
+            }
+    sites = []
+    for match, args in _calls(block):
+        method = match.group("procedure").strip('"').casefold()
+        if method not in {"run", "runmodal"}:
+            continue
+        receiver = match.group("receiver").strip('"')
+        site_line = block.count("\n", 0, match.start()) + 1
+        active = [p for p in procedures if
+                  int(p["line_start"]) <= site_line <= int(p["line_end"])]
+        if target_procedure is not None and (
+                len(active) != 1 or
+                active[0]["name"].casefold() != target_procedure.casefold()):
+            continue
+        types = _record_types(parsed, block, site_line)
+        token_type = types.get(receiver.casefold())
+        if receiver.casefold() in _DISPATCH_TYPES:
+            kind = receiver.casefold()
+            reference = (_object_reference(args[0], kind) if args else {
+                "resolution": "missing_object_argument",
+                "candidate": None, "runtime_target_verified": False,
+            })
+        else:
+            typed = _TYPE.fullmatch(token_type or "")
+            if not typed or typed.group(1).casefold() not in _DISPATCH_TYPES:
+                continue
+            kind = typed.group(1).casefold()
+            reference = {
+                "resolution": "lexical_typed_object_variable",
+                "candidate": f"{kind.title()} {int(typed.group(2))}",
+                "runtime_target_verified": False,
+            }
+        sites.append({
+            "caller": (
+                f"{parsed['object']['type']} {parsed['object']['id']}."
+                f"{active[0]['name']}" if len(active) == 1 else
+                f"{parsed['object']['type']} {parsed['object']['id']}"
+            ),
+            "callsite_line": site_line,
+            "dispatch_operation": method.upper(),
+            "receiver": receiver,
+            "argument_count": len(args),
+            "argument_expressions": args[:5],
+            "source_file": source_file,
+            "source_sha256": source_sha256,
+            "resolution": reference["resolution"],
+            "candidate_object": reference.get("candidate"),
+            "named_object_reference": reference.get("name"),
+            "unresolved_target_expression": reference.get("expression"),
+            "runtime_evaluated": False,
+            "target_invocation_verified": False,
+            "status": "Possible",
+        })
+    return {
+        "analysis": "original_source_indirect_run_dispatch",
+        "status": "static_candidates" if sites else "no_dispatch_candidates",
+        "call_sites": sites[:max_sites], "total_call_sites": len(sites),
+        "truncated": len(sites) > max_sites,
+        "runtime_evaluated": False,
+        "semantic_answer_verified": False,
+        "limitations": [
+            "Dynamic expressions and named object references require independent symbol/value resolution.",
+            "An object identity or RUN statement does not prove OnRun exists, runtime execution, or an effect.",
+        ],
+    }

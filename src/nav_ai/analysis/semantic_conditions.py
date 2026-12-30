@@ -138,6 +138,7 @@ def resolve_condition(
     variables: dict[str, int],
     tables: dict[int, dict[str, Any]],
     default_table_id: int | None = None,
+    default_record_name: str = "Rec",
 ) -> dict[str, Any]:
     """Resolve qualified Record.Field references and Option members."""
     refs: list[dict[str, Any]] = []
@@ -188,7 +189,7 @@ def resolve_condition(
             if prefix.endswith("::"):
                 continue
             field_name = _unquote(match.group("field")).strip()
-            key = ("Rec", field_name)
+            key = (default_record_name.casefold(), field_name.casefold())
             if key in seen:
                 continue
             field = default_table["fields"].get(field_name.casefold())
@@ -196,7 +197,7 @@ def resolve_condition(
                 continue
             seen.add(key)
             refs.append({
-                "variable": "Rec",
+                "variable": default_record_name,
                 "field": field_name,
                 "resolution": "resolved",
                 "reason": None,
@@ -208,7 +209,8 @@ def resolve_condition(
                 "field_source": field["source_file"],
                 "field_line": field["line"],
                 "option_values": field["option_values"],
-                "implicit_source_table": True,
+                "implicit_source_table": default_record_name == "Rec",
+                "implicit_with_receiver": default_record_name != "Rec",
             })
 
     options = []
@@ -238,20 +240,23 @@ def resolve_condition(
                 continue
             allowed = field.get("option_values", [])
             options.append({
-                "variable": "Rec",
+                "variable": default_record_name,
                 "field": field_name,
                 "option": option,
                 "resolution": "resolved" if option.casefold() in {v.casefold() for v in allowed} else "unverified",
                 "allowed_values": allowed,
-                "implicit_source_table": True,
+                "implicit_source_table": default_record_name == "Rec",
+                "implicit_with_receiver": default_record_name != "Rec",
             })
     return {"expression": expression, "field_references": refs, "option_members": options}
 
 
 def _describe_operand(expression: str, variables: dict[str, int],
                        tables: dict[int, dict[str, Any]],
-                       default_table_id: int | None = None) -> dict[str, Any]:
-    resolved = resolve_condition(expression, variables, tables, default_table_id)
+                       default_table_id: int | None = None,
+                       default_record_name: str = "Rec") -> dict[str, Any]:
+    resolved = resolve_condition(expression, variables, tables, default_table_id,
+                                 default_record_name=default_record_name)
     if resolved["option_members"]:
         option = resolved["option_members"][0]
         return {
@@ -290,17 +295,18 @@ def _describe_operand(expression: str, variables: dict[str, int],
 
 def describe_normalized_condition(tree: dict[str, Any], variables: dict[str, int],
                                   tables: dict[int, dict[str, Any]],
-                                  default_table_id: int | None = None) -> dict[str, Any]:
+                                  default_table_id: int | None = None,
+                                  default_record_name: str = "Rec") -> dict[str, Any]:
     """Annotate normalized expression nodes with evidence-backed operand descriptions."""
     kind = tree.get("type")
     if kind == "operand":
-        return _describe_operand(str(tree.get("value", "")), variables, tables, default_table_id)
+        return _describe_operand(str(tree.get("value", "")), variables, tables, default_table_id, default_record_name)
     if kind == "comparison":
-        left = _describe_operand(str(tree.get("left", "")), variables, tables, default_table_id)
+        left = _describe_operand(str(tree.get("left", "")), variables, tables, default_table_id, default_record_name)
         if "values" in tree:
-            right = [_describe_operand(str(value), variables, tables, default_table_id) for value in tree["values"]]
+            right = [_describe_operand(str(value), variables, tables, default_table_id, default_record_name) for value in tree["values"]]
         else:
-            right = _describe_operand(str(tree.get("right", "")), variables, tables, default_table_id)
+            right = _describe_operand(str(tree.get("right", "")), variables, tables, default_table_id, default_record_name)
         return {
             "type": "comparison",
             "operator": tree.get("operator"),
@@ -312,14 +318,14 @@ def describe_normalized_condition(tree: dict[str, Any], variables: dict[str, int
         return {
             "type": "boolean",
             "operator": tree.get("operator"),
-            "operands": [describe_normalized_condition(child, variables, tables, default_table_id)
+            "operands": [describe_normalized_condition(child, variables, tables, default_table_id, default_record_name)
                          for child in tree.get("operands", [])],
             "evaluated": False,
         }
     if kind == "not":
         return {
             "type": "not",
-            "operand": describe_normalized_condition(tree.get("operand", {}), variables, tables, default_table_id),
+            "operand": describe_normalized_condition(tree.get("operand", {}), variables, tables, default_table_id, default_record_name),
             "evaluated": False,
         }
     return {"type": "unresolved", "source": tree, "evaluated": False}
@@ -327,24 +333,58 @@ def describe_normalized_condition(tree: dict[str, Any], variables: dict[str, int
 
 def enrich_control_flow(node: Any, variables: dict[str, int],
                         tables: dict[int, dict[str, Any]],
-                        default_table_id: int | None = None) -> None:
-    """Attach field and Option metadata to IF predicates and CASE selectors."""
+                        default_table_id: int | None = None,
+                        default_record_name: str = "Rec") -> None:
+    """Resolve source fields in the correct lexical Record/WITH scope."""
     if isinstance(node, list):
         for child in node:
-            enrich_control_flow(child, variables, tables, default_table_id)
+            enrich_control_flow(child, variables, tables,
+                                default_table_id, default_record_name)
     elif isinstance(node, dict):
+        receiver = node.get("with_record")
+        if receiver is not None:
+            name = str(receiver).strip()
+            # Do not infer a receiver for an expression or an undeclared
+            # variable; a WITH scope may shadow an enclosing SourceTable.
+            if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_@]*', name) and (
+                    name.casefold() in variables or (
+                        name.casefold() == "rec" and default_table_id is not None)):
+                default_table_id = variables.get(name.casefold(), default_table_id)
+                default_record_name = name
+                node["with_record_resolution"] = {
+                    "status": "source_declared_record",
+                    "receiver": name, "table_id": default_table_id,
+                    "runtime_value_known": False,
+                }
+                node["with_record_resolved"] = True
+            else:
+                node["with_record_resolution"] = {
+                    "status": "unresolved", "receiver": name,
+                    "reason": "receiver_type_not_uniquely_declared",
+                }
+                node["with_record_resolved"] = False
+                default_table_id = None
+                default_record_name = "Rec"
         if node.get("type") == "if" and isinstance(node.get("condition"), str):
             node["normalized_condition"] = normalize_condition_expression(node["condition"])
-            node["condition_resolution"] = resolve_condition(node["condition"], variables, tables, default_table_id)
-            node["condition_explanation"] = describe_normalized_condition(node["normalized_condition"], variables, tables, default_table_id)
+            node["condition_resolution"] = resolve_condition(
+                node["condition"], variables, tables, default_table_id,
+                default_record_name=default_record_name)
+            node["condition_explanation"] = describe_normalized_condition(
+                node["normalized_condition"], variables, tables, default_table_id,
+                default_record_name)
         if node.get("type") == "case" and isinstance(node.get("expression"), str):
             node["normalized_expression"] = normalize_condition_expression(node["expression"])
-            node["expression_resolution"] = resolve_condition(node["expression"], variables, tables, default_table_id)
-            node["expression_explanation"] = describe_normalized_condition(node["normalized_expression"], variables, tables, default_table_id)
+            node["expression_resolution"] = resolve_condition(
+                node["expression"], variables, tables, default_table_id,
+                default_record_name=default_record_name)
+            node["expression_explanation"] = describe_normalized_condition(
+                node["normalized_expression"], variables, tables, default_table_id,
+                default_record_name)
         for value in node.values():
             if isinstance(value, (dict, list)):
-                enrich_control_flow(value, variables, tables, default_table_id)
-
+                enrich_control_flow(value, variables, tables,
+                                    default_table_id, default_record_name)
 
 
 _ASSIGNMENT_OPTION_RE = re.compile(

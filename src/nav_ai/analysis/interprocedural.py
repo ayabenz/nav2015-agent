@@ -152,19 +152,23 @@ def _record_types(parsed: dict[str, Any], block: str,
                           if re.match(r"^\s*(?:LOCAL\s+)?PROCEDURE\b", s, re.I)), "")
         for item in proc.get("parameters") or _parse_parameters(signature):
             types[str(item["name"]).casefold()] = normalize(str(item.get("data_type", "")))
-        for m in VAR_RE.finditer(proc["raw"].split("BEGIN", 1)[0]):
-            name = (m.group(1) or m.group(2) or "").strip()
-            if name:
-                types[name.casefold()] = normalize(m.group(4))
+        for decl_line in proc["raw"].split("BEGIN", 1)[0].splitlines():
+            m = VAR_RE.match(decl_line)
+            if m:
+                name = (m.group(1) or m.group(2) or "").strip()
+                if name:
+                    types[name.casefold()] = normalize(m.group(4))
     elif line is not None:
         prefix = "\n".join(block.splitlines()[:line])
         triggers = list(re.finditer(r"\bOn[A-Za-z0-9]+\s*=", prefix, re.I))
         if triggers:
             region = prefix[triggers[-1].start():].split("BEGIN", 1)[0]
-            for m in VAR_RE.finditer(region):
-                name = (m.group(1) or m.group(2) or "").strip()
-                if name:
-                    types[name.casefold()] = normalize(m.group(4))
+            for decl_line in region.splitlines():
+                m = VAR_RE.match(decl_line)
+                if m:
+                    name = (m.group(1) or m.group(2) or "").strip()
+                    if name:
+                        types[name.casefold()] = normalize(m.group(4))
 
     table_no = re.search(r"\bTableNo\s*=\s*(\d+)", block, re.I)
     if table_no:

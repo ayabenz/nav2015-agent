@@ -136,3 +136,14 @@ def test_impossible_conditional_overwrite_does_not_block_known_literal_path():
     mapped = build_caller_var_effect_map(binding)
     assert len(mapped[42]) == 1
     assert mapped[42][0]["expression"] == "Status::Open"
+
+
+def test_boolean_var_literal_is_not_a_writable_alias():
+    binding = _binding("TRUE", [])
+    site = binding["call_sites"][0]
+    site["var_parameter_effects"][0]["parameter"] = "UpdateFlag"
+    site["var_parameter_effects"][0]["caller_argument"] = "FALSE"
+    site["var_parameter_effects"][0]["mutations"] = [
+        {"target": "UpdateFlag", "expression": "TRUE", "path": []}
+    ]
+    assert build_caller_var_effect_map(binding) == {}

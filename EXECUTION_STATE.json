@@ -2815,7 +2815,7 @@
       "failed": 0,
       "commit_sha": "355eb99774e427f40aa59e86b219e7403643f9eb"
     },
-    "staging_new_image_verified": false,
+    "staging_new_image_verified": true,
     "untouched_holdout_semantic_accuracy": null,
     "independent_gold_verified": false,
     "remaining": [
@@ -2830,6 +2830,15 @@
       "success": true,
       "includes_new_mcp_scope_handler": false
     },
-    "pending_image_build_run_id": 52698834053
+    "pending_image_build_run_id": 52698834053,
+    "staging_deployment": "125b7b09-a729-42b7-8ca4-baa3ca7d6c9e",
+    "staging_e2e_run_id": 52699508933,
+    "staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp-public:onnx-33394f6a2acf0a36d9bdb1d7756f53b780da37e6",
+    "original_source_with_scope_verified": {
+      "record_table_id": 81,
+      "field_id": 5,
+      "source": "datascrip.zip!/table/Table81.txt",
+      "runtime_verified": false
+    }
   }
 }

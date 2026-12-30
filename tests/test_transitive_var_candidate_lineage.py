@@ -163,3 +163,27 @@ def test_p6_var_paths_keep_distinct_callsite_guards_without_inventing_reachabili
         (9, "First.Status"), (20, "Second.Status")}
     assert all(r["joint_path_feasibility_verified"] is False for r in results)
     assert results[0]["caller_guard_paths"] != results[1]["caller_guard_paths"]
+
+
+def test_p6_three_hop_guard_lineage_keeps_both_known_caller_scopes():
+    first = _edge("A", "B", formal="Outer", actual="Top")
+    middle = _edge("B", "C", formal="Inner", actual="Outer")
+    last = _edge("C", "D", effects=[{
+        "target": "Inner.Status", "expression": "Modified",
+        "callee_source_file": "D.txt", "callee_line": 18,
+    }])
+    first["call_sites"][0].update({
+        "line": 10, "caller_cfg_guards": [[{"if": "Ready", "outcome": True}]],
+        "caller_cfg_guard_status": "static_guard_paths",
+    })
+    middle["call_sites"][0].update({
+        "line": 20, "caller_cfg_guards": [[{"if": "Selected", "outcome": False}]],
+        "caller_cfg_guard_status": "static_guard_paths",
+    })
+    _compose_bounded_transitive_var_candidates([first, middle, last])
+    lineage = first["possible_transitive_var_effects"][0]["guard_lineage"]
+    assert len(lineage) == 2
+    assert [hop["line"] for hop in lineage] == [10, 20]
+    assert lineage[0]["paths"][0][0]["if"] == "Ready"
+    assert lineage[1]["paths"][0][0]["if"] == "Selected"
+    assert first["possible_transitive_var_effects"][0]["joint_path_feasibility_verified"] is False

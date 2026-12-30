@@ -524,6 +524,117 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
             del result[line]
     return result
 
+def _compose_bounded_transitive_var_candidates(
+    edges: list[dict[str, Any]], *, max_hops: int = 4, max_effects: int = 64,
+) -> dict[str, Any]:
+    """Propagate *possible* source-bound VAR field effects across CALL chains.
+
+    Each hop must bind an exact Record VAR formal to a statically typed actual.
+    No branch feasibility, trigger execution, or final assignment is asserted.
+    Cycles and budgets stay visible rather than silently truncating evidence.
+    """
+    by_caller: dict[str, list[dict[str, Any]]] = {}
+    for edge in edges:
+        by_caller.setdefault(str(edge["graph_caller"]).casefold(), []).append(edge)
+    gaps: set[str] = set()
+    accumulated = 0
+
+    def direct_candidates(edge: dict[str, Any]) -> list[dict[str, Any]]:
+        result = edge.get("source_bound_var_effects") or {}
+        if result.get("status") != "static_candidates":
+            if result.get("status") not in {None, "static_candidates"}:
+                gaps.add("callee_effects_" + str(result.get("status")))
+            return []
+        return [{
+            "target": item["target"], "expression": item.get("expression", ""),
+            "source_line": item.get("callee_line"),
+            "source_file": item.get("callee_source_file"),
+            "path": [edge["graph_caller"], edge["graph_callee"]],
+            "status": "Possible", "runtime_evaluated": False,
+            "final_value_verified": False,
+        } for effects in result.get("mapped_effects", {}).values()
+          for item in effects if item.get("target")]
+
+    def inherited(parent: dict[str, Any], child: dict[str, Any],
+                  candidate: dict[str, Any]) -> list[dict[str, Any]]:
+        """Map a child effect on the parent's callee VAR into parent caller."""
+        target = str(candidate["target"]).strip()
+        matches = []
+        for site in parent.get("call_sites", []):
+            if site.get("argument_count_valid") is not True:
+                gaps.add("invalid_call_arity")
+                continue
+            for arg in site.get("arguments", []):
+                formal = str(arg.get("parameter", "")).strip()
+                actual = str(arg.get("argument", "")).strip()
+                if not formal or not (target.casefold() == formal.casefold()
+                                      or target.casefold().startswith(formal.casefold() + ".")):
+                    continue
+                # Only a writable Record alias with an exact type agreement
+                # may carry a multi-hop Record field effect.
+                if (arg.get("by_reference") is not True
+                        or arg.get("type_match") is not True
+                        or not re.search(r"\bRecord\s+\d+\b", str(arg.get("formal_type", "")), re.I)
+                        or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_@]*', actual)):
+                    gaps.add("unresolved_transitive_record_alias")
+                    continue
+                matches.append({
+                    **candidate,
+                    "target": actual + target[len(formal):],
+                    "path": [parent["graph_caller"], *candidate["path"]],
+                    "status": "Possible",
+                    "final_value_verified": False,
+                    "runtime_evaluated": False,
+                })
+        return matches
+
+    def descendants(parent: dict[str, Any], ancestry: frozenset[str],
+                    hops: int) -> list[dict[str, Any]]:
+        nonlocal accumulated
+        if hops >= max_hops:
+            if by_caller.get(str(parent["graph_callee"]).casefold()):
+                gaps.add("transitive_depth_budget")
+            return []
+        candidates = []
+        for child in by_caller.get(str(parent["graph_callee"]).casefold(), []):
+            if child["graph_callee"].casefold() in ancestry:
+                gaps.add("transitive_cycle")
+                continue
+            nested = direct_candidates(child)
+            nested.extend(descendants(child,
+                                      ancestry | {child["graph_callee"].casefold()},
+                                      hops + 1))
+            for candidate in nested:
+                mapped = inherited(parent, child, candidate)
+                for item in mapped:
+                    if accumulated >= max_effects:
+                        gaps.add("transitive_effect_budget")
+                        return candidates
+                    candidates.append(item)
+                    accumulated += 1
+        return candidates
+
+    for edge in edges:
+        chain = descendants(edge, frozenset({
+            edge["graph_caller"].casefold(), edge["graph_callee"].casefold()}), 1)
+        # Dedupe identical source lineage; do not collapse differing paths.
+        distinct = {}
+        for item in chain:
+            key = (item["target"].casefold(), item.get("expression"),
+                   tuple(item["path"]), item.get("source_line"))
+            distinct[key] = item
+        edge["possible_transitive_var_effects"] = list(distinct.values())
+    return {
+        "analysis": "bounded_source_bound_transitive_var_candidates",
+        "effect_count": sum(len(e["possible_transitive_var_effects"]) for e in edges),
+        "max_hops": max_hops,
+        "max_effects": max_effects,
+        "coverage_gaps": sorted(gaps),
+        "causal_claim_verified": False,
+        "runtime_evaluated": False,
+    }
+
+
 def discover_direct_call_bindings_from_graph(
     graph: sqlite3.Connection,
     source_catalog: dict[tuple[str, int], list[dict[str, Any]]],
@@ -722,7 +833,10 @@ def discover_direct_call_bindings_from_graph(
         max_call_depth=max_filter_call_depth,
     )
 
+    transitive = _compose_bounded_transitive_var_candidates(results)
+
     return {
+        "transitive_var_analysis": transitive,
         "analysis": "graph_discovered_direct_call_bindings_and_filter_lineage",
         "start": start, "max_depth": max_depth, "max_nodes": max_nodes,
         "visited_node_count": len(visited), "call_edge_count": len(traversed),

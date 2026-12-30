@@ -2913,9 +2913,9 @@
     "report": "reports/datascrip/aq/P0_P3_SOURCE_VERIFICATION_20261230.md"
   },
   "answer_quality_checkpoint": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "branch": "aq-universal-p0-p2-20261221",
-    "stage": "P5-P8 interconnected evidence toolkit",
+    "stage": "P9-P11 investigation source explanation and independent evaluation",
     "status": "PARTIAL_NOT_ACCEPTED",
     "latest_focused_test_run_id": 52784045498,
     "focused_baseline_run_id": 52783423335,
@@ -2947,6 +2947,17 @@
     "gemini_real_mcp_cfg_procedures": 4,
     "gemini_real_mcp_semantic_accuracy": "NOT_SCORED",
     "original_source_sent_to_gemini": false,
-    "gemini_real_mcp_report": "reports/datascrip/aq/GEMINI_REAL_MCP_STAGING_20261230.md"
+    "gemini_real_mcp_report": "reports/datascrip/aq/GEMINI_REAL_MCP_STAGING_20261230.md",
+    "p9_status": "IMPLEMENTED_FOCUSED_TESTED",
+    "p10_status": "SOURCE_BOUND_SCOPED_VERIFIED",
+    "p11_status": "EVALUATOR_CONTRACT_VERIFIED_HOLDOUT_NOT_RUN",
+    "p9_p11_final_focused_run_id": 52799670903,
+    "p9_p11_commit_sha": "05c0d1772243eebca9424b1e2e660fbdb2f0261f",
+    "p9_p11_tests_passed": 86,
+    "p9_p11_source_archive_kinds_tested": 2,
+    "p9_p11_actual_mcp_stdio_tested": true,
+    "p9_p11_report": "reports/datascrip/aq/P9_P11_SOURCE_EXPLANATION_20261231.md",
+    "p9_p11_semantic_accuracy": "NOT_MEASURED",
+    "p9_p11_gold_independently_scored": false
   }
 }

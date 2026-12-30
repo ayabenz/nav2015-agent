@@ -156,3 +156,45 @@ def test_signature_coverage_is_not_behavioral_proof(tmp_path):
     assert response["candidates"]
     assert response["candidates"][0]["recovery_evidence"]["signature_indexed"]
     assert response["candidates"][0]["question_relevance"]["complete_question_answer_verified"] is False
+
+
+def test_source_concept_coherence_prefers_related_source_terms_over_generic_word():
+    from nav_ai.hybrid_retrieval_recovery import source_concept_coherence
+    groups = ["release transfer shipment", "warehouse outbound confirmation"]
+    unrelated = source_concept_coherence(
+        groups, identity_terms={"transfer"}, statement_terms={"posting"})
+    aligned = source_concept_coherence(
+        groups, identity_terms={"transfer", "shipment"},
+        statement_terms={"release", "quantity"})
+    assert unrelated["score"] == 0
+    assert aligned["score"] > unrelated["score"]
+    assert aligned["source_scope"].startswith("source_attested")
+    assert aligned["causal_claim_verified"] is False
+    assert aligned["process_context_verified"] is False
+
+
+def test_source_concept_coherence_is_domain_independent_and_bounded():
+    from nav_ai.hybrid_retrieval_recovery import source_concept_coherence
+    for phrase in (
+        "calculate sales discount",
+        "validate vendor balance",
+        "allocate manufacturing consumption",
+        "post transfer shipment",
+        "release warehouse receipt",
+        "reconcile finance ledger",
+    ):
+        tokens = set(phrase.split())
+        score = source_concept_coherence(
+            [phrase], identity_terms={next(iter(tokens))},
+            statement_terms=tokens)
+        assert 0 < score["score"] <= 24
+
+
+def test_source_concept_coherence_does_not_infer_business_equivalence():
+    from nav_ai.hybrid_retrieval_recovery import source_concept_coherence
+    score = source_concept_coherence(
+        ["invoice posting number assignment"], identity_terms={"posting"},
+        statement_terms={"number", "assignment"})
+    assert score["process_context_verified"] is False
+    assert score["causal_claim_verified"] is False
+    assert score["matched_groups"]

@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: validate private MCP subprocess env and executable stdio parameters contract; only focused CI
+scope: private-image focused SDK stdio environment, native catalog SQLite archive, semantic provenance and prebuilt image validation; no Docker build
 requested-at: 2026-12-30
-sequence: 174
+sequence: 175

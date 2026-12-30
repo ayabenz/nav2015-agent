@@ -362,3 +362,72 @@ def test_direct_call_binds_qualified_no_argument_procedure_without_parentheses()
     assert len(result["call_sites"]) == 1
     assert result["call_sites"][0]["receiver"] == "DimMgt"
     assert result["call_sites"][0]["arguments"] == []
+
+
+def test_wrong_call_arity_is_explicitly_unresolved_for_var_propagation():
+    caller = """OBJECT Codeunit 52010 Caller
+{
+  CODE
+  {
+    VAR
+      Mutator@1 : Codeunit 52011;
+      Header@2 : Record 36;
+    PROCEDURE Invoke@3();
+    BEGIN
+      Mutator.Update(Header, TRUE, FALSE);
+    END;
+  }
+}"""
+    callee = """OBJECT Codeunit 52011 Callee
+{
+  CODE
+  {
+    PROCEDURE Update@1(VAR Header@2 : Record 36;Flag@3 : Boolean);
+    BEGIN
+      IF Flag THEN
+        Header.Status := Header.Status::Released;
+    END;
+  }
+}"""
+    result = analyze_direct_call_bindings(caller, callee, "Update")
+    assert len(result["call_sites"]) == 1
+    assert result["call_sites"][0]["argument_count_valid"] is False
+    from nav_ai.analysis.interprocedural import build_caller_var_effect_map
+    result["call_sites"][0]["var_parameter_effects"] = [{
+        "parameter": "Header", "caller_argument": "Header",
+        "mutations": [{"target": "Header.Status", "expression": "Status::Released",
+                       "path": []}]
+    }]
+    assert build_caller_var_effect_map(result) == {}
+
+
+def test_exact_record_var_signature_preserves_binding_not_runtime_certainty():
+    caller = """OBJECT Codeunit 52012 Caller
+{
+  CODE
+  {
+    VAR
+      Mutator@1 : Codeunit 52013;
+      Header@2 : Record 36;
+    PROCEDURE Invoke@3();
+    BEGIN
+      Mutator.Update(Header);
+    END;
+  }
+}"""
+    callee = """OBJECT Codeunit 52013 Callee
+{
+  CODE
+  {
+    PROCEDURE Update@1(VAR Header@2 : Record 36);
+    BEGIN
+      Header.Status := Header.Status::Released;
+    END;
+  }
+}"""
+    result = analyze_direct_call_bindings(caller, callee, "Update")
+    sites = result["call_sites"]
+    assert len(sites) == 1
+    assert sites[0]["argument_count_valid"] is True
+    assert sites[0]["arguments"][0]["type_match"] is True
+    assert sites[0]["runtime_evaluated"] is False

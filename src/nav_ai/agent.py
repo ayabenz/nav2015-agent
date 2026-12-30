@@ -304,6 +304,58 @@ def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
         object_identity["name"], procedure["name"], source_file,
         line_offset=source_start + begin - 1,
     )
+    # Resolve Record scope from THIS procedure's declaration, never from
+    # similarly named variables in unrelated procedures. Resolve bounded
+    # Table metadata directly against the same attested original NAV archive.
+    # If a table is missing, keep its field resolution explicitly unknown.
+    from .analysis.semantic_conditions import (
+        parse_record_variables, parse_source_table_id, parse_table_metadata,
+        enrich_control_flow,
+    )
+    declared_records = parse_record_variables("\n".join(raw_lines[:begin]))
+    source_table = parse_source_table_id(resolved["object_text"])
+    priority_types: list[int] = []
+    def gather_scopes(node: Any) -> None:
+        if isinstance(node, list):
+            for child in node:
+                gather_scopes(child)
+        elif isinstance(node, dict):
+            receiver = node.get("with_record")
+            if isinstance(receiver, str):
+                table_id = declared_records.get(receiver.casefold())
+                if table_id is not None and table_id not in priority_types:
+                    priority_types.append(table_id)
+            for key in ("children", "true_branch", "false_branch", "arms",
+                        "body", "default"):
+                gather_scopes(node.get(key))
+    gather_scopes(flow["nodes"])
+    for table_id in ([source_table] if source_table is not None else []):
+        if table_id not in priority_types:
+            priority_types.append(table_id)
+    for table_id in declared_records.values():
+        if table_id not in priority_types:
+            priority_types.append(table_id)
+    table_metadata = {}
+    unresolved_table_ids = []
+    for table_id in priority_types[:8]:
+        try:
+            original_table = _resolve_object(base, company, f"Table {table_id}")
+            table_metadata[table_id] = parse_table_metadata(
+                original_table["object_text"], original_table["source_file"])
+        except (OSError, ValueError, KeyError, FileNotFoundError):
+            unresolved_table_ids.append(table_id)
+    enrich_control_flow(
+        flow["nodes"], declared_records, table_metadata,
+        default_table_id=source_table,
+    )
+    flow["record_symbol_resolution"] = {
+        "scope": "current_procedure_declarations_and_bounded_original_table_source",
+        "record_types_declared": len(declared_records),
+        "table_metadata_loaded": len(table_metadata),
+        "unresolved_table_ids": unresolved_table_ids,
+        "table_budget_reached": len(priority_types) > 8,
+        "runtime_value_verified": False,
+    }
     evidence = {
         "kind": "procedure", "name": procedure["name"],
         "object_type": object_identity["type"],

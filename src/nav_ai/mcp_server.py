@@ -434,10 +434,13 @@ def create_server() -> MCPServer:
         return invoke("find_nav_table_references", {"company": company, "target": target, "data_dir": data_dir, "offset": offset, "limit": limit})
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
-    def analyze_nav_procedure_conditions(company: str, target: str, data_dir: str = "data") -> dict[str, Any]:
-        """Statically explain IF/ELSE/CASE structure for one procedure. Use when: Inspect static IF/ELSE/CASE paths of an identified NAV procedure. Contrast: Unlike read_nav_procedure_cal_source it provides interpreted control structure rather than the raw exact body. Inputs: Pass canonical procedure target; obtain it from source/symbol discovery. Returns: Condition branches and static control-flow observations. Evidence boundary: The tool cannot know live values or which branch executed. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. NAV identity syntax: compact/spaced type-number identifiers are equivalent (e.g. Table291 = Table 291; Codeunit80.Post = Codeunit 80.Post). Unresolved business names still require source-index discovery; candidate_id is a separate storage key."""
+    def analyze_nav_procedure_conditions(company: str, target: str, data_dir: str = "data",
+                                         focus_symbol: str | None = None,
+                                         caller_target: str | None = None) -> dict[str, Any]:
+        """Statically explain IF/ELSE/CASE structure for one procedure. Use when: Inspect static IF/ELSE/CASE paths of an identified NAV procedure. Contrast: Unlike read_nav_procedure_cal_source it provides interpreted control structure rather than the raw exact body. Inputs: Pass canonical procedure target; obtain it from source/symbol discovery. Returns: Condition branches and static control-flow observations, plus a bounded source-backed explanation showing assignment origins, input parameters, possible CALL target/bindings, branch guards and potential effects. Optional focus_symbol restricts variable/field origin evidence; optional caller_target requests original-source argument binding from a specified caller Object.Procedure. The model chooses investigation depth and whether other tools are necessary. Evidence boundary: The tool cannot know live values or which branch executed. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. NAV identity syntax: compact/spaced type-number identifiers are equivalent (e.g. Table291 = Table 291; Codeunit80.Post = Codeunit 80.Post). Unresolved business names still require source-index discovery; candidate_id is a separate storage key."""
         response = invoke("analyze_nav_procedure_conditions", {"company": company, "target": target, "data_dir": data_dir})
         if response.get("status") != "error":
+            from .source_lineage_explanation import explain_nav_procedure_lineage
             from .semantic_relationships import analyze_nav_semantic_claims as semantic
             try:
                 relationship = semantic(company, target, data_dir=data_dir)
@@ -446,6 +449,17 @@ def create_server() -> MCPServer:
                 response["result"] = {**response["result"], "semantic_relationships": {
                     "status": "unavailable", "reason": "source_semantic_analysis_unavailable",
                     "semantic_answer_verified": False}}
+            try:
+                explanation = explain_nav_procedure_lineage(
+                    company, target, data_dir=data_dir,
+                    focus_symbol=focus_symbol, caller_target=caller_target)
+                response["result"] = {**response["result"],
+                    "source_lineage_explanation": explanation}
+            except (ValueError, OSError, KeyError, TypeError) as exc:
+                response["result"] = {**response["result"],
+                    "source_lineage_explanation": {
+                        "status": "Unknown", "reason": "source_lineage_unavailable",
+                        "runtime_verified": False, "business_answer_verified": False}}
         return response
 
     @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))

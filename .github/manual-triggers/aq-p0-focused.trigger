@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: P0-P4 named source identity, CFG dispatch alternatives, typed VAR and causal guard focused tests; no Docker or full suite
+scope: final P0-P4 after fail-closed source-name recovery; selected source/CFG/VAR tests only; no rebuild
 requested-at: 2026-12-30
-sequence: 176
+sequence: 177

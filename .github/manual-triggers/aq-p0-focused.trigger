@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: source-free public app container and SHA-verified private NAV volume generation; corrected read-only legacy tests
+scope: public source-free app plus slim ONNX runtime and private volume fail-closed checks
 requested-at: 2026-12-30
-sequence: 131
+sequence: 132

@@ -1,3 +1,9 @@
+## 2026-12-30 — P0/P1/P2 loop CFG CI test assertion (RESOLVED)
+
+- [#52693990062](https://github.com/ayabenz/nav2015-agent/actions/runs/52693990062): 136 passed, 1 failure pada test `test_unknown_repeat_iterations_do_not_export_an_assignment_as_proven_value`. Assertion mencoba `path[-1]` pada event assignment sebelum loop, yang sah memiliki path kosong. Ini kesalahan instrumentasi regression, bukan bukti salahnya semantik loop.
+- Perbaikan: tes memfilter event dengan path loop yang benar dan menghindari akses indeks kosong. Tidak menambahkan special-case object, pertanyaan, atau nilai bisnis.
+- [#52694112965](https://github.com/ayabenz/nav2015-agent/actions/runs/52694112965): 137 passed, 0 failed pada SHA `674a3cdbfc58af59fd20d5841d59ff7064b4aab2`. Penerimaan semantic untouched holdout dan staging code baru tetap belum terverifikasi.
+
 ## 2026-12-29 — AQ compound NAV arithmetic focused CI (FIXED)
 
 - Source analyzer regression at [#52507156008](https://github.com/ayabenz/nav2015-agent/actions/runs/52507156008): unterminated regex string at line 14. Corrected quoted field parser.

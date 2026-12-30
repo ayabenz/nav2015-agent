@@ -1,4 +1,4 @@
 request: aq-p0-focused
-scope: Gemini real staging MCP probe plus source-local multi-domain original evidence diagnostics
+scope: corrected Gemini staging real MCP and local source diagnostic artifact list
 requested-at: 2026-12-30
-sequence: 185
+sequence: 186

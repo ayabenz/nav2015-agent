@@ -300,3 +300,39 @@ def test_field_value_condition_explanation_resolves_more_than_128_fields():
         for operand in explanation["operands"]
     )
     assert explanation["evaluated"] is False
+
+
+def test_with_scoped_implicit_field_resolves_to_declared_record_not_rec():
+    from nav_ai.analysis.control_flow import analyze_control_flow
+    table = parse_table_metadata(TABLE, "Table_50063.txt")
+    variables = parse_record_variables("Header : Record 50063;")
+    nodes = analyze_control_flow(
+        'WITH Header DO BEGIN\n'
+        '  IF "Block Type" = "Block Type"::"Item Category" THEN\n'
+        '    Header.MODIFY;\n'
+        'END;'
+    )["nodes"]
+    enrich_control_flow(nodes, variables, {50063: table})
+    with_node = nodes[0]
+    assert with_node["with_record_resolution"]["status"] == "source_declared_record"
+    assert with_node["with_record_resolution"]["table_id"] == 50063
+    guarded = with_node["children"][0]["children"][0]
+    fields = guarded["condition_resolution"]["field_references"]
+    assert fields[0]["variable"] == "Header"
+    assert fields[0]["field_id"] == 11
+    assert fields[0]["implicit_with_receiver"] is True
+    assert guarded["condition_explanation"]["left"]["variable"] == "Header"
+
+
+def test_undeclared_with_receiver_does_not_inherit_wrong_implicit_source_table():
+    from nav_ai.analysis.control_flow import analyze_control_flow
+    table = parse_table_metadata(TABLE, "Table_50063.txt")
+    nodes = analyze_control_flow(
+        'WITH UnknownRecord DO IF "Block Type" = 1 THEN Process;'
+    )["nodes"]
+    enrich_control_flow(nodes, {}, {50063: table}, default_table_id=50063)
+    with_node = nodes[0]
+    assert with_node["with_record_resolution"]["status"] == "unresolved"
+    nested = with_node["children"][0]
+    assert nested["condition_resolution"]["field_references"] == []
+    assert with_node["with_record_resolved"] is False

@@ -86,6 +86,33 @@ jobs:
           set -euo pipefail
           python -m py_compile scripts/workflows/verify_prebuilt_semantic.py
           python scripts/workflows/verify_prebuilt_semantic.py --producer-commit "$SOURCE_PRODUCER_COMMIT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Railway CLI for PRIVATE sealed evidence retrieval
+        run: npm install -g @railway/cli
+      - uses: webfactory/ssh-agent@v0.9.1
+        with:
+          ssh-private-key: ${{ secrets.RAILWAY_VOLUME_SSH_PRIVATE_KEY }}
+      - name: Retrieve and verify sealed native SQLite + graph + source evidence
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+          PROJECT_ID: aef54bff-13b8-4e79-a3f2-71d13557010c
+          VOLUME_ID: 66ff344a-9223-413b-b1c0-392fb7b44add
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN"
+          railway status --json > "$RUNNER_TEMP/railway-context.json"
+          python - <<'PY'
+          import json,os,pathlib
+          data=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'railway-context.json').read_text())
+          assert data.get('id')==os.environ['PROJECT_ID'], 'Wrong Railway project'
+          print('EXACT_RAILWAY_STAGING_PROJECT_VERIFIED')
+          PY
+          railway volume files --volume "$VOLUME_ID" download /sealed-active.json "$RUNNER_TEMP/sealed-active.json"
+          railway volume files --volume "$VOLUME_ID" download /sealed-active.zip "$RUNNER_TEMP/sealed-active.zip"
+          python scripts/workflows/restore_sealed_private_evidence.py --repository . --archive "$RUNNER_TEMP/sealed-active.zip" --metadata "$RUNNER_TEMP/sealed-active.json"
+          echo "PRIVATE_NAV_SOURCE_GRAPH_AND_NATIVE_SQLITE_VERIFIED"
       - name: Cache exact offline multilingual model in private build context
         env:
           HF_HOME: ${{ github.workspace }}/.cache/huggingface

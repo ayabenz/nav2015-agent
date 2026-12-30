@@ -49,6 +49,22 @@ def check_catalog() -> tuple[str, str, str]:
     return row[0], row[1], receipt["catalog_sha256"]
 
 
+def source_probe() -> tuple[str, str]:
+    """Choose one actual NAV source unit rather than hardcoding a business object."""
+    db_path = Path("data/search/datascrip/source_body.db").resolve()
+    assert db_path.is_file(), "Original-source FTS is missing"
+    with sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True) as db:
+        row = db.execute(
+            "SELECT object_type,object_id,procedure FROM units "
+            "WHERE procedure IS NOT NULL AND length(procedure)>3 "
+            "ORDER BY id LIMIT 1"
+        ).fetchone()
+    assert row, "Original-source FTS has no procedure units"
+    token = next((value for value in re.findall(r"\\w+", row[2]) if len(value)>2), None)
+    assert token, "Original-source FTS has no searchable procedure name"
+    return f"{row[0]} {row[1]}", token
+
+
 def payload(result):
     if result.isError:
         raise AssertionError("MCP returned isError=true: " + str(result.content)[:500])
@@ -65,11 +81,32 @@ def payload(result):
 
 async def run() -> None:
     candidate_id, indexed_name, catalog_sha = check_catalog()
+    source_target, source_term = source_probe()
     params = StdioServerParameters(command="python", args=["-m", "nav_ai.mcp_server"])
     async with stdio_client(params) as (reader, writer):
         async with ClientSession(reader, writer) as session:
             await session.initialize()
             tools = {tool.name for tool in (await session.list_tools()).tools}
+            source_result = payload(await session.call_tool(
+                "read_nav_object_cal_source", {
+                    "company": "datascrip", "target": source_target,
+                    "start_line": 1, "max_chars": 2500,
+                }))
+            assert source_result.get("status") not in ("error", "unavailable", "not_found"), (
+                "Original-source MCP reader could not read a source-indexed NAV object"
+            )
+            lexical = payload(await session.call_tool(
+                "retrieve_nav_source_body_evidence", {
+                    "company": "datascrip", "query": source_term,
+                    "max_objects": 2, "limit": 1,
+                }))
+            coverage = lexical.get("index_coverage", {})
+            assert coverage.get("index_source_sha256_verified") is True, (
+                "Original-source FTS was not validated against the source archive"
+            )
+            assert coverage.get("semantic_index_status") == "ready", (
+                "Multilingual semantic SQLite was packaged but not used by retrieval"
+            )
             missing = sorted(set(REQUIRED_TOOLS) - tools)
             assert not missing, "Native MCP tools missing: " + ", ".join(missing)
 
@@ -103,6 +140,8 @@ async def run() -> None:
         "tested_source_evidence": True,
         "candidate_identity_from_index": True,
         "source_and_analysis_provenance": True,
+        "original_nav_source_tool_used": True,
+        "source_fts_and_semantic_index_tool_used": True,
     }, sort_keys=True))
 
 

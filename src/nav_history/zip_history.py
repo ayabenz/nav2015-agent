@@ -76,7 +76,7 @@ def extract(zip_bytes: bytes) -> dict[str, dict]:
     total = 0
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as archive:
         for item in archive.infolist():
-            if item.is_dir() or not item.filename.lower().endswith(".txt"):
+            if item.is_dir() or not item.filename.lower().endswith((".txt", ".cal")):
                 continue
             if item.file_size > MAX_MEMBER:
                 raise ValueError("Oversized source member: " + item.filename)
@@ -194,6 +194,23 @@ def ingest_snapshot(db: sqlite3.Connection, commit: str, parent: str | None,
     return {"commit": commit, "status": "indexed", "objects": len(objects),
             "added": len(added), "removed": len(removed), "modified": len(modified)}
 
+def resolve_lfs(data: bytes, commit: str) -> bytes:
+    """Resolve historical LFS content and verify its declared SHA-256."""
+    if not data.startswith(b"version https://git-lfs.github.com/spec/v1"):
+        return data
+    match_oid = re.search(rb"(?m)^oid sha256:([0-9a-f]{64})$", data)
+    match_size = re.search(rb"(?m)^size ([0-9]+)$", data)
+    if not match_oid or not match_size:
+        raise ValueError("Malformed historical Git LFS pointer at " + commit)
+    try:
+        proc = subprocess.run(["git", "lfs", "smudge"], input=data, capture_output=True, check=True)
+    except (FileNotFoundError, subprocess.CalledProcessError) as exc:
+        raise ValueError("Historical Git LFS object cannot be resolved at " + commit) from exc
+    resolved = proc.stdout
+    if sha256(resolved) != match_oid.group(1).decode("ascii") or len(resolved) != int(match_size.group(1)):
+        raise ValueError("Historical Git LFS checksum/size mismatch at " + commit)
+    return resolved
+
 def zip_commits(ref: str, path: str) -> list[str]:
     # Full ancestry and chronological topological order for the specific ZIP path.
     raw = git("log", "--full-history", "--reverse", "--topo-order",
@@ -218,8 +235,7 @@ def index_history(db_path: Path, ref: str, zip_path: str) -> list[dict]:
             if len(meta) != 3:
                 raise ValueError("Invalid Git commit metadata")
             data = git("show", f"{commit}:{zip_path}", binary=True)
-            if data.startswith(b"version https://git-lfs.github.com/spec/v1"):
-                raise ValueError("Historical ZIP uses Git LFS pointer; historical LFS blob resolution is required before indexing commit " + commit)
+            data = resolve_lfs(data, commit)
             output.append(ingest_snapshot(db, commit, previous, blob, data, *meta))
             previous = commit
         return output

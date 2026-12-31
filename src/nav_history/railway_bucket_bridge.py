@@ -1,0 +1,55 @@
+"""Use ephemeral Railway staging bucket credentials without exposing secrets.
+
+Only call this from authenticated CI after obtaining a JSON credentials file.
+No secret value is printed, persisted in git or included in report artifacts.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+
+from .private_store import publish, restore
+
+REQUIRED = {
+    "endpoint": "NAV_HISTORY_S3_ENDPOINT",
+    "bucketName": "NAV_HISTORY_S3_BUCKET",
+    "region": "NAV_HISTORY_S3_REGION",
+    "accessKeyId": "NAV_HISTORY_S3_ACCESS_KEY_ID",
+    "secretAccessKey": "NAV_HISTORY_S3_SECRET_ACCESS_KEY",
+}
+
+def configure(credentials_json: Path, expected_bucket: str) -> None:
+    document = json.loads(credentials_json.read_text(encoding="utf-8"))
+    if not isinstance(document, dict):
+        raise ValueError("Railway bucket credentials must be an object")
+    if document.get("bucketName") != expected_bucket or document.get("urlStyle") != "virtual":
+        raise ValueError("Unexpected Railway staging bucket identity or addressing style")
+    for key, env in REQUIRED.items():
+        value = document.get(key)
+        if not isinstance(value, str) or not value:
+            raise ValueError("Railway credential response missing required field " + key)
+        os.environ[env] = value
+    if not os.environ["NAV_HISTORY_S3_ENDPOINT"].startswith("https://"):
+        raise ValueError("Railway staging bucket must use HTTPS")
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("operation", choices=["restore", "publish"])
+    p.add_argument("--credentials", type=Path, required=True)
+    p.add_argument("--expected-bucket", required=True)
+    p.add_argument("--database", required=True, type=Path)
+    p.add_argument("--commit")
+    args = p.parse_args()
+    configure(args.credentials, args.expected_bucket)
+    if args.operation == "restore":
+        result = restore(args.database)
+    else:
+        if not args.commit:
+            p.error("--commit is required for publish")
+        result = publish(args.database, args.commit)
+    print(json.dumps({"status": "success", "manifest": result}, sort_keys=True))
+
+if __name__ == "__main__":
+    main()

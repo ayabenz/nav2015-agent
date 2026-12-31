@@ -93,3 +93,24 @@ def test_p0_recover_one_recursive_failure_then_inspect_next_source_candidate():
     assert result["unresolved_tool_errors"] >= 1
     assert result["complete_tool_coverage_verified"] is False
     assert result["runtime_verified"] is False
+
+
+def test_p0_tool_arguments_always_respect_authoritative_recursive_tool_contract():
+    from nav_ai.agent_contract import TOOL_DEFINITIONS
+    recursive = next(x for x in TOOL_DEFINITIONS
+                     if x["name"] == "trace_nav_recursive_call_graph")
+    schema = recursive["inputSchema"]
+    observed = []
+    def query(name, params):
+        if name.startswith("retrieve"):
+            return {"matches": [{"identity": "Codeunit 900.Run"}]}
+        observed.append(params)
+        return dispatch(params["target"], record=True)
+    result = probe.probe_dynamic_dispatch(query, "company")
+    assert result["selected_dispatch"]
+    assert len(observed) == 1
+    for key, value in observed[0].items():
+        assert key in schema["properties"]
+        prop = schema["properties"][key]
+        if prop.get("type") == "integer":
+            assert prop.get("minimum", value) <= value <= prop.get("maximum", value)

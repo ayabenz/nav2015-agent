@@ -1,0 +1,76 @@
+"""Focused historical ZIP extraction and checkpoint regression tests."""
+import io
+import sqlite3
+import unittest
+import zipfile
+
+from src.nav_history.zip_history import extract, init_db, ingest_snapshot
+
+
+def archive(source):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as z:
+        z.writestr("objects.txt", source.encode("cp1252"))
+    return out.getvalue()
+
+
+def source(obj_id, date="01/01/26", expression="ERROR('No');"):
+    return (f"OBJECT Codeunit {obj_id} Unit {obj_id}\n{{\n"
+            f"OBJECT-PROPERTIES\n{{ Date={date}; Time=12:00:00; Modified=Yes; }}\n"
+            f"CODE\n{{\n PROCEDURE Run();\n BEGIN\n {expression}\n END;\n}}\n}}\n")
+
+
+class HistoryTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        init_db(self.db)
+
+    def test_parse_object_metadata(self):
+        obj = extract(archive(source(80)))["Codeunit80"]
+        self.assertEqual(obj["metadata"]["Date"], "01/01/26")
+        self.assertIn("Run", obj["procedures"])
+
+    def test_metadata_change_only(self):
+        a = archive(source(80))
+        b = archive(source(80, "02/01/26"))
+        ingest_snapshot(self.db, "a", None, "blob-a", a, "2026-01-01", "export", "a")
+        result = ingest_snapshot(self.db, "b", "a", "blob-b", b, "2026-01-02", "export", "b")
+        self.assertEqual(result["modified"], 1)
+        status = self.db.execute("SELECT semantic_status FROM changes WHERE commit_sha='b'").fetchone()[0]
+        self.assertEqual(status, "metadata_only")
+
+    def test_added_deleted_objects_preserve_history(self):
+        a = archive(source(80) + source(90))
+        b = archive(source(90) + source(91))
+        ingest_snapshot(self.db, "a", None, "blob-a", a, "2026-01-01", "export", "a")
+        result = ingest_snapshot(self.db, "b", "a", "blob-b", b, "2026-01-02", "export", "b")
+        self.assertEqual((result["added"], result["removed"]), (1, 1))
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM snapshot_objects WHERE commit_sha='a'").fetchone()[0], 2)
+
+    def test_identical_snapshot_is_idempotent(self):
+        a = archive(source(80))
+        ingest_snapshot(self.db, "a", None, "blob", a, "2026-01-01", "export", "a")
+        duplicate = ingest_snapshot(self.db, "a", None, "blob", a, "2026-01-01", "export", "a")
+        self.assertEqual(duplicate["status"], "already_indexed")
+
+    def test_partial_archive_rejected_without_checkpoint(self):
+        a = archive("Not NAV source")
+        with self.assertRaises(ValueError):
+            ingest_snapshot(self.db, "bad", None, "blob", a, "2026-01-01", "export", "bad")
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM snapshots").fetchone()[0], 0)
+
+    def test_duplicate_object_rejected(self):
+        with self.assertRaisesRegex(ValueError, "Duplicate object"):
+            extract(archive(source(80) + source(80)))
+
+    def test_source_change_not_claimed_semantic_verified(self):
+        a = archive(source(80))
+        b = archive(source(80, expression="TESTFIELD('Field');"))
+        ingest_snapshot(self.db, "a", None, "blob-a", a, "2026-01-01", "export", "a")
+        ingest_snapshot(self.db, "b", "a", "blob-b", b, "2026-01-02", "export", "b")
+        status = self.db.execute("SELECT semantic_status FROM changes WHERE commit_sha='b'").fetchone()[0]
+        self.assertEqual(status, "unverified_structural_change")
+
+
+if __name__ == "__main__":
+    unittest.main()

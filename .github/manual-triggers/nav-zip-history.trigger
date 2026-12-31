@@ -1,4 +1,4 @@
-request: verify pinned current split-object source baseline
+request: verify current split-object ZIP baseline only
 baseline-commit: 9eadb760223298fd619a389d4ef7b165328026da
-fix: parse git metadata stable fields
-sequence: 5
+fix: lossless decoder mixed NAV source bytes
+sequence: 6
